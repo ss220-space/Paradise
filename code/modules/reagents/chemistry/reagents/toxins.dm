@@ -401,6 +401,32 @@
 
 #undef RADIOACTIVE_HEAL
 
+/datum/reagent/toxin/hot_ice
+	name = "Молотый горячий лед"
+	description = "Замороженная плазма, которая для нужных людей стоит на вес золота."
+	color = "#724cb8" // rgb: 114, 76, 184
+	taste_description = "густота и дым"
+	toxpwr = 3
+
+/datum/reagent/toxin/hot_ice/on_mob_life(mob/living/carbon/affected_mob)
+	. = ..()
+	if(holder.has_reagent(/datum/reagent/medicine/epinephrine))
+		holder.remove_reagent(/datum/reagent/medicine/epinephrine, 1)
+	//affected_mob.adjustPlasma(10 * metabolization_ratio * seconds_per_tick)
+	affected_mob.adjust_bodytemperature(-3.5 * TEMPERATURE_DAMAGE_COEFFICIENT, affected_mob.get_body_temp_normal())
+	if(ishuman(affected_mob))
+		var/mob/living/carbon/human/humi = affected_mob
+		humi.adjust_coretemperature(-3.5 * TEMPERATURE_DAMAGE_COEFFICIENT, affected_mob.get_body_temp_normal())
+/*
+/datum/reagent/toxin/hot_ice/on_mob_metabolize(mob/living/carbon/affected_mob)
+	. = ..()
+	if(HAS_TRAIT(affected_mob, TRAIT_PLASMA_LOVER_METABOLISM))
+		toxpwr = 0
+
+/datum/reagent/toxin/hot_ice/on_mob_end_metabolize(mob/living/carbon/affected_mob)
+	. = ..()
+	toxpwr = initial(toxpwr)
+*/
 /datum/reagent/lexorin
 	name = "Лексорин"
 	id = "lexorin"

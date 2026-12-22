@@ -2,8 +2,8 @@
 #define ALERT_TOO_MUCH_OXYGEN "too_much_oxy"
 #define ALERT_NOT_ENOUGH_OXYGEN "not_enough_oxy"
 
-#define ALERT_TOO_MUCH_TOX "too_much_tox"
-#define ALERT_NOT_ENOUGH_TOX "not_enough_tox"
+#define ALERT_TOO_MUCH_PLASMA "too_much_tox"
+#define ALERT_NOT_ENOUGH_PLASMA "not_enough_tox"
 
 #define ALERT_TOO_MUCH_CO2 "too_much_co2"
 #define ALERT_NOT_ENOUGH_CO2 "not_enough_co2"
@@ -40,3 +40,13 @@
 #define CAGE_STAGE_ONE "stage_one"
 #define CAGE_STAGE_TWO "stage_two"
 #define CAGE_STAGE_THREE "stage_three"
+
+#define ALERT_BRONCHODILATION "bronchodilation"
+
+#define ALERT_XENO_FIRE "alien_fire"
+#define ALERT_XENO_PLASMA "alien_plas"
+
+#define ALERT_PRESSURE "pressure"
+#define ALERT_TEMPERATURE "temp"
+#define ALERT_TEMPERATURE_HOT "temphot"
+#define ALERT_TEMPERATURE_COLD "tempcold"

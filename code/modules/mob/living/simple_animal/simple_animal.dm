@@ -58,10 +58,19 @@
 	/// Healable by medical stacks? Defaults to yes.
 	var/healable = TRUE
 
+	/// Minimal body temperature without receiving damage
+	var/minbodytemp = NPC_DEFAULT_MIN_TEMP
+	/// Maximal body temperature without receiving damage
+	var/maxbodytemp = NPC_DEFAULT_MAX_TEMP
+	/// This damage is taken when the body temp is too cold. Set both this and unsuitable_heat_damage to 0 to avoid adding the body_temp_sensitive element.
+	var/unsuitable_cold_damage = 1
+	/// This damage is taken when the body temp is too hot. Set both this and unsuitable_cold_damage to 0 to avoid adding the body_temp_sensitive element.
+	var/unsuitable_heat_damage = 1
+
 	/// Atmos effect - Yes, you can make creatures that require plasma or co2 to survive. N2O is a trace gas and handled separately, hence why it isn't here. It'd be hard to add it. Hard and me don't mix (Yes, yes make all the dick jokes you want with that.) - Errorage
-	var/list/atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0) // Leaving something at 0 means it's off - has no maximum.
-	/// This damage is taken when atmos doesn't fit all the requirements above.
-	var/unsuitable_atmos_damage = 2
+	var/list/atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_plas" = 0, "max_plas" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0) // Leaving something at 0 means it's off - has no maximum.
+	/// Brute damage per second taken while the atmos doesn't fit all the requirements above.
+	var/unsuitable_atmos_damage = 1
 
 	/// LETTING SIMPLE ANIMALS ATTACK? WHAT COULD GO WRONG. Defaults to zero so Ian can still be cuddly.
 	var/melee_damage_lower = 0
@@ -177,6 +186,8 @@
 	/// Health of the mob before being admin-frozen, restored afterwards
 	var/admin_prev_health = null
 
+	var/temperature_normalization_speed = 5
+
 /mob/living/simple_animal/Initialize(mapload)
 	. = ..()
 	GLOB.simple_animals[AIStatus] += src
@@ -204,11 +215,30 @@
 	if(LAZYLEN(loot))
 		loot = string_list(loot)
 	damage_coeff = string_assoc_list(damage_coeff)
-	if(LAZYLEN(atmos_requirements))
-		atmos_requirements = string_assoc_list(atmos_requirements)
 	if(footstep_type)
 		AddElement(/datum/element/footstep, footstep_type)
 	add_strippable_element()
+
+// #ifdef TEST_RUNNER
+// 	// We need to wait for SSair to be initialized before we can check atmos/temp requirements.
+// 	if(mapload && !SSair.initialized)
+// 		RegisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE, PROC_REF(on_ssair_init))
+// 		return
+// #endif
+
+	init_atmos_temp_requirement(mapload)
+
+// /mob/living/simple_animal/proc/on_ssair_init(datum/source)
+// 	SIGNAL_HANDLER
+// 	UnregisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE)
+// 	init_atmos_temp_requirement(TRUE)
+
+/mob/living/simple_animal/proc/init_atmos_temp_requirement(mapload)
+	if(atmos_requirements && unsuitable_atmos_damage)
+		atmos_requirements = string_assoc_list(atmos_requirements)
+		AddElement(/datum/element/atmos_requirements, atmos_requirements, unsuitable_atmos_damage, mapload)
+	if((unsuitable_cold_damage || unsuitable_heat_damage) && (minbodytemp > 0 || maxbodytemp < INFINITY))
+		AddElement(/datum/element/body_temp_sensitive, minbodytemp, maxbodytemp, unsuitable_cold_damage, unsuitable_heat_damage, mapload)
 
 /mob/living/simple_animal/Destroy()
 	QDEL_NULL(pcollar)
@@ -227,9 +257,6 @@
 		SSidlenpcpool.idle_mobs_by_zlevel[our_turf.z] -= src
 
 	return ..()
-
-/mob/living/simple_animal/ComponentInitialize()
-	AddComponent(/datum/component/animal_temperature)
 
 ///Extra effects to add when the mob is tamed, such as adding a riding or whatever.
 /mob/living/simple_animal/proc/tamed(whomst)
@@ -356,57 +383,15 @@
 						custom_emote(EMOTE_AUDIBLE, pick(emote_hear))
 
 /mob/living/simple_animal/handle_environment(datum/gas_mixture/readonly_environment)
-	if(!readonly_environment)
-		return
-
 	if(leash)
 		var/dist = get_dist(src, leash)
 		if(dist > leash_radius)
 			src.dust()
 			return
+	. = ..()
 
-	var/atmos_suitable = TRUE
-
-	if(!HAS_TRAIT(src, TRAIT_NO_BREATH))
-		var/tox = readonly_environment.toxins()
-		var/oxy = readonly_environment.oxygen()
-		var/n2 = readonly_environment.nitrogen()
-		var/co2 = readonly_environment.carbon_dioxide()
-
-		if(atmos_requirements["min_oxy"] && oxy < atmos_requirements["min_oxy"])
-			atmos_suitable = FALSE
-			throw_alert(ALERT_NOT_ENOUGH_OXYGEN, /atom/movable/screen/alert/not_enough_oxy)
-		else if(atmos_requirements["max_oxy"] && oxy > atmos_requirements["max_oxy"])
-			atmos_suitable = FALSE
-			throw_alert(ALERT_TOO_MUCH_OXYGEN, /atom/movable/screen/alert/too_much_oxy)
-		else
-			clear_alert(ALERT_NOT_ENOUGH_OXYGEN)
-			clear_alert(ALERT_TOO_MUCH_OXYGEN)
-
-		if(atmos_requirements["min_tox"] && tox < atmos_requirements["min_tox"])
-			atmos_suitable = FALSE
-			throw_alert(ALERT_NOT_ENOUGH_TOX, /atom/movable/screen/alert/not_enough_tox)
-		else if(atmos_requirements["max_tox"] && tox > atmos_requirements["max_tox"])
-			atmos_suitable = FALSE
-			throw_alert(ALERT_TOO_MUCH_TOX, /atom/movable/screen/alert/too_much_tox)
-		else
-			clear_alert(ALERT_TOO_MUCH_TOX)
-			clear_alert(ALERT_NOT_ENOUGH_TOX)
-
-		if(atmos_requirements["min_n2"] && n2 < atmos_requirements["min_n2"])
-			atmos_suitable = FALSE
-		else if(atmos_requirements["max_n2"] && n2 > atmos_requirements["max_n2"])
-			atmos_suitable = FALSE
-
-		if(atmos_requirements["min_co2"] && co2 < atmos_requirements["min_co2"])
-			atmos_suitable = FALSE
-		else if(atmos_requirements["max_co2"] && co2 > atmos_requirements["max_co2"])
-			atmos_suitable = FALSE
-
-		if(!atmos_suitable)
-			adjustHealth(unsuitable_atmos_damage)
-
-	SEND_SIGNAL(src, COMSIG_ANIMAL_HANDLE_ENVIRONMENT, readonly_environment)
+/mob/living/simple_animal/get_temp_devisor()
+	return temperature_normalization_speed
 
 /mob/living/simple_animal/gib()
 	if(icon_gib)
@@ -547,7 +532,7 @@
 
 	if(check_if_child(src)) // Children aren't fertile enough
 		return FALSE
-	next_scan_time = world.time + 400
+	next_scan_time = world.time + 40 SECONDS
 
 	var/alone = TRUE
 	var/mob/living/simple_animal/partner
@@ -570,7 +555,10 @@
 		var/childspawn = pickweight(childtype)
 		var/turf/target = get_turf(loc)
 		if(target)
-			return new childspawn(target)
+			var/mob/living/simple_animal/child = new childspawn(target)
+			if(!QDELETED(child))
+				SEND_SIGNAL(src, COMSIG_SIMPLE_ANIMAL_GAVE_BIRTH, child)
+			return child
 
 /mob/living/simple_animal/get_item_by_slot(slot_id)
 	switch(slot_id)
@@ -856,3 +844,9 @@
 
 /mob/living/simple_animal/can_use_machinery(obj/machinery/mach)
 	return
+
+/mob/living/simple_animal/get_body_temp_heat_damage_limit()
+	return maxbodytemp
+
+/mob/living/simple_animal/get_body_temp_cold_damage_limit()
+	return minbodytemp

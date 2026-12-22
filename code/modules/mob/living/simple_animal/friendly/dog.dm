@@ -245,10 +245,9 @@ GAME_VERB_DESC(/mob/living/simple_animal/pet/dog, chasetail, "Гоняться �
 	emote_see = list("трясёт головой", "пытается поймать свой хвост","дрожит")
 	desc = initial(desc)
 	set_light_on(FALSE)
-	atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_plas" = 0, "max_plas" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0)
 	REMOVE_TRAIT(src, TRAIT_NO_BREATH, CORGI_HARDSUIT_TRAIT)
-	var/datum/component/animal_temperature/temp = GetComponent(/datum/component/animal_temperature)
-	temp?.minbodytemp = initial(temp?.minbodytemp)
+	REMOVE_TRAIT(src, TRAIT_RESIST_COLD, CORGI_HARDSUIT_TRAIT)
 
 	if(inventory_head?.dog_fashion)
 		var/datum/dog_fashion/DF = new inventory_head.dog_fashion(src)
@@ -595,19 +594,14 @@ GAME_VERB_DESC(/mob/living/simple_animal/pet/dog, chasetail, "Гоняться �
 	unsuitable_atmos_damage = 0
 	tts_seed = "Kael"
 	holder_type = /obj/item/holder/void_puppy
+	maxbodytemp = T0C + 40
+	minbodytemp = TCMB
 	maxHealth = 60
 	health = 60
 
 /mob/living/simple_animal/pet/dog/corgi/puppy/void/Initialize(mapload)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_AI_BAGATTACK, INNATE_TRAIT)
-
-/mob/living/simple_animal/pet/dog/corgi/puppy/void/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = T0C + 40, \
-		minbodytemp = TCMB, \
-	)
 
 /mob/living/simple_animal/pet/dog/corgi/puppy/void/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
 	return TRUE	//Void puppies can navigate space.
@@ -619,15 +613,9 @@ GAME_VERB_DESC(/mob/living/simple_animal/pet/dog, chasetail, "Гоняться �
 	icon_state = "slime_puppy"
 	icon_living = "slime_puppy"
 	icon_dead = "slime_puppy_dead"
+	maxbodytemp = INFINITY
 	nofur = TRUE
 	holder_type = /obj/item/holder/slime_puppy
-
-/mob/living/simple_animal/pet/dog/corgi/puppy/slime/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = INFINITY, \
-		minbodytemp = 250, \
-	)
 
 //LISA! SQUEEEEEEEEE~
 /mob/living/simple_animal/pet/dog/corgi/Lisa
@@ -676,11 +664,12 @@ GAME_VERB_DESC(/mob/living/simple_animal/pet/dog, chasetail, "Гоняться �
 	desc = "It's a borgi."
 	icon_state = "borgi"
 	icon_living = "borgi"
+	minbodytemp = 0
 	bark_sound = null	//No robo-bjork...
 	yelp_sound = null	//Or robo-Yelp.
 	tts_seed = "Glados"
 	var/emagged = FALSE
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	loot = list(/obj/effect/decal/cleanable/blood/gibs/robot)
 	del_on_death = 1
 	deathmessage = "blows apart!"
@@ -688,17 +677,14 @@ GAME_VERB_DESC(/mob/living/simple_animal/pet/dog, chasetail, "Гоняться �
 	nofur = TRUE
 	holder_type = /obj/item/holder/borgi
 
-/mob/living/simple_animal/pet/dog/corgi/borgi/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
-
-/mob/living/simple_animal/pet/dog/corgi/borgi/emag_act(mob/user)
-	if(!emagged)
-		emagged = 1
-		visible_message(span_warning("[user] swipes a card through [src]."), span_notice("You overload [src]s internal reactor."))
-		addtimer(CALLBACK(src, PROC_REF(explode)), 1000)
+/mob/living/simple_animal/pet/dog/corgi/borgi/emag_act(mob/user, obj/item/card/emag/emag_card)
+	. = ..()
+	if(emagged)
+		return FALSE
+	emagged = TRUE
+	visible_message(span_warning("[user] swipes a card through [src]."), span_notice("You overload [src]s internal reactor."))
+	addtimer(CALLBACK(src, PROC_REF(explode)), 100 SECONDS)
+	return TRUE
 
 /mob/living/simple_animal/pet/dog/corgi/borgi/proc/explode()
 	visible_message(span_warning("[src] makes an odd whining noise."))

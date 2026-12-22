@@ -51,8 +51,6 @@ GLOBAL_LIST_EMPTY(closets)
 	var/breakout_time = 2 MINUTES
 	/// Whether the closet is considered 'large' (affects passing through certain openings).
 	var/large = TRUE
-	/// Can this closet be emagged?
-	var/can_be_emaged = FALSE
 	/// Can this closet be welded shut?
 	var/can_weld_shut = TRUE
 	/// If TRUE, this closet is wall-mounted and never blocks movement.
@@ -373,6 +371,7 @@ GLOBAL_LIST_EMPTY(closets)
 		bust_open()
 
 /obj/structure/closet/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
+	. = ..()
 	return mouse_drop_receive(grabbed_thing, grabber) //act like they were dragged onto the closet
 
 /obj/structure/closet/attackby(obj/item/used, mob/user, params)
@@ -393,7 +392,7 @@ GLOBAL_LIST_EMPTY(closets)
 	var/is_emag = istype(used, /obj/item/card/emag)
 	if(is_emag || istype(used, /obj/item/melee/energy/blade))
 		add_fingerprint(user)
-		if(!can_be_emaged || broken)
+		if(broken)
 			var/add_flags = NONE
 			if(is_emag)
 				add_flags |= ATTACK_CHAIN_NO_AFTERATTACK
@@ -475,13 +474,13 @@ GLOBAL_LIST_EMPTY(closets)
 
 /obj/structure/closet/mouse_drop_receive(atom/movable/target_movable, mob/living/user, params)
 	if(!istype(target_movable) || target_movable.anchored || is_screen_atom(target_movable))
-		return
+		return FALSE
 	if(user == target_movable) //try to climb onto it
 		return ..()
 	if(!opened)
-		return
+		return FALSE
 	if(!isturf(target_movable.loc))
-		return
+		return FALSE
 	if(user.pulling == target_movable)
 		user.stop_pulling()
 
@@ -489,7 +488,7 @@ GLOBAL_LIST_EMPTY(closets)
 	if(isliving(target_movable))
 		actually_is_mob = TRUE
 	else if(!isitem(target_movable))
-		return
+		return FALSE
 	var/turf/current_turf = get_turf(src)
 	add_fingerprint(user)
 	user.visible_message(
@@ -510,8 +509,10 @@ GLOBAL_LIST_EMPTY(closets)
 			target_movable.forceMove(current_turf)
 			close()
 			add_attack_logs(user, target_movable, "stuffed inside of [src]", ATKLOG_ALMOSTALL)
+			return TRUE
 	else
 		target_movable.forceMove(current_turf)
+		return TRUE
 
 /obj/structure/closet/wrench_act_secondary(mob/living/user, obj/item/tool)
 	if(!anchorable)

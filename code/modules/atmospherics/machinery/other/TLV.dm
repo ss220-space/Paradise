@@ -33,7 +33,7 @@
 	max1 = other.max1
 	max2 = other.max2
 
-/datum/tlv/ignore
+/datum/tlv/no_checks
 	min2 = TLV_VALUE_IGNORE
 	min1 = TLV_VALUE_IGNORE
 	max1 = TLV_VALUE_IGNORE
@@ -63,17 +63,6 @@
 	max1 = 5
 	max2 = 10
 
-/datum/tlv/water_vapor
-	min2 = TLV_VALUE_IGNORE
-	min1 = TLV_VALUE_IGNORE
-	max1 = 0.5
-	max2 = 1.0
-
-/datum/tlv/other_gas
-	min2 = TLV_VALUE_IGNORE
-	min1 = TLV_VALUE_IGNORE
-	max1 = 0.5
-	max2 = 1.0
 
 /datum/tlv/pressure
 	min2 = ONE_ATMOSPHERE * 0.80

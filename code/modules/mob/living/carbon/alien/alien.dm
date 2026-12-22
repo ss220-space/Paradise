@@ -23,6 +23,7 @@
 
 	blood_color = BLOOD_COLOR_XENO
 	looting_icon_mode = LOOT_ICON_ICON_TO_HTML
+	heat_protection = 0.5
 
 	var/obj/item/card/id/wear_id = null // Fix for station bounced radios -- Skie
 	var/has_fine_manipulation = FALSE
@@ -40,7 +41,6 @@
 	var/time_to_open_doors = 5 SECONDS
 
 	var/large = FALSE
-	var/heat_protection = 0.5
 	var/leaping = FALSE
 	dirslash_enabled = TRUE
 
@@ -152,43 +152,25 @@
 /mob/living/carbon/alien/check_eye_prot()
 	return FLASH_PROTECTION_WELDER
 
-/mob/living/carbon/alien/handle_environment(datum/gas_mixture/readonly_environment)
-	if(!readonly_environment)
+/mob/living/carbon/alien/handle_environment(datum/gas_mixture/readonly_environment, seconds_per_tick)
+	. = ..()
+	// +/- 50 degrees from 310.15K is the 'safe' zone, where no damage is dealt.
+	if(bodytemperature <= BODYTEMP_HEAT_DAMAGE_LIMIT)
+		clear_alert(ALERT_XENO_FIRE)
 		return
 
-	var/loc_temp = get_temperature(readonly_environment)
-
-//	to_chat(world, "Loc temp: [loc_temp] - Body temp: [bodytemperature] - Fireloss: [getFireLoss()] - Fire protection: [heat_protection] - Location: [loc] - src: [src]")
-
-	// Aliens are now weak to fire.
-
-	//After then, it reacts to the surrounding atmosphere based on your thermal protection
-	if(!on_fire) // If you're on fire, ignore local air temperature
-		if(loc_temp > bodytemperature)
-			//Place is hotter than we are
-			var/thermal_protection = heat_protection //This returns a 0 - 1 value, which corresponds to the percentage of protection based on what you're wearing and what you're exposed to.
-			if(thermal_protection < 1)
-				adjust_bodytemperature((1-thermal_protection) * ((loc_temp - bodytemperature) / BODYTEMP_HEAT_DIVISOR))
-		else
-			adjust_bodytemperature(1 * ((loc_temp - bodytemperature) / BODYTEMP_HEAT_DIVISOR))
-		//	bodytemperature -= max((loc_temp - bodytemperature / BODYTEMP_AUTORECOVERY_DIVISOR), BODYTEMP_AUTORECOVERY_MINIMUM)
-
-	// +/- 50 degrees from 310.15K is the 'safe' zone, where no damage is dealt.
-	if(bodytemperature > 360.15)
-		//Body temperature is too hot.
-		throw_alert("alien_fire", /atom/movable/screen/alert/alien_fire)
-		switch(bodytemperature)
-			if(360 to 400)
-				apply_damage(HEAT_DAMAGE_LEVEL_1, BURN)
-			if(400 to 460)
-				apply_damage(HEAT_DAMAGE_LEVEL_2, BURN)
-			if(460 to INFINITY)
-				if(on_fire)
-					apply_damage(HEAT_DAMAGE_LEVEL_3, BURN)
-				else
-					apply_damage(HEAT_DAMAGE_LEVEL_2, BURN)
-	else
-		clear_alert("alien_fire")
+	//Body temperature is too hot.
+	throw_alert(ALERT_XENO_FIRE, /atom/movable/screen/alert/alien_fire)
+	switch(bodytemperature)
+		if(360 to 400)
+			apply_damage(HEAT_DAMAGE_LEVEL_1 * seconds_per_tick, BURN)
+		if(400 to 460)
+			apply_damage(HEAT_DAMAGE_LEVEL_2 * seconds_per_tick, BURN)
+		if(460 to INFINITY)
+			if(on_fire)
+				apply_damage(HEAT_DAMAGE_LEVEL_3 * seconds_per_tick, BURN)
+			else
+				apply_damage(HEAT_DAMAGE_LEVEL_2 * seconds_per_tick, BURN)
 
 /mob/living/carbon/alien/IsAdvancedToolUser()
 	return has_fine_manipulation
@@ -226,12 +208,6 @@
 
 /mob/living/carbon/alien/proc/update_alien_speed()
 	add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/alien_speed, multiplicative_slowdown = caste_movement_delay)
-
-/mob/living/carbon/alien/getDNA()
-	return null
-
-/mob/living/carbon/alien/setDNA()
-	return
 
 /mob/living/carbon/alien/proc/nightvisiontoggle()
 	if(!nightvision_enabled)

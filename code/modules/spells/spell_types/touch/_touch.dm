@@ -224,7 +224,7 @@
 	if(!cast_on_hand_hit(hand, victim, caster))
 		return NONE
 
-	add_attack_logs(caster, victim, "cast the touch spell [name] on", hand)
+	add_attack_logs(caster, victim, "cast the touch spell [english_name || name] on", hand)
 	INVOKE_ASYNC(src, PROC_REF(spell_feedback), caster)
 	caster.do_attack_animation(victim)
 	caster.changeNext_move(CLICK_CD_MELEE)
@@ -246,7 +246,7 @@
 	switch(secondary_result)
 		// Continue will remove the hand here and stop
 		if(SECONDARY_ATTACK_CONTINUE_CHAIN)
-			add_attack_logs(caster, victim, "cast the touch spell [name] on", hand, "(secondary / alt cast)")
+			add_attack_logs(caster, victim, "cast the touch spell [english_name || name] on", hand, "(secondary / alt cast)")
 			INVOKE_ASYNC(src, PROC_REF(spell_feedback), caster)
 			caster.do_attack_animation(victim)
 			caster.changeNext_move(CLICK_CD_MELEE)

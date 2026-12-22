@@ -86,6 +86,8 @@
 
 	/// Type that the mecha becomes when destroyed
 	var/obj/structure/mecha_wreckage/wreckage = null
+	/// Percent chance that each salvageable module survives in the wreckage when the mecha is destroyed
+	var/equipment_salvage_chance = 30
 
 	var/list/equipment = new
 	var/list/list/equipment_in_hands
@@ -276,8 +278,9 @@
 	cabin_air = new
 	cabin_air.set_temperature(T20C)
 	cabin_air.volume = 200
-	cabin_air.set_oxygen(O2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
-	cabin_air.set_nitrogen(N2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
+	var/pressure_to_moles = cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature())
+	cabin_air.set_gas(/datum/gas/oxygen, O2STANDARD * pressure_to_moles)
+	cabin_air.set_gas(/datum/gas/nitrogen, N2STANDARD * pressure_to_moles)
 	return cabin_air
 
 /obj/mecha/proc/add_radio()
@@ -1027,7 +1030,7 @@
 			to_chat(user, span_warning("You can't access the mech's modification port while it is occupied."))
 			return ATTACK_CHAIN_PROCEED
 		var/obj/item/mecha_modkit/modkit = I
-		if(!do_after(user, modkit.install_time, src, max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("You stop installing [modkit]."), category = DA_CAT_TOOL))
+		if(!do_after(user, modkit.install_time, src, max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("Вы прекращаете установку модификации."), category = DA_CAT_TOOL))
 			return ATTACK_CHAIN_PROCEED
 		modkit.install(src, user)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
@@ -1169,20 +1172,23 @@
 		add_attack_logs(mech.occupant, src, "Mecha-attacked with [mech] ([uppertext(mech.occupant.a_intent)]) ([uppertext(mech.damtype)])")
 		. = ..()
 
-/obj/mecha/emag_act(mob/user)
-	if(emagged)
+/obj/mecha/emag_act(mob/user, obj/item/card/emag/emag_card)
+	. = ..()
+	if(obj_flags & EMAGGED)
 		return FALSE
+
 	if(!emaggable)
 		if(user)
 			to_chat(user, span_warning("ID слот меха [src] отклоняет карту."))
-		return
-	add_attack_logs(user, src, "emagged")
-	emagged = TRUE
+		return FALSE
+
+	obj_flags |= EMAGGED
 	allowed_equipment |= MECH_EQUIPMENT_COMBAT
-	if(user)
-		to_chat(user, span_notice("Вы проводите картой по ID слоту меха [src]."))
 	playsound(loc, SFX_SPARKS, 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	desc += emag_desc
+	if(user)
+		to_chat(user, span_notice("Вы проводите картой по ID слоту меха [src]."))
+	return TRUE
 
 /////////////////////////////////////
 //////////// AI piloting ////////////
@@ -1831,9 +1837,8 @@
 			occupant = null
 		var/obj/structure/mecha_wreckage/WR = new wreckage(loc, AI)
 		for(var/obj/item/mecha_parts/mecha_equipment/E in equipment)
-			if(E.salvageable && prob(30))
+			if(E.salvageable && !E.integrated && prob(equipment_salvage_chance) && E.detach(WR))
 				WR.crowbar_salvage += E
-				E.detach(WR) //detaches from src into WR
 				E.active = TRUE
 			else
 				E.detach(loc)

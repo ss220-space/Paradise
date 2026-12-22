@@ -5,9 +5,10 @@
 	icon = 'icons/mob/evil_pine.dmi'
 	icon_state = "evil_pine"
 
+	minbodytemp = 0
 	health = 120
 	maxHealth = 120
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	robust_searching = 1
 	armour_penetration = 10
@@ -33,9 +34,3 @@
 
 	speak = list("Your head will be my new ornament!", "I HATE HOLYDAYS!", "I WILL SMASH YOU!")
 	speak_chance = 20
-
-/mob/living/simple_animal/hostile/evil_pine/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)

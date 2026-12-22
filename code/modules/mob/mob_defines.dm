@@ -113,8 +113,7 @@
 	/// their ckey
 	var/lastattackerckey = null
 
-	var/list/debug_log = null
-	var/last_log = 0
+	/// Admin attack log as timed records: a time, then the text. See [/proc/add_timed_record]
 	var/list/attack_log_old
 
 	var/last_known_ckey = null	// Used in logging
@@ -147,6 +146,8 @@
 	var/timeofdeath = 0 // Living
 
 	var/bodytemperature = BODYTEMP_NORMAL	//98.7 F
+	/// Our body temperatue as of the last process, prevents pointless work when handling alerts
+	var/old_bodytemperature = 0
 	var/nutrition = NUTRITION_LEVEL_FED // Carbon
 	/// Current nutrition level of mob (look at /datum/nutrition_level for more info),
 	/// default level would get overriden as soon as the nutrition of mob updated, just to be safe
@@ -172,6 +173,8 @@
 	var/obj/item/back = null
 	/// Human
 	var/obj/item/tank/internal = null
+	/// "External" air tank. Never set this manually. Not required to stay directly equipped on the mob (i.e. could be a machine or MOD suit module).
+	var/obj/item/tank/external = null
 	/// Carbon
 	var/obj/item/storage/s_active = null
 	/// Carbon
@@ -229,8 +232,8 @@
 	/// Override for sound_environments. If this is set the user will always hear a specific type of reverb (Instead of the area defined reverb)
 	var/sound_environment_override = SOUND_ENVIRONMENT_NONE
 
-	/// The last mob/living/carbon to push/drag/grab this mob (mostly used by slimes friend recognition)
-	var/mob/living/carbon/LAssailant = null
+	/// Weak reference to the last mob/living/carbon to push/drag/grab this mob (mostly used by slimes friend recognition)
+	var/datum/weakref/LAssailant = null
 
 	/// Construct spells and mime spells. Spells that do not transfer from one mob to another and can not be lost in mindswap.
 	var/list/mob_spell_list

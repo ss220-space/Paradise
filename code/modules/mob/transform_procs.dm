@@ -99,18 +99,8 @@
 	O.job = JOB_TITLE_CYBORG
 
 	if(O.mind && O.mind.assigned_role == JOB_TITLE_CYBORG)
-		var/obj/item/mmi/new_mmi
-		switch(O.mind.role_alt_title)
-			if(JOB_TITLE_CYBORG)
-				new_mmi = new /obj/item/mmi/robotic_brain(O)
-				if(new_mmi.brainmob)
-					new_mmi.brainmob.name = O.name
-			if(ALT_JOB_TITLE_RU_CYBORG)
-				new_mmi = new /obj/item/mmi(O)
-			else
-				// This should never happen, but oh well
-				new_mmi = new /obj/item/mmi(O)
-		new_mmi.transfer_identity(src) //Does not transfer key/client.
+		var/mmi_type = O.mind.role_alt_title == JOB_TITLE_CYBORG ? /obj/item/mmi/robotic_brain : /obj/item/mmi
+		var/obj/item/mmi/new_mmi = create_cyborg_mmi(O, mmi_type)
 		// Replace the MMI.
 		QDEL_NULL(O.mmi)
 		O.mmi = new_mmi

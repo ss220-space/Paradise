@@ -315,11 +315,8 @@
 	item_state = "hierophant_talisman_nonactive"
 	armor = list(MELEE = 5, BULLET = 5, LASER = 5, ENERGY = 5, BOMB = 20, BIO = 20, FIRE = 100, ACID = 100)
 	allow_duplicates = FALSE
-	var/possessed = FALSE
+	var/polling = FALSE
 	var/mob/living/simple_animal/shade/talisman/slave // Talisman
-	var/datum/action/cooldown/spell/hierophant_talisman_heal/spell_heal
-	var/datum/action/cooldown/spell/pointed/hierophant_talisman_teleport/spell_teleport
-	var/datum/action/cooldown/spell/pointed/hierophant_talisman_message/spell_message
 
 /obj/item/clothing/accessory/necklace/hierophant_talisman/get_ru_names()
 	return alist(
@@ -332,26 +329,33 @@
 	)
 
 /obj/item/clothing/accessory/necklace/hierophant_talisman/attack_self(mob/living/user)
-	if(possessed)
-		if(!slave)
-			to_chat(user, span_hierophant("Всё ещё ищу подходящую душу для вас..."))
+	if(polling)
+		to_chat(user, span_hierophant("Всё ещё ищу подходящую душу для вас..."))
 		return
 	if(slave)
-		if(slave.master != user.ckey)
+		if(slave.get_master_mob() != user)
+			var/mob/living/carbon/human/old_master = slave.get_master_mob()
+			if(slave.master != user.ckey)
+				if(old_master)
+					to_chat(old_master, span_hierophant("Талисман больше не защищает вас... Он нашёл нового хозяина."))
+				to_chat(user, span_hierophant("Теперь этот талисман ваш... Он будет оберегать вас..."))
+				log_game("[user.real_name] has become master of [slave.ckey] hierophant's talisman.")
+			else
+				to_chat(user, span_hierophant("Талисман снова чувствует вас... Он будет оберегать это тело."))
 			to_chat(slave, span_hierophant("Теперь вы служите [user.real_name]. Вы должны защищать его."))
-			to_chat(user, span_hierophant("Теперь этот талисман ваш... Он будет оберегать вас..."))
-			log_game("[user.real_name] has become master of [slave.ckey] hierophant's talisman.")
-			slave.master = user.ckey
+			slave.set_master(user)
 		else
 			to_chat(user, span_hierophant("Этот талисман уже ваш! ЧЕГО ЕЩЁ ВЫ ХОТИТЕ!?"))
 		return
 
 	to_chat(user, span_hierophant("Вы пытаетесь пробудить мою сущность..."))
 
-	possessed = TRUE
+	polling = TRUE
 
 	var/list/mob/dead/observer/candidates = SSghost_spawns.poll_candidates("Хотите стать духом талисмана защиты [user.real_name]?", ROLE_PAI, FALSE, 15 SECONDS, source = src)
 	var/mob/dead/observer/theghost = null
+
+	polling = FALSE
 
 	if(QDELETED(src))
 		return
@@ -360,7 +364,7 @@
 		theghost = pick(candidates)
 		slave = new(src)
 		slave.possess_by_player(theghost.ckey)
-		slave.master = user.ckey
+		slave.set_master(user)
 		name = "Talisman of warding"
 		ru_names = alist(
 			NOMINATIVE = "защитный талисман",
@@ -372,29 +376,26 @@
 		)
 		slave.real_name = name
 		slave.name = name
-		var/input = tgui_input_text(slave, "Как вас зовут?", "Смена имени", max_length = MAX_NAME_LEN)
-		if(QDELETED(src) || isnull(input))
-			return
-		name = input
-		slave.real_name = input
-		slave.name = input
+		update_icon(UPDATE_ICON_STATE)
+		slave.grant_talisman_spells()
 		log_game("[slave.ckey] has become spirit of [user.real_name]'s talisman.")
 		to_chat(slave, span_hierophant("Теперь вы служите [user.real_name]. Вы должны защищать его."))
-		update_icon(UPDATE_ICON_STATE)
+		var/input = tgui_input_text(slave, "Как вас зовут?", "Смена имени", max_length = MAX_NAME_LEN)
+		if(!QDELETED(src) && !QDELETED(slave) && input)
+			name = input
+			slave.real_name = input
+			slave.name = input
 	else
 		log_game("No one has decided to be [user.real_name]'s talisman.")
 		to_chat(user, span_hierophant("Талисман дремлет... Попробуйте позже..."))
-		possessed = FALSE
 
 /obj/item/clothing/accessory/necklace/hierophant_talisman/update_icon_state()
-	icon_state = "hierpohant_talisman_[slave ? "active" : "nonactive"]"
-	item_state = "hierpohant_talisman_[slave ? "active" : "nonactive"]"
+	icon_state = slave ? "hierophant_talisman_active" : "hierophant_talisman_nonactive"
+	item_state = icon_state
 
 /obj/item/clothing/accessory/necklace/hierophant_talisman/Initialize(mapload)
 	.=..()
-	spell_heal = new
-	spell_teleport = new
-	spell_message = new
+	ADD_TRAIT(src, TRAIT_CASTABLE_LOC, INNATE_TRAIT)
 
 /obj/item/clothing/accessory/necklace/hierophant_talisman/Destroy()
 	for(var/mob/living/simple_animal/shade/talisman/S in contents)
@@ -402,9 +403,6 @@
 		playsound(get_turf(src),'sound/magic/repulse.ogg', 200, TRUE)
 		S.ghostize()
 		qdel(S)
-	QDEL_NULL(spell_heal)
-	QDEL_NULL(spell_teleport)
-	QDEL_NULL(spell_message)
 	return ..()
 
 /datum/action/cooldown/spell/hierophant_talisman_heal
@@ -421,10 +419,18 @@
 	return ..()
 
 /datum/action/cooldown/spell/hierophant_talisman_heal/cast(atom/cast_on)
-	. = ..()
-	cooldown_time = 0
 	var/mob/living/simple_animal/shade/talisman/user = owner
-	var/mob/living/carbon/human/target = user.master
+	if(!istype(user))
+		return
+	var/mob/living/carbon/human/target = user.get_master_mob()
+	if(!target)
+		to_chat(user, span_hierophant("Ваш хозяин больше не существует..."))
+		cooldown_time = 5 SECONDS
+		return
+	if(!user.talisman_worn_by_master())
+		to_chat(user, span_hierophant("Талисман не надет на хозяина... Я не могу до него дотянуться."))
+		cooldown_time = 5 SECONDS
+		return
 	var/update = NONE
 	update |= target.heal_overall_damage(15, 15, updating_health = FALSE, affect_robotic = TRUE)
 	update |= target.heal_damage_type(15, TOX, updating_health = FALSE)
@@ -437,6 +443,7 @@
 		cooldown_time = 20 SECONDS
 		to_chat(user, span_hierophant("Вы защищаете... это существо... Хорошо, мой ученик."))
 	to_chat(target, span_hierophant("Мой талисман защищает вас... Жалкое зрелище..."))
+	. = ..()
 
 /datum/action/cooldown/spell/pointed/hierophant_talisman_teleport
 	name = "Малая телепортация Иерофанта"
@@ -454,8 +461,14 @@
 	var/mob/living/simple_animal/shade/talisman/user = owner
 	if(!istype(user))
 		return
-	var/mob/living/carbon/human/master = user.master
+	var/mob/living/carbon/human/master = user.get_master_mob()
 	if(!master)
+		to_chat(user, span_hierophant("Ваш хозяин больше не существует..."))
+		cooldown_time = 5 SECONDS
+		return
+	if(!user.talisman_worn_by_master())
+		to_chat(user, span_hierophant("Талисман не надет на хозяина... Переместить его тело не выйдет."))
+		cooldown_time = 5 SECONDS
 		return
 	var/turf/start_turf = get_turf(master)
 	master.forceMove(target_turf)
@@ -473,14 +486,18 @@
 	addtimer(CALLBACK(src, PROC_REF(talisman_teleport_2), target_turf, start_turf, master), 2)
 
 /datum/action/cooldown/spell/pointed/hierophant_talisman_teleport/proc/talisman_teleport_2(turf/T, turf/S, mob/living/carbon/human/master)
+	if(QDELETED(master) || !T || !S)
+		return
 	new /obj/effect/temp_visual/hierophant/telegraph/teleport(T, src)
 	new /obj/effect/temp_visual/hierophant/telegraph/teleport(S, src)
-	animate(src, alpha = 0, time = 2, easing = EASE_OUT) //fade out
+	animate(master, alpha = 0, time = 2, easing = EASE_OUT) //fade out
 	S.visible_message(span_hierophant("[DECLENT_RU_CAP(master, NOMINATIVE)] растворяется!"))
-	addtimer(CALLBACK(src, PROC_REF(talisman_teleport_3), T), 2)
+	addtimer(CALLBACK(src, PROC_REF(talisman_teleport_3), T, master), 2)
 
 /datum/action/cooldown/spell/pointed/hierophant_talisman_teleport/proc/talisman_teleport_3(turf/T, mob/living/carbon/human/master)
-	animate(src, alpha = 255, time = 2, easing = EASE_IN) //fade IN
+	if(QDELETED(master) || !T)
+		return
+	animate(master, alpha = 255, time = 2, easing = EASE_IN) //fade IN
 	T.visible_message(span_hierophant("[DECLENT_RU_CAP(master, NOMINATIVE)] материализуется!"))
 
 /datum/action/cooldown/spell/pointed/hierophant_talisman_message
@@ -498,6 +515,10 @@
 
 /datum/action/cooldown/spell/pointed/hierophant_talisman_message/cast(atom/cast_on)
 	. = ..()
+	var/mob/living/simple_animal/shade/talisman/spirit = owner
+	if(!istype(spirit) || !spirit.talisman_worn_by_master())
+		to_chat(usr, span_hierophant("Талисман не надет на хозяина... Ваш голос не долетает до чужих умов."))
+		return
 	var/mob/living/carbon/human/choice = cast_on
 	var/msg = tgui_input_text(usr, "Что вы хотите сообщить [choice]?", null, "")
 	if(!(msg))
@@ -507,37 +528,5 @@
 	to_chat(choice, "[span_deadsay(span_hierophant("Странные, магические и одновременно чуждые мысли обращаются к вам..."))] [span_hierophant("[msg]")]")
 	for(var/mob/dead/observer/G in GLOB.player_list)
 		G.show_message(span_hierophant("Послание Иерофанта от ([ghost_follow_link(usr, ghost = G)]) <b>[usr]</b> к \[[ghost_follow_link(choice, ghost = G)]\] <b>[choice]</b>: [msg]</i>")) //what the fuck...
-
-/obj/item/clothing/accessory/necklace/hierophant_talisman/on_attached(obj/item/clothing/under/new_suit, mob/attacher)
-	. = ..()
-	if(!. || !ishuman(attacher) || !slave || slave.master != attacher.ckey)
-		return .
-	toggle_spell_actions(TRUE)
-
-/obj/item/clothing/accessory/necklace/hierophant_talisman/on_removed(mob/detacher)
-	. = ..()
-	if(!slave)
-		return .
-	toggle_spell_actions(FALSE)
-
-/obj/item/clothing/accessory/necklace/hierophant_talisman/attached_equip(mob/user)
-	if(!ishuman(user) || !slave || slave.master != user.ckey)
-		return
-	toggle_spell_actions(TRUE)
-
-/obj/item/clothing/accessory/necklace/hierophant_talisman/attached_unequip(mob/user)
-	if(!slave)
-		return
-	toggle_spell_actions(FALSE)
-
-/obj/item/clothing/accessory/necklace/hierophant_talisman/proc/toggle_spell_actions(add_actions)
-	if(add_actions)
-		slave.AddSpell(spell_heal)
-		slave.AddSpell(spell_teleport)
-		slave.AddSpell(spell_message)
-	else
-		slave.RemoveSpell(spell_heal)
-		slave.RemoveSpell(spell_teleport)
-		slave.RemoveSpell(spell_message)
 
 #undef HIEROPHANT_CLUB_CARDINAL_DAMAGE

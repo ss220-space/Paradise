@@ -155,7 +155,7 @@
 /turf/simulated/wall/mineral/plasma/proc/PlasmaBurn(temperature)
 	new girder_type(src)
 	ChangeTurf(/turf/simulated/floor/plating)
-	atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS, 400)
+	atmos_spawn_air(ATMOS_GAS_SPAWN(GAS_PLASMA, 400, PLASMA_HEAT_TEMP))
 
 /turf/simulated/wall/mineral/plasma/temperature_expose(exposed_temperature, exposed_volume)//Doesn't fucking work because walls don't interact with air :(
 	..()
@@ -286,9 +286,9 @@
 
 //sub-type to be used for interior shuttle walls
 //won't get an underlay of the destination turf on shuttle move
-/turf/simulated/wall/mineral/titanium/interior/copyTurf(turf/T)
+/turf/simulated/wall/mineral/titanium/interior/copyTurf(turf/T, after_flags = NONE)
 	if(T.type != type)
-		T.ChangeTurf(type)
+		T.ChangeTurf(type, after_flags = after_flags)
 		if(length(underlays))
 			T.underlays = underlays
 	if(T.icon_state != icon_state)
@@ -302,7 +302,7 @@
 	T.transform = transform
 	return T
 
-/turf/simulated/wall/mineral/titanium/copyTurf(turf/T)
+/turf/simulated/wall/mineral/titanium/copyTurf(turf/T, after_flags = NONE)
 	. = ..()
 	T.transform = transform
 
@@ -412,9 +412,9 @@
 	return
 
 //have to copypaste this code
-/turf/simulated/wall/mineral/plastitanium/interior/copyTurf(turf/T)
+/turf/simulated/wall/mineral/plastitanium/interior/copyTurf(turf/T, after_flags = NONE)
 	if(T.type != type)
-		T.ChangeTurf(type)
+		T.ChangeTurf(type, after_flags = after_flags)
 		if(length(underlays))
 			T.underlays = underlays
 	if(T.icon_state != icon_state)
@@ -428,6 +428,6 @@
 	T.transform = transform
 	return T
 
-/turf/simulated/wall/mineral/plastitanium/copyTurf(turf/T)
+/turf/simulated/wall/mineral/plastitanium/copyTurf(turf/T, after_flags = NONE)
 	. = ..()
 	T.transform = transform

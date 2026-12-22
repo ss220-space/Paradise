@@ -6,8 +6,9 @@ This is the style you must follow when writing code. It's important to note that
 2. [Paths and Inheritence](#paths-and-inheritence)
 3. [Variables](#variables)
 4. [Procs](#procs)
-5. [Macros](#macros)
-6. [Things that do not matter](#things-that-do-not-matter)
+5. [Multi-lining](#multi-lining)
+6. [Macros](#macros)
+7. [Things that do not matter](#things-that-do-not-matter)
 
 ## General Guidelines
 
@@ -33,8 +34,9 @@ Do not use tabs/spaces for indentation in the middle of a code line. Not only is
 
 (if, while, for, etc)
 
-- No control statement may contain code on the same line as the statement (`if (blah) return`)
-- All control statements comparing a variable to a number should use the formula of `thing` `operator` `number`, not the reverse (eg: `if (count <= 10)` not `if (10 >= count)`)
+- No control statement may contain code on the same line as the statement (`if(blah) return`)
+- All control statements comparing a variable to a number should use the formula of `thing` `operator` `number`, not the reverse (eg: `if(count <= 10)` not `if(10 >= count)`)
+- No space between the keyword and its parenthesis: `if(thing)`, not `if (thing)`. CI fails the space (`tools/ci/check_grep2.py`).
 
 ### Operators
 
@@ -45,13 +47,12 @@ Do not use tabs/spaces for indentation in the middle of a code line. Not only is
   - Bitwise AND &
   - Argument separator operators like , (and ; when used in a forloop)
   - Assignment operators like = or += or the like
+  - Math operators like +, -, /, \*
 - Operators that should not be separated by spaces
   - Bitwise OR |
   - Access operators like . and :
   - Parentheses ()
   - logical not !
-
-Math operators like +, -, /, \*, etc are up in the air, just choose which version looks more readable.
 
 #### Use
 
@@ -83,9 +84,9 @@ This is bad:
 
 ```DM
 /datum/datum1/proc/proc1()
-	if (thing1)
-		if (!thing2)
-			if (thing3 == 30)
+	if(thing1)
+		if(!thing2)
+			if(thing3 == 30)
 				do stuff
 ```
 
@@ -93,11 +94,11 @@ This is good:
 
 ```DM
 /datum/datum1/proc/proc1()
-	if (!thing1)
+	if(!thing1)
 		return
-	if (thing2)
+	if(thing2)
 		return
-	if (thing3 != 30)
+	if(thing3 != 30)
 		return
 	do stuff
 ```
@@ -293,29 +294,29 @@ client << browse(...)
 ### Avoid negative variable names
 
 `is_flying` is better than `is_not_flying`. `late` is better than `not_on_time`.
-This prevents double-negatives (such as `if (!is_not_flying)` which can make complex checks more difficult to parse.
+This prevents double-negatives (such as `if(!is_not_flying)` which can make complex checks more difficult to parse.
 
 ### Exceptions to variable names
 
 Exceptions can be made in the case of inheriting existing procs, as it makes it so you can use named parameters, but _new_ variable names must follow these standards. It is also welcome, and encouraged, to refactor existing procs to use clearer variable names.
 
-Naming numeral iterator variables `i` is also allowed, but do remember to [Avoid unnecessary type checks and obscuring nulls in lists](./STANDARDS.md#avoid-unnecessary-type-checks-and-obscuring-nulls-in-lists), and making more descriptive variables is always encouraged.
+Naming numeral iterator variables `i` is also allowed, but do remember to avoid unnecessary type checks (see [Циклы без проверки на тип](../CONTRIBUTING.md#циклы-без-проверки-на-тип)), and making more descriptive variables is always encouraged.
 
 ```dm
 // Bad
-for (var/datum/reagent/R as anything in reagents)
+for(var/datum/reagent/R as anything in reagents)
 
 // Good
-for (var/datum/reagent/deadly_reagent as anything in reagents)
+for(var/datum/reagent/deadly_reagent as anything in reagents)
 
 // Allowed, but still has the potential to not be clear. What does `i` refer to?
-for (var/i in 1 to 12)
+for(var/i in 1 to 12)
 
 // Better
-for (var/month in 1 to 12)
+for(var/month in 1 to 12)
 
 // Bad, only use `i` for numeral loops
-for (var/i in reagents)
+for(var/i in reagents)
 ```
 
 ### Don't abuse the increment/decrement operators
@@ -349,9 +350,10 @@ It's used within the definition of a datum as opposed to `Initialize` or other p
 /atom/thing/better
 	name = "Thing"
 
-/atom/thing/better/Initialize()
+/atom/thing/better/Initialize(mapload)
+	. = ..()
 	var/atom/thing/parent = /atom/thing
-	desc = inital(parent)
+	desc = initial(parent.desc)
 
 // Good
 /atom/thing/better
@@ -368,7 +370,7 @@ Another good use for it easy access of the parent's variables.
 
 ```dm
 /obj/item/fork
-	flags_1 = parent_type::flags_1 | FLAG_COOLER
+	flags = parent_type::flags|FLAG_COOLER
 ```
 
 It's important to note that `::` does not apply to every application of `initial()`.
@@ -589,7 +591,7 @@ Here are two examples of non-hygienic macros, because it affects its call site:
 
 ```dm
 #define DECLARE_MOTH(name) var/mob/living/moth/moth = new(##name)
-#define RETURN_IF(condition) if (condition) { return; }
+#define RETURN_IF(condition) if(condition) { return; }
 ```
 
 ### Language - Side effects/Pure
@@ -675,7 +677,7 @@ When a macro can't be hygienic, such as in the case where a macro is preferred t
 
 As usual, exceptions exist--for instance, accessing a global like a subsystem within a macro is generally acceptable.
 
-### Preserve hygiene using double underscores (`__`) and `do...while (FALSE)`
+### Preserve hygiene using double underscores (`__`) and `do...while(FALSE)`
 
 Some macros will want to create variables for themselves, and not the consumer. For instance, consider this macro:
 
@@ -707,7 +709,7 @@ HOW_LONG(eat_soup)
 
 ...will also error, since they are both declaring the same variable!
 
-There is a way to solve both of these, and it is through both the `do...while (FALSE)` pattern and by using `__` for variable names.
+There is a way to solve both of these, and it is through both the `do...while(FALSE)` pattern and by using `__` for variable names.
 
 This code would change to look like:
 
@@ -716,11 +718,11 @@ This code would change to look like:
 	do { \
 		var/__current_time = world.time; \
 		##proc_to_call(); \
-		world.log << "That took [world.time - current_time] deciseconds to complete."; \
-	} while (FALSE)
+		world.log << "That took [world.time - __current_time] deciseconds to complete."; \
+	} while(FALSE)
 ```
 
-The point of the `do...while (FALSE)` here is to **create another scope**. It is impossible for `__current_time` to be used outside of the define itself. If you haven't seen `do...while` syntax before, it is just saying "do this while the condition is true", and by passing `FALSE`, we ensure it will only run once.
+The point of the `do...while(FALSE)` here is to **create another scope**. It is impossible for `__current_time` to be used outside of the define itself. If you haven't seen `do...while` syntax before, it is just saying "do this while the condition is true", and by passing `FALSE`, we ensure it will only run once.
 
 ### Keep anything you use more than once in variables
 
@@ -728,7 +730,7 @@ Remember that macros are just pastes. This means that, if you're not thinking, y
 
 ```dm
 #define TEST_ASSERT_EQUAL(a, b) \
- 	if ((##a) != (##b)) { \
+	if((##a) != (##b)) { \
 		return Fail("Expected [##a] to be equal to [##b]."); \
 	}
 ```
@@ -751,24 +753,23 @@ We're only dealing 20 damage to the mob, so it'll have 80 health left. But the t
 Uh oh! That's because this compiled to:
 
 ```dm
-if ((victim.attack_mob(20)) != 60)
+if((victim.attack_mob(20)) != 60)
 	return Fail("Expected [victim.attack_mob(20)] to be equal to [60].")
 ```
 
 It's running the proc twice!
 
-To fix this, we need to make sure the proc only runs once, by creating a variable for it, and using our `do...while (FALSE)` pattern we learned earlier.
+To fix this, we need to make sure the proc only runs once, by creating a variable for it, and using our `do...while(FALSE)` pattern we learned earlier.
 
 ```dm
 #define TEST_ASSERT_EQUAL(a, b) \
 	do { \
-		var/__a_value = ##a;
-		var/__b_value = ##b;
-
-		if (__a_value != __b_value) { \
+		var/__a_value = ##a; \
+		var/__b_value = ##b; \
+		if(__a_value != __b_value) { \
 			return Fail("Expected [__a_value] to be equal to [__b_value]."); \
 		} \
-	} while (FALSE)
+	} while(FALSE)
 ```
 
 Now our code correctly reports `Expected 80 to be equal to 60`.
@@ -860,7 +861,7 @@ Especially with complex macros, it might not be immediately obvious what's part 
 
 ```dm
 #define CALL_PROC_COMPLEX(source, proc_name) \
-	if (source.is_ready()) { \
+	if(source.is_ready()) { \
 		source.proc_name(); \
 	}
 ```
@@ -871,7 +872,7 @@ Consider instead:
 
 ```dm
 #define CALL_PROC_COMPLEX(source, proc_name) \
-	if (##source.is_ready()) { \
+	if(##source.is_ready()) { \
 		##source.##proc_name(); \
 	}
 ```
@@ -905,5 +906,3 @@ The following coding styles are not only not enforced at all, but are generally 
 
 - English/British spelling on var/proc names
   - Color/Colour - both are fine, but keep in mind that BYOND uses `color` as a base variable
-- Spaces after control statements
-  - `if()` and `if ()` - nobody cares!

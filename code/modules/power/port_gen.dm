@@ -217,7 +217,7 @@
 		cooling in order to get more power out.
 	*/
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/environment = location.get_readonly_air()
+	var/datum/gas_mixture/environment = location.get_air()
 	if(environment)
 		var/ratio = min(environment.return_pressure()/ONE_ATMOSPHERE, 1)
 		var/ambient = environment.temperature() - T20C
@@ -247,7 +247,7 @@
 /obj/machinery/power/port_gen/pacman/handleInactive()
 	var/cooling_temperature = 20
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/environment = location.get_readonly_air()
+	var/datum/gas_mixture/environment = location.get_air()
 	if(environment)
 		var/ratio = min(environment.return_pressure()/ONE_ATMOSPHERE, 1)
 		var/ambient = environment.temperature() - T20C
@@ -280,14 +280,16 @@
 	sheet_left = 0
 	..()
 
-/obj/machinery/power/port_gen/pacman/emag_act(mob/user)
+/obj/machinery/power/port_gen/pacman/emag_act(mob/user, obj/item/card/emag/emag_card)
+	. = ..()
 	if(active && prob(25))
 		explode() //if they're foolish enough to emag while it's running
+		return TRUE
 
-	if(!emagged)
-		add_attack_logs(user, src, "emagged")
-		emagged = 1
-		return 1
+	if(obj_flags & EMAGGED)
+		return FALSE
+	obj_flags |= EMAGGED
+	return TRUE
 
 /obj/machinery/power/port_gen/pacman/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)

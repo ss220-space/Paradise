@@ -162,7 +162,7 @@
 	if(target_turf.density)
 		return
 
-	if(target_turf.get_readonly_air().temperature() > T0C + 1)
+	if(target_turf.get_air().temperature() > T0C + 1)
 		return
 
 	if(locate(/obj/effect/snowcloud, target_turf)) //Ice to see you

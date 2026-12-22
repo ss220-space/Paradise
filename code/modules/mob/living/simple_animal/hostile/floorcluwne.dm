@@ -11,6 +11,8 @@
 	icon_state = "cursedclown"
 	icon_living = "cursedclown"
 	icon_gib = "clown_gib"
+	maxbodytemp = 1500
+	minbodytemp = 0
 	maxHealth = 200
 	health = 200
 	speed = -1
@@ -25,7 +27,7 @@
 	environment_smash = FALSE
 	pixel_y = 8
 	pressure_resistance = 200
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	var/mob/living/carbon/human/current_victim
 	var/manifested = FALSE
 	var/switch_stage = 60
@@ -52,13 +54,6 @@
 			admincluwne = TRUE
 			return
 		Acquire_Victim()
-
-/mob/living/simple_animal/hostile/floor_cluwne/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-		maxbodytemp = 1500, \
-	)
 
 /mob/living/simple_animal/hostile/floor_cluwne/Destroy()
 	return ..()

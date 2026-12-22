@@ -22,22 +22,23 @@
 # +SOUND (or +SOUNDS) = allows you to upload and play sounds
 # +SPAWN (or +CREATE) = mob transformations, spawning of most atoms including mobs (high-risk atoms, e.g.
 # +PROCCALL = allows you to call procs
-# +MODERATOR = the ability to view notes and bans, and regulate the game.
+# +MODERATOR (or +MOD) = the ability to view notes and bans, and regulate the game.
 # +MENTOR = Access only to the Question's Ahelp and has little way of metagaming the game.
 # +VIEWRUNTIMES = Allows a player to view the runtimes of the server, but not use other debug verbs
+# +SKINS = allows you to grant cyborg skins to players from the borg panel
 # +EVERYTHING (or +HOST or +ALL) = Simply gives you everything without having to type every flag
 
 # Admin Ranks
 Ментор                           +MENTOR
 Модератор                        +MODERATOR +MENTOR
 Триал Админ                      +ADMIN +BAN +MODERATOR +MENTOR
-Админ                            +BUILDMODE +ADMIN +BAN +EVENT +SERVER +DEBUG +POSSESS +STEALTH +REJUVINATE +VAREDIT +SPAWN +PROCCALL +MODERATOR +MENTOR +VIEWRUNTIMES
-Старший Админ                    +EVERYTHING
+Админ                            +BUILDMODE +ADMIN +BAN +EVENT +SERVER +DEBUG +POSSESS +STEALTH +REJUVINATE +VAREDIT +SPAWN +MODERATOR +MENTOR +PROCCALL +VIEWRUNTIMES
+Старший Админ                    +BUILDMODE +ADMIN +BAN +EVENT +SERVER +DEBUG +POSSESS +PERMISSIONS +STEALTH +REJUVINATE +VAREDIT +SPAWN +MODERATOR +MENTOR +PROCCALL +VIEWRUNTIMES
 Главный Администратор Проекта    +EVERYTHING
 
 Хост                             +EVERYTHING
 
 # Coder Ranks
 Разработчик                      +VIEWRUNTIMES
-Контрибьютор                     +REJUVINATE +VAREDIT +DEBUG +SPAWN + PROCCALL +VIEWRUNTIMES
-Ведущий Разработчик              +BUILDMODE +ADMIN +BAN +EVENT +SERVER +DEBUG +POSSESS +STEALTH +REJUVINATE +VAREDIT +SOUND +SPAWN +PROCCALL +MODERATOR +MENTOR +VIEWRUNTIMES
+Контрибьютор                     +DEBUG +REJUVINATE +VAREDIT +SPAWN +PROCCALL +VIEWRUNTIMES
+Ведущий Разработчик              +EVERYTHING

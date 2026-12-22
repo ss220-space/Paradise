@@ -123,8 +123,11 @@ GLOBAL_LIST_INIT(snow_recipes, list(
 
 /obj/item/stack/sheet/mineral/Initialize(mapload, new_amount, merge = TRUE)
 	. = ..()
-	pixel_x = base_pixel_x + rand(0, 4) - 4
-	pixel_y = base_pixel_y + rand(0, 4) - 4
+	scatter_atom()
+
+/obj/item/stack/sheet/mineral/scatter_atom(offset_x, offset_y)
+	pixel_x = base_pixel_x + rand(-4, 0) + offset_x
+	pixel_y = base_pixel_y + rand(-4, 0) + offset_y
 
 /obj/item/stack/sheet/mineral/sandstone
 	name = "sandstone brick"
@@ -261,7 +264,7 @@ GLOBAL_LIST_INIT(sandbag_recipes, list ( \
 
 /obj/item/stack/sheet/mineral/plasma/fire_act(exposed_temperature, exposed_volume)
 	..()
-	atmos_spawn_air(LINDA_SPAWN_HEAT|LINDA_SPAWN_TOXINS, amount * 10)
+	atmos_spawn_air(ATMOS_GAS_SPAWN(GAS_PLASMA, amount * 10, PLASMA_HEAT_TEMP))
 	qdel(src)
 
 /obj/item/stack/sheet/mineral/gold

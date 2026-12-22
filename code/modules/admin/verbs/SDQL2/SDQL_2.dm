@@ -195,7 +195,7 @@
 		CRASH("SDQL2 fatal error");};
 
 ADMIN_VERB(sdql2_query, R_PROCCALL, "SDQL2 Query", "Run a SDQL2 query.", ADMIN_CATEGORY_DEBUG)
-	var/prompt = tgui_alert(user, "Run SDQL2 Query?", "SDQL2", list("Yes", "Cancel"))
+	var/prompt = alert(user, "Run SDQL2 Query?", "SDQL2", "Yes", "Cancel")
 	if(prompt != "Yes")
 		return
 
@@ -331,6 +331,8 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 	var/list/obj_count_all
 	var/list/obj_count_eligible
 	var/obj_count_finished
+	/// How many matches the last DELETE left alone because their `can_vv_delete()` refused.
+	var/obj_count_skipped = 0
 
 	//Statclick
 	var/obj/effect/statclick/SDQL2_delete/delete_click
@@ -341,7 +343,7 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 		qdel(src)
 		return
 	LAZYADD(GLOB.sdql2_queries, src)
-	superuser = SU
+	superuser = FALSE
 	allow_admin_interact = admin_interact
 	query_tree = tree
 	options = _options
@@ -502,6 +504,7 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 	obj_count_all = 0
 	obj_count_eligible = 0
 	obj_count_finished = 0
+	obj_count_skipped = 0
 	start_time = REALTIMEOFDAY
 
 	state = SDQL2_STATE_PRESEARCH
@@ -520,6 +523,8 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 	state = SDQL2_STATE_IDLE
 	finished = TRUE
 	. = TRUE
+	if(obj_count_skipped)
+		log_admin("SDQL query #[id] skipped [obj_count_skipped] objects that reject deletion.")
 	if(show_next_to_key)
 		var/client/C = GLOB.directory[show_next_to_key]
 		if(C)
@@ -527,6 +532,7 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 			to_chat(showmob, "<span class='admin'>SDQL query results: [get_query_text()]<br>\
 			SDQL query completed: [islist(obj_count_all)? length(obj_count_all) : obj_count_all] objects selected by path, and \
 			[where_switched? "[islist(obj_count_eligible)? length(obj_count_eligible) : obj_count_eligible] objects executed on after WHERE keyword selection." : ""]<br>\
+			[obj_count_skipped? "[obj_count_skipped] objects rejected deletion and were skipped.<br>" : ""]\
 			SDQL query took [DisplayTimeText(end_time - start_time)] to complete.</span>")
 			if(length(select_text))
 				var/text = islist(select_text)? select_text.Join() : select_text
@@ -690,8 +696,11 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 
 		if("delete")
 			for(var/datum/d in found)
-				qdel(d)
-				obj_count_finished++
+				if(!superuser && !d.can_vv_delete())
+					obj_count_skipped++
+				else
+					qdel(d)
+					obj_count_finished++
 				SDQL2_TICK_CHECK
 				SDQL2_HALT_CHECK
 
@@ -725,7 +734,7 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 /datum/sdql2_query/proc/SDQL_print(object, list/text_list, print_nulls = TRUE)
 	if(isdatum(object))
 		var/datum/O = object
-		text_list += "<a href='byond://?_src_=vars;Vars=[O.UID()]'>\ref[O]</a> : [object]"
+		text_list += "<a href='byond://?_src_=vars;[HrefToken(forceGlobal = TRUE)];Vars=[O.UID()]'>\ref[O]</a> : [object]"
 		if(istype(object, /atom))
 			var/atom/A = object
 			var/turf/T = A.loc
@@ -1022,6 +1031,10 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 
 	if(object == world && (!long || expression[start + 1] == ".") && !(expression[start] in exclude) && copytext(expression[start], 1, 3) != "SS") //3 == length("SS") + 1
 		to_chat(usr, span_danger("World variables are not allowed to be accessed. Use global."), confidential = TRUE)
+		return null
+
+	else if(expression[start] == "world" && long && expression[start + 1] == ":")
+		to_chat(usr, span_danger("World proc calls via ':' are not allowed. Use global instead."), confidential = TRUE)
 		return null
 
 	else if(expression [start] == "{" && long)

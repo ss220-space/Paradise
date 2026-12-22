@@ -300,7 +300,7 @@
 	school = SCHOOL_SANGUINE
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
 	cooldown_time = 30 SECONDS
-	aoe_radius = /datum/aoe_targeting/vamp_thralls
+	targeting_type = /datum/aoe_targeting/vamp_thralls
 	var/required_blood = 25
 
 /datum/action/cooldown/spell/aoe/rally_thralls/create_new_handler()

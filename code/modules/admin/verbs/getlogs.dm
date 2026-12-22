@@ -15,7 +15,10 @@ ADMIN_VERB(get_current_logs, R_ADMIN|R_DEBUG, "Get Current Logs", "View or retri
 
 	message_admins(span_adminnotice("[key_name_admin(src)] accessed file: [path]"))
 	log_admin("[key_name(src)] accessed file: [path]")
-	switch(tgui_alert(usr, "View (in game), Open (in your system's text editor), or Download?", path, list("View", "Open", "Download")))
+	var/action = "View"
+	if(!CONFIG_GET(flag/forbid_log_download))
+		action = tgui_alert(usr, "View (in game), Open (in your system's text editor), or Download?", path, list("View", "Open", "Download"))
+	switch(action)
 		if("View")
 			var/datum/browser/popup = new(src, "viewfile.[path]", "Server Logs")
 			popup.set_content("<pre style='word-wrap: break-word;'>[html_encode(WRAP_FILE2TEXT(WRAP_FILE(path)))]</pre>")

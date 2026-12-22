@@ -17,7 +17,7 @@
 	///the turf that our light is applied to
 	var/turf/affected_turf
 
-/atom/movable/lighting_object/Initialize(mapload, turf/affected_turf)
+/atom/movable/lighting_object/Initialize(mapload, turf/affected_turf, defer_starlight = FALSE)
 	if(!isnull(loc))
 		if(isturf(loc))
 			affected_turf = loc
@@ -53,8 +53,10 @@
 
 	// This path is really hot. this is faster
 	// Really this should be a global var or something, but lets not think about that yes?
-	for(var/turf/space/space_tile in RANGE_TURFS(1, affected_turf))
-		space_tile.enable_starlight()
+	// A ChangeTurf with CHANGETURF_DEFER_STARLIGHT leaves it to its caller
+	if(!defer_starlight)
+		for(var/turf/space/space_tile in RANGE_TURFS(1, affected_turf))
+			space_tile.enable_starlight()
 
 	needs_update = TRUE
 	SSlighting.objects_queue += src

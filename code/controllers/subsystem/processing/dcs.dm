@@ -20,7 +20,9 @@ PROCESSING_SUBSYSTEM_DEF(dcs)
 	. = elements_by_type[element_id]
 	if(. || !init_element)
 		return .
-	. = elements_by_type[element_id] = new eletype
+	var/datum/element/element = new eletype
+	element.datum_flags |= DF_SHARED_INSTANCE
+	. = elements_by_type[element_id] = element
 
 /**
  * Generates an id for bespoke elements when given the argument list.
@@ -32,7 +34,7 @@ PROCESSING_SUBSYSTEM_DEF(dcs)
 	var/datum/element/eletype = arguments[1]
 	var/list/fullid = list(eletype)
 	var/list/named_arguments
-	for(var/i in initial(eletype.argument_hash_start_idx) to length(arguments))
+	for(var/i in initial(eletype.argument_hash_start_idx) to (initial(eletype.argument_hash_end_idx) || length(arguments)))
 		var/key = arguments[i]
 
 		if(istext(key))

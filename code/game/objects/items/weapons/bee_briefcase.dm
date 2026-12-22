@@ -54,8 +54,10 @@
 		to_chat(user, span_notice("You inject [src] with [syringe]."))
 		for(var/datum/reagent/reagent as anything in syringe.reagents.reagent_list)
 			if(reagent.type == /datum/reagent/blood)
-				if(!(LAZYIN(blood_list, reagent.data["donor"])))
-					LAZYADD(blood_list, reagent.data["donor"])
+				var/datum/weakref/donor_ref = reagent.data["donor"]
+				var/mob/living/donor = istype(donor_ref) ? donor_ref.resolve() : null
+				if(donor && !(LAZYIN(blood_list, donor)))
+					LAZYADD(blood_list, donor)
 				continue
 			if(reagent.type == /datum/reagent/medicine/strange_reagent)		//RELOAD THE BEES (1 bee per 1 unit, max 15 bees)
 				if(bees_left < 15)

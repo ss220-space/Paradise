@@ -98,18 +98,19 @@ MAPPING_DIRECTIONAL_HELPERS_CUSTOM(/obj/structure/toilet/bluespace, SHIFTING_TOI
 		layer = initial(layer)
 
 /obj/structure/toilet/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing))
-		return
+		return FALSE
 	var/mob/living/victim = grabbed_thing
 	if(victim.loc != get_turf(src))
 		to_chat(grabber, span_warning("[victim] долж[GEND_EN_NA_NO_NY(victim)] быть на [declent_ru(PREPOSITIONAL)]!"))
-		return
+		return FALSE
 	add_fingerprint(grabber)
 	if(open && !swirlie)
 		do_swirlie(grabber, victim)
-		return
+		return TRUE
 	do_smash_into_toilet(grabber, victim)
+	return TRUE
 
 /obj/structure/toilet/proc/do_swirlie(mob/living/grabber, mob/living/victim)
 	swirlie = victim
@@ -354,13 +355,13 @@ MAPPING_DIRECTIONAL_HELPERS_CUSTOM(/obj/structure/toilet/captain_toilet, SHIFTIN
 	anchored = TRUE
 
 /obj/structure/urinal/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing))
-		return .
+		return FALSE
 	var/mob/living/victim = grabbed_thing
 	if(victim.loc != get_turf(src))
 		to_chat(grabber, span_warning("[victim] needs to be on [src]!"))
-		return .
+		return FALSE
 	add_fingerprint(grabber)
 	playsound(loc, 'sound/effects/bang.ogg', 25, TRUE)
 	victim.visible_message(
@@ -368,6 +369,7 @@ MAPPING_DIRECTIONAL_HELPERS_CUSTOM(/obj/structure/toilet/captain_toilet, SHIFTIN
 		span_userdanger("[grabber] slams you into [src]!"),
 	)
 	victim.adjustBruteLoss(8)
+	return TRUE
 
 /obj/structure/urinal/wrench_act(mob/user, obj/item/I)
 	. = TRUE

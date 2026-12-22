@@ -1,5 +1,5 @@
 #define DEFAULT_TITLE_SCREEN_HTML_PATH 'html/title_screen.html'
-#define TITLE_SCREENS_LOCATION "config/title_screens/images/"
+#define TITLE_SCREENS_LOCATION "[global.config.directory]/title_screens/images/"
 
 SUBSYSTEM_DEF(title)
 	name = "Title Screen"
@@ -253,6 +253,8 @@ SUBSYSTEM_DEF(title)
 		return
 
 	winset(viewer, "title_browser", "is-disabled=false;is-visible=true")
+	viewer.title_screen_shown = TRUE
+	viewer.update_skin_visibility()
 
 	var/datum/asset/lobby_asset = get_asset_datum(/datum/asset/simple/lobby)
 	var/datum/asset/fontawesome = get_asset_datum(/datum/asset/simple/namespaced/fontawesome)
@@ -271,6 +273,8 @@ SUBSYSTEM_DEF(title)
 
 	if(viewer.mob)
 		winset(viewer, "title_browser", "is-disabled=true;is-visible=false")
+	viewer.title_screen_shown = FALSE
+	viewer.update_skin_visibility()
 
 /**
  * Get the HTML of title screen.
@@ -360,8 +364,8 @@ SUBSYSTEM_DEF(title)
 	if(check_rights(R_EVENT, FALSE, player))
 		html += {"
 			<hr>
-			<a class="menu_button admin" href='byond://?src=[player.UID()];change_picture=1'>Изменить изображение</a>
-			<a class="menu_button admin" href='byond://?src=[player.UID()];leave_notice=1'>Оставить уведомление</a>
+			<a class="menu_button admin" href='byond://?src=[player.UID()];[HrefToken()];change_picture=1'>Изменить изображение</a>
+			<a class="menu_button admin" href='byond://?src=[player.UID()];[HrefToken()];leave_notice=1'>Оставить уведомление</a>
 		"}
 
 	html += {"</div>"}

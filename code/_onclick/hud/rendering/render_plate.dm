@@ -580,6 +580,8 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 	var/client/lad = home?.our_hud?.mymob?.canon_client
 	if(lad)
 		lad.screen -= existing_relay
+	// Clients that showed the relay listen for its deletion, and their signal lists keep it alive until it is deleted.
+	qdel(existing_relay)
 
 /// Gets the relay atom we're using to connect to the target plane, if one exists
 /atom/movable/screen/plane_master/proc/get_relay_to(target_plane)

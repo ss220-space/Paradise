@@ -125,7 +125,7 @@
 /obj/item/mmi/robotic_brain/dropbrain(turf/dropspot)
 	CRASH("[src] at [loc] attempted to drop brain without a contained brain.")
 
-/obj/item/mmi/robotic_brain/transfer_identity(mob/living/carbon/H)
+/obj/item/mmi/robotic_brain/transfer_identity(mob/living/carbon/H, transfer_mind = TRUE)
 	brainmob.dna = H.dna.Clone()
 	// I'm not sure we can remove species override. There might be some loophole
 	// that would allow posibrains to be cloned without this.
@@ -136,7 +136,7 @@
 	brainmob.set_stat(CONSCIOUS)
 	if(brainmob.mind)
 		brainmob.mind.assigned_role = "Positronic Brain"
-	if(H.mind)
+	if(transfer_mind && H.mind)
 		H.mind.transfer_to(brainmob)
 	to_chat(brainmob, span_notice("You feel slightly disoriented. That's normal when you're just a [ejected_flavor_text]."))
 	update_appearance(UPDATE_ICON_STATE|UPDATE_NAME)
@@ -253,8 +253,7 @@
 	brainmob.forceMove(src)
 	brainmob.set_stat(CONSCIOUS)
 	brainmob.SetSilence(0)
-	brainmob.dna = new(brainmob)
-	brainmob.dna.species = new /datum/species/machine() // Else it will default to human. And we don't want to clone IRC humans now do we?
+	brainmob.dna = new /datum/dna(/datum/species/machine) // Else it will default to human. And we don't want to clone IRC humans now do we?
 	brainmob.dna.ResetSE()
 	brainmob.dna.ResetUI()
 	brainmob.remove_from_dead_mob_list()

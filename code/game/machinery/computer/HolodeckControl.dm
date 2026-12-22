@@ -41,7 +41,7 @@
 
 	dat += "Please ensure that only holographic weapons are used in the holodeck if a combat simulation has been loaded.<br>"
 
-	if(emagged)
+	if(obj_flags & EMAGGED)
 /*			dat += "<a href='byond://?src=[UID()];burntest=1'>(<span style='color: red;' color=red>Begin Atmospheric Burn Simulation</span>)</a><br>"
 		dat += "Ensure the holodeck is empty before testing.<br>"
 		dat += "<br>"*/
@@ -139,15 +139,16 @@
 			loadProgram(target)
 */
 	else if(href_list["wildlifecarp"])
-		if(!emagged)	return
+		if(!(obj_flags & EMAGGED))
+			return
 		target = locate(/area/holodeck/source_wildlife)
 		if(target)
 			loadProgram(target)
 
 	else if(href_list["AIoverride"])
 		if(!issilicon(usr))	return
-		emagged = !emagged
-		if(emagged)
+		obj_flags ^= EMAGGED
+		if(obj_flags & EMAGGED)
 			message_admins("[key_name_admin(usr)] overrode the holodeck's safeties")
 			add_game_logs("overrode the holodeck's safeties", usr)
 		else
@@ -161,15 +162,17 @@
 /obj/machinery/computer/HolodeckControl/attackby(obj/item/I, mob/user, params)
 	return ATTACK_CHAIN_BLOCKED
 
-/obj/machinery/computer/HolodeckControl/emag_act(mob/user)
-	if(!emagged)
-		add_attack_logs(user, src, "emagged")
-		playsound(src.loc, 'sound/effects/sparks4.ogg', 75, TRUE)
-		emagged = 1
-		if(user)
-			to_chat(user, span_notice("You vastly increase projector power and override the safety and security protocols."))
-			to_chat(user, "Warning.  Automatic shutoff and derezing protocols have been corrupted.  Please call Nanotrasen maintenance and do not use the simulator.")
-		src.updateUsrDialog()
+/obj/machinery/computer/HolodeckControl/emag_act(mob/user, obj/item/card/emag/emag_card)
+	. = ..()
+	if(obj_flags & EMAGGED)
+		return FALSE
+	obj_flags |= EMAGGED
+	playsound(get_turf(src), SFX_SPARKS, 75, TRUE)
+	updateUsrDialog()
+	if(user)
+		to_chat(user, span_warning("Вы многократно увеличиваете мощность проекторов с помощью секвенсора и перезаписываете протоколы безопасности."))
+		to_chat(user, span_danger("Внимание. Протоколы автоматического отключения и дематериализации повреждены. Пожалуйста, свяжитесь с инженерным отделом \"Нанотрейзен\" и воздержитесь от использования симулятора."))
+	return TRUE
 
 /obj/machinery/computer/HolodeckControl/Initialize(mapload)
 	. = ..()
@@ -279,7 +282,7 @@
 
 	holographic_items = A.copy_contents_to(linkedholodeck, TRUE)
 
-	if(emagged)
+	if(obj_flags & EMAGGED)
 		for(var/obj/item/holo/H in linkedholodeck)
 			H.damtype = BRUTE
 
@@ -340,10 +343,7 @@
 /turf/simulated/floor/holofloor/burn_mix_floor
 	name = "Burn-Mix Floor"
 	icon_state = "engine"
-	nitrogen = 0
-	oxygen = 2500
-	temperature = 370
-	toxins = 5000
+	initial_gas_mix = BURNMIX_ATMOS
 
 /obj/structure/table/holotable/has_prints()
 	return FALSE
@@ -492,20 +492,21 @@
 	damage_deflection = 7	// You can't just break it with da foking glass ashtray.
 
 /obj/structure/holohoop/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 
 	if(!isliving(grabbed_thing))
-		return
+		return FALSE
 
 	if(grabber.grab_state < GRAB_NECK)
 		to_chat(grabber, span_warning("You need a better grip to do that!"))
-		return
+		return FALSE
 
 	var/mob/living/target = grabbed_thing
 
 	visible_message(span_warning("[grabber] dunks [target] into [src]!"))
 	target.forceMove(get_turf(src))
 	target.Weaken(10 SECONDS)
+	return TRUE
 
 /obj/structure/holohoop/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)	// Players may use (DISARM|GRAB) intent for pushing each other.

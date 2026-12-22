@@ -95,12 +95,23 @@ export const TguiSay = () => {
   };
 
   function handleButtonClick(event: React.MouseEvent<HTMLButtonElement>): void {
+    const offsetReady = setupDrag();
     isDragging.current = true;
+    // A release off the button never reaches handleButtonRelease; cancel the pending drag start anyway.
+    document.addEventListener(
+      'mouseup',
+      () => {
+        isDragging.current = false;
+      },
+      { once: true },
+    );
     setTimeout(() => {
       // So the button doesn't jump around accidentally
-      if (isDragging.current) {
-        dragStartHandler(event.nativeEvent);
-      }
+      offsetReady.then(() => {
+        if (isDragging.current) {
+          dragStartHandler(event.nativeEvent);
+        }
+      });
     }, 50);
   }
 
@@ -131,7 +142,9 @@ export const TguiSay = () => {
     const iterator = channelIterator.current;
     const prefix = currentPrefix.current ?? null;
     const channel = iterator.current();
-    if (value?.length && value.length < maxLength) {
+    const entry = iterator.isSay() ? (prefix || '') + value : value;
+    // The server rejects an entry over maxLength characters, the prefix included.
+    if (value?.length && entry.length <= maxLength) {
       chatHistory.current.add({
         prefix: prefix,
         channel: channel,
@@ -139,7 +152,7 @@ export const TguiSay = () => {
       });
       Byond.sendMessage('entry', {
         channel: channel,
-        entry: iterator.isSay() ? (prefix || '') + value : value,
+        entry: entry,
       });
     }
     handleClose();
@@ -198,7 +211,7 @@ export const TguiSay = () => {
 
     // Handles switching prefixes
     if (newPrefix && newPrefix !== currentPrefix.current) {
-      newValue = newValue.slice(3);
+      newValue = newValue.slice(newPrefix.length);
       UpdatePrefix(newPrefix);
     }
     // Handles typing indicators
@@ -283,6 +296,7 @@ export const TguiSay = () => {
     setButtonContent(channelIterator.current.current());
 
     windowOpen(channelIterator.current.current(), scale.current);
+    setupDrag();
 
     innerRef.current?.focus();
   };
@@ -320,9 +334,6 @@ export const TguiSay = () => {
     (lightMode && 'lightMode') ||
     (currentPrefix.current && RADIO_PREFIXES[currentPrefix.current]) ||
     channelIterator.current.current();
-  useEffect(() => {
-    setupDrag();
-  });
   return (
     <>
       <div
@@ -355,7 +366,7 @@ export const TguiSay = () => {
             `textarea-${theme}`,
             value.length > LineLength.Large && 'textarea-large',
           ])}
-          maxLength={maxLength}
+          maxLength={maxLength - (currentPrefix.current?.length ?? 0)}
           onInput={handleInput}
           onKeyDown={handleKeyDown}
           ref={innerRef}

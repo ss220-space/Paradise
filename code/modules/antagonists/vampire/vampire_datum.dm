@@ -263,7 +263,7 @@
 	if(!iscarbon(vampire))
 		target.LAssailant = null
 	else
-		target.LAssailant = vampire
+		target.LAssailant = WEAKREF(vampire)
 
 	var/is_target_grabbed = FALSE
 	if(target.pulledby == vampire && vampire.grab_state > GRAB_PASSIVE)
@@ -780,10 +780,9 @@
 	user.faction -= ROLE_VAMPIRE
 	return user
 
-/datum/antagonist/mindslave/thrall/detach_from_owner()
-	var/datum/antagonist/vampire/datum = master?.has_antag_datum(/datum/antagonist/vampire)
-	if(datum)
-		datum.thralls -= WEAKREF(src)
+/datum/antagonist/mindslave/thrall/Destroy(force)
+	var/datum/antagonist/vampire/vampire = istype(master) ? master.has_antag_datum(/datum/antagonist/vampire) : null
+	vampire?.thralls -= weak_reference
 	return ..()
 
 #undef FORMAT_BLOODUSABLE_TEXT

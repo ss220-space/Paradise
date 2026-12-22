@@ -707,8 +707,7 @@ Difficulty: Medium
 	return
 
 /mob/living/simple_animal/hostile/megafauna/dragon/space_dragon/Initialize(mapload)
-	var/datum/action/cooldown/spell/aoe/repulse/spacedragon/spell = new
-	spell.Grant(src)
+	AddSpell(new /datum/action/cooldown/spell/aoe/repulse/spacedragon)
 	. = ..()
 
 /mob/living/simple_animal/hostile/megafauna/dragon/space_dragon/proc/fire_stream(atom/at = target)

@@ -344,22 +344,18 @@ GLOBAL_LIST_INIT(dye_registry, list(
 		return .
 	wires.Interact(user)
 
-/obj/machinery/washing_machine/emag_act(mob/user)
-	if(emagged)
-		return
-	emagged = TRUE
+/obj/machinery/washing_machine/emag_act(mob/user, obj/item/card/emag/emag_card)
+	. = ..()
+	if(obj_flags & EMAGGED)
+		if(wires.is_cut(WIRE_WASHER_HACK))
+			wires.cut(WIRE_WASHER_HACK)
+		obj_flags &= ~EMAGGED
+		return FALSE
+	obj_flags |= EMAGGED
 	if(!wires.is_cut(WIRE_WASHER_HACK))
 		wires.cut(WIRE_WASHER_HACK)
 	do_sparks(3, FALSE, src)
-	add_attack_logs(user, src, "emagged")
-	. = ..()
-
-/obj/machinery/washing_machine/unemag()
-	if(!emagged)
-		return
-	emagged = FALSE
-	if(wires.is_cut(WIRE_WASHER_HACK))
-		wires.cut(WIRE_WASHER_HACK)
+	return TRUE
 
 /obj/machinery/washing_machine/attack_hand(mob/living/user)
 	. = ..()
@@ -413,14 +409,15 @@ GLOBAL_LIST_INIT(dye_registry, list(
 	return ATTACK_CHAIN_BLOCKED_ALL
 
 /obj/machinery/washing_machine/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !(state & STATE_OPENED) || !(state & STATE_HACKED) || !isanimal(grabbed_thing))
-		return .
+		return FALSE
 	var/contents_len = length(contents)
 	add_fingerprint(grabber)
 	grabbed_thing.forceMove(src)
 	if(!contents_len)
 		toggle_state(STATE_FULL)
+	return TRUE
 
 /// All generic checks with feedback for the user
 /obj/machinery/washing_machine/proc/generic_check(mob/living/user, states_to_ignore)
