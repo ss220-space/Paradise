@@ -313,6 +313,10 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 /datum/preferences/proc/get_max_gear_slots()
 	return max_gear_slots + get_survival_loadout_points(get_player_survival_series())
 
+/// Checks if the loadout budget must be enforced
+/datum/preferences/proc/can_enforce_loadout_budget()
+	return is_survival_series_loaded(parent?.persistent_client)
+
 /datum/preferences/New(client/C)
 	parent = C
 	b_type = pick(4;"O-", 36;"O+", 3;"A-", 28;"A+", 1;"B-", 20;"B+", 1;"AB-", 5;"AB+")
@@ -1315,6 +1319,13 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 	SetChoices(user)
 	return 1
 
+/// Returns the loadout point cost of [gear], charging zero when a non-overlapping subtype was already paid for in [type_blacklist].
+/// Does not add the gear path to [type_blacklist]; callers add it after accepting the gear.
+/datum/preferences/proc/get_loadout_gear_cost(datum/gear/gear, list/type_blacklist)
+	if(!gear.subtype_cost_overlap && (gear.path in type_blacklist))
+		return 0
+	return gear.cost
+
 /**
  * Rebuilds the `loadout_gear` list of the [active_character], and returns the total end cost.
  *
@@ -1340,14 +1351,11 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 		var/datum/gear/gear = GLOB.gear_datums[item]
 		if(!gear)
 			continue
-		var/added_cost = gear.cost
-		if(!gear.subtype_cost_overlap) // If listings of the same subtype shouldn't have their cost added.
-			if(gear.path in type_blacklist)
-				added_cost = 0
-			else
-				type_blacklist += gear.path
+		var/added_cost = get_loadout_gear_cost(gear, type_blacklist)
 		if((total_cost + added_cost) > get_max_gear_slots())
 			continue // If the final cost is too high, don't add the item.
+		if(!gear.subtype_cost_overlap)
+			type_blacklist += gear.path
 		var/item_cache = loadout_cache[item]
 		loadout_gear[item] = item_cache ? item_cache : list()
 		var/tgui_data = list()

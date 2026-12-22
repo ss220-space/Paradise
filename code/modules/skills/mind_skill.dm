@@ -217,9 +217,36 @@
 	if(!delta)
 		return
 	applied_survival_skill_points = new_skill_points
-	free_skill_points = max(free_skill_points + delta, 0)
-	if(actual_free_skill_points != ACTUAL_FREE_SKILL_POINTS_NOT_SET)
-		actual_free_skill_points = max(actual_free_skill_points + delta, 0)
+	if(delta > 0)
+		free_skill_points = max(free_skill_points + delta, 0)
+		if(actual_free_skill_points != ACTUAL_FREE_SKILL_POINTS_NOT_SET)
+			actual_free_skill_points = max(actual_free_skill_points + delta, 0)
+		return
+	var/remove = -delta
+	if(remove > 0 && free_skill_points > 0)
+		var/from_free = min(free_skill_points, remove)
+		free_skill_points -= from_free
+		remove -= from_free
+	if(remove > 0 && actual_free_skill_points != ACTUAL_FREE_SKILL_POINTS_NOT_SET && actual_free_skill_points > 0)
+		var/from_actual = min(actual_free_skill_points, remove)
+		actual_free_skill_points -= from_actual
+		remove -= from_actual
+
+	if(remove <= 0 || !length(selected_skills_levels))
+		return
+
+	for(var/skill_type in selected_skills_levels)
+		var/skill_level = selected_skills_levels[skill_type]
+		var/reduction = min(skill_level, remove)
+		if(reduction <= 0)
+			continue
+		selected_skills_levels[skill_type] = skill_level - reduction
+		remove -= reduction
+		if(remove <= 0)
+			break
+
+	if(current)
+		refresh_skills()
 
 /**
  * Returns the typepath of the highest-level skill on this mind.

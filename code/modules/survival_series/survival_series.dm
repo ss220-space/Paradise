@@ -45,6 +45,16 @@
 		return FALSE
 	return !!mind.special_role || LAZYLEN(mind.antag_datums) > 0
 
+/// Checks if the mind has at least one objective and all of them are completed
+/proc/survival_series_objectives_completed(datum/mind/mind)
+	var/list/objectives = mind.get_all_objectives()
+	if(!length(objectives))
+		return FALSE
+	for(var/datum/objective/objective as anything in objectives)
+		if(!objective.check_completion())
+			return FALSE
+	return TRUE
+
 /// Checks if the survival series must not be reset on death or cryo for the mind
 /proc/is_survival_series_protected(datum/mind/mind)
 	if(is_survival_series_antagonist(mind))
@@ -56,13 +66,14 @@
 	if(!mind || is_survival_series_protected(mind))
 		return
 	set_survival_series(get_persistent_client_for_mind(mind), 0)
+	mind.refresh_survival_skill_points()
 
-/// Called at the end of the round, increases the survival series of every living crew member once per ckey
+/// Called at the end of the round, increases the survival series of every eligible mind once per ckey
 /proc/process_survival_series_round_end()
 	var/list/counted_ckeys = list()
 	for(var/datum/mind/mind as anything in SSticker.minds)
 		var/mob/living/living = mind.current
-		if(!isliving(living) || QDELETED(living) || living.stat == DEAD)
+		if(!isliving(living) || QDELETED(living))
 			continue
 		if(!is_survival_series_eligible(mind, living))
 			continue
@@ -75,14 +86,16 @@
 		counted_ckeys[player_ckey] = TRUE
 		increase_survival_series(persistent_client, living)
 
-/// Checks if the living crew member deserves to extend the survival series at the end of the round
+/// Checks if the mind deserves to extend the survival series at the end of the round
 /proc/is_survival_series_eligible(datum/mind/mind, mob/living/living)
+	if(is_survival_series_antagonist(mind))
+		return survival_series_objectives_completed(mind)
+	if(living.stat == DEAD)
+		return FALSE
 	if(istype(living.loc, /obj/machinery/cryopod))
 		return FALSE
 	var/turf/location = get_turf(living)
 	if(!location || !(location.onCentcom() || location.onSyndieBase()))
-		return FALSE
-	if(is_survival_series_antagonist(mind))
 		return FALSE
 	return survival_series_station_goal_completed()
 
@@ -93,6 +106,15 @@
 			return TRUE
 	return FALSE
 
+/// Grants a survival series milestone achievement, including to a player without an active client
+/proc/give_survival_series_milestone(datum/persistent_client/persistent_client, award_type, mob/living/living)
+	if(!SSachievements.achievements_enabled)
+		return
+	if(living?.client)
+		persistent_client.give_award(award_type, living)
+		return
+	persistent_client.achievements?.set_award_value(award_type, TRUE)
+
 /// Increments the survival series, notifies the player and grants milestone medals
 /proc/increase_survival_series(datum/persistent_client/persistent_client, mob/living/living)
 	if(!is_survival_series_loaded(persistent_client))
@@ -100,12 +122,10 @@
 	var/series = get_survival_series(persistent_client) + 1
 	set_survival_series(persistent_client, series)
 	to_chat(living, span_notice("Серия выживаний: [series]."))
-	if(!living.client)
-		return
 	for(var/milestone in GLOB.survival_series_milestones)
 		if(series < milestone)
 			continue
-		persistent_client.give_award(GLOB.survival_series_milestones[milestone], living)
+		give_survival_series_milestone(persistent_client, GLOB.survival_series_milestones[milestone], living)
 
 /// Registers the survival series signals on the mob controlled by the mind
 /datum/mind/proc/register_survival_series_signals_for_user(mob/living/user)

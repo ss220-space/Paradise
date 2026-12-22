@@ -8,6 +8,10 @@
 /// Temporary Centcom area used by the survival series round-end test.
 /area/centcom/survival_series_test
 
+/// Objective whose completion is controlled directly by the test.
+/datum/objective/survival_series_test
+	needs_target = FALSE
+
 /// Lightweight persistent client for survival series tests that is not registered in the global lists.
 /datum/persistent_client/survival_series_test/New(ckey, client)
 	achievements = new /datum/achievement_data/survival_series_test("unit_test_survival_series")
@@ -15,6 +19,37 @@
 /datum/persistent_client/survival_series_test/Destroy(force)
 	QDEL_NULL(achievements)
 	return QDEL_HINT_QUEUE
+
+/// Preferences that skip client loading and use a controlled loadout budget.
+/datum/preferences/survival_series_test
+	var/budget = 0
+	var/enforce_budget = FALSE
+
+/datum/preferences/survival_series_test/New()
+	max_gear_slots = 0
+	loadout_gear = list()
+	choosen_gears = list()
+
+/datum/preferences/survival_series_test/get_max_gear_slots()
+	return budget
+
+/datum/preferences/survival_series_test/can_enforce_loadout_budget()
+	return enforce_budget
+
+/// Loadout gear used by the budget test to check subtype cost overlap accounting.
+/datum/gear/survival_series_test
+	abstract_type = /datum/gear/survival_series_test
+	cost = 2
+	subtype_cost_overlap = FALSE
+	path = /obj/item/pen
+	description = "test"
+	display_name = "test"
+
+/datum/gear/survival_series_test/first
+	index_name = "survival_series_test_first"
+
+/datum/gear/survival_series_test/second
+	index_name = "survival_series_test_second"
 
 /// Checks the skill and loadout points granted by the survival series at the level boundaries.
 /datum/unit_test/survival_series_points/Run()
@@ -121,6 +156,27 @@
 	var/series_after_gamma_reset = get_survival_series(persistent_client)
 	SSsecurity_level.gamma_or_delta_declared = original_gamma_or_delta
 
+	SSsecurity_level.gamma_or_delta_declared = FALSE
+	persistent_client.achievements.data[SURVIVAL_SERIES_AWARD] = 5
+	mind.free_skill_points = 1
+	mind.applied_survival_skill_points = 1
+	mind.actual_free_skill_points = ACTUAL_FREE_SKILL_POINTS_NOT_SET
+	reset_survival_series(mind)
+	var/series_after_bonus_reset = get_survival_series(persistent_client)
+	var/free_after_bonus_reset = mind.free_skill_points
+	var/applied_after_bonus_reset = mind.applied_survival_skill_points
+
+	persistent_client.achievements.data[SURVIVAL_SERIES_AWARD] = 5
+	mind.free_skill_points = 1
+	mind.applied_survival_skill_points = 1
+	mind.special_role = SPECIAL_ROLE_TRAITOR
+	reset_survival_series(mind)
+	var/protected_series_after_reset = get_survival_series(persistent_client)
+	var/protected_free_after_reset = mind.free_skill_points
+	var/protected_applied_after_reset = mind.applied_survival_skill_points
+	mind.special_role = null
+	SSsecurity_level.gamma_or_delta_declared = original_gamma_or_delta
+
 	persistent_client.achievements.data -= SURVIVAL_SERIES_AWARD
 	set_survival_series(persistent_client, 3)
 	var/series_without_data = persistent_client.achievements.data[SURVIVAL_SERIES_AWARD]
@@ -137,6 +193,12 @@
 	TEST_ASSERT_EQUAL(series_after_reset, 0, "An unprotected series must reset")
 	TEST_ASSERT_EQUAL(series_after_antag_reset, 7, "An antagonist's series must not reset")
 	TEST_ASSERT_EQUAL(series_after_gamma_reset, 7, "A series must not reset after gamma or delta")
+	TEST_ASSERT_EQUAL(series_after_bonus_reset, 0, "Resetting an unprotected series must zero it")
+	TEST_ASSERT_EQUAL(free_after_bonus_reset, 0, "Resetting the series must remove unspent survival skill points")
+	TEST_ASSERT_EQUAL(applied_after_bonus_reset, 0, "Resetting the series must clear applied survival skill points")
+	TEST_ASSERT_EQUAL(protected_series_after_reset, 5, "A protected mind must keep its series")
+	TEST_ASSERT_EQUAL(protected_free_after_reset, 1, "A protected mind must keep its survival skill points")
+	TEST_ASSERT_EQUAL(protected_applied_after_reset, 1, "A protected mind must keep its applied survival points")
 	TEST_ASSERT_NULL(series_without_data, "The series must stay pending until achievement data loads")
 	TEST_ASSERT_EQUAL(written_series, 3, "The pending series must be read back")
 
@@ -287,9 +349,12 @@
 	test_mode.station_goals += goal
 
 	var/list/datum/mind/saved_minds = SSticker.minds.Copy()
+	var/original_achievements_enabled = SSachievements.achievements_enabled
+	SSachievements.achievements_enabled = TRUE
 
 	var/datum/persistent_client/survival_series_test/duplicate_client = new
-	duplicate_client.achievements.data[SURVIVAL_SERIES_AWARD] = 0
+	duplicate_client.achievements.data[SURVIVAL_SERIES_AWARD] = 4
+	duplicate_client.achievements.data[/datum/award/achievement/survival/survivor] = FALSE
 	var/mob/living/carbon/human/duplicate_one = allocate(/mob/living/carbon/human, centcom_turf)
 	duplicate_one.persistent_client = duplicate_client
 	duplicate_client.mob = duplicate_one
@@ -318,15 +383,48 @@
 	var/datum/mind/normal_mind = new /datum/mind("unit_test_survival_series_normal")
 	normal_mind.current = normal_owner
 
-	SSticker.minds += list(duplicate_one_mind, duplicate_two_mind, antag_mind, normal_mind)
+	var/datum/persistent_client/survival_series_test/rev_client = new
+	rev_client.achievements.data[SURVIVAL_SERIES_AWARD] = 0
+	var/mob/living/carbon/human/rev_owner = allocate(/mob/living/carbon/human, centcom_turf)
+	rev_owner.persistent_client = rev_client
+	rev_client.mob = rev_owner
+	var/datum/mind/rev_mind = new /datum/mind("unit_test_survival_series_rev")
+	rev_mind.current = rev_owner
+	rev_mind.special_role = SPECIAL_ROLE_REV
+
+	var/datum/persistent_client/survival_series_test/winner_client = new
+	winner_client.achievements.data[SURVIVAL_SERIES_AWARD] = 0
+	var/mob/living/carbon/human/winner_owner = allocate(/mob/living/carbon/human, normal_turf)
+	winner_owner.persistent_client = winner_client
+	winner_client.mob = winner_owner
+	var/datum/mind/winner_mind = new /datum/mind("unit_test_survival_series_winner")
+	winner_mind.current = winner_owner
+	winner_mind.special_role = SPECIAL_ROLE_TRAITOR
+	var/datum/objective/survival_series_test/winner_objective = new
+	winner_objective.owner = winner_mind
+	winner_objective.completed = TRUE
+	winner_mind.objectives += winner_objective
+	winner_owner.stat = DEAD
+
+	SSticker.minds += list(duplicate_one_mind, duplicate_two_mind, antag_mind, normal_mind, rev_mind, winner_mind)
 	zlevel.flags |= ADMIN_LEVEL
 	centcom_turf.change_area(original_area, test_area)
 
 	process_survival_series_round_end()
 
 	var/duplicate_series = duplicate_client.achievements.data[SURVIVAL_SERIES_AWARD]
+	var/survivor_unlocked = duplicate_client.achievements.data[/datum/award/achievement/survival/survivor]
 	var/antag_series = antag_client.achievements.data[SURVIVAL_SERIES_AWARD]
 	var/normal_series = normal_client.achievements.data[SURVIVAL_SERIES_AWARD]
+	var/rev_series = rev_client.achievements.data[SURVIVAL_SERIES_AWARD]
+	var/winner_series = winner_client.achievements.data[SURVIVAL_SERIES_AWARD]
+
+	SSachievements.achievements_enabled = FALSE
+	var/datum/persistent_client/survival_series_test/disabled_client = new
+	disabled_client.achievements.data[/datum/award/achievement/survival/survivor] = FALSE
+	give_survival_series_milestone(disabled_client, /datum/award/achievement/survival/survivor, duplicate_one)
+	var/disabled_survivor_unlocked = disabled_client.achievements.data[/datum/award/achievement/survival/survivor]
+	SSachievements.achievements_enabled = original_achievements_enabled
 
 	centcom_turf.change_area(test_area, original_area)
 	qdel(test_area)
@@ -344,21 +442,37 @@
 	antag_client.mob = null
 	normal_owner.persistent_client = null
 	normal_client.mob = null
+	rev_owner.persistent_client = null
+	rev_client.mob = null
+	winner_owner.persistent_client = null
+	winner_client.mob = null
 	duplicate_one_mind.current = null
 	duplicate_two_mind.current = null
 	antag_mind.current = null
 	normal_mind.current = null
+	rev_mind.current = null
+	winner_mind.current = null
+	qdel(winner_objective)
 	qdel(duplicate_one_mind)
 	qdel(duplicate_two_mind)
 	qdel(antag_mind)
 	qdel(normal_mind)
+	qdel(rev_mind)
+	qdel(winner_mind)
 	qdel(duplicate_client)
 	qdel(antag_client)
 	qdel(normal_client)
+	qdel(rev_client)
+	qdel(winner_client)
+	qdel(disabled_client)
 
-	TEST_ASSERT_EQUAL(duplicate_series, 1, "The survival series must increase once per ckey on Centcom")
-	TEST_ASSERT_EQUAL(antag_series, 0, "An antagonist must not get a survival series increase")
+	TEST_ASSERT_EQUAL(duplicate_series, 5, "The survival series must increase once per ckey on Centcom")
+	TEST_ASSERT_EQUAL(survivor_unlocked, TRUE, "A survival milestone must unlock for a player without a client")
+	TEST_ASSERT_EQUAL(disabled_survivor_unlocked, FALSE, "A disabled achievement hub must not unlock survival milestones")
+	TEST_ASSERT_EQUAL(antag_series, 0, "An antagonist without completed objectives must not get a survival series increase")
 	TEST_ASSERT_EQUAL(normal_series, 0, "A crew member outside Centcom must not get a survival series increase")
+	TEST_ASSERT_EQUAL(rev_series, 0, "A revolutionary without completed objectives must not get a survival series increase")
+	TEST_ASSERT_EQUAL(winner_series, 1, "A dead antagonist with completed objectives must get a survival series increase")
 
 /// Checks that refreshing survival series skill points only applies the delta and keeps spent points.
 /datum/unit_test/survival_series_skill_refresh/Run()
@@ -407,6 +521,41 @@
 	var/reset_actual = mind.actual_free_skill_points
 	var/reset_applied = mind.applied_survival_skill_points
 
+	// A negative delta also refunds points spent on skills without requiring an active mob.
+	mind.current = null
+	mind.applied_survival_skill_points = 2
+	mind.free_skill_points = 0
+	mind.actual_free_skill_points = ACTUAL_FREE_SKILL_POINTS_NOT_SET
+	mind.selected_skills_levels = list(/datum/skill/general/carrying = 2)
+	mind.refresh_survival_skill_points()
+	var/spent_level = mind.selected_skills_levels[/datum/skill/general/carrying]
+	var/spent_applied = mind.applied_survival_skill_points
+	mind.selected_skills_levels = list()
+
+	// Actual free points absorb the delta first, so spent skills are not deducted twice.
+	persistent_client.achievements.data[SURVIVAL_SERIES_AWARD] = 0
+	mind.applied_survival_skill_points = 2
+	mind.free_skill_points = 0
+	mind.actual_free_skill_points = 2
+	mind.selected_skills_levels = list(/datum/skill/general/carrying = 2)
+	mind.refresh_survival_skill_points()
+	var/sequential_actual = mind.actual_free_skill_points
+	var/sequential_level = mind.selected_skills_levels[/datum/skill/general/carrying]
+	var/sequential_applied = mind.applied_survival_skill_points
+
+	// Free and actual points cover the whole delta before any spent skill is reduced.
+	mind.applied_survival_skill_points = 2
+	mind.free_skill_points = 1
+	mind.actual_free_skill_points = 1
+	mind.selected_skills_levels = list(/datum/skill/general/carrying = 1)
+	mind.refresh_survival_skill_points()
+	var/free_first_free = mind.free_skill_points
+	var/free_first_actual = mind.actual_free_skill_points
+	var/free_first_level = mind.selected_skills_levels[/datum/skill/general/carrying]
+	mind.selected_skills_levels = list()
+	mind.current = owner
+	persistent_client.achievements.data[SURVIVAL_SERIES_AWARD] = 10
+
 	// Achievement data refreshes its registered owner's mind.
 	var/persistent_ckey = persistent_client.achievements.owner_ckey
 	var/datum/persistent_client/original_persistent_client = GLOB.persistent_clients_by_ckey[persistent_ckey]
@@ -440,4 +589,107 @@
 	TEST_ASSERT_EQUAL(reset_free, 0, "A series reset must subtract points and not go below zero")
 	TEST_ASSERT_EQUAL(reset_actual, 0, "A series reset must clamp remaining window points at zero")
 	TEST_ASSERT_EQUAL(reset_applied, 0, "Applied survival skill points must reset to zero")
+	TEST_ASSERT_EQUAL(spent_level, 0, "A negative delta must remove points already spent on skills")
+	TEST_ASSERT_EQUAL(spent_applied, 0, "Applied survival skill points must follow a spent points refund")
+	TEST_ASSERT_EQUAL(sequential_actual, 0, "A negative delta must drain actual free points before spent skills")
+	TEST_ASSERT_EQUAL(sequential_level, 2, "Spent skills must not be reduced when actual free points cover the delta")
+	TEST_ASSERT_EQUAL(sequential_applied, 0, "Applied survival skill points must reset after a sequential drain")
+	TEST_ASSERT_EQUAL(free_first_free, 0, "A negative delta must drain free skill points first")
+	TEST_ASSERT_EQUAL(free_first_actual, 0, "A negative delta must drain actual free points second")
+	TEST_ASSERT_EQUAL(free_first_level, 1, "Spent skills must stay intact when free and actual points cover the delta")
 	TEST_ASSERT_EQUAL(owner_refresh_free, 2, "Achievement data load must refresh the owner's skill points")
+
+/// Checks that rejected loadout items do not consume the subtype cost blacklist and that budget enforcement waits for loaded series data.
+/datum/unit_test/survival_series_loadout_budget/Run()
+	var/list/gear_keys = list("survival_series_test_first", "survival_series_test_second")
+	var/list/saved_gear_datums = list()
+	for(var/gear_key in gear_keys)
+		if(gear_key in GLOB.gear_datums)
+			saved_gear_datums[gear_key] = GLOB.gear_datums[gear_key]
+
+	var/datum/gear/survival_series_test/first/first_gear = new
+	var/datum/gear/survival_series_test/second/second_gear = new
+	GLOB.gear_datums[gear_keys[1]] = first_gear
+	GLOB.gear_datums[gear_keys[2]] = second_gear
+
+	var/datum/preferences/survival_series_test/prefs = new
+	var/list/new_gear_datums = list()
+
+	// An enforced budget rejects both items of the same subtype instead of letting the second one pass for free.
+	prefs.enforce_budget = TRUE
+	prefs.budget = 1
+	prefs.loadout_gear = list()
+	prefs.loadout_gear[gear_keys[1]] = list()
+	prefs.loadout_gear[gear_keys[2]] = list()
+	prefs.form_choosen_gears()
+	var/budget_one_count = length(prefs.choosen_gears)
+
+	// A budget of three pays for the first item and lets the second one share its paid subtype.
+	prefs.budget = 3
+	prefs.form_choosen_gears()
+	var/budget_three_count = length(prefs.choosen_gears)
+	var/datum/gear/budget_three_first = prefs.choosen_gears[gear_keys[1]]
+	var/datum/gear/budget_three_second = prefs.choosen_gears[gear_keys[2]]
+	var/budget_three_first_ok = istype(budget_three_first, /datum/gear)
+	var/budget_three_second_ok = istype(budget_three_second, /datum/gear)
+	if(budget_three_first)
+		new_gear_datums += budget_three_first
+	if(budget_three_second)
+		new_gear_datums += budget_three_second
+	prefs.choosen_gears.Cut()
+
+	// Rebuilding the loadout applies the same subtype cost rules.
+	prefs.budget = 1
+	prefs.loadout_gear = list()
+	prefs.loadout_gear[gear_keys[1]] = list()
+	prefs.loadout_gear[gear_keys[2]] = list()
+	var/build_budget_one_cost = prefs.build_loadout()
+	var/build_budget_one_count = length(prefs.choosen_gears)
+
+	prefs.budget = 3
+	prefs.loadout_gear = list()
+	prefs.loadout_gear[gear_keys[1]] = list()
+	prefs.loadout_gear[gear_keys[2]] = list()
+	var/build_budget_three_cost = prefs.build_loadout()
+	var/build_budget_three_count = length(prefs.choosen_gears)
+	prefs.tgui_loadout_gear.Cut()
+	prefs.choosen_gears.Cut()
+
+	// Before the survival series loads the budget is not enforced.
+	prefs.enforce_budget = FALSE
+	prefs.budget = 1
+	prefs.loadout_gear = list()
+	prefs.loadout_gear[gear_keys[1]] = list()
+	prefs.loadout_gear[gear_keys[2]] = list()
+	prefs.form_choosen_gears()
+	var/unenforced_count = length(prefs.choosen_gears)
+	var/datum/gear/unenforced_first = prefs.choosen_gears[gear_keys[1]]
+	var/datum/gear/unenforced_second = prefs.choosen_gears[gear_keys[2]]
+	if(unenforced_first)
+		new_gear_datums += unenforced_first
+	if(unenforced_second)
+		new_gear_datums += unenforced_second
+	prefs.choosen_gears.Cut()
+
+	prefs.loadout_gear.Cut()
+	prefs.tgui_loadout_gear.Cut()
+	qdel(prefs)
+	for(var/datum/gear/gear_datum as anything in new_gear_datums)
+		qdel(gear_datum)
+	qdel(first_gear)
+	qdel(second_gear)
+	for(var/gear_key in gear_keys)
+		if(gear_key in saved_gear_datums)
+			GLOB.gear_datums[gear_key] = saved_gear_datums[gear_key]
+		else
+			GLOB.gear_datums -= gear_key
+
+	TEST_ASSERT_EQUAL(budget_one_count, 0, "Rejected items must not let another item of the same subtype pass for free")
+	TEST_ASSERT_EQUAL(budget_three_count, 2, "Both items must be accepted when the budget pays for one subtype")
+	TEST_ASSERT(budget_three_first_ok, "The first accepted item must create a gear datum")
+	TEST_ASSERT(budget_three_second_ok, "The second accepted item must create a gear datum")
+	TEST_ASSERT_EQUAL(build_budget_one_cost, 0, "A rejected item must not consume the subtype cost in the rebuilt loadout")
+	TEST_ASSERT_EQUAL(build_budget_one_count, 0, "The rebuilt loadout must reject both over-budget items")
+	TEST_ASSERT_EQUAL(build_budget_three_cost, 2, "The rebuilt loadout must charge the subtype cost once")
+	TEST_ASSERT_EQUAL(build_budget_three_count, 2, "The rebuilt loadout must accept both items when the subtype is paid for")
+	TEST_ASSERT_EQUAL(unenforced_count, 2, "The loadout budget must not be enforced before the survival series loads")
