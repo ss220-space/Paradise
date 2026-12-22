@@ -44,11 +44,11 @@ pub(crate) fn internal_initialize(z: i32) -> ByondResult<ByondValue> {
 /// BYOND API for defining an environment that a tile can be exposed to.
 #[byond_fn]
 fn milla_create_environment(
-    oxygen: ByondValue,
-    carbon_dioxide: ByondValue,
-    nitrogen: ByondValue,
-    toxins: ByondValue,
-    sleeping_agent: ByondValue,
+    o2: ByondValue,
+    co2: ByondValue,
+    n2: ByondValue,
+    plasma: ByondValue,
+    n2o: ByondValue,
     agent_b: ByondValue,
     hydrogen: ByondValue,
     water_vapor: ByondValue,
@@ -69,11 +69,11 @@ fn milla_create_environment(
 ) -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
     internal_create_environment(
-        conversion::byond_to_option_f32(&oxygen)?,
-        conversion::byond_to_option_f32(&carbon_dioxide)?,
-        conversion::byond_to_option_f32(&nitrogen)?,
-        conversion::byond_to_option_f32(&toxins)?,
-        conversion::byond_to_option_f32(&sleeping_agent)?,
+        conversion::byond_to_option_f32(&o2)?,
+        conversion::byond_to_option_f32(&co2)?,
+        conversion::byond_to_option_f32(&n2)?,
+        conversion::byond_to_option_f32(&plasma)?,
+        conversion::byond_to_option_f32(&n2o)?,
         conversion::byond_to_option_f32(&agent_b)?,
         conversion::byond_to_option_f32(&hydrogen)?,
         conversion::byond_to_option_f32(&water_vapor)?,
@@ -97,11 +97,11 @@ fn milla_create_environment(
 
 /// Define an environment that a tile can be exposed to.
 pub(crate) fn internal_create_environment(
-    oxygen: Option<f32>,
-    carbon_dioxide: Option<f32>,
-    nitrogen: Option<f32>,
-    toxins: Option<f32>,
-    sleeping_agent: Option<f32>,
+    o2: Option<f32>,
+    co2: Option<f32>,
+    n2: Option<f32>,
+    plasma: Option<f32>,
+    n2o: Option<f32>,
     agent_b: Option<f32>,
     hydrogen: Option<f32>,
     water_vapor: Option<f32>,
@@ -121,20 +121,20 @@ pub(crate) fn internal_create_environment(
     temperature: Option<f32>,
 ) -> u8 {
     let mut tile = Tile::new();
-    if let Some(value) = oxygen {
-        tile.gases.set_oxygen(value);
+    if let Some(value) = o2 {
+        tile.gases.set_o2(value);
     }
-    if let Some(value) = carbon_dioxide {
-        tile.gases.set_carbon_dioxide(value);
+    if let Some(value) = co2 {
+        tile.gases.set_co2(value);
     }
-    if let Some(value) = nitrogen {
-        tile.gases.set_nitrogen(value);
+    if let Some(value) = n2 {
+        tile.gases.set_n2(value);
     }
-    if let Some(value) = toxins {
-        tile.gases.set_toxins(value);
+    if let Some(value) = plasma {
+        tile.gases.set_plasma(value);
     }
-    if let Some(value) = sleeping_agent {
-        tile.gases.set_sleeping_agent(value);
+    if let Some(value) = n2o {
+        tile.gases.set_n2o(value);
     }
     if let Some(value) = agent_b {
         tile.gases.set_agent_b(value);
@@ -486,11 +486,11 @@ pub(crate) fn internal_set_tile(
     airtight_west: Option<f32>,
     atmos_mode: Option<f32>,
     environment: Option<f32>,
-    oxygen: Option<f32>,
-    carbon_dioxide: Option<f32>,
-    nitrogen: Option<f32>,
-    toxins: Option<f32>,
-    sleeping_agent: Option<f32>,
+    o2: Option<f32>,
+    co2: Option<f32>,
+    n2: Option<f32>,
+    plasma: Option<f32>,
+    n2o: Option<f32>,
     agent_b: Option<f32>,
     hydrogen: Option<f32>,
     water_vapor: Option<f32>,
@@ -572,20 +572,20 @@ pub(crate) fn internal_set_tile(
             }
         }
     }
-    if let Some(value) = oxygen {
-        tile.gases.set_oxygen(value);
+    if let Some(value) = o2 {
+        tile.gases.set_o2(value);
     }
-    if let Some(value) = carbon_dioxide {
-        tile.gases.set_carbon_dioxide(value);
+    if let Some(value) = co2 {
+        tile.gases.set_co2(value);
     }
-    if let Some(value) = nitrogen {
-        tile.gases.set_nitrogen(value);
+    if let Some(value) = n2 {
+        tile.gases.set_n2(value);
     }
-    if let Some(value) = toxins {
-        tile.gases.set_toxins(value);
+    if let Some(value) = plasma {
+        tile.gases.set_plasma(value);
     }
-    if let Some(value) = sleeping_agent {
-        tile.gases.set_sleeping_agent(value);
+    if let Some(value) = n2o {
+        tile.gases.set_n2o(value);
     }
     if let Some(value) = agent_b {
         tile.gases.set_agent_b(value);
@@ -682,8 +682,8 @@ fn milla_get_tile(turf: ByondValue, mut list: ByondValue) -> ByondResult<ByondVa
             .and_then(|r| r.ok())
             .unwrap_or_else(|| {
                 let mut air = Tile::new();
-                air.gases.set_oxygen(20.0);
-                air.gases.set_nitrogen(80.0);
+                air.gases.set_o2(20.0);
+                air.gases.set_n2(80.0);
                 air.thermal_energy = air.heat_capacity() * T20C;
                 air
             });
@@ -989,25 +989,25 @@ fn milla_track_pressure_tiles(
             "Invalid radius",
         )))? as i32;
 
-    internal_track_pressure_tiles(x as i32 - 1, y as i32 - 1, z as i32 - 1, radius)?;
+    internal_track_pressure_tiles(x as i16 - 1, y as i16 - 1, z as i16 - 1, radius as i16)?;
     Ok(ByondValue::NULL)
 }
 
 /// Rust version of tracking the pressure of all nearby tiles next tick.
-fn internal_track_pressure_tiles(x: i32, y: i32, z: i32, radius: i32) -> ByondResult<()> {
+fn internal_track_pressure_tiles(x: i16, y: i16, z: i16, radius: i16) -> ByondResult<()> {
     let mut tracked_pressure_tiles = TRACKED_PRESSURE_TILES.lock().unwrap();
     for dx in -radius..=radius {
         if x + dx < 0 {
             continue;
         }
-        if x + dx >= MAP_SIZE as i32 {
+        if x + dx >= MAP_SIZE as i16 {
             break;
         }
         for dy in -radius..=radius {
             if y + dy < 0 {
                 continue;
             }
-            if y + dy >= MAP_SIZE as i32 {
+            if y + dy >= MAP_SIZE as i16 {
                 break;
             }
             tracked_pressure_tiles.push((x + dx, y + dy, z as usize));
@@ -1038,7 +1038,7 @@ fn internal_get_tracked_pressure_tiles() -> ByondResult<Vec<f32>> {
     let inactive = buffers.get_inactive().read().unwrap();
     let mut tracked_pressure_tiles = TRACKED_PRESSURE_TILES.lock().unwrap();
 
-    let mut tiles_by_zlevel: Vec<Vec<(i32, i32)>> = Vec::new();
+    let mut tiles_by_zlevel: Vec<Vec<(i16, i16)>> = Vec::new();
     for _z in 0..inactive.0.len() {
         tiles_by_zlevel.push(Vec::new());
     }
@@ -1056,7 +1056,7 @@ fn internal_get_tracked_pressure_tiles() -> ByondResult<Vec<f32>> {
     for z in 0..tiles_by_zlevel.len() {
         let z_level = inactive.0[z as usize].read().unwrap();
         for (x, y) in &tiles_by_zlevel[z] {
-            if let Some(index) = ZLevel::maybe_get_index(*x, *y) {
+            if let Some(index) = ZLevel::maybe_get_index((*x).into(), (*y).into()) {
                 tracked_pressures.push(*x as f32 + 1.0);
                 tracked_pressures.push(*y as f32 + 1.0);
                 tracked_pressures.push(z as f32 + 1.0);

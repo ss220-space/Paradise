@@ -1,5 +1,7 @@
 //Languages/species/whitelist. //Languages and species fit with mobs right
 GLOBAL_LIST_EMPTY(all_species)
+/// Species type path -> the shared instance that is also in `all_species`. Organ and bodypart DNA point at these; never edit or delete one.
+GLOBAL_LIST_EMPTY(species_prototypes)
 GLOBAL_LIST_EMPTY(all_languages)
 GLOBAL_LIST_EMPTY(language_keys)					// Table of say codes for all languages
 GLOBAL_LIST_EMPTY(all_superheroes)

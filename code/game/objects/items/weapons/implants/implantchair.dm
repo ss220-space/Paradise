@@ -67,10 +67,12 @@
 	onclose(user, "implant")
 
 /obj/machinery/implantchair/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE)
-		return .
-	put_mob(grabbed_thing, grabber)
+		return FALSE
+	if(!put_mob(grabbed_thing, grabber))
+		return FALSE
+	return TRUE
 
 /obj/machinery/implantchair/Topic(href, href_list)
 	if(..())

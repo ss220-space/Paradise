@@ -82,14 +82,26 @@ GLOBAL_LIST_EMPTY(unit_test_tguis)
 	/// List of atoms that we don't want to ever initialize in an agnostic context, like for Create and Destroy. Stored on the base datum for usability in other relevant tests that need this data.
 	var/static/list/uncreatables = null
 
+	/// Set on a test that makes SQL queries or connections fail on purpose: the database subsystem's error counters are saved before it and put back after it, so `sql_version` doesn't count its errors
+	var/causes_sql_errors = FALSE
+	/// `SSdbcore.total_errors` before a test with `causes_sql_errors` ran; null once `end_sql_errors()` put it back
+	var/saved_sql_errors
+	/// `SSdbcore.failed_connections` before a test with `causes_sql_errors` ran; null once `end_sql_errors()` put it back
+	var/saved_failed_connections
+
 /proc/cmp_unit_test_priority(datum/unit_test/a, datum/unit_test/b)
 	return initial(a.priority) - initial(b.priority)
 
 /datum/unit_test/New()
 	if(isnull(uncreatables))
 		uncreatables = build_list_of_uncreatables()
+	if(causes_sql_errors)
+		saved_sql_errors = SSdbcore.total_errors
+		saved_failed_connections = SSdbcore.failed_connections
 
 /datum/unit_test/Destroy()
+	// A failed assert leaves Run() before a test's own end_sql_errors() call
+	end_sql_errors()
 	QDEL_LIST(allocated)
 	// clear the whole test area, not just the bounds of the landmarks
 	for(var/turf/turf in get_area_turfs(/area/misc/testroom))
@@ -97,6 +109,18 @@ GLOBAL_LIST_EMPTY(unit_test_tguis)
 			qdel(target)
 
 	return ..()
+
+/**
+ * Puts back the SQL error counters saved for a test with `causes_sql_errors`, once; later calls do nothing.
+ * A test calls it before SQL work whose errors should count again, such as reloading what it changed; `Destroy()` calls it for every test.
+ */
+/datum/unit_test/proc/end_sql_errors()
+	if(!causes_sql_errors || isnull(saved_sql_errors))
+		return
+	SSdbcore.total_errors = saved_sql_errors
+	SSdbcore.failed_connections = saved_failed_connections
+	saved_sql_errors = null
+	saved_failed_connections = null
 
 /datum/unit_test/proc/Run()
 	TEST_FAIL("Run() called parent or not implemented")
@@ -140,6 +164,7 @@ GLOBAL_LIST_EMPTY(unit_test_tguis)
 	return arguments
 
 /datum/unit_test/room_test
+	abstract_type = /datum/unit_test/room_test
 	var/list/available_turfs
 	var/testing_area_name = "test_generic.dmm"
 	var/obj/effect/landmark/bottom_left

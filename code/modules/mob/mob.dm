@@ -77,6 +77,12 @@
 
 	AddComponent(/datum/component/pref_holder)
 
+/// Shows `attack_log_old` as its dated lines through `debug_timed_records()`; other vars go to the parent.
+/mob/vv_get_var(var_name)
+	if(var_name == NAMEOF(src, attack_log_old))
+		return debug_timed_records(var_name, attack_log_old, src)
+	return ..()
+
 /mob/vv_edit_var(var_name, var_value)
 	switch(var_name)
 		if(NAMEOF(src, focus))
@@ -971,11 +977,11 @@ GAME_VERB(/mob/dead/observer, respawn, "Стать животным", VERB_CATEG
 		if(green)
 			if(!no_text)
 				visible_message(span_warning("[src.name] вырвало зелёной липкой массой!"),span_warning("Вас вырвало зелёной липкой массой!"))
-			location.add_vomit_floor(FALSE, TRUE)
+			location.add_vomit_floor(src, vomit_type = /obj/effect/decal/cleanable/vomit/green)
 		else
 			if(!no_text)
 				visible_message(span_warning("[src.name] наблевал[GEND_A_O_I(src)] на себя!"),span_warning("Вы наблевали на себя!"))
-			location.add_vomit_floor(TRUE)
+			location.add_vomit_floor(src, vomit_type = /obj/effect/decal/cleanable/vomit/toxic)
 
 /mob/proc/AddSpell(datum/action/cooldown/spell/spell)
 	if(!istype(spell))
@@ -1083,48 +1089,10 @@ GAME_VERB(/mob/dead/observer, respawn, "Стать животным", VERB_CATEG
 	var/datum/log_record/record = new(log_type, src, what, target, where, world.time)
 	GLOB.logging.add_log(real_ckey, record)
 
-/mob/proc/create_attack_log(text, collapse = TRUE)
+/// Adds a line to the mob's admin attack log (`attack_log_old`) as a timed record. See [/proc/add_timed_record]
+/mob/proc/create_attack_log(text)
 	LAZYINITLIST(attack_log_old)
-	create_log_in_list(attack_log_old, text, collapse, last_log)
-	last_log = world.timeofday
-
-/mob/proc/create_debug_log(text, collapse = TRUE)
-	LAZYINITLIST(debug_log)
-	create_log_in_list(debug_log, text, collapse, world.timeofday)
-
-/proc/create_log_in_list(list/target, text, collapse = TRUE, last_log)//forgive me code gods for this shitcode proc
-	//this proc enables lovely stuff like an attack log that looks like this: "[18:20:29-18:20:45]21x John Smith attacked Andrew Jackson with a crowbar."
-	//That makes the logs easier to read, but because all of this is stored in strings, weird things have to be used to get it all out.
-	var/new_log = "\[[time_stamp()]\] [text]"
-
-	if(length(target))//if there are other logs already present
-		var/previous_log = target[length(target)]//get the latest log
-		var/last_log_is_range = (copytext(previous_log, 10, 11) == "-") //whether the last log is a time range or not. The "-" will be an indicator that it is.
-		var/x_sign_position = findtext(previous_log, "x")
-
-		if(world.timeofday - last_log > 100)//if more than 10 seconds from last log
-			collapse = 0//don't collapse anyway
-
-		//the following checks if the last log has the same contents as the new one
-		if(last_log_is_range)
-			if(!(copytext(previous_log, x_sign_position + 13) == text))//the 13 is there because of span classes; you won't see those normally in-game
-				collapse = 0
-		else
-			if(!(copytext(previous_log, 12) == text))
-				collapse = 0
-
-		if(collapse == 1)
-			var/rep = 0
-			var/old_timestamp = copytext(previous_log, 2, 10)//copy the first time value. This one doesn't move when it's a timespan, so no biggie
-			//An attack log entry can either be a time range with multiple occurences of an action or a single one, with just one time stamp
-			if(last_log_is_range)
-
-				rep = text2num(copytext(previous_log, 44, x_sign_position))//get whatever number is right before the 'x'
-
-			new_log = "\[[old_timestamp]-[time_stamp()]\]<font color='purple'><b>[rep?rep+1:2]x</b></font> [text]"
-			target -= target[length(target)]//remove the last log
-
-	target += new_log
+	add_timed_record(attack_log_old, " [text]")
 
 ///Can this mob resist (default FALSE)
 /mob/proc/can_resist()
@@ -1583,3 +1551,17 @@ GAME_VERB(/mob, reset_ui_positions_for_mob, "Reset UI Positions", VERB_CATEGORY_
 /// Returns an updated incapacitated bitflag. If a flag is set it means we're incapacitated in that case
 /mob/proc/build_incapacitated()
 	return NONE
+
+/// Can this mob read
+/mob/proc/can_read(atom/viewed_atom, reading_check_flags = (READING_CHECK_LITERACY|READING_CHECK_LIGHT), silent = FALSE)
+	if((reading_check_flags & READING_CHECK_LITERACY) && !is_literate())
+		if(!silent)
+			to_chat(src, span_warning("Вы пытаетесь прочитать [declent_ru(viewed_atom, ACCUSATIVE)], но не можете понять ни слова."))
+		return FALSE
+
+	if((reading_check_flags & READING_CHECK_LIGHT) && !has_light_nearby() && !has_nightvision())
+		if(!silent)
+			to_chat(src, span_warning("Здесь слишком темно, чтобы читать!"))
+		return FALSE
+
+	return TRUE

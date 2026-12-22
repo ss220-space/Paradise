@@ -20,6 +20,7 @@
 	min_val = 0
 
 /datum/config_entry/keyed_list/multiplicative_movespeed
+	restart_to_unset = TRUE
 	key_mode = KEY_MODE_TYPE
 	value_mode = VALUE_MODE_NUM
 
@@ -34,6 +35,7 @@
 		update_config_movespeed_type_lookup(update_mobs = TRUE)
 
 /datum/config_entry/number/movedelay //Used for modifying movement speed for mobs.
+	restart_to_unset = TRUE
 	abstract_type = /datum/config_entry/number/movedelay
 
 /datum/config_entry/number/movedelay/ValidateAndSet()
@@ -78,6 +80,7 @@
 /datum/config_entry/flag/humans_need_surnames
 
 /datum/config_entry/number/bombcap
+	restart_to_unset = TRUE
 	default = 14
 	min_val = 4
 

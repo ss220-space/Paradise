@@ -61,7 +61,7 @@
 		return
 
 	add_fingerprint(user)
-	pick_sign()
+	pick_sign(user)
 
 /obj/structure/sign/barsign/screwdriver_act(mob/user, obj/item/I)
 	if(!panel_open)
@@ -130,8 +130,9 @@
 	obj_flags |= EMAGGED
 	req_access = list(ACCESS_SYNDICATE)
 
-/obj/structure/sign/barsign/proc/pick_sign()
-	var/picked_name = tgui_input_list(usr, "Available Signage", "Bar Sign", barsigns)
+/// Asks `user` which sign to show and sets it. Does nothing when `user` has no client to answer, such as a mob driven by AI.
+/obj/structure/sign/barsign/proc/pick_sign(mob/user)
+	var/picked_name = tgui_input_list(user, "Available Signage", "Bar Sign", barsigns)
 	if(!picked_name)
 		return
 	set_sign(picked_name)

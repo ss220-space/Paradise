@@ -1,5 +1,8 @@
 /datum/browser
-	var/mob/user
+	/// Weakref to the mob the window is shown to. Weak so that a dropped browser is freed instead of living as long as its user.
+	var/datum/weakref/user_ref
+	/// The client the window is shown to, when it was opened for a client instead of a mob. `WEAKREF()` takes only datums; BYOND nulls this when the client disconnects.
+	var/client/user_client
 	var/title
 	/// window_id is used as the window name for browse and onclose calls
 	var/window_id
@@ -23,8 +26,10 @@
 	var/list/content = list()
 
 /datum/browser/New(nuser, nwindow_id, ntitle = 0, nwidth = 0, nheight = 0, atom/nref = null)
-	user = nuser
-	RegisterSignal(user, COMSIG_QDELETING, PROC_REF(user_deleted))
+	if(isclient(nuser))
+		user_client = nuser
+	else
+		user_ref = WEAKREF(nuser)
 	window_id = nwindow_id
 	if(ntitle)
 		title = format_text(ntitle)
@@ -38,9 +43,14 @@
 /datum/browser/proc/set_title(ntitle)
 	title = ntitle
 
-/datum/browser/proc/user_deleted(datum/source)
-	SIGNAL_HANDLER
-	user = null
+/// Returns the mob or client the window is shown to, or null once it is deleted.
+/datum/browser/proc/get_user()
+	return user_client || user_ref?.resolve()
+
+/// Returns the client the window is shown to, or null when the user is gone or has no client.
+/datum/browser/proc/get_client()
+	var/mob/user = get_user()
+	return isclient(user) ? user : user?.client
 
 /datum/browser/proc/add_head_content(nhead_content)
 	head_content = islist(nhead_content) ? nhead_content : list(nhead_content)
@@ -90,7 +100,7 @@
 
 	for(file in scripts)
 		head_content += "<script type='text/javascript' src='[SSassets.transport.get_asset_url(file)]'></script>"
-	var/client/client = isclient(user)? user : user.client
+	var/client/client = get_client()
 	if(client?.window_scaling && client?.window_scaling != 1 && !(client?.prefs.toggles3 & PREFTOGGLE_3_UI_SCALE) && width && height)
 		head_content += {"
 			<style>
@@ -128,12 +138,15 @@
 	"}
 
 /datum/browser/proc/open(use_onclose = TRUE, no_focus = FALSE)
+	var/mob/user = get_user()
+	if(!user)
+		return
 	if(isnull(window_id)) //null check because this can potentially nuke goonchat
 		WARNING("Browser [title] tried to open with a null ID")
 		to_chat(user, span_userdanger("The [title] browser you tried to open failed a sanity check! Please report this on GitHub!"))
 		return
 	var/window_size = ""
-	var/client/client = isclient(user)? user : user.client
+	var/client/client = get_client()
 	if(width && height)
 		window_size = ""
 		if(width && height && client?.window_scaling &&(client?.prefs.toggles3 & PREFTOGGLE_3_UI_SCALE))
@@ -157,18 +170,22 @@
 /datum/browser/proc/setup_onclose()
 	set waitfor = 0 //winexists sleeps, so we don't need to.
 	for(var/i in 1 to 10)
-		if((isclient(user) || user?.client) && winexists(user, window_id))
+		// A client, not the mob: winexists() sleeps, and a mob held across the sleep can't be deleted meanwhile
+		var/client/client = get_client()
+		if(!client)
+			return
+		if(winexists(client, window_id))
 			var/atom/send_ref
 			if(ref)
 				send_ref = ref.resolve()
 				if(!send_ref)
 					ref = null
-			onclose(user, window_id, send_ref)
+			onclose(client, window_id, send_ref)
 			break
 
 /datum/browser/proc/close()
 	if(!isnull(window_id))//null check because this can potentially nuke goonchat
-		close_window(user, window_id)
+		close_window(get_user(), window_id)
 	else
 		WARNING("Browser [title] tried to close with a null ID")
 
@@ -192,6 +209,7 @@
 	set_content(output)
 
 /datum/browser/modal/alert/Topic(href,href_list)
+	var/mob/user = get_user()
 	if(href_list["close"] || !user || !user.client)
 		opentime = 0
 		return
@@ -262,18 +280,29 @@
 	if(stealfocus)
 		. = ..(use_onclose = TRUE, no_focus = FALSE)
 	else
-		var/focusedwindow = winget(user, null, "focus")
+		var/client/client = get_client()
+		var/focusedwindow = client ? winget(client, null, "focus") : null
 		. = ..(use_onclose = TRUE, no_focus = FALSE)
 
 		//waits for the window to show up client side before attempting to un-focus it
 		//winexists sleeps until it gets a reply from the client, so we don't need to bother sleeping
 		for(var/i in 1 to 10)
-			if(user && winexists(user, window_id))
-				if(focusedwindow)
-					winset(user, focusedwindow, "focus=true")
-				else
-					winset(user, SKIN_MAPWINDOW, "focus=true")
+			client = get_client()
+			if(!client)
 				break
+			if(winexists(client, window_id))
+				// BYOND nulls the var if the client disconnected during the sleep
+				if(!client)
+					break
+				if(focusedwindow)
+					winset(client, focusedwindow, "focus=true")
+				else
+					winset(client, SKIN_MAPWINDOW, "focus=true")
+				break
+	// wait() waits while opentime is set: clear it if the user was gone before the call or was deleted during the winget() sleep
+	if(!get_user())
+		opentime = 0
+		return
 	if(timeout)
 		addtimer(CALLBACK(src, PROC_REF(close)), timeout)
 
@@ -319,6 +348,7 @@
 	set_content(output)
 
 /datum/browser/modal/listpicker/Topic(href,href_list)
+	var/mob/user = get_user()
 	if(href_list["close"] || !user || !user.client)
 		opentime = 0
 		return
@@ -395,6 +425,7 @@
 	return dat
 
 /datum/browser/modal/preflikepicker/Topic(href,href_list)
+	var/mob/user = get_user()
 	if(href_list["close"] || !user || !user.client)
 		opentime = 0
 		return
@@ -464,14 +495,16 @@
 // to pass a "close=1" parameter to the atom's Topic() proc for special handling.
 // Otherwise, the user mob's machine var will be reset directly.
 //
+/// Takes a mob or a client as `user`.
 /proc/onclose(mob/user, windowid, atom/source = null)
-	if(!user.client)
+	var/client/client = isclient(user) ? user : user?.client
+	if(!client)
 		return
 	var/param = "null"
 	if(source)
 		param = "[source.UID()]"
 
-	winset(user, windowid, "on-close=\".windowclose [param]\"")
+	winset(client, windowid, "on-close=\".windowclose [param]\"")
 
 // the on-close client verb
 // called when a browser popup window is closed after registering with proc/onclose()

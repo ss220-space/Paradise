@@ -264,7 +264,7 @@ GLOBAL_LIST_INIT(sandbag_recipes, list ( \
 
 /obj/item/stack/sheet/mineral/plasma/fire_act(exposed_temperature, exposed_volume)
 	..()
-	atmos_spawn_air(LINDA_SPAWN_HEAT|LINDA_SPAWN_TOXINS, amount * 10)
+	atmos_spawn_air(ATMOS_GAS_SPAWN(GAS_PLASMA, amount * 10, PLASMA_HEAT_TEMP))
 	qdel(src)
 
 /obj/item/stack/sheet/mineral/gold

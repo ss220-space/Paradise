@@ -1489,7 +1489,10 @@
 		target.fingerprintshidden = fingerprintshidden
 	else
 		target.fingerprints += fingerprints
-		target.fingerprintshidden += fingerprintshidden
+		// Adding a null list would append a lone null and shift every later time and text pair.
+		if(length(fingerprintshidden))
+			LAZYINITLIST(target.fingerprintshidden)
+			merge_timed_records(target.fingerprintshidden, fingerprintshidden)
 	target.fingerprintslast = fingerprintslast
 
 /atom/movable/proc/do_attack_animation(atom/attacked_atom, visual_effect_icon, obj/item/used_item, no_effect)

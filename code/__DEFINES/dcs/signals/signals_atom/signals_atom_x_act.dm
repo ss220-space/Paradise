@@ -5,7 +5,7 @@
 ///from base of atom/ex_act(): (severity, target)
 #define COMSIG_ATOM_EX_ACT "atom_ex_act"
 ///from base of atom/emp_act(severity): (severity). return EMP protection flags
-#define COMSIG_ATOM_PRE_EMP_ACT "atom_emp_act"
+#define COMSIG_ATOM_PRE_EMP_ACT "atom_pre_emp_act"
 ///from base of atom/emp_act(): (severity)
 #define COMSIG_ATOM_EMP_ACT "atom_emp_act"
 ///from base of atom/fire_act(): (exposed_temperature, exposed_volume)
@@ -65,8 +65,8 @@
 // Successful actions against an atom.
 ///Called from /atom/proc/tool_act (atom)
 #define COMSIG_TOOL_ATOM_ACTED_PRIMARY(tooltype) "tool_atom_acted_[tooltype]"
-///Called from /atom/proc/tool_act (atom)
-#define COMSIG_TOOL_ATOM_ACTED_SECONDARY(tooltype) "tool_atom_acted_[tooltype]"
+///Called from /atom/proc/tool_act (atom). The same signal as the primary one, as in tgstation: a listener hears both primary and secondary acts.
+#define COMSIG_TOOL_ATOM_ACTED_SECONDARY(tooltype) COMSIG_TOOL_ATOM_ACTED_PRIMARY(tooltype)
 
 /// Sent from [atom/proc/ranged_item_interaction], when this atom is left-clicked on by a mob with an item while not adjacent
 #define COMSIG_ATOM_RANGED_ITEM_INTERACTION "atom_ranged_item_interaction"

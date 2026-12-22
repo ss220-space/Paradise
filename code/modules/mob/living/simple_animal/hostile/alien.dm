@@ -18,13 +18,15 @@
 	obj_damage = 60
 	melee_damage_lower = 25
 	melee_damage_upper = 25
+	unsuitable_heat_damage = 10
+	minbodytemp = 0
 	attacktext = "кромсает"
 	speak_emote = list("шипит")
 	tts_seed = "Ladyvashj"
 	bubble_icon = "alien"
 	attack_sound = 'sound/weapons/bladeslice.ogg'
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
-	unsuitable_atmos_damage = 15
+	atmos_requirements = null
+	unsuitable_atmos_damage = 7.5
 	faction = list("alien")
 	nightvision = 8
 	AI_delay_max = 0.5 SECONDS
@@ -33,13 +35,6 @@
 	death_sound = 'sound/voice/hiss6.ogg'
 	deathmessage = "lets out a waning guttural screech, green blood bubbling from its maw..."
 	footstep_type = FOOTSTEP_MOB_CLAW
-
-/mob/living/simple_animal/hostile/alien/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		heat_damage = 20, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/alien/drone
 	name = "alien drone"

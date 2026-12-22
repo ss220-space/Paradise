@@ -56,6 +56,8 @@ type ScanData = {
   timeofdeath: string;
   bodyTemperatureC: number;
   bodyTemperatureF: number;
+  coreTemperatureC: number;
+  coreTemperatureF: number;
   pulse: number;
   pulse_status: number;
   bloodData: BloodData;
@@ -291,6 +293,11 @@ export const Healthanalyzer = (props: unknown) => {
                     <LabeledList.Item label="Температура тела">
                       {scan_data.bodyTemperatureC} °C (
                       {scan_data.bodyTemperatureF} °F)
+                    </LabeledList.Item>
+
+                    <LabeledList.Item label="Внутренняя температура тела">
+                      {scan_data.coreTemperatureC} °C (
+                      {scan_data.coreTemperatureF} °F)
                     </LabeledList.Item>
 
                     {scan_data.bloodData && (

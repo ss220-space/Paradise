@@ -26,6 +26,15 @@
 /// Used for rate-limiting to prevent DoS by excessively refreshing a TGUI window
 #define TGUI_REFRESH_FULL_UPDATE_COOLDOWN (1 SECONDS)
 
+/// Delay after the chat panel starts before the player is told it is still loading
+#define TGUI_PANEL_LOAD_NOTICE_DELAY (5 SECONDS)
+/// How often a chat panel that is still loading is checked again
+#define TGUI_PANEL_LOAD_RECHECK (10 SECONDS)
+/// How long the chat panel may load before the player is told it failed.
+/// The client opens the panel only after it has downloaded and unpacked the resource pack, which takes minutes on an empty cache,
+/// and the count starts before the download does.
+#define TGUI_PANEL_LOAD_LIMIT (15 MINUTES)
+
 /// Window does not exist
 #define TGUI_WINDOW_CLOSED 0
 /// Window was just opened, but is still not ready to be sent data

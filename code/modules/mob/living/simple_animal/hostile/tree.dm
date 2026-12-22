@@ -10,6 +10,7 @@
 	response_help = "brushes the"
 	response_disarm = "pushes the"
 	response_harm = "hits the"
+	minbodytemp = 0
 	maxHealth = 250
 	health = 250
 	mob_size = MOB_SIZE_LARGE
@@ -25,19 +26,13 @@
 	emote_taunt = list("гремит")
 	taunt_chance = 20
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	faction = list("hostile", "winter")
 	loot = list(/obj/item/stack/sheet/wood)
 	gold_core_spawnable = HOSTILE_SPAWN
 	deathmessage = "is hacked into pieces!"
 	del_on_death = 1
-
-/mob/living/simple_animal/hostile/tree/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/tree/AttackingTarget()
 	. = ..()

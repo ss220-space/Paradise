@@ -548,7 +548,11 @@
 /obj/item/clothing/accessory/medal/plasma/proc/burn_up()
 	var/turf/simulated/T = get_turf(src)
 	if(istype(T))
-		T.atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS | LINDA_SPAWN_OXYGEN, 10) //Technically twice as much plasma as it should spawn but a little more never hurt anyone.
+		var/datum/gas_mixture/mix = new
+		mix.set_gas(/datum/gas/plasma, 10)
+		mix.set_gas(/datum/gas/oxygen, 10)
+		mix.set_temperature(PLASMA_HEAT_TEMP)
+		T.blind_release_air(mix) //Technically twice as much plasma as it should spawn but a little more never hurt anyone.
 	visible_message(span_warning("[src] bursts into flame!"))
 	qdel(src)
 
@@ -698,6 +702,37 @@
 		INSTRUMENTAL = "медалью HRD-MDE \"Ничего Не Произошло\"",
 		PREPOSITIONAL = "медали HRD-MDE \"Ничего Не Произошло\""
 	)
+
+// Chocolate medal - wearable accessory (transformed from the candy version)
+/obj/item/clothing/accessory/medal/choco_medal
+	name = "Chocolate medal"
+	desc = "Шоколадная медаль. Почти как настоящая! Её можно надеть на комбинезон."
+	icon = 'icons/obj/food/candy.dmi'
+	icon_state = "choco_medal"
+	item_state = "choco_medal"
+
+/obj/item/clothing/accessory/medal/choco_medal/get_ru_names()
+	return alist(
+		NOMINATIVE = "шоколадная медаль",
+		GENITIVE = "шоколадной медали",
+		DATIVE = "шоколадной медали",
+		ACCUSATIVE = "шоколадную медаль",
+		INSTRUMENTAL = "шоколадной медалью",
+		PREPOSITIONAL = "шоколадной медали",
+	)
+
+/obj/item/clothing/accessory/medal/choco_medal/on_removed(mob/detacher)
+	. = ..()
+	if(!.)
+		return
+
+	var/obj/item/reagent_containers/food/snacks/candy/choco_medal/medal = new(get_turf(.))
+	medal.unwrapped = TRUE
+	medal.update_icon(UPDATE_ICON_STATE)
+	if(detacher)
+		detacher.put_in_hands(medal)
+	qdel(src)
+
 /*
 	Holobadges are worn on the belt or neck, and can be used to show that the holder is an authorized
 	Security agent - the user details can be imprinted on the badge with a Security-access ID card,

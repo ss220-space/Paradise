@@ -4,13 +4,13 @@ GLOBAL_LIST_INIT(strippable_corgi_items, create_strippable_list(list(
 	/datum/strippable_item/dog_head,
 	/datum/strippable_item/dog_back,
 	/datum/strippable_item/pet_collar
-)))
+), shared = TRUE))
 
 GLOBAL_LIST_INIT(strippable_muhtar_items, create_strippable_list(list(
 	/datum/strippable_item/dog_head,
 	/datum/strippable_item/dog_mask,
 	/datum/strippable_item/pet_collar
-)))
+), shared = TRUE))
 
 /datum/strippable_item/dog_head
 	key = STRIPPABLE_ITEM_HEAD

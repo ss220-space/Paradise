@@ -8,16 +8,38 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(vuap_personal, R_ADMIN|R_MOD, "Open TGUI PP", /mob)
 		var/datum/mind/player_mind = get_mind(player, include_last = TRUE)
 		var/player_mind_ckey = ckey(player_mind.key)
 		user.selectedPlayerCkey = player_mind_ckey
-		user.VUAP_selected_mob = target
+		vuap_select_mob(user, target)
 		var/datum/vuap_personal/tgui = new(user.mob)
 		tgui.ui_interact(user.mob)
 		tgui_alert(user, "WARNING! This mob has no associated Mind! Most actions will not work. Last ckey to control this mob is [player_mind_ckey].", "No Mind!")
 	else
 		user.selectedPlayerCkey = target.ckey
-		user.VUAP_selected_mob = target
+		vuap_select_mob(user, target)
 		var/datum/vuap_personal/tgui = new(user.mob)
 		tgui.ui_interact(user.mob)
 	BLACKBOX_LOG_ADMIN_VERB("VUAP_personal")
+
+/**
+ * Remembers the mob an admin opened the player panel for, without keeping it alive.
+ *
+ * Arguments:
+ * * admin - the admin's client
+ * * target - the selected mob; null clears the selection
+ */
+/proc/vuap_select_mob(client/admin, mob/target)
+	admin.vuap_selected_mob_ref = WEAKREF(target)
+
+/**
+ * Returns the mob an admin last opened the player panel for.
+ *
+ * Arguments:
+ * * admin - the admin's client
+ *
+ * Returns the mob, or null if none was selected or it was deleted.
+ */
+/proc/vuap_selected_mob(client/admin)
+	var/datum/weakref/selected_ref = admin?.vuap_selected_mob_ref
+	return selected_ref?.resolve()
 
 /datum/vuap_personal /* required for tgui component */
 
@@ -45,7 +67,9 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(vuap_personal, R_ADMIN|R_MOD, "Open TGUI PP", /mob)
 		"adminRights" = "",
 	)
 	if(!length(ckey) || ckey[1] == "@")
-		var/mob/player = usr.client.VUAP_selected_mob
+		var/mob/player = vuap_selected_mob(user.client)
+		if(!player)
+			return player_data
 		player_data["characterName"] = player.name || "NO_CHARACTER"
 		player_data["playtime"] = "NO_CLIENT"
 		player_data["mobType"] = "[initial(player.type)]" || "null"
@@ -89,18 +113,20 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(vuap_personal, R_ADMIN|R_MOD, "Open TGUI PP", /mob)
 /datum/vuap_personal/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
 		return
-	var/mob/selected_mob = ui.user.client.VUAP_selected_mob
+	if(action == "refresh")
+		ui.send_update()
+		return
+	var/mob/selected_mob = vuap_selected_mob(ui.user.client)
 	var/mob/selected_player = get_mob_by_ckey(ui.user.client.selectedPlayerCkey) || selected_mob
 	if(!selected_player)
 		tgui_alert(usr, "Selected player not found!")
 		return
+	// Smite, get and logs act on the mob the panel was opened on while it lives (a body whose player has ghosted), then on the player.
+	selected_mob ||= selected_player
 	//pretty much all of these actions use the Topic() admin call. This admin call is secure, checks rights, and does stuff the way the old player panel did.
 	//see code/modules/admin/topic.dm for more info on how it works.
 	//essentially you have to pass a list of parameters to Topic(). It needs to be provided with an admin token to do any of its functions.
 	switch(action)
-		if("refresh")
-			ui.send_update()
-			return
 		if("old_pp")
 			SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/show_old_player_panel, selected_player)
 			return

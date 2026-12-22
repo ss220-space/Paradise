@@ -770,15 +770,17 @@
 /**
  * Moth
  */
+
 /datum/emote/living/carbon/human/moth
 	abstract_type = /datum/emote/living/carbon/human/moth
 	species_type_whitelist_typecache = list(/datum/species/moth)
+	/// Whether the emote requires a wing organ.
 	var/wings_required = FALSE
 
 /datum/emote/living/carbon/human/moth/can_run_emote(mob/living/carbon/human/user, status_check, intentional)
 	. = ..()
 	if(. && wings_required && !user.get_organ(BODY_ZONE_WING))
-		to_chat(user, span_warning("You have no wings!"))
+		to_chat(user, span_warning("У вас нет крыльев!"))
 		return FALSE
 
 /datum/emote/living/carbon/human/moth/flap
@@ -786,20 +788,96 @@
 	key = "flap"
 	key_third_person = "flaps"
 	message = "маш%(ет,ут)% крыльями."
+	sound = 'sound/effects/mob_effects/flap.ogg'
+	species_type_whitelist_typecache = list(/datum/species/moth)
+	/// How long the flap lasts before the wings fold back.
+	var/wing_time = 1 SECONDS
 	wings_required = TRUE
+
+/// Prevents flapping when the wings are burnt.
+/datum/emote/living/carbon/human/moth/flap/can_run_emote(mob/user, status_check = TRUE, intentional)
+	. = ..()
+	if(!.)
+		return FALSE
+	var/mob/living/carbon/human/flapping_moth = user
+	// flapping with burnt wings would tear the fragile membrane, so only intact moths can flap
+	if(flapping_moth.has_burnt_wings())
+		to_chat(user, span_warning("У вас сгорели крылья!"))
+		return FALSE
+	return TRUE
+
+/// Flaps the wings: spreads them and folds them back after wing_time.
+/datum/emote/living/carbon/human/moth/flap/run_emote(mob/user, params, type_override, intentional)
+	. = ..()
+	if(!.)
+		return
+	if(!ishuman(user))
+		return
+	var/mob/living/carbon/human/flapping_moth = user
+	// Flapping while the wings are already spread just re-arms the fold timer.
+	if(!HAS_TRAIT(flapping_moth, TRAIT_WINGS_OPEN))
+		flapping_moth.toggle_wings()
+	addtimer(CALLBACK(src, PROC_REF(finish_flap), flapping_moth, TRUE), wing_time)
+
+/// Runs ~wing_time after the flap: folds the wings back only if the flap
+/// spread them and they are still spread. toggle_wings() itself is a no-op
+/// on burnt wings or a missing wing organ, so no extra checks here.
+/datum/emote/living/carbon/human/moth/flap/proc/finish_flap(mob/living/carbon/human/flapping_moth, should_close)
+	if(QDELETED(flapping_moth) || !should_close)
+		return
+	if(!HAS_TRAIT(flapping_moth, TRAIT_WINGS_OPEN))
+		return
+	flapping_moth.toggle_wings()
 
 /datum/emote/living/carbon/human/moth/flap/angry
 	name = "Агрессивно махать крыльями (нианы)"
 	key = "aflap"
 	key_third_person = "aflaps"
+	sound = 'sound/effects/mob_effects/angryflap.ogg'
 	message = "агрессивно маш%(ет,ут)% крыльями!"
+	wing_time = 0.5 SECONDS
 
-/datum/emote/living/carbon/human/moth/flutter
-	name = "Расправить крылья (нианы)"
-	key = "flutter"
-	key_third_person = "flutters"
-	message = "расправля%(ет,ют)% крылья."
-	wings_required = TRUE
+/datum/emote/living/carbon/human/moth/wings
+	name = "раскрыть/сложить крылья (нианы)"
+	key = "wings"
+	key_third_person = "wings"
+	message = "свои крылья."
+
+/// Checks whether the wings can be toggled: they must exist and not be burnt.
+/datum/emote/living/carbon/human/moth/wings/can_run_emote(mob/user, status_check = TRUE, intentional)
+	. = ..()
+	if(!.)
+		return FALSE
+	if(!ishuman(user))
+		return FALSE
+	var/mob/living/carbon/human/wings_moth = user
+	if(HAS_TRAIT(wings_moth, TRAIT_BURNT_WINGS))
+		to_chat(user, span_warning("У вас сгорели крылья!"))
+		return FALSE
+	var/obj/item/organ/external/wing/wing_organ = wings_moth.get_organ(BODY_ZONE_WING)
+	if(!istype(wing_organ?.body_accessory, /datum/body_accessory/wing))
+		to_chat(user, span_warning("У вас нет крыльев!"))
+		return FALSE
+	return TRUE
+
+/// Toggles the wings spread or folded.
+/datum/emote/living/carbon/human/moth/wings/run_emote(mob/user, params, type_override, intentional)
+	. = ..()
+	if(!.)
+		return
+	var/mob/living/carbon/human/wings_moth = user
+	wings_moth.toggle_wings()
+
+/// Picks the emote text based on the current wing state.
+/datum/emote/living/carbon/human/moth/wings/select_message_type(mob/user, intentional)
+	. = ..()
+	var/mob/living/carbon/human/wings_moth = user
+	if(istype(wings_moth.body_accessory, /datum/body_accessory/wing))
+		if(HAS_TRAIT(wings_moth, TRAIT_WINGS_OPEN))
+			. = "складывает [message]"
+		else
+			. = "расправляет [message]"
+	return .
 
 /**
  * Vox
@@ -1209,14 +1287,14 @@
 	. = ..()
 	if(.)
 		var/turf/turf_user = get_turf(user)
-		var/datum/gas_mixture/source_env = turf_user.get_readonly_air()
+		var/datum/gas_mixture/source_env = turf_user.get_air()
 		if(!source_env)
 			return
 		for(var/mob/living/carbon/human/H in range(4, user))
 			if(!isvulpkanin(H) || HAS_TRAIT(H, TRAIT_DEAF) || H.stat != CONSCIOUS)
 				continue
 			var/turf/T = get_turf(H)
-			var/datum/gas_mixture/hearer_env = T.get_readonly_air()
+			var/datum/gas_mixture/hearer_env = T.get_air()
 			if(!hearer_env)
 				continue
 			var/distance = 4

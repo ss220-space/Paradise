@@ -51,6 +51,17 @@
 
 #define GET_VV_VAR_TARGET href_list[VV_HK_VARNAME]
 
+/// Starts a VV list address: `~<owner UID>~<var name>`, then one `~<step>` per nested list.
+#define VV_LIST_ADDRESS_PREFIX "~"
+/// Separates the parts of a VV list address. Neither UIDs, \refs nor var names contain it.
+#define VV_LIST_ADDRESS_SEP "~"
+/// Marks a step that takes the associated value of the key at a position, instead of the key.
+#define VV_LIST_STEP_ASSOC "a"
+/// The VV address of the list in `owner`'s var `var_name`.
+#define VV_LIST_ADDRESS(owner, var_name) "[VV_LIST_ADDRESS_PREFIX][UID_of(owner)][VV_LIST_ADDRESS_SEP][var_name]"
+/// The VV address of a list nested in the list at `address`, at `step`; null when `address` is.
+#define VV_LIST_ADDRESS_STEP(address, step) (address ? "[address][VV_LIST_ADDRESS_SEP][step]" : null)
+
 // Helper for getting something to vv_do_topic in general
 #define VV_TOPIC_LINK(datum, href_key, text) "<a href='byond://?_src_=vars;[HrefToken()];[href_key];[href_key]=TRUE;[VV_HK_TARGET]=[UID_of(datum)]'>text</a>"
 

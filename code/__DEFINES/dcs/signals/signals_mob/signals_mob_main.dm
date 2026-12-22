@@ -105,7 +105,7 @@
 ///from base of mob/ranged_secondary_attack(): (atom/target, modifiers)
 #define COMSIG_MOB_ATTACK_RANGED_SECONDARY "mob_attack_ranged_secondary"
 ///from base of mob/RangedAttack(): (atom/A, params) after being range attacked
-#define COMSIG_MOB_ATTACKED_RANGED "mob_attack_ranged"
+#define COMSIG_MOB_ATTACKED_RANGED "mob_attacked_ranged"
 ///from base of /mob/throw_item(): (atom/target)
 #define COMSIG_MOB_THROW "mob_throw"
 
@@ -120,8 +120,6 @@
 
 ///called when a user is getting new weapon and we want to remove previous weapon to clear hands
 #define COMSIG_MOB_WEAPON_APPEARS "mob_weapon_appears"
-/// from base of /mob/verb/examinate(): (atom/target)
-#define COMSIG_MOB_VERB_EXAMINATE "mob_examinate"
 /// from base of /mob/proc/run_examinate(): (atom/target, list/result)
 #define COMSIG_MOB_RUN_EXAMINATE "mob_run_examinate"
 /// from /datum/element/halo_attach

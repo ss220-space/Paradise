@@ -32,6 +32,8 @@ GAME_VERB_HIDDEN(/client, reset_held_keys_verb, "Reset Held Keys")
 	var/datum/tgui_window/window
 	/// If we've already notified the user that their BYOND version is not cool with transparent browsers
 	var/version_warned
+	/// TRUE between the browser's "opened" and "closed" messages; a page reload resets it
+	var/menu_open = FALSE
 
 /datum/escape_menu/New(client/client)
 	src.client = client
@@ -55,6 +57,7 @@ GAME_VERB_HIDDEN(/client, reset_held_keys_verb, "Reset Held Keys")
 
 	GLOB.escape_menus += src
 	send_init()
+	apply_wine_compat_mode()
 
 /datum/escape_menu/Destroy(force)
 	GLOB.escape_menus -= src
@@ -82,6 +85,7 @@ GAME_VERB_HIDDEN(/client, reset_held_keys_verb, "Reset Held Keys")
 
 /datum/escape_menu/proc/on_client_mob_login()
 	SIGNAL_HANDLER
+	apply_wine_compat_mode()
 	send_update(list(
 		"canLeaveBody" = isliving(client?.mob),
 	))
@@ -192,8 +196,24 @@ GAME_VERB_HIDDEN(/client, reset_held_keys_verb, "Reset Held Keys")
 /datum/escape_menu/proc/send_update(list/data)
 	window.send_message("state", data)
 
+/// Hides the escape menu's skin element on the client
+/datum/escape_menu/proc/hide_window()
+	winset(client, SKIN_ESCAPE_MENU, "is-visible=false")
+
+/// Applies the client's Wine/Proton compatibility mode to the current escape menu state
+/datum/escape_menu/proc/apply_wine_compat_mode()
+	if(!client)
+		return
+	client.update_skin_visibility()
+
 /datum/escape_menu/proc/on_message(type, payload, href_list)
 	if(type == "ready")
+		// A page reloaded while open starts closed, but the skin element and menu_open keep their old state
+		if(menu_open)
+			hide_window()
+			menu_open = FALSE
+			STOP_PROCESSING(SSescape_menu, src)
+			apply_wine_compat_mode()
 		send_init()
 		return TRUE
 
@@ -207,8 +227,12 @@ GAME_VERB_HIDDEN(/client, reset_held_keys_verb, "Reset Held Keys")
 				to_chat(client, span_warning("Your BYOND version is not up-to-date enough to render the escape menu, please update to 516.1680 or higher."))
 				version_warned = TRUE
 
+			menu_open = TRUE
+			apply_wine_compat_mode()
 			START_PROCESSING(SSescape_menu, src)
 		if("closed")
+			menu_open = FALSE
+			apply_wine_compat_mode()
 			STOP_PROCESSING(SSescape_menu, src)
 		if("character")
 			client.prefs.current_tab = TAB_CHAR
