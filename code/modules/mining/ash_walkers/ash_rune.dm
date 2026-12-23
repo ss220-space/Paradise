@@ -73,6 +73,7 @@
 	gender = FEMALE
 	icon = 'icons/effects/ash_runes.dmi'
 	icon_state = "runaash_2"
+	anchored = TRUE
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 	plane = FLOOR_PLANE
 	layer = TURF_DECAL_LAYER
