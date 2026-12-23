@@ -54,16 +54,13 @@
 			targets += brigdoor
 			INVOKE_ASYNC(brigdoor, TYPE_PROC_REF(/obj/machinery/door, open))
 
-	for(var/obj/machinery/machine in SSmachines.get_by_type(/obj/machinery))
-		if(istype(machine, /obj/machinery/flasher))
-			var/obj/machinery/flasher/flasher = machine
-			if(flasher.id == id)
-				targets += flasher
+	for(var/obj/machinery/flasher/flasher as anything in SSmachines.get_by_type(/obj/machinery/flasher))
+		if(flasher.id == id)
+			targets += flasher
 
-		if(istype(machine, /obj/machinery/treadmill_monitor))
-			var/obj/machinery/treadmill_monitor/monitor = machine
-			if(monitor.id == id)
-				targets += monitor
+	for(var/obj/machinery/treadmill_monitor/monitor as anything in SSmachines.get_by_type(/obj/machinery/treadmill_monitor))
+		if(monitor.id == id)
+			targets += monitor
 
 	for(var/obj/structure/closet/secure_closet/brig/brig_closet in GLOB.closets)
 		if(brig_closet.id == id)

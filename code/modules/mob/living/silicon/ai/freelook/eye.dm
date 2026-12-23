@@ -28,6 +28,7 @@
 	SIGNAL_HANDLER
 	if(use_static)
 		ai.camera_visibility(src)
+	ai.update_watched_cameras()
 
 // Use this when setting the aiEye's location.
 // It will also stream the chunk that the new loc is in.

@@ -31,14 +31,9 @@
 	icon_state = "penguin"
 	icon_living = "penguin"
 	icon_dead = "penguin_dead"
+	minbodytemp = 0
 	butcher_results = list(/obj/item/reagent_containers/food/snacks/meat/bird = 4)
 	gold_core_spawnable = FRIENDLY_SPAWN
-
-/mob/living/simple_animal/pet/penguin/emperor/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/pet/penguin/eldrich
 	name = "Albino penguin"
@@ -49,17 +44,12 @@
 	icon_state = "penguin_elder"
 	icon_living = "penguin_elder"
 	icon_dead = "penguin_dead"
+	minbodytemp = 0
 	speak = list("Gah Gah!", "Tekeli-li! Tekeli-li!", "Tekeli-li!", "Teke", "li")
 	speak_emote = list("бормочет", "гогочет")
 	emote_hear = list("свистит", "гогочет")
 	emote_see = list("потрясывает спинкой", "шлёпает себя крыльями", "чистит перья")
 	faction = list("penguin", "cult")
-
-/mob/living/simple_animal/pet/penguin/eldritch/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/pet/penguin/emperor/shamebrero
 	name = "Shamebrero penguin"
@@ -80,3 +70,4 @@
 	butcher_results = list(/obj/item/reagent_containers/food/snacks/meat/bird = 2)
 	density = FALSE
 	pass_flags = PASSMOB
+
