@@ -111,6 +111,9 @@ GLOBAL_PROTECT(AdminProcCallHandler)
 		)
 		if((procname in self_deleting_procs) && isdatum(target) && !target.can_vv_delete())
 			return target
+		// The datum version deletes its argument, not itself; it exists in REFERENCE_TRACKING builds only.
+		if(procname == "qdel_and_find_ref_if_fail")
+			return admin_proccall_protected_argument(arguments)
 		// Every SSgarbage proc that takes a datum queues or hard-deletes it.
 		if(istype(target, /datum/controller/subsystem/garbage))
 			return admin_proccall_protected_argument(arguments)

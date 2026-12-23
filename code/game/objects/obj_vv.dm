@@ -9,6 +9,9 @@
 		VV_DROPDOWN_OPTION(VV_HK_MAKE_NORMAL_SPEED, "Make Normal Process")
 	VV_DROPDOWN_OPTION(VV_HK_ARMOR_MOD, "Modify Armor")
 
+/// Largest armor value, either sign, that Modify Armor accepts. Some items carry negative armor, such as BOMB -100 on a container.
+#define ARMOR_EDIT_LIMIT 10000
+
 /obj/vv_do_topic(list/href_list)
 	. = ..()
 
@@ -74,8 +77,8 @@
 	if(href_list[VV_HK_ARMOR_MOD])
 		if(!check_rights(R_DEBUG|R_ADMIN))
 			return
-		datum_flags |= DF_VAR_EDITED
 		var/list/armorlist = armor.getList()
+		var/list/edited_ratings = list()
 		var/list/displaylist
 
 		var/result
@@ -88,7 +91,7 @@
 			if(result == "(DONE)")
 				break
 			else if(result == "(ADD ALL)" || result == "(SET ALL)")
-				var/new_amount = tgui_input_number(usr, result == "(ADD ALL)" ? "Enter armor to add to all types:" : "Enter new armor value for all types:", "Modify all types")
+				var/new_amount = tgui_input_number(usr, result == "(ADD ALL)" ? "Enter armor to add to all types:" : "Enter new armor value for all types:", "Modify all types", max_value = ARMOR_EDIT_LIMIT, min_value = -ARMOR_EDIT_LIMIT)
 				if(isnull(new_amount))
 					continue
 				var/proper_amount = text2num(new_amount)
@@ -96,6 +99,7 @@
 					continue
 				for(var/key in armorlist)
 					armorlist[key] = (result == "(ADD ALL)" ? armorlist[key] : 0) + proper_amount
+					edited_ratings[key] = TRUE
 			else if(result)
 				var/list/fields = splittext(result, " = ")
 				if(length(fields) != 2)
@@ -103,20 +107,28 @@
 				var/type = fields[1]
 				if(isnull(armorlist[type]))
 					continue
-				var/new_amount = tgui_input_number(usr, "Enter new armor value for [type]:", "Modify [type]")
+				var/new_amount = tgui_input_number(usr, "Enter new armor value for [type]:", "Modify [type]", max_value = ARMOR_EDIT_LIMIT, min_value = -ARMOR_EDIT_LIMIT)
 				if(isnull(new_amount))
 					continue
 				var/proper_amount = text2num(new_amount)
 				if(isnull(proper_amount))
 					continue
 				armorlist[type] = proper_amount
+				edited_ratings[type] = TRUE
 		while(result)
 
-		if(!result || !QDELETED(src))
+		if(!result || !length(edited_ratings) || !check_rights(R_DEBUG|R_ADMIN))
 			return
+		// The armor can change while the dialogs are open (an accessory attached), so only the edited ratings are written.
+		for(var/rating in armorlist.Copy())
+			if(!edited_ratings[rating])
+				armorlist -= rating
+		if(!set_armor_from_list(armorlist))
+			return
+		datum_flags |= DF_VAR_EDITED
+		var/list/new_ratings = armor.getList()
 
-		armor = armor.setRating(armorlist[MELEE], armorlist[BULLET], armorlist[LASER], armorlist[ENERGY], armorlist[BOMB], armorlist[FIRE], armorlist[ACID], armorlist[MAGIC])
+		log_admin("[key_name(usr)] modified the armor on [src] to: melee = [new_ratings[MELEE]], bullet = [new_ratings[BULLET]], laser = [new_ratings[LASER]], energy = [new_ratings[ENERGY]], bomb = [new_ratings[BOMB]], bio = [new_ratings[BIO]], fire = [new_ratings[FIRE]], acid = [new_ratings[ACID]], magic = [new_ratings[MAGIC]]")
+		message_admins(span_adminnotice("[key_name(usr)] modified the armor on [src] to: melee = [new_ratings[MELEE]], bullet = [new_ratings[BULLET]], laser = [new_ratings[LASER]], energy = [new_ratings[ENERGY]], bomb = [new_ratings[BOMB]], bio = [new_ratings[BIO]], fire = [new_ratings[FIRE]], acid = [new_ratings[ACID]], magic = [new_ratings[MAGIC]]"))
 
-		log_admin("[key_name(usr)] modified the armor on [src] to: melee = [armorlist[MELEE]], bullet = [armorlist[BULLET]], laser = [armorlist[LASER]], energy = [armorlist[ENERGY]], bomb = [armorlist[BOMB]], fire = [armorlist[FIRE]], acid = [armorlist[ACID]], magic = [armorlist[MAGIC]]")
-		message_admins(span_adminnotice("[key_name(usr)] modified the armor on [src] to: melee = [armorlist[MELEE]], bullet = [armorlist[BULLET]], laser = [armorlist[LASER]], energy = [armorlist[ENERGY]], bomb = [armorlist[BOMB]], fire = [armorlist[FIRE]], acid = [armorlist[ACID]], magic = [armorlist[MAGIC]]"))
-
+#undef ARMOR_EDIT_LIMIT

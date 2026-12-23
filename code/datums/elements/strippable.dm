@@ -520,12 +520,20 @@
 /datum/strip_menu/ui_state(mob/user)
 	return GLOB.strippable_state
 
-/// Creates an assoc list of keys to /datum/strippable_item
-/proc/create_strippable_list(types)
+/**
+ * Creates an assoc list of keys to /datum/strippable_item
+ *
+ * Arguments:
+ * * types - the /datum/strippable_item types to create
+ * * shared - whether the list goes in a global used by every mob of a kind; its items then get `DF_SHARED_INSTANCE`
+ */
+/proc/create_strippable_list(types, shared = FALSE)
 	var/list/strippable_items = list()
 
 	for(var/strippable_type in types)
 		var/datum/strippable_item/strippable_item = new strippable_type
+		if(shared)
+			strippable_item.datum_flags |= DF_SHARED_INSTANCE
 		strippable_items[strippable_item.key] = strippable_item
 
 	return strippable_items
