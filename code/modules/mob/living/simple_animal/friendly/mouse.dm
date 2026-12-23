@@ -37,6 +37,8 @@
 	pass_flags = PASSTABLE | PASSGRILLE | PASSMOB
 	mobility_flags = MOBILITY_FLAGS_REST_CAPABLE_DEFAULT
 	mob_size = MOB_SIZE_TINY
+	maxbodytemp = 323
+	minbodytemp = 223
 	atmos_requirements = list("min_oxy" = 16, "max_oxy" = 0, "min_plas" = 0, "max_plas" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0)
 	can_hide = TRUE
 	pass_door_while_hidden = TRUE
@@ -58,13 +60,6 @@
 		COMSIG_ATOM_ENTERED = PROC_REF(on_entered),
 	)
 	AddElement(/datum/element/connect_loc, loc_connections)
-
-/mob/living/simple_animal/mouse/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 323, \
-		minbodytemp = 223, \
-	)
 
 /mob/living/simple_animal/mouse/add_strippable_element()
 	AddElement(/datum/element/strippable, GLOB.strippable_mouse_items)
@@ -381,19 +376,13 @@
 /mob/living/simple_animal/mouse/blobinfected
 	maxHealth = 100
 	health = 100
+	minbodytemp = 0
 	atmos_requirements = null
 	gold_core_spawnable = NO_SPAWN
 
 /mob/living/simple_animal/mouse/blobinfected/Initialize(mapload)
 	. = ..()
 	addtimer(CALLBACK(src, PROC_REF(get_mind)), MOUSE_REVOTE_TIME)
-
-/mob/living/simple_animal/mouse/blobinfected/ComponentInitialize()
-	. = ..()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/mouse/blobinfected/get_scooped(mob/living/carbon/grabber)
 	to_chat(grabber, span_warning("You try to pick up [src], but they slip out of your grasp!"))

@@ -35,7 +35,7 @@
 				"code/controllers/subsystem/dbcore.dm",
 				"code/__DEFINES/configuration.dm",
 				"code/tests/test_sql.dm",
-				"config/example/dbconfig.txt",
+				"config/dbconfig.txt",
 				"tools/ci/dbconfig.txt"
 			]
 		},

@@ -1,4 +1,0 @@
-author: "endipe"
-delete-after: True
-changes:
-  - tweak: "изменен рецепт синтморфина -> 4x oil, ethanol, oxygen, 475K. (PR #10162)"

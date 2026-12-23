@@ -1,0 +1,4 @@
+# Example list. A server keeps its real list in twitch_censor.local.txt beside this file; the game reads that copy when it exists.
+# Used only while TWITCH_CENSOR is on.
+# Format: pattern=replacement, one per line.
+пример=п####р
