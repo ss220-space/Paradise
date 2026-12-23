@@ -7,7 +7,7 @@
 
 /obj/item/camera_assembly
 	name = "camera assembly"
-	desc = "A pre-fabricated security camera kit, ready to be assembled and mounted to a surface."
+	desc = "Каркас камеры наблюдения. Осталось закрепить на поверхности и собрать."
 	icon = 'icons/obj/machines/monitors.dmi'
 	icon_state = "cameracase"
 	w_class = WEIGHT_CLASS_SMALL
@@ -16,6 +16,16 @@
 	var/list/obj/item/possible_upgrades = list(/obj/item/assembly/prox_sensor, /obj/item/stack/sheet/mineral/plasma, /obj/item/analyzer)
 	var/list/upgrades = list()
 	var/state = ASSEMBLY_UNBUILT
+
+/obj/item/camera_assembly/get_ru_names()
+     return alist(
+		NOMINATIVE = "каркас камеры",
+		GENITIVE = "каркаса камеры",
+		DATIVE = "каркасу камеры",
+		ACCUSATIVE = "каркас камеры",
+		INSTRUMENTAL = "каркасом камеры",
+		PREPOSITIONAL = "каркасе камеры",
+	)
 
 /obj/item/camera_assembly/Destroy()
 	QDEL_LIST(upgrades)

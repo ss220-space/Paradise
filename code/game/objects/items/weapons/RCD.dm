@@ -492,6 +492,16 @@
 	materials = list(MAT_METAL=16000, MAT_GLASS=8000)
 	var/ammoamt = 20
 
+/obj/item/rcd_ammo/get_ru_names()
+	 return alist(
+		NOMINATIVE = "картридж сжатой материи",
+		GENITIVE = "картриджа сжатой материи",
+		DATIVE = "картриджу сжатой материи",
+		ACCUSATIVE = "картридж сжатой материи",
+		INSTRUMENTAL = "картриджем сжатой материи",
+		PREPOSITIONAL = "картридже сжатой материи",
+	)
+
 /obj/item/rcd_ammo/large
 	ammoamt = 100
 

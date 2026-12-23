@@ -12,7 +12,7 @@ GLOBAL_LIST_INIT(glass_recipes, list(
 
 /obj/item/stack/sheet/glass
 	name = "glass"
-	desc = "HOLY SHEET! That is a lot of glass."
+	desc = "СВЯТОЙ ЛИСТИЩЕ! Вот это вагон стекла."
 	singular_name = "glass sheet"
 	icon_state = "sheet-glass"
 	protolathe_name = "glass"
@@ -25,6 +25,16 @@ GLOBAL_LIST_INIT(glass_recipes, list(
 	full_window = /obj/structure/window/full/basic
 	merge_type = /obj/item/stack/sheet/glass
 	point_value = 1
+
+/obj/item/stack/sheet/glass/get_ru_names()
+	 return alist(
+		NOMINATIVE = "лист стекла",
+		GENITIVE = "листа стекла",
+		DATIVE = "листу стекла",
+		ACCUSATIVE = "лист стекла",
+		INSTRUMENTAL = "листом стекла",
+		PREPOSITIONAL = "листе стекла",
+	)
 
 /obj/item/stack/sheet/glass/fifty
 	amount = 50
@@ -86,7 +96,7 @@ GLOBAL_LIST_INIT(reinforced_glass_recipes, list (
 
 /obj/item/stack/sheet/rglass
 	name = "reinforced glass"
-	desc = "Glass which seems to have rods or something stuck in them."
+	desc = "Стекло, в котором торчат прутья или что-то вроде них."
 	singular_name = "reinforced glass sheet"
 	icon_state = "sheet-rglass"
 	materials = list(MAT_METAL=MINERAL_MATERIAL_AMOUNT/2, MAT_GLASS=MINERAL_MATERIAL_AMOUNT)
@@ -98,6 +108,16 @@ GLOBAL_LIST_INIT(reinforced_glass_recipes, list (
 	full_window = /obj/structure/window/full/reinforced
 	merge_type = /obj/item/stack/sheet/rglass
 	point_value = 4
+
+/obj/item/stack/sheet/rglass/get_ru_names()
+	 return alist(
+		NOMINATIVE = "армированное стекло",
+		GENITIVE = "армированного стекла",
+		DATIVE = "армированному стеклу",
+		ACCUSATIVE = "армированное стекло",
+		INSTRUMENTAL = "армированным стеклом",
+		PREPOSITIONAL = "армированном стекле",
+	)
 
 /obj/item/stack/sheet/rglass/fifty
 	amount = 50

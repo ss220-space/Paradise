@@ -16,7 +16,7 @@ GLOBAL_LIST_INIT(rod_recipes, list ( \
 
 /obj/item/stack/rods
 	name = "metal rod"
-	desc = "Some rods. Can be used for building, or something."
+	desc = "Несколько металлических прутьев. Используются в строительстве и не только.."
 	singular_name = "metal rod"
 	icon_state = "rods"
 	item_state = "rods"
@@ -30,6 +30,16 @@ GLOBAL_LIST_INIT(rod_recipes, list ( \
 	hitsound = 'sound/weapons/grenadelaunch.ogg'
 	logistics_count_amount = TRUE
 	usesound = 'sound/items/deconstruct.ogg'
+
+/obj/item/stack/rods/get_ru_names()
+	 return alist(
+		NOMINATIVE = "металлический прут",
+		GENITIVE = "металлического прута",
+		DATIVE = "металлическому пруту",
+		ACCUSATIVE = "металлический прут",
+		INSTRUMENTAL = "металлическим прутом",
+		PREPOSITIONAL = "металлическом пруте",
+	)
 
 /obj/item/stack/rods/two
 	amount = 2

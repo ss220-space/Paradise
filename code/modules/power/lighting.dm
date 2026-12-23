@@ -929,11 +929,21 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
  */
 /obj/item/light/tube
 	name = "light tube"
-	desc = "A replacement light tube."
+	desc = "Cменная трубчатая лампа."
 	icon_state = "ltube"
 	base_icon_state = "ltube"
 	item_state = "c_tube"
 	brightness_range = 8
+
+/obj/item/light/tube/get_ru_names()
+	 return alist(
+		NOMINATIVE = "трубчатая лампа",
+		GENITIVE = "трубчатой лампы",
+		DATIVE = "трубчатой лампе",
+		ACCUSATIVE = "трубчатую лампу",
+		INSTRUMENTAL = "трубчатой лампой",
+		PREPOSITIONAL = "трубчатой лампе",
+	)
 
 /obj/item/light/tube/large
 	w_class = WEIGHT_CLASS_SMALL
@@ -948,11 +958,21 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
  */
 /obj/item/light/bulb
 	name = "light bulb"
-	desc = "A replacement light bulb."
+	desc = "Сменная лампочка."
 	icon_state = "lbulb"
 	base_icon_state = "lbulb"
 	item_state = "contvapour"
 	brightness_range = 5
+
+/obj/item/light/bulb/get_ru_names()
+	 return alist(
+		NOMINATIVE = "лампочка",
+		GENITIVE = "лампочки",
+		DATIVE = "лампочке",
+		ACCUSATIVE = "лампочку",
+		INSTRUMENTAL = "лампочкой",
+		PREPOSITIONAL = "лампочке",
+	)
 
 /obj/item/light/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
 	..()

@@ -1,6 +1,6 @@
 /obj/item/twohanded/rcl
 	name = "rapid cable layer (RCL)"
-	desc = "A device used to rapidly deploy cables. It has screws on the side which can be removed to slide off the cables."
+	desc = "Устройство для быстрой прокладки кабеля. По бокам у него есть винты — их можно открутить, чтобы снять катушку."
 	icon = 'icons/obj/tools.dmi'
 	icon_state = "rcl-0"
 	item_state = "rcl-0"
@@ -11,6 +11,16 @@
 	var/max_amount = 90
 	var/active = FALSE
 	var/obj/item/stack/cable_coil/loaded = null
+
+/obj/item/twohanded/rcl/get_ru_names()
+	 return alist(
+		NOMINATIVE = "катушка для кабеля",
+		GENITIVE = "катушки для кабеля",
+		DATIVE = "катушке для кабеля",
+		ACCUSATIVE = "катушку для кабеля",
+		INSTRUMENTAL = "катушкой для кабеля",
+		PREPOSITIONAL = "катушке для кабеля",
+	)
 
 /obj/item/twohanded/rcl/attackby(obj/item/I, mob/user, params)
 	if(iscoil(I))
