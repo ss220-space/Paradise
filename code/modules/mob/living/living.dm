@@ -2491,3 +2491,16 @@ GAME_VERB_HIDDEN(/mob/living, succumb, "succumb")
 ///Returns the body temperature at which this mob will start taking cold damage.
 /mob/living/proc/get_body_temp_cold_damage_limit()
 	return BODYTEMP_COLD_DAMAGE_LIMIT
+
+/// Gets the gas mixture the mob is exposed to: the air of the container it is directly inside, if the container holds any, otherwise the air of its turf.
+/mob/living/proc/get_environment_air()
+	var/datum/gas_mixture/environment = astype(loc, /obj)?.return_obj_air()
+	if(!isnull(environment))
+		return environment
+
+	var/turf/location = get_turf(src)
+	if(isnull(location))
+		return null
+
+	return location.get_air()
+

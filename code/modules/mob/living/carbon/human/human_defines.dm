@@ -17,6 +17,8 @@
 	status_flags = parent_type::status_flags|CANSTAMCRIT
 	hud_type = /datum/hud/human
 	looting_icon_mode = LOOT_ICON_FLAT_ICON_TYPE_CACHABLE
+	/// The money account made for this body when it took a job; insurance charges it when the mob carries no ID with an account. Stays with the mob when `take_dna_copy()` replaces its DNA datum.
+	var/datum/money_account/body_account
 	//Marking colour and style
 	var/list/m_colours = DEFAULT_MARKING_COLOURS //All colours set to #000000.
 	var/list/m_styles = DEFAULT_MARKING_STYLES //All markings set to None.

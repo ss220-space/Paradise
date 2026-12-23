@@ -13,6 +13,8 @@
 	base_pixel_y = -8
 	pixel_x = -8
 	pixel_y = -8
+	maxbodytemp = 330
+	minbodytemp = 0
 	health = 30
 	maxHealth = 30
 	throwforce = 0
@@ -64,13 +66,6 @@
 		ACCUSATIVE = "лицехвата",
 		INSTRUMENTAL = "лицехватом",
 		PREPOSITIONAL = "лицехвате",
-	)
-
-/mob/living/simple_animal/hostile/facehugger/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-		maxbodytemp = 330, \
 	)
 
 /mob/living/simple_animal/hostile/facehugger/Initialize(mapload)

@@ -10,6 +10,7 @@
 	obj_damage = 100
 	melee_damage_lower = 25
 	melee_damage_upper = 50
+	minbodytemp = 0
 	attacktext = "грызёт"
 	attack_sound = 'sound/weapons/bladeslice.ogg'
 	faction = list("creature")
@@ -26,12 +27,6 @@
 		ACCUSATIVE = "существо",
 		INSTRUMENTAL = "существом",
 		PREPOSITIONAL = "существе",
-	)
-
-/mob/living/simple_animal/hostile/netherworld/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
 	)
 
 /mob/living/simple_animal/hostile/netherworld/migo

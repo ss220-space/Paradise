@@ -3,44 +3,67 @@
 ##  random - select random map
 ##  rotate - select next map in list
 ##  vote - players will decide what next map will be
+## Default: none
 MAP_ROTATE vote
 
 ## Server map voting mode:
 ## all - all maps can be selected
 ## nodoubles - current map can't be selected as next
 ## notriples - if the current map and the previous one are identical, it cannot be chosen next
-MAP_VOTE_MODE all
+## Default: all
+#MAP_VOTE_MODE all
 
 ## Prohibits ghosts from voting
+## Default: off
 VOTE_NO_DEAD
 
 ## Default server map
+## Default: empty
 DEFAULT_MAP /datum/map/delta
 
 ## Override away mission map. Spawns it even if it is not mentioned in away_mission_config.txt
-# OVERRIDE_AWAY_MISSION _maps/map_files/RandomZLevels/academy.dmm
+## Default: empty
+#OVERRIDE_AWAY_MISSION _maps/map_files/RandomZLevels/academy.dmm
 
 ## Minimum number of space ruins levels to generate
-EXTRA_SPACE_RUIN_LEVELS_MIN 4
+## Default: 4
+#EXTRA_SPACE_RUIN_LEVELS_MIN 4
 
 ## Maximum number of space ruins levels to generate
-EXTRA_SPACE_RUIN_LEVELS_MAX 8
+## Default: 8
+#EXTRA_SPACE_RUIN_LEVELS_MAX 8
+
+## Z-level lists by role, space-separated; a line replaces the default list. Nothing in the code reads these at the moment.
+## Defaults: STATION_LEVELS 1, ADMIN_LEVELS 2, CONTACT_LEVELS 1 5, PLAYER_LEVELS 1 3 4 5 6 7.
+## Default: 1
+#STATION_LEVELS 1
+## Default: 2
+#ADMIN_LEVELS 2
+## Default: 1 5
+#CONTACT_LEVELS 1 5
+## Default: 1 3 4 5 6 7
+#PLAYER_LEVELS 1 3 4 5 6 7
 
 ## Lavaland "Budget"
 # Lavaland ruin spawning has an imaginary budget to spend on ruins, where
 # a less lootfilled or smaller or less round effecting ruin costs less to
 # spawn, while the converse is true. Alter this number to affect the amount
 # of ruins.
+## Default: 70
 LAVALAND_BUDGET 100
 
 ## Disable the loading of "Taipan"
+## Default: off
 #DISABLE_TAIPAN
 
 ## Disable the loading of Lavaland
+## Default: off
 #DISABLE_LAVALAND
 
 ## Disable the loading of away missions
+## Default: off
 #DISABLE_AWAY_MISSIONS
 
 ## Disable the loading of space ruins
+## Default: off
 #DISABLE_SPACE_RUINS

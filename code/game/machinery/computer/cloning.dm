@@ -489,11 +489,11 @@
 	var/extra_info = ""
 	if(scan_brain)
 		brain.dna.check_integrity()
-		R.dna = brain.dna.Clone()
+		R.dna = brain.dna.Clone(share_species = TRUE)
 		R.id = copytext(md5(brain.dna.real_name), 2, 6)
 		R.name = brain.dna.real_name
 	else
-		R.dna = subject.dna.Clone()
+		R.dna = subject.dna.Clone(share_species = TRUE)
 		R.id = copytext(md5(subject.real_name), 2, 6)
 		R.name = R.dna.real_name
 

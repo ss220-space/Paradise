@@ -131,7 +131,7 @@
 	breakout_time *= breakout_mod
 	var/breakout_iter = (10 SECONDS) * breakout_mod
 
-	var/is_processed = LAZYACCESS(do_afters, src)
+	var/is_processed = DOING_INTERACTION(src, DO_AFTER_CANCEL_KEY(src, 1))
 
 	if(cuff_break)
 		if(is_processed)
