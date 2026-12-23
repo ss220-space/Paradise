@@ -517,7 +517,10 @@
 		if(!welder.use_tool(src, user, 20, volume = welder.tool_volume))
 			break
 
+		var/health_before = health
 		repair_damage(10)
+		if(health <= health_before)
+			break
 		to_chat(user, span_notice("Вы устраняете [pick("вмятины","повреждения","дефекты")] при помощи [welder.declent_ru(GENITIVE)]."))
 
 	if(health >= initial(health))

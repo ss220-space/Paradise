@@ -5,13 +5,20 @@
 /// Set of fields requested from ip-api.com. Named fields are more robust than a bitmask.
 #define GEOIP_API_FIELDS "status,message,country,countryCode,region,regionName,city,timezone,isp,mobile,proxy,query"
 
-GLOBAL_LIST_INIT(isp_blacklist, world.file2list("config/isp/isp_blacklist.txt"))
+GLOBAL_LIST_EMPTY(isp_blacklist)
 GLOBAL_PROTECT(isp_blacklist)
-GLOBAL_LIST_INIT(isp_whitelist, world.file2list("config/isp/isp_whitelist.txt"))
+GLOBAL_LIST_EMPTY(isp_whitelist)
 GLOBAL_PROTECT(isp_whitelist)
 
 GLOBAL_LIST_EMPTY(geoip_ckey_updated)
 GLOBAL_PROTECT(geoip_ckey_updated)
+
+/// Reads the ISP lists from the config folder `directory`. A missing file leaves its list empty.
+/proc/load_isp_lists(directory)
+	if(IsAdminAdvancedProcCall())
+		return
+	GLOB.isp_blacklist = world.file2list(config_file_path("isp_blacklist.txt", directory))
+	GLOB.isp_whitelist = world.file2list(config_file_path("isp_whitelist.txt", directory))
 
 /**
  * # GeoIP data

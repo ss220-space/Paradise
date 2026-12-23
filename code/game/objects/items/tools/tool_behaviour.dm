@@ -18,8 +18,7 @@
 		if(skill_level >= SKILL_LEVEL_ADVANCED && prob(skill_prob)) // we check if the skill level is greater than Journeyman and then we check for the probality for that specific level.
 			mineral_scan_pulse(get_turf(user), SKILL_LEVEL_ADVANCED - 2) //SKILL_LEVEL_JOURNEYMAN = 3 So to get range of 1+ we have to subtract 2 from it,.
 
-	delay *= toolspeed * skill_modifier
-	delay *= user.get_actionspeed_by_category(DA_CAT_TOOL)
+	delay = ACTION_DELAY_FLOOR(delay, delay * toolspeed * skill_modifier * user.get_actionspeed_by_category(DA_CAT_TOOL))
 
 	// Play tool sound at the beginning of tool usage.
 	play_tool_sound(target, volume)

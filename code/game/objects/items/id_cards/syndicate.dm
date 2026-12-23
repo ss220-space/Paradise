@@ -240,7 +240,7 @@
 			registered_user.update_hud_set()
 		if("change_money_account")
 			var/new_account = tgui_input_number(registered_user, "Какой номер счёта вы хотите привязать к карте?", "Счёт на карте", 12345, 9999999)
-			if(!Adjacent(registered_user) || !isnull(new_account))
+			if(!Adjacent(registered_user) || isnull(new_account))
 				return
 			associated_account_number = new_account
 			registered_user.med_hud_insurance_set_overlay()

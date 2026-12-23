@@ -1,44 +1,11 @@
 // Game test to check SQL version has been updated properly.,
 /datum/unit_test/sql_version/Run()
-	// Check if the SQL version set in the code is equal to the CI DB config
-	if(CONFIG_GET(flag/sql_enabled) && CONFIG_GET(number/db_version) != SQL_VERSION)
-		TEST_FAIL("SQL version error: Game is running V[SQL_VERSION] but config is V[CONFIG_GET(number/db_version)]. You may need to update tools/ci/dbconfig.txt")
-	// Check if the CI DB config is up to date with the example dbconfig
-	// This proc is a little unclean but it works
-	var/example_db_version
-	var/list/Lines = world.file2list("config/example/dbconfig.txt")
-	for(var/t in Lines)
-		if(!t)
-			continue
+	if(CONFIG_GET(number/db_version) != SQL_VERSION)
+		TEST_FAIL("SQL version error: Game is running V[SQL_VERSION] but config is V[CONFIG_GET(number/db_version)]. Update DB_VERSION in config/dbconfig.txt.")
 
-		t = trim(t)
-		if(length(t) == 0)
-			continue
-		else if(copytext(t, 1, 2) == "#")
-			continue
-
-		var/pos = findtext(t, " ")
-		var/name = null
-		var/value = null
-
-		if(pos)
-			name = lowertext(copytext(t, 1, pos))
-			value = copytext(t, pos + 1)
-		else
-			name = lowertext(t)
-
-		if(!name)
-			continue
-
-		switch(name)
-			if("db_version")
-				example_db_version = text2num(value)
-
-	if(!example_db_version)
-		TEST_FAIL("SQL version error: File config/example/dbconfig.txt does not have a valid SQL version set!")
-
-	if(example_db_version != SQL_VERSION)
-		TEST_FAIL("SQL version error: Game is running V[SQL_VERSION] but config/example/dbconfig.txt is V[example_db_version].")
+	// The msk unit-test pool runs without a database; CI starts MySQL, so a server that failed to reach it would skip every query unseen.
+	if(world.GetConfig("env", "GITHUB_ACTIONS") == "true" && !SSdbcore.IsConnected())
+		TEST_FAIL("The database is not connected on CI: SQL_ENABLED is off, the connection failed or the schema did not validate. See the dbcore log above.")
 
 	if(SSdbcore.total_errors > 0)
 		TEST_FAIL("SQL errors occured on startup. Please fix them.")
