@@ -12,8 +12,6 @@
 	if(isnull(loc) || HAS_TRAIT(src, TRAIT_NO_TRANSFORM))
 		return
 
-	handle_alien_weeds_slowdown()
-
 	if(stat != DEAD)
 		//Chemicals in the body
 		if(reagents)

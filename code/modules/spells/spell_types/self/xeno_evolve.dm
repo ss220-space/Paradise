@@ -1,3 +1,11 @@
+/// Radial menu labels for drone evolution.
+#define XENO_EVOLVE_DRONE_CHOICE_QUEEN "Королева"
+#define XENO_EVOLVE_DRONE_CHOICE_RESIN_DRONE "Смоляной дрон"
+/// Radial menu labels for larva evolution.
+#define XENO_EVOLVE_LARVA_CHOICE_HUNTER "Охотник"
+#define XENO_EVOLVE_LARVA_CHOICE_SENTINEL "Страж"
+#define XENO_EVOLVE_LARVA_CHOICE_DRONE "Дрон"
+
 /datum/action/cooldown/spell/evolve
 	name = "Эволюционировать"
 	desc = "Эволюционируйте в следующую касту ксеноморфов."
@@ -33,15 +41,21 @@
 	to_chat(xeno, span_notice("Есть два пути на выбор:"))
 	to_chat(xeno, span_notice("<b>Королева</b> — матриарх улья, способная откладывать яйца и производить новых ксеносов."))
 	to_chat(xeno, span_notice("<b>Смоляной дрон</b> — улучшенный строитель, способный возводить толстые смоляные стены."))
-	var/static/list/to_evolve = list("Королева" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "queen"),
-		"Смоляной дрон" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "drone"))
-	var/choosen_type = show_radial_menu(cast_on, cast_on, to_evolve, src, radius = 40)
+	var/static/list/to_evolve = list(XENO_EVOLVE_DRONE_CHOICE_QUEEN = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "queen"),
+		XENO_EVOLVE_DRONE_CHOICE_RESIN_DRONE = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "drone"))
+	var/choosen_type = show_radial_menu(cast_on, cast_on, to_evolve, src, radius = 40, custom_check = CALLBACK(src, PROC_REF(IsAvailable)))
 	if(!choosen_type)
+		reset_spell_cooldown()
+		return
+	if(!IsAvailable() || owner != cast_on)
+		reset_spell_cooldown()
+		return
+	if(QDELETED(xeno) || xeno.stat != CONSCIOUS || !can_cast_spell(FALSE))
 		reset_spell_cooldown()
 		return
 	var/datum/team/xenomorph/team = locate(/datum/team/xenomorph) in GLOB.antagonist_teams
 	switch(choosen_type)
-		if("Королева")
+		if(XENO_EVOLVE_DRONE_CHOICE_QUEEN)
 			if(xeno.queen_count >= xeno.queen_maximum)
 				to_chat(cast_on, span_warning("У нас уже есть королева."))
 				reset_spell_cooldown()
@@ -51,7 +65,7 @@
 				reset_spell_cooldown()
 				return
 			evolution_path = /mob/living/carbon/alien/humanoid/queen
-		if("Смоляной дрон")
+		if(XENO_EVOLVE_DRONE_CHOICE_RESIN_DRONE)
 			if(!team?.current_queen?.current || team.current_queen.current.stat == DEAD)
 				to_chat(cast_on, span_warning("Нет живой королевы — смоляной дрон не может эволюционировать."))
 				reset_spell_cooldown()
@@ -64,7 +78,7 @@
 		return FALSE
 	if(!isalien(owner))
 		return FALSE
-	var/mob/living/carbon/alien/humanoid/xeno = owner
+	var/mob/living/carbon/alien/xeno = owner
 	if(!xeno.can_evolve)
 		if(feedback)
 			to_chat(xeno, span_warning("Нам больше некуда эволюционировать!"))
@@ -84,7 +98,7 @@
 /datum/action/cooldown/spell/evolve/cast(atom/cast_on)
 	. = ..()
 	var/mob/living/carbon/alien/user = cast_on
-	if(!istype(user) || !user.mind)
+	if(!istype(user) || QDELETED(user) || !user.mind || user.stat != CONSCIOUS)
 		reset_spell_cooldown()
 		return
 
@@ -127,19 +141,22 @@
 	to_chat(cast_on, span_notice("<b>Охотники</b> сильны и ловки, способны охотиться вдали от улья и быстро перемещаться по вентиляционным шахтам. Охотники медленно вырабатывают плазму и имеют небольшой запас."))
 	to_chat(cast_on, span_notice("<b>Стражи</b> отвечают за защиту улья и смертоносны как вблизи, так и на расстоянии. Они не так быстры, как охотники."))
 	to_chat(cast_on, span_notice("<b>Дроны</b> — рабочий класс, обладающий наибольшим запасом и выработкой плазмы."))
-	var/static/list/to_evolve = list("Охотник" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "hunter"),
-									"Страж" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "sentinel"),
-									"Дрон" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "drone"))
-	var/choosen_type = show_radial_menu(cast_on, cast_on, to_evolve, src, radius = 40)
+	var/static/list/to_evolve = list(XENO_EVOLVE_LARVA_CHOICE_HUNTER = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "hunter"),
+									XENO_EVOLVE_LARVA_CHOICE_SENTINEL = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "sentinel"),
+									XENO_EVOLVE_LARVA_CHOICE_DRONE = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "drone"))
+	var/choosen_type = show_radial_menu(cast_on, cast_on, to_evolve, src, radius = 40, custom_check = CALLBACK(src, PROC_REF(IsAvailable)))
 	if(!choosen_type)
 		reset_spell_cooldown()
 		return
+	if(!IsAvailable() || owner != cast_on)
+		reset_spell_cooldown()
+		return
 	switch(choosen_type)
-		if("Охотник")
+		if(XENO_EVOLVE_LARVA_CHOICE_HUNTER)
 			evolution_path = /mob/living/carbon/alien/humanoid/hunter
-		if("Страж")
+		if(XENO_EVOLVE_LARVA_CHOICE_SENTINEL)
 			evolution_path = /mob/living/carbon/alien/humanoid/sentinel
-		if("Дрон")
+		if(XENO_EVOLVE_LARVA_CHOICE_DRONE)
 			evolution_path = /mob/living/carbon/alien/humanoid/drone
 	..()
 
@@ -158,3 +175,9 @@
 	else
 		to_chat(spell_owner, span_warning("У нас слишком много преторианцев."))
 		reset_spell_cooldown()
+
+#undef XENO_EVOLVE_DRONE_CHOICE_QUEEN
+#undef XENO_EVOLVE_DRONE_CHOICE_RESIN_DRONE
+#undef XENO_EVOLVE_LARVA_CHOICE_HUNTER
+#undef XENO_EVOLVE_LARVA_CHOICE_SENTINEL
+#undef XENO_EVOLVE_LARVA_CHOICE_DRONE

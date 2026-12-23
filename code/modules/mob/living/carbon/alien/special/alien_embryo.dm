@@ -10,6 +10,16 @@
 	var/mob/candidate = null
 	COOLDOWN_DECLARE(xeno_embryo)
 
+/obj/item/organ/internal/body_egg/alien_embryo/get_ru_names()
+	return alist(
+		NOMINATIVE = "личинка ксеноморфа",
+		GENITIVE = "личинки ксеноморфа",
+		DATIVE = "личинке ксеноморфа",
+		ACCUSATIVE = "личинку ксеноморфа",
+		INSTRUMENTAL = "личинкой ксеноморфа",
+		PREPOSITIONAL = "личинке ксеноморфа",
+	)
+
 /obj/item/organ/internal/body_egg/alien_embryo/insert(mob/living/carbon/M, special = ORGAN_MANIPULATION_DEFAULT)
 	. = ..()
 	COOLDOWN_START(src, xeno_embryo, XENO_EMBRYO_TIME)
@@ -51,7 +61,7 @@
 				to_chat(owner, span_danger("Ваш живот болит."))
 				owner.adjustToxLoss(1)
 		if(5)
-			to_chat(owner, span_danger("Вы чувствуете, как что-то прорывается из вашего живота..."))
+			to_chat(owner, span_danger("Вы чувствуете, как что-то прорывается из вашей груди!"))
 			owner.adjustToxLoss(10)
 
 /obj/item/organ/internal/body_egg/alien_embryo/egg_process()

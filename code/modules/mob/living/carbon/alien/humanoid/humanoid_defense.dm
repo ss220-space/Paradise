@@ -47,7 +47,7 @@
 			span_danger("Вы легко вырываетесь из захвата [pulledby.declent_ru(GENITIVE)]!"),
 			ignored_mobs = pulledby,
 		)
-		to_chat(pulledby, span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] вырвал[GEND_SYA_AS_OS_IS(src)] из Вашего захвата!"))
+		to_chat(pulledby, span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] вырвал[GEND_SYA_AS_OS_IS(src)] из вашего захвата!"))
 	pulledby.stop_pulling()
 	return FALSE
 

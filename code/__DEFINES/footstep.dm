@@ -24,6 +24,8 @@
 #define FOOTSTEP_MOB_SHOE "footstep_shoe"
 #define FOOTSTEP_MOB_HUMAN "footstep_human" //Warning: Only works on /mob/living/carbon/human
 #define FOOTSTEP_MOB_SLIME "footstep_slime"
+#define FOOTSTEP_MOB_ALIEN_MEDIUM "footstep_alien_medium"
+#define FOOTSTEP_MOB_ALIEN_LARGE "footstep_alien_large"
 #define FOOTSTEP_OBJ_MACHINE "footstep_machine"
 #define FOOTSTEP_OBJ_ROBOT "footstep_robot"
 
@@ -199,4 +201,80 @@ GLOBAL_LIST_INIT(heavyfootstep, list(
 		'sound/effects/footstep/lava3.ogg'), 100, 0),
 	FOOTSTEP_MEAT = list(list(
 		'sound/effects/meatslap.ogg'), 100, 0),
+))
+
+//alien medium footsteps list
+GLOBAL_LIST_INIT(alien_medium_footstep, list(
+	FOOTSTEP_HARD_CLAW = list(list(
+		'sound/creatures/alien/alien_footstep_medium1.ogg',
+		'sound/creatures/alien/alien_footstep_medium2.ogg',
+		'sound/creatures/alien/alien_footstep_medium3.ogg'), 90, 1),
+	FOOTSTEP_WOOD_CLAW = list(list(
+		'sound/creatures/alien/alien_footstep_medium1.ogg',
+		'sound/creatures/alien/alien_footstep_medium2.ogg',
+		'sound/creatures/alien/alien_footstep_medium3.ogg'), 90, 1),
+	FOOTSTEP_CARPET_BAREFOOT = list(list(
+		'sound/creatures/alien/alien_footstep_medium1.ogg',
+		'sound/creatures/alien/alien_footstep_medium2.ogg',
+		'sound/creatures/alien/alien_footstep_medium3.ogg'), 75, -2),
+	FOOTSTEP_SAND = list(list(
+		'sound/creatures/alien/alien_footstep_medium1.ogg',
+		'sound/creatures/alien/alien_footstep_medium2.ogg',
+		'sound/creatures/alien/alien_footstep_medium3.ogg'), 75, 0),
+	FOOTSTEP_GRASS = list(list(
+		'sound/creatures/alien/alien_footstep_medium1.ogg',
+		'sound/creatures/alien/alien_footstep_medium2.ogg',
+		'sound/creatures/alien/alien_footstep_medium3.ogg'), 75, 0),
+	FOOTSTEP_WATER = list(list(
+		'sound/creatures/alien/alien_footstep_medium1.ogg',
+		'sound/creatures/alien/alien_footstep_medium2.ogg',
+		'sound/creatures/alien/alien_footstep_medium3.ogg'), 100, 1),
+	FOOTSTEP_LAVA = list(list(
+		'sound/creatures/alien/alien_footstep_medium1.ogg',
+		'sound/creatures/alien/alien_footstep_medium2.ogg',
+		'sound/creatures/alien/alien_footstep_medium3.ogg'), 100, 0),
+	FOOTSTEP_MEAT = list(list(
+		'sound/effects/meatslap.ogg'), 100, 0),
+	FOOTSTEP_GLASS = list(list(
+		'sound/creatures/alien/alien_footstep_medium1.ogg',
+		'sound/creatures/alien/alien_footstep_medium2.ogg',
+		'sound/creatures/alien/alien_footstep_medium3.ogg'), 100, 0)
+))
+
+//alien large footsteps list
+GLOBAL_LIST_INIT(alien_large_footstep, list(
+	FOOTSTEP_HARD_CLAW = list(list(
+		'sound/creatures/alien/alien_footstep_large1.ogg',
+		'sound/creatures/alien/alien_footstep_large2.ogg',
+		'sound/creatures/alien/alien_footstep_large3.ogg'), 90, 1),
+	FOOTSTEP_WOOD_CLAW = list(list(
+		'sound/creatures/alien/alien_footstep_large1.ogg',
+		'sound/creatures/alien/alien_footstep_large2.ogg',
+		'sound/creatures/alien/alien_footstep_large3.ogg'), 90, 1),
+	FOOTSTEP_CARPET_BAREFOOT = list(list(
+		'sound/creatures/alien/alien_footstep_large1.ogg',
+		'sound/creatures/alien/alien_footstep_large2.ogg',
+		'sound/creatures/alien/alien_footstep_large3.ogg'), 75, -2),
+	FOOTSTEP_SAND = list(list(
+		'sound/creatures/alien/alien_footstep_large1.ogg',
+		'sound/creatures/alien/alien_footstep_large2.ogg',
+		'sound/creatures/alien/alien_footstep_large3.ogg'), 75, 0),
+	FOOTSTEP_GRASS = list(list(
+		'sound/creatures/alien/alien_footstep_large1.ogg',
+		'sound/creatures/alien/alien_footstep_large2.ogg',
+		'sound/creatures/alien/alien_footstep_large3.ogg'), 75, 0),
+	FOOTSTEP_WATER = list(list(
+		'sound/creatures/alien/alien_footstep_large1.ogg',
+		'sound/creatures/alien/alien_footstep_large2.ogg',
+		'sound/creatures/alien/alien_footstep_large3.ogg'), 100, 1),
+	FOOTSTEP_LAVA = list(list(
+		'sound/creatures/alien/alien_footstep_large1.ogg',
+		'sound/creatures/alien/alien_footstep_large2.ogg',
+		'sound/creatures/alien/alien_footstep_large3.ogg'), 100, 0),
+	FOOTSTEP_MEAT = list(list(
+		'sound/effects/meatslap.ogg'), 100, 0),
+	FOOTSTEP_GLASS = list(list(
+		'sound/creatures/alien/alien_footstep_large1.ogg',
+		'sound/creatures/alien/alien_footstep_large2.ogg',
+		'sound/creatures/alien/alien_footstep_large3.ogg'), 100, 0)
 ))

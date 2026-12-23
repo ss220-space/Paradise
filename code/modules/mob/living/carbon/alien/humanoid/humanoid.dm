@@ -10,8 +10,10 @@
 	var/next_attack = 0
 	/// If set, this caste uses its own icon file with "[prefix]" for walk/run and
 	/// "[prefix]_[pose]" for other poses (e.g. "hunter_dead", "hunter_knockdown"),
-	/// plus the shared alien_wounded_*/alien_fire* overlays contained in it.
+	/// plus the shared alien_wounded_* overlays contained in it.
 	var/caste_icon_prefix = ""
+	/// Footstep sound set used by this caste. See FOOTSTEP_MOB_* defines.
+	var/footstep_type = FOOTSTEP_MOB_CLAW
 
 GLOBAL_LIST_INIT(strippable_alien_humanoid_items, create_strippable_list(list(
 		/datum/strippable_item/hand/left,
@@ -31,7 +33,7 @@ GLOBAL_LIST_INIT(strippable_alien_humanoid_items, create_strippable_list(list(
 	add_language(LANGUAGE_HIVE_XENOS)
 	. = ..()
 	AddSpell(new /datum/action/cooldown/spell/regurgitate)
-	AddElement(/datum/element/footstep, FOOTSTEP_MOB_CLAW, 0.5, -11)
+	AddElement(/datum/element/footstep, footstep_type, 0.5, -11)
 	AddElement(/datum/element/strippable, GLOB.strippable_alien_humanoid_items)
 	update_icons()
 

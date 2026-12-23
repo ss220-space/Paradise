@@ -21,7 +21,7 @@ This was also the case with the verb implementation, it's just much more obvious
 
 	if(vessel.stored_plasma < plasma_cost)
 		if(show_message)
-			to_chat(user, span_warning("You require at least [plasma_cost] plasma to use this ability!"))
+			to_chat(user, span_warning("Для использования этой способности требуется как минимум [plasma_cost] плазмы!"))
 		return FALSE
 
 	return TRUE
@@ -31,13 +31,13 @@ This was also the case with the verb implementation, it's just much more obvious
 
 /datum/spell_handler/alien/before_cast(list/targets, mob/living/carbon/user, datum/action/cooldown/spell/spell)
 	if(plasma_cost)
-		to_chat(user, span_boldnotice("You have [user.get_plasma()] plasma left to use."))
+		to_chat(user, span_boldnotice("У вас осталось плазмы для использования: [user.get_plasma()]."))
 		user.update_plasma_display(user, update_buttons = TRUE)
 
 /datum/spell_handler/alien/revert_cast(mob/living/carbon/user, datum/action/cooldown/spell/spell)
 	if(plasma_cost)
 		user.adjust_alien_plasma(plasma_cost)
-		to_chat(user, span_boldnotice("You have [user.get_plasma()] plasma left to use."))
+		to_chat(user, span_boldnotice("У вас осталось плазмы для использования: [user.get_plasma()]."))
 		user.update_plasma_display(user, update_buttons = TRUE)
 
 /mob/living/carbon/proc/use_plasma_spell(amount, mob/living/carbon/user)

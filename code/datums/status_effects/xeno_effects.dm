@@ -22,6 +22,10 @@
 	icon = 'icons/mob/actions/actions.dmi'
 	icon_state = "agility_off"
 
+/// Updates the alien-weed slowdown modifier for this mob. Takes no arguments and returns nothing.
+/// Called on mob spawn, movement, stat changes and weed changes instead of every Life tick.
+/// Dead mobs, aliens and facehuggers have the modifier removed; other living mobs standing on alien weeds
+/// receive `alien_weeds_slow`, and the modifier is removed when they step off.
 /mob/living/proc/handle_alien_weeds_slowdown()
 	if(stat == DEAD || isalien(src) || isfacehugger(src))
 		if(has_movespeed_modifier(/datum/movespeed_modifier/alien_weeds_slow))

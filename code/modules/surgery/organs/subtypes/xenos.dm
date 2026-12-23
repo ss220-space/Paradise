@@ -40,12 +40,12 @@
 
 /obj/item/organ/internal/brain/xeno/get_ru_names()
 	return alist(
-		NOMINATIVE = "мозг человека",
-		GENITIVE = "мозга человека",
-		DATIVE = "мозгу человека",
-		ACCUSATIVE = "мозг человека",
-		INSTRUMENTAL = "мозгом человека",
-		PREPOSITIONAL = "мозге человека",
+		NOMINATIVE = "мозг ксеноморфа",
+		GENITIVE = "мозга ксеноморфа",
+		DATIVE = "мозгу ксеноморфа",
+		ACCUSATIVE = "мозг ксеноморфа",
+		INSTRUMENTAL = "мозгом ксеноморфа",
+		PREPOSITIONAL = "мозге ксеноморфа",
 	)
 
 /obj/item/organ/internal/xenos/plasmavessel

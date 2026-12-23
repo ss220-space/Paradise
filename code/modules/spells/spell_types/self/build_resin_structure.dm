@@ -31,7 +31,6 @@
 
 	var/list/resin_params = list()
 
-	// Resin drones build thick walls; regular drones build regular walls
 	var/is_resin_drone = istype(host, /mob/living/carbon/alien/humanoid/drone/resin_drone)
 
 	if(is_resin_drone)

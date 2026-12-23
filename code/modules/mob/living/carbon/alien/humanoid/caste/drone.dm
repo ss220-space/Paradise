@@ -1,10 +1,12 @@
 /mob/living/carbon/alien/humanoid/drone
 	name = "alien drone"
+	desc = "Строитель очень больших ульев."
 	maxHealth = 220
 	health = 220
 	icon = 'icons/mob/xeno/drone.dmi'
 	icon_state = "drone"
 	caste_icon_prefix = "drone"
+	footstep_type = FOOTSTEP_MOB_ALIEN_MEDIUM
 	time_to_open_doors = 0.2 SECONDS
 	ventcrawler_trait = null
 	can_evolve = TRUE
@@ -29,7 +31,7 @@
 		name = "alien drone ([rand(1, 1000)])"
 	real_name = name
 
-	if(!sterile && !istype(src, /mob/living/carbon/alien/humanoid/drone/resin_drone))
+	if(!sterile && can_evolve)
 		AddSpell(new /datum/action/cooldown/spell/evolve/drone)
 
 /mob/living/carbon/alien/humanoid/drone/get_caste_organs()
@@ -52,8 +54,11 @@
 	ventcrawler_trait = null
 	can_evolve = FALSE
 	role_text = "Вы — смоляной дрон. Вы можете строить смоляные стены, которые прочнее обычных. Вы больше не можете эволюционировать в Королеву."
+	/// Maximum number of growing resin fruits this drone can have at once.
 	var/max_fruits = 6
+	/// List of resin fruits currently growing under this drone's care.
 	var/list/current_fruits = list()
+	/// Action that opens the resin fruit planting menu.
 	var/datum/action/innate/alien/plant_resin_fruit/plant_fruit_action
 
 /mob/living/carbon/alien/humanoid/drone/resin_drone/Initialize(mapload)
@@ -64,6 +69,16 @@
 	AddSpell(new /datum/action/cooldown/spell/aoe/resin_drone_healing)
 	plant_fruit_action = new
 	plant_fruit_action.Grant(src)
+
+/mob/living/carbon/alien/humanoid/drone/resin_drone/Destroy()
+	for(var/obj/structure/alien/fruit/fruit in current_fruits)
+		if(!QDELETED(fruit))
+			fruit.bound_xeno = null
+	current_fruits.Cut()
+	if(plant_fruit_action)
+		plant_fruit_action.Remove(src)
+		plant_fruit_action = null
+	return ..()
 
 /mob/living/carbon/alien/humanoid/drone/resin_drone/get_caste_organs()
 	return list(

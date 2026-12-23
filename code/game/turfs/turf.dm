@@ -11,7 +11,10 @@
 
 	var/intact = TRUE
 
-	/// Can you interact or see underfloor things. Can be HIDDEN, VISIBLE and INTERACTABLE
+	/// If set, the alien weeds structure covering this turf.
+	var/obj/structure/alien/weeds/alien_weeds
+
+	/// Could you interact or see underfloor things. Can be HIDDEN, VISIBLE and INTERACTABLE
 	var/underfloor_accessibility = UNDERFLOOR_HIDDEN
 
 	var/turf/baseturf = /turf/baseturf_bottom

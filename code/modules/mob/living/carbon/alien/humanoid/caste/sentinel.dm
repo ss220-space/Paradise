@@ -1,17 +1,22 @@
+#define PRAETORIAN_SHIELD_BLOCK_CHANCE 30
+
 /mob/living/carbon/alien/humanoid/sentinel
 	name = "alien sentinel"
+	desc = "Мощный ксеноморф с бронированным панцирем."
 	maxHealth = 300
 	health = 300
 	time_to_open_doors = 0.2 SECONDS
 	icon = 'icons/mob/xeno/warrior.dmi'
 	icon_state = "sentinel"
 	caste_icon_prefix = "sentinel"
+	footstep_type = FOOTSTEP_MOB_ALIEN_MEDIUM
 	ventcrawler_trait = null
 	caste_movement_delay = 0.75
 	role_text = "Вы — Страж. Ваша основная задача — защита гнезда от непрошенных гостей."
 	can_evolve = TRUE
 	base_pixel_x = -16
 	pixel_x = -16
+	death_sound = 'sound/creatures/alien/predalien_roar.ogg'
 
 /mob/living/carbon/alien/humanoid/sentinel/get_ru_names()
 	return alist(
@@ -43,6 +48,7 @@
 	icon = 'icons/mob/xeno/warrior.dmi'
 	icon_state = "praetorian"
 	caste_icon_prefix = "praetorian"
+	footstep_type = FOOTSTEP_MOB_ALIEN_MEDIUM
 	base_pixel_x = -16
 	pixel_x = -16
 	maxHealth = 500
@@ -58,6 +64,7 @@
 	time_to_open_doors = 0.2 SECONDS
 	environment_smash = ENVIRONMENT_SMASH_WALLS
 	role_text = "Вы — Преторианец. Вы являетесь более сильной и неповоротливой версией Часового. Ваша основная задача — защита гнезда от непрошенных гостей."
+	death_sound = 'sound/creatures/alien/xeno_pretor_died.ogg'
 	var/shield_active = FALSE
 	var/shield_timer_id
 	var/datum/action/cooldown/spell/praetorian_shield/praetorian_shield
@@ -105,19 +112,16 @@
 
 /mob/living/carbon/alien/humanoid/praetorian/UnarmedAttack(atom/target, proximity_flag, list/modifiers)
 	if(shield_active)
-		to_chat(src, span_warning("Вы не можете атаковать под щитом!"))
 		return
 	. = ..(target, proximity_flag, modifiers)
 
 /mob/living/carbon/alien/humanoid/praetorian/RangedAttack(atom/A, params)
 	if(shield_active)
-		to_chat(src, span_warning("Вы не можете атаковать под щитом!"))
 		return
 	. = ..(A, params)
 
 /mob/living/carbon/alien/humanoid/praetorian/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(shield_active && user == src)
-		to_chat(src, span_warning("Вы не можете атаковать под щитом!"))
 		return
 	. = ..(I, user, modifiers)
 
@@ -152,8 +156,8 @@
 		var/atom/source = proj.firer || proj.starting
 		if(source)
 			impact_dir = get_dir(src, source)
-		if(impact_dir == src.dir || impact_dir == turn(src.dir, 90) || impact_dir == turn(src.dir, -90))
-			if(prob(10))
+		if(get_shield_direction_bonus(impact_dir))
+			if(prob(PRAETORIAN_SHIELD_BLOCK_CHANCE))
 				if(prob(50))
 					visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] отражает [proj.declent_ru(ACCUSATIVE)]!"), \
 						span_userdanger("Вы отражаете [proj.declent_ru(ACCUSATIVE)]!"))
@@ -165,18 +169,21 @@
 					return proj.on_hit(src, 100, def_zone)
 
 	var/base_armor = run_armor_check(def_zone, proj.flag, armour_penetration = proj.armour_penetration)
-	var/bonus = 0
-	if(shield_active)
-		if(impact_dir == src.dir)
-			bonus = 25
-		else if(impact_dir == turn(src.dir, 90) || impact_dir == turn(src.dir, -90))
-			bonus = 10
+	var/bonus = shield_active ? get_shield_direction_bonus(impact_dir) : 0
 	var/armor = min(100, base_armor + bonus)
 	if(!proj.nodamage && !QDELETED(src))
 		apply_damage(proj.damage, proj.damage_type, def_zone, armor)
 		if(proj.dismemberment)
 			check_projectile_dismemberment(proj, def_zone)
 	return proj.on_hit(src, armor, def_zone)
+
+/// Returns the armor bonus for an impact coming from [impact_dir]: 25 for the front arc, 10 for the sides, 0 for the back.
+/mob/living/carbon/alien/humanoid/praetorian/proc/get_shield_direction_bonus(impact_dir)
+	if(impact_dir == src.dir || impact_dir == turn(src.dir, 45) || impact_dir == turn(src.dir, -45))
+		return 25
+	if(impact_dir == turn(src.dir, 90) || impact_dir == turn(src.dir, -90))
+		return 10
+	return 0
 
 /mob/living/carbon/alien/humanoid/praetorian/ex_act(severity, target)
 	var/shielded = shield_active ? 1 : 0
@@ -242,3 +249,5 @@
 	if(shield_active)
 		return
 	return ..(amount, ignore_canknockdown)
+
+#undef PRAETORIAN_SHIELD_BLOCK_CHANCE

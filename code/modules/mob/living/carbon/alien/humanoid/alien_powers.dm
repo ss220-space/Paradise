@@ -121,7 +121,8 @@
 	if(!queen)
 		return
 	var/mutable_appearance/shriek = mutable_appearance('icons/effects/64x64.dmi', "shriek_waves", FLOAT_LAYER)
-	shriek.pixel_x = 8
+	if(queen.shriek_wave_overlay)
+		queen.cut_overlay(queen.shriek_wave_overlay)
 	queen.shriek_wave_overlay = shriek
 	queen.add_overlay(shriek)
 	addtimer(CALLBACK(src, PROC_REF(cleanup_shriek_wave), queen), 2.5 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
@@ -173,6 +174,8 @@
 		return
 	var/mutable_appearance/swing = mutable_appearance('icons/effects/96x96.dmi', "tail_swing", FLOAT_LAYER)
 	swing.pixel_x = -16
+	if(queen.tail_swing_overlay)
+		queen.cut_overlay(queen.tail_swing_overlay)
 	queen.tail_swing_overlay = swing
 	queen.add_overlay(swing)
 	addtimer(CALLBACK(src, PROC_REF(cleanup_tail_swing_overlay), queen), 1.0 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
@@ -205,6 +208,60 @@
 		do_sparks(5, TRUE, silicon_victim)
 		silicon_victim.Weaken(8 SECONDS)
 
+/// Alternate appearance used for the small sprite view.
+/// Hides the wound overlay from the mob itself and adjusts the queen's temporary overlays
+/// so they stay aligned with the small sprite. Other players keep seeing the normal sprite.
+/datum/atom_hud/alternate_appearance/basic/alien_small_sprite
+	/// Pixel x offset applied to the queen's shriek overlay in the small sprite view.
+	var/shriek_pixel_x = -16
+	/// Pixel x offset applied to the queen's tail lash overlay in the small sprite view.
+	var/tail_swing_pixel_x = -24
+
+/datum/atom_hud/alternate_appearance/basic/alien_small_sprite/New(key, image/hud, options = AA_TARGET_SEE_APPEARANCE)
+	..()
+	if(transfer_overlays && target)
+		copy_overlays(target, TRUE)
+
+/datum/atom_hud/alternate_appearance/basic/alien_small_sprite/copy_overlays(atom/other, cut_old)
+	if(!other)
+		if(cut_old)
+			image.cut_overlays()
+		return
+
+	var/list/source_overlays = other.overlays
+	if(!length(source_overlays))
+		if(cut_old)
+			image.cut_overlays()
+		return
+
+	var/is_queen = isalienqueen(other)
+
+	var/list/copied_overlays = list()
+	for(var/mutable_appearance/overlay as anything in source_overlays)
+		if(isnull(overlay))
+			continue
+		if(overlay.layer == -H_DAMAGE_LAYER)
+			continue
+		if(is_queen && overlay.icon == 'icons/effects/64x64.dmi' && overlay.icon_state == "shriek_waves" && !isnull(shriek_pixel_x))
+			copied_overlays += offset_overlay(overlay, shriek_pixel_x)
+			continue
+		if(is_queen && overlay.icon == 'icons/effects/96x96.dmi' && overlay.icon_state == "tail_swing" && !isnull(tail_swing_pixel_x))
+			copied_overlays += offset_overlay(overlay, tail_swing_pixel_x)
+			continue
+		copied_overlays += overlay
+
+	if(cut_old)
+		image.overlays = copied_overlays
+	else
+		image.overlays |= copied_overlays
+
+/// Returns a copy of the passed overlay with its pixel_x replaced.
+/datum/atom_hud/alternate_appearance/basic/alien_small_sprite/proc/offset_overlay(overlay, pixel_x)
+	var/mutable_appearance/adjusted = new /mutable_appearance()
+	adjusted.appearance = overlay
+	adjusted.pixel_x = pixel_x
+	return adjusted
+
 /datum/action/innate/alien/sprite_toggle
 	name = "Изменить размер спрайта"
 	desc = "Остальные продолжат видеть вас огромным."
@@ -224,7 +281,7 @@
 		small_image.override = TRUE
 		small_image.pixel_w -= owner.pixel_x
 		small_image.pixel_z -= owner.pixel_y
-		owner.add_alt_appearance(/datum/atom_hud/alternate_appearance/basic, "smallsprite", small_image, AA_TARGET_SEE_APPEARANCE | AA_MATCH_TARGET_OVERLAYS)
+		owner.add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/alien_small_sprite, "smallsprite", small_image, AA_TARGET_SEE_APPEARANCE | AA_MATCH_TARGET_OVERLAYS)
 		small = TRUE
 	else
 		owner.remove_alt_appearance("smallsprite")
@@ -257,6 +314,7 @@
 		return
 	var/mob/living/carbon/alien/alien_victim = victim
 	alien_victim.adjustBruteLoss(-heal_amount)
+	alien_victim.adjustFireLoss(-heal_amount)
 	new /obj/effect/temp_visual/heal(get_turf(alien_victim), "#00ff0d")
 
 /datum/action/cooldown/spell/praetorian_shield
@@ -264,7 +322,7 @@
 	desc = "Укрепить броню спереди и по бокам на короткое время."
 	button_icon_state = "praetorian_shield"
 	background_icon_state = "bg_alien"
-	cooldown_time = 40 SECONDS
+	cooldown_time = 30 SECONDS
 	check_flags = AB_CHECK_CONSCIOUS
 	spell_requirements = NONE
 	var/plasma_cost = 120
@@ -293,6 +351,12 @@
 		return FALSE
 	return ..()
 
+/// Radial menu labels for queen pheromones.
+#define XENO_PHEROMONE_CHOICE_RECOVERY "Восстановление"
+#define XENO_PHEROMONE_CHOICE_WARDING "Защита"
+#define XENO_PHEROMONE_CHOICE_FRENZY "Ярость"
+#define XENO_PHEROMONE_CHOICE_STOP "Прекратить"
+
 /datum/action/innate/alien/queen_pheromones
 	name = "Феромоны королевы"
 	desc = "Выберите феромоны для улья или прекратите их выделение."
@@ -306,25 +370,25 @@
 	if(!istype(Q))
 		return
 	var/static/list/phero_images = list(
-		"Восстановление" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "phero_recov"),
-		"Защита" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "phero_warding"),
-		"Ярость" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "phero_frenzy"),
-		"Прекратить" = image(icon = 'icons/mob/actions/actions.dmi', icon_state = "emit_pheromones"),
+		XENO_PHEROMONE_CHOICE_RECOVERY = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "phero_recov"),
+		XENO_PHEROMONE_CHOICE_WARDING = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "phero_warding"),
+		XENO_PHEROMONE_CHOICE_FRENZY = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "phero_frenzy"),
+		XENO_PHEROMONE_CHOICE_STOP = image(icon = 'icons/mob/actions/actions.dmi', icon_state = "emit_pheromones"),
 	)
 	var/choice = show_radial_menu(Q, Q, phero_images, src, radius = 40)
 	if(!choice)
 		return
-	if(choice == "Прекратить")
+	if(choice == XENO_PHEROMONE_CHOICE_STOP)
 		Q.stop_pheromone_aura()
 		to_chat(Q, span_notice("Мы перестаём выделять феромоны."))
 		return
 	var/new_aura
 	switch(choice)
-		if("Восстановление")
+		if(XENO_PHEROMONE_CHOICE_RECOVERY)
 			new_aura = "recovery"
-		if("Защита")
+		if(XENO_PHEROMONE_CHOICE_WARDING)
 			new_aura = "warding"
-		if("Ярость")
+		if(XENO_PHEROMONE_CHOICE_FRENZY)
 			new_aura = "frenzy"
 	if(!new_aura)
 		return
@@ -340,5 +404,10 @@
 	Q.current_pheromone = new_aura
 	Q.visible_message(span_noticealien("[DECLENT_RU_CAP(Q, NOMINATIVE)] начинает выделять феромоны \"[lowertext(choice)]\"."))
 	playsound(Q, 'sound/creatures/alien/xeno_talk2.ogg', 25, TRUE)
+
+#undef XENO_PHEROMONE_CHOICE_RECOVERY
+#undef XENO_PHEROMONE_CHOICE_WARDING
+#undef XENO_PHEROMONE_CHOICE_FRENZY
+#undef XENO_PHEROMONE_CHOICE_STOP
 
 

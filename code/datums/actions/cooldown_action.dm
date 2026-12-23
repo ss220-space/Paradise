@@ -285,6 +285,10 @@
 
 /// Intercepts client owner clicks to activate the ability
 /datum/action/cooldown/proc/InterceptClickOn(mob/living/clicker, params, atom/target)
+	if(clicker != owner)
+		if(clicker?.client?.click_intercept == src)
+			clicker.client.click_intercept = null
+		return FALSE
 	if(!IsAvailable(feedback = TRUE))
 		return FALSE
 	if(!target)
@@ -340,10 +344,12 @@
  */
 /datum/action/cooldown/proc/set_click_ability(mob/on_who)
 	SHOULD_CALL_PARENT(TRUE)
+	if(!on_who?.client)
+		return FALSE
 
 	on_who.client.click_intercept = src
 	if(ranged_mousepointer)
-		on_who.client?.mouse_override_icon = ranged_mousepointer
+		on_who.client.mouse_override_icon = ranged_mousepointer
 		on_who.update_mouse_pointer()
 	build_all_button_icons(UPDATE_BUTTON_STATUS)
 	return TRUE
@@ -357,9 +363,10 @@
 /datum/action/cooldown/proc/unset_click_ability(mob/on_who, refund_cooldown = TRUE)
 	SHOULD_CALL_PARENT(TRUE)
 
-	on_who.client.click_intercept = null
-	if(ranged_mousepointer)
-		on_who.client?.mouse_override_icon = initial(on_who.client?.mouse_override_icon)
+	if(on_who?.client?.click_intercept == src)
+		on_who.client.click_intercept = null
+	if(ranged_mousepointer && on_who?.client)
+		on_who.client.mouse_override_icon = initial(on_who.client.mouse_override_icon)
 		on_who.update_mouse_pointer()
 	build_all_button_icons(UPDATE_BUTTON_STATUS)
 	return TRUE

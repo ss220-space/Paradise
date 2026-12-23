@@ -86,7 +86,7 @@
 	if(caste_movement_delay)
 		update_alien_speed()
 
-	if(!isalienqueen(src) && !islarva(src) && !istype(src, /mob/living/carbon/alien/humanoid/empress))
+	if(grants_queen_arrow())
 		queen_arrow = new
 		queen_arrow.Grant(src)
 
@@ -95,6 +95,10 @@
 		sprite_toggle.Grant(src)
 
 	GLOB.aliens_list += src
+
+/// Whether this caste gets the queen direction action.
+/mob/living/carbon/alien/proc/grants_queen_arrow()
+	return TRUE
 
 /mob/living/carbon/alien/Destroy()
 	clear_off_resin_slow()
@@ -151,9 +155,17 @@
 	else
 		return ..()
 
-/mob/living/carbon/alien/say/(message, verb = "говор[PLUR_IT_YAT(src)]", sanitize = TRUE, ignore_speech_problems = FALSE, ignore_atmospherics = FALSE, ignore_languages = FALSE, ignore_emotes = FALSE)
-	. = ..()
-	playsound(get_turf(src), pick(speech_sounds), 20, TRUE)
+/// Muted aliens cannot vocalize.
+/mob/living/carbon/alien/IsVocal()
+	return !HAS_TRAIT(src, TRAIT_MUTE)
+
+/mob/living/carbon/alien/handle_speech_sound()
+	var/list/returns[3]
+	if(stat != CONSCIOUS || !IsVocal() || !LAZYLEN(speech_sounds))
+		return returns
+	returns[1] = sound(pick(speech_sounds))
+	returns[2] = 20
+	return returns
 
 /mob/living/carbon/alien/adjustToxLoss(
 	amount = 0,
@@ -426,11 +438,11 @@ Des: Removes all infected images from the alien.
 	sync_lighting_plane_alpha()
 
 /mob/living/carbon/alien/can_be_pulled(atom/movable/puller, grab_state, force, supress_message)
-	if(isalien(puller))
-		return TRUE
-	if(stat != DEAD)
-		return FALSE
-	return ..(puller, grab_state, INFINITY, supress_message)
+	if(!isalien(puller))
+		if(stat != DEAD)
+			return FALSE
+		return ..(puller, grab_state, INFINITY, supress_message)
+	return ..()
 
 #undef ALIEN_BURN_MOD
 #undef ALIEN_BRUTE_MOD

@@ -45,7 +45,7 @@
 
 /mob/living/carbon/alien/attack_hand(mob/living/carbon/human/M)
 	if(..())	//to allow surgery to return properly.
-		return 0
+		return TRUE
 
 	switch(M.a_intent)
 		if(INTENT_HELP)
@@ -54,10 +54,11 @@
 			grabbedby(M)
 		if(INTENT_HARM)
 			M.do_attack_animation(src, ATTACK_EFFECT_PUNCH)
+			return TRUE
 		if(INTENT_DISARM)
 			M.do_attack_animation(src, ATTACK_EFFECT_DISARM)
-			return 1
-	return 0
+			return TRUE
+	return FALSE
 
 /mob/living/carbon/alien/attack_animal(mob/living/simple_animal/M)
 	. = ..()
@@ -82,4 +83,4 @@
 		if(FIRE_VARIANT_TYPE_B) //Armor Shredding Greenfire
 			fire.set_on_fire(src) //Deals an extra proc of fire when you're crossing it. 30 damage per tile crossed, plus 15 per Process().
 			SetSlowed(1 SECONDS, (SLOWDOWN_AMT_GREENFIRE))
-			to_chat(src, span_danger("Мы чувствуем, как части нашего экзоскелета сплавляются с вязкой жидкостью внизу и отрываются, пока мы с трудом пробираемся сквозь пламя!"))
+			to_chat(src, span_danger("Мы чувствуем, как куски нашего экзоскелета сплавляются с вязкой жидкостью под нами и отрываются, пока мы с трудом пытаемся продвигаться сквозь пламя!"))

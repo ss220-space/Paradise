@@ -33,6 +33,9 @@
 		PREPOSITIONAL = "грудоломе",
 	)
 
+/mob/living/carbon/alien/larva/grants_queen_arrow()
+	return FALSE
+
 //This is fine right now, if we're adding organ specific damage this needs to be updated
 /mob/living/carbon/alien/larva/Initialize(mapload)
 	. = ..()

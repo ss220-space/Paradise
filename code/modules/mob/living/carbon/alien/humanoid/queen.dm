@@ -5,11 +5,13 @@
  */
 /mob/living/carbon/alien/humanoid/queen
 	name = "alien queen"
+	desc = "Королева — во всём своём великолепии."
 	maxHealth = 750
 	health = 750
 	icon = 'icons/mob/xeno/queen.dmi'
 	icon_state = "queen"
 	caste_icon_prefix = "queen"
+	footstep_type = FOOTSTEP_MOB_ALIEN_MEDIUM
 	base_pixel_x = -16
 	pixel_x = -16
 	status_flags = CANPARALYSE
@@ -51,6 +53,9 @@
 		INSTRUMENTAL = "королевой ксеноморфов",
 		PREPOSITIONAL = "королеве ксеноморфов",
 	)
+
+/mob/living/carbon/alien/humanoid/queen/grants_queen_arrow()
+	return FALSE
 
 /mob/living/carbon/alien/humanoid/queen/Initialize(mapload)
 	//there should only be one queen

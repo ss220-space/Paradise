@@ -1,8 +1,24 @@
+/// Plasma cost of planting a resin fruit.
 #define XENO_FRUIT_PLASMA_COST 100
+/// Time a picked resin fruit stays fresh before rotting away.
 #define XENO_FRUIT_DECAY_TIME 2 MINUTES
+/// Time it takes to eat or feed a resin fruit.
 #define XENO_FRUIT_FEED_TIME 2 SECONDS
+/// Time it takes to pick a mature resin fruit.
 #define XENO_FRUIT_PICKUP_TIME 2 SECONDS
+/// Radial menu labels for planting resin fruits.
+#define XENO_FRUIT_CHOICE_HEAL "Плод лечения"
+#define XENO_FRUIT_CHOICE_PLASMA "Плод плазмы"
+#define XENO_FRUIT_CHOICE_PROTECTION "Плод защиты"
+#define XENO_FRUIT_CHOICE_SPEED "Плод скорости"
 
+/**
+ * # Resin fruit
+ *
+ * A pulsing fruit growing on alien weeds.
+ * It matures after `mature_time`, can be picked up into an item of `item_type`,
+ * and is deleted together with the weed it is bound to.
+ */
 /obj/structure/alien/fruit
 	name = "resin fruit"
 	desc = "Пульсирующий смоляной плод, растущий на траве улья."
@@ -11,15 +27,25 @@
 	anchored = TRUE
 	max_integrity = 50
 	layer = ABOVE_OBJ_LAYER
+	/// Icon state used while the fruit is immature.
 	var/immature_icon_state = "fruit_greater_immature"
+	/// Icon state used after the fruit has matured.
 	var/mature_icon_state = "fruit_greater"
+	/// Time from planting until the fruit matures.
 	var/mature_time = 40 SECONDS
+	/// Whether the fruit has matured and can be picked up.
 	var/mature = FALSE
+	/// Whether a mob is currently picking this fruit up. Prevents concurrent pickups.
 	var/picked = FALSE
+	/// If TRUE, Destroy() does not notify the bound resin drone. Set when the fruit is removed intentionally.
 	var/silent_destroy = FALSE
+	/// Status effect applied to an alien that eats this fruit.
 	var/effect_type
+	/// Type path of the item created when this fruit is picked up.
 	var/item_type = /obj/item/xeno_fruit
-	var/mob/living/carbon/alien/humanoid/drone/resin_drone/bound_xeno
+	/// Weak reference to the resin drone that planted this fruit, or null.
+	var/datum/weakref/bound_xeno
+	/// Weed this fruit is bound to. The fruit is deleted when the weed is deleted.
 	var/obj/structure/alien/weeds/bound_weed
 
 /obj/structure/alien/fruit/get_ru_names()
@@ -36,7 +62,8 @@
 	. = ..()
 	if(!istype(xeno))
 		return INITIALIZE_HINT_QDEL
-	bound_xeno = xeno
+	bound_xeno = WEAKREF(xeno)
+	RegisterSignal(xeno, COMSIG_QDELETING, PROC_REF(on_bound_xeno_deleted))
 	bound_weed = weed
 	if(bound_weed)
 		RegisterSignal(bound_weed, COMSIG_QDELETING, PROC_REF(on_weed_deleted))
@@ -47,25 +74,38 @@
 	. = ..()
 	icon_state = mature ? mature_icon_state : immature_icon_state
 
+/// Marks the fruit as mature and refreshes its icon.
+/// Takes no arguments, returns nothing, and does nothing if the fruit is already mature or deleted.
 /obj/structure/alien/fruit/proc/mature_fruit()
 	if(QDELETED(src) || mature)
 		return
 	mature = TRUE
 	update_icon()
 
+/// Signal handler for the bound weed being deleted. Takes no explicit arguments, returns nothing,
+/// and deletes the fruit so it cannot outlive its weed.
 /obj/structure/alien/fruit/proc/on_weed_deleted()
 	SIGNAL_HANDLER
 	qdel(src)
+
+/// Signal handler for the bound resin drone being deleted. Takes the deleted drone as the signal source,
+/// returns nothing and clears `bound_xeno`.
+/obj/structure/alien/fruit/proc/on_bound_xeno_deleted(datum/source)
+	SIGNAL_HANDLER
+	bound_xeno = null
 
 /obj/structure/alien/fruit/Destroy()
 	if(bound_weed)
 		if(!QDELETED(bound_weed))
 			UnregisterSignal(bound_weed, COMSIG_QDELETING)
 		bound_weed = null
-	if(!QDELETED(bound_xeno))
-		bound_xeno.current_fruits -= src
-		if(!silent_destroy && !picked)
-			to_chat(bound_xeno, span_warning("Один из ваших растущих смоляных плодов был уничтожен!"))
+	if(bound_xeno)
+		var/mob/living/carbon/alien/humanoid/drone/resin_drone/bound = bound_xeno.resolve()
+		if(!QDELETED(bound))
+			UnregisterSignal(bound, COMSIG_QDELETING)
+			bound.current_fruits -= src
+			if(!silent_destroy && !picked)
+				to_chat(bound, span_warning("Один из ваших растущих смоляных плодов был уничтожен!"))
 	bound_xeno = null
 	return ..()
 
@@ -87,6 +127,12 @@
 	var/mob/living/living_over = over_object
 	return pick_up(living_over)
 
+/// Starts picking the fruit up into a held item. Can be called from alien attack, hand attack or drag-drop handlers.
+/// Sets `picked` for the duration of the interaction so only one mob can pick the fruit up at a time.
+/// Takes `user` - the mob picking the fruit up.
+/// Returns FALSE if the fruit is already being picked up, is not mature, the interaction is interrupted or the fruit disappears.
+/// On success returns TRUE after creating an item of `item_type` in the user's hands or on the fruit's turf,
+/// transferring the bound resin drone link to it, suppressing the destruction warning and deleting the fruit.
 /obj/structure/alien/fruit/proc/pick_up(mob/living/user)
 	if(picked)
 		return FALSE
@@ -101,9 +147,11 @@
 	if(QDELETED(src) || !mature)
 		return FALSE
 	var/obj/item/xeno_fruit/item = new item_type(get_turf(src))
-	if(!QDELETED(bound_xeno))
-		item.bound_xeno = bound_xeno
-		bound_xeno.current_fruits -= src
+	if(bound_xeno)
+		var/mob/living/carbon/alien/humanoid/drone/resin_drone/bound = bound_xeno.resolve()
+		if(!QDELETED(bound))
+			item.bind_to_drone(bound)
+			bound.current_fruits -= src
 	item.start_decay_timer()
 	if(!user.put_in_hands(item))
 		item.forceMove(get_turf(src))
@@ -112,6 +160,7 @@
 	qdel(src)
 	return TRUE
 
+/// Resin fruit that heals the alien that eats it.
 /obj/structure/alien/fruit/heal
 	name = "heal fruit"
 	effect_type = /datum/status_effect/xeno_fruit_heal
@@ -127,6 +176,7 @@
 		PREPOSITIONAL = "плоде лечения",
 	)
 
+/// Resin fruit that restores plasma to the alien that eats it.
 /obj/structure/alien/fruit/plasma
 	name = "plasma fruit"
 	mature_time = 60 SECONDS
@@ -145,6 +195,7 @@
 		PREPOSITIONAL = "плоде плазмы",
 	)
 
+/// Resin fruit that reduces damage taken by the alien that eats it.
 /obj/structure/alien/fruit/protection
 	name = "protection fruit"
 	immature_icon_state = "fruit_unstable_immature"
@@ -162,6 +213,7 @@
 		PREPOSITIONAL = "плоде защиты",
 	)
 
+/// Resin fruit that speeds up the alien that eats it.
 /obj/structure/alien/fruit/speed
 	name = "speed fruit"
 	mature_time = 60 SECONDS
@@ -180,14 +232,23 @@
 		PREPOSITIONAL = "плоде скорости",
 	)
 
+/**
+ * # Xeno fruit
+ *
+ * A picked-up resin fruit. Decays after XENO_FRUIT_DECAY_TIME and can be eaten by aliens
+ * to apply `effect_type`.
+ */
 /obj/item/xeno_fruit
 	name = "resin fruit"
 	desc = "Сорванный смоляной плод. Со временем портится."
 	icon = 'icons/mob/xeno/fruits.dmi'
 	icon_state = "fruit_greater_item"
 	w_class = WEIGHT_CLASS_SMALL
+	/// Status effect applied when the fruit is eaten.
 	var/effect_type
-	var/mob/living/carbon/alien/humanoid/drone/resin_drone/bound_xeno
+	/// Weak reference to the resin drone that planted the source fruit, or null.
+	var/datum/weakref/bound_xeno
+	/// Timer id of the decay timer, or null if the timer is not running.
 	var/decay_timer_id
 
 /obj/item/xeno_fruit/get_ru_names()
@@ -203,11 +264,30 @@
 /obj/item/xeno_fruit/allowed_for_alien()
 	return TRUE
 
+/// Binds the picked fruit to the resin drone that grew it and clears the link when that drone is deleted.
+/// Takes `bound` - the resin drone that grew the fruit. Returns nothing; stores a weak reference and
+/// registers a deletion handler on the drone.
+/obj/item/xeno_fruit/proc/bind_to_drone(mob/living/carbon/alien/humanoid/drone/resin_drone/bound)
+	if(!istype(bound))
+		return
+	bound_xeno = WEAKREF(bound)
+	RegisterSignal(bound, COMSIG_QDELETING, PROC_REF(on_bound_drone_deleted))
+
+/// Signal handler for the bound resin drone being deleted. Takes the deleted drone as the signal source,
+/// returns nothing and clears `bound_xeno`.
+/obj/item/xeno_fruit/proc/on_bound_drone_deleted(datum/source)
+	SIGNAL_HANDLER
+	bound_xeno = null
+
+/// Starts the decay timer if it is not already running. Takes no arguments, returns nothing,
+/// and schedules rot() after XENO_FRUIT_DECAY_TIME.
 /obj/item/xeno_fruit/proc/start_decay_timer()
 	if(decay_timer_id)
 		return
 	decay_timer_id = addtimer(CALLBACK(src, PROC_REF(rot)), XENO_FRUIT_DECAY_TIME, TIMER_UNIQUE | TIMER_STOPPABLE)
 
+/// Decay timer callback that deletes the fruit. Takes no arguments and returns nothing;
+/// clears the timer id, warns a mob holding the fruit and plays a break sound before qdel().
 /obj/item/xeno_fruit/proc/rot()
 	decay_timer_id = null
 	if(QDELETED(src))
@@ -219,8 +299,11 @@
 	qdel(src)
 
 /obj/item/xeno_fruit/Destroy()
-	if(bound_xeno && !QDELETED(bound_xeno))
-		bound_xeno.current_fruits -= src
+	if(bound_xeno)
+		var/mob/living/carbon/alien/humanoid/drone/resin_drone/bound = bound_xeno.resolve()
+		if(!QDELETED(bound))
+			UnregisterSignal(bound, COMSIG_QDELETING)
+			bound.current_fruits -= src
 	bound_xeno = null
 	return ..()
 
@@ -234,14 +317,18 @@
 /obj/item/xeno_fruit/attack(mob/living/target, mob/living/user, list/modifiers, def_zone, skip_attack_anim = FALSE)
 	if(!isalien(user))
 		return ..()
-	if(!isalien(user))
-		to_chat(user, span_warning("Этот плод предназначен только для ксеноморфов!"))
-		return FALSE
 	feed(target, user)
 
+/// Feeds the fruit to an alien target. Used both for eating the fruit in hand and feeding another alien.
+/// Takes XENO_FRUIT_FEED_TIME via do_after; on completion applies `effect_type` to the target,
+/// notifies the bound resin drone if it is neither the user nor the target, plays a sound and deletes the fruit.
+/// Takes `target` - the alien that eats the fruit, and `user` - the alien performing the feeding.
 /obj/item/xeno_fruit/proc/feed(mob/living/target, mob/living/user)
 	if(!isalien(user))
-		to_chat(user, span_warning("Этот плод предназначен только для ксеноморфов!"))
+		user.balloon_alert(user, "этот плод предназначен только ксеноморфам")
+		return FALSE
+	if(!isalien(target))
+		user.balloon_alert(user, "подходит только ксеноморфам")
 		return FALSE
 	if(target.stat == DEAD)
 		return FALSE
@@ -257,13 +344,20 @@
 			return FALSE
 	if(QDELETED(src) || QDELETED(target) || target.stat == DEAD)
 		return FALSE
+	if(!isalien(target))
+		if(!QDELETED(user))
+			user.balloon_alert(user, "подходит только ксеноморфам")
+		return FALSE
 	target.apply_status_effect(effect_type)
 	playsound(target, 'sound/creatures/alien/xeno_talk.ogg', 30, TRUE)
-	if(!QDELETED(bound_xeno) && bound_xeno != user && bound_xeno != target)
-		to_chat(bound_xeno, span_warning("Один из наших собранных смоляных плодов был съеден."))
+	if(bound_xeno)
+		var/mob/living/carbon/alien/humanoid/drone/resin_drone/bound = bound_xeno.resolve()
+		if(!QDELETED(bound) && bound != user && bound != target)
+			to_chat(bound, span_warning("Один из наших собранных смоляных плодов был съеден."))
 	qdel(src)
 	return TRUE
 
+/// Picked heal fruit.
 /obj/item/xeno_fruit/heal
 	name = "heal fruit"
 	effect_type = /datum/status_effect/xeno_fruit_heal
@@ -278,6 +372,7 @@
 		PREPOSITIONAL = "плоде лечения",
 	)
 
+/// Picked plasma fruit.
 /obj/item/xeno_fruit/plasma
 	name = "plasma fruit"
 	icon_state = "fruit_plasma_item"
@@ -293,6 +388,7 @@
 		PREPOSITIONAL = "плоде плазмы",
 	)
 
+/// Picked protection fruit.
 /obj/item/xeno_fruit/protection
 	name = "protection fruit"
 	icon_state = "fruit_unstable_item"
@@ -308,6 +404,7 @@
 		PREPOSITIONAL = "плоде защиты",
 	)
 
+/// Picked speed fruit.
 /obj/item/xeno_fruit/speed
 	name = "speed fruit"
 	icon_state = "fruit_speed_item"
@@ -323,16 +420,19 @@
 		PREPOSITIONAL = "плоде скорости",
 	)
 
-// ============================================================
-// Способность посадки (только resin drone)
-// ============================================================
-
+/**
+ * # Plant resin fruit
+ *
+ * Innate action that lets a resin drone plant a resin fruit on alien weeds.
+ * Costs XENO_FRUIT_PLASMA_COST plasma and is limited by the drone's `max_fruits`.
+ */
 /datum/action/innate/alien/plant_resin_fruit
 	name = "Посадить смоляной плод (100)"
 	desc = "Посадить смоляной плод на траве улья. Максимум 6 растущих плодов."
 	button_icon_state = "gardener_plant"
 	check_flags = AB_CHECK_CONSCIOUS
 
+/// Opens the fruit selection menu and plants the chosen fruit after rechecking availability.
 /datum/action/innate/alien/plant_resin_fruit/Activate()
 	if(!IsAvailable())
 		return
@@ -355,15 +455,23 @@
 		R.balloon_alert(R, "недостаточно плазмы!")
 		return
 	var/static/list/fruit_images = list(
-		"Плод лечения" = image(icon = 'icons/mob/xeno/fruits.dmi', icon_state = "fruit_greater"),
-		"Плод плазмы" = image(icon = 'icons/mob/xeno/fruits.dmi', icon_state = "fruit_plasma"),
-		"Плод защиты" = image(icon = 'icons/mob/xeno/fruits.dmi', icon_state = "fruit_unstable"),
-		"Плод скорости" = image(icon = 'icons/mob/xeno/fruits.dmi', icon_state = "fruit_speed"),
+		XENO_FRUIT_CHOICE_HEAL = image(icon = 'icons/mob/xeno/fruits.dmi', icon_state = "fruit_greater"),
+		XENO_FRUIT_CHOICE_PLASMA = image(icon = 'icons/mob/xeno/fruits.dmi', icon_state = "fruit_plasma"),
+		XENO_FRUIT_CHOICE_PROTECTION = image(icon = 'icons/mob/xeno/fruits.dmi', icon_state = "fruit_unstable"),
+		XENO_FRUIT_CHOICE_SPEED = image(icon = 'icons/mob/xeno/fruits.dmi', icon_state = "fruit_speed"),
 	)
 	var/choice = show_radial_menu(R, R, fruit_images, src, radius = 40)
 	if(!choice)
 		return
-	if(!isturf(R.loc) || !R.is_on_alien_weeds())
+	if(!IsAvailable() || owner != R)
+		return
+	if(!isturf(R.loc))
+		return
+	if(!R.is_on_alien_weeds())
+		R.balloon_alert(R, "нужна смоляная трава!")
+		return
+	if(locate(/obj/structure/alien/fruit) in R.loc)
+		R.balloon_alert(R, "здесь уже есть плод!")
 		return
 	if(length(R.current_fruits) >= R.max_fruits)
 		to_chat(R, span_warning("Достигнуто максимальное количество растущих фруктов ([R.max_fruits])!"))
@@ -373,13 +481,13 @@
 		return
 	var/fruit_path
 	switch(choice)
-		if("Плод лечения")
+		if(XENO_FRUIT_CHOICE_HEAL)
 			fruit_path = /obj/structure/alien/fruit/heal
-		if("Плод плазмы")
+		if(XENO_FRUIT_CHOICE_PLASMA)
 			fruit_path = /obj/structure/alien/fruit/plasma
-		if("Плод защиты")
+		if(XENO_FRUIT_CHOICE_PROTECTION)
 			fruit_path = /obj/structure/alien/fruit/protection
-		if("Плод скорости")
+		if(XENO_FRUIT_CHOICE_SPEED)
 			fruit_path = /obj/structure/alien/fruit/speed
 	if(!fruit_path)
 		return
@@ -397,3 +505,7 @@
 #undef XENO_FRUIT_DECAY_TIME
 #undef XENO_FRUIT_FEED_TIME
 #undef XENO_FRUIT_PICKUP_TIME
+#undef XENO_FRUIT_CHOICE_HEAL
+#undef XENO_FRUIT_CHOICE_PLASMA
+#undef XENO_FRUIT_CHOICE_PROTECTION
+#undef XENO_FRUIT_CHOICE_SPEED

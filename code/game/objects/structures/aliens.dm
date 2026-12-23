@@ -422,11 +422,13 @@
 		PREPOSITIONAL = "смоляном полу",
 	)
 
+/// Returns TRUE if this movable is standing on alien weeds. Takes no arguments and uses the turf's cached weeds reference.
 /atom/movable/proc/is_on_alien_weeds()
 	var/turf/our_turf = get_turf(src)
 	if(!our_turf)
 		return FALSE
-	return locate(/obj/structure/alien/weeds) in our_turf
+	var/obj/structure/alien/weeds/weeds = our_turf.alien_weeds
+	return !isnull(weeds) && !QDELETED(weeds)
 
 /obj/structure/alien/weeds/Initialize(mapload, node)
 	. = ..()
@@ -438,16 +440,41 @@
 		qdel(src)
 		return
 
+	if(isturf(loc))
+		var/turf/our_turf = loc
+		our_turf.alien_weeds = src
+		for(var/mob/living/living_mob in our_turf)
+			living_mob.handle_alien_weeds_slowdown()
+
 	update_neighbours()
 
 	addtimer(CALLBACK(src, PROC_REF(Life)), rand(15 SECONDS, 20 SECONDS))
 	if(linked_node)
 		RegisterSignal(linked_node, COMSIG_QDELETING, PROC_REF(clear_linked_node))
 
+/obj/structure/alien/weeds/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
+	if(isturf(old_loc))
+		var/turf/old_turf = old_loc
+		if(old_turf.alien_weeds == src)
+			old_turf.alien_weeds = null
+	if(isturf(loc))
+		var/turf/new_turf = loc
+		new_turf.alien_weeds = src
+	return ..()
+
 /obj/structure/alien/weeds/Destroy()
 	var/turf/old_loc = loc
 	linked_node = null
+	if(isturf(old_loc) && old_loc.alien_weeds == src)
+		old_loc.alien_weeds = null
+		for(var/obj/structure/alien/weeds/other_weed in old_loc)
+			if(other_weed != src && !QDELETED(other_weed))
+				old_loc.alien_weeds = other_weed
+				break
 	. = ..()
+	if(isturf(old_loc))
+		for(var/mob/living/living_mob in old_loc)
+			living_mob.handle_alien_weeds_slowdown()
 	for(var/obj/structure/alien/weeds/weed in range(1, old_loc))
 		weed.update_icon()
 

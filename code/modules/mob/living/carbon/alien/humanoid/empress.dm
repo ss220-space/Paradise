@@ -5,8 +5,9 @@
 	icon = 'icons/mob/xeno/empress.dmi'
 	icon_state = "empress"
 	caste_icon_prefix = "empress"
-	pixel_x = -32 // huge sprite, keep it centered on the tile (was set on the removed /empress/large subtype)
-	base_pixel_x = -32 // same shift for the add_offsets() base, so lying/standing, grabs, nests don't reset pixel_x
+	footstep_type = FOOTSTEP_MOB_ALIEN_LARGE
+	pixel_x = -32
+	base_pixel_x = -32 // update_offsets() rebuilds pixel_x from base_pixel_x, so it must match to keep the shift
 	status_flags = CANPARALYSE
 	mob_size = MOB_SIZE_LARGE
 	bubble_icon = "alienroyal"
@@ -21,6 +22,9 @@
 	ventcrawler_trait = null
 	pressure_resistance = 200 //Because big, stompy xenos should not be blown around like paper.
 	antag_datum_type = /datum/antagonist/xenomorph/queen
+
+/mob/living/carbon/alien/humanoid/empress/grants_queen_arrow()
+	return FALSE
 
 /mob/living/carbon/alien/humanoid/empress/Initialize(mapload)
 	. = ..()
