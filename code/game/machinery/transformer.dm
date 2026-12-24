@@ -334,7 +334,7 @@
 		if(!disk.buf)
 			to_chat(user, span_warning("Error: No data found."))
 			return ATTACK_CHAIN_PROCEED
-		template = disk.buf.dna.Clone()
+		template = disk.buf.dna.Clone(share_species = TRUE)
 		to_chat(user, span_notice("Upload of gene template for '[template.real_name]' complete!"))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 

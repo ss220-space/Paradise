@@ -115,12 +115,53 @@ GLOBAL_DATUM_INIT(cameranet, /datum/cameranet, new())
 	majorChunkChange(c, 1)
 	SEND_SIGNAL(src, COMSIG_CAMERANET_CAMERA_ADDED, c)
 
+/// Returns working cameras whose view reaches the area around the given eye.
+/datum/cameranet/proc/get_cameras_in_view(mob/camera/aiEye/eye, view_range)
+	var/list/obj/machinery/camera/cameras_in_view = list()
+	if(QDELETED(eye))
+		return cameras_in_view
+
+	var/turf/eye_turf = get_turf(eye)
+	if(!eye_turf)
+		return cameras_in_view
+
+	var/list/eye_area = range(view_range, eye_turf)
+
+	for(var/datum/camerachunk/chunk as anything in eye.visibleCameraChunks)
+		for(var/z_key in chunk.cameras)
+			for(var/obj/machinery/camera/camera as anything in chunk.cameras[z_key])
+				if(!camera.can_use() || (camera in cameras_in_view))
+					continue
+				// The camera's own view has to reach into the eye's screen area.
+				if(get_dist(camera, eye_turf) > camera.view_range + view_range)
+					continue
+				if(!length(camera.camera_see() & eye_area))
+					continue
+				cameras_in_view[camera] = TRUE
+
+	return cameras_in_view
+
+/// Returns TRUE if a change to the camera can change which cameras supply the eye's view:
+/// the camera is in `watched`, an associative list of camera weakrefs, or it sits in one of the eye's visible chunks.
+/datum/cameranet/proc/camera_change_reaches_eye(obj/machinery/camera/camera, mob/camera/aiEye/eye, list/datum/weakref/watched)
+	// A removed camera has left its chunks before the signal, and a moved one carries only its new chunks.
+	var/datum/weakref/camera_ref = camera.weak_reference
+	if(camera_ref && watched[camera_ref])
+		return TRUE
+	if(!eye)
+		return FALSE
+	for(var/datum/camerachunk/chunk as anything in camera.camera_chunks)
+		if(chunk in eye.visibleCameraChunks)
+			return TRUE
+	return FALSE
+
 // Used for Cyborg cameras. Since portable cameras can be in ANY chunk.
 
 /datum/cameranet/proc/updatePortableCamera(obj/machinery/camera/c)
 	if(c.can_use())
 		majorChunkChange(c, 1)
 		c.update_computers_watched_by()
+		SEND_SIGNAL(src, COMSIG_CAMERANET_CAMERA_UPDATED, c)
 	//else
 	//	majorChunkChange(c, 0)
 
@@ -192,11 +233,13 @@ GLOBAL_DATUM_INIT(cameranet, /datum/cameranet, new())
 			return TRUE
 	return FALSE
 
-/// Returns list of available cameras, ready to use for UIs displaying list of them
+/// Returns list of available cameras, ready to use for UIs displaying list of them. The UI sorts them.
 /// The format is: list("name" = "camera.c_tag", x = camera.x, y = camera.y, z = camera.z, ref = camera.UID(), status = camera.status)
 /datum/cameranet/proc/get_available_cameras_data(list/networks_available, list/z_levels_available)
 	var/list/available_cameras_data = list()
-	for(var/obj/machinery/camera/camera as anything in get_filtered_and_sorted_cameras(networks_available, z_levels_available))
+	for(var/obj/machinery/camera/camera as anything in cameras)
+		if(!is_camera_available(camera, networks_available, z_levels_available))
+			continue
 		available_cameras_data += list(list(
 			name = camera.c_tag,
 			x = camera.x,
@@ -207,36 +250,6 @@ GLOBAL_DATUM_INIT(cameranet, /datum/cameranet, new())
 		))
 
 	return available_cameras_data
-
-/**
- * get_available_camera_by_tag_list
- *
- * Builds a list of all available cameras that can be seen to networks_available and in z_levels_available.
- * Entries are stored in `c_tag[camera.can_use() ? null : " (Deactivated)"]` => `camera` format
- * Args:
- *  networks_available - List of networks that we use to see which cameras are visible to it.
- *  z_levels_available - List of z levels to filter camera by. If empty, all z levels are considered valid.
- *  sort_by_ctag - If the resulting list should be sorted by `c_tag`.
- */
-/datum/cameranet/proc/get_available_camera_by_tag_list(list/networks_available, list/z_levels_available)
-	var/list/available_cameras_by_tag = list()
-	for(var/obj/machinery/camera/camera as anything in get_filtered_and_sorted_cameras(networks_available, z_levels_available))
-		available_cameras_by_tag["[camera.c_tag][camera.can_use() ? null : " (Deactivated)"]"] = camera
-
-	return available_cameras_by_tag
-
-/// Returns list of all cameras that passed `is_camera_available` filter and sorted by `cmp_camera_ctag_asc`
-/datum/cameranet/proc/get_filtered_and_sorted_cameras(list/networks_available, list/z_levels_available)
-	PRIVATE_PROC(TRUE)
-
-	var/list/filtered_cameras = list()
-	for(var/obj/machinery/camera/camera as anything in cameras)
-		if(!is_camera_available(camera, networks_available, z_levels_available))
-			continue
-
-		filtered_cameras += camera
-
-	return sortTim(filtered_cameras, GLOBAL_PROC_REF(cmp_camera_ctag_asc))
 
 /// Checks if the `camera_to_check` meets the requirements of availability.
 /datum/cameranet/proc/is_camera_available(obj/machinery/camera/camera_to_check, list/networks_available, list/z_levels_available)

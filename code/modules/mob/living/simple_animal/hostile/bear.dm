@@ -18,6 +18,7 @@
 	response_help  = "pets"
 	response_disarm = "gently pushes aside"
 	response_harm   = "hits"
+	minbodytemp = 0
 	maxHealth = 60
 	health = 60
 	blood_volume = BLOOD_VOLUME_NORMAL
@@ -39,12 +40,6 @@
 	faction = list("russian")
 	gold_core_spawnable = HOSTILE_SPAWN
 	weather_immunities = list(TRAIT_SNOWSTORM_IMMUNE)
-
-/mob/living/simple_animal/hostile/bear/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/bear/Initialize(mapload)
 	. = ..()

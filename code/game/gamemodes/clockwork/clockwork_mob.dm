@@ -15,6 +15,7 @@
 	attacktext = "порезал"
 	attack_sound = 'sound/weapons/bladeslice.ogg'
 	tts_seed = "Earth"
+	minbodytemp = 0
 	atmos_requirements = null
 	pressure_resistance = 100
 	stop_automated_movement = TRUE
@@ -28,12 +29,6 @@
 	light_range = 2
 	light_power = 1.1
 	var/deflect_chance = 30
-
-/mob/living/simple_animal/hostile/clockwork/marauder/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/clockwork/marauder/hostile
 	AIStatus = AI_ON
@@ -126,17 +121,11 @@
 	icon_resting = "mouse_clockwork_sleep"
 	icon = 'icons/mob/clockwork_mobs.dmi'
 	atmos_requirements = null
+	minbodytemp = 0
 	pressure_resistance = 100
 	universal_speak = 1
 	gold_core_spawnable = NO_SPAWN
 	tts_seed = "Earth"
-
-/mob/living/simple_animal/mouse/clockwork/ComponentInitialize()
-	. = ..()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/mouse/clockwork/handle_automated_action()
 	if(!isturf(loc))
