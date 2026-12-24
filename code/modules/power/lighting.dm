@@ -1284,7 +1284,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	chew_token++
 	var/current_token = chew_token
 	user.visible_message(
-		span_warning("[DECLENT_RU_CAP(гыук, NOMINATIVE)] готов[PLUR_IT_YAT(user)]ся лопнуть [declent_ru(ACCUSATIVE)]!"),
+		span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] готов[PLUR_IT_YAT(user)]ся лопнуть [declent_ru(ACCUSATIVE)]!"),
 		span_warning("Вы готовитесь лопнуть [declent_ru(ACCUSATIVE)] во рту..."),
 	)
 	var/completed = do_after(user, LIGHT_BULB_CHEW_TIME, user, extra_checks = CALLBACK(src, PROC_REF(can_chew), user, current_token))
@@ -1319,7 +1319,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 		broken.forceMove(get_turf(user))
 		broken.shatter()
 	user.visible_message(
-		span_danger("[DECLENT_RU_CAP(гыук, NOMINATIVE)] лопа[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]! Осколки стекла разлетаются в стороны!"),
+		span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] лопа[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]! Осколки стекла разлетаются в стороны!"),
 		span_userdanger("Вы лопаете [declent_ru(ACCUSATIVE)] прямо во рту!"),
 	)
 	REMOVE_TRAIT(src, TRAIT_NODROP, LIGHT_BULB_TRAIT)
