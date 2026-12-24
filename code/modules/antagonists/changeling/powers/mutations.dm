@@ -272,6 +272,8 @@
 	)
 
 /obj/item/melee/changeling/fleshy_maul/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
+	if(GLOB.pacifism_after_gt)
+		return
 	. = ..()
 
 	if(!proximity_flag)
@@ -289,7 +291,7 @@
 		wall.take_damage(50)
 		playsound(src, 'sound/weapons/smash.ogg', 50, TRUE)
 
-	else if(ishuman(target) && !GLOB.pacifism_after_gt)
+	else if(ishuman(target))
 		var/mob/living/carbon/human/human = target
 		var/obj/item/organ/external/organ = human.get_organ(user.zone_selected)
 		organ.fracture()

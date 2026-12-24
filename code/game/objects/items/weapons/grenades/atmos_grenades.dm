@@ -5,7 +5,7 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/grenade/gas_crystal/arm_grenade(mob/user, delayoverride, msg = TRUE, volume = 60)
-	if(!can_arm_grenade(user))
+	if(!can_arm_grenade())
 		return
 
 	var/turf/bombturf = get_turf(src)
