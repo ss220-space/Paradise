@@ -305,6 +305,63 @@
 		counter -= 1
 	return newphrase
 
+/proc/bulbspeech(phrase)
+	phrase = html_decode(phrase)
+	var/leng = length_char(phrase)
+	var/newphrase = ""
+	var/prev_lower = " "
+
+	for(var/i = 1 to leng)
+		var/char = copytext_char(phrase, i, i + 1)
+		var/lower = lowertext(char)
+		var/is_upper = (char != lower)
+		var/replacement = char
+
+		var/is_word_start = (prev_lower in list(" ", "!", "?", ".", ",", "-", "\"", "("))
+
+		switch(lower)
+			if("м", "н", "л", "р", "в", "ф", "m", "n", "l", "r", "v", "f")
+				if(is_word_start)
+					replacement = "у"
+				else if(lower in list("м", "m"))
+					replacement = "м"
+				else if(lower in list("р", "л", "r", "l"))
+					replacement = ""
+				else
+					replacement = "у"
+
+			if("б", "b")
+				replacement = "п"
+			if("д", "d")
+				replacement = "т"
+			if("г", "g")
+				replacement = "к"
+			if("з", "ж", "z")
+				replacement = "ш"
+
+			if("ч", "ц", "щ", "с", "s")
+				replacement = "ш"
+
+			if("е", "ё", "и", "e", "i")
+				replacement = "э"
+			if("я", "ю", "y")
+				if(prev_lower in list("а", "о", "у", "э", "ы", "е", "ё", "и", "ю", "я", " "))
+					replacement = "ъ" + (lower == "я" ? "а" : "у")
+				else
+					replacement = (lower == "я" ? "а" : "у")
+			if("ы")
+				replacement = "у"
+
+		if(is_upper && length_char(replacement) > 0)
+			var/first = uppertext(copytext_char(replacement, 1, 2))
+			var/rest = copytext_char(replacement, 2)
+			replacement = first + rest
+
+		newphrase += replacement
+		prev_lower = lower
+
+	return newphrase
+
 /proc/muffledspeech_all(list/message_pieces)
 	for(var/datum/multilingual_say_piece/S in message_pieces)
 		S.message = muffledspeech(S.message)

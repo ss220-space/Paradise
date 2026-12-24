@@ -11,6 +11,10 @@
 	var/obj/item/hand_item = get_active_hand()
 
 	if(istype(hand_item))
+		if(slot == ITEM_SLOT_MASK && istype(hand_item, /obj/item/light/bulb) && ishuman(src))
+			var/obj/item/light/bulb/bulb = hand_item
+			bulb.try_insert_into_mouth(src)
+			return TRUE
 		if(equip_to_slot_if_possible(hand_item, slot))
 			return TRUE
 

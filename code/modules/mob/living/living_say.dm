@@ -295,7 +295,11 @@ GLOBAL_LIST_EMPTY(channel_to_radio_key)
 			to_chat(src, span_danger("На вас надет намордник, и вы не можете говорить."))
 			return FALSE
 		else if(G.mute == MUZZLE_MUTE_MUFFLE)
-			muffledspeech_all(message_pieces)
+			if(istype(G, /obj/item/clothing/mask/muzzle/light_bulb))
+				for(var/datum/multilingual_say_piece/S in message_pieces)
+					S.message = bulbspeech(S.message)
+			else
+				muffledspeech_all(message_pieces)
 			verb = "mumbles"
 
 	if(is_facehugged())
@@ -469,6 +473,8 @@ GLOBAL_LIST_EMPTY(channel_to_radio_key)
 	if(is_muzzled() && !translator?.active)
 		if(istype(wear_mask, /obj/item/clothing/mask/muzzle/tapegag)) //just for tape
 			to_chat(src, span_danger("Ваш рот заклеен скотчем, и вы не можете говорить!"))
+		else if(istype(wear_mask, /obj/item/clothing/mask/muzzle/light_bulb))
+			to_chat(src, span_danger("Лампочка во рту мешает вам говорить!"))
 		else
 			to_chat(src, span_danger("На вас надет намордник, и вы не можете говорить."))
 		return

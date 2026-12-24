@@ -567,7 +567,10 @@
 	var/image/item_overlay = image(holding)
 	item_overlay.alpha = 92
 
-	if(holding.mob_can_equip(user, slot_id, disable_warning = TRUE, bypass_equip_delay_self = TRUE, bypass_incapacitated = TRUE))
+	if(slot_id == ITEM_SLOT_MASK && istype(holding, /obj/item/light/bulb))
+		var/obj/item/light/bulb/bulb = holding
+		item_overlay.color = bulb.can_insert_into_mouth(user) ? COLOR_GREEN : COLOR_RED
+	else if(holding.mob_can_equip(user, slot_id, disable_warning = TRUE, bypass_equip_delay_self = TRUE, bypass_incapacitated = TRUE))
 		item_overlay.color = COLOR_GREEN
 	else
 		item_overlay.color = COLOR_RED

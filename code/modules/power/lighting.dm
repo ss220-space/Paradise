@@ -953,6 +953,220 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	base_icon_state = "lbulb"
 	item_state = "contvapour"
 	brightness_range = 5
+	equip_delay_self = 3 SECONDS
+
+/obj/item/light/bulb/get_ru_names()
+	return alist(
+		NOMINATIVE = "лампочка",
+		GENITIVE = "лампочки",
+		DATIVE = "лампочке",
+		ACCUSATIVE = "лампочку",
+		INSTRUMENTAL = "лампочкой",
+		PREPOSITIONAL = "лампочке",
+	)
+
+/**
+* Checks whether a light bulb can be inserted into the user's mouth.
+* Used for a HUD prompt and prior to the actual insertion.
+*
+* Arguments:
+* * user - the humanoid being checked.
+*/
+/obj/item/light/bulb/mob_can_equip(mob/M, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE, bypass_obscured = FALSE, bypass_incapacitated = FALSE)
+	if(slot == ITEM_SLOT_MASK)
+		return FALSE
+	return ..()
+
+/obj/item/light/bulb/proc/can_insert_into_mouth(mob/living/carbon/human/user)
+	if(!ishuman(user) || user.stat || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+		return FALSE
+	if(status != LIGHT_OK)
+		return FALSE
+	if(!user.check_has_mouth() && !ismachineperson(user))
+		return FALSE
+	if(user.wear_mask)
+		return FALSE
+	if(user.check_obscured_slots() & ITEM_SLOT_MASK)
+		return FALSE
+	return TRUE
+
+/**
+* Inserts a light bulb into the user's mouth.
+* Called only when a light bulb held in the active hand is clicked on the mask slot in the HUD.
+*
+* Arguments:
+* * user - a living humanoid inserting the light bulb into their own mouth.
+*
+* Returns:
+* * TRUE if the light bulb was successfully inserted.
+*/
+/obj/item/light/bulb/proc/try_insert_into_mouth(mob/living/carbon/human/user)
+	if(!ishuman(user) || user.stat || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+		return FALSE
+	if(status != LIGHT_OK)
+		return FALSE
+	if(!user.check_has_mouth() && !ismachineperson(user))
+		balloon_alert(user, "нет рта!")
+		return FALSE
+	if(user.wear_mask)
+		return FALSE
+	if(user.check_obscured_slots() & ITEM_SLOT_MASK)
+		to_chat(user, span_warning("Слот маски закрыт другой одеждой."))
+		return FALSE
+	if(!user.dna.species.equip_delay_self_check(src, ITEM_SLOT_MASK, user))
+		return FALSE
+	if(!can_insert_into_mouth(user) || loc != user || user.get_active_hand() != src)
+		return FALSE
+	if(!user.temporarily_remove_item_from_inventory(src, silent = TRUE))
+		return FALSE
+	var/obj/item/clothing/mask/muzzle/light_bulb/mask = new(null)
+	mask.bulb = src
+	src.forceMove(mask)
+	if(!user.equip_to_slot_if_possible(mask, ITEM_SLOT_MASK, bypass_equip_delay_self = TRUE, bypass_incapacitated = TRUE, disable_warning = TRUE))
+		mask.bulb = null
+		src.forceMove(get_turf(user))
+		user.put_in_hands(src, ignore_anim = FALSE)
+		qdel(mask)
+		return FALSE
+	user.visible_message(
+		span_notice("[user] вставля[PLUR_ET_YUT(user)] [mask.declent_ru(ACCUSATIVE)] себе в рот."),
+		span_notice("Вы вставляете [mask.declent_ru(ACCUSATIVE)] себе в рот."),
+	)
+	return TRUE
+
+/**
+* # Light bulb mask
+*
+* A light bulb inserted into the mouth. It prevents speech and cannot be removed
+* by the wearer, unless they are a machine person. A mashine person can remove the bulb themselves;
+* while in the mouth, the bulb emits a faint glow.
+* Created exclusively via [/obj/item/light/bulb/proc/try_insert_into_mouth];
+* returns the original light bulb upon removal.
+*/
+/obj/item/clothing/mask/muzzle/light_bulb
+	name = "light bulb"
+	desc = "A replacement light bulb."
+	icon = 'icons/obj/lighting.dmi'
+	icon_state = "lbulb"
+	base_icon_state = "lbulb"
+	item_state = "contvapour"
+	w_class = WEIGHT_CLASS_TINY
+	flags_cover = MASKCOVERSMOUTH
+	gas_transfer_coefficient = 0.90
+	resist_time = 0
+	mute = MUZZLE_MUTE_MUFFLE
+	radio_mute = FALSE
+	light_system = OVERLAY_LIGHT
+	light_on = FALSE
+	light_range = 2
+	light_power = 0.3
+	light_color = "#ffd6aa"
+	sprite_sheets = null
+	var/obj/item/light/bulb/bulb
+
+/obj/item/clothing/mask/muzzle/light_bulb/get_ru_names()
+	return alist(
+		NOMINATIVE = "лампочка",
+		GENITIVE = "лампочки",
+		DATIVE = "лампочке",
+		ACCUSATIVE = "лампочку",
+		INSTRUMENTAL = "лампочкой",
+		PREPOSITIONAL = "лампочке",
+	)
+
+/obj/item/clothing/mask/muzzle/light_bulb/mob_can_equip(mob/M, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE, bypass_obscured = FALSE, bypass_incapacitated = FALSE)
+	if(!bypass_equip_delay_self)
+		return FALSE
+	return ..()
+
+/obj/item/clothing/mask/muzzle/light_bulb/canStrip(mob/stripper, mob/owner)
+	return FALSE
+
+/obj/item/clothing/mask/muzzle/light_bulb/equipped(mob/user, slot, initial = FALSE)
+	. = ..()
+	if(slot != ITEM_SLOT_MASK || !ishuman(user))
+		return
+	update_owner_state(user)
+	RegisterSignal(user, COMSIG_HUMAN_SPECIES_CHANGED, PROC_REF(on_owner_species_changed))
+
+/obj/item/clothing/mask/muzzle/light_bulb/dropped(mob/user, slot, silent = FALSE)
+	. = ..()
+	if(slot != ITEM_SLOT_MASK)
+		return .
+	if(ishuman(user))
+		UnregisterSignal(user, COMSIG_HUMAN_SPECIES_CHANGED)
+	set_light_on(FALSE)
+	REMOVE_TRAIT(src, TRAIT_NODROP, LIGHT_BULB_TRAIT)
+	release_bulb(get_turf(src), user)
+	if(!QDELETED(src))
+		qdel(src)
+
+/obj/item/clothing/mask/muzzle/light_bulb/Destroy(force)
+	set_light_on(FALSE)
+	if(ishuman(loc))
+		UnregisterSignal(loc, COMSIG_HUMAN_SPECIES_CHANGED)
+	if(!QDELETED(bulb))
+		var/turf/bulb_turf = get_turf(src)
+		if(bulb_turf)
+			bulb.forceMove(bulb_turf)
+		else
+			bulb.move_to_null_space()
+	bulb = null
+	return ..()
+
+/obj/item/clothing/mask/muzzle/light_bulb/attack_hand(mob/user)
+	if(user.wear_mask == src)
+		if(!ismachineperson(user))
+			to_chat(user, span_warning("Лампочка плотно сидит во рту, вы не можете достать её самостоятельно."))
+			return TRUE
+		user.visible_message(
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] откручива[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] изо рта."),
+			span_notice("Вы откручиваете [declent_ru(ACCUSATIVE)] изо рта."),
+		)
+		user.drop_item_ground(src)
+		return TRUE
+	return ..()
+
+/obj/item/clothing/mask/muzzle/light_bulb/proc/on_owner_species_changed(datum/source, datum/species/old_species)
+	SIGNAL_HANDLER
+
+	update_owner_state(source)
+
+/**
+* Updates the state of the light bulb in the mouth based on the type of wearer.
+* A machine person (Containment/Security Personnel) member can remove the bulb themselves, in which case it glows dimly; others are prohibited from removing it.
+*
+* Arguments:
+* * owner - the wearer of the mask.
+*/
+/obj/item/clothing/mask/muzzle/light_bulb/proc/update_owner_state(mob/living/carbon/human/owner)
+	if(ismachineperson(owner))
+		REMOVE_TRAIT(src, TRAIT_NODROP, LIGHT_BULB_TRAIT)
+		set_light_on(TRUE)
+	else
+		ADD_TRAIT(src, TRAIT_NODROP, LIGHT_BULB_TRAIT)
+		set_light_on(FALSE)
+
+/**
+* Removes the original light bulb from the mask and places it at the specified location and/or into the hands of the holder.
+*
+* Arguments:
+* * location - the destination for the light bulb.
+* * holder - the entity into whose hands the light bulb should be placed (can be null).
+*
+* Returns:
+* * The extracted light bulb, or null.
+*/
+/obj/item/clothing/mask/muzzle/light_bulb/proc/release_bulb(atom/location, mob/living/holder)
+	if(QDELETED(bulb))
+		bulb = null
+		return null
+	var/obj/item/light/bulb/released = bulb
+	bulb = null
+	released.forceMove(location)
+	if(holder && !holder.put_in_hands(released, ignore_anim = FALSE))
+		released.forceMove(location)
+	return released
 
 /obj/item/light/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
 	..()
