@@ -502,14 +502,7 @@
 /// Flashes a skeleton overlay for the given duration, recoloring the mob only for a public animation.
 /mob/living/carbon/human/proc/electrocution_animation(anim_duration, client_only = FALSE)
 	if(client_only)
-		if(!client)
-			return
-
-		var/skeleton_state = dna?.species ? "electrocuted_base" : "electrocuted_generic"
-		var/image/skeleton = image('icons/mob/human.dmi', src, icon_state = skeleton_state, layer = ABOVE_MOB_LAYER)
-		skeleton.appearance_flags |= RESET_COLOR|KEEP_APART
-		SET_PLANE_EXPLICIT(skeleton, ABOVE_GAME_PLANE, src)
-		flick_overlay(skeleton, list(client), anim_duration)
+		illusory_electrocution_animation(anim_duration)
 		return
 
 	var/mutable_appearance/zap_appearance
@@ -533,6 +526,16 @@
 
 	add_overlay(zap_appearance)
 	addtimer(CALLBACK(src, PROC_REF(end_electrocution_animation), zap_appearance), anim_duration)
+
+/mob/living/carbon/human/proc/illusory_electrocution_animation(anim_duration)
+	if(!client)
+		return
+
+	var/skeleton_state = dna?.species ? "electrocuted_base" : "electrocuted_generic"
+	var/image/skeleton = image('icons/mob/human.dmi', src, icon_state = skeleton_state, layer = ABOVE_MOB_LAYER)
+	skeleton.appearance_flags |= RESET_COLOR|KEEP_APART
+	SET_PLANE_EXPLICIT(skeleton, ABOVE_GAME_PLANE, src)
+	flick_overlay(skeleton, list(client), anim_duration)
 
 /mob/living/carbon/human/proc/end_electrocution_animation(mutable_appearance/zap_appearance)
 	remove_atom_colour(TEMPORARY_COLOUR_PRIORITY, COLOR_BLACK)
