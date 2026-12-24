@@ -310,6 +310,10 @@
 	var/leng = length_char(phrase)
 	var/newphrase = ""
 	var/prev_lower = " "
+	var/static/list/word_boundaries = list(" ", "!", "?", ".", ",", "-", "\"", "(")
+	var/static/list/m_chars = list("м", "m")
+	var/static/list/rl_chars = list("р", "л", "r", "l")
+	var/static/list/vowels_and_space = list("а", "о", "у", "э", "ы", "е", "ё", "и", "ю", "я", " ")
 
 	for(var/i = 1 to leng)
 		var/char = copytext_char(phrase, i, i + 1)
@@ -317,15 +321,15 @@
 		var/is_upper = (char != lower)
 		var/replacement = char
 
-		var/is_word_start = (prev_lower in list(" ", "!", "?", ".", ",", "-", "\"", "("))
+		var/is_word_start = (prev_lower in word_boundaries)
 
 		switch(lower)
 			if("м", "н", "л", "р", "в", "ф", "m", "n", "l", "r", "v", "f")
 				if(is_word_start)
 					replacement = "у"
-				else if(lower in list("м", "m"))
+				else if(lower in m_chars)
 					replacement = "м"
-				else if(lower in list("р", "л", "r", "l"))
+				else if(lower in rl_chars)
 					replacement = ""
 				else
 					replacement = "у"
@@ -345,7 +349,7 @@
 			if("е", "ё", "и", "e", "i")
 				replacement = "э"
 			if("я", "ю", "y")
-				if(prev_lower in list("а", "о", "у", "э", "ы", "е", "ё", "и", "ю", "я", " "))
+				if(prev_lower in vowels_and_space)
 					replacement = "ъ" + (lower == "я" ? "а" : "у")
 				else
 					replacement = (lower == "я" ? "а" : "у")

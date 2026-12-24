@@ -1,7 +1,3 @@
-/**
- * Хирургическое извлечение лампочки, вставленной в рот.
- * Доступно только для органических голов; КПБ достаёт лампочку самостоятельно.
- */
 /datum/surgery/light_bulb_removal
 	name = "Извлечение лампочки изо рта"
 	steps = list(
@@ -53,7 +49,6 @@
 
 	var/obj/item/light/bulb/released = mask.bulb
 	if(!QDELETED(released))
-		// Убираем лампочку из содержимого маски до её qdel, иначе Destroy() удалит её вместе с содержимым.
 		released.forceMove(get_turf(target))
 	mask.bulb = null
 	REMOVE_TRAIT(mask, TRAIT_NODROP, LIGHT_BULB_TRAIT)
