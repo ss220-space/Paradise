@@ -1386,8 +1386,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 
 /datum/action/item_action/bite_light_bulb/do_effect(trigger_flags)
 	var/mob/living/carbon/human/user = owner
-    if(ismachineperson(user))
-        return FALSE
+	if(ismachineperson(user))
+		return FALSE
 	var/obj/item/clothing/mask/muzzle/light_bulb/mask = target
 	if(!istype(mask) || !ishuman(user))
 		return FALSE
