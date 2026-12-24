@@ -12,7 +12,7 @@ GLOBAL_LIST_INIT(glass_recipes, list(
 
 /obj/item/stack/sheet/glass
 	name = "glass"
-	desc = "СВЯТОЙ ЛИСТИЩЕ! Вот это вагон стекла."
+	desc = "СТЕКЛОТАРА БЕЗ ТАРЫ! Это же сдают в снабжение в обмен на кредиты."
 	singular_name = "glass sheet"
 	icon_state = "sheet-glass"
 	protolathe_name = "glass"

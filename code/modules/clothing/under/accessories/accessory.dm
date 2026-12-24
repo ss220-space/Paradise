@@ -189,8 +189,18 @@
 
 /obj/item/clothing/accessory/stethoscope
 	name = "stethoscope"
-	desc = "An outdated medical apparatus for listening to the sounds of the human body. It also makes you look like you know what you're doing."
+	desc = "Устаревший медицинский прибор для выслушивания тела. Зато с ним ты выглядишь как профессионал."
 	icon_state = "stethoscope"
+
+/obj/item/clothing/accessory/stethoscope/get_ru_names()
+	 return alist(
+		NOMINATIVE = "стетоскоп",
+		GENITIVE = "стетоскопа",
+		DATIVE = "стетоскопу",
+		ACCUSATIVE = "стетоскоп",
+		INSTRUMENTAL = "стетоскопом",
+		PREPOSITIONAL = "стетоскопе",
+	)
 
 /obj/item/clothing/accessory/stethoscope/attack(mob/living/carbon/human/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	if(!ishuman(target))

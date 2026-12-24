@@ -1,6 +1,6 @@
 /obj/item/flamethrower
 	name = "flamethrower"
-	desc = "You are a firestarter!"
+	desc = "Ты — зажигалка!"
 	icon = 'icons/obj/weapons/flamethrower.dmi'
 	icon_state = "flamethrowerbase"
 	item_state = "flamethrower_0"
@@ -31,6 +31,17 @@
 	QDEL_NULL(igniter)
 	QDEL_NULL(ptank)
 	return ..()
+
+/obj/item/flamethrower/get_ru_names()
+	 return alist(
+		NOMINATIVE = "огнемёт",
+		GENITIVE = "огнемёта",
+		DATIVE = "огнемёту",
+		ACCUSATIVE = "огнемёт",
+		INSTRUMENTAL = "огнемётом",
+		PREPOSITIONAL = "огнемёте",
+	)
+
 
 /obj/item/flamethrower/process()
 	if(!lit || !igniter)

@@ -3,7 +3,7 @@
 
 /obj/item/assembly/health
 	name = "health sensor"
-	desc = "Used for scanning and monitoring health."
+	desc = "Используется для сканирования и мониторинга здоровья."
 	icon_state = "health"
 	materials = list(MAT_METAL=800, MAT_GLASS=200)
 	origin_tech = "magnets=1;biotech=1"
@@ -15,6 +15,16 @@
 	var/user_health
 	/// The health amount on which to activate
 	var/alarm_health = MAX_HEALTH_ACTIVATE
+
+/obj/item/assembly/health/get_ru_names()
+	 return alist(
+		NOMINATIVE = "медицинский сенсор",
+		GENITIVE = "медицинского сенсора",
+		DATIVE = "медицинскому сенсору",
+		ACCUSATIVE = "медицинский сенсор",
+		INSTRUMENTAL = "медицинским сенсором",
+		PREPOSITIONAL = "медицинском сенсоре",
+	)
 
 /obj/item/assembly/health/activate()
 	if(!..())

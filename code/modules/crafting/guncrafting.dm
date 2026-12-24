@@ -7,7 +7,7 @@
 
 /obj/item/weaponcrafting/receiver
 	name = "modular receiver"
-	desc = "A prototype modular receiver and trigger assembly for a firearm."
+	desc = "Прототип модульной ствольной коробки и спускового механизма для огнестрельного оружия."
 	icon = 'icons/obj/improvised.dmi'
 	icon_state = "receiver"
 
@@ -16,6 +16,16 @@
 	desc = "A classic rifle stock that doubles as a grip, roughly carved out of wood."
 	icon = 'icons/obj/improvised.dmi'
 	icon_state = "riflestock"
+
+/obj/item/weaponcrafting/receiver/get_ru_names()
+	 return alist(
+		NOMINATIVE = "модульная затворная коробка",
+		GENITIVE = "модульной затворной коробки",
+		DATIVE = "модульной затворной коробке",
+		ACCUSATIVE = "модульную затворную коробку",
+		INSTRUMENTAL = "модульной затворной коробкой",
+		PREPOSITIONAL = "модульной затворной коробке",
+	)
 
 /obj/item/weaponcrafting/revolverbarrel
 	name = "improvised revolver barrel"
