@@ -31,7 +31,29 @@
 							CAT_LARGE_DECORATIONS),
 						CAT_CLOTHING) //Clothing subcategories
 	var/display_craftable_only = FALSE
-	var/display_compact = TRUE
+
+GLOBAL_LIST_INIT(crafting_category_icons, list(
+	CAT_WEAPONRY = "crosshairs",
+	CAT_ROBOT = "robot",
+	CAT_MISC = "toolbox",
+	CAT_PRIMAL = "bone",
+	CAT_FOOD = "utensils",
+	CAT_DECORATIONS = "gem",
+	CAT_CLOTHING = "tshirt",
+))
+
+GLOBAL_LIST_INIT(crafting_tool_samples, list(
+	TOOL_CROWBAR = /obj/item/crowbar,
+	TOOL_MULTITOOL = /obj/item/multitool,
+	TOOL_SCREWDRIVER = /obj/item/screwdriver,
+	TOOL_WIRECUTTER = /obj/item/wirecutters,
+	TOOL_WRENCH = /obj/item/wrench,
+	TOOL_WELDER = /obj/item/weldingtool,
+	TOOL_ANALYZER = /obj/item/analyzer,
+	TOOL_MINING = /obj/item/pickaxe,
+))
+
+GLOBAL_LIST_EMPTY(crafting_ru_names)
 
 /*	This is what procs do:
 	get_environment - gets a list of things accessable for crafting by user
@@ -102,11 +124,8 @@
 			.["other"][I.type] += 1
 		.["toolsother"][I] += 1
 
-/proc/check_tools(mob/user, list/tools, list/contents)
-	if(!length(tools)) //does not run if no tools are needed
-		return TRUE
+/proc/get_possible_tools(mob/user, list/contents)
 	var/list/possible_tools = list()
-	var/list/tools_used = list()
 	for(var/obj/item/I in user.contents) //searchs the inventory of the mob
 		if(isstorage(I))
 			for(var/obj/item/SI in I.contents)
@@ -116,6 +135,13 @@
 			possible_tools += I
 
 	possible_tools |= contents["toolsother"] // this add contents to possible_tools
+	return possible_tools
+
+/proc/check_tools(mob/user, list/tools, list/contents)
+	if(!length(tools))
+		return TRUE
+	var/list/possible_tools = get_possible_tools(user, contents)
+	var/list/tools_used = list()
 	main_loop: // checks if all tools found are usable with the recipe
 		for(var/A in tools)
 			for(var/obj/item/I in possible_tools)
@@ -128,9 +154,7 @@
 			return FALSE
 	return TRUE
 
-/proc/check_pathtools(mob/user, list/pathtools, list/contents)
-	if(!length(pathtools)) //does not run if no tools are needed
-		return TRUE
+/proc/get_possible_pathtools(mob/user, list/contents)
 	var/list/other_possible_tools = list()
 	for(var/obj/item/I in user.contents) // searchs the inventory of the mob
 		if(isstorage(I))
@@ -139,6 +163,12 @@
 		other_possible_tools += I.type
 
 	other_possible_tools |= contents["other"] // this adds contents to the other_possible_tools
+	return other_possible_tools
+
+/proc/check_pathtools(mob/user, list/pathtools, list/contents)
+	if(!length(pathtools)) //does not run if no tools are needed
+		return TRUE
+	var/list/other_possible_tools = get_possible_pathtools(user, contents)
 	main_loop: // checks if all tools found are usable with the recipe
 		for(var/A in pathtools)
 			for(var/I in other_possible_tools)
@@ -151,26 +181,26 @@
 	var/list/contents = get_surroundings(user)
 	var/send_feedback = 1
 	if(!check_contents(R.reqs, R.chem_catalysts, R.blacklist, contents))
-		return ", missing component."
+		return ", не хватает компонентов."
 	if(!check_tools(user, R.tools, contents))
-		return ", missing tool."
+		return ", не хватает инструмента."
 	if(!check_pathtools(user, R.pathtools, contents))
-		return ", missing tool."
+		return ", не хватает инструмента."
 
 	if(!do_after(user, R.time, user))
 		return "."
 	contents = get_surroundings(user)
 
 	if(!check_contents(R.reqs, R.chem_catalysts, R.blacklist, contents))
-		return ", missing component."
+		return ", не хватает компонентов."
 	if(!check_tools(user, R.tools, contents))
-		return ", missing tool."
+		return ", не хватает инструмента."
 	if(!check_pathtools(user, R.pathtools, contents))
-		return ", missing tool."
+		return ", не хватает инструмента."
 
 	var/list/parts = requirements_deletion(R.reqs, R.blacklist, R.parts, user)
 	if(!parts)
-		return ", missing component."
+		return ", не хватает компонентов."
 
 	var/result_list = R.result
 	if(!islist(result_list))
@@ -290,7 +320,7 @@
 /datum/personal_crafting/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "PersonalCrafting", "Crafting Menu")
+		ui = new(user, src, "PersonalCrafting", "Крафт")
 		ui.open()
 
 /datum/personal_crafting/proc/close(mob/user)
@@ -302,42 +332,40 @@
 	var/list/data = list()
 	var/list/subs = list()
 	var/cur_subcategory = CAT_NONE
+	var/list/category_data = list()
 
-	var/cur_category = categories[viewing_category]
 	if(islist(subcategories[viewing_category]))
 		subs = subcategories[viewing_category]
 		cur_subcategory = subs[viewing_subcategory]
 
-	data["busy"] = busy
-	data["prev_cat"] = categories[prev_cat()]
-	data["prev_subcat"] = subs[prev_subcat()]
-	data["category"] = cur_category
-	data["subcategory"] = cur_subcategory
-	data["next_cat"] = categories[next_cat()]
-	data["next_subcat"] = subs[next_subcat()]
-	data["display_craftable_only"] = display_craftable_only
-	data["display_compact"] = display_compact
+	for(var/category in categories)
+		category_data += list(list(
+			"name" = category,
+			"icon" = GLOB.crafting_category_icons[category],
+		))
 
+	data["busy"] = busy
+	data["display_craftable_only"] = display_craftable_only
+	data["categories"] = category_data
+	data["viewing_category"] = viewing_category
+	data["subcategories"] = subs
+	data["viewing_subcategory"] = viewing_subcategory
+	data["recipes"] = get_recipes_data(user, categories[viewing_category], cur_subcategory)
+	return data
+
+/datum/personal_crafting/proc/get_recipes_data(mob/user, category, subcategory)
+	. = list()
 	var/list/surroundings = get_surroundings(user)
-	var/list/can_craft = list()
-	var/list/cant_craft = list()
 
 	for(var/rec in GLOB.crafting_recipes)
-		var/datum/crafting_recipe/R = rec
+		var/datum/crafting_recipe/recipe = rec
 
-		if(!R.always_availible && !(R.type in user?.mind?.learned_recipes)) //User doesn't actually know how to make this.
+		if(!recipe.always_availible && !(recipe.type in user?.mind?.learned_recipes)) //User doesn't actually know how to make this.
 			continue
 
-		if((R.category != cur_category) || (R.subcategory != cur_subcategory))
+		if((recipe.category != category) || (recipe.subcategory != subcategory))
 			continue
-		if(check_contents(R.reqs, R.chem_catalysts, R.blacklist, surroundings))
-			can_craft += list(build_recipe_data(R))
-		else
-			cant_craft += list(build_recipe_data(R))
-
-	data["can_craft"] = can_craft
-	data["cant_craft"] = cant_craft
-	return data
+		. += list(build_recipe_data(user, recipe, surroundings))
 
 /datum/personal_crafting/ui_act(action, list/params)
 	if(..())
@@ -354,101 +382,140 @@
 			SStgui.update_uis(src)
 			var/fail_msg = construct_item(usr, TR)
 			if(!fail_msg)
-				to_chat(usr, span_notice("[TR.name] constructed."))
+				to_chat(usr, span_notice("Создано: [get_crafting_ru_name(TR.get_result_path())]."))
 				if(TR.alert_admins_on_craft)
 					message_admins("[key_name_admin(usr)] has created a [TR.name] at [ADMIN_COORDJMP(usr)]")
 			else
-				to_chat(usr, span_warning("Construction failed[fail_msg]"))
+				to_chat(usr, span_warning("Не удалось создать[fail_msg]"))
 			busy = FALSE
 			SStgui.update_uis(src)
 
-		if("forwardCat")
-			viewing_category = next_cat(FALSE)
+		if("set_category")
+			var/category_index = params["category"]
+			if(!isnum(category_index) || category_index < 1 || category_index > length(categories))
+				return
+			viewing_category = category_index
+			viewing_subcategory = 1
 
-		if("backwardCat")
-			viewing_category = prev_cat(FALSE)
-
-		if("forwardSubCat")
-			viewing_subcategory = next_subcat()
-
-		if("backwardSubCat")
-			viewing_subcategory = prev_subcat()
+		if("set_subcategory")
+			if(!islist(subcategories[viewing_category]))
+				return
+			var/list/subs = subcategories[viewing_category]
+			var/subcategory_index = params["subcategory"]
+			if(!isnum(subcategory_index) || subcategory_index < 1 || subcategory_index > length(subs))
+				return
+			viewing_subcategory = subcategory_index
 
 		if("toggle_recipes")
 			display_craftable_only = !display_craftable_only
 
-		if("toggle_compact")
-			display_compact = !display_compact
+/datum/personal_crafting/proc/build_recipe_data(mob/user, datum/crafting_recipe/recipe, list/surroundings)
+	var/atom/result_path = recipe.get_result_path()
+	var/list/materials = list()
+	var/list/tools = list()
 
-//Next works nicely with modular arithmetic
-/datum/personal_crafting/proc/next_cat(readonly = TRUE)
-	if(!readonly)
-		viewing_subcategory = 1
-	. = viewing_category % length(categories) + 1
+	for(var/req_path in recipe.reqs)
+		materials += list(get_crafting_entry(req_path, recipe.reqs[req_path]))
+	for(var/catalyst_path in recipe.chem_catalysts)
+		materials += list(get_crafting_entry(catalyst_path, recipe.chem_catalysts[catalyst_path]))
+	for(var/tool_behaviour in recipe.tools)
+		tools += list(get_crafting_entry(GLOB.crafting_tool_samples[tool_behaviour]))
+	for(var/tool_path in recipe.pathtools)
+		tools += list(get_crafting_entry(tool_path))
 
-/datum/personal_crafting/proc/next_subcat()
-	if(islist(subcategories[viewing_category]))
-		var/list/subs = subcategories[viewing_category]
-		. = viewing_subcategory % length(subs) + 1
+	var/list/missing = get_missing_requirements(user, recipe, surroundings)
 
-//Previous can go fuck itself
-/datum/personal_crafting/proc/prev_cat(readonly = TRUE)
-	if(!readonly)
-		viewing_subcategory = 1
-	if(viewing_category == length(categories))
-		. = viewing_category-1
-	else
-		. = viewing_category % length(categories) - 1
-	if(. <= 0)
-		. = categories.len
-
-/datum/personal_crafting/proc/prev_subcat()
-	if(islist(subcategories[viewing_category]))
-		var/list/subs = subcategories[viewing_category]
-		if(viewing_subcategory == length(subs))
-			. = viewing_subcategory-1
-		else
-			. = viewing_subcategory % length(subs) - 1
-		if(. <= 0)
-			. = subs.len
-	else
-		. = null
-
-/datum/personal_crafting/proc/build_recipe_data(datum/crafting_recipe/R)
 	var/list/data = list()
-	data["name"] = R.name
-	data["ref"] = R.UID()
-	var/req_text = ""
-	var/tool_text = ""
-	var/catalyst_text = ""
-
-	for(var/a in R.reqs)
-		//We just need the name, so cheat-typecast to /atom for speed (even tho Reagents are /datum they DO have a "name" var)
-		//Also these are typepaths so sadly we can't just do "[a]"
-		var/atom/A = a
-		req_text += " [R.reqs[A]] [initial(A.name)],"
-	req_text = replacetext(req_text, ",", "", -1)
-	data["req_text"] = req_text
-
-	for(var/a in R.chem_catalysts)
-		var/atom/A = a //cheat-typecast
-		catalyst_text += " [R.chem_catalysts[A]] [initial(A.name)],"
-	catalyst_text = replacetext(catalyst_text, ",", "", -1)
-	data["catalyst_text"] = catalyst_text
-
-	for(var/a in R.pathtools)
-		if(ispath(a, /obj/item))
-			var/obj/item/b = a
-			tool_text += " [initial(b.name)],"
-		else
-			tool_text += " [a],"
-	for(var/a in R.tools)
-		var/b = a
-		tool_text += " [b],"
-	tool_text = replacetext(tool_text, ",", "", -1)
-	data["tool_text"] = tool_text
-
+	data["ref"] = recipe.UID()
+	data["name"] = get_crafting_ru_name(result_path)
+	data["desc"] = initial(result_path.desc)
+	data["icon"] = initial(result_path.icon)
+	data["icon_state"] = initial(result_path.icon_state)
+	data["materials"] = materials
+	data["tools"] = tools
+	data["missing"] = missing
+	data["can_craft"] = !length(missing)
 	return data
+
+/datum/personal_crafting/proc/get_missing_requirements(mob/user, datum/crafting_recipe/recipe, list/surroundings)
+	. = list()
+	var/list/available = surroundings["other"]
+
+	for(var/req_path in recipe.reqs)
+		var/missing_amount = recipe.reqs[req_path] - get_crafting_available_amount(req_path, recipe.blacklist, available)
+		if(missing_amount > 0)
+			. += "[get_crafting_ru_name(req_path)] x[missing_amount]"
+
+	for(var/catalyst_path in recipe.chem_catalysts)
+		var/missing_amount = recipe.chem_catalysts[catalyst_path] - (available[catalyst_path] || 0)
+		if(missing_amount > 0)
+			. += "[get_crafting_ru_name(catalyst_path)] x[missing_amount]"
+
+	var/list/possible_tools = get_possible_tools(user, surroundings)
+	for(var/tool_behaviour in recipe.tools)
+		if(!crafting_has_tool_behaviour(possible_tools, tool_behaviour))
+			. += get_crafting_ru_name(GLOB.crafting_tool_samples[tool_behaviour])
+
+	var/list/possible_pathtools = get_possible_pathtools(user, surroundings)
+	for(var/tool_path in recipe.pathtools)
+		if(!crafting_has_pathtool(possible_pathtools, tool_path))
+			. += get_crafting_ru_name(tool_path)
+
+/proc/get_crafting_available_amount(req_path, list/blacklist, list/available)
+	. = 0
+	for(var/available_path in available)
+		if(!ispath(available_path, req_path) || (available_path in blacklist))
+			continue
+		. += available[available_path]
+
+/proc/crafting_has_tool_behaviour(list/possible_tools, tool_behaviour)
+	for(var/obj/item/tool_item in possible_tools)
+		if(tool_item.tool_behaviour == tool_behaviour)
+			return TRUE
+	return FALSE
+
+/proc/crafting_has_pathtool(list/possible_pathtools, tool_path)
+	for(var/possible_path in possible_pathtools)
+		if(ispath(possible_path, tool_path))
+			return TRUE
+	return FALSE
+
+/proc/get_crafting_entry(path, amount = 1)
+	var/atom/icon_source = ispath(path, /datum/reagent) ? /obj/item/reagent_containers/cup/beaker : path
+	return list(
+		"name" = get_crafting_ru_name(path),
+		"icon" = initial(icon_source.icon),
+		"icon_state" = initial(icon_source.icon_state),
+		"amount" = amount,
+	)
+
+/proc/get_crafting_ru_name(path)
+	if(ispath(path, /datum/reagent))
+		var/datum/reagent/reagent_path = path
+		return initial(reagent_path.name)
+	if(ispath(path, /mob/living/simple_animal)) //do not create simple animal, use name variable
+		var/mob/living/simple_animal/animal_path = path
+		return initial(animal_path.name)
+	if(isnull(GLOB.crafting_ru_names[path]))
+		GLOB.crafting_ru_names[path] = resolve_crafting_ru_name(path)
+	return GLOB.crafting_ru_names[path]
+
+/// Resolves the name from the shared cache, or from a temporary instance when the type was never created yet.
+/// The instance is placed inside a disposable holder, so objects spawned by its Initialize() are deleted together with the holder.
+/proc/resolve_crafting_ru_name(path)
+	var/alist/cached_names = GLOB.cached_ru_names[path]
+	if(length(cached_names) && cached_names[NOMINATIVE])
+		return cached_names[NOMINATIVE]
+	var/atom/holder = new /obj/effect/abstract()
+	var/atom/sample = new path(holder)
+	if(!isnull(sample))
+		. = sample.declent_ru(NOMINATIVE)
+	for(var/atom/movable/spawned in holder.contents.Copy())
+		qdel(spawned)
+	qdel(holder)
+	if(isnull(.))
+		var/atom/atom_path = path
+		return initial(atom_path.name)
 
 //Mind helpers
 
