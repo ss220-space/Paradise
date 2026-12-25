@@ -1,4 +1,5 @@
 /obj/effect/spawner/new_year
+	abstract_type = /obj/effect/spawner/new_year
 	layer = FLY_LAYER
 	plane = ABOVE_GAME_PLANE
 	icon = 'icons/effects/mapping_new_year.dmi'
