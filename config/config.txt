@@ -1,0 +1,828 @@
+# The config entry point: the server reads only this file, and every other config file loads through an "$include" line.
+# Lines load from top to bottom, includes where they stand; when a key is set again in a later file, the later value wins.
+# An "$include" path is relative to the file that has it.
+# A server's own settings and secrets go in overrides.txt (untracked, included last). Files the game reads whole
+# (motd.txt, jobs.txt, away_mission_config.txt...) are not included here: a server replaces one with an untracked
+# copy beside it named <name>.local.txt, such as motd.local.txt.
+# Line forms: "## text" is documentation; "#KEY value" is a disabled setting, remove the "#" to use it; an active
+# "KEY value" line is written only where the value differs from the code default. Each setting's documentation ends
+# with "## Default: <value>", the value the code uses when no line sets it ("on"/"off" for a flag, "empty" for none,
+# one line per item for a list); the config_value_parity unit test checks it against the code.
+
+$include game_options.txt
+$include dbconfig.txt
+$include testing.txt
+
+## Server name: shown at the top of the game window as "<name> — <station name>", in the hub entry, in cross-server announcements, and in note and ban records. Set per server in overrides.txt.
+## Default: empty
+SERVERNAME SS1984 Paradise
+
+## Server tagline: shown in the hub entry. Set per server in overrides.txt.
+## Default: empty
+SERVER_TAG_LINE Space Station 13 on the SS1984 Paradise codebase
+
+## Server extra features: shown in the feature list of the hub entry. Set per server in overrides.txt.
+## Default: empty
+SERVER_EXTRA_FEATURES russian language, all races
+
+## Any non-zero number appends " #" and (port mod 1000) / 100 to SERVERNAME at world start. Not rounded: port 1234 gives " #2.34". Default 0 (off).
+## Default: 0
+#SERVER_SUFFIX 0
+
+## Shows the server on the BYOND hub at server start. Default 1 (on); set "HUB 0" to keep it off the hub.
+## Default: on
+#HUB 1
+
+## Meant to hide the server from the hub above this many connected clients. Default 0 (off). Nothing calls the proc that reads it (UpdateHubStatus) at the moment.
+## Default: 0
+#MAX_HUB_POP 0
+
+## Address of the BYOND medal hub. Nothing in the code reads it at the moment.
+## Default: empty
+#MEDAL_HUB_ADDRESS Example.Medals
+
+## Add a # infront of this if you want to use the SQL based admin system, the legacy system uses admins.txt. You need to set up your database to use the SQL based system.
+## Default: off
+#ADMIN_LEGACY_SYSTEM
+
+## Add a # infront of this if you want to use the SQL based banning system. The legacy systems use the files in the data folder. You need to set up your database to use the SQL based system.
+## Default: off
+#BAN_LEGACY_SYSTEM
+
+## Uncomment to give moderators mentor rights. Nothing in the code reads it at the moment.
+## Default: off
+#MODS_ARE_MENTORS
+
+## Add a # infront of this to unlimit the builds used to play. Advised is to keep it atleast 1421 due to the middle mouse button locking exploit
+## Default: 1421
+MINIMUM_CLIENT_BUILD 1633
+
+## Add a # here if you wish to use the setup where jobs have more access. This is intended for servers with low populations - where there are not enough players to fill all roles, so players need to do more than just one job. Also for servers where they don't want people to hide in their own departments.
+## Default: off
+#JOBS_HAVE_MINIMAL_ACCESS
+
+## Unhash this entry to have certain jobs require your account to be at least a certain number of days old to select. You can configure the exact age requirement for different jobs by editing
+## the minimal_player_age variable in the files in folder /code/game/jobs/job/.. for the job you want to edit. Set minimal_player_age to 0 to disable age requirement for that job.
+## REQUIRES the database set up to work. Keep it hashed if you don't have a database set up.
+## NOTE: If you have just set-up the database keep this DISABLED, as player age is determined from the first time they connect to the server with the database up. If you just set it up, it means
+## you have noone older than 0 days, since noone has been logged yet. Only turn this on once you have had the database up for 30 days.
+## Default: off
+#USE_AGE_RESTRICTION_FOR_JOBS
+
+##Unhash this to track player playtime in the database. Requires database to be enabled.
+## Default: off
+#USE_EXP_TRACKING
+##Unhash this to enable playtime requirements for jobs that have them defined.
+## Default: off
+#USE_EXP_RESTRICTIONS
+##Allows admins to bypass job playtime requirements.
+## Default: off
+USE_EXP_RESTRICTIONS_ADMIN_BYPASS
+
+## Reports roundstart active turfs. Super needful and useful for mappers for optimization sanity.
+## Default: off
+#REPORT_ACTIVE_TURFS
+
+## Amount of minutes that a person has to be AFK before he'll be listed on the "List AFK players" verb
+## Default: 5
+LIST_AFK_MINIMUM 10
+
+## Amount of minutes that a person has to be AFK before he will be warned by the AFK subsystem. Leave this 0 to prevent the subsystem from activating
+## Default: 0
+WARN_AFK_MINIMUM 10
+
+## Amount of minutes that a person has to be AFK before he will be cryod by the AFK subsystem. Leave this 0 to prevent the subsystem from activating
+## Default: 0
+AUTO_CRYO_AFK 20
+
+## Amount of minutes that a person has to be AFK before he will be despawned by the AFK subsystem. Leave this 0 to prevent the subsystem from activating
+## Default: 0
+AUTO_DESPAWN_AFK 30
+
+## Uncomment to disconnect non-admin players, except those in the lobby, who stay inactive for AFK_PERIOD once the round has started.
+## Default: off
+#KICK_INACTIVE
+
+## Inactivity time, in seconds, after which KICK_INACTIVE disconnects a player. Default 300 (5 minutes).
+## Default: 300
+#AFK_PERIOD 300
+
+## Comment this out to stop admins being able to choose their personal ooccolor
+## Default: off
+ALLOW_ADMIN_OOCCOLOR
+
+## Uncomment to forbid sending server log files to admins' computers (Open, Download, Download Folder in Get Server Logs). Viewing logs in game stays allowed.
+## Default: off
+FORBID_LOG_DOWNLOAD
+
+## If metadata is supported
+## Default: off
+ALLOW_METADATA
+
+## The time it takes for a round to start in seconds
+## Default: 240
+PREGAME_TIMESTART 360
+
+## allow AI job
+## Default: on
+#ALLOW_AI
+
+## Allow ghosts to see antagonist through AntagHUD
+## Default: off
+#ALLOW_ANTAG_HUD
+
+## If ghosts use antagHUD they are no longer allowed to join the round.
+## Default: off
+ANTAG_HUD_RESTRICTED
+
+## disable abandon mob
+## Default: off
+#NORESPAWN
+
+## disables calling qdel(src) on newmobs if they logout before spawnin in
+## Default: off
+#DONT_DEL_NEWMOB
+
+## Deletes new players who log out before they spawn in. Default 1 (on). Nothing in the code reads it at the moment.
+## Default: on
+#DEL_NEW_ON_LOG 1
+
+## set a hosted by name for unix platforms
+## Default: empty
+#HOSTEDBY Example
+
+## Force-enable Wine/Linux compatibility mode for clients with the default Wine CID (4055623708)
+## Default: off
+#FORCE_WINE_COMPAT_MODE
+
+## Set to jobban "Guest-" accounts from Captain, HoS, HoP, CE, RD, CMO, Warden, Security, Detective, and AI positions.
+## Set to 1 to jobban them from those positions, set to 0 to allow them.
+## Default: on
+#GUEST_JOBBAN
+
+## Uncomment this to stop people connecting to your server without a registered ckey. (i.e. guest-* are all blocked from connecting)
+## Default: off
+GUEST_BAN
+
+## above this player count threshold, never-before-seen players are blocked from connecting
+## Default: 0
+PANIC_BUNKER_THRESHOLD 150
+
+### IPINTEL:
+### This allows you to detect likely proxies by checking ips against getipintel.net
+## Rating to warn at: (0.90 is good, 1 is 100% likely to be a spammer/proxy, 0.8 is 80%, etc) anything equal to or higher then this number triggers an admin warning
+## Default: 1
+#IPINTEL_RATING_BAD 1
+## Contact email, required to use the service. Leaving it unset disables IPINTEL.
+## Default: empty
+#IPINTEL_EMAIL CHANGEME
+## Set in overrides.txt (private).
+
+## How long to save good matches (ipintel rate limits to 15 per minute and 500 per day. so this shouldn't be too low, getipintel.net suggests 6 hours, time is in hours) (Your ip will get banned if you go over 500 a day too many times)
+## Default: 12
+#IPINTEL_SAVE_GOOD 12
+## How long to save bad matches (these numbers can change as ips change hands, best not to save these for too long in case somebody gets a new ip used by a spammer/proxy before.)
+## Default: 1
+#IPINTEL_SAVE_BAD 1
+## Domain name to query (leave commented out for the default, only needed if you pay getipintel.net for more querys)
+## Default: check.getipintel.net
+#IPINTEL_DOMAIN check.getipintel.net
+## Ignore players with this many hours of playtime. Requires USE_EXP_TRACKING
+## Default: 0
+#IPINTEL_MAXPLAYTIME 10
+## Require players (except the previous ones with playtime, if enabled) to be whitelisted to use proxies/VPNs.
+## Default: off
+#IPINTEL_WHITELIST
+## URL to show to admins to provide more information about an IP address. Leave undefined for default.
+## Default: https://iphub.info/?ip=
+#IPINTEL_DETAILSURL https://iphub.info/?ip=
+## Set in overrides.txt (private).
+
+## URL to use to link forum accounts. If not set, no link option will be offered.
+## Default: empty
+#FORUM_LINK_URL https://example.com/link.php?token=
+
+## URL to use for admins accessing the web-based tools menu
+## Default: empty
+#FORUM_PLAYERINFO_URL https://example.com/info.php?ckey=
+
+## Comment to disable checking for the cid randomizer dll. (disabled if database isn't enabled or connected)
+## Default: off
+#CHECK_RANDOMIZER
+
+## Uncomment for automatic ban if proxy detected
+## Default: off
+#PROXY_AUTOBAN
+
+## Use DB to load and store whitelist instead of text file.
+## Default: off
+#USEWHITELIST_DATABASE
+
+## Prevent jobbanned to pass through whitelist
+## Default: off
+#USEWHITELIST_NOJOBBANNED
+
+## Minimum age of byond account that allowed to play withoud discord verification
+## Default: 0
+#MINIMUM_BYONDACC_AGE 0
+
+## set a server location for world reboot. Don't include the byond://, just give the address and port.
+## Default: empty
+#SERVER server.net:port
+
+## Forum address
+## Default: http://example.org
+FORUMURL https://discord.ss220.space
+
+## Wiki address
+## Default: http://example.org
+WIKIURL https://wiki.ss220.space
+
+## Rules address
+## Default: http://example.org
+RULESURL https://wiki.ss220.space/index.php/Rules
+
+## GitHub address
+## Default: http://example.org
+GITHUBURL https://github.com/ss220-space/Paradise
+
+## Discord address
+## Default: http://example.org
+DISCORDURL https://discord.ss220.space
+
+## Discord address (forum-based invite)
+## Default: http://example.org
+#DISCORDFORUMURL http://example.org
+
+## Discord address (bug report)
+## Default: http://example.org
+DISCORDBUGREPORTURL https://discord.com/channels/617003227182792704/1070247648147275807/
+
+## Donations address
+## Default: http://example.org
+DONATIONSURL https://discord.com/channels/617003227182792704/952603671475155035/952696004367495188
+
+## Repository address
+## Default: http://example.org
+REPOSITORYURL https://github.com/ss220-space/Paradise
+
+## Ban appeals URL - usually for a forum or wherever people should go to contact your admins
+## Default: empty
+BANAPPEALS https://discord.ss220.space
+
+## In-game features
+## spawns a spellbook which gives object-type spells instead of verb-type spells for the wizard
+## Default: off
+#FEATURE_OBJECT_SPELL_SYSTEM
+
+## Uncomment to replace words in paper text with the replacements listed in twitch_censor.txt. Admins can toggle it in game.
+## Default: off
+#TWITCH_CENSOR
+
+## Toggle for having jobs load up from the .txt
+## Default: off
+LOAD_JOBS_FROM_TXT
+
+## Remove the # mark infront of this to forbid admins from posssessing the singularity.
+## Default: off
+#FORBID_SINGULO_POSSESSION
+
+## Remove the # to show a popup 'reply to' window to every non-admin that recieves an adminPM.
+## The intention is to make adminPMs more visible. (although I fnd popups annoying so this defaults to off)
+## Default: off
+#POPUP_ADMIN_PM
+
+## Left over from a warning about simultaneous admin PMs. Default 100. Nothing in the code reads it at the moment.
+## Default: 100
+#SIMULTANEOUS_PM_WARNING_TIMEOUT 100
+
+## Remove the # to allow special 'Easter-egg' events on special holidays such as seasonal holidays and stuff like 'Talk Like a Pirate Day' :3 YAARRR
+## Default: off
+ALLOW_HOLIDAYS
+
+##Defines the ticklag for the world.  0.9 is the normal one, 0.5 is smoother.
+## Default: 0.5
+#TICKLAG 0.5
+
+## Server ticks per second, from 1 to 100. It mirrors TICKLAG (FPS = 10 / TICKLAG): setting one sets the other, and the line read later wins. Default 20.
+## Default: 20
+#FPS 20
+
+##Defines the fps for the players with 0 in preferences. -1 for synced with server fps.
+## Default: 40
+CLIENTFPS 100
+
+## Whether the server will talk to other processes through socket_talk
+## Default: 0
+#SOCKET_TALK 0
+
+## Comment this out to disable automuting
+## Default: off
+#AUTOMUTE_ON
+
+## How long the delay is before the Away Mission gate opens. Default is half an hour.
+## Default: 6000
+#GATEWAY_DELAY 6000
+
+## Remove the # to enable assistant limiting.
+## Default: off
+ASSISTANT_LIMIT
+
+## If you enabled assistant limiting set the ratio of assistants to security members default is 2 assistants to 1 officer
+## Default: 2
+ASSISTANT_RATIO 3
+
+## Uncomment to give every assistant the grey jumpsuit instead of a random colour.
+## Default: off
+#GREY_ASSISTANTS
+
+# Mins before SSD crew are cryoed.
+## Default: 0
+AUTO_CRYO_SSD_MINS 15
+
+# If enabled, prevents people interacting with SSD players unless they acknowledge they have read the server rules.
+## Default: off
+SSD_WARNING
+
+## Remove the # to make rounds which end instantly (Rev, Wizard, Malf) to continue until the shuttle is called or the station is nuked.
+## Malf and Rev will let the shuttle be called when the antags/protags are dead.
+## Default: off
+CONTINUOUS_ROUNDS
+
+## Playable races. Lines add to the default list, which already has every playable species; the config cannot remove one.
+## Default: Tajaran
+## Default: Skrell
+## Default: Unathi
+## Default: Diona
+## Default: Vulpkanin
+## Default: Nian
+## Default: Drask
+## Default: Grey
+## Default: Kidan
+## Default: Machine
+## Default: Nucleation
+## Default: Plasmaman
+## Default: Slime People
+## Default: Vox
+## Default: Wryn
+#PLAYABLE_SPECIES Tajaran
+
+## Comment this to unrestrict the number of alien players allowed in the round. The number represents the number of alien players for every human player.
+## Default: 0
+#ALIEN_PLAYER_RATIO 0.2
+
+## Ratio of alien to human players. Default unset (0). Nothing in the code reads it at the moment.
+## Default: 0
+#ALIEN_TO_HUMAN_RATIO 0
+
+##Remove the # to let ghosts spin chairs
+## Default: off
+#GHOST_INTERACTION
+
+## Password used for authorizing external tools via world/Topic.
+## Default: empty
+#COMMS_PASSWORD
+## Set in overrides.txt (private).
+
+## Expected round length, in deciseconds (108000 is 3 hours); event weights use it.
+## Default: 108000
+#EXPECTED_ROUND_LENGTH 108000
+
+## Starlight for exterior walls and breaches. Uncomment for starlight!
+## This is disabled by default to make testing quicker, should be enabled on production servers or testing servers messing with lighting
+## Default: off
+STARLIGHT
+
+## Player rerouting stuff
+## If not 0, players can be rerouted to an overflow server after a certain cap is reached
+
+## Cap before players start being rerouted
+## Default: 0
+#PLAYER_REROUTE_CAP 0
+
+## Server to reroute to
+## Default: empty
+#OVERFLOW_SERVER_URL byond://example.org:1111
+
+## Server to reroute to
+## Default: empty
+#TUTORIAL_SERVER_URL byond://example.org:1111
+
+## Whether the OOC channel is open at server start. Default 1 (open); set "OOC_ALLOWED 0" to start with it closed. Admins toggle it in game.
+## Default: on
+#OOC_ALLOWED 1
+
+## Whether the LOOC channel is open at server start. Default 1 (open); set "LOOC_ALLOWED 0" to start with it closed. Admins toggle it in game.
+## Default: on
+#LOOC_ALLOWED 1
+
+## Whether dead players may use OOC and LOOC at server start. Default 1 (allowed); set "DOOC_ALLOWED 0" to start with it closed. Admins toggle it in game.
+## Default: on
+#DOOC_ALLOWED 1
+
+## Whether non-admin ghosts may use dead chat at server start. Default 1 (allowed); set "DSAY_ALLOWED 0" to start with it closed. Admins toggle it in game.
+## Default: on
+#DSAY_ALLOWED 1
+
+## Nothing in the code reads it at the moment; use "DOOC_ALLOWED 0" instead.
+## Default: off
+#DISABLE_DEAD_OOC
+
+## Nothing in the code reads it at the moment; use "DSAY_ALLOWED 0" instead.
+## Default: off
+#DISABLE_DSAY
+
+## Uncomment this if you want to disable the lobby music
+## Default: off
+#DISABLE_LOBBY_MUSIC
+
+## Uncomment this if you want to disable the popup alert for people on the same CID
+## Default: off
+#DISABLE_CID_WARN_POPUP
+
+## How many loadout points players may spend in character setup
+## Default: 5
+#MAX_LOADOUT_POINTS 5
+
+## How long players must wait, from round start, before they can ghost out and still qualify for re-entering the round.
+## In deciseconds: 18000 is 30 minutes (the default). Setting this to 0 will disable the penalty period.
+## Default: 18000
+#ROUND_ABANDON_PENALTY_PERIOD 18000
+
+## Uncomment this if you want to disable usage of emoji in OOC
+## Default: off
+#DISABLE_OOC_EMOJI
+
+## Uncomment this to shut down the world any time it would normally reboot
+## Default: off
+#SHUTDOWN_ON_REBOOT
+## Shut down the world by killing the DreamDaemon/DreamSeeker instance; on by default, "KILL_ON_SHUTDOWN 0" turns it off. Overrides SHUTDOWN_SHELL_COMMAND.
+## Default: on
+#KILL_ON_SHUTDOWN
+## A command to run prior to the world shutting down, only used if the above option is enabled
+## This default value will kill Dream Daemon on Windows machines
+## Gets overriden by KILL_ON_SHUTDOWN
+## Default: empty
+#SHUTDOWN_SHELL_COMMAND taskkill /f /im dreamdaemon.exe
+
+## Virtual memory size of the server process, in MiB, at which admins get a warning. Acts once per round. 0 disables
+## Default: 3500
+#VSZ_WARN_MB 3500
+## Virtual memory size, in MiB, at which a non-recallable emergency shuttle is called while the round is in progress. Acts once per round, and only with SHUTDOWN_ON_REBOOT. 0 disables
+## Default: 3800
+#VSZ_EVAC_MB 3800
+## Virtual memory size, in MiB, at which the round ends at once through the normal round end and reboot. Acts once per round, and only with SHUTDOWN_ON_REBOOT. 0 disables
+## Default: 3900
+#VSZ_END_MB 3900
+
+## Uncomment this to disable karma and unlock all karma purchases for players by default
+## Default: off
+#DISABLE_KARMA
+
+###Master Controller High Pop Mode###
+
+##The Master Controller(MC) is the primary system controlling timed tasks and events in SS13 (lobby timer, game checks, lighting updates, atmos, etc)
+##Default base MC tick rate (1 = process every "byond tick" (see: tick_lag/fps config settings), 2 = process every 2 byond ticks, etc)
+##	Setting this to 0 will prevent the Master Controller from ticking
+## Default: 1
+#BASE_MC_TICK_RATE 1
+
+##High population MC tick rate
+##	Byond rounds timer values UP, but the tick rate is modified with heuristics during lag spites so setting this to something like 2
+##	will make it run every 2 byond ticks, but will also double the effect of anti-lag heuristics. You can instead set it to something like
+##	1.1 to make it run every 2 byond ticks, but only increase the effect of anti-lag heuristics by 10%. or 1.5 for 50%.
+##	(As an aside, you could in theory also reduce the effect of anti-lag heuristics in the base tick rate by setting it to something like 0.5)
+## Default: 1.1
+HIGH_POP_MC_TICK_RATE 1
+
+##Engage high pop mode if player count raises above this (Player in this context means any connected user. Lobby, ghost or in-game all count)
+## Default: 65
+HIGH_POP_MC_MODE_AMOUNT 150
+
+##Disengage high pop mode if player count drops below this
+## Default: 60
+DISABLE_HIGH_POP_MC_MODE_AMOUNT 120
+
+##Developer options
+
+##Uncomment to enable developer start. Auto starts the server after initialization
+## Default: off
+#DEVELOPER_EXPRESS_START
+
+## Uncomment to disable automatic admin for localhost
+## Default: off
+#DISABLE_LOCALHOST_ADMIN
+
+## Uncomment to let admin links with a missing or bad authorization key through, logging them to the world log, instead of blocking them. Debugging only: never on a live server.
+## Default: off
+#DEBUG_ADMIN_HREFS
+
+## Uncomment to give a confirmation before hitting start now
+## Default: off
+#START_NOW_CONFIRMATION
+
+## If uncommented, all gamemodes will respect the number of required players. Defaults to no.
+## Default: off
+ENABLE_GAMEMODE_PLAYER_LIMIT
+
+## BYOND accounts younger than the value below will alert admins when they connect for the first time,
+## as well as making the BYOND account age in player panel bold
+## Default: 7
+#BYOND_ACCOUNT_AGE_THRESHOLD 7
+
+##### DISCORD STUFF #####
+
+## If you are going to enable discord webhooks, fill out EVERYTHING in this section
+
+## Uncomment the line below to enable Discord webhooks
+## Default: off
+#DISCORD_WEBHOOKS_ENABLED
+
+## Role ID to be pinged with administrative events. If unset, all pings to this role will be disabled
+## IF YOU ARE DISABLING THIS COMMENT IT OUT ENTIRELY, DONT LEAVE IT BLANK
+## Default: empty
+#DISCORD_ADMIN_ROLE_ID 123456789012345678
+
+## Webhook URLs for the main discord webhook. Separate multiple URLs with enter, like:
+## DISCORD_MAIN_WEBHOOK_URLS CHANGEME
+## DISCORD_MAIN_WEBHOOK_URLS CHANGEME
+## Default: empty
+#DISCORD_MAIN_WEBHOOK_URLS
+
+## Webhook URLs for the admin discord webhook. Separate multiple URLs with enter, like:)
+## DISCORD_ADMIN_WEBHOOK_URLS CHANGEME
+## DISCORD_ADMIN_WEBHOOK_URLS CHANGEME
+## Default: empty
+#DISCORD_ADMIN_WEBHOOK_URLS
+## Set in overrides.txt (private).
+
+## Webhook URLs for the requests discord webhook. Separate multiple URLs with enter, like:
+## DISCORD_REQUESTS_WEBHOOK_URLS CHANGEME
+## DISCORD_REQUESTS_WEBHOOK_URLS CHANGEME
+## Default: empty
+#DISCORD_REQUESTS_WEBHOOK_URLS
+## Set in overrides.txt (private).
+
+## Webhook URLs for the mentor discord webhook. Separate multiple URLs with enter, like:
+## DISCORD_MENTOR_WEBHOOK_URLS CHANGEME
+## DISCORD_MENTOR_WEBHOOK_URLS CHANGEME
+## Default: empty
+#DISCORD_MENTOR_WEBHOOK_URLS
+## Set in overrides.txt (private).
+
+## Uncomment to send all ahelps to discord. If the line is commented, only ahelps made when no admins are online will be forwarded
+## Ahelps forwarded when staff are online will never have the role ping, regardless of the setting above
+## Default: off
+#DISCORD_FORWARD_ALL_AHELPS
+
+##### END DISCORD STUFF #####
+
+## URL For CentCom global ban DB
+## This is a config option should you want to disable this system, or if the primary URL changes
+## THE TRAILING SLASH ON THE END IS IMPORTANT SINCE IT JUST APPENDS THE CKEY TO THE END IN RAW
+## Add a hash before the line below to disable the system
+## Default: empty
+#CENTCOM_BAN_DB_URL https://centcom.melonmesa.com/ban/search/
+## Set in overrides.txt (private).
+
+
+## Uncomment to disable respawning by default.
+## Default: off
+#DISABLE_RESPAWN
+
+## Uncomment to allow players joined as observer respawning.
+## Default: off
+RESPAWN_OBSERVER
+
+## Respawn delay in minutes before one may respawn as a crew member.
+## Default: 20
+#RESPAWN_DELAY 20
+
+## Respawn delay in minutes before one may respawn as a drone.
+## Default: 10
+#RESPAWN_DELAY_DRONE 10
+
+## Maximum number of maintenance drones alive at once. Default 5.
+## Default: 5
+#MAX_MAINT_DRONES 5
+
+## Whether ghosts may spawn as maintenance drones from a drone fabricator. Default 1 (allowed); set "ALLOW_DRONE_SPAWN 0" to forbid it.
+## Default: on
+#ALLOW_DRONE_SPAWN 1
+
+## Time, in deciseconds, a drone fabricator needs to build the next drone after the last one. Default 1200 (2 minutes).
+## Default: 1200
+#DRONE_BUILD_TIME 1200
+
+## Force restrict maint access. 0 - Disabled, 1 - Engie/Brig, 2 - Brig only.
+## Default: 0
+#RESTRICT_MAINT 0
+
+## Disable splitting logs by Round_ID.
+## Default: off
+#FULL_DAY_LOGS
+
+# Allow head to departments to assign civilian to his departament around Head of Personnel
+## Default: off
+ALLOW_HEAD_OF_DEPARTAMENTS_ASSIGN_CIVILIAN
+
+# Log all timers on timer auto reset
+## Default: off
+#LOG_TIMERS_ON_BUCKET_RESET
+
+## List of IP addresses (separated with space) to be ignored by the world/Topic rate limiting. Useful if you have other services
+## Default: empty
+#TOPIC_FILTERING_WHITELIST 127.0.0.1
+## Set in overrides.txt (private).
+
+## Silero Text-to-speech
+## Default: empty
+#TTS_TOKEN_SILERO CHANGEME
+## Set in overrides.txt (private).
+
+## Default: empty
+#TTS_URL_SILERO https://example.com
+## Set in overrides.txt (private).
+
+## Local TTS effects service (tools/tts_effects); the path is this server's --root name. Unset: effects run through ffmpeg in a shell.
+## Default: empty
+#TTS_EFFECTS_URL http://127.0.0.1:5005/main
+## Set in overrides.txt (private).
+
+## Default: off
+#TTS_ENABLED
+## Default: off
+#TTS_CACHE
+
+# Number of players required for automatic gamemode change to extended. Doesn't work if set to zero or commented
+## Default: 0
+AUTO_EXTENDED_PLAYERS_NUM 10
+
+## CPU Affinity for FFmpeg. Check out taskset man page.
+## Example valid values: "0-3" or "1,4-7"
+## Default: empty
+#FFMPEG_CPUAFFINITY 0-3
+
+## Python interpreter command; an empty value falls back to "/usr/bin/env python2" on Unix and "pythonw" elsewhere. Nothing in the code uses the result at the moment. Set it per server in overrides.txt.
+## Default: empty
+#PYTHON_PATH /usr/bin/python3
+
+## Path of the nudge script. Default nudge.py. Nothing in the code reads it at the moment.
+## Default: nudge.py
+#NUDGE_SCRIPT_PATH nudge.py
+
+## Enable animations on item pickup and drop down
+## Default: off
+ITEM_ANIMATIONS_ENABLED
+
+## If the number of players is more or same than this, then we apply the highpop jobs config.
+## Default: 80
+JOBS_HIGH_POP_MODE_AMOUNT 60
+
+##Error handling related options
+## The "cooldown" time for each occurence of a unique error
+## Default: 600
+#ERROR_COOLDOWN 600
+## How many occurences before the next will silence them
+## Default: 50
+#ERROR_LIMIT 50
+## How long a unique error will be silenced for
+## Default: 6000
+#ERROR_SILENCE_TIME 6000
+##How long to wait between messaging admins about occurences of a unique error
+## Default: 50
+#ERROR_MSG_DELAY 50
+
+## Uncomment to raise a runtime error for each config loading error, such as an unknown key or a missing include, so it shows in the runtime log.
+## Default: off
+#CONFIG_ERRORS_RUNTIME
+
+## A hard delete that takes longer than this many seconds warns admins once per type and counts toward HARD_DELETES_OVERRUN_LIMIT. 0 disables. Default 0.5.
+## Default: 0.5
+#HARD_DELETES_OVERRUN_THRESHOLD 0.5
+
+## After this many hard deletes over HARD_DELETES_OVERRUN_THRESHOLD, the garbage collector stops hard-deleting that type: its objects that fail to collect are left in memory. 0 disables. Default 0.
+## Default: 0
+#HARD_DELETES_OVERRUN_LIMIT 0
+
+## TOPIC RATE LIMITING
+## This allows you to limit how many topic calls (clicking on an interface window) the client can do in any given game second and/or game minute.
+## Admins are exempt from these limits.
+## Hitting the minute limit notifies admins.
+## Set to 0 or comment out to disable.
+## Default: 10
+#SECOND_TOPIC_LIMIT 10
+## Default: 150
+#MINUTE_TOPIC_LIMIT 150
+
+## CLICK RATE LIMITING
+## Same as above, but applies to clicking on objects in the game window.
+## This should be a higher then the interface limit to allow for the spam clickly nature of most battles.
+## Admins are exempt from these limits.
+## Hitting the minute limit notifies admins.
+## Set to 0 to disable.
+## Default: 15
+#SECOND_CLICK_LIMIT 15
+## Default: 400
+#MINUTE_CLICK_LIMIT 400
+
+## INSTANCE
+## Default: off
+ENABLE_MULTI_INSTANCE
+## Default: off
+#ENABLE_INSTANCE_ANNOUNCE
+## Default: empty
+#INSTANCE_ID paradise_main
+## Set in overrides.txt (private).
+
+## Default: empty
+#INTERNAL_IP 127.0.0.1
+## Set in overrides.txt (private).
+
+## REDIS
+## Enable redis subsystem
+## Default: off
+#ENABLE_REDIS
+## Redis connection string
+## Default: redis://127.0.0.1/
+#REDIS_CONNSTRING CHANGEME
+## Set in overrides.txt (private).
+
+## Assets can opt-in to caching their results into `cache/`.
+## This is important, as preferences assets take upwards of 30 seconds (without sleeps) to collect.
+## The cache is assumed to be cleared by TGS recompiling, which deletes `cache/`.
+## This should be disabled (through `CACHE_ASSETS 0`) on development,
+## but enabled on production (the default).
+## Default: on
+#CACHE_ASSETS 1
+
+## If this is uncommented, we will save all associated spritesheet PNGs and CSS files to a folder in the round-specific logs folder.
+## Useful for developers to debug potential spritesheet issues to determine where the issue is cropping up (either in DM-side sprite generation or in the TGUI-side display of said spritesheet).
+## Will only seek to waste disk space if ran on production.
+## Default: off
+#SAVE_SPRITESHEETS
+
+## System command that invokes yt-dlp, used by Play Internet Sound.
+## You can install yt-dlp with
+## "pip install yt-dlp" if you have pip installed
+## from https://github.com/yt-dlp/yt-dlp/releases
+## or your package manager
+## The default value assumes yt-dlp is in your system PATH
+## Default: empty
+#INVOKE_YOUTUBEDL yt-dlp
+## Set in overrides.txt (private).
+
+## Allows players to request internet sounds via the OOC "Заказать музыку" verb.
+## Admins receive the request with a PLAY link that runs it through yt-dlp. Requires INVOKE_YOUTUBEDL.
+## Default: on
+#REQUEST_INTERNET_SOUND
+
+## Comma separated list of url patterns players may request. Each entry is matched as a regex (case-insensitive).
+## Default: youtube.com/watch,youtu.be/,soundcloud.com/,bandcamp.com/track/
+#REQUEST_INTERNET_ALLOWED youtube.com/watch,youtu.be/,soundcloud.com/,bandcamp.com/track/
+
+## Enable the replay demo recording subsystem
+## Default: off
+#DEMOS_ENABLED
+
+### INITIALIZATION SETTINGS ###
+## This section contains settings directly affecting initializing progress. Uncomment these to make your world load faster.
+
+## Loads only space without anything in station sector. Still makes landmarks for spawnpoints, though.
+## Default: off
+#LOAD_NO_STATION
+
+## Enables loading titlescreen only after master has been loaded. Recommended to be used on local server for faster loading.
+## Default: off
+#ENABLE_TITLESCREEN_LATELOAD
+
+## Override server map by specified, uncomment to apply
+## Default: empty
+#OVERRIDE_MAP /datum/map/delta
+
+## Tgui payloads larger than the 2kb limit for BYOND topic requests are split into roughly 1kb chunks and sent in sequence.
+## This config option limits the maximum chunk count for which the server will accept a payload, default is 32
+## Default: 128
+#TGUI_MAX_CHUNK_COUNT 128
+
+### INITIALIZATION SETTINGS END ###
+
+### OTHER CONFIG FILES ###
+## Clients reconnect on their own after a restart; works only with SHUTDOWN_ON_REBOOT set and SERVER unset
+## Default: off
+AUTORECONNECT
+
+$include emojis.txt
+$include resources.txt
+$include music.txt
+$include donations.txt
+$include events.txt
+$include game_modes.txt
+$include logs.txt
+$include maps.txt
+$include votes.txt
+
+## This server's own settings and secrets, kept out of git: each server has its own overrides.txt next to this file.
+## It loads last, so its keys win. A list key (LOBBY_MUSIC and the like) adds to the list: put `$reset <KEY>` before it to replace the list.
+## Without the file the server logs a warning and runs on the values above.
+$include overrides.txt

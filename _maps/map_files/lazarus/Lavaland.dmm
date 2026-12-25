@@ -1277,13 +1277,6 @@
 	icon_state = "darkbrown"
 	},
 /area/mine/lobby)
-"ik" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/laborcamp)
 "il" = (
 /obj/structure/stone_tile{
 	dir = 4
@@ -2438,16 +2431,6 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"or" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/laborcamp)
 "ou" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -2523,6 +2506,16 @@
 	icon_state = "darkred"
 	},
 /area/mine/laborcamp/security)
+"oR" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "oS" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
@@ -4483,6 +4476,12 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"Az" = (
+/obj/structure/table,
+/obj/item/reagent_containers/food/snacks/breadslice,
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
+/turf/simulated/floor/plating,
+/area/mine/laborcamp)
 "AA" = (
 /obj/structure/fluff/drake_statue,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
@@ -5329,6 +5328,16 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/safe_cave)
+"EI" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "EP" = (
 /obj/structure/toilet/directional/east,
 /obj/structure/mirror{
@@ -5679,6 +5688,18 @@
 	},
 /turf/simulated/floor/bluegrid,
 /area/mine/maintenance)
+"GG" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/door/airlock/glass{
+	name = "Labor Camp Bedrooms hall"
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "GH" = (
 /obj/structure/extinguisher_cabinet/directional/east,
 /turf/simulated/floor/plasteel{
@@ -7196,12 +7217,6 @@
 /obj/structure/lattice/catwalk/mapping,
 /turf/simulated/floor/lava/lava_land_surface,
 /area/mine/lobby)
-"PR" = (
-/obj/structure/table,
-/obj/item/reagent_containers/food/snacks/breadslice,
-/obj/item/reagent_containers/cup/glass/waterbottle/large,
-/turf/simulated/floor/plating,
-/area/mine/laborcamp)
 "PT" = (
 /obj/structure/stone_tile/block/cracked{
 	dir = 8
@@ -7245,18 +7260,6 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
-"Ql" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/door/airlock/glass{
-	name = "Labor Camp Bedrooms hall"
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/laborcamp)
 "Qm" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -8223,15 +8226,6 @@
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "brown"
-	},
-/area/mine/laborcamp)
-"VH" = (
-/obj/machinery/door/airlock/glass{
-	name = "Labor Camp Bedroom"
-	},
-/turf/simulated/floor/wood{
-	broken = 1;
-	icon_state = "wood-broken"
 	},
 /area/mine/laborcamp)
 "VM" = (
@@ -14885,7 +14879,7 @@ tv
 GJ
 iu
 iu
-Ql
+GG
 iu
 iu
 iu
@@ -15143,7 +15137,7 @@ DE
 iu
 MH
 Ws
-VH
+lD
 zY
 hX
 iu
@@ -15656,7 +15650,7 @@ tc
 iu
 rr
 yS
-or
+oR
 iu
 iu
 iu
@@ -15911,9 +15905,9 @@ iu
 gu
 yS
 iu
-PR
+Az
 lF
-ik
+EI
 lD
 Si
 CM

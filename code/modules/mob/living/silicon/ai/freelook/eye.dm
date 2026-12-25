@@ -28,6 +28,7 @@
 	SIGNAL_HANDLER
 	if(use_static)
 		ai.camera_visibility(src)
+	ai.update_watched_cameras()
 
 // Use this when setting the aiEye's location.
 // It will also stream the chunk that the new loc is in.
@@ -44,6 +45,7 @@
 	SEND_SIGNAL(src, COMSIG_AI_EYE_MOVED, destination)
 	if(use_static)
 		ai.camera_visibility(src)
+	ai.update_watched_cameras()
 	if(ai.client)
 		ai.client.set_eye(src)
 	update_parallax_contents()
@@ -130,6 +132,7 @@ GAME_VERB_PROC(/mob/living/silicon/ai, core, "К ядру ИИ", VERB_CATEGORY_A
 
 /mob/living/silicon/ai/proc/view_core()
 
+	clear_watched_cameras()
 	current = null
 	cameraFollow = null
 	unset_machine()

@@ -150,7 +150,7 @@
 		stat_panel.reinitialize()
 
 	if(href_list["reload_tguipanel"])
-		nuke_chat()
+		nuke_chat(show_panel = FALSE)
 
 	//byond bug ID:2256651
 	if(asset_cache_job && (asset_cache_job in completed_asset_jobs))
@@ -1413,7 +1413,7 @@ GAME_VERB_DESC(/client, link_discord_account, "Привязка Discord", "Пр�
 	if(prefs)
 		prefs.load_preferences(usr)
 	if(prefs?.discord_id && length(prefs.discord_id) < 32)
-		to_chat(usr, custom_boxed_message("red_box center", span_darkmblue("Аккаунт Discord уже привязан!<br>Чтобы отвязать используйте команду [span_boldannounceooc("!отвязать_аккаунт")]<br>В канале <b>#дом-бота</b> в Discord-сообществе!")), confidential = TRUE)
+		to_chat(usr, custom_boxed_message("red_box center", span_darkmblue("Аккаунт Discord уже привязан!<br>Чтобы отвязать, обратитесь к администрации сервера в Discord-сообществе!")), confidential = TRUE)
 		return
 	var/token = md5("[world.time+rand(1000,1000000)]")
 	if(SSdbcore.IsConnected())
@@ -1424,7 +1424,7 @@ GAME_VERB_DESC(/client, link_discord_account, "Привязка Discord", "Пр�
 			qdel(query_update_token)
 			return
 		qdel(query_update_token)
-		to_chat(usr, custom_boxed_message("blue_box", span_darkmblue("Для завершения привязки используйте команду<br>[span_boldannounceooc("!привязать_аккаунт [token]")]<br>В канале <b>#дом-бота</b> в Discord-сообществе!")), confidential = TRUE)
+		to_chat(usr, custom_boxed_message("blue_box", span_darkmblue("Для завершения привязки используйте команду<br>[span_boldannounceooc("/привязать_аккаунт [token]")]<br>В канале <b>#дом-бота</b> в Discord-сообществе!")), confidential = TRUE)
 		if(prefs)
 			prefs.load_preferences(usr)
 

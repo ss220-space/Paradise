@@ -450,7 +450,7 @@
 	if(!traveled_tiles)
 		return
 	for(var/obj/item/part as anything in mod.get_parts(TRUE))
-		part.armor = part.set_armor(/datum/armor/mod_theme_mining) //TODO: ANYTHING BUT FUCKING THIS
+		part.set_armor(/datum/armor/mod_theme_mining)
 	if(traveled_tiles == max_traveled_tiles)
 		mod.update_speed()
 	traveled_tiles = 0
