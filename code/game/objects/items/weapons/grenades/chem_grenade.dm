@@ -660,3 +660,76 @@
 
 	beakers += B1
 	beakers += B2
+
+/obj/item/grenade/chem_grenade/napalm_trap
+	name = "improvised napalm grenade"
+	payload_name = "napalm"
+	desc = "Самодельная химическая граната с вязкой зажигательной смесью."
+	stage = GRENADE_READY
+
+	/// Random range for the fuel volume (/datum/reagent/napalm).
+	var/min_napalm = 20
+	var/max_napalm = 45
+	var/fire_color_amount = 5
+	/// Pool of reagents used to randomly tint the flame color.
+	var/static/list/fire_color_reagents = list(
+		/datum/reagent/consumable/ethanol,
+		/datum/reagent/consumable/sodiumchloride,
+		/datum/reagent/oxygen,
+		/datum/reagent/phosphorus,
+		/datum/reagent/carbon,
+		/datum/reagent/copper,
+		/datum/reagent/toxin/potassium_chloride,
+		/datum/reagent/ammoniumnitrate,
+		/datum/reagent/oxidizing_agent,
+		/datum/reagent/methane,
+		/datum/reagent/thermite,
+		/datum/reagent/fuel,
+	)
+
+/obj/item/grenade/chem_grenade/napalm_trap/Initialize(mapload)
+	. = ..()
+
+	var/obj/item/reagent_containers/cup/beaker/B1 = new(src)
+	var/obj/item/reagent_containers/cup/beaker/B2 = new(src)
+
+	// Ignition catalyst
+	B1.reagents.add_reagent(/datum/reagent/aluminum, 1)
+	B1.reagents.add_reagent(/datum/reagent/toxin/phoron, 1)
+	B2.reagents.add_reagent(/datum/reagent/acid, 1)
+
+	// Main fuel
+	B2.reagents.add_reagent(/datum/reagent/napalm, rand(min_napalm, max_napalm))
+
+	var/chosen_color_reagent = pick(fire_color_reagents)
+	if(ispath(chosen_color_reagent, /datum/reagent) && fire_color_amount > 0)
+		B1.reagents.add_reagent(chosen_color_reagent, fire_color_amount)
+
+	beakers += B1
+	beakers += B2
+
+	// Delay arming the movement sensor by 1 tick so spawning and attaching to a tripwire base doesn't trigger it.
+	addtimer(CALLBACK(src, PROC_REF(arm_movement_sensor)), 1)
+
+/obj/item/grenade/chem_grenade/napalm_trap/proc/arm_movement_sensor()
+	if(!QDELETED(src) && !active)
+		RegisterSignal(src, COMSIG_MOVABLE_MOVED, PROC_REF(on_stolen_or_moved))
+
+/obj/item/grenade/chem_grenade/napalm_trap/Destroy()
+	UnregisterSignal(src, COMSIG_MOVABLE_MOVED)
+	return ..()
+
+/// Listening COMSIG_MOVABLE_MOVED some time after initilialization and arming grenade if someone or something move grenade. Dont steal powerfull grenades!
+/obj/item/grenade/chem_grenade/napalm_trap/proc/on_stolen_or_moved(datum/source, atom/old_loc, dir, forced)
+	SIGNAL_HANDLER
+	UnregisterSignal(src, COMSIG_MOVABLE_MOVED)
+	if(!active)
+		arm_grenade(null, delayoverride = 0.4 SECONDS, msg = FALSE)
+
+/obj/item/grenade/chem_grenade/napalm_trap/on_tripwire_trigger(obj/item/tripwire/base, mob/user)
+	UnregisterSignal(src, COMSIG_MOVABLE_MOVED)
+	forceMove(get_turf(base))
+	base.attached_item = null
+	base.UnregisterSignal(base, COMSIG_TRIPWIRE_TRIGGERED)
+	if(!active)
+		arm_grenade(null, delayoverride = 0.4 SECONDS, msg = FALSE, notice_admins = FALSE)

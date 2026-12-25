@@ -49,9 +49,10 @@
  * arm_grenade (formerly preprime) refers to when a grenade with a standard time fuze is activated, making it go beepbeepbeep and then detonate a few seconds later.
  * Grenades with other triggers like remote igniters probably skip this step and go straight to [/obj/item/grenade/proc/detonate]
  */
-/obj/item/grenade/proc/arm_grenade(mob/user, delayoverride = det_time, msg = TRUE, volume = 75)
+/obj/item/grenade/proc/arm_grenade(mob/user, delayoverride = det_time, msg = TRUE, volume = 75, notice_admins = TRUE)
 	var/turf/bombturf = get_turf(src)
-	message_admins("[key_name_admin(usr)] has primed a [name] for detonation at [ADMIN_COORDJMP(bombturf)]")
+	if(notice_admins)
+		message_admins("[key_name_admin(usr)] has primed a [name] for detonation at [ADMIN_COORDJMP(bombturf)]")
 	investigate_log("[key_name_log(usr)] has primed a [name] for detonation", INVESTIGATE_BOMB)
 	add_attack_logs(user, src, "has primed for detonation", ATKLOG_FEW)
 	add_fingerprint(user)
@@ -117,10 +118,7 @@
 /obj/item/grenade/on_tripwire_trigger(obj/item/tripwire/base, mob/user)
 	var/turf/turf = get_turf(base)
 	forceMove(turf)
-	active = TRUE
-	update_appearance(UPDATE_ICON_STATE)
-	playsound(turf, 'sound/weapons/armbomb.ogg', 60, TRUE)
-	addtimer(CALLBACK(src, PROC_REF(prime)), TRIPWIRE_GRENADE_DETONATION_TIME)
+	arm_grenade(null, TRIPWIRE_GRENADE_DETONATION_TIME)
 	base.attached_item = null
 	base.UnregisterSignal(base, COMSIG_TRIPWIRE_TRIGGERED)
 

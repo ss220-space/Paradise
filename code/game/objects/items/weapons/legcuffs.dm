@@ -228,6 +228,7 @@
 /obj/item/restraints/legcuffs/bola/Initialize(mapload)
 	. = ..()
 	RegisterSignal(src, COMSIG_CARBON_TOGGLE_THROW, PROC_REF(spin_up_wrapper))
+	ADD_TRAIT(src, TRAIT_CAN_ATTACH_TO_TRIPWIRE, INNATE_TRAIT)
 
 /obj/item/restraints/legcuffs/bola/update_icon_state()
 	item_state = spinning ? "[initial(item_state)]_spin" : initial(item_state)
@@ -339,6 +340,13 @@
 	SSblackbox.record_feedback("tally", "handcuffs", 1, type)
 	if(!reusable)
 		item_flags |= DROPDEL
+
+/obj/item/restraints/legcuffs/bola/on_tripwire_trigger(obj/item/tripwire/base, mob/user)
+	forceMove(base.loc)
+	base.attached_item = null
+	base.UnregisterSignal(base, COMSIG_TRIPWIRE_TRIGGERED)
+	base.update_appearance(UPDATE_OVERLAYS)
+	throw_at(user, 3, 4)
 
 /obj/item/restraints/legcuffs/bola/tactical //traitor variant
 	name = "reinforced bola"

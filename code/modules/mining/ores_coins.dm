@@ -477,46 +477,56 @@ GLOBAL_LIST_INIT(sand_recipes, list(\
 /obj/item/twohanded/required/gibtonite/ex_act()
 	GibtoniteReaction(null, 1)
 
-/obj/item/twohanded/required/gibtonite/proc/GibtoniteReaction(mob/user, triggered_by = 0)
-	if(!primed)
-		playsound(src,'sound/effects/hit_on_shattered_glass.ogg',50, TRUE)
-		primed = 1
-		icon_state = "Gibtonite active"
-		var/turf/bombturf = get_turf(src)
-		var/notify_admins = 0
-		if(!is_mining_level(z))//Only annoy the admins ingame if we're triggered off the mining zlevel
-			notify_admins = 1
+/obj/item/twohanded/required/gibtonite/proc/GibtoniteReaction(mob/user, triggered_by = 0, rewrited_detonation_time = 0 SECONDS)
+	if(primed)
+		return
+	playsound(src,'sound/effects/hit_on_shattered_glass.ogg',50, TRUE)
+	primed = TRUE
+	icon_state = "Gibtonite active"
+	var/turf/bombturf = get_turf(src)
+	var/notify_admins = 0
+	if(!is_mining_level(z))//Only annoy the admins ingame if we're triggered off the mining zlevel
+		notify_admins = 1
 
-		if(notify_admins)
-			if(triggered_by == 1)
-				message_admins("An explosion has triggered a [name] to detonate at [ADMIN_COORDJMP(bombturf)].")
-			else if(triggered_by == 2)
-				message_admins("A signal has triggered a [name] to detonate at [ADMIN_COORDJMP(bombturf)]. Igniter attacher: [key_name_admin(attacher)]")
-			else
-				message_admins("[key_name_admin(user)] has triggered a [name] to detonate at [ADMIN_COORDJMP(bombturf)].")
+	if(notify_admins)
 		if(triggered_by == 1)
-			add_game_logs("An explosion has primed a [name] for detonation at [AREACOORD(bombturf)]")
+			message_admins("An explosion has triggered a [name] to detonate at [ADMIN_COORDJMP(bombturf)].")
 		else if(triggered_by == 2)
-			add_game_logs("A signal has primed a [name] for detonation at [AREACOORD(bombturf)]). Igniter attacher: [key_name(attacher)].")
+			message_admins("A signal has triggered a [name] to detonate at [ADMIN_COORDJMP(bombturf)]. Igniter attacher: [key_name_admin(attacher)]")
 		else
-			user.visible_message(span_warning("[user] strikes \the [src], causing a chain reaction!"), span_danger("You strike \the [src], causing a chain reaction."))
-			add_game_logs("has primed a [name] for detonation at [AREACOORD(bombturf)])", user)
-		spawn(det_time)
-		if(primed)
-			switch(quality)
-				if(GIBTONITE_QUALITY_HIGH)
-					explosion(loc, devastation_range = 2, heavy_impact_range = 4, light_impact_range = 9, adminlog = notify_admins, cause = src)
-				if(GIBTONITE_QUALITY_MEDIUM)
-					explosion(loc, devastation_range = 1, heavy_impact_range = 2, light_impact_range = 5, adminlog = notify_admins, cause = src)
-				if(GIBTONITE_QUALITY_LOW)
-					explosion(loc, devastation_range = -1, heavy_impact_range = 1, light_impact_range = 3, adminlog = notify_admins, cause = src)
-			if(!QDELETED(src))
-				qdel(src)
+			message_admins("[key_name_admin(user)] has triggered a [name] to detonate at [ADMIN_COORDJMP(bombturf)].")
+	if(triggered_by == 1)
+		add_game_logs("An explosion has primed a [name] for detonation at [AREACOORD(bombturf)]")
+	else if(triggered_by == 2)
+		add_game_logs("A signal has primed a [name] for detonation at [AREACOORD(bombturf)]). Igniter attacher: [key_name(attacher)].")
+	else
+		user.visible_message(span_warning("[user] strikes \the [src], causing a chain reaction!"), span_danger("You strike \the [src], causing a chain reaction."))
+		add_game_logs("has primed a [name] for detonation at [AREACOORD(bombturf)])", user)
+	addtimer(CALLBACK(src, PROC_REF(timed_detonation), notify_admins), (rewrited_detonation_time ? rewrited_detonation_time : det_time))
 
+/obj/item/twohanded/required/gibtonite/proc/timed_detonation(notify_admins)
+	if(!primed)
+		return
+	switch(quality)
+		if(GIBTONITE_QUALITY_HIGH)
+			explosion(loc, devastation_range = 2, heavy_impact_range = 4, light_impact_range = 9, adminlog = notify_admins, cause = src)
+		if(GIBTONITE_QUALITY_MEDIUM)
+			explosion(loc, devastation_range = 1, heavy_impact_range = 2, light_impact_range = 5, adminlog = notify_admins, cause = src)
+		if(GIBTONITE_QUALITY_LOW)
+			explosion(loc, devastation_range = -1, heavy_impact_range = 1, light_impact_range = 3, adminlog = notify_admins, cause = src)
+	if(!QDELETED(src))
+		qdel(src)
+
+/**
+ * Executes the gibtonite explosion based on its quality once the detonation timer expires.
+ *
+ * Arguments:
+ * * notify_admins - Whether the explosion should be logged to administrators.
+ */
 /obj/item/twohanded/required/gibtonite/on_tripwire_trigger(obj/item/tripwire/base, mob/user)
 	var/turf/turf = get_turf(base)
 	forceMove(turf)
-	GibtoniteReaction(null, 1)
+	GibtoniteReaction(null, 1, 0.7 SECONDS)
 	base.attached_item = null
 	base.UnregisterSignal(base, COMSIG_TRIPWIRE_TRIGGERED)
 

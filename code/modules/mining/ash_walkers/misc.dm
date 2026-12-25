@@ -20,6 +20,10 @@
 		PREPOSITIONAL = "кислотном мешочке",
 	)
 
+/obj/item/acid_bladder/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_CAN_ATTACH_TO_TRIPWIRE, INNATE_TRAIT)
+
 /obj/item/acid_bladder/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
 	. = ..()
 	if(isliving(hit_atom))
@@ -38,6 +42,13 @@
 		reagents_list.add_reagent(/datum/reagent/acid/facid, 80)
 		reagents_list.reaction(hit_atom, REAGENT_TOUCH)
 	qdel(src)
+
+/obj/item/acid_bladder/on_tripwire_trigger(obj/item/tripwire/base, mob/user)
+	forceMove(base.loc)
+	base.attached_item = null
+	base.UnregisterSignal(base, COMSIG_TRIPWIRE_TRIGGERED)
+	base.update_appearance(UPDATE_OVERLAYS)
+	throw_at(user, 3, 4)
 
 //********** Saw Blade **********//
 /obj/item/circular_saw_blade
