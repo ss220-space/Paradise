@@ -8546,11 +8546,7 @@
 /obj/effect/mapping_helpers/no_lava,
 /obj/structure/stone_tile/slab/cracked,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/lavaland/surface/outdoors)
-"XJ" = (
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/safe_cave)
+/area/ruin/unpowered/ash_walkers)
 "XN" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "laborcamp_away";
