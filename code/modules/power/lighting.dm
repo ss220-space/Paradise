@@ -9,6 +9,7 @@
 #define LIGHT_BULB_RETRIEVE_CHANCE 20
 #define LIGHT_BULB_CHEW_DAMAGE 20
 #define LIGHT_BULB_ARTERIAL_CHANCE 20
+#define LIGHT_BULB_DAMAGE_SHATTER_CHANCE 80
 #define LIGHT_BULB_FORCE_INSERT_TIME 12 SECONDS
 
 /**
@@ -1142,17 +1143,12 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	base_icon_state = "lbulb"
 	item_state = "contvapour"
 	w_class = WEIGHT_CLASS_TINY
-	flags_cover = MASKCOVERSMOUTH
-	gas_transfer_coefficient = 0.90
-	resist_time = 0
 	mute = MUZZLE_MUTE_MUFFLE
-	radio_mute = FALSE
 	light_system = OVERLAY_LIGHT
 	light_on = FALSE
 	light_range = 2
 	light_power = 0.3
 	light_color = "#ffd6aa"
-	actions_types = list(/datum/action/item_action/bite_light_bulb)
 	var/chewing = FALSE
 	var/chew_token = 0
 	var/retrieving = FALSE
@@ -1169,7 +1165,11 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	)
 
 /obj/item/clothing/mask/muzzle/light_bulb/item_action_slot_check(slot, mob/user, datum/action/action)
-	return slot == ITEM_SLOT_MASK
+	if(slot != ITEM_SLOT_MASK)
+		return FALSE
+	if(ismachineperson(src.loc))
+		return FALSE
+	return TRUE
 
 /obj/item/clothing/mask/muzzle/light_bulb/mob_can_equip(mob/M, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE, bypass_obscured = FALSE, bypass_incapacitated = FALSE)
 	if(!bypass_equip_delay_self)
@@ -1315,22 +1315,62 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 * * user - the owner of the light bulb.
 */
 /obj/item/clothing/mask/muzzle/light_bulb/proc/finish_chewing(mob/living/carbon/human/user)
+	user.visible_message(
+		span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] лопа[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]! Осколки стекла разлетаются в стороны!"),
+		span_userdanger("Вы лопаете [declent_ru(ACCUSATIVE)] прямо во рту!"),
+	)
+	shatter_bulb(user)
+	add_attack_logs(user, user, "Bit and shattered light bulb in their mouth", ATKLOG_FEW)
+
+/**
+* Shatters the light bulb when the owner takes damage to the head, mouth or eyes.
+* The shattering has [LIGHT_BULB_DAMAGE_SHATTER_CHANCE]% chance to happen and cancels
+* any ongoing chewing or retrieval attempt.
+*
+* Arguments:
+* * user - the owner of the light bulb.
+* * silent - if TRUE, no visible message is shown.
+*
+* Returns:
+* * TRUE if the light bulb was shattered.
+*/
+/obj/item/clothing/mask/muzzle/light_bulb/proc/break_from_damage(mob/living/carbon/human/user, silent = FALSE)
+	if(QDELETED(src) || QDELETED(bulb) || user.wear_mask != src)
+		return FALSE
+	if(!prob(LIGHT_BULB_DAMAGE_SHATTER_CHANCE))
+		return FALSE
+	chewing = FALSE
+	chew_token++
+	retrieving = FALSE
+	if(!silent)
+		user.visible_message(
+			span_danger("Удар по голове [user.declent_ru(GENITIVE)] разбивает [declent_ru(ACCUSATIVE)] во рту! Осколки стекла разлетаются в стороны!"),
+			span_userdanger("Удар по голове разбивает [declent_ru(ACCUSATIVE)] у вас во рту! Осколки стекла разлетаются в стороны!"),
+			span_hear("Вы слышите звон разбитого стекла."),
+		)
+	shatter_bulb(user)
+	add_attack_logs(user, user, "Light bulb in mouth shattered from head damage")
+	return TRUE
+
+/**
+* Shatters the light bulb inside the owner's mouth: drops the mask, applies glass
+* damage to the head, and may cause arterial bleeding.
+*
+* Arguments:
+* * user - the owner of the light bulb.
+*/
+/obj/item/clothing/mask/muzzle/light_bulb/proc/shatter_bulb(mob/living/carbon/human/user)
 	var/obj/item/light/bulb/broken = bulb
 	bulb = null
 	if(!QDELETED(broken))
 		broken.forceMove(get_turf(user))
 		broken.shatter()
-	user.visible_message(
-		span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] лопа[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]! Осколки стекла разлетаются в стороны!"),
-		span_userdanger("Вы лопаете [declent_ru(ACCUSATIVE)] прямо во рту!"),
-	)
 	REMOVE_TRAIT(src, TRAIT_NODROP, LIGHT_BULB_TRAIT)
 	user.drop_item_ground(src, force = TRUE)
 	user.apply_damage(LIGHT_BULB_CHEW_DAMAGE, BRUTE, BODY_ZONE_HEAD)
 	var/obj/item/organ/external/head/head_organ = user.get_organ(BODY_ZONE_HEAD)
 	if(head_organ && prob(LIGHT_BULB_ARTERIAL_CHANCE))
 		head_organ.arterial_bleeding()
-	add_attack_logs(user, user, "Bit and shattered light bulb in their mouth", ATKLOG_FEW)
 
 /obj/item/clothing/mask/muzzle/light_bulb/proc/on_owner_species_changed(datum/source, datum/species/old_species)
 	SIGNAL_HANDLER
@@ -1372,28 +1412,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	if(holder && !holder.put_in_hands(released, ignore_anim = FALSE))
 		released.forceMove(location)
 	return released
-
-/**
-* # Bite light bulb action
-*
-* Breaking a light bulb in one's mouth: upon completion of an 8-second progress bar,
-* the light bulb shatters, the head takes damage, and arterial bleeding may occur.
-*/
-/datum/action/item_action/bite_light_bulb
-	name = "Лопнуть лампочку во рту"
-	desc = "Это явно плохая идея."
-	check_flags = AB_CHECK_CONSCIOUS
-
-/datum/action/item_action/bite_light_bulb/do_effect(trigger_flags)
-	var/mob/living/carbon/human/user = owner
-	if(ismachineperson(user))
-		return FALSE
-	var/obj/item/clothing/mask/muzzle/light_bulb/mask = target
-	if(!istype(mask) || !ishuman(user))
-		return FALSE
-	mask.toggle_chewing(user)
-	return TRUE
-
 
 /obj/item/light/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
 	..()
