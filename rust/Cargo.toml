@@ -3,11 +3,17 @@ name = "rustlibs"
 version = "2.0.0"
 edition = "2021"
 
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+disallowed_methods = "deny"
+
 [lib]
 crate-type = ["cdylib"]
 
 [dependencies]
-meowtonin = {git = "https://github.com/Absolucy/meowtonin", features = ["fast-typechecking"] }
+meowtonin = {git = "https://github.com/Absolucy/meowtonin", rev = "d11e527e7c59aaded27bfc86f407ba809f0b4dd6", features = ["fast-typechecking"] }
 slotmap = "1.0.7"
 base64 = "0.22.1"
 chrono = "0.4.41"
@@ -52,3 +58,6 @@ uuid = { version = "1.29", features = ["v4",
     "fast-rng"] }
 memory-stats = { version = "1.2", features = ["always_use_statm"] }
 translit = "0.5.0"
+
+[dev-dependencies]
+diff = "0.1.13"

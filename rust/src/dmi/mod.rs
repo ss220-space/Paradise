@@ -378,7 +378,7 @@ fn inject_metadata(path: &str, metadata: &str) -> ByondResult<()> {
         if let Some((hotspot_x, hotspot_y, hotspot_frame)) = state.hotspot {
             writeln!(
                 new_metadata_string,
-                "\totspot = {hotspot_x},{hotspot_y},{hotspot_frame}"
+                "\thotspot = {hotspot_x},{hotspot_y},{hotspot_frame}"
             )
             .map_err(ByondError::boxed)?;
         }
@@ -424,4 +424,29 @@ fn create_qr_code_svg(data: ByondValue) -> ByondResult<ByondValue> {
     let svg_xml = code.render::<svg::Color>().build();
 
     svg_xml.to_byond()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn injected_hotspot_is_read_back() {
+        let path =
+            std::env::temp_dir().join(format!("rustlibs-hotspot-{}.dmi", std::process::id()));
+        let path_str = path.to_str().unwrap();
+        image::RgbaImage::new(32, 32)
+            .save_with_format(&path, image::ImageFormat::Png)
+            .unwrap();
+        let metadata =
+            r#"{"width":32,"height":32,"states":[{"name":"cursor","dirs":1,"hotspot":[3,4,1]}]}"#;
+
+        let injected = inject_metadata(path_str, metadata);
+        let read = read_metadata(path_str);
+        std::fs::remove_file(&path).unwrap();
+
+        injected.unwrap();
+        let read: DmiMetadata = serde_json::from_str(&read.unwrap()).unwrap();
+        assert_eq!(read.states[0].hotspot, Some((3, 4, 1)));
+    }
 }

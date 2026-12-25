@@ -20,6 +20,10 @@ use std::time::Instant;
 #[byond_fn]
 fn milla_initialize(byond_z: ByondValue) -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "std locks the environment for its own readers, and this crate has no others"
+    )]
     env::set_var("RUST_BACKTRACE", "1");
     let z = f32::from_byond(byond_z)? as i32 - 1;
     internal_initialize(z)?;
@@ -1071,6 +1075,10 @@ fn internal_get_tracked_pressure_tiles() -> ByondResult<Vec<f32>> {
 /// BYOND API for starting an atmos tick.
 #[byond_fn]
 fn milla_spawn_tick_thread() -> ByondResult<ByondValue> {
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "one tick thread at a time, started by SSair"
+    )]
     thread::spawn(|| -> Result<(), ByondError> {
         let now = Instant::now();
         let buffers = BUFFERS.get_or_init(Buffers::new);

@@ -12,6 +12,10 @@ pub(crate) fn dm_call_stack_trace(msg: String) -> ByondResult<()> {
 /// Panic handler, called on unhandled errors.
 /// Writes panic info to a text file, and calls dm stack trace proc as well.
 pub(crate) fn setup_panic_handler() {
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the one place that installs our hook"
+    )]
     std::panic::set_hook(Box::new(|info| {
         let msg = format!("Panic! {info}");
         let msg_copy = msg.clone();
