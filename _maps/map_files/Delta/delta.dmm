@@ -7149,7 +7149,6 @@
 	name = "Mining Dock Airlock";
 	req_access = list(48)
 	},
-/obj/structure/fans/tiny,
 /obj/effect/landmark/navigate_destination/mining_shuttle,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/miningdock)
@@ -41030,10 +41029,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/machinery/chem_master{
-	layer = 3.3;
-	pixel_x = -1
-	},
+/obj/machinery/chem_master,
 /turf/simulated/floor/engine,
 /area/station/science/chem_lab)
 "iNK" = (
