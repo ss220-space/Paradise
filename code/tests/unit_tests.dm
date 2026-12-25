@@ -31,6 +31,7 @@
 #include "test_camera_watch_near_eye.dm"
 #include "test_chameleon_random_look.dm"
 #include "test_client_holder_callbacks.dm"
+#include "test_closet_contained_light.dm"
 #include "test_cm_wall_blend.dm"
 #include "test_components.dm"
 #include "test_config_directory_readers.dm"
