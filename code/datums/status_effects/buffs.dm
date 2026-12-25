@@ -1114,7 +1114,7 @@
 /datum/status_effect/force_shield/on_apply()
 	. = ..()
 	if(!ishuman(owner))
-		return
+		return FALSE
 	var/mutable_appearance/MA = mutable_appearance('icons/effects/effects.dmi', "shield-cult", ABOVE_MOB_LAYER)
 	var/mob/living/carbon/human/H = owner
 	H.add_overlay(MA)
@@ -1126,6 +1126,8 @@
 
 /datum/status_effect/force_shield/on_remove()
 	. = ..()
+	if(!ishuman(owner)) // also called when on_apply() rejects the owner
+		return
 	var/mob/living/carbon/human/H = owner
 	H.cut_overlay(shield)
 	H.physiology.stamina_mod /= 0.1

@@ -145,10 +145,15 @@ Difficulty: Insane
 #define VAZZ_NAV_FALLBACK_TIMEOUT (60 SECONDS)
 /// Maximum number of different rock tiles during a single emergency tunneling attempt.
 #define VAZZ_NAV_FALLBACK_MAX_DIGS 10
-/// Cost of digging through rock relative to moving across an open tile (1): rock is only dug through if detouring costs more.
-#define VAZZ_NAV_DIG_COST 2
-/// Lava retains its increased movement cost.
-#define VAZZ_NAV_LAVA_COST 12
+/// Fixed-point route costs: an ordinary step is 2 and a rock tile is 3 (1.5 steps), so bucket indices stay integers.
+#define VAZZ_NAV_STEP_COST 2
+#define VAZZ_NAV_DIG_COST 3
+/// How far from an unsafe teleport destination a safe replacement is looked for.
+#define VAZZ_SAFE_BLINK_RADIUS 3
+/// How far Vazz can be moved to get off lava.
+#define VAZZ_LAVA_RECOVERY_RADIUS 7
+/// Pause before looking again if there was no safe cell around.
+#define VAZZ_LAVA_RECOVERY_RETRY (1 SECONDS)
 /// How far ahead Vazz moves in a straight line during a single navigation step.
 #define VAZZ_NAV_LOOKAHEAD 20
 /// Delay before retrying pathfinding after a failure. An active path is not rebuilt until it is lost or blocked.
@@ -162,7 +167,7 @@ Difficulty: Insane
 /// Maximum time Vazz spends pursuing a single destination.
 #define VAZZ_NAV_GOAL_TIMEOUT (3 MINUTES)
 /// Maximum number of diggable tiles allowed per route: exploration and rescue/return/pursuit.
-#define VAZZ_NAV_MAX_DIGS_EXPLORE 4
+#define VAZZ_NAV_MAX_DIGS_EXPLORE 10
 
 #define VAZZ_NAV_MAX_DIGS_RESCUE 20
 /// Result of vazz_nav_plan (nav_plan_status).
@@ -177,6 +182,12 @@ Difficulty: Insane
 #define VAZZ_PLAN_DEFERRED 4
 /// Total number of A* nodes that can be processed during one patrol tick (enough for one complete search).
 #define VAZZ_NAV_TICK_BUDGET 1500
+/// Total node limit of one A* stage resumed across ticks. Reaching it does not prove there is no route.
+#define VAZZ_NAV_SEARCH_MAX_NODES 6000
+/// A suspended search older than this is restarted, the terrain may have changed.
+#define VAZZ_NAV_SEARCH_LIFETIME (30 SECONDS)
+/// Delay before the next portion of a suspended search, instead of waiting for a whole patrol tick.
+#define VAZZ_NAV_RESUME_DELAY (0.2 SECONDS)
 /// Number of consecutive destinations whose reachable areas have been fully searched before Vazz is considered trapped in an isolated area.
 #define VAZZ_NAV_ISOLATED_CONFIRM 2
 /// Limited wait for a trapped Vazz: no search is repeated until the next check.
@@ -1175,6 +1186,12 @@ Difficulty: Insane
 	var/nav_plan_status = VAZZ_PLAN_FOUND
 	/// Number of A* nodes already processed during this patrol tick (budget: VAZZ_NAV_TICK_BUDGET).
 	var/nav_plan_nodes_used = 0
+	/// Timer of the next patrol tick.
+	var/patrol_timer
+	/// Suspended A* search, continued on a later tick.
+	var/datum/vazz_nav_search/nav_search
+	/// Next time a safe cell is looked for while Vazz is on lava.
+	var/lava_recovery_at = 0
 	/// Vazz is considered trapped in an isolated area; no search is repeated until this time.
 	var/nav_isolated_until = 0
 	var/nav_isolated_count = 0
@@ -1192,9 +1209,6 @@ Difficulty: Insane
 	/// Start time of emergency direct tunneling and the rock tiles already selected.
 	var/nav_fallback_started_at = 0
 	var/list/nav_fallback_rock_keys = list()
-	var/nav_chasm_stuck = 0
-	/// Chasms and lava are avoided by the planner until this time after getting stuck over them.
-	var/nav_avoid_chasm = 0
 	/// Tiles Vazz failed to enter (tile -> blocked until) and unreachable destinations (key -> blocked until).
 	var/list/nav_blocked = list()
 	var/list/nav_bad_goals = list()
@@ -1311,7 +1325,7 @@ Difficulty: Insane
 	addtimer(CALLBACK(src, PROC_REF(vazz_guard_tick)), 2)
 	patrol_home = get_turf(src)
 	if(patrol_enabled)
-		addtimer(CALLBACK(src, PROC_REF(vazz_patrol_tick)), VAZZ_PATROL_TICK)
+		patrol_timer = addtimer(CALLBACK(src, PROC_REF(vazz_patrol_tick)), VAZZ_PATROL_TICK, TIMER_STOPPABLE)
 	addtimer(CALLBACK(src, PROC_REF(vazz_death_watch_tick)), VAZZ_DEATH_WATCH_IDLE_TICK)
 
 /mob/living/simple_animal/hostile/megafauna/vazz/Destroy()
@@ -1348,6 +1362,7 @@ Difficulty: Insane
 	nav_escape_abandoned = FALSE
 	nav_fallback_started_at = 0
 	nav_fallback_rock_keys.Cut()
+	nav_search = null
 	combat_initiator = null
 	current_task_target = null
 	// Release unfinished rescue claims so another Vazz instance can discover them.
@@ -1411,6 +1426,9 @@ Difficulty: Insane
 /// During the arena, the charge punish window, a leap, or the final duo phase, Vazz cannot walk. Deliberate forceMove teleports remain available for scripted relocations such as the post-victory landing.
 /mob/living/simple_animal/hostile/megafauna/vazz/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
 	if(final_active || world.time < arena_shield_until || world.time < charge_punish_until || leaping)
+		return FALSE
+	// No walking, pushing or throwing from solid ground onto lava or liquid plasma.
+	if(islava(get_turf(newloc)) && !islava(get_turf(src)))
 		return FALSE
 	return ..()
 
@@ -1773,6 +1791,7 @@ Difficulty: Insane
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_guard_tick()
 	if(QDELETED(src) || stat == DEAD)
 		return
+	vazz_lava_recover()
 	var/cooldown_cap = max(world.time, busy_until)
 	if(ranged_cooldown > cooldown_cap)
 		ranged_cooldown = cooldown_cap
@@ -1837,16 +1856,83 @@ Difficulty: Insane
 	cut_overlay(arena_shield_overlay)
 	arena_shield_overlay = null
 
-/// Instant teleport with smoke and an afterimage.
+/// Instant teleport with smoke and an afterimage. An unsafe destination is replaced by a safe cell next to it; returns FALSE if there is none.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_blink(turf/destination)
 	var/turf/origin = get_turf(src)
-	if(!origin || !destination)
-		return
+	if(!origin)
+		return FALSE
+	destination = vazz_safe_landing(destination)
+	if(!destination)
+		return FALSE
 	new /obj/effect/temp_visual/decoy/fading/halfsecond(origin, src)
 	new /obj/effect/temp_visual/small_smoke/halfsecond(origin)
 	forceMove(destination)
 	new /obj/effect/temp_visual/small_smoke/halfsecond(destination)
 	playsound(destination, 'sound/weapons/punchmiss.ogg', 40, TRUE, -1)
+	return TRUE
+
+/// Whether Vazz may be placed on this cell.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_turf_safe(turf/T)
+	return T && T.z == z && !T.density && !islava(T) && !ischasm(T) && !isspaceturf(T) && !T.is_blocked_turf(exclude_mobs = TRUE)
+
+/// The destination itself if it is safe, otherwise the nearest safe cell around it, or null.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_safe_landing(turf/destination)
+	if(!destination || destination.z != z)
+		return null
+	if(vazz_turf_safe(destination))
+		return destination
+	return vazz_find_safe_turf(destination, VAZZ_SAFE_BLINK_RADIUS)
+
+/**
+ * The nearest safe cell within radius of center, or null.
+ *
+ * A cell behind a chasm is never taken. The rest are ranked by: no wall in between, then an allowed area, then distance in steps.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_find_safe_turf(turf/center, radius)
+	var/turf/best
+	var/best_score = INFINITY
+	for(var/turf/candidate in RANGE_TURFS(radius, center))
+		if(!vazz_turf_safe(candidate))
+			continue
+		var/score = abs(candidate.x - center.x) + abs(candidate.y - center.y)
+		if(!vazz_area_allowed(candidate))
+			score += 100
+		if(score >= best_score)
+			continue
+		var/behind_chasm = FALSE
+		var/behind_wall = FALSE
+		for(var/turf/line_turf as anything in get_line(center, candidate))
+			if(ischasm(line_turf))
+				behind_chasm = TRUE
+				break
+			if(line_turf.density)
+				behind_wall = TRUE
+		if(behind_chasm)
+			continue
+		if(behind_wall)
+			score += 1000
+		if(score < best_score)
+			best = candidate
+			best_score = score
+	return best
+
+/// Defensive measure: something left Vazz standing on lava, so he is moved to the nearest safe cell at once. Chasms are not handled.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_lava_recover()
+	if(leaping || final_active || world.time < lava_recovery_at)
+		return
+	var/turf/here = get_turf(src)
+	if(!islava(here))
+		return
+	var/turf/refuge = vazz_find_safe_turf(here, VAZZ_LAVA_RECOVERY_RADIUS)
+	if(!refuge)
+		lava_recovery_at = world.time + VAZZ_LAVA_RECOVERY_RETRY
+		return
+	walk(src, 0)
+	GLOB.move_manager.stop_looping(src)
+	vazz_blink(refuge)
+	nav_path = null
+	nav_goal = null
+	patrol_last_pos = null
 
 // --------------------------------------------------------------------------
 // Neutrality toward Kidans
@@ -2774,10 +2860,66 @@ Difficulty: Insane
 // widen or duplicate it: the route will not require neighbouring rock for a "second tile".
 // --------------------------------------------------------------------------
 
+/// State of an A* search that can be continued on a later tick, see vazz_nav_plan().
+/datum/vazz_nav_search
+	var/turf/start
+	var/turf/goal
+	var/limit_territory
+	/// Whether the caller permits digging at all.
+	var/allow_dig
+	var/max_digs
+	var/adjacent_goal
+	var/area/escape_origin_area
+	var/started_at = 0
+	var/expanded_total = 0
+	var/current_f = 0
+	var/dig_limit_hit = FALSE
+	var/list/g_cost
+	var/list/came_from
+	var/list/closed
+	/// Turf -> fewest digs it has been expanded with.
+	var/list/closed_digs
+	var/list/impassable
+	var/list/buckets
+	// A tile reached with a different dig count is a different search state.
+	var/list/state_turfs
+	var/list/state_digs
+
+/datum/vazz_nav_search/New(turf/new_start, turf/new_goal, new_limit_territory, new_allow_dig, new_max_digs, new_adjacent_goal, area/new_escape_origin_area)
+	start = new_start
+	goal = new_goal
+	limit_territory = new_limit_territory
+	allow_dig = new_allow_dig
+	max_digs = new_max_digs
+	adjacent_goal = new_adjacent_goal
+	escape_origin_area = new_escape_origin_area
+	reset()
+
+/// Starts the search from the beginning.
+/datum/vazz_nav_search/proc/reset()
+	started_at = world.time
+	expanded_total = 0
+	dig_limit_hit = FALSE
+	g_cost = list()
+	came_from = list()
+	closed = list()
+	closed_digs = list()
+	impassable = list()
+	state_turfs = list()
+	state_digs = list()
+	var/start_key = "[start.x]:[start.y]:[start.z]:0"
+	current_f = (abs(start.x - goal.x) + abs(start.y - goal.y)) * VAZZ_NAV_STEP_COST
+	g_cost[start_key] = 0
+	state_turfs[start_key] = start
+	state_digs[start_key] = 0
+	buckets = list()
+	buckets.len = current_f + 1
+	buckets[current_f + 1] = list(start_key)
+
 /**
  * Returns the cost of entering a cell for the planner; 0 means the cell cannot be entered.
  *
- * A chasm is always impassable: Vazz does not fly and gets no artificial way to cross it. Lava is expensive (VAZZ_NAV_LAVA_COST) and impassable while nav_avoid_chasm is active. Rock costs VAZZ_NAV_DIG_COST and only counts when digging is allowed, the escape dig budget is not used up and vazz_can_crush_rock() accepts it.
+ * Chasms, lava and liquid plasma are always impassable. An open cell costs VAZZ_NAV_STEP_COST and rock costs VAZZ_NAV_DIG_COST and only counts when digging is allowed, the escape dig budget is not used up and vazz_can_crush_rock() accepts it.
  *
  * Arguments:
  * * T - Cell to evaluate.
@@ -2786,7 +2928,7 @@ Difficulty: Insane
  * * escape_origin_area - If set, the area restriction of an escape route (vazz_area_escape_passable()) is used instead of limit_territory.
  */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nav_cost(turf/T, limit_territory, allow_dig, area/escape_origin_area = null)
-	if(!T || ischasm(T))
+	if(!T || ischasm(T) || islava(T)) // lava includes liquid plasma
 		return 0
 	if(nav_blocked[T] > world.time)
 		return 0
@@ -2801,17 +2943,15 @@ Difficulty: Insane
 		return VAZZ_NAV_DIG_COST
 	if(T.is_blocked_turf(exclude_mobs = TRUE))
 		return 0
-	if(islava(T))
-		return (nav_avoid_chasm > world.time) ? 0 : VAZZ_NAV_LAVA_COST
-	return 1
+	return VAZZ_NAV_STEP_COST
 
 /**
- * Plans a route to goal with A*.
+ * Plans a route to goal with A*. Open cells and rock are searched together: a rock tile costs 1.5 steps, so Vazz digs when that is cheaper than walking around.
  *
- * Returns the list of cells from the current one (first) to the goal, or null if the goal cannot be reached. Breakable rock enters the route with a large cost, so Vazz prefers a detour when it is not too long. The outcome is stored in nav_plan_status: running out of the node limit (VAZZ_PLAN_LIMIT) does not prove that the goal is unreachable, only a fully searched reachable area (VAZZ_PLAN_NO_ROUTE) does. At most VAZZ_NAV_TICK_BUDGET nodes are processed per patrol tick; further requests are deferred (VAZZ_PLAN_DEFERRED).
+ * Returns the list of cells from the current one (first) to the goal, or null. A search that does not fit into the tick budget is kept in nav_search and continued by the next call with the same arguments from the same cell (VAZZ_PLAN_DEFERRED). Running out of VAZZ_NAV_SEARCH_MAX_NODES gives VAZZ_PLAN_LIMIT, which does not prove that there is no route.
  *
  * Arguments:
- * * goal - The turf to reach.
+ * * goal - The turf to reach. Lava and chasms are never a destination.
  * * limit_territory - See vazz_nav_cost().
  * * allow_dig - Whether the route may go through breakable rock.
  * * max_digs - Maximum number of rock cells on the route; a route with more is rejected (VAZZ_PLAN_DIG_LIMIT).
@@ -2820,37 +2960,60 @@ Difficulty: Insane
  */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nav_plan(turf/goal, limit_territory = TRUE, allow_dig = TRUE, max_digs = 99, adjacent_goal = FALSE, area/escape_origin_area = null)
 	var/turf/start = get_turf(src)
-	if(!start || !goal || start.z != goal.z)
+	if(!start || !goal || start.z != goal.z || (!adjacent_goal && (islava(goal) || ischasm(goal))))
+		nav_search = null
 		nav_plan_status = VAZZ_PLAN_NO_ROUTE
 		return null
-	// At most one full search per tick: the other requests are deferred instead of being run back to back.
-	var/node_limit = min(VAZZ_NAV_MAX_NODES, VAZZ_NAV_TICK_BUDGET - nav_plan_nodes_used)
-	if(node_limit <= 0)
-		nav_plan_status = VAZZ_PLAN_DEFERRED
+	if(nav_plan_nodes_used >= VAZZ_NAV_TICK_BUDGET)
+		vazz_nav_defer()
 		return null
 
-	var/list/g_cost = list()
-	var/list/came_from = list()
-	var/list/closed = list()
-	var/list/impassable = list()
-	var/list/buckets = list()
-	// A tile reached with a different dig count is a different search state.
-	var/list/state_turfs = list()
-	var/list/state_digs = list()
-	var/start_key = "[start.x]:[start.y]:[start.z]:0"
-	var/current_f = abs(start.x - goal.x) + abs(start.y - goal.y)
-	g_cost[start_key] = 0
-	state_turfs[start_key] = start
-	state_digs[start_key] = 0
-	buckets.len = current_f + 1
-	buckets[current_f + 1] = list(start_key)
+	var/datum/vazz_nav_search/search = nav_search
+	if(!search || search.start != start || search.goal != goal || search.limit_territory != limit_territory || search.allow_dig != allow_dig || search.max_digs != max_digs || search.adjacent_goal != adjacent_goal || search.escape_origin_area != escape_origin_area || world.time - search.started_at > VAZZ_NAV_SEARCH_LIFETIME)
+		search = new(start, goal, limit_territory, allow_dig, max_digs, adjacent_goal, escape_origin_area)
+		nav_search = search
+
+	var/list/path = vazz_nav_search_slice(search)
+	if(nav_plan_status == VAZZ_PLAN_LIMIT && search.expanded_total < VAZZ_NAV_SEARCH_MAX_NODES)
+		vazz_nav_defer()
+		return null
+	nav_search = null
+	return path
+
+/// Marks the search as unfinished and pulls the next patrol tick forward. There is only one timer chain, so portions never overlap.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nav_defer()
+	nav_plan_status = VAZZ_PLAN_DEFERRED
+	deltimer(patrol_timer)
+	patrol_timer = addtimer(CALLBACK(src, PROC_REF(vazz_patrol_tick)), VAZZ_NAV_RESUME_DELAY, TIMER_STOPPABLE)
+
+/// Runs one budgeted portion of the current A* stage and stores the outcome in nav_plan_status.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nav_search_slice(datum/vazz_nav_search/search)
+	var/node_limit = min(VAZZ_NAV_MAX_NODES, VAZZ_NAV_TICK_BUDGET - nav_plan_nodes_used, VAZZ_NAV_SEARCH_MAX_NODES - search.expanded_total)
+	if(node_limit <= 0)
+		nav_plan_status = VAZZ_PLAN_LIMIT
+		return null
+
+	var/turf/goal = search.goal
+	var/limit_territory = search.limit_territory
+	var/allow_dig = search.allow_dig
+	var/max_digs = search.max_digs
+	var/adjacent_goal = search.adjacent_goal
+	var/area/escape_origin_area = search.escape_origin_area
+	var/list/g_cost = search.g_cost
+	var/list/came_from = search.came_from
+	var/list/closed = search.closed
+	var/list/closed_digs = search.closed_digs
+	var/list/impassable = search.impassable
+	var/list/buckets = search.buckets
+	var/list/state_turfs = search.state_turfs
+	var/list/state_digs = search.state_digs
+	var/current_f = search.current_f
 
 	var/expanded = 0
 	var/found = FALSE
 	var/turf/end_node
 	var/end_key
-	var/dig_limit_hit = FALSE
-	// The search for a way out of a forbidden area runs in separate portions in vazz_return_to_territory().
+	var/dig_limit_hit = search.dig_limit_hit
 	var/exhausted = FALSE // the queue ran dry: everything reachable has been searched
 
 	while(expanded < node_limit && !found)
@@ -2871,6 +3034,10 @@ Difficulty: Insane
 		closed[current_key] = TRUE
 		var/turf/node = state_turfs[current_key]
 		var/current_digs = state_digs[current_key]
+		// The same tile was already expanded with no more digs at no greater cost: this state cannot do better.
+		if(!isnull(closed_digs[node]) && closed_digs[node] <= current_digs)
+			continue
+		closed_digs[node] = current_digs
 		expanded++
 
 		// For a rescue it is enough to reach a cell adjacent by a side.
@@ -2887,17 +3054,18 @@ Difficulty: Insane
 
 			var/step_cost = vazz_nav_cost(next, limit_territory, allow_dig, escape_origin_area)
 			if(!step_cost)
-				if(next != goal || next.density || ischasm(next))
+				// An occupied goal may still be entered, but never a wall, a chasm or lava.
+				if(next != goal || next.density || ischasm(next) || islava(next))
 					impassable[next] = TRUE
 					continue
-				step_cost = 1
+				step_cost = VAZZ_NAV_STEP_COST
 
 			var/new_digs = current_digs + (next.density && !ischasm(next) ? 1 : 0)
 			if(new_digs > max_digs)
 				dig_limit_hit = TRUE
 				continue
 			var/next_key = "[next.x]:[next.y]:[next.z]:[new_digs]"
-			if(closed[next_key])
+			if(closed[next_key] || (!isnull(closed_digs[next]) && closed_digs[next] <= new_digs))
 				continue
 
 			var/new_g = g_cost[current_key] + step_cost
@@ -2910,7 +3078,7 @@ Difficulty: Insane
 			state_turfs[next_key] = next
 			state_digs[next_key] = new_digs
 
-			var/f = max(new_g + abs(next.x - goal.x) + abs(next.y - goal.y), current_f)
+			var/f = max(new_g + (abs(next.x - goal.x) + abs(next.y - goal.y)) * VAZZ_NAV_STEP_COST, current_f)
 			if(length(buckets) < f + 1)
 				buckets.len = f + 1
 
@@ -2921,6 +3089,9 @@ Difficulty: Insane
 			target_bucket += next_key
 
 	nav_plan_nodes_used += expanded
+	search.expanded_total += expanded
+	search.current_f = current_f
+	search.dig_limit_hit = dig_limit_hit
 	if(!found || !end_node)
 		// Only a full search proves unreachability; running out of the node limit does not.
 		nav_plan_status = exhausted ? (dig_limit_hit ? VAZZ_PLAN_DIG_LIMIT : VAZZ_PLAN_NO_ROUTE) : VAZZ_PLAN_LIMIT
@@ -2971,7 +3142,7 @@ Difficulty: Insane
 		return TRUE
 	if(world.time - nav_fallback_started_at < VAZZ_NAV_FALLBACK_DELAY)
 		return TRUE
-	if(world.time - nav_fallback_started_at >= VAZZ_NAV_FALLBACK_DELAY + VAZZ_NAV_FALLBACK_TIMEOUT || length(nav_fallback_rock_keys) >= VAZZ_NAV_FALLBACK_MAX_DIGS)
+	if(world.time - nav_fallback_started_at >= VAZZ_NAV_FALLBACK_DELAY + VAZZ_NAV_FALLBACK_TIMEOUT)
 		nav_fallback_cooldown_until = world.time + VAZZ_NAV_FALLBACK_COOLDOWN
 		vazz_nav_fallback_clear()
 		return FALSE
@@ -2998,6 +3169,7 @@ Difficulty: Insane
 		else if(goal.x < here.x)
 			step_dirs += WEST
 
+	var/dig_limit_hit = FALSE
 	for(var/step_dir in step_dirs)
 		var/turf/next = get_step(here, step_dir)
 		if(!next || ischasm(next) || islava(next) || !vazz_nav_cost(next, limit_territory, allow_dig, escape_origin_area))
@@ -3008,9 +3180,8 @@ Difficulty: Insane
 			var/rock_key = vazz_rock_key(next)
 			if(!(rock_key in nav_fallback_rock_keys))
 				if(length(nav_fallback_rock_keys) >= VAZZ_NAV_FALLBACK_MAX_DIGS)
-					nav_fallback_cooldown_until = world.time + VAZZ_NAV_FALLBACK_COOLDOWN
-					vazz_nav_fallback_clear()
-					return FALSE
+					dig_limit_hit = TRUE
+					continue // the other direction may be open
 				nav_fallback_rock_keys += rock_key
 			if(!vazz_crusher_ready())
 				return TRUE
@@ -3018,6 +3189,9 @@ Difficulty: Insane
 			return TRUE
 		walk_to(src, next, 0, move_to_delay)
 		return TRUE
+	if(dig_limit_hit)
+		nav_fallback_cooldown_until = world.time + VAZZ_NAV_FALLBACK_COOLDOWN
+		vazz_nav_fallback_clear()
 	return FALSE
 
 /**
@@ -3083,7 +3257,11 @@ Difficulty: Insane
 		nav_escape_origin_area = null
 		if(nav_plan_status == VAZZ_PLAN_DEFERRED)
 			nav_replan_at = 0
-			return TRUE // tick budget exhausted: search in the next tick
+			// Stand still so the search can resume from the same cell; waiting is not being stuck.
+			walk(src, 0)
+			patrol_last_pos = null
+			patrol_stuck = 0
+			return TRUE // the search continues in the next tick
 		nav_replan_at = world.time + VAZZ_NAV_REPLAN_TIME
 		if(!nav_path)
 			if(nav_plan_status == VAZZ_PLAN_NO_ROUTE)
@@ -3133,7 +3311,7 @@ Difficulty: Insane
 	var/last = min(length(nav_path), path_index + VAZZ_NAV_LOOKAHEAD)
 	for(var/i in path_index + 1 to last)
 		var/turf/step_turf = nav_path[i]
-		if(nav_blocked[step_turf] > world.time)
+		if(nav_blocked[step_turf] > world.time || islava(step_turf) || ischasm(step_turf))
 			return TRUE
 		if(step_turf.density)
 			if(!allow_dig || !vazz_can_crush_rock(step_turf))
@@ -3145,7 +3323,7 @@ Difficulty: Insane
 /**
  * Vazz did not move: the cell in front of him turned out to be impassable.
  *
- * The cell is closed temporarily and the planner chooses another route. If it is a chasm or lava and this happens repeatedly, the planner avoids chasms and lava for a while.
+ * The cell is closed temporarily and the planner chooses another route.
  *
  * Arguments:
  * * here - The turf Vazz currently stands on.
@@ -3164,11 +3342,6 @@ Difficulty: Insane
 			nav_blocked[next] = world.time + VAZZ_NAV_REPLAN_TIME
 			return // A living fauna occupant is a short-lived navigation obstacle, not a combat target.
 	nav_blocked[next] = world.time + VAZZ_NAV_BLOCK_TIME
-	if(ischasm(next) || islava(next))
-		nav_chasm_stuck++
-		if(nav_chasm_stuck >= 2)
-			nav_avoid_chasm = world.time + VAZZ_NAV_BLOCK_TIME
-			nav_chasm_stuck = 0
 
 /**
  * Fight: Vazz stands still although the target is far away (he ran into rock).
@@ -3194,11 +3367,24 @@ Difficulty: Insane
 	if(!vazz_crusher_ready())
 		return
 	var/list/path = vazz_nav_plan(goal, FALSE, TRUE, VAZZ_NAV_MAX_DIGS_RESCUE)
+	if(nav_plan_status == VAZZ_PLAN_DEFERRED)
+		combat_stuck = VAZZ_PATROL_STUCK_LIMIT - 1 // continue on the next tick
+		return
 	if(length(path) < 2)
 		return
 	var/turf/first = path[2]
 	if(first.density && !ischasm(first))
 		INVOKE_ASYNC(src, PROC_REF(vazz_crush_rock), first)
+		return
+	// Follow the open route as far as its first turn or rock.
+	var/turf/waypoint = first
+	var/move_dir = get_dir(here, first)
+	for(var/i in 3 to min(length(path), VAZZ_NAV_LOOKAHEAD))
+		var/turf/candidate = path[i]
+		if((candidate.density && !ischasm(candidate)) || get_dir(path[i - 1], candidate) != move_dir)
+			break
+		waypoint = candidate
+	walk_to(src, waypoint, 0, move_to_delay)
 
 // --------------------------------------------------------------------------
 // Exploring the territory. There is no fixed route: a goal is chosen anew from random cells around, preferring
@@ -3238,6 +3424,11 @@ Difficulty: Insane
 		if(delta > 140)
 			score -= 80 // do not turn back
 		scored[candidate] = score
+	// A suspended search for an exploration goal is finished before another goal is tried.
+	var/turf/pending_goal
+	if(nav_search && nav_search.start == here && nav_search.limit_territory && nav_search.max_digs == VAZZ_NAV_MAX_DIGS_EXPLORE)
+		pending_goal = nav_search.goal
+		scored[pending_goal] = INFINITY
 	for(var/attempt in 1 to VAZZ_EXPLORE_PLAN_ATTEMPTS)
 		var/turf/best
 		var/best_score = -INFINITY
@@ -3274,11 +3465,13 @@ Difficulty: Insane
 			nav_isolated_count = 0
 			nav_isolated_until = world.time + VAZZ_NAV_ISOLATED_WAIT
 			return null
+		if(best == pending_goal)
+			return null // pause like after any failed pick instead of starting another long search at once
 	return null
 
 /// The next patrol goal: in hard mode sometimes the nearest valid player, otherwise a new area to explore.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_next_patrol_destination(turf/here)
-	if(enraged && prob(VAZZ_PATROL_HUNT_CHANCE))
+	if(enraged && nav_plan_status != VAZZ_PLAN_DEFERRED && prob(VAZZ_PATROL_HUNT_CHANCE))
 		var/turf/hunt_turf = vazz_nearest_player_turf()
 		if(hunt_turf)
 			return hunt_turf
@@ -3299,9 +3492,8 @@ Difficulty: Insane
 	nav_blocked.Cut()
 	nav_bad_goals.Cut()
 	explore_recent.Cut()
-	nav_avoid_chasm = 0
-	nav_chasm_stuck = 0
 	explore_fails = 0
+	nav_search = null
 
 /**
  * Vazz is in a forbidden area without a fight: searches incrementally for the nearest way out.
@@ -3479,7 +3671,7 @@ Difficulty: Insane
 	if(QDELETED(src) || stat == DEAD)
 		return
 	var/next_patrol_tick = (nav_escape_origin_area && !nav_escape_abandoned) ? VAZZ_ESCAPE_TICK : VAZZ_PATROL_TICK
-	addtimer(CALLBACK(src, PROC_REF(vazz_patrol_tick)), next_patrol_tick)
+	patrol_timer = addtimer(CALLBACK(src, PROC_REF(vazz_patrol_tick)), next_patrol_tick, TIMER_STOPPABLE)
 	nav_plan_nodes_used = 0
 	// The patrol never interferes with combat, attacks, the arena or teleports: in any of these states it simply stays silent.
 	if(!patrol_enabled || client || world.time < busy_until || world.time < arena_shield_until || world.time < task_busy_until)
@@ -3711,47 +3903,57 @@ Difficulty: Insane
 	var/rock_z = rock.z
 	var/rock_key = vazz_rock_key(rock)
 	var/in_combat = !!target
-	task_busy_until = world.time + VAZZ_CRUSHER_WINDUP + VAZZ_CRUSHER_SHOT_COOLDOWN + VAZZ_CRUSHER_RESULT_TIMEOUT + 10
-	walk(src, 0)
-	face_atom(rock)
-	visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] замахивается крашером на каменную породу."))
-	vazz_pose(VAZZ_POSE_CRUSHER, VAZZ_CRUSHER_WINDUP + 5)
-	SLEEP_CHECK_DEATH(src, VAZZ_CRUSHER_WINDUP)
-	var/reload_wait = crusher_shot_ready_at - world.time
-	if(reload_wait > 0)
-		SLEEP_CHECK_DEATH(src, reload_wait)
-	var/interrupted = in_combat ? (final_active || world.time < busy_until) : !!target
-	if(interrupted || client || !vazz_can_crush_rock(locate(rock_x, rock_y, rock_z)))
-		vazz_crusher_abort() // combat comes first
-		return
-	var/obj/projectile/destabilizer/vazz/shot = vazz_crusher_fire(rock)
-	if(!shot)
-		vazz_crusher_abort()
-		return
-	var/waited = 0
-	while(isnull(crusher_shot_result) && waited < VAZZ_CRUSHER_RESULT_TIMEOUT)
+	var/turf/stand_turf = get_turf(src)
+	// Outside a fight the same rock is shot again while it holds, at most VAZZ_CRUSHER_ROCK_ATTEMPTS times.
+	while(TRUE)
+		task_busy_until = world.time + VAZZ_CRUSHER_WINDUP + VAZZ_CRUSHER_SHOT_COOLDOWN + VAZZ_CRUSHER_RESULT_TIMEOUT + 10
+		walk(src, 0)
+		face_atom(rock)
+		visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] замахивается крашером на каменную породу."))
+		vazz_pose(VAZZ_POSE_CRUSHER, VAZZ_CRUSHER_WINDUP + 5)
+		// The windup overlaps the reload, so repeated shots come at the crusher cooldown.
+		SLEEP_CHECK_DEATH(src, max(VAZZ_CRUSHER_WINDUP, crusher_shot_ready_at - world.time))
+		var/interrupted = in_combat ? (final_active || world.time < busy_until) : !!target
+		rock = locate(rock_x, rock_y, rock_z)
+		if(interrupted || client || !vazz_can_crush_rock(rock))
+			vazz_crusher_abort() // combat comes first
+			return
+		var/obj/projectile/destabilizer/vazz/shot = vazz_crusher_fire(rock)
+		if(!shot)
+			vazz_crusher_abort()
+			return
+		var/waited = 0
+		while(isnull(crusher_shot_result) && waited < VAZZ_CRUSHER_RESULT_TIMEOUT)
+			SLEEP_CHECK_DEATH(src, 1)
+			waited++
 		SLEEP_CHECK_DEATH(src, 1)
-		waited++
-	SLEEP_CHECK_DEATH(src, 1)
-	var/turf/after = locate(rock_x, rock_y, rock_z)
-	if(after && ismineralturf(after))
-		// The rock held (the projectile did not arrive or did not help): the attempt is counted.
+		var/turf/after = locate(rock_x, rock_y, rock_z)
+		if(!after || !ismineralturf(after))
+			crusher_rock_attempts -= rock_key
+			if(nav_escape_origin_area && nav_escape_dig_count < VAZZ_ESCAPE_MAX_DIGS)
+				nav_escape_dig_count++
+				nav_escape_no_route_count = 0
+			break
+		// The rock held (hit but not destroyed yet, or the projectile did not arrive): the attempt is counted.
 		var/attempts = (crusher_rock_attempts[rock_key] || 0) + 1
 		if(attempts >= VAZZ_CRUSHER_ROCK_ATTEMPTS)
 			crusher_failed_rocks += rock_key
 			crusher_rock_attempts -= rock_key
 			if(length(crusher_failed_rocks) > 40)
 				crusher_failed_rocks.Cut(1, 11)
-		else
+			break
+		crusher_rock_attempts[rock_key] = attempts
+		if(length(crusher_rock_attempts) > 40)
+			crusher_rock_attempts.Cut()
 			crusher_rock_attempts[rock_key] = attempts
-	else
-		crusher_rock_attempts -= rock_key
-		if(nav_escape_origin_area && nav_escape_dig_count < VAZZ_ESCAPE_MAX_DIGS)
-			nav_escape_dig_count++
-			nav_escape_no_route_count = 0
-	if(length(crusher_rock_attempts) > 40)
-		crusher_rock_attempts.Cut()
-	nav_path = null // turfs are replaced after destruction: the path is rebuilt from the live cells
+		// The route is still valid and is kept. In a fight, or if anything else needs him, he stops after this shot.
+		patrol_last_pos = null
+		patrol_stuck = 0
+		if(in_combat || target || client || !patrol_enabled || world.time < busy_until || world.time < arena_shield_until || get_turf(src) != stand_turf)
+			task_busy_until = 0
+			vazz_task_pose_clear()
+			return
+	nav_path = null // turfs are replaced after destruction, a resisting rock is now impassable: replan
 	nav_replan_at = 0
 	patrol_last_pos = null
 	patrol_stuck = 0
@@ -4326,7 +4528,7 @@ Difficulty: Insane
 			mineral.attempt_drill()
 			// The cell may have changed after drilling.
 			step_turf = get_step(get_turf(src), move_dir)
-		if(!step_turf || step_turf.density || ischasm(step_turf) || step_turf.is_blocked_turf(exclude_mobs = TRUE))
+		if(!step_turf || step_turf.density || islava(step_turf) || ischasm(step_turf) || step_turf.is_blocked_turf(exclude_mobs = TRUE))
 			break
 		// Do not go beyond the map edge.
 		if(step_turf.x > world.maxx - 2 || step_turf.x < 2 || step_turf.y > world.maxy - 2 || step_turf.y < 2)
@@ -5397,14 +5599,15 @@ Difficulty: Insane
 		SLEEP_CHECK_DEATH(src, web_windup)
 	if(token != leap_token)
 		return
-	if(landing.density || landing.z != z)
+	var/turf/touchdown = vazz_safe_landing(landing)
+	if(landing.density || !touchdown)
 		// The stored turf became unusable (rock appeared, or he was moved to another level): stay where he is.
 		vazz_leap_abort()
 		vazz_cancel_attack()
 		return
-	forceMove(landing)
+	forceMove(touchdown)
 	vazz_leap_show()
-	vazz_leap_slam(landing)
+	vazz_leap_slam(landing) // the slam stays where it was telegraphed
 	leap_effects.Cut() // the marker and orbs expire by themselves
 
 // --------------------------------------------------------------------------
@@ -5569,6 +5772,7 @@ Difficulty: Insane
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_duo_land(turf/near)
 	if(near && near.z == z)
 		var/turf/landing = vazz_pick_turf_around(near, VAZZ_DUO_SUMMON_MIN_DISTANCE, VAZZ_DUO_SUMMON_MAX_DISTANCE, TRUE) || vazz_leap_landing_turf(near)
+		landing = vazz_safe_landing(landing)
 		if(landing)
 			forceMove(landing)
 	vazz_leap_abort() // Visible and solid again; final_active still protects Vazz from damage and movement.
@@ -5635,7 +5839,8 @@ Difficulty: Insane
 		return FALSE
 	walk(src, 0)
 	GLOB.move_manager.stop_looping(src)
-	vazz_blink(landing)
+	if(!vazz_blink(landing))
+		return FALSE
 	nav_path = null
 	nav_goal = null
 	patrol_destination = null
@@ -6111,6 +6316,9 @@ Difficulty: Insane
 #undef VAZZ_PLAN_DIG_LIMIT
 #undef VAZZ_PLAN_DEFERRED
 #undef VAZZ_NAV_TICK_BUDGET
+#undef VAZZ_NAV_SEARCH_MAX_NODES
+#undef VAZZ_NAV_SEARCH_LIFETIME
+#undef VAZZ_NAV_RESUME_DELAY
 #undef VAZZ_NAV_ISOLATED_CONFIRM
 #undef VAZZ_NAV_ISOLATED_WAIT
 #undef VAZZ_NAV_FALLBACK_COOLDOWN
@@ -6123,8 +6331,11 @@ Difficulty: Insane
 #undef VAZZ_NAV_FALLBACK_DELAY
 #undef VAZZ_NAV_FALLBACK_TIMEOUT
 #undef VAZZ_NAV_FALLBACK_MAX_DIGS
+#undef VAZZ_NAV_STEP_COST
 #undef VAZZ_NAV_DIG_COST
-#undef VAZZ_NAV_LAVA_COST
+#undef VAZZ_SAFE_BLINK_RADIUS
+#undef VAZZ_LAVA_RECOVERY_RADIUS
+#undef VAZZ_LAVA_RECOVERY_RETRY
 #undef VAZZ_NAV_LOOKAHEAD
 #undef VAZZ_NAV_REPLAN_TIME
 #undef VAZZ_NAV_STUCK_EVENTS

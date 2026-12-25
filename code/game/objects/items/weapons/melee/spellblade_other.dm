@@ -239,20 +239,25 @@ GLOBAL_LIST_INIT(spellblade_enchantments, init_subtypes_w_path_keys(/datum/encha
 	. = ..()
 	if(.)
 		var/turf/user_turf = get_turf(user)
-		if(get_dist(user_turf, get_turf(target)) > 9) // blocks cameras without blocking xray or thermals
+		var/turf/target_turf = get_turf(target)
+		if(!user_turf || !target_turf || user_turf.z != target_turf.z)
+			return
+		if(get_dist(user_turf, target_turf) > 9) // blocks cameras without blocking xray or thermals
 			return
 		if(!((target in view(9, user)) || user.sight & SEE_MOBS))
 			return
 		var/list/turfs = list()
-		for(var/turf/candidate_turf in orange(1, get_turf(target)))
+		for(var/turf/candidate_turf in orange(1, target_turf))
 			if(candidate_turf.is_blocked_turf(exclude_mobs = TRUE))
 				continue
 			turfs += candidate_turf
 		if(!length(turfs))
 			return
-		var/target_turf = pick(turfs)
-		user_turf.Beam(target_turf, "sendbeam", time = 0.5 SECONDS)
-		user.forceMove(target_turf)
+		var/turf/landing_turf = pick(turfs)
+		if(!landing_turf || !is_teleport_allowed(landing_turf.z))
+			return
+		user_turf.Beam(landing_turf, "sendbeam", time = 0.5 SECONDS)
+		user.forceMove(landing_turf)
 		blade.melee_attack_chain(user, target)
 		if(!(HAS_TRAIT(user, TRAIT_PACIFISM) || GLOB.pacifism_after_gt))
 			target.Weaken(get_power(blade))
