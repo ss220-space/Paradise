@@ -283,6 +283,8 @@
 		return
 	var/datum/milla_safe/recalculate_atmos_connectivity/milla = new()
 	milla.invoke_async(src)
+	if(length(SSair.auto_refill_alarms))
+		notify_auto_refill_alarms(src)
 
 /datum/milla_safe/recalculate_atmos_connectivity
 
