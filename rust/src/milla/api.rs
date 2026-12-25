@@ -22,6 +22,10 @@ use std::time::Instant;
 #[byond_fn]
 fn milla_initialize(byond_z: ByondValue) -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "std locks the environment for its own readers, and this crate has no others"
+    )]
     env::set_var("RUST_BACKTRACE", "1");
     let z = f32::from_byond(byond_z)? as i32 - 1;
     internal_initialize(z)?;
@@ -1305,6 +1309,10 @@ fn milla_spawn_tick_thread(byond_tick_seconds: ByondValue) -> ByondResult<ByondV
     // call then fails the same way as a call to any unknown proc.
     let tick_finished = lookup_string_id("milla_tick_finished");
     let tick_error = lookup_string_id("milla_tick_error");
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "one tick thread at a time, started by SSair"
+    )]
     thread::spawn(move || -> Result<(), ByondError> {
         let now = Instant::now();
         let buffers = BUFFERS.get_or_init(Buffers::new);

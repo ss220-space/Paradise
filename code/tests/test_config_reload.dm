@@ -175,8 +175,7 @@
 	stopping.InitEntries()
 	var/datum/config_entry/old_ban_legacy = stopping.entries["ban_legacy_system"]
 	old_ban_legacy.config_entry_value = TRUE
-	fixture.loader.entries = null
-	fixture.loader.entries_by_type = null
+	qdel(fixture.loader)
 	fixture.loader = stopping
 
 	TEST_ASSERT_EQUAL(reload(), FALSE, "A reload whose load stopped early reported success")
@@ -261,8 +260,7 @@
 	recording.InitEntries()
 	var/datum/config_entry/ban_legacy = recording.entries["ban_legacy_system"]
 	ban_legacy.config_entry_value = TRUE
-	fixture.loader.entries = null
-	fixture.loader.entries_by_type = null
+	qdel(fixture.loader)
 	fixture.loader = recording
 
 	TEST_ASSERT_EQUAL(reload(), TRUE, "The reload did not finish")

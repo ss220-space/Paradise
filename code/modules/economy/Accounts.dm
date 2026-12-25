@@ -13,7 +13,6 @@ GLOBAL_VAR_INIT(next_account_number, 0)
 GLOBAL_DATUM(centcomm_account_db, /obj/machinery/computer/account_database) // this being an object hurts me deeply on the inside
 GLOBAL_DATUM(vendor_account, /datum/money_account)
 GLOBAL_LIST_EMPTY(all_money_accounts) // list with money accounts
-GLOBAL_LIST_EMPTY(dna2account)
 
 GLOBAL_DATUM(CC_account, /datum/money_account)
 
@@ -210,10 +209,17 @@ GLOBAL_DATUM(CC_account, /datum/money_account)
 /datum/transaction
 	var/target_name = ""
 	var/purpose = ""
+	/// Signed change to the account balance.
 	var/amount = 0
+	/// Optional signed amount shown on forged statements.
+	var/amount_override
 	var/date = ""
 	var/time = ""
 	var/source_terminal = ""
+
+/// Returns the amount shown in transaction histories and printed statements.
+/datum/transaction/proc/get_display_amount()
+	return isnull(amount_override) ? amount : amount_override
 
 /datum/transaction/proc/get_ui_data()
 	return list(
@@ -221,7 +227,7 @@ GLOBAL_DATUM(CC_account, /datum/money_account)
 		"time" = time,
 		"target_name" = target_name,
 		"purpose" = purpose,
-		"amount" = amount,
+		"amount" = get_display_amount(),
 		"source_terminal" = source_terminal
 	)
 

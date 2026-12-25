@@ -272,6 +272,8 @@
 	)
 
 /obj/item/melee/changeling/fleshy_maul/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
+	if(GLOB.pacifism_after_gt)
+		return
 	. = ..()
 
 	if(!proximity_flag)
