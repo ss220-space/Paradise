@@ -20,12 +20,32 @@
 /turf/simulated/floor/bluegrid/telecomms/server
 	name = "server base"
 
+/turf/simulated/floor/bluegrid/telecomms/server/get_ru_names()
+	return alist(
+		NOMINATIVE = "основание сервера",
+		GENITIVE = "основания сервера",
+		DATIVE = "основанию сервера",
+		ACCUSATIVE = "основание сервера",
+		INSTRUMENTAL = "основанием сервера",
+		PREPOSITIONAL = "основании сервера",
+	)
+
 /turf/simulated/floor/greengrid
 	icon_state = "gcircuit"
 
 /turf/simulated/floor/bluegrid/telecomms/mainframe
 	name = "Mainframe Floor"
 	icon_state = "dark"
+
+/turf/simulated/floor/bluegrid/telecomms/mainframe/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол мейнфрейма",
+		GENITIVE = "пола мейнфрейма",
+		DATIVE = "полу мейнфрейма",
+		ACCUSATIVE = "пол мейнфрейма",
+		INSTRUMENTAL = "полом мейнфрейма",
+		PREPOSITIONAL = "поле мейнфрейма",
+	)
 
 /turf/simulated/floor/bluegrid/telecomms/mainframe/gcircuit
 	icon_state = "gcircuit"
@@ -48,6 +68,16 @@
 	barefootstep = FOOTSTEP_SAND
 	clawfootstep = FOOTSTEP_SAND
 
+/turf/simulated/floor/beach/get_ru_names()
+	return alist(
+		NOMINATIVE = "пляж",
+		GENITIVE = "пляжа",
+		DATIVE = "пляжу",
+		ACCUSATIVE = "пляж",
+		INSTRUMENTAL = "пляжем",
+		PREPOSITIONAL = "пляже",
+	)
+
 /turf/simulated/floor/beach/pry_tile(obj/item/C, mob/user, silent = FALSE)
 	return
 
@@ -60,11 +90,21 @@
 	baseturf = /turf/simulated/floor/beach/sand
 	var/dug = FALSE
 
+/turf/simulated/floor/beach/sand/get_ru_names()
+	return alist(
+		NOMINATIVE = "песок",
+		GENITIVE = "песка",
+		DATIVE = "песку",
+		ACCUSATIVE = "песок",
+		INSTRUMENTAL = "песком",
+		PREPOSITIONAL = "песке",
+	)
+
 /turf/simulated/floor/beach/sand/proc/can_dig(mob/user) //just copied from asteroid with corrections
 	if(!dug)
 		return TRUE
 	if(user)
-		to_chat(user, span_notice("Looks like someone has dug here already."))
+		to_chat(user, span_notice("Похоже, здесь уже кто-то копал."))
 
 /turf/simulated/floor/beach/sand/attackby(obj/item/I, mob/user, params)
 	. = ..()
@@ -76,11 +116,11 @@
 		if(!can_dig(user))
 			return .
 		I.play_tool_sound()
-		to_chat(user, span_notice("You start digging..."))
+		to_chat(user, span_notice("Вы начинаете копать..."))
 		if(!do_after(user, 4 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL) || !can_dig(user))
 			return .
 		I.play_tool_sound()
-		to_chat(user, span_notice("You have dug a hole."))
+		to_chat(user, span_notice("Вы выкопали яму."))
 		new /obj/structure/pit(src)
 		new /obj/item/stack/ore/glass(src, 5)
 		dug = TRUE
@@ -96,14 +136,34 @@
 	heavyfootstep = FOOTSTEP_WATER
 	baseturf = /turf/simulated/floor/beach/coastline
 
+/turf/simulated/floor/beach/coastline/get_ru_names()
+	return alist(
+		NOMINATIVE = "береговая линия",
+		GENITIVE = "береговой линии",
+		DATIVE = "береговой линии",
+		ACCUSATIVE = "береговую линию",
+		INSTRUMENTAL = "береговой линией",
+		PREPOSITIONAL = "береговой линии",
+	)
+
 /turf/simulated/floor/beach/coastline_t
 	name = "coastline"
-	desc = "Tide's high tonight. Charge your batons."
+	desc = "Сегодня высокий прилив. Зарядите дубинки."
 	icon_state = "sandwater_t"
 	footstep = FOOTSTEP_WATER
 	barefootstep = FOOTSTEP_WATER
 	clawfootstep = FOOTSTEP_WATER
 	heavyfootstep = FOOTSTEP_WATER
+
+/turf/simulated/floor/beach/coastline_t/get_ru_names()
+	return alist(
+		NOMINATIVE = "береговая линия",
+		GENITIVE = "береговой линии",
+		DATIVE = "береговой линии",
+		ACCUSATIVE = "береговую линию",
+		INSTRUMENTAL = "береговой линией",
+		PREPOSITIONAL = "береговой линии",
+	)
 
 /turf/simulated/floor/beach/coastline_b
 	name = "coastline"
@@ -113,6 +173,16 @@
 	clawfootstep = FOOTSTEP_WATER
 	heavyfootstep = FOOTSTEP_WATER
 	baseturf = /turf/simulated/floor/beach/coastline_t
+
+/turf/simulated/floor/beach/coastline_b/get_ru_names()
+	return alist(
+		NOMINATIVE = "береговая линия",
+		GENITIVE = "береговой линии",
+		DATIVE = "береговой линии",
+		ACCUSATIVE = "береговую линию",
+		INSTRUMENTAL = "береговой линией",
+		PREPOSITIONAL = "береговой линии",
+	)
 
 /turf/simulated/floor/beach/water // TODO - Refactor water so they share the same parent type - Or alternatively component something like that
 	name = "water"
@@ -124,6 +194,16 @@
 	barefootstep = FOOTSTEP_WATER
 	clawfootstep = FOOTSTEP_WATER
 	heavyfootstep = FOOTSTEP_WATER
+
+/turf/simulated/floor/beach/water/get_ru_names()
+	return alist(
+		NOMINATIVE = "вода",
+		GENITIVE = "воды",
+		DATIVE = "воде",
+		ACCUSATIVE = "воду",
+		INSTRUMENTAL = "водой",
+		PREPOSITIONAL = "воде",
+	)
 
 /turf/simulated/floor/beach/water/Initialize(mapload)
 	. = ..()
@@ -159,6 +239,16 @@
 	floor_tile = /obj/item/stack/tile/noslip
 	slowdown = -0.3
 
+/turf/simulated/floor/noslip/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол с высоким сцеплением",
+		GENITIVE = "пола с высоким сцеплением",
+		DATIVE = "полу с высоким сцеплением",
+		ACCUSATIVE = "пол с высоким сцеплением",
+		INSTRUMENTAL = "полом с высоким сцеплением",
+		PREPOSITIONAL = "поле с высоким сцеплением",
+	)
+
 /turf/simulated/floor/noslip/broken_states()
 	return list("noslip-damaged1","noslip-damaged2","noslip-damaged3")
 
@@ -177,6 +267,16 @@
 	name = "slippery floor"
 	icon_state = "floor"
 
+/turf/simulated/floor/lubed/get_ru_names()
+	return alist(
+		NOMINATIVE = "скользкий пол",
+		GENITIVE = "скользкого пола",
+		DATIVE = "скользкому полу",
+		ACCUSATIVE = "скользкий пол",
+		INSTRUMENTAL = "скользким полом",
+		PREPOSITIONAL = "скользком поле",
+	)
+
 /turf/simulated/floor/lubed/Initialize(mapload)
 	. = ..()
 	MakeSlippery(TURF_WET_LUBE, INFINITY, 0, INFINITY, TRUE)
@@ -184,7 +284,7 @@
 /turf/simulated/floor/lubed/pry_tile(obj/item/C, mob/user, silent = FALSE) //I want to get off Mr Honk's Wild Ride
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		to_chat(H, span_warning("You lose your footing trying to pry off the tile!"))
+		to_chat(H, span_warning("Вы теряете равновесие, пытаясь поддеть плитку!"))
 		H.slip(SLIPPERY_TIME_LUBE, src, TURF_WET_LUBE)
 	return
 
@@ -196,15 +296,25 @@
 //Clockwork floor: Slowly heals toxin damage on nearby servants.
 /turf/simulated/floor/clockwork
 	name = "clockwork floor"
-	desc = "Tightly-pressed brass tiles. They emit minute vibration."
+	desc = "Плотно спрессованные латунные плитки. Они издают едва заметную вибрацию."
 	icon_state = "plating"
 	baseturf = /turf/simulated/floor/clockwork
 	var/dropped_brass
 	var/uses_overlay = TRUE
 	var/obj/effect/clockwork/overlay/floor/realappearence
 
+/turf/simulated/floor/clockwork/get_ru_names()
+	return alist(
+		NOMINATIVE = "заводной пол",
+		GENITIVE = "заводного пола",
+		DATIVE = "заводному полу",
+		ACCUSATIVE = "заводной пол",
+		INSTRUMENTAL = "заводным полом",
+		PREPOSITIONAL = "заводном поле",
+	)
+
 /turf/simulated/floor/clockwork/fake
-	desc = "Tightly-pressed brass tiles. They emit minute vibration. Or it just your imagination?"
+	desc = "Плотно спрессованные латунные плитки. Они издают едва заметную вибрацию. Или это просто ваше воображение?"
 	baseturf = /turf/simulated/floor/clockwork/fake
 
 /turf/simulated/floor/clockwork/Initialize(mapload)
@@ -229,10 +339,10 @@
 	. = TRUE
 	if(!I.tool_use_check(user, 0))
 		return
-	user.visible_message(span_notice("[user] begins slowly prying up [src]..."), span_notice("You begin painstakingly prying up [src]..."))
+	user.visible_message(span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] медленно поддевать [declent_ru(ACCUSATIVE)]..."), span_notice("Вы начинаете с трудом поддевать [declent_ru(ACCUSATIVE)]..."))
 	if(!I.use_tool(src, user, 70, volume = I.tool_volume))
 		return
-	user.visible_message(span_notice("[user] pries up [src]!"), span_notice("You pry up [src]!"))
+	user.visible_message(span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] поддева[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]!"), span_notice("Вы поддеваете [declent_ru(ACCUSATIVE)]!"))
 	make_plating()
 
 /turf/simulated/floor/clockwork/make_plating()

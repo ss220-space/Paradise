@@ -1,6 +1,6 @@
 /turf/simulated/floor/engine
 	name = "reinforced floor"
-	desc = "Extremely sturdy."
+	desc = "Чрезвычайно прочный."
 	icon_state = "engine"
 	heat_capacity = INFINITY
 	explosion_vertical_block = 2
@@ -8,9 +8,19 @@
 	footstep = FOOTSTEP_PLATING
 	var/insulated = FALSE
 
+/turf/simulated/floor/engine/get_ru_names()
+	return alist(
+		NOMINATIVE = "укрепленный пол",
+		GENITIVE = "укрепленного пола",
+		DATIVE = "укрепленному полу",
+		ACCUSATIVE = "укрепленный пол",
+		INSTRUMENTAL = "укрепленным полом",
+		PREPOSITIONAL = "укрепленном поле",
+	)
+
 /turf/simulated/floor/engine/examine(mob/user)
 	. += ..()
-	. += span_notice("The reinforcement rods are <b>wrenched</b> firmly in place.")
+	. += span_notice("Армирующие стержни надёжно <b>затянуты</b> на месте.")
 
 /turf/simulated/floor/engine/break_tile()
 	return //unbreakable
@@ -51,15 +61,15 @@
 		add_fingerprint(user)
 		var/obj/item/stack/sheet/plasteel/plasteel = I
 		if(insulated)
-			to_chat(user, span_warning("The [name] is already insulatedt!"))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] уже изолирован!"))
 			return .
 		if(plasteel.get_amount() < 1)
-			to_chat(user, span_warning("You need at least one sheet of plasteel to do this!"))
+			to_chat(user, span_warning("Вам нужен хотя бы один лист пластали, чтобы сделать это!"))
 			return .
-		to_chat(user, span_notice("You start insulating [src]..."))
+		to_chat(user, span_notice("Вы начинаете изолировать [declent_ru(ACCUSATIVE)]..."))
 		if(!do_after(user, 4 SECONDS * plasteel.toolspeed, src, category = DA_CAT_TOOL) || insulated || QDELETED(plasteel) || !plasteel.use(1))
 			return .
-		to_chat(user, span_notice("You finish insulating [src]."))
+		to_chat(user, span_notice("Вы заканчиваете изолировать [declent_ru(ACCUSATIVE)]."))
 		ChangeTurf(/turf/simulated/floor/engine/insulated)
 		return .|ATTACK_CHAIN_BLOCKED_ALL
 
@@ -78,6 +88,16 @@
 	name = "engraved floor"
 	icon_state = "cult"
 	var/holy = FALSE
+
+/turf/simulated/floor/engine/cult/get_ru_names()
+	return alist(
+		NOMINATIVE = "гравированный пол",
+		GENITIVE = "гравированного пола",
+		DATIVE = "гравированному полу",
+		ACCUSATIVE = "гравированный пол",
+		INSTRUMENTAL = "гравированным полом",
+		PREPOSITIONAL = "гравированном поле",
+	)
 
 /turf/simulated/floor/engine/cult/Initialize(mapload)
 	. = ..()

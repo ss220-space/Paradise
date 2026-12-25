@@ -1,6 +1,6 @@
 /turf/simulated/wall/r_wall
 	name = "reinforced wall"
-	desc = "A huge chunk of reinforced metal used to separate rooms."
+	desc = "Огромный кусок укреплённого металла, используемый для разделения помещений."
 	icon = 'icons/turf/walls/reinforced_wall.dmi'
 	icon_state = "r_wall-0"
 	base_icon_state = "r_wall"
@@ -16,6 +16,16 @@
 	var/d_state = RWALL_INTACT
 	var/can_be_reinforced = TRUE
 
+/turf/simulated/wall/r_wall/get_ru_names()
+	return alist(
+		NOMINATIVE = "укреплённая стена",
+		GENITIVE = "укреплённой стены",
+		DATIVE = "укреплённой стене",
+		ACCUSATIVE = "укреплённую стену",
+		INSTRUMENTAL = "укреплённой стеной",
+		PREPOSITIONAL = "укреплённой стене",
+	)
+
 /turf/simulated/wall/r_wall/add_blob_consume_component()
 	AddComponent(/datum/component/blob_turf_consuming, 3)
 
@@ -23,19 +33,19 @@
 	. = ..()
 	switch(d_state)
 		if(RWALL_INTACT)
-			. += span_notice("The outer <b>grille</b> is fully intact.")
+			. += span_notice("Внешняя <b>решётка</b> полностью цела.")
 		if(RWALL_SUPPORT_LINES)
-			. += span_notice("The outer <i>grille</i> has been cut, and the support lines are <b>screwed</b> securely to the outer cover.")
+			. += span_notice("Внешняя <i>решётка</i> перерезана, а опорные линии надёжно <b>прикручены</b> к внешней крышке.")
 		if(RWALL_COVER)
-			. += span_notice("The support lines have been <i>unscrewed</i>, and the metal cover is <b>welded</b> firmly in place.")
+			. += span_notice("Опорные линии <i>откручены</i>, а металлическая крышка <b>приварена</b> на место.")
 		if(RWALL_CUT_COVER)
-			. += span_notice("The metal cover has been <i>sliced through</i>, and is <b>connected loosely</b> to the girder.")
+			. += span_notice("Металлическая крышка <i>прорезана</i> и <b>слабо держится</b> на каркасе.")
 		if(RWALL_BOLTS)
-			. += span_notice("The outer cover has been <i>pried away</i>, and the bolts anchoring the support rods are <b>wrenched</b> in place.")
+			. += span_notice("Внешняя крышка <i>поддета и снята</i>, а болты, крепящие опорные стержни, <b>затянуты</b> на месте.")
 		if(RWALL_SUPPORT_RODS)
-			. += span_notice("The bolts anchoring the support rods have been <i>loosened</i>, but are still <b>welded</b> firmly to the girder.")
+			. += span_notice("Болты, крепящие опорные стержни, <i>ослаблены</i>, но всё ещё надёжно <b>приварены</b> к каркасу.")
 		if(RWALL_SHEATH)
-			. += span_notice("The support rods have been <i>sliced through</i>, and the outer sheath is <b>connected loosely</b> to the girder.")
+			. += span_notice("Опорные стержни <i>прорезаны</i>, а внешний кожух <b>слабо держится</b> на каркасе.")
 
 /turf/simulated/wall/r_wall/attackby(obj/item/I, mob/user, params)
 	. = ..()
@@ -47,50 +57,50 @@
 
 	if(d_state == RWALL_SUPPORT_LINES)
 		if(!istype(I, /obj/item/stack/rods))
-			to_chat(user, span_warning("You need one rod to replace the outer grille."))
+			to_chat(user, span_warning("Вам нужен один стержень, чтобы заменить внешнюю решётку."))
 			return .
 		var/obj/item/stack/rods/rods = I
 		if(!rods.use(1))
-			to_chat(user, span_warning("You need at least one rod to replace the outer grille."))
+			to_chat(user, span_warning("Вам нужен хотя бы один стержень, чтобы заменить внешнюю решётку."))
 			return .
 		d_state = RWALL_INTACT
 		update_icon()
-		to_chat(user, span_notice("You replace the outer grille."))
+		to_chat(user, span_notice("Вы заменяете внешнюю решётку."))
 		return .|ATTACK_CHAIN_SUCCESS
 
 	CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 	if(d_state != RWALL_INTACT)
 		if(!istype(I, /obj/item/stack/sheet/metal))
-			to_chat(user, span_warning("You need metal sheets to repair the damage."))
+			to_chat(user, span_warning("Вам нужны листы металла, чтобы починить повреждения."))
 			return .
 		var/obj/item/stack/sheet/metal/metal = I
 		if(metal.get_amount() < d_state)
-			to_chat(user, span_warning("You need at least [d_state] sheets of metal repair the damage."))
+			to_chat(user, span_warning("Вам нужно как минимум [d_state] лист[DECL_0_A_OV(d_state)] металла, чтобы починить повреждения."))
 			return .
-		to_chat(user, span_notice("You begin patching-up the wall with [metal]..."))
+		to_chat(user, span_notice("Вы начинаете латать стену [metal.declent_ru(INSTRUMENTAL)]..."))
 		if(!do_after(user, max(2 SECONDS * d_state, 10 SECONDS) * metal.toolspeed * building_mod, src, category = DA_CAT_TOOL, max_interact_count = 1) || d_state == RWALL_INTACT || QDELETED(metal))
 			return .
 		if(!metal.use(d_state))
-			to_chat(user, span_warning("At some point during the repair process you lost some metal or the wall state has changed. Make sure you have [d_state] sheets of metal before trying again."))
+			to_chat(user, span_warning("В какой-то момент ремонта вы потеряли немного металла, или состояние стены изменилось. Убедитесь, что у вас есть [d_state] лист[DECL_0_A_OV(d_state)] металла, прежде чем пытаться снова."))
 			return .
 		d_state = RWALL_INTACT
 		update_icon()
 		QUEUE_SMOOTH_NEIGHBORS(src)
-		to_chat(user, span_notice("You repair the last of the damage."))
+		to_chat(user, span_notice("Вы устраняете последние повреждения."))
 		return .|ATTACK_CHAIN_SUCCESS
 
 	if(istype(I, /obj/item/stack/sheet/plasteel))
 		var/obj/item/stack/sheet/plasteel/plasteel = I
 		if(!can_be_reinforced)
-			to_chat(user, span_notice("The wall is already coated!"))
+			to_chat(user, span_notice("Стена уже покрыта!"))
 			return .
-		to_chat(user, span_notice("You begin adding an additional layer of coating to the wall with [plasteel]..."))
+		to_chat(user, span_notice("Вы начинаете наносить на стену дополнительный слой покрытия [plasteel.declent_ru(INSTRUMENTAL)]..."))
 		if(!do_after(user, 4 SECONDS * plasteel.toolspeed * building_mod, src, category = DA_CAT_TOOL, max_interact_count = 1) || d_state != RWALL_INTACT || QDELETED(plasteel))
 			return .
 		if(!plasteel.use(2))
-			to_chat(user, span_warning("You don't have enough [plasteel.name] for that!"))
+			to_chat(user, span_warning("У вас недостаточно [plasteel.declent_ru(GENITIVE)] для этого!"))
 			return .
-		to_chat(user, span_notice("You add an additional layer of coating to the wall."))
+		to_chat(user, span_notice("Вы наносите на стену дополнительный слой покрытия."))
 		ChangeTurf(/turf/simulated/wall/r_wall/coated)
 		update_icon()
 		QUEUE_SMOOTH_NEIGHBORS(src)
@@ -108,18 +118,18 @@
 		return
 	CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 	if(d_state == RWALL_COVER)
-		to_chat(user, span_notice("You begin slicing through the metal cover..."))
+		to_chat(user, span_notice("Вы начинаете прорезать металлическую крышку..."))
 		if(I.use_tool(src, user, 6 SECONDS * building_mod, volume = I.tool_volume) && d_state == RWALL_COVER)
 			d_state = RWALL_CUT_COVER
-			to_chat(user, span_notice("You press firmly on the cover, dislodging it."))
+			to_chat(user, span_notice("Вы с силой нажимаете на крышку, и она отходит."))
 	else if(d_state == RWALL_SUPPORT_RODS)
-		to_chat(user, span_notice("You begin slicing through the support rods..."))
+		to_chat(user, span_notice("Вы начинаете прорезать опорные стержни..."))
 		if(I.use_tool(src, user, 10 SECONDS * building_mod, volume = I.tool_volume) && d_state == RWALL_SUPPORT_RODS)
 			d_state = RWALL_SHEATH
 	else if(d_state == RWALL_CUT_COVER)
-		to_chat(user, span_notice("You begin welding the metal cover back to the frame..."))
+		to_chat(user, span_notice("Вы начинаете приваривать металлическую крышку обратно к каркасу..."))
 		if(I.use_tool(src, user, 6 SECONDS * building_mod, volume = I.tool_volume) && d_state == RWALL_CUT_COVER)
-			to_chat(user, span_notice("The metal cover has been welded securely to the frame."))
+			to_chat(user, span_notice("Металлическая крышка надёжно приварена к каркасу."))
 			d_state = RWALL_COVER
 	update_icon()
 
@@ -132,25 +142,25 @@
 	CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 	switch(d_state)
 		if(RWALL_CUT_COVER)
-			to_chat(user, span_notice("You struggle to pry off the cover..."))
+			to_chat(user, span_notice("Вы изо всех сил пытаетесь поддеть крышку..."))
 			if(!I.use_tool(src, user, 10 SECONDS * building_mod, volume = I.tool_volume) || d_state != RWALL_CUT_COVER)
 				return
 			d_state = RWALL_BOLTS
-			to_chat(user, span_notice("You pry off the cover."))
+			to_chat(user, span_notice("Вы поддеваете и снимаете крышку."))
 		if(RWALL_SHEATH)
-			to_chat(user, span_notice("You struggle to pry off the outer sheath..."))
+			to_chat(user, span_notice("Вы изо всех сил пытаетесь поддеть внешний кожух..."))
 			if(!I.use_tool(src, user, 10 SECONDS * building_mod, volume = I.tool_volume))
 				return
 			if(dismantle_wall())
-				to_chat(user, span_notice("You pry off the outer sheath."))
+				to_chat(user, span_notice("Вы поддеваете и снимаете внешний кожух."))
 
 		if(RWALL_BOLTS)
-			to_chat(user, span_notice("You start to pry the cover back into place..."))
+			to_chat(user, span_notice("Вы начинаете поддевать крышку, чтобы вернуть её на место..."))
 			playsound(src, I.usesound, 100, TRUE)
 			if(!I.use_tool(src, user, 2 SECONDS * building_mod, volume = I.tool_volume) || d_state != RWALL_BOLTS)
 				return
 			d_state = RWALL_CUT_COVER
-			to_chat(user, span_notice("The metal cover has been pried back into place."))
+			to_chat(user, span_notice("Металлическая крышка возвращена на место."))
 	update_icon()
 
 /turf/simulated/wall/r_wall/screwdriver_act(mob/user, obj/item/I)
@@ -161,18 +171,18 @@
 		return
 	var/state_check = d_state
 	if(d_state == RWALL_SUPPORT_LINES)
-		to_chat(user, span_notice("You begin unsecuring the support lines..."))
+		to_chat(user, span_notice("Вы начинаете освобождать опорные линии..."))
 	else
-		to_chat(user, span_notice("You begin securing the support lines..."))
+		to_chat(user, span_notice("Вы начинаете закреплять опорные линии..."))
 	CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 	if(!I.use_tool(src, user, 4 SECONDS * building_mod, volume = I.tool_volume) || state_check != d_state)
 		return
 	if(d_state == RWALL_SUPPORT_LINES)
 		d_state = RWALL_COVER
-		to_chat(user, span_notice("You unsecure the support lines."))
+		to_chat(user, span_notice("Вы освобождаете опорные линии."))
 	else
 		d_state = RWALL_SUPPORT_LINES
-		to_chat(user, span_notice("The support lines have been secured."))
+		to_chat(user, span_notice("Опорные линии закреплены."))
 	update_icon()
 
 /turf/simulated/wall/r_wall/wirecutter_act(mob/user, obj/item/I)
@@ -185,7 +195,7 @@
 	d_state = RWALL_SUPPORT_LINES
 	update_icon()
 	new /obj/item/stack/rods(src)
-	to_chat(user, span_notice("You cut the outer grille."))
+	to_chat(user, span_notice("Вы перерезаете внешнюю решётку."))
 
 /turf/simulated/wall/r_wall/wrench_act(mob/user, obj/item/I)
 	if(d_state != RWALL_BOLTS && d_state != RWALL_SUPPORT_RODS)
@@ -195,18 +205,18 @@
 		return
 	var/state_check = d_state
 	if(d_state == RWALL_BOLTS)
-		to_chat(user, span_notice("You start loosening the anchoring bolts which secure the support rods to their frame..."))
+		to_chat(user, span_notice("Вы начинаете ослаблять анкерные болты, крепящие опорные стержни к их каркасу..."))
 	else
-		to_chat(user, span_notice("You start tightening the bolts which secure the support rods to their frame..."))
+		to_chat(user, span_notice("Вы начинаете затягивать болты, крепящие опорные стержни к их каркасу..."))
 	CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 	if(!I.use_tool(src, user, 4 SECONDS * building_mod, volume = I.tool_volume) || state_check != d_state)
 		return
 	if(d_state == RWALL_BOLTS)
 		d_state = RWALL_SUPPORT_RODS
-		to_chat(user, span_notice("You remove the bolts anchoring the support rods."))
+		to_chat(user, span_notice("Вы вынимаете болты, крепящие опорные стержни."))
 	else
 		d_state = RWALL_BOLTS
-		to_chat(user, span_notice("You tighten the bolts anchoring the support rods."))
+		to_chat(user, span_notice("Вы затягиваете болты, крепящие опорные стержни."))
 	update_icon()
 
 /turf/simulated/wall/r_wall/try_decon(obj/item/I, mob/user, params)
@@ -216,14 +226,14 @@
 		return FALSE
 	CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 	if(d_state == RWALL_COVER)
-		to_chat(user, span_notice("You begin slicing through the metal cover..."))
+		to_chat(user, span_notice("Вы начинаете прорезать металлическую крышку..."))
 		if(!I.use_tool(src, user, 4 SECONDS * building_mod, volume = I.tool_volume) || d_state != RWALL_COVER)
 			return FALSE
 		d_state = RWALL_CUT_COVER
 		update_icon()
-		to_chat(user, span_notice("You press firmly on the cover, dislodging it."))
+		to_chat(user, span_notice("Вы с силой нажимаете на крышку, и она отходит."))
 		return TRUE
-	to_chat(user, span_notice("You begin slicing through the support rods..."))
+	to_chat(user, span_notice("Вы начинаете прорезать опорные стержни..."))
 	if(!I.use_tool(src, user, 7 SECONDS * building_mod, volume = I.tool_volume) || d_state != RWALL_SUPPORT_RODS)
 		return FALSE
 	d_state = RWALL_SHEATH
@@ -232,25 +242,25 @@
 
 /turf/simulated/wall/r_wall/try_destroy(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/pickaxe/drill/diamonddrill))
-		to_chat(user, span_notice("You begin to drill though the wall..."))
+		to_chat(user, span_notice("Вы начинаете бурить стену..."))
 
 		if(do_after(user, 80 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL, max_interact_count = 1)) // Diamond drill has 0.25 toolspeed, so 200
-			to_chat(user, span_notice("Your drill tears through the last of the reinforced plating."))
+			to_chat(user, span_notice("Ваша дрель пробивает последний слой укреплённой обшивки."))
 			dismantle_wall()
 		return TRUE
 
 	if(istype(I, /obj/item/pickaxe/drill/jackhammer))
-		to_chat(user, span_notice("You begin to disintegrate the wall..."))
+		to_chat(user, span_notice("Вы начинаете дезинтегрировать стену..."))
 		var/obj/item/pickaxe/drill/jackhammer/jh = I
 		if(do_after(user, 100 SECONDS * jh.wall_toolspeed, src, category = DA_CAT_TOOL, max_interact_count = 1)) // Jackhammer has 0.1 toolspeed, so 100
-			to_chat(user, span_notice("Your sonic jackhammer disintegrates the reinforced plating."))
+			to_chat(user, span_notice("Ваш звуковой отбойный молоток дезинтегрирует укреплённую обшивку."))
 			dismantle_wall()
 		return TRUE
 
 	if(istype(I, /obj/item/twohanded/required/pyro_claws))
-		to_chat(user, span_notice("You begin to melt the wall..."))
+		to_chat(user, span_notice("Вы начинаете плавить стену..."))
 		if(do_after(user, 15 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL, max_interact_count = 1)) // claws has 0.5 toolspeed, so 7.5 seconds
-			to_chat(user, span_notice("Your [I] melt the reinforced plating."))
+			to_chat(user, span_notice("Вы плавите укреплённую обшивку с помощью [I.declent_ru(GENITIVE)]."))
 			dismantle_wall()
 		return TRUE
 

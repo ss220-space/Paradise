@@ -9,7 +9,7 @@
 	var/overlays_file = 'icons/obj/doors/airlocks/station/overlays.dmi'
 	var/state = AIRLOCK_ASSEMBLY_NEEDS_WIRES
 	var/mineral
-	var/base_name = "airlock"
+	var/base_name = "шлюз"
 	var/obj/item/airlock_electronics/airlock_electronics
 	var/obj/item/access_control/access_electronics
 	var/airlock_type = /obj/machinery/door/airlock //the type path of the airlock once completed
@@ -21,6 +21,16 @@
 	var/noglass = FALSE //airlocks with no glass version, also cannot be modified with sheets
 	var/material_type = /obj/item/stack/sheet/metal
 	var/material_amt = 4
+
+/obj/structure/door_assembly/get_ru_names()
+	return alist(
+		NOMINATIVE = "сборка шлюза",
+		GENITIVE = "сборки шлюза",
+		DATIVE = "сборке шлюза",
+		ACCUSATIVE = "сборку шлюза",
+		INSTRUMENTAL = "сборкой шлюза",
+		PREPOSITIONAL = "сборке шлюза",
+	)
 
 /obj/structure/door_assembly/Initialize(mapload)
 	. = ..()
@@ -35,29 +45,29 @@
 	. = ..()
 	var/doorname = ""
 	if(created_name)
-		doorname = ", written on it is '[created_name]'"
+		doorname = ", на ней написано: '[created_name]'"
 	switch(state)
 		if(AIRLOCK_ASSEMBLY_NEEDS_WIRES)
 			if(anchored)
-				. += span_notice("The anchoring bolts are <b>wrenched</b> in place, but the maintenance panel lacks <i>wiring</i>.")
+				. += span_notice("Анкерные болты <b>затянуты</b> на месте, но в сервисной панели не хватает <i>проводки</i>.")
 			else
-				. += span_notice("The assembly is <b>welded together</b>, but the anchoring bolts are <i>unwrenched</i>.")
+				. += span_notice("Сборка <b>сварена</b>, но анкерные болты <i>не затянуты</i>.")
 		if(AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS)
-			. += span_notice("The maintenance panel is <b>wired</b>, but the circuit slot is <i>empty</i>.")
+			. += span_notice("Сервисная панель <b>подключена</b>, но слот для схемы <i>пуст</i>.")
 		if(AIRLOCK_ASSEMBLY_NEEDS_SCREWDRIVER)
-			. += span_notice("The circuit is <b>connected loosely</b> to its slot, but the maintenance panel is <i>unscrewed and open</i>.")
+			. += span_notice("Схема <b>слабо держится</b> в своём слоте, но сервисная панель <i>откручена и открыта</i>.")
 			if(access_electronics)
-				. += span_notice("The access control circuit is connected to its slot.")
+				. += span_notice("Схема контроля доступа подключена к своему слоту.")
 			else
-				. += span_notice("The access control slot is empty.")
+				. += span_notice("Слот контроля доступа пуст.")
 	if(!mineral && !glass && !noglass)
-		. += span_notice("There is a small <i>paper</i> placard on the assembly[doorname]. There are <i>empty</i> slots for glass windows and mineral covers.")
+		. += span_notice("Есть <i>пустые</i> слоты для стеклянных окон и минеральных покрытий.")
 	else if(!mineral && glass && !noglass)
-		. += span_notice("There is a small <i>paper</i> placard on the assembly[doorname]. There are <i>empty</i> slots for mineral covers.")
+		. += span_notice("Есть <i>пустые</i> слоты для минеральных покрытий.")
 	else if(mineral && !glass && !noglass)
-		. += span_notice("There is a small <i>paper</i> placard on the assembly[doorname]. There are <i>empty</i> slots for glass windows.")
+		. += span_notice("Есть <i>пустые</i> слоты для стеклянных окон.")
 	else
-		. += span_notice("There is a small <i>paper</i> placard on the assembly[doorname].")
+		. += span_notice("табличка[doorname].")
 
 /obj/structure/door_assembly/attack_hand(mob/living/carbon/human/user)
 	if(user.a_intent == INTENT_HARM && ishuman(user) && (user.dna.species.obj_damage + user.physiology.punch_obj_damage > 0))
@@ -83,22 +93,22 @@
 		add_fingerprint(user)
 		var/obj/item/stack/sheet/new_sheet = I
 		if(noglass)	// yes it blocks all the sheets, dont ask why
-			to_chat(user, span_warning("You cannot add [new_sheet] to [src]!"))
+			to_chat(user, span_warning("Вы не можете добавить [new_sheet.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]!"))
 			return ATTACK_CHAIN_PROCEED
 		if(glass || mineral)
-			to_chat(user, span_warning("The [name] has been already improved by other material!"))
+			to_chat(user, span_warning("Эта [name] уже улучшена другим материалом!"))
 			return ATTACK_CHAIN_PROCEED
 		if((!istype(new_sheet , /obj/item/stack/sheet/rglass) && !istype(new_sheet, /obj/item/stack/sheet/glass)) && \
 			!(new_sheet.sheettype && (istype(new_sheet, /obj/item/stack/sheet/mineral) || istype(new_sheet, /obj/item/stack/sheet/wood))))
-			to_chat(user, span_warning("This material is incompatible with [src]!"))
+			to_chat(user, span_warning("Этот материал несовместим с [declent_ru(INSTRUMENTAL)]!"))
 			return ATTACK_CHAIN_PROCEED
 		if(new_sheet.get_amount() < 2)
-			to_chat(user, span_warning("You need at least two sheets of [new_sheet.name]!"))
+			to_chat(user, span_warning("Вам нужно как минимум два листа [new_sheet.declent_ru(GENITIVE)]!"))
 			return ATTACK_CHAIN_PROCEED
 		new_sheet.play_tool_sound(src)
 		user.visible_message(
-			span_notice("[user] adds [new_sheet.name] to the airlock assembly."),
-			span_notice("You start to install [new_sheet.name] into the airlock assembly..."),
+			span_notice("[user.declent_ru(NOMINATIVE)] добавляет [new_sheet.declent_ru(ACCUSATIVE)] в сборку шлюза."),
+			span_notice("Вы начинаете устанавливать [new_sheet.declent_ru(ACCUSATIVE)] в сборку шлюза..."),
 		)
 		CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 		if(!do_after(user, 4 SECONDS * new_sheet.toolspeed * building_mod, src, category = DA_CAT_TOOL) || QDELETED(new_sheet) || glass || mineral)
@@ -106,17 +116,17 @@
 		var/cached_sheettype = new_sheet.sheettype
 		var/cached_name = new_sheet.name
 		if(!new_sheet.use(2))
-			to_chat(user, span_warning("At some point during construction you lost some material. Make sure you have two sheets before trying again."))
+			to_chat(user, span_warning("В какой-то момент строительства вы потеряли немного материала. Убедитесь, что у вас есть два листа, прежде чем пытаться снова."))
 			return ATTACK_CHAIN_PROCEED
 		if(cached_sheettype)	// not glass
-			to_chat(user, span_notice("You install [cached_sheettype] plating into the airlock assembly."))
+			to_chat(user, span_notice("Вы устанавливаете обшивку [cached_sheettype] в сборку шлюза."))
 			var/assembly_path = text2path("/obj/structure/door_assembly/door_assembly_[cached_sheettype]")
 			var/obj/structure/door_assembly/door_assembly = new assembly_path(loc)
 			transfer_fingerprints_to(door_assembly)
 			door_assembly.add_fingerprint(user)
 			transfer_assembly_vars(src, door_assembly, TRUE)
 			return ATTACK_CHAIN_BLOCKED_ALL
-		to_chat(user, span_notice("You install [cached_name] windows into the airlock assembly."))
+		to_chat(user, span_notice("Вы устанавливаете окна [cached_name] в сборку шлюза."))
 		glass = TRUE
 		if(new_sheet.type == /obj/item/stack/sheet/rglass)
 			heat_proof_finished = TRUE //reinforced glass makes the airlock heat-proof
@@ -130,23 +140,23 @@
 			add_fingerprint(user)
 			var/obj/item/stack/cable_coil/coil = I
 			if(!anchored)
-				to_chat(user, span_warning("You need to anchor the airlock assembly first!"))
+				to_chat(user, span_warning("Сначала нужно закрепить сборку шлюза!"))
 				return ATTACK_CHAIN_PROCEED
 			if(coil.get_amount() < 1)
-				to_chat(user, span_warning("You need one length of cable to wire the airlock assembly!"))
+				to_chat(user, span_warning("Нужен один кусок кабеля, чтобы подключить сборку шлюза!"))
 				return ATTACK_CHAIN_PROCEED
 			coil.play_tool_sound(src)
 			user.visible_message(
-				span_notice("[user] wires the airlock assembly."),
-				span_notice("You start to wire the airlock assembly..."),
+				span_notice("[user.declent_ru(NOMINATIVE)] подключа[PLUR_ET_YUT(user)] сборку шлюза."),
+				span_notice("Вы начинаете подключать сборку шлюза..."),
 			)
 			CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 			if(!do_after(user, 4 SECONDS * coil.toolspeed * building_mod, src, category = DA_CAT_TOOL) || state != AIRLOCK_ASSEMBLY_NEEDS_WIRES || QDELETED(coil))
 				return ATTACK_CHAIN_PROCEED
 			if(!coil.use(1))
-				to_chat(user, span_warning("At some point during construction you lost some cable. Make sure you have one lengths before trying again."))
+				to_chat(user, span_warning("В какой-то момент строительства вы потеряли немного кабеля. Убедитесь, что у вас есть один кусок, прежде чем пытаться снова."))
 				return ATTACK_CHAIN_PROCEED
-			to_chat(user, span_notice("You wire the airlock assembly."))
+			to_chat(user, span_notice("Вы подключаете сборку шлюза."))
 			state = AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS
 			update_appearance(UPDATE_NAME|UPDATE_OVERLAYS)
 			return ATTACK_CHAIN_PROCEED_SUCCESS
@@ -157,19 +167,19 @@
 			add_fingerprint(user)
 			var/obj/item/airlock_electronics/new_circuit = I
 			if(new_circuit.icon_state == "door_electronics_smoked")	// no time to change this now, FFS
-				to_chat(user, span_warning("The [I.name] is broken."))
+				to_chat(user, span_warning("[I.declent_ru(NOMINATIVE)] не работает."))
 				return ATTACK_CHAIN_PROCEED
 			if(new_circuit.access_electronics)
 				if(access_electronics)
-					to_chat(user, span_warning("The airlock assembly already has [access_electronics] installed."))
+					to_chat(user, span_warning("В сборке шлюза уже есть [access_electronics.declent_ru(NOMINATIVE)]."))
 					return ATTACK_CHAIN_PROCEED
 				if(new_circuit.access_electronics.obj_flags & EMAGGED)
-					to_chat(user, span_warning("The [new_circuit.name] has broken [new_circuit.access_electronics.name] installed."))
+					to_chat(user, span_warning("В [new_circuit.declent_ru(PREPOSITIONAL)] установлена неисправная [new_circuit.access_electronics.declent_ru(NOMINATIVE)]."))
 					return ATTACK_CHAIN_PROCEED
 			new_circuit.play_tool_sound(src)
 			user.visible_message(
-				span_notice("[user] starts to install the airlock electronics into the airlock assembly."),
-				span_notice("You start to install airlock electronics into the airlock assembly..."),
+				span_notice("[user.declent_ru(NOMINATIVE)] начинает устанавливать электронику шлюза в сборку шлюза."),
+				span_notice("Вы начинаете устанавливать электронику шлюза в сборку шлюза..."),
 			)
 			CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 			if(!do_after(user, 4 SECONDS * new_circuit.toolspeed * building_mod, src, category = DA_CAT_TOOL) || state != AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS || I.icon_state == "door_electronics_smoked" || (new_circuit.access_electronics && (access_electronics || new_circuit.access_electronics.obj_flags & EMAGGED)))
@@ -179,9 +189,9 @@
 			state = AIRLOCK_ASSEMBLY_NEEDS_SCREWDRIVER
 			QDEL_NULL(access_electronics)
 			airlock_electronics = new_circuit
-			var/feedback = "You install the airlock electronics"
+			var/feedback = "Вы устанавливаете электронику шлюза"
 			if(new_circuit.access_electronics)
-				feedback += " with access control circuit attached to it"
+				feedback += " с прикреплённой к ней схемой контроля доступа"
 				new_circuit.access_electronics.forceMove(src)
 				access_electronics = new_circuit.access_electronics
 				new_circuit.access_electronics = null
@@ -195,22 +205,22 @@
 			add_fingerprint(user)
 			var/obj/item/access_control/control = I
 			if(access_electronics)
-				to_chat(user, span_warning("The airlock assembly already has [access_electronics] installed."))
+				to_chat(user, span_warning("В сборке шлюза уже есть [access_electronics.declent_ru(NOMINATIVE)]."))
 				return ATTACK_CHAIN_PROCEED
 			if(control.obj_flags & EMAGGED)
-				to_chat(user, span_warning("The [control.name] is broken."))
+				to_chat(user, span_warning("[DECLENT_RU_CAP(control, NOMINATIVE)] не работает."))
 				return ATTACK_CHAIN_PROCEED
 			control.play_tool_sound(src)
 			user.visible_message(
-				span_notice("[user] installs the access control electronics into the airlock assembly."),
-				span_notice("You start to install the access control electronics into the airlock assembly..."),
+				span_notice("[user.declent_ru(NOMINATIVE)] устанавлива[PLUR_ET_YUT(user)] электронику контроля доступа в сборку шлюза."),
+				span_notice("Вы начинаете устанавливать электронику контроля доступа в сборку шлюза..."),
 			)
 			CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 			if(!do_after(user, 4 SECONDS * control.toolspeed * building_mod, src, category = DA_CAT_TOOL) || state != AIRLOCK_ASSEMBLY_NEEDS_SCREWDRIVER || access_electronics || control.obj_flags & EMAGGED)
 				return ATTACK_CHAIN_PROCEED
 			if(!user.drop_transfer_item_to_loc(control, src))
 				return ATTACK_CHAIN_PROCEED
-			to_chat(user, span_notice("You install the access control electronics."))
+			to_chat(user, span_notice("Вы устанавливаете электронику контроля доступа."))
 			access_electronics = control
 			return ATTACK_CHAIN_BLOCKED_ALL
 
@@ -222,11 +232,11 @@
 	. = TRUE
 	if(!I.tool_use_check(user, 0))
 		return
-	user.visible_message("[user] is removing the electronics from the airlock assembly...", "You start to remove electronics from the airlock assembly...")
+	user.visible_message("[user.declent_ru(NOMINATIVE)] извлека[PLUR_ET_YUT(user)] электронику из сборки шлюза...", "Вы начинаете извлекать электронику из сборки шлюза...")
 	CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 	if(!I.use_tool(src, user, 4 SECONDS * building_mod, volume = I.tool_volume) || state != AIRLOCK_ASSEMBLY_NEEDS_SCREWDRIVER)
 		return
-	to_chat(user, span_notice("You remove the airlock electronics."))
+	to_chat(user, span_notice("Вы извлекаете электронику шлюза."))
 	state = AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS
 	name = "wired airlock assembly"
 
@@ -248,13 +258,13 @@
 	. = TRUE
 	if(!I.tool_use_check(user, 0))
 		return
-	user.visible_message("[user] is finishing the airlock...", \
-							span_notice("You start finishing the airlock..."))
+	user.visible_message("[user.declent_ru(NOMINATIVE)] заверша[PLUR_ET_YUT(user)] сборку шлюза...", \
+							span_notice("Вы начинаете завершать сборку шлюза..."))
 	. = TRUE
 	CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 	if(!I.use_tool(src, user, 4 SECONDS * building_mod, volume = I.tool_volume) || state != AIRLOCK_ASSEMBLY_NEEDS_SCREWDRIVER)
 		return
-	to_chat(user, span_notice("You finish the airlock."))
+	to_chat(user, span_notice("Вы завершаете сборку шлюза."))
 	var/obj/machinery/door/airlock/door
 	if(glass)
 		door = new glass_type(loc)
@@ -302,11 +312,11 @@
 	. = TRUE
 	if(!I.tool_use_check(user, 0))
 		return
-	user.visible_message("[user] is cutting the wires from the airlock assembly...", "You start to cut the wires from airlock assembly...")
+	user.visible_message("[user.declent_ru(NOMINATIVE)] перереза[PLUR_ET_YUT(user)] провода сборки шлюза...", "Вы начинаете перерезать провода сборки шлюза...")
 	CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 	if(!I.use_tool(src, user, 4 SECONDS * building_mod, volume = I.tool_volume) || state != AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS)
 		return
-	to_chat(user, span_notice("You cut the wires from the airlock assembly."))
+	to_chat(user, span_notice("Вы перерезаете провода сборки шлюза."))
 	new/obj/item/stack/cable_coil(get_turf(user), 1)
 	state = AIRLOCK_ASSEMBLY_NEEDS_WIRES
 	update_appearance(UPDATE_NAME|UPDATE_OVERLAYS)
@@ -318,13 +328,13 @@
 	if(!I.tool_use_check(user, 0))
 		return
 	if(anchored)
-		user.visible_message("[user] is unsecuring the airlock assembly from the floor...", "You start to unsecure the airlock assembly from the floor...")
+		user.visible_message("[user.declent_ru(NOMINATIVE)] открепля[PLUR_ET_YUT(user)] сборку шлюза от пола...", "Вы начинаете откреплять сборку шлюза от пола...")
 	else
-		user.visible_message("[user] is securing the airlock assembly to the floor...", "You start to secure the airlock assembly to the floor...")
+		user.visible_message("[user.declent_ru(NOMINATIVE)] закрепля[PLUR_ET_YUT(user)] сборку шлюза на полу...", "Вы начинаете закреплять сборку шлюза на полу...")
 	CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 	if(!I.use_tool(src, user, 4 SECONDS * building_mod, volume = I.tool_volume) || state != AIRLOCK_ASSEMBLY_NEEDS_WIRES)
 		return
-	to_chat(user, span_notice("You [anchored ? "un" : ""]secure the airlock assembly."))
+	to_chat(user, span_notice("Вы [anchored ? "от" : "за"]крепляете сборку шлюза."))
 	set_anchored(!anchored)
 
 /obj/structure/door_assembly/welder_act(mob/user, obj/item/I)
@@ -335,22 +345,22 @@
 	if(mineral)
 		// damn wood
 		var/mineral_path = (mineral == "wood") ? /obj/item/stack/sheet/wood : text2path("/obj/item/stack/sheet/mineral/[mineral]")
-		visible_message(span_notice("[user] welds the [mineral] plating off [src]."),\
-			span_notice("You start to weld the [mineral] plating off [src]..."),\
-			span_warning("You hear welding."))
+		visible_message(span_notice("[user.declent_ru(NOMINATIVE)] отварива[PLUR_ET_YUT(user)] обшивку [mineral] от [declent_ru(GENITIVE)]."),\
+			span_notice("Вы начинаете отваривать обшивку [mineral] от [declent_ru(GENITIVE)]..."),\
+			span_warning("Вы слышите сварку."))
 		if(!I.use_tool(src, user, 4 SECONDS * building_mod, volume = I.tool_volume))
 			return
-		to_chat(user, span_notice("You weld the [mineral] plating off."))
+		to_chat(user, span_notice("Вы отвариваете обшивку [mineral]."))
 		new mineral_path(loc, 2)
 		var/obj/structure/door_assembly/PA = new previous_assembly(loc)
 		transfer_assembly_vars(src, PA)
 	else if(glass)
-		visible_message(span_notice("[user] welds the glass panel out of [src]."),\
-			span_notice("You start to weld the glass panel out of the [src]..."),\
-			span_warning("You hear welding."))
+		visible_message(span_notice("[user.declent_ru(NOMINATIVE)] выварива[PLUR_ET_YUT(user)] стеклянную панель из [declent_ru(GENITIVE)]."),\
+			span_notice("Вы начинаете вываривать стеклянную панель из [declent_ru(GENITIVE)]..."),\
+			span_warning("Вы слышите сварку."))
 		if(!I.use_tool(src, user, 4 SECONDS * building_mod, volume = I.tool_volume))
 			return
-		to_chat(user, span_notice("You weld the glass panel out."))
+		to_chat(user, span_notice("Вы вывариваете стеклянную панель."))
 		if(heat_proof_finished)
 			new /obj/item/stack/sheet/rglass(loc)
 			heat_proof_finished = FALSE
@@ -359,12 +369,12 @@
 		glass = FALSE
 		update_appearance(UPDATE_NAME|UPDATE_OVERLAYS)
 	else if(!anchored)
-		visible_message(span_warning("[user] disassembles [src]."), \
-			span_notice("You start to disassemble [src]..."),\
-			span_warning("You hear welding."))
+		visible_message(span_warning("[user.declent_ru(NOMINATIVE)] разбира[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]."), \
+			span_notice("Вы начинаете разбирать [declent_ru(ACCUSATIVE)]..."),\
+			span_warning("Вы слышите сварку."))
 		if(!I.use_tool(src, user, 4 SECONDS * building_mod, volume = I.tool_volume))
 			return
-		to_chat(user, span_notice("You disassemble the airlock assembly."))
+		to_chat(user, span_notice("Вы разбираете сборку шлюза."))
 		deconstruct(TRUE)
 
 /obj/structure/door_assembly/update_overlays()

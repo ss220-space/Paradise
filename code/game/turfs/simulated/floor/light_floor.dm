@@ -19,6 +19,16 @@
 	var/state = LIGHTFLOOR_ON
 	var/can_modify_colour = TRUE
 
+/turf/simulated/floor/light/get_ru_names()
+	return alist(
+		NOMINATIVE = "световой пол",
+		GENITIVE = "светового пола",
+		DATIVE = "световому полу",
+		ACCUSATIVE = "световой пол",
+		INSTRUMENTAL = "световым полом",
+		PREPOSITIONAL = "световом поле",
+	)
+
 /turf/simulated/floor/light/Initialize(mapload)
 	. = ..()
 	update_icon()
@@ -84,14 +94,14 @@
 
 	if(istype(I, /obj/item/light/bulb)) //only for light tiles
 		if(state)
-			to_chat(user, span_notice("The light bulb seems fine, no need to replace it."))
+			to_chat(user, span_notice("Лампочка выглядит исправной, заменять её не нужно."))
 			return .
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return .
 		qdel(I)
 		state = LIGHTFLOOR_ON
 		update_icon()
-		to_chat(user, span_notice("You replace the light bulb."))
+		to_chat(user, span_notice("Вы заменяете лампочку."))
 		return .|ATTACK_CHAIN_BLOCKED_ALL
 
 /turf/simulated/floor/light/multitool_act(mob/user, obj/item/I)
@@ -105,10 +115,10 @@
 			state++
 		else
 			state = LIGHTFLOOR_ON
-		to_chat(user, span_notice("You change [src]'s light bulb color."))
+		to_chat(user, span_notice("Вы меняете цвет лампочки [declent_ru(GENITIVE)]."))
 		update_icon()
 	else
-		to_chat(user, span_warning("[src]'s light bulb appears to have burned out."))
+		to_chat(user, span_warning("Лампочка [declent_ru(GENITIVE)], похоже, перегорела."))
 
 /turf/simulated/floor/light/proc/toggle_light(light)
 	// 0 = OFF
@@ -119,7 +129,7 @@
 /turf/simulated/floor/light/extinguish_light(force = FALSE)
 	if(on)
 		toggle_light(FALSE)
-		visible_message(span_danger("[src] flickers and falls dark."))
+		visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] мерцает и гаснет."))
 
 //Cycles through all of the colours
 /turf/simulated/floor/light/colour_cycle
@@ -130,13 +140,33 @@
 // (also has a longer delay than colour_cycle between cycling colours)
 /turf/simulated/floor/light/colour_cycle/dancefloor_a
 	name = "dancefloor"
-	desc = "Funky floor."
+	desc = "Зажигательный пол."
 	state = LIGHTFLOOR_CYCLEA
+
+/turf/simulated/floor/light/colour_cycle/dancefloor_a/get_ru_names()
+	return alist(
+		NOMINATIVE = "танцпол",
+		GENITIVE = "танцпола",
+		DATIVE = "танцполу",
+		ACCUSATIVE = "танцпол",
+		INSTRUMENTAL = "танцполом",
+		PREPOSITIONAL = "танцполе",
+	)
 
 /turf/simulated/floor/light/colour_cycle/dancefloor_b
 	name = "dancefloor"
-	desc = "Funky floor."
+	desc = "Зажигательный пол."
 	state = LIGHTFLOOR_CYCLEB
+
+/turf/simulated/floor/light/colour_cycle/dancefloor_b/get_ru_names()
+	return alist(
+		NOMINATIVE = "танцпол",
+		GENITIVE = "танцпола",
+		DATIVE = "танцполу",
+		ACCUSATIVE = "танцпол",
+		INSTRUMENTAL = "танцполом",
+		PREPOSITIONAL = "танцполе",
+	)
 
 /turf/simulated/floor/light/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT

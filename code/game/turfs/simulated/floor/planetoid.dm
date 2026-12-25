@@ -17,6 +17,16 @@
 	baseturf = /turf/simulated/floor/planetoid
 	intact = FALSE
 
+/turf/simulated/floor/planetoid/get_ru_names()
+	return alist(
+		NOMINATIVE = "грунт",
+		GENITIVE = "грунта",
+		DATIVE = "грунту",
+		ACCUSATIVE = "грунт",
+		INSTRUMENTAL = "грунтом",
+		PREPOSITIONAL = "грунте",
+	)
+
 /turf/simulated/floor/planetoid/Initialize(mapload)
 	. = ..()
 	RegisterSignal(src, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, PROC_REF(on_underfloor_atom_inited))
@@ -220,6 +230,16 @@ MAPPING_DIRECTIONAL_HELPERS(/turf/simulated/floor/planetoid/desert/beachcorner2,
 	name = "dirt"
 	icon_state = "dirt"
 	baseturf = /turf/simulated/floor/planetoid/dirt
+
+/turf/simulated/floor/planetoid/dirt/get_ru_names()
+	return alist(
+		NOMINATIVE = "грязь",
+		GENITIVE = "грязи",
+		DATIVE = "грязи",
+		ACCUSATIVE = "грязь",
+		INSTRUMENTAL = "грязью",
+		PREPOSITIONAL = "грязи",
+	)
 
 // MARK: GRASS
 /turf/simulated/floor/planetoid/grass

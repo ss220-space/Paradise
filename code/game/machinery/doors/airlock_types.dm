@@ -26,20 +26,60 @@
 	assemblytype = /obj/structure/door_assembly/door_assembly_mai
 	normal_integrity = 250
 
+/obj/machinery/door/airlock/maintenance/get_ru_names()
+	return alist(
+		NOMINATIVE = "технический шлюз",
+		GENITIVE = "технического шлюза",
+		DATIVE = "техническому шлюзу",
+		ACCUSATIVE = "технический шлюз",
+		INSTRUMENTAL = "техническим шлюзом",
+		PREPOSITIONAL = "техническом шлюзе",
+	)
+
 /obj/machinery/door/airlock/maintenance/external
 	name = "external airlock access"
 	icon = 'icons/obj/doors/airlocks/station/maintenanceexternal.dmi'
 	assemblytype = /obj/structure/door_assembly/door_assembly_extmai
+
+/obj/machinery/door/airlock/maintenance/external/get_ru_names()
+	return alist(
+		NOMINATIVE = "внешний шлюз",
+		GENITIVE = "внешнего шлюза",
+		DATIVE = "внешнему шлюзу",
+		ACCUSATIVE = "внешний шлюз",
+		INSTRUMENTAL = "внешним шлюзом",
+		PREPOSITIONAL = "внешнем шлюзе",
+	)
 
 /obj/machinery/door/airlock/mining
 	name = "mining airlock"
 	icon = 'icons/obj/doors/airlocks/station/mining.dmi'
 	assemblytype = /obj/structure/door_assembly/door_assembly_min
 
+/obj/machinery/door/airlock/mining/get_ru_names()
+	return alist(
+		NOMINATIVE = "шахтёрский шлюз",
+		GENITIVE = "шахтёрского шлюза",
+		DATIVE = "шахтёрскому шлюзу",
+		ACCUSATIVE = "шахтёрский шлюз",
+		INSTRUMENTAL = "шахтёрским шлюзом",
+		PREPOSITIONAL = "шахтёрском шлюзе",
+	)
+
 /obj/machinery/door/airlock/atmos
 	name = "atmospherics airlock"
 	icon = 'icons/obj/doors/airlocks/station/atmos.dmi'
 	assemblytype = /obj/structure/door_assembly/door_assembly_atmo
+
+/obj/machinery/door/airlock/atmos/get_ru_names()
+	return alist(
+		NOMINATIVE = "атмосферный шлюз",
+		GENITIVE = "атмосферного шлюза",
+		DATIVE = "атмосферному шлюзу",
+		ACCUSATIVE = "атмосферный шлюз",
+		INSTRUMENTAL = "атмосферным шлюзом",
+		PREPOSITIONAL = "атмосферном шлюзе",
+	)
 
 /obj/machinery/door/airlock/research
 	icon = 'icons/obj/doors/airlocks/station/research.dmi'
@@ -49,6 +89,16 @@
 	name = "freezer airlock"
 	icon = 'icons/obj/doors/airlocks/station/freezer.dmi'
 	assemblytype = /obj/structure/door_assembly/door_assembly_fre
+
+/obj/machinery/door/airlock/freezer/get_ru_names()
+	return alist(
+		NOMINATIVE = "морозильный шлюз",
+		GENITIVE = "морозильного шлюза",
+		DATIVE = "морозильному шлюзу",
+		ACCUSATIVE = "морозильный шлюз",
+		INSTRUMENTAL = "морозильным шлюзом",
+		PREPOSITIONAL = "морозильном шлюзе",
+	)
 
 /obj/machinery/door/airlock/science
 	icon = 'icons/obj/doors/airlocks/station/science.dmi'
@@ -117,6 +167,16 @@
 	assemblytype = /obj/structure/door_assembly/door_assembly_gold
 	paintable = FALSE
 
+/obj/machinery/door/airlock/gold/get_ru_names()
+	return alist(
+		NOMINATIVE = "золотой шлюз",
+		GENITIVE = "золотого шлюза",
+		DATIVE = "золотому шлюзу",
+		ACCUSATIVE = "золотой шлюз",
+		INSTRUMENTAL = "золотым шлюзом",
+		PREPOSITIONAL = "золотом шлюзе",
+	)
+
 /obj/machinery/door/airlock/gold/glass
 	opacity = FALSE
 	glass = TRUE
@@ -126,6 +186,16 @@
 	icon = 'icons/obj/doors/airlocks/station/silver.dmi'
 	assemblytype = /obj/structure/door_assembly/door_assembly_silver
 	paintable = FALSE
+
+/obj/machinery/door/airlock/silver/get_ru_names()
+	return alist(
+		NOMINATIVE = "серебряный шлюз",
+		GENITIVE = "серебряного шлюза",
+		DATIVE = "серебряному шлюзу",
+		ACCUSATIVE = "серебряный шлюз",
+		INSTRUMENTAL = "серебряным шлюзом",
+		PREPOSITIONAL = "серебряном шлюзе",
+	)
 
 /obj/machinery/door/airlock/silver/glass
 	opacity = FALSE
@@ -138,6 +208,16 @@
 	normal_integrity = 1000
 	explosion_block = 2
 	paintable = FALSE
+
+/obj/machinery/door/airlock/diamond/get_ru_names()
+	return alist(
+		NOMINATIVE = "алмазный шлюз",
+		GENITIVE = "алмазного шлюза",
+		DATIVE = "алмазному шлюзу",
+		ACCUSATIVE = "алмазный шлюз",
+		INSTRUMENTAL = "алмазным шлюзом",
+		PREPOSITIONAL = "алмазном шлюзе",
+	)
 
 /obj/machinery/door/airlock/diamond/glass
 	normal_integrity = 950
@@ -153,6 +233,16 @@
 	COOLDOWN_DECLARE(radiation_cooldown)
 	/// Is this airlock actually radioactive?
 	var/actually_radioactive = TRUE
+
+/obj/machinery/door/airlock/uranium/get_ru_names()
+	return alist(
+		NOMINATIVE = "урановый шлюз",
+		GENITIVE = "уранового шлюза",
+		DATIVE = "урановому шлюзу",
+		ACCUSATIVE = "урановый шлюз",
+		INSTRUMENTAL = "урановым шлюзом",
+		PREPOSITIONAL = "урановом шлюзе",
+	)
 
 /obj/machinery/door/airlock/uranium/process()
 	if(actually_radioactive && COOLDOWN_FINISHED(src, radiation_cooldown))
@@ -175,10 +265,20 @@
 
 /obj/machinery/door/airlock/plasma
 	name = "plasma airlock"
-	desc = "No way this can end badly."
+	desc = "Это ничем хорошим не кончится."
 	icon = 'icons/obj/doors/airlocks/station/plasma.dmi'
 	assemblytype = /obj/structure/door_assembly/door_assembly_plasma
 	paintable = FALSE
+
+/obj/machinery/door/airlock/plasma/get_ru_names()
+	return alist(
+		NOMINATIVE = "плазменный шлюз",
+		GENITIVE = "плазменного шлюза",
+		DATIVE = "плазменному шлюзу",
+		ACCUSATIVE = "плазменный шлюз",
+		INSTRUMENTAL = "плазменным шлюзом",
+		PREPOSITIONAL = "плазменном шлюзе",
+	)
 
 /obj/machinery/door/airlock/plasma/temperature_expose(exposed_temperature, exposed_volume)
 	..()
@@ -216,12 +316,22 @@
 
 /obj/machinery/door/airlock/bananium
 	name = "bananium airlock"
-	desc = "Honkhonkhonk"
+	desc = "Хонкхонкхонк"
 	icon = 'icons/obj/doors/airlocks/station/bananium.dmi'
 	assemblytype = /obj/structure/door_assembly/door_assembly_bananium
 	doorOpen = 'sound/items/bikehorn.ogg'
 	doorClose = 'sound/items/bikehorn.ogg'
 	paintable = FALSE
+
+/obj/machinery/door/airlock/bananium/get_ru_names()
+	return alist(
+		NOMINATIVE = "бананиумовый шлюз",
+		GENITIVE = "бананиумового шлюза",
+		DATIVE = "бананиумовому шлюзу",
+		ACCUSATIVE = "бананиумовый шлюз",
+		INSTRUMENTAL = "бананиумовым шлюзом",
+		PREPOSITIONAL = "бананиумовом шлюзе",
+	)
 
 /obj/machinery/door/airlock/bananium/glass
 	opacity = FALSE
@@ -229,6 +339,7 @@
 
 /obj/machinery/door/airlock/tranquillite
 	name = "tranquillite airlock"
+	desc = "..."
 	icon = 'icons/obj/doors/airlocks/station/freezer.dmi'
 /*	doorOpen = null // it's silent!
 	doorClose = null
@@ -237,11 +348,31 @@
 	boltDown = null*/
 	paintable = FALSE
 
+/obj/machinery/door/airlock/tranquillite/get_ru_names()
+	return alist(
+		NOMINATIVE = "транквиллитовый шлюз",
+		GENITIVE = "транквиллитового шлюза",
+		DATIVE = "транквиллитовому шлюзу",
+		ACCUSATIVE = "транквиллитовый шлюз",
+		INSTRUMENTAL = "транквиллитовым шлюзом",
+		PREPOSITIONAL = "транквиллитовом шлюзе",
+	)
+
 /obj/machinery/door/airlock/sandstone
 	name = "sandstone airlock"
 	icon = 'icons/obj/doors/airlocks/station/sandstone.dmi'
 	assemblytype = /obj/structure/door_assembly/door_assembly_sandstone
 	paintable = FALSE
+
+/obj/machinery/door/airlock/sandstone/get_ru_names()
+	return alist(
+		NOMINATIVE = "песчаниковый шлюз",
+		GENITIVE = "песчаникового шлюза",
+		DATIVE = "песчаниковому шлюзу",
+		ACCUSATIVE = "песчаниковый шлюз",
+		INSTRUMENTAL = "песчаниковым шлюзом",
+		PREPOSITIONAL = "песчаниковом шлюзе",
+	)
 
 /obj/machinery/door/airlock/sandstone/glass
 	opacity = FALSE
@@ -252,6 +383,16 @@
 	icon = 'icons/obj/doors/airlocks/station/wood.dmi'
 	assemblytype = /obj/structure/door_assembly/door_assembly_wood
 	paintable = FALSE
+
+/obj/machinery/door/airlock/wood/get_ru_names()
+	return alist(
+		NOMINATIVE = "деревянный шлюз",
+		GENITIVE = "деревянного шлюза",
+		DATIVE = "деревянному шлюзу",
+		ACCUSATIVE = "деревянный шлюз",
+		INSTRUMENTAL = "деревянным шлюзом",
+		PREPOSITIONAL = "деревянном шлюзе",
+	)
 
 /obj/machinery/door/airlock/wood/glass
 	opacity = FALSE
@@ -264,6 +405,16 @@
 	overlays_file = 'icons/obj/doors/airlocks/shuttle/overlays.dmi'
 	normal_integrity = 400
 	paintable = FALSE
+
+/obj/machinery/door/airlock/titanium/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлюз шаттла",
+		GENITIVE = "шлюза шаттла",
+		DATIVE = "шлюзу шаттла",
+		ACCUSATIVE = "шлюз шаттла",
+		INSTRUMENTAL = "шлюзом шаттла",
+		PREPOSITIONAL = "шлюзе шаттла",
+	)
 
 /obj/machinery/door/airlock/titanium/glass
 	normal_integrity = 350
@@ -297,6 +448,16 @@
 	assemblytype = /obj/structure/door_assembly/door_assembly_ext
 	doorOpen = 'sound/machines/airlock_ext_open.ogg'
 	doorClose = 'sound/machines/airlock_ext_close.ogg'
+
+/obj/machinery/door/airlock/external/get_ru_names()
+	return alist(
+		NOMINATIVE = "внешний шлюз",
+		GENITIVE = "внешнего шлюза",
+		DATIVE = "внешнему шлюзу",
+		ACCUSATIVE = "внешний шлюз",
+		INSTRUMENTAL = "внешним шлюзом",
+		PREPOSITIONAL = "внешнем шлюзе",
+	)
 
 /obj/machinery/door/airlock/external/glass
 	opacity = FALSE
@@ -333,6 +494,17 @@
 	security_level = 6
 	paintable = FALSE
 
+/obj/machinery/door/airlock/vault/get_ru_names()
+	return alist(
+		NOMINATIVE = "дверь хранилища",
+		GENITIVE = "двери хранилища",
+		DATIVE = "двери хранилища",
+		ACCUSATIVE = "дверь хранилища",
+		INSTRUMENTAL = "дверью хранилища",
+		PREPOSITIONAL = "двери хранилища",
+	)
+
+
 /obj/machinery/door/airlock/vault/rcd_deconstruct_act(mob/user, obj/item/rcd/our_rcd)
 	if(!our_rcd.canRwall)
 		balloon_alert(user, "нельзя деконструировать!")
@@ -352,9 +524,29 @@
 	assemblytype = /obj/structure/door_assembly/door_assembly_hatch
 	paintable = FALSE
 
+/obj/machinery/door/airlock/hatch/get_ru_names()
+	return alist(
+		NOMINATIVE = "герметичный люк",
+		GENITIVE = "герметичного люка",
+		DATIVE = "герметичному люку",
+		ACCUSATIVE = "герметичный люк",
+		INSTRUMENTAL = "герметичным люком",
+		PREPOSITIONAL = "герметичном люке",
+	)
+
 /obj/machinery/door/airlock/hatch/syndicate
 	name = "syndicate hatch"
 	req_access = list(ACCESS_SYNDICATE)
+
+/obj/machinery/door/airlock/hatch/syndicate/get_ru_names()
+	return alist(
+		NOMINATIVE = "люк Синдиката",
+		GENITIVE = "люка Синдиката",
+		DATIVE = "люку Синдиката",
+		ACCUSATIVE = "люк Синдиката",
+		INSTRUMENTAL = "люком Синдиката",
+		PREPOSITIONAL = "люке Синдиката",
+	)
 
 /obj/machinery/door/airlock/hatch/syndicate/command
 	name = "Command Center"
@@ -363,6 +555,16 @@
 	normal_integrity = 1000
 	security_level = 6
 	obj_flags = parent_type::obj_flags|NO_EMAG
+
+/obj/machinery/door/airlock/hatch/syndicate/command/get_ru_names()
+	return alist(
+		NOMINATIVE = "Центр управления",
+		GENITIVE = "Центра управления",
+		DATIVE = "Центру управления",
+		ACCUSATIVE = "Центр управления",
+		INSTRUMENTAL = "Центром управления",
+		PREPOSITIONAL = "Центре управления",
+	)
 
 /obj/machinery/door/airlock/hatch/syndicate/vault
 	name = "syndicate vault hatch"
@@ -374,6 +576,16 @@
 	hackProof = TRUE
 	aiControlDisabled = AICONTROLDISABLED_ON
 
+/obj/machinery/door/airlock/hatch/syndicate/vault/get_ru_names()
+	return alist(
+		NOMINATIVE = "люк хранилища Синдиката",
+		GENITIVE = "люка хранилища Синдиката",
+		DATIVE = "люку хранилища Синдиката",
+		ACCUSATIVE = "люк хранилища Синдиката",
+		INSTRUMENTAL = "люком хранилища Синдиката",
+		PREPOSITIONAL = "люке хранилища Синдиката",
+	)
+
 /obj/machinery/door/airlock/hatch/gamma
 	name = "gamma level hatch"
 	id_tag = "gamma_home"
@@ -381,6 +593,16 @@
 	aiControlDisabled = AICONTROLDISABLED_ON
 	resistance_flags = FIRE_PROOF | ACID_PROOF
 	is_special = TRUE
+
+/obj/machinery/door/airlock/hatch/gamma/get_ru_names()
+	return alist(
+		NOMINATIVE = "люк уровня \"гамма\"",
+		GENITIVE = "люка уровня \"гамма\"",
+		DATIVE = "люку уровня \"гамма\"",
+		ACCUSATIVE = "люк уровня \"гамма\"",
+		INSTRUMENTAL = "люком уровня гамма\"",
+		PREPOSITIONAL = "люке уровня \"гамма\"",
+	)
 
 /obj/machinery/door/airlock/hatch/gamma/attackby(obj/item/I, mob/user, params)
 	if(!issilicon(user) && isElectrified() && shock(user, 75))
@@ -392,12 +614,12 @@
 
 	if(istype(I, /obj/item/grenade/plastic/c4))
 		add_fingerprint(user)
-		to_chat(user, span_warning("The hatch is coated with a product that prevents the shaped charge from sticking!"))
+		to_chat(user, span_warning("Люк покрыт составом, который препятствует прилипанию кумулятивного заряда!"))
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	if(istype(I, /obj/item/mecha_parts/mecha_equipment/rcd) || istype(I, /obj/item/rcd))
 		add_fingerprint(user)
-		to_chat(user, span_warning("The hatch is made of an advanced compound that cannot be deconstructed using an RCD."))
+		to_chat(user, span_warning("Люк изготовлен из современного композитного материала, который невозможно разобрать с помощью RCD."))
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	return ..()
@@ -411,9 +633,9 @@
 	if(!I.use_tool(src, user, 0, amount = 0, volume = I.tool_volume))
 		return
 	welded = !welded
-	visible_message(span_notice("[user] [welded ? null : "un"]welds [src]!"),\
-					span_notice("You [welded ? null : "un"]weld [src]!"),\
-					span_italics("You hear welding."))
+	visible_message(span_notice("[user.declent_ru(NOMINATIVE)] [welded ? "приварива[PLUR_ET_YUT(src)]" : "отваривае[PLUR_ET_YUT(src)]"] [declent_ru(ACCUSATIVE)]!"),\
+					span_notice("Вы [welded ? "привариваете" : "отвариваете"] [declent_ru(ACCUSATIVE)]!"),\
+					span_italics("Вы слышите сварку."))
 	update_icon()
 
 /obj/machinery/door/airlock/maintenance_hatch
@@ -423,6 +645,16 @@
 	note_overlay_file = 'icons/obj/doors/airlocks/hatch/overlays.dmi'
 	assemblytype = /obj/structure/door_assembly/door_assembly_mhatch
 	paintable = FALSE
+
+/obj/machinery/door/airlock/maintenance_hatch/get_ru_names()
+	return alist(
+		NOMINATIVE = "технический люк",
+		GENITIVE = "технического люка",
+		DATIVE = "техническому люку",
+		ACCUSATIVE = "технический люк",
+		INSTRUMENTAL = "техническим люком",
+		PREPOSITIONAL = "техническом люке",
+	)
 
 /obj/machinery/door/airlock/hatch/secure
 	aiControlDisabled = TRUE
@@ -444,6 +676,16 @@
 	damage_deflection = 30
 	paintable = FALSE
 
+/obj/machinery/door/airlock/highsecurity/get_ru_names()
+	return alist(
+		NOMINATIVE = "высокотехнологичный защищённый шлюз",
+		GENITIVE = "высокотехнологичного защищённого шлюза",
+		DATIVE = "высокотехнологичному защищённому шлюзу",
+		ACCUSATIVE = "высокотехнологичный защищённый шлюз",
+		INSTRUMENTAL = "высокотехнологичным защищённым шлюзом",
+		PREPOSITIONAL = "высокотехнологичном защищённом шлюзе",
+	)
+
 /obj/machinery/door/airlock/highsecurity/rcd_deconstruct_act(mob/user, obj/item/rcd/our_rcd)
 	if(!our_rcd.canRwall)
 		balloon_alert(user, "нельзя деконструировать!")
@@ -454,6 +696,16 @@
 	name = "secure armory airlock"
 	hackProof = TRUE
 	aiControlDisabled = AICONTROLDISABLED_ON
+
+/obj/machinery/door/airlock/highsecurity/red/get_ru_names()
+	return alist(
+		NOMINATIVE = "защищённый шлюз оружейной",
+		GENITIVE = "защищённого шлюза оружейной",
+		DATIVE = "защищённому шлюзу оружейной",
+		ACCUSATIVE = "защищённый шлюз оружейной",
+		INSTRUMENTAL = "защищённым шлюзом оружейной",
+		PREPOSITIONAL = "защищённом шлюзе оружейной",
+	)
 
 /obj/machinery/door/airlock/highsecurity/red/Initialize(mapload)
 	. = ..()
@@ -488,9 +740,9 @@
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
 	welded = !welded
-	visible_message(span_notice("[user] [welded ? null : "un"]welds [src]!"),\
-					span_notice("You [welded ? null : "un"]weld [src]!"),\
-					span_italics("You hear welding."))
+	visible_message(span_notice("[user.declent_ru(NOMINATIVE)] [welded ? "приварива[PLUR_ET_YUT(src)]" : "отваривае[PLUR_ET_YUT(src)]"] [declent_ru(ACCUSATIVE)]!"),\
+					span_notice("Вы [welded ? "привариваете" : "отвариваете"] [declent_ru(ACCUSATIVE)]!"),\
+					span_italics("Вы слышите сварку."))
 	update_icon()
 
 //////////////////////////////////
@@ -505,13 +757,23 @@
 	assemblytype = /obj/structure/door_assembly/door_assembly_shuttle
 	paintable = FALSE
 
+/obj/machinery/door/airlock/shuttle/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлюз шаттла",
+		GENITIVE = "шлюза шаттла",
+		DATIVE = "шлюзу шаттла",
+		ACCUSATIVE = "шлюз шаттла",
+		INSTRUMENTAL = "шлюзом шаттла",
+		PREPOSITIONAL = "шлюзе шаттла",
+	)
+
 /obj/machinery/door/airlock/shuttle/glass
 	opacity = FALSE
 	glass = TRUE
 
 /obj/machinery/door/airlock/abductor
 	name = "alien airlock"
-	desc = "With humanity's current technological level, it could take years to hack this advanced airlock... or maybe we should give a screwdriver a try?"
+	desc = "С текущим уровнем технологий человечества на взлом этого продвинутого шлюза могут уйти годы... а может, стоит попробовать отвёртку?"
 	icon = 'icons/obj/doors/airlocks/abductor/abductor_airlock.dmi'
 	overlays_file = 'icons/obj/doors/airlocks/abductor/overlays.dmi'
 	note_overlay_file = 'icons/obj/doors/airlocks/external/overlays.dmi'
@@ -523,6 +785,16 @@
 	normal_integrity = 700
 	security_level = 1
 	paintable = FALSE
+
+/obj/machinery/door/airlock/abductor/get_ru_names()
+	return alist(
+		NOMINATIVE = "инопланетный шлюз",
+		GENITIVE = "инопланетного шлюза",
+		DATIVE = "инопланетному шлюзу",
+		ACCUSATIVE = "инопланетный шлюз",
+		INSTRUMENTAL = "инопланетным шлюзом",
+		PREPOSITIONAL = "инопланетном шлюзе",
+	)
 
 //////////////////////////////////
 /*
@@ -555,11 +827,31 @@
 	/// Inner airlock material (Glass, plasteel)
 	var/stealth_airlock_material = null
 
+/obj/machinery/door/airlock/cult/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлюз культа",
+		GENITIVE = "шлюза культа",
+		DATIVE = "шлюзу культа",
+		ACCUSATIVE = "шлюз культа",
+		INSTRUMENTAL = "шлюзом культа",
+		PREPOSITIONAL = "шлюзе культа",
+	)
+
 /obj/machinery/door/airlock/cult_fake
 	name = "cult airlock"
 	icon = 'icons/obj/doors/airlocks/cult/runed/cult.dmi'
 	overlays_file = 'icons/obj/doors/airlocks/cult/runed/cult-overlays.dmi'
 	assemblytype = /obj/structure/door_assembly/door_assembly_cult_fake
+
+/obj/machinery/door/airlock/cult_fake/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлюз культа",
+		GENITIVE = "шлюза культа",
+		DATIVE = "шлюзу культа",
+		ACCUSATIVE = "шлюз культа",
+		INSTRUMENTAL = "шлюзом культа",
+		PREPOSITIONAL = "шлюзе культа",
+	)
 
 /obj/machinery/door/airlock/cult_fake/Initialize(mapload)
 	. = ..()
@@ -601,7 +893,7 @@
 	glass = stealth_glass
 	airlock_material = stealth_airlock_material
 	name = "airlock"
-	desc = "It opens and closes."
+	desc = "Оно открывается и закрывается. Фантастика!"
 	stealthy = TRUE
 	update_icon()
 
@@ -669,10 +961,20 @@
 
 /obj/machinery/door/airlock/cult/weak
 	name = "brittle cult airlock"
-	desc = "An airlock hastily corrupted by blood magic, it is unusually brittle in this state."
+	desc = "Шлюз, поспешно искажённый кровавой магией; в этом состоянии он необычайно хрупок."
 	normal_integrity = 150
 	damage_deflection = 5
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0,ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 0, ACID = 0)
+
+/obj/machinery/door/airlock/cult/weak/get_ru_names()
+	return alist(
+		NOMINATIVE = "хрупкий шлюз культа",
+		GENITIVE = "хрупкого шлюза культа",
+		DATIVE = "хрупкому шлюзу культа",
+		ACCUSATIVE = "хрупкий шлюз культа",
+		INSTRUMENTAL = "хрупким шлюзом культа",
+		PREPOSITIONAL = "хрупком шлюзе культа",
+	)
 
 //////////////////////////////////
 /*
@@ -690,6 +992,16 @@
 	paintable = FALSE
 	/// Will the door let anyone through
 	var/friendly = FALSE
+
+/obj/machinery/door/airlock/clockwork/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлюз часового механизма",
+		GENITIVE = "шлюза часового механизма",
+		DATIVE = "шлюзу часового механизма",
+		ACCUSATIVE = "шлюз часового механизма",
+		INSTRUMENTAL = "шлюзом часового механизма",
+		PREPOSITIONAL = "шлюзе часового механизма",
+	)
 
 /obj/machinery/door/airlock/clockwork/Initialize(mapload)
 	. = ..()
@@ -731,10 +1043,20 @@
 
 /obj/machinery/door/airlock/clockwork/weak
 	name = "brittle clockwork airlock"
-	desc = "An airlock made from pure-hands into some brass moving structure."
+	desc = "Шлюз, вручную обращённый в латунную движущуюся конструкцию."
 	normal_integrity = 150
 	damage_deflection = 5
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0,ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 0, ACID = 0)
+
+/obj/machinery/door/airlock/clockwork/weak/get_ru_names()
+	return alist(
+		NOMINATIVE = "хрупкий шлюз часового механизма",
+		GENITIVE = "хрупкого шлюза часового механизма",
+		DATIVE = "хрупкому шлюзу часового механизма",
+		ACCUSATIVE = "хрупкий шлюз часового механизма",
+		INSTRUMENTAL = "хрупким шлюзом часового механизма",
+		PREPOSITIONAL = "хрупком шлюзе часового механизма",
+	)
 
 //////////////////////////////////
 /*
@@ -743,10 +1065,20 @@
 
 /obj/machinery/door/airlock/syndicate
 	name = "evil looking airlock"
-	desc = "Why does it have those blowers?"
+	desc = "Зачем у него эти вентиляторы?"
 	overlays_file = 'icons/obj/doors/airlocks/syndicate/overlays.dmi'
 	note_overlay_file = 'icons/obj/doors/airlocks/syndicate/overlays.dmi'
 	paintable = FALSE
+
+/obj/machinery/door/airlock/syndicate/get_ru_names()
+	return alist(
+		NOMINATIVE = "зловещий шлюз",
+		GENITIVE = "зловещего шлюза",
+		DATIVE = "зловещему шлюзу",
+		ACCUSATIVE = "зловещий шлюз",
+		INSTRUMENTAL = "зловещим шлюзом",
+		PREPOSITIONAL = "зловещем шлюзе",
+	)
 
 /obj/machinery/door/airlock/syndicate/build_access_electronics()
 	access_electronics = new /obj/item/access_control/syndicate(src)
@@ -759,6 +1091,16 @@
 	assemblytype = /obj/structure/door_assembly/syndicate/door_assembly_syndie_sec
 	normal_integrity = 500
 
+/obj/machinery/door/airlock/syndicate/security/get_ru_names()
+	return alist(
+		NOMINATIVE = "зловещий шлюз охраны",
+		GENITIVE = "зловещего шлюза охраны",
+		DATIVE = "зловещему шлюзу охраны",
+		ACCUSATIVE = "зловещий шлюз охраны",
+		INSTRUMENTAL = "зловещим шлюзом охраны",
+		PREPOSITIONAL = "зловещем шлюзе охраны",
+	)
+
 /obj/machinery/door/airlock/syndicate/security/glass
 	opacity = FALSE
 	glass = TRUE
@@ -770,6 +1112,16 @@
 	assemblytype = /obj/structure/door_assembly/syndicate/door_assembly_syndie_public
 	normal_integrity = 350
 
+/obj/machinery/door/airlock/syndicate/public/get_ru_names()
+	return alist(
+		NOMINATIVE = "зловещий общественный шлюз",
+		GENITIVE = "зловещего общественного шлюза",
+		DATIVE = "зловещему общественному шлюзу",
+		ACCUSATIVE = "зловещий общественный шлюз",
+		INSTRUMENTAL = "зловещим общественным шлюзом",
+		PREPOSITIONAL = "зловещем общественном шлюзе",
+	)
+
 /obj/machinery/door/airlock/syndicate/public/glass
 	opacity = FALSE
 	glass = TRUE
@@ -780,6 +1132,17 @@
 	icon = 'icons/obj/doors/airlocks/syndicate/atmos.dmi'
 	assemblytype = /obj/structure/door_assembly/syndicate/door_assembly_syndie_atmos
 	normal_integrity = 400
+
+/obj/machinery/door/airlock/syndicate/atmos/get_ru_names()
+	return alist(
+		NOMINATIVE = "зловещий атмосферный шлюз",
+		GENITIVE = "зловещего атмосферного шлюза",
+		DATIVE = "зловещему атмосферному шлюзу",
+		ACCUSATIVE = "зловещий атмосферный шлюз",
+		INSTRUMENTAL = "зловещим атмосферным шлюзом",
+		PREPOSITIONAL = "зловещем атмосферном шлюзе",
+	)
+
 /obj/machinery/door/airlock/syndicate/atmos/glass
 	opacity = FALSE
 	glass = TRUE
@@ -789,6 +1152,16 @@
 	name = "evil looking maintenance airlock"
 	icon = 'icons/obj/doors/airlocks/syndicate/maintenance.dmi'
 	assemblytype = /obj/structure/door_assembly/syndicate/door_assembly_syndie_maint
+
+/obj/machinery/door/airlock/syndicate/maintenance/get_ru_names()
+	return alist(
+		NOMINATIVE = "зловещий технический шлюз",
+		GENITIVE = "зловещего технического шлюза",
+		DATIVE = "зловещему техническому шлюзу",
+		ACCUSATIVE = "зловещий технический шлюз",
+		INSTRUMENTAL = "зловещим техническим шлюзом",
+		PREPOSITIONAL = "зловещем техническом шлюзе",
+	)
 
 /obj/machinery/door/airlock/syndicate/maintenance/glass
 	opacity = FALSE
@@ -801,6 +1174,16 @@
 	assemblytype = /obj/structure/door_assembly/syndicate/door_assembly_syndie_med
 	normal_integrity = 400
 
+/obj/machinery/door/airlock/syndicate/medical/get_ru_names()
+	return alist(
+		NOMINATIVE = "зловещий шлюз медотсека",
+		GENITIVE = "зловещего шлюза медотсека",
+		DATIVE = "зловещему шлюзу медотсека",
+		ACCUSATIVE = "зловещий шлюз медотсека",
+		INSTRUMENTAL = "зловещим шлюзом медотсека",
+		PREPOSITIONAL = "зловещем шлюзе медотсека",
+	)
+
 /obj/machinery/door/airlock/syndicate/medical/glass
 	opacity = FALSE
 	glass = TRUE
@@ -811,6 +1194,16 @@
 	icon = 'icons/obj/doors/airlocks/syndicate/cargo.dmi'
 	assemblytype = /obj/structure/door_assembly/syndicate/door_assembly_syndie_cargo
 	normal_integrity = 400
+
+/obj/machinery/door/airlock/syndicate/cargo/get_ru_names()
+	return alist(
+		NOMINATIVE = "зловещий шлюз карго",
+		GENITIVE = "зловещего шлюза карго",
+		DATIVE = "зловещему шлюзу карго",
+		ACCUSATIVE = "зловещий шлюз карго",
+		INSTRUMENTAL = "зловещим шлюзом карго",
+		PREPOSITIONAL = "зловещем шлюзе карго",
+	)
 
 /obj/machinery/door/airlock/syndicate/cargo/glass
 	opacity = FALSE
@@ -823,6 +1216,16 @@
 	assemblytype = /obj/structure/door_assembly/syndicate/door_assembly_syndie_research
 	normal_integrity = 400
 
+/obj/machinery/door/airlock/syndicate/research/get_ru_names()
+	return alist(
+		NOMINATIVE = "зловещий шлюз исследований",
+		GENITIVE = "зловещего шлюза исследований",
+		DATIVE = "зловещему шлюзу исследований",
+		ACCUSATIVE = "зловещий шлюз исследований",
+		INSTRUMENTAL = "зловещим шлюзом исследований",
+		PREPOSITIONAL = "зловещем шлюзе исследований",
+	)
+
 /obj/machinery/door/airlock/syndicate/research/glass
 	opacity = FALSE
 	glass = TRUE
@@ -833,6 +1236,16 @@
 	icon = 'icons/obj/doors/airlocks/syndicate/engineering.dmi'
 	assemblytype = /obj/structure/door_assembly/syndicate/door_assembly_syndie_engi
 	normal_integrity = 450
+
+/obj/machinery/door/airlock/syndicate/engineering/get_ru_names()
+	return alist(
+		NOMINATIVE = "зловещий шлюз инженерии",
+		GENITIVE = "зловещего шлюза инженерии",
+		DATIVE = "зловещему шлюзу инженерии",
+		ACCUSATIVE = "зловещий шлюз инженерии",
+		INSTRUMENTAL = "зловещим шлюзом инженерии",
+		PREPOSITIONAL = "зловещем шлюзе инженерии",
+	)
 
 /obj/machinery/door/airlock/syndicate/engineering/glass
 	opacity = FALSE
@@ -845,6 +1258,16 @@
 	assemblytype = /obj/structure/door_assembly/syndicate/door_assembly_syndie_com
 	normal_integrity = 500
 
+/obj/machinery/door/airlock/syndicate/command/get_ru_names()
+	return alist(
+		NOMINATIVE = "зловещий шлюз командования",
+		GENITIVE = "зловещего шлюза командования",
+		DATIVE = "зловещему шлюзу командования",
+		ACCUSATIVE = "зловещий шлюз командования",
+		INSTRUMENTAL = "зловещим шлюзом командования",
+		PREPOSITIONAL = "зловещем шлюзе командования",
+	)
+
 /obj/machinery/door/airlock/syndicate/command/glass
 	opacity = FALSE
 	glass = TRUE
@@ -852,10 +1275,20 @@
 
 /obj/machinery/door/airlock/syndicate/freezer
 	name = "evil looking freezer airlock"
-	desc = "It's not even cold inside..."
+	desc = "Внутри даже не холодно..."
 	icon = 'icons/obj/doors/airlocks/syndicate/freezer.dmi'
 	assemblytype = /obj/structure/door_assembly/syndicate/door_assembly_syndie_freezer
 	normal_integrity = 350
+
+/obj/machinery/door/airlock/syndicate/freezer/get_ru_names()
+	return alist(
+		NOMINATIVE = "зловещий морозильный шлюз",
+		GENITIVE = "зловещего морозильного шлюза",
+		DATIVE = "зловещему морозильному шлюзу",
+		ACCUSATIVE = "зловещий морозильный шлюз",
+		INSTRUMENTAL = "зловещим морозильным шлюзом",
+		PREPOSITIONAL = "зловещем морозильном шлюзе",
+	)
 
 /obj/machinery/door/airlock/syndicate/freezer/glass
 	opacity = FALSE
@@ -867,6 +1300,16 @@
 	icon = 'icons/obj/doors/airlocks/syndicate/maintenanceexternal.dmi'
 	assemblytype = /obj/structure/door_assembly/syndicate/door_assembly_syndie_extmai
 	normal_integrity = 350
+
+/obj/machinery/door/airlock/syndicate/extmai/get_ru_names()
+	return alist(
+		NOMINATIVE = "зловещий внешний технический шлюз",
+		GENITIVE = "зловещего внешнего технического шлюза",
+		DATIVE = "зловещему внешнему техническому шлюзу",
+		ACCUSATIVE = "зловещий внешний технический шлюз",
+		INSTRUMENTAL = "зловещим внешним техническим шлюзом",
+		PREPOSITIONAL = "зловещем внешнем техническом шлюзе",
+	)
 
 /obj/machinery/door/airlock/syndicate/extmai/glass
 	opacity = FALSE
@@ -885,6 +1328,16 @@
 	id_tag = "syndicate_jail_cell"
 	resistance_flags = INDESTRUCTIBLE
 
+/obj/machinery/door/airlock/syndicate/extmai/glass/jail/get_ru_names()
+	return alist(
+		NOMINATIVE = "камера",
+		GENITIVE = "камеры",
+		DATIVE = "камере",
+		ACCUSATIVE = "камеру",
+		INSTRUMENTAL = "камерой",
+		PREPOSITIONAL = "камере",
+	)
+
 /*
 	Misc Airlocks
 */
@@ -899,6 +1352,16 @@
 	note_overlay_file = 'icons/obj/doors/airlocks/glass_large/overlays.dmi'
 	assemblytype = /obj/structure/door_assembly/multi_tile
 	paintable = FALSE
+
+/obj/machinery/door/airlock/multi_tile/get_ru_names()
+	return alist(
+		NOMINATIVE = "большой шлюз",
+		GENITIVE = "большого шлюза",
+		DATIVE = "большому шлюзу",
+		ACCUSATIVE = "большой шлюз",
+		INSTRUMENTAL = "большим шлюзом",
+		PREPOSITIONAL = "большом шлюзе",
+	)
 
 /obj/machinery/door/airlock/multi_tile/narsie_act()
 	return
@@ -922,6 +1385,16 @@
 	opacity = 0
 	obj_flags = parent_type::obj_flags|EMAGGED
 
+/obj/machinery/door/airlock/moonoutpost_emagged/get_ru_names()
+	return alist(
+		NOMINATIVE = "дормиторий 1",
+		GENITIVE = "дормитория 1",
+		DATIVE = "дормиторию 1",
+		ACCUSATIVE = "дормиторий 1",
+		INSTRUMENTAL = "дормиторием 1",
+		PREPOSITIONAL = "дормитории 1",
+	)
+
 /obj/machinery/door/airlock/research/moonoutpost_emagged
 	density = 0
 	icon_state = "open"
@@ -930,6 +1403,16 @@
 	opacity = 0
 	req_access = list(271)
 	obj_flags = parent_type::obj_flags|EMAGGED
+
+/obj/machinery/door/airlock/research/moonoutpost_emagged/get_ru_names()
+	return alist(
+		NOMINATIVE = "ксенобиологическая лаборатория",
+		GENITIVE = "ксенобиологической лаборатории",
+		DATIVE = "ксенобиологической лаборатории",
+		ACCUSATIVE = "ксенобиологическую лабораторию",
+		INSTRUMENTAL = "ксенобиологической лабораторией",
+		PREPOSITIONAL = "ксенобиологической лаборатории",
+	)
 
 /obj/machinery/door/airlock/command/moonoutpost_emagged
 	density = 0
@@ -940,12 +1423,33 @@
 	req_access = list(271)
 	obj_flags = parent_type::obj_flags|EMAGGED
 
+/obj/machinery/door/airlock/command/moonoutpost_emagged/get_ru_names()
+	return alist(
+		NOMINATIVE = "кабинет научного руководителя",
+		GENITIVE = "кабинета научного руководителя",
+		DATIVE = "кабинету научного руководителя",
+		ACCUSATIVE = "кабинет научного руководителя",
+		INSTRUMENTAL = "кабинетом научного руководителя",
+		PREPOSITIONAL = "кабинете научного руководителя",
+	)
+
 /obj/machinery/door/airlock/public/glass/moonoutpost_emagged
 	density = 0
 	icon_state = "open"
 	locked = 1
 	name = "Dormitories"
 	obj_flags = parent_type::obj_flags|EMAGGED
+
+
+/obj/machinery/door/airlock/public/glass/moonoutpost_emagged/get_ru_names()
+	return alist(
+		NOMINATIVE = "дормиторий",
+		GENITIVE = "дормитория",
+		DATIVE = "дормиторию",
+		ACCUSATIVE = "дормиторий",
+		INSTRUMENTAL = "дормиторием",
+		PREPOSITIONAL = "дормитории",
+	)
 
 /*
 	Centcom
@@ -956,3 +1460,13 @@
 	id_tag = "CC-OP3-Ext"
 	locked = 1
 	name = "Zone 3"
+
+/obj/machinery/door/airlock/gold/glass/centcom_no_emag/get_ru_names()
+	return alist(
+		NOMINATIVE = "зона 3",
+		GENITIVE = "зоны 3",
+		DATIVE = "зоне 3",
+		ACCUSATIVE = "зону 3",
+		INSTRUMENTAL = "зоной 3",
+		PREPOSITIONAL = "зоне 3",
+	)

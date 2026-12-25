@@ -12,7 +12,7 @@
 
 /obj/structure/table
 	name = "table"
-	desc = "A square piece of metal standing on four metal legs. It can not move."
+	desc = "Квадратный металлический лист на четырёх металлических ножках."
 	icon = 'icons/obj/smooth_structures/table.dmi'
 	icon_state = "table"
 	base_icon_state = "table"
@@ -39,6 +39,16 @@
 	var/flipped = FALSE
 	/// Can this table be flipped?
 	var/can_be_flipped = TRUE
+
+/obj/structure/table/get_ru_names()
+	return alist(
+		NOMINATIVE = "стол",
+		GENITIVE = "стола",
+		DATIVE = "столу",
+		ACCUSATIVE = "стол",
+		INSTRUMENTAL = "столом",
+		PREPOSITIONAL = "столе",
+	)
 
 /obj/structure/table/ComponentInitialize()
 	. = ..()
@@ -567,7 +577,7 @@ GAME_VERB_SRC(/obj/structure/table, do_flip, oview(1), "Flip/Unflip table", VERB
 
 /obj/structure/table/wood
 	name = "wooden table"
-	desc = "Do not apply fire to this. Rumour says it burns easily."
+	desc = "Не подносите к этому огонь. Говорят, это легко загорается."
 	icon = 'icons/obj/smooth_structures/wood_table.dmi'
 	base_icon_state = "wood_table"
 	icon_state = "wood_table"
@@ -579,6 +589,16 @@ GAME_VERB_SRC(/obj/structure/table, do_flip, oview(1), "Flip/Unflip table", VERB
 	smoothing_groups = SMOOTH_GROUP_WOOD_TABLES
 	resistance_flags = FLAMMABLE
 
+/obj/structure/table/wood/get_ru_names()
+	return alist(
+		NOMINATIVE = "деревянный стол",
+		GENITIVE = "деревянного стола",
+		DATIVE = "деревянному столу",
+		ACCUSATIVE = "деревянный стол",
+		INSTRUMENTAL = "деревянным столом",
+		PREPOSITIONAL = "деревянном столе",
+	)
+
 /obj/structure/table/wood/add_debris_element()
 	generate_debris_handler(DEBRIS_WOOD, -40, 5)
 
@@ -588,11 +608,21 @@ GAME_VERB_SRC(/obj/structure/table, do_flip, oview(1), "Flip/Unflip table", VERB
 
 /obj/structure/table/wood/poker //No specialties, Just a mapping object.
 	name = "gambling table"
-	desc = "A seedy table for seedy dealings in seedy places."
+	desc = "Сомнительный стол для сомнительных дел в сомнительных местах."
 	icon = 'icons/obj/smooth_structures/poker_table.dmi'
 	icon_state = "poker_table"
 	base_icon_state = "poker_table"
 	buildstack = /obj/item/stack/tile/carpet
+
+/obj/structure/table/wood/poker/get_ru_names()
+	return alist(
+		NOMINATIVE = "игровой стол",
+		GENITIVE = "игрового стола",
+		DATIVE = "игровому столу",
+		ACCUSATIVE = "игровой стол",
+		INSTRUMENTAL = "игровым столом",
+		PREPOSITIONAL = "игровом столе",
+	)
 
 /obj/structure/table/wood/poker/narsie_act()
 	..(FALSE)
@@ -603,7 +633,7 @@ GAME_VERB_SRC(/obj/structure/table, do_flip, oview(1), "Flip/Unflip table", VERB
 
 /obj/structure/table/wood/fancy
 	name = "fancy table"
-	desc = "A standard metal table frame covered with an amazingly fancy, patterned cloth."
+	desc = "Стандартный металлический каркас стола, накрытый на удивление роскошной узорчатой скатертью."
 	icon = 'icons/obj/smooth_structures/fancy_table.dmi'
 	icon_state = "fancy_table"
 	can_be_flipped = FALSE
@@ -613,6 +643,16 @@ GAME_VERB_SRC(/obj/structure/table, do_flip, oview(1), "Flip/Unflip table", VERB
 	base_icon_state = "fancy_table"
 	canSmoothWith = SMOOTH_GROUP_FANCY_WOOD_TABLES
 	smoothing_groups = SMOOTH_GROUP_FANCY_WOOD_TABLES
+
+/obj/structure/table/wood/fancy/get_ru_names()
+	return alist(
+		NOMINATIVE = "изысканный стол",
+		GENITIVE = "изысканного стола",
+		DATIVE = "изысканному столу",
+		ACCUSATIVE = "изысканный стол",
+		INSTRUMENTAL = "изысканным столом",
+		PREPOSITIONAL = "изысканном столе",
+	)
 
 /obj/structure/table/wood/fancy/black
 	icon_state = "fancy_table_black"
@@ -674,7 +714,7 @@ GAME_VERB_SRC(/obj/structure/table, do_flip, oview(1), "Flip/Unflip table", VERB
 
 /obj/structure/table/reinforced
 	name = "reinforced table"
-	desc = "A reinforced version of the four legged table."
+	desc = "Усиленная версия стола на четырёх ножках."
 	icon = 'icons/obj/smooth_structures/reinforced_table.dmi'
 	icon_state = "reinforced_table"
 	base_icon_state = "reinforced_table"
@@ -685,10 +725,20 @@ GAME_VERB_SRC(/obj/structure/table, do_flip, oview(1), "Flip/Unflip table", VERB
 	can_be_flipped = FALSE
 	armor = list(MELEE = 10, BULLET = 30, LASER = 30, ENERGY = 100, BOMB = 20, BIO = 0, FIRE = 80, ACID = 70)
 
+/obj/structure/table/reinforced/get_ru_names()
+	return alist(
+		NOMINATIVE = "укрепленный стол",
+		GENITIVE = "укрепленного стола",
+		DATIVE = "укрепленному столу",
+		ACCUSATIVE = "укрепленный стол",
+		INSTRUMENTAL = "укрепленным столом",
+		PREPOSITIONAL = "укрепленном столе",
+	)
+
 /obj/structure/table/reinforced/deconstruction_hints(mob/user)
 	if(deconstruction_ready)
-		return span_notice("The top cover has been <i>welded</i> loose and the main frame's <b>bolts</b> are exposed.")
-	return span_notice("The top cover is firmly <b>welded</b> on.")
+		return span_notice("Верхняя крышка <i>отварена</i>, и <b>болты</b> основного каркаса обнажены.")
+	return span_notice("Верхняя крышка прочно <b>приварена</b>.")
 
 /obj/structure/table/reinforced/flip_check()
 	return ..() && deconstruction_ready
@@ -697,14 +747,14 @@ GAME_VERB_SRC(/obj/structure/table, do_flip, oview(1), "Flip/Unflip table", VERB
 	. = TRUE
 	if(!I.tool_use_check(user, 0))
 		return
-	to_chat(user, span_notice("Вы начинаете [deconstruction_ready ? "усиливать" : "ослаблять"] укреплённый стол..."))
+	to_chat(user, span_notice("Вы начинаете [deconstruction_ready ? "заваривать" : "разваривать"] стол..."))
 	if(I.use_tool(src, user, 50, volume = I.tool_volume))
-		to_chat(user, span_notice("Вы [deconstruction_ready ? "усилили" : "ослабили"] стол."))
+		to_chat(user, span_notice("Вы [deconstruction_ready ? "заварили" : "разварили"] стол."))
 		deconstruction_ready = !deconstruction_ready
 
 /obj/structure/table/reinforced/brass
 	name = "brass table"
-	desc = "A solid, slightly beveled brass table."
+	desc = "Массивный латунный стол со слегка скошенными краями."
 	icon = 'icons/obj/smooth_structures/brass_table.dmi'
 	icon_state = "brass_table-0"
 	base_icon_state = "brass_table"
@@ -716,8 +766,18 @@ GAME_VERB_SRC(/obj/structure/table, do_flip, oview(1), "Flip/Unflip table", VERB
 	canSmoothWith = SMOOTH_GROUP_BRONZE_TABLES
 	smoothing_groups = SMOOTH_GROUP_BRONZE_TABLES
 
+/obj/structure/table/reinforced/brass/get_ru_names()
+	return alist(
+		NOMINATIVE = "латунный стол",
+		GENITIVE = "латунного стола",
+		DATIVE = "латунному столу",
+		ACCUSATIVE = "латунный стол",
+		INSTRUMENTAL = "латунным столом",
+		PREPOSITIONAL = "латунном столе",
+	)
+
 /obj/structure/table/reinforced/brass/fake
-	desc = "A solid, slightly beveled and totally not magic brass table."
+	desc = "Массивный латунный стол со слегка скошенными краями и совершенно не волшебный."
 	frame = /obj/structure/table_frame/brass/fake
 	framestack = /obj/item/stack/sheet/brass_fake
 	buildstack = /obj/item/stack/sheet/brass_fake
@@ -737,7 +797,7 @@ GAME_VERB_SRC(/obj/structure/table, do_flip, oview(1), "Flip/Unflip table", VERB
 
 /obj/structure/table/tray
 	name = "surgical tray"
-	desc = "A small metal tray with wheels."
+	desc = "Небольшой металлический поднос на колёсиках. Что, если на него залезть?"
 	anchored = FALSE
 	smooth = NONE
 	smoothing_groups = null
@@ -749,6 +809,16 @@ GAME_VERB_SRC(/obj/structure/table, do_flip, oview(1), "Flip/Unflip table", VERB
 	buildstackamount = 2
 	var/list/typecache_can_hold = list(/mob, /obj/item)
 	var/list/held_items = list()
+
+/obj/structure/table/tray/get_ru_names()
+	return alist(
+		NOMINATIVE = "хирургический лоток",
+		GENITIVE = "хирургического лотка",
+		DATIVE = "хирургическому лотку",
+		ACCUSATIVE = "хирургический лоток",
+		INSTRUMENTAL = "хирургическим лотком",
+		PREPOSITIONAL = "хирургическом лотке",
+	)
 
 /obj/structure/table/tray/Initialize(mapload)
 	. = ..()

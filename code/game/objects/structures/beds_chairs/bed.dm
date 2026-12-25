@@ -30,8 +30,17 @@
 	var/elevation = 6
 	var/allow_tucking = TRUE
 
+/obj/structure/bed/get_ru_names()
+	return alist(
+		NOMINATIVE = "кровать",
+		GENITIVE = "кровати",
+		DATIVE = "кровати",
+		ACCUSATIVE = "кровать",
+		INSTRUMENTAL = "кроватью",
+		PREPOSITIONAL = "кровати",
+	)
+
 /obj/structure/bed/psych
-	name = "psych bed"
 	desc = "Для максимального комфорта на психиатрическом обследовании."
 	icon_state = "psychbed"
 	buildstackamount = 5
@@ -41,6 +50,16 @@
 	desc = "Выглядит подозрительно похожей на земные кровати, неужели инопланетяне крадут наши технологии?"
 	icon_state = "abed"
 	comfort = 0.3
+
+/obj/structure/bed/alien/get_ru_names()
+	return alist(
+		NOMINATIVE = "приспособление для отдыха",
+		GENITIVE = "приспособления для отдыха",
+		DATIVE = "приспособлению для отдыха",
+		ACCUSATIVE = "приспособление для отдыха",
+		INSTRUMENTAL = "приспособлением для отдыха",
+		PREPOSITIONAL = "приспособлении для отдыха",
+	)
 
 /obj/structure/bed/sandstone
 	name = "sandstone plate"
@@ -52,11 +71,31 @@
 	buildstackamount = 15
 	comfort = 0.5
 
+/obj/structure/bed/sandstone/get_ru_names()
+	return alist(
+		NOMINATIVE = "плита из песчаника",
+		GENITIVE = "плиты из песчаника",
+		DATIVE = "плите из песчаника",
+		ACCUSATIVE = "плиту из песчаника",
+		INSTRUMENTAL = "плитой из песчаника",
+		PREPOSITIONAL = "плите из песчаника",
+	)
+
 /obj/structure/bed/old
 	name = "old bed"
 	desc = "Она выглядит крайне неудобной, и вы бы не хотели спать на такой."
 	icon_state = "catwalkcouch1"
 	comfort = 0
+
+/obj/structure/bed/old/get_ru_names()
+	return alist(
+		NOMINATIVE = "старая кровать",
+		GENITIVE = "старой кровати",
+		DATIVE = "старой кровати",
+		ACCUSATIVE = "старую кровать",
+		INSTRUMENTAL = "старой кроватью",
+		PREPOSITIONAL = "старой кровати",
+	)
 
 /obj/structure/bed/wicker
 	name = "wicker bed"
@@ -359,6 +398,16 @@
 	icon_state = "folded"
 	var/obj/item/roller/held = /obj/item/roller
 
+/obj/item/roller_holder/get_ru_names()
+	return alist(
+		NOMINATIVE = "стеллаж для каталки на роликах",
+		GENITIVE = "стеллажа для каталки на роликах",
+		DATIVE = "стеллажу для каталки на роликах",
+		ACCUSATIVE = "стеллаж для каталки на роликах",
+		INSTRUMENTAL = "стеллажом для каталки на роликах",
+		PREPOSITIONAL = "стеллаже для каталки на роликах",
+	)
+
 /obj/item/roller_holder/Initialize(mapload)
 	. = ..()
 	if(ispath(held, /obj/item/roller))
@@ -392,22 +441,28 @@
 	comfort = 0.5
 	elevation = 0
 
+/obj/structure/bed/dogbed/get_ru_names()
+	return alist(
+		NOMINATIVE = "лежанка",
+		GENITIVE = "лежанки",
+		DATIVE = "лежанке",
+		ACCUSATIVE = "лежанку",
+		INSTRUMENTAL = "лежанкой",
+		PREPOSITIONAL = "лежанке",
+	)
+
 /obj/structure/bed/dogbed/ian
-	name = "Ian's bed"
 	desc = "Выглядит удобной."
 	anchored = TRUE
 
 /obj/structure/bed/dogbed/renault
-	name = "Renault's bed"
 	desc = "Выглядит, как производитель машин 21 века."
 	anchored = TRUE
 
 /obj/structure/bed/dogbed/runtime
-	name = "Runtime's bed"
 	desc = "Похожа на ошибку."
 	anchored = TRUE
 
 /obj/structure/bed/dogbed/pet
-	name = "Удобная лежанка"
 	desc = "Комфортная лежанка для любимейшего питомца отдела."
 	anchored = TRUE

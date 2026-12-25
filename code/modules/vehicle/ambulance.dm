@@ -47,9 +47,15 @@
 	pull_push_slowdown = 0	// used for transporting lying mobs
 	interaction_flags_mouse_drop = NEED_HANDS
 
-/obj/structure/bed/amb_trolley/examine(mob/user)
-	. = ..()
-	. += span_notice("Drag [src]'s sprite over the ambulance to (de)attach it.")
+/obj/structure/bed/amb_trolley/get_ru_names()
+	return alist(
+		NOMINATIVE = "каталка парамедика",
+		GENITIVE = "каталки парамедика",
+		DATIVE = "каталке парамедика",
+		ACCUSATIVE = "каталку парамедика",
+		INSTRUMENTAL = "каталкой парамедика",
+		PREPOSITIONAL = "каталке парамедика",
+	)
 
 /obj/structure/bed/amb_trolley/mouse_drop_dragged(atom/over_object, mob/user, src_location, over_location, params)
 	if(!istype(over_object, /obj/vehicle/ridden/ambulance))

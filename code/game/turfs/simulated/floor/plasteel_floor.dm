@@ -49,7 +49,19 @@
 /turf/simulated/floor/plasteel/goonplaque
 	icon_state = "plaque"
 	name = "Commemorative Plaque"
-	desc = "\"This is a plaque in honour of our comrades on the G4407 Stations. Hopefully TG4407 model can live up to your fame and fortune.\" Scratched in beneath that is a crude image of a meteor and a spaceman. The spaceman is laughing. The meteor is exploding."
+	desc = "\"Эта мемориальная доска установлена ​​в честь наших товарищей со станций G4407. Надеемся, что модель TG4407 сумеет соответствовать вашей славе и успеху.\"\nНиже, словно нацарапанные, виднеются грубые изображения метеора и космонавта. Космонавт смеется. Метеор взрывается."
+
+/turf/simulated/floor/plasteel/goonplaque/get_ru_names()
+	return alist(
+		NOMINATIVE = "памятная доска",
+		GENITIVE = "памятной доски",
+		DATIVE = "памятной доске",
+		ACCUSATIVE = "памятную доску",
+		INSTRUMENTAL = "памятной доской",
+		PREPOSITIONAL = "памятной доске",
+	)
+
+/turf/simulated/floor/plasteel/goonplaque
 
 //TODO: Make subtypes for all normal turf icons
 /turf/simulated/floor/plasteel/white

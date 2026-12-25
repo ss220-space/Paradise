@@ -133,7 +133,6 @@ MAPPING_DIRECTIONAL_HELPERS(/turf/simulated/floor/hunter/tile/hunter_tile_6, 0, 
 
 // Hunter Ship Hull
 /turf/simulated/floor/hunter/hull
-	name = "hull"
 	icon_state = "outerhull"
 
 /turf/simulated/floor/hunter/hull/non_weedable_hull

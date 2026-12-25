@@ -8,6 +8,16 @@
 	var/mutable_appearance/armrest
 	flip_on_buckled_move = FALSE
 
+/obj/structure/chair/sofa/get_ru_names()
+	return alist(
+		NOMINATIVE = "диван",
+		GENITIVE = "дивана",
+		DATIVE = "дивану",
+		ACCUSATIVE = "диван",
+		INSTRUMENTAL = "диваном",
+		PREPOSITIONAL = "диване",
+	)
+
 /obj/structure/chair/sofa/Initialize(mapload)
 	armrest = GetArmrest()
 	return ..()

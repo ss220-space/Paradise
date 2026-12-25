@@ -1,7 +1,7 @@
 //basic spider mob, these generally guard nests
 /mob/living/simple_animal/hostile/poison/giant_spider
 	name = "giant spider"
-	desc = "Furry and dark brown, it makes you shudder to look at it. This one has deep red eyes."
+	desc = "Мохнатый и тёмно-коричневый, от одного взгляда на него пробирает дрожь. У этого — тёмно-красные глаза."
 	icon_state = "guard"
 	var/butcher_state = 8 // Icon state for dead spider icons
 	icon_living = "guard"
@@ -14,9 +14,9 @@
 	nightvision = 8
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE
 	butcher_results = list(/obj/item/reagent_containers/food/snacks/monstermeat/spidermeat= 2, /obj/item/reagent_containers/food/snacks/monstermeat/spiderleg= 8)
-	response_help  = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm   = "hits"
+	response_help  = "гладит"
+	response_disarm = "осторожно отодвигает"
+	response_harm   = "бьёт"
 	unsuitable_cold_damage = 10
 	unsuitable_heat_damage = 10
 	maxHealth = 200
@@ -38,6 +38,16 @@
 	AI_delay_max = 0.5 SECONDS
 	hud_type = /datum/hud/simple_animal/spider
 
+/mob/living/simple_animal/hostile/poison/giant_spider/get_ru_names()
+	return alist(
+		NOMINATIVE = "гигантский паук",
+		GENITIVE = "гигантского паука",
+		DATIVE = "гигантскому пауку",
+		ACCUSATIVE = "гигантского паука",
+		INSTRUMENTAL = "гигантским пауком",
+		PREPOSITIONAL = "гигантском пауке",
+	)
+
 /mob/living/simple_animal/hostile/poison/giant_spider/Initialize(mapload)
 	. = ..()
 	var/datum/action/innate/web_giant_spider/web_action = new()
@@ -52,7 +62,7 @@
 
 //nursemaids - these create webs and eggs
 /mob/living/simple_animal/hostile/poison/giant_spider/nurse
-	desc = "Furry and pale green, it makes you shudder to look at it. This one has brilliant green eyes."
+	desc = "Мохнатый и бледно-зелёный, от одного взгляда на него пробирает дрожь. У этого — ярко-зелёные глаза."
 	icon_state = "nurse"
 	icon_living = "nurse"
 	icon_dead = "nurse_dead"
@@ -83,7 +93,7 @@
 
 //hunters have the most poison and move the fastest, so they can find prey
 /mob/living/simple_animal/hostile/poison/giant_spider/hunter
-	desc = "Furry and dark purple, it makes you shudder to look at it. This one has sparkling purple eyes."
+	desc = "Мохнатый и тёмно-фиолетовый, от одного взгляда на него пробирает дрожь. У этого — сверкающие фиолетовые глаза."
 	icon_state = "hunter"
 	icon_living = "hunter"
 	icon_dead = "hunter_dead"
@@ -183,8 +193,8 @@
 		stop_automated_movement = 0
 
 /datum/action/innate/web_giant_spider
-	name = "Lay Web"
-	desc = "Spread a sticky web to slow down prey."
+	name = "Плести паутину"
+	desc = "Растягивает липкую паутину, чтобы замедлить добычу."
 	button_icon = 'icons/effects/effects.dmi'
 	button_icon_state = "stickyweb1"
 
@@ -197,7 +207,7 @@
 
 	if(busy != SPINNING_WEB)
 		busy = SPINNING_WEB
-		src.visible_message(span_notice("\the [src] begins to secrete a sticky substance."))
+		visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] начина[PLUR_ET_YUT(src)] выделять липкое вещество."))
 		stop_automated_movement = 1
 		spawn(40)
 			if(busy == SPINNING_WEB && src.loc == T)
@@ -206,8 +216,8 @@
 			stop_automated_movement = 0
 
 /datum/action/innate/wrap_giant_spider
-	name = "Wrap"
-	desc = "Wrap up prey to feast upon and objects for safe keeping."
+	name = "Завернуть"
+	desc = "Заворачивает добычу для трапезы, а предметы — для сохранности."
 	button_icon = 'icons/effects/effects.dmi'
 	button_icon_state = "cocoon_large1"
 
@@ -235,14 +245,14 @@
 			if(Adjacent(O))
 				choices += O
 		if(length(choices))
-			cocoon_target = tgui_input_list(src, "What do you wish to cocoon?", , choices)
+			cocoon_target = tgui_input_list(src, "Что вы хотите завернуть в кокон?", , choices)
 		else
-			to_chat(src, "<span class='warning'>No suitable dead prey or wrappable objects found nearby.")
+			to_chat(src, span_warning("Рядом не найдено подходящей мёртвой добычи или объектов, которые можно обернуть."))
 			return
 
 	if(cocoon_target && busy != SPINNING_COCOON)
 		busy = SPINNING_COCOON
-		src.visible_message(span_notice("\the [src] begins to secrete a sticky substance around \the [cocoon_target]."))
+		src.visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] начина[PLUR_ET_YUT(src)] выделять липкое вещество вокруг [cocoon_target.declent_ru(GENITIVE)]."))
 		stop_automated_movement = 1
 		GLOB.move_manager.stop_looping(src)
 		spawn(50)
@@ -272,7 +282,7 @@
 						C.pixel_x = L.pixel_x
 						C.pixel_y = L.pixel_y
 						fed++
-						visible_message(span_danger("\the [src] sticks a proboscis into \the [L] and sucks a viscous substance out."))
+						visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] вонза[PLUR_ET_YUT(src)] хоботок в [L.declent_ru(GENITIVE)] и высасывает вязкое вещество."))
 
 						break
 					if(large_cocoon)
@@ -282,8 +292,8 @@
 			stop_automated_movement = 0
 
 /datum/action/innate/lay_eggs_giant_spider
-	name = "Lay Eggs"
-	desc = "Lay a clutch of eggs, but you must wrap a creature for feeding first."
+	name = "Отложить яйца"
+	desc = "Откладывает кладку яиц, но сначала нужно обернуть существо для кормления."
 	button_icon = 'icons/effects/effects.dmi'
 	button_icon_state = "eggs"
 
@@ -294,12 +304,12 @@
 /mob/living/simple_animal/hostile/poison/giant_spider/nurse/proc/LayEggs()
 	var/obj/structure/spider/eggcluster/E = locate() in get_turf(src)
 	if(E)
-		to_chat(src, span_notice("There is already a cluster of eggs here!"))
+		src.balloon_alert(src, "нет места!")
 	else if(!fed)
-		to_chat(src, span_warning("You are too hungry to do this!"))
+		src.balloon_alert(src, "вы слишком голодны!")
 	else if(busy != LAYING_EGGS)
 		busy = LAYING_EGGS
-		src.visible_message(span_notice("\the [src] begins to lay a cluster of eggs."))
+		src.visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] начина[PLUR_ET_YUT(src)] откладывать кладку яиц."))
 		stop_automated_movement = 1
 		spawn(50)
 			if(busy == LAYING_EGGS)

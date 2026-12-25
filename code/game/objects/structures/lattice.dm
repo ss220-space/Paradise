@@ -1,6 +1,6 @@
 /obj/structure/lattice
 	name = "lattice"
-	desc = "A lightweight support lattice."
+	desc = "Лёгкая опорная решётка."
 	icon = 'icons/obj/smooth_structures/lattice.dmi'
 	icon_state = "lattice-31"
 	base_icon_state = "lattice"
@@ -15,6 +15,16 @@
 	smoothing_groups = SMOOTH_GROUP_LATTICE
 	obj_flags = BLOCK_Z_OUT_DOWN | BLOCK_Z_IN_UP
 	var/list/give_turf_traits = list(TRAIT_CHASM_STOPPED, TRAIT_IMMERSE_STOPPED)
+
+/obj/structure/lattice/get_ru_names()
+	return alist(
+		NOMINATIVE = "решётка",
+		GENITIVE = "решётки",
+		DATIVE = "решётке",
+		ACCUSATIVE = "решётку",
+		INSTRUMENTAL = "решёткой",
+		PREPOSITIONAL = "решётке",
+	)
 
 /obj/structure/lattice/Initialize(mapload)
 	. = ..()
@@ -41,7 +51,7 @@
 	. += deconstruction_hints(user)
 
 /obj/structure/lattice/proc/deconstruction_hints(mob/user)
-	return span_notice("The rods look like they could be <b>cut</b>. There's space for more <i>rods</i> or a <i>tile</i>.")
+	return span_notice("Стержни, похоже, можно <b>перерезать</b>. Здесь есть место для дополнительных <i>стержней</i> или <i>плитки</i>.")
 
 /obj/structure/lattice/wirecutter_act(mob/living/user, obj/item/I)
 	. = ..()
@@ -106,9 +116,19 @@
 
 /obj/structure/lattice/clockwork
 	name = "cog lattice"
-	desc = "A lightweight support lattice. These hold the Justicar's station together."
+	desc = "Лёгкая опорная решётка. Такие скрепляют станцию Юстициара воедино."
 	icon = 'icons/obj/smooth_structures/lattice_clockwork.dmi'
 	icon_state = "lattice-0"
+
+/obj/structure/lattice/clockwork/get_ru_names()
+	return alist(
+		NOMINATIVE = "зубчатая решётка",
+		GENITIVE = "зубчатой решётки",
+		DATIVE = "зубчатой решётке",
+		ACCUSATIVE = "зубчатую решётку",
+		INSTRUMENTAL = "зубчатой решёткой",
+		PREPOSITIONAL = "зубчатой решётке",
+	)
 
 /obj/structure/lattice/clockwork/Initialize(mapload)
 	. = ..()
@@ -127,7 +147,7 @@
 
 /obj/structure/lattice/catwalk
 	name = "catwalk"
-	desc = "A catwalk for easier EVA maneuvering and cable placement."
+	desc = "Мостик для удобного маневрирования в открытом космосе и прокладки кабелей."
 	icon = 'icons/obj/smooth_structures/catwalk.dmi'
 	icon_state = "catwalk-0"
 	base_icon_state = "catwalk"
@@ -136,8 +156,18 @@
 	smoothing_groups = SMOOTH_GROUP_CATWALK
 	give_turf_traits = list(TRAIT_CHASM_STOPPED, TRAIT_TURF_IGNORE_SLOWDOWN, TRAIT_IMMERSE_STOPPED)
 
+/obj/structure/lattice/catwalk/get_ru_names()
+	return alist(
+		NOMINATIVE = "мостик",
+		GENITIVE = "мостика",
+		DATIVE = "мостику",
+		ACCUSATIVE = "мостик",
+		INSTRUMENTAL = "мостиком",
+		PREPOSITIONAL = "мостике",
+	)
+
 /obj/structure/lattice/catwalk/deconstruction_hints(mob/user)
-	to_chat(user, span_notice("The supporting rods look like they could be <b>cut</b>."))
+	to_chat(user, span_notice("Опорные стержни, похоже, можно <b>перерезать</b>."))
 
 /obj/structure/lattice/catwalk/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
 	var/turf/T = loc
@@ -154,6 +184,16 @@
 	icon = 'icons/obj/smooth_structures/catwalk_clockwork.dmi'
 	base_icon_state = "catwalk_clockwork"
 	icon_state = "catwalk_clockwork-0"
+
+/obj/structure/lattice/catwalk/clockwork/get_ru_names()
+	return alist(
+		NOMINATIVE = "часовой мостик",
+		GENITIVE = "часового мостика",
+		DATIVE = "часовому мостику",
+		ACCUSATIVE = "часовой мостик",
+		INSTRUMENTAL = "часовым мостиком",
+		PREPOSITIONAL = "часовом мостике",
+	)
 
 /obj/structure/lattice/catwalk/clockwork/Initialize(mapload)
 	. = ..()
@@ -175,11 +215,21 @@
 
 /obj/structure/lattice/fireproof
 	name = "fireproof lattice"
-	desc = "A lightweight support lattice made of heat-resistance alloy."
+	desc = "Лёгкая опорная решётка из жаропрочного сплава."
 	icon = 'icons/obj/smooth_structures/lattice_f.dmi'
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | ACID_PROOF
 	armor = list(MELEE = 70, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 40, BIO = 0, FIRE = 100, ACID = 70)
 	max_integrity = 100
+
+/obj/structure/lattice/fireproof/get_ru_names()
+	return alist(
+		NOMINATIVE = "огнеупорная решётка",
+		GENITIVE = "огнеупорной решётки",
+		DATIVE = "огнеупорной решётке",
+		ACCUSATIVE = "огнеупорную решётку",
+		INSTRUMENTAL = "огнеупорной решёткой",
+		PREPOSITIONAL = "огнеупорной решётке",
+	)
 
 /obj/structure/lattice/fireproof/wirecutter_act(mob/living/user, obj/item/I)
 	to_chat(user, span_notice("Вы начали срезать усиленные прутья, это займёт некоторое время..."))
@@ -200,6 +250,16 @@
 	number_of_rods = 3
 	give_turf_traits = list(TRAIT_LAVA_STOPPED, TRAIT_CHASM_STOPPED, TRAIT_TURF_IGNORE_SLOWDOWN, TRAIT_IMMERSE_STOPPED)
 
+/obj/structure/lattice/catwalk/fireproof/get_ru_names()
+	return alist(
+		NOMINATIVE = "усиленный мостик",
+		GENITIVE = "усиленного мостика",
+		DATIVE = "усиленному мостику",
+		ACCUSATIVE = "усиленный мостик",
+		INSTRUMENTAL = "усиленным мостиком",
+		PREPOSITIONAL = "усиленном мостике",
+	)
+
 /obj/structure/lattice/catwalk/fireproof/wirecutter_act(mob/living/user, obj/item/I)
 	to_chat(user, span_notice("Вы начали срезать усиленные прутья, это займёт некоторое время..."))
 	if(!I.use_tool(src, user, 80, volume = I.tool_volume))
@@ -216,12 +276,32 @@
 	base_icon_state = "swarmer_catwalk"
 	icon_state = "swarmer_catwalk-0"
 
+/obj/structure/lattice/catwalk/fireproof/swarmer_catwalk/get_ru_names()
+	return alist(
+		NOMINATIVE = "мостик свармеров",
+		GENITIVE = "мостика свармеров",
+		DATIVE = "мостику свармеров",
+		ACCUSATIVE = "мостик свармеров",
+		INSTRUMENTAL = "мостиком свармеров",
+		PREPOSITIONAL = "мостике свармеров",
+	)
+
 /obj/structure/lattice/catwalk/mapping
 	name = "reinforced catwalk"
-	desc = "A heavily reinforced catwalk used to build bridges in hostile environments. It doesn't look like anything could make this budge."
+	desc = "Основательно укреплённый мостик, используемый для строительства переправ во враждебной среде. Похоже, ничто не сможет его сдвинуть."
 	resistance_flags = INDESTRUCTIBLE
 	icon = 'icons/obj/smooth_structures/strong_catwalk.dmi'
 	give_turf_traits = list(TRAIT_LAVA_STOPPED, TRAIT_CHASM_STOPPED, TRAIT_TURF_IGNORE_SLOWDOWN, TRAIT_IMMERSE_STOPPED)
+
+/obj/structure/lattice/catwalk/mapping/get_ru_names()
+	return alist(
+		NOMINATIVE = "укреплённый мостик",
+		GENITIVE = "укреплённого мостика",
+		DATIVE = "укреплённому мостику",
+		ACCUSATIVE = "укреплённый мостик",
+		INSTRUMENTAL = "укреплённым мостиком",
+		PREPOSITIONAL = "укреплённом мостике",
+	)
 
 /obj/structure/lattice/catwalk/mapping/deconstruction_hints(mob/user)
 	return
