@@ -79,7 +79,7 @@ fn write(data: &str, path: &str) -> ByondResult<usize> {
     }
 
     let mut file = BufWriter::new(File::create(path).map_err(ByondError::boxed)?);
-    let written = file.write(data.as_bytes()).map_err(ByondError::boxed)?;
+    file.write_all(data.as_bytes()).map_err(ByondError::boxed)?;
 
     file.flush().map_err(ByondError::boxed)?;
 
@@ -93,7 +93,7 @@ fn write(data: &str, path: &str) -> ByondResult<usize> {
     };
 
     inner_file.sync_all().map_err(ByondError::boxed)?;
-    Ok(written)
+    Ok(data.len())
 }
 
 fn append(data: &str, path: &str) -> ByondResult<usize> {
@@ -109,7 +109,7 @@ fn append(data: &str, path: &str) -> ByondResult<usize> {
             .open(path)
             .map_err(ByondError::boxed)?,
     );
-    let written = file.write(data.as_bytes()).map_err(ByondError::boxed)?;
+    file.write_all(data.as_bytes()).map_err(ByondError::boxed)?;
 
     file.flush().map_err(ByondError::boxed)?;
 
@@ -123,7 +123,7 @@ fn append(data: &str, path: &str) -> ByondResult<usize> {
     };
 
     inner_file.sync_all().map_err(ByondError::boxed)?;
-    Ok(written)
+    Ok(data.len())
 }
 
 fn get_line_count(path: &str) -> ByondResult<u32> {
@@ -135,4 +135,24 @@ fn seek_line(path: &str, line: usize) -> Option<String> {
     let file = File::open(path).ok()?;
     let reader = BufReader::new(file);
     reader.lines().nth(line).and_then(Result::ok)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn write_and_append_return_their_own_byte_count() {
+        let path = std::env::temp_dir().join(format!("rustlibs-file-{}.txt", std::process::id()));
+        let path_str = path.to_str().unwrap();
+
+        let written = write("приw", path_str);
+        let appended = append("ет", path_str);
+        let content = std::fs::read_to_string(&path);
+        std::fs::remove_file(&path).unwrap();
+
+        assert_eq!(written.unwrap(), 7);
+        assert_eq!(appended.unwrap(), 4);
+        assert_eq!(content.unwrap(), "приwет");
+    }
 }
