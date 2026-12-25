@@ -105,13 +105,7 @@ GLOBAL_VAR(current_date_string)
 
 				var/list/transactions = list()
 				for(var/datum/transaction/T in detailed_account_view.transaction_log)
-					transactions.Add(list(list(
-						"date" = T.date,
-						"time" = T.time,
-						"target_name" = T.target_name,
-						"purpose" = T.purpose,
-						"amount" = T.amount,
-						"source_terminal" = T.source_terminal)))
+					transactions.Add(list(T.get_ui_data()))
 
 				data["transactions"] = transactions
 	return data
@@ -245,7 +239,7 @@ GLOBAL_VAR(current_date_string)
 								<td>[T.date] [T.time]</td>
 								<td>[T.target_name]</td>
 								<td>[T.purpose]</td>
-								<td>[T.amount]</td>
+								<td>[T.get_display_amount()]</td>
 								<td>[T.source_terminal]</td>
 							</tr>
 					"}
