@@ -101,6 +101,7 @@
 #include "test_maploader_model_cache.dm"
 #include "test_mecha_equipment_detach.dm"
 #include "test_milla_mid_tick_read.dm"
+#include "test_milla_read_failure.dm"
 #include "test_milla_tick_seconds.dm"
 #include "test_milla_watched_tiles.dm"
 #include "test_modsuit.dm"
