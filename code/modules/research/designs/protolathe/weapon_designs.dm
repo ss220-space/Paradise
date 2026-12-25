@@ -315,6 +315,7 @@
 	build_type = PROTOLATHE | MECHFAB
 	materials = list(MAT_GOLD = 5000, MAT_METAL = 10000, MAT_TITANIUM = 3000, MAT_BLUESPACE = 2000)
 	construction_time = 200
+	locked = TRUE
 	build_path = /obj/item/organ/internal/cyberimp/arm/muscle
 	category = list(PROTOLATHE_CATEGORY_MEDICAL, PROTOLATHE_CATEGORY_WEAPON)
 
