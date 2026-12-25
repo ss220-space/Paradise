@@ -126,8 +126,13 @@
 	var/turf/tile = get_turf(src)
 	SET_PLANE_EXPLICIT(pipe_vision_img, PIPECRAWL_IMAGES_PLANE, tile)
 
+/obj/machinery/atmospherics/unary/thermomachine/power_change(forced = FALSE)
+	. = ..()
+	if(.)
+		update_icon()
+
 /obj/machinery/atmospherics/unary/thermomachine/process_atmos(seconds)
-	if(!on)
+	if(!on || (stat & (NOPOWER|BROKEN)))
 		return
 
 	// Coolers don't heat.
