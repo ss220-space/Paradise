@@ -1683,7 +1683,6 @@
 	},
 /area/mine/living_quarters)
 "gx" = (
-/obj/structure/fans/tiny,
 /obj/machinery/door/airlock/external{
 	id_tag = "laborcamp_away2";
 	name = "Labor Camp Airlock"
@@ -4584,13 +4583,10 @@
 /area/mine/laborcamp)
 "xw" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/door/airlock/external{
+/obj/machinery/door/airlock/external/glass{
 	frequency = 1379;
-	glass = 1;
 	id_tag = "mining_inner";
-	locked = 1;
 	name = "Mining External Airlock";
-	opacity = 0;
 	req_access = list(54)
 	},
 /obj/machinery/access_button{
@@ -4600,7 +4596,6 @@
 	name = "interior access button";
 	pixel_y = 25
 	},
-/obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/mine/eva)
 "xx" = (
@@ -5199,6 +5194,13 @@
 	icon_state = "brown"
 	},
 /area/mine/eva)
+"Bw" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "laborcamp_away";
+	name = "Labor Camp Airlock"
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "BA" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -5891,13 +5893,10 @@
 /area/lavaland/surface/outdoors/necropolis)
 "Gj" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/door/airlock/external{
+/obj/machinery/door/airlock/external/glass{
 	frequency = 1379;
-	glass = 1;
 	id_tag = "mining_outer";
-	locked = 1;
 	name = "Mining External Airlock";
-	opacity = 0;
 	req_access = list(54)
 	},
 /obj/machinery/access_button{
@@ -6780,6 +6779,17 @@
 	icon_state = "brown"
 	},
 /area/mine/eva)
+"Me" = (
+/obj/effect/turf_decal/delivery/hollow,
+/obj/machinery/door/airlock/external{
+	glass = 1;
+	id_tag = "mining_away";
+	name = "Mining Shuttle Airlock";
+	opacity = 0;
+	req_access = list(48)
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/production)
 "Mf" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -8057,6 +8067,16 @@
 	icon_state = "browncorner"
 	},
 /area/mine/living_quarters)
+"Va" = (
+/obj/machinery/door/airlock/external{
+	glass = 1;
+	id_tag = "mining_away";
+	name = "Mining Shuttle Airlock";
+	opacity = 0;
+	req_access = list(48)
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/living_quarters)
 "Vb" = (
 /turf/simulated/floor/plasteel{
 	dir = 9;
@@ -8526,7 +8546,19 @@
 /obj/effect/mapping_helpers/no_lava,
 /obj/structure/stone_tile/slab/cracked,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
+/area/lavaland/surface/outdoors)
+"XJ" = (
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/safe_cave)
+"XN" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "laborcamp_away";
+	name = "Labor Camp Airlock";
+	req_access = list(2)
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "XW" = (
 /obj/structure/stone_tile/cracked{
 	dir = 4
@@ -14017,11 +14049,11 @@ aq
 sP
 aQ
 aq
-gu
+XN
 aq
 aq
-hQ
-hQ
+Bw
+Bw
 aq
 tL
 eV
@@ -21497,7 +21529,7 @@ aj
 Zf
 WO
 WO
-Gt
+Va
 WO
 WO
 fw
@@ -24067,7 +24099,7 @@ aj
 aR
 lC
 lC
-rf
+Me
 lC
 lC
 fw

@@ -495,12 +495,16 @@
 				to_chat(src, span_warning("Вы чувствуете, как ваше сердце вновь бьётся!"))
 
 	if(!(flags & SHOCK_NO_HUMAN_ANIM))
-		electrocution_animation(4 SECONDS)
+		electrocution_animation(4 SECONDS, client_only = (flags & SHOCK_ILLUSION))
 
 	dna.species.spec_electrocute_act(src, shock_damage, source, siemens_coeff, flags, jitter_time, stutter_time, stun_duration)
 
-/// Turns a mob black, flashes a skeleton overlay. Just like a cartoon!
-/mob/living/carbon/human/proc/electrocution_animation(anim_duration)
+/// Flashes a skeleton overlay for the given duration, recoloring the mob only for a public animation.
+/mob/living/carbon/human/proc/electrocution_animation(anim_duration, client_only = FALSE)
+	if(client_only)
+		illusory_electrocution_animation(anim_duration)
+		return
+
 	var/mutable_appearance/zap_appearance
 
 	// If we have a species, we need to handle mutant parts and stuff
@@ -522,6 +526,16 @@
 
 	add_overlay(zap_appearance)
 	addtimer(CALLBACK(src, PROC_REF(end_electrocution_animation), zap_appearance), anim_duration)
+
+/mob/living/carbon/human/proc/illusory_electrocution_animation(anim_duration)
+	if(!client)
+		return
+
+	var/skeleton_state = dna?.species ? "electrocuted_base" : "electrocuted_generic"
+	var/image/skeleton = image('icons/mob/human.dmi', src, icon_state = skeleton_state, layer = ABOVE_MOB_LAYER)
+	skeleton.appearance_flags |= RESET_COLOR|KEEP_APART
+	SET_PLANE_EXPLICIT(skeleton, ABOVE_GAME_PLANE, src)
+	flick_overlay(skeleton, list(client), anim_duration)
 
 /mob/living/carbon/human/proc/end_electrocution_animation(mutable_appearance/zap_appearance)
 	remove_atom_colour(TEMPORARY_COLOUR_PRIORITY, COLOR_BLACK)
@@ -2063,27 +2077,50 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 	else
 		remove_movespeed_modifier(/datum/movespeed_modifier/fractures)
 
-/mob/living/carbon/human/proc/update_fractures_workspeed()
-	var/static/list/possible_limbs = list(
-		BODY_ZONE_R_ARM,
+/// Refresh the fracture action-speed penalty after a successful change of active hand.
+/mob/living/carbon/human/swap_hand()
+	. = ..()
+	if(.)
+		update_fractures_workspeed()
+
+/// Sum unsplinted arm and hand fractures on the side selected by hand_selection.
+/mob/living/carbon/human/proc/get_fractures_workspeed_for_hand(hand_selection)
+	if(HAS_TRAIT(src, TRAIT_IGNORE_FRACTURE))
+		return 0
+
+	var/static/list/left_arm_zones = list(
 		BODY_ZONE_L_ARM,
 		BODY_ZONE_PRECISE_L_HAND,
+	)
+	var/static/list/right_arm_zones = list(
+		BODY_ZONE_R_ARM,
 		BODY_ZONE_PRECISE_R_HAND,
 	)
-
+	var/list/arm_zones = (hand_selection == ACTIVE_HAND_LEFT) ? left_arm_zones : right_arm_zones
 	var/modifier = 0
+	for(var/zone in arm_zones)
+		var/obj/item/organ/external/bodypart = bodyparts_by_name[zone]
+		if(isnull(bodypart) || !bodypart.has_fracture() || bodypart.is_splinted())
+			continue
+		modifier += bodypart.fracture.workspeed_mod
+	return modifier
 
-	if(!HAS_TRAIT(src, TRAIT_IGNORE_FRACTURE))
-		for(var/zone in possible_limbs)
-			var/obj/item/organ/external/bodypart = bodyparts_by_name[zone]
-			if(isnull(bodypart) || !bodypart.has_fracture() || bodypart.is_splinted())
-				continue
-			modifier += bodypart.fracture.workspeed_mod
-
+/mob/living/carbon/human/proc/update_fractures_workspeed()
+	var/modifier = get_fractures_workspeed_for_hand(hand)
 	if(modifier)
 		add_or_update_variable_actionspeed_modifier(/datum/actionspeed_modifier/fractures, multiplicative_slowdown = modifier)
 	else
 		remove_actionspeed_modifier(/datum/actionspeed_modifier/fractures)
+
+/// Replace the selected hand's fracture penalty when used_item is held in the other hand.
+/mob/living/carbon/human/get_item_actionspeed_adjustment(obj/item/used_item)
+	if(!used_item || used_item.loc != src || used_item != get_inactive_hand())
+		return 0
+	if(LAZYACCESS(actionspeed_mod_immunities, "[/datum/actionspeed_modifier/fractures]"))
+		return 0
+
+	var/datum/actionspeed_modifier/active_fracture = has_actionspeed_modifier(/datum/actionspeed_modifier/fractures)
+	return get_fractures_workspeed_for_hand(!hand) - (active_fracture?.multiplicative_slowdown || 0)
 
 /mob/living/carbon/human/proc/update_fractures_fall()
 	var/static/list/possible_limbs = list(

@@ -41,6 +41,10 @@
 #define COMSIG_MOVABLE_Z_CHANGED "movable_ztransit"
 ///called when the movable is placed in an unaccessible area, used for stationloving: ()
 #define COMSIG_MOVABLE_SECLUDED_LOCATION "movable_secluded"
+///from /datum/component/chasm/proc/drop(), before the movable falls: (turf/chasm)
+#define COMSIG_MOVABLE_CHASM_DROPPED "movable_chasm_dropped"
+	/// Cancel this fall.
+	#define COMPONENT_NO_CHASM_DROP (1<<0)
 ///from base of atom/movable/Hear(): (proc args list(message, atom/movable/speaker, message_language, raw_message, radio_freq, list/spans, message_mode))
 #define COMSIG_MOVABLE_HEAR "movable_hear"
 	#define HEARING_MESSAGE 1
