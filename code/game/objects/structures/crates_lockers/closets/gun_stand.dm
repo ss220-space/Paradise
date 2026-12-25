@@ -1,5 +1,6 @@
 // MARK: Gun stand
 /obj/structure/closet/gun_stand
+	flags = NONE
 	name = "gun stand"
 	desc = "Стойка, предназначенная для хранения определенного оружия. Вы не должны видеть это описание."
 	anchored = TRUE
