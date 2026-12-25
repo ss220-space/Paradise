@@ -633,7 +633,7 @@ const UUSubscriptionsMenuPage = ({ setPage, data }: PageProps) => {
 
               <Box className="text-muted" mb={1}>
                 <Box as="span" className="field-label">
-                  {'Плательщик: '}
+                  {'Получатель: '}
                 </Box>
                 {e.recipient_name}
               </Box>
