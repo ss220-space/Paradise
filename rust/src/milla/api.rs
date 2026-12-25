@@ -7,12 +7,11 @@ use crate::milla::statics::*;
 use crate::milla::tick;
 use meowtonin::ToByond;
 use meowtonin::{
-    byond, byond_fn, call_global, misc::block, strid::lookup_string_id, ByondError, ByondResult,
-    ByondValue, ByondValueType, ByondXYZ, FromByond,
+    byond_fn, call_global, misc::block, ByondError, ByondResult, ByondValue, ByondValueType,
+    FromByond,
 };
 use std::env;
 use std::error::Error;
-use std::mem::MaybeUninit;
 use std::thread;
 use std::time::Instant;
 
@@ -196,49 +195,6 @@ pub(crate) fn internal_create_environment(
     buffers.create_environment(tile)
 }
 
-trait ByondValueExt {
-    fn xyz(&self) -> Option<ByondXYZ>;
-    fn read_var_unsafe<Name, Return>(&self, name: Name) -> ByondResult<Return>
-    where
-        Name: AsRef<str>,
-        Return: FromByond;
-}
-
-macro_rules! map_byond_error {
-    ($x:expr) => {
-        unsafe {
-            let result = $x;
-            if result {
-                Ok(())
-            } else {
-                Err(meowtonin::ByondError::get_last_byond_error())
-            }
-        }
-    };
-}
-
-impl ByondValueExt for ByondValue {
-    fn xyz(&self) -> Option<ByondXYZ> {
-        let mut pixloc = MaybeUninit::uninit();
-        if unsafe { byond().Byond_XYZ(&self.0, pixloc.as_mut_ptr()) } {
-            Some(ByondXYZ(unsafe { pixloc.assume_init() }))
-        } else {
-            None
-        }
-    }
-    /// Read a variable through the ref. Fails if this isn't a ref type.
-    fn read_var_unsafe<Name, Return>(&self, name: Name) -> ByondResult<Return>
-    where
-        Name: AsRef<str>,
-        Return: FromByond,
-    {
-        let name_id = lookup_string_id(name).ok_or(ByondError::InvalidVariable)?;
-        let mut result = MaybeUninit::uninit();
-        map_byond_error!(byond().Byond_ReadVarByStrId(&self.0, name_id, result.as_mut_ptr()))?;
-        Return::from_byond(Self(unsafe { result.assume_init() }))
-    }
-}
-
 /// BYOND API for loading a block of turfs into MILLA with their default air.
 #[byond_fn]
 fn milla_load_turfs(
@@ -265,7 +221,7 @@ fn milla_load_turfs(
                 "bad coordinates",
             )))?
             .into();
-        let property: ByondValue = turf.read_var_unsafe(&property_ref)?;
+        let property: ByondValue = turf.read_var(&property_ref)?;
         let data = property.read_list()?;
 
         if data.len() != 32 {
@@ -671,7 +627,7 @@ pub(crate) fn internal_set_tile(
 
 /// BYOND API for fetching the atmos details of a tile.
 #[byond_fn]
-fn milla_get_tile(turf: ByondValue, mut list: ByondValue) -> ByondResult<ByondValue> {
+fn milla_get_tile(turf: ByondValue, list: &ByondValue) -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
     let (x, y, z): (i16, i16, i16) = turf
         .xyz()
@@ -1088,7 +1044,7 @@ fn milla_spawn_tick_thread() -> ByondResult<ByondValue> {
             std::sync::atomic::Ordering::Relaxed,
         );
         if result.is_ok() {
-            let _: () = call_global("milla_tick_finished", ByondValue::new_list())?;
+            let _: () = call_global("milla_tick_finished", &[] as &[ByondValue])?;
         } else {
             let err = format!("MILLA tick error:\n----\n{:#?}\n----", result);
             let _: () = call_global("milla_tick_error", &[ByondValue::new_string(err)])?;
