@@ -484,7 +484,7 @@ Spear cores. Gives spear special abilities and quirks
 /obj/item/mining_spear_core/aoe_effect/charged_effect(mob/living/simple_animal/hostile/victim, obj/item/twohanded/mining_spear/spear, mob/living/user)
 	for(var/mob/living/simple_animal/hostile/hostile_animal in range(5, victim) - victim)
 		victim.Beam(hostile_animal, "tesla[rand(1,12)]", beam_color = charged_glow_color, time = 1.5 SECONDS)
-		hostile_animal.adjustFireLoss(15)
+		hostile_animal.adjustFireLoss(25)
 		var/datum/status_effect/saw_bleed/our_effect = hostile_animal.has_status_effect(STATUS_EFFECT_SAWBLEED)
 		if(!our_effect)
 			hostile_animal.apply_status_effect(STATUS_EFFECT_BLOODLETTING)
