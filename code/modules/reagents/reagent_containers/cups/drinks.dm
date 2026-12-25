@@ -234,7 +234,7 @@
 /obj/item/reagent_containers/cup/glass/waterbottle/examine(mob/user)
 	. = ..()
 	if(cap_lost)
-		. += span_boldnotice("Кажется, что крышка потерялась.")
+		. += span_boldnotice("Кажется, крышка потерялась.")
 	else if(!is_open_container())
 		. += span_notice("Закрыто крышкой. Используйте [EXAMINE_HINT("ALT+ЛКМ")], чтобы снять её.")
 	else

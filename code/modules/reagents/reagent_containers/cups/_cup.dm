@@ -237,73 +237,86 @@
 
 	return NONE
 
-/obj/item/reagent_containers/cup/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	if(istype(tool, /obj/item/assembly_holder))
-		if(!can_lid)
-			balloon_alert(user, "несовместимо!")
-			return ITEM_INTERACT_BLOCKING
-		if(!has_lid)
-			balloon_alert(user, "сначала наденьте крышку!")
-			return ITEM_INTERACT_BLOCKING
-		if(lid_assembly)
-			balloon_alert(user, "заготовка уже прикреплена!")
-			return ITEM_INTERACT_BLOCKING
-		if(attach_assembly(tool, user))
-			playsound(src, 'sound/machines/click.ogg', 50, TRUE)
-			return ITEM_INTERACT_SUCCESS
+/obj/item/reagent_containers/cup/proc/try_attach_assembly(mob/living/user, obj/item/assembly_holder/assembly)
+	if(!can_lid)
+		balloon_alert(user, "несовместимо!")
+		return ITEM_INTERACT_BLOCKING
+	if(!has_lid)
+		balloon_alert(user, "сначала наденьте крышку!")
+		return ITEM_INTERACT_BLOCKING
+	if(lid_assembly)
+		balloon_alert(user, "заготовка уже прикреплена!")
+		return ITEM_INTERACT_BLOCKING
+	if(!attach_assembly(assembly, user))
 		return ITEM_INTERACT_BLOCKING
 
+	playsound(src, 'sound/machines/click.ogg', 50, TRUE)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/reagent_containers/cup/proc/try_attach_cell(mob/living/user, obj/item/tool)
+	if(attached_cell)
+		balloon_alert(user, "батарея уже прикреплена!")
+		return ITEM_INTERACT_BLOCKING
+
+	if(isnull(locate(/obj/item/assembly/igniter) in lid_assembly))
+		balloon_alert(user, "отсутствует поджигатель!")
+		return ITEM_INTERACT_BLOCKING
+
+	if(!user.drop_transfer_item_to_loc(tool, src))
+		return ITEM_INTERACT_BLOCKING
+
+	balloon_alert(user, "батарея прикреплена")
+	add_fingerprint(user)
+	add_attack_logs(user, src, "attached [tool.name] to [src]")
+	attached_cell = tool
+	attached_cell.pixel_x = 0
+	attached_cell.pixel_y = 0
+	attached_cell.pixel_z = -4
+	update_appearance()
+	playsound(src, 'sound/machines/click.ogg', 50, TRUE)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/reagent_containers/cup/proc/try_wire_attached_cell(mob/living/user, obj/item/stack/cable_coil/cable)
+	if(cell_wired)
+		balloon_alert(user, "провода уже подключены!")
+		return ITEM_INTERACT_BLOCKING
+
+	if(!cable.use(5))
+		balloon_alert(user, "недостаточно кабеля!")
+		return ITEM_INTERACT_BLOCKING
+
+	balloon_alert(user, "провода подключены")
+	add_fingerprint(user)
+	cell_wired = TRUE
+	update_appearance()
+	add_attack_logs(user, src, "wired [attached_cell] to [lid_assembly] on [src]")
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/reagent_containers/cup/proc/try_break_egg(mob/living/user, obj/item/reagent_containers/food/snacks/egg/egg)
+	if(reagents.holder_full())
+		balloon_alert(user, "нет места!")
+		return ITEM_INTERACT_BLOCKING
+
+	to_chat(user, span_notice("Вы разбиваете [egg.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
+	egg.reagents.trans_to(src, egg.reagents.total_volume)
+	qdel(egg)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/reagent_containers/cup/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(istype(tool, /obj/item/assembly_holder))
+		return try_attach_assembly(user, tool)
+
 	if(lid_assembly && iscell(tool))
-		if(attached_cell)
-			balloon_alert(user, "батарея уже прикреплена!")
-			return ITEM_INTERACT_BLOCKING
-
-		if(isnull(locate(/obj/item/assembly/igniter) in lid_assembly))
-			balloon_alert(user, "отсутствует поджигатель!")
-			return ITEM_INTERACT_BLOCKING
-
-		if(!user.drop_transfer_item_to_loc(tool, src))
-			return ITEM_INTERACT_BLOCKING
-
-		balloon_alert(user, "батарея прикреплена")
-		add_fingerprint(user)
-		add_attack_logs(user, src, "attached [tool.name] to [src]")
-		attached_cell = tool
-		attached_cell.pixel_x = 0
-		attached_cell.pixel_y = 0
-		attached_cell.pixel_z = -4
-		update_appearance()
-		playsound(src, 'sound/machines/click.ogg', 50, TRUE)
-		return ITEM_INTERACT_SUCCESS
+		return try_attach_cell(user, tool)
 
 	if(attached_cell && iscoil(tool))
-		if(cell_wired)
-			balloon_alert(user, "провода уже подключены!")
-			return ITEM_INTERACT_BLOCKING
-
-		var/obj/item/stack/cable_coil/cable = tool
-		if(!cable.use(5))
-			balloon_alert(user, "недостаточно кабеля!")
-			return ITEM_INTERACT_BLOCKING
-
-		balloon_alert(user, "провода подключены")
-		add_fingerprint(user)
-		cell_wired = TRUE
-		update_appearance()
-		add_attack_logs(user, src, "wired [attached_cell] to [lid_assembly] on [src]")
-		return ITEM_INTERACT_SUCCESS
+		return try_wire_attached_cell(user, tool)
 
 	if(!is_open_container())
 		return NONE
 
-	if(istype(tool, /obj/item/reagent_containers/food/snacks/egg)) //breaking eggs
-		if(reagents.holder_full())
-			balloon_alert(user, "нет места!")
-			return ITEM_INTERACT_BLOCKING
-		to_chat(user, span_notice("Вы разбиваете [tool.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
-		tool.reagents.trans_to(src, tool.reagents.total_volume)
-		qdel(tool)
-		return ITEM_INTERACT_SUCCESS
+	if(istype(tool, /obj/item/reagent_containers/food/snacks/egg))
+		return try_break_egg(user, tool)
 
 	return NONE
 

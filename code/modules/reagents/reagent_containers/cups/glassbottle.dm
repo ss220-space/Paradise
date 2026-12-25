@@ -1,4 +1,11 @@
 #define BOTTLE_KNOCKDOWN_DEFAULT_DURATION (1.3 SECONDS)
+#define BOTTLE_FROTH_INTENSITY_LOW 1
+#define BOTTLE_FROTH_INTENSITY_MEDIUM 2
+#define BOTTLE_FROTH_INTENSITY_HIGH 3
+#define SABRAGE_SEVERITY_HIGH 3
+#define SABRAGE_SEVERITY_MEDIUM 2
+#define SABRAGE_SEVERITY_LOW 1
+#define SABRAGE_SEVERITY_ZERO 0
 
 // MARK: Base Bottle
 /obj/item/reagent_containers/cup/glass/bottle
@@ -94,11 +101,11 @@
 	visible_message(span_warning("Часть содержимого [declent_ru(GENITIVE)] вырывается наружу!"))
 	var/intensity_state = null
 	switch(intensity)
-		if(1)
+		if(BOTTLE_FROTH_INTENSITY_LOW)
 			intensity_state = "low"
-		if(2)
+		if(BOTTLE_FROTH_INTENSITY_MEDIUM)
 			intensity_state = "medium"
-		if(3)
+		if(BOTTLE_FROTH_INTENSITY_HIGH)
 			intensity_state = "high"
 	///The froth fountain that we are sticking onto the bottle
 	var/mutable_appearance/froth = mutable_appearance('icons/obj/drinks/drink_effects.dmi', "froth_bottle_[intensity_state]")
@@ -695,15 +702,15 @@
 		/// Severity of the resulting froth to pass to make_froth()
 		var/severity_to_pass
 		if(sabrage_chance > 100)
-			severity_to_pass = 0
+			severity_to_pass = SABRAGE_SEVERITY_ZERO
 		else
 			switch(sabrage_chance) //the less likely we were to succeed, the more of the drink will end up wasted in froth
 				if(1 to 33)
-					severity_to_pass = 3
+					severity_to_pass = SABRAGE_SEVERITY_HIGH
 				if(34 to 66)
-					severity_to_pass = 2
+					severity_to_pass = SABRAGE_SEVERITY_MEDIUM
 				if(67 to 99)
-					severity_to_pass = 1
+					severity_to_pass = SABRAGE_SEVERITY_LOW
 		return pop_cork(user, sabrage = TRUE, froth_severity = severity_to_pass) ? ITEM_INTERACT_SUCCESS : ITEM_INTERACT_BLOCKING
 
 	user.visible_message(
@@ -1017,3 +1024,10 @@
 	return ..()
 
 #undef BOTTLE_KNOCKDOWN_DEFAULT_DURATION
+#undef BOTTLE_FROTH_INTENSITY_LOW
+#undef BOTTLE_FROTH_INTENSITY_MEDIUM
+#undef BOTTLE_FROTH_INTENSITY_HIGH
+#undef SABRAGE_SEVERITY_HIGH
+#undef SABRAGE_SEVERITY_MEDIUM
+#undef SABRAGE_SEVERITY_LOW
+#undef SABRAGE_SEVERITY_ZERO

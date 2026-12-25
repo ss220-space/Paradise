@@ -34,8 +34,7 @@
 				. += span_notice("Содержимое:")
 				if(length(reagents.reagent_list))
 					if(user_sees_reagents || (reagent_sigreturn & ALLOW_GENERIC_REAGENT_EXAMINE)) //Show each individual reagent
-						for(var/current in reagents.reagent_list)
-							var/datum/reagent/reagent = current
+						for(var/datum/reagent/reagent as anything in reagents.reagent_list)
 							. += span_notice("<b>[reagent.name]</b> - <b>[reagent.volume]</b> единиц[DECL_A_Y_0(reagent.volume)].")
 					else //Otherwise, just show the total volume
 						if(reagents && length(reagents.reagent_list))
