@@ -12,6 +12,7 @@ GLOBAL_LIST_EMPTY(closets)
 	max_integrity = 200
 	integrity_failure = 50
 	armor = list(MELEE = 20, BULLET = 10, LASER = 10, ENERGY = 0, BOMB = 10, BIO = 0, FIRE = 70, ACID = 60)
+	flags = BLOCKS_LIGHT
 	pass_flags_self = PASSSTRUCTURE | LETPASSCLICKS
 
 	/// If TRUE, uses only icon_closed/icon_opened states and skips all overlay logic.
