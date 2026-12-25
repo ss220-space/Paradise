@@ -3,6 +3,12 @@ name = "rustlibs"
 version = "2.0.0"
 edition = "2021"
 
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+disallowed_methods = "deny"
+
 [lib]
 crate-type = ["cdylib"]
 
