@@ -35,6 +35,8 @@ Kinetic spear - alternative mining weapon, used as... spear.
 	var/max_charges = 3
 	/// Is our spear got all needed charges?
 	var/charged = FALSE
+	/// Maximum range for spear to return
+	var/return_range = 6
 
 /obj/item/twohanded/mining_spear/standart
 	core = /obj/item/mining_spear_core/standart
@@ -234,18 +236,40 @@ Kinetic spear - alternative mining weapon, used as... spear.
 	UnregisterSignal(src, COMSIG_MOVABLE_THROW_LANDED)
 	if(!returner)
 		return
-	addtimer(CALLBACK(src, PROC_REF(actual_spear_return)), spear_return_timer)
+	addtimer(CALLBACK(src, PROC_REF(actual_spear_return)), calculate_spear_return_timer(returner))
+
+/obj/item/twohanded/mining_spear/proc/calculate_spear_return_timer(mob/living/carbon/returner)
+	var/spears_count = 0
+	var/additional_time = 10 SECONDS //for each spear in inventory we give will
+
+	for(var/obj/item/twohanded/mining_spear/spear in returner.get_all_contents())
+		spears_count++
+
+	additional_time = additional_time * spears_count
+
+	//so the logic behind all that is:
+	// if we got only one spear (0 in our inventory when spear landed on target), we will get 1 seconds timer
+	// if we got two spears (1 in our inventory when spear landed on target), we will get 11 seconds timer for our first spear and 1 seconds timer for the next one
+	// if we got three spears (2 in our inventory when spear landed on target), we will get 21 seconds timer for first spear, 11 seconds timer for second and 1 seconds for last
+	// only one flaw here - if somehow thrower could throw 2 spears in the same time, but it *probably* impossible to do
+
+	return spear_return_timer + additional_time
 
 /obj/item/twohanded/mining_spear/proc/actual_spear_return()
 	var/turf/spear_turf = get_turf(src)
-	if(returner && core) //double check
-		spear_turf.Beam(returner, "spear_recall", time = 0.2 SECONDS, beam_color = core.charged_glow_color)
-		returner.visible_message(
-			span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] возвращается в руку [returner]!"),
-			span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] возвращается вам в руку!"),
-		)
-		returner.put_in_hands(src)
+	if(!(returner && core)) //double check
+		return
+	if(get_dist(returner, spear_turf) > return_range)
+		to_chat(returner, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] слишком далеко!"))
 		returner = null
+		return
+	spear_turf.Beam(returner, "spear_recall", time = 0.2 SECONDS, beam_color = core.charged_glow_color)
+	returner.visible_message(
+		span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] возвращается в руку [returner]!"),
+		span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] возвращается вам в руку!"),
+	)
+	returner.put_in_hands(src)
+	returner = null
 
 /obj/item/twohanded/mining_spear/on_human_ebedded(mob/living/carbon/human/target)
 	if(!can_hurt_on_station)
@@ -293,6 +317,7 @@ Spear cores. Gives spear special abilities and quirks
 	var/spear_bonus_fauna_damage = 30
 	var/spear_recall_after_miss = FALSE
 	var/spear_can_hurt_on_station = FALSE
+	var/spear_return_range = 6
 
 /obj/item/mining_spear_core/get_ru_names()
 	return alist(
@@ -315,6 +340,7 @@ Spear cores. Gives spear special abilities and quirks
 	spear.bonus_fauna_damage = spear_bonus_fauna_damage
 	spear.recall_after_miss = spear_recall_after_miss
 	spear.can_hurt_on_station = spear_can_hurt_on_station
+	spear.return_range = spear_return_range
 
 /obj/item/mining_spear_core/proc/on_remove(obj/item/twohanded/mining_spear/spear)
 	spear.force = initial(spear.force)
@@ -327,6 +353,7 @@ Spear cores. Gives spear special abilities and quirks
 	spear.bonus_fauna_damage = initial(spear.bonus_fauna_damage)
 	spear.recall_after_miss = initial(spear.recall_after_miss)
 	spear.can_hurt_on_station = initial(spear.can_hurt_on_station)
+	spear.return_range = initial(spear.return_range)
 
 /obj/item/mining_spear_core/proc/get_effect_description()
 	return "не делает ничего. Грустненько!!"
