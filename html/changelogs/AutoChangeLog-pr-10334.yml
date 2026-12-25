@@ -1,0 +1,4 @@
+author: "Den109G"
+delete-after: True
+changes:
+  - tweak: "Добавлен замок на импланты из РнД, что есть в аплинке тритора (PR #10334)"
