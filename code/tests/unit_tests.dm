@@ -107,6 +107,7 @@
 #include "test_missing_icons.dm"
 #include "test_optable.dm"
 #include "test_orphaned_genturf.dm"
+#include "test_outlet_injector_bound.dm"
 #include "test_paintings.dm"
 #include "test_pipenet_build.dm"
 #include "test_pipenet_split.dm"
@@ -183,5 +184,6 @@
 
 // Also run with the map tests, which load every z-level of the station maps.
 #if defined(UNIT_TESTS) || defined(MAP_TESTS)
+#include "test_atmos_plant_supply.dm"
 #include "test_atmos_setup_gate.dm"
 #endif

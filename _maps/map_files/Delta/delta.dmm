@@ -25903,6 +25903,13 @@
 	icon_state = "neutralfull"
 	},
 /area/station/hallway/primary/port)
+"fEO" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/simple/visible/universal{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/asmaint3)
 "fEY" = (
 /obj/effect/landmark/spawner/revenant,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -26720,7 +26727,7 @@
 	dir = 8;
 	name = "Азот (N2) в дыхательную смесь";
 	on = 1;
-	target_pressure = 101
+	target_pressure = 4500
 	},
 /obj/structure/window/reinforced{
 	dir = 4
@@ -41426,7 +41433,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/kitchen)
 "iSq" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/unary/outlet_injector/on/air_tank{
 	dir = 8;
 	id = "air_in"
 	},
@@ -43221,6 +43228,16 @@
 	icon_state = "dark"
 	},
 /area/station/medical/virology/lab)
+"jmk" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/disposalpipe/segment,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/turf/simulated/floor/plating,
+/area/station/maintenance/asmaint3)
 "jmp" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -43927,7 +43944,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/science/storage)
 "jtM" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/unary/vent_pump/high_volume/tank_outlet{
 	dir = 8;
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
@@ -87391,7 +87408,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/cargo/storage)
 "sgd" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/unary/vent_pump/tank_outlet{
 	dir = 8;
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
@@ -102193,7 +102210,7 @@
 /obj/machinery/atmospherics/binary/pump/on{
 	desc = "Отправляет дыхательную смесь из трубы распространяться по станции через вентиляции";
 	name = "Дыхательную смесь на станцию";
-	target_pressure = 303.325
+	target_pressure = 500
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "caution"
@@ -109537,7 +109554,7 @@
 	dir = 8;
 	name = "Кислород (O2) в дыхательную смесь";
 	on = 1;
-	target_pressure = 101
+	target_pressure = 4500
 	},
 /obj/structure/window/reinforced{
 	dir = 4
@@ -116143,6 +116160,13 @@
 	icon_state = "white"
 	},
 /area/station/service/kitchen)
+"ycZ" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/unary/tank/air{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/asmaint3)
 "ydc" = (
 /obj/structure/logistics_pipe/segment{
 	dir = 5
@@ -138458,8 +138482,8 @@ wWX
 oIr
 mts
 ylu
-mts
-mts
+ycZ
+ycZ
 mts
 aPk
 cBi
@@ -138715,8 +138739,8 @@ lki
 mts
 mts
 mts
-mts
-mts
+fEO
+fEO
 mts
 aPk
 mts
@@ -138972,8 +138996,8 @@ iiO
 qAU
 lRs
 qAU
-qAU
-qAU
+jmk
+jmk
 lRs
 jzN
 ovX

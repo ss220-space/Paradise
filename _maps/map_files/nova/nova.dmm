@@ -23369,6 +23369,15 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/commercial)
+"ebn" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/station/maintenance/fsmaint)
 "ebq" = (
 /obj/structure/disposalpipe/segment,
 /obj/structure/cable,
@@ -27193,6 +27202,9 @@
 "eJd" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/blood/old,
+/obj/machinery/atmospherics/pipe/simple/visible/universal{
+	dir = 4
+	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
 "eJi" = (
@@ -30419,7 +30431,7 @@
 	},
 /area/station/medical/surgery/north)
 "fmd" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/unary/vent_pump/tank_outlet{
 	dir = 8;
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
@@ -36985,7 +36997,7 @@
 	desc = "Отправляет дыхательную смесь из трубы распространяться по станции через вентиляции";
 	dir = 1;
 	name = "Дыхательную смесь на станцию";
-	target_pressure = 303.325
+	target_pressure = 500
 	},
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
@@ -39024,6 +39036,10 @@
 	icon_state = "cafeteria"
 	},
 /area/station/science/break_room)
+"gKR" = (
+/obj/machinery/atmospherics/unary/tank/air,
+/turf/simulated/floor/plating,
+/area/station/maintenance/apmaint)
 "gKT" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -39957,6 +39973,13 @@
 	icon_state = "whitehall"
 	},
 /area/station/science/xenobiology)
+"gTm" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/simple/visible/universal{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/apmaint)
 "gTv" = (
 /obj/structure/chair/sofa/left{
 	color = "#85130b";
@@ -48737,7 +48760,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/starboard)
 "itX" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/unary/outlet_injector/on/air_tank{
 	dir = 8;
 	id = "air_in"
 	},
@@ -50017,7 +50040,7 @@
 	},
 /area/station/cargo/miningdock)
 "iEl" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/unary/vent_pump/high_volume/tank_outlet{
 	dir = 8;
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
@@ -54249,6 +54272,13 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/carpet/royalblue,
 /area/station/maintenance/livingcomplex)
+"jpt" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/unary/tank/air{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/apmaint)
 "jpv" = (
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -54512,6 +54542,13 @@
 	},
 /turf/simulated/floor/engine/n20,
 /area/station/engineering/atmos)
+"jsa" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/unary/tank/air{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/fsmaint)
 "jsc" = (
 /obj/machinery/atmospherics/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
@@ -78310,6 +78347,13 @@
 	icon_state = "freezerfloor"
 	},
 /area/station/maintenance/medroom)
+"nvb" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/manifold/visible{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/apmaint)
 "nvg" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
@@ -97997,6 +98041,16 @@
 /obj/structure/chair/sofa/bench/solo,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/spacebridge/somsec)
+"qLO" = (
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/plating,
+/area/station/maintenance/apmaint)
 "qLZ" = (
 /obj/effect/turf_decal/siding/wood,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -120234,7 +120288,7 @@
 	dir = 8;
 	name = "Азот (N2) в дыхательную смесь";
 	on = 1;
-	target_pressure = 101
+	target_pressure = 4500
 	},
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/turf_decal/stripes/line{
@@ -128252,6 +128306,13 @@
 /obj/machinery/light,
 /turf/simulated/floor/glass/reinforced,
 /area/station/engineering/mechanic_workshop/hangar)
+"vSP" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/manifold/visible{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/fsmaint)
 "vSW" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -130062,6 +130123,11 @@
 	icon_state = "neutral"
 	},
 /area/station/commons/serviceyard)
+"whK" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/unary/tank/air,
+/turf/simulated/floor/plating,
+/area/station/maintenance/fsmaint)
 "whN" = (
 /obj/structure/window/reinforced{
 	color = "red"
@@ -134456,7 +134522,7 @@
 	dir = 8;
 	name = "Кислород (O2) в дыхательную смесь";
 	on = 1;
-	target_pressure = 101
+	target_pressure = 4500
 	},
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/turf_decal/stripes/line{
@@ -181348,9 +181414,9 @@ iRD
 iRD
 tlC
 bYL
-bYL
-bYL
-bYL
+whK
+vSP
+jsa
 ufZ
 voS
 poz
@@ -181863,7 +181929,7 @@ jLX
 bDX
 cVr
 ojT
-ojT
+ebn
 ojT
 ojT
 ojT
@@ -247371,9 +247437,9 @@ jOW
 ecG
 xqE
 wzC
-xyP
-wzC
-wzC
+gKR
+nvb
+jpt
 eNk
 fWJ
 jzz
@@ -247629,7 +247695,7 @@ wzC
 bbz
 wzC
 ofF
-wzC
+gTm
 wzC
 wzC
 pzU
@@ -247886,7 +247952,7 @@ iJr
 myt
 ecG
 ecG
-ecG
+qLO
 ecG
 iLw
 wzC

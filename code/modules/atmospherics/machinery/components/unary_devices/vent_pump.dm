@@ -61,6 +61,13 @@
 	name = "large air vent"
 	power_channel = EQUIP
 
+/// Takes gas out of a tank room for the station, twice as fast as a room vent.
+/obj/machinery/atmospherics/unary/vent_pump/tank_outlet
+	max_transfer_joules = 400 * 2 * ONE_ATMOSPHERE
+
+/obj/machinery/atmospherics/unary/vent_pump/high_volume/tank_outlet
+	max_transfer_joules = 400 * 2 * ONE_ATMOSPHERE
+
 /obj/machinery/atmospherics/unary/vent_pump/Initialize(mapload)
 	. = ..()
 	GLOB.all_vent_pumps += src

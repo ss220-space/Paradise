@@ -12386,7 +12386,7 @@
 	desc = "Подаёт кислород в смеситель для создания дыхательной смеси, которая потом распространяется по станции";
 	name = "Кислород (O2) в дыхательную смесь";
 	on = 1;
-	target_pressure = 101
+	target_pressure = 4500
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/green{
 	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
@@ -23228,7 +23228,7 @@
 	desc = "Подаёт азот в смеситель для создания дыхательной смеси, которая потом распространяется по станции";
 	name = "Азот (N2) в дыхательную смесь";
 	on = 1;
-	target_pressure = 101
+	target_pressure = 4500
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
@@ -25313,7 +25313,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/command/office/qm)
 "ghF" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/unary/vent_pump/high_volume/tank_outlet{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -44294,8 +44294,8 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 1
 	},
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -61478,7 +61478,7 @@
 /obj/machinery/atmospherics/binary/pump/on{
 	desc = "Отправляет дыхательную смесь из трубы распространяться по станции через вентиляции";
 	name = "Дыхательную смесь на станцию";
-	target_pressure = 303.325
+	target_pressure = 500
 	},
 /obj/machinery/light,
 /turf/simulated/floor/plasteel{
@@ -66111,8 +66111,8 @@
 	},
 /area/planetoid/lazarus/commons/dorms)
 "qxd" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 1
 	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/structure/cable,
@@ -68504,7 +68504,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/storage)
 "rcA" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/unary/vent_pump/tank_outlet{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -71141,6 +71141,12 @@
 /obj/structure/cable,
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/legal/office/law)
+"rMd" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/universal,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos/control)
 "rMh" = (
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/east,
 /area/planetoid/jungle/orbital_strike)
@@ -74307,6 +74313,14 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/hallway/reception)
+"szW" = (
+/obj/machinery/atmospherics/unary/tank/air{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos/control)
 "szY" = (
 /obj/machinery/light{
 	dir = 1
@@ -94992,7 +95006,7 @@
 	},
 /area/planetoid/lazarus/science/genetics)
 "xDh" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/unary/outlet_injector/on/air_tank{
 	id = "air_in"
 	},
 /turf/simulated/floor/engine/air,
@@ -116726,8 +116740,8 @@ jFq
 mvO
 mcz
 qxd
-lWB
-lWB
+rMd
+szW
 eVU
 nkV
 agq
@@ -116983,8 +116997,8 @@ dpp
 dpp
 gfI
 kPQ
-lWB
-lWB
+rMd
+szW
 aer
 nkV
 uTu

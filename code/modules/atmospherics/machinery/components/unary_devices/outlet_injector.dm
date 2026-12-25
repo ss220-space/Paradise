@@ -9,10 +9,16 @@
 	can_unwrench = TRUE
 	var/injecting = 0
 	var/volume_rate = 50
+	/// When set, we inject nothing while our tile has at least this pressure, in kPa.
+	var/external_pressure_bound
 	var/id
 
 /obj/machinery/atmospherics/unary/outlet_injector/on
 	on = TRUE
+
+/// Fills the station's air tank up to the pressure the tank is mapped with.
+/obj/machinery/atmospherics/unary/outlet_injector/on/air_tank
+	external_pressure_bound = 12900
 
 /obj/machinery/atmospherics/unary/outlet_injector/Initialize(mapload)
 	. = ..()
@@ -48,6 +54,12 @@
 
 	if(!on || stat & NOPOWER)
 		return FALSE
+
+	if(external_pressure_bound)
+		var/turf/location = get_turf(src)
+		var/datum/gas_mixture/environment = location.get_air()
+		if(environment.return_pressure() >= external_pressure_bound)
+			return TRUE
 
 	var/temperature = air_contents.temperature()
 
