@@ -1,6 +1,6 @@
 # This file has all the information on what versions of libraries are thrown into the code
 # For dreamchecker
-export SPACEMANDMM_TAG=suite-1.11
+export SPACEMANDMM_TAG=suite-1.12
 # For TGUI
 export NODE_VERSION=22.11.0
 # Stable Byond Major
