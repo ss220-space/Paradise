@@ -1,4 +1,5 @@
 #define MINIMUM_PERCENTAGE_LOSS 0.5
+#define FORGED_TRANSACTION_AMOUNT -9999
 #define VARIABLE_LOSS 2 // Invariant: 1 - VARIABLE_LOSS/10 >= MINIMUM_PERCENTAGE_LOSS
 
 GLOBAL_VAR_INIT(account_hack_attempted, 0)
@@ -44,7 +45,6 @@ GLOBAL_VAR_INIT(account_hack_attempted, 0)
 
 		//create a taunting log entry
 		var/dest_name = pick("","yo brotha from anotha motha","el Presidente","chieF smackDowN")
-		var/amount = pick("","([rand(0,99999)])","alla money","9001$","HOLLA HOLLA GET DOLLA","([lost])")
 		var/purpose = pick("Ne$ ---ount fu%ds init*&lisat@*n","PAY BACK YOUR MUM","Funds withdrawal","pWnAgE","l33t hax","liberationez")
 		var/date1 = "31 December, 1999"
 		var/date2 = "[num2text(rand(1,31))] [pick("January","February","March","April","May","June","July","August","September","October","November","December")], [rand(1000,3000)]"
@@ -54,7 +54,7 @@ GLOBAL_VAR_INIT(account_hack_attempted, 0)
 		var/time = pick("", station_time_timestamp(), time2)
 		var/source_terminal = pick("","[pick("Biesel","New Gibson")] GalaxyNet Terminal #[rand(111,999)]","your mums place","nantrasen high CommanD")
 
-		affected_account.makeTransactionLog(amount, purpose, source_terminal, dest_name, TRUE, date, time)
+		affected_account.makeTransactionLog(lost, purpose, source_terminal, dest_name, TRUE, date, time, amount_override = FORGED_TRANSACTION_AMOUNT)
 
 	else
 		//crew wins
@@ -67,4 +67,5 @@ GLOBAL_VAR_INIT(account_hack_attempted, 0)
 		MS.send_rc_message("Head of Personnel's Desk", my_department, message, "", "", 2)
 
 #undef MINIMUM_PERCENTAGE_LOSS
+#undef FORGED_TRANSACTION_AMOUNT
 #undef VARIABLE_LOSS
