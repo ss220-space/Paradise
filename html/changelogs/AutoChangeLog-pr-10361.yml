@@ -1,0 +1,4 @@
+author: "saizenlow"
+delete-after: True
+changes:
+  - bugfix: "Скелет и сообщение о мнимом ударе током от шлюза больше не видны окружающим. (PR #10361)"
