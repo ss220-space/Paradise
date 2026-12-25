@@ -955,7 +955,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
  */
 /obj/item/light/bulb
 	name = "light bulb"
-	desc = "A replacement light bulb."
+	desc = "Сменная лампочка. Наверное, не стоит совать её в рот..."
 	icon_state = "lbulb"
 	base_icon_state = "lbulb"
 	item_state = "contvapour"
