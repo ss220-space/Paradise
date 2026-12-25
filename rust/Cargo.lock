@@ -1247,7 +1247,7 @@ dependencies = [
 [[package]]
 name = "meowtonin"
 version = "0.3.2"
-source = "git+https://github.com/Absolucy/meowtonin#d11e527e7c59aaded27bfc86f407ba809f0b4dd6"
+source = "git+https://github.com/Absolucy/meowtonin?rev=d11e527e7c59aaded27bfc86f407ba809f0b4dd6#d11e527e7c59aaded27bfc86f407ba809f0b4dd6"
 dependencies = [
  "aho-corasick",
  "backtrace",
@@ -1273,7 +1273,7 @@ dependencies = [
 [[package]]
 name = "meowtonin-byondapi-sys"
 version = "0.3.2"
-source = "git+https://github.com/Absolucy/meowtonin#d11e527e7c59aaded27bfc86f407ba809f0b4dd6"
+source = "git+https://github.com/Absolucy/meowtonin?rev=d11e527e7c59aaded27bfc86f407ba809f0b4dd6#d11e527e7c59aaded27bfc86f407ba809f0b4dd6"
 dependencies = [
  "bytemuck",
  "cfg-if",
@@ -1283,7 +1283,7 @@ dependencies = [
 [[package]]
 name = "meowtonin-impl"
 version = "0.3.2"
-source = "git+https://github.com/Absolucy/meowtonin#d11e527e7c59aaded27bfc86f407ba809f0b4dd6"
+source = "git+https://github.com/Absolucy/meowtonin?rev=d11e527e7c59aaded27bfc86f407ba809f0b4dd6#d11e527e7c59aaded27bfc86f407ba809f0b4dd6"
 dependencies = [
  "darling",
  "proc-macro2",

@@ -7,7 +7,7 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-meowtonin = {git = "https://github.com/Absolucy/meowtonin", features = ["fast-typechecking"] }
+meowtonin = {git = "https://github.com/Absolucy/meowtonin", rev = "d11e527e7c59aaded27bfc86f407ba809f0b4dd6", features = ["fast-typechecking"] }
 slotmap = "1.0.7"
 base64 = "0.22.1"
 chrono = "0.4.41"
