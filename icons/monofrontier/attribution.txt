@@ -1,0 +1,156 @@
+MonoFrontier sprites adapted from RSI to DMI.
+
+ship_weapons/50cal.dmi
+Made by kyres1 (discord)
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/50cal.rsi/meta.json
+
+ship_weapons/adder.dmi
+sprites by kyres1, modified by Avalon-Proto
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/adder.rsi/meta.json
+
+ship_weapons/ak820.dmi
+Made by kasature90 (github)/_starch_ (discord)
+CC-BY-NC-SA-3.0  https://creativecommons.org/licenses/by-nc-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/ak820.rsi/meta.json
+
+ship_weapons/apollo.dmi
+Sprites by kyres1 (discord), Modified by Avalon-Proto
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/apollo.rsi/meta.json
+
+ship_weapons/bofors.dmi
+Sprites by kyres1, modified by Avalon-Proto
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/bofors.rsi/meta.json
+
+ship_weapons/cerberus.dmi
+Sprite by Avalon-Proto, base by Kyres1
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/cerberus.rsi/meta.json
+
+ship_weapons/charon.dmi
+Made by kyres1 (discord)
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/charon.rsi/meta.json
+
+ship_weapons/cyrexa.dmi
+Made by kyres1 (discord), Modified by Avalon-Proto
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/cyrexa.rsi/meta.json
+
+ship_weapons/dymere.dmi
+Made by kyres1 (discord)
+CC-BY-3.0  https://creativecommons.org/licenses/by/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/dymere.rsi/meta.json
+
+ship_weapons/fang.dmi
+Sprites by kyres1, modified by Avalon-Proto
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/fang.rsi/meta.json
+
+ship_weapons/hades.dmi
+Made by kyres1 (discord)
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/hades.rsi/meta.json
+
+ship_weapons/harbringer.dmi
+Sprites by Kyres1, modified by Avalon-Proto
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/harbringer.rsi/meta.json
+
+ship_weapons/hlgg9.dmi
+Sprites by kyres1 (discord) modified by Avalon-Proto
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/hlgg9.rsi/meta.json
+
+ship_weapons/l85.dmi
+Made by Onezero0 for Monolith
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/L85.rsi/meta.json
+
+ship_weapons/leviathan.dmi
+Base made by kyres1 (discord), Designed by Avalon-Proto
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/leviathan.rsi/meta.json
+
+ship_weapons/paladin.dmi
+Made by NazrinNya (discord)
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/paladin.rsi/meta.json
+
+ship_weapons/prometheus.dmi
+Sprites by Avalon Proto, Base by Kyres1
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/prometheus.rsi/meta.json
+
+ship_weapons/rac_30_draupnir.dmi
+Sprites by kyres1 (github), modified by Avalon_Proto
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/rac-30_draupnir.rsi/meta.json
+
+ship_weapons/sandbox.dmi
+Made by Onezero0
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/sandbox.rsi/meta.json
+
+ship_weapons/scylla.dmi
+Sprites by Avalon-Proto, base by Kyres1
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/scylla.rsi/meta.json
+
+ship_weapons/serpent.dmi
+Sprites by kyres1, modified by Avalon-Proto
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/serpent.rsi/meta.json
+
+ship_weapons/t241.dmi
+Made by kyres1 (discord), modified by Avalon-Proto
+CC-BY-3.0  https://creativecommons.org/licenses/by/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/t241.rsi/meta.json
+
+ship_weapons/tartarus.dmi
+Sprites by kyres1, modified by Avalon-Proto
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/tartarus.rsi/meta.json
+
+ship_weapons/thanatos.dmi
+Sprites by kyres1 (github), modified by Avalon_Proto
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/thanatos.rsi/meta.json
+
+ship_weapons/vanquisher.dmi
+Made by NazrinNya (discord)
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Objects/ShuttleWeapons/vanquisher.rsi/meta.json
+
+ship_engines/thruster_large.dmi
+Base taken from https://github.com/tgstation/tgstation/blob/c0f54449f9cbe4ca84355e0251dc90d7c806fffb/icons/obj/fluff/2x2.dmi, thrust and thrust_burn_unshaded were made by AsnDen (github)
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Structures/Shuttles/thruster_large.rsi/meta.json
+
+ship_engines/thrusternfsd_large.dmi
+Base taken from https://github.com/tgstation/tgstation/blob/c0f54449f9cbe4ca84355e0251dc90d7c806fffb/icons/obj/fluff/2x2.dmi, thrust and thrust_burn_unshaded were made by AsnDen (github), edited by Honestly101 (github)
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Structures/Shuttles/thrusternfsd_large.rsi/meta.json
+
+ship_engines/thrusterrogue.dmi
+Created by Ghost Prince for use on Frontier Station, edited by Honestly101 (github)
+CC-BY-SA-4.0  https://creativecommons.org/licenses/by-sa/4.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Structures/Shuttles/thrusterrogue.rsi/meta.json
+
+ship_engines/thrusterrogue_large.dmi
+Base taken from https://github.com/tgstation/tgstation/blob/c0f54449f9cbe4ca84355e0251dc90d7c806fffb/icons/obj/fluff/2x2.dmi, thrust and thrust_burn_unshaded were made by AsnDen (github), edited by Honestly101 (github)
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Structures/Shuttles/thrusterrogue_large.rsi/meta.json
+
+ship_engines/thrusterussp.dmi
+Created by Ghost Prince for use on Frontier Station, edited by Honestly101 (github)
+CC-BY-SA-4.0  https://creativecommons.org/licenses/by-sa/4.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Structures/Shuttles/thrusterussp.rsi/meta.json
+
+ship_engines/thrusterussp_large.dmi
+Base taken from https://github.com/tgstation/tgstation/blob/c0f54449f9cbe4ca84355e0251dc90d7c806fffb/icons/obj/fluff/2x2.dmi, thrust and thrust_burn_unshaded were made by AsnDen (github), edited by Honestly101 (github)
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Textures/_Mono/Structures/Shuttles/thrusterussp_large.rsi/meta.json
