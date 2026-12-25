@@ -34,25 +34,4 @@
 
 	TEST_ASSERT(SSair.milla_tick >= start_tick + 3, "SSair ran [SSair.milla_tick - start_tick] MILLA ticks in 10 s")
 	TEST_ASSERT_EQUAL(sent, SSair.milla_max_tick_time / (1 SECONDS), "SSair sent [sent] s for a 0.5 s cycle")
-	TEST_ASSERT(abs(settings[4] - sent) < 0.0001, "MILLA's last tick covered [settings[4]] s, SSair sent [sent] s")
-
-/// The vent speed comes from the config, is sent to MILLA once at SSair start, and MILLA clamps it to its range.
-/datum/unit_test/milla_vent_conductance_config
-
-/datum/unit_test/milla_vent_conductance_config/Run()
-	var/old_config = CONFIG_GET(number/milla_vent_conductance)
-	var/list/at_start = get_milla_air_model()
-	CONFIG_SET(number/milla_vent_conductance, 500)
-	SSair.send_milla_config()
-	var/list/at_500 = get_milla_air_model()
-	CONFIG_SET(number/milla_vent_conductance, 1000000)
-	SSair.send_milla_config()
-	var/list/at_huge = get_milla_air_model()
-	CONFIG_SET(number/milla_vent_conductance, old_config)
-	set_milla_vent_conductance(at_start[2])
-
-	TEST_ASSERT_EQUAL(at_start[2], old_config, "SSair did not send the config's vent conductance at start")
-	TEST_ASSERT_EQUAL(at_500[2], 500, "the config's vent conductance did not reach MILLA")
-	TEST_ASSERT_EQUAL(at_500[1], at_start[1], "sending the vent conductance changed the air model")
-	TEST_ASSERT_EQUAL(at_huge[2], 840, "MILLA did not clamp the vent conductance")
-	TEST_ASSERT_EQUAL(get_milla_air_model()[2], at_start[2], "the vent conductance was not restored")
+	TEST_ASSERT(abs(settings[MILLA_AIR_TICK_SECONDS] - sent) < 0.0001, "MILLA's last tick covered [settings[MILLA_AIR_TICK_SECONDS]] s, SSair sent [sent] s")

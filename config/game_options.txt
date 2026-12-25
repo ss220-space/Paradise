@@ -18,17 +18,46 @@
 REVIVAL_BRAIN_LIFE 6000
 
 ### AIR ###
-## How fast a hull breach vents: the conductance from a tile to space per game second, read when the air subsystem starts.
-## Allowed range 230-840 (values outside it are clamped). 840 vents a 10x10 room to 10% pressure in about 0.75 s, 230 in about 1.5 s.
-## Default: 230
-#MILLA_VENT_CONDUCTANCE 230
+## These five are read at the start of each air cycle, so an edit in game works at once. Values outside a range are clamped to it.
+## The times are game seconds until the pressure is down to 10%, measured with a 1-tile hole and a 0.1 s air cycle.
 
-## Wind push. Force F = AIR_PUSH_FORCE_SCALE * q, where q = flow^2 * standard tile moles / tile moles is the dynamic pressure of
+## How fast a hole to space empties the room it is in. Range 0.25-3.65.
+## A slower breach gives people more time to get out or patch the hole, and its wind pulls less.
+## At AIR_SPREAD 1:          0.25     0.5      1        2        3.65
+##   10x10 room              4.4 s    2.4 s    1.4 s    0.9 s    0.6 s
+##   30x30 hall              40 s     22 s     13 s     8 s      6 s
+## Default: 0.5
+#AIR_BREACH_SPEED 0.5
+
+## How fast air moves between tiles and rooms: how much a breach takes from the next rooms before the firelocks close, and how fast
+## airlocks, doors and gas leaks even out. Range 0.25-1.5. Higher values cost more server time.
+## At AIR_BREACH_SPEED 0.5:                                      0.25     0.5      1
+##   the breached 10x10 room, its door shut                      3.2 s    2.6 s    2.4 s
+##   a 10x10 room behind it, the door between them open          10.9 s   7.4 s    5.7 s
+## Default: 1
+#AIR_SPREAD 1
+
+## How hard moving air drags people and objects: multiplies the wind push force below, not its thresholds or the throw cap.
+## Range 0-2; at 0 the wind moves nobody. Above 1 it hits harder but reaches no farther: MILLA reports only wind that is strong enough at 1. The strength of the wind itself follows AIR_BREACH_SPEED and AIR_SPREAD.
+## Default: 1
+#AIR_PULL 1
+
+## Expert: how fast gases and heat spread in still air. Range 0-1. It does not change how fast a breach empties a room.
+## A sealed 10x10 room with CO2 in one half is 90% mixed in 16 s at 1 and in 32 s at 0.5; at 0 gases and heat move only with the wind.
+## Default: 1
+#AIR_MIXING_SCALE 1
+
+## Expert: the game time between two air cycles, in seconds. Range 0.05-0.25, and never under one server tick.
+## A shorter one looks smoother and costs more server time. Air, fires and machines keep their speed per game second.
+## Default: 0.1
+#AIR_CYCLE_WAIT 0.1
+
+## Wind push. Force F = AIR_PUSH_FORCE_SCALE * AIR_PULL * q, where q = flow^2 * standard tile moles / tile moles is the dynamic pressure of
 ## the wind MILLA reports (flow in tiles of standard air per second); grip R = mass * gravity * grip (walking, lying, no-slip shoes, magboots).
 ## The outcome follows r = F / R: from AIR_PUSH_R_SOUND mobs hear the wind, from AIR_PUSH_R_STAGGER they stagger a step,
 ## from AIR_PUSH_R_SLIP they slip and fall, from AIR_PUSH_R_THROW they are thrown. Read at the start of each air cycle.
 ## A throw goes 2 tiles at AIR_PUSH_R_THROW and grows to 7 tiles at three times it.
-## Tuned for the flux air model at MILLA_VENT_CONDUCTANCE 230: next to a fresh 1-tile breach a standing human is thrown,
+## Tuned for the flux air model at AIR_BREACH_SPEED 1, AIR_SPREAD 1 and AIR_PULL 1: next to a fresh 1-tile breach a standing human is thrown,
 ## 2-3 tiles away slips, a few tiles further staggers. The legacy model's wind is not tuned for this.
 ## Default: 2.5
 #AIR_PUSH_FORCE_SCALE 2.5

@@ -1,6 +1,7 @@
 /// With real MILLA ticks: a 1-tile hull breach in the sealed test room pulls a standing human next to it toward the
 /// hole within 3 s, slips one 3 tiles away toward it, never knocks down one 5 or more tiles away, and holds one in magboots.
 /// The hole's wind sound plays on the tile next to it, not 2 or 3 tiles away, and not for a wind under the slip line.
+/// Runs at breach speed, spread and pull 1, where the wind push was tuned.
 /datum/unit_test/room_test/air_breach_pull
 	/// The wall tile turned to space, and what it was.
 	var/turf/hole
@@ -14,8 +15,11 @@
 	var/list/far_sound_tiles = list()
 	/// The types `far_sound_tiles` had, in the same order; Destroy() turns them back.
 	var/list/far_sound_tile_types = list()
+	/// Holds the air settings of the test; Destroy() puts the old ones back.
+	var/datum/air_config_hold/air_config
 
 /datum/unit_test/room_test/air_breach_pull/Destroy()
+	QDEL_NULL(air_config)
 	// Every mutant run fails here on purpose; the room must still be sealed and full for the room tests after it.
 	if(hole)
 		hole.ChangeTurf(hole_type)
@@ -34,6 +38,11 @@
 	return ..()
 
 /datum/unit_test/room_test/air_breach_pull/Run()
+	air_config = new(list(
+		/datum/config_entry/number/air_breach_speed = 1,
+		/datum/config_entry/number/air_spread = 1,
+		/datum/config_entry/number/air_pull = 1,
+	))
 	var/deadline = world.time + 30 SECONDS
 	// The room template re-runs setup_turfs as a sleepable MILLA callback after New().
 	UNTIL(!length(SSair.sleepable_waiting_for_sync) || world.time > deadline)
@@ -95,7 +104,7 @@
 	for(var/turf/simulated/floor/plasteel/air_breach_sound_counter/far_counter as anything in far_sound_tiles)
 		far_sounds += far_counter.sounds
 
-	log_world("air_breach_pull: scale [SSair.air_push_force_scale], r stagger/slip/throw [SSair.air_push_r_stagger]/[SSair.air_push_r_slip]/[SSair.air_push_r_throw], vent [CONFIG_GET(number/milla_vent_conductance)], self_wait [SSair.self_wait], hole sounds [sounds], 2 and 3 tiles away [jointext(far_sounds, "/")]")
+	log_world("air_breach_pull: scale [SSair.air_push_force_scale], r stagger/slip/throw [SSair.air_push_r_stagger]/[SSair.air_push_r_slip]/[SSair.air_push_r_throw], breach [get_milla_air_model()[MILLA_AIR_BREACH]], pull [SSair.air_pull], self_wait [SSair.self_wait], hole sounds [sounds], 2 and 3 tiles away [jointext(far_sounds, "/")]")
 	for(var/mob/living/carbon/human/air_breach_probe/probe as anything in list(near, booted, mid, far, farther))
 		log_world("air_breach_pull: probe from d[probe.start_distance]: [jointext(probe.pushes, " ")]")
 

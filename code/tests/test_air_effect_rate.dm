@@ -49,9 +49,10 @@
 		TEST_FAIL("wind pushed [wind_pushes] times in [cycles] air cycles, expected one per cycle")
 	if(cycle_rate <= expected_rate * 1.1)
 		TEST_FAIL("the air cycle ran [round(cycle_rate, 0.01)] times per game second, not faster than the effects at [expected_rate]")
-	// SSair targets 10 cycles per game second (self_wait 0.1 s), which an idle test map keeps up with.
-	if(cycle_rate < 8)
-		TEST_FAIL("the air cycle ran [round(cycle_rate, 0.01)] times per game second, below the target of 10")
+	// SSair targets one cycle per self_wait, which an idle test map keeps up with.
+	var/target_rate = (1 SECONDS) / SSair.self_wait
+	if(cycle_rate < target_rate * 0.8)
+		TEST_FAIL("the air cycle ran [round(cycle_rate, 0.01)] times per game second, below the target of [target_rate]")
 	if(!(SSair.cost_per_second.ms_per_second > 0))
 		TEST_FAIL("SSair cost per second stayed [SSair.cost_per_second.ms_per_second] after [round(elapsed_s, 0.1)] s of cycles")
 

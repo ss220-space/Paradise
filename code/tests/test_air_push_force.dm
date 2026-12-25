@@ -112,10 +112,10 @@
 	// Slip and throw by r for a standing human (R = 1000).
 	expect(push(standing, 2500), AIR_PUSH_SLIP, "a standing human at r = 2.5")
 	expect(push(standing, 11900), AIR_PUSH_SLIP, "a standing human just below the throw line")
-	// Next to a fresh 1-tile breach at vent speed 230, measured in a 30x30 hall: q = 38728.
+	// Next to a fresh 1-tile breach at AIR_BREACH_SPEED 1, measured in a 30x30 hall: q = 38728.
 	expect(push(standing, 2.5 * 38728), AIR_PUSH_THROW, "a standing human next to a fresh breach")
 
-	// Magboots: grip 300, not immunity. Next to a breach the flow is the vent speed, 230 tiles of air per second, so q = 230^2 * pressure in atm:
+	// Magboots: grip 300, not immunity. Next to a breach at AIR_BREACH_SPEED 1 the flow is 230 tiles of air per second, so q = 230^2 * pressure in atm:
 	// they hold at 1 atm (F = 132250, r 0.44) and give way at 150 kPa (F = 198375, r 0.66).
 	var/mob/living/carbon/human/air_push_probe/booted = make_probe()
 	var/obj/item/clothing/shoes/magboots/boots = allocate(/obj/item/clothing/shoes/magboots)

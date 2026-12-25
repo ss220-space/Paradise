@@ -202,7 +202,15 @@ SUBSYSTEM_DEF(air)
 	/// List of gas string -> canonical gas mixture
 	var/list/strings_to_mix = list()
 
+	/// The config values load_air_speed_config() last applied; null before the first time.
+	var/air_breach_speed
+	var/air_spread
+	var/air_mixing_scale
+	var/air_cycle_wait
+
 	// Wind push settings, copied from the config at the start of each air cycle.
+	/// AIR_PULL, already multiplied into air_push_force_scale.
+	var/air_pull = 1
 	var/air_push_force_scale = AIR_PUSH_FORCE_SCALE_DEFAULT
 	var/air_push_r_sound = AIR_PUSH_R_SOUND_DEFAULT
 	var/air_push_r_stagger = AIR_PUSH_R_STAGGER_DEFAULT
@@ -309,11 +317,15 @@ SUBSYSTEM_DEF(air)
 	cust["hotspots"] = hotspot_count
 	cust["windy turfs"] = windy_tile_count
 	cust["milla tick ms"] = cost_milla_tick
-	// Read from MILLA's atomics, so no wait on a running tick. Vent times on live are judged from these.
+	// Reading them does not wait for a running tick. Vent times on live are judged from these.
 	var/list/air_model = get_milla_air_model()
-	cust["milla vent conductance"] = air_model[2]
-	cust["milla flux fallbacks"] = air_model[3]
-	cust["milla tick game s"] = air_model[4]
+	cust["air breach speed"] = air_model[MILLA_AIR_BREACH]
+	cust["air spread"] = air_model[MILLA_AIR_SPREAD]
+	cust["air mixing scale"] = air_model[MILLA_AIR_MIXING]
+	cust["air pull"] = air_pull
+	cust["air cycle wait s"] = self_wait / (1 SECONDS)
+	cust["milla flux fallbacks"] = air_model[MILLA_AIR_FALLBACKS]
+	cust["milla tick game s"] = air_model[MILLA_AIR_TICK_SECONDS]
 	.["cost"] = cost_per_second.ms_per_second
 	.["custom"] = cust
 
@@ -328,7 +340,7 @@ SUBSYSTEM_DEF(air)
 	atmos_handbooks_init()
 	for(var/obj/machinery/atmospherics/atmos_machine in machinery_to_construct)
 		atmos_machine.initialize_atmos_network()
-	send_milla_config()
+	load_air_speed_config()
 
 	in_milla_safe_code = FALSE
 	return SS_INIT_SUCCESS
@@ -394,6 +406,7 @@ SUBSYSTEM_DEF(air)
 
 	if(!in_cycle)
 		in_cycle = TRUE
+		load_air_speed_config()
 		last_tick_start = world.time
 		time_slept.record_progress(max(0, elapsed) * 100, TRUE)
 		var/game_now = world.time
@@ -614,9 +627,20 @@ SUBSYSTEM_DEF(air)
 		return self_wait / (1 SECONDS)
 	return clamp(now - last_milla_spawn, world.tick_lag, milla_max_tick_time) / (1 SECONDS)
 
-/// Sends MILLA the air settings from the config.
-/datum/controller/subsystem/air/proc/send_milla_config()
-	set_milla_vent_conductance(CONFIG_GET(number/milla_vent_conductance))
+/// Applies the air speed settings from the config. Runs at the start of each air cycle, so it only compares numbers unless one changed. A self_wait set by hand stays until AIR_CYCLE_WAIT changes.
+/datum/controller/subsystem/air/proc/load_air_speed_config()
+	var/breach = CONFIG_GET(number/air_breach_speed)
+	var/spread = CONFIG_GET(number/air_spread)
+	var/mixing = CONFIG_GET(number/air_mixing_scale)
+	if(breach != air_breach_speed || spread != air_spread || mixing != air_mixing_scale)
+		air_breach_speed = breach
+		air_spread = spread
+		air_mixing_scale = mixing
+		set_milla_air_scales(breach, spread, mixing)
+	var/cycle_wait = CONFIG_GET(number/air_cycle_wait)
+	if(cycle_wait != air_cycle_wait)
+		air_cycle_wait = cycle_wait
+		self_wait = clamp(cycle_wait SECONDS, world.tick_lag, milla_max_tick_time)
 
 /datum/controller/subsystem/air/proc/process_pipenets(resumed = 0)
 	if(!resumed)
@@ -907,7 +931,8 @@ SUBSYSTEM_DEF(air)
 
 /// Copies the wind push settings from the config, so the push does not look them up per atom.
 /datum/controller/subsystem/air/proc/load_air_push_config()
-	air_push_force_scale = CONFIG_GET(number/air_push_force_scale)
+	air_pull = CONFIG_GET(number/air_pull)
+	air_push_force_scale = CONFIG_GET(number/air_push_force_scale) * air_pull
 	air_push_r_sound = CONFIG_GET(number/air_push_r_sound)
 	air_push_r_stagger = CONFIG_GET(number/air_push_r_stagger)
 	air_push_r_slip = CONFIG_GET(number/air_push_r_slip)

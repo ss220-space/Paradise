@@ -41,7 +41,7 @@
 // Wind push by force against grip: F = scale * q, with q = |flow|^2 * MOLES_CELLSTANDARD / moles the dynamic pressure of MILLA's
 // reported flow (in tiles of standard air per second), R = mass * gravity * grip, outcome by r = F / R.
 // The scale, the r thresholds and the throw cap are config entries; these are their code defaults, measured on a 1-tile
-// breach at the default vent speed (230): a standing human is thrown next to the hole, slips 2-3 tiles away, staggers further out.
+// breach at AIR_BREACH_SPEED 1 and AIR_PULL 1: a standing human is thrown next to the hole, slips 2-3 tiles away, staggers further out.
 #define AIR_PUSH_FORCE_SCALE_DEFAULT 2.5
 /// At this r a mob hears the wind.
 #define AIR_PUSH_R_SOUND_DEFAULT 0.25
@@ -67,7 +67,7 @@
 #define AIR_PUSH_GRIP_WALKING 1.5
 #define AIR_PUSH_GRIP_LYING 3
 #define AIR_PUSH_GRIP_NO_SLIP 2
-/// Magboots and innate gravity negation; gravity then counts as at least 1. They hold next to a 1-tile breach in a room at 1 atm at the default vent speed.
+/// Magboots and innate gravity negation; gravity then counts as at least 1. They hold next to a 1-tile breach in a room at 1 atm at AIR_BREACH_SPEED 1 and AIR_PULL 1.
 #define AIR_PUSH_GRIP_NEGATES_GRAVITY 300
 
 /// A wind throw goes AIR_PUSH_THROW_RANGE_MIN tiles at the throw line and grows linearly to AIR_PUSH_THROW_RANGE_MAX
