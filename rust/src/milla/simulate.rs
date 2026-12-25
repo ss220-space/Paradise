@@ -2460,7 +2460,7 @@ pub(crate) fn adjust_hotspot(tile: &mut Tile, thermal_energy_delta: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::milla::flux::AirSettings;
+    use crate::milla::flux::{AirScales, AirSettings};
     use crate::milla::tick::tick_z_level;
 
     /// Lower-left interior corner of the test room.
@@ -2596,12 +2596,12 @@ mod tests {
         reached
     }
 
-    /// Both air models, the flux model at its fastest and slowest vent conductance.
+    /// Both air models, the flux model at the fastest breach and at breach 1.
     fn all_models() -> [AirSettings; 3] {
         [
             AirSettings::legacy(),
-            AirSettings::flux(FLUX_VENT_CONDUCTANCE_MAX),
-            AirSettings::flux(FLUX_VENT_CONDUCTANCE_MIN),
+            AirSettings::flux(AirScales::FASTEST_BREACH),
+            AirSettings::flux(AirScales::DEFAULT),
         ]
     }
 
@@ -2723,7 +2723,7 @@ mod tests {
         let mut next = inactive.0[0].write().unwrap();
         next.copy_from(&prev);
         find_walls(&mut next);
-        let settings = AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_MIN, dt);
+        let settings = AirSettings::flux_for(AirScales::DEFAULT, dt);
         let stats = crate::milla::flux::flow(&prev, &mut next, &settings).unwrap();
         let wind = |x: i32, y: i32, axis: usize| next.get_tile(index(x, y)).wind[axis];
         assert_eq!(wind(4, 5, AXIS_X), 0.0, "space to space");

@@ -5,7 +5,7 @@
 //! every interesting tile match bit for bit, and that the skip happened where the scenario puts
 //! it. Each scenario is built so that one rule of the skip matters.
 use crate::milla::constants::*;
-use crate::milla::flux::{self, AirSettings, GroupLink};
+use crate::milla::flux::{self, AirScales, AirSettings, GroupLink};
 use crate::milla::model::*;
 use crate::milla::simulate;
 use crate::milla::tick::{tick_level_group, MARKS_ASSERT, NO_SKIP};
@@ -136,7 +136,7 @@ impl Model {
 
     /// One tick of every group with `tick_seconds`, then the flip; what was reported.
     fn tick(&self, tick_seconds: f32, skip: bool) -> Report {
-        let settings = AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, tick_seconds);
+        let settings = AirSettings::flux_for(AirScales::FASTEST_BREACH, tick_seconds);
         let interesting: Bag<InterestingTile> = Bag::default();
         NO_SKIP.set(!skip);
         {
@@ -493,8 +493,7 @@ fn airtight_write_at_a_chunk_edge() {
 /// The 0.15 s and 0.25 s reaction scales, and a gap between two rods' temperatures whose
 /// conduction changes no bit at 0.15 s and does at 0.25 s.
 fn gap_that_rounds_away() -> f32 {
-    let x =
-        |seconds: f32| AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, seconds).reaction_scale;
+    let x = |seconds: f32| AirSettings::flux_for(AirScales::FASTEST_BREACH, seconds).reaction_scale;
     let moves = |gap: f32, x: f32| {
         let (mut a, mut b) = (rod(270.0), rod(270.0 + gap));
         a.wall = [true, true];
@@ -1001,7 +1000,7 @@ fn site_model(scenario: &SiteScenario) -> Model {
 /// `tick_group` run it (after a whole copy): per level, the chunks it marked and the chunks where
 /// it left a tile that differs from `prev`. Leaves the inactive buffer half ticked.
 fn flow_phase(model: &Model, seconds: f32) -> Vec<(ChunkSet, ChunkSet)> {
-    let settings = AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, seconds);
+    let settings = AirSettings::flux_for(AirScales::FASTEST_BREACH, seconds);
     let prev_model = model.buffers.get_active().read().unwrap();
     let next_model = model.buffers.get_inactive().read().unwrap();
     let prevs: Vec<_> = prev_model.0.iter().map(|l| l.read().unwrap()).collect();

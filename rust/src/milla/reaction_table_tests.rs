@@ -9,7 +9,7 @@
 //! it compares (`--nocapture` shows them), so an intended change regenerates the whole table from
 //! one run. The pinned values come from that print, never typed by hand.
 use crate::milla::constants::*;
-use crate::milla::flux::{AirModel, AirSettings};
+use crate::milla::flux::{AirModel, AirScales, AirSettings};
 use crate::milla::model::*;
 use crate::milla::tick::tick_z_level;
 use scc::Bag;
@@ -375,7 +375,7 @@ fn scenarios() -> Vec<(&'static str, Tile)> {
 fn run(model: AirModel, tick: f32, scenarios: &[(&str, Tile)]) -> Vec<Tile> {
     let settings = AirSettings {
         model,
-        ..AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_MAX, tick)
+        ..AirSettings::flux_for(AirScales::FASTEST_BREACH, tick)
     };
     let map = Map::new(settings);
     for (i, (_, tile)) in scenarios.iter().enumerate() {

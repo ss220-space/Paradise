@@ -3,7 +3,7 @@
 //! same, in either store and across a switch between them.
 use crate::milla::api::LoadColumns;
 use crate::milla::constants::*;
-use crate::milla::flux::AirSettings;
+use crate::milla::flux::{AirScales, AirSettings};
 use crate::milla::model::*;
 use crate::milla::simulate;
 use crate::milla::tick;
@@ -145,7 +145,7 @@ impl Pair {
         let pair = Pair {
             sparse: Buffers::new(),
             dense: Buffers::new(),
-            settings: AirSettings::flux(FLUX_VENT_CONDUCTANCE_MAX),
+            settings: AirSettings::flux(AirScales::FASTEST_BREACH),
             ticks: 0,
         };
         pair.sparse.init_to(0);
@@ -602,7 +602,7 @@ fn changed_chunks_are_the_chunks_that_differ() {
             let level = active.0[0].read().unwrap();
             assert!(level.uniform_tiles(2).is_some());
         }
-        let settings = AirSettings::flux(FLUX_VENT_CONDUCTANCE_MAX);
+        let settings = AirSettings::flux(AirScales::FASTEST_BREACH);
         for tick in 0..6 {
             {
                 let prev = buffers.get_active().read().unwrap();
@@ -905,9 +905,9 @@ fn collapse_column(pair: &Pair, chunk_y: usize) {
 
 /// The tuning tick and the longest tick, which is solved in substeps.
 fn tick_lengths() -> [AirSettings; 2] {
-    let long = AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_MAX, FLUX_TICK_SECONDS_MAX);
+    let long = AirSettings::flux_for(AirScales::FASTEST_BREACH, FLUX_TICK_SECONDS_MAX);
     assert!(long.substeps > 1);
-    [AirSettings::flux(FLUX_VENT_CONDUCTANCE_MAX), long]
+    [AirSettings::flux(AirScales::FASTEST_BREACH), long]
 }
 
 /// Unwalled air written at the first row or column of a chunk, beside untouched empty space

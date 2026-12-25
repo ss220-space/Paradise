@@ -1,10 +1,11 @@
-use crate::milla::{constants::*, model::*};
+use crate::milla::{
+    constants::*,
+    flux::{AirModel, AirScales},
+    model::*,
+};
 use atomic_float::AtomicF32;
 use rayon::{ThreadPool, ThreadPoolBuilder};
-use std::sync::{
-    atomic::{AtomicU8, AtomicUsize},
-    LazyLock, Mutex, OnceLock,
-};
+use std::sync::{atomic::AtomicUsize, LazyLock, Mutex, OnceLock};
 /// The buffers that contain the atmos model.
 /// OnceLock means we only ever set this once, and it's read-only after that.
 /// (The RwLocks inside it are what let us modify the model anyway.)
@@ -27,11 +28,10 @@ pub(crate) static WATCHED_TILES: Mutex<Vec<Option<(i32, i32, i32)>>> = Mutex::ne
 /// How long the last tick took, in milliseconds.
 pub(crate) static TICK_TIME: AtomicUsize = AtomicUsize::new(0);
 
-/// Which solver moves the air: AIR_MODEL_FLUX or AIR_MODEL_LEGACY. Read once per tick.
-pub(crate) static AIR_MODEL: AtomicU8 = AtomicU8::new(AIR_MODEL_FLUX);
-
-/// The flux model's vent conductance per game second, the speed knob. Read once per tick.
-pub(crate) static FLUX_VENT_CONDUCTANCE: AtomicF32 = AtomicF32::new(FLUX_VENT_CONDUCTANCE_DEFAULT);
+/// Which solver moves the air, and the flux model's scales. Read once per tick, under one lock, so a
+/// tick runs with one whole setting. Holds only clamped scales.
+pub(crate) static AIR_CONTROL: Mutex<(AirModel, AirScales)> =
+    Mutex::new((AirModel::Flux, AirScales::DEFAULT));
 
 /// The game time the last tick covered, in seconds, after the clamp.
 pub(crate) static TICK_SECONDS: AtomicF32 = AtomicF32::new(FLUX_TUNING_TICK_SECONDS);

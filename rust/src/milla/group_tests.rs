@@ -1,7 +1,7 @@
 //! Tests of air between linked levels: the groups of `vertical::level_groups`, ticked by
 //! `tick::tick_level_group`, as `tick::tick` runs them.
 use crate::milla::constants::*;
-use crate::milla::flux::AirSettings;
+use crate::milla::flux::{AirScales, AirSettings};
 use crate::milla::model::*;
 use crate::milla::simulate;
 use crate::milla::tick::tick_level_group;
@@ -290,7 +290,7 @@ fn level_groups_take_links_agreed_from_both_ends() {
 fn stairwell_seconds(tick_seconds: f32, (x, y): (i32, i32)) -> f64 {
     let mut stack = Stack::new(
         2,
-        AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, tick_seconds),
+        AirSettings::flux_for(AirScales::FASTEST_BREACH, tick_seconds),
     );
     stack.link(0);
     let low = stack.room((10, 10), (10, 10), 0, &air());
@@ -305,7 +305,7 @@ fn stairwell_seconds(tick_seconds: f32, (x, y): (i32, i32)) -> f64 {
 fn door_seconds(tick_seconds: f32) -> f64 {
     let stack = Stack::new(
         1,
-        AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, tick_seconds),
+        AirSettings::flux_for(AirScales::FASTEST_BREACH, tick_seconds),
     );
     let a = stack.room((10, 10), (10, 10), 0, &air());
     let b = stack.room((21, 10), (10, 10), 0, &vacuum());
@@ -321,7 +321,7 @@ fn door_seconds(tick_seconds: f32) -> f64 {
 fn border_seconds(tick_seconds: f32) -> f64 {
     let stack = Stack::new(
         1,
-        AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, tick_seconds),
+        AirSettings::flux_for(AirScales::FASTEST_BREACH, tick_seconds),
     );
     let both = stack.room((10, 10), (20, 10), 0, &vacuum());
     let (a, b): (Vec<usize>, Vec<usize>) = both.into_iter().partition(|&i| i / MAP_SIZE < 20);
@@ -406,7 +406,7 @@ fn stairwell_equalises_like_a_door() {
 #[test]
 fn vent_up_to_space_like_a_hull_hole() {
     let tick = 0.15f32;
-    let settings = AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, tick);
+    let settings = AirSettings::flux_for(AirScales::FASTEST_BREACH, tick);
 
     let hull = Stack::new(1, settings);
     let room = hull.room((10, 10), (10, 10), 0, &air());
@@ -453,7 +453,7 @@ fn vent_up_to_space_like_a_hull_hole() {
 fn mixed_stack(tick_seconds: f32) -> Stack {
     let mut stack = Stack::new(
         2,
-        AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, tick_seconds),
+        AirSettings::flux_for(AirScales::FASTEST_BREACH, tick_seconds),
     );
     stack.link(0);
     let nd = AtmosMode::NoDecay;
@@ -506,7 +506,7 @@ fn two_levels_conserve_every_gas_and_energy() {
 
 /// A room of air below and an empty room above, joined by two pairs, ticked until air crossed.
 fn crossing_stack() -> (Stack, Vec<usize>) {
-    let mut stack = Stack::new(2, AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT));
+    let mut stack = Stack::new(2, AirSettings::flux(AirScales::FASTEST_BREACH));
     stack.link(0);
     stack.room((10, 10), (10, 10), 0, &air());
     let high = stack.room((10, 10), (10, 10), 1, &vacuum());
@@ -592,7 +592,7 @@ fn closed_pair_carries_nothing() {
 #[test]
 fn frozen_level_blocks_vertical_flow() {
     let build = |linked: bool| {
-        let mut stack = Stack::new(2, AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT));
+        let mut stack = Stack::new(2, AirSettings::flux(AirScales::FASTEST_BREACH));
         stack.room((10, 10), (10, 10), 0, &air());
         stack.room((10, 10), (10, 10), 1, &vacuum());
         if linked {
@@ -616,7 +616,7 @@ fn frozen_level_blocks_vertical_flow() {
 // pair is reported in the tick it crossed: the joint flow runs before each level's post-process.
 #[test]
 fn vertical_flow_is_reported_in_the_same_tick() {
-    let mut stack = Stack::new(2, AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT));
+    let mut stack = Stack::new(2, AirSettings::flux(AirScales::FASTEST_BREACH));
     stack.link(0);
     stack.room((10, 10), (10, 10), 0, &air());
     stack.room((10, 10), (10, 10), 1, &air());
@@ -654,7 +654,7 @@ fn vertical_flow_is_reported_in_the_same_tick() {
 // the top one through the middle, all three end within 10 % of each other, and nothing is lost.
 #[test]
 fn three_level_group() {
-    let mut stack = Stack::new(3, AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT));
+    let mut stack = Stack::new(3, AirSettings::flux(AirScales::FASTEST_BREACH));
     stack.link(0);
     stack.link(1);
     let rooms: Vec<Vec<usize>> = (0..3)
@@ -692,7 +692,7 @@ fn three_level_group() {
 // again, it takes its store by its chunks, as the unlinked level beside it does.
 #[test]
 fn linked_level_stays_dense() {
-    let mut stack = Stack::new(3, AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT));
+    let mut stack = Stack::new(3, AirSettings::flux(AirScales::FASTEST_BREACH));
     stack.link(0);
     let kinds = |stack: &Stack| {
         let mut kinds = Vec::new();
@@ -727,7 +727,7 @@ fn linked_level_stays_dense() {
 #[ignore]
 fn group_cost() {
     let build = |linked: bool, breach: bool| {
-        let mut stack = Stack::new(2, AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT));
+        let mut stack = Stack::new(2, AirSettings::flux(AirScales::FASTEST_BREACH));
         stack.room(
             (1, 1),
             (MAP_SIZE as i32 - 2, MAP_SIZE as i32 - 2),
@@ -811,7 +811,7 @@ fn legacy_model_ignores_links() {
 /// open border between (19, 15) and (20, 15), the stairwell's horizontal twin (`b` mirrored, so
 /// every tile keeps its colour). Returns the stack and each room's level and cells.
 fn mixing_twin(vertical: bool, tick_seconds: f32) -> (Stack, Room, Room) {
-    let settings = AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, tick_seconds);
+    let settings = AirSettings::flux_for(AirScales::FASTEST_BREACH, tick_seconds);
     let nd = AtmosMode::NoDecay;
     let n2 = gas_tile(nd, &[(GAS_N2, 100.0)], T20C);
     let co2 = gas_tile(nd, &[(GAS_CO2, 100.0)], T20C);
@@ -861,7 +861,7 @@ fn gas_in(stack: &Stack, (z, cells): &Room, gas: usize) -> f64 {
 #[test]
 fn stairwell_mixes_like_a_border_in_later_substeps() {
     let tick = 0.25f32;
-    let substeps = AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, tick).substeps;
+    let substeps = AirSettings::flux_for(AirScales::FASTEST_BREACH, tick).substeps;
     assert!(substeps >= 2, "{tick} s runs {substeps} substep(s)");
     let (up, up_a, up_b) = mixing_twin(true, tick);
     let (side, side_a, side_b) = mixing_twin(false, tick);
@@ -896,7 +896,7 @@ fn hot_upper_room_fills_a_cold_corridor() {
     for tick_seconds in [0.1f32, 0.15, 0.25] {
         let mut stack = Stack::new(
             2,
-            AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, tick_seconds),
+            AirSettings::flux_for(AirScales::FASTEST_BREACH, tick_seconds),
         );
         stack.link(0);
         let warm = gas_tile(nd, &[(GAS_N2, 80.0), (GAS_O2, 20.0)], 600.0);
@@ -955,17 +955,17 @@ fn hot_upper_room_fills_a_cold_corridor() {
 // The middle tile of a three-level shaft mixes through six borders, four on its level and one up
 // and one down, all from the same start-of-substep air. N2 there among O2 tiles of the same
 // pressure and temperature must not leave faster than it is there: each gas and the energy are
-// conserved over a tick, and the N2 did spread. 0.150015 s still runs one substep, with a share a
-// little past 0.2; 0.25 s runs two smaller ones.
+// conserved over a tick, and the N2 did spread. 0.150015 s still runs one substep, with the share
+// capped at 0.2; 0.25 s runs two smaller ones.
 #[test]
 fn shaft_middle_mixes_through_six_borders_without_making_gas() {
     let nd = AtmosMode::NoDecay;
     let o2 = gas_tile(nd, &[(GAS_O2, 100.0)], T20C);
     let n2 = gas_tile(nd, &[(GAS_N2, 100.0)], T20C);
-    let margin = AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, 0.150015);
-    assert!(margin.substeps == 1 && margin.mixing_share > 0.2);
+    let margin = AirSettings::flux_for(AirScales::FASTEST_BREACH, 0.150015);
+    assert!(margin.substeps == 1 && margin.mixing_share == 0.2);
     for tick in [0.15f32, 0.150015, 0.25] {
-        let settings = AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, tick);
+        let settings = AirSettings::flux_for(AirScales::FASTEST_BREACH, tick);
         let mut stack = Stack::new(3, settings);
         stack.link(0);
         stack.link(1);
@@ -1005,7 +1005,7 @@ fn shaft_middle_mixes_through_six_borders_without_making_gas() {
 fn linked_levels_report_horizontal_wind() {
     let mut stack = Stack::new(
         2,
-        AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_MIN, FLUX_TUNING_TICK_SECONDS),
+        AirSettings::flux_for(AirScales::DEFAULT, FLUX_TUNING_TICK_SECONDS),
     );
     stack.link(0);
     stack.room((10, 10), (10, 10), 0, &air());
@@ -1049,7 +1049,7 @@ fn linked_levels_report_horizontal_wind() {
 fn linked_levels_report_environment_wind() {
     let mut stack = Stack::new(
         2,
-        AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_MIN, FLUX_TUNING_TICK_SECONDS),
+        AirSettings::flux_for(AirScales::DEFAULT, FLUX_TUNING_TICK_SECONDS),
     );
     stack.link(0);
     stack.room((10, 10), (10, 10), 0, &vacuum());

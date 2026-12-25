@@ -269,25 +269,30 @@ pub(crate) const REACTION_SCALE_LINEAR_SHARE: f32 = 1e-6;
 /// Pressure-flux model: the longest substep of the implicit solve, in seconds. The solve's error
 /// grows with the step (the 10x10 room vents ~22 % slower at 0.25 s steps than at 0.1 s), so a
 /// longer tick is solved in equal substeps; ticks up to this length take one solve. Mixing runs once
-/// per substep too: the swap is explicit, so its share per border (FLUX_MIXING_RATE times the
-/// substep, 0.2 at most) must stay at most 0.25, or a tile with four open borders could give away
-/// more than it holds.
+/// per substep too, with a share per border of at most FLUX_MIXING_SHARE_MAX.
 pub(crate) const FLUX_SUBSTEP_SECONDS_MAX: f32 = FLUX_TUNING_TICK_SECONDS;
 
-/// Pressure-flux model: conductance between two open neighbouring tiles, per game second (100 per
-/// 0.15 s tick). Large, so a room evens out its pressure within a tick or two, as sound would.
+/// Pressure-flux model: conductance between two open neighbouring tiles at spread 1, per game second
+/// (100 per 0.15 s tick). Large, so a room evens out its pressure within a tick or two, as sound
+/// would.
 pub(crate) const FLUX_CONDUCTANCE: f32 = 100.0 / FLUX_TUNING_TICK_SECONDS;
 
-/// Pressure-flux model: the fastest vent conductance (tile to space), per game second. A 10x10 room
-/// with a 1-tile hole reaches 10 % pressure in about 0.75 s.
-pub(crate) const FLUX_VENT_CONDUCTANCE_MAX: f32 = 840.0;
+/// Pressure-flux model: conductance from a tile to space at breach 1, per game second. A 10x10 room
+/// with a 1-tile hole reaches 10 % pressure in about 1.4 s, inside the real-life band of 1.2-1.9 s.
+pub(crate) const FLUX_VENT_CONDUCTANCE: f32 = 230.0;
 
-/// Pressure-flux model: the slowest vent conductance, per game second. The same room takes about
-/// 1.5 s, inside the real-life band of 1.2-1.9 s.
-pub(crate) const FLUX_VENT_CONDUCTANCE_MIN: f32 = 230.0;
+/// The range of the breach scale, which multiplies FLUX_VENT_CONDUCTANCE. The same room reaches
+/// 10 % pressure in about 4.4 s at the slowest and 0.64 s at the fastest.
+pub(crate) const AIR_BREACH_MIN: f32 = 0.25;
+pub(crate) const AIR_BREACH_MAX: f32 = 3.65;
 
-/// Pressure-flux model: the vent conductance until BYOND sets one.
-pub(crate) const FLUX_VENT_CONDUCTANCE_DEFAULT: f32 = FLUX_VENT_CONDUCTANCE_MAX;
+/// The range of the spread scale, which multiplies FLUX_CONDUCTANCE. The solver's passes grow with it.
+pub(crate) const AIR_SPREAD_MIN: f32 = 0.25;
+pub(crate) const AIR_SPREAD_MAX: f32 = 1.5;
+
+/// The range of the mixing scale, which multiplies FLUX_MIXING_RATE.
+pub(crate) const AIR_MIXING_MIN: f32 = 0.0;
+pub(crate) const AIR_MIXING_MAX: f32 = 1.0;
 
 /// Pressure-flux model: over-relaxation factor of the SOR solve.
 pub(crate) const FLUX_OMEGA: f64 = 1.85;
@@ -298,21 +303,23 @@ pub(crate) const FLUX_TOLERANCE: f64 = 1e-3;
 pub(crate) const FLUX_TOLERANCE_RELATIVE: f64 = 1e-6;
 
 /// Pressure-flux model: most SOR passes per tick and level; beyond it the level falls back to the
-/// legacy solver for that tick.
-pub(crate) const FLUX_MAX_PASSES: usize = 400;
+/// legacy solver for that tick. The most a venting hall needs, at the top AIR_SPREAD, is a bit over 400.
+pub(crate) const FLUX_MAX_PASSES: usize = 600;
 
 /// Pressure-flux model: share of the smaller side's moles two open neighbours swap to mix their
-/// gases, per game second: today's diffusion rate per 0.15 s tick.
+/// gases at mixing 1, per game second: today's diffusion rate per 0.15 s tick.
 pub(crate) const FLUX_MIXING_RATE: f32 = DIFFUSION_SPEED / FLUX_TUNING_TICK_SECONDS;
+
+/// Pressure-flux model: the largest share one border swaps in one substep. The swap is explicit:
+/// all of a tile's borders read the same air, so with a share past 0.25 a tile with four open
+/// borders gives away more of a gas than it holds, and mixing makes gas. At a fifth a tile may also
+/// have a vertical border (`MIXING_BORDERS_FULL`).
+pub(crate) const FLUX_MIXING_SHARE_MAX: f32 = 0.2;
 
 /// Pressure-flux model: share of the swapped gases' heat that crosses with them when two open
 /// neighbours mix, so heat spreads in still air at today's rate (legacy weighs the heat that flows
 /// in by TEMPERATURE_FLOW_RATE).
 pub(crate) const FLUX_HEAT_MIXING_RATE: f32 = TEMPERATURE_FLOW_RATE;
-
-/// AIR_MODEL values.
-pub(crate) const AIR_MODEL_LEGACY: u8 = 0;
-pub(crate) const AIR_MODEL_FLUX: u8 = 1;
 
 /// Direct multiplier on strength of wind reported to BYOND (legacy model).
 /// [0.0, f32::INFINITY]
