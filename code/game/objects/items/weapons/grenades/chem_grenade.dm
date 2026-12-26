@@ -400,7 +400,7 @@
 	if(stage != GRENADE_READY)
 		return
 
-	for(var/obj/item/slime_extract/S in beakers)
+	for(var/obj/item/slime_extract/S in beakers.Copy())
 		if(S.Uses)
 			for(var/obj/item/reagent_containers/cup/G in beakers)
 				G.reagents.trans_to(S, G.reagents.total_volume)
@@ -414,7 +414,8 @@
 					for(var/obj/item/reagent_containers/cup/G in beakers)
 						S.reagents.trans_to(G, S.reagents.total_volume)
 				else
-					S.forceMove(get_turf(src))
+					if(S.forceMove(get_turf(src)))
+						beakers -= S
 					no_splash = TRUE
 	..(user)
 
