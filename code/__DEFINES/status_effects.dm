@@ -136,6 +136,8 @@
 
 #define STATUS_EFFECT_BLOODLETTING /datum/status_effect/saw_bleed/bloodletting //nerfed version
 
+#define STATUS_EFFECT_BLOODSHED /datum/status_effect/saw_bleed/bloodshed //hba version
+
 #define STATUS_EFFECT_STAMINADOT /datum/status_effect/stamina_dot
 
 #define STATUS_EFFECT_OXYDOT /datum/status_effect/oxy_dot
