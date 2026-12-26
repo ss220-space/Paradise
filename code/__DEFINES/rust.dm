@@ -55,6 +55,19 @@
 /proc/byondapi_stack_trace(err)
 	CRASH(err)
 
+/// The panic hook in rust/src/logging/mod.rs calls this by name to log a panic.
+/proc/rustlib_report_panic(message, file, line)
+	set waitfor = FALSE
+	// On BYOND's thread the hook runs inside the library call that panicked, and a runtime raised in there loses its text.
+	sleep(0)
+	_stack_trace(message, file, line)
+
+/// For the unit test of the library's panic hook: a worker thread panics with `message` while it holds a lock that this call waits for.
+/// Returns TRUE when the call got the lock.
+#define rustlib_panic_hook_test(message) RUSTLIB_CALL(panic_hook_test, message)
+/// For the same unit test: panics with `message` on BYOND's thread.
+#define rustlib_panic_hook_test_byond_thread(message) RUSTLIB_CALL(panic_hook_test_byond_thread, message)
+
 #define rustlib_file_read(fname) RUSTLIB_CALL(file_read,  fname)
 #define rustlib_file_exists(fname) (RUSTLIB_CALL(file_exists,  fname) == "true")
 #define rustlib_file_write(text, fname) RUSTLIB_CALL(file_write, text,  fname)
