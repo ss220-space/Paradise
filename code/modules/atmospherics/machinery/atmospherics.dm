@@ -170,6 +170,7 @@ Pipelines + Other Objects -> Pipe network
 /obj/machinery/atmospherics/proc/replacePipenet()
 	return
 
+/// Builds the pipe network this machine is a part of. The base type has none.
 /obj/machinery/atmospherics/proc/build_network()
 	// Called to build a network from this node
 	return

@@ -37,6 +37,7 @@
 	check_direction(-1, 5, NORTH)
 	check_direction(0, -0.1, SOUTH)
 
+/// Fails unless a flow is drawn towards the expected direction.
 /datum/unit_test/air_wind_drawn_direction/proc/check_direction(flow_x, flow_y, expected)
 	var/drawn = wind_drawn_direction(flow_x, flow_y)
 	if(drawn != expected)
@@ -81,6 +82,7 @@
 			TEST_FAIL("a wind under the limit pushed at a pull of [pull]")
 	SSair.test_interesting_tiles -= entries
 
+/// Sets the pull of breaches, with the default push force, until the next call or the end of the test.
 /datum/unit_test/room_test/air_wind_weak_push/proc/set_pull(pull)
 	QDEL_NULL(hold)
 	hold = new(list(
@@ -88,6 +90,7 @@
 		/datum/config_entry/number/air_push_force_scale = AIR_PUSH_FORCE_SCALE_DEFAULT,
 	))
 
+/// Remembers a turf and changes it into one that counts wind pushes. Returns the new turf.
 /datum/unit_test/room_test/air_wind_weak_push/proc/replace(turf/tile)
 	replaced += list(list(tile.x, tile.y, tile.z, tile.type))
 	return tile.ChangeTurf(/turf/simulated/floor/plating/air_push_record_counter)

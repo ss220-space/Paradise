@@ -70,6 +70,7 @@
 		if(quantity != GAS_REACTION_TABLE_TEMPERATURE && !(quantity in GLOB.meta_gas_info[META_GAS_ID]))
 			failures += "[what]: unknown quantity [quantity]"
 
+/// Adds a line to `failures` when `got` is further from `expected` than the tolerance; `what` and `quantity` name the value.
 /datum/unit_test/gas_reaction_table/proc/check(what, quantity, expected, got, list/failures)
 	var/tolerance = max(abs(expected) * GAS_REACTION_TABLE_TOLERANCE, GAS_REACTION_TABLE_FLOOR)
 	if(!(abs(got - expected) <= tolerance))

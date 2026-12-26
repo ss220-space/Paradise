@@ -60,6 +60,7 @@
 	test.room_air.copy_from(air_before)
 	test.done = TRUE
 
+/// Runs every check that needs no sleep. MILLA is idle meanwhile, so the pump moves its heat at once.
 /datum/unit_test/room_test/heat_pump/proc/run_checks()
 	check_balance()
 	check_little_gas()
@@ -84,6 +85,7 @@
 	pump.set_on(TRUE)
 	pump.last_pass = world.time - seconds * (1 SECONDS)
 
+/// Replaces all gas of a mixture with nitrogen.
 /datum/unit_test/room_test/heat_pump/proc/fill(datum/gas_mixture/air, moles, temperature)
 	for(var/gas_path in subtypesof(/datum/gas))
 		air.set_gas(gas_path, 0)

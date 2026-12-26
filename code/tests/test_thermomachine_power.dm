@@ -9,6 +9,7 @@
 	check_machine(/obj/machinery/atmospherics/unary/thermomachine/freezer, T0C)
 	check_machine(/obj/machinery/atmospherics/unary/thermomachine/heater, T0C + 100)
 
+/// Checks that a machine of this type works and shows it only while it has power, and not when broken. `target` is the temperature it works towards, in kelvin.
 /datum/unit_test/room_test/thermomachine_power/proc/check_machine(machine_type, target)
 	var/obj/machinery/atmospherics/unary/thermomachine/machine = allocate(machine_type)
 	machine.on = TRUE

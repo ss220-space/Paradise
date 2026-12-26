@@ -59,6 +59,7 @@
 		air.set_temperature(KEEPS_HEAT_HOT)
 	test.done = TRUE
 
+/// Builds walls, an exposed turf and space in two areas and checks each tile's MILLA mode as the areas and turfs change.
 /datum/unit_test/area_keeps_heat/proc/run_checks()
 	var/turf/corner = reservation.bottom_left_turfs[1]
 	var/area/warm = new /area/keeps_heat_test(null)
@@ -105,6 +106,7 @@
 	expect_mode(exposed, ATMOS_MODE_EXPOSED_TO_ENVIRONMENT, "the planet turf [label]")
 	expect_mode(space, ATMOS_MODE_SPACE, "the space turf [label]")
 
+/// Fails unless MILLA holds the expected mode for a tile; `label` names the case.
 /datum/unit_test/area_keeps_heat/proc/expect_mode(turf/tile, mode, label)
 	var/list/raw = new /list(MILLA_TILE_SIZE)
 	get_tile_atmos(tile, raw)

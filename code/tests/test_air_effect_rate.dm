@@ -160,6 +160,7 @@
 	TEST_ASSERT_EQUAL(machinery_runs, 0, "a machinery pass ran while the test held them off")
 	TEST_ASSERT(found, "no halon resin after [cycles] air cycles without machinery")
 
+/// TRUE when the tile holds resin foam, still flowing or already hard
 /datum/unit_test/room_test/air_resin_on_skipped_cycle/proc/has_resin(turf/tile)
 	return (locate(/obj/effect/particle_effect/fluid/foam) in tile) || (locate(/obj/structure/foamedmetal/resin) in tile)
 
