@@ -311,6 +311,12 @@
 	REMOVE_TRAIT(src, TRAIT_NODROP, type)
 	using = FALSE
 
+/// A possessed scythe moves under the spirit's control in space, while an unclaimed scythe drifts normally.
+/obj/item/soulscythe/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
+	if(!QDELETED(soul) && soul.ckey)
+		return TRUE
+	return ..()
+
 /obj/item/soulscythe/relaymove(mob/living/user, direction)
 	if(!COOLDOWN_FINISHED(src, move_cooldown) || charging)
 		return
@@ -504,6 +510,8 @@
 	icon_state = "ghost"
 	gender = NEUTER
 	atmos_requirements = null
+	unsuitable_cold_damage = 0
+	unsuitable_heat_damage = 0
 	faction = list()
 	weather_immunities = list(TRAIT_ASHSTORM_IMMUNE, TRAIT_SNOWSTORM_IMMUNE)
 	nightvision = 8
