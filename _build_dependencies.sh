@@ -7,10 +7,10 @@ export NODE_VERSION=22.11.0
 export STABLE_BYOND_MAJOR=516
 # Stable Byond Minor
 export STABLE_BYOND_MINOR=1689
-# Beta Byond Major
-#export BETA_BYOND_MAJOR=516
+# Beta Byond Major: the next version, tested in CI next to the stable one
+export BETA_BYOND_MAJOR=516
 # Beta Byond Minor
-#export BETA_BYOND_MINOR=1648
+export BETA_BYOND_MINOR=1694
 # For the RUSTG library. Not actually installed by CI but kept as a reference
 export RUSTG_VERSION=7.1.0-ss1984
 

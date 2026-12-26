@@ -6,10 +6,12 @@ jobs:
     name: Setup build artifact # UNIT_TESTS
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # A failure on the BETA version shows on the PR but doesn't block it.
+    continue-on-error: ${{ matrix.byondtype == 'BETA' }}
     strategy:
       fail-fast: false
       matrix:
-        byondtype: ["STABLE"]
+        byondtype: ["STABLE", "BETA"]
     steps:
       # rust_g and libbyond.so need 32-bit libraries; apt takes 25-40 s, so it runs while the job checks out and
       # downloads. tools/ci/wait_i386_deps.sh waits for it and installs again in the foreground if it fails or
@@ -30,7 +32,9 @@ jobs:
         with:
           release: ${{ matrix.byondtype }}
 
+      # A job over its own limit ends as cancelled, which continue-on-error doesn't cover; a step over its limit fails.
       - name: Compile with UNIT_TESTS
+        timeout-minutes: ${{ matrix.byondtype == 'BETA' && 8 || 15 }}
         run: |
           tools/ci/install_byond.sh '${{ matrix.byondtype }}'
           source $HOME/BYOND/byond/bin/byondsetup
@@ -48,6 +52,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v7
         with:
-          name: build-artifact-game
+          name: build-artifact-game-${{ matrix.byondtype }}
           path: ${{ env.OUTPUT_DIR }}
           retention-days: 1
