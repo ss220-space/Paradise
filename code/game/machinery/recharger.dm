@@ -13,6 +13,7 @@
 	/// Allowed item to recharge
 	var/static/list/allowed_devices = list(
 		/obj/item/gun/energy,
+		/obj/item/gun/gauss,
 		/obj/item/melee/baton/security,
 		/obj/item/rcs,
 		/obj/item/bodyanalyzer,
@@ -147,16 +148,16 @@
 		..(severity)
 		return
 
-	if(isenergygun(charging))
-		var/obj/item/gun/energy/E = charging
-		if(E.cell)
-			E.cell.emp_act(severity)
-
-	else if(istype(charging, /obj/item/melee/baton/security))
+	if(istype(charging, /obj/item/melee/baton/security))
 		var/obj/item/melee/baton/security/B = charging
 		if(B.cell)
 			B.cell.charge = 0
 			B.update_icon()
+
+	else if(isgun(charging))
+		var/obj/item/stock_parts/cell/C = charging.get_cell()
+		if(C)
+			C.emp_act(severity)
 	..(severity)
 
 /obj/machinery/recharger/power_change(forced = FALSE)
@@ -208,7 +209,13 @@
 		var/obj/item/gun/energy/E = charging
 		E.on_recharge()
 	else
-		recharge_cell(C, RECHARGER_POWER_USAGE_MISC)
+		var/obj/item/gun/gun = isgun(charging) ? charging : null
+		var/old_charge_state = gun?.get_charge_overlay_state()
+		recharge_cell(C, gun ? RECHARGER_POWER_USAGE_GUN : RECHARGER_POWER_USAGE_MISC)
+		if(gun)
+			gun.newshot()
+			if(old_charge_state != gun.get_charge_overlay_state())
+				gun.update_icon()
 
 	return TRUE
 
