@@ -220,6 +220,40 @@
 	flags |= INITIALIZED
 	return
 
+/// Draws a wind of `flow_x` and `flow_y` that pushes with `force`.
+/obj/effect/wind/proc/show_wind(flow_x, flow_y, force)
+	var/drawn_direction = wind_drawn_direction(flow_x, flow_y)
+	if(drawn_direction != dir)
+		dir = drawn_direction
+	var/wanted_alpha = wind_alpha(force)
+	if(abs(alpha - wanted_alpha) >= WIND_ALPHA_STEP)
+		alpha = wanted_alpha
+
+/// Vanishes over WIND_FADE_TIME.
+/obj/effect/wind/proc/fade_out()
+	animate(src, alpha = 0, time = WIND_FADE_TIME)
+	QDEL_IN(src, WIND_FADE_TIME)
+
+/// The one of the 8 directions closest to the flow. Unlike wind_direction(), a slight cross flow does not make it diagonal.
+/proc/wind_drawn_direction(flow_x, flow_y)
+	. = NONE
+	// tan(22.5 degrees): halfway between straight and diagonal.
+	if(abs(flow_x) > 0.414 * abs(flow_y))
+		. |= flow_x > 0 ? EAST : WEST
+	if(abs(flow_y) > 0.414 * abs(flow_x))
+		. |= flow_y > 0 ? NORTH : SOUTH
+
+/// How opaque a wind of this force is drawn, by what it does to a standing human: rises evenly from WIND_ALPHA_DRIFT through WIND_ALPHA_STAGGER and WIND_ALPHA_SLIP to 255 at a throw.
+/proc/wind_alpha(force)
+	var/ratio = force / MOVE_RESIST_DEFAULT
+	if(ratio >= SSair.air_push_r_throw)
+		return 255
+	if(ratio >= SSair.air_push_r_slip)
+		return round(LERP(WIND_ALPHA_SLIP, 255, (ratio - SSair.air_push_r_slip) / (SSair.air_push_r_throw - SSair.air_push_r_slip)), 1)
+	if(ratio >= SSair.air_push_r_stagger)
+		return round(LERP(WIND_ALPHA_STAGGER, WIND_ALPHA_SLIP, (ratio - SSair.air_push_r_stagger) / (SSair.air_push_r_slip - SSair.air_push_r_stagger)), 1)
+	return round(LERP(WIND_ALPHA_DRIFT, WIND_ALPHA_STAGGER, ratio / SSair.air_push_r_stagger), 1)
+
 #define INDEX_NORTH	1
 #define INDEX_EAST	2
 #define INDEX_SOUTH	3

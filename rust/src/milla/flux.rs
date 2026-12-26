@@ -4599,8 +4599,8 @@ mod tests {
     /// The WIND flag. A 30x30 hall venting at 230 per second through one tile, 8 game seconds
     /// at 0.1, 0.15 and 0.2 s ticks: each tile reports its outgoing flow in tiles of standard air
     /// per second and is WIND exactly when its dynamic pressure, flow^2 * MOLES_CELLSTANDARD /
-    /// moles, is at least WIND_REPORT_Q; no tick flags more than 42 tiles (the peak measured when the threshold was
-    /// tuned) plus 10 %. Prints the peak per tick length with `--nocapture`.
+    /// moles, is at least WIND_REPORT_Q; no tick flags more than 80 tiles (the peak measured when the threshold was
+    /// set) plus 10 %. Prints the peak per tick length with `--nocapture`.
     #[test]
     fn wind_report_is_the_dynamic_pressure() {
         for dt in [0.1f32, 0.15, 0.2] {
@@ -4647,7 +4647,7 @@ mod tests {
             }
             println!("WINDQ\t{dt}\tpeak {most}");
             assert!(
-                most > 0 && most <= 46,
+                most > 0 && most <= 88,
                 "{dt} s: {most} WIND tiles at the peak"
             );
         }

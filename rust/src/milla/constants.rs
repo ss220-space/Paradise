@@ -331,8 +331,8 @@ pub(crate) const MOLES_CELLSTANDARD: f32 =
 
 /// Flux model: the dynamic pressure from which a tile's outgoing flow is reported as WIND,
 /// q = |flow|^2 * MOLES_CELLSTANDARD / moles, with the flow in tiles of standard air per second.
-/// The q at which a zero-gravity human is thrown with the shipped wind push thresholds.
-pub(crate) const WIND_REPORT_Q: f32 = 240.0;
+/// Weaker wind than this is not drawn. DM pushes things only from a much stronger one.
+pub(crate) const WIND_REPORT_Q: f32 = 50.0;
 
 /// Flux model: the fewest moles the WIND report divides by, so a tile the flow emptied has a
 /// finite dynamic pressure. DM's push uses the same floor.

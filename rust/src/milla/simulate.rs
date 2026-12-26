@@ -1049,7 +1049,7 @@ pub(crate) fn check_interesting<N: LevelTilesMut>(
     ];
     // A fallback tick (`flux::flow`) leaves legacy's wind under the flux model. Read as a flow it
     // is at most WIND_STRENGTH / MOLES_CELLSTANDARD tiles of air per second, so the tick reports
-    // WIND only on a nearly empty tile (under about 2.6e-3 moles).
+    // WIND only on a nearly empty tile (under about 1.2e-2 moles).
     let (wind_x, wind_y, windy) = match model {
         AirModel::Legacy => legacy_wind_report(borders, my_next_tile.pressure()),
         AirModel::Flux => flux_wind_report(borders, my_next_tile),
@@ -2754,32 +2754,32 @@ mod tests {
     }
 
     /// A nearly empty tile reports WIND only above the moles floor's dynamic pressure. An
-    /// outgoing flow of 0.02 tiles of standard air per second gives flow^2 * MOLES_CELLSTANDARD of
-    /// about 0.042: under WIND_REPORT_Q * WIND_REPORT_MOLES_MIN (0.24), but over WIND_REPORT_Q times
-    /// the tile's own 1e-5 moles (0.0024), so without the floor a vented room's last trickle is
-    /// WIND. A flow 10 times stronger (about 4.2, over the floor's 0.24) is WIND, and so is a full
+    /// outgoing flow of 0.01 tiles of standard air per second gives flow^2 * MOLES_CELLSTANDARD of
+    /// about 0.0104: under WIND_REPORT_Q * WIND_REPORT_MOLES_MIN (0.05), but over WIND_REPORT_Q times
+    /// the tile's own 1e-5 moles (0.0005), so without the floor a vented room's last trickle is
+    /// WIND. A flow 10 times stronger (about 1.04, over the floor's 0.05) is WIND, and so is a full
     /// tile at 20 tiles per second (q about 400).
     #[test]
     fn flux_wind_report_floors_the_moles() {
         let mut trickle = Tile::new();
         trickle.mode = AtmosMode::Sealed;
         trickle.gases.set_o2(1e-5);
-        let flow = 0.02 * MOLES_CELLSTANDARD;
+        let flow = 0.01 * MOLES_CELLSTANDARD;
         let (wind_x, wind_y, windy) = flux_wind_report([[flow, 0.0], [0.0, 0.0]], &trickle);
         assert!(
-            (wind_x - 0.02).abs() < 1e-6 && wind_y == 0.0,
+            (wind_x - 0.01).abs() < 1e-6 && wind_y == 0.0,
             "({wind_x}, {wind_y})"
         );
-        assert!(!windy, "a 1e-5 mole tile at 0.02 tiles per second is WIND");
+        assert!(!windy, "a 1e-5 mole tile at 0.01 tiles per second is WIND");
         let (_, _, windy) = flux_wind_report([[0.0, 0.0], [0.0, -flow]], &trickle);
         assert!(
             !windy,
-            "a 1e-5 mole tile at 0.02 tiles per second towards -Y is WIND"
+            "a 1e-5 mole tile at 0.01 tiles per second towards -Y is WIND"
         );
         let (_, _, windy) = flux_wind_report([[10.0 * flow, 0.0], [0.0, 0.0]], &trickle);
         assert!(
             windy,
-            "a 1e-5 mole tile at 0.2 tiles per second is not WIND"
+            "a 1e-5 mole tile at 0.1 tiles per second is not WIND"
         );
         let full = air();
         let strong = 20.0 * MOLES_CELLSTANDARD;
@@ -2815,5 +2815,17 @@ mod tests {
         let converted = 0.3 / ANTINOBLIUM_CONVERSION_DIVISOR;
         assert!((tile.gases.o2() - (0.02 - converted)).abs() < 1e-6);
         assert!((tile.gases.antinoblium() - (0.3 + converted)).abs() < 1e-6);
+    }
+
+    /// Wind is reported, and so drawn, long before it is strong enough to push anything (q 240 in
+    /// DM): a tile of standard air at 10 tiles per second (q about 100) is WIND, one at 6 (q about
+    /// 36) is not.
+    #[test]
+    fn flux_wind_report_starts_at_a_draft() {
+        let report = |speed: f32| {
+            flux_wind_report([[speed * MOLES_CELLSTANDARD, 0.0], [0.0, 0.0]], &air()).2
+        };
+        assert!(report(10.0), "10 tiles per second is not WIND");
+        assert!(!report(6.0), "6 tiles per second is WIND");
     }
 }

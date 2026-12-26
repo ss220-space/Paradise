@@ -1056,19 +1056,15 @@
 
 /turf/simulated/proc/update_wind()
 	if(wind_tick != SSair.milla_tick)
-		QDEL_NULL(wind_effect)
+		if(!QDELETED(wind_effect))
+			wind_effect.fade_out()
+		wind_effect = null
 		wind_tick = null
 		return FALSE
 
-	var/obj/effect/wind/current_wind = wind_effect
-
-	if(QDELETED(current_wind))
-		current_wind = new(src)
-		wind_effect = current_wind
-
-	current_wind.dir = wind_direction(wind_x, wind_y)
-	// Faint where MILLA starts reporting wind, full next to a fresh hull breach.
-	current_wind.alpha = clamp(5 + 25 * sqrt(max(wind_strength, 0) / MILLA_WIND_REPORT_Q), 30, 255)
+	if(QDELETED(wind_effect))
+		wind_effect = new(src)
+	wind_effect.show_wind(wind_x, wind_y, SSair.air_push_force_scale * wind_strength)
 	return TRUE
 
 /// Do not call this directly. Use get_readonly_air or implement /datum/milla_safe.

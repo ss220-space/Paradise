@@ -880,7 +880,8 @@ SUBSYSTEM_DEF(air)
 				simulated_turf.wind_x = x_flow
 				simulated_turf.wind_y = y_flow
 				simulated_turf.wind_strength = wind_strength
-			turf.high_pressure_movements(x_flow, y_flow, wind_strength)
+			if(wind_strength >= AIR_PUSH_MIN_STRENGTH)
+				turf.high_pressure_movements(x_flow, y_flow, wind_strength)
 
 		currentrun.len -= MILLA_INTERESTING_TILE_SIZE
 		if(MC_TICK_CHECK)

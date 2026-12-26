@@ -12,12 +12,12 @@
 	var/turf/simulated/floor/plating/air_effect_counter/counter = run_loc_floor_top_right.ChangeTurf(/turf/simulated/floor/plating/air_effect_counter)
 	TEST_ASSERT(istype(counter), "the test tile did not become a counter tile")
 
-	// Stands in for MILLA reporting condensation and wind on this tile every cycle.
+	// Stands in for MILLA reporting condensation and a wind on this tile every cycle, strong enough to push with no gas in the record.
 	var/list/entry = new /list(MILLA_INTERESTING_TILE_SIZE)
 	entry[MILLA_INDEX_TURF] = counter
 	entry[MILLA_INDEX_INTERESTING_REASONS] = MILLA_INTERESTING_REASON_CONDENSATION | MILLA_INTERESTING_REASON_WIND
 	entry[MILLA_INDEX_TEMPERATURE] = T20C
-	entry[MILLA_INDEX_AIRFLOW_X] = 0
+	entry[MILLA_INDEX_AIRFLOW_X] = 1
 	entry[MILLA_INDEX_AIRFLOW_Y] = 0
 	SSair.test_interesting_tiles += entry
 	SSair.hotspots += counter
