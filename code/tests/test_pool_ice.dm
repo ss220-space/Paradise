@@ -232,7 +232,7 @@
 		TEST_FAIL("[label]: the turf looks like [tile.icon] [tile.icon_state]")
 	if(!!tile.GetComponent(/datum/component/slippery) != iced)
 		TEST_FAIL("[label]: the turf is [iced ? "not " : ""]slippery")
-	if((tile.footstep == FOOTSTEP_WATER) == iced)
+	if((tile.footstep == FOOTSTEP_WATER || tile.footstep == FOOTSTEP_DEEP_WATER) == iced)
 		TEST_FAIL("[label]: steps sound like [tile.footstep]")
 
 /datum/unit_test/room_test/water_pool/heat/ice/sheet/proc/check_lines(turf/simulated/floor/pool/tile, turf/simulated/floor/pool/other, datum/water_pool/pool)

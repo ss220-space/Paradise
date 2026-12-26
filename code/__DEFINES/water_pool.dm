@@ -12,6 +12,19 @@
 #define POOL_DEPTH_SHALLOW 1
 #define POOL_DEPTH_DEEP 2
 
+/// Steps of how deep things in a pool look immersed: up to the ankles, the waist or the neck of a person
+#define POOL_LOOK_DRY 0
+#define POOL_LOOK_ANKLES 1
+#define POOL_LOOK_WAIST 2
+#define POOL_LOOK_NECK 3
+/// Water per tile from which people look immersed up to the waist, in litres. The other steps begin with those of the depth.
+#define POOL_WAIST_LITRES 300
+/// The looks up to the ankles and the waist stay until the water is this far below the line they began at, so that water swaying around the line doesn't flicker, in litres per tile.
+/// The one up to the neck ends where swimming does.
+#define POOL_LOOK_MARGIN 5
+/// Source of TRAIT_IMMERSED that keeps things immersed while the turf changes their mask
+#define POOL_LOOK_TRAIT "pool_look"
+
 /// Heat that warms a litre of pool water by a kelvin, in joules
 #define POOL_SPECIFIC_HEAT 100
 /// Moles of vapor a litre of water makes

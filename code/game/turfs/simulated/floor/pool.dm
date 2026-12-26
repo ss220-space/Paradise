@@ -16,6 +16,8 @@
 	var/datum/water_pool/pool
 	/// The depth step this turf shows, one of the POOL_DEPTH_ steps
 	var/depth = POOL_DEPTH_DRY
+	/// How deep things on this turf look immersed, one of the POOL_LOOK_ steps
+	var/look = POOL_LOOK_DRY
 	/// Whether a sheet of ice closes the water of this turf
 	var/iced = FALSE
 	/// world.time up to which this turf stays open under a sheet of ice, after someone broke it
@@ -106,11 +108,13 @@
 	open_until = world.time + POOL_HOLE_TIME
 	pool?.rest_until = 0
 	playsound(src, 'sound/effects/glassbr1.ogg', 50, TRUE)
-	set_depth(depth)
+	set_depth(depth, FALSE, pool?.look)
 
-/// Changes the look, the steps and what the water does to things on the turf to those of a depth step, or to those of the ice over it
-/turf/simulated/floor/pool/proc/set_depth(new_depth, new_iced = FALSE)
-	if(depth == new_depth && iced == new_iced)
+/// Changes the look, the steps and what the water does to things on the turf to those of a depth step and one of the POOL_LOOK_ steps, or to those of the ice over it
+/turf/simulated/floor/pool/proc/set_depth(new_depth, new_iced = FALSE, new_look = POOL_LOOK_DRY)
+	if(new_iced)
+		new_look = POOL_LOOK_DRY
+	if(depth == new_depth && iced == new_iced && look == new_look)
 		return
 	var/old_water = iced ? POOL_DEPTH_DRY : depth
 	if(new_iced && old_water == POOL_DEPTH_DEEP && new_depth == POOL_DEPTH_DEEP)
@@ -124,6 +128,7 @@
 	depth = new_depth
 	iced = new_iced
 	set_water(old_water, iced ? POOL_DEPTH_DRY : depth)
+	set_look(new_look)
 	update_look()
 	if(!iced || depth != POOL_DEPTH_DEEP)
 		for(var/mob/living/trapped in src)
@@ -136,12 +141,11 @@
 			continue
 		swimmer.apply_status_effect(/datum/status_effect/under_ice)
 
-/// Changes what the water does to things on the turf from one depth step to another
+/// Changes what the water does to things on the turf from one depth step to another. Leaves them out of the water, for set_look() to put them back.
 /turf/simulated/floor/pool/proc/set_water(old_depth, new_depth)
 	if(old_depth == new_depth)
 		return
-	if(old_depth)
-		RemoveElement(/datum/element/immerse, old_depth == POOL_DEPTH_DEEP ? "immerse_deep" : "immerse", POOL_WATER_ALPHA)
+	set_look(POOL_LOOK_DRY)
 	// Drowning is up to the pool, as in shallow water, so the element takes no breath.
 	if(old_depth == POOL_DEPTH_DEEP)
 		RemoveElement(/datum/element/swimming_tile, POOL_ENTRY_STAMINA, POOL_SWIM_STAMINA, 0, POOL_EXHAUST_CHANCE)
@@ -154,13 +158,30 @@
 			wash_away(stain)
 	else if(!new_depth)
 		RemoveElement(/datum/element/watery_tile)
-	if(new_depth)
-		AddElement(/datum/element/immerse, new_depth == POOL_DEPTH_DEEP ? "immerse_deep" : "immerse", POOL_WATER_ALPHA)
+
+/// Changes how deep things on the turf look immersed. Things that go from one mask to another stay in the water, so it doesn't wet or tire them once more.
+/turf/simulated/floor/pool/proc/set_look(new_look)
+	if(look == new_look)
+		return
+	var/static/list/masks = list("immerse_shallow", "immerse", "immerse_deep")
+	var/list/immersed = list()
+	if(look && new_look)
+		for(var/atom/movable/thing as anything in src)
+			if(HAS_TRAIT(thing, TRAIT_IMMERSED))
+				ADD_TRAIT(thing, TRAIT_IMMERSED, POOL_LOOK_TRAIT)
+				immersed += thing
+	if(look)
+		RemoveElement(/datum/element/immerse, masks[look], POOL_WATER_ALPHA)
+	look = new_look
+	if(look)
+		AddElement(/datum/element/immerse, masks[look], POOL_WATER_ALPHA)
+	for(var/atom/movable/thing as anything in immersed)
+		REMOVE_TRAIT(thing, TRAIT_IMMERSED, POOL_LOOK_TRAIT)
 
 /// Shows the water, the ice or the bottom, and sets the sound of steps to it
 /turf/simulated/floor/pool/proc/update_look()
 	var/water = iced ? POOL_DEPTH_DRY : depth
-	switch(water)
+	switch(look ? max(water, POOL_DEPTH_SHALLOW) : water)
 		if(POOL_DEPTH_DRY)
 			icon = 'icons/turf/floors.dmi'
 			icon_state = /turf/simulated/floor/pool::icon_state
@@ -173,10 +194,13 @@
 	if(iced)
 		icon = 'icons/turf/floors/ice_turfs.dmi'
 		icon_state = "smooth"
-	footstep = water ? FOOTSTEP_WATER : initial(footstep)
-	barefootstep = water ? FOOTSTEP_WATER : initial(barefootstep)
-	clawfootstep = water ? FOOTSTEP_WATER : initial(clawfootstep)
-	heavyfootstep = water ? FOOTSTEP_WATER : initial(heavyfootstep)
+	var/step_sound
+	if(water)
+		step_sound = water == POOL_DEPTH_DEEP ? FOOTSTEP_DEEP_WATER : FOOTSTEP_WATER
+	footstep = step_sound || initial(footstep)
+	barefootstep = step_sound || initial(barefootstep)
+	clawfootstep = step_sound || initial(clawfootstep)
+	heavyfootstep = step_sound || initial(heavyfootstep)
 
 /turf/simulated/floor/pool/examine(mob/user)
 	. = ..()
@@ -190,7 +214,7 @@
 		if(POOL_DEPTH_DRY)
 			. += span_notice(pool?.litres > POOL_FILM_LITRES ? "На дне осталось немного воды." : "Воды в нём нет.")
 		if(POOL_DEPTH_SHALLOW)
-			. += span_notice("Воды здесь по колено.")
+			. += span_notice(look >= POOL_LOOK_WAIST ? "Воды здесь по пояс." : "Воды здесь по щиколотку.")
 		if(POOL_DEPTH_DEEP)
 			. += span_notice("Здесь глубоко, придётся плыть.")
 	. += span_notice("Открытой ёмкостью можно зачерпнуть воду <b>(ЛКМ)</b> или вылить её сюда <b>(ПКМ)</b>.")

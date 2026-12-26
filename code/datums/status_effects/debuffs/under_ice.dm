@@ -17,6 +17,7 @@
 	owner.set_anchored(TRUE)
 	owner.add_traits(list(TRAIT_IMMOBILIZED, TRAIT_FLOORED), TRAIT_STATUS_EFFECT(id))
 	owner.add_filter(id, 2, gauss_blur_filter(1))
+	owner.AddComponentFrom(TRAIT_STATUS_EFFECT(id), /datum/component/water_bubbles)
 	RegisterSignal(owner, COMSIG_LIVING_RESIST, PROC_REF(on_resist))
 	RegisterSignal(owner, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_pre_move))
 	RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(on_moved))
@@ -29,6 +30,8 @@
 	UnregisterSignal(owner, list(COMSIG_LIVING_RESIST, COMSIG_MOVABLE_PRE_MOVE, COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_SET_ANCHORED, COMSIG_MOUSEDROP_ONTO))
 	owner.set_anchored(was_anchored)
 	owner.remove_filter(id)
+	if(owner.GetComponent(/datum/component/water_bubbles))
+		owner.RemoveComponentSource(TRAIT_STATUS_EFFECT(id), /datum/component/water_bubbles)
 	owner.remove_traits(list(TRAIT_IMMOBILIZED, TRAIT_FLOORED), TRAIT_STATUS_EFFECT(id))
 
 /datum/status_effect/under_ice/get_examine_text()

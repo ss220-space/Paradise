@@ -191,6 +191,7 @@
 #include "test_vv_protect_datum.dm"
 #include "test_vv_readable_vars.dm"
 #include "test_washing.dm"
+#include "test_water_effects.dm"
 #include "test_water_pool.dm"
 #endif
 

@@ -59,13 +59,28 @@
 
 	RegisterSignal(swimmer, SIGNAL_ADDTRAIT(TRAIT_IMMERSED), PROC_REF(dip_in))
 	RegisterSignal(swimmer, COMSIG_QDELETING, PROC_REF(on_swimmer_del))
+	RegisterSignal(swimmer, COMSIG_LIVING_SET_BODY_POSITION, PROC_REF(on_body_position))
 	swimmers |= swimmer
+	on_body_position(swimmer, swimmer.body_position)
 
 /// When something exits the water it probably shouldn't drowning
 /datum/element/swimming_tile/proc/out_of_water(atom/source, mob/living/landlubber)
 	SIGNAL_HANDLER
-	UnregisterSignal(landlubber, list(SIGNAL_ADDTRAIT(TRAIT_IMMERSED), COMSIG_QDELETING))
+	UnregisterSignal(landlubber, list(SIGNAL_ADDTRAIT(TRAIT_IMMERSED), COMSIG_QDELETING, COMSIG_LIVING_SET_BODY_POSITION))
 	swimmers -= landlubber
+	stop_bubbles(landlubber)
+
+/// Shows bubbles over a swimmer who lies, and none over one who stands
+/datum/element/swimming_tile/proc/on_body_position(mob/living/swimmer, new_position)
+	SIGNAL_HANDLER
+	if(new_position == LYING_DOWN)
+		swimmer.AddComponentFrom(type, /datum/component/water_bubbles)
+	else
+		stop_bubbles(swimmer)
+
+/datum/element/swimming_tile/proc/stop_bubbles(mob/living/swimmer)
+	if(swimmer.GetComponent(/datum/component/water_bubbles))
+		swimmer.RemoveComponentSource(type, /datum/component/water_bubbles)
 
 /datum/element/swimming_tile/proc/on_swimmer_del(atom/source)
 	SIGNAL_HANDLER

@@ -1,10 +1,16 @@
+/// Shortest time between two splashes on one turf
+#define WATER_SPLASH_COOLDOWN (0.5 SECONDS)
+
 /datum/element/watery_tile
 	element_flags = ELEMENT_DETACH_ON_HOST_DESTROY
 	/// List of atoms that are present in this element's turfs
 	var/list/atom/movable/wet_dogs = list()
+	/// The turfs with this element, each with the world.time of its last splash
+	var/list/turf/last_splashes = list()
 
 /datum/element/watery_tile/Destroy(force)
 	wet_dogs = null
+	last_splashes = null
 	return ..()
 
 /datum/element/watery_tile/Attach(turf/target)
@@ -12,7 +18,9 @@
 	if(!isturf(target))
 		return ELEMENT_INCOMPATIBLE
 
-	RegisterSignals(target, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON), PROC_REF(enter_water))
+	last_splashes[target] = -WATER_SPLASH_COOLDOWN
+	RegisterSignal(target, COMSIG_ATOM_ENTERED, PROC_REF(on_entered))
+	RegisterSignal(target, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, PROC_REF(enter_water))
 	RegisterSignal(target, COMSIG_ATOM_EXITED, PROC_REF(out_of_water))
 	RegisterSignal(target, COMSIG_ATOM_GRAB_ATTACK, PROC_REF(on_grab_attack))
 	for(var/atom/movable/movable as anything in target.contents)
@@ -24,7 +32,63 @@
 	UnregisterSignal(source, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, COMSIG_ATOM_EXITED, COMSIG_ATOM_GRAB_ATTACK))
 	for(var/atom/movable/movable as anything in source.contents)
 		out_of_water(source, movable)
+	last_splashes -= source
 	return ..()
+
+/// Lets in what comes to the turf, with a splash if it comes from a place without water
+/datum/element/watery_tile/proc/on_entered(turf/source, atom/movable/arrived, atom/old_loc)
+	SIGNAL_HANDLER
+	enter_water(source, arrived)
+	// Things that were made here or came with the map have no old place.
+	var/turf/old_turf = get_turf(old_loc)
+	if(!old_turf || (!isnull(last_splashes[old_turf]) && !HAS_TRAIT(old_turf, TRAIT_IMMERSE_STOPPED)))
+		return
+	if(is_in_water(arrived) && is_big_enough_to_splash(arrived))
+		splash(source, silent = is_sneaking(arrived))
+
+/// Makes the splash of a thrown thing that comes down in the water
+/datum/element/watery_tile/proc/on_throw_landed(atom/movable/source)
+	SIGNAL_HANDLER
+	if(!isnull(last_splashes[source.loc]) && is_in_water(source) && !is_type_in_typecache(source, GLOB.immerse_ignored_movable))
+		splash(source.loc)
+
+/// Shows a splash and plays its sound, unless the turf had one a moment ago
+/datum/element/watery_tile/proc/splash(turf/source, silent = FALSE)
+	if(world.time - last_splashes[source] < WATER_SPLASH_COOLDOWN)
+		return
+	last_splashes[source] = world.time
+	new /obj/effect/temp_visual/water_splash(source)
+	if(!silent)
+		playsound(source, 'sound/effects/water/splash.ogg', 20, TRUE, -5)
+
+/// Whether a thing on a watery turf is in the water, not above it, on a bridge or a table over it, or on a wall
+/datum/element/watery_tile/proc/is_in_water(atom/movable/thing)
+	if(QDELETED(thing) || HAS_TRAIT(thing, TRAIT_WALLMOUNTED) || HAS_TRAIT(thing.loc, TRAIT_IMMERSE_STOPPED))
+		return FALSE
+	var/atom/movable/carrier = thing
+	if(isliving(thing))
+		var/mob/living/rider = thing
+		carrier = rider.buckled || rider
+	return !carrier.throwing && !(carrier.movement_type & MOVETYPES_NOT_TOUCHING_GROUND)
+
+/// Whether a thing makes a splash when it comes into water without being thrown
+/datum/element/watery_tile/proc/is_big_enough_to_splash(atom/movable/thing)
+	if(isitem(thing))
+		var/obj/item/item = thing
+		return item.w_class >= WEIGHT_CLASS_NORMAL
+	return isliving(thing) || isstructure(thing) || ismachinery(thing) || isvehicle(thing) || ismecha(thing)
+
+/// Whether someone comes on their own feet and makes no noise with them
+/datum/element/watery_tile/proc/is_sneaking(mob/living/walker)
+	if(!isliving(walker) || walker.moving_from_pull)
+		return FALSE
+	if(walker.m_intent == MOVE_INTENT_WALK || HAS_TRAIT(walker, TRAIT_SILENT_FOOTSTEPS))
+		return TRUE
+	if(!ishuman(walker))
+		return FALSE
+	var/mob/living/carbon/human/human = walker
+	var/obj/item/clothing/shoes/shoes = human.shoes
+	return human.dna.species.silent_steps || (istype(shoes) && shoes.silence_steps)
 
 /datum/element/watery_tile/proc/enter_water(atom/source, atom/movable/entered)
 	SIGNAL_HANDLER
@@ -40,6 +104,7 @@
 
 	RegisterSignal(entered, SIGNAL_ADDTRAIT(TRAIT_IMMERSED), PROC_REF(dip_in))
 	RegisterSignal(entered, COMSIG_QDELETING, PROC_REF(on_content_del))
+	RegisterSignal(entered, COMSIG_MOVABLE_THROW_LANDED, PROC_REF(on_throw_landed))
 	if(isliving(entered))
 		RegisterSignal(entered, SIGNAL_REMOVETRAIT(TRAIT_IMMERSED), PROC_REF(dip_out))
 	wet_dogs |= entered
@@ -62,7 +127,7 @@
 
 /datum/element/watery_tile/proc/on_content_del(atom/movable/source)
 	SIGNAL_HANDLER
-	UnregisterSignal(source, list(SIGNAL_ADDTRAIT(TRAIT_IMMERSED), SIGNAL_REMOVETRAIT(TRAIT_IMMERSED), COMSIG_QDELETING))
+	UnregisterSignal(source, list(SIGNAL_ADDTRAIT(TRAIT_IMMERSED), SIGNAL_REMOVETRAIT(TRAIT_IMMERSED), COMSIG_QDELETING, COMSIG_MOVABLE_THROW_LANDED))
 	wet_dogs -= source
 
 /datum/element/watery_tile/proc/dip_out(mob/living/source)
@@ -203,3 +268,5 @@
 /datum/status_effect/watery_tile_wetness/tick(seconds_between_ticks)
 	. = ..()
 	owner.adjust_wet_stacks(1)
+
+#undef WATER_SPLASH_COOLDOWN

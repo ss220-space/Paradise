@@ -42,6 +42,8 @@
 	var/sheet = FALSE
 	/// One of the POOL_DEPTH_ steps
 	var/depth = POOL_DEPTH_DRY
+	/// How deep things in the water look immersed, one of the POOL_LOOK_ steps
+	var/look = POOL_LOOK_DRY
 	/// world.time up to which the exchange with the air is done, null until the first pass after the pool got water
 	var/last_exchange
 	/// world.time before which a pool at rest doesn't look at its air
@@ -87,11 +89,15 @@
 /datum/water_pool/proc/ice_share()
 	return litres ? ice() / litres : 0
 
+/// Ice as a share of all the water for players, in whole percent: 0 only without any ice
+/datum/water_pool/proc/ice_percent()
+	return frozen_heat ? max(round(ice_share() * 100, 1), 1) : 0
+
 /// A line for examine() on how thick the ice is, or null if there is none
 /datum/water_pool/proc/ice_text()
 	if(!frozen_heat)
 		return null
-	return span_notice("Толщина льда: <b>[max(round(ice_share() * 100, 1), 1)] %</b> воды.")
+	return span_notice("Толщина льда: <b>[ice_percent()] %</b> воды.")
 
 // MARK: Tiles
 
@@ -104,7 +110,7 @@
 	if(new_litres)
 		change_water(new_litres, POOL_SPECIFIC_HEAT * new_litres * new_temperature)
 	update_depth()
-	tile.set_depth(depth, sheet && !tile.has_hole())
+	tile.set_depth(depth, sheet && !tile.has_hole(), look)
 
 /// Lets a turf go. Its share of the water and the ice goes with it, and what is left falls apart into several pools if the turf held them together.
 /datum/water_pool/proc/remove_tile(turf/simulated/floor/pool/tile)
@@ -174,12 +180,21 @@
 				swimmers -= swimmer
 				part.swimmers += swimmer
 		part.depth = null
+		part.look = look
 		part.sheet = sheet
 		part.change_water(share[1], share[2])
 		part.update_depth()
 	update_depth()
 
-/// Sets the depth step from the water per tile, closes or opens the sheet of ice, and passes a change on to the tiles
+/// The POOL_LOOK_ step for an amount of water per tile. The one the pool has stays until the water is POOL_LOOK_MARGIN below its line, but nobody looks up to the neck in water too shallow to swim in.
+/datum/water_pool/proc/find_look(litres_per_tile)
+	var/static/list/lines = list(POOL_SHALLOW_LITRES, POOL_WAIST_LITRES, POOL_DEEP_LITRES)
+	. = POOL_LOOK_DRY
+	for(var/step in 1 to length(lines))
+		if(litres_per_tile >= lines[step] - (step <= look && step != POOL_LOOK_NECK ? POOL_LOOK_MARGIN : 0))
+			. = step
+
+/// Sets the depth step and the look from the water per tile, closes or opens the sheet of ice, and passes a change on to the tiles
 /datum/water_pool/proc/update_depth()
 	var/litres_per_tile = length(tiles) ? litres / length(tiles) : 0
 	var/new_depth = POOL_DEPTH_DRY
@@ -189,14 +204,16 @@
 		new_depth = POOL_DEPTH_SHALLOW
 	// Without water to wade in, ice is only a cold floor.
 	var/new_sheet = new_depth != POOL_DEPTH_DRY && ice_share() >= (sheet ? POOL_SHEET_OPENS : POOL_SHEET_CLOSES)
-	if(new_depth == depth && new_sheet == sheet)
+	var/new_look = find_look(litres_per_tile)
+	if(new_depth == depth && new_sheet == sheet && new_look == look)
 		return
 	if(new_sheet != sheet)
 		rest_until = 0
 	depth = new_depth
 	sheet = new_sheet
+	look = new_look
 	for(var/turf/simulated/floor/pool/tile as anything in tiles)
-		tile.set_depth(depth, sheet && !tile.has_hole())
+		tile.set_depth(depth, sheet && !tile.has_hole(), look)
 
 /// Closes the holes in the sheet whose time is up
 /datum/water_pool/proc/close_holes()

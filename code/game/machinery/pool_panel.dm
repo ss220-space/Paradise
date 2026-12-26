@@ -95,6 +95,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/pool_panel, 25, 25)
 		"litres" = round(pool?.litres),
 		"capacity" = pool?.capacity(),
 		"depth" = pool?.depth,
+		"ice" = pool?.ice_percent(),
 		"temperature" = pool ? round(pool.temperature - T0C, 0.1) : null,
 	)
 

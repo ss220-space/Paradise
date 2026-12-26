@@ -15,6 +15,7 @@ type PoolPanelData = {
   litres: number;
   capacity: number;
   depth: number;
+  ice: number;
   temperature: number | null;
 };
 
@@ -22,8 +23,16 @@ const DEPTHS = ['Сухо', 'Мелко', 'Глубоко'];
 
 export const PoolPanel = (props: unknown) => {
   const { act, data } = useBackend<PoolPanelData>();
-  const { connected, flow, flowRate, litres, capacity, depth, temperature } =
-    data;
+  const {
+    connected,
+    flow,
+    flowRate,
+    litres,
+    capacity,
+    depth,
+    ice,
+    temperature,
+  } = data;
   if (!connected) {
     return (
       <Window width={380} height={90}>
@@ -34,7 +43,7 @@ export const PoolPanel = (props: unknown) => {
     );
   }
   return (
-    <Window width={380} height={235}>
+    <Window width={380} height={ice > 0 ? 257 : 235}>
       <Window.Content>
         <Section title="Вода">
           <LabeledList>
@@ -44,6 +53,9 @@ export const PoolPanel = (props: unknown) => {
               </ProgressBar>
             </LabeledList.Item>
             <LabeledList.Item label="Глубина">{DEPTHS[depth]}</LabeledList.Item>
+            {ice > 0 && (
+              <LabeledList.Item label="Лёд">{ice} % воды</LabeledList.Item>
+            )}
             <LabeledList.Item label="Температура">
               {litres > 0 ? `${temperature} °C` : '—'}
             </LabeledList.Item>
