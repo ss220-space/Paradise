@@ -26,6 +26,19 @@
 /// The least time between the starts of two tries of an automatic refill.
 #define AUTO_REFILL_COOLDOWN (10 SECONDS)
 
+/// Over this temperature on its own tile an air alarm fights a fire by itself. The same limit as a wall fire alarm's.
+#define FIRE_MODE_TEMPERATURE (T0C + 200)
+/// The Fire mode stops siphoning once the air around the alarm is at most this hot.
+#define FIRE_MODE_COOLED_TEMPERATURE (T0C + 60)
+/// The Fire mode stops siphoning at this pressure in kPa: a refill then brings even very hot leftovers under the heat limit.
+#define FIRE_MODE_EMPTY_PRESSURE 10
+/// The least moles of burning gases on a tile the Fire mode still scrubs for.
+#define FIRE_MODE_MIN_FUEL 0.1
+/// The longest the Fire mode scrubs before it goes on although fuel is left, unless somebody picked it.
+#define FIRE_MODE_MAX_SCRUB (5 MINUTES)
+/// The longest the Fire mode siphons.
+#define FIRE_MODE_MAX_SIPHON (3 MINUTES)
+
 GLOBAL_LIST_INIT(aalarm_modes, list(
 	"[AALARM_MODE_FILTERING]" = "Filtering",
 	"[AALARM_MODE_DRAUGHT]" = "Draught",
@@ -37,6 +50,14 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	"[AALARM_MODE_CUSTOM]" = "Custom",
 	"[AALARM_MODE_OFF]" = "Off",
 	"[AALARM_MODE_FLOOD]" = "Flood",
+	"[AALARM_MODE_FIRE]" = "Fire",
+))
+
+/// The gases an air alarm's Fire mode scrubs out, weighted 1 each for values_dot().
+GLOBAL_LIST_INIT(fire_mode_gases, list(
+	/datum/gas/plasma = 1,
+	/datum/gas/hydrogen = 1,
+	/datum/gas/tritium = 1,
 ))
 
 /obj/machinery/alarm
@@ -106,6 +127,15 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	var/refill_largest_gain = 0
 	/// Which of this try's readings gained nothing, one bit each, the last reading in the lowest bit.
 	var/refill_stalls = NONE
+	/// TRUE when the automatic refill follows our Fire mode: heat then doesn't stop it while no burning gas is left.
+	var/refill_after_fire = FALSE
+
+	/// TRUE while we are in the Fire mode because we tripped, not because somebody picked it.
+	var/auto_fire = FALSE
+	/// When our own Fire mode started, in world.time.
+	var/fire_started
+	/// When the Fire mode went over from scrubbing to siphoning, in world.time. Null before that.
+	var/fire_siphon_started
 
 	var/report_danger_level = TRUE
 
@@ -215,6 +245,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 
 /obj/machinery/alarm/Destroy()
 	SStgui.close_uis(wires)
+	abandon_automatic_mode()
 	end_auto_refill()
 	GLOB.air_alarms -= src
 	alarm_area?.air_alarms -= src
@@ -257,8 +288,12 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	var/environment_pressure = environment.return_pressure()
 	var/environment_temperature = environment.temperature()
 	var/pressure_dangerlevel = cur_tlv.get_danger_level(environment_pressure)
+	if(mode == AALARM_MODE_FIRE)
+		process_fire()
+	else if(fire_trips(environment_temperature))
+		fire_hazard()
 	// SSair checks the same between our runs, see watched_pressure_trips()
-	if(environment_pressure < cur_tlv.min2 && mode == AALARM_MODE_FILTERING)
+	else if(environment_pressure < cur_tlv.min2 && mode == AALARM_MODE_FILTERING)
 		pressure_hazard()
 	else if(auto_refill)
 		process_auto_refill()
@@ -289,8 +324,9 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 
 /// Our tile's pressure fell under the hazard minimum while filtering: start an automatic refill and close the area's firelocks.
 /// Called by process() and, through INVOKE_ASYNC, by SSair when watched_pressure_trips() says so.
-/obj/machinery/alarm/proc/pressure_hazard()
+/obj/machinery/alarm/proc/pressure_hazard(after_fire = FALSE)
 	auto_refill = TRUE
+	refill_after_fire = after_fire
 	refill_failures = 0
 	SSair.auto_refill_alarms |= src
 	start_refill_try()
@@ -309,12 +345,12 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	apply_mode(automatic = TRUE)
 
 /// Ends a try of the automatic refill and waits in Off until `retry_at`, or for a connectivity change that already allowed an earlier try.
-/// The vents stay as they are while another alarm of the area still refills it, or is in a mode somebody picked.
+/// The vents stay as they are while another alarm of the area still refills it, fights a fire, or is in a mode somebody picked.
 /obj/machinery/alarm/proc/stop_refill_try(retry_at)
 	mode = AALARM_MODE_OFF
 	next_refill_try = min(next_refill_try, retry_at)
 	for(var/obj/machinery/alarm/other as anything in alarm_area.air_alarms - src)
-		if(other.has_picked_mode() || other.gains_from_refill())
+		if(other.has_picked_mode() || other.gains_from_refill() || other.fights_fire())
 			return
 	apply_mode(automatic = TRUE)
 
@@ -324,6 +360,20 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 		return
 	auto_refill = FALSE
 	SSair.auto_refill_alarms -= src
+
+/// Ends the automatic refill or Fire mode and leaves the mode as it is.
+/obj/machinery/alarm/proc/end_automatic_mode()
+	end_auto_refill()
+	auto_fire = FALSE
+	fire_siphon_started = null
+
+/// Somebody picked a mode for the area on this alarm: our automatics end, and so does the Fire mode of the area's other alarms.
+/obj/machinery/alarm/proc/mode_picked()
+	end_automatic_mode()
+	for(var/obj/machinery/alarm/other as anything in alarm_area.air_alarms - src)
+		if(other.mode == AALARM_MODE_FIRE)
+			other.end_automatic_mode()
+			other.mode = AALARM_MODE_FILTERING
 
 /// One pass of the automatic refill, from process(). Switches the mode at most once.
 /obj/machinery/alarm/proc/process_auto_refill()
@@ -384,26 +434,112 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 		environment = neighbor.get_air()
 		. = min(., environment.return_pressure())
 
-/// TRUE while our automatic refill must not run: our tile's air is dangerously hot, or another alarm of the area is in a mode somebody picked.
+/// TRUE while our automatic refill must not run: our tile's air is dangerously hot, or another alarm of the area fights a fire or is in a mode somebody picked.
 /// Cold doesn't count: what is left of a room's air after a breach can be cold, and a refill warms it.
 /obj/machinery/alarm/proc/auto_refill_blocked()
 	var/turf/location = loc
 	var/datum/gas_mixture/environment = location.get_air()
 	var/datum/tlv/temperature_tlv = TLV[TLV_TEMPERATURE]
-	if(temperature_tlv.max2 >= 0 && environment.temperature() > temperature_tlv.max2)
+	if(temperature_tlv.max2 >= 0 && environment.temperature() > temperature_tlv.max2 && !(refill_after_fire && !has_fuel_around()))
 		return TRUE
 	for(var/obj/machinery/alarm/other as anything in alarm_area.air_alarms - src)
-		if(other.has_picked_mode())
+		if(other.has_picked_mode() || other.fights_fire())
 			return TRUE
 	return FALSE
 
-/// TRUE in every mode but Filtering that our automatic refill didn't set.
+/// TRUE in every mode but Filtering that we didn't set by ourselves.
 /obj/machinery/alarm/proc/has_picked_mode()
-	return !auto_refill && mode != AALARM_MODE_FILTERING && buildstage == AIR_ALARM_WIRED && !(stat & BROKEN)
+	return !auto_refill && !auto_fire && mode != AALARM_MODE_FILTERING && buildstage == AIR_ALARM_WIRED && !(stat & BROKEN)
 
 /// TRUE while our automatic refill runs and its last reading was no stall.
 /obj/machinery/alarm/proc/gains_from_refill()
 	return auto_refill && mode == AALARM_MODE_REFILL && !(refill_readings > 1 && (refill_stalls & 1)) && can_process_refill()
+
+/// TRUE when the heat on our tile must start the Fire mode: we filter or refill by ourselves, and no other alarm of the area
+/// fights the fire already or is in a mode somebody picked.
+/obj/machinery/alarm/proc/fire_trips(temperature)
+	if(temperature <= FIRE_MODE_TEMPERATURE || (mode != AALARM_MODE_FILTERING && !auto_refill))
+		return FALSE
+	var/datum/tlv/temperature_tlv = TLV[TLV_TEMPERATURE]
+	if(temperature_tlv.max2 < 0)
+		return FALSE
+	if(((auto_refill && refill_after_fire) || !can_refill()) && !has_fuel_around())
+		return FALSE
+	for(var/obj/machinery/alarm/other as anything in alarm_area.air_alarms - src)
+		if(other.has_picked_mode() || other.fights_fire())
+			return FALSE
+	return TRUE
+
+/// Fire on our tile: start the Fire mode and close the area's firelocks.
+/obj/machinery/alarm/proc/fire_hazard()
+	end_auto_refill()
+	auto_fire = TRUE
+	fire_started = world.time
+	fire_siphon_started = null
+	mode = AALARM_MODE_FIRE
+	apply_mode(automatic = TRUE)
+	alarm_area.firealert(src)
+
+/// One pass of the Fire mode, from process(): scrub while there is fuel, then siphon the hot air, then refill or filter.
+/obj/machinery/alarm/proc/process_fire()
+	if(isnull(fire_siphon_started))
+		if(has_fuel_around() && !(auto_fire && world.time >= fire_started + FIRE_MODE_MAX_SCRUB))
+			return
+		if(highest_temperature_around() <= FIRE_MODE_COOLED_TEMPERATURE || !can_refill())
+			finish_fire()
+			return
+		fire_siphon_started = world.time
+		apply_mode(automatic = TRUE)
+		return
+	if(highest_temperature_around() <= FIRE_MODE_COOLED_TEMPERATURE || lowest_pressure_around() <= FIRE_MODE_EMPTY_PRESSURE || world.time >= fire_siphon_started + FIRE_MODE_MAX_SIPHON)
+		finish_fire()
+
+/// The fire is out: refill the room when it lost air, else filter again.
+/obj/machinery/alarm/proc/finish_fire()
+	auto_fire = FALSE
+	fire_siphon_started = null
+	var/datum/tlv/pressure_tlv = TLV[TLV_PRESSURE]
+	if(lowest_pressure_around() < max(pressure_tlv.min1, pressure_tlv.min2))
+		pressure_hazard(after_fire = TRUE)
+	else
+		finish_auto_refill()
+
+/// We can't go on with our own Fire mode or automatic refill: filter again, unless another alarm of the area is in a mode somebody picked or fights a fire.
+/obj/machinery/alarm/proc/abandon_automatic_mode()
+	if(!auto_fire && !auto_refill)
+		return
+	end_automatic_mode()
+	mode = AALARM_MODE_FILTERING
+	for(var/obj/machinery/alarm/other as anything in alarm_area.air_alarms - src)
+		if(other.has_picked_mode() || other.fights_fire())
+			return
+	finish_auto_refill()
+
+/// FALSE when our pressure limits are off, as in a server room: nothing would refill the room after a siphon.
+/obj/machinery/alarm/proc/can_refill()
+	var/datum/tlv/pressure_tlv = TLV[TLV_PRESSURE]
+	return pressure_tlv.min1 > 0
+
+/// TRUE while we fight a fire by ourselves.
+/obj/machinery/alarm/proc/fights_fire()
+	return auto_fire && can_process_refill()
+
+/// TRUE when our tile or one that shares air with it holds gases that burn hot.
+/obj/machinery/alarm/proc/has_fuel_around()
+	var/turf/location = loc
+	for(var/turf/tile as anything in location.GetAtmosAdjacentTurfs() + location)
+		var/datum/gas_mixture/air = tile.get_air()
+		if(values_dot(air.moles, GLOB.fire_mode_gases) >= FIRE_MODE_MIN_FUEL)
+			return TRUE
+	return FALSE
+
+/// The highest temperature of our tile and the tiles that share air with it.
+/obj/machinery/alarm/proc/highest_temperature_around()
+	var/turf/location = loc
+	. = 0
+	for(var/turf/tile as anything in location.GetAtmosAdjacentTurfs() + location)
+		var/datum/gas_mixture/air = tile.get_air()
+		. = max(., air.temperature())
 
 /// FALSE when process() does nothing for us.
 /obj/machinery/alarm/proc/can_process_refill()
@@ -563,10 +699,10 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	return TRUE
 
 // TODO refactor radio signals
-/// Sends the current mode to the area's vents and scrubbers. Unless `automatic`, somebody picked the mode, and that ends our automatic refill.
+/// Sends the current mode to the area's vents and scrubbers. Unless `automatic`, somebody picked the mode, and that ends our automatic refill and Fire mode.
 /obj/machinery/alarm/proc/apply_mode(automatic = FALSE)
 	if(!automatic)
-		end_auto_refill()
+		mode_picked()
 	var/datum/tlv/pressure_tlv = TLV[TLV_PRESSURE]
 	switch(mode)
 		if(AALARM_MODE_FILTERING)
@@ -662,10 +798,26 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 					"power" = FALSE
 				))
 
+		if(AALARM_MODE_FIRE)
+			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_scrubs)
+				machine.update_params(list(
+					"power" = TRUE,
+					"scrub_list" = GLOB.fire_mode_gases.Copy(),
+					"scrubbing" = isnull(fire_siphon_started),
+					"widenet" = TRUE,
+				))
+
+			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_vents)
+				machine.update_params(list(
+					"power" = FALSE
+				))
+
 		if(AALARM_MODE_OFF)
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_scrubs)
 				machine.update_params(list(
-					"power" = TRUE
+					"power" = TRUE,
+					"scrubbing" = TRUE,
+					"widenet" = FALSE
 				))
 
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_vents)
@@ -859,6 +1011,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 		"mode[AALARM_MODE_SIPHON]"			= list("name" = GLOB.aalarm_modes["[AALARM_MODE_SIPHON]"],			"desc" = "Siphons air out of the room", "id" = AALARM_MODE_SIPHON),
 		"mode[AALARM_MODE_CONTAMINATED]"	= list("name" = GLOB.aalarm_modes["[AALARM_MODE_CONTAMINATED]"],		"desc" = "Scrubs out all contaminants quickly", "id" = AALARM_MODE_CONTAMINATED),
 		"mode[AALARM_MODE_REFILL]"			= list("name" = GLOB.aalarm_modes["[AALARM_MODE_REFILL]"],			"desc" = "Refills a room to normal pressure, then switches to Filtering.", "id" = AALARM_MODE_REFILL),
+		"mode[AALARM_MODE_FIRE]"			= list("name" = GLOB.aalarm_modes["[AALARM_MODE_FIRE]"],				"desc" = "Shuts off vents and scrubs out burning gases, then siphons the hot air and refills the room. Starts by itself in a fire.", "id" = AALARM_MODE_FIRE),
 		"mode[AALARM_MODE_CUSTOM]"			= list("name" = GLOB.aalarm_modes["[AALARM_MODE_CUSTOM]"],			"desc" = "Custom settings with no automatic mode switching.", "id" = AALARM_MODE_CUSTOM),
 		"mode[AALARM_MODE_OFF]"				= list("name" = GLOB.aalarm_modes["[AALARM_MODE_OFF]"],				"desc" = "Shuts off vents and scrubbers", "id" = AALARM_MODE_OFF),
 		"mode[AALARM_MODE_FLOOD]"			= list("name" = GLOB.aalarm_modes["[AALARM_MODE_FLOOD]"],				"desc" = "Shuts off scrubbers and opens vents", 	"emagonly" = TRUE, "id" = AALARM_MODE_FLOOD)
@@ -986,7 +1139,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			var/device_uid = params["uid"]
 			var/command = params["cmd"]
 			var/value = params["val"]
-			end_auto_refill()
+			mode_picked()
 			mode = AALARM_MODE_CUSTOM
 			var/obj/machinery/atmospherics/machine = locateUID(device_uid)
 
@@ -1205,6 +1358,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 
 /obj/machinery/alarm/obj_break(damage_flag)
 	..()
+	abandon_automatic_mode()
 	update_icon()
 
 /obj/machinery/alarm/deconstruct(disassembled = TRUE)
@@ -1305,6 +1459,12 @@ Just an object used in constructing air alarms
 #undef AUTO_REFILL_RETRY_DELAY
 #undef AUTO_REFILL_RETRY_DELAY_MAX
 #undef AUTO_REFILL_COOLDOWN
+#undef FIRE_MODE_TEMPERATURE
+#undef FIRE_MODE_COOLED_TEMPERATURE
+#undef FIRE_MODE_EMPTY_PRESSURE
+#undef FIRE_MODE_MIN_FUEL
+#undef FIRE_MODE_MAX_SCRUB
+#undef FIRE_MODE_MAX_SIPHON
 
 // MARK: Mapping Dir Helpers
 MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/alarm, 23, 23)

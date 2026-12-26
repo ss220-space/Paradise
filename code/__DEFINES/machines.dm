@@ -247,6 +247,8 @@
 /// Emagged mode; turns off scrubbers and pressure checks on vents
 #define AALARM_MODE_FLOOD 9
 #define AALARM_MODE_CUSTOM 10
+/// Vents off, scrubbers take burning gases, then siphon the hot air; ends in a refill
+#define AALARM_MODE_FIRE 11
 
 // Air alarm build stages
 #define AIR_ALARM_BUILD_NO_CIRCUIT 0

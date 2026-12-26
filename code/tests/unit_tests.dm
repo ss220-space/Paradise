@@ -17,6 +17,7 @@
 #include "test_admin_verb_unique_names.dm"
 #include "test_ai_track_list.dm"
 #include "test_air_alarm_auto_refill.dm"
+#include "test_air_alarm_fire_mode.dm"
 #include "test_air_alarm_missing_gas.dm"
 #include "test_air_alarm_pressure_trip.dm"
 #include "test_air_blocker_seals.dm"

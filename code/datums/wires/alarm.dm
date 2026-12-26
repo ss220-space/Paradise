@@ -36,6 +36,8 @@
 		if(WIRE_MAIN_POWER1)
 			A.shock(usr, 50)
 			A.shorted = !mend
+			if(A.shorted)
+				A.abandon_automatic_mode()
 			A.update_icon()
 
 		if(WIRE_AI_CONTROL)
@@ -61,6 +63,7 @@
 		if(WIRE_MAIN_POWER1)
 			if(!A.shorted)
 				A.shorted = TRUE
+				A.abandon_automatic_mode()
 				A.update_icon()
 			addtimer(CALLBACK(A, TYPE_PROC_REF(/obj/machinery/alarm, unshort_callback)), 120 SECONDS)
 
