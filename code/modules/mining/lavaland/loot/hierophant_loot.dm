@@ -328,14 +328,16 @@
 		PREPOSITIONAL = "дремлющем защитном талисмане",
 	)
 
-/// Validates the initiating mind and physical possession. A completed poll may also accept the talisman on the wearer's uniform.
+/// Validates the initiating mind and physical possession. A completed poll may also accept the talisman attached to a worn or held uniform.
 /obj/item/clothing/accessory/necklace/hierophant_talisman/proc/can_bind_master(mob/living/user, datum/mind/binding_mind, allow_worn = FALSE)
 	if(QDELETED(user) || !ishuman(user) || QDELETED(binding_mind) || user.mind != binding_mind || binding_mind.current != user)
 		return FALSE
 	if(loc == user && user.is_in_hands(src))
 		return TRUE
 	var/mob/living/carbon/human/wearer = user
-	return allow_worn && !QDELETED(has_suit) && wearer.w_uniform == has_suit && has_suit.loc == wearer && loc == has_suit && LAZYIN(has_suit.accessories, src)
+	if(!allow_worn || QDELETED(has_suit) || has_suit.loc != wearer || loc != has_suit || !LAZYIN(has_suit.accessories, src))
+		return FALSE
+	return wearer.w_uniform == has_suit || wearer.is_in_hands(has_suit)
 
 /obj/item/clothing/accessory/necklace/hierophant_talisman/attack_self(mob/living/user)
 	if(polling)
