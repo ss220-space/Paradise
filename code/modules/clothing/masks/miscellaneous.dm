@@ -713,6 +713,7 @@
 	item_state = "secscarf"
 	flags_inv = HIDENAME|HIDEFACIALHAIR
 	flags_cover = MASKCOVERSMOUTH
+	visor_flags_cover = MASKCOVERSMOUTH
 	can_toggle = TRUE
 	strip_delay = 20
 	put_on_delay = 20
