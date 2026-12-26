@@ -3315,6 +3315,14 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/service/bar)
+"aSf" = (
+/obj/machinery/atmospherics/pipe/manifold/visible/cyan{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "aSt" = (
 /obj/structure/bed,
 /obj/item/bedsheet/rd,
@@ -9857,6 +9865,12 @@
 /obj/structure/girder,
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/jungle/orbital_strike)
+"cpn" = (
+/obj/machinery/atmospherics/air_sensor/all{
+	id_tag = "air_sensor"
+	},
+/turf/simulated/floor/engine/air,
+/area/planetoid/lazarus/engineering/atmos)
 "cpG" = (
 /obj/machinery/hologram/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -9934,6 +9948,15 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "caution"
+	},
+/area/planetoid/lazarus/engineering/atmos)
+"cqN" = (
+/obj/machinery/atmospherics/pipe/manifold/visible/cyan{
+	desc = "Труба содержит дыхательную смесь для подачи на станцию";
+	name = "Труба дыхательной смеси"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
 	},
 /area/planetoid/lazarus/engineering/atmos)
 "cqR" = (
@@ -11038,6 +11061,23 @@
 	id = "mix_in"
 	},
 /turf/simulated/floor/engine/vacuum,
+/area/planetoid/lazarus/engineering/atmos)
+"cFN" = (
+/obj/structure/grille,
+/obj/structure/window/plasmareinforced,
+/obj/structure/window/plasmareinforced{
+	dir = 4
+	},
+/obj/structure/window/plasmareinforced{
+	dir = 1
+	},
+/obj/structure/window/plasmareinforced{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
 /area/planetoid/lazarus/engineering/atmos)
 "cFS" = (
 /obj/structure/chair/comfy/lime{
@@ -18412,6 +18452,7 @@
 	input_tag = "n2_in";
 	name = "Nitrogen Supply Control";
 	output_tag = "n2_out";
+	second_output_tag = "n2_out_2";
 	sensors = list("n2_sensor"="Tank")
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/green{
@@ -19239,6 +19280,18 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/engineering/atmos/control)
+"eGj" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/yellow{
+	dir = 9
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "darkred"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "eGk" = (
 /obj/structure/vine/heavy,
 /turf/simulated/floor/planetoid/grass,
@@ -22714,6 +22767,9 @@
 	dir = 6;
 	name = "Труба дыхательной смеси"
 	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 1
+	},
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/north_eng_cave)
 "fxK" = (
@@ -25313,7 +25369,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/command/office/qm)
 "ghF" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume/tank_outlet{
+/obj/machinery/atmospherics/unary/vent_pump/high_volume{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -27126,6 +27182,24 @@
 	},
 /turf/simulated/floor/planetoid/grass/sandcorner2/directional/north,
 /area/planetoid/jungle/colony)
+"gCo" = (
+/obj/machinery/atmospherics/pipe/simple/visible/green{
+	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
+	dir = 4;
+	name = "Труба фильтрации"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+	desc = "Труба содержит дыхательную смесь для подачи на станцию";
+	dir = 1;
+	name = "Труба дыхательной смеси"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "gCs" = (
 /obj/structure/flora/ausbushes/lavendergrass,
 /turf/simulated/floor/planetoid/desert/desert,
@@ -28823,6 +28897,15 @@
 	icon_state = "neutralcorner"
 	},
 /area/planetoid/lazarus/hallway/primary/aft/east)
+"hbg" = (
+/obj/machinery/atmospherics/pipe/simple/visible/universal{
+	dir = 4
+	},
+/obj/effect/landmark/atmos_fault/loose_pipe,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "hbA" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
@@ -31440,8 +31523,8 @@
 /turf/simulated/wall/r_wall,
 /area/coldcolony/malta/bridge/nuke_storage)
 "hFY" = (
-/obj/machinery/atmospherics/air_sensor/n2{
-	id_tag = "n2_sensor"
+/obj/machinery/atmospherics/unary/vent_pump/second_line{
+	id_tag = "n2_out_2"
 	},
 /turf/simulated/floor/engine/n2,
 /area/planetoid/lazarus/engineering/atmos)
@@ -31580,6 +31663,17 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/medical/medbay)
+"hHB" = (
+/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+	desc = "Труба содержит дыхательную смесь для подачи на станцию";
+	dir = 1;
+	name = "Труба дыхательной смеси"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 1
+	},
+/turf/simulated/floor/planetoid/desert/desert,
+/area/planetoid/caves/north_eng_cave)
 "hHD" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -31731,6 +31825,9 @@
 	c_tag = "Atmospherics North";
 	dir = 1;
 	network = list("SS13","Engineering")
+	},
+/obj/machinery/atmospherics/binary/valve/digital/second_line{
+	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -34272,6 +34369,15 @@
 /obj/structure/flora/ausbushes/grassybush,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/north)
+"ism" = (
+/obj/machinery/atmospherics/unary/tank/air{
+	dir = 1
+	},
+/obj/effect/landmark/atmos_fault/empty_tank,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "iso" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -38199,6 +38305,15 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/science/storage)
+"jsq" = (
+/obj/machinery/atmospherics/binary/pump/on/second_line{
+	dir = 8
+	},
+/obj/effect/landmark/atmos_fault/wrong_pressure,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "jss" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
@@ -39884,6 +39999,7 @@
 /area/planetoid/caves/underground_lake)
 "jOm" = (
 /obj/structure/table/reinforced,
+/obj/item/paper/atmos_handover,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "caution"
@@ -47310,6 +47426,12 @@
 	icon_state = "neutralcorner"
 	},
 /area/planetoid/lazarus/hallway/primary/aft/south)
+"lCc" = (
+/obj/machinery/atmospherics/pipe/simple/visible/yellow{
+	dir = 1
+	},
+/turf/simulated/floor/planetoid/desert/desert,
+/area/planetoid/caves/north_eng_cave)
 "lCi" = (
 /obj/machinery/atmospherics/pipe/simple/visible/purple{
 	dir = 6
@@ -47360,6 +47482,17 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/storage)
+"lDB" = (
+/obj/effect/spawner/window/reinforced,
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Eng_lockdown";
+	name = "Engineering Lockdown"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/yellow{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/engineering/atmos)
 "lDJ" = (
 /obj/structure/sign/poster/official/state_laws{
 	pixel_y = 32
@@ -57448,6 +57581,12 @@
 /obj/machinery/light/small,
 /turf/simulated/floor/carpet/royalblack,
 /area/planetoid/lazarus/maintenance/research/robotics)
+"onR" = (
+/obj/machinery/atmospherics/air_sensor/n2{
+	id_tag = "n2_sensor"
+	},
+/turf/simulated/floor/engine/n2,
+/area/planetoid/lazarus/engineering/atmos)
 "ooc" = (
 /obj/structure/railing{
 	dir = 8
@@ -58143,6 +58282,9 @@
 	},
 /obj/machinery/portable_atmospherics/canister,
 /obj/effect/turf_decal/delivery/hollow,
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -58980,6 +59122,9 @@
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 1
 	},
 /turf/simulated/floor/plasteel{
 	dir = 5;
@@ -60871,6 +61016,19 @@
 /obj/structure/morgue,
 /turf/simulated/floor/wood/birch,
 /area/planetoid/lazarus/security/detectives_office)
+"pie" = (
+/obj/machinery/atmospherics/pipe/simple/visible/yellow{
+	desc = "Труба хранит в себе набор газов для смешивания";
+	dir = 5;
+	name = "Труба смешивания"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "pik" = (
 /obj/structure/chair/office{
 	dir = 4
@@ -61478,7 +61636,7 @@
 /obj/machinery/atmospherics/binary/pump/on{
 	desc = "Отправляет дыхательную смесь из трубы распространяться по станции через вентиляции";
 	name = "Дыхательную смесь на станцию";
-	target_pressure = 500
+	target_pressure = 303.325
 	},
 /obj/machinery/light,
 /turf/simulated/floor/plasteel{
@@ -65271,9 +65429,8 @@
 	},
 /area/planetoid/lazarus/security/courtroom)
 "qng" = (
-/obj/machinery/atmospherics/pipe/manifold/visible/yellow{
+/obj/machinery/atmospherics/pipe/manifold4w/visible/yellow{
 	desc = "Труба хранит в себе набор газов для смешивания";
-	dir = 4;
 	name = "Труба смешивания"
 	},
 /obj/machinery/atmospherics/meter,
@@ -66703,6 +66860,9 @@
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 6
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 1
 	},
 /turf/simulated/floor/plasteel{
 	dir = 6;
@@ -68504,7 +68664,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/storage)
 "rcA" = (
-/obj/machinery/atmospherics/unary/vent_pump/tank_outlet{
+/obj/machinery/atmospherics/unary/vent_pump{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -77740,6 +77900,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},
+/obj/effect/landmark/atmos_fault/wrong_filter,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "vault"
@@ -80079,6 +80240,19 @@
 /obj/structure/cable,
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/command/office/captain/bedroom)
+"tVN" = (
+/obj/machinery/atmospherics/pipe/simple/visible/yellow{
+	desc = "Труба хранит в себе набор газов для смешивания";
+	dir = 4;
+	name = "Труба смешивания"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "tVR" = (
 /obj/effect/decal/cleanable/dust,
 /obj/structure/decor/container/canc/tan/right,
@@ -89374,6 +89548,23 @@
 	},
 /turf/simulated/floor/planetoid/grass/grass3,
 /area/planetoid/lazarus/science/hallway/main)
+"wlD" = (
+/obj/structure/grille,
+/obj/structure/window/plasmareinforced,
+/obj/structure/window/plasmareinforced{
+	dir = 4
+	},
+/obj/structure/window/plasmareinforced{
+	dir = 1
+	},
+/obj/structure/window/plasmareinforced{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/yellow{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/engineering/atmos)
 "wlL" = (
 /mob/living/simple_animal/chicken/Wife,
 /obj/structure/flora/ausbushes/brflowers,
@@ -92091,6 +92282,16 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/range)
+"wSG" = (
+/obj/machinery/portable_atmospherics/canister,
+/obj/effect/turf_decal/delivery/hollow,
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 5
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "wSI" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -93285,6 +93486,7 @@
 	name = "Mixed Air Supply Control";
 	output_tag = "air_out";
 	pressure_setting = 2000;
+	second_output_tag = "air_out_2";
 	sensors = list("air_sensor"="Tank")
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -93781,6 +93983,27 @@
 	},
 /turf/simulated/floor/carpet/royalblue,
 /area/planetoid/lazarus/command/office/captain/bedroom)
+"xmB" = (
+/obj/effect/spawner/window/reinforced,
+/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+	desc = "Труба содержит дыхательную смесь для подачи на станцию";
+	dir = 1;
+	name = "Труба дыхательной смеси"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/yellow{
+	desc = "Труба хранит в себе набор газов для смешивания";
+	dir = 4;
+	name = "Труба смешивания"
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Eng_lockdown";
+	name = "Engineering Lockdown"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/engineering/atmos)
 "xmJ" = (
 /obj/structure/sink/directional/west,
 /obj/structure/mirror{
@@ -94804,6 +95027,14 @@
 /obj/structure/janitorialcart,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/research/robotics)
+"xzX" = (
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 9
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "xAa" = (
 /obj/structure/vine,
 /obj/structure/vine,
@@ -96556,8 +96787,8 @@
 	},
 /area/planetoid/lazarus/medical/break_room)
 "xXn" = (
-/obj/machinery/atmospherics/air_sensor/all{
-	id_tag = "air_sensor"
+/obj/machinery/atmospherics/unary/vent_pump/high_volume/second_line{
+	id_tag = "air_out_2"
 	},
 /turf/simulated/floor/engine/air,
 /area/planetoid/lazarus/engineering/atmos)
@@ -116728,7 +116959,7 @@ cxu
 vNb
 vEq
 rYV
-oTZ
+cqN
 bXd
 jhj
 fXH
@@ -117242,7 +117473,7 @@ xhC
 bFL
 lYT
 lYT
-pdK
+jsq
 qNi
 okI
 cnb
@@ -117490,17 +117721,17 @@ dpp
 jkJ
 tIZ
 xXn
-mav
+cFN
 fxJ
-qCe
-vko
+hHB
+xmB
 oIs
 qDT
-rYV
+gCo
 oxa
-lYT
-pdK
-pdK
+wSG
+aSf
+ism
 okI
 tVc
 lgO
@@ -117745,7 +117976,7 @@ qRA
 qRA
 dpp
 oTD
-oTD
+cpn
 xDh
 gjB
 eiE
@@ -117755,8 +117986,8 @@ dpp
 hVj
 wJq
 xPt
-gPC
-pdK
+pie
+hbg
 cDB
 skY
 oqF
@@ -118012,8 +118243,8 @@ ydd
 kSY
 cWk
 tZl
-wON
-pdK
+tVN
+xzX
 okI
 qKY
 oou
@@ -119548,11 +119779,11 @@ dpp
 mpr
 kjN
 hFY
-mav
-dTF
-dTF
-hDy
-ccZ
+wlD
+lCc
+lCc
+lDB
+eGj
 ews
 lCi
 rYE
@@ -119803,7 +120034,7 @@ qRA
 qRA
 dpp
 vvB
-vvB
+onR
 qfI
 fDr
 fPE

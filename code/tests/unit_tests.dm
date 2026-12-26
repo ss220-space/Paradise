@@ -43,6 +43,7 @@
 #include "test_announcements.dm"
 #include "test_area_turf_removal.dm"
 #include "test_asset_smart_cache.dm"
+#include "test_atmos_handover.dm"
 #include "test_atmos_requirements_damage.dm"
 #include "test_barsign_ai_click.dm"
 #include "test_blob_overmind_lists.dm"

@@ -223,10 +223,14 @@
 
 	var/input_tag
 	var/output_tag
+	/// `id_tag` of the tank's outlet on the second supply line, if the tank has one
+	var/second_output_tag
 
 	var/datum/weakref/input_ref
 
 	var/datum/weakref/output_ref
+	/// The outlet with `second_output_tag`
+	var/datum/weakref/second_output_ref
 
 
 	var/static/list/input_linkable = list(
@@ -245,6 +249,15 @@
 	if(!input_ref)
 		input_ref = GLOB.pumps_by_tag[input_tag]
 	output_ref = GLOB.pumps_by_tag[output_tag]
+	second_output_ref = GLOB.pumps_by_tag[second_output_tag]
+	for(var/datum/weakref/vent_ref as anything in list(input_ref, output_ref, second_output_ref))
+		set_vent_serves_tank(vent_ref, TRUE)
+
+/// Tells a linked vent whether it serves this console's tank; other linked machines never obey an air alarm
+/obj/machinery/computer/general_air_control/large_tank_control/proc/set_vent_serves_tank(datum/weakref/vent_ref, serves_tank)
+	var/obj/machinery/atmospherics/unary/vent_pump/vent = vent_ref?.resolve()
+	if(istype(vent))
+		vent.set_serves_tank(serves_tank)
 
 /*
 /obj/machinery/computer/general_air_control/large_tank_control/multitool_act(mob/user, obj/item/I)
@@ -266,6 +279,7 @@
 	if(istype(device_to_link, /obj/machinery/atmospherics/unary/vent_pump))
 		var/obj/machinery/atmospherics/unary/vent_pump/input_vent_pump = device_to_link
 		input_ref = WEAKREF(input_vent_pump)
+		set_vent_serves_tank(input_ref, TRUE)
 		input_vent_pump.update_params(list(
 			"direction" = TRUE,
 			"checks" = 0,
@@ -282,6 +296,7 @@
 	if(istype(device_to_link, /obj/machinery/atmospherics/unary/vent_pump))
 		var/obj/machinery/atmospherics/unary/vent_pump/output_vent_pump = device_to_link
 		output_ref = WEAKREF(output_vent_pump)
+		set_vent_serves_tank(output_ref, TRUE)
 		output_vent_pump.update_params(list(
 			"direction" = FALSE,
 			"checks" = ONLY_CHECK_INT_PRESSURE
@@ -290,9 +305,11 @@
 	return FALSE
 
 /obj/machinery/computer/general_air_control/large_tank_control/proc/unlink_input()
+	set_vent_serves_tank(input_ref, FALSE)
 	input_ref = null
 
 /obj/machinery/computer/general_air_control/large_tank_control/proc/unlink_output()
+	set_vent_serves_tank(output_ref, FALSE)
 	output_ref = null
 
 /obj/machinery/computer/general_air_control/large_tank_control/ui_data(mob/user)
@@ -307,6 +324,10 @@
 	var/obj/machinery/atmospherics/outlet = output_ref?.resolve()
 	if(outlet)
 		outlets += list(outlet.get_data())
+
+	var/obj/machinery/atmospherics/second_outlet = second_output_ref?.resolve()
+	if(second_outlet)
+		outlets += list(second_outlet.get_data())
 
 	data["inlets"] = inlets
 	data["outlets"] = outlets

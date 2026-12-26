@@ -25,6 +25,8 @@
 	var/open = FALSE
 
 	var/area/current_area
+	/// TRUE for a vent of a gas tank with a console, which the room's air alarm must not control
+	var/serves_tank = FALSE
 
 	var/releasing = TRUE // FALSE = siphoning, TRUE = releasing
 	var/max_transfer_joules = 200 /*kPa*/ * 2 * ONE_ATMOSPHERE
@@ -61,13 +63,6 @@
 	name = "large air vent"
 	power_channel = EQUIP
 
-/// Takes gas out of a tank room for the station, twice as fast as a room vent.
-/obj/machinery/atmospherics/unary/vent_pump/tank_outlet
-	max_transfer_joules = 400 * 2 * ONE_ATMOSPHERE
-
-/obj/machinery/atmospherics/unary/vent_pump/high_volume/tank_outlet
-	max_transfer_joules = 400 * 2 * ONE_ATMOSPHERE
-
 /obj/machinery/atmospherics/unary/vent_pump/Initialize(mapload)
 	. = ..()
 	GLOB.all_vent_pumps += src
@@ -91,9 +86,22 @@
 	if(!area)
 		return
 
-	area.air_vents |= src
+	if(!serves_tank)
+		area.air_vents |= src
 	current_area = area
 	update_appearance(UPDATE_NAME)
+
+/// Takes the vent away from the room's air alarm while it serves a gas tank, and gives it back after that
+/obj/machinery/atmospherics/unary/vent_pump/proc/set_serves_tank(new_serves_tank)
+	if(serves_tank == new_serves_tank)
+		return
+	serves_tank = new_serves_tank
+	if(!current_area)
+		return
+	if(serves_tank)
+		current_area.air_vents -= src
+	else
+		current_area.air_vents |= src
 
 /obj/machinery/atmospherics/unary/vent_pump/Destroy()
 	asign_new_area(null)
@@ -104,7 +112,8 @@
 	air_contents.volume = 1000
 
 /obj/machinery/atmospherics/unary/vent_pump/update_name(updates)
-	name = "[current_area.name] Vent Pump #[current_area.air_vents.Find(src)]"
+	if(!serves_tank)
+		name = "[current_area.name] Vent Pump #[current_area.air_vents.Find(src)]"
 	. = ..()
 
 /obj/machinery/atmospherics/unary/vent_pump/update_overlays()

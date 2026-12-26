@@ -915,6 +915,16 @@
 	icon_state = "bluefull"
 	},
 /area/station/security/checkpoint/aft)
+"alf" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/machinery/atmospherics/binary/valve/digital/waste_bypass{
+	dir = 4
+	},
+/obj/effect/landmark/atmos_fault/waste_to_space,
+/turf/simulated/floor/plasteel,
+/area/station/engineering/atmos)
 "aln" = (
 /obj/structure/window/reinforced,
 /obj/structure/window/reinforced{
@@ -2467,6 +2477,9 @@
 	name = "Труба дыхательной смеси"
 	},
 /obj/effect/turf_decal/siding/white,
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "arrival"
 	},
@@ -3291,6 +3304,23 @@
 	icon_state = "redcorner"
 	},
 /area/station/security/processing)
+"aKI" = (
+/obj/structure/grille,
+/obj/structure/window/plasmareinforced,
+/obj/structure/window/plasmareinforced{
+	dir = 4
+	},
+/obj/structure/window/plasmareinforced{
+	dir = 1
+	},
+/obj/structure/window/plasmareinforced{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/station/engineering/atmos)
 "aKK" = (
 /obj/structure/rack{
 	dir = 1
@@ -6002,6 +6032,9 @@
 /obj/machinery/camera{
 	c_tag = "Atmospherics South";
 	network = list("SS13","Engineering")
+	},
+/obj/machinery/atmospherics/binary/valve/digital/second_line{
+	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -12844,6 +12877,24 @@
 	icon_state = "arrival"
 	},
 /area/station/hallway/secondary/entry)
+"cRa" = (
+/obj/machinery/atmospherics/pipe/simple/visible/yellow{
+	dir = 6
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "caution"
+	},
+/area/station/engineering/atmos)
+"cRb" = (
+/obj/machinery/atmospherics/binary/pump/on/second_line{
+	dir = 8
+	},
+/obj/effect/landmark/atmos_fault/wrong_pressure,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/station/engineering/atmos)
 "cRf" = (
 /obj/structure/barricade/wooden,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -12970,6 +13021,9 @@
 /obj/machinery/atmospherics/pipe/simple/visible,
 /obj/effect/turf_decal/siding/white{
 	dir = 6
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	dir = 6;
@@ -16183,6 +16237,7 @@
 /area/station/science/research/south)
 "dCL" = (
 /obj/structure/disposalpipe/segment,
+/obj/machinery/atmospherics/pipe/manifold/visible/yellow,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "cautioncorner"
@@ -17492,9 +17547,8 @@
 /turf/space,
 /area/space)
 "dUh" = (
-/obj/machinery/atmospherics/pipe/simple/visible/green{
+/obj/machinery/atmospherics/pipe/manifold/visible/green{
 	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
-	dir = 4;
 	name = "Труба фильтрации"
 	},
 /obj/machinery/atmospherics/meter,
@@ -19546,6 +19600,16 @@
 	icon_state = "neutralcorner"
 	},
 /area/station/hallway/primary/central/nw)
+"eoH" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
+	},
+/obj/machinery/atmospherics/pipe/manifold/visible/cyan{
+	desc = "Труба содержит дыхательную смесь для подачи на станцию";
+	name = "Труба дыхательной смеси"
+	},
+/turf/simulated/floor/plasteel,
+/area/station/engineering/atmos)
 "eoR" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/vending/clothesmate,
@@ -25337,6 +25401,16 @@
 	icon_state = "neutralcorner"
 	},
 /area/station/command/vip)
+"fxj" = (
+/obj/machinery/atmospherics/binary/valve/open/second_line{
+	dir = 4
+	},
+/obj/effect/landmark/atmos_fault/closed_valve,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "caution"
+	},
+/area/station/engineering/atmos)
 "fxq" = (
 /obj/structure/lattice/catwalk,
 /turf/space,
@@ -25376,6 +25450,13 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/solars/starboard/aft)
+"fxO" = (
+/obj/effect/spawner/window/reinforced,
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/station/engineering/atmos)
 "fxP" = (
 /obj/machinery/light/small,
 /obj/structure/closet/radiation,
@@ -25743,6 +25824,10 @@
 /obj/machinery/camera{
 	c_tag = "Atmospherics Air Tank";
 	network = list("SS13","Engineering")
+	},
+/obj/machinery/atmospherics/unary/vent_pump/high_volume/second_line{
+	dir = 1;
+	id_tag = "air_out_2"
 	},
 /turf/simulated/floor/engine/air,
 /area/station/engineering/atmos)
@@ -28326,8 +28411,9 @@
 	},
 /area/station/medical/reception)
 "ggy" = (
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
+/obj/machinery/atmospherics/pipe/manifold/visible/purple{
 	desc = "Труба ведёт газ на фильтрацию";
+	dir = 4;
 	name = "Труба на фильтрацию"
 	},
 /obj/machinery/light{
@@ -32530,6 +32616,13 @@
 	icon_state = "dark"
 	},
 /area/station/engineering/mechanic_workshop/hangar)
+"haX" = (
+/obj/structure/lattice,
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 4
+	},
+/turf/space,
+/area/space)
 "haY" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -43077,6 +43170,15 @@
 	icon_state = "grimy"
 	},
 /area/station/service/library/game_zone)
+"jkt" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel,
+/area/station/engineering/atmos)
 "jkC" = (
 /obj/structure/sign/securearea{
 	desc = "A warning sign which reads 'KEEP CLEAR OF DOCKING AREA'.";
@@ -43944,7 +44046,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/science/storage)
 "jtM" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume/tank_outlet{
+/obj/machinery/atmospherics/unary/vent_pump/high_volume{
 	dir = 8;
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
@@ -46260,6 +46362,12 @@
 /obj/machinery/r_n_d/experimentor,
 /turf/simulated/floor/engine,
 /area/station/science/explab)
+"jUT" = (
+/obj/machinery/atmospherics/air_sensor/n2{
+	id_tag = "n2_sensor"
+	},
+/turf/simulated/floor/engine/n2,
+/area/station/engineering/atmos)
 "jVh" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
@@ -59254,6 +59362,9 @@
 	},
 /area/station/medical/virology)
 "myw" = (
+/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+	dir = 6
+	},
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "caution"
@@ -59874,6 +59985,13 @@
 	icon_state = "whitepurple"
 	},
 /area/station/science/rnd)
+"mFu" = (
+/obj/structure/grille,
+/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+	dir = 1
+	},
+/turf/simulated/wall/r_wall,
+/area/station/engineering/atmos)
 "mFy" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -62326,6 +62444,13 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/trading)
+"nhc" = (
+/obj/structure/lattice,
+/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+	dir = 10
+	},
+/turf/space,
+/area/space)
 "nhi" = (
 /obj/effect/turf_decal/stripes/line,
 /turf/simulated/floor/plasteel{
@@ -63101,6 +63226,7 @@
 	name = "Mixed Air Supply Control";
 	output_tag = "air_out";
 	pressure_setting = 2000;
+	second_output_tag = "air_out_2";
 	sensors = list("air_sensor"="Tank")
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/green{
@@ -65264,6 +65390,22 @@
 	icon_state = "neutral"
 	},
 /area/station/science/storage)
+"nOL" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/manifold/visible,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "nOM" = (
 /obj/structure/table,
 /obj/item/reagent_containers/food/snacks/popcorn,
@@ -69861,6 +70003,8 @@
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment,
+/obj/machinery/atmospherics/unary/tank/nitrogen,
+/obj/effect/landmark/atmos_fault/empty_tank,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "caution"
@@ -81417,6 +81561,13 @@
 	icon_state = "darkblue"
 	},
 /area/station/ai/satellite/chamber)
+"ram" = (
+/obj/effect/spawner/window/reinforced,
+/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/station/engineering/atmos)
 "rao" = (
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -84531,8 +84682,9 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/maintcentral)
 "rIs" = (
-/obj/machinery/atmospherics/air_sensor/n2{
-	id_tag = "n2_sensor"
+/obj/machinery/atmospherics/unary/vent_pump/second_line{
+	dir = 8;
+	id_tag = "n2_out_2"
 	},
 /turf/simulated/floor/engine/n2,
 /area/station/engineering/atmos)
@@ -87408,7 +87560,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/cargo/storage)
 "sgd" = (
-/obj/machinery/atmospherics/unary/vent_pump/tank_outlet{
+/obj/machinery/atmospherics/unary/vent_pump{
 	dir = 8;
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
@@ -89469,6 +89621,9 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint4)
 "sBz" = (
+/obj/machinery/atmospherics/binary/valve/digital/second_line{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "vault"
@@ -91783,6 +91938,9 @@
 /area/station/maintenance/engineering)
 "tau" = (
 /obj/effect/landmark/start/atmospheric,
+/obj/machinery/atmospherics/pipe/simple/visible/green{
+	dir = 6
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -97549,6 +97707,7 @@
 	input_tag = "n2_in";
 	name = "Nitrogen Supply Control";
 	output_tag = "n2_out";
+	second_output_tag = "n2_out_2";
 	sensors = list("n2_sensor"="Tank")
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/green{
@@ -97557,6 +97716,9 @@
 	name = "Труба фильтрации"
 	},
 /obj/structure/window/reinforced{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -99193,6 +99355,7 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
+/obj/effect/landmark/atmos_fault/wrong_filter,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "vault"
@@ -100793,6 +100956,13 @@
 /obj/item/taperecorder,
 /turf/simulated/floor/plasteel,
 /area/station/security/processing)
+"uUw" = (
+/obj/structure/lattice,
+/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+	dir = 4
+	},
+/turf/space,
+/area/space)
 "uUB" = (
 /obj/structure/table,
 /obj/item/folder,
@@ -102210,7 +102380,7 @@
 /obj/machinery/atmospherics/binary/pump/on{
 	desc = "Отправляет дыхательную смесь из трубы распространяться по станции через вентиляции";
 	name = "Дыхательную смесь на станцию";
-	target_pressure = 500
+	target_pressure = 303.325
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "caution"
@@ -102568,6 +102738,9 @@
 	desc = "Подаёт азот из атмосферки в систему охлаждения реактора, таким образом запитывая её хладагентом";
 	dir = 1;
 	name = "Труба подачи азота в реактор"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -103646,6 +103819,7 @@
 /obj/item/paper_bin,
 /obj/item/stack/packageWrap,
 /obj/item/hand_labeler,
+/obj/item/paper/atmos_handover,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -113939,6 +114113,10 @@
 /obj/effect/turf_decal/siding/white{
 	dir = 10
 	},
+/obj/machinery/atmospherics/pipe/simple/visible/universal{
+	dir = 4
+	},
+/obj/effect/landmark/atmos_fault/loose_pipe,
 /turf/simulated/floor/plasteel{
 	dir = 10;
 	icon_state = "arrival"
@@ -138936,7 +139114,7 @@ vwh
 lOw
 sAs
 oRn
-ikE
+alf
 lPO
 iKZ
 awx
@@ -140213,8 +140391,8 @@ cho
 dSp
 wWx
 kWC
-lOw
-ggi
+cRa
+nOL
 fsW
 kki
 aka
@@ -140727,7 +140905,7 @@ gYm
 emW
 oiL
 nsu
-lOw
+fxj
 sLr
 gfZ
 oas
@@ -142002,7 +142180,7 @@ tFW
 euZ
 vAs
 myw
-sAs
+eoH
 xQj
 gzq
 eXu
@@ -142012,7 +142190,7 @@ krB
 krB
 vaD
 dNA
-ikE
+jkt
 ikE
 aby
 amy
@@ -142515,7 +142693,7 @@ kPI
 jyz
 euZ
 whA
-olQ
+cRb
 xKI
 gkH
 olQ
@@ -142772,7 +142950,7 @@ blQ
 iLE
 bJL
 euZ
-kWC
+ram
 euZ
 lQz
 kWC
@@ -142783,7 +142961,7 @@ kWC
 qgK
 nOr
 ofg
-kWC
+fxO
 qgK
 euZ
 ezd
@@ -143029,7 +143207,7 @@ fNX
 fNX
 fNX
 coE
-coE
+uUw
 coE
 bPV
 coE
@@ -143040,7 +143218,7 @@ coE
 clk
 coE
 dOK
-coE
+haX
 clk
 coE
 oJx
@@ -143286,7 +143464,7 @@ coE
 aaq
 coE
 aaq
-coE
+uUw
 hBq
 uxs
 mWK
@@ -143297,7 +143475,7 @@ mWK
 sQs
 hBq
 ryC
-mWK
+aKI
 sQs
 hBq
 oJx
@@ -143543,7 +143721,7 @@ vpK
 vpK
 vpK
 dvB
-coE
+uUw
 hBq
 jtM
 iPQ
@@ -143800,8 +143978,8 @@ hew
 vEe
 vEe
 oJx
-coE
-hBq
+nhc
+mFu
 fDg
 iLN
 mfM
@@ -143812,7 +143990,7 @@ jfI
 hBq
 xyL
 pUB
-bXB
+jUT
 hBq
 oJx
 tyO
