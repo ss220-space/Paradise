@@ -823,7 +823,7 @@ SUBSYSTEM_DEF(air)
 	// Air spread, wind and display updates follow the cycle; the other per-tile effects keep the machinery timer's rate per game second.
 	// Halon resin is the exception: MILLA keeps its flag for one tick only, and resin spawns only where no foam is yet.
 	// HOT effects and condensation run every cycle, but each tile takes them once per machinery_wait, in the cycles its phase falls in; see AIR_EFFECT_WINDOW.
-	// Condensation, like resin, can be flagged for a single tick, since the tick that flags it also removes the excess vapor.
+	// Condensation, like resin, is flagged for a single tick: MILLA reports a tile when it starts condensing, then about once a second while it goes on.
 	var/kept_reasons = machinery_this_cycle ? ALL : (MILLA_INTERESTING_REASON_DISPLAY | MILLA_INTERESTING_REASON_WIND | MILLA_INTERESTING_REASON_CREATE_RESIN | MILLA_INTERESTING_REASON_HOT | MILLA_INTERESTING_REASON_CONDENSATION)
 	var/effect_now = effect_clock
 	var/effect_wait = machinery_wait

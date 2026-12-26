@@ -209,6 +209,65 @@
 	TEST_ASSERT(!isnull(stamp), "the tile did not record when it condensed")
 	TEST_ASSERT_EQUAL(carried_stamp, stamp, "rebuilding the tile lost when it last condensed")
 
+/// Fog fed on one tile every air cycle wets the floor within a second, then about once a second, and warms the air as it condenses.
+/datum/unit_test/room_test/air_fog_wets_floor_once_a_second
+
+/datum/unit_test/room_test/air_fog_wets_floor_once_a_second/Run()
+	var/original_type = run_loc_floor_top_right.type
+	var/turf/simulated/floor/plating/air_effect_counter/counter = run_loc_floor_top_right.ChangeTurf(/turf/simulated/floor/plating/air_effect_counter)
+	TEST_ASSERT(istype(counter), "the test tile did not become a counter tile")
+	var/deadline = world.time + 30 SECONDS
+	// The room template re-runs setup_turfs, which would open the sealed tile again.
+	UNTIL(!length(SSair.sleepable_waiting_for_sync) || world.time > deadline)
+	counter.condensation_effect_time = null
+
+	var/datum/milla_safe/air_fog_feed/feed = new()
+	feed.invoke_async(counter)
+	UNTIL(feed.feeds || world.time > deadline)
+	var/start_time = world.time
+	var/first_slip
+	while(world.time - start_time < 6 SECONDS)
+		if(isnull(first_slip) && counter.slips)
+			first_slip = world.time - start_time
+		if(feed.ran)
+			feed.ran = FALSE
+			feed.invoke_async(counter)
+		stoplag()
+	var/feeds = feed.feeds
+	var/slips = counter.slips
+	var/wet_setting = counter.last_wet_setting
+	var/warmest = feed.warmest
+	counter.counting = FALSE
+	UNTIL(feed.ran || world.time > deadline)
+	var/turf/simulated/restored = counter.ChangeTurf(original_type)
+	if(istype(restored))
+		restored.condensation_effect_time = null
+		restored.recalculate_atmos_connectivity()
+
+	TEST_ASSERT(feeds >= 20, "the fog was fed only [feeds] times in 6 s")
+	TEST_ASSERT(!isnull(first_slip) && first_slip <= 1 SECONDS, "the fog wet the floor after [isnull(first_slip) ? "more than 60" : first_slip] ds, expected at most 10")
+	TEST_ASSERT(slips >= 5 && slips <= 8, "fog fed [feeds] times in 6 s wet the floor [slips] times, expected about once a second")
+	TEST_ASSERT_EQUAL(wet_setting, TURF_WET_WATER, "fog above freezing did not make water")
+	TEST_ASSERT(warmest > T20C + 2, "condensing fog warmed the tile to [warmest] K only")
+
+/// Seals a tile and fills it with foggy air at room temperature.
+/datum/milla_safe/air_fog_feed
+	/// How many times on_run() has filled the tile.
+	var/feeds = 0
+	/// TRUE once on_run() has run; the test clears it before each invoke_async() call.
+	var/ran = FALSE
+	/// The highest temperature the tile had when on_run() came back to it.
+	var/warmest = 0
+
+/datum/milla_safe/air_fog_feed/on_run(turf/tile)
+	if(feeds)
+		var/list/milla_tile = new /list(MILLA_TILE_SIZE)
+		get_tile_atmos(tile, milla_tile)
+		warmest = max(warmest, milla_tile[MILLA_INDEX_TEMPERATURE])
+	set_tile_atmos(tile, airtight_north = TRUE, airtight_east = TRUE, airtight_south = TRUE, airtight_west = TRUE, o2 = MOLES_O2STANDARD, n2 = MOLES_N2STANDARD, water_vapor = 4, temperature = T20C)
+	feeds++
+	ran = TRUE
+
 /// The SSair cost metric is the cost summed over a window of at least one game second, divided by the game time the window spanned.
 /datum/unit_test/air_cost_per_second
 

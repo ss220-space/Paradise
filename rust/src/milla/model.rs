@@ -344,6 +344,9 @@ pub(crate) struct Tile {
     /// Is there a wall in this direction?
     pub(crate) wall: [bool; AXES.len()],
     pub(crate) updates: ReasonFlags,
+    /// Hundredths of a second of game time until condensing on this tile may be reported to DM
+    /// again. Not ticks: their length changes with the server's load.
+    pub(crate) condensation_record_wait: u8,
     pub(crate) radiation_energy: f32,
     pub(crate) hallucination_strength: f32,
     pub(crate) nuclear_particles: f32,
@@ -364,6 +367,7 @@ impl Tile {
             wall: [false, false],
             fuel_burnt: 0.0,
             updates: ReasonFlags::NONE,
+            condensation_record_wait: 0,
             radiation_energy: 0.0,
             hallucination_strength: 0.0,
             nuclear_particles: 0.0,
@@ -467,6 +471,7 @@ impl Tile {
             && same(self.hallucination_strength, other.hallucination_strength)
             && same(self.nuclear_particles, other.nuclear_particles)
             && self.updates == other.updates
+            && self.condensation_record_wait == other.condensation_record_wait
     }
 }
 
