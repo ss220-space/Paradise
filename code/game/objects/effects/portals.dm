@@ -115,8 +115,16 @@
 		teleport(user)
 
 /obj/effect/portal/attack_ghost(mob/user)
-	if(target)
+	if(!target)
+		return
+	if(!isobserver(user))
 		teleport(user)
+		return
+	if(QDELETED(user) || QDELETED(target))
+		return
+	var/turf/destination = get_turf(target)
+	if(!QDELETED(destination))
+		user.abstract_move(destination)
 
 /obj/effect/portal/multitool_act(mob/user, obj/item/I)
 	. = TRUE
