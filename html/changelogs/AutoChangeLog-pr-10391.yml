@@ -1,0 +1,4 @@
+author: "saizenlow"
+delete-after: True
+changes:
+  - bugfix: "Дроны теперь могут подбирать платы логистического интерфейса. (PR #10391)"

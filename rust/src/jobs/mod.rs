@@ -27,6 +27,10 @@ struct Jobs {
 impl Jobs {
     fn start<F: FnOnce() -> Output + Send + 'static>(&mut self, f: F) -> usize {
         let (tx, rx) = flume::unbounded();
+        #[expect(
+            clippy::disallowed_methods,
+            reason = "one thread per job, joined when DM collects the result"
+        )]
         let handle = thread::spawn(move || {
             let _ = tx.send(f());
         });

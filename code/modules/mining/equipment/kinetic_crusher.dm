@@ -172,7 +172,7 @@
 			to_chat(user, span_warning("Что-то не даёт вам совершить рывок!"))
 		user.remove_status_effect(STATUS_EFFECT_DASH)
 		return
-	if(proximity_flag && isliving(target))
+	if(proximity_flag && isliving(target) && !ATTACK_CHAIN_CANCEL_CHECK(status))
 		var/mob/living/L = target
 		var/datum/status_effect/crusher_mark/CM = L.has_status_effect(STATUS_EFFECT_CRUSHERMARK)
 		if(!CM || CM.hammer_synced != src || !L.remove_status_effect(STATUS_EFFECT_CRUSHERMARK))

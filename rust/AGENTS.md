@@ -18,4 +18,6 @@ Applies to `rust/`. The repo-wide rules are in the root [`AGENTS.md`](../AGENTS.
 
 - `#[byond_fn]` (from `meowtonin`) catches a panic and raises it as a DM runtime, so a panic doesn't cross the FFI boundary. Still don't `unwrap()` or index on input from DM: return an error, or use `catch_panic()` ([`src/error/mod.rs`](src/error/mod.rs)) where DM should get an error value instead of a runtime.
 - Treat every argument from DM as untrusted: file paths, sizes and indices can come from admin or player actions. Validate them before use.
+- [`clippy.toml`](clippy.toml) lists std calls that are wrong inside BYOND's process, each with the reason. Where one is right, mark it with `#[expect(clippy::disallowed_methods, reason = "…")]`.
+- CI runs `cargo clippy` and `cargo test` for the 32-bit Linux target when `rust/` changes ([`run_rust_checks.yml`](../.github/workflows/run_rust_checks.yml)). Clippy errors fail it, warnings don't.
 - A change to an exported function's name or arguments needs the matching change in `code/__DEFINES/rust.dm` in the same PR.

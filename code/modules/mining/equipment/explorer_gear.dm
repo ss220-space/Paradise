@@ -48,7 +48,6 @@
 	icon_state = "explorer"
 	item_state = "explorer"
 	flags_cover = HEADCOVERSEYES
-	clothing_flags = HEADINTERNALS
 	min_cold_protection_temperature = FIRE_HELM_MIN_TEMP_PROTECT
 	max_heat_protection_temperature = FIRE_HELM_MAX_TEMP_PROTECT
 	armor = list(MELEE = 30, BULLET = 20, LASER = 20, ENERGY = 20, BOMB = 50, BIO = 100, FIRE = 50, ACID = 50)

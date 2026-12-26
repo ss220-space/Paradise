@@ -44,6 +44,9 @@
 
 /obj/item/grenade/iedcasing/attack_self(mob/user) //
 	if(!active)
+		if(!can_arm_grenade())
+			warn_arming_blocked(user)
+			return
 		if(clown_check(user))
 			to_chat(user, span_warning("You light the [name]!"))
 			active = TRUE

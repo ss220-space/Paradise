@@ -170,15 +170,14 @@ GLOBAL_LIST_EMPTY(actionspeed_modification_cache)
 				else
 					continue
 			.[category] += amt
-		.[category] = max(.[category], 0)	// negative values equals to zero mod
 	cached_multiplicative_actions_slowdown = .
 
 ///Adds a default action speed modifier
 /mob/proc/initialize_actionspeed()
 	add_actionspeed_modifier(/datum/actionspeed_modifier/base)
 
-/// Returns modifier value affected by passed category
-/mob/proc/get_actionspeed_by_category(category)
+/// Return the action-delay multiplier for category, with an adjustment if used_item is supplied.
+/mob/proc/get_actionspeed_by_category(category, obj/item/used_item)
 	if(isnull(cached_multiplicative_actions_slowdown))
 		stack_trace("get_actionspeed_by_category() was called before action speed modifiers were initialized. Returning base value.")
 		return /datum/actionspeed_modifier/base::multiplicative_slowdown
@@ -186,7 +185,12 @@ GLOBAL_LIST_EMPTY(actionspeed_modification_cache)
 	if(!isnum(category) || !(text_cat in GLOB.actionspeed_categories))
 		text_cat = "[DA_CAT_ALL]"
 		stack_trace("Wrong category argument passed '[category]'. Returning base value.")
-	return cached_multiplicative_actions_slowdown[text_cat]
+	var/adjustment = used_item ? get_item_actionspeed_adjustment(used_item) : 0
+	return max(cached_multiplicative_actions_slowdown[text_cat] + adjustment, 0)
+
+/// Return an additive adjustment for used_item before the action-delay multiplier is clamped.
+/mob/proc/get_item_actionspeed_adjustment(obj/item/used_item)
+	return 0
 
 /// Get the action speed modifiers list of the mob
 /mob/proc/get_actionspeed_modifiers()
