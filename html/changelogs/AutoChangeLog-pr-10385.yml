@@ -1,0 +1,4 @@
+author: "saizenlow"
+delete-after: True
+changes:
+  - bugfix: "С опущенным шарфом СБ теперь можно есть и пить. (PR #10385)"
