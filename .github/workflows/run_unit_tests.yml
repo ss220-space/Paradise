@@ -8,10 +8,12 @@ jobs:
     name: Run SQL Validation + Unit Tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # A failure on the BETA version shows on the PR but doesn't block it.
+    continue-on-error: ${{ matrix.byondtype == 'BETA' }}
     strategy:
       fail-fast: false
       matrix:
-        byondtype: ["STABLE"]
+        byondtype: ["STABLE", "BETA"]
     steps:
       # rust_g and libbyond.so need 32-bit libraries; apt takes 25-40 s, so it runs while the job checks out and
       # downloads. tools/ci/wait_i386_deps.sh waits for it and installs again in the foreground if it fails or
@@ -19,7 +21,7 @@ jobs:
       # install are bounded apart, since stopping dpkg mid-install leaves packages that need repair.
       - name: Start i386 library install
         run: |
-          nohup bash -c 'o="-o Acquire::http::Timeout=20"; p="libgcc-s1:i386 libcurl4:i386"; sudo dpkg --add-architecture i386 && { sudo timeout -k 10 90 apt-get $o update || true; } && sudo timeout -k 10 120 apt-get $o install -y --no-install-recommends --download-only $p && sudo timeout -k 10 120 apt-get install -y --no-install-recommends $p; echo $? > "$RUNNER_TEMP/i386-deps.rc"' < /dev/null > "$RUNNER_TEMP/i386-deps.log" 2>&1 &
+          nohup bash -c 'o="-o Acquire::http::Timeout=20"; p="libgcc-s1:i386 libcurl4:i386"; sudo dpkg --add-architecture i386 && { sudo timeout -k 10 30 apt-get $o update || true; } && sudo timeout -k 10 45 apt-get $o install -y --no-install-recommends --download-only $p && sudo timeout -k 10 120 apt-get install -y --no-install-recommends $p; echo $? > "$RUNNER_TEMP/i386-deps.rc"' < /dev/null > "$RUNNER_TEMP/i386-deps.log" 2>&1 &
           echo "I386_DEPS_PID=$!" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v7
@@ -32,7 +34,7 @@ jobs:
       - name: Download build outputs
         uses: actions/download-artifact@v8
         with:
-          name: build-artifact-game
+          name: build-artifact-game-${{ matrix.byondtype }}
           path: ./
 
       # The i386 install upgrades libc6, and needrestart then restarts mysql.service: let it finish first.
@@ -48,7 +50,9 @@ jobs:
           bash tools/ci/wait_i386_deps.sh
           bash tools/ci/install_rustg.sh
 
+      # A job over its own limit ends as cancelled, which continue-on-error doesn't cover; a step over its limit fails.
       - name: Run Unit Tests
+        timeout-minutes: ${{ matrix.byondtype == 'BETA' && 8 || 15 }}
         run: |
           source $HOME/BYOND/byond/bin/byondsetup
           mkdir -p data
