@@ -35,6 +35,10 @@
 	var/unit_number = 0
 	/// The name of the mob currently using the newscaster.
 	var/scanned_user = UNKNOWN_NAME_RUS
+	/// The mob UID that opened the current channel creation form.
+	var/channel_create_opener_uid
+	/// Distinguishes successive channel creation forms on this newscaster.
+	var/channel_create_revision = 0
 	/// The currently attached photo.
 	var/obj/item/photo/photo = null
 	/// The currently viewed channel.
@@ -478,6 +482,16 @@
 	. = TRUE
 	var/id = params["id"]
 	var/list/arguments = istext(params["arguments"]) ? json_decode(params["arguments"]) : params["arguments"]
+	var/expected_create_author
+	if(action == "modal_answer" && id == "create_channel")
+		// The shared modal is cleared by ui_modal_act(), so validate its server-side snapshot first.
+		var/list/open_modal = ui_modal_data(src)
+		var/list/open_arguments = islist(open_modal) ? open_modal["args"] : null
+		if(!islist(open_arguments) || !islist(arguments) || open_modal["id"] != id || channel_create_opener_uid != usr.UID() || arguments["create_revision"] != open_arguments["create_revision"])
+			to_chat(usr, span_warning("Форма создания канала устарела. Откройте её заново."))
+			return
+		expected_create_author = open_arguments["scanned_user"]
+		channel_create_opener_uid = null
 	switch(ui_modal_act(src, action, params))
 		if(UI_MODAL_OPEN)
 			switch(id)
@@ -487,9 +501,13 @@
 						var/datum/feed_channel/FC = locateUID(arguments["uid"])
 						if(!istype(FC) || !FC.can_modify(usr, get_scanned_user(usr)["name"]))
 							return
+					if(id == "create_channel")
+						channel_create_opener_uid = usr.UID()
+						channel_create_revision++
 					ui_modal_message(src, id, "", arguments = list(
 						uid = arguments["uid"], // Only when managing a channel
-						scanned_user = scanned_user,
+						create_revision = id == "create_channel" ? channel_create_revision : null,
+						scanned_user = get_scanned_user(usr)["name"],
 						is_admin = usr.can_admin_interact(),
 					))
 				if("create_story", "wanted_notice") // Other modals
@@ -504,8 +522,11 @@
 		if(UI_MODAL_ANSWER)
 			switch(id)
 				if("create_channel", "manage_channel")
-					var/author = strip_html_full(trim(arguments["author"]))
-					var/name = strip_html_full(trim(arguments["name"]))
+					var/author = usr.can_admin_interact() ? strip_html_full(trim(arguments["author"])) : get_scanned_user(usr)["name"]
+					if(id == "create_channel" && !usr.can_admin_interact() && author != expected_create_author)
+						set_temp("Данные ID-карты изменились. Откройте форму создания канала заново.", "danger")
+						return
+					var/name = copytext_char(strip_html_full(trim(arguments["name"])), 1, CHANNEL_NAME_MAX_LENGTH)
 					if(!length(author) || !length(name))
 						return
 					var/description = strip_html_full(trim(arguments["description"]))
@@ -529,13 +550,13 @@
 						viewing_channel = FC
 					else if(id == "manage_channel") // Channel management
 						FC = locateUID(arguments["uid"])
-						if(!FC || !FC.can_modify(usr, get_scanned_user(usr)["name"]))
+						if(!istype(FC) || !FC.can_modify(usr, get_scanned_user(usr)["name"]))
 							return
 					// Add/update the information
-					FC.channel_name = copytext_char(name, 1, CHANNEL_NAME_MAX_LENGTH)
+					FC.channel_name = name
 					FC.description = copytext_char(description, 1, CHANNEL_DESC_MAX_LENGTH)
 					FC.icon = usr.can_admin_interact() ? icon : "newspaper"
-					FC.author = usr.can_admin_interact() ? author : scanned_user
+					FC.author = author
 					FC.author_ckey = usr.ckey
 					FC.is_public = public
 					FC.admin_locked = usr.can_admin_interact() && admin_locked

@@ -21,7 +21,6 @@ import {
 } from 'tgui-core/components';
 import { type BooleanLike, classes } from 'tgui-core/react';
 import { useBackend } from '../backend';
-import { timeAgo } from '../constants';
 import { Window } from '../layouts';
 import {
   ComplexModal,
@@ -34,6 +33,40 @@ import {
 import { TemporaryNotice } from './common/TemporaryNotice';
 
 const HEADLINE_MAX_LENGTH = 128;
+
+const relativeTimeText = (amount: number, forms: [string, string, string]) => {
+  const count = Math.round(amount);
+  const lastDigit = count % 10;
+  const lastTwoDigits = count % 100;
+  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
+    return `${count} ${forms[2]} назад`;
+  }
+  if (lastDigit === 1) {
+    return `${count} ${forms[0]} назад`;
+  }
+  if (lastDigit >= 2 && lastDigit <= 4) {
+    return `${count} ${forms[1]} назад`;
+  }
+  return `${count} ${forms[2]} назад`;
+};
+
+const timeAgoRu = (refTime: number, nowTime: number) => {
+  // BYOND world time is in deciseconds.
+  const diff = (nowTime - refTime) / 10;
+  if (diff < 0) {
+    return 'в будущем';
+  }
+  if (diff >= 86400) {
+    return relativeTimeText(diff / 86400, ['день', 'дня', 'дней']);
+  }
+  if (diff >= 3600) {
+    return relativeTimeText(diff / 3600, ['час', 'часа', 'часов']);
+  }
+  if (diff >= 60) {
+    return relativeTimeText(diff / 60, ['минуту', 'минуты', 'минут']);
+  }
+  return relativeTimeText(diff, ['секунду', 'секунды', 'секунд']);
+};
 
 const jobOpeningCategoriesOrder = [
   'security',
@@ -84,6 +117,7 @@ type NewscasterData = {
   stories: StoryData[];
   photo: Photo;
   jobs: Record<string, number[]>;
+  modal?: ModalType<Partial<ManageChannelModalArgs>> | null;
 };
 
 type Chanel = {
@@ -158,7 +192,15 @@ export const Newscaster = (_properties: unknown) => {
       {viewingPhoto ? (
         <PhotoZoom />
       ) : (
-        <ComplexModal maxWidth={50} maxHeight={70} />
+        <ComplexModal
+          key={
+            data.modal
+              ? `${data.modal.id}:${data.modal.args?.uid || ''}:${data.modal.args?.create_revision ?? ''}`
+              : 'closed'
+          }
+          maxWidth={50}
+          maxHeight={70}
+        />
       )}
       <Window.Content>
         <Stack fill>
@@ -569,7 +611,7 @@ const Story = (properties: StoryProps) => {
           {wanted && <Icon name="exclamation-circle" mr="0.5rem" />}
           {(story.censor_flags & 2 && '[ОТРЕДАКТИРОВАНО]') ||
             story.title ||
-            `News from ${story.author}`}
+            `Новости от ${story.author}`}
         </>
       }
       buttons={
@@ -600,7 +642,7 @@ const Story = (properties: StoryProps) => {
                 </>
               )}
               <Icon name="clock" />{' '}
-              {timeAgo(story.publish_time, data.world_time)}
+              {timeAgoRu(story.publish_time, data.world_time)}
             </Box>
           </Box>
         </Box>
@@ -675,6 +717,7 @@ const PhotoZoom = (properties) => {
 
 type ManageChannelModalArgs = {
   uid: string;
+  create_revision?: number;
   is_admin: boolean;
   scanned_user: string;
 };
@@ -684,15 +727,14 @@ const manageChannelModalBodyOverride = (
 ) => {
   const { data } = useBackend<NewscasterData>();
   // Additional data
-  const channel: Chanel =
-    (!!modal.args.uid &&
-      data.channels.filter((c) => c.uid === modal.args.uid).pop()) ||
-    data.channels[0];
-  if (modal.id === 'manage_channel' && !channel) {
-    modalClose(); // ?
+  const isEditing = modal.id === 'manage_channel';
+  const channel = isEditing
+    ? data.channels.find((c) => c.uid === modal.args.uid)
+    : undefined;
+  if (isEditing && !channel) {
+    modalClose();
     return;
   }
-  const isEditing = modal.id === 'manage_channel';
   const isAdmin = !!modal.args.is_admin;
   const scannedUser = modal.args.scanned_user;
   // Temp data
@@ -710,20 +752,23 @@ const manageChannelModalBodyOverride = (
     <Section
       m="-1rem"
       pb="1.5rem"
-      title={isEditing ? `Управление: ${channel.name}` : 'Создать новый канал'}
+      title={isEditing ? `Управление: ${channel?.name}` : 'Создать новый канал'}
     >
       <Stack vertical mx="0.5rem">
         <Stack.Item>
-          <LabeledList.Item label="Владелец">
-            <Input
-              disabled={
-                !isAdmin && !!channel?.author && channel?.author !== scannedUser
-              }
+          <Box color="label" mb={0.25}>
+            Владелец:
+          </Box>
+          {isAdmin ? (
+            <Input width="100%" value={author} onChange={setAuthor} />
+          ) : (
+            <Box
               width="100%"
-              value={author}
-              onChange={setAuthor}
-            />
-          </LabeledList.Item>
+              style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+            >
+              {author}
+            </Box>
+          )}
         </Stack.Item>
         <Stack.Item>
           <LabeledList.Item label="Название">
@@ -753,14 +798,29 @@ const manageChannelModalBodyOverride = (
         </Stack.Item>
         <Stack.Item>
           <LabeledList.Item label="Иконка">
-            <Input
-              overflowX="visible"
-              disabled={!isAdmin}
-              value={icon}
-              mr="0.5rem"
-              onChange={setIcon}
-            />
-            <Icon name={icon} size={2} verticalAlign="middle" mr="0.5rem" />
+            {isAdmin ? (
+              <>
+                <Input
+                  overflowX="visible"
+                  value={icon}
+                  mr="0.5rem"
+                  onChange={setIcon}
+                />
+                <Icon
+                  name={icon}
+                  size={2}
+                  verticalAlign="middle"
+                  mr="0.5rem"
+                />
+              </>
+            ) : (
+              <>
+                <Icon name={icon} verticalAlign="middle" mr="0.5rem" />
+                <Box inline color="label">
+                  Изменить иконку могут только сотрудники ЦК.
+                </Box>
+              </>
+            )}
           </LabeledList.Item>
         </Stack.Item>
         <Stack.Item>
@@ -777,11 +837,11 @@ const manageChannelModalBodyOverride = (
         </Stack.Item>
         <Stack.Item>
           {isAdmin && (
-            <LabeledList.Item label="CentComm Lock" verticalAlign="top">
+            <LabeledList.Item label="Блокировка ЦК" verticalAlign="top">
               <Button
                 selected={adminLocked}
                 icon={adminLocked ? 'lock' : 'lock-open'}
-                tooltip="Блокировка этого канала сделает его доступным для редактирования только для сотрудников CentComm."
+                tooltip="Блокировка этого канала сделает его доступным для редактирования только для сотрудников ЦК."
                 tooltipPosition="top"
                 onClick={() => setAdminLocked(!adminLocked)}
               >
@@ -800,6 +860,7 @@ const manageChannelModalBodyOverride = (
             bottom="-0.75rem"
             onClick={() => {
               modalAnswer(modal.id, '', {
+                create_revision: modal.args.create_revision,
                 author: author,
                 name: name.substr(0, 49),
                 description: description.substr(0, 128),
@@ -842,7 +903,7 @@ const createStoryModalBodyOverride = (
       (c) => isAdmin || (!c.frozen && (c.author === scannedUser || !!c.public)),
     );
   // Temp data
-  const [author, setAuthor] = useState(scannedUser || 'Unknown');
+  const [author, setAuthor] = useState(scannedUser || 'Неавторизованный');
   const [channel, setChannel] = useState(
     availableChannels.length > 0 ? availableChannels[0].name : '',
   );
@@ -949,11 +1010,11 @@ const createStoryModalBodyOverride = (
         </Stack.Item>
         <Stack.Item>
           {isAdmin && (
-            <LabeledList.Item label="CentComm Lock" verticalAlign="top">
+            <LabeledList.Item label="Блокировка ЦК" verticalAlign="top">
               <Button
                 selected={adminLocked}
                 icon={adminLocked ? 'lock' : 'lock-open'}
-                tooltip="Публикация этой статьи сделает ее недоступной для цензуры никем, кроме сотрудников CentComm."
+                tooltip="Публикация этой статьи сделает ее недоступной для цензуры никем, кроме сотрудников ЦК."
                 tooltipPosition="top"
                 onClick={() => setAdminLocked(!adminLocked)}
               >
@@ -1012,7 +1073,7 @@ const wantedNoticeModalBodyOverride = (
     <Section m="-1rem" pb="1.5rem" title="Уведомлением о розыске">
       <Stack vertical mx="0.5rem">
         <Stack.Item>
-          <LabeledList.Item label="Authority">
+          <LabeledList.Item label="Инициатор розыска">
             <Input
               disabled={!isAdmin}
               width="100%"
@@ -1066,12 +1127,12 @@ const wantedNoticeModalBodyOverride = (
         </Stack.Item>
         <Stack.Item>
           {isAdmin && (
-            <LabeledList.Item label="CentComm Lock" verticalAlign="top">
+            <LabeledList.Item label="Блокировка ЦК" verticalAlign="top">
               <Button
                 selected={adminLocked}
                 icon={adminLocked ? 'lock-open' : 'lock'}
                 backgroundColor={!adminLocked && 'red'}
-                tooltip="Заблокировав это уведомление о розыске, никто, кроме сотрудников CentComm, не сможет его редактировать."
+                tooltip="Заблокировав это уведомление о розыске, никто, кроме сотрудников ЦК, не сможет его редактировать."
                 tooltipPosition="top"
                 onClick={() => setAdminLocked(!adminLocked)}
               >
