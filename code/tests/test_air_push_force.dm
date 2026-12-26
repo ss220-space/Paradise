@@ -216,7 +216,7 @@
 		entry[index] = index
 		moles += index
 	var/expected = 50 * 50 * MOLES_CELLSTANDARD / moles
-	var/expected_alpha = clamp(5 + 25 * sqrt(expected / MILLA_WIND_REPORT_Q), 30, 255)
+	var/expected_alpha = wind_alpha(SSair.air_push_force_scale * expected)
 	counter.get_air_calls = 0
 	SSair.test_interesting_tiles += entry
 	UNTIL((!isnull(counter.seen_strength) && !isnull(counter.wind_effect)) || world.time > deadline)
@@ -226,17 +226,17 @@
 	var/alpha = counter.wind_effect?.alpha
 	SSair.windy_tiles -= counter
 	SSair.new_windy_tiles?.Remove(counter)
-	QDEL_NULL(counter.wind_effect)
+	for(var/obj/effect/wind/wind in counter)
+		qdel(wind)
 	counter.ChangeTurf(original_type)
 
 	TEST_ASSERT_NOTNULL(seen, "SSair did not push on the windy test tile within 60 s")
 	TEST_ASSERT_NOTNULL(alpha, "SSair did not make a wind effect on the windy test tile within 60 s")
 	if(abs(seen - expected) >= 0.001)
 		TEST_FAIL("the push got wind strength [seen], expected [expected] from the record's 21 gas slots")
-	if(expected_alpha <= 30 || expected_alpha >= 255)
+	if(expected_alpha <= WIND_ALPHA_DRIFT || expected_alpha >= 255)
 		TEST_FAIL("the case's alpha [expected_alpha] sits on a bound, so it checks nothing")
-	// Alpha is stored as a whole number.
-	if(abs(alpha - expected_alpha) >= 1)
+	if(abs(alpha - expected_alpha) >= WIND_ALPHA_STEP)
 		TEST_FAIL("the wind effect's alpha is [alpha], expected [expected_alpha]")
 	if(get_air_calls != 0)
 		TEST_FAIL("the windy tile read its air [get_air_calls] times")

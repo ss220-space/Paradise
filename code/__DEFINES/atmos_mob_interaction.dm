@@ -61,6 +61,18 @@
 #define AIR_PUSH_CHAT_COOLDOWN (3 SECONDS)
 /// The moles a wind record's dynamic pressure divides by at the least, as MILLA's WIND_REPORT_MOLES_MIN.
 #define AIR_PUSH_MOLES_MIN 0.001
+/// A wind with less dynamic pressure than this is only drawn and pushes nothing, whatever AIR_PULL is.
+#define AIR_PUSH_MIN_STRENGTH 240
+
+/// How opaque the wind is drawn when it is just strong enough to show, and where a standing human staggers and slips; it is opaque where one is thrown.
+#define WIND_ALPHA_DRIFT 64
+#define WIND_ALPHA_STAGGER 140
+#define WIND_ALPHA_SLIP 191
+/// A drawn wind changes its opacity only when it is off by this much, so a steady wind sends clients nothing.
+#define WIND_ALPHA_STEP 8
+/// How long the drawn wind takes to vanish.
+#define WIND_FADE_TIME (0.3 SECONDS)
+
 /// Gravity never counts as less than this, so an atom in no gravity still has some grip.
 #define AIR_PUSH_MIN_GRAVITY 0.05
 /// Grip factors of a living mob, multiplied together.

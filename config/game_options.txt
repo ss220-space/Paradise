@@ -38,7 +38,7 @@ REVIVAL_BRAIN_LIFE 6000
 #AIR_SPREAD 1
 
 ## How hard moving air drags people and objects: multiplies the wind push force below, not its thresholds or the throw cap.
-## Range 0-2; at 0 the wind moves nobody. Above 1 it hits harder but reaches no farther: MILLA reports only wind that is strong enough at 1. The strength of the wind itself follows AIR_BREACH_SPEED and AIR_SPREAD.
+## Range 0-2; at 0 the wind moves nobody. Above 1 it hits harder but reaches no farther: weaker wind is drawn but pushes nothing, whatever this is. The strength of the wind itself follows AIR_BREACH_SPEED and AIR_SPREAD.
 ## Default: 1
 #AIR_PULL 1
 

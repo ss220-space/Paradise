@@ -35,6 +35,7 @@
 #include "test_air_stop_milla.dm"
 #include "test_air_upstream_fixes.dm"
 #include "test_air_vertical_links.dm"
+#include "test_air_wind_drawing.dm"
 #include "test_air_windy_count.dm"
 #include "test_announcements.dm"
 #include "test_area_turf_removal.dm"

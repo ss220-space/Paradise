@@ -295,7 +295,8 @@
 	UNTIL(SSair.milla_tick > restore_tick || world.time > deadline + 10 SECONDS)
 	SSair.windy_tiles -= counter
 	SSair.new_windy_tiles?.Remove(counter)
-	QDEL_NULL(counter.wind_effect)
+	for(var/obj/effect/wind/wind in counter)
+		qdel(wind)
 	counter.ChangeTurf(original_type)
 	// Stray wind lasts one cycle, so it is checked on every server tick until the next spawn, not only after it.
 	var/cleanup_tick = SSair.milla_tick
