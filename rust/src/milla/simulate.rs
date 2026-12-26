@@ -2436,28 +2436,27 @@ pub(crate) fn superconduct(
 ) {
     // Superconduction is scaled to the smaller directional superconductivity setting of the two
     // tiles.
-    let transfer_coefficient: f32;
-    if force {
-        transfer_coefficient = OPEN_HEAT_TRANSFER_COEFFICIENT;
+    let transfer_coefficient = if force {
+        OPEN_HEAT_TRANSFER_COEFFICIENT
     } else if is_east {
         if !my_tile.wall[AXIS_X] {
             // Atmos flows freely here, no need to superconduct.
             return;
         }
-        transfer_coefficient = my_tile
+        my_tile
             .superconductivity
             .east
-            .min(their_tile.superconductivity.west);
+            .min(their_tile.superconductivity.west)
     } else {
         if !my_tile.wall[AXIS_Y] {
             // Atmos flows freely here, no need to superconduct.
             return;
         }
-        transfer_coefficient = my_tile
+        my_tile
             .superconductivity
             .north
-            .min(their_tile.superconductivity.south);
-    }
+            .min(their_tile.superconductivity.south)
+    };
 
     let my_heat_capacity = my_tile.heat_capacity();
     let their_heat_capacity = their_tile.heat_capacity();
