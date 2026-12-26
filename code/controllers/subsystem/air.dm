@@ -1304,6 +1304,14 @@ SUBSYSTEM_DEF(air)
 	for(var/turf/simulated/simuleated_turf in SSair.hotspots)
 		QDEL_NULL(simuleated_turf.active_hotspot)
 
+/// MILLA couldn't read `tile`, so it read as breathable air. Called by name from MILLA at most once a minute, with the `count` of failed reads since the last call.
+/proc/milla_read_failed(turf/tile, error, count)
+	// SSair is off, and the admins already know.
+	if(SSair.ss_flags & SS_NO_FIRE)
+		return
+	// Not stack_trace(): a runtime raised inside a library call reaches world/Error() without its text.
+	log_runtime(EXCEPTION("MILLA couldn't read [tile] [COORD(tile)], it read as breathable air: [error]. Failed reads since the last report: [count]."))
+
 /// Create a subclass of this and implement `on_run` to manipulate tile air safely.
 /datum/milla_safe
 	var/run_args = list()

@@ -15,8 +15,9 @@ use meowtonin::{
 use std::env;
 use std::error::Error;
 use std::mem::MaybeUninit;
+use std::sync::{Mutex, PoisonError};
 use std::thread;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 /// BYOND API for ensuring the buffers are usable.
 #[byond_fn]
@@ -751,7 +752,66 @@ pub(crate) fn internal_set_tile(
     Ok(())
 }
 
-/// BYOND API for fetching the atmos details of a tile.
+/// Failed tile reads since the last report. Only touched from BYOND's thread.
+static FAILED_READS: Mutex<FailedReads> = Mutex::new(FailedReads {
+    last_report: None,
+    unreported: 0,
+});
+
+/// Keeps the reports of failed tile reads apart: a broken level can fail thousands of reads per second.
+struct FailedReads {
+    last_report: Option<Instant>,
+    unreported: u32,
+}
+
+impl FailedReads {
+    const REPORT_INTERVAL: Duration = Duration::from_mins(1);
+
+    /// Counts a failed read. Returns how many there were since the last report when the next one is due.
+    fn count(&mut self, now: Instant) -> Option<u32> {
+        self.unreported = self.unreported.saturating_add(1);
+        if self
+            .last_report
+            .is_some_and(|last| now.duration_since(last) < Self::REPORT_INTERVAL)
+        {
+            return None;
+        }
+        self.last_report = Some(now);
+        Some(std::mem::take(&mut self.unreported))
+    }
+}
+
+/// Tells DM about a failed tile read, when a report is due.
+fn report_failed_read(turf: ByondValue, error: String) {
+    // A thread that panicked with this lock can't have left the counter half changed.
+    let due = FAILED_READS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .count(Instant::now());
+    let Some(count) = due else {
+        return;
+    };
+    // The read still has its stand-in air when the report fails.
+    let _: ByondResult<()> = call_global(
+        "milla_read_failed",
+        &[
+            turf,
+            ByondValue::new_string(error),
+            ByondValue::new_num(count as f32),
+        ],
+    );
+}
+
+/// What a tile reads as when MILLA can't read it: breathable air at 20 C.
+fn stand_in_tile() -> Tile {
+    let mut air = Tile::new();
+    air.gases.set_o2(20.0);
+    air.gases.set_n2(80.0);
+    air.thermal_energy = air.heat_capacity() * T20C;
+    air
+}
+
+/// BYOND API for fetching the atmos details of a tile. A failed read is reported and gives `stand_in_tile()`.
 #[byond_fn]
 fn milla_get_tile(turf: ByondValue, mut list: ByondValue) -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
@@ -762,17 +822,17 @@ fn milla_get_tile(turf: ByondValue, mut list: ByondValue) -> ByondResult<ByondVa
         )))?
         .into();
 
-    let tile =
+    let read =
         std::panic::catch_unwind(|| internal_get_tile(x as i32 - 1, y as i32 - 1, z as i32 - 1))
-            .ok()
-            .and_then(|r| r.ok())
-            .unwrap_or_else(|| {
-                let mut air = Tile::new();
-                air.gases.set_o2(20.0);
-                air.gases.set_n2(80.0);
-                air.thermal_energy = air.heat_capacity() * T20C;
-                air
+            .unwrap_or_else(|_| {
+                Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+                    "the read panicked, see the rustlibs_panic file",
+                )))
             });
+    let tile = read.unwrap_or_else(|error| {
+        report_failed_read(turf, error.to_string());
+        stand_in_tile()
+    });
 
     let vec: Vec<ByondValue> = (&tile).try_into()?;
     list.write_list(vec)?;
@@ -794,7 +854,22 @@ pub(crate) fn internal_get_tile(x: i32, y: i32, z: i32) -> ByondResult<Tile> {
         )));
     }
     let active = maybe_active.unwrap();
-    let z_level = active.0[z as usize].read().unwrap();
+    let z_level = usize::try_from(z)
+        .ok()
+        .and_then(|level| active.0.get(level))
+        .ok_or_else(|| {
+            ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(format!(
+                "MILLA has no level {}",
+                z + 1
+            )))
+        })?
+        .read()
+        .map_err(|_| {
+            ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(format!(
+                "MILLA level {} has been poisoned.",
+                z + 1
+            )))
+        })?;
     Ok(z_level
         .get_tile(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
             dyn Error + Send + Sync,
@@ -1491,6 +1566,36 @@ fn milla_reset() -> ByondResult<ByondValue> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_read_outside_the_model_is_an_error() {
+        // Not z 0: set_get_loop panics there for lack of BYOND and may poison that level's lock.
+        let level = 5;
+        BUFFERS.get_or_init(Buffers::new).init_to(level);
+        for (x, y, z) in [
+            (0, 0, -1),
+            (0, 0, i16::MAX as i32),
+            (-1, 0, level),
+            (0, MAP_SIZE as i32, level),
+        ] {
+            assert!(internal_get_tile(x, y, z).is_err(), "({x}, {y}, {z})");
+        }
+        assert!(internal_get_tile(0, 0, level).is_ok());
+    }
+
+    #[test]
+    fn failed_reads_are_reported_once_a_minute() {
+        let mut reads = FailedReads {
+            last_report: None,
+            unreported: 0,
+        };
+        let start = Instant::now();
+        assert_eq!(reads.count(start), Some(1));
+        assert_eq!(reads.count(start), None);
+        assert_eq!(reads.count(start + Duration::from_secs(59)), None);
+        assert_eq!(reads.count(start + Duration::from_secs(60)), Some(3));
+        assert_eq!(reads.count(start + Duration::from_secs(61)), None);
+    }
 
     // The data set by internal_set_tile() should be retrieved by internal_get_tile().
     #[test]
