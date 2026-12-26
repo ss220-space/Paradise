@@ -468,8 +468,8 @@
 		var/obj/item/photo/photo = new(loc)
 		//photo.img = record_general.fields["photo"]
 		var/icon/new_photo = icon('icons/effects/64x32.dmi', "records")
-		new_photo.Blend(icon(record_general.fields["photo"], dir = SOUTH), ICON_OVERLAY, 0)
-		new_photo.Blend(icon(record_general.fields["photo"], dir = WEST), ICON_OVERLAY, 32)
+		new_photo.Blend(icon(record_general.fields["photo"], dir = SOUTH, frame = 1), ICON_OVERLAY, 0)
+		new_photo.Blend(icon(record_general.fields["photo"], dir = WEST, frame = 1), ICON_OVERLAY, 32)
 		new_photo.Scale(new_photo.Width() * 3, new_photo.Height() * 3)
 		photo.img = new_photo
 		photo.name = "photo - 'Security Record: [record_general.fields["name"]]'"

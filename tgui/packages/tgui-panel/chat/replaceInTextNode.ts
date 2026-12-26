@@ -163,7 +163,7 @@ export function highlightNode(
   /** Regular expression to highlight */
   regex: RegExp,
   /** List of words to highlight */
-  words: string[],
+  words: string[] | null,
   createNode: NodeCreator = createHighlightNode,
 ): number {
   if (!createNode) {
