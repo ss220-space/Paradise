@@ -2,7 +2,7 @@
 	/// How much food it costs the morph to use this
 	var/hunger_cost = 0
 
-/datum/spell_handler/morph/can_cast(mob/living/simple_animal/hostile/morph/user, charge_check, show_message, datum/action/cooldown/spell/spell)
+/datum/spell_handler/morph/can_cast(mob/living/simple_animal/hostile/morph/user, show_message, datum/action/cooldown/spell/spell)
 	if(!istype(user))
 		if(show_message)
 			to_chat(user, span_warning("Вы не должны иметь возможности использовать эту способность! Составьте баг-репорт в Discord."))
