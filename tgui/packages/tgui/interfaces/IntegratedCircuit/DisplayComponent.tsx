@@ -2,7 +2,7 @@ import { Component, createRef, type RefObject } from 'react';
 import { Box, Button, Stack } from 'tgui-core/components';
 import { classes } from 'tgui-core/react';
 
-import { noop } from './constants';
+import { noop, normalizeCategory, normalizeIcon } from './constants';
 import { Port } from './Port';
 import type { DisplayComponentProps } from './types';
 
@@ -42,7 +42,7 @@ export class DisplayComponent extends Component<DisplayComponentProps> {
 
   render() {
     const { component, fixedSize, ...rest } = this.props;
-    const categoryClass = `ObjectComponent__Category__${component.category || 'Unassigned'}`;
+    const categoryClass = `ObjectComponent__Category_${normalizeCategory(component.category)}`;
     return (
       <Box {...rest}>
         <div ref={this.ref}>
@@ -57,7 +57,8 @@ export class DisplayComponent extends Component<DisplayComponentProps> {
                 Object.keys(component.ui_alerts).map((icon) => (
                   <Stack.Item key={icon}>
                     <Button
-                      icon={icon}
+                      color="transparent"
+                      icon={normalizeIcon(icon)}
                       className={categoryClass}
                       compact
                       tooltip={component.ui_alerts[icon]}
@@ -66,6 +67,7 @@ export class DisplayComponent extends Component<DisplayComponentProps> {
                 ))}
               <Stack.Item>
                 <Button
+                  color="transparent"
                   icon="info"
                   compact
                   className={categoryClass}

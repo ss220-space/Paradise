@@ -38,10 +38,9 @@ export class Port extends Component<PortProps> {
       isOutput,
       onPortMouseUp = noop,
     } = this.props;
-    portIndex &&
-      componentId &&
-      isOutput &&
-      onPortMouseUp(portIndex, componentId, port, isOutput, e);
+    if (portIndex && componentId) {
+      onPortMouseUp(portIndex, componentId, port, !!isOutput, e);
+    }
   }
 
   handlePortRightClick(e) {
@@ -52,10 +51,10 @@ export class Port extends Component<PortProps> {
       isOutput,
       onPortRightClick = noop,
     } = this.props;
-    portIndex &&
-      componentId &&
-      isOutput &&
-      onPortRightClick(portIndex, componentId, port, isOutput, e);
+    e.preventDefault();
+    if (portIndex && componentId) {
+      onPortRightClick(portIndex, componentId, port, !!isOutput, e);
+    }
   }
 
   componentDidUpdate() {
@@ -97,7 +96,12 @@ export class Port extends Component<PortProps> {
     }
 
     return (
-      <Stack {...rest} justify={isOutput ? 'flex-end' : 'flex-start'}>
+      <Stack
+        {...rest}
+        fill
+        align="center"
+        justify={isOutput ? 'flex-end' : 'flex-start'}
+      >
         {!!isOutput && this.renderDisplayName()}
         <Stack.Item>
           <Box
