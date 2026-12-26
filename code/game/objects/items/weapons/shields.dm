@@ -16,7 +16,7 @@
 		return HIT_RESULT_FAILED // blocking only in front of us
 	return ..()
 
-/obj/item/shield/proc/on_block(obj/attack_obj)
+/obj/item/shield/proc/on_block(atom/movable/attack_obj)
 	var/damage_type = BRUTE
 	var/attack_obj_armor_penetration = 0
 	if(isprojectile(attack_obj))
@@ -24,12 +24,17 @@
 		attack_obj_armor_penetration = max(attack_obj_armor_penetration, projectile.armour_penetration)
 		if(projectile.shield_buster)
 			take_damage(180, damage_type, sound_effect = FALSE) //2 shots for tele, 3 for riot
-		damage_type = attack_obj.damtype
+		damage_type = projectile.damtype
 
 	else if(isitem(attack_obj))
 		var/obj/item/hitby_obj = attack_obj
 		attack_obj_armor_penetration = max(attack_obj_armor_penetration, hitby_obj.armour_penetration)
-		damage_type = attack_obj.damtype
+		damage_type = hitby_obj.damtype
+
+	else if(isalien(attack_obj))
+		var/mob/living/carbon/alien/alien_attacker = attack_obj
+		attack_obj_armor_penetration = max(attack_obj_armor_penetration, alien_attacker.shield_damage)
+		damage_type = BRUTE
 	take_damage(attack_obj_armor_penetration, damage_type, sound_effect = FALSE)
 
 /obj/item/shield/obj_destruction(damage_flag)

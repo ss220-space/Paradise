@@ -32,6 +32,10 @@
 			return
 		if(FOOTSTEP_MOB_CLAW)
 			footstep_sounds = GLOB.clawfootstep
+		if(FOOTSTEP_MOB_ALIEN_MEDIUM)
+			footstep_sounds = GLOB.alien_medium_footstep
+		if(FOOTSTEP_MOB_ALIEN_LARGE)
+			footstep_sounds = GLOB.alien_large_footstep
 		if(FOOTSTEP_MOB_BAREFOOT)
 			footstep_sounds = GLOB.barefootstep
 		if(FOOTSTEP_MOB_HEAVY)
@@ -90,7 +94,7 @@
 	if(steps != 0 && source.no_gravity()) // don't need to step as often when you hop around
 		return
 
-	. = list(FOOTSTEP_MOB_SHOE = turf.footstep, FOOTSTEP_MOB_BAREFOOT = turf.barefootstep, FOOTSTEP_MOB_HEAVY = turf.heavyfootstep, FOOTSTEP_MOB_CLAW = turf.clawfootstep)
+	. = list(FOOTSTEP_MOB_SHOE = turf.footstep, FOOTSTEP_MOB_BAREFOOT = turf.barefootstep, FOOTSTEP_MOB_HEAVY = turf.heavyfootstep, FOOTSTEP_MOB_CLAW = turf.clawfootstep, FOOTSTEP_MOB_ALIEN_MEDIUM = turf.clawfootstep, FOOTSTEP_MOB_ALIEN_LARGE = turf.clawfootstep)
 
 /datum/element/footstep/proc/play_simplestep(mob/living/source, atom/oldloc, direction, forced, list/old_locs, momentum_change)
 	SIGNAL_HANDLER

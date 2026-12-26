@@ -115,7 +115,12 @@
 		client.tgui_panel?.send_player_info()
 
 	if(client.click_intercept)
-		client.click_intercept.quit() // Let's not keep any old click_intercepts
+		if(istype(client.click_intercept, /datum/click_intercept))
+			var/datum/click_intercept/intercept = client.click_intercept
+			intercept.quit() // Let's not keep any old click_intercepts
+		else
+			// Click-to-activate actions and admin tools store themselves directly in click_intercept and have no quit().
+			client.click_intercept = null
 
 	clear_important_client_contents(client)
 	enable_client_mobs_in_contents(client)

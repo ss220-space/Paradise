@@ -243,13 +243,18 @@
 		cd_action.disable()
 
 /datum/action/cooldown/Trigger(mob/clicker, trigger_flags, atom/target)
+	var/mob/user = clicker || owner
+
+	// If we're cancelling our own active click_to_activate state,
+	// bypass the cooldown availability check - user should always be able to cancel
+	if(click_to_activate && user?.client?.click_intercept == src)
+		trigger_flags |= TRIGGER_FORCE_AVAILABLE
+
 	. = ..()
 	if(!.)
 		return FALSE
 	if(!owner)
 		return FALSE
-
-	var/mob/user = clicker || owner
 
 	// If our cooldown action is a click_to_activate action:
 	// The actual action is activated on whatever the user clicks on -
@@ -257,27 +262,33 @@
 	// In trigger, we handle setting the click intercept
 	if(click_to_activate)
 		if(target)
-			// For automatic / mob handling
+			if(!(trigger_flags & TRIGGER_FORCE_AVAILABLE) && !IsAvailable(feedback = TRUE))
+				return FALSE
 			return InterceptClickOn(user, null, target)
 
-		var/datum/action/cooldown/already_set = user.client.click_intercept
+		var/datum/action/cooldown/already_set = user?.client?.click_intercept
 		if(already_set == src)
-			// if we clicked ourself and we're already set, unset and return
 			return unset_click_ability(user, refund_cooldown = TRUE)
 
 		else if(istype(already_set))
-			// if we have an active set already, unset it before we set our's
 			already_set.unset_click_ability(user, refund_cooldown = TRUE)
+
+		if(!(trigger_flags & TRIGGER_FORCE_AVAILABLE) && !IsAvailable(feedback = TRUE))
+			return FALSE
 
 		return set_click_ability(user)
 
-	// If our cooldown action is not a click_to_activate action:
-	// We can just continue on and use the action
-	// the target is the user of the action (often, the owner)
+	if(!(trigger_flags & TRIGGER_FORCE_AVAILABLE) && !IsAvailable(feedback = TRUE))
+		return FALSE
+
 	return PreActivate(user)
 
 /// Intercepts client owner clicks to activate the ability
 /datum/action/cooldown/proc/InterceptClickOn(mob/living/clicker, params, atom/target)
+	if(clicker != owner)
+		if(clicker?.client?.click_intercept == src)
+			clicker.client.click_intercept = null
+		return FALSE
 	if(!IsAvailable(feedback = TRUE))
 		return FALSE
 	if(!target)
@@ -333,10 +344,12 @@
  */
 /datum/action/cooldown/proc/set_click_ability(mob/on_who)
 	SHOULD_CALL_PARENT(TRUE)
+	if(!on_who?.client)
+		return FALSE
 
 	on_who.client.click_intercept = src
 	if(ranged_mousepointer)
-		on_who.client?.mouse_override_icon = ranged_mousepointer
+		on_who.client.mouse_override_icon = ranged_mousepointer
 		on_who.update_mouse_pointer()
 	build_all_button_icons(UPDATE_BUTTON_STATUS)
 	return TRUE
@@ -350,9 +363,10 @@
 /datum/action/cooldown/proc/unset_click_ability(mob/on_who, refund_cooldown = TRUE)
 	SHOULD_CALL_PARENT(TRUE)
 
-	on_who.client.click_intercept = null
-	if(ranged_mousepointer)
-		on_who.client?.mouse_override_icon = initial(on_who.client?.mouse_override_icon)
+	if(on_who?.client?.click_intercept == src)
+		on_who.client.click_intercept = null
+	if(ranged_mousepointer && on_who?.client)
+		on_who.client.mouse_override_icon = initial(on_who.client.mouse_override_icon)
 		on_who.update_mouse_pointer()
 	build_all_button_icons(UPDATE_BUTTON_STATUS)
 	return TRUE

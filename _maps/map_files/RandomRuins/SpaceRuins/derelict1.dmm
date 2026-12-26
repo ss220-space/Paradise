@@ -11,7 +11,7 @@
 /area/ruin/unpowered)
 "d" = (
 /obj/structure/alien/weeds,
-/obj/structure/alien/resin/membrane,
+/obj/structure/alien/resin/wall,
 /turf/simulated/floor/plating/airless,
 /area/ruin/unpowered)
 "e" = (
@@ -48,7 +48,7 @@
 /turf/simulated/floor/plating/airless,
 /area/ruin/unpowered)
 "l" = (
-/obj/structure/alien/resin/membrane,
+/obj/structure/alien/resin/wall,
 /turf/simulated/floor/plating/airless,
 /area/ruin/unpowered)
 "m" = (

@@ -10438,7 +10438,7 @@
 /turf/simulated/floor/plating/asteroid/airless,
 /area/awaymission/UO45/caves)
 "yz" = (
-/obj/structure/alien/resin/membrane,
+/obj/structure/alien/resin/wall,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/awaymission/UO45/caves)
 "yA" = (

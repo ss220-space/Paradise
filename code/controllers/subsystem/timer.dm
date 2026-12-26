@@ -421,7 +421,7 @@ SUBSYSTEM_DEF(timer)
 	if((timeToRun < world.time || timeToRun < timer_subsystem.head_offset) && !(flags & TIMER_CLIENT_TIME))
 		CRASH("Invalid timer state: Timer created that would require a backtrack to run (addtimer would never let this happen): [SStimer.get_timer_debug_string(src)]")
 
-	if(callBack.object != GLOBAL_PROC && !QDESTROYING(callBack.object))
+	if(isdatum(callBack.object) && callBack.object != GLOBAL_PROC && !QDESTROYING(callBack.object))
 		LAZYADD(callBack.object._active_timers, src)
 
 	bucketJoin()
@@ -432,7 +432,7 @@ SUBSYSTEM_DEF(timer)
 		timer_subsystem.hashes -= hash
 
 	if(callBack)
-		if(callBack.object && callBack.object != GLOBAL_PROC && callBack.object._active_timers)
+		if(isdatum(callBack.object) && callBack.object != GLOBAL_PROC && callBack.object._active_timers)
 			callBack.object._active_timers -= src
 			UNSETEMPTY(callBack.object._active_timers)
 		callBack.object = null
@@ -603,7 +603,7 @@ SUBSYSTEM_DEF(timer)
 	else
 		if(isnull(callBack.object))
 			CRASH("this timer is attached to no object, the attempted proc to call was [callBack.delegate]")
-		. = "[callBack.object.type]"
+		. = isdatum(callBack.object) ? "[callBack.object.type]" : "[callBack.object]"
 
 GLOBAL_LIST_EMPTY(timers_by_type)
 // Allows us to track what types generate the most timers. Just invokes the global addtimer
@@ -686,7 +686,7 @@ ADMIN_VERB(debug_timers, R_DEBUG|R_VIEWRUNTIMES, "Debug Timers", "Shows currentl
 	if(wait < 0)
 		stack_trace("addtimer called with a negative wait. Converting to [world.tick_lag]")
 
-	if(callback.object != GLOBAL_PROC && QDELETED(callback.object) && !QDESTROYING(callback.object))
+	if(isdatum(callback.object) && callback.object != GLOBAL_PROC && QDELETED(callback.object) && !QDESTROYING(callback.object))
 		stack_trace("addtimer called with a callback: \"[callback]\" assigned to a qdeleted object: \"[callback.object]\". In the future such timers will not \
 			be supported and may refuse to run or run with a 0 wait")
 

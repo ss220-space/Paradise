@@ -69,7 +69,6 @@
 /turf/simulated/floor/plating,
 /area/centcom)
 "u" = (
-/obj/structure/alien/resin/membrane,
 /turf/simulated/floor/snow,
 /area/centcom)
 "v" = (
