@@ -36,6 +36,11 @@ jobs:
     needs: start_gate
     uses: ./.github/workflows/run_linters.yml
 
+  run_rust_checks:
+    name: Run Rust Checks
+    needs: start_gate
+    uses: ./.github/workflows/run_rust_checks.yml
+
   compile_all_maps:
     name: Compile Maps
     needs: start_gate
@@ -67,7 +72,7 @@ jobs:
   completion_gate:
     if: always() && !cancelled()
     name: Completion Gate
-    needs: [run_linters, compile_all_maps, station_mapload_tests, unit_tests]
+    needs: [run_linters, run_rust_checks, compile_all_maps, station_mapload_tests, unit_tests]
     runs-on: ubuntu-24.04
     steps:
       - name: Decide whether the needed jobs succeeded or failed

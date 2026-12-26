@@ -1192,7 +1192,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
         let mut reaction_rate =
             (antinoblium / ANTINOBLIUM_CONVERSION_DIVISOR).min(total_not_antinoblium);
 
-        if total_not_antinoblium < 0.0 && total_not_antinoblium > 0.0 {
+        if total_not_antinoblium < MINIMUM_MOLE_COUNT && total_not_antinoblium > 0.0 {
             reaction_rate = total_not_antinoblium;
             for i in 0..GAS_COUNT {
                 if i != GAS_ANTINOBLIUM {
@@ -1792,5 +1792,33 @@ pub(crate) fn adjust_hotspot(tile: &mut Tile, thermal_energy_delta: f32) {
 mod tests {
     use super::*;
 
-    // TODO
+    #[test]
+    fn antinoblium_converts_the_last_traces_at_once() {
+        // The usual rate would convert only 0.3 / ANTINOBLIUM_CONVERSION_DIVISOR of the 0.005 moles left.
+        let mut tile = Tile::new();
+        tile.gases.set_antinoblium(0.3);
+        tile.gases.set_o2(0.005);
+        tile.thermal_energy = tile.heat_capacity() * T20C;
+        let energy_before = tile.thermal_energy;
+
+        react(&mut tile, false);
+
+        assert_eq!(tile.gases.o2(), 0.0);
+        assert!((tile.gases.antinoblium() - 0.305).abs() < 1e-6);
+        assert!((tile.thermal_energy - energy_before).abs() < energy_before * 1e-5);
+    }
+
+    #[test]
+    fn antinoblium_converts_larger_amounts_at_the_usual_rate() {
+        let mut tile = Tile::new();
+        tile.gases.set_antinoblium(0.3);
+        tile.gases.set_o2(0.02);
+        tile.thermal_energy = tile.heat_capacity() * T20C;
+
+        react(&mut tile, false);
+
+        let converted = 0.3 / ANTINOBLIUM_CONVERSION_DIVISOR;
+        assert!((tile.gases.o2() - (0.02 - converted)).abs() < 1e-6);
+        assert!((tile.gases.antinoblium() - (0.3 + converted)).abs() < 1e-6);
+    }
 }

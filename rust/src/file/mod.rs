@@ -79,9 +79,7 @@ fn write(data: &str, path: &str) -> ByondResult<usize> {
     }
 
     let mut file = BufWriter::new(File::create(path).map_err(ByondError::boxed)?);
-    let written = file.write(data.as_bytes()).map_err(ByondError::boxed)?;
-
-    file.flush().map_err(ByondError::boxed)?;
+    let written = write_and_flush(&mut file, data)?;
 
     let inner_file = match file.into_inner() {
         Ok(f) => f,
@@ -109,9 +107,7 @@ fn append(data: &str, path: &str) -> ByondResult<usize> {
             .open(path)
             .map_err(ByondError::boxed)?,
     );
-    let written = file.write(data.as_bytes()).map_err(ByondError::boxed)?;
-
-    file.flush().map_err(ByondError::boxed)?;
+    let written = write_and_flush(&mut file, data)?;
 
     let inner_file = match file.into_inner() {
         Ok(f) => f,
@@ -126,6 +122,16 @@ fn append(data: &str, path: &str) -> ByondResult<usize> {
     Ok(written)
 }
 
+/// Writes all of `data` to `writer` and flushes it. Returns the number of bytes
+/// written, or an error if any part of `data` could not be written.
+fn write_and_flush(writer: &mut impl Write, data: &str) -> ByondResult<usize> {
+    writer
+        .write_all(data.as_bytes())
+        .map_err(ByondError::boxed)?;
+    writer.flush().map_err(ByondError::boxed)?;
+    Ok(data.len())
+}
+
 fn get_line_count(path: &str) -> ByondResult<u32> {
     let file = BufReader::new(File::open(path).map_err(ByondError::boxed)?);
     Ok(file.lines().count() as u32)
@@ -135,4 +141,56 @@ fn seek_line(path: &str, line: usize) -> Option<String> {
     let file = File::open(path).ok()?;
     let reader = BufReader::new(file);
     reader.lines().nth(line).and_then(Result::ok)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io;
+
+    /// A disk with room for `room` more bytes.
+    struct NearlyFullDisk {
+        room: usize,
+    }
+
+    impl Write for NearlyFullDisk {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            if self.room == 0 {
+                return Err(io::ErrorKind::StorageFull.into());
+            }
+            let taken = buf.len().min(self.room);
+            self.room -= taken;
+            Ok(taken)
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn partial_write_is_an_error() {
+        assert!(write_and_flush(&mut NearlyFullDisk { room: 3 }, "12345").is_err());
+        let mut buffered = BufWriter::new(NearlyFullDisk { room: 3 });
+        assert!(write_and_flush(&mut buffered, "12345").is_err());
+        assert_eq!(
+            write_and_flush(&mut NearlyFullDisk { room: 5 }, "12345").unwrap(),
+            5
+        );
+    }
+
+    #[test]
+    fn write_and_append_return_their_own_byte_count() {
+        let path = std::env::temp_dir().join(format!("rustlibs-file-{}.txt", std::process::id()));
+        let path_str = path.to_str().unwrap();
+
+        let written = write("приw", path_str);
+        let appended = append("ет", path_str);
+        let content = std::fs::read_to_string(&path);
+        std::fs::remove_file(&path).unwrap();
+
+        assert_eq!(written.unwrap(), 7);
+        assert_eq!(appended.unwrap(), 4);
+        assert_eq!(content.unwrap(), "приwет");
+    }
 }
