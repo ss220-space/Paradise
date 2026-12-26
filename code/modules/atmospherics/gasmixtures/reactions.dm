@@ -72,10 +72,16 @@
 	var/exclude = FALSE //do it this way to allow for addition/removal of reactions midmatch in the future
 	///The priority group this reaction is a part of. You can think of these as processing in batches, put your reaction into the one that's most fitting
 	var/priority_group
+	/// The reaction's minimum temperature, `requirements["MIN_TEMP"]`. Null or 0 means no minimum.
+	var/min_temp
+	/// The reaction's maximum temperature, `requirements["MAX_TEMP"]`. Null or 0 means no maximum.
+	var/max_temp
 
 /datum/gas_reaction/standard/New()
 	. = ..()
 	init_reqs()
+	min_temp = requirements?["MIN_TEMP"]
+	max_temp = requirements?["MAX_TEMP"]
 	init_factors()
 
 /datum/gas_reaction/standard/proc/init_reqs() // Override this

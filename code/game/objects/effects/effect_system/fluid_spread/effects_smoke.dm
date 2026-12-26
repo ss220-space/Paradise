@@ -350,8 +350,8 @@
 	if(env.fuel_burnt() == 0)
 		return
 
-	if(!smoke.distcheck || get_dist(turf, smoke) < smoke.blast) // Otherwise we'll get silliness like people using Nanofrost to kill people through walls with cold air
-		env.set_temperature(env.temperature())
+	if(!smoke.distcheck || get_dist(turf, smoke.location) <= smoke.blast) // Otherwise we'll get silliness like people using Nanofrost to kill people through walls with cold air
+		env.set_temperature(smoke.temperature)
 
 	if(env.moles[/datum/gas/plasma])
 		var/mole_count = env.moles[/datum/gas/plasma]

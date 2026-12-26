@@ -255,11 +255,14 @@
 	if(!istype(location))
 		return
 
-	if(!location.blocks_air)
+	if(location.blocks_air || !(locate(/obj/effect/hotspot) in location))
 		return
 
 	var/datum/milla_safe/firefighting_foam_chill/milla = new()
 	milla.invoke_async(src, location)
+
+/obj/effect/particle_effect/fluid/foam/firefighting/temperature_expose(exposed_temperature, exposed_volume)
+	return // Doesn't dissolve in heat.
 
 /datum/milla_safe/firefighting_foam_chill
 

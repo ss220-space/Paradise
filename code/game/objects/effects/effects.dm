@@ -41,7 +41,7 @@
 /obj/effect/blob_act(obj/structure/blob/blob)
 	return
 
-/obj/effect/experience_pressure_difference(flow_x, flow_y)
+/obj/effect/experience_pressure_difference(force, direction, gravity)
 	return // Immune to gas flow.
 
 /obj/effect/ex_act(severity, target)

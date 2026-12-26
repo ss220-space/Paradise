@@ -8,6 +8,12 @@
 
 	/// The active hotspot on this turf. The fact this is done through a literal object is painful
 	var/obj/effect/hotspot/active_hotspot
+	/// The SSair.effect_clock of the last HOT effects this tile took; null before the first.
+	var/air_effect_time
+	/// The SSair.effect_clock of this tile's last hotspot update; null before the first.
+	var/hotspot_effect_time
+	/// The SSair.effect_clock of the last condensation this tile took; null before the first.
+	var/condensation_effect_time
 
 	/// Current gas overlays.
 	var/list/atmos_overlay_types = null
@@ -16,10 +22,14 @@
 	var/fuel_burnt = 0
 	/// When do we last remember having wind?
 	var/wind_tick = null
-	/// Wind's X component
+	/// Wind's X component: MILLA's reported flow, in tiles of standard air per second under the flux air model
 	var/wind_x = null
 	/// Wind's Y component
 	var/wind_y = null
+	/// The wind's dynamic pressure q = |flow|^2 * MOLES_CELLSTANDARD / moles, from the same MILLA record as wind_x and wind_y
+	var/wind_strength = 0
+	/// world.time from which wind_hole_sound() may play again
+	var/next_wind_hole_sound = 0
 	/// Wind effect
 	var/obj/effect/wind/wind_effect = null
 
@@ -71,7 +81,10 @@
 
 /datum/milla_safe/turf_cool/on_run(turf/location, delta, divisor, min_temperature = TCMB)
 	var/datum/gas_mixture/air = get_turf_air(location)
-	air.set_temperature(max(min(air.temperature() - delta * divisor, air.temperature() / divisor), min_temperature))
+	var/current_temperature = air.temperature()
+	// The floor only stops the cooling; a tile already colder than the floor keeps its temperature.
+	var/floor = min(min_temperature, current_temperature)
+	air.set_temperature(max(min(current_temperature - delta * divisor, current_temperature / divisor), floor))
 	air.react()
 
 /turf/simulated/proc/MakeSlippery(wet_setting = TURF_WET_WATER, min_wet_time = 0, wet_time_to_add = 0, max_wet_time = MAXIMUM_WET_TIME, permanent = FALSE, should_display_overlay = TRUE)

@@ -376,6 +376,12 @@
 
 	var/old_blueprint_data = blueprint_data
 
+	// A burning or condensing tile rebuilt mid-window keeps its place in SSair's per-tile effect pace, so it takes no second pass in that window.
+	var/turf/simulated/old_simulated = src
+	var/old_air_effect_time = istype(old_simulated) ? old_simulated.air_effect_time : null
+	var/old_hotspot_effect_time = istype(old_simulated) ? old_simulated.hotspot_effect_time : null
+	var/old_condensation_effect_time = istype(old_simulated) ? old_simulated.condensation_effect_time : null
+
 	BeforeChange()
 
 	var/old_baseturf = baseturf
@@ -413,6 +419,12 @@
 		new_turf.AfterChange(after_flags, oldType = old_type)
 
 	new_turf.blueprint_data = old_blueprint_data
+
+	var/turf/simulated/new_simulated = new_turf
+	if(istype(new_simulated))
+		new_simulated.air_effect_time = old_air_effect_time
+		new_simulated.hotspot_effect_time = old_hotspot_effect_time
+		new_simulated.condensation_effect_time = old_condensation_effect_time
 
 	lighting_corner_NE = old_lighting_corner_NE
 	lighting_corner_SE = old_lighting_corner_SE
@@ -729,6 +741,9 @@
 
 /turf/proc/multiz_turf_new(turf/T, dir)
 	SEND_SIGNAL(src, COMSIG_TURF_MULTIZ_NEW, T, dir)
+	// The new turf above or below may open or close our vertical air link. This also covers the turf it replaced:
+	// a turf is only destroyed by ChangeTurf, whose new turf calls this right after.
+	recalculate_atmos_connectivity()
 
 ///Called each time the target falls down a z level possibly making their trajectory come to a halt. see __DEFINES/movement.dm.
 /turf/proc/zImpact(atom/movable/falling, levels = 1, turf/prev_turf, flags = NONE)
@@ -969,7 +984,30 @@
 
 /datum/milla_safe/initialize_turf/on_run(turf/T)
 	if(!isnull(T))
-		set_tile_atmos(T, atmos_mode = T.atmos_mode, environment_id = SSmapping.environments[T.atmos_environment], innate_heat_capacity = T.heat_capacity, temperature = T.temperature)
+		set_tile_atmos(T, atmos_mode = T.milla_atmos_mode(), environment_id = SSmapping.environments[T.atmos_environment], innate_heat_capacity = T.heat_capacity, temperature = T.temperature)
+		// This writes straight to MILLA, so anything fetched from it before now may be out of date.
+		SSair.watched_tiles = null
+
+/// The mode MILLA should run this turf in: its own `atmos_mode`, but a sealed turf in an area that keeps its heat doesn't decay.
+/turf/proc/milla_atmos_mode()
+	if(atmos_mode != ATMOS_MODE_SEALED)
+		return atmos_mode
+	var/area/our_area = loc
+	return our_area.keeps_heat ? ATMOS_MODE_NO_DECAY : ATMOS_MODE_SEALED
+
+/turf/simulated/on_change_area(area/old_area, area/new_area)
+	. = ..()
+	if(old_area.keeps_heat == new_area.keeps_heat || !SSair.turfs_loaded)
+		return
+	var/datum/milla_safe/update_atmos_modes/milla = new()
+	milla.invoke_async(list(src))
+
+/// Tells MILLA the mode of each turf in `turfs` and leaves the rest of its tile alone
+/datum/milla_safe/update_atmos_modes
+
+/datum/milla_safe/update_atmos_modes/on_run(list/turfs)
+	for(var/turf/tile as anything in turfs)
+		set_tile_atmos(tile, atmos_mode = tile.milla_atmos_mode())
 
 /turf/simulated/proc/update_hotspot(update_interval)
 	// This is a horrible (but fast) way to do this. Don't copy it.
@@ -1013,50 +1051,41 @@
 
 	if(fuel_burnt < 0.001)
 		// If it's old, delete it.
-		if(current_hotspot.death_timer < milla_tick)
+		if(current_hotspot.death_timer < SSair.machinery_tick)
 			QDEL_NULL(active_hotspot)
 			return FALSE
 		else
 			return TRUE
 
-	current_hotspot.perform_exposure()
+	// In SSair's hotspot stage these run later, while the MILLA tick runs (SSair.process_deferred_effects()).
+	if(SSair.deferring_effects)
+		SSair.deferred_exposures += current_hotspot
+	else
+		current_hotspot.perform_exposure()
 
-	current_hotspot.death_timer = SSair.milla_tick + 4
+	// Counted in machinery windows, so a burnt-out hotspot lingers the same game time however fast the air cycle runs.
+	current_hotspot.death_timer = SSair.machinery_tick + 4
 
 	if(current_hotspot.update_tick == 0)
-		current_hotspot.update_visuals(current_hotspot.fuel_burnt)
+		if(SSair.deferring_effects)
+			SSair.deferred_visuals += current_hotspot
+		else
+			current_hotspot.update_visuals(current_hotspot.fuel_burnt)
 		current_hotspot.update_interval = update_interval
 	current_hotspot.update_tick = (current_hotspot.update_tick + 1) % update_interval
 	return TRUE
 
 /turf/simulated/proc/update_wind()
 	if(wind_tick != SSair.milla_tick)
-		QDEL_NULL(wind_effect)
+		if(!QDELETED(wind_effect))
+			wind_effect.fade_out()
+		wind_effect = null
 		wind_tick = null
 		return FALSE
 
-	var/obj/effect/wind/current_wind = wind_effect
-
-	if(QDELETED(current_wind))
-		current_wind = new(src)
-		wind_effect = current_wind
-
-	current_wind.dir = wind_direction(wind_x, wind_y)
-
-	// This is a horrible (but fast) way to do this. Don't copy it.
-	// It's only used here because we know we're in safe code and this method is called a ton.
-	var/datum/gas_mixture/air
-	if(isnull(bound_air) || bound_air.lastread < SSair.milla_tick)
-		air = get_air()
-	else
-		air = bound_air
-
-	var/wind_x_cached = wind_x
-	var/wind_y_cached = wind_y
-
-	var/wind = MAGNITUDE(wind_x_cached, wind_y_cached)
-	var/wind_strength = wind * air.total_moles() / MOLES_CELLSTANDARD
-	current_wind.alpha = min(255, 5 + wind_strength * 25)
+	if(QDELETED(wind_effect))
+		wind_effect = new(src)
+	wind_effect.show_wind(wind_x, wind_y, SSair.air_push_force_scale * wind_strength)
 	return TRUE
 
 /// Do not call this directly. Use get_readonly_air or implement /datum/milla_safe.
@@ -1071,10 +1100,13 @@
 	RETURN_TYPE(/datum/gas_mixture)
 	// This is one of two intended places to call this otherwise-unsafe proc.
 	var/datum/gas_mixture/bound_to_turf/air = private_unsafe_get_air()
-	if(air.lastread < SSair.milla_tick)
+	// milla_tick counts spawned ticks, so while one runs, MILLA may still serve the air from before it. Such a read is stamped
+	// half a tick back: further reads during the tick reuse it, and the first read after the tick fetches its result.
+	var/read_tick = SSair.milla_idle ? SSair.milla_tick : SSair.milla_tick - 0.5
+	if(air.lastread < read_tick)
 		var/list/milla_tile = new/list(MILLA_TILE_SIZE)
 		get_tile_atmos(src, milla_tile)
-		air.lastread = SSair.milla_tick
+		air.lastread = read_tick
 		air.copy_from_milla(milla_tile)
 		air.dirty = FALSE
 		air.synchronized = FALSE

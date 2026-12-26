@@ -1403,7 +1403,9 @@
 	SSthrowing.processing[src] = thrown_thing
 	thrown_thing.tick()
 
-	update_icon()
+	// The first step can hit something that destroys the thrown atom, such as a glass that shatters.
+	if(!QDELETED(src))
+		update_icon()
 	return TRUE
 
 /atom/movable/proc/random_throw(range_low = 0, range_high = 5, speed = 4)

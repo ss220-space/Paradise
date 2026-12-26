@@ -15,7 +15,7 @@
 
 /// Turfs loaded with the map hold the MILLA tile that `SSair.setup_turfs()` builds for them, even though they skip their own MILLA setup before it runs; turfs changed after init still reach MILLA.
 /datum/unit_test/atmos_setup_gate_loaded_tiles
-	// Runs before other unit tests change map turfs. MILLA has ticked since load, so only what its ticks leave alone is compared.
+	// Runs before other unit tests change map turfs. Run() waits for a MILLA tick on every level, so only what the ticks leave alone is compared.
 	priority = TEST_PRE
 	/// Reserved block that holds the turfs changed after init
 	var/datum/turf_reservation/reservation
@@ -43,9 +43,17 @@
 		if(!sampled_here)
 			TEST_FAIL("z-level [z] gave no turfs to sample")
 
+	// A level with ruins stays frozen until its late setup has run. Until the tick after that, its exposed turfs hold their own initial temperature instead of the environment's.
+	var/deadline = world.time + 30 SECONDS
+	UNTIL(!length(SSair.sleepable_waiting_for_sync) || world.time > deadline)
+	TEST_ASSERT(!length(SSair.sleepable_waiting_for_sync), "the late setup of the levels did not run")
+	var/setup_tick = SSair.milla_tick
+	UNTIL(SSair.milla_tick > setup_tick || world.time > deadline)
+	TEST_ASSERT(SSair.milla_tick > setup_tick, "MILLA did not tick after the late setup of the levels")
+
 	var/datum/milla_safe/atmos_setup_gate_reader/reader = new()
 	reader.invoke_async(samples)
-	var/deadline = world.time + 30 SECONDS
+	deadline = world.time + 30 SECONDS
 	UNTIL(reader.done || world.time > deadline)
 	TEST_ASSERT(reader.done, "the MILLA read of the map turfs did not run")
 
@@ -69,7 +77,7 @@
 			return "environment"
 	return "sealed"
 
-/// Compares the MILLA mode, environment, airtight directions and, on tiles without a door, heat transfer coefficients of a tile with what the turf gives MILLA
+/// Compares the MILLA mode, environment, airtight and open-up/down directions and, on tiles without a door, heat transfer coefficients of a tile with what the turf gives MILLA
 /datum/unit_test/atmos_setup_gate_loaded_tiles/proc/check_layout(turf/tile, list/raw, list/connectivity, list/messages)
 	var/where = "[tile.type] at [tile.x],[tile.y],[tile.z]"
 	if(raw[MILLA_INDEX_ATMOS_MODE] != tile.atmos_mode)
@@ -85,6 +93,11 @@
 	for(var/i in 1 to length(direction_bits))
 		if(airtight[i])
 			expected_airtight |= direction_bits[i]
+	var/list/vertical = connectivity[3]
+	if(vertical[1])
+		expected_airtight |= MILLA_OPEN_UP
+	if(vertical[2])
+		expected_airtight |= MILLA_OPEN_DOWN
 	if(raw[MILLA_INDEX_AIRTIGHT_DIRECTIONS] != expected_airtight)
 		messages += "[where]: MILLA airtight directions [raw[MILLA_INDEX_AIRTIGHT_DIRECTIONS]], the turf has [expected_airtight]"
 	// An opening door recalculates while still dense (door.dm open()), so MILLA keeps its closed coefficients.
@@ -220,10 +233,12 @@
 	changed_after_init = changed_after_init.ChangeTurf(ATMOS_SETUP_GATE_EXPOSED_TURF)
 
 	// The first fire writes queued turf air to MILLA; the tick after it resets exposed tiles to their environment.
-	// milla_tick counts ticks started, so the second tick has published its air only once MILLA is idle again.
+	// milla_tick counts ticks started, so the second tick has published its air once MILLA is idle again or a third
+	// tick has started: SSair spawns a tick only while MILLA is idle. Back-to-back ticks leave MILLA idle only between
+	// two SSair fires, which this once-a-tick poll can miss.
 	var/start_tick = SSair.milla_tick
-	UNTIL((SSair.milla_tick >= start_tick + 2 && SSair.milla_idle) || world.time > deadline)
-	TEST_ASSERT(SSair.milla_tick >= start_tick + 2 && SSair.milla_idle, "MILLA did not finish two ticks")
+	UNTIL(SSair.milla_tick >= start_tick + 3 || (SSair.milla_tick >= start_tick + 2 && SSair.milla_idle) || world.time > deadline)
+	TEST_ASSERT(SSair.milla_tick >= start_tick + 3 || (SSair.milla_tick >= start_tick + 2 && SSair.milla_idle), "MILLA did not finish two ticks")
 
 	var/datum/gas_mixture/environment = SSair.parse_gas_string(LAVALAND_DEFAULT_ATMOS)
 	check_air(bound_before_setup, environment, "bound before setup")

@@ -504,6 +504,14 @@ Difficulty: Medium
 		PREPOSITIONAL = "огненном барьере",
 	)
 
+/obj/effect/temp_visual/drakewall/Initialize(mapload)
+	. = ..()
+	recalculate_atmos_connectivity()
+
+/obj/effect/temp_visual/drakewall/Destroy()
+	recalculate_atmos_connectivity()
+	return ..()
+
 /obj/effect/temp_visual/drakewall/CanAtmosPass(direction)
 	return !density
 

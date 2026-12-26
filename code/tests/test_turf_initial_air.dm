@@ -107,7 +107,7 @@
 		cached_moles[/datum/gas/hypernoblium],
 		air_temperature
 	)
-	return connectivity[1] + list(tile.atmos_mode, SSmapping.environments[tile.atmos_environment]) + air + connectivity[2]
+	return connectivity[1] + list(tile.atmos_mode, SSmapping.environments[tile.atmos_environment]) + air + connectivity[2] + connectivity[3]
 
 #undef TURF_INITIAL_AIR_TEST_GAS
 #undef TURF_INITIAL_AIR_TEMPERATURE_INDEX

@@ -585,6 +585,7 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	reinf = TRUE
 	cancolor = TRUE
 	heat_resistance = 1600
+	superconductivity = REINFORCED_WINDOW_HEAT_TRANSFER_COEFFICIENT
 	armor = list(MELEE = 50, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 25, BIO = 100, FIRE = 80, ACID = 100)
 	max_integrity = 50
 	explosion_block = 1
@@ -792,6 +793,7 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	icon_state = "alwindow"
 	glass_type = /obj/item/stack/sheet/abductorglass
 	heat_resistance = 1600
+	superconductivity = REINFORCED_WINDOW_HEAT_TRANSFER_COEFFICIENT
 	max_integrity = 150
 	explosion_block = 1
 	armor = list(MELEE = 75, BULLET = 5, LASER = 0, ENERGY = 0, BOMB = 45, BIO = 100, FIRE = 80, ACID = 100)
@@ -928,6 +930,7 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	max_integrity = 100
 	reinf = TRUE
 	heat_resistance = 1600
+	superconductivity = REINFORCED_WINDOW_HEAT_TRANSFER_COEFFICIENT
 	armor = list(MELEE = 50, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 25, BIO = 100, FIRE = 80, ACID = 100)
 	explosion_block = 1
 	glass_type = /obj/item/stack/sheet/rglass
@@ -1006,6 +1009,7 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	base_icon_state = "alien_window"
 	glass_type = /obj/item/stack/sheet/abductorglass
 	heat_resistance = 1600
+	superconductivity = REINFORCED_WINDOW_HEAT_TRANSFER_COEFFICIENT
 	max_integrity = 300
 	smooth = SMOOTH_BITMASK
 	canSmoothWith = SMOOTH_GROUP_WINDOW_FULLTILE
@@ -1036,6 +1040,7 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	max_integrity = 100
 	reinf = TRUE
 	heat_resistance = 1600
+	superconductivity = REINFORCED_WINDOW_HEAT_TRANSFER_COEFFICIENT
 	explosion_block = 3
 	armor = list(MELEE = 50, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 50, BIO = 100, FIRE = 80, ACID = 100)
 	smooth = SMOOTH_BITMASK

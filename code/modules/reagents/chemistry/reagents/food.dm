@@ -556,7 +556,7 @@
 		return
 	if(volume >= 3)
 		T.MakeSlippery(TURF_WET_WATER, 80 SECONDS)
-	T.quench(1000, 2)
+	T.quench(1000, 2, min_temperature = T20C)
 
 /datum/reagent/consumable/cornoil/oliveoil
 	name = "Оливковое масло"
