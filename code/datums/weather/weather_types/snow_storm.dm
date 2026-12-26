@@ -13,6 +13,7 @@
 	weather_overlay = "snow_storm"
 	weather_duration_lower = 60 SECONDS
 	weather_duration_upper = 120 SECONDS
+	use_glow = FALSE
 
 	end_duration = 10 SECONDS
 	end_message = span_boldannounceic_alt("The snowfall dies down, it should be safe to go outside again.")
@@ -39,6 +40,8 @@
 
 	immunity_type = TRAIT_SNOWSTORM_IMMUNE
 
+	weather_flags = (WEATHER_MOBS | WEATHER_INDOORS)
+
 	weather_cooldown_upper = 20 MINUTES
 	weather_cooldown_lower = 10 MINUTES
 
@@ -49,17 +52,12 @@
 
 	var/snow_per_tick = 60
 
-
-/datum/weather/snow_storm/proc/update_eligible_areas()
-	var/list/eligible_areas = list()
-	for(var/z in impacted_z_levels)
-		eligible_areas += SSmapping.areas_in_z["[z]"]
-
-/datum/weather/snow_storm/telegraph()
-	. = ..()
+/datum/weather/snow_storm/telegraph(list/weather_data)
+	. = ..(weather_data)
+	if(!.)
+		return FALSE
 	affected_turfs_list = generate_turf_list()
-	if(.)
-		update_eligible_areas()
+	return TRUE
 
 /datum/weather/snow_storm/start()
 	GLOB.snowstorm_sounds.Cut() // it's passed by ref
@@ -68,6 +66,8 @@
 	return ..()
 
 /datum/weather/snow_storm/fire()
+	if(!length(affected_turfs_list))
+		return
 	for(var/i in 1 to snow_per_tick)
 		var/turf/turf = pick(affected_turfs_list)
 		var/turf_hotness = T0C
@@ -99,8 +99,7 @@
 
 			xmas_tree.spawn_gifts()
 
-
-/datum/weather/snow_storm/can_weather_act(mob/living/mob_to_check)
+/datum/weather/snow_storm/can_weather_act_mob(mob/living/mob_to_check)
 	. = ..()
 
 	if(!.)
@@ -113,7 +112,7 @@
 
 	return TRUE
 
-/datum/weather/snow_storm/weather_act(mob/living/target)
+/datum/weather/snow_storm/weather_act_mob(mob/living/target)
 	var/temp_drop = -rand(20, 50)
 	var/simulatuon_temp = T0C + temp_drop
 

@@ -13,15 +13,20 @@
 
 	area_type = /area
 	protected_areas = list(/area/space, /area/station/commons/sleep)
+	use_glow = FALSE
 
 	immunity_type = TRAIT_WEATHER_IMMUNE
+
+	weather_flags = WEATHER_INDOORS
 
 	self_fire = TRUE
 	var/vents_per_tick = 15
 	var/list/affected_vents_list = list()
 
-/datum/weather/xeno_storm/telegraph()
-	. = ..()
+/datum/weather/xeno_storm/telegraph(list/weather_data)
+	. = ..(weather_data)
+	if(!.)
+		return FALSE
 	status_alarm(TRUE)
 	GLOB.major_announcement.announce(
 		message = "Зафиксирована сигнатура Императрицы Ксеноморфов на борту станции [station_name()]. Запущено глубокое сканирование.",
@@ -29,13 +34,11 @@
 		new_sound = 'sound/effects/siren-spooky.ogg'
 	)
 
-	if(!.)
-		return
-
 	for(var/obj/vent as anything in GLOB.all_vent_pumps)
 		var/area = get_area(vent)
 		if(area in impacted_areas)
 			affected_vents_list[vent] = TRUE
+	return TRUE
 
 /datum/weather/xeno_storm/fire()
 	if(!length(affected_vents_list))
@@ -49,7 +52,8 @@
 	affected_vents_list -= vents
 
 /datum/weather/xeno_storm/end()
-	if(..())
+	. = ..()
+	if(!.)
 		return
 	if(!SSticker || !SSticker.mode)
 		return

@@ -304,17 +304,148 @@
 	plane = AREA_PLANE
 
 // MARK: Weather
+/// Does this client render weather through screen-space particles (and therefore want the glow layer with it)?
+/// False when the client has no preferences loaded yet, which keeps weather on the tiled path until they are.
+/proc/client_wants_particle_weather(client/viewer_client)
+	if(!viewer_client?.prefs)
+		return FALSE
+	return !!(viewer_client.prefs.toggles3 & PREFTOGGLE_3_PARTICLE_WEATHER)
+
 /atom/movable/screen/plane_master/weather
 	name = "Weather"
-	documentation = "Holds the main tiling 32x32 sprites of weather."
+	documentation = "Holds the main tiling 32x32 sprites of weather. Used when the player has particle weather disabled."
 	plane = WEATHER_PLANE
 	start_hidden = TRUE
+	critical = PLANE_CRITICAL_DISPLAY
+	/// Whether this master carries the tile overlays meant for the particle weather pref.
+	var/particle_weather = FALSE
 
 /atom/movable/screen/plane_master/weather/set_home(datum/plane_master_group/home)
 	. = ..()
 	if(!.)
 		return
 	home.AddComponent(/datum/component/hide_weather_planes, src)
+	RegisterSignal(home, COMSIG_GROUP_HUD_CHANGED, PROC_REF(hud_changed))
+	hud_changed(null, null, home.our_hud)
+
+/// Rebinds the per-mob refresh listener when this plane master group gains a different hud, then re-applies
+/// the visibility rules for whichever client now owns it.
+/// Called with the signal arguments of [COMSIG_GROUP_HUD_CHANGED]; `old_hud` and `new_hud` may be null.
+/atom/movable/screen/plane_master/weather/proc/hud_changed(datum/source, datum/hud/old_hud, datum/hud/new_hud)
+	SIGNAL_HANDLER
+	if(old_hud?.mymob)
+		UnregisterSignal(old_hud.mymob, COMSIG_MOB_HUD_REFRESHED)
+	if(new_hud?.mymob)
+		RegisterSignal(new_hud.mymob, COMSIG_MOB_HUD_REFRESHED, PROC_REF(hud_refreshed))
+	update_state()
+
+/// Re-applies the visibility rules after the owning mob's hud is rebuilt (login, ghost re-entry), which
+/// drops the state this plane master derived from the previous hud.
+/// Called with the signal arguments of [COMSIG_MOB_HUD_REFRESHED].
+/atom/movable/screen/plane_master/weather/proc/hud_refreshed(datum/source, datum/hud/refreshed)
+	SIGNAL_HANDLER
+	update_state()
+
+/// Shows this tiled weather plane only for the client it currently serves, when that client has particle
+/// weather off and this plane sits at or above their view level. Does nothing without a client attached.
+/atom/movable/screen/plane_master/weather/proc/update_state()
+	var/mob/mymob = home?.our_hud?.mymob
+	if(!mymob)
+		return
+	var/client/viewer_client = mymob.canon_client
+	if(!viewer_client)
+		return
+
+	// The particle weather pref selects exactly one of the two weather planes.
+	var/wants_particle_weather = client_wants_particle_weather(viewer_client)
+	if(wants_particle_weather != particle_weather)
+		disable_alpha()
+		return
+
+	var/atom/perspective = viewer_client.eye || mymob
+	var/our_offset = GET_TURF_PLANE_OFFSET(perspective)
+	if(offset >= our_offset)
+		enable_alpha()
+	else
+		disable_alpha()
+
+/atom/movable/screen/plane_master/weather/particle
+	name = "Particle Weather"
+	documentation = "Holds the main tiling 32x32 sprites of weather. Used when the player has particle weather enabled."
+	plane = PARTICLE_WEATHER_PLANE
+	particle_weather = TRUE
+
+/atom/movable/screen/plane_master/weather_mask
+	name = "Weather Mask"
+	documentation = "Used to mask particle weather effects to cut out areas unaffected by weather."
+	plane = WEATHER_MASK_PLANE
+	appearance_flags = PLANE_MASTER | NO_CLIENT_COLOR
+	render_target = WEATHER_MASK_RENDER_TARGET
+	render_relay_planes = list()
+	start_hidden = TRUE
+	critical = PLANE_CRITICAL_DISPLAY
+
+/atom/movable/screen/plane_master/weather_mask/set_home(datum/plane_master_group/home)
+	. = ..()
+	if(!.)
+		return
+	home.AddComponent(/datum/component/hide_weather_planes, src)
+
+// MARK: Weather glow
+/atom/movable/screen/plane_master/weather_glow
+	name = "Weather Glow"
+	documentation = "Holds the glowing parts of the main tiling 32x32 sprites of weather."
+	plane = WEATHER_GLOW_PLANE
+	start_hidden = TRUE
+	critical = PLANE_CRITICAL_DISPLAY
+	render_relay_planes = list(RENDER_PLANE_GAME)
+
+/atom/movable/screen/plane_master/weather_glow/set_home(datum/plane_master_group/home)
+	. = ..()
+	if(!.)
+		return
+	home.AddComponent(/datum/component/hide_weather_planes, src)
+	RegisterSignal(home, COMSIG_GROUP_HUD_CHANGED, PROC_REF(hud_changed))
+	hud_changed(null, null, home.our_hud)
+
+/// Rebinds the per-mob refresh listener when this plane master group gains a different hud, then re-applies
+/// the visibility rules for whichever client now owns it.
+/// Called with the signal arguments of [COMSIG_GROUP_HUD_CHANGED]; `old_hud` and `new_hud` may be null.
+/atom/movable/screen/plane_master/weather_glow/proc/hud_changed(datum/source, datum/hud/old_hud, datum/hud/new_hud)
+	SIGNAL_HANDLER
+	if(old_hud?.mymob)
+		UnregisterSignal(old_hud.mymob, COMSIG_MOB_HUD_REFRESHED)
+	if(new_hud?.mymob)
+		RegisterSignal(new_hud.mymob, COMSIG_MOB_HUD_REFRESHED, PROC_REF(hud_refreshed))
+	update_state()
+
+/// Re-applies the visibility rules after the owning mob's hud is rebuilt (login, ghost re-entry), which
+/// drops the state this plane master derived from the previous hud.
+/// Called with the signal arguments of [COMSIG_MOB_HUD_REFRESHED].
+/atom/movable/screen/plane_master/weather_glow/proc/hud_refreshed(datum/source, datum/hud/refreshed)
+	SIGNAL_HANDLER
+	update_state()
+
+/// Per-client: glow_weather.dmi works only together with particles, hide when particle weather is OFF.
+/// Also keeps the layer hidden for offsets below the client's view, and does nothing without a client.
+/atom/movable/screen/plane_master/weather_glow/proc/update_state()
+	var/mob/mymob = home?.our_hud?.mymob
+	if(!mymob)
+		return
+	var/client/viewer_client = mymob.canon_client
+	if(!viewer_client)
+		return
+
+	if(!client_wants_particle_weather(viewer_client))
+		disable_alpha()
+		return
+
+	var/atom/perspective = viewer_client.eye || mymob
+	var/our_offset = GET_TURF_PLANE_OFFSET(perspective)
+	if(offset >= our_offset)
+		enable_alpha()
+	else
+		disable_alpha()
 
 // MARK: Massive object
 /atom/movable/screen/plane_master/massive_obj

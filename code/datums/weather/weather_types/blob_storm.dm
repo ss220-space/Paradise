@@ -12,8 +12,9 @@
 	weather_duration_upper = 1 MINUTES
 	weather_color = COLOR_PALE_GREEN_GRAY
 	overlay_layer = MOB_LAYER
-	overlay_plane = GAME_PLANE
+	overlay_planes = list(GAME_PLANE)
 	weather_sound = 'sound/magic/mutate.ogg'
+	use_glow = FALSE
 
 	end_duration = 10 SECONDS
 	end_message = span_notice_alt("Поток частиц осел.")
@@ -23,7 +24,9 @@
 
 	immunity_type = TRAIT_BLOBSTORM_IMMUNE
 
-/datum/weather/blob_storm/telegraph()
+	weather_flags = (WEATHER_MOBS | WEATHER_INDOORS)
+
+/datum/weather/blob_storm/telegraph(list/weather_data)
 	var/list/blobs = SSticker?.mode?.blobs[BLOB_GROUP_INFECTED] + SSticker?.mode?.blobs[BLOB_GROUP_OFFSPRINGS]
 	var/color
 	var/mass = 0
@@ -38,15 +41,18 @@
 	if(color)
 		weather_color = color
 
-	..()
+	. = ..(weather_data)
+	if(!.)
+		return FALSE
 	status_alarm(TRUE)
 	GLOB.major_announcement.announce(
 		message = "Биологической угроза 5-го уровня достигла критической массы на борту [station_name()]. Выброс спор и массовое заражение неизбежно.",
 		new_title = ANNOUNCE_BIOHAZARD_RU,
 		new_sound = SSstation.announcer.get_rand_report_sound()
 	)
+	return TRUE
 
-/datum/weather/blob_storm/can_weather_act(mob/living/mob_to_check)
+/datum/weather/blob_storm/can_weather_act_mob(mob/living/mob_to_check)
 	if(prob(50))
 		return FALSE
 	if(QDELETED(mob_to_check) || mob_to_check.stat == DEAD)
@@ -60,7 +66,7 @@
 		return FALSE
 	return ..()
 
-/datum/weather/blob_storm/weather_act(mob/living/target)
+/datum/weather/blob_storm/weather_act_mob(mob/living/target)
 	var/datum_type = target.mind.get_blob_infected_type()
 	var/datum/antagonist/blob_infected/blob_datum = new datum_type()
 	blob_datum.add_to_mode = FALSE
@@ -69,7 +75,8 @@
 	target.mind.add_antag_datum(blob_datum)
 
 /datum/weather/blob_storm/end()
-	if(..())
+	. = ..()
+	if(!.)
 		return
 	if(!SSticker || !SSticker.mode)
 		return
@@ -95,9 +102,9 @@
 	for(var/M in GLOB.player_list)
 		var/turf/mob_turf = get_turf(M)
 		if(mob_turf && (mob_turf.z in impacted_z_levels))
-			if(weather_message && can_weather_act(M))
+			if(weather_message && can_weather_act_mob(M))
 				to_chat(M, weather_message)
 			if(weather_sound)
 				SEND_SOUND(M, sound(weather_sound))
-	addtimer(CALLBACK(src, PROC_REF(wind_down)), weather_duration)
-
+	// Stored on the datum so Destroy() can cancel it: a deleted blob storm must not be called back.
+	wind_down_timer = addtimer(CALLBACK(src, PROC_REF(wind_down)), weather_duration, TIMER_UNIQUE|TIMER_STOPPABLE|TIMER_OVERRIDE)
