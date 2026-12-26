@@ -500,6 +500,7 @@ fn has_per_buffer_fields(tile: &Tile) -> bool {
         || tile.hallucination_strength.to_bits() != 0
         || tile.nuclear_particles.to_bits() != 0
         || tile.updates != ReasonFlags::NONE
+        || tile.condensation_record_wait != 0
 }
 
 /// Zeroes the per-buffer fields of the tiles of `chunk` that are not space, as their
@@ -516,6 +517,7 @@ fn zero_per_buffer_fields<N: LevelTilesMut>(next: &mut N, chunk: usize) {
                 tile.radiation_energy = 0.0;
                 tile.hallucination_strength = 0.0;
                 tile.updates = ReasonFlags::NONE;
+                tile.condensation_record_wait = 0;
                 tile.nuclear_particles = 0.0;
             }
         }
@@ -793,6 +795,9 @@ fn post_process_cell<N: LevelTilesMut>(
         my_next_tile.radiation_energy = 0.0;
         my_next_tile.hallucination_strength = 0.0;
         my_next_tile.updates = ReasonFlags::NONE;
+        my_next_tile.condensation_record_wait = my_tile
+            .condensation_record_wait
+            .saturating_sub(tick_hundredths(reaction_scale));
         my_next_tile.nuclear_particles = 0.0;
 
         if my_next_tile.gases.hypernoblium() < REACTION_OPPRESSION_THRESHOLD
@@ -2188,44 +2193,190 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool, x: f32) {
     }
 }
 
-/// Apply the effects of the gas onto the turf itself
-pub(crate) fn do_turf_effects(my_next_tile: &mut Tile) {
-    // Calculate the water saturation pressure using the Arden Buck equation
-    let saturation_pressure: f32;
+/// The constants of the Arden Buck equation over liquid water, in its own order.
+const BUCK_WATER: [f32; 3] = [18.678, 234.5, 257.14];
+/// The constants of the Arden Buck equation over ice.
+const BUCK_ICE: [f32; 3] = [23.036, 333.7, 279.82];
+/// The water saturation pressure at T0C, in kilopascals.
+const BUCK_PRESSURE: f32 = 0.61121;
+
+/// The Arden Buck constants that hold at `temperature`.
+fn buck_constants(temperature: f32) -> [f32; 3] {
+    if temperature > T0C {
+        BUCK_WATER
+    } else {
+        BUCK_ICE
+    }
+}
+
+/// The water saturation pressure at `temperature`, in kilopascals.
+fn water_saturation_pressure(temperature: f32) -> f32 {
+    let [a, b, c] = buck_constants(temperature);
+    let temp_diff = temperature - T0C;
+    BUCK_PRESSURE * E.powf((a - (temp_diff / b)) * (temp_diff / (temperature + c - T0C)))
+}
+
+/// The natural logarithm of the water saturation pressure over BUCK_PRESSURE at `temperature`, and
+/// how fast it grows per kelvin.
+fn log_water_saturation(temperature: f64) -> (f64, f64) {
+    let [a, b, c] = buck_constants(temperature as f32).map(f64::from);
+    let temp_diff = temperature - T0C as f64;
+    let from_pole = temp_diff + c;
+    (
+        (a - temp_diff / b) * temp_diff / from_pole,
+        (a * c - (2.0 * c + temp_diff) * temp_diff / b) / (from_pole * from_pole),
+    )
+}
+
+/// Where a tile that holds more water vapor than it can comes into balance when each mole it
+/// condenses gives off `heat_per_mole` joules (over 0): the moles of vapor left and the
+/// temperature. None when the tile is in balance already. `temperature` is below
+/// WATER_CRITICAL_TEMPERATURE.
+///
+/// The search runs over the warming. A tile that warms by `w` kelvin has condensed
+/// `C * w / (heat_per_mole + c * w)` moles, with `C` the tile's heat capacity and `c` a mole of
+/// vapor's: the condensed vapor takes the heat it had at `temperature` with it. The answer is always
+/// from the side where the vapor left still fills the air, so condensing never warms a tile past
+/// its balance.
+fn condensation_balance(
+    water_vapor: f64,
+    heat_capacity: f64,
+    temperature: f64,
+    heat_per_mole: f64,
+) -> Option<(f64, f64)> {
+    let specific_heat = SPECIFIC_HEAT_WATER_VAPOR as f64;
+    let vapor_left = |warming: f64| {
+        water_vapor - heat_capacity * warming / (heat_per_mole + specific_heat * warming)
+    };
+    let moles_per_pressure = TILE_VOLUME as f64 / R_IDEAL_GAS_EQUATION as f64;
+    // The logarithm of the vapor left over the vapor the tile aims for, and its slope.
+    let log_excess = |warming: f64| {
+        let left = vapor_left(warming);
+        if left <= 0.0 {
+            return (f64::NEG_INFINITY, 0.0);
+        }
+        let warmed = temperature + warming;
+        let (saturation, saturation_slope) = log_water_saturation(warmed);
+        let pressure = left * warmed / moles_per_pressure;
+        let heat_taken = heat_per_mole + specific_heat * warming;
+        (
+            (pressure / BUCK_PRESSURE as f64).ln() - saturation - CONDENSATION_BALANCE_MARGIN,
+            1.0 / warmed
+                - saturation_slope
+                - heat_capacity * heat_per_mole / (heat_taken * heat_taken * left),
+        )
+    };
+
+    let (mut excess, mut slope) = log_excess(0.0);
+    if excess <= CONDENSATION_BALANCE_MARGIN {
+        return None;
+    }
+    let mut low = 0.0;
+    let mut high = WATER_CRITICAL_TEMPERATURE - temperature;
+    // How far condensing all the vapor would warm the other gases; no limit when there are none.
+    let other_heat_capacity = heat_capacity - specific_heat * water_vapor;
+    let all_condensed = heat_per_mole * water_vapor / other_heat_capacity;
+    if other_heat_capacity > 0.0 && all_condensed < high {
+        high = all_condensed;
+    } else if log_excess(high).0 >= 0.0 {
+        // Hot enough for the vapor to condense without heat: the rest of the excess just drops.
+        let (saturation, _) = log_water_saturation(WATER_CRITICAL_TEMPERATURE);
+        let pressure = BUCK_PRESSURE as f64 * saturation.exp();
+        return Some((
+            pressure * moles_per_pressure / WATER_CRITICAL_TEMPERATURE,
+            WATER_CRITICAL_TEMPERATURE,
+        ));
+    }
+
+    let mut warming = 0.0;
+    for _ in 0..CONDENSATION_BALANCE_STEPS {
+        let newton: f64 = warming - excess / slope;
+        warming = if newton > low && newton < high {
+            newton
+        } else {
+            (low + high) / 2.0
+        };
+        (excess, slope) = log_excess(warming);
+        if excess.abs() <= CONDENSATION_BALANCE_MARGIN {
+            low = warming;
+            break;
+        }
+        if excess > 0.0 {
+            low = warming;
+        } else {
+            high = warming;
+        }
+        if high - low <= CONDENSATION_BALANCE_WIDTH {
+            // In deep cold the air holds next to nothing, and what the bracket still leaves would
+            // shrink on every tick without ever being gone.
+            let resolution = heat_capacity * CONDENSATION_BALANCE_WIDTH / heat_per_mole;
+            if other_heat_capacity > 0.0 && vapor_left(low) <= resolution {
+                return Some((0.0, temperature + all_condensed));
+            }
+            break;
+        }
+    }
+    (low > 0.0).then(|| (vapor_left(low), temperature + low))
+}
+
+/// Condenses the water vapor the tile's air cannot hold, each mole giving `heat_per_mole` joules
+/// to the tile, and returns whether that wets the floor.
+fn condense(my_next_tile: &mut Tile, heat_per_mole: f32) -> bool {
     let water_vapor: f32 = my_next_tile.gases.water_vapor();
 
-    if water_vapor < 0.0 {
-        return;
+    if water_vapor <= 0.0 {
+        return false;
     }
 
-    let cached_temperature = my_next_tile.thermal_energy / my_next_tile.heat_capacity();
-    let temp_diff: f32 = cached_temperature - T0C;
-
-    if cached_temperature > T0C {
-        saturation_pressure = 0.61121
-            * E.powf(
-                (18.678 - (temp_diff / 234.5)) * (temp_diff / (cached_temperature + 257.14 - T0C)),
-            );
-    } else {
-        saturation_pressure = 0.61121
-            * E.powf(
-                (23.036 - (temp_diff / 333.7)) * (temp_diff / (cached_temperature + 279.82 - T0C)),
-            );
-    }
+    let heat_capacity = my_next_tile.heat_capacity();
+    let cached_temperature = my_next_tile.thermal_energy / heat_capacity;
     let relative_humidity: f32 = (water_vapor * R_IDEAL_GAS_EQUATION * cached_temperature
         / TILE_VOLUME)
-        / saturation_pressure;
-    if relative_humidity > 1.0 {
+        / water_saturation_pressure(cached_temperature);
+    if relative_humidity <= 1.0 || relative_humidity.is_nan() {
+        return false;
+    }
+
+    let releases_heat =
+        heat_per_mole > 0.0 && (cached_temperature as f64) < WATER_CRITICAL_TEMPERATURE;
+    let (vapor_left, new_temperature) = if releases_heat {
+        let balance = condensation_balance(
+            water_vapor as f64,
+            heat_capacity as f64,
+            my_next_tile.thermal_energy as f64 / heat_capacity as f64,
+            heat_per_mole as f64,
+        );
+        let Some((vapor_left, new_temperature)) = balance else {
+            return false;
+        };
+        (vapor_left as f32, new_temperature)
+    } else {
         // Condense all the water we cannot hold
         let condensed_water: f32 = water_vapor - water_vapor / relative_humidity;
-        my_next_tile
-            .gases
-            .set_water_vapor(water_vapor - condensed_water);
-        //We lose gas, so we lose the thermal energy it had
-        my_next_tile.thermal_energy = cached_temperature * my_next_tile.heat_capacity();
-        if water_vapor > WATER_VAPOR_MIN_SATURATION_MOLES {
-            my_next_tile.updates |= ReasonFlags::CONDENSATION;
-        }
+        (water_vapor - condensed_water, cached_temperature as f64)
+    };
+    my_next_tile.gases.set_water_vapor(vapor_left);
+    // The condensed water takes the thermal energy it had as vapor with it, and what is left is as
+    // warm as the heat of condensing makes it.
+    my_next_tile.thermal_energy = (new_temperature * my_next_tile.heat_capacity() as f64) as f32;
+    water_vapor > WATER_VAPOR_MIN_SATURATION_MOLES
+}
+
+/// The length of a tick in hundredths of a second. `x` is that length over
+/// REACTION_REFERENCE_TICK_SECONDS.
+fn tick_hundredths(x: f32) -> u8 {
+    (x * REACTION_REFERENCE_TICK_SECONDS * 100.0).round() as u8
+}
+
+/// Apply the effects of the gas onto the turf itself.
+pub(crate) fn do_turf_effects(my_next_tile: &mut Tile) {
+    let wets_floor = condense(
+        my_next_tile,
+        CONDENSATION_HEAT_SHARE * WATER_CONDENSATION_HEAT,
+    );
+    if wets_floor && my_next_tile.condensation_record_wait == 0 {
+        my_next_tile.updates |= ReasonFlags::CONDENSATION;
+        my_next_tile.condensation_record_wait = CONDENSATION_RECORD_WAIT;
     }
 }
 
@@ -2827,5 +2978,295 @@ mod tests {
         };
         assert!(report(10.0), "10 tiles per second is not WIND");
         assert!(!report(6.0), "6 tiles per second is WIND");
+    }
+
+    /// What condensing without heat does, written out in one piece: all vapor over the limit goes,
+    /// with the thermal energy it had.
+    fn cut_to_saturation(tile: &mut Tile) -> bool {
+        let water_vapor = tile.gases.water_vapor();
+        let temperature = tile.thermal_energy / tile.heat_capacity();
+        let diff = temperature - T0C;
+        let exponent = if temperature > T0C {
+            (18.678 - (diff / 234.5)) * (diff / (temperature + 257.14 - T0C))
+        } else {
+            (23.036 - (diff / 333.7)) * (diff / (temperature + 279.82 - T0C))
+        };
+        let humidity = (water_vapor * R_IDEAL_GAS_EQUATION * temperature / TILE_VOLUME)
+            / (0.61121 * E.powf(exponent));
+        if humidity <= 1.0 || humidity.is_nan() {
+            return false;
+        }
+        let condensed = water_vapor - water_vapor / humidity;
+        tile.gases.set_water_vapor(water_vapor - condensed);
+        tile.thermal_energy = temperature * tile.heat_capacity();
+        water_vapor > WATER_VAPOR_MIN_SATURATION_MOLES
+    }
+
+    fn damp_tile(nitrogen: f32, water_vapor: f32, temperature: f32) -> Tile {
+        let mut tile = Tile::new();
+        tile.mode = AtmosMode::NoDecay;
+        tile.gases.set_n2(nitrogen);
+        tile.gases.set_water_vapor(water_vapor);
+        tile.thermal_energy = temperature * tile.heat_capacity();
+        tile
+    }
+
+    /// Damp tiles from vacuum to a full canister and from space cold to a fusion fire.
+    fn damp_tiles() -> Vec<Tile> {
+        let mut tiles = Vec::new();
+        for nitrogen in [0.0f32, 1e-3, 1.0, 104.0, 5e3, 1e5] {
+            for water_vapor in [1e-9f32, 1e-4, 0.01, 0.7, 2.41, 10.0, 300.0, 2e4, 1e5] {
+                for temperature in [
+                    0.0f32, 2.7, 20.0, 150.0, 233.15, 272.9, 273.15, 273.2, 293.15, 350.0, 373.2,
+                    500.0, 640.0, 647.0999, 647.2, 900.0, 5000.0, 1e6,
+                ] {
+                    tiles.push(damp_tile(nitrogen, water_vapor, temperature));
+                }
+            }
+        }
+        tiles
+    }
+
+    /// The water vapor in a tile over the most it can hold, in f64.
+    fn humidity(tile: &Tile) -> f64 {
+        let temperature = tile.thermal_energy as f64 / tile.heat_capacity() as f64;
+        let diff = temperature - 273.15;
+        let exponent = if diff > 0.0 {
+            (18.678 - diff / 234.5) * diff / (diff + 257.14)
+        } else {
+            (23.036 - diff / 333.7) * diff / (diff + 279.82)
+        };
+        tile.gases.water_vapor() as f64 * 8.31 * temperature / 2500.0 / (0.61121 * exponent.exp())
+    }
+
+    /// The amounts of condensing heat the tests use, in joules per mole: the one in play and all
+    /// of it.
+    const CONDENSING_HEATS: [f32; 2] = [
+        CONDENSATION_HEAT_SHARE * WATER_CONDENSATION_HEAT,
+        WATER_CONDENSATION_HEAT,
+    ];
+
+    #[test]
+    fn condensing_without_heat_is_a_cut_to_saturation() {
+        let mut condensed = 0;
+        for tile in damp_tiles() {
+            let (mut a, mut b) = (tile.clone(), tile.clone());
+            assert_eq!(condense(&mut a, 0.0), cut_to_saturation(&mut b), "{tile:?}");
+            assert!(a.same_bits(&b), "{tile:?}: {a:?} vs {b:?}");
+            condensed += !a.same_bits(&tile) as usize;
+        }
+        assert!(condensed > 300, "{condensed}");
+    }
+
+    /// Water has no heat of condensation above its critical temperature.
+    #[test]
+    fn condensing_above_the_critical_temperature_gives_no_heat() {
+        for tile in damp_tiles() {
+            if tile.temperature() < 647.15 {
+                continue;
+            }
+            let (mut a, mut b) = (tile.clone(), tile.clone());
+            condense(&mut a, WATER_CONDENSATION_HEAT);
+            cut_to_saturation(&mut b);
+            assert!(a.same_bits(&b), "{tile:?}: {a:?} vs {b:?}");
+        }
+    }
+
+    /// The heat capacity a tile's gases cache is computed on the first read after a gas is set.
+    /// The oxygen is changed behind the cache's back, so the last read shows whether condensing
+    /// read it.
+    #[test]
+    fn dry_tiles_return_before_any_temperature() {
+        for water_vapor in [0.0f32, -1e-6] {
+            let mut tile = Tile::new();
+            tile.gases.set_o2(20.0);
+            tile.gases.set_water_vapor(water_vapor);
+            tile.thermal_energy = 1e5;
+            assert!(!condense(&mut tile, WATER_CONDENSATION_HEAT));
+            assert_eq!(tile.gases.water_vapor().to_bits(), water_vapor.to_bits());
+            assert_eq!(tile.thermal_energy, 1e5);
+            tile.gases.values[GAS_O2] = 40.0;
+            assert!(tile.heat_capacity() > 30.0 * SPECIFIC_HEAT_OXYGEN);
+        }
+    }
+
+    /// Condensing keeps the energy: the tile loses what the condensed vapor carried and gains the
+    /// condensing heat of the same moles.
+    #[test]
+    fn condensing_accounts_for_its_heat() {
+        let mut checked = 0;
+        for heat in CONDENSING_HEATS {
+            for tile in damp_tiles() {
+                let mut end = tile.clone();
+                condense(&mut end, heat);
+                let moles = tile.gases.water_vapor() as f64 - end.gases.water_vapor() as f64;
+                if moles == 0.0 || tile.temperature().max(end.temperature()) > 647.0 {
+                    continue;
+                }
+                let temperature = tile.thermal_energy as f64 / tile.heat_capacity() as f64;
+                let gained = heat as f64 * moles;
+                let expected = tile.thermal_energy as f64
+                    - SPECIFIC_HEAT_WATER_VAPOR as f64 * moles * temperature
+                    + gained;
+                // Rounding of the vapor, in moles, and of the energy.
+                let tolerance = 1.2e-7
+                    * (heat as f64 * tile.gases.water_vapor() as f64
+                        + 4.0 * end.thermal_energy as f64);
+                assert!(
+                    (end.thermal_energy as f64 - expected).abs() <= tolerance,
+                    "{heat} {tile:?}: {} vs {expected}, tolerance {tolerance}",
+                    end.thermal_energy
+                );
+                checked += (gained > 100.0 * tolerance) as usize;
+            }
+        }
+        assert!(checked > 200, "{checked}");
+    }
+
+    /// One step brings a tile into balance at its new temperature without warming it past that,
+    /// and the next one leaves it as it is.
+    #[test]
+    fn condensing_ends_in_balance_and_stays_there() {
+        let mut checked = 0;
+        for heat in CONDENSING_HEATS {
+            for tile in damp_tiles() {
+                let mut end = tile.clone();
+                condense(&mut end, heat);
+                if end.same_bits(&tile) || !(200.0..647.0).contains(&end.temperature()) {
+                    continue;
+                }
+                assert!(end.temperature() >= tile.temperature());
+                let humidity = humidity(&end);
+                assert!(
+                    (1.0 - 2e-6..1.0 + 6e-5).contains(&humidity),
+                    "{heat} {tile:?}: {humidity}"
+                );
+                let mut again = end.clone();
+                assert!(!condense(&mut again, heat), "{heat} {tile:?}");
+                assert!(again.same_bits(&end), "{heat} {tile:?}");
+                checked += 1;
+            }
+        }
+        assert!(checked > 100, "{checked}");
+    }
+
+    /// Steam under so much pressure that its balance lies above the critical temperature stops
+    /// there, and the vapor that temperature cannot hold drops in the same step.
+    #[test]
+    fn dense_steam_stops_at_the_critical_temperature() {
+        for heat in CONDENSING_HEATS {
+            let mut tile = damp_tile(104.0, 1e5, T20C);
+            assert!(condense(&mut tile, heat));
+            assert!((tile.temperature() - 647.1).abs() < 1e-3, "{tile:?}");
+            let humidity = humidity(&tile);
+            assert!((humidity - 1.0).abs() < 1e-4, "{humidity}");
+            let end = tile.clone();
+            condense(&mut tile, heat);
+            assert!((tile.temperature() - end.temperature()).abs() < 1e-3);
+            assert!((tile.gases.water_vapor() / end.gases.water_vapor() - 1.0).abs() < 1e-4);
+        }
+    }
+
+    /// Near absolute zero the saturation curve is so steep that a slope says little about where the
+    /// balance is. No vapor to speak of is left there.
+    #[test]
+    fn condensing_in_deep_cold_takes_all_the_vapor() {
+        for heat in CONDENSING_HEATS {
+            for (nitrogen, water_vapor, temperature) in [
+                (207.954_65f32, 0.111_765_93f32, 11.062_566f32),
+                (13.191_098, 4.129_287_2e-4, 15.192_271),
+                (2021.566_5, 3.971_77e-3, 32.587_276),
+            ] {
+                let mut tile = damp_tile(nitrogen, water_vapor, temperature);
+                condense(&mut tile, heat);
+                let left = tile.gases.water_vapor() / water_vapor;
+                assert!(left < 1e-3, "{heat} {temperature}: {left}");
+            }
+        }
+    }
+
+    /// Below 150 K a tile stops changing within two ticks too.
+    #[test]
+    fn condensing_in_deep_cold_settles() {
+        for heat in CONDENSING_HEATS {
+            for (nitrogen, water_vapor, temperature) in [
+                (104.0f32, 0.5f32, 90.0f32),
+                (104.0, 0.5, 40.0),
+                (7767.7, 0.0281, 33.8),
+                (104.0, 1e-4, 2.7),
+            ] {
+                let mut tile = damp_tile(nitrogen, water_vapor, temperature);
+                condense(&mut tile, heat);
+                condense(&mut tile, heat);
+                let mut again = tile.clone();
+                condense(&mut again, heat);
+                assert!(again.same_bits(&tile), "{heat} {temperature}: {again:?}");
+            }
+        }
+    }
+
+    /// A tile so close to its balance that no warming is found for it is not condensing.
+    #[test]
+    fn a_tile_that_does_not_change_does_not_wet_the_floor() {
+        let tile = damp_tile(59_874.1, 0.009_673_686, 228.22);
+        let mut end = tile.clone();
+        assert!(!condense(&mut end, CONDENSING_HEATS[0]));
+        assert!(end.same_bits(&tile), "{end:?}");
+    }
+
+    #[test]
+    fn same_bits_sees_the_condensation_wait() {
+        let tile = damp_tile(104.0, 1.0, T20C);
+        let mut waiting = tile.clone();
+        waiting.condensation_record_wait = 1;
+        assert!(tile.same_bits(&tile.clone()));
+        assert!(!tile.same_bits(&waiting));
+    }
+
+    #[test]
+    fn condensing_stays_finite() {
+        for heat in CONDENSING_HEATS {
+            for tile in damp_tiles() {
+                let mut end = tile.clone();
+                condense(&mut end, heat);
+                let vapor = end.gases.water_vapor();
+                assert!(
+                    vapor.is_finite() && vapor >= 0.0 && vapor <= tile.gases.water_vapor(),
+                    "{heat} {tile:?}: {vapor}"
+                );
+                assert!(
+                    end.thermal_energy.is_finite() && end.thermal_energy >= 0.0,
+                    "{heat} {tile:?}: {}",
+                    end.thermal_energy
+                );
+                if end.heat_capacity() == 0.0 {
+                    // Nothing but vapor, and all of it condensed.
+                    assert_eq!(end.thermal_energy, 0.0, "{heat} {tile:?}");
+                    continue;
+                }
+                let (before, after) = (tile.temperature(), end.temperature());
+                assert!(
+                    after.is_finite()
+                        && after >= before * (1.0 - 1e-6)
+                        && after <= before.max(647.2) * (1.0 + 1e-6),
+                    "{heat} {tile:?}: {before} K to {after} K"
+                );
+            }
+            // Values no tick makes on purpose stay as they are, for `sanitize`.
+            for (water_vapor, energy) in [
+                (<f32>::NAN, 1e5f32),
+                (<f32>::INFINITY, 1e5),
+                (5.0, <f32>::NAN),
+                (5.0, <f32>::INFINITY),
+                (5.0, -1e5),
+            ] {
+                let mut tile = damp_tile(104.0, 0.0, T20C);
+                tile.gases.set_water_vapor(water_vapor);
+                tile.thermal_energy = energy;
+                let start = tile.clone();
+                assert!(!condense(&mut tile, heat));
+                assert!(tile.same_bits(&start), "{water_vapor} {energy}: {tile:?}");
+            }
+        }
     }
 }

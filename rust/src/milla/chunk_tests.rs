@@ -103,6 +103,10 @@ fn tile_diff(a: &Tile, b: &Tile) -> Option<&'static str> {
         ),
         ("fuel_burnt", same(a.fuel_burnt, b.fuel_burnt)),
         ("updates", a.updates == b.updates),
+        (
+            "condensation_record_wait",
+            a.condensation_record_wait == b.condensation_record_wait,
+        ),
         ("radiation", same(a.radiation_energy, b.radiation_energy)),
         (
             "hallucination",

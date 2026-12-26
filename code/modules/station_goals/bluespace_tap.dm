@@ -339,9 +339,10 @@
 	if(surplus() < actual_power_usage)	//not enough power, so turn down a level
 		input_level--
 		return	// and no mining gets done
+	var/is_emagged = !!(obj_flags & EMAGGED)
 	if(actual_power_usage)
 		add_load(actual_power_usage)
-		var/points_to_add = (input_level + (obj_flags & EMAGGED)) * base_points
+		var/points_to_add = (input_level + is_emagged) * base_points
 		points += points_to_add	//point generation, emagging gets you 'free' points at the cost of higher anomaly chance
 		total_points += points_to_add
 	// actual input level changes slowly
@@ -349,7 +350,7 @@
 		input_level++
 	else if(input_level > desired_level)
 		input_level--
-	if(prob(input_level - safe_levels + ((obj_flags & EMAGGED) * 5)))	//at dangerous levels, start doing freaky shit. prob with values less than 0 treat it as 0
+	if(prob(input_level - safe_levels + (is_emagged * 5)))	//at dangerous levels, start doing freaky shit. prob with values less than 0 treat it as 0
 		GLOB.major_announcement.announce(
 			message = "Непредвиденный скачок напряжения во время работы Блюспейс-сборщика. Обнаружены появления внепространственных объектов. Возможная локация: [get_area(src)]. [(obj_flags & EMAGGED) ? "Ошибка аварийного отключения! Пожалуйста, перейдите к ручной остановке." : "Запущено аварийное отключение."]",
 			new_title = ANNOUNCE_BLUESPACETAP_RU,

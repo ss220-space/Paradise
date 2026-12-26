@@ -50,6 +50,7 @@ GLOBAL_DATUM_INIT(atmos_plant_start_sample, /datum/atmos_plant_start_sample, new
 /datum/atmos_plant_start_sample/New()
 	INVOKE_ASYNC(src, PROC_REF(sample))
 
+/// Waits for the round to start and a little longer, then stores the pressure of the station pipe and sets `done`.
 /datum/atmos_plant_start_sample/proc/sample()
 	UNTIL(SSticker?.current_state >= GAME_STATE_PLAYING)
 	sleep(ATMOS_PLANT_START_DELAY)

@@ -31,6 +31,7 @@
 	alarm.apply_mode()
 	room_area.firereset(alarm)
 
+/// Checks at which heat the alarm turns Fire mode on, and what its vents, scrubbers and fire alarm do then.
 /datum/unit_test/room_test/air_alarm_refill/fire/mode/proc/check_trip(obj/machinery/alarm/alarm)
 	reset(alarm)
 	run_alarm(alarm, 0, T0C + 180)
@@ -67,6 +68,7 @@
 	if(alarm.auto_refill || (alarm in SSair.auto_refill_alarms))
 		TEST_FAIL("a fire did not end the automatic refill")
 
+/// Walks the alarm through a fire: scrubbing while there is fuel, siphoning the hot air, then Filtering in cool air.
 /datum/unit_test/room_test/air_alarm_refill/fire/mode/proc/check_stages(obj/machinery/alarm/alarm)
 	reset(alarm)
 	run_alarm(alarm, 5, 600)
@@ -118,6 +120,7 @@
 	alarm.pressure_hazard()
 	check_mode(alarm, AALARM_MODE_OFF, "a trip in hot air")
 
+/// Checks that a mode somebody picks, before or during a fire, stays.
 /datum/unit_test/room_test/air_alarm_refill/fire/mode/proc/check_picked(obj/machinery/alarm/alarm)
 	reset(alarm)
 	alarm.mode = AALARM_MODE_OFF

@@ -86,6 +86,7 @@
 	SSair.air_push_r_slip = old_settings[4]
 	SSair.air_push_r_throw = old_settings[5]
 
+/// Pushes probes just above and just below the line of each outcome and compares what happens.
 /datum/unit_test/room_test/air_push_force/proc/run_cases()
 	var/mob/living/carbon/human/air_push_probe/standing = make_probe()
 	var/mob/living/carbon/human/air_push_probe/walking = make_probe()

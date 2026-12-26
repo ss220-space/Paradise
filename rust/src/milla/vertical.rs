@@ -445,6 +445,9 @@ mod tests {
         if a.updates != b.updates {
             return Some("updates");
         }
+        if a.condensation_record_wait != b.condensation_record_wait {
+            return Some("condensation_record_wait");
+        }
         if a.airtight_directions - VERTICAL != b.airtight_directions - VERTICAL {
             return Some("four sides");
         }

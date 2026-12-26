@@ -5300,6 +5300,208 @@ mod tests {
         }
     }
 
+    /// 20 moles of steam let go on one tile of a closed 2x2 room at +20 C end the same at every tick
+    /// length. Without the free cooling the room stays warm, and how much condenses before the
+    /// steam has spread depends a little on the tick: within 8 %. With it the room is back at
+    /// +20 C and holds the vapor that air can hold: within 0.1 %.
+    #[test]
+    fn a_steam_burst_ends_the_same_at_every_tick_length() {
+        for (mode, tolerance) in [(AtmosMode::NoDecay, 0.08), (AtmosMode::Sealed, 1e-3)] {
+            let mut ends = Vec::new();
+            for tick in REACTION_TICKS {
+                let mut map = Map::new(AirSettings::flux_for(FAST, tick));
+                let air = [(GAS_O2, 21.83), (GAS_N2, 82.12)];
+                let mut steam = air.to_vec();
+                steam.push((GAS_WATER_VAPOR, 20.0));
+                map.room(60, 60, 2, 2, &gas_tile(mode, &air, T20C));
+                map.set(60, 60, &gas_tile(mode, &steam, T20C));
+                run_seconds(&map, tick, 60.0);
+                let (gases, energy) = map.totals();
+                let heat_capacity: f64 = map
+                    .cells
+                    .iter()
+                    .map(|c| map.get(c.0, c.1).heat_capacity() as f64)
+                    .sum();
+                ends.push((gases[GAS_WATER_VAPOR], energy / heat_capacity));
+            }
+            println!("BURST\t{mode:?}\t{ends:?}");
+            for (vapor, temperature) in &ends {
+                assert_rel(*vapor, ends[0].0, tolerance, "vapor left");
+                let (warming, first) = (temperature - T20C as f64, ends[0].1 - T20C as f64);
+                if mode == AtmosMode::NoDecay {
+                    assert!(warming > 1.0 && *vapor < 19.0, "{ends:?}");
+                    assert_rel(warming, first, tolerance, "warming");
+                } else {
+                    assert!(warming.abs() < 0.05, "{ends:?}");
+                    assert_rel(*vapor, 4.0 * 2.399, 5e-3, "vapor at +20 C");
+                }
+            }
+        }
+    }
+
+    /// A tile just below 0 C that condenses its way over it, and one on the saturation line: the
+    /// temperature never falls, and the tile stops changing after its first tick, so it is not
+    /// reported again.
+    #[test]
+    fn condensing_tiles_settle() {
+        let vapor_at_20_c = 2.399;
+        let tiles = [
+            (T0C - 0.5, 3.0),
+            (T0C, 0.6702),
+            (T20C, vapor_at_20_c),
+            (T20C, 10.0),
+        ]
+        .map(|(temperature, vapor)| {
+            gas_tile(
+                AtmosMode::NoDecay,
+                &[(GAS_N2, 104.0), (GAS_WATER_VAPOR, vapor)],
+                temperature,
+            )
+        });
+        for tick in REACTION_TICKS {
+            let map = reaction_map(tick, &tiles);
+            let start = tiles.clone();
+            map.tick();
+            let first: Vec<Tile> = (0..tiles.len()).map(|i| reaction_tile(&map, i)).collect();
+            assert!(first[0].temperature() > T0C + 1.0, "{:?}", first[0]);
+            for (a, b) in start.iter().zip(&first) {
+                assert!(b.temperature() >= a.temperature(), "{a:?} {b:?}");
+            }
+            for n in 0..40 {
+                let reported = map.tick();
+                assert!(
+                    !reported
+                        .iter()
+                        .any(|t| t.reasons.contains(ReasonFlags::CONDENSATION)),
+                    "{tick} s tick {n}"
+                );
+                for (i, tile) in first.iter().enumerate() {
+                    let now = reaction_tile(&map, i);
+                    assert!(
+                        now.thermal_energy.to_bits() == tile.thermal_energy.to_bits()
+                            && now.gases.water_vapor().to_bits()
+                                == tile.gases.water_vapor().to_bits(),
+                        "{tick} s tick {n}: {tile:?} to {now:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// One tick of steam at +20 C condenses until the air it warmed holds the rest, with the
+    /// share of the condensing heat that is in play. 5 moles of hyper-noblium stop it.
+    #[test]
+    fn a_tick_condenses_steam_unless_hypernoblium_stops_it() {
+        let gases = [(GAS_N2, 104.0), (GAS_WATER_VAPOR, 10.0)];
+        let mut stopped = gases.to_vec();
+        stopped.push((GAS_HYPER_NOBLIUM, 5.0));
+        let tiles = [
+            gas_tile(AtmosMode::NoDecay, &gases, T20C),
+            gas_tile(AtmosMode::NoDecay, &stopped, T20C),
+        ];
+        let map = reaction_map(0.1, &tiles);
+        let reported = map.tick();
+        let end = reaction_tile(&map, 0);
+        let condensed = 10.0 - end.gases.water_vapor() as f64;
+        let warming = (end.temperature() - T20C) as f64;
+        println!("STEAM\t{condensed}\t{warming}");
+        let expected = condensed * 0.25 * 44_000.0 / end.heat_capacity() as f64;
+        assert_rel(warming, expected, 1e-4, "warming");
+        assert!((3.0..4.5).contains(&condensed), "{condensed}");
+        let kept = reaction_tile(&map, 1);
+        assert_eq!(kept.gases.water_vapor(), 10.0);
+        assert_eq!(kept.thermal_energy, tiles[1].thermal_energy);
+        let wet: Vec<i16> = reported
+            .iter()
+            .filter(|t| t.reasons.contains(ReasonFlags::CONDENSATION))
+            .map(|t| t.coords.x())
+            .collect();
+        assert_eq!(wet, [11]);
+    }
+
+    /// Fog that is fed for 6 s, on every tick or on every second one, is reported on its first
+    /// tick and then about once a second at every tick length. Fog that comes back after 2 s
+    /// without condensing is reported at once.
+    #[test]
+    fn steady_fog_is_reported_once_a_second() {
+        for tick in REACTION_TICKS {
+            for feed_every in [1, 2] {
+                let tile = gas_tile(
+                    AtmosMode::NoDecay,
+                    &[(GAS_N2, 104.0), (GAS_WATER_VAPOR, 2.0)],
+                    T20C,
+                );
+                let map = reaction_map(tick, std::slice::from_ref(&tile));
+                let fed_tick = |fed: bool| {
+                    if fed {
+                        let mut tile = reaction_tile(&map, 0);
+                        tile.gases.set_water_vapor(4.0);
+                        tile.thermal_energy = T20C * tile.heat_capacity();
+                        map.set(10, 10, &tile);
+                    }
+                    map.tick()
+                        .iter()
+                        .any(|t| t.reasons.contains(ReasonFlags::CONDENSATION))
+                };
+                let ticks = (6.0 / tick).round() as usize;
+                let reports: Vec<f32> = (0..ticks)
+                    .filter(|n| fed_tick(n % feed_every == 0))
+                    .map(|n| n as f32 * tick)
+                    .collect();
+                assert_eq!(reports[0], 0.0, "{tick} s: {reports:?}");
+                assert!((5..=6).contains(&reports.len()), "{tick} s: {reports:?}");
+                for pair in reports.windows(2) {
+                    let gap = pair[1] - pair[0];
+                    assert!((0.94..=1.26).contains(&gap), "{tick} s: {reports:?}");
+                }
+                for _ in 0..(2.0 / tick).round() as usize {
+                    fed_tick(false);
+                }
+                assert!(fed_tick(true), "{tick} s: the fog that came back");
+            }
+        }
+    }
+
+    /// The second between two reports is game time, also when the ticks grow after the first
+    /// report, as they do on a server that falls behind.
+    #[test]
+    fn fog_reports_keep_their_second_when_ticks_change() {
+        for (first, later) in [(0.05f32, 0.25f32), (0.1, 0.25), (0.25, 0.05)] {
+            let tile = gas_tile(
+                AtmosMode::NoDecay,
+                &[(GAS_N2, 104.0), (GAS_WATER_VAPOR, 4.0)],
+                T20C,
+            );
+            let mut map = reaction_map(first, std::slice::from_ref(&tile));
+            let mut now = 0.0f32;
+            let mut reports = Vec::new();
+            while now < 3.5 {
+                let tick = if now == 0.0 { first } else { later };
+                map.settings = AirSettings::flux_for(FAST, tick);
+                let mut tile = reaction_tile(&map, 0);
+                tile.gases.set_water_vapor(4.0);
+                tile.thermal_energy = T20C * tile.heat_capacity();
+                map.set(10, 10, &tile);
+                now += tick;
+                let updates = map.tick();
+                if updates
+                    .iter()
+                    .any(|t| t.reasons.contains(ReasonFlags::CONDENSATION))
+                {
+                    reports.push(now);
+                }
+            }
+            assert!(reports.len() >= 3, "{first} then {later}: {reports:?}");
+            for pair in reports.windows(2) {
+                let gap = pair[1] - pair[0];
+                assert!(
+                    (0.94..=1.06).contains(&gap),
+                    "{first} then {later}: {reports:?}"
+                );
+            }
+        }
+    }
+
     /// Reactions that make a fixed amount per tick make the same amount per game second, with
     /// stocks large enough to stay far from running out: product made in 1.5 s within 1 %
     /// (unscaled: 1.67 and 2.5 times as much).

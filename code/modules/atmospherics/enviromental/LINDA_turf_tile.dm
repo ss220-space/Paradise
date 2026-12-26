@@ -268,7 +268,7 @@
 	if(!air)
 		air = build_initial_air_row()
 		SSair.initial_air_rows[gas_key] = air
-	milla_data = connectivity[1] + list(atmos_mode, SSmapping.environments[atmos_environment]) + air + connectivity[2] + connectivity[3]
+	milla_data = connectivity[1] + list(milla_atmos_mode(), SSmapping.environments[atmos_environment]) + air + connectivity[2] + connectivity[3]
 	var/turf/parent = parent_type
 	if(temperature != initial(temperature) || temperature != initial(parent.temperature))
 		// milla_data is a new list, so this never writes into the shared row.

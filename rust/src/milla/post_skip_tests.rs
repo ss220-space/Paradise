@@ -599,6 +599,36 @@ fn per_buffer_fields_are_zeroed_when_first_skipped() {
     }
 }
 
+/// A tile that condensed once waits up to a second before it may be reported again. The chunk runs
+/// until that wait is over in both buffers, and is skipped after.
+#[test]
+fn condensation_wait_runs_out_before_the_chunk_is_skipped() {
+    for store in STORES {
+        let mut twin = Twin::new(1, Some(store));
+        let fill = gas_tile(
+            AtmosMode::NoDecay,
+            &[(GAS_N2, 104.0), (GAS_WATER_VAPOR, 10.0)],
+            T20C,
+        );
+        twin.each(|m| m.room((60, 60), (60, 60), 0, &fill));
+        twin.tick(0.1);
+        assert_eq!(twin.uncut.get(60, 60, 0).condensation_record_wait, 100);
+        for _ in 0..9 {
+            twin.tick(0.1);
+        }
+        assert_eq!(twin.uncut.get(60, 60, 0).condensation_record_wait, 10);
+        for _ in 0..5 {
+            twin.tick(0.1);
+        }
+        assert_eq!(twin.uncut.get(60, 60, 0).condensation_record_wait, 0);
+        assert!(
+            twin.last_skipped[0].contains(chunk(60, 60)),
+            "{store:?}: {:?}",
+            twin.uncut.get(60, 60, 0)
+        );
+    }
+}
+
 /// Tiles exposed to an environment reset to it every tick, the same every tick, so their
 /// chunks are skipped.
 #[test]
