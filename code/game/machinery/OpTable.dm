@@ -10,6 +10,7 @@
 	idle_power_usage = 1
 	active_power_usage = 5
 	can_buckle = TRUE
+	interact_offline = TRUE
 	buckle_lying = 90
 	var/mob/living/carbon/patient
 	var/obj/machinery/computer/operating/computer
@@ -168,7 +169,10 @@
 			continue // Prefer carbons over non-carbons.
 		found_replacement = replacement_patient
 
+	var/mob/living/carbon/previous_patient = patient
 	set_patient(found_replacement)
+	if(iscarbon(previous_patient) && previous_patient != found_replacement && breath_mask?.loc == previous_patient && previous_patient.wear_mask == breath_mask)
+		snap_mask_back()
 
 
 /// Updates [var/patient] with out new patient, re-registers surgery related signals, updates UI data for operation computers and vital monitors if those connected.
