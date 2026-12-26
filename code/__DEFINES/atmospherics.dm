@@ -198,6 +198,8 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 #define ATMOS_MODE_SPACE 0
 #define ATMOS_MODE_SEALED 1
 #define ATMOS_MODE_EXPOSED_TO_ENVIRONMENT 2
+/// Like ATMOS_MODE_SEALED, but the tile doesn't lose heat on its own above T20C. Only sent to MILLA: a turf's `atmos_mode` stays sealed, see /turf/proc/milla_atmos_mode().
+#define ATMOS_MODE_NO_DECAY 3
 
 /// How far away should we load the pressure HUD data from MILLA?
 #define PRESSURE_HUD_LOAD_RADIUS 15
