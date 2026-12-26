@@ -25,6 +25,7 @@
 #include "test_blob_overmind_lists.dm"
 #include "test_blood_color.dm"
 #include "test_browser_release.dm"
+#include "test_bubblegum_hardmode.dm"
 #include "test_camera_chunk_leftovers.dm"
 #include "test_camera_console_filter.dm"
 #include "test_camera_watch_near_eye.dm"

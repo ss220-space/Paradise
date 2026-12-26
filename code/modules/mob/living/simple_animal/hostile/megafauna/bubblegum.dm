@@ -31,7 +31,7 @@ Difficulty: Hard
 	desc = "В иерархии демонов резни, он — король."
 	health = 2500
 	maxHealth = 2500
-	enraged = FALSE // Hard mode is temporarily disabled for Bubblegum.
+	enraged = FALSE
 	attacktext = "кромсает"
 	attack_sound = 'sound/misc/demon_attack1.ogg'
 	icon_state = "bubblegum"
