@@ -327,7 +327,7 @@ GLOBAL_VAR_INIT(off_mob_spawns, FALSE)
 			return FEMALE
 
 /obj/effect/mob_spawn/human/name_prompt(_mob_gender, _mob_species)
-	var/new_name = tgui_input_text(usr, "Enter your name:", "Name Selection")
+	var/new_name = tgui_input_text(usr, "Enter your name:", "Name Selection", max_length = 30)
 	if(!new_name)
 		new_name = random_name(_mob_gender, _mob_species)
 	return new_name

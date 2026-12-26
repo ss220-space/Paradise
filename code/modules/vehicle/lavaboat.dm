@@ -3,7 +3,7 @@
 	desc = "Лодка, предназначенная для передвижения по лаве."
 	icon_state = "goliath_boat"
 	icon = 'icons/obj/lavaland/dragonboat.dmi'
-	layer = ABOVE_MOB_LAYER
+	layer = TOPDOWN_ABOVE_WATER_LAYER
 	key_type = /obj/item/oar
 	resistance_flags = LAVA_PROOF | FIRE_PROOF
 
