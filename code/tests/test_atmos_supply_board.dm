@@ -215,7 +215,7 @@
 	injector.stat |= NOPOWER
 	check_state(-6, 100, 10000, "losing")
 
-/// A device's count goes back to 0 before it loses small amounts, and two consoles can watch the same device.
+/// A device's count is shortened before it loses small amounts, and two consoles that watch the same device both see all the gas.
 /datum/unit_test/room_test/pipenet_split/supply_board/counters
 
 /datum/unit_test/room_test/pipenet_split/supply_board/counters/Run()
@@ -224,13 +224,12 @@
 	outlet.released_moles = 20000
 	injector.released_moles = 20000
 	var/datum/tank_supply_meter/first = allocate(/datum/tank_supply_meter, run_loc_floor_bottom_left)
-	TEST_ASSERT_EQUAL(outlet.siphoned_moles + outlet.released_moles + injector.released_moles, 0, "large counts left")
+	for(var/count in list(outlet.siphoned_moles, outlet.released_moles, injector.released_moles))
+		TEST_ASSERT_EQUAL(count, 20000 - 16384, "a count of 20000 mol after it was read")
 	TEST_ASSERT_EQUAL(first.samples[1][BOARD_IN] + first.samples[1][BOARD_OUT], 0, "gas moved before the window was opened")
-	outlet.siphoned_moles = 100
-	injector.released_moles = 100
+	outlet.siphoned_moles = 16380
+	injector.released_moles = 16380
 	first.take_sample()
-	outlet.siphoned_moles = 20000
-	injector.released_moles = 20000
 	var/datum/tank_supply_meter/second = allocate(/datum/tank_supply_meter, run_loc_floor_bottom_left)
 	outlet.siphoned_moles += 7
 	injector.released_moles += 5
@@ -238,8 +237,8 @@
 	second.take_sample()
 	for(var/datum/tank_supply_meter/meter as anything in list(first, second))
 		var/list/sample = meter.samples[length(meter.samples)]
-		TEST_ASSERT_EQUAL(sample[BOARD_IN], 5, "gas in after the count started again")
-		TEST_ASSERT_EQUAL(sample[BOARD_OUT], 7, "gas out after the count started again")
+		TEST_ASSERT_EQUAL(sample[BOARD_IN], 5, "gas in while the count started again")
+		TEST_ASSERT_EQUAL(sample[BOARD_OUT], 7, "gas out while the count started again")
 
 /// A tank console opens with any part missing and leaves out what it can't measure; it measures only while its window is open.
 /datum/unit_test/room_test/pipenet_split/supply_board/missing_parts
@@ -299,6 +298,43 @@
 	TEST_ASSERT_EQUAL(data["gas_out"], 2, "flow out of an open tank")
 	for(var/part in list("gas_in", "moles", "state", "lasts"))
 		TEST_ASSERT(!(part in data), "an open tank shows [part]")
+
+/// An open console notices that the tank was closed again and that a device was built in it.
+/datum/unit_test/room_test/pipenet_split/supply_board/repairs
+
+/datum/unit_test/room_test/pipenet_split/supply_board/repairs/Run()
+	set_up_tank()
+	var/turf/hole = locate(run_loc_floor_bottom_left.x + 2, run_loc_floor_bottom_left.y + 2, run_loc_floor_bottom_left.z)
+	hole.ChangeTurf(/turf/space)
+	var/obj/machinery/atmospherics/unary/vent_pump/outside = allocate(/obj/machinery/atmospherics/unary/vent_pump)
+	outside.moveToNullspace()
+	var/datum/tank_supply_meter/meter = allocate(/datum/tank_supply_meter, run_loc_floor_bottom_left, list(WEAKREF(outlet), WEAKREF(outside), null))
+	TEST_ASSERT(!("moles" in meter.get_data()), "an open tank shows its gas")
+	outside.siphoned_moles += 500
+	meter.samples[1][BOARD_TIME] -= BOARD_SECONDS SECONDS
+	meter.take_sample()
+	TEST_ASSERT_EQUAL(meter.get_data()["gas_out"], 50, "flow out through the linked outlets of an open tank")
+	hole.ChangeTurf(/turf/simulated/floor/plasteel)
+	injector.released_moles = 300
+	meter.take_sample()
+	var/list/data = meter.get_data()
+	check_close(data["moles"], room_moles(), "gas in a repaired tank")
+	for(var/part in list("gas_in", "gas_out"))
+		TEST_ASSERT_NULL(data[part], "[part] of a repaired tank before it was measured")
+
+	var/obj/machinery/atmospherics/unary/vent_pump/new_outlet = allocate(/obj/machinery/atmospherics/unary/vent_pump, hole)
+	new_outlet.siphoned_moles = 500
+	meter.take_sample()
+	injector.released_moles += 30
+	outlet.siphoned_moles += 20
+	new_outlet.siphoned_moles += 40
+	outside.siphoned_moles += 50
+	meter.samples[1][BOARD_TIME] -= BOARD_SECONDS SECONDS
+	meter.take_sample()
+	data = meter.get_data()
+	TEST_ASSERT_EQUAL(data["gas_in"], 3, "flow in from the injector of a repaired tank")
+	TEST_ASSERT_EQUAL(data["gas_out"], 6, "flow out through the old and the new outlet")
+	TEST_ASSERT_EQUAL(data["state"], "steady", "state of a repaired tank whose gas does not change")
 
 /// A closed room counts as a tank up to 100 tiles, so a tank open to the station's rooms does not make the console read all of them.
 /datum/unit_test/room_test/pipenet_split/supply_board/tank_size

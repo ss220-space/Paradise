@@ -4,7 +4,7 @@
 #define SUPPLY_MIN_WINDOW (5 SECONDS)
 /// Most tiles a tank has; a bigger room has a hole or is no tank
 #define SUPPLY_MAX_TANK_TILES 100
-/// A device's count of moved moles is set back to 0 from here on, because large numbers lose the small amounts added to them
+/// This many moles are taken off a device's count of moved moles whenever it holds them, because large numbers lose the small amounts added to them
 #define SUPPLY_COUNTER_LIMIT 16384
 /// Smallest change of the tank's gas, in mol/s, that counts as filling or losing
 #define SUPPLY_MIN_CHANGE 0.1
@@ -35,7 +35,11 @@
 
 /// Measures the gas of a tank and how much goes in and out. It lives only while somebody looks at the tank's console.
 /datum/tank_supply_meter
-	/// Tiles of the tank, or null when the room around it is not closed
+	/// A tile of the tank, or null
+	var/turf/start
+	/// Weakrefs of the devices to measure when the room is not closed
+	var/list/datum/weakref/linked
+	/// Tiles of the tank, or null while the room around it is not closed. A hole made later does not change them, so the console shows the gas it costs.
 	var/list/turf/tiles
 	/// Weakref of each vent and injector in the tank -> its `released_moles` at the last sample
 	var/list/released_before = list()
@@ -52,34 +56,44 @@
 	/// SUPPLY_FILLING, SUPPLY_STEADY, SUPPLY_FULL or SUPPLY_LOSING, or null while it is not known
 	var/state
 
-/**
- * Finds the tank around a tile and its devices, and takes the first sample.
- *
- * Arguments:
- * * start - a tile of the tank, or null
- * * linked - weakrefs of the devices to measure when the room is not closed
- */
 /datum/tank_supply_meter/New(turf/start, list/datum/weakref/linked)
-	tiles = find_tiles(start)
-	var/list/obj/machinery/atmospherics/unary/devices = list()
-	if(tiles)
-		for(var/turf/tile as anything in tiles)
-			for(var/obj/machinery/atmospherics/unary/device in tile)
-				devices += device
-	else
-		for(var/datum/weakref/ref as anything in linked)
-			var/device = ref?.resolve()
-			if(device)
-				devices |= device
-	for(var/device in devices)
-		if(istype(device, /obj/machinery/atmospherics/unary/vent_pump))
-			var/obj/machinery/atmospherics/unary/vent_pump/vent = device
-			released_before[WEAKREF(vent)] = vent.released_moles
-			siphoned_before[WEAKREF(vent)] = vent.siphoned_moles
-		else if(istype(device, /obj/machinery/atmospherics/unary/outlet_injector))
-			var/obj/machinery/atmospherics/unary/outlet_injector/injector = device
-			released_before[WEAKREF(injector)] = injector.released_moles
+	src.start = start
+	src.linked = linked
 	take_sample()
+
+/// Looks for the tank until its room is closed, and starts to measure the devices that are new in it
+/datum/tank_supply_meter/proc/find_tank()
+	if(!tiles)
+		tiles = find_tiles(start)
+		if(tiles)
+			// What was measured so far says nothing about the gas in the tank, and a linked device may be outside it.
+			samples.Cut()
+			released_before.Cut()
+			siphoned_before.Cut()
+			gas_in = null
+			gas_out = null
+	if(!tiles)
+		for(var/datum/weakref/ref as anything in linked)
+			watch_device(ref?.resolve())
+		return
+	for(var/turf/tile as anything in tiles)
+		for(var/obj/machinery/atmospherics/unary/device in tile)
+			watch_device(device)
+
+/// Measures a vent or an injector from now on, unless it is measured already
+/datum/tank_supply_meter/proc/watch_device(obj/machinery/atmospherics/unary/device)
+	if(!device)
+		return
+	var/datum/weakref/ref = WEAKREF(device)
+	if(ref in released_before)
+		return
+	if(istype(device, /obj/machinery/atmospherics/unary/vent_pump))
+		var/obj/machinery/atmospherics/unary/vent_pump/vent = device
+		released_before[ref] = vent.released_moles
+		siphoned_before[ref] = vent.siphoned_moles
+	else if(istype(device, /obj/machinery/atmospherics/unary/outlet_injector))
+		var/obj/machinery/atmospherics/unary/outlet_injector/injector = device
+		released_before[ref] = injector.released_moles
 
 /// All tiles of the closed room around `start`, or null when there is no such room of SUPPLY_MAX_TANK_TILES or fewer
 /datum/tank_supply_meter/proc/find_tiles(turf/start)
@@ -102,6 +116,7 @@
 
 /// Reads the devices and the tank, forgets samples that are too old and works out the flows
 /datum/tank_supply_meter/proc/take_sample()
+	find_tank()
 	var/moved_in = 0
 	var/moved_out = 0
 	for(var/datum/weakref/ref as anything in released_before)
@@ -110,26 +125,27 @@
 			var/obj/machinery/atmospherics/unary/vent_pump/vent = device
 			moved_in += moved_since(released_before[ref], vent.released_moles)
 			moved_out += moved_since(siphoned_before[ref], vent.siphoned_moles)
-			if(vent.released_moles > SUPPLY_COUNTER_LIMIT)
-				vent.released_moles = 0
-			if(vent.siphoned_moles > SUPPLY_COUNTER_LIMIT)
-				vent.siphoned_moles = 0
+			vent.released_moles = shortened_count(vent.released_moles)
+			vent.siphoned_moles = shortened_count(vent.siphoned_moles)
 			released_before[ref] = vent.released_moles
 			siphoned_before[ref] = vent.siphoned_moles
 		else if(istype(device, /obj/machinery/atmospherics/unary/outlet_injector))
 			var/obj/machinery/atmospherics/unary/outlet_injector/injector = device
 			moved_in += moved_since(released_before[ref], injector.released_moles)
-			if(injector.released_moles > SUPPLY_COUNTER_LIMIT)
-				injector.released_moles = 0
+			injector.released_moles = shortened_count(injector.released_moles)
 			released_before[ref] = injector.released_moles
 	samples += list(list(world.time, moved_in, moved_out, tank_moles()))
 	while(length(samples) > 2 && world.time - samples[2][SAMPLE_TIME] >= SUPPLY_RATE_WINDOW)
 		samples.Cut(1, 2)
 	update_rates()
 
-/// Moles moved between two readings of a device's count. Another console may have set the count back to 0 in between.
+/// A device's count without the full SUPPLY_COUNTER_LIMITs in it
+/datum/tank_supply_meter/proc/shortened_count(count)
+	return count - SUPPLY_COUNTER_LIMIT * round(count / SUPPLY_COUNTER_LIMIT)
+
+/// Moles moved between two readings of a device's count. Another console may have taken a SUPPLY_COUNTER_LIMIT off the count in between.
 /datum/tank_supply_meter/proc/moved_since(before, now)
-	return now >= before ? now - before : now
+	return now >= before ? now - before : now + SUPPLY_COUNTER_LIMIT - before
 
 /// Moles in the tank, or null when its tiles are not known
 /datum/tank_supply_meter/proc/tank_moles()

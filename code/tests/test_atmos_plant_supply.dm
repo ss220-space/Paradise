@@ -262,18 +262,30 @@ GLOBAL_DATUM_INIT(atmos_plant_start_sample, /datum/atmos_plant_start_sample, new
 		for(var/j in i to length(faults))
 			var/obj/effect/landmark/atmos_fault/first = faults[i]
 			var/obj/effect/landmark/atmos_fault/second = faults[j]
+			var/gas_before = first_line_moles()
 			if(!first.apply() || !is_faulty(first))
 				TEST_FAIL("[first.type] could not be applied")
 			if(first != second && (!second.apply() || !is_faulty(second)))
 				TEST_FAIL("[second.type] could not be applied together with [first.type]")
 			if(first.apply())
 				TEST_FAIL("[first.type] was applied twice")
+			var/gas_after = first_line_moles()
+			if(!gas_before || abs(gas_after - gas_before) > gas_before * 0.0001)
+				TEST_FAIL("[first.type] and [second.type] take the first supply line from [gas_before] to [gas_after] mol")
 			if(first_line_state() != healthy)
 				TEST_FAIL("[first.type] and [second.type] change the first supply line")
 			mend(first)
 			mend(second)
 	if(first_line_state() != healthy)
 		TEST_FAIL("mending the faults changed the first supply line")
+
+/// Moles in the pipes and machines of the first supply line, as first_line_state() last found them
+/datum/unit_test/atmos_plant/faults/proc/first_line_moles()
+	. = 0
+	for(var/datum/pipeline/net as anything in plant_pipes | feed.parent2)
+		. += net.air.total_moles()
+		for(var/datum/gas_mixture/air as anything in net.other_airs)
+			. += air.total_moles()
 
 /// Every pipe net and machine setting the air of the first supply line depends on, and which filters take plasma out of the waste
 /datum/unit_test/atmos_plant/faults/proc/first_line_state()

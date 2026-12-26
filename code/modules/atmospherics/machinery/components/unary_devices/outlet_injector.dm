@@ -11,7 +11,7 @@
 	var/volume_rate = 50
 	/// When set, we inject nothing while our tile has at least this pressure, in kPa.
 	var/external_pressure_bound
-	/// Moles this injector has let out into its tile so far; a tank console reads the difference and may set it back to 0
+	/// Moles this injector has let out into its tile so far; a tank console reads the difference and keeps the count small
 	var/released_moles = 0
 	var/id
 

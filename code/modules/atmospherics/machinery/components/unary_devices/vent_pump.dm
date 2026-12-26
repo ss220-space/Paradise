@@ -29,7 +29,7 @@
 	var/serves_tank = FALSE
 
 	var/releasing = TRUE // FALSE = siphoning, TRUE = releasing
-	/// Moles this vent has let out into its tile so far; a tank console reads the difference and may set it back to 0
+	/// Moles this vent has let out into its tile so far; a tank console reads the difference and keeps the count small
 	var/released_moles = 0
 	/// Moles this vent has taken from its tile so far, read the same way as `released_moles`
 	var/siphoned_moles = 0
