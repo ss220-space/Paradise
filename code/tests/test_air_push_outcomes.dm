@@ -238,6 +238,7 @@
 /datum/unit_test/air_push_config/Run()
 	var/list/new_values = list()
 	new_values[/datum/config_entry/number/air_push_force_scale] = 500
+	new_values[/datum/config_entry/number/air_pull] = 0.5
 	new_values[/datum/config_entry/number/air_push_r_sound] = 0.7
 	new_values[/datum/config_entry/number/air_push_r_stagger] = 1.3
 	new_values[/datum/config_entry/number/air_push_r_slip] = 2.6
@@ -248,8 +249,9 @@
 		old_values[entry] = global.config.Get(entry)
 		global.config.Set(entry, new_values[entry])
 	var/deadline = world.time + 60 SECONDS
-	UNTIL(SSair.air_push_force_scale == 500 || world.time > deadline)
-	var/list/seen = list(SSair.air_push_force_scale, SSair.air_push_r_sound, SSair.air_push_r_stagger, SSair.air_push_r_slip, SSair.air_push_r_throw, SSair.air_push_throw_cap)
+	UNTIL(SSair.air_push_force_scale == 250 || world.time > deadline)
+	// The pull halves the force and leaves the thresholds and the throw cap alone.
+	var/list/seen = list(SSair.air_push_force_scale / SSair.air_pull, SSair.air_pull, SSair.air_push_r_sound, SSair.air_push_r_stagger, SSair.air_push_r_slip, SSair.air_push_r_throw, SSair.air_push_throw_cap)
 	for(var/entry in old_values)
 		global.config.Set(entry, old_values[entry])
 	SSair.load_air_push_config()

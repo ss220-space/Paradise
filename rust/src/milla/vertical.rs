@@ -189,7 +189,7 @@ mod tests {
     use super::*;
     use crate::milla::api::internal_set_tile;
     use crate::milla::constants::*;
-    use crate::milla::flux::AirSettings;
+    use crate::milla::flux::{AirScales, AirSettings};
     use crate::milla::simulate;
     use crate::milla::tick::tick_level_group;
     use scc::Bag;
@@ -466,7 +466,7 @@ mod tests {
         ];
         for links in [&[][..], &one_sided[..]] {
             unlinked_levels_ignore_bits_with(&AirSettings::legacy(), links);
-            let flux = AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT);
+            let flux = AirSettings::flux(AirScales::FASTEST_BREACH);
             unlinked_levels_ignore_bits_with(&flux, links);
         }
     }

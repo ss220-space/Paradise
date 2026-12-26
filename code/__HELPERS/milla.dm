@@ -9,11 +9,20 @@
 /// Starts a MILLA tick that covers `tick_seconds` of game time; the flux air model's speeds scale with it.
 #define spawn_milla_tick_thread(tick_seconds) RUSTLIB_CALL(milla_spawn_tick_thread, tick_seconds)
 
-/// MILLA's air model settings: list(model (1 flux, 0 legacy), vent conductance per game second, flux fallback count, game seconds the last tick covered).
+/// MILLA's air model settings, a list with the MILLA_AIR_* indexes.
 #define get_milla_air_model(...) RUSTLIB_CALL(milla_get_air_model)
+/// 1 for the flux air model, 0 for the legacy one.
+#define MILLA_AIR_MODEL 1
+#define MILLA_AIR_BREACH 2
+#define MILLA_AIR_SPREAD 3
+#define MILLA_AIR_MIXING 4
+/// How many times a level's flux solve fell back to the legacy solver since the server started.
+#define MILLA_AIR_FALLBACKS 5
+/// The game time the last tick covered, in seconds.
+#define MILLA_AIR_TICK_SECONDS 6
 
-/// Sets the flux air model's vent speed, a conductance from a tile to space per game second. MILLA clamps it to its range. The air model stays as it is.
-#define set_milla_vent_conductance(vent_conductance) RUSTLIB_CALL(milla_set_air_model, get_milla_air_model()[1], vent_conductance)
+/// Sets the flux air model's breach, spread and mixing scales, all together from the next MILLA tick on. MILLA clamps each to its range and keeps the current one for a null. The air model stays as it is.
+#define set_milla_air_scales(breach, spread, mixing) RUSTLIB_CALL(milla_set_air_model, get_milla_air_model()[MILLA_AIR_MODEL], breach, spread, mixing)
 
 #define get_milla_tick_time(...) RUSTLIB_CALL(milla_get_tick_time)
 

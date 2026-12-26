@@ -515,6 +515,7 @@ mod tests {
         summarize_watched_tile,
     };
     use crate::milla::constants::*;
+    use crate::milla::flux::AirScales;
     use crate::milla::vertical::internal_set_tile_vertical;
 
     fn set_with_defaults<F>(legend: F) -> impl Fn(char) -> Tile
@@ -1320,7 +1321,7 @@ mod tests {
     #[test]
     fn cut_ticks_match_uncut_ticks() {
         cut_ticks_match_uncut_ticks_with(&AirSettings::legacy());
-        cut_ticks_match_uncut_ticks_with(&AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT));
+        cut_ticks_match_uncut_ticks_with(&AirSettings::flux(AirScales::FASTEST_BREACH));
     }
 
     fn cut_ticks_match_uncut_ticks_with(settings: &AirSettings) {
@@ -1495,7 +1496,7 @@ mod tests {
     #[test]
     fn chunk_copy_matches_full_copy() {
         chunk_copy_matches_full_copy_with(&AirSettings::legacy());
-        chunk_copy_matches_full_copy_with(&AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT));
+        chunk_copy_matches_full_copy_with(&AirSettings::flux(AirScales::FASTEST_BREACH));
     }
 
     fn chunk_copy_matches_full_copy_with(settings: &AirSettings) {
@@ -1534,7 +1535,7 @@ mod tests {
     /// partial; the raw mutable accessors make the next tick copy the whole level.
     #[test]
     fn writes_between_ticks_reach_the_chunk_copy() {
-        let settings = AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT);
+        let settings = AirSettings::flux(AirScales::FASTEST_BREACH);
         let o2 = [(GAS_O2, 10.0)];
         type Writer = Box<dyn Fn(&Buffers)>;
         let writers: Vec<(&str, Option<(i32, i32, i32)>, bool, Writer)> = vec![
@@ -1670,7 +1671,7 @@ mod tests {
         simulate::flow_order::FIXED.set(true);
         for settings in [
             AirSettings::legacy(),
-            AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT),
+            AirSettings::flux(AirScales::FASTEST_BREACH),
         ] {
             let (cut, uncut) = (new_model(), new_model());
             for t in 0..3 {
@@ -1699,7 +1700,7 @@ mod tests {
     #[test]
     fn copy_set_forgets_old_writes() {
         simulate::flow_order::FIXED.set(true);
-        let settings = AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT);
+        let settings = AirSettings::flux(AirScales::FASTEST_BREACH);
         let buffers = new_model();
         for _ in 0..4 {
             tick_levels(&buffers, true, &settings);
@@ -1729,7 +1730,7 @@ mod tests {
     #[test]
     fn failed_tick_copies_whole() {
         simulate::flow_order::FIXED.set(true);
-        let settings = AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT);
+        let settings = AirSettings::flux(AirScales::FASTEST_BREACH);
         let buffers = new_model();
         for _ in 0..3 {
             tick_levels(&buffers, true, &settings);
@@ -1766,7 +1767,7 @@ mod tests {
     /// of its buffers.
     #[test]
     fn new_levels_copy_whole() {
-        let settings = AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT);
+        let settings = AirSettings::flux(AirScales::FASTEST_BREACH);
         let buffers = new_model();
         for round in 0..2 {
             assert!(
@@ -1797,7 +1798,7 @@ mod tests {
         simulate::flow_order::FIXED.set(true);
         for settings in [
             AirSettings::legacy(),
-            AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT),
+            AirSettings::flux(AirScales::FASTEST_BREACH),
         ] {
             let (cut, uncut) = (new_model(), new_model());
             for b in [&cut, &uncut] {

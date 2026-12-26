@@ -30,8 +30,12 @@
 	var/list/air_custom = air_metrics["custom"]
 	TEST_ASSERT(isnum(air_custom["milla tick ms"]), "SSair metrics lack the MILLA tick time")
 	TEST_ASSERT_EQUAL(air_custom["milla tick ms"], SSair.cost_milla_tick, "SSair metrics report another value as the MILLA tick time")
-	TEST_ASSERT_EQUAL(air_custom["milla vent conductance"], model_after[2], "SSair metrics report another vent conductance than MILLA uses")
+	TEST_ASSERT_EQUAL(air_custom["air breach speed"], model_after[MILLA_AIR_BREACH], "SSair metrics report another breach speed than MILLA uses")
+	TEST_ASSERT_EQUAL(air_custom["air spread"], model_after[MILLA_AIR_SPREAD], "SSair metrics report another spread than MILLA uses")
+	TEST_ASSERT_EQUAL(air_custom["air mixing scale"], model_after[MILLA_AIR_MIXING], "SSair metrics report another mixing scale than MILLA uses")
+	TEST_ASSERT_EQUAL(air_custom["air pull"], SSair.air_pull, "SSair metrics report another pull than the wind push uses")
+	TEST_ASSERT_EQUAL(air_custom["air cycle wait s"], SSair.self_wait / (1 SECONDS), "SSair metrics report another cycle wait than SSair uses")
 	var/fallbacks = air_custom["milla flux fallbacks"]
-	TEST_ASSERT(isnum(fallbacks) && fallbacks >= model_before[3] && fallbacks <= model_after[3], "SSair metrics report another flux fallback count than MILLA's ([fallbacks], MILLA [model_before[3]]..[model_after[3]])")
+	TEST_ASSERT(isnum(fallbacks) && fallbacks >= model_before[MILLA_AIR_FALLBACKS] && fallbacks <= model_after[MILLA_AIR_FALLBACKS], "SSair metrics report another flux fallback count than MILLA's ([fallbacks], MILLA [model_before[MILLA_AIR_FALLBACKS]]..[model_after[MILLA_AIR_FALLBACKS]])")
 	var/tick_seconds = air_custom["milla tick game s"]
-	TEST_ASSERT(isnum(tick_seconds) && (tick_seconds == model_before[4] || tick_seconds == model_after[4]), "SSair metrics report another tick length than MILLA's last tick ([tick_seconds], MILLA [model_before[4]] / [model_after[4]])")
+	TEST_ASSERT(isnum(tick_seconds) && (tick_seconds == model_before[MILLA_AIR_TICK_SECONDS] || tick_seconds == model_after[MILLA_AIR_TICK_SECONDS]), "SSair metrics report another tick length than MILLA's last tick ([tick_seconds], MILLA [model_before[MILLA_AIR_TICK_SECONDS]] / [model_after[MILLA_AIR_TICK_SECONDS]])")

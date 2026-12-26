@@ -4,9 +4,9 @@
 //! 1. Solve one scalar, the pressure per tile `p_i = n_i * T_i` (moles times the tile's temperature,
 //!    read at the start of the tick and held; every tile has the same volume), implicitly. A border
 //!    moves `g_ij * (p_i - p_j)` moles, with the mole conductance `g_ij = c / ((T_i + T_j) / 2)`
-//!    (`border_conductance`): `c` = FLUX_CONDUCTANCE between open neighbours and the vent
-//!    conductance (the speed knob) towards space, both per game second times the game time the
-//!    tick covers. The gas that crosses carries the temperature of the side it flows from
+//!    (`border_conductance`): `c` = FLUX_CONDUCTANCE times the spread scale between open
+//!    neighbours and FLUX_VENT_CONDUCTANCE times the breach scale towards space, both per game
+//!    second times the game time the tick covers. The gas that crosses carries the temperature of the side it flows from
 //!    (`upwind_temperature`, `T_up`), so each cell's pressure balances as
 //!    `p_i + sum g_ij T_up (p_i - p_j) = p_old_i`, a symmetric system. A border with a side
 //!    without gas has `g_ij T_up = c`: the gas that crosses it is the other side's. At uniform
@@ -29,7 +29,7 @@
 use crate::milla::constants::*;
 use crate::milla::model::*;
 use crate::milla::simulate;
-use crate::milla::statics::{AIR_MODEL, FLUX_FALLBACKS, FLUX_VENT_CONDUCTANCE};
+use crate::milla::statics::{AIR_CONTROL, FLUX_FALLBACKS};
 use meowtonin::ByondResult;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -43,6 +43,58 @@ pub(crate) enum AirModel {
     Flux,
 }
 
+/// The flux model's live settings, each a multiple of its constant. They are independent: a spread
+/// other than 1 doesn't move the vent.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct AirScales {
+    /// How fast a hole empties its room: multiplies FLUX_VENT_CONDUCTANCE.
+    pub(crate) breach: f32,
+    /// How fast air moves between tiles: multiplies FLUX_CONDUCTANCE.
+    pub(crate) spread: f32,
+    /// How fast gases mix in still air: multiplies FLUX_MIXING_RATE.
+    pub(crate) mixing: f32,
+}
+
+impl AirScales {
+    /// What the air runs with until BYOND sets something.
+    pub(crate) const DEFAULT: AirScales = AirScales {
+        breach: 1.0,
+        spread: 1.0,
+        mixing: 1.0,
+    };
+
+    /// The fastest breach, the rest at 1.
+    #[cfg(test)]
+    pub(crate) const FASTEST_BREACH: AirScales = AirScales {
+        breach: AIR_BREACH_MAX,
+        ..AirScales::DEFAULT
+    };
+
+    /// Keeps each scale inside its range; one that is not finite gets the default. The one place
+    /// the ranges are enforced.
+    pub(crate) fn clamped(self) -> Self {
+        let keep = |value: f32, min: f32, max: f32, default: f32| {
+            if value.is_finite() {
+                value.clamp(min, max)
+            } else {
+                default
+            }
+        };
+        let default = Self::DEFAULT;
+        AirScales {
+            breach: keep(self.breach, AIR_BREACH_MIN, AIR_BREACH_MAX, default.breach),
+            spread: keep(self.spread, AIR_SPREAD_MIN, AIR_SPREAD_MAX, default.spread),
+            mixing: keep(self.mixing, AIR_MIXING_MIN, AIR_MIXING_MAX, default.mixing),
+        }
+    }
+}
+
+/// The model and scales BYOND last set. A panic can't leave them half written, so a poisoned lock is
+/// used as it is.
+pub(crate) fn air_control() -> MutexGuard<'static, (AirModel, AirScales)> {
+    AIR_CONTROL.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 /// The air model settings one tick runs with. Speeds are set per game second; these are the
 /// per-tick values for the game time the tick covers.
 #[derive(Debug, Clone, Copy)]
@@ -52,10 +104,10 @@ pub(crate) struct AirSettings {
     pub(crate) substeps: usize,
     /// Conductance between two open neighbouring tiles, for one substep.
     pub(crate) conductance: f64,
-    /// Conductance from a tile to space, for one substep: the vent speed knob times its length.
+    /// Conductance from a tile to space, for one substep.
     pub(crate) vent_conductance: f64,
     /// Share of the smaller side's moles two open neighbours swap to mix, per substep: the mixing
-    /// rate per game second times the substep's length.
+    /// rate per game second times the substep's length, at most FLUX_MIXING_SHARE_MAX.
     pub(crate) mixing_share: f32,
     /// Most SOR passes before the level falls back to the legacy solver for the tick.
     pub(crate) max_passes: usize,
@@ -69,15 +121,15 @@ pub(crate) struct AirSettings {
 }
 
 impl AirSettings {
-    /// The flux model with the given vent conductance per game second, for a tick of
-    /// FLUX_TUNING_TICK_SECONDS.
-    pub(crate) fn flux(vent_conductance: f32) -> Self {
-        Self::flux_for(vent_conductance, FLUX_TUNING_TICK_SECONDS)
+    /// The flux model with the given scales, for a tick of FLUX_TUNING_TICK_SECONDS.
+    pub(crate) fn flux(scales: AirScales) -> Self {
+        Self::flux_for(scales, FLUX_TUNING_TICK_SECONDS)
     }
 
-    /// The flux model with the given vent conductance per game second, for a tick that covers
-    /// `tick_seconds` of game time. Both are clamped to their allowed ranges.
-    pub(crate) fn flux_for(vent_conductance: f32, tick_seconds: f32) -> Self {
+    /// The flux model with the given scales, for a tick that covers `tick_seconds` of game time.
+    /// All are clamped to their allowed ranges.
+    pub(crate) fn flux_for(scales: AirScales, tick_seconds: f32) -> Self {
+        let scales = scales.clamped();
         let dt = clamp_tick_seconds(tick_seconds);
         // The small margin keeps a tick of exactly FLUX_SUBSTEP_SECONDS_MAX, give or take float
         // error, at one substep.
@@ -86,9 +138,12 @@ impl AirSettings {
         AirSettings {
             model: AirModel::Flux,
             substeps,
-            conductance: FLUX_CONDUCTANCE as f64 * substep,
-            vent_conductance: clamp_vent_conductance(vent_conductance) as f64 * substep,
-            mixing_share: FLUX_MIXING_RATE * substep as f32,
+            conductance: FLUX_CONDUCTANCE as f64 * scales.spread as f64 * substep,
+            vent_conductance: FLUX_VENT_CONDUCTANCE as f64 * scales.breach as f64 * substep,
+            // A tick a little past FLUX_SUBSTEP_SECONDS_MAX still runs as one substep, so even at
+            // mixing 1 the share needs the cap.
+            mixing_share: (FLUX_MIXING_RATE * scales.mixing * substep as f32)
+                .min(FLUX_MIXING_SHARE_MAX),
             max_passes: FLUX_MAX_PASSES,
             reaction_scale: dt / REACTION_REFERENCE_TICK_SECONDS,
             tick_seconds: dt,
@@ -98,30 +153,17 @@ impl AirSettings {
     pub(crate) fn legacy() -> Self {
         AirSettings {
             model: AirModel::Legacy,
-            ..Self::flux(FLUX_VENT_CONDUCTANCE_DEFAULT)
+            ..Self::flux(AirScales::DEFAULT)
         }
     }
 
     /// What BYOND last set, read once per tick, for a tick that covers `tick_seconds`.
     pub(crate) fn current(tick_seconds: f32) -> Self {
-        let settings = Self::flux_for(FLUX_VENT_CONDUCTANCE.load(Relaxed), tick_seconds);
-        match AIR_MODEL.load(Relaxed) {
-            AIR_MODEL_LEGACY => AirSettings {
-                model: AirModel::Legacy,
-                ..settings
-            },
-            _ => settings,
+        let (model, scales) = *air_control();
+        AirSettings {
+            model,
+            ..Self::flux_for(scales, tick_seconds)
         }
-    }
-}
-
-/// Keeps the vent conductance per game second inside the tested range; anything not finite gets
-/// the default. The one place the knob's range is enforced.
-pub(crate) fn clamp_vent_conductance(value: f32) -> f32 {
-    if value.is_finite() {
-        value.clamp(FLUX_VENT_CONDUCTANCE_MIN, FLUX_VENT_CONDUCTANCE_MAX)
-    } else {
-        FLUX_VENT_CONDUCTANCE_DEFAULT
     }
 }
 
@@ -1148,9 +1190,9 @@ fn mix_delta(a: &Tile, b: &Tile, share: f32) -> Option<([f32; GAS_COUNT], f32)> 
     Some((delta, energy))
 }
 
-/// A tile with more mixing borders than this gives each a smaller share, and no border's share
-/// exceeds `1 / MIXING_BORDERS_FULL`, so that all of a tile's borders together, each reading the
-/// same air, never move more of a gas than the tile holds. Only a tile open up and down as well as
+/// A tile with more mixing borders than this gives each a smaller share. No border's share exceeds
+/// `1 / MIXING_BORDERS_FULL` (FLUX_MIXING_SHARE_MAX), so all of a tile's borders together, each
+/// reading the same air, never move more of a gas than the tile holds. Only a tile open up and down as well as
 /// on all four sides has more.
 const MIXING_BORDERS_FULL: u8 = 5;
 
@@ -1183,8 +1225,6 @@ fn mixing_borders(s: &Scratch, vertical: &[u8], i: usize) -> u8 {
 
 /// The share a border mixes with when its ends mix through `n_a` and `n_b` borders.
 fn border_share(share: f32, n_a: u8, n_b: u8) -> f32 {
-    // A tick a little past 0.15 s still runs as one substep, with a share a little past 0.2.
-    let share = share.min(1.0 / MIXING_BORDERS_FULL as f32);
     let n = n_a.max(n_b);
     if n <= MIXING_BORDERS_FULL {
         share
@@ -2188,8 +2228,9 @@ mod tests {
     use std::sync::Barrier;
     use std::time::Instant;
 
-    const FAST: f32 = FLUX_VENT_CONDUCTANCE_MAX;
-    const SLOW: f32 = FLUX_VENT_CONDUCTANCE_MIN;
+    const FAST: AirScales = AirScales::FASTEST_BREACH;
+    /// The vent speed the tests below were written at.
+    const SLOW: AirScales = AirScales::DEFAULT;
 
     fn air() -> Tile {
         let mut tile = Tile::new();
@@ -2401,16 +2442,25 @@ mod tests {
     }
 
     /// A room venting into space through a 1-tile hole in the middle of its east wall, as in the
-    /// research prototype.
+    /// research prototype. "dept" is room10 with a second 10x10 room west of it behind an open door
+    /// tile; the second room's cells come first in `cells`.
     fn vent_map(scenario: &str, settings: AirSettings) -> (Map, (i32, i32)) {
         let mut map = Map::new(settings);
         let (w, h) = match scenario {
             "room10" => (10, 10),
             "hall30" => (30, 30),
+            "hall36" => (36, 36),
             "corr100" => (100, 1),
+            "dept" => (10, 10),
             _ => unreachable!(),
         };
+        if scenario == "dept" {
+            map.room(89, 100, w, h, &air());
+        }
         map.room(100, 100, w, h, &air());
+        if scenario == "dept" {
+            map.set(99, 104, &air());
+        }
         let hole = (100 + w, 100 + (h / 2 - 1).max(0));
         map.set(hole.0, hole.1, &Tile::new());
         (map, hole)
@@ -2482,12 +2532,15 @@ mod tests {
         result
     }
 
-    /// Game seconds until the vented map's mean pressure is at 50 % and 10 %, full ticks of
-    /// `tick_seconds` each, interpolated between ticks on the log of the pressure (a vent decays
-    /// about exponentially), so ticks of different lengths compare.
-    fn vent_seconds(scenario: &str, tick_seconds: f32, vent_conductance: f32) -> [f64; 2] {
-        let settings = AirSettings::flux_for(vent_conductance, tick_seconds);
-        let (map, _) = vent_map(scenario, settings);
+    /// Game seconds until the mean pressure of the vented map ("dept": of the room behind the door)
+    /// is at 50 % and 10 %, full ticks of `tick_seconds` each, interpolated between ticks on the log
+    /// of the pressure (a vent decays about exponentially), so ticks of different lengths compare.
+    fn vent_seconds(scenario: &str, tick_seconds: f32, scales: AirScales) -> [f64; 2] {
+        let settings = AirSettings::flux_for(scales, tick_seconds);
+        let (mut map, _) = vent_map(scenario, settings);
+        if scenario == "dept" {
+            map.cells.truncate(100);
+        }
         let mean = |p: Vec<f32>| p.iter().map(|&v| v as f64).sum::<f64>() / p.len() as f64;
         let mean0 = mean(map.pressures());
         let mut result = [0.0f64; 2];
@@ -2509,11 +2562,10 @@ mod tests {
         panic!("{scenario} at {tick_seconds} s ticks did not vent to 10 %");
     }
 
-    /// The knob's two ends, in game seconds: the fastest vents a 10x10 room to 10 % in at most
-    /// 1.5 s (and at most 6 ticks of the tuning tick), the slowest lands in the real-life
-    /// band of 1.2-1.9 s.
+    /// The fastest breach vents a 10x10 room to 10 % in at most 1.5 game seconds (and at most 6
+    /// ticks of the tuning tick), breach 1 lands in the real-life band of 1.2-1.9 s.
     #[test]
-    fn vent_speed_knob_ends() {
+    fn vent_speeds() {
         let fast = vent("room10", AirSettings::flux(FAST), 100);
         assert!(fast.t[1] != 0 && fast.t[1] <= 6, "fastest: {fast:?}");
         let fast_seconds = vent_seconds("room10", FLUX_TUNING_TICK_SECONDS, FAST)[1];
@@ -2521,20 +2573,242 @@ mod tests {
         let slow_seconds = vent_seconds("room10", FLUX_TUNING_TICK_SECONDS, SLOW)[1];
         assert!(
             (1.2..=1.9).contains(&slow_seconds),
-            "slowest: {slow_seconds} s"
+            "breach 1: {slow_seconds} s"
         );
-        // The knob is clamped to its tested range, per game second, then scaled by the tick.
-        let tick = FLUX_TUNING_TICK_SECONDS as f64;
-        assert_eq!(AirSettings::flux(1e6).vent_conductance, FAST as f64 * tick);
-        assert_eq!(AirSettings::flux(0.0).vent_conductance, SLOW as f64 * tick);
-        assert_eq!(
-            AirSettings::flux(f32::NAN).vent_conductance,
-            FLUX_VENT_CONDUCTANCE_DEFAULT as f64 * tick
+    }
+
+    fn scales(breach: f32, spread: f32, mixing: f32) -> AirScales {
+        AirScales {
+            breach,
+            spread,
+            mixing,
+        }
+    }
+
+    /// Each scale multiplies its own rate and no other, is clamped to its range, and falls back to 1
+    /// when it is not finite.
+    #[test]
+    fn scales_are_independent_and_clamped() {
+        for (tick, substep) in [(0.1f32, 0.1f32 as f64), (0.25, 0.125)] {
+            let rates = |scales: AirScales| {
+                let s = AirSettings::flux_for(scales, tick);
+                [
+                    s.vent_conductance / substep / 230.0,
+                    s.conductance / substep / (100.0f32 / 0.15) as f64,
+                    s.mixing_share as f64 / substep / (0.2 / 0.15),
+                ]
+            };
+            let (nan, inf) = (f32::NAN, f32::INFINITY);
+            for (given, expected) in [
+                ((1.0, 1.0, 1.0), [1.0, 1.0, 1.0]),
+                ((0.5, 1.0, 1.0), [0.5, 1.0, 1.0]),
+                ((1.0, 0.5, 1.0), [1.0, 0.5, 1.0]),
+                ((1.0, 1.0, 0.5), [1.0, 1.0, 0.5]),
+                ((2.0, 0.75, 0.25), [2.0, 0.75, 0.25]),
+                ((1e6, 1e6, 1e6), [3.65, 1.5, 1.0]),
+                ((0.0, 0.0, 0.0), [0.25, 0.25, 0.0]),
+                ((-1e6, -1e6, -1e6), [0.25, 0.25, 0.0]),
+                ((nan, 0.5, 0.5), [1.0, 0.5, 0.5]),
+                ((0.5, nan, 0.5), [0.5, 1.0, 0.5]),
+                ((0.5, 0.5, nan), [0.5, 0.5, 1.0]),
+                ((inf, -inf, inf), [1.0, 1.0, 1.0]),
+            ] {
+                let got = rates(scales(given.0, given.1, given.2));
+                for i in 0..3 {
+                    assert!(
+                        (got[i] - expected[i]).abs() <= 1e-6,
+                        "{given:?} at {tick} s: {got:?}, expected {expected:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// Runs a breached room with a second room behind an open door, with CO2, N2O and hot gas in
+    /// places, for 30 ticks and returns a digest of every tile after every tick.
+    fn breach_digest(settings: AirSettings) -> u64 {
+        let (map, _) = vent_map("dept", settings);
+        let odd = gas_tile(
+            AtmosMode::Sealed,
+            &[(GAS_CO2, 60.0), (GAS_N2O, 10.0)],
+            400.0,
         );
-        assert_eq!(
-            AirSettings::flux_for(1e6, 0.25).vent_conductance,
-            FAST as f64 * 0.125
+        let cold = gas_tile(AtmosMode::Sealed, &[(GAS_N2, 40.0)], 200.0);
+        for x in 92..95 {
+            for y in 102..106 {
+                map.set(x, y, &odd);
+                map.set(x + 10, y + 1, &cold);
+            }
+        }
+        let mut digest = 0xcbf29ce484222325;
+        for _ in 0..30 {
+            map.tick();
+            for &(x, y) in &map.cells {
+                digest = fold_tile(digest, &map.get(x, y));
+            }
+        }
+        digest
+    }
+
+    /// With every scale at 1 the air is bit for bit what it was before the scales, at vent
+    /// conductance 230. The digests were taken with `flux_for(230.0, tick)` on that code
+    /// (`be1936d368`).
+    #[test]
+    fn scales_at_one_are_the_air_before_them() {
+        for (tick, expected) in [
+            (0.05f32, 0xc3be65d4b164813d),
+            (0.1, 0x30651665cd68f535),
+            (0.15, 0x7df5707666d36487),
+            (0.2, 0xd2fe4bb89bc1aca8),
+            (0.25, 0x7dd49a45ed11410e),
+        ] {
+            let digest = breach_digest(AirSettings::flux_for(scales(1.0, 1.0, 1.0), tick));
+            println!("SCALEDIGEST\t{tick}\t{digest:#018x}");
+            assert_eq!(digest, expected, "{tick} s ticks: {digest:#018x}");
+        }
+    }
+
+    /// The game seconds a breach takes at the ends of the scales and at the settings the config
+    /// documents: to 50 % and 10 %, at 0.1 s ticks. The numbers are step 38's measured grid, which
+    /// set the vent and tile conductances by hand.
+    #[test]
+    fn breach_times_match_the_measured_table() {
+        for (scenario, breach, spread, t50, t10) in [
+            ("room10", 0.25, 0.25, 1.55, 5.16),
+            ("room10", 0.25, 1.0, 1.32, 4.38),
+            ("room10", 0.375, 1.5, 0.89, 2.96),
+            ("room10", 0.5, 0.25, 0.95, 3.16),
+            ("room10", 0.5, 0.5, 0.79, 2.64),
+            ("room10", 0.5, 1.0, 0.71, 2.38),
+            ("room10", 1.0, 1.0, 0.41, 1.37),
+            ("room10", 2.0, 1.0, 0.26, 0.87),
+            ("room10", 3.0, 1.5, 0.18, 0.62),
+            ("room10", 3.65, 1.0, 0.19, 0.64),
+            ("hall30", 0.25, 0.25, 14.97, 49.83),
+            ("hall30", 0.25, 1.0, 11.91, 39.56),
+            ("hall30", 0.5, 1.0, 6.48, 21.55),
+            ("hall30", 1.0, 1.0, 3.77, 12.54),
+            ("hall30", 3.0, 1.5, 1.62, 5.40),
+            ("hall30", 3.65, 1.0, 1.80, 6.01),
+            ("dept", 0.25, 0.25, 5.08, 14.71),
+            ("dept", 0.25, 1.0, 3.12, 9.73),
+            ("dept", 0.5, 0.25, 3.82, 10.86),
+            ("dept", 0.5, 0.5, 2.56, 7.42),
+            ("dept", 0.5, 1.0, 1.91, 5.74),
+            ("dept", 1.0, 1.0, 1.30, 3.77),
+            ("dept", 3.0, 1.5, 0.67, 1.91),
+            ("dept", 3.65, 1.0, 0.84, 2.39),
+        ] {
+            let got = vent_seconds(scenario, 0.1, scales(breach, spread, 1.0));
+            println!(
+                "BREACHTIMES\t{scenario}\t{breach}\t{spread}\t{:.3}\t{:.3}",
+                got[0], got[1]
+            );
+            for (got, expected) in got.into_iter().zip([t50, t10]) {
+                // The table is rounded to 0.01 s.
+                assert!(
+                    (got - expected).abs() <= 0.0051 + 0.001 * expected,
+                    "{scenario} at breach {breach}, spread {spread}: {got} s, measured {expected} s"
+                );
+            }
+        }
+    }
+
+    /// The solve converges at every corner of the breach and spread ranges, in a room, a hall and a
+    /// department, at every tick length: no tick falls back to the legacy solver.
+    #[test]
+    fn no_fallback_at_the_scale_corners() {
+        for scenario in ["room10", "hall30", "dept"] {
+            for breach in [AIR_BREACH_MIN, AIR_BREACH_MAX] {
+                for spread in [AIR_SPREAD_MIN, AIR_SPREAD_MAX] {
+                    for tick in [0.05f32, 0.1, 0.15, 0.25] {
+                        let settings = AirSettings::flux_for(scales(breach, spread, 1.0), tick);
+                        let (map, _) = vent_map(scenario, settings);
+                        let mut passes = 0;
+                        for n in 1..=(20.0 / tick) as usize {
+                            let (_, stats) = map.tick_timed();
+                            assert!(
+                                !stats.fell_back,
+                                "{scenario}, breach {breach}, spread {spread}, {tick} s: tick {n} fell back"
+                            );
+                            passes = passes.max(stats.passes);
+                        }
+                        println!("CORNER\t{scenario}\t{breach}\t{spread}\t{tick}\t{passes}");
+                    }
+                }
+            }
+        }
+    }
+
+    /// The solve needs the most passes late, in a big hall that is nearly empty at the top spread in
+    /// one long substep. A cap of 400 fell back here after 79 s.
+    #[test]
+    fn no_fallback_in_a_nearly_empty_hall() {
+        let tick = FLUX_TUNING_TICK_SECONDS;
+        let settings = AirSettings::flux_for(scales(0.5, AIR_SPREAD_MAX, 1.0), tick);
+        let (map, _) = vent_map("hall36", settings);
+        let mut passes = 0;
+        for n in 1..=(130.0 / tick) as usize {
+            let (_, stats) = map.tick_timed();
+            assert!(!stats.fell_back, "tick {n} fell back");
+            passes = passes.max(stats.passes);
+        }
+        println!("HALL36\t{passes}");
+        assert!(
+            passes > 400 && passes < FLUX_MAX_PASSES * 3 / 4,
+            "{passes} passes"
         );
+    }
+
+    /// No tick length and no mixing scale puts the share of one border past 0.2 (0.150015 s still
+    /// runs as one substep), and a tracer in one tile of a room keeps its amount and spreads. At
+    /// mixing 0 the still air keeps every gas where it is, bit for bit.
+    #[test]
+    fn mixing_share_is_capped_and_makes_no_gas() {
+        assert_eq!(FLUX_MIXING_SHARE_MAX, 1.0 / MIXING_BORDERS_FULL as f32);
+        let ticks = (0..=2100).map(|step| 0.045 + step as f32 * 1e-4);
+        for tick in ticks.chain([0.15, 0.150005, 0.15001, 0.150015, 1e6]) {
+            for mixing in [0.0, 0.5, 1.0, 2.0, 1e6, f32::NAN, f32::INFINITY] {
+                let share = AirSettings::flux_for(scales(1.0, 1.0, mixing), tick).mixing_share;
+                assert!(
+                    (0.0..=0.2).contains(&share),
+                    "{mixing} at {tick} s: {share}"
+                );
+            }
+        }
+        for (mixing, tick) in [(1.0, 0.150015f32), (3.0, 0.15), (3.0, 0.25), (0.0, 0.1)] {
+            let settings = AirSettings::flux_for(scales(1.0, 1.0, mixing), tick);
+            let mut map = Map::new(settings);
+            map.room(100, 100, 10, 10, &air());
+            map.set(
+                105,
+                105,
+                &gas_tile(AtmosMode::Sealed, &[(GAS_CO2, 103.95)], T20C),
+            );
+            if mixing == 0.0 {
+                map.tick();
+            }
+            let start = map.totals().0;
+            let tracer = map.get(105, 105).gases.values;
+            for _ in 0..200 {
+                map.tick();
+            }
+            let end = map.totals().0;
+            for gas in 0..GAS_COUNT {
+                assert!(
+                    (end[gas] - start[gas]).abs() <= 1e-4 * start[gas].max(1.0),
+                    "mixing {mixing}, {tick} s: gas {gas} {} -> {}",
+                    start[gas],
+                    end[gas]
+                );
+            }
+            let left = map.get(105, 105).gases.values;
+            if mixing == 0.0 {
+                assert_eq!(left, tracer, "mixing 0 moved gas in still air");
+            } else {
+                assert!(left[GAS_CO2] < 5.0, "mixing {mixing}, {tick} s: {left:?}");
+            }
+        }
     }
 
     /// The speeds are per game second, so a room and a hall vent in the same game time
@@ -2555,7 +2829,7 @@ mod tests {
                     let max = column.iter().cloned().fold(0.0, f64::max);
                     let spread = (max - min) / min;
                     println!(
-                        "VENTSECONDS {scenario} knob {knob} t{} at 0.1/0.15/0.25 s: {:.3} / {:.3} / {:.3} s, spread {:.1} %",
+                        "VENTSECONDS {scenario} knob {knob:?} t{} at 0.1/0.15/0.25 s: {:.3} / {:.3} / {:.3} s, spread {:.1} %",
                         if slot == 0 { 50 } else { 10 },
                         column[0],
                         column[1],
@@ -2564,7 +2838,7 @@ mod tests {
                     );
                     assert!(
                         spread <= 0.1,
-                        "{scenario} knob {knob} slot {slot}: {column:?}, spread {spread}"
+                        "{scenario} knob {knob:?} slot {slot}: {column:?}, spread {spread}"
                     );
                 }
             }
@@ -2574,7 +2848,7 @@ mod tests {
     /// The tick length's limits: a time that is not finite or not positive is refused (the tick
     /// runs as one of the tuning length), one outside the range is clamped, and the air comes out
     /// exactly as from the tick it was turned into. The substeps keep each solve and each mixing
-    /// pass at most FLUX_SUBSTEP_SECONDS_MAX long, so the explicit mixing share stays at most 0.25
+    /// pass at most FLUX_SUBSTEP_SECONDS_MAX long, so the explicit mixing share stays at most 0.2
     /// per border, and the tick mixes at FLUX_MIXING_RATE per game second at every allowed length.
     #[test]
     fn tick_length_is_bounded() {
@@ -2587,7 +2861,7 @@ mod tests {
         assert_eq!(clamp_tick_seconds(0.1), 0.1);
         for tick in [0.05f32, 0.1, 0.15, 0.1875, 0.2, 0.25, 1.0, 1e6] {
             let settings = AirSettings::flux_for(FAST, tick);
-            assert!(settings.mixing_share <= 0.25, "{tick}: {settings:?}");
+            assert!(settings.mixing_share <= 0.2, "{tick}: {settings:?}");
             let substep = clamp_tick_seconds(tick) as f64 / settings.substeps as f64;
             let rate = settings.mixing_share as f64 / substep;
             assert!(
@@ -2802,7 +3076,7 @@ mod tests {
             // fewer moles.
             let (a, b) = (map.get(52, 52), map.get(68, 57));
             println!(
-                "SEALED\tknob {knob}\t{tick} s\thot room {:.1} K {:.2} mol, plasma {:.3}\tcold room {:.1} K {:.2} mol, oxygen {:.3}",
+                "SEALED\tknob {knob:?}\t{tick} s\thot room {:.1} K {:.2} mol, plasma {:.3}\tcold room {:.1} K {:.2} mol, oxygen {:.3}",
                 a.temperature(),
                 a.gases.moles(),
                 a.gases.plasma(),
@@ -2812,13 +3086,13 @@ mod tests {
             );
             assert!(
                 a.temperature() < 600.0 - 9.0 && b.temperature() > 150.0 + 9.0,
-                "knob {knob}, {tick} s ticks: temperatures {} and {}",
+                "knob {knob:?}, {tick} s ticks: temperatures {} and {}",
                 a.temperature(),
                 b.temperature()
             );
             assert!(
                 a.gases.plasma() > 0.01 * a.gases.moles() && b.gases.o2() > 0.01 * b.gases.moles(),
-                "knob {knob}, {tick} s ticks: plasma {} of {} in the hot room, oxygen {} of {} in the cold one",
+                "knob {knob:?}, {tick} s ticks: plasma {} of {} in the hot room, oxygen {} of {} in the cold one",
                 a.gases.plasma(),
                 a.gases.moles(),
                 b.gases.o2(),
@@ -2870,7 +3144,7 @@ mod tests {
                     && b.gases.o2() > 1.0
                     && b.gases.moles() > 0.99 * a.gases.moles()
                     && a.gases.moles() > 0.99 * b.gases.moles(),
-                "knob {knob}, {tick} s ticks: plasma {} of {} in the west room, oxygen {} of {} in the east one",
+                "knob {knob:?}, {tick} s ticks: plasma {} of {} in the west room, oxygen {} of {} in the east one",
                 a.gases.plasma(),
                 a.gases.moles(),
                 b.gases.o2(),
@@ -3095,13 +3369,13 @@ mod tests {
                     let (hp, hn) = room_state(&map, &hot);
                     if n <= 20 || n % 20 == 0 {
                         println!(
-                            "HOTCOLD\t{knob}\t{tick}\t{n}\t{cp:.3}\t{hp:.3}\t{cn:.1}\t{hn:.1}\t{now:.5}"
+                            "HOTCOLD\t{knob:?}\t{tick}\t{n}\t{cp:.3}\t{hp:.3}\t{cn:.1}\t{hn:.1}\t{now:.5}"
                         );
                     }
                     // The gap shrinks every tick and never turns over by more than the tolerance.
                     assert!(
                         now >= -1e-3 && now <= last + 1e-3,
-                        "knob {knob}, {tick} s, tick {n}: gap {now} after {last}"
+                        "knob {knob:?}, {tick} s, tick {n}: gap {now} after {last}"
                     );
                     if equal_at == 0.0 && now <= 0.02 {
                         // Interpolated on the log of the gap, as vent_seconds does.
@@ -3120,9 +3394,9 @@ mod tests {
                 let (_, hot_n) = room_state(&map, &hot);
                 assert!(
                     equal_at > 0.0 && cold_n > 1.2 * cold_n0 && hot_n < 0.8 * hot_n0,
-                    "knob {knob}, {tick} s: equal at {equal_at} s, cold {cold_n}, hot {hot_n}"
+                    "knob {knob:?}, {tick} s: equal at {equal_at} s, cold {cold_n}, hot {hot_n}"
                 );
-                println!("HOTCOLDEQUAL\t{knob}\t{tick}\t{equal_at:.3} s");
+                println!("HOTCOLDEQUAL\t{knob:?}\t{tick}\t{equal_at:.3} s");
                 times.push(equal_at);
             }
         }
@@ -3836,31 +4110,112 @@ mod tests {
         }
     }
 
-    /// The API sets the model and the knob for the next tick, clamps the knob and refuses nonsense.
+    /// Held by the tests that set the server's air settings.
+    static AIR_CONTROL_TESTS: Mutex<()> = Mutex::new(());
+
+    /// The API sets the model and the scales for the next tick, clamps them, keeps the ones it is not
+    /// given and refuses nonsense whole.
     #[test]
     fn api_sets_air_model() {
-        internal_set_air_model(0.0, Some(300.0)).unwrap();
-        assert_eq!(internal_get_air_model()[..2], [0.0, 300.0]);
-        assert_eq!(AirSettings::current(0.15).model, AirModel::Legacy);
+        let _guard = AIR_CONTROL_TESTS
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        internal_set_air_model(0.0, Some(0.5), Some(0.75), Some(0.25)).unwrap();
+        assert_eq!(internal_get_air_model()[..4], [0.0, 0.5, 0.75, 0.25]);
+        let settings = AirSettings::current(0.15);
+        assert_eq!(settings.model, AirModel::Legacy);
         // Per game second, scaled by the tick length.
-        assert_eq!(
-            AirSettings::current(0.15).vent_conductance,
-            300.0 * 0.15f32 as f64
-        );
-        internal_set_air_model(1.0, Some(1000.0)).unwrap();
-        assert_eq!(internal_get_air_model()[..2], [1.0, FAST]);
+        let expected = AirSettings::flux_for(scales(0.5, 0.75, 0.25), 0.15);
+        assert_eq!(settings.vent_conductance, 115.0 * 0.15f32 as f64);
+        assert_eq!(settings.conductance, expected.conductance);
+        assert_eq!(settings.mixing_share, expected.mixing_share);
+        internal_set_air_model(1.0, Some(1000.0), Some(1000.0), Some(1000.0)).unwrap();
+        assert_eq!(internal_get_air_model()[..4], [1.0, 3.65, 1.5, 1.0]);
         assert_eq!(AirSettings::current(0.15).model, AirModel::Flux);
-        internal_set_air_model(1.0, None).unwrap();
-        assert_eq!(internal_get_air_model()[1], FAST);
-        assert!(internal_set_air_model(2.0, None).is_err());
-        assert!(internal_set_air_model(1.0, Some(f32::NAN)).is_err());
-        // A model that is not exactly 0 or 1 is refused and changes nothing, NaN included (a cast
-        // would read it as 0, legacy).
-        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.5, 1.7] {
-            assert!(internal_set_air_model(bad, Some(300.0)).is_err(), "{bad}");
-            assert_eq!(internal_get_air_model()[..2], [1.0, FAST], "{bad}");
+        internal_set_air_model(1.0, Some(-5.0), Some(-5.0), Some(-5.0)).unwrap();
+        assert_eq!(internal_get_air_model()[..4], [1.0, 0.25, 0.25, 0.0]);
+        // One not given keeps its value.
+        internal_set_air_model(1.0, Some(2.0), None, None).unwrap();
+        assert_eq!(internal_get_air_model()[..4], [1.0, 2.0, 0.25, 0.0]);
+        internal_set_air_model(1.0, None, Some(1.25), None).unwrap();
+        assert_eq!(internal_get_air_model()[..4], [1.0, 2.0, 1.25, 0.0]);
+        internal_set_air_model(1.0, None, None, Some(0.5)).unwrap();
+        assert_eq!(internal_get_air_model()[..4], [1.0, 2.0, 1.25, 0.5]);
+        // A bad model or scale is refused and changes nothing, the good ones beside it included. A
+        // cast would read a NaN model as 0, legacy.
+        let good = Some(0.75);
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            for given in [
+                (0.0, Some(bad), good, good),
+                (0.0, good, Some(bad), good),
+                (0.0, good, good, Some(bad)),
+                (bad, good, good, good),
+                (0.5, good, good, good),
+                (1.7, good, good, good),
+                (2.0, None, None, None),
+            ] {
+                assert!(
+                    internal_set_air_model(given.0, given.1, given.2, given.3).is_err(),
+                    "{given:?}"
+                );
+                assert_eq!(
+                    internal_get_air_model()[..4],
+                    [1.0, 2.0, 1.25, 0.5],
+                    "{given:?}"
+                );
+            }
         }
-        internal_set_air_model(1.0, Some(FLUX_VENT_CONDUCTANCE_DEFAULT)).unwrap();
+        internal_set_air_model(1.0, Some(1.0), Some(1.0), Some(1.0)).unwrap();
+    }
+
+    /// A tick that starts while BYOND changes the settings gets the old ones or the new ones, never
+    /// a mix.
+    #[test]
+    fn a_tick_gets_one_whole_setting() {
+        let _guard = AIR_CONTROL_TESTS
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let slow = [0.0, 0.25, 0.25, 0.0];
+        let fast = [1.0, 3.65, 1.5, 1.0];
+        let set =
+            |v: [f32; 4]| internal_set_air_model(v[0], Some(v[1]), Some(v[2]), Some(v[3])).unwrap();
+        let key = |s: AirSettings| {
+            let legacy = s.model == AirModel::Legacy;
+            (legacy, s.vent_conductance, s.conductance, s.mixing_share)
+        };
+        set(slow);
+        let slow_key = key(AirSettings::current(0.1));
+        set(fast);
+        let fast_key = key(AirSettings::current(0.1));
+        let done = std::sync::atomic::AtomicBool::new(false);
+        let start = Barrier::new(2);
+        let seen = std::thread::scope(|scope| {
+            let reader = scope.spawn(|| {
+                let mut seen = [0usize; 3];
+                start.wait();
+                // Reads until both settings came up, so a late thread can't fail the test.
+                while seen.iter().sum::<usize>() < 200_000 || seen[0] == 0 || seen[1] == 0 {
+                    let got = key(AirSettings::current(0.1));
+                    seen[if got == slow_key {
+                        0
+                    } else if got == fast_key {
+                        1
+                    } else {
+                        2
+                    }] += 1;
+                }
+                done.store(true, Relaxed);
+                seen
+            });
+            start.wait();
+            while !done.load(Relaxed) {
+                set(slow);
+                set(fast);
+            }
+            reader.join().unwrap()
+        });
+        internal_set_air_model(1.0, Some(1.0), Some(1.0), Some(1.0)).unwrap();
+        assert_eq!(seen[2], 0, "{} ticks mixed two settings", seen[2]);
     }
 
     /// The moles of a tile, f64.
@@ -3952,7 +4307,7 @@ mod tests {
                     let kept = map.get(hole.0 - 1, hole.1).gases.moles();
                     let rate = wind / kept;
                     assert!(
-                        (rate - SLOW).abs() <= 1e-3 * SLOW,
+                        (rate - FLUX_VENT_CONDUCTANCE).abs() <= 1e-3 * FLUX_VENT_CONDUCTANCE,
                         "{dt} s tick {tick}: the hole's wind is {rate} times the moles kept"
                     );
                 }
@@ -5568,7 +5923,6 @@ mod tests {
         assert_eq!(border_share(0.1, 0, 0), 0.1);
         assert!((border_share(0.2, 6, 5) - 0.2 * 5.0 / 6.0).abs() < 1e-7);
         assert!((border_share(0.2, 4, 6) - 0.2 * 5.0 / 6.0).abs() < 1e-7);
-        assert_eq!(border_share(0.20002, 1, 1), 0.2);
     }
 
     #[test]

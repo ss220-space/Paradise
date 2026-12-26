@@ -1,7 +1,7 @@
 use crate::logging;
 use crate::milla::constants::*;
 use crate::milla::conversion;
-use crate::milla::flux;
+use crate::milla::flux::{self, AirModel, AirScales};
 use crate::milla::model::*;
 use crate::milla::simulate;
 use crate::milla::statics::*;
@@ -1376,54 +1376,68 @@ pub(crate) fn internal_set_zlevel_frozen(
     Ok(())
 }
 
-/// BYOND API for choosing the air model and its speed.
+/// BYOND API for choosing the air model and its scales.
 /// `model`: 1 for the pressure-flux model (the default), 0 for the legacy diffusion solver.
-/// `vent_conductance`: the flux model's tile-to-space conductance per game second, the vent speed
-/// knob, clamped to [FLUX_VENT_CONDUCTANCE_MIN, FLUX_VENT_CONDUCTANCE_MAX]; null keeps the current
-/// one.
-/// Takes effect from the next tick.
+/// `breach`, `spread`, `mixing`: the flux model's scales (`AirScales`), each clamped to its range;
+/// null or NaN keeps the current one. An infinite one is refused with an error, and nothing changes.
+/// Takes effect as a whole from the next tick.
 #[byond_fn]
 fn milla_set_air_model(
     byond_model: ByondValue,
-    byond_vent_conductance: ByondValue,
+    byond_breach: ByondValue,
+    byond_spread: ByondValue,
+    byond_mixing: ByondValue,
 ) -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
     internal_set_air_model(
         f32::from_byond(byond_model)?,
-        conversion::byond_to_option_f32(&byond_vent_conductance)?,
+        conversion::byond_to_option_f32(&byond_breach)?,
+        conversion::byond_to_option_f32(&byond_spread)?,
+        conversion::byond_to_option_f32(&byond_mixing)?,
     )?;
     Ok(ByondValue::NULL)
 }
 
-/// Rust version of choosing the air model and its speed.
-pub(crate) fn internal_set_air_model(model: f32, vent_conductance: Option<f32>) -> ByondResult<()> {
+/// Rust version of choosing the air model and its scales.
+pub(crate) fn internal_set_air_model(
+    model: f32,
+    breach: Option<f32>,
+    spread: Option<f32>,
+    mixing: Option<f32>,
+) -> ByondResult<()> {
     // Only exact 0 and 1: a cast would read NaN as 0 (legacy) and 1.7 as 1.
     let model = if model == 0.0 {
-        AIR_MODEL_LEGACY
+        AirModel::Legacy
     } else if model == 1.0 {
-        AIR_MODEL_FLUX
+        AirModel::Flux
     } else {
         return Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
             format!("Unknown air model {}", model),
         )));
     };
-    if let Some(value) = vent_conductance {
-        if !value.is_finite() {
+    for (name, value) in [("breach", breach), ("spread", spread), ("mixing", mixing)] {
+        if value.is_some_and(|value| !value.is_finite()) {
             return Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
-                format!("Bad vent conductance {}", value),
+                format!("Bad air {} scale {:?}", name, value),
             )));
         }
-        FLUX_VENT_CONDUCTANCE.store(
-            flux::clamp_vent_conductance(value),
-            std::sync::atomic::Ordering::Relaxed,
-        );
     }
-    AIR_MODEL.store(model, std::sync::atomic::Ordering::Relaxed);
+    let mut control = flux::air_control();
+    let current = control.1;
+    *control = (
+        model,
+        AirScales {
+            breach: breach.unwrap_or(current.breach),
+            spread: spread.unwrap_or(current.spread),
+            mixing: mixing.unwrap_or(current.mixing),
+        }
+        .clamped(),
+    );
     Ok(())
 }
 
-/// BYOND API for reading the air model settings: a list of the model (1 flux, 0 legacy), the vent
-/// conductance per game second in use, how many times a level's flux solve has fallen back to the
+/// BYOND API for reading the air model settings: a list of the model (1 flux, 0 legacy), the breach,
+/// spread and mixing scales in use, how many times a level's flux solve has fallen back to the
 /// legacy solver since the server started, and the game time in seconds the last tick covered
 /// (after the clamp).
 #[byond_fn]
@@ -1437,11 +1451,17 @@ fn milla_get_air_model() -> ByondResult<ByondValue> {
 }
 
 /// Rust version of reading the air model settings.
-pub(crate) fn internal_get_air_model() -> [f32; 4] {
+pub(crate) fn internal_get_air_model() -> [f32; 6] {
     let relaxed = std::sync::atomic::Ordering::Relaxed;
+    let (model, scales) = *flux::air_control();
     [
-        AIR_MODEL.load(relaxed) as f32,
-        FLUX_VENT_CONDUCTANCE.load(relaxed),
+        match model {
+            AirModel::Legacy => 0.0,
+            AirModel::Flux => 1.0,
+        },
+        scales.breach,
+        scales.spread,
+        scales.mixing,
         FLUX_FALLBACKS.load(relaxed) as f32,
         TICK_SECONDS.load(relaxed),
     ]
