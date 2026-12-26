@@ -96,6 +96,7 @@
 	wall_type = /obj/effect/forcefield/wizard/guardian
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
 
+/// Keep the guardian as the wall caster even when the spell is cast through its summoner.
 /datum/action/cooldown/spell/forcewall/greater/guardian/get_wall_caster(atom/cast_on)
 	return owner
 
