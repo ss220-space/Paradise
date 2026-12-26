@@ -799,7 +799,7 @@
 	flags_cover = MASKCOVERSMOUTH | PEPPERPROOF
 	visor_flags = BLOCK_GAS_SMOKE_EFFECT | MASKINTERNALS
 	visor_vars_to_toggle = VISOR_TINT
-	visor_flags_inv = HIDENAME
+	visor_flags_inv = HIDEFACIALHAIR|HIDENAME
 	visor_flags_cover = MASKCOVERSMOUTH | PEPPERPROOF
 	clothing_traits = list(TRAIT_SECDEATH)
 	can_toggle = TRUE
