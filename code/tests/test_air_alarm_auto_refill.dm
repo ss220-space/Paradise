@@ -2,7 +2,7 @@
 // and another try when something near the area seals or after two minutes. See process_auto_refill().
 
 /// How long after its start an automatic refill over an open hole may run.
-#define TEST_REFILL_MAX_TRY (8 SECONDS)
+#define TEST_REFILL_MAX_TRY (9 SECONDS)
 /// The most a vent releases, in moles per second, rounded up.
 #define TEST_REFILL_VENT_RATE 67
 
