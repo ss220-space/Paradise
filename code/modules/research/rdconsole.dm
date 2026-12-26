@@ -178,6 +178,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			if(linked_destroy == null)
 				linked_destroy = D
 				D.linked_console = src
+				SEND_SIGNAL(src, COMSIG_CIRCUIT_RND_DESTROYER_CHANGED)
 
 		else if(istype(D, /obj/machinery/r_n_d/protolathe))
 			if(linked_lathe == null)
@@ -451,6 +452,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			if(tech_log && user)
 				investigate_log("[user] increased tech deconstructing [linked_destroy.loaded_item]: [tech_log]. ", INVESTIGATE_RESEARCH)
 
+			linked_destroy.loaded_item = null
 			for(var/obj/contained_object in linked_destroy.contents)
 				for(var/mob/contained_mob in contained_object.contents)
 					contained_mob.death()
@@ -464,13 +466,19 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 				else if(!(contained_object in linked_destroy.component_parts))
 					qdel(contained_object)
 
-			linked_destroy.loaded_item = null
 			linked_destroy.busy = FALSE
 			linked_destroy.update_icon(UPDATE_ICON_STATE)
 			use_power(DECONSTRUCT_POWER)
-			menu = MENU_MAIN
-			submenu = SUBMENU_MAIN
-			SStgui.update_uis(src)
+			if(user)
+				menu = MENU_MAIN
+				submenu = SUBMENU_MAIN
+				SStgui.update_uis(src)
+		else
+			linked_destroy.busy = FALSE
+			linked_destroy.update_icon(UPDATE_ICON_STATE)
+			if(user)
+				to_chat(user, span_warning("Не удалось завершить разбор объекта!"))
+				SStgui.update_uis(src)
 
 	return actually_increased
 
@@ -853,12 +861,13 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			add_wait_message("Syncing with nearby devices...", SYNC_DEVICE_DELAY)
 			addtimer(CALLBACK(src, PROC_REF(find_devices)), SYNC_DEVICE_DELAY)
 
-		if("disconnect") //The R&D console disconnects with a specific device.
+		if("disconnect")//The R&D console disconnects with a specific device.
 			switch(params["item"])
 				if("destroy")
 					if(linked_destroy)
 						linked_destroy.linked_console = null
 						linked_destroy = null
+						SEND_SIGNAL(src, COMSIG_CIRCUIT_RND_DESTROYER_CHANGED)
 				if("lathe")
 					if(linked_lathe)
 						linked_lathe.linked_console = null
@@ -1008,17 +1017,23 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			return TRUE
 
 	return FALSE
+/obj/machinery/computer/rdconsole/proc/is_usb_printable_design(datum/design/design_data)
+	if(!design_data || !design_data.id)
+		return FALSE
+	return !!(design_data.build_type & (PROTOLATHE | IMPRINTER))
 
-/obj/machinery/computer/rdconsole/proc/usb_find_design(design_id)
-	if(!files || !design_id)
+/obj/machinery/computer/rdconsole/proc/usb_find_design(search_query)
+	if(!files || !search_query)
 		return null
 
-	var/search_id = lowertext(design_id)
-
+	search_query = lowertext(trim("[search_query]"))
 	var/datum/design/design_data
-	for(var/searched_design_id in files.known_designs)
-		design_data = files.known_designs[searched_design_id]
-		if(design_data && lowertext(design_data.id) == search_id && (design_data.build_type & (PROTOLATHE | IMPRINTER)))
+	for(var/cached_design_id in files.known_designs)
+		design_data = files.known_designs[cached_design_id]
+		if(!is_usb_printable_design(design_data))
+			continue
+		var/valid_name = (design_data.name && design_data.name != "Name") ? lowertext(design_data.name) : null
+		if(lowertext(design_data.id) == search_query || lowertext(design_data.build_object_name) == search_query || valid_name == search_query)
 			return design_data
 
 	return null
@@ -1027,36 +1042,80 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	if(!files)
 		return list()
 
-	var/list/all_ids = list()
+	var/list/all_designs = list()
 	var/datum/design/design_info
 	for(var/cached_design_id in files.known_designs)
 		design_info = files.known_designs[cached_design_id]
-		if(!design_info || !design_info.id)
+		if(!is_usb_printable_design(design_info))
 			continue
-		if((design_info.build_type & (PROTOLATHE | IMPRINTER)) || ispath(design_info.build_path, /obj/item/gun) || ispath(design_info.build_path, /obj/item/ammo_casing))
-			all_ids += design_info.id
-	return all_ids
+		var/valid_name = (design_info.name && design_info.name != "Name") ? design_info.name : null
+		var/design_title = design_info.build_object_name || valid_name || design_info.id
+		all_designs += design_title
 
+	return all_designs
 
-/obj/machinery/computer/rdconsole/proc/usb_recycle_item(obj/item/recycled_item)
-	if(!linked_destroy || linked_destroy.busy)
-		return null
+/obj/machinery/computer/rdconsole/proc/usb_get_missing_resources(obj/machinery/r_n_d/machine, datum/design/target_design)
+	var/list/missing = list()
+	if(QDELETED(machine) || !istype(target_design))
+		return ""
 
-	var/obj/item/item_to_recycle = recycled_item
-	if(item_to_recycle)
-		item_to_recycle.forceMove(linked_destroy)
-		linked_destroy.loaded_item = item_to_recycle
-	else
-		item_to_recycle = linked_destroy.loaded_item
+	var/coeff = machine.efficiency_coeff
+	for(var/mat_id in target_design.materials)
+		var/needed = target_design.materials[mat_id] * coeff
+		var/available = machine.materials ? machine.materials.amount(mat_id) : 0
+		if(available < needed)
+			var/deficit = CEILING(needed - available, 1)
+			missing += "[CallMaterialName(mat_id)]: [deficit]"
 
-	if(!item_to_recycle || QDELETED(item_to_recycle))
-		return null
+	for(var/reagent_id in target_design.reagents_list)
+		var/needed_reagent = target_design.reagents_list[reagent_id] * coeff
+		var/available_reagent = machine.reagents ? machine.reagents.get_reagent_amount(reagent_id) : 0
+		if(available_reagent < needed_reagent)
+			var/datum/reagent/reagent_proto = GLOB.chemical_reagents_list[reagent_id]
+			var/reagent_name = reagent_proto ? reagent_proto.name : "[reagent_id]"
+			var/reagent_deficit = CEILING(needed_reagent - available_reagent, 0.1)
+			missing += "[reagent_name]: [reagent_deficit]"
 
-	var/list/temp_tech = linked_destroy.ConvertReqString2List(item_to_recycle.origin_tech)
+	return jointext(missing, ", ")
 
+/obj/machinery/computer/rdconsole/proc/usb_recycle_item(obj/item/item_to_recycle)
+	if(!files || !linked_destroy || linked_destroy.busy || linked_destroy.hacked)
+		return FALSE
 
+	if(!isnull(item_to_recycle))
+		if(!isitem(item_to_recycle) || QDELETED(item_to_recycle))
+			return FALSE
+
+		var/is_inside_destroyer = (item_to_recycle.loc == linked_destroy)
+		var/is_inside_console = (item_to_recycle.loc == src)
+		var/is_nearby_floor = (isturf(item_to_recycle.loc) && !item_to_recycle.anchored && (item_to_recycle.Adjacent(linked_destroy) || item_to_recycle.Adjacent(src)))
+		if(!is_inside_destroyer && !is_inside_console && !is_nearby_floor)
+			return FALSE
+
+		var/list/check_tech = linked_destroy.ConvertReqString2List(item_to_recycle.origin_tech)
+		if(!length(check_tech))
+			return FALSE
+
+		if(!is_inside_destroyer)
+			if(linked_destroy.loaded_item && linked_destroy.loaded_item != item_to_recycle)
+				linked_destroy.loaded_item.forceMove(linked_destroy.loc)
+				linked_destroy.loaded_item = null
+			item_to_recycle.forceMove(linked_destroy)
+			linked_destroy.loaded_item = item_to_recycle
+
+	if(!linked_destroy.loaded_item)
+		return FALSE
+
+	var/list/temp_tech = linked_destroy.ConvertReqString2List(linked_destroy.loaded_item.origin_tech)
+	if(!length(temp_tech))
+		linked_destroy.loaded_item.forceMove(linked_destroy.loc)
+		linked_destroy.loaded_item = null
+		return FALSE
+
+	linked_destroy.busy = TRUE
+	flick("[linked_destroy.base_icon_state]_insert", linked_destroy)
 	var/tech_upgraded = finish_destroyer(temp_tech, user = null)
-
+	linked_destroy.busy = FALSE
 	return tech_upgraded
 
 /obj/machinery/computer/rdconsole/ui_data(mob/user)
