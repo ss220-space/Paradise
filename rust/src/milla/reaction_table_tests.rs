@@ -463,7 +463,8 @@ fn every_reaction_matches_its_pinned_table() {
 }
 
 /// What `every_reaction_matches_its_pinned_table` measured on `2d9426c800` (the rows of the scenarios
-/// added after it on `eb1612d233`, with the same reaction code), from its own print.
+/// added after it on `eb1612d233`, with the same reaction code), from its own print. The two hydrogen rows hold the steam that waits
+/// for its tile's next condensation report.
 #[rustfmt::skip]
 const PINNED: &[Row] = &[
     ("plasma", 0.1, &[("o2", 99.80476), ("co2", 0.3660538), ("plasma", 9.511928), ("water_vapor", 0.12201793), ("temperature", 1396.2518)]),
@@ -471,7 +472,7 @@ const PINNED: &[Row] = &[
     ("plasma_supersaturated", 0.1, &[("o2", 99.97184), ("plasma", 0.46432447), ("water_vapor", 0.02185108), ("tritium", 0.013824476), ("temperature", 1585.2625)]),
     ("tritium", 0.1, &[("o2", 99.29687), ("water_vapor", 1.40625), ("tritium", 0.09375), ("temperature", 2432.0295)]),
     ("freon", 0.1, &[("o2", 19.908815), ("co2", 0.101317175), ("freon", 0.89868283), ("temperature", 18.175566)]),
-    ("hydrogen", 0.1, &[("o2", 98.1265), ("hydrogen", 6.2530413), ("water_vapor", 0.0021301806), ("temperature", 5338.8936)]),
+    ("hydrogen", 0.1, &[("o2", 98.1265), ("hydrogen", 6.2530413), ("water_vapor", 2.2770362), ("temperature", 5315.246)]),
     ("n2o_breakdown", 0.1, &[("o2", 0.59457207), ("n2", 51.189156), ("n2o", 8.810857), ("temperature", 1684.1831)]),
     ("agent_b", 0.1, &[("o2", 1.9109305), ("co2", 48.164444), ("plasma", 4.7846355), ("agent_b", 9.9001465), ("water_vapor", 0.053841244), ("temperature", 1143.0432)]),
     ("nitrium_decomposition", 0.1, &[("n2", 50.40824), ("hydrogen", 0.40823644), ("nitrium", 9.5917635), ("temperature", 308.27347)]),
@@ -509,7 +510,7 @@ const PINNED: &[Row] = &[
     ("plasma_supersaturated", 0.25, &[("o2", 99.97326), ("plasma", 0.46447703), ("water_vapor", 0.018856209), ("tritium", 0.016666772), ("temperature", 1581.0461)]),
     ("tritium", 0.25, &[("o2", 99.296875), ("water_vapor", 1.40625), ("tritium", 0.09375), ("temperature", 2432.0295)]),
     ("freon", 0.25, &[("o2", 19.8875), ("co2", 0.125), ("freon", 0.875), ("temperature", 9.525094)]),
-    ("hydrogen", 0.25, &[("o2", 98.238556), ("hydrogen", 6.477106), ("water_vapor", 0.007212162), ("temperature", 5053.098)]),
+    ("hydrogen", 0.25, &[("o2", 98.238556), ("hydrogen", 6.477106), ("water_vapor", 2.2953703), ("temperature", 5053.098)]),
     ("n2o_breakdown", 0.25, &[("o2", 0.58949083), ("n2", 51.178986), ("n2o", 8.821019), ("temperature", 1682.5955)]),
     ("agent_b", 0.25, &[("o2", 1.9079733), ("co2", 48.166004), ("plasma", 4.7886515), ("agent_b", 9.900375), ("water_vapor", 0.052837055), ("temperature", 1140.6259)]),
     ("nitrium_decomposition", 0.25, &[("n2", 50.40611), ("hydrogen", 0.40611145), ("nitrium", 9.593889), ("temperature", 308.23087)]),

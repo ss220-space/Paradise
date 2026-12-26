@@ -19,6 +19,7 @@
 	entry[MILLA_INDEX_TEMPERATURE] = T20C
 	entry[MILLA_INDEX_AIRFLOW_X] = 1
 	entry[MILLA_INDEX_AIRFLOW_Y] = 0
+	entry[MILLA_INDEX_CONDENSED_MOLES] = 1
 	SSair.test_interesting_tiles += entry
 	SSair.hotspots += counter
 
@@ -28,7 +29,8 @@
 	SSair.test_interesting_tiles.Cut()
 	counter.counting = FALSE
 	var/elapsed_s = (world.time - start_time) / 10
-	var/slip_rate = counter.slips / elapsed_s
+	var/wash_rate = counter.washes / elapsed_s
+	var/pours = counter.pours
 	var/hotspot_rate = counter.hotspot_updates / elapsed_s
 	var/cycles = SSair.milla_tick - start_milla
 	var/wind_pushes = counter.wind_pushes
@@ -40,8 +42,11 @@
 
 	var/expected_rate = 10 / SSair.machinery_wait
 	// Running them every cycle would follow the cycle rate, machinery_wait / self_wait times as often.
-	if(slip_rate < expected_rate * 0.9 || slip_rate > expected_rate * 1.1)
-		TEST_FAIL("condensation ran [round(slip_rate, 0.01)] times per game second, expected about [expected_rate]")
+	if(wash_rate < expected_rate * 0.9 || wash_rate > expected_rate * 1.1)
+		TEST_FAIL("condensation washed the tile [round(wash_rate, 0.01)] times per game second, expected about [expected_rate]")
+	// The water itself lands in every cycle that reports some (an edge cycle may fall outside the count).
+	if(pours < cycles - 2 || pours > cycles + 2)
+		TEST_FAIL("condensed water landed [pours] times in [cycles] air cycles, expected once per cycle")
 	if(hotspot_rate < expected_rate * 0.9 || hotspot_rate > expected_rate * 1.1)
 		TEST_FAIL("hotspot updates ran [round(hotspot_rate, 0.01)] times per game second, expected about [expected_rate]")
 	// Wind follows the air cycle: one push per cycle (an edge cycle may fall outside the count).
@@ -58,21 +63,29 @@
 
 /// Counts the per-tile effects SSair runs on it instead of running them.
 /turf/simulated/floor/plating/air_effect_counter
-	/// While TRUE, MakeSlippery(), high_pressure_movements() and update_hotspot() count their calls; the test clears it to stop the count.
+	/// While TRUE, add_floor_water(), wash_tg(), high_pressure_movements() and update_hotspot() count their calls; the test clears it to stop the count.
 	var/counting = TRUE
-	/// MakeSlippery() calls counted
-	var/slips = 0
+	/// add_floor_water() calls counted
+	var/pours = 0
+	/// Water those calls brought, in litres
+	var/litres = 0
+	/// wash_tg() calls counted
+	var/washes = 0
 	/// update_hotspot() calls counted
 	var/hotspot_updates = 0
 	/// high_pressure_movements() calls counted
 	var/wind_pushes = 0
-	/// The wet setting of the last counted slip; null before the first.
-	var/last_wet_setting
 
-/turf/simulated/floor/plating/air_effect_counter/MakeSlippery(wet_setting = TURF_WET_WATER, min_wet_time = 0, wet_time_to_add = 0, max_wet_time = MAXIMUM_WET_TIME, permanent = FALSE, should_display_overlay = TRUE)
+/turf/simulated/floor/plating/air_effect_counter/add_floor_water(new_litres, temperature)
 	if(counting)
-		slips++
-		last_wet_setting = wet_setting
+		pours++
+		litres += new_litres
+	return new_litres
+
+/turf/simulated/floor/plating/air_effect_counter/wash_tg(clean_types, all_contents = FALSE)
+	if(counting)
+		washes++
+	return ..()
 
 /turf/simulated/floor/plating/air_effect_counter/high_pressure_movements(flow_x, flow_y, wind_strength)
 	if(counting)
@@ -176,6 +189,7 @@
 	entry[MILLA_INDEX_TURF] = counter
 	entry[MILLA_INDEX_INTERESTING_REASONS] = MILLA_INTERESTING_REASON_CONDENSATION
 	entry[MILLA_INDEX_TEMPERATURE] = T0C + 10
+	entry[MILLA_INDEX_CONDENSED_MOLES] = POOL_MOLES_PER_LITRE
 	entry[MILLA_INDEX_AIRFLOW_X] = 0
 	entry[MILLA_INDEX_AIRFLOW_Y] = 0
 
@@ -189,10 +203,11 @@
 	var/start_milla = SSair.milla_tick
 	SSair.test_interesting_tiles += entry
 	deadline = world.time + 10 SECONDS
-	UNTIL(counter.slips || (SSair.milla_tick - start_milla >= 10) || world.time > deadline)
+	UNTIL(counter.pours || (SSair.milla_tick - start_milla >= 10) || world.time > deadline)
 	SSair.test_interesting_tiles.Cut()
-	var/slips = counter.slips
-	var/wet_setting = counter.last_wet_setting
+	var/pours = counter.pours
+	var/litres = counter.litres
+	var/washes = counter.washes
 	var/cycles = SSair.milla_tick - start_milla
 	var/machinery_runs = SSair.machinery_tick - start_machinery
 	SSair.next_machinery_run = saved_next_run
@@ -204,8 +219,9 @@
 		restored.condensation_effect_time = null
 
 	TEST_ASSERT_EQUAL(machinery_runs, 0, "a machinery pass ran while the test held them off")
-	TEST_ASSERT(slips, "condensation did not wet the floor after [cycles] air cycles without machinery")
-	TEST_ASSERT_EQUAL(wet_setting, TURF_WET_WATER, "condensation above freezing did not make water")
+	TEST_ASSERT(pours, "condensation did not wet the floor after [cycles] air cycles without machinery")
+	TEST_ASSERT_EQUAL(litres, pours, "litres of water from [pours] reports of as many litres in vapor")
+	TEST_ASSERT(washes, "condensation did not wash the tile")
 	TEST_ASSERT(!isnull(stamp), "the tile did not record when it condensed")
 	TEST_ASSERT_EQUAL(carried_stamp, stamp, "rebuilding the tile lost when it last condensed")
 
@@ -227,15 +243,14 @@
 	var/start_time = world.time
 	var/first_slip
 	while(world.time - start_time < 6 SECONDS)
-		if(isnull(first_slip) && counter.slips)
+		if(isnull(first_slip) && counter.pours)
 			first_slip = world.time - start_time
 		if(feed.ran)
 			feed.ran = FALSE
 			feed.invoke_async(counter)
 		stoplag()
 	var/feeds = feed.feeds
-	var/slips = counter.slips
-	var/wet_setting = counter.last_wet_setting
+	var/slips = counter.pours
 	var/warmest = feed.warmest
 	counter.counting = FALSE
 	UNTIL(feed.ran || world.time > deadline)
@@ -247,7 +262,6 @@
 	TEST_ASSERT(feeds >= 20, "the fog was fed only [feeds] times in 6 s")
 	TEST_ASSERT(!isnull(first_slip) && first_slip <= 1 SECONDS, "the fog wet the floor after [isnull(first_slip) ? "more than 60" : first_slip] ds, expected at most 10")
 	TEST_ASSERT(slips >= 5 && slips <= 8, "fog fed [feeds] times in 6 s wet the floor [slips] times, expected about once a second")
-	TEST_ASSERT_EQUAL(wet_setting, TURF_WET_WATER, "fog above freezing did not make water")
 	TEST_ASSERT(warmest > T20C + 2, "condensing fog warmed the tile to [warmest] K only")
 
 /// Seals a tile and fills it with foggy air at room temperature.

@@ -323,10 +323,7 @@
 /datum/water_pool/proc/vapor_aim(water_temperature)
 	// Past the boiling point the saturation pressure says nothing about air at normal pressure.
 	water_temperature = min(water_temperature, POOL_BOILING_TEMPERATURE)
-	var/celsius = water_temperature - T0C
-	// The Arden Buck equation, over water and over ice, as MILLA condenses by.
-	var/exponent = celsius > 0 ? (18.678 - celsius / 234.5) * (celsius / (257.14 + celsius)) : (23.036 - celsius / 333.7) * (celsius / (279.82 + celsius))
-	return POOL_VAPOR_SHARE * 0.61121 * (NUM_E ** exponent) * CELL_VOLUME / (R_IDEAL_GAS_EQUATION * water_temperature)
+	return POOL_VAPOR_SHARE * WATER_SATURATION_MOLES(water_temperature)
 
 /datum/water_pool/process()
 	update_depth()

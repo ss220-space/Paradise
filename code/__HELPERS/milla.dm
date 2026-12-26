@@ -26,7 +26,11 @@
 
 #define get_milla_tick_time(...) RUSTLIB_CALL(milla_get_tick_time)
 
+/// A look at the interesting tiles of the last MILLA tick
 #define get_interesting_atmos_tiles(...) RUSTLIB_CALL(milla_get_interesting_tiles)
+
+/// The same list for SSair, which has to put the condensed water of it on the floors: MILLA hands every mole out once, and keeps what nobody took for the list of its next tick.
+#define take_interesting_atmos_tiles(...) RUSTLIB_CALL(milla_take_interesting_tiles)
 
 
 #define get_tracked_pressure_tiles(...) RUSTLIB_CALL(milla_get_tracked_pressure_tiles)

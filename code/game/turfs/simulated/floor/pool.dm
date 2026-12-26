@@ -116,6 +116,8 @@
 		new_look = POOL_LOOK_DRY
 	if(depth == new_depth && iced == new_iced && look == new_look)
 		return
+	if(new_depth && !depth)
+		absorb_puddle()
 	var/old_water = iced ? POOL_DEPTH_DRY : depth
 	if(new_iced && old_water == POOL_DEPTH_DEEP && new_depth == POOL_DEPTH_DEEP)
 		trap_swimmers()
@@ -313,6 +315,26 @@
 	if(depth)
 		return
 	return ..()
+
+/turf/simulated/floor/pool/add_floor_water(litres, temperature = T20C)
+	if(pool?.litres > POOL_FILM_LITRES)
+		return pool.add_water(litres, temperature)
+	return ..()
+
+/// Lets the puddle on the bottom go into the pool that rises over it
+/turf/simulated/floor/pool/proc/absorb_puddle()
+	var/datum/component/wet_floor/puddle = GetComponent(/datum/component/wet_floor)
+	if(!pool || !puddle)
+		return
+	var/litres = min(puddle.water + puddle.ice, pool.capacity() - pool.litres)
+	if(litres <= 0)
+		return
+	var/ice = min(puddle.ice, litres)
+	// Only the amounts: the depth is being updated right now.
+	pool.change_water(litres, POOL_SPECIFIC_HEAT * ((litres - ice) * pool.temperature + ice * T0C) - POOL_FREEZING_HEAT * ice)
+	puddle.water = 0
+	puddle.ice = 0
+	puddle.check()
 
 /turf/simulated/floor/pool/crowbar_act(mob/user, obj/item/tool)
 	if(iced && tool.force >= POOL_ICE_BREAKING_FORCE)

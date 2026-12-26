@@ -3,7 +3,23 @@
 	can_transfer = TRUE
 	var/highest_strength = TURF_DRY
 	var/lube_flags = NONE //why do we have this?
-	var/list/time_left_list //In deciseconds.
+	/// Time left of the lube and the permafrost, in deciseconds, by their TURF_WET_ flags as text
+	var/list/time_left_list
+	/// Water and ice on the floor, in litres of water
+	var/water = 0
+	var/ice = 0
+	/// Whether cold air made the permafrost as slippery as ice. It melts into water then, instead of drying.
+	var/permafrost_iced = FALSE
+	/// The TURF_WET_ flags of the water, the ice and the iced permafrost as of the last check()
+	var/water_flags = NONE
+	/// Whether the next pass has to check() what is on the floor
+	var/stale = FALSE
+	/// world.time up to which the exchange with the air is done
+	var/last_exchange = 0
+	/// world.time from which the floor looks at its air again. Null for one that does so in the next pass.
+	var/next_look
+	/// Whether the floor is in SSwet_floors.due
+	var/is_due = FALSE
 	var/static/mutable_appearance/permafrost_overlay = mutable_appearance('icons/effects/water.dmi', "ice_floor")
 	var/static/mutable_appearance/ice_overlay = mutable_appearance('icons/effects/water.dmi', "ice_floor")
 	var/static/mutable_appearance/water_overlay = mutable_appearance('icons/effects/water.dmi', "wet_floor_static")
@@ -20,10 +36,13 @@
 		add_wet(arglist(args.Copy(3)))
 	else //We are being passed in a full blown component
 		var/datum/component/wet_floor/WF = newcomp //Lets make an assumption
-		if(WF.gc()) //See if it's even valid, still. Also does LAZYLEN and stuff for us.
-			CRASH("Wet floor component tried to inherit another, but the other was able to garbage collect while being inherited! What a waste of time!")
+		if(WF.gc()) //It dried since its last pass
+			return
 		for(var/i in WF.time_left_list)
 			add_wet(text2num(i), WF.time_left_list[i])
+		permafrost_iced ||= WF.permafrost_iced
+		take_over_litres(WF)
+		check(TRUE)
 
 /datum/component/wet_floor/Initialize(strength, duration_minimum, duration_add, duration_maximum, _permanent = FALSE, _should_display_overlay = TRUE)
 	if(!issimulatedturf(parent))
@@ -45,7 +64,14 @@
 
 /datum/component/wet_floor/Destroy()
 	STOP_PROCESSING(SSwet_floors, src)
+	if(is_due)
+		SSwet_floors.due -= src
 	var/turf/T = parent
+	var/datum/component/wet_floor/heir = T.GetComponent(/datum/component/wet_floor)
+	if(heir && heir != src)
+		// This one was merged into the wet floor the turf had, and never joined the turf itself.
+		parent = null
+		return ..()
 	qdel(T.GetComponent(/datum/component/slippery))
 	if(istype(T)) //If this is false there is so many things wrong with it.
 		T.cut_overlay(current_overlay)
@@ -106,7 +132,10 @@
 			qdel(parent.GetComponent(/datum/component/slippery))
 			return
 
-	parent.LoadComponent(/datum/component/slippery, intensity, 0, lube_flags, CALLBACK(src, PROC_REF(AfterSlip)))
+	if(length(time_left_list)) //Lube and permafrost leave a floor that is slippery already as it is
+		parent.LoadComponent(/datum/component/slippery, intensity, 0, lube_flags, CALLBACK(src, PROC_REF(AfterSlip)))
+	else
+		parent.AddComponent(/datum/component/slippery, intensity, 0, lube_flags, CALLBACK(src, PROC_REF(AfterSlip)))
 
 /datum/component/wet_floor/proc/dry(datum/source, strength = TURF_WET_WATER, immediate = FALSE, duration_decrease = INFINITY)
 	SIGNAL_HANDLER
@@ -114,45 +143,58 @@
 	for(var/i in time_left_list)
 		if(text2num(i) <= strength)
 			time_left_list[i] = max(0, time_left_list[i] - duration_decrease)
+	if(strength >= TURF_WET_WATER)
+		water = max(0, water - duration_decrease * WET_FLOOR_LITRES_PER_TIME)
+	if(strength >= TURF_WET_ICE)
+		ice = max(0, ice - duration_decrease * WET_FLOOR_LITRES_PER_TIME)
+	stale = TRUE
 	if(immediate)
 		check()
 
-/datum/component/wet_floor/proc/max_time_left()
-	. = 0
-	for(var/i in time_left_list)
-		. = max(., time_left_list[i])
-
 /datum/component/wet_floor/process()
+	if(length(time_left_list))
+		process_timers()
+	last_process = world.time
+	if(stale)
+		check()
+	if((water || ice) && !is_due && !QDELETED(src) && world.time >= next_look)
+		is_due = TRUE
+		SSwet_floors.due += src
+
+/// Dries the lube and the permafrost by the temperature of the air
+/datum/component/wet_floor/proc/process_timers()
 	var/turf/simulated/T = parent
 	var/diff = world.time - last_process
-	var/decrease = 0
 	var/datum/gas_mixture/air = T.get_air()
 	var/t = air ? air.temperature() : T.temperature
-	switch(t)
-		if(-INFINITY to T0C)
-			add_wet(TURF_WET_ICE, max_time_left()) //Water freezes into ice!
-		if(T0C to T100C)
-			decrease = ((t - T0C) / SSwet_floors.temperature_coeff) * (diff / SSwet_floors.time_ratio)
-		if(T100C to INFINITY)
-			decrease = INFINITY
-	decrease = max(0, decrease)
-	if((is_wet() & TURF_WET_ICE) && t > T0C) //Ice melts into water!
-		var/timeleft = max_time_left()
-		dry(null, TURF_WET_ICE)
-		add_wet(TURF_WET_WATER, timeleft)
-	dry(null, ALL, FALSE, decrease)
-	check()
-	last_process = world.time
+	stale = TRUE
+	if(t <= T0C)
+		permafrost_iced = !!time_left_list["[TURF_WET_PERMAFROST]"]
+		return
+	if(permafrost_iced) //Ice melts into water!
+		permafrost_iced = FALSE
+		var/time_left = time_left_list["[TURF_WET_PERMAFROST]"]
+		time_left_list -= "[TURF_WET_PERMAFROST]"
+		add_wet(TURF_WET_WATER, time_left)
+	var/decrease = t >= T100C ? INFINITY : ((t - T0C) / SSwet_floors.temperature_coeff) * (diff / SSwet_floors.time_ratio)
+	for(var/i in time_left_list)
+		time_left_list[i] = max(0, time_left_list[i] - decrease)
 
 /datum/component/wet_floor/proc/update_strength()
 	highest_strength = 0 //Not bitflag.
 	for(var/i in time_left_list)
 		highest_strength = max(highest_strength, text2num(i))
+	water_flags = (water ? TURF_WET_WATER : NONE) | (ice ? TURF_WET_ICE : NONE)
+	if(permafrost_iced && LAZYACCESS(time_left_list, "[TURF_WET_PERMAFROST]"))
+		water_flags |= TURF_WET_ICE
+		highest_strength = max(highest_strength, TURF_WET_ICE)
+	if(water || ice)
+		highest_strength = max(highest_strength, ice >= water ? TURF_WET_ICE : TURF_WET_WATER)
 
 /datum/component/wet_floor/proc/is_wet()
 	SIGNAL_HANDLER
 
-	. = 0
+	. = water_flags
 	for(var/i in time_left_list)
 		. |= text2num(i)
 
@@ -167,6 +209,8 @@
 	if(!issimulatedturf(parent))
 		return COMPONENT_INCOMPATIBLE
 	var/turf/T = parent
+	if(T.GetComponent(/datum/component/wet_floor))
+		return //That one inherits this one and shows it
 	T.add_overlay(current_overlay)
 	//Make sure to add/update any slippery component on the new turf (update_flags calls LoadComponent)
 	update_flags()
@@ -192,6 +236,18 @@
 	should_display_overlay = _should_display_overlay
 
 /datum/component/wet_floor/proc/_do_add_wet(type, duration_minimum, duration_add, duration_maximum)
+	if(type == TURF_WET_WATER || type == TURF_WET_ICE)
+		var/held = type == TURF_WET_ICE ? ice : water
+		var/least = duration_minimum * WET_FLOOR_LITRES_PER_TIME
+		var/most = duration_maximum * WET_FLOOR_LITRES_PER_TIME
+		// More than `most` can be here already: a time never takes water away.
+		var/missing = max((held ? clamp(held + duration_add * WET_FLOOR_LITRES_PER_TIME, least, most) : min(least, most)) - held, 0)
+		if(type == TURF_WET_ICE)
+			add_litres(0, missing)
+		else
+			add_litres(missing)
+		check(TRUE)
+		return TRUE
 	var/time = 0
 	if(LAZYACCESS(time_left_list, "[type]"))
 		time = clamp(LAZYACCESS(time_left_list, "[type]") + duration_add, duration_minimum, duration_maximum)
@@ -202,8 +258,8 @@
 	return TRUE
 
 /datum/component/wet_floor/proc/gc(on_init = FALSE)
-	if(!LAZYLEN(time_left_list))
-		if(on_init)
+	if(!LAZYLEN(time_left_list) && !water && !ice)
+		if(on_init && !stale) //One that was dried since is stale
 			var/turf/T = parent
 			stack_trace("Warning: Wet floor component gc'd right after initialization! What a waste of time and CPU! Type = [T? T.type : "ERROR - NO PARENT"], Location = [istype(T)? AREACOORD(T) : "ERROR - INVALID PARENT"].")
 		qdel(src)
@@ -211,13 +267,122 @@
 	return FALSE
 
 /datum/component/wet_floor/proc/check(force_update = FALSE)
-	var/changed = FALSE
+	stale = FALSE
 	for(var/i in time_left_list)
 		if(time_left_list[i] <= 0)
 			time_left_list -= i
-			changed = TRUE
-	if(changed || force_update)
-		update_strength()
+	if(water <= WET_FLOOR_TRACE_LITRES)
+		water = 0
+	if(ice <= WET_FLOOR_TRACE_LITRES)
+		ice = 0
+	var/old_strength = highest_strength
+	update_strength()
+	if(highest_strength != old_strength || force_update)
 		update_overlay()
 		update_flags()
-		gc()
+	gc()
+
+// MARK: Water and ice
+
+/// Puts water and ice on the floor, as much as fits. Returns the litres that did.
+/datum/component/wet_floor/proc/add_litres(new_water, new_ice = 0)
+	var/offered = new_water + new_ice
+	if(offered <= 0)
+		return 0
+	. = min(offered, WET_FLOOR_LITRES - water - ice)
+	if(. <= 0)
+		return 0
+	if(!water && !ice)
+		last_exchange = world.time
+		next_look = null
+	water += new_water * . / offered
+	ice += new_ice * . / offered
+	check()
+
+/// Takes water off the floor, as much as isn't frozen. Returns the litres taken.
+/datum/component/wet_floor/proc/take_litres(litres)
+	. = clamp(litres, 0, water)
+	water -= .
+	check()
+
+/// Moves the water and the ice of another wet floor here, as much as fits. The rest is lost.
+/datum/component/wet_floor/proc/take_over_litres(datum/component/wet_floor/other)
+	var/moved_water = other.water
+	var/moved_ice = other.ice
+	other.water = 0
+	other.ice = 0
+	other.stale = TRUE
+	add_litres(moved_water, moved_ice)
+
+/// Trades with the air of the tile, `air`, for the game time since the last exchange. A floor inside a closed turf has no air: null.
+/datum/component/wet_floor/proc/exchange_until_now(datum/gas_mixture/air)
+	var/elapsed = (world.time - last_exchange) / (1 SECONDS)
+	last_exchange = world.time
+	if(isnull(next_look))
+		// Floors that got wet together take turns from here on.
+		var/turf/tile = parent
+		next_look = world.time + (1 + (tile.x + 2 * tile.y) % (WET_FLOOR_LOOK_TIME / (1 SECONDS))) SECONDS
+	else
+		next_look = world.time + WET_FLOOR_LOOK_TIME
+	if(air)
+		exchange(air, elapsed)
+
+/**
+ * Freezes, melts and dries what is on the floor for `seconds`, with the heat of the air over it, `air`. Returns FALSE, with the air unchanged, if all of it is at rest.
+ *
+ * Freezing and melting move the air towards 0 C and stop short of it.
+ * Drying moves the vapor towards a share of what the air can hold at the temperature it ends at. That amount falls slower than along its tangent,
+ * so a step that follows the tangent stops short of the balance too, however long it is.
+ * Leaves the look of the floor to the next pass, and asks for a look at the air in it while there is more to freeze or melt.
+ */
+/datum/component/wet_floor/proc/exchange(datum/gas_mixture/air, seconds)
+	if(seconds <= 0)
+		return FALSE
+	if(air.total_moles() < WET_FLOOR_LEAST_MOLES)
+		if(water)
+			ice += water
+			water = 0
+			stale = TRUE
+		return FALSE
+	. = FALSE
+	var/capacity = air.heat_capacity()
+	var/temperature = air.temperature()
+
+	var/warmth = temperature - T0C
+	if(warmth > WET_FLOOR_REST_TEMPERATURE ? ice : (warmth < -WET_FLOOR_REST_TEMPERATURE && water))
+		// Litres that melt, or that freeze if negative.
+		var/melted = capacity * (1 - NUM_E ** (-POOL_HEAT_TRANSFER * seconds / capacity)) * warmth / POOL_FREEZING_HEAT
+		melted = clamp(melted, -water, ice)
+		water += melted
+		ice -= melted
+		temperature -= melted * POOL_FREEZING_HEAT / capacity
+		stale = TRUE
+		. = TRUE
+		warmth = temperature - T0C
+		if(warmth > WET_FLOOR_REST_TEMPERATURE ? ice : (warmth < -WET_FLOOR_REST_TEMPERATURE && water))
+			next_look = null
+	var/moles = water ? moles_to_dry(air, temperature, capacity, seconds) : 0
+	if(moles)
+		temperature -= moles * POOL_EVAPORATION_HEAT / (capacity + moles * SPECIFIC_HEAT_WATER_VAPOR)
+		water = max(water - moles / POOL_MOLES_PER_LITRE, 0)
+		if(water <= WET_FLOOR_TRACE_LITRES)
+			water = 0
+			stale = TRUE
+		else if((ice >= water) != (highest_strength == TURF_WET_ICE))
+			stale = TRUE
+		. = TRUE
+	if(.)
+		air.add_vapor(moles, temperature)
+
+/// How many moles of the water dry in `seconds` into air of `temperature` kelvin and `capacity` joules per kelvin. 0 at rest.
+/datum/component/wet_floor/proc/moles_to_dry(datum/gas_mixture/air, temperature, capacity, seconds)
+	// Past the boiling point the saturation pressure says nothing about air at normal pressure.
+	var/aim_temperature = min(temperature, POOL_BOILING_TEMPERATURE)
+	var/aim = (water + ice < WET_FLOOR_DAMP_LITRES ? WET_FLOOR_DAMP_VAPOR_SHARE : POOL_VAPOR_SHARE) * WATER_SATURATION_MOLES(aim_temperature)
+	var/vapor = air.moles[/datum/gas/water_vapor] || 0
+	if(vapor >= aim * (1 - POOL_REST_VAPOR))
+		return 0
+	var/way = 1 - NUM_E ** (-seconds * clamp(water / WET_FLOOR_COVER_LITRES, WET_FLOOR_LEAST_COVER, 1) / WET_FLOOR_VAPOR_TIME)
+	. = min(way * (aim - vapor) / (1 + way * aim * WET_FLOOR_VAPOR_SLOPE * POOL_EVAPORATION_HEAT / capacity), water * POOL_MOLES_PER_LITRE)
+	if(. < MOLAR_ACCURACY * 2)
+		return 0

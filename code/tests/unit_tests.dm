@@ -193,6 +193,7 @@
 #include "test_washing.dm"
 #include "test_water_effects.dm"
 #include "test_water_pool.dm"
+#include "test_wet_floor.dm"
 #endif
 
 #ifdef REFERENCE_TRACKING_DEBUG //Don't try and parse this file if ref tracking isn't turned on. IE: don't parse ref tracking please mr linter

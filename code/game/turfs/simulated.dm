@@ -93,6 +93,19 @@
 /turf/simulated/proc/MakeDry(wet_setting = TURF_WET_WATER, immediate = FALSE, amount = INFINITY)
 	SEND_SIGNAL(src, COMSIG_TURF_MAKE_DRY, wet_setting, immediate, amount)
 
+/// Pours water of `temperature` kelvin on the floor, as much as fits. Returns the litres that did. Floors that can't get wet override it, and the water is lost.
+/// So is a trace of water on a dry floor.
+/turf/simulated/proc/add_floor_water(litres, temperature = T20C)
+	if(litres <= 0)
+		return 0
+	var/datum/component/wet_floor/wet_floor = litres > WET_FLOOR_TRACE_LITRES ? LoadComponent(/datum/component/wet_floor) : GetComponent(/datum/component/wet_floor)
+	return wet_floor ? wet_floor.add_litres(litres) : 0
+
+/// Takes water off the floor, as much as isn't frozen. Returns the litres taken.
+/turf/simulated/proc/take_floor_water(litres)
+	var/datum/component/wet_floor/wet_floor = GetComponent(/datum/component/wet_floor)
+	return wet_floor ? wet_floor.take_litres(litres) : 0
+
 /turf/simulated/proc/is_wet()
 	return SEND_SIGNAL(src, COMSIG_TURF_IS_WET)
 
@@ -112,9 +125,12 @@
 	. = ..()
 	ASSERT(issimulatedturf(copy_to_turf))
 	var/datum/component/wet_floor/slip = GetComponent(/datum/component/wet_floor)
-	if(slip)
+	slip?.check() // It may have dried since its last pass
+	if(!QDELETED(slip))
 		var/datum/component/wet_floor/new_wet_floor_component = copy_to_turf.AddComponent(/datum/component/wet_floor)
+		// The water moves to the copy, so that there is no more of it than before.
 		new_wet_floor_component.InheritComponent(slip)
+		slip.check()
 
 /turf/simulated/ChangeTurf(path, defer_change = FALSE, keep_icon = TRUE, after_flags = NONE, copy_existing_baseturf = TRUE)
 	QUEUE_SMOOTH_NEIGHBORS(src)

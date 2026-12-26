@@ -61,6 +61,36 @@
 /// How long a pool at rest waits before it looks at its air again
 #define POOL_REST_TIME (6 SECONDS)
 
+/// Moles of water vapor a tile of air can hold at `kelvins`, by the Arden Buck equation over water and over ice, as MILLA condenses by
+#define WATER_SATURATION_MOLES(kelvins) (0.61121 * (NUM_E ** ((kelvins) > T0C \
+	? (18.678 - ((kelvins) - T0C) / 234.5) * (((kelvins) - T0C) / (257.14 + (kelvins) - T0C)) \
+	: (23.036 - ((kelvins) - T0C) / 333.7) * (((kelvins) - T0C) / (279.82 + (kelvins) - T0C)))) * CELL_VOLUME / (R_IDEAL_GAS_EQUATION * (kelvins)))
+
+/// Most water and ice a tile of a wet floor holds together, in litres
+#define WET_FLOOR_LITRES 10
+/// Water or ice that a time given to MakeSlippery() or MakeDry() stands for, in litres per decisecond: 0.005 litres for 80 seconds
+#define WET_FLOOR_LITRES_PER_TIME (0.005 / (80 SECONDS))
+/// Water and ice up to this count as gone, in litres. More of it makes more vapor than the least that dries at once, MOLAR_ACCURACY * 2.
+#define WET_FLOOR_TRACE_LITRES 0.000004
+/// Water that covers the whole tile, in litres. Less of it dries as much slower as it covers less.
+#define WET_FLOOR_COVER_LITRES 0.05
+/// The least share of a tile that wet spots cover
+#define WET_FLOOR_LEAST_COVER 0.07
+/// Seconds in which the vapor over a floor covered with water covers all but 1/e of the way to its aim
+#define WET_FLOOR_VAPOR_TIME 35
+/// A floor with less water and ice than this is only damp, in litres
+#define WET_FLOOR_DAMP_LITRES 0.1
+/// Vapor a damp floor aims at, as a share of what the air can hold. One with more on it aims at POOL_VAPOR_SHARE.
+#define WET_FLOOR_DAMP_VAPOR_SHARE 0.8
+/// The most by which the vapor that air can hold falls per kelvin of cooling, from 0 C up, as a share of it
+#define WET_FLOOR_VAPOR_SLOPE 0.0787
+/// In air thinner than this water freezes and makes no vapor, in moles per tile. The pressure is about 1 kPa, near the least at which water stays liquid.
+#define WET_FLOOR_LEAST_MOLES 1
+/// Nothing freezes or melts while the air is this close to 0 C, in kelvin
+#define WET_FLOOR_REST_TEMPERATURE 0.1
+/// How long a wet floor waits before it looks at its air again. While it freezes or melts it doesn't wait.
+#define WET_FLOOR_LOOK_TIME (6 SECONDS)
+
 /// Litres in a unit of a reagent container
 #define POOL_LITRES_PER_UNIT 0.1
 

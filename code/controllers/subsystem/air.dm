@@ -231,6 +231,9 @@ SUBSYSTEM_DEF(air)
 	/// The world.time of the last refill of air_push_throw_budget.
 	var/air_push_throw_refill_time = 0
 
+	/// The records of interesting tiles from MILLA that this cycle hasn't gone through yet, in MILLA's flat layout.
+	var/list/interesting_run = list()
+
 #ifdef UNIT_TESTS
 	/// Interesting-tile entries that unit tests add to every cycle's list from MILLA, in its flat layout.
 	var/list/test_interesting_tiles = list()
@@ -361,6 +364,7 @@ SUBSYSTEM_DEF(air)
 	machinery_to_construct = SSair.machinery_to_construct
 	icon_manager = SSair.icon_manager
 	currentrun = SSair.currentrun
+	interesting_run = SSair.interesting_run
 	currentpart = SSair.currentpart
 	milla_idle = SSair.milla_idle
 	last_milla_spawn = SSair.last_milla_spawn
@@ -817,12 +821,14 @@ SUBSYSTEM_DEF(air)
 	if(!resumed)
 		load_air_push_config()
 		refill_air_push_throws(world.time)
+		// A pass that was cut short leaves records whose water MILLA doesn't hand out again.
+		land_condensation(interesting_run)
 		// Fetch the list of interesting tiles from MILLA.
-		src.currentrun = get_interesting_atmos_tiles()
+		interesting_run = take_interesting_atmos_tiles()
 #ifdef UNIT_TESTS
-		src.currentrun += test_interesting_tiles
+		interesting_run += test_interesting_tiles
 #endif
-		interesting_tile_count = length(src.currentrun) / MILLA_INTERESTING_TILE_SIZE
+		interesting_tile_count = length(interesting_run) / MILLA_INTERESTING_TILE_SIZE
 	// Air spread, wind and display updates follow the cycle; the other per-tile effects keep the machinery timer's rate per game second.
 	// Halon resin is the exception: MILLA keeps its flag for one tick only, and resin spawns only where no foam is yet.
 	// HOT effects and condensation run every cycle, but each tile takes them once per machinery_wait, in the cycles its phase falls in; see AIR_EFFECT_WINDOW.
@@ -831,7 +837,7 @@ SUBSYSTEM_DEF(air)
 	var/effect_now = effect_clock
 	var/effect_wait = machinery_wait
 	//cache for sanic speed (lists are references anyways)
-	var/list/currentrun = src.currentrun
+	var/list/currentrun = interesting_run
 	while(length(currentrun))
 		// Pop a tile off the list.
 		var/offset = length(currentrun) - MILLA_INTERESTING_TILE_SIZE
@@ -862,9 +868,10 @@ SUBSYSTEM_DEF(air)
 		if(reasons & MILLA_INTERESTING_REASON_CONDENSATION)
 			var/turf/simulated/simulated_turf = turf
 			var/temperature = currentrun[offset + MILLA_INDEX_TEMPERATURE]
+			// Every mole lands, while the washing keeps its pace.
+			land_condensed_moles(currentrun, offset)
 			if(temperature < WATER_VAPOR_CONDENSATION_POINT && istype(simulated_turf) && AIR_EFFECT_DUE(simulated_turf, simulated_turf.condensation_effect_time, effect_now, effect_wait))
 				simulated_turf.condensation_effect_time = effect_now
-				simulated_turf.MakeSlippery(temperature > WATER_VAPOR_DEPOSITION_POINT ? TURF_WET_WATER : TURF_WET_ICE, 7.9 SECONDS, randfloat(7.9 SECONDS, 8.2 SECONDS))
 				simulated_turf.wash_tg(CLEAN_WASH | CLEAN_RAD, TRUE)
 
 		if(reasons & MILLA_INTERESTING_REASON_CREATE_HOT_ICE)
@@ -940,6 +947,21 @@ SUBSYSTEM_DEF(air)
 		currentrun.len -= MILLA_INTERESTING_TILE_SIZE
 		if(MC_TICK_CHECK)
 			return
+
+/// Puts the condensed water of the record at `offset` of a flat list from MILLA on its turf and takes it out of the record.
+/datum/controller/subsystem/air/proc/land_condensed_moles(list/records, offset)
+	var/moles = records[offset + MILLA_INDEX_CONDENSED_MOLES]
+	if(!moles)
+		return
+	records[offset + MILLA_INDEX_CONDENSED_MOLES] = 0
+	var/turf/simulated/tile = records[offset + MILLA_INDEX_TURF]
+	if(istype(tile))
+		tile.add_floor_water(moles / POOL_MOLES_PER_LITRE, records[offset + MILLA_INDEX_TEMPERATURE])
+
+/// Puts the condensed water of all the records of a flat list from MILLA on their turfs.
+/datum/controller/subsystem/air/proc/land_condensation(list/records)
+	for(var/offset in 0 to length(records) - MILLA_INTERESTING_TILE_SIZE step MILLA_INTERESTING_TILE_SIZE)
+		land_condensed_moles(records, offset)
 
 /datum/controller/subsystem/air/proc/process_hotspots(resumed = 0)
 	if(!resumed)

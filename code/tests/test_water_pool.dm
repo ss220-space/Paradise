@@ -546,6 +546,9 @@
 	// Other tests leave vapor in the room, and a changed turf takes in the air around it a little later.
 	var/settled = world.time + 1 SECONDS
 	UNTIL(world.time >= settled)
+	// So do puddles, which dry into it.
+	for(var/turf/simulated/floor/wet_tile in available_turfs)
+		wet_tile.MakeDry(TURF_WET_ALL, TRUE)
 	count(pool, dry_room = TRUE)
 	// Its vapor aim is under what the cooler air of the room can hold, so nothing condenses on the way.
 	pool.add_water(POOL_TILE_LITRES * 2, T0C + 25)
