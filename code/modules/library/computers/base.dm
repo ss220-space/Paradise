@@ -41,6 +41,35 @@
 	user.set_machine(src)
 	return 0
 
+/// Converts stored archive category keys to Russian display labels.
+/obj/machinery/computer/library/proc/category_label(category)
+	if(!category || category == "Any")
+		return "Любая"
+	switch(category)
+		if("Fiction")
+			return "Художественная"
+		if("Non-Fiction")
+			return "Документальная"
+		if("Adult")
+			return "Для взрослых"
+		if("Reference")
+			return "Справочная"
+		if("Religion")
+			return "Религия"
+	return category
+
+/// Prompts for a Russian label and returns the original archive category key.
+/obj/machinery/computer/library/proc/choose_category(mob/user, list/categories, message)
+	var/list/labels = list()
+	var/list/keys = list()
+	for(var/category in categories)
+		var/label = category_label(category)
+		labels |= label
+		keys[label] = category
+	var/selected = tgui_input_list(user, message, "Выбор категории", labels)
+	if(selected)
+		return keys[selected]
+
 /obj/machinery/computer/library/proc/get_page(page_num)
 	var/searchquery = ""
 	var/where = 0

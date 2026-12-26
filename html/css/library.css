@@ -1,0 +1,140 @@
+/* Scoped to the library checkout browser. Reuses the native common.css palette. */
+.library-console {
+	font-family: Verdana, Geneva, sans-serif;
+	font-size: 12px;
+	line-height: 1.45;
+	color: #e7e7e7;
+}
+.library-console h3 {
+	color: #b7c9dc;
+	font-size: 13px;
+	margin: 0 0 8px;
+	padding: 0;
+}
+.library-console .library-nav {
+	margin: 0 0 12px;
+}
+.library-console .library-group {
+	margin: 0 0 9px;
+	padding: 10px;
+	background: #303030;
+	border: 1px solid #474747;
+	border-left: 3px solid #40628a;
+}
+.library-console .library-actions {
+	margin: 4px 0 0;
+}
+.library-console a,
+.library-console a:link,
+.library-console a:visited {
+	display: inline-block;
+	padding: 5px 8px;
+	margin: 2px 3px 2px 0;
+	line-height: 1.35;
+	white-space: normal;
+	word-wrap: break-word;
+	cursor: pointer;
+}
+.library-console a.library-primary {
+	background: #3e704c;
+	border-color: #24482f;
+}
+.library-console a.library-secondary,
+.library-console .library-nav a {
+	background: #3b3b3b;
+	border-color: #585858;
+}
+.library-console a:hover {
+	background: #e2e8ee;
+	color: #27394b;
+}
+.library-console .library-restricted {
+	border-left-color: #a44c4c;
+}
+.library-console .library-entry {
+	border-bottom: 1px solid #494949;
+	background: #303030;
+	padding: 8px 10px;
+	word-wrap: break-word;
+}
+.library-console .library-row-title {
+	font-weight: bold;
+	color: #e0e9f2;
+}
+.library-console .library-muted {
+	color: #b1b1b1;
+	font-size: 11px;
+	margin: 3px 0;
+}
+.library-console .library-list:empty {
+	min-height: 20px;
+	border: 1px solid #474747;
+}
+.library-console .library-list:empty:after {
+	content: 'Нет записей';
+	color: #b1b1b1;
+	padding: 8px;
+	display: block;
+}
+.library-console .library-fields,
+.library-console .library-results {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+	word-wrap: break-word;
+}
+.library-console .library-fields td,
+.library-console .library-results th,
+.library-console .library-results td {
+	padding: 6px;
+	text-align: left;
+	vertical-align: top;
+	border-bottom: 1px solid #494949;
+}
+.library-console .library-fields td:first-child {
+	width: 33%;
+	color: #b7c9dc;
+}
+.library-console .library-results th {
+	color: #b7c9dc;
+	background: #363636;
+}
+.library-console .library-results td {
+	background: #303030;
+}
+.library-console .library-result-actions a {
+	padding: 3px 5px;
+}
+.library-console .pages,
+.library-console .library-page-form {
+	margin: 6px 0;
+}
+.library-console .library-page-form input {
+	padding: 4px 6px;
+}
+.library-console .library-error {
+	margin: 5px 0;
+	padding: 8px;
+	background: #3c2929;
+	border-left: 3px solid #b65b5b;
+	color: #e7b5b5;
+}
+.library-console .library-manuals {
+	max-height: 320px;
+	overflow-y: auto;
+	background: #303030;
+	border: 1px solid #474747;
+}
+.library-console a.library-manual {
+	display: block;
+	margin: 0;
+	padding: 8px 10px;
+	background: transparent;
+	border: 0;
+	border-bottom: 1px solid #494949;
+	color: #d7e4f0;
+}
+.library-console a.library-manual:hover {
+	background: #40628a;
+	color: #fff;
+}

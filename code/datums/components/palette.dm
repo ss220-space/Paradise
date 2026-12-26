@@ -46,8 +46,8 @@
 /datum/component/palette/proc/on_examine(datum/source, mob/user, list/examine_list)
 	SIGNAL_HANDLER
 
-	examine_list += span_notice("<b>Right-Click</b> this item while it's in your active hand to open/close its color picker menu.")
-	examine_list += span_notice("In the color picker, <b>Left-Click</b> a color button to pick it or <b>Right-Click</b> to remove it.")
+	examine_list += span_notice("Нажмите <b>ПКМ</b> по предмету в активной руке, чтобы открыть или закрыть меню выбора цвета.")
+	examine_list += span_notice("В меню выбора цвета нажмите <b>ЛКМ</b> на цвет, чтобы выбрать его, или <b>ПКМ</b>, чтобы удалить.")
 
 /datum/component/palette/proc/on_attack_self_secondary(datum/source, mob/user)
 	SIGNAL_HANDLER
@@ -82,7 +82,7 @@
 		plus.appearance_flags = /image::appearance_flags | RESET_COLOR
 		element.add_overlay(plus)
 		add_option.image = element
-		add_option.name = "Add Color ([selected_color])"
+		add_option.name = "Добавить цвет ([selected_color])"
 		radial_list["add"] = add_option
 
 	for(var/index in 1 to length(colors))

@@ -12,50 +12,57 @@
 	if(interact_check(user))
 		return
 
-	var/dat = ""
+	var/dat = "<div class='library-console'>"
 	switch(screenstate)
 		if(0)
 
-			dat += {"<h2>Search Settings</h2><br />
-				<a href='byond://?src=[UID()];settitle=1'>Filter by Title: [query.title]</a><br />
-				<a href='byond://?src=[UID()];setcategory=1'>Filter by Category: [query.category]</a><br />
-				<a href='byond://?src=[UID()];setauthor=1'>Filter by Author: [query.author]</a><br />
-				<a href='byond://?src=[UID()];search=1'>\[Start Search\]</a><br />"}
+			dat += {"<div class='library-group'>
+				<h3>Настройки поиска</h3>
+				<table class='library-fields'>
+					<tr><td>Название</td><td><a href='byond://?src=[UID()];settitle=1'>[query.title || "Любое"]</a></td></tr>
+					<tr><td>Категория</td><td><a href='byond://?src=[UID()];setcategory=1'>[category_label(query.category)]</a></td></tr>
+					<tr><td>Автор</td><td><a href='byond://?src=[UID()];setauthor=1'>[query.author || "Любой"]</a></td></tr>
+				</table>
+				<div class='library-actions'><a class='library-primary' href='byond://?src=[UID()];search=1'>Начать поиск</a></div>
+			</div>"}
 		if(1)
+			dat += "<div class='library-nav'><a href='byond://?src=[UID()];back=1'>Назад к поиску</a></div><h3>Результаты поиска</h3>"
 			if(!SSdbcore.IsConnected())
-				dat += "<span style='color: red;'><b>ERROR</b>: Unable to contact External Archive. Please contact your system administrator for assistance.</span><br />"
+				dat += "<div class='library-error'><b>ОШИБКА</b>: не удалось подключиться к внешнему архиву. Обратитесь к системному администратору.</div>"
 			else if(num_results == 0)
-				dat += "<em>No results found.</em>"
+				dat += "<div class='library-group library-muted'>Ничего не найдено.</div>"
 			else
 				var/pagelist = get_pagelist()
 
 				dat += pagelist
-				dat += {"<form name='pagenum' action='?src=[UID()]' method='get'>
+				dat += {"<form class='library-page-form' name='pagenum' action='?src=[UID()]' method='get'>
 										<input type='hidden' name='src' value='[UID()]'>
 										<input type='text' name='pagenum' value='[page_num]' maxlength="5" size="5">
-										<input type='submit' value='Jump To Page'>
+										<input type='submit' value='Перейти на страницу'>
 							</form>"}
-				dat += {"<table border=\"0\">
+				dat += {"<table class='library-results'>
 					<tr>
-						<td>Author</td>
-						<td>Title</td>
-						<td>Category</td>
-						<td>SS<sup>13</sup>BN</td>
-						<td>Controls</td>
+						<th>Автор</th>
+						<th>Название</th>
+						<th>Категория</th>
+						<th>SS<sup>13</sup>BN</th>
+						<th>Действия</th>
 					</tr>"}
 				for(var/datum/cachedbook/CB in get_page(page_num))
 					dat += {"<tr>
 						<td>[CB.author]</td>
 						<td>[CB.title]</td>
-						<td>[CB.category]</td>
+						<td>[category_label(CB.category)]</td>
 						<td>[CB.id]</td>
-						<td><a href="byond://?src=[UID()];flag=[CB.id]">\[Flag[CB.flagged ? "ged" : ""]\]</a></td>
+						<td class='library-result-actions'><a href="byond://?src=[UID()];flag=[CB.id]">\[[CB.flagged ? "Отмечено" : "Пожаловаться"]\]</a></td>
 					</tr>"}
 
 				dat += "</table><br />[pagelist]"
-			dat += "<a href='byond://?src=[UID()];back=1'>\[Go Back\]</a><br />"
-	var/datum/browser/B = new /datum/browser(user, "library", "Library Visitor")
+	dat += "</div>"
+	var/datum/browser/B = new /datum/browser(user, "library", "Библиотечный архив")
 	B.set_content(dat)
+	B.add_stylesheet("dark_inputs", "html/dark_inputs.css")
+	B.add_stylesheet("library_console", "html/css/library.css")
 	B.open()
 
 /obj/machinery/computer/library/public/Topic(href, href_list)
@@ -73,19 +80,19 @@
 				page_num = clamp(pn, 1, num_pages)
 
 	if(href_list["settitle"])
-		var/newtitle = tgui_input_text(usr, "Enter a title to search for:")
+		var/newtitle = tgui_input_text(usr, "Введите название книги:")
 		if(newtitle)
 			query.title = sanitize(newtitle)
 		else
 			query.title = null
 	if(href_list["setcategory"])
-		var/newcategory = tgui_input_list(usr, "Choose a category to search for:", "Select category", (list("Any") + GLOB.library_section_names))
+		var/newcategory = choose_category(usr, list("Any") + GLOB.library_section_names, "Выберите категорию для поиска:")
 		if(newcategory == "Any")
 			query.category = null
 		else if(newcategory)
 			query.category = sanitize(newcategory)
 	if(href_list["setauthor"])
-		var/newauthor = tgui_input_text(usr, "Enter an author to search for:")
+		var/newauthor = tgui_input_text(usr, "Введите имя автора:")
 		if(newauthor)
 			query.author = sanitize(newauthor)
 		else
@@ -109,13 +116,13 @@
 
 	if(href_list["flag"])
 		if(!SSdbcore.IsConnected())
-			alert("Connection to Archive has been severed. Aborting.")
+			alert("Связь с архивом прервана. Операция отменена.")
 			return
 		var/id = href_list["flag"]
 		if(id)
 			var/datum/cachedbook/B = getBookByID(id)
 			if(B)
-				if((tgui_alert(usr, "Are you sure you want to flag [B.title] as having inappropriate content?", "Flag Book #[B.id]", list("Yes", "No"))) == "Yes")
+				if((tgui_alert(usr, "Вы уверены, что хотите пожаловаться на недопустимое содержание книги \"[B.title]\"?", "Жалоба на книгу №[B.id]", list("Да", "Нет"))) == "Да")
 					GLOB.library_catalog.flag_book_by_id(usr, id)
 
 	add_fingerprint(usr)

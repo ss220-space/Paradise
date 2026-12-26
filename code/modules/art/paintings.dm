@@ -1099,7 +1099,7 @@ GLOBAL_LIST_INIT(canvas_dimensions, init_canvas_dimensions())
 /// Simple painting utility.
 /obj/item/paint_palette
 	name = "paint palette"
-	desc = "paintbrush included"
+	desc = "Палитра для рисования. Кисть в комплекте."
 	icon = 'icons/obj/art/artstuff.dmi'
 	icon_state = "palette"
 	lefthand_file = 'icons/mob/inhands/equipment/palette_lefthand.dmi'
@@ -1107,6 +1107,16 @@ GLOBAL_LIST_INIT(canvas_dimensions, init_canvas_dimensions())
 	w_class = WEIGHT_CLASS_TINY
 	///Chosen paint color
 	var/current_color = COLOR_BLACK
+
+/obj/item/paint_palette/get_ru_names()
+	return alist(
+		NOMINATIVE = "палитра для рисования",
+		GENITIVE = "палитры для рисования",
+		DATIVE = "палитре для рисования",
+		ACCUSATIVE = "палитру для рисования",
+		INSTRUMENTAL = "палитрой для рисования",
+		PREPOSITIONAL = "палитре для рисования",
+	)
 
 /obj/item/paint_palette/Initialize(mapload)
 	. = ..()

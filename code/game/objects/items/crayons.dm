@@ -89,19 +89,19 @@
 	update_window(user)
 
 /obj/item/toy/crayon/proc/update_window(mob/living/user as mob)
-	dat += "<center><h2>Currently selected: [drawtype]</h2><br>"
-	dat += "<a href='byond://?src=[UID()];type=random_letter'>Random letter</a><a href='byond://?src=[UID()];type=letter'>Pick letter</a>"
+	dat += "<center><h2>Текущий рисунок: [drawtype]</h2><br>"
+	dat += "<a href='byond://?src=[UID()];type=random_letter'>Случайная буква</a><a href='byond://?src=[UID()];type=letter'>Выбрать букву</a>"
 	dat += "<hr>"
-	dat += "<h3>Runes:</h3><br>"
-	dat += "<a href='byond://?src=[UID()];type=random_rune'>Random rune</a>"
+	dat += "<h3>Руны:</h3><br>"
+	dat += "<a href='byond://?src=[UID()];type=random_rune'>Случайная руна</a>"
 	for(var/i = 1; i <= 8; i++)
-		dat += "<a href='byond://?src=[UID()];type=rune[i]'>Rune [i]</a>"
+		dat += "<a href='byond://?src=[UID()];type=rune[i]'>Руна [i]</a>"
 		if(!((i + 1) % 3)) //3 buttons in a row
 			dat += "<br>"
 	dat += "<hr>"
 	graffiti.Find(null)
-	dat += "<h3>Graffiti:</h3><br>"
-	dat += "<a href='byond://?src=[UID()];type=random_graffiti'>Random graffiti</a>"
+	dat += "<h3>Граффити:</h3><br>"
+	dat += "<a href='byond://?src=[UID()];type=random_graffiti'>Случайное граффити</a>"
 	var/c = 1
 	for(var/T in graffiti)
 		dat += "<a href='byond://?src=[UID()];type=[T]'>[T]</a>"
@@ -109,7 +109,7 @@
 			dat += "<br>"
 		c++
 	dat += "<hr>"
-	var/datum/browser/popup = new(user, "crayon", name, 300, 500)
+	var/datum/browser/popup = new(user, "crayon", DECLENT_RU_CAP(src, NOMINATIVE), 300, 500)
 	popup.set_content(dat)
 	popup.open()
 	dat = {"<meta charset="UTF-8">"}
@@ -120,7 +120,7 @@
 		if("random_letter")
 			temp = pick(letters)
 		if("letter")
-			temp = tgui_input_list(usr, "Choose the letter.", "Scribbles", letters)
+			temp = tgui_input_list(usr, "Выберите букву.", "Рисунки", letters)
 		if("random_rune")
 			temp = "rune[rand(1,10)]"
 		if("random_graffiti")
@@ -145,7 +145,7 @@
 			temp = "letter"
 		else if(graffiti.Find(drawtype))
 			temp = "graffiti"
-		to_chat(user, span_notice("You start drawing a [temp] on the [target.name]."))
+		to_chat(user, span_notice("Вы начинаете наносить рисунок \"[temp]\" на [target.declent_ru(ACCUSATIVE)]."))
 		busy = TRUE
 		if(instant || do_after(user, 5 SECONDS * toolspeed, target, category = DA_CAT_TOOL))
 			var/obj/effect/decal/cleanable/crayon/C = new /obj/effect/decal/cleanable/crayon(target,colour,drawtype,temp)
@@ -154,7 +154,7 @@
 			if(uses)
 				uses--
 				if(!uses)
-					to_chat(user, span_danger("You used up your [name]!"))
+					to_chat(user, span_danger("Вы израсходовали [declent_ru(ACCUSATIVE)]!"))
 					qdel(src)
 		busy = FALSE
 
@@ -339,35 +339,53 @@
 /obj/item/toy/crayon/spraycan
 	name = "Nanotrasen-brand Rapid Paint Applicator"
 	icon_state = "spraycan"
-	desc = "A metallic container containing tasty paint."
+	desc = "Металлический баллончик с аппетитной краской."
 	/// Current state of the cap
 	var/capped = 1
 	/// List of icon_state and names for paint welding mask
-	var/list/weld_icons = list("Flame" = "welding_redflame",
-					"Blue Flame" = "welding_blueflame",
-					"White Flame" = "welding_white")
+	var/list/weld_icons = list("Красное пламя" = "welding_redflame",
+					"Синее пламя" = "welding_blueflame",
+					"Белое пламя" = "welding_white")
 	instant = 1
 	validSurfaces = list(/turf/simulated/floor,/turf/simulated/wall)
+
+/obj/item/toy/crayon/spraycan/get_ru_names()
+	return alist(
+		NOMINATIVE = "баллончик краски \"Нанотрейзен\"",
+		GENITIVE = "баллончика краски \"Нанотрейзен\"",
+		DATIVE = "баллончику краски \"Нанотрейзен\"",
+		ACCUSATIVE = "баллончик краски \"Нанотрейзен\"",
+		INSTRUMENTAL = "баллончиком краски \"Нанотрейзен\"",
+		PREPOSITIONAL = "баллончике краски \"Нанотрейзен\"",
+	)
 
 /obj/item/toy/crayon/spraycan/Initialize(mapload)
 	. = ..()
 	update_icon()
 
+#define SPRAYCAN_OPTION_CAP "Снять или надеть крышку"
+#define SPRAYCAN_OPTION_DRAWING "Изменить рисунок"
+#define SPRAYCAN_OPTION_COLOR "Изменить цвет"
+
 /obj/item/toy/crayon/spraycan/attack_self(mob/living/user as mob)
-	var/choice = tgui_input_list(user, "Spraycan options", , list("Toggle Cap", "Change Drawing", "Change Color"))
+	var/choice = tgui_input_list(user, "Настройки баллончика", , list(SPRAYCAN_OPTION_CAP, SPRAYCAN_OPTION_DRAWING, SPRAYCAN_OPTION_COLOR))
 	switch(choice)
-		if("Toggle Cap")
-			to_chat(user, span_notice("You [capped ? "Remove" : "Replace"] the cap of the [src]"))
+		if(SPRAYCAN_OPTION_CAP)
+			to_chat(user, span_notice("Вы [capped ? "снимаете" : "надеваете"] крышку [declent_ru(GENITIVE)]."))
 			capped = !capped
 			update_icon()
-		if("Change Drawing")
+		if(SPRAYCAN_OPTION_DRAWING)
 			..()
-		if("Change Color")
-			var/new_color = tgui_input_color(user, "Choose Color")
+		if(SPRAYCAN_OPTION_COLOR)
+			var/new_color = tgui_input_color(user, "Выберите цвет")
 			if(isnull(new_color))
 				return
 			colour = new_color
 			update_icon()
+
+#undef SPRAYCAN_OPTION_CAP
+#undef SPRAYCAN_OPTION_DRAWING
+#undef SPRAYCAN_OPTION_COLOR
 
 /obj/item/toy/crayon/spraycan/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
 	if(!proximity_flag)
@@ -392,7 +410,7 @@
 		if(uses-10 > 0)
 			uses = uses - 10
 			var/mob/living/carbon/human/C = target
-			user.visible_message(span_danger(" [user] sprays [src] into the face of [target]!"))
+			user.visible_message(span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] распыляет краску из [declent_ru(GENITIVE)] прямо в лицо [target.declent_ru(GENITIVE)]!"))
 			if(C.client)
 				C.EyeBlurry(6 SECONDS)
 				C.EyeBlind(2 SECONDS)
@@ -415,13 +433,13 @@
 /obj/item/toy/crayon/spraycan/proc/draw_paint(mob/living/user)
 	uses--
 	if(!uses)
-		to_chat(user, span_warning("Вы израсходовали [name]!"))
+		to_chat(user, span_warning("Вы израсходовали [declent_ru(ACCUSATIVE)]!"))
 		playsound(user.loc, 'sound/effects/spray.ogg', 5, TRUE, 5)
 		qdel(src)
 
 /obj/item/toy/crayon/spraycan/proc/can_paint(obj/object, mob/living/user)
 	if(capped)
-		to_chat(user, span_warning("Вы не можете раскрасить [object], если крышка баллона краски закрыта!"))
+		to_chat(user, span_warning("Вы не можете раскрасить [object.declent_ru(ACCUSATIVE)], пока крышка баллончика закрыта!"))
 		return FALSE
 	if(!uses)
 		to_chat(user, span_warning("Не похоже, что бы осталось достаточно краски"))
@@ -436,7 +454,7 @@
 	validSurfaces = null
 
 /obj/item/toy/crayon/spraycan/paintkit/attack_self(mob/living/user as mob)
-	to_chat(user, span_notice("Вы [capped ? "сняли" : "вернули"] колпачок [name]"))
+	to_chat(user, span_notice("Вы [capped ? "сняли" : "вернули"] колпачок [declent_ru(GENITIVE)]."))
 	capped = !capped
 	update_icon(UPDATE_OVERLAYS)
 
@@ -444,13 +462,33 @@
 	name = "Paintkit «Big Brother»"
 	desc = "Баллончик с черно-золотым корпусом. В комплекте идет одноразовый трафарет для покраски сварочного шлема. К нему прикреплена записка, на которой написано: «Eyes everywhere»."
 	icon_state = "spraycan_bigbrother"
-	weld_icons = list("Big Brother" = "welding_bigbrother")
+	weld_icons = list("Большой брат" = "welding_bigbrother")
+
+/obj/item/toy/crayon/spraycan/paintkit/bigbrother/get_ru_names()
+	return alist(
+		NOMINATIVE = "баллончик краски \"Большой брат\"",
+		GENITIVE = "баллончика краски \"Большой брат\"",
+		DATIVE = "баллончику краски \"Большой брат\"",
+		ACCUSATIVE = "баллончик краски \"Большой брат\"",
+		INSTRUMENTAL = "баллончиком краски \"Большой брат\"",
+		PREPOSITIONAL = "баллончике краски \"Большой брат\"",
+	)
 
 /obj/item/toy/crayon/spraycan/paintkit/slavic
 	name = "Paintkit «Slavic»"
 	desc = "Баллончик с корпусом цвета хаки. В комплекте идет одноразовый трафарет для покраски сварочного шлема. К нему прикреплена записка, на которой написано: «Head, eyes, blyad»."
 	icon_state = "spraycan_slavic"
-	weld_icons = list("Slavic" = "welding_slavic")
+	weld_icons = list("Славянский" = "welding_slavic")
+
+/obj/item/toy/crayon/spraycan/paintkit/slavic/get_ru_names()
+	return alist(
+		NOMINATIVE = "баллончик краски \"Славянский\"",
+		GENITIVE = "баллончика краски \"Славянский\"",
+		DATIVE = "баллончику краски \"Славянский\"",
+		ACCUSATIVE = "баллончик краски \"Славянский\"",
+		INSTRUMENTAL = "баллончиком краски \"Славянский\"",
+		PREPOSITIONAL = "баллончике краски \"Славянский\"",
+	)
 
 #undef NORMAL_CRAYONS_USES
 #undef BETTER_CRAYONS_USES
