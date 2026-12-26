@@ -371,6 +371,18 @@
 	button_icon_state = "pd_toggle_steal"
 	locked = FALSE
 	spell_max_level = 0
+	initstate = TRUE
+
+/// The drain toggle can be used from the APC or SMES that the demon is actually inhabiting.
+/datum/action/cooldown/spell/pulse_demon_toggle/do_drain/get_caster_from_target(atom/target)
+	if(target != owner || !ispulsedemon(target))
+		return ..()
+	var/mob/living/simple_animal/demon/pulse_demon/demon = target
+	if(QDELETED(demon.current_power) || demon.loc != demon.current_power || !get_turf(demon))
+		return ..()
+	if(!isapc(demon.current_power) && !istype(demon.current_power, /obj/machinery/power/smes))
+		return ..()
+	return target
 
 /datum/action/cooldown/spell/pulse_demon_toggle/do_drain/try_cast_action(mob/living/simple_animal/demon/pulse_demon/user, atom/target)
 	user.do_drain = do_toggle(!user.do_drain, user)
