@@ -46,8 +46,8 @@
 /obj/item/form_printer
 	//name = "paperwork printer"
 	name = "paper dispenser"
-	icon = 'icons/obj/bureaucracy.dmi'
-	icon_state = "paper_bin"
+	icon = 'icons/obj/service/bureaucracy.dmi'
+	icon_state = "paper_bin1"
 	item_state = "sheet-metal"
 
 /obj/item/form_printer/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)

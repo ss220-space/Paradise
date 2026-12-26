@@ -4542,7 +4542,6 @@
 	},
 /obj/effect/spawner/lootdrop/officetoys,
 /obj/item/paper_bin,
-/obj/machinery/alarm/directional/north,
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
 	},
@@ -24781,16 +24780,16 @@
 /area/planetoid/caves/underground_lake)
 "gaR" = (
 /obj/structure/table,
-/obj/item/storage/toolbox/mechanical,
-/obj/item/stamp/granted{
-	pixel_x = 3;
-	pixel_y = -4
-	},
+/obj/machinery/firealarm/directional/west,
+/obj/item/paper_bin/carbon,
 /obj/item/stamp/denied{
 	pixel_x = -4;
 	pixel_y = 4
 	},
-/obj/machinery/firealarm/directional/west,
+/obj/item/stamp/granted{
+	pixel_x = 3;
+	pixel_y = -4
+	},
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkyellowcorners"
@@ -25072,6 +25071,7 @@
 /area/planetoid/caves/underground_lake)
 "geI" = (
 /obj/structure/table,
+/obj/item/paper_bin/construction,
 /turf/simulated/floor/carpet/red,
 /area/planetoid/lazarus/commons/dorms)
 "geN" = (
@@ -27849,6 +27849,10 @@
 "gNk" = (
 /turf/simulated/floor/planetoid/dirt,
 /area/planetoid/jungle/colony)
+"gNl" = (
+/obj/structure/noticeboard/captain,
+/turf/simulated/wall/r_wall,
+/area/planetoid/lazarus/command/office/captain/bedroom)
 "gNm" = (
 /obj/machinery/floodlight/colony,
 /obj/structure/lattice/catwalk,
@@ -40205,9 +40209,7 @@
 /turf/simulated/wall,
 /area/planetoid/lazarus/medical/break_room)
 "jSu" = (
-/obj/structure/noticeboard{
-	pixel_y = -30
-	},
+/obj/structure/noticeboard/directional/south,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkbluealt"
 	},
@@ -48448,6 +48450,7 @@
 	pixel_x = 4;
 	pixel_y = 1
 	},
+/obj/item/storage/toolbox/mechanical,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkyellowalt"
@@ -61819,7 +61822,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/caves/underground_lake)
 "ptp" = (
-/obj/structure/filingcabinet/filingcabinet,
+/obj/structure/filingcabinet/white,
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
 	},
@@ -69820,8 +69823,8 @@
 	},
 /obj/item/paper{
 	desc = "Paper attached to freezer";
-	info = "<h1>Моему сменщику</h1><hr>Одна из камер содержания снабжена теплопроводящим контуром. Чтобы контур работал эффективно, пусти в него плазму из хранилища токсинов и настрой охладитель на желаемую температуру.<br><br><br><br>-Пит.";
-	name = "Записка"
+	name = "Записка";
+	default_raw_text = "<h1>Моему сменщику</h1><hr>Одна из камер содержания снабжена теплопроводящим контуром. Чтобы контур работал эффективно, пусти в него плазму из хранилища токсинов и настрой охладитель на желаемую температуру.<br><br><br><br>-Пит."
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "darkgrey"
@@ -83398,6 +83401,7 @@
 /obj/item/clipboard,
 /obj/item/megaphone,
 /obj/effect/turf_decal/siding/wood,
+/obj/machinery/alarm/directional/south,
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/command/office/captain)
 "uLv" = (
@@ -89179,7 +89183,8 @@
 	dir = 8
 	},
 /obj/structure/table/reinforced,
-/obj/item/storage/toolbox/mechanical,
+/obj/item/paper_bin/carbon,
+/obj/item/pen,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -93927,6 +93932,10 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/telecomms/server)
+"xok" = (
+/obj/structure/noticeboard/staff,
+/turf/simulated/wall/r_wall,
+/area/planetoid/lazarus/command/bridge)
 "xoo" = (
 /obj/structure/flora/rock/jungle,
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/east,
@@ -136087,7 +136096,7 @@ xYK
 uqi
 iKW
 iKW
-iKW
+xok
 rVr
 bKx
 rJo
@@ -136623,7 +136632,7 @@ ioC
 tfT
 jtD
 gli
-mQC
+gNl
 bgM
 oCn
 mMQ

@@ -45,6 +45,9 @@
 	/// Don't forget, there's another 3 seconds in queueAlarm()
 	var/alarm_delay = 30
 
+	// A copy of the last paper object that was shown to this camera.
+	var/obj/item/paper/last_shown_paper
+
 /obj/machinery/camera/Initialize(mapload, list/network, c_tag, obj/item/camera_assembly/input_assembly)
 	. = ..()
 	wires = new(src)
@@ -88,6 +91,7 @@
 	cancelAlarm()
 	LAZYCLEARLIST(computers_watched_by)
 	watchers.Cut()
+	QDEL_NULL(last_shown_paper)
 	return ..()
 
 /obj/machinery/camera/emp_act(severity)
@@ -153,24 +157,24 @@
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	// OTHER
-	var/is_paper = istype(I, /obj/item/paper)
-	if(is_paper || is_pda(I))
+	if(istype(I, /obj/item/paper))
+		if(!can_use())
+			to_chat(user, span_warning("You can't show something to a disabled camera!"))
+			return ATTACK_CHAIN_PROCEED
+		paper_act(user, I)
+		return ATTACK_CHAIN_PROCEED_SUCCESS
+
+	if(is_pda(I))
 		if(!can_use())
 			to_chat(user, span_warning("You can't show something to a disabled camera!"))
 			return ATTACK_CHAIN_PROCEED
 
-		var/itemname = ""
+		var/obj/item/pda/PDA = I
+		var/itemname = PDA.name
 		var/info = ""
-		if(is_paper)
-			var/obj/item/paper/paper = I
-			itemname = paper.name
-			info = paper.info
-		else
-			var/obj/item/pda/PDA = I
-			itemname = PDA.name
-			var/datum/data/pda/app/notekeeper/notekeeper = PDA.find_program(/datum/data/pda/app/notekeeper)
-			if(notekeeper)
-				info = notekeeper.note
+		var/datum/data/pda/app/notekeeper/notekeeper = PDA.find_program(/datum/data/pda/app/notekeeper)
+		if(notekeeper)
+			info = notekeeper.note
 
 		to_chat(user, "You hold the [itemname] up to the camera ...")
 
@@ -201,6 +205,32 @@
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	return ..()
+
+/obj/machinery/camera/proc/paper_act(mob/living/user, obj/item/paper/paper)
+	QDEL_NULL(last_shown_paper)
+	last_shown_paper = paper.copy(paper.type, null)
+	last_shown_paper.name = paper.name
+	last_shown_paper.camera_holder = WEAKREF(src)
+
+	var/itemname = sanitize(last_shown_paper.name)
+	to_chat(user, span_notice("You hold the [itemname] up to the camera ..."))
+	user.changeNext_move(CLICK_CD_MELEE)
+
+	for(var/mob/living/silicon/ai/AI as anything in GLOB.ai_list)
+		if(AI.control_disabled || (AI.stat == DEAD))
+			continue
+		var/paper_link = "<a href='byond://?_src_=usr;show_paper_note=[last_shown_paper.UID()];'>the [itemname]</a>"
+		if(user.name == UNKNOWN_NAME_RUS)
+			to_chat(AI, "<b>[user]</b> holds [paper_link] up to one of your cameras ...")
+		else
+			to_chat(AI, "<b><a href='byond://?src=[AI.UID()];track=[user.UID()]'>[user]</a></b> holds [paper_link] up to one of your cameras ...")
+
+	for(var/obj/machinery/computer/security/console as anything in computers_watched_by)
+		for(var/uid_watcher in console.concurrent_users)
+			var/mob/watcher = locateUID(uid_watcher)
+			if(!watcher)
+				continue
+			to_chat(watcher, "[user] holds <a href='byond://?_src_=usr;show_paper_note=[last_shown_paper.UID()];'>the [itemname]</a> up to one of the cameras ...")
 
 /obj/machinery/camera/screwdriver_act(mob/user, obj/item/I)
 	. = TRUE
