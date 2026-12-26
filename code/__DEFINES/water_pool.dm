@@ -1,0 +1,42 @@
+/// Water a tile of a pool holds when it is full, in litres
+#define POOL_TILE_LITRES 1000
+/// Water per tile from which the pool can be waded in, in litres
+#define POOL_SHALLOW_LITRES 100
+/// Water per tile from which the pool has to be swum in, in litres
+#define POOL_DEEP_LITRES 600
+/// A pool with no more water than this only has a wet bottom: the film stays and trades nothing with the air, in litres
+#define POOL_FILM_LITRES 0.01
+
+/// Steps of a pool's depth
+#define POOL_DEPTH_DRY 0
+#define POOL_DEPTH_SHALLOW 1
+#define POOL_DEPTH_DEEP 2
+
+/// Heat that warms a litre of pool water by a kelvin, in joules
+#define POOL_SPECIFIC_HEAT 100
+/// Moles of vapor a litre of water makes
+#define POOL_MOLES_PER_LITRE 55.5
+/// Heat a mole of water takes to evaporate and gives back when it condenses, in joules. Equal to WATER_CONDENSATION_HEAT times CONDENSATION_HEAT_SHARE of MILLA, so a cycle through the air makes no heat.
+#define POOL_EVAPORATION_HEAT 11000
+/// Heat a tile of water and the air above it trade per second and kelvin of difference, in watts per kelvin
+#define POOL_HEAT_TRANSFER 100
+/// Seconds in which the vapor above a pool covers all but 1/e of the way to its aim
+#define POOL_VAPOR_TIME 20
+/// Vapor a pool aims at above it, as a share of what air at the water's temperature can hold
+#define POOL_VAPOR_SHARE 0.4
+/// Water and air rest while their temperatures are this close, in kelvin
+#define POOL_REST_TEMPERATURE 0.5
+/// Water and air rest while the vapor is this close to the aim, as a share of the aim
+#define POOL_REST_VAPOR 0.05
+/// How long a pool at rest waits before it looks at its air again
+#define POOL_REST_TIME (6 SECONDS)
+
+/// Litres in a unit of a reagent container
+#define POOL_LITRES_PER_UNIT 0.1
+
+/// Litres per second a pool panel lets in or out
+#define POOL_FLOW_RATE 50
+/// What the pipes of a pool panel do
+#define POOL_FLOW_OFF "off"
+#define POOL_FLOW_FILL "fill"
+#define POOL_FLOW_DRAIN "drain"

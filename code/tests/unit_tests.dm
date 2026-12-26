@@ -188,6 +188,7 @@
 #include "test_vv_protect_datum.dm"
 #include "test_vv_readable_vars.dm"
 #include "test_washing.dm"
+#include "test_water_pool.dm"
 #endif
 
 #ifdef REFERENCE_TRACKING_DEBUG //Don't try and parse this file if ref tracking isn't turned on. IE: don't parse ref tracking please mr linter
@@ -200,4 +201,5 @@
 #include "test_air_station_roof.dm"
 #include "test_atmos_plant_supply.dm"
 #include "test_atmos_setup_gate.dm"
+#include "test_water_pool_maps.dm"
 #endif

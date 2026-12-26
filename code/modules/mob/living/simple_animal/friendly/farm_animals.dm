@@ -662,6 +662,10 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 	gold_core_spawnable = FRIENDLY_SPAWN
 	blood_volume = BLOOD_VOLUME_NORMAL
 
+/mob/living/simple_animal/walrus/Initialize(mapload)
+	. = ..()
+	add_traits(list(TRAIT_NODROWN, TRAIT_SWIMMER), INNATE_TRAIT)
+
 /mob/living/simple_animal/walrus/get_ru_names()
 	return alist(
 		NOMINATIVE = "морж",

@@ -1,8 +1,7 @@
 /// A tile which drains stamina of people crossing it and deals oxygen damage to people who are prone inside of it
 /datum/element/swimming_tile
-	element_flags = ELEMENT_BESPOKE
+	element_flags = ELEMENT_BESPOKE | ELEMENT_DETACH_ON_HOST_DESTROY
 	argument_hash_start_idx = 2
-	element_flags = ELEMENT_DETACH_ON_HOST_DESTROY
 	/// How much stamina does it cost to enter this tile?
 	var/stamina_entry_cost
 	/// How much stamina does it cost per tick interval to stay in this tile?
