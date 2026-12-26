@@ -2436,7 +2436,7 @@ pub(crate) fn superconduct(
 ) {
     // Superconduction is scaled to the smaller directional superconductivity setting of the two
     // tiles.
-    let mut transfer_coefficient: f32;
+    let transfer_coefficient: f32;
     if force {
         transfer_coefficient = OPEN_HEAT_TRANSFER_COEFFICIENT;
     } else if is_east {
@@ -2466,11 +2466,6 @@ pub(crate) fn superconduct(
     if transfer_coefficient <= 0.0 || my_heat_capacity <= 0.0 || their_heat_capacity <= 0.0 {
         // Nothing to do.
         return;
-    }
-
-    // Temporary workaround to match LINDA better for high temperatures.
-    if my_temperature > T20C || their_temperature > T20C {
-        transfer_coefficient = (transfer_coefficient * 100.0).min(OPEN_HEAT_TRANSFER_COEFFICIENT);
     }
 
     // This is the formula from LINDA. I have no idea if it's a good one, I just copied it.

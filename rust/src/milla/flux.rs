@@ -5613,9 +5613,8 @@ mod tests {
         }
     }
 
-    /// Heat crosses a conducting wall at the same rate per game second, below T20C (the raw
-    /// coefficient), hot (capped at 0.4) and hot enough that half of it goes through the hotspot
-    /// path: the temperature gap after 1.5 s within 2 %.
+    /// Heat crosses a conducting wall at the same rate per game second, cold, hot and hot enough
+    /// that half of it goes through the hotspot path: the temperature gap after 1.5 s within 2 %.
     #[test]
     fn wall_conduction_holds_per_game_second() {
         for (name, west, east, conductivity) in WALL_CASES {
@@ -5640,6 +5639,78 @@ mod tests {
                     &format!("{name} at {} s", REACTION_TICKS[t]),
                 );
             }
+        }
+    }
+
+    /// A closed door passes the same share of the temperature gap at every temperature: 0.5 % per
+    /// 0.25 s, on both sides of T20C and far above it, at each tick length.
+    #[test]
+    fn wall_conduction_share_is_the_same_at_every_temperature() {
+        let door = 0.005;
+        for (west, east) in [
+            (283.15, 263.15),
+            (T20C, 273.15),
+            (T20C + 0.1, 273.15),
+            (313.15, T20C),
+            (1273.15, T20C),
+        ] {
+            for tick in REACTION_TICKS {
+                let mut map = Map::new(AirSettings::flux_for(FAST, tick));
+                wall_pair(&mut map, 10, 10, west, east, door);
+                run_seconds(&map, tick, 15.0);
+                let (a, b) = (map.get(10, 10), map.get(11, 10));
+                let left = (a.temperature() - b.temperature()) as f64 / (west - east) as f64;
+                let passed = 1.0 - left;
+                let expected = 1.0 - (1.0 - door as f64).powi(60);
+                assert_rel(
+                    passed,
+                    expected,
+                    0.02,
+                    &format!("{west} K to {east} K at {tick} s"),
+                );
+            }
+        }
+    }
+
+    /// Two 5x5 rooms with a closed door tile between them, the first at 1000 C: the second warms as
+    /// fast as in a model where each room's air is one well-mixed body.
+    #[test]
+    fn a_closed_door_warms_the_next_room_slowly() {
+        let door_share = 0.005f64;
+        let gases = [(GAS_O2, 21.83), (GAS_N2, 82.12)];
+        for tick in REACTION_TICKS {
+            let mut map = Map::new(AirSettings::flux_for(FAST, tick));
+            let nd = AtmosMode::NoDecay;
+            map.room(10, 20, 5, 5, &gas_tile(nd, &gases, 1273.15));
+            map.room(16, 20, 5, 5, &gas_tile(nd, &gases, T20C));
+            let mut door = gas_tile(nd, &gases, T20C);
+            door.airtight_directions = AirtightDirections::all();
+            door.superconductivity.north = door_share as f32;
+            door.superconductivity.east = door_share as f32;
+            door.superconductivity.south = door_share as f32;
+            door.superconductivity.west = door_share as f32;
+            map.set(15, 22, &door);
+            run_seconds(&map, tick, 60.0);
+
+            let mean = |x0: i32| {
+                let cells = (x0..x0 + 5).flat_map(|x| (20..25).map(move |y| (x, y)));
+                cells
+                    .map(|(x, y)| map.get(x, y).temperature() as f64)
+                    .sum::<f64>()
+                    / 25.0
+            };
+            let (mut hot, mut middle, mut cold) = (1273.15, T20C as f64, T20C as f64);
+            for _ in 0..240 {
+                let into_door = door_share * (hot - middle) / 2.0;
+                hot -= into_door / 25.0;
+                middle += into_door;
+                let out_of_door = door_share * (middle - cold) / 2.0;
+                middle -= out_of_door;
+                cold += out_of_door / 25.0;
+            }
+            let (warmed, expected) = (mean(16) - T20C as f64, cold - T20C as f64);
+            println!("rooms\t{tick}\t{warmed}\t{expected}");
+            assert_rel(warmed, expected, 0.15, &format!("next room at {tick} s"));
         }
     }
 
@@ -5937,8 +6008,7 @@ mod tests {
         map.set(x0 + 1, y0, &b);
     }
 
-    /// The wall-conduction cases: below T20C (raw coefficient), hot (coefficient capped at 0.4),
-    /// and hot enough for the hotspot half.
+    /// The wall-conduction cases: cold, hot, and hot enough for the hotspot half.
     const WALL_CASES: [(&str, f32, f32, f32); 3] = [
         ("cold", 200.0, 100.0, 0.01),
         ("hot", 1000.0, 300.0, 0.4),

@@ -70,13 +70,17 @@
 #define COLD_WARNING_3 (BODYTEMP_COLD_DAMAGE_LIMIT - 150) //120k
 
 //HEAT TRANSFER COEFFICIENTS
+//The share of the temperature gap between two tiles that closes in 0.25 seconds, the same at every temperature.
 //Must be between 0 and 1. Values closer to 1 equalize temperature faster
 //Capped at OPEN_HEAT_TRANSFER_COEFFICIENT, both here and in Rust.
 
 #define WALL_HEAT_TRANSFER_COEFFICIENT 0.0
-#define DOOR_HEAT_TRANSFER_COEFFICIENT 0.001
+#define DOOR_HEAT_TRANSFER_COEFFICIENT 0.005
 #define OPEN_HEAT_TRANSFER_COEFFICIENT 0.4
-#define WINDOW_HEAT_TRANSFER_COEFFICIENT 0.001
+#define WINDOW_HEAT_TRANSFER_COEFFICIENT 0.005
+#define REINFORCED_WINDOW_HEAT_TRANSFER_COEFFICIENT 0.002
+/// The most that anything that blocks air passes, whatever value it names.
+#define SEALED_HEAT_TRANSFER_COEFFICIENT 0.005
 // This looks silly, but it's for clarity when reading elsewhere.
 #define ZERO_HEAT_TRANSFER_COEFFICIENT 0.0
 

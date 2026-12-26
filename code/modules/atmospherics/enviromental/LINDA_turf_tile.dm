@@ -378,12 +378,16 @@
 			continue
 		if(!O.CanAtmosPass(NORTH))
 			milla_atmos_airtight[INDEX_NORTH] = TRUE
+			milla_superconductivity[INDEX_NORTH] = min(milla_superconductivity[INDEX_NORTH], SEALED_HEAT_TRANSFER_COEFFICIENT)
 		if(!O.CanAtmosPass(EAST))
 			milla_atmos_airtight[INDEX_EAST] = TRUE
+			milla_superconductivity[INDEX_EAST] = min(milla_superconductivity[INDEX_EAST], SEALED_HEAT_TRANSFER_COEFFICIENT)
 		if(!O.CanAtmosPass(SOUTH))
 			milla_atmos_airtight[INDEX_SOUTH] = TRUE
+			milla_superconductivity[INDEX_SOUTH] = min(milla_superconductivity[INDEX_SOUTH], SEALED_HEAT_TRANSFER_COEFFICIENT)
 		if(!O.CanAtmosPass(WEST))
 			milla_atmos_airtight[INDEX_WEST] = TRUE
+			milla_superconductivity[INDEX_WEST] = min(milla_superconductivity[INDEX_WEST], SEALED_HEAT_TRANSFER_COEFFICIENT)
 		milla_superconductivity[INDEX_NORTH] = min(milla_superconductivity[INDEX_NORTH], O.get_superconductivity(NORTH))
 		milla_superconductivity[INDEX_EAST] = min(milla_superconductivity[INDEX_EAST], O.get_superconductivity(EAST))
 		milla_superconductivity[INDEX_SOUTH] = min(milla_superconductivity[INDEX_SOUTH], O.get_superconductivity(SOUTH))
