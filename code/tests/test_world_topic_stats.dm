@@ -217,7 +217,22 @@
 
 /// Checks the bookkeeping prof_init() and prof_stop() do once the library call succeeds: after prof_mark_started() and prof_mark_stopped(), tracy=start is refused and the topic's stop timer is gone. The library calls themselves need the library, so the test never makes them.
 /datum/unit_test/world_topic_stats/proc/check_tracy_verb_bookkeeping()
-	prof_mark_started()
+	for(var/answer in list("0", "./data/profiler/1798326146423.utracy"))
+		TEST_ASSERT(prof_init_succeeded(answer), "init answer '[answer]' does not count as started")
+	for(var/answer in list(null, "", "already initialized", "byond_tracy: ./data/profiler/1.utracy: denied"))
+		TEST_ASSERT(!prof_init_succeeded(answer), "init answer '[answer]' counts as started")
+	for(var/answer in list("0", "no capture is running"))
+		TEST_ASSERT(prof_destroy_succeeded(answer), "destroy answer '[answer]' does not count as stopped")
+	for(var/answer in list(null, "", "writer thread panicked"))
+		TEST_ASSERT(!prof_destroy_succeeded(answer), "destroy answer '[answer]' counts as stopped")
+
+	prof_mark_started("./data/profiler/1798326146423.utracy")
+	var/running_after_path = GLOB.profiler_enabled
+	var/used_after_path = GLOB.tracy_capture_used
+	prof_mark_stopped()
+	GLOB.tracy_capture_used = FALSE
+
+	prof_mark_started("0")
 	var/used_after_start = GLOB.tracy_capture_used
 	var/running_after_start = GLOB.profiler_enabled
 	GLOB.tracy_topic_started_at = REALTIMEOFDAY
@@ -240,6 +255,8 @@
 	GLOB.tracy_capture_used = FALSE
 	GLOB.profiler_enabled = FALSE
 
+	TEST_ASSERT(running_after_path, "prof_mark_started() did not mark a capture with a file path as running")
+	TEST_ASSERT(!used_after_path, "prof_mark_started() blocks a second capture of a library that can start one")
 	TEST_ASSERT(running_after_start, "prof_mark_started() did not mark the capture as running")
 	TEST_ASSERT(used_after_start, "prof_mark_started() did not mark the capture as used, so tracy=start would call the library again")
 	TEST_ASSERT_EQUAL(status["running"], FALSE, "tracy=status running after prof_mark_stopped()")

@@ -62,9 +62,9 @@ ADMIN_VERB(profiler_stop, R_HOST, "Tracy Profiler Stop", "Stop the tracy profile
  */
 /proc/prof_init()
 	var/init = PROF_CALL(PROF, "init")()
-	if("0" != init)
+	if(!prof_init_succeeded(init))
 		CRASH("[PROF] init error: [init]")
-	prof_mark_started()
+	prof_mark_started(init)
 
 /**
  * Stops Tracy
@@ -74,14 +74,27 @@ ADMIN_VERB(profiler_stop, R_HOST, "Tracy Profiler Stop", "Stop the tracy profile
 		return
 
 	var/destroy = PROF_CALL(PROF, "destroy")()
-	if("0" != destroy)
+	if(!prof_destroy_succeeded(destroy))
 		CRASH("[PROF] destroy error: [destroy]")
 	prof_mark_stopped()
+	if("0" != destroy)
+		var/message = "The byond-tracy capture had ended by itself before the stop, its file may be cut short: [destroy]"
+		message_admins(message)
+		log_admin(message)
 
-/// Records that the library started a capture. The library cannot start a second one in this process, so this also sets `GLOB.tracy_capture_used`.
-/proc/prof_mark_started()
+/// Returns TRUE when `init`, the library's answer to its init call, means that a capture runs: "0" or, from the Rust library (auxtools/byond-runtime), the path of the capture file, which starts with "./".
+/proc/prof_init_succeeded(init)
+	return init == "0" || findtext(init, "./", 1, 3) == 1
+
+/// Returns TRUE when `destroy`, the library's answer to its destroy call, means that no capture runs any more: "0" or, from the Rust library, that none was running. That library ends a capture by itself when it can't write the file, for example on a full disk.
+/proc/prof_destroy_succeeded(destroy)
+	return destroy == "0" || destroy == "no capture is running"
+
+/// Records that the library started a capture and answered `init`. A library that answers "0" cannot start a second one in this process, so that answer also sets `GLOB.tracy_capture_used`.
+/proc/prof_mark_started(init)
 	GLOB.profiler_enabled = TRUE
-	GLOB.tracy_capture_used = TRUE
+	if(init == "0")
+		GLOB.tracy_capture_used = TRUE
 
 /// Records that the library stopped the capture, and drops the tracy world topic's stop timer and times, whoever started the capture.
 /proc/prof_mark_stopped()

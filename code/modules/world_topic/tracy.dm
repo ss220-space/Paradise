@@ -13,7 +13,7 @@ GLOBAL_VAR(tracy_topic_stop_timer)
 GLOBAL_VAR(tracy_topic_started_at)
 /// REALTIMEOFDAY when the running capture stops by itself.
 GLOBAL_VAR(tracy_topic_stop_at)
-/// TRUE once a capture started in this process, from the tracy world topic, the admin verb or world/New(). The library cannot start a second one until the process restarts.
+/// TRUE once a library that can capture only once per process started a capture, from the tracy world topic, the admin verb or world/New().
 GLOBAL_VAR_INIT(tracy_capture_used, FALSE)
 
 /**
@@ -59,13 +59,13 @@ GLOBAL_VAR_INIT(tracy_capture_used, FALSE)
 		result = PROF_CALL(PROF, "init")()
 	catch(var/exception/init_exception)
 		result = "[init_exception]"
-	if(result != "0")
+	if(!prof_init_succeeded(result))
 		var/failure = "World topic tracy from [source_addr] could not start a byond-tracy capture: [result]"
 		message_admins(failure)
 		log_admin(failure)
 		return json_encode(list("error" = "[PROF] init: [result]"))
 
-	prof_mark_started()
+	prof_mark_started(result)
 	GLOB.tracy_topic_started_at = REALTIMEOFDAY
 	GLOB.tracy_topic_stop_at = GLOB.tracy_topic_started_at + minutes MINUTES
 	// Real time, so the capture stops on time while the server lags.
