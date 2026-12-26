@@ -127,7 +127,7 @@
 	human.mind_initialize()
 	var/datum/action/cooldown/spell/vamp_specialize/mind_spell = new
 	human.mind.AddSpell(mind_spell)
-	// A mind transfer adds the mind's spells again, so the list can hold a spell twice.
+	// A caller can list a spell twice without AddSpell(); deleting it must clear both entries.
 	LAZYADD(human.mind.spell_list, mind_spell)
 	var/datum/action/cooldown/spell/vamp_specialize/mob_spell = new
 	human.AddSpell(mob_spell)
