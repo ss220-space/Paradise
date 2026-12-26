@@ -328,29 +328,43 @@
 		PREPOSITIONAL = "дремлющем защитном талисмане",
 	)
 
+/// Validates the initiating mind and physical possession. A completed poll may also accept the talisman attached to a worn or held uniform.
+/obj/item/clothing/accessory/necklace/hierophant_talisman/proc/can_bind_master(mob/living/user, datum/mind/binding_mind, allow_worn = FALSE)
+	if(QDELETED(user) || !ishuman(user) || QDELETED(binding_mind) || user.mind != binding_mind || binding_mind.current != user)
+		return FALSE
+	if(loc == user && user.is_in_hands(src))
+		return TRUE
+	var/mob/living/carbon/human/wearer = user
+	if(!allow_worn || QDELETED(has_suit) || has_suit.loc != wearer || loc != has_suit || !LAZYIN(has_suit.accessories, src))
+		return FALSE
+	return wearer.w_uniform == has_suit || wearer.is_in_hands(has_suit)
+
 /obj/item/clothing/accessory/necklace/hierophant_talisman/attack_self(mob/living/user)
 	if(polling)
 		to_chat(user, span_hierophant("Всё ещё ищу подходящую душу для вас..."))
 		return
+	var/datum/mind/binding_mind = user?.mind
+	if(!can_bind_master(user, binding_mind))
+		to_chat(user, span_hierophant("Талисман не может связаться с вашим сознанием."))
+		return
 	if(slave)
-		if(slave.get_master_mob() != user)
-			var/mob/living/carbon/human/old_master = slave.get_master_mob()
-			if(slave.master != user.ckey)
-				if(old_master)
-					to_chat(old_master, span_hierophant("Талисман больше не защищает вас... Он нашёл нового хозяина."))
-				to_chat(user, span_hierophant("Теперь этот талисман ваш... Он будет оберегать вас..."))
-				log_game("[user.real_name] has become master of [slave.ckey] hierophant's talisman.")
-			else
-				to_chat(user, span_hierophant("Талисман снова чувствует вас... Он будет оберегать это тело."))
-			to_chat(slave, span_hierophant("Теперь вы служите [user.real_name]. Вы должны защищать его."))
-			slave.set_master(user)
-		else
+		var/mob/living/carbon/human/old_master = slave.get_master_mob()
+		if(old_master == user)
 			to_chat(user, span_hierophant("Этот талисман уже ваш! ЧЕГО ЕЩЁ ВЫ ХОТИТЕ!?"))
+			return
+		if(!slave.set_master(user))
+			return
+		if(old_master)
+			to_chat(old_master, span_hierophant("Талисман больше не защищает вас... Он нашёл нового хозяина."))
+		to_chat(user, span_hierophant("Теперь этот талисман ваш... Он будет оберегать вас..."))
+		log_game("[user.real_name] has become master of [slave.ckey] hierophant's talisman.")
+		to_chat(slave, span_hierophant("Теперь вы служите [user.real_name]. Вы должны защищать его."))
 		return
 
 	to_chat(user, span_hierophant("Вы пытаетесь пробудить мою сущность..."))
 
 	polling = TRUE
+	var/initiator_ckey = user.ckey
 
 	var/list/mob/dead/observer/candidates = SSghost_spawns.poll_candidates("Хотите стать духом талисмана защиты [user.real_name]?", ROLE_PAI, FALSE, 15 SECONDS, source = src)
 	var/mob/dead/observer/theghost = null
@@ -359,12 +373,18 @@
 
 	if(QDELETED(src))
 		return
+	if(!can_bind_master(user, binding_mind, allow_worn = TRUE) || user.ckey != initiator_ckey)
+		if(!QDELETED(user))
+			to_chat(user, span_hierophant("Привязка талисмана прервана."))
+		return
 
 	if(length(candidates))
 		theghost = pick(candidates)
 		slave = new(src)
+		if(!slave.set_master(user))
+			QDEL_NULL(slave)
+			return
 		slave.possess_by_player(theghost.ckey)
-		slave.set_master(user)
 		name = "Talisman of warding"
 		ru_names = alist(
 			NOMINATIVE = "защитный талисман",
