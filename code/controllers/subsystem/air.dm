@@ -210,6 +210,9 @@ SUBSYSTEM_DEF(air)
 	var/air_mixing_scale
 	var/air_cycle_wait
 
+	/// What get_air_settings() returned when SSair initialized. Static, so an SSair the MC recreates mid-round keeps it.
+	var/static/list/round_start_air_settings
+
 	// Wind push settings, copied from the config at the start of each air cycle.
 	/// AIR_PULL, already multiplied into air_push_force_scale.
 	var/air_pull = 1
@@ -328,6 +331,7 @@ SUBSYSTEM_DEF(air)
 	cust["air cycle wait s"] = self_wait / (1 SECONDS)
 	cust["milla flux fallbacks"] = air_model[MILLA_AIR_FALLBACKS]
 	cust["milla tick game s"] = air_model[MILLA_AIR_TICK_SECONDS]
+	cust["alarm trips"] = alarm_pressure_trips
 	.["cost"] = cost_per_second.ms_per_second
 	.["custom"] = cust
 
@@ -343,6 +347,7 @@ SUBSYSTEM_DEF(air)
 	for(var/obj/machinery/atmospherics/atmos_machine in machinery_to_construct)
 		atmos_machine.initialize_atmos_network()
 	load_air_speed_config()
+	round_start_air_settings = get_air_settings()
 
 	in_milla_safe_code = FALSE
 	return SS_INIT_SUCCESS
@@ -643,6 +648,50 @@ SUBSYSTEM_DEF(air)
 	if(cycle_wait != air_cycle_wait)
 		air_cycle_wait = cycle_wait
 		self_wait = clamp(cycle_wait SECONDS, world.tick_lag, milla_max_tick_time)
+
+/// The config entries an admin can change in a running round, see set_air_setting(). A new list each time, not a var: VV can edit a var, and the panel would then show and change any entry added to it.
+/datum/controller/subsystem/air/proc/get_air_setting_entries()
+	return list(
+		/datum/config_entry/number/air_breach_speed,
+		/datum/config_entry/number/air_spread,
+		/datum/config_entry/number/air_pull,
+		/datum/config_entry/number/air_mixing_scale,
+		/datum/config_entry/number/air_cycle_wait,
+	)
+
+/// The values the config holds for the entries of get_air_setting_entries(), by entry name.
+/datum/controller/subsystem/air/proc/get_air_settings()
+	. = list()
+	for(var/entry_type in get_air_setting_entries())
+		var/datum/config_entry/number/entry = global.config.entries_by_type[entry_type]
+		.[entry.name] = entry.config_entry_value
+
+/**
+ * Changes one of the entries of get_air_setting_entries() on behalf of `usr`, until the round ends or the config is reloaded, and tells the admins.
+ *
+ * SSair applies the change at the start of its next air cycle.
+ *
+ * Arguments:
+ * * setting - The config entry's name
+ * * value - The new value; the entry clamps it to its range and refuses one that is not finite
+ *
+ * Returns TRUE if the stored value changed.
+ */
+/datum/controller/subsystem/air/proc/set_air_setting(setting, value)
+	if(!check_rights(R_SERVER|R_EVENT, FALSE))
+		return FALSE
+	if(!istext(setting) || !isnum(value))
+		return FALSE
+	var/datum/config_entry/number/entry = global.config.entries[setting]
+	if(!(entry?.type in get_air_setting_entries()))
+		return FALSE
+	var/old_value = entry.config_entry_value
+	entry.ValidateAndSet("[value]")
+	if(entry.config_entry_value == old_value)
+		return FALSE
+	log_and_message_admins("changed the air setting [entry.name] from [old_value] to [entry.config_entry_value].")
+	SSblackbox.record_feedback("tally", "air_setting_changed", 1, entry.name)
+	return TRUE
 
 /datum/controller/subsystem/air/proc/process_pipenets(resumed = 0)
 	if(!resumed)

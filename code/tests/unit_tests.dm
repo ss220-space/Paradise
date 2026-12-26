@@ -36,6 +36,7 @@
 #include "test_air_room_fire.dm"
 #include "test_air_speed_config.dm"
 #include "test_air_stop_milla.dm"
+#include "test_air_tuning.dm"
 #include "test_air_upstream_fixes.dm"
 #include "test_air_vertical_links.dm"
 #include "test_air_wind_drawing.dm"
