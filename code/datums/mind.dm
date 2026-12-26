@@ -132,6 +132,8 @@
 	var/free_skill_points = DEFAULT_FREE_POINTS
 	/// Actual free skill points
 	var/actual_free_skill_points = ACTUAL_FREE_SKILL_POINTS_NOT_SET
+	/// Survival series skill points already included in free_skill_points; null until skills are first recalculated
+	var/applied_survival_skill_points
 	/// Discount skills category
 	var/list/discount_skill_category = list()
 	/// Temp variable for skill leveling (for skill_select_win works)
@@ -168,6 +170,7 @@
 		qdel(antag)
 
 	unregister_skill_signals_for_user(current)
+	unregister_survival_series_signals(current)
 	current = null
 	soulOwner = null
 	return ..()
@@ -220,6 +223,8 @@
 	transfer_antag_huds(hud_to_transfer) // inherit the antag HUD
 	transfer_actions(new_character, old_current)
 	register_skill_signals_for_user(current)
+	unregister_survival_series_signals(old_current)
+	register_survival_series_signals_for_user(current)
 
 	if(martial_art)
 		for(var/datum/martial_art/MA in known_martial_arts)

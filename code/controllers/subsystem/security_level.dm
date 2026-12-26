@@ -7,6 +7,8 @@ SUBSYSTEM_DEF(security_level)
 	name = "Security Level"
 	ss_flags = SS_NO_FIRE
 
+	/// Permanent flag set once a gamma or higher security level was declared this round
+	var/gamma_or_delta_declared = FALSE
 	/// Option reference of a timer id of the latest set security level. Only set when security level is changed to one with `set_delay` > 0
 	var/security_level_set_timer_id
 	/// Currently set security level
@@ -28,6 +30,7 @@ SUBSYSTEM_DEF(security_level)
 	security_level_set_timer_id = SSsecurity_level.security_level_set_timer_id
 	current_security_level = SSsecurity_level.current_security_level
 	available_levels = SSsecurity_level.available_levels
+	gamma_or_delta_declared = SSsecurity_level.gamma_or_delta_declared
 
 /**
  * Sets a new security level as our current level
@@ -81,6 +84,9 @@ SUBSYSTEM_DEF(security_level)
  */
 /datum/controller/subsystem/security_level/proc/do_set_level(datum/security_level/selected_level)
 	PRIVATE_PROC(TRUE)
+
+	if(selected_level.number_level >= SEC_LEVEL_GAMMA)
+		gamma_or_delta_declared = TRUE
 
 	var/datum/security_level/previous_security_level = current_security_level
 	if(previous_security_level.number_level < SEC_LEVEL_RED && selected_level.number_level >= SEC_LEVEL_RED)

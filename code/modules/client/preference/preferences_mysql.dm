@@ -437,6 +437,9 @@
 
 /datum/preferences/proc/form_choosen_gears()
 	choosen_gears.Cut()
+	var/total_cost = 0
+	var/list/type_blacklist = list()
+	var/check_budget = can_enforce_loadout_budget()
 	for(var/gear in loadout_gear)
 		var/datum/gear/geartype = GLOB.gear_datums[gear]
 		if(!istype(geartype))
@@ -445,12 +448,18 @@
 		if(!geartype.can_select(cl = parent, species_name = species, silent = TRUE)) // all other checks, no jobs in prefs, be quiet
 			loadout_gear -= gear
 			continue
+		var/added_cost = get_loadout_gear_cost(geartype, type_blacklist)
+		if(check_budget && (total_cost + added_cost) > get_max_gear_slots())
+			continue
+		if(!geartype.subtype_cost_overlap)
+			type_blacklist += geartype.path
 		var/datum/gear/new_gear = new geartype.type
 		for(var/tweak in loadout_gear[gear])
 			for(var/datum/gear_tweak/gear_tweak in new_gear.gear_tweaks)
 				if(istype(gear_tweak, text2path(tweak)))
 					set_tweak_metadata(new_gear, gear_tweak, loadout_gear[gear][tweak])
 		choosen_gears[gear] = new_gear
+		total_cost += added_cost
 
 /datum/preferences/proc/save_character(client/C)
 

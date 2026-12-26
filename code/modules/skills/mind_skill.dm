@@ -194,7 +194,10 @@
 	var/is_antag = HAS_TRAIT(src, TRAIT_HAS_ANTAG_SKILLS)
 	refresh_skills(ref_job)
 	var/job_free_skill_points = current_job?.base_free_skill_point || DEFAULT_FREE_POINTS
-	free_skill_points = job_free_skill_points + (is_antag ? BASIC_ANTAG_SKILL_POINTS_BONUS : 0)
+	var/survival_series = get_survival_series_for_mind(src)
+	var/survival_skill_points = get_survival_skill_points(survival_series)
+	free_skill_points = job_free_skill_points + (is_antag ? BASIC_ANTAG_SKILL_POINTS_BONUS : 0) + survival_skill_points
+	applied_survival_skill_points = survival_skill_points
 	actual_free_skill_points = ACTUAL_FREE_SKILL_POINTS_NOT_SET
 	if(!current_job)
 		return
@@ -204,6 +207,46 @@
 	discount_skill_category = list()
 	discount_skill_category += current_job.discount_skill_category
 	discount_skill_category |= GLOB.discount_categories_antag
+
+/// Applies only the delta of survival series skill points, keeping chosen and spent points intact
+/datum/mind/proc/refresh_survival_skill_points()
+	if(isnull(applied_survival_skill_points))
+		return
+	var/new_skill_points = get_survival_skill_points(get_survival_series_for_mind(src))
+	var/delta = new_skill_points - applied_survival_skill_points
+	if(!delta)
+		return
+	applied_survival_skill_points = new_skill_points
+	if(delta > 0)
+		free_skill_points = max(free_skill_points + delta, 0)
+		if(actual_free_skill_points != ACTUAL_FREE_SKILL_POINTS_NOT_SET)
+			actual_free_skill_points = max(actual_free_skill_points + delta, 0)
+		return
+	var/remove = -delta
+	if(remove > 0 && free_skill_points > 0)
+		var/from_free = min(free_skill_points, remove)
+		free_skill_points -= from_free
+		remove -= from_free
+	if(remove > 0 && actual_free_skill_points != ACTUAL_FREE_SKILL_POINTS_NOT_SET && actual_free_skill_points > 0)
+		var/from_actual = min(actual_free_skill_points, remove)
+		actual_free_skill_points -= from_actual
+		remove -= from_actual
+
+	if(remove <= 0 || !length(selected_skills_levels))
+		return
+
+	for(var/skill_type in selected_skills_levels)
+		var/skill_level = selected_skills_levels[skill_type]
+		var/reduction = min(skill_level, remove)
+		if(reduction <= 0)
+			continue
+		selected_skills_levels[skill_type] = skill_level - reduction
+		remove -= reduction
+		if(remove <= 0)
+			break
+
+	if(current)
+		refresh_skills()
 
 /**
  * Returns the typepath of the highest-level skill on this mind.
