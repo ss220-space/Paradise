@@ -14,7 +14,7 @@
  */
 /obj/machinery/light_construct
 	name = "light fixture frame"
-	desc = "A light fixture under construction."
+	desc = "Светильник в процессе сборки."
 	icon = 'icons/obj/lighting.dmi'
 	icon_state = "tube-construct-stage1"
 	anchored = TRUE
@@ -30,6 +30,16 @@
 	/// Holder for the completed fixture
 	var/obj/machinery/light/construct_type = /obj/machinery/light/built
 
+/obj/machinery/light_construct/get_ru_names()
+	return alist(
+		NOMINATIVE = "каркас светильника",
+		GENITIVE = "каркаса светильника",
+		DATIVE = "каркасу светильника",
+		ACCUSATIVE = "каркас светильника",
+		INSTRUMENTAL = "каркасом светильника",
+		PREPOSITIONAL = "каркасе светильника",
+	)
+
 /obj/machinery/light_construct/Initialize(mapload, ndir, building)
 	. = ..()
 	update_icon(UPDATE_ICON_STATE)
@@ -39,11 +49,11 @@
 	if(get_dist(user, src) <= 2)
 		switch(stage)
 			if(LIGHT_CONSTRUCT_EMPTY_FRAME)
-				. += span_notice("It's an empty frame <b>bolted</b> to the wall. It needs to be <i>wired</i>.")
+				. += span_notice("Пустой каркас, <b>привинченный</b> к стене. Его нужно <i>подключить к проводам</i>.")
 			if(LIGHT_CONSTRUCT_WIRED)
-				. += span_notice("The frame is <b>wired</b>, but the casing's cover is <i>unscrewed</i>.")
+				. += span_notice("Каркас <b>подключён к проводам</b>, но крышка корпуса <i>не прикручена</i>.")
 			if(LIGHT_CONSTRUCT_COMPLETED)
-				. += span_notice("The casing is <b>screwed</b> shut.")
+				. += span_notice("Корпус <b>прикручен</b>.")
 
 /obj/machinery/light_construct/update_icon_state()
 	icon_state = (stage == LIGHT_CONSTRUCT_WIRED) ? "[fixture_type]-construct-stage2" : "[fixture_type]-construct-stage1"
@@ -52,16 +62,16 @@
 	. = TRUE
 	switch(stage)
 		if(LIGHT_CONSTRUCT_EMPTY_FRAME)
-			to_chat(user, span_notice("You begin to dismantle [src]."))
+			to_chat(user, span_notice("Вы начинаете разбирать [declent_ru(ACCUSATIVE)]."))
 			if(!I.use_tool(src, user, 30, volume = I.tool_volume))
 				return
 			new /obj/item/stack/sheet/metal(get_turf(loc), sheets_refunded)
 			TOOL_DISMANTLE_SUCCESS_MESSAGE
 			qdel(src)
 		if(LIGHT_CONSTRUCT_WIRED)
-			to_chat(user, span_warning("You have to remove the wires first."))
+			to_chat(user, span_warning("Сначала нужно <b>срезать</b> провода."))
 		if(LIGHT_CONSTRUCT_COMPLETED)
-			to_chat(user, span_warning("You have to unscrew the case first."))
+			to_chat(user, span_warning("Сначала нужно <b>открутить</b> корпус."))
 
 /obj/machinery/light_construct/wirecutter_act(mob/living/user, obj/item/I)
 	if(stage != LIGHT_CONSTRUCT_WIRED)
@@ -83,9 +93,9 @@
 	stage = LIGHT_CONSTRUCT_COMPLETED
 	update_icon(UPDATE_ICON_STATE)
 	user.visible_message(
-		span_notice("[user] has closed [src]'s casing."),
-		span_notice("You have closed [src]'s casing."),
-		span_italics("You hear a screwdriver."),
+		span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] закрыва[PLUR_ET_YUT(user)] корпус [declent_ru(GENITIVE)]."),
+		span_notice("Вы закрыли корпус [declent_ru(GENITIVE)]."),
+		span_italics("Вы слышите звук отвёртки."),
 	)
 	var/obj/machinery/light/newlight = new construct_type(loc)
 	newlight.setDir(dir)
@@ -100,19 +110,19 @@
 		add_fingerprint(user)
 		var/obj/item/stack/cable_coil/coil = I
 		if(stage != LIGHT_CONSTRUCT_EMPTY_FRAME)
-			to_chat(user, span_warning("You cannot wire [src] right now."))
+			to_chat(user, span_warning("Вы не можете сейчас подключить [declent_ru(ACCUSATIVE)] к проводам."))
 			return ATTACK_CHAIN_PROCEED
 		var/cached_sound = coil.usesound
 		if(!coil.use(1))
-			to_chat(user, span_warning("You need at least one length of cable to wire [src]."))
+			to_chat(user, span_warning("Чтобы подключить [declent_ru(ACCUSATIVE)] к проводам, нужен хотя бы один кусок кабеля."))
 			return ATTACK_CHAIN_PROCEED
 		stage = LIGHT_CONSTRUCT_WIRED
 		update_icon(UPDATE_ICON_STATE)
 		playsound(loc, cached_sound, 50, TRUE)
 		user.visible_message(
-			span_notice("[user] has wired [src]."),
-			span_notice("You have wired [src]."),
-			span_hear("You hear a noise."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] подключа[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] к проводам."),
+			span_notice("Вы подключили [declent_ru(ACCUSATIVE)] к проводам."),
+			span_hear("Вы слышите шум."),
 		)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
@@ -143,21 +153,41 @@
  */
 /obj/machinery/light_construct/small
 	name = "small light fixture frame"
-	desc = "A small light fixture under construction."
+	desc = "Малый светильник в процессе сборки."
 	icon_state = "bulb-construct-stage1"
 	fixture_type = "bulb"
 	sheets_refunded = 1
 	construct_type = /obj/machinery/light/small/built
 
+/obj/machinery/light_construct/small/get_ru_names()
+	return alist(
+		NOMINATIVE = "каркас малого светильника",
+		GENITIVE = "каркаса малого светильника",
+		DATIVE = "каркасу малого светильника",
+		ACCUSATIVE = "каркас малого светильника",
+		INSTRUMENTAL = "каркасом малого светильника",
+		PREPOSITIONAL = "каркасе малого светильника",
+	)
+
 /obj/machinery/light_construct/floor
 	name = "floor light fixture frame"
-	desc = "A floor light fixture under construction."
+	desc = "Напольный светильник в процессе сборки."
 	icon_state = "floor-construct-stage1"
 	layer = ABOVE_OPEN_TURF_LAYER
 	plane = FLOOR_PLANE
 	fixture_type = "floor"
 	sheets_refunded = 3
 	construct_type = /obj/machinery/light/floor/built
+
+/obj/machinery/light_construct/floor/get_ru_names()
+	return alist(
+		NOMINATIVE = "каркас напольного светильника",
+		GENITIVE = "каркаса напольного светильника",
+		DATIVE = "каркасу напольного светильника",
+		ACCUSATIVE = "каркас напольного светильника",
+		INSTRUMENTAL = "каркасом напольного светильника",
+		PREPOSITIONAL = "каркасе напольного светильника",
+	)
 
 #undef LIGHT_CONSTRUCT_EMPTY_FRAME
 #undef LIGHT_CONSTRUCT_WIRED
@@ -173,7 +203,7 @@
 	icon = 'icons/obj/lighting.dmi'
 	base_icon_state = "tube"
 	icon_state = "tube1"
-	desc = "A lighting fixture."
+	desc = "Похоже на светильник. Кажется, это он и есть."
 	anchored = TRUE
 	layer = FLY_LAYER
 	max_integrity = 10
@@ -237,6 +267,16 @@
 
 MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light, 0, 0)
 
+/obj/machinery/light/get_ru_names()
+	return alist(
+		NOMINATIVE = "светильник",
+		GENITIVE = "светильника",
+		DATIVE = "светильнику",
+		ACCUSATIVE = "светильник",
+		INSTRUMENTAL = "светильником",
+		PREPOSITIONAL = "светильнике",
+	)
+
 /**
  * # Small light fixture
  *
@@ -244,7 +284,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light, 0, 0)
  */
 /obj/machinery/light/small
 	icon_state = "bulb1"
-	desc = "A compact and cheap light fixture, perfect for keeping maintenance tunnels appropriately spooky."
+	desc = "Компактный и недорогой светильник — идеально подходит для того, чтобы в технических тоннелях сохранялась соответствующая жутковатая атмосфера."
 	base_icon_state = "bulb"
 	fitting = "bulb"
 	brightness_range = 4
@@ -262,9 +302,19 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	brightness_range = 12
 	brightness_power = 4
 
+/obj/machinery/light/spot/get_ru_names()
+	return alist(
+		NOMINATIVE = "прожектор",
+		GENITIVE = "прожектора",
+		DATIVE = "прожектору",
+		ACCUSATIVE = "прожектор",
+		INSTRUMENTAL = "прожектором",
+		PREPOSITIONAL = "прожекторе",
+	)
+
 /obj/machinery/light/floor
 	name = "floor light"
-	desc = "A lightbulb you can walk on without breaking it, amazing."
+	desc = "Лампочка, по которой можно ходить, не разбивая её. Потрясающе."
 	icon_state = "floor1"
 	base_icon_state = "floor"
 	fitting = "bulb"
@@ -274,6 +324,16 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	nightshift_light_range = 6
 	layer = ABOVE_OPEN_TURF_LAYER
 	plane = FLOOR_PLANE
+
+/obj/machinery/light/floor/get_ru_names()
+	return alist(
+		NOMINATIVE = "напольный светильник",
+		GENITIVE = "напольного светильника",
+		DATIVE = "напольному светильнику",
+		ACCUSATIVE = "напольный светильник",
+		INSTRUMENTAL = "напольным светильником",
+		PREPOSITIONAL = "напольном светильнике",
+	)
 
 /obj/machinery/light/built
 	status = LIGHT_EMPTY
@@ -479,14 +539,14 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	if(in_range(user, src))
 		switch(status)
 			if(LIGHT_OK)
-				. += span_notice("It is turned [on ? "on" : "off"].")
+				. += span_notice("Он [on ? "включён" : "выключен"].")
 			if(LIGHT_EMPTY)
-				. += span_notice("The [fitting] has been removed.")
-				. += span_notice("The casing can be <b>unscrewed</b>.")
+				. += span_notice("Лампа извлечена.")
+				. += span_notice("Корпус можно <b>открутить</b>.")
 			if(LIGHT_BURNED)
-				. += span_notice("The [fitting] is burnt out.")
+				. += span_notice("Лампа перегорела.")
 			if(LIGHT_BROKEN)
-				. += span_notice("The [fitting] has been smashed.")
+				. += span_notice("Лампа разбита.")
 
 // attack with item - insert light (if right type), otherwise try to break the light
 
@@ -506,14 +566,14 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 		add_fingerprint(user)
 		var/obj/item/light/new_light = I
 		if(status != LIGHT_EMPTY)
-			to_chat(user, span_warning("There is a [fitting] already inserted."))
+			to_chat(user, span_warning("Лампа уже вставлена."))
 			return ATTACK_CHAIN_PROCEED
 		if(!istype(I, light_type))
-			to_chat(user, span_warning("This type of light requires a [fitting]."))
+			to_chat(user, span_warning("Для этого типа светильника нужна другая лампа."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(new_light, src))
 			return ..()
-		to_chat(user, span_notice("You have inserted [new_light] into [src]."))
+		to_chat(user, span_notice("Вы вставили [new_light.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
 		status = new_light.status
 		switchcount = new_light.switchcount
 		rigged = new_light.rigged
@@ -538,24 +598,23 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 		var/obj/item/toy/crayon/spraycan/spraycan = I
 		if(spraycan.colour == light_color)
 			return ATTACK_CHAIN_BLOCKED_ALL
-		/* Реализация проверки цвета, который был выбран в распылителе
-		Если цвет слишком тёмный, то return */
+
 		var/r = hex2num(copytext(spraycan.colour, 2, 4))
 		var/g = hex2num(copytext(spraycan.colour, 4, 6))
 		var/b = hex2num(copytext(spraycan.colour, 6, 8))
 
-		var/brightness = (0.299 * r + 0.587 * g + 0.114 * b) // Формула для определения яркости цвета(Да, магические числа)
-		if(brightness < 100) // Порог яркости
+		var/brightness = (0.299 * r + 0.587 * g + 0.114 * b)
+		if(brightness < 100)
 			to_chat(user, span_warning("Выбранный цвет слишком тёмный для того чтоб он мог пропускать свет!"))
 			return ATTACK_CHAIN_BLOCKED_ALL
 		var/min_rgb = min(r, g, b)
 		var/max_rgb = max(r, g, b)
 		var/saturation = (max_rgb - min_rgb) / max_rgb
-		if(saturation > 0.8) // Максимально допустимая насыщенность
+		if(saturation > 0.8)
 			to_chat(user, span_warning("Цвет слишком насыщенный для освещения!"))
 			return ATTACK_CHAIN_BLOCKED_ALL
-		/* Конец проверки цвета */
-		to_chat(user, span_warning("Вы покрасили [src] при помощи [spraycan.name]!"))
+
+		to_chat(user, span_warning("Вы покрасили [declent_ru(ACCUSATIVE)] при помощи [spraycan.declent_ru(GENITIVE)]!"))
 		spraycan.uses--
 		color = spraycan.colour
 		light_color = spraycan.colour
@@ -569,8 +628,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 		return TRUE
 
 	I.play_tool_sound(src)
-	user.visible_message(span_notice("[user] opens [src]'s casing."), \
-		span_notice("You open [src]'s casing."), span_notice("You hear a screwdriver."))
+	user.visible_message(span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] открывает корпус [declent_ru(GENITIVE)]."), span_notice("Вы открываете корпус [declent_ru(GENITIVE)]."), span_notice("Вы слышите звук отвёртки."))
 	deconstruct()
 	return TRUE
 
@@ -606,7 +664,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 		electrocute_mob(user, get_area(src), src, 0.3, TRUE)
 
 	else if(status == LIGHT_EMPTY && prob(75 * prob_mod))
-		to_chat(user, span_userdanger("You aimed right into the light socket."))
+		to_chat(user, span_userdanger("Вы прицелились прямо в патрон светильника."))
 		electrocute_mob(user, get_area(src), src, randfloat(0.7, 1), TRUE)
 		do_sparks(3, TRUE, src)
 
@@ -706,7 +764,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 // ai attack - toggle emergency lighting
 /obj/machinery/light/attack_ai(mob/user)
 	no_emergency = !no_emergency
-	to_chat(user, span_notice("Emergency lights for this fixture have been [no_emergency ? "disabled" : "enabled"]."))
+	to_chat(user, span_notice("Аварийное освещение этого светильника [no_emergency ? "отключено" : "включено"]."))
 	update(FALSE)
 
 // attack with hand - remove tube/bulb
@@ -717,11 +775,11 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	add_fingerprint(user)
 
 	if(status == LIGHT_EMPTY)
-		to_chat(user, span_warning("There is no [fitting] in this light."))
+		to_chat(user, span_warning("В этом светильнике нет лампы."))
 		return
 
 	if(!astype(user, /mob/living)?.check_brain_for_complex_interactions())
-		to_chat(user, span_warning("Вы слишком глупы, чтобы достать лампочку."))
+		to_chat(user, span_warning("Вы слишком глупы, чтобы достать лампу."))
 		return
 
 	// make it burn hands if not wearing fire-insulated gloves
@@ -738,19 +796,19 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 			prot = 1
 
 		if(prot > 0 || HAS_TRAIT(user, TRAIT_RESIST_HEAT))
-			to_chat(user, span_notice("You remove the light [fitting]"))
+			to_chat(user, span_notice("Вы вынимаете лампу."))
 		else if(HAS_TRAIT(user, TRAIT_TELEKINESIS))
-			to_chat(user, span_notice("You telekinetically remove the light [fitting]."))
+			to_chat(user, span_notice("Вы телекинетически извлекаете лампу."))
 		else
 			if(user.a_intent == INTENT_DISARM || user.a_intent == INTENT_GRAB)
-				to_chat(user, span_warning("You try to remove the light [fitting], but you burn your hand on it!"))
+				to_chat(user, span_warning("Вы пытаетесь извлечь лампу, но обжигаете об неё руку!"))
 				H.apply_damage(5, BURN, def_zone = H.hand ? BODY_ZONE_PRECISE_L_HAND : BODY_ZONE_PRECISE_R_HAND)
 				return
 			else
-				to_chat(user, span_notice("You try to remove the light [fitting], but it's too hot to touch!"))
+				to_chat(user, span_notice("Вы пытаетесь извлечь лампу, но она слишком горячая, чтобы её трогать!"))
 				return
 	else
-		to_chat(user, span_notice("You remove the light [fitting]"))
+		to_chat(user, span_notice("Вы вынимаете лампу."))
 	// create a light tube/bulb item and put it in the user's hand
 	drop_light_tube(user)
 
@@ -791,10 +849,10 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 
 /obj/machinery/light/attack_tk(mob/user)
 	if(status == LIGHT_EMPTY)
-		to_chat(user, "There is no [fitting] in this light.")
+		to_chat(user, "В этом светильнике нет лампы.")
 		return
 
-	to_chat(user, "You telekinetically remove the light [fitting].")
+	to_chat(user, "Вы телекинетически извлекаете лампу.")
 	// create a light tube/bulb item and put it in the user's hand
 	var/obj/item/light/L = drop_light_tube()
 	L.attack_tk(user)
@@ -809,7 +867,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 
 		playsound(loc, 'sound/effects/glasshit.ogg', 75, TRUE)
 
-	visible_message(span_danger("[src] was just smashed!"), null, span_italics("You hear the tinkle of breaking glass."))
+	visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] разбивается!"), null, span_italics("Вы слышите звон разбивающегося стекла."))
 	status = LIGHT_BROKEN
 	update()
 
@@ -862,11 +920,11 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	emergency_mode = FALSE
 	no_emergency = TRUE
 	addtimer(CALLBACK(src, PROC_REF(enable_emergency_lighting)), 5 MINUTES, TIMER_UNIQUE|TIMER_OVERRIDE)
-	visible_message(span_danger("[src] flickers and falls dark."))
+	visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] мерцает и гаснет."))
 	update(FALSE)
 
 /obj/machinery/light/proc/enable_emergency_lighting()
-	visible_message(span_notice("[src]'s emergency lighting flickers back to life."))
+	visible_message(span_notice("Аварийное освещение [declent_ru(GENITIVE)] мерцает и снова оживает."))
 	extinguished = FALSE
 	no_emergency = FALSE
 	update(FALSE)
@@ -929,17 +987,37 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
  */
 /obj/item/light/tube
 	name = "light tube"
-	desc = "A replacement light tube."
+	desc = "Cменная трубчатая лампа."
 	icon_state = "ltube"
 	base_icon_state = "ltube"
 	item_state = "c_tube"
 	brightness_range = 8
+
+/obj/item/light/tube/get_ru_names()
+	return alist(
+		NOMINATIVE = "трубчатая лампа",
+		GENITIVE = "трубчатой лампы",
+		DATIVE = "трубчатой лампе",
+		ACCUSATIVE = "трубчатую лампу",
+		INSTRUMENTAL = "трубчатой лампой",
+		PREPOSITIONAL = "трубчатой лампе",
+	)
 
 /obj/item/light/tube/large
 	w_class = WEIGHT_CLASS_SMALL
 	name = "large light tube"
 	brightness_range = 15
 	brightness_power = 2
+
+/obj/item/light/tube/get_ru_names()
+	return alist(
+		NOMINATIVE = "большая трубчатая лампа",
+		GENITIVE = "большой трубчатой лампы",
+		DATIVE = "большой трубчатой лампе",
+		ACCUSATIVE = "большую трубчатую лампу",
+		INSTRUMENTAL = "большой трубчатой лампой",
+		PREPOSITIONAL = "большой трубчатой лампе",
+	)
 
 /**
  * # Light Bulb
@@ -948,11 +1026,21 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
  */
 /obj/item/light/bulb
 	name = "light bulb"
-	desc = "A replacement light bulb."
+	desc = "Сменная лампочка."
 	icon_state = "lbulb"
 	base_icon_state = "lbulb"
 	item_state = "contvapour"
 	brightness_range = 5
+
+/obj/item/light/bulb/get_ru_names()
+	return alist(
+		NOMINATIVE = "лампочка",
+		GENITIVE = "лампочки",
+		DATIVE = "лампочке",
+		ACCUSATIVE = "лампочку",
+		INSTRUMENTAL = "лампочкой",
+		PREPOSITIONAL = "лампочке",
+	)
 
 /obj/item/light/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
 	..()
@@ -971,23 +1059,23 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	. = ..()
 	switch(status)
 		if(LIGHT_OK)
-			desc = "A replacement [name]."
+			desc = "Сменная [declent_ru(NOMINATIVE)]."
 		if(LIGHT_BURNED)
-			desc = "A burnt-out [name]."
+			desc = "Перегоревшая [declent_ru(NOMINATIVE)]."
 		if(LIGHT_BROKEN)
-			desc = "A broken [name]."
+			desc = "Разбитая [declent_ru(NOMINATIVE)]."
 
 /obj/item/light/attackby(obj/item/I, mob/user, params)
 	if(issyringe(I))
 		add_fingerprint(user)
 		var/obj/item/reagent_containers/syringe/syringe = I
 		if(syringe.mode != 1)	// injecting
-			to_chat(user, span_warning("The [syringe.name] should be in inject mode."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(syringe, NOMINATIVE)] должен быть в режиме инъекции."))
 			return ATTACK_CHAIN_PROCEED
 		if(!syringe.reagents.total_volume)
-			to_chat(user, span_warning("The [syringe.name] is empty."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(syringe, NOMINATIVE)] пуст."))
 			return ATTACK_CHAIN_PROCEED
-		to_chat(user, span_notice("You have injected the solution into [src]."))
+		to_chat(user, span_notice("Вы ввели раствор в [declent_ru(ACCUSATIVE)]."))
 		if(syringe.reagents.has_reagent(/datum/reagent/plasma, 5) || syringe.reagents.has_reagent(/datum/reagent/plasma_dust, 5))
 			rigged = TRUE
 			log_admin("LOG: [key_name(user)] injected [src] with plasma, rigging it to explode.")
@@ -1011,7 +1099,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 /obj/item/light/proc/shatter()
 	. = FALSE
 	if(status == LIGHT_OK || status == LIGHT_BURNED)
-		visible_message(span_warning("[src] shatters."), span_warning("You hear a small glass object shatter."))
+		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] разбивается."), span_warning("Вы слышите, как разбивается небольшой стеклянный предмет."))
 		status = LIGHT_BROKEN
 		force = 5
 		sharp = TRUE
@@ -1020,7 +1108,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 		return TRUE
 
 /obj/item/light/suicide_act(mob/living/carbon/human/user)
-	user.visible_message("<span class=suicide>[user] touches [src], burning [user.p_their()] hands off!</span>", "<span class=suicide>You touch [src], burning your hands off!</span>")
+	user.visible_message(span_suicide("[DECLENT_RU_CAP(user, NOMINATIVE)] каса[PLUR_ET_YUT(user)]ся [declent_ru(GENITIVE)] и сжигает руки!"), span_suicide("Вы касаетесь [declent_ru(GENITIVE)] и сжигаете себе руки!"))
 
 	for(var/oname in list(BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND))
 		var/obj/item/organ/external/limb = user.get_organ(oname)

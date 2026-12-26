@@ -12,6 +12,16 @@
 	var/obj/item/access_control/access_electronics = null
 	var/id
 
+/obj/item/airlock_electronics/get_ru_names()
+    return alist(
+        NOMINATIVE = "плата шлюза",
+        GENITIVE = "платы шлюза",
+        DATIVE = "плате шлюза",
+        ACCUSATIVE = "плату шлюза",
+        INSTRUMENTAL = "платой шлюза",
+        PREPOSITIONAL = "плате шлюза",
+    )
+
 /obj/item/airlock_electronics/multitool_act(mob/user, obj/item/I)
 	. = TRUE
 	multitool_menu_interact(user, I)
@@ -19,7 +29,7 @@
 /obj/item/airlock_electronics/examine(mob/user)
 	. = ..()
 	if(access_electronics)
-		. += span_notice("It has [access_electronics] attached. Use <b>screwdriver</b> to remove it.")
+		. += span_notice("К нему прикреплён [access_electronics.declent_ru(NOMINATIVE)]. Используйте <b>отвёртку</b>, чтобы снять его.")
 
 /obj/item/airlock_electronics/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)
@@ -29,10 +39,10 @@
 		add_fingerprint(user)
 		var/obj/item/access_control/control = I
 		if(access_electronics)
-			to_chat(user, span_warning("There is already [access_electronics] installed!"))
+			to_chat(user, span_warning("Уже установлен [access_electronics.declent_ru(NOMINATIVE)]!"))
 			return ATTACK_CHAIN_PROCEED
 		if(control.obj_flags & EMAGGED)
-			to_chat(user, span_warning("The [control.name] is broken"))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(control, NOMINATIVE)] в неисправном состоянии."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()

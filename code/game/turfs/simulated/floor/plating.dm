@@ -11,6 +11,16 @@
 	footstep = FOOTSTEP_PLATING
 	real_layer = PLATING_LAYER
 
+/turf/simulated/floor/plating/get_ru_names()
+	return alist(
+		NOMINATIVE = "обшивка",
+		GENITIVE = "обшивки",
+		DATIVE = "обшивке",
+		ACCUSATIVE = "обшивку",
+		INSTRUMENTAL = "обшивкой",
+		PREPOSITIONAL = "обшивке",
+	)
+
 /turf/simulated/floor/plating/Initialize(mapload)
 	. = ..()
 	icon_plating = icon_state
@@ -38,7 +48,7 @@
 	. = ..()
 
 	if(unfastened)
-		. += span_warning("It has been unfastened.")
+		. += span_warning("Обшивка не закреплена.")
 
 /turf/simulated/floor/plating/attackby(obj/item/I, mob/user, params)
 	. = ..()
@@ -50,31 +60,31 @@
 		add_fingerprint(user)
 		var/obj/item/stack/rods/rods = I
 		if(broken || burnt)
-			to_chat(user, span_warning("Repair the plating first!"))
+			to_chat(user, span_warning("Сначала почините обшивку!"))
 			return .
 		if(rods.get_amount() < 2)
-			to_chat(user, span_warning("You need at least two rods to make a reinforced floor!"))
+			to_chat(user, span_warning("Вам нужно как минимум два стержня, чтобы сделать укреплённый пол!"))
 			return .
-		to_chat(user, span_notice("You begin reinforcing the floor..."))
+		to_chat(user, span_notice("Вы начинаете укреплять пол..."))
 		var/cached_use_sound = rods.usesound
 		if(!do_after(user, 3 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL) || broken || burnt || istype(src, /turf/simulated/floor/engine) || QDELETED(rods) || !rods.use(2))
 			return .
 		ChangeTurf(/turf/simulated/floor/engine)
 		playsound(src, cached_use_sound, 80, TRUE)
-		to_chat(user, span_notice("You reinforce the floor."))
+		to_chat(user, span_notice("Вы укрепили пол."))
 		return .|ATTACK_CHAIN_BLOCKED_ALL
 
 	if(istype(I, /obj/item/stack/tile))
 		add_fingerprint(user)
 		var/obj/item/stack/tile/tile = I
 		if(broken || burnt)
-			to_chat(user, span_warning("This section is too damaged to support a tile! Use a welder to fix the damage."))
+			to_chat(user, span_warning("Этот участок слишком повреждён для укладки плитки! Используйте сварочный аппарат, чтобы устранить повреждения."))
 			return .
 		var/cached_type = tile.turf_type
 		if(!tile.use(1))
-			to_chat(user, span_warning("You need at least one sheet of [tile] to construct a tile."))
+			to_chat(user, span_warning("Вам нужен как минимум один лист [tile.declent_ru(GENITIVE)] для укладки плитки."))
 			return .
-		to_chat(user, span_notice("You have constructed a new tile."))
+		to_chat(user, span_notice("Вы уложили новую плитку."))
 		ChangeTurf(cached_type)
 		playsound(src, 'sound/weapons/genhit.ogg', 50, TRUE)
 		return .|ATTACK_CHAIN_BLOCKED_ALL
@@ -83,12 +93,12 @@
 		add_fingerprint(user)
 		var/obj/item/stack/sheet/glass = I
 		if(broken || burnt)
-			to_chat(user, span_warning("Repair the plating first!"))
+			to_chat(user, span_warning("Сначала почините обшивку!"))
 			return .
 		if(glass.get_amount() < 2)
-			to_chat(user, span_warning("You need at least two sheets to build a transparent floor!"))
+			to_chat(user, span_warning("Вам нужно как минимум два листа, чтобы сделать прозрачный пол!"))
 			return .
-		to_chat(user, span_notice("You start swapping the plating to transparent one..."))
+		to_chat(user, span_notice("Вы начинаете заменять обшивку на прозрачную..."))
 		var/cached_type = glass.type
 		var/cached_sound = glass.usesound
 		if(!do_after(user, 3 SECONDS * glass.toolspeed, src, category = DA_CAT_TOOL) || broken || burnt || transparent_floor || QDELETED(glass) || !glass.use(2))
@@ -106,7 +116,7 @@
 		else if(ispath(cached_type, /obj/item/stack/sheet/plastitaniumglass))
 			ChangeTurf(/turf/simulated/floor/glass/titanium/plasma)
 		playsound(src, cached_sound, 80, TRUE)
-		to_chat(user, span_notice("You swap the plating to transparent one."))
+		to_chat(user, span_notice("Вы заменили обшивку на прозрачную."))
 		new /obj/item/stack/sheet/metal(src, 2)
 		return .|ATTACK_CHAIN_BLOCKED_ALL
 
@@ -114,11 +124,11 @@
 	. = TRUE
 	if(!I.tool_use_check(user, 0))
 		return
-	to_chat(user, span_notice("You start [unfastened ? "fastening" : "unfastening"] [src]."))
+	to_chat(user, span_notice("Вы начинаете [unfastened ? "закреплять" : "откреплять"] [declent_ru(ACCUSATIVE)]."))
 	. = TRUE
 	if(!I.use_tool(src, user, 20, volume = I.tool_volume))
 		return
-	to_chat(user, span_notice("You [unfastened ? "fasten" : "unfasten"] [src]."))
+	to_chat(user, span_notice("Вы [unfastened ? "закрепили" : "открепили"] [declent_ru(ACCUSATIVE)]."))
 	unfastened = !unfastened
 
 /turf/simulated/floor/plating/welder_act(mob/user, obj/item/I)
@@ -128,14 +138,14 @@
 	if(!I.tool_use_check(user, 0))
 		return
 	if(unfastened)
-		to_chat(user, span_warning("You start removing [src], exposing space after you're done!"))
+		to_chat(user, span_warning("Вы начинаете снимать [declent_ru(ACCUSATIVE)], после чего откроется космос!"))
 		if(!I.use_tool(src, user, 50, volume = I.tool_volume * 2)) //extra loud to let people know something's going down
 			return
 		new /obj/item/stack/tile/plasteel(get_turf(src))
 		remove_plating(user)
 		return
 	if(I.use_tool(src, user, volume = I.tool_volume)) //If we got this far, something needs fixing
-		to_chat(user, span_notice("You fix some dents on the broken plating."))
+		to_chat(user, span_notice("Вы устраняете вмятины на повреждённой обшивке."))
 		cut_overlay(current_overlay)
 		current_overlay = null
 		burnt = FALSE
@@ -169,6 +179,16 @@
 	icon = 'icons/turf/floors/ironsand.dmi'
 	icon_state = "ironsand1"
 
+/turf/simulated/floor/plating/ironsand/get_ru_names()
+	return alist(
+		NOMINATIVE = "железный песок",
+		GENITIVE = "железного песка",
+		DATIVE = "железному песку",
+		ACCUSATIVE = "железный песок",
+		INSTRUMENTAL = "железным песком",
+		PREPOSITIONAL = "железном песке",
+	)
+
 /turf/simulated/floor/plating/ironsand/Initialize(mapload)
 	. = ..()
 	icon_state = "ironsand[rand(1,15)]"
@@ -184,6 +204,16 @@
 	barefootstep = FOOTSTEP_SAND
 	clawfootstep = FOOTSTEP_SAND
 
+/turf/simulated/floor/plating/snow/get_ru_names()
+	return alist(
+		NOMINATIVE = "снег",
+		GENITIVE = "снега",
+		DATIVE = "снегу",
+		ACCUSATIVE = "снег",
+		INSTRUMENTAL = "снегом",
+		PREPOSITIONAL = "снеге",
+	)
+
 /turf/simulated/floor/plating/snow/ex_act(severity, target)
 	return
 
@@ -197,6 +227,16 @@
 	footstep = FOOTSTEP_SAND
 	barefootstep = FOOTSTEP_SAND
 	clawfootstep = FOOTSTEP_SAND
+
+/turf/simulated/floor/snow/get_ru_names()
+	return alist(
+		NOMINATIVE = "снег",
+		GENITIVE = "снега",
+		DATIVE = "снегу",
+		ACCUSATIVE = "снег",
+		INSTRUMENTAL = "снегом",
+		PREPOSITIONAL = "снеге",
+	)
 
 /turf/simulated/floor/snow/ex_act(severity, target)
 	return
@@ -213,6 +253,16 @@
 	name = "foamed metal plating"
 	icon_state = "metalfoam"
 	var/metal = MFOAM_ALUMINUM
+
+/turf/simulated/floor/plating/metalfoam/get_ru_names()
+	return alist(
+		NOMINATIVE = "вспененное металлическое покрытие",
+		GENITIVE = "вспененного металлического покрытия",
+		DATIVE = "вспененному металлическому покрытию",
+		ACCUSATIVE = "вспененное металлическое покрытие",
+		INSTRUMENTAL = "вспененным металлическим покрытием",
+		PREPOSITIONAL = "вспененном металлическом покрытии",
+	)
 
 /turf/simulated/floor/plating/metalfoam/iron
 	icon_state = "ironfoam"
@@ -238,16 +288,16 @@
 		add_fingerprint(user)
 		var/obj/item/stack/sheet/metal/metal = I
 		if(metal.get_amount() < 2)
-			to_chat(user, span_warning("You need at least two metal sheets to replace a foam!"))
+			to_chat(user, span_warning("Вам нужно как минимум два листа металла, чтобы заменить пену!"))
 			return .
-		to_chat(user, span_notice("You start swapping the foam with metal sheets..."))
+		to_chat(user, span_notice("Вы начинаете заменять пену листами металла..."))
 		var/cached_sound = metal.usesound
 		if(!do_after(user, 3 SECONDS * metal.toolspeed, src, category = DA_CAT_TOOL) || !istype(src, /turf/simulated/floor/plating/metalfoam) || QDELETED(metal) || !metal.use(1))
 			return .
 		ChangeTurf(/turf/simulated/floor/plating, FALSE, FALSE)
 		add_fingerprint(user)
 		playsound(src, cached_sound, 80, TRUE)
-		to_chat(user, span_notice("You swap the foam with the metal plating."))
+		to_chat(user, span_notice("Вы заменили пену металлической обшивкой."))
 		return .|ATTACK_CHAIN_BLOCKED_ALL
 
 	if(I.force)
@@ -255,14 +305,14 @@
 		var/smash_prob = max(0, I.force * 17 - metal * 25) // A crowbar will have a 60% chance of a breakthrough on alum, 35% on iron
 		if(!prob(smash_prob))
 			user.visible_message(
-				span_warning("[user]'s [I.name] bounces against [src]!"),
-				span_warning("Your [I.name] bounces against [src]!"),
+				span_warning("[user.declent_ru(NOMINATIVE)] ударяет [I.declent_ru(INSTRUMENTAL)] по [declent_ru(DATIVE)] — [I.declent_ru(NOMINATIVE)] отскакивает!"),
+				span_warning("Вы ударяете [I.declent_ru(INSTRUMENTAL)] по [declent_ru(DATIVE)] — [I.declent_ru(NOMINATIVE)] отскакивает!"),
 			)
 			return .
 		// YAR BE CAUSIN A HULL BREACH
 		user.visible_message(
-			span_warning("[user] smashes through [src] with [I]!"),
-			span_warning("You have smashed through [src] with [I]!"),
+			span_warning("[user.declent_ru(NOMINATIVE)] проламывает [declent_ru(ACCUSATIVE)] с помощью [I.declent_ru(GENITIVE)]!"),
+			span_warning("Вы проломили [declent_ru(ACCUSATIVE)] с помощью [I.declent_ru(GENITIVE)]!"),
 		)
 		smash()
 		add_fingerprint(user)
@@ -271,15 +321,15 @@
 /turf/simulated/floor/plating/metalfoam/attack_animal(mob/living/simple_animal/M)
 	M.do_attack_animation(src)
 	if(M.melee_damage_upper == 0)
-		M.visible_message(span_notice("[M] nudges \the [src]."))
+		M.visible_message(span_notice("[M.declent_ru(NOMINATIVE)] слегка толкает [declent_ru(ACCUSATIVE)]."))
 	else
 		if(M.attack_sound)
 			playsound(loc, M.attack_sound, 50, TRUE, 1)
-		M.visible_message(span_danger("\The [M] [M.attacktext] [src]!"))
+		M.visible_message(span_danger("[DECLENT_RU_CAP(M, NOMINATIVE)] [M.attacktext] [declent_ru(ACCUSATIVE)]!"))
 		smash(src)
 
 /turf/simulated/floor/plating/metalfoam/attack_alien(mob/living/carbon/alien/humanoid/M)
-	M.visible_message(span_danger("[M] tears apart \the [src]!"))
+	M.visible_message(span_danger("[M.declent_ru(NOMINATIVE)] разрывает [declent_ru(ACCUSATIVE)] на части!"))
 	smash(src)
 
 /turf/simulated/floor/plating/metalfoam/burn_tile()
@@ -290,7 +340,7 @@
 
 /turf/simulated/floor/plating/ice
 	name = "ice sheet"
-	desc = "A sheet of solid ice. Looks slippery."
+	desc = "Лист твёрдого льда. Выглядит скользким."
 	icon = 'icons/turf/floors/ice_turfs.dmi'
 	base_icon_state = "ice_turfs"
 	icon_state = "unsmooth"
@@ -300,6 +350,16 @@
 	smooth = SMOOTH_BITMASK
 	canSmoothWith = SMOOTH_GROUP_FLOOR_ICE
 	smoothing_groups = SMOOTH_GROUP_FLOOR_ICE
+
+/turf/simulated/floor/plating/ice/get_ru_names()
+	return alist(
+		NOMINATIVE = "ледяной покров",
+		GENITIVE = "ледяного покрова",
+		DATIVE = "ледяному покрову",
+		ACCUSATIVE = "ледяной покров",
+		INSTRUMENTAL = "ледяным покровом",
+		PREPOSITIONAL = "ледяном покрове",
+	)
 
 /turf/simulated/floor/plating/ice/Initialize(mapload)
 	. = ..()

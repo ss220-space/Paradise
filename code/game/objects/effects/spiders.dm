@@ -10,6 +10,16 @@
 	var/mob/living/carbon/human/master_commander = null
 	var/new_mind_memory = "Я свободный паук."
 
+/obj/structure/spider/get_ru_names()
+	return alist(
+		NOMINATIVE = "паутина",
+		GENITIVE = "паутины",
+		DATIVE = "паутине",
+		ACCUSATIVE = "паутину",
+		INSTRUMENTAL = "паутиной",
+		PREPOSITIONAL = "паутине",
+	)
+
 /obj/structure/spider/play_attack_sound(damage_amount, damage_type = BRUTE, damage_flag = 0)
 	if(damage_type == BURN)//the stickiness of the web mutes all attack sounds except fire damage type
 		playsound(loc, 'sound/items/welder.ogg', 100, TRUE)
@@ -50,19 +60,29 @@
 	if(istype(mover, /mob/living/simple_animal/hostile/poison/giant_spider) || isterrorspider(mover))
 		return TRUE
 	if(isliving(mover) && prob(50))
-		to_chat(mover, span_danger("You get stuck in [src] for a moment."))
+		to_chat(mover, span_danger("Вы на мгновение застреваете в [declent_ru(PREPOSITIONAL)]."))
 		return FALSE
 	if(isprojectile(mover))
 		return prob(30)
 
 /obj/structure/spider/eggcluster
 	name = "egg cluster"
-	desc = "They seem to pulse slightly with an inner life"
+	desc = "Кажется, оно слегка пульсирует внутренней жизнью."
 	icon_state = "eggs"
 	var/amount_grown = 0
 	var/grown_tick_count = 100
 	var/player_spiders = 0
 	var/list/faction = list("spiders")
+
+/obj/structure/spider/eggcluster/get_ru_names()
+	return alist(
+		NOMINATIVE = "кладка яиц",
+		GENITIVE = "кладки яиц",
+		DATIVE = "кладке яиц",
+		ACCUSATIVE = "кладку яиц",
+		INSTRUMENTAL = "кладкой яиц",
+		PREPOSITIONAL = "кладке яиц",
+	)
 
 /obj/structure/spider/eggcluster/Initialize(mapload)
 	. = ..()
@@ -88,7 +108,7 @@
 
 /obj/structure/spider/spiderling
 	name = "spiderling"
-	desc = "It never stays still for long."
+	desc = "Оно никогда надолго не замирает."
 	icon_state = "spiderling"
 	anchored = FALSE
 	layer = 2.75
@@ -102,6 +122,16 @@
 	var/selecting_player = 0
 	///Is this spiderling created from a xenobiology mob?
 	var/xenobiology_spawned = FALSE
+
+/obj/structure/spider/spiderling/get_ru_names()
+	return alist(
+		NOMINATIVE = "паучок",
+		GENITIVE = "паучка",
+		DATIVE = "паучку",
+		ACCUSATIVE = "паучка",
+		INSTRUMENTAL = "паучком",
+		PREPOSITIONAL = "паучке",
+	)
 
 /obj/structure/spider/spiderling/Initialize(mapload)
 	. = ..()
@@ -123,7 +153,7 @@
 	if(ishuman(user))
 		var/mob/living/carbon/human/human_user = user
 		if(user.a_intent == INTENT_HELP)
-			visible_message(span_notice("Вы пощекотали брюшко [src.name]."), span_notice("[user.name] пощекотал[GEND_A_O_I(user)] брюшко [src.name]."))
+			visible_message(span_notice("Вы пощекотали брюшко [declent_ru(DATIVE)]."), span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] пощекотал[GEND_A_O_I(user)] брюшко [declent_ru(DATIVE)]."))
 			playsound(loc, 'sound/weapons/thudswoosh.ogg', 50, TRUE, -1)
 		else
 			user.changeNext_move(CLICK_CD_MELEE)
@@ -151,7 +181,7 @@
 		return
 
 	if(prob(50))
-		audible_message(span_hear("You hear something scampering through the ventilation ducts."))
+		audible_message(span_hear("Вы слышите, как что-то шуршит в вентиляционных шахтах."))
 
 	addtimer(CALLBACK(src, PROC_REF(finish_vent_move), exit_vent), travel_time)
 
@@ -182,8 +212,7 @@
 			return
 		var/obj/machinery/atmospherics/unary/vent_pump/exit_vent = pick(vents)
 		if(prob(50))
-			visible_message("<b>[src] scrambles into the ventilation ducts!</b>", \
-							span_hear("You hear something scampering through the ventilation ducts."))
+			visible_message("<b>[DECLENT_RU_CAP(src, NOMINATIVE)] забира[PLUR_ET_YUT(src)]ся в вентиляционные шахты!</b>", span_hear("Вы слышите, как что-то шуршит в вентиляционных шахтах."))
 
 		addtimer(CALLBACK(src, PROC_REF(vent_move), exit_vent), rand(2 SECONDS, 6 SECONDS))
 		return
@@ -192,7 +221,7 @@
 
 	if(prob(33))
 		if(random_skitter() && prob(40))
-			visible_message(span_notice("[src] skitters[pick(" away"," around","")]."))
+			visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] прыгает [pick("прочь"," вокруг", "")]."))
 		return
 
 	if(prob(10))
@@ -236,7 +265,7 @@
 		qdel(src)
 
 /obj/structure/spider/spiderling/proc/find_player_for_spider(mob/living/simple_animal/hostile/poison/giant_spider/spider)
-	var/list/candidates = SSghost_spawns.poll_candidates("Do you want to play as a giant spider?", ROLE_GSPIDER, TRUE, source = spider)
+	var/list/candidates = SSghost_spawns.poll_candidates("Хотите играть за гигантского паука?", ROLE_GSPIDER, TRUE, source = spider)
 	if(!length(candidates))
 		qdel(src)
 		return
@@ -246,7 +275,7 @@
 		return
 	spider.possess_by_player(candidate.key)
 	if(spider.master_commander)
-		to_chat(spider, span_biggerdanger("You are a spider who is loyal to [spider.master_commander], obey [spider.master_commander]'s every order and assist [spider.master_commander.p_them()] in completing [spider.master_commander.p_their()] goals at any cost."))
+		to_chat(spider, span_biggerdanger("Вы — паук, преданный [spider.master_commander]; подчиняйтесь каждому приказу [spider.master_commander] и помогайте [GEND_HIM_HER(spider.master_commander)] в достижении [GEND_HIS_HER(spider.master_commander)] целей любой ценой."))
 	add_game_logs("was made giant spider, master: [spider.master_commander ? spider.master_commander : "None"]")
 	qdel(src)
 
@@ -264,8 +293,7 @@
 
 /obj/structure/spider/spiderling/decompile_act(obj/item/matter_decompiler/C, mob/user)
 	if(!isdrone(user))
-		user.visible_message(span_notice("[user] sucks [src] into its decompiler. There's a horrible crunching noise."), \
-								span_warning("It's a bit of a struggle, but you manage to suck [user] into your decompiler. It makes a series of visceral crunching noises."))
+		user.visible_message(span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] засасыва[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] в свой декомпилятор."))
 		C.stored_comms["wood"] += 2
 		C.stored_comms["glass"] += 2
 		qdel(src)
@@ -274,21 +302,41 @@
 
 /obj/effect/decal/cleanable/spiderling_remains
 	name = "spiderling remains"
-	desc = "Green squishy mess."
+	desc = "Зелёное хлюпающее месиво."
 	icon_state = "greenshatter"
+
+/obj/effect/decal/cleanable/spiderling_remains/get_ru_names()
+	return alist(
+		NOMINATIVE = "останки паучка",
+		GENITIVE = "останков паучка",
+		DATIVE = "останкам паучка",
+		ACCUSATIVE = "останки паучка",
+		INSTRUMENTAL = "останками паучка",
+		PREPOSITIONAL = "останках паучка",
+	)
 
 /obj/structure/spider/cocoon
 	name = "cocoon"
-	desc = "Something wrapped in silky spider web"
+	desc = "Нечто, завёрнутое в шёлковистую паутину."
 	icon_state = "cocoon1"
 	max_integrity = 60
+
+/obj/structure/spider/cocoon/get_ru_names()
+	return alist(
+		NOMINATIVE = "кокон",
+		GENITIVE = "кокона",
+		DATIVE = "кокону",
+		ACCUSATIVE = "кокон",
+		INSTRUMENTAL = "коконом",
+		PREPOSITIONAL = "коконе",
+	)
 
 /obj/structure/spider/cocoon/Initialize(mapload)
 	. = ..()
 	icon_state = pick("cocoon1","cocoon2","cocoon3")
 
 /obj/structure/spider/cocoon/Destroy()
-	visible_message(span_danger("[src] splits open."))
+	visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] разрывается!"))
 	for(var/atom/movable/A in contents)
 		A.forceMove(loc)
 	return ..()

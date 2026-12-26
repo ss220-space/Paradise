@@ -1,5 +1,5 @@
 /turf/simulated/wall/shuttle
-	desc = "A light-weight titanium wall used in shuttles."
+	desc = "Лёгкая титановая перегородка, используемая в космических челноках."
 	icon = 'icons/turf/walls/shuttle/shuttle_wall.dmi'
 	icon_state = "shuttle-0"
 	base_icon_state = "shuttle"
@@ -168,6 +168,16 @@
 	icon_state = "plating"
 	footstep = FOOTSTEP_PLATING
 
+/turf/simulated/floor/shuttle/plating/get_ru_names()
+	return alist(
+		NOMINATIVE = "обшивка",
+		GENITIVE = "обшивки",
+		DATIVE = "обшивке",
+		ACCUSATIVE = "обшивку",
+		INSTRUMENTAL = "обшивкой",
+		PREPOSITIONAL = "обшивке",
+	)
+
 /turf/simulated/floor/shuttle/plating/vox	//Vox skipjack plating
 	initial_gas_mix = NITROGEN_ATMOS
 
@@ -192,6 +202,16 @@
 /turf/simulated/floor/shuttle/objective_check		// Added this floor tile so that I have a seperate turf to check in the shuttle -- Polymorph
 	name = "brig floor"       						// Also added it into the 2x3 brig area of the shuttle.
 	icon_state = "floor4"
+
+/turf/simulated/floor/shuttle/objective_check/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол брига",
+		GENITIVE = "пола брига",
+		DATIVE = "полу брига",
+		ACCUSATIVE = "пол брига",
+		INSTRUMENTAL = "полом брига",
+		PREPOSITIONAL = "поле брига",
+	)
 
 /turf/simulated/floor/shuttle/objective_check/vox	//Vox skipjack floors
 	name = "skipjack floor"

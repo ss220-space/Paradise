@@ -1,5 +1,5 @@
 /turf/simulated/wall/indestructible
-	desc = "Effectively impervious to conventional methods of destruction."
+	desc = "Практически неуязвима для традиционных методов уничтожения."
 	explosion_block = 50
 	explosion_vertical_block = 50
 	icon = 'icons/turf/walls.dmi'
@@ -74,6 +74,16 @@
 	canSmoothWith = SMOOTH_GROUP_WINDOW_FULLTILE
 	smoothing_groups = SMOOTH_GROUP_WINDOW_FULLTILE
 
+/turf/simulated/wall/indestructible/fakeglass/get_ru_names()
+	return alist(
+		NOMINATIVE = "окно",
+		GENITIVE = "окна",
+		DATIVE = "окну",
+		ACCUSATIVE = "окно",
+		INSTRUMENTAL = "окном",
+		PREPOSITIONAL = "окне",
+	)
+
 /turf/simulated/wall/indestructible/fakeglass/brass
 	icon = 'icons/obj/smooth_structures/clockwork_window.dmi'
 	icon_state = "clockwork_window-0"
@@ -96,22 +106,42 @@
 
 /turf/simulated/wall/indestructible/reinforced
 	name = "reinforced wall"
-	desc = "A huge chunk of reinforced metal used to seperate rooms."
+	desc = "Огромный кусок укреплённого металла, используемый для разделения помещений."
 	icon = 'icons/turf/walls/reinforced_wall.dmi'
 	icon_state = "r_wall-0"
 	base_icon_state = "r_wall"
 	smooth = SMOOTH_BITMASK
 
+/turf/simulated/wall/indestructible/reinforced/get_ru_names()
+	return alist(
+		NOMINATIVE = "укреплённая стена",
+		GENITIVE = "укреплённой стены",
+		DATIVE = "укреплённой стене",
+		ACCUSATIVE = "укреплённую стену",
+		INSTRUMENTAL = "укреплённой стеной",
+		PREPOSITIONAL = "укреплённой стене",
+	)
+
 /turf/simulated/wall/indestructible/reinforced/rusted
 	name = "rusted reinforced wall"
-	desc = "A huge chunk of rusted reinforced metal."
+	desc = "Огромный кусок ржавого укреплённого металла."
 	icon = 'icons/turf/walls/rusty_reinforced_wall.dmi'
 	icon_state = "rusty_reinforced_wall-0"
 	base_icon_state = "rusty_reinforced_wall"
 
+/turf/simulated/wall/indestructible/reinforced/rusted/get_ru_names()
+	return alist(
+		NOMINATIVE = "ржавая укреплённая стена",
+		GENITIVE = "ржавой укреплённой стены",
+		DATIVE = "ржавой укреплённой стене",
+		ACCUSATIVE = "ржавую укреплённую стену",
+		INSTRUMENTAL = "ржавой укреплённой стеной",
+		PREPOSITIONAL = "ржавой укреплённой стене",
+	)
+
 /turf/simulated/wall/indestructible/wood
 	name = "wooden wall"
-	desc = "A wall with wooden plating against any method of destruction. Very stiff."
+	desc = "Стена с деревянной обшивкой, защищающая от любых способов разрушения. Отличается высокой жёсткостью."
 	icon = 'icons/turf/walls/wood_wall.dmi'
 	icon_state = "wood_wall-0"
 	base_icon_state = "wood_wall"
@@ -119,23 +149,52 @@
 	smoothing_groups = SMOOTH_GROUP_WOOD_WALLS
 	smooth = SMOOTH_BITMASK
 
+/turf/simulated/wall/indestructible/wood/get_ru_names()
+	return alist(
+		NOMINATIVE = "деревянная стена",
+		GENITIVE = "деревянной стены",
+		DATIVE = "деревянной стене",
+		ACCUSATIVE = "деревянную стену",
+		INSTRUMENTAL = "деревянной стеной",
+		PREPOSITIONAL = "деревянной стене",
+	)
+
 /turf/simulated/wall/indestructible/fakedoor
 	name = "airlock"
 	icon = 'icons/obj/doors/airlocks/hatch/maintenance.dmi'
 	icon_state = "closed"
+
+/turf/simulated/wall/indestructible/fakedoor/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлюз",
+		GENITIVE = "шлюза",
+		DATIVE = "шлюзу",
+		ACCUSATIVE = "шлюз",
+		INSTRUMENTAL = "шлюзом",
+		PREPOSITIONAL = "шлюзе",
+	)
 
 /turf/simulated/wall/indestructible/fakedoor/hatch
 	icon = 'icons/obj/doors/airlocks/hatch/centcom.dmi'
 
 /turf/simulated/wall/indestructible/necropolis
 	name = "necropolis wall"
-	desc = "A seemingly impenetrable wall."
+	desc = "На вид непреодолимая стена."
 	icon_state = "necro"
 	baseturf = /turf/simulated/wall/indestructible/necropolis
 
+/turf/simulated/wall/indestructible/necropolis/get_ru_names()
+	return alist(
+		NOMINATIVE = "стена некрополя",
+		GENITIVE = "стены некрополя",
+		DATIVE = "стене некрополя",
+		ACCUSATIVE = "стену некрополя",
+		INSTRUMENTAL = "стеной некрополя",
+		PREPOSITIONAL = "стене некрополя",
+	)
+
 /turf/simulated/wall/indestructible/boss
-	name = "necropolis wall"
-	desc = "A thick, seemingly indestructible stone wall."
+	desc = "Толстая, на вид неразрушимая каменная стена."
 	icon = 'icons/turf/walls/boss_wall.dmi'
 	icon_state = "wall"
 	canSmoothWith = SMOOTH_GROUP_BOSS_WALLS
@@ -148,7 +207,7 @@
 	opacity = FALSE
 
 /turf/simulated/wall/indestructible/hierophant
-	desc = "A wall made out of a strange metal. The squares on it pulse in a predictable pattern."
+	desc = "Стена из странного металла. Квадраты на ней пульсируют в предсказуемом ритме."
 	icon = 'icons/turf/walls/hierophant_wall.dmi'
 	icon_state = "wall"
 	base_icon_state = "hierophant_wall"
@@ -158,7 +217,7 @@
 
 /turf/simulated/wall/indestructible/uranium
 	name = "uranium wall"
-	desc = "A wall with uranium plating. This is probably a bad idea."
+	desc = "Стена с урановым покрытием. Вероятно, это плохая идея."
 	icon = 'icons/turf/walls/uranium_wall.dmi'
 	icon_state = "uranium"
 	base_icon_state = "uranium_wall"
@@ -166,16 +225,36 @@
 	canSmoothWith = SMOOTH_GROUP_URANIUM_WALLS
 	smoothing_groups = SMOOTH_GROUP_URANIUM_WALLS
 
+/turf/simulated/wall/indestructible/uranium/get_ru_names()
+	return alist(
+		NOMINATIVE = "урановая стена",
+		GENITIVE = "урановой стены",
+		DATIVE = "урановой стене",
+		ACCUSATIVE = "урановую стену",
+		INSTRUMENTAL = "урановой стеной",
+		PREPOSITIONAL = "урановой стене",
+	)
+
 /turf/simulated/wall/indestructible/metal
-	desc = "A huge chunk of metal used to seperate rooms."
+	desc = "Огромный кусок металла, используемый для разделения помещений."
 	icon = 'icons/turf/walls/wall.dmi'
 	icon_state = "wall"
 	smooth = SMOOTH_BITMASK
 
 /turf/simulated/wall/indestructible/abductor
 	name = "alien wall"
-	desc = "A wall with alien alloy plating."
+	desc = "Стена с покрытием из инопланетного сплава."
 	icon_state = "alien1"
+
+/turf/simulated/wall/indestructible/abductor/get_ru_names()
+	return alist(
+		NOMINATIVE = "инопланетная стена",
+		GENITIVE = "инопланетной стены",
+		DATIVE = "инопланетной стене",
+		ACCUSATIVE = "инопланетную стену",
+		INSTRUMENTAL = "инопланетной стеной",
+		PREPOSITIONAL = "инопланетной стене",
+	)
 
 /turf/simulated/wall/indestructible/abductor/normal
 	icon_state = "abductor"
@@ -207,6 +286,16 @@
 	canSmoothWith = SMOOTH_GROUP_WALLS_SNOW
 	smoothing_groups = SMOOTH_GROUP_WALLS_SNOW
 
+/turf/simulated/wall/indestructible/snow/get_ru_names()
+	return alist(
+		NOMINATIVE = "стена из снега",
+		GENITIVE = "стены из снега",
+		DATIVE = "стене из снега",
+		ACCUSATIVE = "стену из снега",
+		INSTRUMENTAL = "стеной из снега",
+		PREPOSITIONAL = "стене из снега",
+	)
+
 /turf/simulated/wall/indestructible/gingerbread
 	name = "gingerbread wall"
 	icon = 'icons/turf/walls/gingerbread_wall.dmi'
@@ -216,9 +305,29 @@
 	canSmoothWith = SMOOTH_GROUP_WALL_GINGERBREAD
 	smoothing_groups = SMOOTH_GROUP_WALL_GINGERBREAD
 
+/turf/simulated/wall/indestructible/gingerbread/get_ru_names()
+	return alist(
+		NOMINATIVE = "пряничная стена",
+		GENITIVE = "пряничной стены",
+		DATIVE = "пряничной стене",
+		ACCUSATIVE = "пряничную стену",
+		INSTRUMENTAL = "пряничной стеной",
+		PREPOSITIONAL = "пряничной стене",
+	)
+
 /turf/simulated/wall/indestructible/rock
 	name = "rock"
 	icon_state = "rock"
+
+/turf/simulated/wall/indestructible/rock/get_ru_names()
+	return alist(
+		NOMINATIVE = "камень",
+		GENITIVE = "камня",
+		DATIVE = "камню",
+		ACCUSATIVE = "камень",
+		INSTRUMENTAL = "камнем",
+		PREPOSITIONAL = "камне",
+	)
 
 /turf/simulated/wall/indestructible/rock/dark
 	color = "#91857C"
@@ -233,9 +342,19 @@
 	canSmoothWith = SMOOTH_GROUP_REINFORCED_ROCK_WALLS
 	smoothing_groups = SMOOTH_GROUP_REINFORCED_ROCK_WALLS
 
+/turf/simulated/wall/indestructible/reinforced_rock/get_ru_names()
+	return alist(
+		NOMINATIVE = "укрепленная каменная стена",
+		GENITIVE = "укрепленной каменной стены",
+		DATIVE = "укрепленной каменной стене",
+		ACCUSATIVE = "укрепленную каменную стену",
+		INSTRUMENTAL = "укрепленной каменной стеной",
+		PREPOSITIONAL = "укрепленной каменной стене",
+	)
+
 /turf/simulated/wall/indestructible/sandstone
 	name = "sandstone wall"
-	desc = "A wall with sandstone plating."
+	desc = "Стена с покрытием из песчаника"
 	icon = 'icons/turf/walls/sandstone_wall.dmi'
 	icon_state = "sandstone"
 	base_icon_state = "sandstone_wall"
@@ -243,19 +362,39 @@
 	canSmoothWith = SMOOTH_GROUP_SANDSTONE_WALLS
 	smoothing_groups = SMOOTH_GROUP_SANDSTONE_WALLS
 
+/turf/simulated/wall/indestructible/sandstone/get_ru_names()
+	return alist(
+		NOMINATIVE = "песчаниковая стена",
+		GENITIVE = "песчаниковой стены",
+		DATIVE = "песчаниковой стене",
+		ACCUSATIVE = "песчаниковую стену",
+		INSTRUMENTAL = "песчаниковой стеной",
+		PREPOSITIONAL = "песчаниковой стене",
+	)
+
 /turf/simulated/wall/indestructible/sandstone_wall_n
 	name = "sandstone brick wall"
 	desc = "Древняя стена, состоящая из аккуратно выложенных кирпичей."
 	icon = 'icons/turf/walls/sandstone_wall_n.dmi'
 	icon_state = "sandstone_n"
 	base_icon_state = "sandstone_n"
-	smooth = SMOOTH_BITMASK 	
+	smooth = SMOOTH_BITMASK
 	canSmoothWith = SMOOTH_GROUP_SANDSTONE_WALL_N
 	smoothing_groups = SMOOTH_GROUP_SANDSTONE_WALL_N
 
+/turf/simulated/wall/indestructible/sandstone_wall_n/get_ru_names()
+	return alist(
+		NOMINATIVE = "кирпичная стена из песчаника",
+		GENITIVE = "кирпичной стены из песчаника",
+		DATIVE = "кирпичной стене из песчаника",
+		ACCUSATIVE = "кирпичную стену из песчаника",
+		INSTRUMENTAL = "кирпичной стеной из песчаника",
+		PREPOSITIONAL = "кирпичной стене из песчаника",
+	)
+
 /turf/simulated/wall/indestructible/iron
 	name = "rough metal wall"
-	desc = "A wall with rough metal plating."
+	desc = "Стена с грубым металлическим покрытием."
 	icon = 'icons/turf/walls/iron_wall.dmi'
 	icon_state = "iron"
 	base_icon_state = "iron_wall"
@@ -263,9 +402,19 @@
 	canSmoothWith = SMOOTH_GROUP_IRON_WALLS
 	smoothing_groups = SMOOTH_GROUP_IRON_WALLS
 
+/turf/simulated/wall/indestructible/iron/get_ru_names()
+	return alist(
+		NOMINATIVE = "грубая металлическая стена",
+		GENITIVE = "грубой металлической стены",
+		DATIVE = "грубой металлической стене",
+		ACCUSATIVE = "грубую металлическую стену",
+		INSTRUMENTAL = "грубой металлической стеной",
+		PREPOSITIONAL = "грубой металлической стене",
+	)
+
 /turf/simulated/wall/indestructible/bananium
 	name = "bananium wall"
-	desc = "A wall with bananium plating. Honk!"
+	desc = "Стена с покрытием из бананиума. Хонк!"
 	icon = 'icons/turf/walls/bananium_wall.dmi'
 	icon_state = "bananium"
 	base_icon_state = "bananium_wall"
@@ -273,13 +422,33 @@
 	canSmoothWith = SMOOTH_GROUP_BANANIUM_WALLS
 	smoothing_groups = SMOOTH_GROUP_BANANIUM_WALLS
 
+/turf/simulated/wall/indestructible/bananium/get_ru_names()
+	return alist(
+		NOMINATIVE = "бананиумная стена",
+		GENITIVE = "бананиумной стены",
+		DATIVE = "бананиумной стене",
+		ACCUSATIVE = "бананиумную стену",
+		INSTRUMENTAL = "бананиумной стеной",
+		PREPOSITIONAL = "бананиумной стене",
+	)
+
 /turf/simulated/wall/indestructible/cult
 	name = "runed metal wall"
-	desc = "A cold metal wall engraved with indecipherable symbols. Studying them causes your head to pound."
+	desc = "Холодная металлическая стена, усеянная неразборчивыми символами. Их изучение заставляет голову гудеть"
 	icon = 'icons/turf/walls/cult_wall.dmi'
 	icon_state = "cult"
 	canSmoothWith = null
 	smoothing_groups = null
+
+/turf/simulated/wall/indestructible/cult/get_ru_names()
+	return alist(
+		NOMINATIVE = "рунная металлическая стена",
+		GENITIVE = "рунной металлической стены",
+		DATIVE = "рунной металлической стене",
+		ACCUSATIVE = "рунную металлическую стену",
+		INSTRUMENTAL = "рунной металлической стеной",
+		PREPOSITIONAL = "рунной металлической стене",
+	)
 
 /turf/simulated/wall/indestructible/mineral_rock
 	name = "rock"
@@ -289,6 +458,16 @@
 	smooth = SMOOTH_BITMASK
 	canSmoothWith = SMOOTH_GROUP_MINERAL_WALLS
 	smoothing_groups = SMOOTH_GROUP_MINERAL_WALLS
+
+/turf/simulated/wall/indestructible/mineral_rock/get_ru_names()
+	return alist(
+		NOMINATIVE = "камень",
+		GENITIVE = "камня",
+		DATIVE = "камню",
+		ACCUSATIVE = "камень",
+		INSTRUMENTAL = "камнем",
+		PREPOSITIONAL = "камне",
+	)
 
 /turf/simulated/wall/indestructible/mineral_rock/Initialize(mapload)
 	var/matrix/M = new
@@ -331,6 +510,16 @@
 	opacity = FALSE
 	smoothing_groups = SMOOTH_GROUP_SHUTTLE_PARTS + SMOOTH_GROUP_WINDOW_FULLTILE_PLASTITANIUM + SMOOTH_GROUP_PLASTITANIUM_WALLS
 	canSmoothWith = SMOOTH_GROUP_WINDOW_FULLTILE_PLASTITANIUM + SMOOTH_GROUP_SYNDICATE_WALLS + SMOOTH_GROUP_PLASTITANIUM_WALLS
+
+/turf/simulated/wall/indestructible/opsglass/get_ru_names()
+	return alist(
+		NOMINATIVE = "окно",
+		GENITIVE = "окна",
+		DATIVE = "окну",
+		ACCUSATIVE = "окно",
+		INSTRUMENTAL = "окном",
+		PREPOSITIONAL = "окне",
+	)
 
 /turf/simulated/wall/indestructible/opsglass/Initialize(mapload)
 	. = ..()

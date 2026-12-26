@@ -1,6 +1,6 @@
 /turf/simulated/openspace
 	name = "open space"
-	desc = "Watch your step!"
+	desc = "Смотри куда идёшь!"
 	// We don't actually draw openspace, but it needs to have color
 	// In its icon state so we can count it as a "non black" tile
 	icon_state = MAP_SWITCH("pure_white", "invisible")
@@ -16,6 +16,16 @@
 	intact = FALSE //this means wires go on top
 	var/can_cover_up = TRUE
 	var/can_build_on = TRUE
+
+/turf/simulated/openspace/get_ru_names()
+	return alist(
+		NOMINATIVE = "открытый космос",
+		GENITIVE = "открытого космоса",
+		DATIVE = "открытому космосу",
+		ACCUSATIVE = "открытый космос",
+		INSTRUMENTAL = "открытым космосом",
+		PREPOSITIONAL = "открытом космосе",
+	)
 
 /turf/simulated/openspace/airless
 	initial_gas_mix = AIRLESS_ATMOS
@@ -140,14 +150,14 @@
 		var/obj/item/stack/tile/plasteel/plasteel = I
 		var/obj/structure/lattice/lattice = locate() in src
 		if(!lattice)
-			to_chat(user, span_warning("The plating is going to need some support! Place metal rods first."))
+			to_chat(user, span_warning("Обшивке потребуется опора! Сначала установите металлические стержни."))
 			return .
 		if(!plasteel.use(1))
-			to_chat(user, span_warning("You need one floor tile to build a floor!"))
+			to_chat(user, span_warning("Вам нужна одна плитка пола, чтобы построить пол!"))
 			return .
 		qdel(lattice)
 		playsound(src, 'sound/weapons/genhit.ogg', 50, TRUE)
-		to_chat(user, span_notice("You build a floor."))
+		to_chat(user, span_notice("Вы строите пол."))
 		ChangeTurf(/turf/simulated/floor/plating)
 		return .|ATTACK_CHAIN_BLOCKED_ALL
 

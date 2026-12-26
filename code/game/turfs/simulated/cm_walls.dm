@@ -7,7 +7,7 @@
 
 /turf/simulated/wall/cm
 	abstract_type = /turf/simulated/wall/cm
-	desc = "A wall."
+	desc = "Иногда стена, это просто стена, и ничего более."
 	icon_state = "blank"
 	smooth = NONE
 	canSmoothWith = null
@@ -227,10 +227,30 @@
 	icon_state = "strata_ice"
 	walltype = "strata_ice"
 
+/turf/simulated/wall/cm/indestructible/strata_ice/get_ru_names()
+	return alist(
+		NOMINATIVE = "ледяные колонны",
+		GENITIVE = "ледяных колонн",
+		DATIVE = "ледяным колоннам",
+		ACCUSATIVE = "ледяные колонны",
+		INSTRUMENTAL = "ледяными колоннами",
+		PREPOSITIONAL = "ледяных колоннах",
+	)
+
 /turf/simulated/wall/cm/indestructible/strata_ice/dirty
 	name = "dirty ice columns"
 	icon_state = "strata_ice_dirty"
 	walltype = "strata_ice_dirty"
+
+/turf/simulated/wall/cm/indestructible/strata_ice/dirty/get_ru_names()
+	return alist(
+		NOMINATIVE = "грязные ледяные колонны",
+		GENITIVE = "грязных ледяных колонн",
+		DATIVE = "грязным ледяным колоннам",
+		ACCUSATIVE = "грязные ледяные колонны",
+		INSTRUMENTAL = "грязными ледяными колоннами",
+		PREPOSITIONAL = "грязных ледяных колоннах",
+	)
 
 /turf/simulated/wall/cm/indestructible/jungle
 	name = "jungle vegetation"
@@ -239,12 +259,32 @@
 	icon_state = "jungle_veg"
 	walltype = "jungle_veg"
 
+/turf/simulated/wall/cm/indestructible/jungle/get_ru_names()
+	return alist(
+		NOMINATIVE = "джунглевая растительность",
+		GENITIVE = "джунглевой растительности",
+		DATIVE = "джунглевой растительности",
+		ACCUSATIVE = "джунглевую растительность",
+		INSTRUMENTAL = "джунглевой растительностью",
+		PREPOSITIONAL = "джунглевой растительности",
+	)
+
 /turf/simulated/wall/cm/indestructible/rock
 	name = "stone wall"
 	desc = "Сплошная скала. Никакая кирка не могла оставить на ней даже следа..."
 	icon = 'icons/turf/walls/cm/jungle_soro_rock_walls.dmi'
 	icon_state = "strata_ice"
 	walltype = "strata_ice"
+
+/turf/simulated/wall/cm/indestructible/rock/get_ru_names()
+	return alist(
+		NOMINATIVE = "каменная стена",
+		GENITIVE = "каменной стены",
+		DATIVE = "каменной стене",
+		ACCUSATIVE = "каменную стену",
+		INSTRUMENTAL = "каменной стеной",
+		PREPOSITIONAL = "каменной стене",
+	)
 
 /turf/simulated/wall/cm/indestructible/forest
 	name = "forest vegetation"
@@ -253,11 +293,31 @@
 	icon_state = "forest_veg"
 	walltype = "forest_veg"
 
+/turf/simulated/wall/cm/indestructible/forest/get_ru_names()
+	return alist(
+		NOMINATIVE = "лесная растительность",
+		GENITIVE = "лесной растительности",
+		DATIVE = "лесной растительности",
+		ACCUSATIVE = "лесную растительность",
+		INSTRUMENTAL = "лесной растительностью",
+		PREPOSITIONAL = "лесной растительности",
+	)
+
 /turf/simulated/wall/cm/indestructible/forest/rock
 	name = "rock columns"
 	desc = "Исключительно плотные горные породы."
 	icon_state = "rock_forest"
 	walltype = "rock_forest"
+
+/turf/simulated/wall/cm/indestructible/forest/rock/get_ru_names()
+	return alist(
+		NOMINATIVE = "скальные колонны",
+		GENITIVE = "скальных колонн",
+		DATIVE = "скальным колоннам",
+		ACCUSATIVE = "скальные колонны",
+		INSTRUMENTAL = "скальными колоннами",
+		PREPOSITIONAL = "скальных колоннах",
+	)
 
 /turf/simulated/wall/cm/indestructible/forest/rock/dirty
 	icon_state = "rock_forest_dirty"
@@ -272,6 +332,16 @@
 	sheet_type = /obj/item/stack/sheet/mineral/sandstone
 	damage_cap = 300 // CMSS13: HEALTH_WALL_REINFORCED
 
+/turf/simulated/wall/cm/sandstone/get_ru_names()
+	return alist(
+		NOMINATIVE = "песчаниковая стена",
+		GENITIVE = "песчаниковой стены",
+		DATIVE = "песчаниковой стене",
+		ACCUSATIVE = "песчаниковую стену",
+		INSTRUMENTAL = "песчаниковой стеной",
+		PREPOSITIONAL = "песчаниковой стене",
+	)
+
 /turf/simulated/wall/cm/sandstone/runed
 	name = "sandstone temple wall"
 	desc = "A heavy wall of sandstone."
@@ -280,6 +350,16 @@
 	walltype = "ancient_stone"
 	baseturf = /turf/simulated/floor/ancient_temple
 	var/decoration_type
+
+/turf/simulated/wall/cm/sandstone/runed/get_ru_names()
+	return alist(
+		NOMINATIVE = "стена храма из песчаника",
+		GENITIVE = "стены храма из песчаника",
+		DATIVE = "стене храма из песчаника",
+		ACCUSATIVE = "стену храма из песчаника",
+		INSTRUMENTAL = "стеной храма из песчаника",
+		PREPOSITIONAL = "стене храма из песчаника",
+	)
 
 /turf/simulated/wall/cm/sandstone/runed/LateInitialize()
 	. = ..()
@@ -296,8 +376,7 @@
 	return ..()
 
 /turf/simulated/wall/cm/sandstone/runed/decor
-	name = "decorated sandstone temple wall"
-	desc = "A heavy wall of sandstone, with elegant carvings and runes inscribed upon its face."
+	desc = "Массивная стена из песчаника, на поверхности которой вырезаны изящные узоры и руны."
 	icon = 'icons/turf/hunter/hunter_temple_deco.dmi'
 
 /turf/simulated/wall/cm/sandstone/runed/decor_2

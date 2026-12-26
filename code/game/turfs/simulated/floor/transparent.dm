@@ -28,6 +28,16 @@
 	/// Color of starlight to use. Defaults to STARLIGHT_COLOR if not set
 	var/starlight_color
 
+/turf/simulated/floor/glass/get_ru_names()
+	return alist(
+		NOMINATIVE = "стеклянный пол",
+		GENITIVE = "стеклянного пола",
+		DATIVE = "стеклянному полу",
+		ACCUSATIVE = "стеклянный пол",
+		INSTRUMENTAL = "стеклянным полом",
+		PREPOSITIONAL = "стеклянном поле",
+	)
+
 /turf/simulated/floor/glass/Initialize(mapload)
 	dir = SOUTH //dirs that are not 2/south cause smoothing jank
 	icon_state = "" //Prevents default icon appearing behind the glass
@@ -71,7 +81,7 @@
 	if(!I.tool_use_check(user, 0))
 		return
 	if(I.use_tool(src, user, volume = I.tool_volume))
-		to_chat(user, span_notice("You fix some cracks in the glass."))
+		to_chat(user, span_notice("Вы устраняете трещины в стекле."))
 		cut_overlay(current_overlay)
 		current_overlay = null
 		burnt = FALSE
@@ -95,10 +105,10 @@
 
 	if(istype(R, /obj/item/stack/sheet/metal))
 		if(R.get_amount() < 2) //not enough metal in the stack
-			to_chat(user, span_danger("You also need to hold two sheets of metal to dismantle [src]!"))
+			to_chat(user, span_danger("Чтобы разобрать [declent_ru(ACCUSATIVE)], вам также нужно держать два листа металла!"))
 			return
 		else
-			to_chat(user, span_notice("You begin replacing [src]..."))
+			to_chat(user, span_notice("Вы начинаете заменять [declent_ru(ACCUSATIVE)]..."))
 			playsound(src, I.usesound, 80, TRUE)
 			if(do_after(user, 3 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL))
 				if(R.get_amount() < 2 || !transparent_floor)
@@ -106,7 +116,7 @@
 			else
 				return
 	else //not holding metal at all
-		to_chat(user, span_danger("You also need to hold two sheets of metal to dismantle \the [src]!"))
+		to_chat(user, span_danger("Чтобы разобрать [declent_ru(ACCUSATIVE)], вам также нужно держать два листа металла!"))
 		return
 	switch(type) //What material is returned? Depends on the turf
 		if(/turf/simulated/floor/glass/reinforced)
@@ -130,7 +140,7 @@
 	light_range = 0
 	update_light()
 	name = "dimmed glass flooring"
-	desc = "Something shadowy moves to cover the glass. Perhaps shining a light will force it to clear?"
+	desc = "Что-то теневое движется, чтобы закрыть стекло. Возможно, если посветить, оно отступит"
 	START_PROCESSING(SSobj, src)
 
 /turf/simulated/floor/glass/process()
@@ -184,12 +194,22 @@
 
 /turf/simulated/floor/glass/reinforced
 	name = "reinforced glass floor"
-	desc = "Jump on it, it can cope. Promise..."
+	desc = "Прыгайте на него, он выдержит. Обещаем..."
 	icon = 'icons/turf/floors/reinf_glass.dmi'
 	base_icon_state = "reinf_glass"
 	heat_capacity = 1600
 	explosion_vertical_block = 1
 	alpha_to_leave = 206
+
+/turf/simulated/floor/glass/reinforced/get_ru_names()
+	return alist(
+		NOMINATIVE = "укреплённый стеклянный пол",
+		GENITIVE = "укреплённого стеклянного пола",
+		DATIVE = "укреплённому стеклянному полу",
+		ACCUSATIVE = "укреплённый стеклянный пол",
+		INSTRUMENTAL = "укреплённым стеклянным полом",
+		PREPOSITIONAL = "укреплённом стеклянном поле",
+	)
 
 /turf/simulated/floor/glass/reinforced/acid_act(acidpwr, acid_volume)
 	acidpwr = min(acidpwr, 50)
@@ -197,27 +217,67 @@
 
 /turf/simulated/floor/glass/plasma
 	name = "plasma glass floor"
-	desc = "Wait, was space always that color?"
+	desc = "Погодите, космос всегда был такого цвета?"
 	icon = 'icons/turf/floors/plasmaglass.dmi'
 	base_icon_state = "plasmaglass"
 	heat_capacity = 32000
 
+/turf/simulated/floor/glass/plasma/get_ru_names()
+	return alist(
+		NOMINATIVE = "плазменный стеклянный пол",
+		GENITIVE = "плазменного стеклянного пола",
+		DATIVE = "плазменному стеклянному полу",
+		ACCUSATIVE = "плазменный стеклянный пол",
+		INSTRUMENTAL = "плазменным стеклянным полом",
+		PREPOSITIONAL = "плазменном стеклянном поле",
+	)
+
 /turf/simulated/floor/glass/reinforced/plasma
 	name = "reinforced plasma glass floor"
-	desc = "For when you REALLY don't want your floor choice to suffocate everyone."
+	desc = "Для случаев, когда вы ОЧЕНЬ не хотите, чтобы ваш выбор пола задушил всех."
 	icon = 'icons/turf/floors/reinf_plasmaglass.dmi'
 	base_icon_state = "reinf_plasmaglass"
 	heat_capacity = 325000
 
+/turf/simulated/floor/glass/reinforced/plasma/get_ru_names()
+	return alist(
+		NOMINATIVE = "укреплённый плазменный стеклянный пол",
+		GENITIVE = "укреплённого плазменного стеклянного пола",
+		DATIVE = "укреплённому плазменному стеклянному полу",
+		ACCUSATIVE = "укреплённый плазменный стеклянный пол",
+		INSTRUMENTAL = "укреплённым плазменным стеклянным полом",
+		PREPOSITIONAL = "укреплённом плазменном стеклянном поле",
+	)
+
 /turf/simulated/floor/glass/titanium
 	name = "titanium glass floor"
-	desc = "Stylish AND strong!"
+	desc = "Стильно и прочно!"
 	icon = 'icons/turf/floors/titaniumglass.dmi'
 	base_icon_state = "titaniumglass"
 	heat_capacity = 1600
 	explosion_vertical_block = 2
 
+/turf/simulated/floor/glass/titanium/get_ru_names()
+	return alist(
+		NOMINATIVE = "титановый стеклянный пол",
+		GENITIVE = "титанового стеклянного пола",
+		DATIVE = "титановому стеклянному полу",
+		ACCUSATIVE = "титановый стеклянный пол",
+		INSTRUMENTAL = "титановым стеклянным полом",
+		PREPOSITIONAL = "титановом стеклянном поле",
+	)
+
 /turf/simulated/floor/glass/titanium/plasma
 	name = "plastitanium glass floor"
 	icon = 'icons/turf/floors/plastitaniumglass.dmi'
 	base_icon_state = "plastitaniumglass"
+
+/turf/simulated/floor/glass/titanium/plasma/get_ru_names()
+	return alist(
+		NOMINATIVE = "пластитановый стеклянный пол",
+		GENITIVE = "пластитанового стеклянного пола",
+		DATIVE = "пластитановому стеклянному полу",
+		ACCUSATIVE = "пластитановый стеклянный пол",
+		INSTRUMENTAL = "пластитановым стеклянным полом",
+		PREPOSITIONAL = "пластитановом стеклянном поле",
+	)

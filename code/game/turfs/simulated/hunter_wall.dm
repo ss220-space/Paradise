@@ -1,7 +1,7 @@
 // Hunter Ship Hull
 /turf/simulated/wall/shuttle/hunter
 	name = "hull"
-	desc = "A heavy hull plate of an alien vessel."
+	desc = "Массивный лист обшивки инопланетного корабля.."
 	icon = 'icons/turf/hunter/hunter_shuttle.dmi'
 	icon_state = "hunter4"
 	baseturf = /turf/simulated/floor/planetoid

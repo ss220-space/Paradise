@@ -14,6 +14,16 @@
 	icon_state = ""
 	var/list/icons = list()
 
+/turf/simulated/floor/mineral/get_ru_names()
+	return alist(
+		NOMINATIVE = "минеральный пол",
+		GENITIVE = "минерального пола",
+		DATIVE = "минеральному полу",
+		ACCUSATIVE = "минеральный пол",
+		INSTRUMENTAL = "минеральным полом",
+		PREPOSITIONAL = "минеральном поле",
+	)
+
 /turf/simulated/floor/mineral/broken_states()
 	return list("[initial(icon_state)]_dam")
 
@@ -27,6 +37,16 @@
 	icon_state = "plasma"
 	floor_tile = /obj/item/stack/tile/mineral/plasma
 	icons = list("plasma","plasma_dam")
+
+/turf/simulated/floor/mineral/plasma/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол из плазмы",
+		GENITIVE = "пола из плазмы",
+		DATIVE = "полу из плазмы",
+		ACCUSATIVE = "пол из плазмы",
+		INSTRUMENTAL = "полом из плазмы",
+		PREPOSITIONAL = "поле из плазмы",
+	)
 
 /turf/simulated/floor/mineral/plasma/temperature_expose(exposed_temperature, exposed_volume)
 	..()
@@ -48,9 +68,8 @@
 /turf/simulated/floor/mineral/plasma/welder_act(mob/user, obj/item/I)
 	if(I.use_tool(src, user, volume = I.tool_volume))
 		user.visible_message(
-			span_danger("[user] sets [src] on fire!"),\
-			span_danger("[src] disintegrates into a cloud of plasma!"),\
-			span_warning("You hear a 'whoompf' and a roar.")
+			span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] поджига[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]!"),\
+			span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] распадается в облако плазмы!")
 		)
 		ignite(2500) //Big enough to ignite
 		add_attack_logs(user, src, "Ignited using [I]", ATKLOG_FEW)
@@ -71,6 +90,16 @@
 	floor_tile = /obj/item/stack/tile/mineral/gold
 	icons = list("gold","gold_dam")
 
+/turf/simulated/floor/mineral/gold/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол из золота",
+		GENITIVE = "пола из золота",
+		DATIVE = "полу из золота",
+		ACCUSATIVE = "пол из золота",
+		INSTRUMENTAL = "полом из золота",
+		PREPOSITIONAL = "поле из золота",
+	)
+
 /turf/simulated/floor/mineral/gold/fancy
 	icon_state = "goldfancy"
 	floor_tile = /obj/item/stack/tile/mineral/gold/fancy
@@ -82,6 +111,16 @@
 	icon_state = "silver"
 	floor_tile = /obj/item/stack/tile/mineral/silver
 	icons = list("silver","silver_dam")
+
+/turf/simulated/floor/mineral/silver/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол из серебра",
+		GENITIVE = "пола из серебра",
+		DATIVE = "полу из серебра",
+		ACCUSATIVE = "пол из серебра",
+		INSTRUMENTAL = "полом из серебра",
+		PREPOSITIONAL = "поле из серебра",
+	)
 
 /turf/simulated/floor/mineral/silver/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
@@ -99,6 +138,16 @@
 	name = "shuttle floor"
 	icon_state = "titanium"
 	floor_tile = /obj/item/stack/tile/mineral/titanium
+
+/turf/simulated/floor/mineral/titanium/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол шаттла",
+		GENITIVE = "пола шаттла",
+		DATIVE = "полу шаттла",
+		ACCUSATIVE = "пол шаттла",
+		INSTRUMENTAL = "полом шаттла",
+		PREPOSITIONAL = "поле шаттла",
+	)
 
 /turf/simulated/floor/mineral/titanium/broken_states()
 	return list("titanium_dam1","titanium_dam2","titanium_dam3","titanium_dam4","titanium_dam5")
@@ -131,6 +180,16 @@
 	icon_state = "plastitanium"
 	floor_tile = /obj/item/stack/tile/mineral/plastitanium
 
+/turf/simulated/floor/mineral/plastitanium/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол шаттла",
+		GENITIVE = "пола шаттла",
+		DATIVE = "полу шаттла",
+		ACCUSATIVE = "пол шаттла",
+		INSTRUMENTAL = "полом шаттла",
+		PREPOSITIONAL = "поле шаттла",
+	)
+
 /turf/simulated/floor/mineral/plastitanium/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
@@ -156,6 +215,16 @@
 /turf/simulated/floor/mineral/plastitanium/red/brig
 	name = "brig floor"
 
+/turf/simulated/floor/mineral/plastitanium/red/brig/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол брига",
+		GENITIVE = "пола брига",
+		DATIVE = "полу брига",
+		ACCUSATIVE = "пол брига",
+		INSTRUMENTAL = "полом брига",
+		PREPOSITIONAL = "поле брига",
+	)
+
 /turf/simulated/floor/mineral/plastitanium/nitrogen
 	initial_gas_mix = NITROGEN_ATMOS
 
@@ -179,6 +248,16 @@
 	floor_tile = /obj/item/stack/tile/mineral/bananium
 	icons = list("bananium","bananium_dam")
 	var/sound_cooldown = 0
+
+/turf/simulated/floor/mineral/bananium/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол из бананиума",
+		GENITIVE = "пола из бананиума",
+		DATIVE = "полу из бананиума",
+		ACCUSATIVE = "пол из бананиума",
+		INSTRUMENTAL = "полом из бананиума",
+		PREPOSITIONAL = "поле из бананиума",
+	)
 
 /turf/simulated/floor/mineral/bananium/Entered(atom/movable/arrived, atom/old_loc, list/atom/old_locs)
 	. = ..()
@@ -214,7 +293,7 @@
 /turf/simulated/floor/mineral/bananium/lubed/pry_tile(obj/item/C, mob/user, silent = FALSE) //I want to get off Mr Honk's Wild Ride
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		to_chat(H, span_warning("You lose your footing trying to pry off the tile!"))
+		to_chat(H, span_warning("Вы теряете равновесие, пытаясь поддеть плитку!"))
 		H.slip(SLIPPERY_TIME_LUBE, src, TURF_WET_LUBE)
 	return
 
@@ -233,12 +312,32 @@
 	clawfootstep = null
 	heavyfootstep = null
 
+/turf/simulated/floor/mineral/tranquillite/get_ru_names()
+	return alist(
+		NOMINATIVE = "бесшумный пол",
+		GENITIVE = "бесшумного пола",
+		DATIVE = "бесшумному полу",
+		ACCUSATIVE = "бесшумный пол",
+		INSTRUMENTAL = "бесшумным полом",
+		PREPOSITIONAL = "бесшумном поле",
+	)
+
 //DIAMOND
 /turf/simulated/floor/mineral/diamond
 	name = "diamond floor"
 	icon_state = "diamond"
 	floor_tile = /obj/item/stack/tile/mineral/diamond
 	icons = list("diamond","diamond_dam")
+
+/turf/simulated/floor/mineral/diamond/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол из алмазов",
+		GENITIVE = "пола из алмазов",
+		DATIVE = "полу из алмазов",
+		ACCUSATIVE = "пол из алмазов",
+		INSTRUMENTAL = "полом из алмазов",
+		PREPOSITIONAL = "поле из алмазов",
+	)
 
 //URANIUM
 /turf/simulated/floor/mineral/uranium
@@ -250,6 +349,16 @@
 	var/active = null
 	/// Cooldown for radiation pulses
 	COOLDOWN_DECLARE(radiation_cooldown)
+
+/turf/simulated/floor/mineral/uranium/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол из урана",
+		GENITIVE = "пола из урана",
+		DATIVE = "полу из урана",
+		ACCUSATIVE = "пол из урана",
+		INSTRUMENTAL = "полом из урана",
+		PREPOSITIONAL = "поле из урана",
+	)
 
 /turf/simulated/floor/mineral/uranium/Entered(atom/movable/arrived, atom/old_loc, list/atom/old_locs)
 	. = ..()
@@ -295,6 +404,16 @@
 	floor_tile = /obj/item/stack/tile/mineral/abductor
 	icons = list("alienpod1", "alienpod2", "alienpod3", "alienpod4", "alienpod5", "alienpod6", "alienpod7", "alienpod8", "alienpod9")
 
+/turf/simulated/floor/mineral/abductor/get_ru_names()
+	return alist(
+		NOMINATIVE = "инопланетный пол",
+		GENITIVE = "инопланетного пола",
+		DATIVE = "инопланетному полу",
+		ACCUSATIVE = "инопланетный пол",
+		INSTRUMENTAL = "инопланетным полом",
+		PREPOSITIONAL = "инопланетном поле",
+	)
+
 /turf/simulated/floor/mineral/abductor/Initialize(mapload)
 	. = ..()
 	icon_state = "alienpod[rand(1,9)]"
@@ -325,6 +444,16 @@
 /turf/simulated/floor/plating/abductor2
 	name = "alien plating"
 	icon_state = "alienplating"
+
+/turf/simulated/floor/plating/abductor2/get_ru_names()
+	return alist(
+		NOMINATIVE = "инопланетная обшивка",
+		GENITIVE = "инопланетной обшивки",
+		DATIVE = "инопланетной обшивке",
+		ACCUSATIVE = "инопланетную обшивку",
+		INSTRUMENTAL = "инопланетной обшивкой",
+		PREPOSITIONAL = "инопланетной обшивке",
+	)
 
 /turf/simulated/floor/plating/abductor2/break_tile()
 	return //unbreakable

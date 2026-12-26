@@ -43,6 +43,16 @@ GLOBAL_LIST_INIT(icons_to_ignore_at_floor_init, list("damaged1","damaged2","dama
 	clawfootstep = FOOTSTEP_HARD_CLAW
 	heavyfootstep = FOOTSTEP_GENERIC_HEAVY
 
+/turf/simulated/floor/get_ru_names()
+	return alist(
+		NOMINATIVE = "пол",
+		GENITIVE = "пола",
+		DATIVE = "полу",
+		ACCUSATIVE = "пол",
+		INSTRUMENTAL = "полом",
+		PREPOSITIONAL = "поле",
+	)
+
 /turf/simulated/floor/Initialize(mapload)
 	. = ..()
 	if(icon_state in GLOB.icons_to_ignore_at_floor_init) //so damaged/burned tiles or plating icons aren't saved as the default
@@ -198,9 +208,9 @@ GLOBAL_LIST_INIT(icons_to_ignore_at_floor_init, list("damaged1","damaged2","dama
 		if(!user.drop_transfer_item_to_loc(pipe, src))
 			return .
 		user.visible_message(
-			span_notice("[user] slides [pipe] along [src]."),
-			span_notice("You slide [pipe] along [src]."),
-			span_italics("You hear the scrape of metal against something."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] провод[PLUR_IT_YAT(user)] [pipe.declent_ru(ACCUSATIVE)] по [declent_ru(DATIVE)]."),
+			span_notice("Вы проводите [pipe.declent_ru(ACCUSATIVE)] по [declent_ru(DATIVE)]."),
+			span_italics("Вы слышите скрежет металла обо что-то."),
 		)
 		if(pipe.is_bent_pipe())  // bent pipe rotation fix see construction.dm
 			pipe.setDir(NORTHEAST)
@@ -245,10 +255,10 @@ GLOBAL_LIST_INIT(icons_to_ignore_at_floor_init, list("damaged1","damaged2","dama
 		current_overlay = null
 		make_tile = FALSE
 		if(user && !silent)
-			to_chat(user, span_danger("You remove the broken plating."))
+			to_chat(user, span_danger("Вы снимаете сломанную обшивку."))
 	else
 		if(user && !silent)
-			to_chat(user, span_danger("You remove the floor tile."))
+			to_chat(user, span_danger("Вы снимаете напольную плитку."))
 	return make_plating(make_tile, user)
 
 /turf/simulated/floor/singularity_pull(atom/singularity, current_size)

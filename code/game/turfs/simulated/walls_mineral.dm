@@ -1,6 +1,6 @@
 /turf/simulated/wall/mineral
 	name = "mineral wall"
-	desc = "This shouldn't exist"
+	desc = "Этого не должно существовать"
 	icon_state = ""
 	canSmoothWith = null
 	smooth = SMOOTH_TRUE
@@ -14,7 +14,7 @@
 
 /turf/simulated/wall/mineral/gold
 	name = "gold wall"
-	desc = "A wall with gold plating. Swag!"
+	desc = "Стена с золотым покрытием. Шик!"
 	icon = 'icons/turf/walls/gold_wall.dmi'
 	icon_state = "gold"
 	sheet_type = /obj/item/stack/sheet/mineral/gold
@@ -24,9 +24,19 @@
 	smoothing_groups = SMOOTH_GROUP_GOLD_WALLS
 	smooth = SMOOTH_BITMASK
 
+/turf/simulated/wall/mineral/gold/get_ru_names()
+	return alist(
+		NOMINATIVE = "золотая стена",
+		GENITIVE = "золотой стены",
+		DATIVE = "золотой стене",
+		ACCUSATIVE = "золотую стену",
+		INSTRUMENTAL = "золотой стеной",
+		PREPOSITIONAL = "золотой стене",
+	)
+
 /turf/simulated/wall/mineral/silver
 	name = "silver wall"
-	desc = "A wall with silver plating. Shiny!"
+	desc = "Стена с серебряным покрытием. Блестит!"
 	icon = 'icons/turf/walls/silver_wall.dmi'
 	icon_state = "silver"
 	sheet_type = /obj/item/stack/sheet/mineral/silver
@@ -35,9 +45,19 @@
 	smoothing_groups = SMOOTH_GROUP_SILVER_WALLS
 	smooth = SMOOTH_BITMASK
 
+/turf/simulated/wall/mineral/silver/get_ru_names()
+	return alist(
+		NOMINATIVE = "серебряная стена",
+		GENITIVE = "серебряной стены",
+		DATIVE = "серебряной стене",
+		ACCUSATIVE = "серебряную стену",
+		INSTRUMENTAL = "серебряной стеной",
+		PREPOSITIONAL = "серебряной стене",
+	)
+
 /turf/simulated/wall/mineral/diamond
 	name = "diamond wall"
-	desc = "A wall with diamond plating. You monster."
+	desc = "Стена с алмазным покрытием. Ты чудовище."
 	icon = 'icons/turf/walls/diamond_wall.dmi'
 	icon_state = "diamond"
 	sheet_type = /obj/item/stack/sheet/mineral/diamond
@@ -47,9 +67,19 @@
 	smoothing_groups = SMOOTH_GROUP_DIAMOND_WALLS
 	smooth = SMOOTH_BITMASK
 
+/turf/simulated/wall/mineral/diamond/get_ru_names()
+	return alist(
+		NOMINATIVE = "алмазная стена",
+		GENITIVE = "алмазной стены",
+		DATIVE = "алмазной стене",
+		ACCUSATIVE = "алмазную стену",
+		INSTRUMENTAL = "алмазной стеной",
+		PREPOSITIONAL = "алмазной стене",
+	)
+
 /turf/simulated/wall/mineral/bananium
 	name = "bananium wall"
-	desc = "A wall with bananium plating. Honk!"
+	desc = "Стена с покрытием из бананиума. Хонк!"
 	icon = 'icons/turf/walls/bananium_wall.dmi'
 	icon_state = "bananium_wall-0"
 	base_icon_state = "bananium_wall"
@@ -58,9 +88,19 @@
 	smoothing_groups = SMOOTH_GROUP_BANANIUM_WALLS
 	smooth = SMOOTH_BITMASK
 
+/turf/simulated/wall/mineral/bananium/get_ru_names()
+	return alist(
+		NOMINATIVE = "бананиумная стена",
+		GENITIVE = "бананиумной стены",
+		DATIVE = "бананиумной стене",
+		ACCUSATIVE = "бананиумную стену",
+		INSTRUMENTAL = "бананиумной стеной",
+		PREPOSITIONAL = "бананиумной стене",
+	)
+
 /turf/simulated/wall/mineral/sandstone
 	name = "sandstone wall"
-	desc = "A wall with sandstone plating."
+	desc = "Стена с покрытием из песчаника."
 	icon = 'icons/turf/walls/sandstone_wall.dmi'
 	icon_state = "sandstone"
 	sheet_type = /obj/item/stack/sheet/mineral/sandstone
@@ -70,9 +110,19 @@
 	smoothing_groups = SMOOTH_GROUP_SANDSTONE_WALLS
 	smooth = SMOOTH_BITMASK
 
+/turf/simulated/wall/mineral/sandstone/get_ru_names()
+	return alist(
+		NOMINATIVE = "песчаниковая стена",
+		GENITIVE = "песчаниковой стены",
+		DATIVE = "песчаниковой стене",
+		ACCUSATIVE = "песчаниковую стену",
+		INSTRUMENTAL = "песчаниковой стеной",
+		PREPOSITIONAL = "песчаниковой стене",
+	)
+
 /turf/simulated/wall/mineral/uranium
 	name = "uranium wall"
-	desc = "A wall with uranium plating. This is probably a bad idea."
+	desc = "Стена с урановым покрытием. Вероятно, это плохая идея."
 	icon = 'icons/turf/walls/uranium_wall.dmi'
 	icon_state = "uranium"
 	sheet_type = /obj/item/stack/sheet/mineral/uranium
@@ -84,6 +134,16 @@
 	var/active = null
 	/// The last time a radiation pulse was performed
 	var/last_event = 0
+
+/turf/simulated/wall/mineral/uranium/get_ru_names()
+	return alist(
+		NOMINATIVE = "урановая стена",
+		GENITIVE = "урановой стены",
+		DATIVE = "урановой стене",
+		ACCUSATIVE = "урановую стену",
+		INSTRUMENTAL = "урановой стеной",
+		PREPOSITIONAL = "урановой стене",
+	)
 
 /turf/simulated/wall/mineral/uranium/Initialize(mapload)
 	. = ..()
@@ -124,13 +184,23 @@
 
 /turf/simulated/wall/mineral/plasma
 	name = "plasma wall"
-	desc = "A wall with plasma plating. This is definately a bad idea."
+	desc = "Стена с плазменным покрытием. Это определённо плохая идея."
 	icon = 'icons/turf/walls/plasma_wall.dmi'
 	icon_state = "plasma"
 	sheet_type = /obj/item/stack/sheet/mineral/plasma
 	base_icon_state = "plasma_wall"
 	canSmoothWith = SMOOTH_GROUP_PLASMA_WALLS
 	smoothing_groups = SMOOTH_GROUP_PLASMA_WALLS
+
+/turf/simulated/wall/mineral/plasma/get_ru_names()
+	return alist(
+		NOMINATIVE = "плазменная стена",
+		GENITIVE = "плазменной стены",
+		DATIVE = "плазменной стене",
+		ACCUSATIVE = "плазменную стену",
+		INSTRUMENTAL = "плазменной стеной",
+		PREPOSITIONAL = "плазменной стене",
+	)
 
 /turf/simulated/wall/mineral/plasma/attackby(obj/item/I, mob/user, params)
 	. = ..()
@@ -146,9 +216,8 @@
 /turf/simulated/wall/mineral/plasma/welder_act(mob/user, obj/item/I)
 	if(I.tool_enabled)
 		ignite(2500) //The number's big enough
-		user.visible_message(span_danger("[user] sets [src] on fire!"),\
-							span_danger("[src] disintegrates into a cloud of plasma!"),\
-							span_italics("You hear a 'whoompf' and a roar."))
+		user.visible_message(span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] поджига[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]!"), \
+							span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] распадается на облако плазмы!"))
 		add_attack_logs(user, src, "Ignited using [I]", ATKLOG_FEW)
 		investigate_log("was [span_warning("ignited")] by [key_name_log(user)]",INVESTIGATE_ATMOS)
 
@@ -177,7 +246,7 @@
 
 /turf/simulated/wall/mineral/alien
 	name = "alien wall"
-	desc = "A strange-looking alien wall."
+	desc = "Странно выглядящая инопланетная стена."
 	icon = 'icons/turf/walls/plasma_wall.dmi'
 	icon_state = "plasma_wall-0"
 	base_icon_state = "plasma_wall"
@@ -185,9 +254,19 @@
 	smoothing_groups = SMOOTH_GROUP_PLASMA_WALLS
 	sheet_type = /obj/item/stack/sheet/mineral/abductor
 
+/turf/simulated/wall/mineral/alien/get_ru_names()
+	return alist(
+		NOMINATIVE = "инопланетная стена",
+		GENITIVE = "инопланетной стены",
+		DATIVE = "инопланетной стене",
+		ACCUSATIVE = "инопланетную стену",
+		INSTRUMENTAL = "инопланетной стеной",
+		PREPOSITIONAL = "инопланетной стене",
+	)
+
 /turf/simulated/wall/mineral/wood
 	name = "wooden wall"
-	desc = "A wall with wooden plating. Stiff."
+	desc = "Стена с деревянным покрытием. Жёсткая."
 	icon = 'icons/turf/walls/wood_wall.dmi'
 	icon_state = "wood_wall-0"
 	base_icon_state = "wood_wall"
@@ -197,6 +276,16 @@
 	sheet_type = /obj/item/stack/sheet/wood
 	hardness = 70
 	explosion_block = 0
+
+/turf/simulated/wall/mineral/wood/get_ru_names()
+	return alist(
+		NOMINATIVE = "деревянная стена",
+		GENITIVE = "деревянной стены",
+		DATIVE = "деревянной стене",
+		ACCUSATIVE = "деревянную стену",
+		INSTRUMENTAL = "деревянной стеной",
+		PREPOSITIONAL = "деревянной стене",
+	)
 
 /turf/simulated/wall/mineral/wood/add_debris_element()
 	generate_debris_handler(DEBRIS_WOOD, -40, 5)
@@ -213,13 +302,13 @@
 	return ..()
 
 /turf/simulated/wall/mineral/wood/nonmetal
-	desc = "A solidly wooden wall. It's a bit weaker than a wall made with metal."
+	desc = "Цельная деревянная стена. Она немного слабее стены из металла."
 	girder_type = /obj/structure/barricade/wooden
 	hardness = 50
 
 /turf/simulated/wall/mineral/iron
 	name = "rough metal wall"
-	desc = "A wall with rough metal plating."
+	desc = "Стена с грубым металлическим покрытием."
 	icon = 'icons/turf/walls/iron_wall.dmi'
 	icon_state = "iron"
 	sheet_type = /obj/item/stack/rods
@@ -229,9 +318,19 @@
 	canSmoothWith = SMOOTH_GROUP_IRON_WALLS
 	smoothing_groups = SMOOTH_GROUP_IRON_WALLS
 
+/turf/simulated/wall/mineral/iron/get_ru_names()
+	return alist(
+		NOMINATIVE = "грубая металлическая стена",
+		GENITIVE = "грубой металлической стены",
+		DATIVE = "грубой металлической стене",
+		ACCUSATIVE = "грубую металлическую стену",
+		INSTRUMENTAL = "грубой металлической стеной",
+		PREPOSITIONAL = "грубой металлической стене",
+	)
+
 /turf/simulated/wall/mineral/abductor
 	name = "alien wall"
-	desc = "A wall with alien alloy plating."
+	desc = "Стена с покрытием из инопланетного сплава."
 	icon = 'icons/turf/walls/abductor_wall.dmi'
 	icon_state = "abductor_wall-0"
 	base_icon_state = "abductor_wall"
@@ -241,13 +340,23 @@
 	canSmoothWith = SMOOTH_GROUP_ABDUCTOR_WALLS
 	smoothing_groups = SMOOTH_GROUP_ABDUCTOR_WALLS
 
+/turf/simulated/wall/mineral/abductor/get_ru_names()
+	return alist(
+		NOMINATIVE = "инопланетная стена",
+		GENITIVE = "инопланетной стены",
+		DATIVE = "инопланетной стене",
+		ACCUSATIVE = "инопланетную стену",
+		INSTRUMENTAL = "инопланетной стеной",
+		PREPOSITIONAL = "инопланетной стене",
+	)
+
 /turf/simulated/wall/mineral/abductor/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/wall_regenerate)
 
 /turf/simulated/wall/mineral/gingerbread
 	name = "gingerbread wall"
-	desc = "Don't even try to bite it!"
+	desc = "Даже не пытайтесь её укусить!"
 	icon = 'icons/turf/walls/gingerbread_wall.dmi'
 	icon_state = "gingerbread"
 	sheet_amount = 5
@@ -256,11 +365,21 @@
 	canSmoothWith = SMOOTH_GROUP_WALL_GINGERBREAD
 	smoothing_groups = SMOOTH_GROUP_WALL_GINGERBREAD
 
+/turf/simulated/wall/mineral/gingerbread/get_ru_names()
+	return alist(
+		NOMINATIVE = "пряничная стена",
+		GENITIVE = "пряничной стены",
+		DATIVE = "пряничной стене",
+		ACCUSATIVE = "пряничную стену",
+		INSTRUMENTAL = "пряничной стеной",
+		PREPOSITIONAL = "пряничной стене",
+	)
+
 /////////////////////Titanium walls/////////////////////
 
 /turf/simulated/wall/mineral/titanium //has to use this path due to how building walls works
 	name = "wall"
-	desc = "A light-weight titanium wall used in shuttles."
+	desc = "Лёгкая титановая стена, используемая в шаттлах."
 	icon = 'icons/turf/walls/shuttle/shuttle_wall.dmi'
 	icon_state = "shuttle-0"
 	base_icon_state = "shuttle"
@@ -270,6 +389,16 @@
 	smooth = SMOOTH_BITMASK | SMOOTH_DIAGONAL_CORNERS
 	canSmoothWith = SMOOTH_GROUP_TITANIUM_WALLS + SMOOTH_GROUP_WINDOW_FULLTILE_SHUTTLE + SMOOTH_GROUP_AIRLOCK
 	smoothing_groups = SMOOTH_GROUP_TITANIUM_WALLS
+
+/turf/simulated/wall/mineral/titanium/get_ru_names()
+	return alist(
+		NOMINATIVE = "стена",
+		GENITIVE = "стены",
+		DATIVE = "стене",
+		ACCUSATIVE = "стену",
+		INSTRUMENTAL = "стеной",
+		PREPOSITIONAL = "стене",
+	)
 
 /turf/simulated/wall/mineral/titanium/nodiagonal //currently broken, do not use
 	smooth = SMOOTH_BITMASK
@@ -308,12 +437,22 @@
 
 /turf/simulated/wall/mineral/titanium/survival
 	name = "pod wall"
-	desc = "An easily-compressable wall used for temporary shelter."
+	desc = "Легко сжимаемая стена, используемая для временного укрытия."
 	icon = 'icons/turf/walls/survival_pod_walls.dmi'
 	icon_state = "smooth"
 	base_icon_state = "survival_pod_walls"
 	canSmoothWith = SMOOTH_GROUP_SURVIVAL_TITANIUM_WALLS + SMOOTH_GROUP_WINDOW_FULLTILE + SMOOTH_GROUP_WINDOW_FULLTILE_SHUTTLE + SMOOTH_GROUP_AIRLOCK
 	smoothing_groups = SMOOTH_GROUP_SURVIVAL_TITANIUM_WALLS
+
+/turf/simulated/wall/mineral/titanium/survival/get_ru_names()
+	return alist(
+		NOMINATIVE = "стена капсулы",
+		GENITIVE = "стены капсулы",
+		DATIVE = "стене капсулы",
+		ACCUSATIVE = "стену капсулы",
+		INSTRUMENTAL = "стеной капсулы",
+		PREPOSITIONAL = "стене капсулы",
+	)
 
 /turf/simulated/wall/mineral/titanium/survival/nodiagonal
 	smooth = SMOOTH_BITMASK
@@ -324,7 +463,17 @@
 //these walls are undeconstructable/unthermitable
 /turf/simulated/wall/mineral/titanium/nodecon
 	name = "russian wall"
-	desc = "Like regular titanium, but able to deflect capitalist aggressors."
+	desc = "Как обычный титан, но способна отражать капиталистических агрессоров."
+
+/turf/simulated/wall/mineral/titanium/nodecon/get_ru_names()
+	return alist(
+		NOMINATIVE = "русская стена",
+		GENITIVE = "русской стены",
+		DATIVE = "русской стене",
+		ACCUSATIVE = "русскую стену",
+		INSTRUMENTAL = "русской стеной",
+		PREPOSITIONAL = "русской стене",
+	)
 
 /turf/simulated/wall/mineral/titanium/nodecon/tileblend
 	fixed_underlay = list("icon"='icons/turf/floors.dmi', "icon_state"="darkredfull")
@@ -358,7 +507,7 @@
 
 /turf/simulated/wall/mineral/plastitanium
 	name = "wall"
-	desc = "An evil wall of plasma and titanium."
+	desc = "Злая стена из плазмы и титана."
 	icon = 'icons/turf/walls/plastitanium_wall.dmi'
 	icon_state = "plastitanium_wall-0"
 	base_icon_state = "plastitanium_wall"
@@ -367,6 +516,16 @@
 	smooth = SMOOTH_BITMASK | SMOOTH_DIAGONAL_CORNERS
 	smoothing_groups = SMOOTH_GROUP_PLASTITANIUM_WALLS
 	canSmoothWith = SMOOTH_GROUP_PLASTITANIUM_WALLS
+
+/turf/simulated/wall/mineral/plastitanium/get_ru_names()
+	return alist(
+		NOMINATIVE = "стена",
+		GENITIVE = "стены",
+		DATIVE = "стене",
+		ACCUSATIVE = "стену",
+		INSTRUMENTAL = "стеной",
+		PREPOSITIONAL = "стене",
+	)
 
 /turf/simulated/wall/mineral/plastitanium/nodiagonal
 	smooth = SMOOTH_BITMASK
@@ -387,9 +546,19 @@
 	icon_state = "shuttle_nd"
 	smooth = SMOOTH_BITMASK
 
+/turf/simulated/wall/mineral/plastitanium/coated/get_ru_names()
+	return alist(
+		NOMINATIVE = "покрытая стена",
+		GENITIVE = "покрытой стены",
+		DATIVE = "покрытой стене",
+		ACCUSATIVE = "покрытую стену",
+		INSTRUMENTAL = "покрытой стеной",
+		PREPOSITIONAL = "покрытой стене",
+	)
+
 /turf/simulated/wall/mineral/plastitanium/coated/Initialize(mapload)
 	. = ..()
-	desc += " It seems to have additional plating to protect against heat."
+	desc += " Похоже, у неё есть дополнительная обшивка для защиты от жара."
 
 /turf/simulated/wall/mineral/plastitanium/explosive
 	var/explosive_wall_group = EXPLOSIVE_WALL_GROUP_SYNDICATE_BASE

@@ -4,6 +4,16 @@
 	baseturf = /turf/space/transit
 	turf_flags = NOJAUNT
 
+/turf/space/transit/get_ru_names()
+	return alist(
+		NOMINATIVE = "гиперпространство",
+		GENITIVE = "гиперпространства",
+		DATIVE = "гиперпространству",
+		ACCUSATIVE = "гиперпространство",
+		INSTRUMENTAL = "гиперпространством",
+		PREPOSITIONAL = "гиперпространстве",
+	)
+
 /turf/space/transit/north
 	dir = NORTH
 

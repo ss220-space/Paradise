@@ -1,6 +1,6 @@
 /obj/item/flag
 	name = "flag"
-	desc = "It's a flag."
+	desc = "Иногда флаг — это просто флаг."
 	icon = 'icons/obj/flag.dmi'
 	icon_state = "ntflag"
 	slot_flags = ITEM_SLOT_NECK
@@ -13,21 +13,31 @@
 	custom_fire_overlay = "fire"
 	var/rolled = FALSE
 
+/obj/item/flag/get_ru_names()
+	return alist(
+		NOMINATIVE = "флаг",
+		GENITIVE = "флага",
+		DATIVE = "флагу",
+		ACCUSATIVE = "флаг",
+		INSTRUMENTAL = "флагом",
+		PREPOSITIONAL = "флаге",
+	)
+
 /obj/item/flag/attackby(obj/item/I, mob/user, params)
 	. = ..()
 	if(ATTACK_CHAIN_CANCEL_CHECK(.) || !I.get_temperature() || (resistance_flags & ON_FIRE))
 		return .
 	. |= ATTACK_CHAIN_SUCCESS
 	user.visible_message(
-		span_warning("[user] lights [src] with [I]."),
-		span_notice("You light [src] with [I]."),
-		span_italics("You hear a low whoosh."),
+		span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] поджига[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] с помощью [I.declent_ru(GENITIVE)]."),
+		span_notice("Вы поджигаете [declent_ru(ACCUSATIVE)] с помощью [I.declent_ru(GENITIVE)]."),
+		span_italics("Вы слышите тихий свист."),
 	)
 	fire_act()
 
 /obj/item/flag/attack_self(mob/user)
 	rolled = !rolled
-	user.visible_message(span_notice("[user] [rolled ? "rolls up" : "unfurls"] [src]."), span_notice("You [rolled ? "roll up" : "unfurl"] [src]."), span_warning("You hear fabric rustling."))
+	user.visible_message(span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] [rolled ? "сворачива[PLUR_ET_YUT(user)]" : "разворачива[PLUR_ET_YUT(user)]"] [declent_ru(ACCUSATIVE)]."), span_notice("Вы [rolled ? "сворачиваете" : "разворачиваете"] [declent_ru(ACCUSATIVE)]."), span_warning("Вы слышите шорох ткани."))
 	update_icon(UPDATE_ICON_STATE)
 
 /obj/item/flag/fire_act(exposed_temperature, exposed_volume)
@@ -55,168 +65,166 @@
 
 /obj/item/flag/nt
 	name = "Nanotrasen flag"
-	desc = "A flag proudly boasting the logo of NT."
+	desc = "Флаг, гордо демонстрирующий логотип \"НаноТрейзен\"."
 
 /obj/item/flag/clown
 	name = "Clown Planet flag"
-	desc = "The banner of His Majesty, King Squiggles the Eighth."
+	desc = "Знамя Его Величества короля Сквиджлса Восьмого."
 	icon_state = "clownflag"
 
 /obj/item/flag/mime
 	name = "Mime Revolution flag"
-	desc = "The banner of the glorious revolutionary forces fighting the oppressors on Clown Planet."
+	desc = "Знамя славных революционных сил, борющихся с угнетателями на Планете Клоунов."
 	icon_state = "mimeflag"
 
 /obj/item/flag/ian
 	name = "Ian flag"
-	desc = "The banner of Ian, because SQUEEEEE."
+	desc = "Знамя Иана."
 	icon_state = "ianflag"
 
 //Species flags
 
 /obj/item/flag/species/slime
 	name = "Slime People flag"
-	desc = "A flag proudly proclaiming the superior heritage of Slime People."
+	desc = "Флаг, с гордостью провозглашающий превосходство Слаймолюдов."
 	icon_state = "slimeflag"
 
 /obj/item/flag/species/skrell
 	name = "Skrell flag"
-	desc = "A flag proudly proclaiming the superior heritage of Skrell."
+	desc = "Флаг, с гордостью провозглашающий превосходство Скреллов."
 	icon_state = "skrellflag"
 
 /obj/item/flag/species/vox
 	name = "Vox flag"
-	desc = "A flag proudly proclaiming the superior heritage of Vox."
+	desc = "Флаг, с гордостью провозглашающий превосходство Воксов."
 	icon_state = "voxflag"
 
 /obj/item/flag/species/machine
 	name = "Synthetics flag"
-	desc = "A flag proudly proclaiming the superior heritage of Synthetics."
+	desc = "Флаг, с гордостью провозглашающий превосходство Синтетиков."
 	icon_state = "machineflag"
 
 /obj/item/flag/species/diona
 	name = "Diona flag"
-	desc = "A flag proudly proclaiming the superior heritage of Dionae."
+	desc = "Флаг, с гордостью провозглашающий превосходство Дион."
 	icon_state = "dionaflag"
 
 /obj/item/flag/species/human
 	name = "Human flag"
-	desc = "A flag proudly proclaiming the superior heritage of Humans."
+	desc = "Флаг, с гордостью провозглашающий превосходство Людей."
 	icon_state = "humanflag"
 
 /obj/item/flag/species/greys
 	name = "Greys flag"
-	desc = "A flag proudly proclaiming the superior heritage of Greys."
+	desc = "Флаг, с гордостью провозглашающий превосходство Серых."
 	icon_state = "greysflag"
 
 /obj/item/flag/species/kidan
 	name = "Kidan flag"
-	desc = "A flag proudly proclaiming the superior heritage of Kidan."
+	desc = "Флаг, с гордостью провозглашающий превосходство Кидан."
 	icon_state = "kidanflag"
 
 /obj/item/flag/species/taj
 	name = "Tajaran flag"
-	desc = "A flag proudly proclaiming the superior heritage of Tajaran."
+	desc = "Флаг, с гордостью провозглашающий превосходство Таяран."
 	icon_state = "tajflag"
 
 /obj/item/flag/species/unathi
 	name = "Unathi flag"
-	desc = "A flag proudly proclaiming the superior heritage of Unathi."
+	desc = "Флаг, с гордостью провозглашающий превосходство Унатхов."
 	icon_state = "unathiflag"
 
 /obj/item/flag/species/vulp
 	name = "Vulpkanin flag"
-	desc = "A flag proudly proclaiming the superior heritage of Vulpkanin."
+	desc = "Флаг, с гордостью провозглашающий превосходство Вульпканинов."
 	icon_state = "vulpflag"
 
 /obj/item/flag/species/drask
 	name = "Drask flag"
-	desc = "A flag proudly proclaiming the superior heritage of Drask."
+	desc = "Флаг, с гордостью провозглашающий превосходство Драсков."
 	icon_state = "draskflag"
 
 /obj/item/flag/species/plasma
 	name = "Plasmaman flag"
-	desc = "A flag proudly proclaiming the superior heritage of Plasmamen."
+	desc = "Флаг, с гордостью провозглашающий превосходство Плазмаменов."
 	icon_state = "plasmaflag"
 
 /obj/item/flag/species/nian
 	name = "NIAN flag"
-	desc = "A flag proudly proclaiming the superior heritage of Nian."
+	desc = "Флаг, с гордостью провозглашающий превосходство Луам."
 	icon_state = "nianflag"
 
 /obj/item/flag/species/wryn
 	name = "Wryn flag"
-	desc = "A flag proudly proclaiming the superior heritage of Wryn."
+	desc = "Флаг, с гордостью провозглашающий превосходство Вринов."
 	icon_state = "wrynflag"
 
 //Department Flags
 
 /obj/item/flag/cargo
 	name = "Cargonia flag"
-	desc = "The flag of the independent, sovereign nation of Cargonia."
+	desc = "Флаг независимого суверенного государства Каргония."
 	icon_state = "cargoflag"
 
 /obj/item/flag/med
 	name = "Medistan flag"
-	desc = "The flag of the independent, sovereign nation of Medistan."
+	desc = "Флаг независимого суверенного государства Медистан."
 	icon_state = "medflag"
 
 /obj/item/flag/sec
 	name = "Brigston flag"
-	desc = "The flag of the independent, sovereign nation of Brigston."
+	desc = "Флаг независимого суверенного государства Бригстон."
 	icon_state = "secflag"
 
 /obj/item/flag/rnd
 	name = "Scientopia flag"
-	desc = "The flag of the independent, sovereign nation of Scientopia."
+	desc = "Флаг независимого суверенного государства Научград."
 	icon_state = "rndflag"
 
 /obj/item/flag/atmos
 	name = "Atmosia flag"
-	desc = "The flag of the independent, sovereign nation of Atmosia."
+	desc = "Флаг независимого суверенного государства Атмосия."
 	icon_state = "atmosflag"
 
 /obj/item/flag/command
 	name = "Command flag"
-	desc = "The flag of the independent, sovereign nation of Command."
+	desc = "Флаг независимого суверенного государства Командбург."
 
 //Antags
 
 /obj/item/flag/grey
 	name = "Greytide flag"
-	desc = "A banner made from an old grey jumpsuit."
+	desc = "Знамя, сшитое из старого серого комбинезона."
 	icon_state = "greyflag"
 
 /obj/item/flag/syndi
 	name = "Syndicate flag"
-	desc = "A flag proudly boasting the logo of the Syndicate, in defiance of NT."
+	desc = "Флаг, гордо демонстрирующий логотип Синдиката."
 	icon_state = "syndiflag"
 
 /obj/item/flag/wiz
 	name = "Wizard Federation flag"
-	desc = "A flag proudly boasting the logo of the Wizard Federation, sworn enemies of NT."
+	desc = "Флаг, гордо демонстрирующий логотип Волшебной Федерации."
 	icon_state = "wizflag"
 
 /obj/item/flag/cult
 	name = "Nar'Sie Cultist flag"
-	desc = "A flag proudly boasting the logo of the cultists, sworn enemies of NT."
+	desc = "Флаг, гордо демонстрирующий логотип культистов."
 	icon_state = "cultflag"
 
 /obj/item/flag/ninja
 	name = "Spider Clan flag"
-	desc = "A flag proudly boasting the logo of the fearfull Spider Clan, known for their assassins, they work for the ones who pay them most."
+	desc = "Флаг, гордо демонстрирующий логотип грозного Паучьего Клана, известного своими убийцами, что работают на тех, кто платит больше."
 	icon_state = "ninjaflag"
 
 /obj/item/flag/ussp
 	name = "USSP flag"
-	desc = "A flag proudly boasting the logo of the Union of Soviet Socialist Planets, proclaiming the superior heritage of Revolution and Soviet People."
+	desc = "Флаг, гордо демонстрирующий логотип Союза Советских Социалистических Планет и провозглашающий превосходство Революции и Советского Народа."
 	icon_state = "usspflag"
 
 //Chameleon
 
 /obj/item/flag/chameleon
-	name = "Chameleon flag"
-	desc = "A poor recreation of the official NT flag. It seems to shimmer a little."
 	origin_tech = "syndicate=1;magnets=4"
 	var/updated_icon_state = null
 	var/used = FALSE
@@ -244,7 +252,7 @@
 
 	var/list/show_flag = list("EXIT" = null) + sortList(flag)
 
-	var/input_flag = tgui_input_list(user, "Choose a flag to disguise as.", "Choose a flag.", show_flag)
+	var/input_flag = tgui_input_list(user, "Выберите флаг, под который можно замаскироваться.", "Выберите флаг.", show_flag)
 
 	if(user && (src in user.contents))
 
@@ -260,13 +268,13 @@
 /obj/item/flag/chameleon/attackby(obj/item/I, mob/user, params)
 	if(isgrenade(I))
 		if(boobytrap)
-			to_chat(user, span_warning("There is already [boobytrap] installed."))
+			to_chat(user, span_warning("Здесь уже установлена [boobytrap.declent_ru(NOMINATIVE)]."))
 			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
 		boobytrap = I
 		trapper = user
-		to_chat(user, span_notice("You hide [I] in the [src]. It will detonate some time after the flag is lit on fire."))
+		to_chat(user, span_notice("Вы прячете [I.declent_ru(ACCUSATIVE)] в [declent_ru(PREPOSITIONAL)]. Она взорвётся спустя некоторое время после того, как флаг подожгут."))
 		var/turf/bombturf = get_turf(src)
 		add_game_logs("has hidden [I] in the [src] ready for detonation at [AREACOORD(bombturf)].", user)
 		investigate_log("[key_name_log(user)] has hidden [I] in the [src] ready for detonation.", INVESTIGATE_BOMB)
@@ -289,7 +297,7 @@
 	. = TRUE
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
-	to_chat(user, span_notice("You remove [boobytrap] from [src]."))
+	to_chat(user, span_notice("Вы извлекаете [boobytrap.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
 	boobytrap.forceMove(get_turf(src))
 	boobytrap = null
 	trapper = null
