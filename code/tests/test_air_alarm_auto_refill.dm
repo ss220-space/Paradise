@@ -1,8 +1,8 @@
 // After a low-pressure trip an air alarm refills its room by itself: Refill while the pressure rises, Off when it stops,
 // and another try when something near the area seals or after two minutes. See process_auto_refill().
 
-/// How long after its start an automatic refill over an open hole may run.
-#define TEST_REFILL_MAX_TRY (9 SECONDS)
+/// How long after its start an automatic refill over an open hole may run: six runs of the alarm's process(), two seconds apart, and some lag. It needs four or five.
+#define TEST_REFILL_MAX_TRY (13 SECONDS)
 /// The most a vent releases, in moles per second, rounded up.
 #define TEST_REFILL_VENT_RATE 67
 
