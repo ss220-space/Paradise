@@ -68,6 +68,10 @@
 	var/transfer_allowed = TRUE
 	/// If true, job preferences screen never shows this job.
 	var/hidden_from_job_prefs = FALSE
+	/// If false, roundstart spawning skips the job start landmark.
+	var/landmark_spawn = TRUE
+	/// If false, this job is never handed out by random job selection.
+	var/allow_random_job = TRUE
 	var/list/blocked_race_for_job = list()
 
 	var/admin_only = 0
@@ -144,6 +148,10 @@
 	var/obj/item/organ/internal/liver/liver = spawned.get_organ_slot(INTERNAL_ORGAN_LIVER)
 	if(liver && length(liver_traits))
 		liver.add_traits(liver_traits, JOB_TRAIT)
+
+/// Executes after the player has been successfully assigned this job, before their mob is created.
+/datum/job/proc/after_assign(mob/new_player/player)
+	return
 
 
 /datum/job/proc/announce(mob/living/carbon/human/H)

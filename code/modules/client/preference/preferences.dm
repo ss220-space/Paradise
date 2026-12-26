@@ -868,6 +868,7 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 
 		//The job before the current job. I only use this to get the previous jobs color when I'm filling in blank rows.
 		var/datum/job/lastJob
+		var/ash_walker_header_added = FALSE
 		if(!SSjobs)
 			return
 		for(var/J in SSjobs.occupations)
@@ -887,6 +888,12 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 						html += "<tr bgcolor='[lastJob.selection_color]'><td width='60%' align='right'>&nbsp</td><td>&nbsp</td></tr>"
 				html += "</table></td><td width='20%'><table width='100%' cellpadding='1' cellspacing='0'>"
 				index = 0
+
+			if(istype(job, /datum/job/ash_walker) && !ash_walker_header_added)
+				ash_walker_header_added = TRUE
+				html += "<tr bgcolor='[lastJob ? lastJob.selection_color : "#ffffff"]'><td colspan='2'>&nbsp</td></tr>"
+				html += "<tr bgcolor='[job.selection_color]'><td colspan='2' align='center'><b>[STATION_DEPARTMENT_RU_ASH_WALKER]</b></td></tr>"
+				index += 2
 
 			var/color
 			color = "dark"

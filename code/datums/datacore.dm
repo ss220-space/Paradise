@@ -126,6 +126,8 @@ GLOBAL_LIST_EMPTY(PDA_Manifest)
 
 GLOBAL_VAR_INIT(record_id_num, 1001)
 /datum/datacore/proc/manifest_inject(mob/living/carbon/human/H)
+	if(H.mind?.offstation_role)
+		return
 	if(length(GLOB.PDA_Manifest))
 		GLOB.PDA_Manifest.Cut()
 

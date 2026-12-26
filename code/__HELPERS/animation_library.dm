@@ -252,7 +252,7 @@
 		loop = shake_count,
 		easing = ELASTIC_EASING,
 	)
-	addtimer(CALLBACK(GLOBAL_PROC, PROC_REF(_animate_shake_callback), target), shake_count)
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(_animate_shake_callback), target), shake_count)
 
 /proc/_animate_shake_callback(atom/target)
 	animate(

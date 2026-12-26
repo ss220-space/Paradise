@@ -165,6 +165,7 @@ SUBSYSTEM_DEF(jobs)
 
 			unassigned -= player
 			job.current_positions++
+			job.after_assign(player)
 			add_game_logs("Игрок [player.mind.key] вошел в раунд с профессией [rank] ([job.current_positions]/[position_limit])", player)
 			return 1
 
@@ -233,6 +234,9 @@ SUBSYSTEM_DEF(jobs)
 			continue
 
 		if(job.admin_only) // No admin positions either.
+			continue
+
+		if(!job.allow_random_job)
 			continue
 
 		if(jobban_isbanned(player, job.title))
@@ -452,8 +456,11 @@ SUBSYSTEM_DEF(jobs)
 					Debug("DO player character not old enough rendering them ineligible for job, Player: [player], Job:[job.title]")
 					continue
 
-				if(player.mind && (job.title in player.mind.restricted_roles))
+				if(player.mind && ((job.title in player.mind.restricted_roles) || (istype(job, /datum/job/ash_walker) && player.mind.special_role)))
 					Debug("DO incompatible with antagonist role, Player: [player], Job:[job.title]")
+					continue
+				if(istype(job, /datum/job/ash_walker) && !job.check_custom_requirements(player.client))
+					Debug("DO ash walker custom requirements failed, Player: [player]")
 					continue
 				if(job.species_in_blacklist(player.client))
 					Debug("DO player character race rendering them ineligible for job, Player: [player]")
@@ -648,7 +655,7 @@ SUBSYSTEM_DEF(jobs)
 	human.job = rank
 
 	var/datum/outfit/outfit_override
-	if(!joined_late)
+	if(!joined_late && job?.landmark_spawn)
 		outfit_override = equip_spawn(human, rank)
 
 	if(outfit_override)

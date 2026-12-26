@@ -168,6 +168,7 @@
 
 	if(below_turf)
 		if(HAS_TRAIT(dropped_thing, TRAIT_CHASM_DESTROYED))
+			falling_atoms -= falling_ref
 			qdel(dropped_thing)
 			return
 		// send to the turf below
@@ -217,6 +218,7 @@
 		return
 
 	if(HAS_TRAIT(dropped_thing, TRAIT_CHASM_DESTROYED))
+		falling_atoms -= falling_ref
 		qdel(dropped_thing)
 		return
 

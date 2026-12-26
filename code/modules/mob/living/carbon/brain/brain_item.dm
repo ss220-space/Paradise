@@ -52,6 +52,9 @@
 	brainmob.real_name = dna.real_name
 	brainmob.timeofhostdeath = H.timeofdeath
 	if(H.mind)
+		if(SEND_SIGNAL(H, COMSIG_LIVING_PRE_BRAIN_TRANSFER) & COMPONENT_CANCEL_BRAIN_TRANSFER)
+			QDEL_NULL(brainmob)
+			return
 		H.mind.transfer_to(brainmob)
 
 	to_chat(brainmob, span_notice("Вы чувствуете себя немного дезориентированным. Это нормально, когда вы просто мозг."))
