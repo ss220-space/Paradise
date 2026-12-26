@@ -15,7 +15,7 @@
 
 /// Turfs loaded with the map hold the MILLA tile that `SSair.setup_turfs()` builds for them, even though they skip their own MILLA setup before it runs; turfs changed after init still reach MILLA.
 /datum/unit_test/atmos_setup_gate_loaded_tiles
-	// Runs before other unit tests change map turfs. MILLA has ticked since load, so only what its ticks leave alone is compared.
+	// Runs before other unit tests change map turfs. Run() waits for a MILLA tick on every level, so only what the ticks leave alone is compared.
 	priority = TEST_PRE
 	/// Reserved block that holds the turfs changed after init
 	var/datum/turf_reservation/reservation
@@ -43,9 +43,17 @@
 		if(!sampled_here)
 			TEST_FAIL("z-level [z] gave no turfs to sample")
 
+	// A level with ruins stays frozen until its late setup has run. Until the tick after that, its exposed turfs hold their own initial temperature instead of the environment's.
+	var/deadline = world.time + 30 SECONDS
+	UNTIL(!length(SSair.sleepable_waiting_for_sync) || world.time > deadline)
+	TEST_ASSERT(!length(SSair.sleepable_waiting_for_sync), "the late setup of the levels did not run")
+	var/setup_tick = SSair.milla_tick
+	UNTIL(SSair.milla_tick > setup_tick || world.time > deadline)
+	TEST_ASSERT(SSair.milla_tick > setup_tick, "MILLA did not tick after the late setup of the levels")
+
 	var/datum/milla_safe/atmos_setup_gate_reader/reader = new()
 	reader.invoke_async(samples)
-	var/deadline = world.time + 30 SECONDS
+	deadline = world.time + 30 SECONDS
 	UNTIL(reader.done || world.time > deadline)
 	TEST_ASSERT(reader.done, "the MILLA read of the map turfs did not run")
 
