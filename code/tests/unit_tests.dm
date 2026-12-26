@@ -140,6 +140,7 @@
 #include "test_render_plane_relay_removal.dm"
 #include "test_research_shared_designs.dm"
 #include "test_rust_panic_hook.dm"
+#include "test_sauna.dm"
 #include "test_sdql_delete_guard.dm"
 #include "test_security_levels.dm"
 #include "test_shared_instance_guard.dm"

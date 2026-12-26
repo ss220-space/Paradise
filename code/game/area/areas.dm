@@ -58,6 +58,10 @@
 	var/no_air = null
 	/// Whether the area's sealed turfs keep heat above T20C, which other sealed turfs lose for free. Change it in a round with set_keeps_heat().
 	var/keeps_heat = FALSE
+	/// What makes the area keep its heat for now, see add_heat_keeper()
+	var/list/datum/heat_keepers
+	/// Whether the area kept its heat before the first of its heat keepers came
+	var/kept_heat_before = FALSE
 
 	var/air_doors_activated = FALSE
 
@@ -361,6 +365,31 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 	var/datum/milla_safe/update_atmos_modes/milla = new()
 	milla.invoke_async(get_turfs_from_all_zlevels())
 
+/// Makes the area keep its heat until remove_heat_keeper() is called for the same `keeper` and every other one
+/area/proc/add_heat_keeper(datum/keeper)
+	if(!length(heat_keepers))
+		kept_heat_before = keeps_heat
+	LAZYOR(heat_keepers, keeper)
+	set_keeps_heat(TRUE)
+
+/// Takes back what add_heat_keeper() did. With the last keeper gone, the area is as it was before the first.
+/area/proc/remove_heat_keeper(datum/keeper)
+	if(!(keeper in heat_keepers))
+		return
+	LAZYREMOVE(heat_keepers, keeper)
+	if(!length(heat_keepers))
+		set_keeps_heat(kept_heat_before)
+
+/// Whether the area has no more than `most` turfs. Its lists can name a turf several times, so they are not simply counted.
+/area/proc/has_at_most_turfs(most)
+	var/list/seen = list()
+	for(var/list/zlevel_turfs as anything in get_zlevel_turf_lists())
+		for(var/turf/tile as anything in zlevel_turfs)
+			seen[tile] = TRUE
+			if(length(seen) > most)
+				return FALSE
+	return TRUE
+
 /// Ensures that the contained_turfs list properly represents the turfs actually inside us
 /area/proc/cannonize_contained_turfs_by_zlevel(zlevel_to_clean, _autoclean = TRUE)
 	if(zlevel_to_clean <= length(turfs_by_zlevel) && zlevel_to_clean <= length(turfs_to_uncontain_by_zlevel))
@@ -435,6 +464,7 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 	firealarms = null
 	air_vents = null
 	air_scrubs = null
+	heat_keepers = null
 	//turf cleanup
 	turfs_by_zlevel = null
 	turfs_to_uncontain_by_zlevel = null
