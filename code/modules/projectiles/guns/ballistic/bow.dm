@@ -167,6 +167,30 @@
 		PREPOSITIONAL = "костяном луке",
 	)
 
+/obj/item/gun/projectile/bow/ashen/magmite_bow
+	name = "magmite bow"
+	desc = "Примитивный лук, усовершенствованный магмитом. Лук сжигает любые установленные стрелы, но взамен позволяет использовать гибтонитовые стержни."
+	icon_state = "magmitebow"
+	base_icon_state = "magmitebow"
+	item_state = "magmitebow"
+	force = 14
+	damtype = "fire"
+	hitsound = 'sound/effects/wounds/sizzle2.ogg'
+	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
+	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
+	mag_type = /obj/item/ammo_box/magazine/internal/bow/magmite
+	resistance_flags = FIRE_PROOF | LAVA_PROOF
+
+/obj/item/gun/projectile/bow/ashen/magmite_bow/get_ru_names()
+	return alist(
+		NOMINATIVE = "магмитовый лук",
+		GENITIVE = "магмитового лука",
+		DATIVE = "магмитовому луку",
+		ACCUSATIVE = "магмитовый лук",
+		INSTRUMENTAL = "магмитовым луком",
+		PREPOSITIONAL = "магмитовом луке",
+	)
+
 // MARK: Compound
 /obj/item/gun/projectile/bow/compound
 	name = "compound bow"

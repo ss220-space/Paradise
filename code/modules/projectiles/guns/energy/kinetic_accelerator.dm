@@ -236,7 +236,6 @@
 	empty_state = "kineticgun_m_empty"
 	origin_tech = "combat=5;powerstorage=3;engineering=5"
 	max_mod_capacity = 200
-	trigger_guard = TRIGGER_GUARD_ALLOW_ALL
 
 /obj/item/gun/energy/kinetic_accelerator/mega/get_ru_names()
 	return alist(

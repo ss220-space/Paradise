@@ -150,7 +150,9 @@
 	name = "bone axe"
 	desc = "Большой и мощный топор, созданный из нескольких остро заточенных костяных пластин, грубо связанных вместе. Создан из монстров, путём убийства монстров, для убийства монстров."
 	base_icon_state = "bone_axe"
-	force_wielded = 23
+	force_unwielded = 12
+	force_wielded = 28
+	throwforce = 18
 	needs_permit = TRUE
 
 /obj/item/twohanded/fireaxe/boneaxe/get_ru_names()
@@ -163,21 +165,36 @@
 		PREPOSITIONAL = "костяном топоре",
 	)
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe
+	icon_state = "chitin_axe0"
+	name = "chitin axe"
+	desc = "Усовершенствованный при помощи хитина костяной топор. Создан из монстров, путём убийства монстров, для убийства монстров."
+	base_icon_state = "chitin_axe"
+	force_unwielded = 14
+	force_wielded = 36
+	throwforce = 26
+	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
+	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
+	has_speed_harvest = TRUE
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/get_ru_names()
+	return alist(
+		NOMINATIVE = "хитиновый топор",
+		GENITIVE = "хитинового топора",
+		DATIVE = "хитиновому топору",
+		ACCUSATIVE = "хитиновый топор",
+		INSTRUMENTAL = "хитиновым топором",
+		PREPOSITIONAL = "хитиновом топоре",
+	)
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/guillotine
 	name = "guillotine"
 	desc = "Массивный, грозно выглядящий пилотопор, созданный с использованием костяного нароста ослеплённого жнеца. Идеален для убийства и последующей разделки чудовищ."
 	icon_state = "guillotine0"
 	base_icon_state = "guillotine"
 	hitsound = 'sound/weapons/circsawhit.ogg'
-	force_unwielded = 7
-	force_wielded = 25
-	throwforce = 20
-	armour_penetration = 30
-	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
-	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
-	has_speed_harvest = TRUE
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/get_ru_names()
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/guillotine/get_ru_names()
 	return alist(
 		NOMINATIVE = "гильотина",
 		GENITIVE = "гильотины",
@@ -187,17 +204,99 @@
 		PREPOSITIONAL = "гильотине",
 	)
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/ComponentInitialize()
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/guillotine/ComponentInitialize()
 	. = ..()
 	AddComponent( \
 		/datum/component/cleave_attack, \
-		arc_size = 180, \
+		arc_size = 360, \
 		swing_speed_mod = 2, \
 		afterswing_slowdown = 0.25, \
 		slowdown_duration = 1 SECONDS, \
 		requires_wielded = TRUE, \
 		swing_sound = SFX_CHOP_SWING_HEAVY \
 	)
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/guillotine/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
+	. = ..()
+	if(!ATTACK_CHAIN_SUCCESS_CHECK(.) || !HAS_TRAIT(src, TRAIT_WIELDED))
+		return .
+
+	if(!ishuman(target))
+		return
+
+	var/damage_cap = 45
+	armour_penetration = 0
+	var/mob/living/carbon/human/amputee = target
+	var/obj/item/organ/external/target_limb = amputee.get_organ(user.zone_selected)
+
+	if(user.zone_selected == BODY_ZONE_HEAD)
+		armour_penetration = -10
+		damage_cap = 70
+
+	if(!(target_limb?.brute_dam >= damage_cap))
+		return
+	
+	target_limb.droplimb()
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe
+	name = "magmite axe"
+	desc = "Массивный, грозно выглядящий топор, созданный с использованием магмита. Лезвие сильно раскалено, при взмахе способно высвободить смертоносную волну огня."
+	icon_state = "magmite_axe0"
+	base_icon_state = "magmite_axe"
+	hitsound = 'sound/effects/wounds/sizzle2.ogg'
+	damtype = "fire"
+	resistance_flags = FIRE_PROOF | LAVA_PROOF
+	var/obj/projectile/magmite_blast/magmiteblast = /obj/projectile/magmite_blast
+	var/cooldown_time = 6 SECONDS
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/get_ru_names()
+	return alist(
+		NOMINATIVE = "магмитовый топор",
+		GENITIVE = "магмитового топора",
+		DATIVE = "магмитовому топору",
+		ACCUSATIVE = "магмитовый топор",
+		INSTRUMENTAL = "магмитовым топором",
+		PREPOSITIONAL = "магмитовом топоре",
+	)
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/ComponentInitialize()
+	return
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+	if(!HAS_TRAIT(src, TRAIT_WIELDED))
+		balloon_alert(user, "нужен двуручный хват!")
+		return ITEM_INTERACT_BLOCKING
+	if(interacting_with == user)
+		return ITEM_INTERACT_BLOCKING
+	if(HAS_TRAIT(user, TRAIT_CANT_BLAST))
+		return ITEM_INTERACT_BLOCKING
+	fire_magma_blast(interacting_with, user, modifiers)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/ranged_interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+	return interact_with_atom_secondary(interacting_with, user, modifiers)
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/proc/fire_magma_blast(atom/target, mob/living/user, list/modifiers)
+	var/turf/proj_turf = user.loc
+
+	if(!isturf(proj_turf))
+		return
+
+	var/obj/projectile/magmite_blast/magmite_blast = new magmiteblast(proj_turf)
+	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_SECONDARY, target, user, magmite_blast)
+	magmite_blast.preparePixelProjectile(target, user, modifiers)
+	magmite_blast.firer = user
+	magmite_blast.firer_source_atom = src
+	ADD_TRAIT(user, TRAIT_CANT_BLAST, UNIQUE_TRAIT_SOURCE(src))
+	addtimer(CALLBACK(src, PROC_REF(reset_blast), user), cooldown_time)
+	playsound(user, 'sound/magic/fireball.ogg', 160, TRUE)
+	magmite_blast.fire()
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/proc/reset_blast(mob/living/user)
+	if(QDELETED(user))
+		return
+	REMOVE_TRAIT(user, TRAIT_CANT_BLAST, UNIQUE_TRAIT_SOURCE(src))
+	user.balloon_alert(user, "выброс магмита готов")
 
 /obj/item/twohanded/fireaxe/energized
 	desc = "Someone with a love for fire axes decided to turn this one into a high-powered energy weapon. Seems excessive."
@@ -484,11 +583,12 @@
 	icon_state = "bone_spear0"
 	name = "bone spear"
 	desc = "Небрежно изготовленное, но смертоносное оружие. Венец современных технологий."
-	force = 11
-	force_unwielded = 11
-	force_wielded = 20					//I have no idea how to balance
-	throwforce = 22
-	armour_penetration = 15				//Enhanced armor piercing
+	force = 9
+	force_unwielded = 9
+	force_wielded = 20
+	throwforce = 40
+	embed_chance = 30
+	armour_penetration = 15		//Enhanced armor piercing
 	icon_prefix = "bone_spear"
 
 /obj/item/twohanded/spear/bonespear/get_ru_names()
@@ -501,14 +601,12 @@
 		PREPOSITIONAL = "костяном копье",
 	)
 
-/obj/item/twohanded/spear/bonespear/chitinspear //like a mix of a bone spear and bone axe, but more like a bone spear. And better.
+/obj/item/twohanded/spear/bonespear/chitinspear
 	icon_state = "chitin_spear0"
 	name = "chitin spear"
 	desc = "Тщательно изготовленное копьё с острым краем, похожее на нагинату, отлично подходит как для рубящих ударов, так и для метания."
-	force = 14
-	force_unwielded = 14
-	force_wielded = 24 // I have no idea about balance too
-	throwforce = 26
+	throwforce = 50
+	armour_penetration = 30
 	icon_prefix = "chitin_spear"
 
 /obj/item/twohanded/spear/bonespear/chitinspear/get_ru_names()
@@ -521,6 +619,42 @@
 		PREPOSITIONAL = "хитиновом копье",
 	)
 
+/obj/item/twohanded/spear/bonespear/magmite_spear
+	name = "magmite spear"
+	desc = "Тщательно изготовленное копьё, сделанное из магмита. Оружие само тянет своего владельца вперед, позволяя совершать смертоносный рывок."
+	hitsound = 'sound/effects/wounds/sizzle2.ogg'
+	throwforce = 50
+	armour_penetration = 30
+	damtype = "fire"
+	icon_state = "magmite_spear0"
+	icon_prefix = "magmite_spear"
+	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
+	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
+	resistance_flags = FIRE_PROOF | LAVA_PROOF
+
+/obj/item/twohanded/spear/bonespear/magmite_spear/get_ru_names()
+	return alist(
+		NOMINATIVE = "магмитовое копьё",
+		GENITIVE = "магмитового копья",
+		DATIVE = "магмитовому копью",
+		ACCUSATIVE = "магмитовое копьё",
+		INSTRUMENTAL = "магмитовым копьём",
+		PREPOSITIONAL = "магмитовом копье",
+	)
+
+/obj/item/twohanded/spear/bonespear/magmite_spear/ComponentInitialize()
+	. = ..()
+	AddElement(/datum/element/lunge_attack, 1.4, 5, 6 SECONDS, FALSE)
+
+/obj/item/twohanded/spear/bonespear/magmite_spear/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim)
+	. = ..()
+	if(!ATTACK_CHAIN_SUCCESS_CHECK(.) || !HAS_TRAIT(src, TRAIT_WIELDED))
+		return .
+
+	if(ishuman(target))
+		if(target.stat != DEAD)
+			target.reagents.add_reagent(/datum/reagent/liquid_magmite, 3)
+
 /obj/item/twohanded/spear/bonespear/her_biting_embrace
 	name = "her biting embrace"
 	desc = "Качественно созданное копьё, украшенное церемониальными узорами и использующее хвост донного угря в качестве наконечника. Настоящее произведение первобытного оружейного искусства."
@@ -528,10 +662,8 @@
 	icon_prefix = "her_biting_embrace"
 	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
-	force = 16
-	force_unwielded = 16
-	force_wielded = 28 // I have no idea about balance too
-	throwforce = 45
+	throwforce = 50
+	armour_penetration = 30
 
 /obj/item/twohanded/spear/bonespear/her_biting_embrace/get_ru_names()
 	return alist(
@@ -547,11 +679,11 @@
 	. = ..()
 	if(!ATTACK_CHAIN_SUCCESS_CHECK(.) || !HAS_TRAIT(src, TRAIT_WIELDED))
 		return .
-	var/datum/status_effect/saw_bleed/bloodletting/A = target.has_status_effect(STATUS_EFFECT_BLOODLETTING)
+	var/datum/status_effect/saw_bleed/bloodshed/A = target.has_status_effect(STATUS_EFFECT_BLOODSHED)
 	if(!A)
-		target.apply_status_effect(STATUS_EFFECT_BLOODLETTING)
+		target.apply_status_effect(STATUS_EFFECT_BLOODSHED)
 	else
-		A.add_bleed(6)
+		A.add_bleed(3)
 
 /obj/item/twohanded/spear/plasma
 	name = "plasma spear"

@@ -206,6 +206,8 @@
 		return ITEM_INTERACT_BLOCKING
 	if(interacting_with == user)
 		return ITEM_INTERACT_BLOCKING
+	if("ashwalker" in user.faction)
+		return ITEM_INTERACT_BLOCKING
 	fire_kinetic_blast(interacting_with, user, modifiers)
 	user.changeNext_move(CLICK_CD_MELEE)
 	return ITEM_INTERACT_SUCCESS
