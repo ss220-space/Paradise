@@ -102,6 +102,11 @@
 	if(!Process_Spacemove(direction) || !isturf(movable_parent.loc))
 		return
 
+	// External pushes can leave the vehicle with the pusher's glide size.
+	var/driver_glide_size = initial(movable_parent.glide_size)
+	if(!movable_parent.no_gravity() && movable_parent.glide_size != driver_glide_size)
+		movable_parent.set_glide_size(driver_glide_size)
+
 	step(movable_parent, direction)
 	COOLDOWN_START(src, vehicle_move_cooldown, vehicle_move_delay)
 
