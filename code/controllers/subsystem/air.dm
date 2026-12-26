@@ -371,6 +371,8 @@ SUBSYSTEM_DEF(air)
 	alarm_trip_alarms = SSair.alarm_trip_alarms
 	alarm_trip_pressure_indexes = SSair.alarm_trip_pressure_indexes
 	alarm_trip_minimums = SSair.alarm_trip_minimums
+	alarm_pressure_trips = SSair.alarm_pressure_trips
+	auto_refill_alarms = SSair.auto_refill_alarms
 	deferred_hot = SSair.deferred_hot
 	deferred_exposures = SSair.deferred_exposures
 	deferred_visuals = SSair.deferred_visuals

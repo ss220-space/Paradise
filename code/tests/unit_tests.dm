@@ -33,6 +33,7 @@
 #include "test_air_push_feedback.dm"
 #include "test_air_push_force.dm"
 #include "test_air_push_outcomes.dm"
+#include "test_air_recover.dm"
 #include "test_air_room_fire.dm"
 #include "test_air_speed_config.dm"
 #include "test_air_stop_milla.dm"
