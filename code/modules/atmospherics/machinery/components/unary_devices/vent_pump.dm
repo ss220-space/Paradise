@@ -63,6 +63,13 @@
 	on = TRUE
 	icon_state = "map_vent_in"
 
+/// Takes a server room's air to its freezer at any pressure.
+/obj/machinery/atmospherics/unary/vent_pump/siphon/on/server
+	name = "server vent"
+	external_pressure_bound = 140
+	external_pressure_bound_default = 140
+	pressure_checks = 0
+
 /obj/machinery/atmospherics/unary/vent_pump/high_volume
 	name = "large air vent"
 	power_channel = EQUIP

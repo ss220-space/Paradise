@@ -29,6 +29,7 @@
 #include "test_air_hotspot_redraw.dm"
 #include "test_air_machinery_order.dm"
 #include "test_air_machinery_rate.dm"
+#include "test_air_partition_heat.dm"
 #include "test_air_push_cooldown.dm"
 #include "test_air_push_feedback.dm"
 #include "test_air_push_force.dm"
@@ -201,4 +202,5 @@
 #include "test_air_station_roof.dm"
 #include "test_atmos_plant_supply.dm"
 #include "test_atmos_setup_gate.dm"
+#include "test_server_room_cooling.dm"
 #endif
