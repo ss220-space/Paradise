@@ -200,4 +200,5 @@
 #include "test_air_station_roof.dm"
 #include "test_atmos_plant_supply.dm"
 #include "test_atmos_setup_gate.dm"
+#include "test_server_room_cooling.dm"
 #endif

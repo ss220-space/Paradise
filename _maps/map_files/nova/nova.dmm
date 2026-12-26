@@ -113403,6 +113403,12 @@
 	},
 /turf/simulated/floor/bluegrid/telecomms/mainframe/gcircuit,
 /area/station/science/server)
+"tqo" = (
+/obj/machinery/atmospherics/unary/vent_pump/siphon/on/server{
+	dir = 4
+	},
+/turf/simulated/floor/bluegrid/telecomms/mainframe/gcircuit,
+/area/station/science/server)
 "tqs" = (
 /turf/simulated/wall,
 /area/station/hallway/primary/central/north)
@@ -186198,7 +186204,7 @@ nCK
 pcW
 tqn
 oxU
-tqn
+tqo
 haS
 fUb
 emY
