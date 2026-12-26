@@ -400,7 +400,7 @@
 	if(stage != GRENADE_READY)
 		return
 
-	for(var/obj/item/slime_extract/S in beakers.Copy())
+	for(var/obj/item/slime_extract/S in beakers)
 		if(S.Uses)
 			for(var/obj/item/reagent_containers/cup/G in beakers)
 				G.reagents.trans_to(S, G.reagents.total_volume)
