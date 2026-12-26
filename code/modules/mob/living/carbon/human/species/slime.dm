@@ -99,6 +99,11 @@ GLOBAL_LIST_EMPTY(slime_actions)
 		/datum/skill/research/xenobiology = 4,
 	)
 
+/// Slimepeople hear without a dedicated ear organ.
+/datum/species/slime/create_organs(mob/living/carbon/human/target, list/bodyparts_to_omit, list/additional_organs)
+	. = ..()
+	REMOVE_TRAIT(target, TRAIT_DEAF, NO_EARS)
+
 /datum/species/slime/on_species_gain(mob/living/carbon/human/slime)
 	. = ..()
 	var/datum/action/innate/slime_people_action/actions = locate() in slime.actions
