@@ -633,7 +633,9 @@
 
 /obj/machinery/obj_break(damage_flag)
 	. = ..()
-	if(!(machine_stat & BROKEN))
+	if(!(obj_flags & NODECONSTRUCT))
+		if(machine_stat & BROKEN)
+			return
 		set_machine_stat(machine_stat | BROKEN)
 		SEND_SIGNAL(src, COMSIG_MACHINERY_BROKEN, damage_flag)
 		update_appearance()

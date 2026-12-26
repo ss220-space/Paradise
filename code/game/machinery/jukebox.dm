@@ -243,9 +243,9 @@
 	return TRUE
 
 /obj/machinery/jukebox/obj_break()
-	if(machine_stat & BROKEN)
+	. = ..()
+	if(!.)
 		return
-	set_machine_stat(machine_stat | BROKEN)
 	update_mode_power_usage(IDLE_POWER_USE, 0)
 	update_mode_power_usage(ACTIVE_POWER_USE, 0)
 	stop_music()

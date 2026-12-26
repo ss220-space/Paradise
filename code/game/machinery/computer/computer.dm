@@ -144,12 +144,13 @@
 			playsound(src.loc, 'sound/items/welder.ogg', 100, TRUE)
 
 /obj/machinery/computer/obj_break(damage_flag)
-	if(circuit && !(obj_flags & NODECONSTRUCT)) //no circuit, no breaking
-		if(!(machine_stat & BROKEN))
-			playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
-			set_machine_stat(machine_stat | BROKEN)
-			update_icon()
-			set_light_on(FALSE)
+	if(!circuit)
+		return
+	. = ..()
+	if(!.)
+		return
+	playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
+	set_light_on(FALSE)
 
 /obj/machinery/computer/emp_act(severity)
 	..()

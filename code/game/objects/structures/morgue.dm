@@ -377,8 +377,10 @@ GLOBAL_LIST_EMPTY(crematoriums)
 	return ..()
 
 /obj/machinery/crematorium/obj_break(damage_flag)
+	. = ..()
+	if(!.)
+		return
 	remove_contents()
-	return ..()
 
 /obj/machinery/crematorium/proc/remove_contents()
 	if(connected)

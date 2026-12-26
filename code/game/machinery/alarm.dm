@@ -979,10 +979,6 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	if(.)
 		update_icon()
 
-/obj/machinery/alarm/obj_break(damage_flag)
-	..()
-	update_icon()
-
 /obj/machinery/alarm/deconstruct(disassembled = TRUE)
 	if(!(obj_flags & NODECONSTRUCT))
 		new /obj/item/stack/sheet/metal(loc, 2)

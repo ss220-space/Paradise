@@ -253,10 +253,12 @@ GLOBAL_LIST_EMPTY(firealarms)
 	return ..()
 
 /obj/machinery/firealarm/obj_break(damage_flag)
-	if(!(machine_stat & BROKEN) && !(obj_flags & NODECONSTRUCT) && buildstage != 0) //can't break the electronics if there isn't any inside.
-		set_machine_stat(machine_stat | BROKEN)
-		LAZYREMOVE(myArea.firealarms, src)
-		update_icon()
+	if(buildstage == 0)//can't break the electronics if there isn't any inside.
+		return FALSE
+	. = ..()
+	if(!.)
+		return
+	LAZYREMOVE(myArea.firealarms, src)
 
 /obj/machinery/firealarm/deconstruct(disassembled = TRUE)
 	if(!(obj_flags & NODECONSTRUCT))

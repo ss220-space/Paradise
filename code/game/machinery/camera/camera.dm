@@ -269,10 +269,14 @@
 		name = "security camera"
 
 /obj/machinery/camera/obj_break(damage_flag)
-	if(status && !(obj_flags & NODECONSTRUCT))
-		triggerCameraAlarm()
-		toggle_cam(null, FALSE)
-		wires.cut_all()
+	if(!status)
+		return
+	. = ..()
+	if(!.)
+		return
+	triggerCameraAlarm()
+	toggle_cam(null, FALSE)
+	wires.cut_all()
 
 /obj/machinery/camera/deconstruct(disassembled = TRUE)
 	if(!(obj_flags & NODECONSTRUCT))
@@ -299,7 +303,7 @@
 
 /obj/machinery/camera/update_overlays()
 	. = ..()
-	if(!status || (stat & EMPED) || !has_watchers())
+	if(!status || (machine_stat & EMPED) || !has_watchers())
 		return
 	var/mutable_appearance/active_light = mutable_appearance(icon, isXRay() ? "xraycamera_active" : "camera_active")
 	active_light.dir = dir

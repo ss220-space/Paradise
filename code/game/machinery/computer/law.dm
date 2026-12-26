@@ -166,9 +166,11 @@
 	id = null
 
 /obj/machinery/computer/aiupload/obj_break(damage_flag)
+	. = ..()
+	if(!.)
+		return
 	if(timer_id)
 		stop_upload(TRUE)
-	. = ..()
 
 /obj/machinery/computer/aiupload/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)

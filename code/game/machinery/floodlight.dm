@@ -291,9 +291,9 @@
 		obj_break(BOMB)
 
 /obj/machinery/floodlight/colony/obj_break(damage_flag)
-	if(machine_stat & BROKEN)
+	. = ..()
+	if(!.)
 		return
-	..()
 	playsound(src, 'sound/effects/hit_on_shattered_glass.ogg', 70, TRUE)
 	metal_added = FALSE
 	if(on)

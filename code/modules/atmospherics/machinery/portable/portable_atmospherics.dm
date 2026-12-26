@@ -314,6 +314,8 @@
 
 /obj/machinery/portable_atmospherics/obj_break(damage_flag)
 	. = ..()
+	if(!.)
+		return
 	damage_deflection = 0
 
 /obj/machinery/portable_atmospherics/obj_fix()

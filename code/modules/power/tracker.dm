@@ -86,10 +86,11 @@
 		deconstruct(TRUE)
 
 /obj/machinery/power/tracker/obj_break(damage_flag)
-	if(!(machine_stat & BROKEN) && !(obj_flags & NODECONSTRUCT))
-		playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
-		set_machine_stat(machine_stat | BROKEN)
-		unset_control()
+	. = ..()
+	if(!.)
+		return
+	playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
+	unset_control()
 
 /obj/machinery/power/tracker/deconstruct(disassembled = TRUE)
 	if(!(obj_flags & NODECONSTRUCT))

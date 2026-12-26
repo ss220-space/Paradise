@@ -149,9 +149,11 @@
 	return ..()
 
 /obj/machinery/atmospherics/components/unary/vent_pump/obj_break(damage_flag)
+	. = ..()
+	if(!.)
+		return
 	set_is_operational(FALSE)
 	update_appearance()
-	return ..()
 
 /obj/machinery/atmospherics/components/unary/vent_pump/Destroy()
 	disconnect_from_area()

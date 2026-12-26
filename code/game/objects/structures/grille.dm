@@ -273,6 +273,7 @@
 	..()
 
 /obj/structure/grille/obj_break()
+	. = ..()
 	if(!broken && !(obj_flags & NODECONSTRUCT))
 		new broken_type(loc)
 		var/obj/R = new rods_type(drop_location(), rods_broken)

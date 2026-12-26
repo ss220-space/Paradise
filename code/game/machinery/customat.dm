@@ -743,13 +743,6 @@
 
 	atom_say(message)
 
-/obj/machinery/customat/obj_break(damage_flag)
-	if(machine_stat & BROKEN)
-		return
-
-	set_machine_stat(machine_stat | BROKEN)
-	update_icon(UPDATE_OVERLAYS)
-
 /obj/machinery/customat/click_alt(atom/movable/A)
 	if(!panel_open)
 		balloon_alert(A, "панель закрыта")

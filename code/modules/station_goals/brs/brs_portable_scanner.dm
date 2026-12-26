@@ -169,9 +169,10 @@
 	brs_light_update()
 
 /obj/machinery/brs_portable_scanner/obj_break()
-	..()
+	. = ..()
+	if(!.)
+		return
 	SStgui.close_uis(src)
-	update_icon(UPDATE_ICON_STATE)
 	brs_light_update()
 
 /obj/machinery/brs_portable_scanner/screwdriver_act(mob/living/user, obj/item/I)

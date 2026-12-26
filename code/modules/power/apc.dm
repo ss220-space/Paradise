@@ -1008,8 +1008,10 @@
 	return ..()
 
 /obj/machinery/power/apc/obj_break(damage_flag)
-	if(!(obj_flags & NODECONSTRUCT))
-		set_broken()
+	. = ..()
+	if(!.)
+		return
+	set_broken()
 
 /obj/machinery/power/apc/proc/has_electronics()
 	return electronics_state != APC_ELECTRONICS_NONE

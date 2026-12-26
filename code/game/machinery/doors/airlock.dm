@@ -1566,12 +1566,13 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 		safe = TRUE
 
 /obj/machinery/door/airlock/obj_break(damage_flag)
-	if(!(flags & BROKEN) && !(obj_flags & NODECONSTRUCT))
-		set_machine_stat(machine_stat | BROKEN)
-		if(!panel_open)
-			panel_open = TRUE
-		wires.cut_all()
-		update_icon()
+	. = ..()
+	if(!.)
+		return
+	if(!panel_open)
+		panel_open = TRUE
+	wires.cut_all()
+	update_icon()
 
 /obj/machinery/door/airlock/take_damage(damage_amount, damage_type = BRUTE, damage_flag = 0, sound_effect = 1, attack_dir)
 	. = ..()

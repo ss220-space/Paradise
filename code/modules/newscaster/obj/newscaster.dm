@@ -196,10 +196,10 @@
 	qdel(src)
 
 /obj/machinery/newscaster/obj_break()
-	if(!(machine_stat & BROKEN) && !(obj_flags & NODECONSTRUCT))
-		set_machine_stat(machine_stat | BROKEN)
-		playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
-		update_appearance()
+	. = ..()
+	if(!.)
+		return
+	playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
 
 /obj/machinery/newscaster/on_set_machine_stat(old_value)
 	. = ..()

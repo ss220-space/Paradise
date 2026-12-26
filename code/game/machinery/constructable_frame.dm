@@ -28,6 +28,9 @@
 	return ..()
 
 /obj/machinery/constructable_frame/obj_break(damage_flag)
+	. = ..()
+	if(!.)
+		return
 	deconstruct()
 
 /obj/machinery/constructable_frame/proc/update_lists(list/circuit_components)

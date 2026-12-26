@@ -38,8 +38,9 @@
 		payload.detonate()
 
 /obj/machinery/syndicatebomb/obj_break()
-	if(!try_detonate())
-		..()
+	if(try_detonate())
+		return FALSE
+	return ..()
 
 /obj/machinery/syndicatebomb/obj_destruction()
 	if(!try_detonate())

@@ -737,7 +737,7 @@
 
 /obj/machinery/photocopier/obj_break(damage_flag)
 	. = ..()
-	if(. && toner_cartridge?.charges && !(obj_flags & NODECONSTRUCT))
+	if(. && toner_cartridge?.charges)
 		new /obj/effect/decal/cleanable/blood/oil(get_turf(src))
 		toner_cartridge.charges = 0
 

@@ -91,11 +91,12 @@
 			playsound(loc, 'sound/items/welder.ogg', 100, TRUE)
 
 /obj/machinery/power/solar/obj_break(damage_flag)
-	if(!(machine_stat & BROKEN) && !(obj_flags & NODECONSTRUCT))
-		playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
-		machine_stat |= BROKEN
-		unset_control()
-		update_icon(UPDATE_OVERLAYS)
+	. = ..()
+	if(!.)
+		return
+	playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
+	unset_control()
+	update_icon(UPDATE_OVERLAYS)
 
 /obj/machinery/power/solar/deconstruct(disassembled = TRUE)
 	if(!(obj_flags & NODECONSTRUCT))
@@ -542,11 +543,11 @@
 			playsound(src.loc, 'sound/items/welder.ogg', 100, TRUE)
 
 /obj/machinery/power/solar_control/obj_break(damage_flag)
-	if(!(machine_stat & BROKEN) && !(obj_flags & NODECONSTRUCT))
-		playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
-		set_machine_stat(machine_stat | BROKEN)
-		update_icon(UPDATE_OVERLAYS)
-		SSsun.solars -= src
+	. = ..()
+	if(!.)
+		return
+	playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
+	SSsun.solars -= src
 
 /obj/machinery/power/solar_control/process()
 	lastgen = gen

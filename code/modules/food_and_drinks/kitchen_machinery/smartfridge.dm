@@ -195,10 +195,6 @@
 	set_light_on(FALSE)
 	underlays.Cut()
 
-/obj/machinery/smartfridge/obj_break(damage_flag)
-	..()
-	update_icon(UPDATE_OVERLAYS)
-
 /obj/machinery/smartfridge/power_change()
 	. = ..()
 	if(!is_operational)

@@ -32,10 +32,6 @@
 		. += "[base_icon_state]"
 		underlays += emissive_appearance(icon, "[base_icon_state]_lightmask", src)
 
-/obj/machinery/dye_generator/obj_break(damage_flag)
-	..()
-	update_icon(UPDATE_OVERLAYS)
-
 /obj/machinery/dye_generator/power_change(forced = FALSE)
 	. = ..()
 	if(.)

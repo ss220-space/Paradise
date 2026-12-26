@@ -553,6 +553,7 @@
 	child.MoveToTarget(list(trigger))
 
 /obj/structure/alien/egg/obj_break(damage_flag)
+	. = ..()
 	if(!(obj_flags & NODECONSTRUCT) && status != BURST)
 		Burst(kill = TRUE)
 

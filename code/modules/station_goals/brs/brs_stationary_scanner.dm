@@ -186,8 +186,9 @@
 	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/power/brs_stationary_scanner/obj_break()
-	..()
-	update_icon(UPDATE_ICON_STATE)
+	. = ..()
+	if(!.)
+		return
 	SStgui.close_uis(src)
 
 /obj/machinery/power/brs_stationary_scanner/screwdriver_act(mob/living/user, obj/item/I)

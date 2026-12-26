@@ -831,6 +831,7 @@
 	return CLICK_ACTION_SUCCESS
 
 /obj/structure/computerframe/obj_break(damage_flag)
+	. = ..()
 	deconstruct()
 
 /obj/structure/computerframe/proc/drop_computer_materials(location)

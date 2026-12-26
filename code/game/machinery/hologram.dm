@@ -126,6 +126,8 @@ GLOBAL_LIST_EMPTY(holopads)
 
 /obj/machinery/holopad/obj_break()
 	. = ..()
+	if(!.)
+		return
 	if(outgoing_call)
 		outgoing_call.ConnectionFailure(src)
 
