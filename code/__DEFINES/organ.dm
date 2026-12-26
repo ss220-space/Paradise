@@ -36,6 +36,7 @@
 #define INTERNAL_ORGAN_BREATHING_TUBE "breathing_tube"
 #define INTERNAL_ORGAN_SPEECH_TRANSLATOR "voice_translator"
 #define INTERNAL_ORGAN_STOMACH "stomach"
+#define INTERNAL_ORGAN_JOINTS "joints"
 #define INTERNAL_ORGAN_HEART_DRIVE "heartdrive"
 #define INTERNAL_ORGAN_BRAIN_ANTIDROP "brain_antidrop"
 #define INTERNAL_ORGAN_BRAIN_ANTISTUN "brain_antistun"

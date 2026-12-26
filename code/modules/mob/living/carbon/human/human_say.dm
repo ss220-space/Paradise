@@ -60,6 +60,10 @@
 	if(cling?.mimicking)
 		return cling.mimicking
 
+	var/datum/antagonist/mindflayer/flayer = mind?.has_antag_datum(/datum/antagonist/mindflayer)
+	if(flayer?.mimicking)
+		return flayer.mimicking
+
 	if(GetSpecialVoice())
 		return GetSpecialVoice()
 
@@ -74,6 +78,10 @@
 	var/datum/antagonist/changeling/cling = mind?.has_antag_datum(/datum/antagonist/changeling)
 	if(cling?.tts_mimicking)
 		return cling.tts_mimicking
+
+	var/datum/antagonist/mindflayer/flayer = mind?.has_antag_datum(/datum/antagonist/mindflayer)
+	if(flayer?.tts_mimicking)
+		return flayer.tts_mimicking
 
 	if(GetSpecialTTSVoice())
 		return GetSpecialTTSVoice()
