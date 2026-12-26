@@ -1,4 +1,0 @@
-author: "vovakons"
-delete-after: True
-changes:
-  - balance: "Баланс двуручной стрельбы. (PR #10289)"

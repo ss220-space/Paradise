@@ -1,4 +1,0 @@
-author: "vovakons"
-delete-after: True
-changes:
-  - balance: "Уменьшение слотов детектива с 2 до 1. (PR #10301)"
