@@ -30,7 +30,8 @@
 /datum/data/pda/proc/program_hit_check()
 	return
 
-/datum/data/pda/proc/notify(message, blink = TRUE)
+/// Delivers an app notification with an optional sound and its displayed name.
+/datum/data/pda/proc/notify(message, blink = TRUE, sound_file, ringtone_name)
 	if(!message)
 		return
 	//Search for holder of the PDA.
@@ -50,7 +51,7 @@
 	balloon_recipients -= target_living
 
 	if(!pda.silent)
-		pda.play_ringtone(balloon_recipients)
+		pda.play_ringtone(balloon_recipients, sound_file, ringtone_name)
 
 	if(blink && !(src in pda.notifying_programs))
 		pda.notifying_programs |= src
