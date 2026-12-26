@@ -4,7 +4,7 @@
 	/// Used to store special rights if required by a keybind, such as R_ADMIN
 	var/required_rights
 	/// Used to map muted categories to channels
-	var/mute_category = MUTE_OOC
+	var/mute_category = 0
 	var/command = ""
 
 /datum/keybinding/client/communication/New()
@@ -17,7 +17,8 @@
 	if(required_rights && !check_rights(required_rights, FALSE, C.mob))
 		return
 
-	if(mute_category && check_mute(C.ckey, mute_category))
+	var/ooc_staff_bypass = mute_category == MUTE_OOC && check_rights(R_ADMIN|R_MOD, FALSE, C.mob)
+	if(mute_category && !ooc_staff_bypass && check_mute(C.ckey, mute_category))
 		to_chat(C, span_danger("You cannot use [name] (muted)."), MESSAGE_TYPE_WARNING)
 		return
 
@@ -31,10 +32,11 @@
 /datum/keybinding/client/communication/ooc
 	name = OOC_CHANNEL
 	hotkey_keys = list("O")
+	mute_category = MUTE_OOC
 	command = VERB_OOC
 
 /datum/keybinding/client/communication/ooc/down(client/C)
-	if(check_rights(R_ADMIN, FALSE, C.mob)) // You may pass
+	if(check_rights(R_ADMIN|R_MOD, FALSE, C.mob)) // You may pass
 		return ..()
 
 	if(!CONFIG_GET(flag/ooc_allowed))
@@ -50,6 +52,7 @@
 /datum/keybinding/client/communication/looc
 	name = LOOC_CHANNEL
 	hotkey_keys = list("L")
+	mute_category = MUTE_OOC
 	command = VERB_LOOC
 
 /datum/keybinding/client/communication/say
@@ -99,6 +102,7 @@
 /datum/keybinding/client/communication/pray
 	hotkey_keys = list("P")
 	name = PRAY_CHANNEL
+	mute_category = MUTE_PRAY
 	command = VERB_PRAY
 
 /datum/keybinding/client/communication/pray/can_use(client/user)

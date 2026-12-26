@@ -32,6 +32,7 @@ interface PlayerData {
   accountRegistered: string;
   muteStates: MuteStates;
   adminRights: string;
+  oocBanned: boolean;
 }
 
 const isMobType = (currentType: string, checkType: string): boolean => {
@@ -871,6 +872,14 @@ const MuteSection = (_props: unknown) => {
             onClick={() => toggleMute('ooc')}
           >
             OOC
+          </ButtonMute>
+          <ButtonMute
+            fluid
+            checked={data.oocBanned}
+            disabled={data.ckey === 'NO_CKEY'}
+            onClick={() => handleAction('toggleOocBan')}
+          >
+            OOC BAN
           </ButtonMute>
           <ButtonMute
             fluid

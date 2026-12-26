@@ -232,6 +232,11 @@ ADMIN_VERB(cmd_admin_godmode_in_list, R_ADMIN, "Godmode in List", "Toggles godmo
 		else
 			return
 
+	if(mute_type == MUTE_OOC && is_ooc_banned(M.client.ckey))
+		if(!automute)
+			to_chat(usr, span_danger("У игрока [M.client.ckey] активен постоянный OOC-бан. Снять его можно кнопкой OOC BAN в Player Panel."), confidential = TRUE)
+		return
+
 	if(automute)
 		muteunmute = "auto-muted"
 		force_add_mute(M.client.ckey, mute_type)
