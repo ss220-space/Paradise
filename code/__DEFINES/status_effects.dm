@@ -236,6 +236,12 @@
 
 #define STATUS_EFFECT_TEMPERATURE_STABILIZE /datum/status_effect/temperature_stabilize
 
+#define STATUS_EFFECT_COLDRESIST_RITUAL /datum/status_effect/coldresist_ritual
+
+#define STATUS_EFFECT_ENDURE_RITUAL /datum/status_effect/endure_ritual
+
+#define STATUS_EFFECT_POWER_RITUAL /datum/status_effect/power_ritual
+
 /// Makes you lean on something
 #define STATUS_EFFECT_LEANING /datum/status_effect/leaning
 
