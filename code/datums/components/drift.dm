@@ -47,6 +47,12 @@
 
 	apply_initial_visuals(visual_delay)
 
+/datum/component/drift/RegisterWithParent()
+	ADD_TRAIT(parent, TRAIT_DRIFTING, UNIQUE_TRAIT_SOURCE(src))
+
+/datum/component/drift/UnregisterFromParent()
+	REMOVE_TRAIT(parent, TRAIT_DRIFTING, UNIQUE_TRAIT_SOURCE(src))
+
 /datum/component/drift/Destroy()
 	inertia_last_loc = null
 	if(!QDELETED(drifting_loop))
