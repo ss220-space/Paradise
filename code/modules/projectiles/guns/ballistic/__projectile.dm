@@ -282,7 +282,7 @@
 		if(sawn_state == SAWN_OFF)
 			return .
 		user.visible_message("[user] shortens \the [src]!", span_notice("You shorten \the [src]."))
-		w_class = WEIGHT_CLASS_NORMAL
+		update_weight_class(WEIGHT_CLASS_NORMAL)
 		item_state = "[item_state]-sawn"
 		slot_flags &= ~ITEM_SLOT_BACK	//you can't sling it on your back
 		slot_flags |= ITEM_SLOT_BELT		//but you can wear it on your belt (poorly concealed under a trenchcoat, ideally)

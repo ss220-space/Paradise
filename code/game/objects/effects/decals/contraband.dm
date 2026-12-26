@@ -89,7 +89,7 @@
 	. = ..()
 	roll_up(user)
 
-/obj/item/poster/on_enter_storage(obj/item/storage/S)
+/obj/item/poster/on_enter_storage(atom/S)
 	. = ..()
 	roll_up()
 

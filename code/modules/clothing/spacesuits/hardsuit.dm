@@ -273,7 +273,7 @@
 	. = ..()
 	AddComponent(/datum/component/geiger_sound)
 
-/obj/item/clothing/suit/space/hardsuit/engine/dropped()
+/obj/item/clothing/suit/space/hardsuit/engine/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
 	qdel(GetComponent(/datum/component/geiger_sound))
 

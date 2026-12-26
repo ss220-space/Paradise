@@ -265,7 +265,7 @@ GAME_VERB_SRC(/obj/item/gun/throw/crossbow, set_tension, usr, "Регулиро�
 /obj/item/arrow/rod/fire/proc/fire_up(mob/user)
 	icon_state = "flame_rod_act"
 	overlay_prefix = "flame"
-	w_class = WEIGHT_CLASS_SMALL
+	update_weight_class(WEIGHT_CLASS_SMALL)
 	if(user)
 		balloon_alert(user, "болт подожжен!")
 	flamed = TRUE

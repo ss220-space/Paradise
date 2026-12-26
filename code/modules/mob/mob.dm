@@ -5,8 +5,8 @@
 	remove_from_alive_mob_list()
 	remove_from_dead_mob_list()
 	focus = null
-	if(s_active)
-		s_active.close(src)
+	if(active_storage)
+		active_storage.hide_contents(src)
 	for(var/mob/dead/observer/observe in orbiters)
 		if(!istype(observe))
 			continue
@@ -835,6 +835,10 @@ GAME_VERB(/mob, cancel_camera, "Сбросить позицию камеры", V
 **/
 /mob/proc/can_perform_action(atom/target, action_bitflags)
 	return
+
+///Can this mob use storage
+/mob/proc/canUseStorage()
+	return FALSE
 
 /mob/proc/is_mechanical()
 	return mind && (mind.assigned_role == JOB_TITLE_CYBORG || mind.assigned_role == JOB_TITLE_AI)

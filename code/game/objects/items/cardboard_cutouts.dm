@@ -48,7 +48,7 @@
 		return
 	user.remove_alt_appearance("sneaking_mission")
 
-/obj/item/twohanded/cardboard_cutout/dropped(mob/living/user)
+/obj/item/twohanded/cardboard_cutout/dropped(mob/living/user, slot, silent = FALSE)
 	. = ..()
 	user.remove_alt_appearance("sneaking_mission")
 

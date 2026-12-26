@@ -464,7 +464,7 @@
 	if(active_on_equip && slot == ITEM_SLOT_EYES)
 		ADD_TRAIT(user, TRAIT_MESON_VISION, UNIQUE_TRAIT_SOURCE(src))
 
-/obj/item/clothing/glasses/meson/dropped(mob/user)
+/obj/item/clothing/glasses/meson/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
 	if(user)
 		REMOVE_TRAIT(user, TRAIT_MESON_VISION, UNIQUE_TRAIT_SOURCE(src))

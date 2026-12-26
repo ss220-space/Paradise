@@ -15,6 +15,7 @@
 	max_combined_w_class = 21
 	storage_slots = 21
 	max_integrity = 300
+	storage_type = /datum/storage/backpack
 	sprite_sheets = list(
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/back.dmi',
 		SPECIES_VOX_ARMALIS = 'icons/mob/clothing/species/armalis/back.dmi',
@@ -36,21 +37,8 @@
 		playsound(loc, SFX_RUSTLE, 50, TRUE, -5)
 
 /obj/item/storage/backpack/examine(mob/user)
-	var/space_used = 0
 	. = ..()
-	if(in_range(user, src))
-		for(var/obj/item/I in contents)
-			space_used += I.w_class
-		if(!space_used)
-			. += span_boldnotice("Пусто.")
-		else if(space_used <= max_combined_w_class*0.6)
-			. += span_boldnotice("Место начинает заканчиваться.")
-		else if(space_used <= max_combined_w_class*0.8)
-			. += span_boldnotice("Близится к заполнению.")
-		else if(space_used < max_combined_w_class)
-			. += span_boldnotice("Почти заполнено.")
-		else
-			. += span_boldnotice("Заполнено.")
+	. += storage_fullness_examine(user)
 
 /*
  * Backpack Types
@@ -1026,14 +1014,17 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	can_hold = list(/obj/item/instrument, /obj/item/gun)
 	cant_hold = list(/obj/item/instrument/accordion, /obj/item/instrument/harmonica)
 
-/obj/item/storage/backpack/guitarbag/handle_item_insertion(obj/item/W, prevent_warning)
-	if(!..())
-		return
+/obj/item/storage/backpack/guitarbag/Initialize(mapload)
+	. = ..()
+	RegisterSignal(src, COMSIG_ATOM_STORED_ITEM, PROC_REF(on_item_stored))
+	RegisterSignal(src, COMSIG_ATOM_REMOVED_ITEM, PROC_REF(on_item_removed))
+
+/obj/item/storage/backpack/guitarbag/proc/on_item_stored(datum/source, obj/item/inserted, mob/user, force)
+	SIGNAL_HANDLER
 	playsound(src, 'sound/items/zip.ogg', 20)
 
-/obj/item/storage/backpack/guitarbag/remove_from_storage(obj/item/W, atom/new_location)
-	if(!..())
-		return
+/obj/item/storage/backpack/guitarbag/proc/on_item_removed(datum/source, obj/item/removed, atom/remove_to_loc, silent)
+	SIGNAL_HANDLER
 	playsound(src, 'sound/items/zip.ogg', 20)
 
 /obj/item/storage/backpack/guitarbag/with_guitar/populate_contents()

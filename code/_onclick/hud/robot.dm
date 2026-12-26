@@ -220,8 +220,8 @@
 
 	robot.shown_robot_modules = !robot.shown_robot_modules
 
-	if(robot.s_active && robot.shown_robot_modules)
-		robot.s_active.close(robot)
+	if(robot.active_storage && robot.shown_robot_modules)
+		robot.active_storage.hide_contents(robot)
 
 	update_robot_modules_display()
 

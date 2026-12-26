@@ -51,13 +51,24 @@
 	icon = 'icons/obj/janitor.dmi'
 	icon_state = "trashbag"
 	item_state = "trashbag"
+	gender = MALE
 	slot_flags_2 = NONE
 	storage_slots = 30
 	max_combined_w_class = 30
 	cant_hold = list(/obj/item/disk/nuclear)
 
+/obj/item/storage/bag/trash/get_ru_names()
+	return alist(
+		NOMINATIVE = "мусорный пакет",
+		GENITIVE = "мусорного пакета",
+		DATIVE = "мусорному пакету",
+		ACCUSATIVE = "мусорный пакет",
+		INSTRUMENTAL = "мусорным пакетом",
+		PREPOSITIONAL = "мусорном пакете",
+	)
+
 /obj/item/storage/bag/trash/suicide_act(mob/user)
-	user.visible_message(span_suicide("[user] puts the [name] over [user.p_their()] head and starts chomping at the insides! Disgusting!"))
+	user.visible_message(span_suicide("[user] надева[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] на голову и начина[PLUR_ET_YUT(user)] вгрызаться во внутренности! Отвратительно!"))
 	playsound(loc, 'sound/items/eatfood.ogg', 50, TRUE, -1)
 	return TOXLOSS
 
@@ -84,6 +95,16 @@
 	storage_slots = 60
 	item_flags = NO_MAT_REDEMPTION
 
+/obj/item/storage/bag/trash/bluespace/get_ru_names()
+	return alist(
+		NOMINATIVE = "блюспейс мусорный пакет",
+		GENITIVE = "блюспейс мусорного пакета",
+		DATIVE = "блюспейс мусорному пакету",
+		ACCUSATIVE = "блюспейс мусорный пакет",
+		INSTRUMENTAL = "блюспейс мусорным пакетом",
+		PREPOSITIONAL = "блюспейс мусорном пакете",
+	)
+
 /obj/item/storage/bag/trash/bluespace/cyborg
 
 /obj/item/storage/bag/trash/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
@@ -107,13 +128,13 @@
 		if(item == src || item.anchored)
 			continue
 
-		if(!can_be_inserted(item, stop_messages = TRUE))
+		if(!atom_storage.can_insert(item, user, messages = FALSE))
 			failure = TRUE
 			continue
 
 		success = TRUE
 		item.do_pickup_animation(user)
-		handle_item_insertion(item, prevent_warning = TRUE)
+		atom_storage.attempt_insert(item, user, override = TRUE, messages = FALSE)
 
 	if(!success)
 		user.balloon_alert(user, "не удалось собрать!")
@@ -132,6 +153,7 @@
 /obj/item/storage/bag/plasticbag
 	name = "plastic bag"
 	desc = "It's a very flimsy, very noisy alternative to a bag."
+	gender = MALE
 	icon = 'icons/obj/trash.dmi'
 	icon_state = "plasticbag"
 	item_state = "plasticbag"
@@ -140,10 +162,20 @@
 	display_contents_with_number = FALSE //or else this will lead to stupid behavior.
 	cant_hold = list(/obj/item/disk/nuclear)
 
+/obj/item/storage/bag/plasticbag/get_ru_names()
+	return alist(
+		NOMINATIVE = "полиэтиленовый пакет",
+		GENITIVE = "полиэтиленового пакета",
+		DATIVE = "полиэтиленовому пакету",
+		ACCUSATIVE = "полиэтиленовый пакет",
+		INSTRUMENTAL = "полиэтиленовым пакетом",
+		PREPOSITIONAL = "полиэтиленовом пакете",
+	)
+
 /obj/item/storage/bag/plasticbag/mob_can_equip(mob/M, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE, bypass_obscured = FALSE, bypass_incapacitated = FALSE)
 	if(slot == ITEM_SLOT_HEAD && length(contents))
 		if(!disable_warning)
-			to_chat(M, span_warning("You need to empty the bag first!"))
+			to_chat(M, span_warning("Сначала нужно опустошить пакет!"))
 		return FALSE
 	return ..()
 
@@ -152,6 +184,7 @@
 
 	if(slot==ITEM_SLOT_HEAD)
 		storage_slots = 0
+		sync_storage_settings()
 		START_PROCESSING(SSobj, src)
 	return
 
@@ -165,6 +198,7 @@
 				H.AdjustLoseBreath(2 SECONDS)
 	else
 		storage_slots = 7
+		sync_storage_settings()
 		STOP_PROCESSING(SSobj, src)
 	return
 
@@ -214,7 +248,7 @@
 	RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(on_user_moved))
 	listening_to = user
 
-/obj/item/storage/bag/ore/dropped(mob/user)
+/obj/item/storage/bag/ore/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
 	if(!listening_to)
 		return
@@ -253,8 +287,7 @@
 		ore.forceMove(box)
 		return TRUE
 
-	if(can_be_inserted(ore, stop_messages = TRUE))
-		handle_item_insertion(ore, prevent_warning = TRUE)
+	if(atom_storage?.attempt_insert(ore, user, override = TRUE, messages = FALSE))
 		return TRUE
 	return FALSE
 
@@ -492,9 +525,7 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 		return
 	for(var/obj/item/O in contents)
 		seedify(O, 1)
-	for(var/mob/M in range(1))
-		if(M.s_active == src)
-			close(M)
+	atom_storage?.close_all()
 
 ////////////////////////////////////////
 // MARK:	Sheet snatcher
@@ -507,8 +538,20 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 	desc = "A patented Nanotrasen storage system designed for any kind of mineral sheet."
 	icon = 'icons/obj/mining.dmi'
 	icon_state = "sheetsnatcher"
+	gender = MALE
+	storage_type = /datum/storage/sheetsnatcher
 	/// Maximum number of sheets it can hold.
 	var/capacity = 300
+
+/obj/item/storage/bag/sheetsnatcher/get_ru_names()
+	return alist(
+		NOMINATIVE = "сборщик листов",
+		GENITIVE = "сборщика листов",
+		DATIVE = "сборщику листов",
+		ACCUSATIVE = "сборщик листов",
+		INSTRUMENTAL = "сборщиком листов",
+		PREPOSITIONAL = "сборщике листов",
+	)
 
 // Helper to calculate total sheets currently stored.
 /obj/item/storage/bag/sheetsnatcher/proc/get_total_sheets()
@@ -517,116 +560,43 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 		. += sheet_stack.amount
 
 /obj/item/storage/bag/sheetsnatcher/can_be_inserted(obj/item/inserted_item, stop_messages = FALSE)
-	if(!istype(inserted_item, /obj/item/stack/sheet) || istype(inserted_item, /obj/item/stack/sheet/mineral/sandstone) || istype(inserted_item, /obj/item/stack/sheet/wood))
-		if(!stop_messages)
-			to_chat(usr, "The snatcher does not accept [inserted_item].")
-		return FALSE
-
-	var/total_sheets = get_total_sheets()
-	if(total_sheets >= capacity)
-		if(!stop_messages)
-			to_chat(usr, span_warning("The snatcher is full."))
-		return FALSE
-	return TRUE
+	return atom_storage.can_insert(inserted_item, usr, messages = !stop_messages)
 
 /obj/item/storage/bag/sheetsnatcher/handle_item_insertion(obj/item/inserted_item, prevent_warning = FALSE)
-	var/obj/item/stack/sheet/sheet_stack = inserted_item
-	if(!istype(sheet_stack))
-		return FALSE
+	return atom_storage.attempt_insert(inserted_item, usr, override = prevent_warning, messages = !prevent_warning)
 
-	// Preliminary check with proper warnings if not prevented.
-	if(!can_be_inserted(sheet_stack, prevent_warning))
-		return FALSE
-
-	var/total_sheets = get_total_sheets()
-	var/free_space = capacity - total_sheets
-	var/amount_to_insert = min(sheet_stack.amount, free_space)
-
-	if(amount_to_insert <= 0)
-		if(!prevent_warning)
-			to_chat(usr, span_warning("The snatcher is full."))
-		return FALSE
-
-	// Try to merge with an existing stack of the same type.
-	var/merged_with_existing = FALSE
-	for(var/obj/item/stack/sheet/stored_stack in contents)
-		if(stored_stack.type == sheet_stack.type)
-			stored_stack.amount += amount_to_insert
-			sheet_stack.amount -= amount_to_insert
-			merged_with_existing = TRUE
-			break
-
-	if(!merged_with_existing)
-		// No matching stack — create a new one inside the bag.
-		var/obj/item/stack/sheet/new_stack = new sheet_stack.type(src)
-		new_stack.amount = amount_to_insert
-		sheet_stack.amount -= amount_to_insert
-
-	// If the original stack is now empty, delete it.
-	if(sheet_stack.amount <= 0)
-		qdel(sheet_stack)
-	// else it remains where it was, partially used.
-
-	// Update UI if open.
-	if(usr.s_active)
-		usr.s_active.show_to(usr)
-	update_icon()
-	return TRUE
-
-/obj/item/storage/bag/sheetsnatcher/remove_from_storage(obj/item/removed_item, atom/new_location)
-	var/obj/item/stack/sheet/sheet_stack = removed_item
-	if(!istype(sheet_stack))
-		return ..() // Let parent handle non-sheets (shouldn't happen).
-
-	// Normal removal — let parent handle moving the whole stack.
+/obj/item/storage/bag/sheetsnatcher/Exited(atom/movable/gone, direction)
+	. = ..()
+	if(!istype(gone, /obj/item/stack/sheet) || gone.loc == src)
+		return
+	var/obj/item/stack/sheet/sheet_stack = gone
 	if(sheet_stack.amount <= sheet_stack.max_amount)
-		return ..(sheet_stack, new_location)
-
-	// If the stack is larger than max_amount, we split it.
-	// Create a new stack with max_amount to be moved.
-	var/obj/item/stack/sheet/new_stack = new sheet_stack.type(new_location)
-	new_stack.amount = sheet_stack.max_amount
-	sheet_stack.amount -= sheet_stack.max_amount
-	// The original stack stays in the bag.
-	// Move the new stack to the target location.
-	if(ismob(new_location))
-		var/mob/mob = new_location
-		mob.put_in_hands(new_stack)
-	else if(isturf(new_location))
-		new_stack.forceMove(new_location)
-	// Update UI.
-	if(usr.s_active)
-		usr.s_active.show_to(usr)
-	update_icon()
-	return TRUE
-
-/obj/item/storage/bag/sheetsnatcher/orient2hud(mob/user)
-	var/adjusted_contents = length(contents)
-	var/list/datum/numbered_display/numbered_displays
-	if(display_contents_with_number)
-		numbered_displays = list()
-		adjusted_contents = 0
-		for(var/obj/item/stack/sheet/sheet_stack in contents)
-			adjusted_contents++
-			var/datum/numbered_display/display = new/datum/numbered_display(sheet_stack)
-			display.number = sheet_stack.amount
-			numbered_displays.Add(display)
-
-	var/row_num = 0
-	var/col_count = min(7, storage_slots) - 1
-	if(adjusted_contents > 7)
-		row_num = round((adjusted_contents - 1) / 7)
-
-	if(!display_contents_with_number)
-		space_orient_objs(numbered_displays)
-	else
-		standard_orient_objs(row_num, col_count, numbered_displays)
+		return
+	var/remainder = sheet_stack.amount - sheet_stack.max_amount
+	sheet_stack.amount = sheet_stack.max_amount
+	sheet_stack.update_weight()
+	sheet_stack.update_icon()
+	var/obj/item/stack/sheet/remainder_stack = new sheet_stack.type(null)
+	remainder_stack.amount = remainder
+	remainder_stack.update_weight()
+	remainder_stack.update_icon()
+	remainder_stack.forceMove(src)
 
 // Sheet Snatcher (Cyborg)
 /obj/item/storage/bag/sheetsnatcher/borg
 	name = "Sheet Snatcher 9000"
 	desc = ""
 	capacity = 500 // Borgs get more because > specialization
+
+/obj/item/storage/bag/sheetsnatcher/borg/get_ru_names()
+	return alist(
+		NOMINATIVE = "сборщик листов 9000",
+		GENITIVE = "сборщика листов 9000",
+		DATIVE = "сборщику листов 9000",
+		ACCUSATIVE = "сборщик листов 9000",
+		INSTRUMENTAL = "сборщиком листов 9000",
+		PREPOSITIONAL = "сборщике листов 9000",
+	)
 
 ////////////////////////////////////////
 // MARK:	Cash bag
@@ -810,7 +780,7 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 /obj/item/storage/bag/tray/cookies_tray/populate_contents()
 	for(var/i in 1 to 6)
 		var/obj/item/cookie = new cookie_type(src)
-		handle_item_insertion(cookie) // Done this way so the tray actually has the cookies visible when spawned
+		atom_storage?.attempt_insert(cookie, null, override = TRUE, messages = FALSE) // Done this way so the tray actually has the cookies visible when spawned
 
 /obj/item/storage/bag/tray/cookies_tray/sugarcookie
 	cookie_type = /obj/item/reagent_containers/food/snacks/sugarcookie

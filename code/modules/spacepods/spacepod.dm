@@ -162,10 +162,11 @@
 	equipment_system.installed_modules += battery
 	GLOB.spacepods_list += src
 	cargo_hold = new/obj/item/storage/internal(src)
-	cargo_hold.w_class = 5	//so you can put bags in
+	cargo_hold.update_weight_class(5)	//so you can put bags in
 	cargo_hold.storage_slots = 0	//You need to install cargo modules to use it.
 	cargo_hold.max_w_class = 5		//fit almost anything
 	cargo_hold.max_combined_w_class = 0 //you can optimize your stash with larger items
+	cargo_hold.sync_storage_settings()
 	START_PROCESSING(SSobj, src)
 	ion_trail = new
 	ion_trail.set_up(src)
@@ -540,6 +541,7 @@
 	max_passengers += SPE.occupant_mod
 	cargo_hold.storage_slots += SPE.storage_mod["slots"]
 	cargo_hold.max_combined_w_class += SPE.storage_mod["w_class"]
+	cargo_hold.sync_storage_settings()
 
 /obj/spacepod/attack_hand(mob/user)
 	if(user.a_intent == INTENT_GRAB && unlocked)
@@ -646,6 +648,7 @@
 	max_passengers -= SPE.occupant_mod
 	cargo_hold.storage_slots -= SPE.storage_mod["slots"]
 	cargo_hold.max_combined_w_class -= SPE.storage_mod["w_class"]
+	cargo_hold.sync_storage_settings()
 	SPE.removed(user)
 	SPE.my_atom = null
 	equipment_system.vars[slot] = null

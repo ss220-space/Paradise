@@ -641,7 +641,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			lockbox.origin_tech = real_item.origin_tech
 			var/list/design_access = being_built.access_requirement
 			lockbox.req_access = design_access?.Copy()
-			lockbox.w_class = real_item.w_class > lockbox.w_class ? real_item.w_class : lockbox.w_class
+			lockbox.update_weight_class(real_item.w_class > lockbox.w_class ? real_item.w_class : lockbox.w_class)
 			var/list/lockbox_access
 			for(var/access_id in lockbox.req_access)
 				lockbox_access += "[get_access_desc(access_id)] "

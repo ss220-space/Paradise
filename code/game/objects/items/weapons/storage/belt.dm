@@ -1043,20 +1043,23 @@
 
 	if(length(contents))
 		var/obj/item/I = contents[1]
-		H.visible_message(span_notice("[H] takes [I] out of [src]."), span_notice("You take [I] out of [src]."))
+		H.visible_message(span_notice("[H] доста[PLUR_ET_YUT(H)] [I.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."), span_notice("Вы достаёте [I.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
 		H.put_in_hands(I, ignore_anim = FALSE)
 		update_icon()
 	else
-		to_chat(user, span_warning("[src] is empty!"))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] пуст[GEND_A_O_Y(src)]!"))
 
-/obj/item/storage/belt/rapier/handle_item_insertion(obj/item/W, prevent_warning)
-	if(!..())
-		return
+/obj/item/storage/belt/rapier/Initialize(mapload)
+	. = ..()
+	RegisterSignal(src, COMSIG_ATOM_STORED_ITEM, PROC_REF(on_item_stored))
+	RegisterSignal(src, COMSIG_ATOM_REMOVED_ITEM, PROC_REF(on_item_removed))
+
+/obj/item/storage/belt/rapier/proc/on_item_stored(datum/source, obj/item/inserted, mob/user, force)
+	SIGNAL_HANDLER
 	playsound(src, 'sound/weapons/blade_sheath.ogg', 20)
 
-/obj/item/storage/belt/rapier/remove_from_storage(obj/item/W, atom/new_location)
-	if(!..())
-		return
+/obj/item/storage/belt/rapier/proc/on_item_removed(datum/source, obj/item/removed, atom/remove_to_loc, silent)
+	SIGNAL_HANDLER
 	playsound(src, 'sound/weapons/blade_unsheath.ogg', 20)
 
 /obj/item/storage/belt/rapier/update_icon_state()
@@ -1181,8 +1184,8 @@
 		if(ishuman(loc))
 			var/mob/living/carbon/human/H = loc
 			if(H.belt && H.belt == src)
-				if(H.s_active && H.s_active == src)
-					H.s_active.show_to(H)
+				if(H.active_storage == atom_storage)
+					atom_storage.refresh_views()
 
 /obj/item/storage/belt/bluespace/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	return ATTACK_CHAIN_PROCEED
@@ -1435,20 +1438,23 @@
 
 	if(length(contents))
 		var/obj/item/I = contents[1]
-		H.visible_message(span_notice("[H] takes [I] out of [src]."), span_notice("You take [I] out of [src]."))
+		H.visible_message(span_notice("[H] доста[PLUR_ET_YUT(H)] [I.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."), span_notice("Вы достаёте [I.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
 		H.put_in_hands(I, ignore_anim = FALSE)
 		update_icon(UPDATE_ICON_STATE)
 	else
-		to_chat(user, span_warning("[src] is empty!"))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] пуст[GEND_A_O_Y(src)]!"))
 
-/obj/item/storage/belt/claymore/handle_item_insertion(obj/item/W, prevent_warning)
-	if(!..())
-		return
+/obj/item/storage/belt/claymore/Initialize(mapload)
+	. = ..()
+	RegisterSignal(src, COMSIG_ATOM_STORED_ITEM, PROC_REF(on_item_stored))
+	RegisterSignal(src, COMSIG_ATOM_REMOVED_ITEM, PROC_REF(on_item_removed))
+
+/obj/item/storage/belt/claymore/proc/on_item_stored(datum/source, obj/item/inserted, mob/user, force)
+	SIGNAL_HANDLER
 	playsound(src, sheath_sound, 20)
 
-/obj/item/storage/belt/claymore/remove_from_storage(obj/item/W, atom/new_location)
-	if(!..())
-		return
+/obj/item/storage/belt/claymore/proc/on_item_removed(datum/source, obj/item/removed, atom/remove_to_loc, silent)
+	SIGNAL_HANDLER
 	playsound(src, unsheath_sound, 20)
 
 #undef ALLOWED_TOOL_BELT_ITEMS

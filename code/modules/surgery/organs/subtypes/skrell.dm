@@ -59,6 +59,7 @@
 	// Fit only pocket sized items
 	pocket.max_w_class = WEIGHT_CLASS_SMALL
 	pocket.max_combined_w_class = 2
+	pocket.sync_storage_settings()
 
 /obj/item/organ/internal/headpocket/on_life()
 	..()

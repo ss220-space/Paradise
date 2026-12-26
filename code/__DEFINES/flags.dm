@@ -39,6 +39,8 @@
 #define HAS_CONTEXTUAL_SCREENTIPS (1<<13)
 /// Should this object be unpaintable?
 #define UNPAINTABLE (1<<14)
+/// Whether or not this atom is storing contents for a disassociated storage object
+#define HAS_DISASSOCIATED_STORAGE_1 (1<<16)
 
 // Update flags for [/atom/proc/update_appearance]
 /// Update the atom's name

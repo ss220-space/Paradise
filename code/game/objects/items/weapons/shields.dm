@@ -155,7 +155,7 @@
 		throwforce = 8
 		throw_speed = 2
 		update_icon()
-		w_class = WEIGHT_CLASS_BULKY
+		update_weight_class(WEIGHT_CLASS_BULKY)
 		playsound(user, 'sound/weapons/saberon.ogg', 35, TRUE)
 		to_chat(user, span_notice("[src] is now active."))
 	else
@@ -163,7 +163,7 @@
 		throwforce = 3
 		throw_speed = 3
 		update_icon()
-		w_class = WEIGHT_CLASS_TINY
+		update_weight_class(WEIGHT_CLASS_TINY)
 		playsound(user, 'sound/weapons/saberoff.ogg', 35, TRUE)
 		to_chat(user, span_notice("[src] can now be concealed."))
 	if(ishuman(user))
@@ -213,7 +213,7 @@
 		force = 8
 		throwforce = 5
 		throw_speed = 2
-		w_class = WEIGHT_CLASS_BULKY
+		update_weight_class(WEIGHT_CLASS_BULKY)
 		slot_flags = ITEM_SLOT_BACK
 		to_chat(user, span_notice("You extend \the [src]."))
 	else
@@ -221,7 +221,7 @@
 		force = 3
 		throwforce = 3
 		throw_speed = 3
-		w_class = WEIGHT_CLASS_NORMAL
+		update_weight_class(WEIGHT_CLASS_NORMAL)
 		slot_flags = NONE
 		to_chat(user, span_notice("[src] can now be concealed."))
 	update_icon(UPDATE_ICON_STATE)
