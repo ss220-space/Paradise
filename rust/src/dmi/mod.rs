@@ -216,7 +216,7 @@ fn read_states(path: &str) -> ByondResult<ByondValue> {
         .read_info()
         .map_err(|_| ByondError::Boxed(Box::<dyn Error + Send + Sync>::from("Invalid PNG data")))?;
     let info = reader.info();
-    let mut list = ByondValue::new_list()?;
+    let list = ByondValue::new_list()?;
 
     for ztxt in &info.compressed_latin1_text {
         let text = ztxt.get_text().map_err(ByondError::boxed)?;

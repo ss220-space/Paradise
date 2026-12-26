@@ -13,7 +13,7 @@ disallowed_methods = "deny"
 crate-type = ["cdylib"]
 
 [dependencies]
-meowtonin = {git = "https://github.com/Absolucy/meowtonin", features = ["fast-typechecking"] }
+meowtonin = { git = "https://github.com/Absolucy/meowtonin", rev = "fbee9052878d503c49ff2b8600012987061d870d" }
 slotmap = "1.0.7"
 base64 = "0.22.1"
 chrono = "0.4.41"
