@@ -189,6 +189,7 @@
 
 // Also run with the map tests, which load every z-level of the station maps.
 #if defined(UNIT_TESTS) || defined(MAP_TESTS)
+#include "test_air_station_roof.dm"
 #include "test_atmos_plant_supply.dm"
 #include "test_atmos_setup_gate.dm"
 #endif
