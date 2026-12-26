@@ -982,9 +982,12 @@ so that different stomachs can handle things in different ways VB*/
 	set_sight(initial(sight))
 	lighting_alpha = initial(lighting_alpha)
 	nightvision = initial(nightvision)
+	var/thermal_vision = FALSE
 
 	for(var/obj/item/organ/internal/cyberimp/eyes/cyber_eyes in internal_organs)
 		add_sight(cyber_eyes.vision_flags)
+		if(cyber_eyes.vision_flags & SEE_MOBS)
+			thermal_vision = TRUE
 
 		if(cyber_eyes.see_in_dark)
 			nightvision = max(nightvision, cyber_eyes.see_in_dark)
@@ -1007,6 +1010,7 @@ so that different stomachs can handle things in different ways VB*/
 
 	if(HAS_TRAIT(src, TRAIT_THERMAL_VISION))
 		add_sight(SEE_MOBS)
+		thermal_vision = TRUE
 		lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE)
 
 	if(HAS_TRAIT(src, TRAIT_MESON_VISION))
@@ -1020,6 +1024,9 @@ so that different stomachs can handle things in different ways VB*/
 	if(HAS_TRAIT(src, TRAIT_ECHOLOCATOR))
 		add_sight(SEE_MOBS|SEE_TURFS)
 		lighting_alpha = max(lighting_alpha, LIGHTING_PLANE_ALPHA_INVISIBLE)
+
+	if(thermal_vision)
+		apply_thermal_sight_limits()
 
 	return ..()
 

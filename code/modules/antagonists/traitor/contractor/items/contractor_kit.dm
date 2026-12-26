@@ -57,6 +57,8 @@
 /obj/item/storage/box/syndie_kit/contractor_loadout
 	name = "contractor standard loadout box"
 	desc = "Стандартная коробка, входящая в комплект поставки для Контрактника."
+	storage_slots = 15
+	max_combined_w_class = 30
 /obj/item/storage/box/syndie_kit/contractor_loadout/get_ru_names()
 	return alist(
 		NOMINATIVE = "стандартный набор контрактника",
@@ -78,6 +80,8 @@
 	new /obj/item/card/id/syndicate(src)
 	new /obj/item/storage/fancy/cigarettes/cigpack_syndicate(src)
 	new /obj/item/lighter/zippo(src)
+	new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/mule(src)
+	new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos(src)
 
 /obj/item/paper/contractor_guide
 	name = "Руководство для Контрактника"

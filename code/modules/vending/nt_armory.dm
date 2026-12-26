@@ -362,6 +362,9 @@
 		/obj/item/roller/holo = 2,
 		/obj/item/clothing/gloves/color/latex/modified = 2,
 		/obj/item/clothing/gloves/color/latex/inugami = 2,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/p22 = 3,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/xtg_12 = 3,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj1 = 5,
 	)
 	contraband = list()
 
