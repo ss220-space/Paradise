@@ -130,15 +130,13 @@
 			discount_skill_category = creator.mind.discount_skill_category.Copy()
 
 /obj/effect/mob_spawn/human/golem/gender_prompt()
-	var/new_gender = tgui_alert(usr, "Выберите пол голема.", "Выбор пола", list("Мужской", "Женский", "Средний"))
-	switch(new_gender)
-		if("Мужской")
-			return MALE
-		if("Женский")
-			return FEMALE
-		if("Средний")
-			return NEUTER
-	return pick(MALE, FEMALE)
+	var/static/list/genders = list(
+		"Мужской" = MALE,
+		"Женский" = FEMALE,
+		"Средний" = NEUTER,
+	)
+	var/new_gender = tgui_input_list(usr, "Выберите пол голема.", "Выбор пола", genders)
+	return new_gender ? genders[new_gender] : pick(MALE, FEMALE, NEUTER)
 
 /obj/effect/mob_spawn/human/golem/name_prompt(_mob_gender, _mob_species)
 	var/datum/species/golem/species_path = _mob_species || mob_species

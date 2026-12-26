@@ -1,5 +1,13 @@
+/// Standard Russian adjective ending for golem prefixes (-ый/-ая/-ое/-ые), e.g. "Железный"
 #define GOLEM_END_PR_1(gender) UNLINT(genderize_ru(gender, "ый", "ая", "ое", "ые"))
+/// Stressed Russian adjective ending for golem prefixes (-ой/-ая/-ое/-ые), e.g. "Золотой"
 #define GOLEM_END_PR_2(gender) UNLINT(genderize_ru(gender, "ой", "ая", "ое", "ые"))
+/// Space-separated prefix using GOLEM_END_PR_1 (-ый/-ая/-ое/-ые)
+#define GOLEM_PREFIX_TYPE_STANDARD 1
+/// Space-separated prefix using GOLEM_END_PR_2 (-ой/-ая/-ое/-ые)
+#define GOLEM_PREFIX_TYPE_STRESSED 2
+/// Uninflected hyphen-separated prefix, e.g. "Блюспейс-..."
+#define GOLEM_PREFIX_TYPE_HYPHEN 3
 
 GLOBAL_LIST_EMPTY(cached_heal_materials)
 
@@ -93,7 +101,7 @@ GLOBAL_LIST_EMPTY(cached_heal_materials)
 	/// Name prefix without gender ending (completed by genderization function)
 	var/prefix = "Железн"
 	/// Type of prefix genderization for smoother translations (check get_random_name proc)
-	var/prefix_type = 1
+	var/prefix_type = GOLEM_PREFIX_TYPE_STANDARD
 	/// Default gender for golem names (MALE)
 	var/gender_name = MALE
 	/// Chance for male name generation (80%)
@@ -131,18 +139,14 @@ GLOBAL_LIST_EMPTY(cached_heal_materials)
  * Formats a golem name from its genderized material prefix and surname.
  */
 /datum/species/golem/proc/format_golem_name(surname, target_gender = gender_name)
-	var/end_pr = ""
 	switch(prefix_type)
-		if(1)
-			end_pr = GOLEM_END_PR_1(target_gender)
-		if(2)
-			end_pr = GOLEM_END_PR_2(target_gender)
-		if(3)
-			end_pr = ""
-
-	if(prefix_type == 3) // bluespace golems
-		return "[prefix][end_pr]-[surname]"
-	return "[prefix][end_pr] [surname]"
+		if(GOLEM_PREFIX_TYPE_STANDARD)
+			return "[prefix][GOLEM_END_PR_1(target_gender)] [surname]"
+		if(GOLEM_PREFIX_TYPE_STRESSED)
+			return "[prefix][GOLEM_END_PR_2(target_gender)] [surname]"
+		if(GOLEM_PREFIX_TYPE_HYPHEN)
+			return "[prefix]-[surname]"
+	return "[prefix] [surname]"
 
 /**
  * Generates a random name for a golem
@@ -449,7 +453,7 @@ GLOBAL_LIST_EMPTY(cached_heal_materials)
 	stamina_mod = 0.75
 	skinned_type = /obj/item/stack/ore/gold
 	prefix = "Золот"
-	prefix_type = 2
+	prefix_type = GOLEM_PREFIX_TYPE_STRESSED
 	special_names = list(
 		MALE = list("Мальчик", "Мужик", "Человек", "Ручник", "Молодежник", "Понтовщик", "Мост", "Яблочник", "Ювелир", "Дорогуша", "Дурак", "Брусок", "Закат", "Дым", "Шелк", "Сплав", "Ремесленник", "Мёд", "Сплав", "Брусок", "Мужик", "Кусок", "Минерал", "Кирпич", "Тяжеступ", "Работяга", "Тяжеловес", "Увалень", "Бугай", "Пупс"),
 		FEMALE = list("Дева", "Рука", "Ювелирка", "Драгоценность", "Серёжка"),
@@ -972,7 +976,7 @@ GLOBAL_LIST_EMPTY(cached_heal_materials)
 	golem_colour = rgb(51, 51, 255)
 	skinned_type = /obj/item/stack/ore/bluespace_crystal
 	prefix = "Блюспейс"
-	prefix_type = 3
+	prefix_type = GOLEM_PREFIX_TYPE_HYPHEN
 	special_names = list(
 		MALE = list("Кристалл", "Поликристалл", "Прыгун", "Скакун", "Транзит", "Прыжок", "Скачок", "Разрыв", "Мужик", "Попрыгун", "Пупс"),
 		FEMALE = null,
@@ -1312,3 +1316,6 @@ GLOBAL_LIST_EMPTY(cached_heal_materials)
 
 #undef GOLEM_END_PR_1
 #undef GOLEM_END_PR_2
+#undef GOLEM_PREFIX_TYPE_STANDARD
+#undef GOLEM_PREFIX_TYPE_STRESSED
+#undef GOLEM_PREFIX_TYPE_HYPHEN
