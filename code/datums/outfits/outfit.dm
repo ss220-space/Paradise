@@ -59,6 +59,16 @@
 
 	pre_equip(H, visualsOnly)
 
+	var/filter_type
+	var/list/existing_gas_masks
+	if(!visualsOnly)
+		if(isplasmaman(H))
+			filter_type = /obj/item/gas_filter/plasmaman
+		else if(isvox(H))
+			filter_type = /obj/item/gas_filter/vox
+		if(filter_type)
+			existing_gas_masks = H.get_all_contents_type(/obj/item/clothing/mask/gas)
+
 	//Start with backpack,suit,uniform for additional slots
 	if(back)
 		equip_item(H, back, ITEM_SLOT_BACK)
@@ -121,6 +131,9 @@
 	post_equip(H, visualsOnly)
 
 	if(!visualsOnly)
+		if(filter_type)
+			for(var/obj/item/clothing/mask/gas/gas_mask as anything in (H.get_all_contents_type(/obj/item/clothing/mask/gas) - existing_gas_masks))
+				gas_mask.replace_default_filters(filter_type)
 		apply_fingerprints(H)
 		if(internals_slot)
 			if(internals_slot & ITEM_SLOT_HANDS)
