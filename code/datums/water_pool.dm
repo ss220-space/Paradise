@@ -9,6 +9,10 @@
 /// Swimmers are told that the water is warm above this and chilly below that, in kelvin
 #define POOL_WARM_TEMPERATURE (T0C + 35)
 #define POOL_CHILLY_TEMPERATURE (T0C + 18)
+/// Water burns swimmers above this, in kelvin
+#define POOL_SCALD_TEMPERATURE (T0C + 45)
+/// Burn damage per second and kelvin above POOL_SCALD_TEMPERATURE
+#define POOL_SCALD_RATE 0.05
 
 /**
  * The water of all the pool turfs that touch one another.
@@ -30,12 +34,30 @@
 	/// Litres and kelvins that are too small for `litres` and `temperature` to show, carried into the next change
 	var/litres_rest = 0
 	var/temperature_rest = 0
+	/// Heat the water took beyond the boiling temperature and that has not turned water into vapor yet, in joules
+	var/boiling_heat = 0
 	/// One of the POOL_DEPTH_ steps
 	var/depth = POOL_DEPTH_DRY
 	/// world.time up to which the exchange with the air is done, null until the first pass after the pool got water
 	var/last_exchange
 	/// world.time before which a pool at rest doesn't look at its air
 	var/rest_until = 0
+	/// world.time of the last pass over the swimmers, null until the first pass after the pool got water
+	var/last_process
+	/// Swimmers the water burns, by UID, each with the burn damage that was too small to deal so far
+	var/list/scalded = list()
+
+/// The pool with the tile nearest to `center`, no farther than `distance` tiles away, or null
+/proc/nearest_water_pool(atom/center, distance)
+	RETURN_TYPE(/datum/water_pool)
+	var/datum/water_pool/found
+	var/nearest = INFINITY
+	for(var/turf/simulated/floor/pool/tile in range(distance, center))
+		var/tile_distance = get_dist(center, tile)
+		if(tile.pool && tile_distance < nearest)
+			nearest = tile_distance
+			found = tile.pool
+	return found
 
 /datum/water_pool/Destroy()
 	STOP_PROCESSING(SSobj, src)
@@ -95,7 +117,7 @@
 	other.swimmers.Cut()
 	other.panels.Cut()
 	if(other.litres)
-		change_water(other.litres, POOL_SPECIFIC_HEAT * other.litres * other.temperature)
+		change_water(other.litres, POOL_SPECIFIC_HEAT * other.litres * other.temperature + other.boiling_heat)
 		litres_rest += other.litres_rest
 	qdel(other)
 	depth = null
@@ -154,6 +176,7 @@
  * Changes the amount of water and the heat it holds, counted from 0 K, together.
  *
  * What rounding cuts off is kept for the next change: a full pool is so large a number that the vapor of one pass would vanish in it.
+ * The temperature stops at boiling, and the heat beyond it waits in `boiling_heat` for boil().
  * Leaves the depth alone, so that it is safe to call while the air is being changed: update_depth() does what mobs notice.
  */
 /datum/water_pool/proc/change_water(litres_change, heat_change)
@@ -162,14 +185,20 @@
 	litres_rest = new_litres ? wanted - (new_litres - litres) : 0
 	litres = new_litres
 	if(litres)
-		wanted = (heat_change - POOL_SPECIFIC_HEAT * litres_change * temperature) / (POOL_SPECIFIC_HEAT * litres) + temperature_rest
-		var/new_temperature = max(temperature + wanted, TCMB)
+		wanted = (heat_change + boiling_heat - POOL_SPECIFIC_HEAT * litres_change * temperature) / (POOL_SPECIFIC_HEAT * litres) + temperature_rest
+		var/new_temperature = clamp(temperature + wanted, TCMB, POOL_BOILING_TEMPERATURE)
 		temperature_rest = wanted - (new_temperature - temperature)
 		temperature = new_temperature
+		boiling_heat = 0
+		if(temperature == POOL_BOILING_TEMPERATURE && temperature_rest > 0)
+			boiling_heat = POOL_SPECIFIC_HEAT * litres * temperature_rest
+			temperature_rest = 0
 	else
 		temperature_rest = 0
+		boiling_heat = 0
 	if(litres > POOL_FILM_LITRES && !(datum_flags & DF_ISPROCESSING))
 		last_exchange = null
+		last_process = null
 		START_PROCESSING(SSobj, src)
 
 /// Pours in water of a given temperature, as much as fits. Returns the litres that went in.
@@ -191,17 +220,36 @@
 	update_depth()
 	return amount
 
-/// Warms the water by `joules`, or cools it if they are negative. Everything that heats a pool other than its air goes through here.
+/**
+ * Warms the water by `joules`, or cools it if they are negative. Everything that heats a pool other than its air goes through here.
+ *
+ * Returns the joules the water took: no more than most_heat(), and none at all if there is only the film.
+ */
 /datum/water_pool/proc/add_heat(joules)
-	if(litres <= 0)
-		return
+	if(litres <= POOL_FILM_LITRES)
+		return 0
+	joules = min(joules, most_heat())
+	if(!joules)
+		return 0
 	change_water(0, joules)
 	rest_until = 0
+	return joules
+
+/// Heat that warms the water to boiling and boils it down to the film, in joules. Without air above it the water only warms, as there is nowhere for the vapor to go.
+/datum/water_pool/proc/most_heat()
+	if(litres <= POOL_FILM_LITRES)
+		return 0
+	var/heat = POOL_SPECIFIC_HEAT * litres * (POOL_BOILING_TEMPERATURE - temperature) - boiling_heat
+	for(var/turf/simulated/floor/pool/tile as anything in tiles)
+		if(!tile.blocks_air)
+			heat += (litres - POOL_FILM_LITRES) * POOL_MOLES_PER_LITRE * POOL_BOILING_HEAT
+			break
+	return max(heat, 0)
 
 /// Moles of water vapor the pool aims at in a tile of air above water of `water_temperature` kelvin
 /datum/water_pool/proc/vapor_aim(water_temperature)
 	// Past the boiling point the saturation pressure says nothing about air at normal pressure.
-	water_temperature = min(water_temperature, T100C)
+	water_temperature = min(water_temperature, POOL_BOILING_TEMPERATURE)
 	var/celsius = water_temperature - T0C
 	// The Arden Buck equation, over water and over ice, as MILLA condenses by.
 	var/exponent = celsius > 0 ? (18.678 - celsius / 234.5) * (celsius / (257.14 + celsius)) : (23.036 - celsius / 333.7) * (celsius / (279.82 + celsius))
@@ -211,8 +259,12 @@
 	update_depth()
 	if(litres <= POOL_FILM_LITRES)
 		return PROCESS_KILL
+	var/elapsed = isnull(last_process) ? 0 : (world.time - last_process) / (1 SECONDS)
+	last_process = world.time
 	if(depth != POOL_DEPTH_DRY && length(swimmers))
-		affect_swimmers()
+		affect_swimmers(elapsed)
+	else
+		scalded.Cut()
 	if(world.time < rest_until)
 		return
 	var/datum/milla_safe/water_pool_pass/milla = new()
@@ -243,7 +295,8 @@
 	if(elapsed <= 0)
 		return
 	last_exchange = world.time
-	if(!exchange(airs, elapsed))
+	var/traded = exchange(airs, elapsed)
+	if(!boil(airs) && !traded)
 		rest_until = world.time + POOL_REST_TIME
 		return
 	if(rest_until)
@@ -368,10 +421,45 @@
 	change_water(-moles_lost / POOL_MOLES_PER_LITRE, heat_gained)
 	return TRUE
 
+/**
+ * Turns water into vapor with the heat that is waiting, spread evenly over the air of the tiles, `airs`. Returns FALSE, with no air changed, if there is too little of it.
+ *
+ * Heat for which there is no water left warms the air instead.
+ */
+/datum/water_pool/proc/boil(list/datum/gas_mixture/airs)
+	var/tiles_boiling = length(airs)
+	if(!tiles_boiling || boiling_heat < POOL_BOILING_HEAT * MOLAR_ACCURACY * 10 * tiles_boiling)
+		return FALSE
+	var/moles = boiling_heat / POOL_BOILING_HEAT
+	var/most_moles = max(litres - POOL_FILM_LITRES, 0) * POOL_MOLES_PER_LITRE
+	/// Heat for each tile's air that finds no water to boil
+	var/spare_heat = 0
+	if(moles > most_moles)
+		moles = most_moles
+		spare_heat = (boiling_heat - moles * POOL_BOILING_HEAT) / tiles_boiling
+	var/moles_boiled = 0
+	var/spare_heat_given = 0
+	for(var/datum/gas_mixture/air as anything in airs)
+		var/vapor = air.get_gas(/datum/gas/water_vapor)
+		air.set_gas(/datum/gas/water_vapor, vapor + moles / tiles_boiling)
+		// What the mixture really took: it rounds.
+		var/gained = air.get_gas(/datum/gas/water_vapor) - vapor
+		moles_boiled += gained
+		var/capacity = air.heat_capacity()
+		if(capacity <= 0)
+			continue
+		var/air_temperature = air.temperature()
+		air.set_temperature(air_temperature + (SPECIFIC_HEAT_WATER_VAPOR * gained * (POOL_BOILING_TEMPERATURE - air_temperature) + spare_heat) / capacity)
+		spare_heat_given += spare_heat
+	change_water(-moles_boiled / POOL_MOLES_PER_LITRE, -moles_boiled * (POOL_EVAPORATION_HEAT + SPECIFIC_HEAT_WATER_VAPOR * POOL_BOILING_TEMPERATURE) - spare_heat_given)
+	return TRUE
+
 // MARK: Swimmers
 
-/// What the water does to everyone in it, once per pass
-/datum/water_pool/proc/affect_swimmers()
+/// What `seconds` in the water do to everyone in it, once per pass
+/datum/water_pool/proc/affect_swimmers(seconds = 0)
+	var/list/scalded_before = scalded
+	scalded = list()
 	for(var/mob/living/swimmer as anything in swimmers)
 		var/turf/simulated/floor/pool/tile = swimmer.loc
 		if(QDELETED(swimmer) || !istype(tile) || tile.pool != src)
@@ -381,13 +469,43 @@
 		if(issilicon(swimmer) || swimmer.stat == DEAD)
 			continue
 		swimmer.water_act(POOL_SWIMMER_VOLUME, temperature, tile)
-		if(prob(5))
+		var/burn = scald_damage(swimmer, seconds)
+		if(burn > 0)
+			scald(swimmer, burn, scalded_before)
+		else if(prob(5))
 			if(temperature > POOL_WARM_TEMPERATURE)
 				to_chat(swimmer, span_notice("Вода приятно тёплая."))
 			else if(temperature < POOL_CHILLY_TEMPERATURE)
 				to_chat(swimmer, span_warning("Вода прохладная."))
 		if(ishuman(swimmer))
 			drown(swimmer, tile)
+
+/// Burn damage `seconds` in the water do to a swimmer. None if they are above the water or stand the heat, less in clothes that keep it out.
+/datum/water_pool/proc/scald_damage(mob/living/swimmer, seconds)
+	if(temperature <= POOL_SCALD_TEMPERATURE || HAS_TRAIT(swimmer, TRAIT_RESIST_HEAT))
+		return 0
+	var/atom/movable/carrier = swimmer.buckled || swimmer
+	if(carrier.movement_type & MOVETYPES_NOT_TOUCHING_GROUND)
+		return 0
+	. = (temperature - POOL_SCALD_TEMPERATURE) * POOL_SCALD_RATE * seconds
+	if(iscarbon(swimmer))
+		var/mob/living/carbon/clothed = swimmer
+		. *= 1 - clothed.get_heat_protection(temperature)
+
+/// Burns a swimmer and tells them once that the water hurts. Health changes in steps of DAMAGE_PRECISION, so the rest waits for the next pass.
+/datum/water_pool/proc/scald(mob/living/swimmer, burn, list/scalded_before)
+	var/id = swimmer.UID()
+	if(isnull(scalded_before[id]))
+		warn_scalded(swimmer)
+	else
+		burn += scalded_before[id]
+	var/dealt = round(burn, DAMAGE_PRECISION)
+	scalded[id] = burn - dealt
+	swimmer.apply_damage(dealt, BURN, spread_damage = TRUE)
+
+/// Tells a swimmer that the water hurts
+/datum/water_pool/proc/warn_scalded(mob/living/swimmer)
+	to_chat(swimmer, span_userdanger("Горячая вода обжигает вас!"))
 
 /// Takes the breath of a human who lies in the water and can't breathe there
 /datum/water_pool/proc/drown(mob/living/carbon/human/drownee, turf/tile)
@@ -418,3 +536,5 @@
 #undef POOL_SWIMMER_VOLUME
 #undef POOL_WARM_TEMPERATURE
 #undef POOL_CHILLY_TEMPERATURE
+#undef POOL_SCALD_TEMPERATURE
+#undef POOL_SCALD_RATE

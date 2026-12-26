@@ -18,6 +18,10 @@
 #define POOL_MOLES_PER_LITRE 55.5
 /// Heat a mole of water takes to evaporate and gives back when it condenses, in joules. Equal to WATER_CONDENSATION_HEAT times CONDENSATION_HEAT_SHARE of MILLA, so a cycle through the air makes no heat.
 #define POOL_EVAPORATION_HEAT 11000
+/// The water gets no hotter than this: heat beyond it turns water into vapor, in kelvin
+#define POOL_BOILING_TEMPERATURE T100C
+/// Heat that turns a mole of water at the boiling temperature into vapor as warm, in joules. Counted from 0 K, vapor holds more heat than water does.
+#define POOL_BOILING_HEAT (POOL_EVAPORATION_HEAT + (SPECIFIC_HEAT_WATER_VAPOR - POOL_SPECIFIC_HEAT / POOL_MOLES_PER_LITRE) * POOL_BOILING_TEMPERATURE)
 /// Heat a tile of water and the air above it trade per second and kelvin of difference, in watts per kelvin
 #define POOL_HEAT_TRANSFER 100
 /// Seconds in which the vapor above a pool covers all but 1/e of the way to its aim

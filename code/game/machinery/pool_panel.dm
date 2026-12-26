@@ -38,12 +38,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/pool_panel, 25, 25)
 	RETURN_TYPE(/datum/water_pool)
 	if(pool)
 		return pool
-	var/nearest = INFINITY
-	for(var/turf/simulated/floor/pool/tile in range(search_range, src))
-		var/distance = get_dist(src, tile)
-		if(tile.pool && distance < nearest)
-			nearest = distance
-			pool = tile.pool
+	pool = nearest_water_pool(src, search_range)
 	pool?.panels += src
 	return pool
 

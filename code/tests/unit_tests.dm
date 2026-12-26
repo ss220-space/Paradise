@@ -122,6 +122,7 @@
 #include "test_paintings.dm"
 #include "test_pipenet_build.dm"
 #include "test_pipenet_split.dm"
+#include "test_pool_heat.dm"
 #include "test_portagrav.dm"
 #include "test_post_round_pacifism.dm"
 #include "test_push_deleted_movable.dm"
