@@ -42,14 +42,13 @@
 	on_deactivation(on_who, refund_cooldown = refund_cooldown)
 
 /datum/action/cooldown/spell/pointed/before_cast(atom/cast_on)
+	if(owner && get_dist(get_turf(owner), get_turf(cast_on)) > cast_range)
+		cast_on.balloon_alert(owner, "too far away!")
+		return . | SPELL_CANCEL_CAST
 	. = ..()
 	if(. & SPELL_CANCEL_CAST)
 		on_deactivation(owner, refund_cooldown = FALSE)
 		return
-
-	if(owner && get_dist(get_turf(owner), get_turf(cast_on)) > cast_range)
-		cast_on.balloon_alert(owner, "too far away!")
-		return . | SPELL_CANCEL_CAST
 
 
 /// Called when the spell is activated / the click ability is set to our spell

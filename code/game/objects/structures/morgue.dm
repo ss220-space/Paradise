@@ -233,6 +233,9 @@
 		check.ex_act(severity)
 	qdel(src)
 
+/obj/structure/morgue/defile()
+	connect()
+
 #undef EXTENDED_TRAY
 #undef EMPTY_MORGUE
 #undef UNREVIVABLE

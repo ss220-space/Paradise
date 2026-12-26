@@ -709,6 +709,9 @@
 /// Trait that allows an item to perform holy rites akin to a nullrod
 #define TRAIT_NULLROD_ITEM "nullrod_item"
 
+/// Trait that allows mob use lootpanel without checks
+#define TRAIT_LOOTPANEL_ACTIVE "lootpanel_active"
+
 #define TRAIT_ANOSMIA "anosmia"
 
 #define TRAIT_NO_BREATHLESS_DAMAGE "spacebreathing"
