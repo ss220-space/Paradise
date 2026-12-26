@@ -16,6 +16,10 @@
 	var/datum/water_pool/pool
 	/// The depth step this turf shows, one of the POOL_DEPTH_ steps
 	var/depth = POOL_DEPTH_DRY
+	/// Whether a sheet of ice closes the water of this turf
+	var/iced = FALSE
+	/// world.time up to which this turf stays open under a sheet of ice, after someone broke it
+	var/open_until = 0
 	/// Water a mapped turf starts with, in litres
 	var/starting_litres = 0
 	/// Temperature of that water, in kelvin
@@ -46,6 +50,8 @@
 
 /turf/simulated/floor/pool/Destroy()
 	UnregisterSignal(src, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON)
+	if(iced)
+		set_depth(POOL_DEPTH_DRY)
 	pool?.remove_tile(src)
 	pool = null
 	return ..()
@@ -69,7 +75,7 @@
 	. = ..()
 	if(isliving(movable))
 		pool?.swimmers |= movable
-	else if(depth)
+	else if(depth && !iced)
 		wash_away(movable)
 
 /turf/simulated/floor/pool/Entered(atom/movable/arrived, atom/old_loc, list/atom/old_locs)
@@ -89,13 +95,51 @@
 	animate(stain, alpha = 10, time = 2 SECONDS)
 	QDEL_IN(stain, 2.5 SECONDS)
 
-/// Changes the look, the steps and what the water does to things on the turf to those of a depth step
-/turf/simulated/floor/pool/proc/set_depth(new_depth)
-	if(depth == new_depth)
-		return
-	var/old_depth = depth
-	depth = new_depth
+/// Whether someone broke the ice here and it hasn't closed yet
+/turf/simulated/floor/pool/proc/has_hole()
+	return world.time < open_until
 
+/// Breaks the sheet of ice on this turf for POOL_HOLE_TIME
+/turf/simulated/floor/pool/proc/break_ice()
+	if(!iced)
+		return
+	open_until = world.time + POOL_HOLE_TIME
+	pool?.rest_until = 0
+	playsound(src, 'sound/effects/glassbr1.ogg', 50, TRUE)
+	set_depth(depth)
+
+/// Changes the look, the steps and what the water does to things on the turf to those of a depth step, or to those of the ice over it
+/turf/simulated/floor/pool/proc/set_depth(new_depth, new_iced = FALSE)
+	if(depth == new_depth && iced == new_iced)
+		return
+	var/old_water = iced ? POOL_DEPTH_DRY : depth
+	if(new_iced && old_water == POOL_DEPTH_DEEP && new_depth == POOL_DEPTH_DEEP)
+		trap_swimmers()
+	if(iced != new_iced)
+		iced = FALSE
+		MakeDry(TURF_WET_ALL, TRUE)
+	if(new_iced && !iced)
+		// The ice of the pool melts by the pool's own heat, so this floor never dries by itself.
+		AddComponent(/datum/component/wet_floor, TURF_WET_PERMAFROST, INFINITY, 0, INFINITY, TRUE, FALSE)
+	depth = new_depth
+	iced = new_iced
+	set_water(old_water, iced ? POOL_DEPTH_DRY : depth)
+	update_look()
+	if(!iced || depth != POOL_DEPTH_DEEP)
+		for(var/mob/living/trapped in src)
+			trapped.remove_status_effect(/datum/status_effect/under_ice)
+
+/// Leaves everyone who lies in the water under the ice that closes over it
+/turf/simulated/floor/pool/proc/trap_swimmers()
+	for(var/mob/living/swimmer in src)
+		if(swimmer.stat == DEAD || swimmer.body_position != LYING_DOWN || swimmer.buckled || (swimmer.movement_type & MOVETYPES_NOT_TOUCHING_GROUND))
+			continue
+		swimmer.apply_status_effect(/datum/status_effect/under_ice)
+
+/// Changes what the water does to things on the turf from one depth step to another
+/turf/simulated/floor/pool/proc/set_water(old_depth, new_depth)
+	if(old_depth == new_depth)
+		return
 	if(old_depth)
 		RemoveElement(/datum/element/immerse, old_depth == POOL_DEPTH_DEEP ? "immerse_deep" : "immerse", POOL_WATER_ALPHA)
 	// Drowning is up to the pool, as in shallow water, so the element takes no breath.
@@ -113,7 +157,10 @@
 	if(new_depth)
 		AddElement(/datum/element/immerse, new_depth == POOL_DEPTH_DEEP ? "immerse_deep" : "immerse", POOL_WATER_ALPHA)
 
-	switch(new_depth)
+/// Shows the water, the ice or the bottom, and sets the sound of steps to it
+/turf/simulated/floor/pool/proc/update_look()
+	var/water = iced ? POOL_DEPTH_DRY : depth
+	switch(water)
 		if(POOL_DEPTH_DRY)
 			icon = 'icons/turf/floors.dmi'
 			icon_state = /turf/simulated/floor/pool::icon_state
@@ -123,13 +170,22 @@
 		if(POOL_DEPTH_DEEP)
 			icon = 'icons/misc/beach.dmi'
 			icon_state = "seadeep"
-	footstep = new_depth ? FOOTSTEP_WATER : initial(footstep)
-	barefootstep = new_depth ? FOOTSTEP_WATER : initial(barefootstep)
-	clawfootstep = new_depth ? FOOTSTEP_WATER : initial(clawfootstep)
-	heavyfootstep = new_depth ? FOOTSTEP_WATER : initial(heavyfootstep)
+	if(iced)
+		icon = 'icons/turf/floors/ice_turfs.dmi'
+		icon_state = "smooth"
+	footstep = water ? FOOTSTEP_WATER : initial(footstep)
+	barefootstep = water ? FOOTSTEP_WATER : initial(barefootstep)
+	clawfootstep = water ? FOOTSTEP_WATER : initial(clawfootstep)
+	heavyfootstep = water ? FOOTSTEP_WATER : initial(heavyfootstep)
 
 /turf/simulated/floor/pool/examine(mob/user)
 	. = ..()
+	var/ice_text = pool?.ice_text()
+	if(ice_text)
+		. += ice_text
+	if(iced)
+		. += span_notice("Лёд держит людей. Его можно разбить <b>тяжёлым или острым предметом</b>.")
+		return
 	switch(depth)
 		if(POOL_DEPTH_DRY)
 			. += span_notice(pool?.litres > POOL_FILM_LITRES ? "На дне осталось немного воды." : "Воды в нём нет.")
@@ -142,8 +198,13 @@
 // MARK: Containers
 
 /turf/simulated/floor/pool/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(iced && tool.force >= POOL_ICE_BREAKING_FORCE)
+		return try_break_ice(user, tool)
 	if(!tool.reagents || !tool.is_open_container())
 		return ..()
+	if(iced)
+		balloon_alert(user, "мешает лёд!")
+		return ITEM_INTERACT_BLOCKING
 	var/moved = scoop(tool)
 	if(!moved)
 		balloon_alert(user, tool.reagents.total_volume >= tool.reagents.maximum_volume ? "нет места!" : "нет воды!")
@@ -155,6 +216,9 @@
 /turf/simulated/floor/pool/item_interaction_secondary(mob/living/user, obj/item/tool, list/modifiers)
 	if(!tool.reagents || !tool.is_open_container())
 		return ..()
+	if(iced)
+		balloon_alert(user, "мешает лёд!")
+		return ITEM_INTERACT_BLOCKING
 	if(!tool.reagents.total_volume)
 		balloon_alert(user, "пусто!")
 		return ITEM_INTERACT_BLOCKING
@@ -169,13 +233,35 @@
 	balloon_alert(user, "вылито [round(moved, 0.1)] л")
 	return ITEM_INTERACT_SUCCESS
 
-/// Fills the container from the pool, as far as there is room and water. Returns the litres moved.
+/// Lets a player break the sheet of ice with an object. Whether it still can is checked again after the delay.
+/turf/simulated/floor/pool/proc/try_break_ice(mob/living/user, obj/item/tool)
+	if(user.has_status_effect(/datum/status_effect/under_ice))
+		balloon_alert(user, "под водой не размахнуться!")
+		return ITEM_INTERACT_BLOCKING
+	user.visible_message(
+		span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] разбивать лёд [tool.declent_ru(INSTRUMENTAL)]."),
+		span_notice("Вы начинаете разбивать лёд [tool.declent_ru(INSTRUMENTAL)]."),
+	)
+	playsound(src, 'sound/effects/glasshit.ogg', 50, TRUE)
+	if(!do_after(user, POOL_ICE_BREAKING_TIME, src, max_interact_count = 1))
+		return ITEM_INTERACT_BLOCKING
+	if(!iced || QDELETED(tool) || tool.force < POOL_ICE_BREAKING_FORCE)
+		return ITEM_INTERACT_BLOCKING
+	user.visible_message(
+		span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] разбива[PLUR_ET_YUT(user)] лёд!"),
+		span_notice("Вы разбиваете лёд."),
+	)
+	add_attack_logs(user, src, "broke the ice of a pool")
+	break_ice()
+	return ITEM_INTERACT_SUCCESS
+
+/// Fills the container from the pool, as far as there is room and water that isn't frozen. Returns the litres moved.
 /turf/simulated/floor/pool/proc/scoop(obj/item/container)
 	var/datum/reagents/holder = container.reagents
-	if(!pool)
+	if(!pool || iced)
 		return 0
 	var/water_temperature = pool.temperature
-	var/units = min(holder.maximum_volume - holder.total_volume, pool.litres / POOL_LITRES_PER_UNIT)
+	var/units = min(holder.maximum_volume - holder.total_volume, (pool.litres - pool.ice()) / POOL_LITRES_PER_UNIT)
 	if(units <= 0)
 		return 0
 	var/before = holder.total_volume
@@ -187,16 +273,26 @@
 /// Empties the container's water into the pool, as far as it fits. Returns the litres moved.
 /turf/simulated/floor/pool/proc/pour(obj/item/container)
 	var/datum/reagents/holder = container.reagents
-	if(!pool)
+	if(!pool || iced)
 		return 0
 	. = pool.add_water(holder.get_reagent_amount(/datum/reagent/water) * POOL_LITRES_PER_UNIT, holder.chem_temp)
 	holder.remove_reagent(/datum/reagent/water, . / POOL_LITRES_PER_UNIT)
 
 // MARK: Under water
 
+/turf/simulated/floor/pool/MakeDry(wet_setting = TURF_WET_WATER, immediate = FALSE, amount = INFINITY)
+	if(iced)
+		return
+	return ..()
+
 /turf/simulated/floor/pool/MakeSlippery(wet_setting = TURF_WET_WATER, min_wet_time = 0, wet_time_to_add = 0, max_wet_time = MAXIMUM_WET_TIME, permanent = FALSE, should_display_overlay = TRUE)
 	if(depth)
 		return
+	return ..()
+
+/turf/simulated/floor/pool/crowbar_act(mob/user, obj/item/tool)
+	if(iced && tool.force >= POOL_ICE_BREAKING_FORCE)
+		return try_break_ice(user, tool)
 	return ..()
 
 /turf/simulated/floor/pool/pry_tile(obj/item/tool, mob/user, silent = FALSE)

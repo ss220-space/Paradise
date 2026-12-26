@@ -33,6 +33,12 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/pool_panel, 25, 25)
 		pool = null
 	return ..()
 
+/obj/machinery/pool_panel/examine(mob/user)
+	. = ..()
+	var/ice_text = find_pool()?.ice_text()
+	if(ice_text)
+		. += ice_text
+
 /// The pool under control, or the nearest one in range if there is none yet
 /obj/machinery/pool_panel/proc/find_pool()
 	RETURN_TYPE(/datum/water_pool)

@@ -22,6 +22,19 @@
 #define POOL_BOILING_TEMPERATURE T100C
 /// Heat that turns a mole of water at the boiling temperature into vapor as warm, in joules. Counted from 0 K, vapor holds more heat than water does.
 #define POOL_BOILING_HEAT (POOL_EVAPORATION_HEAT + (SPECIFIC_HEAT_WATER_VAPOR - POOL_SPECIFIC_HEAT / POOL_MOLES_PER_LITRE) * POOL_BOILING_TEMPERATURE)
+/// Heat a litre of water at 0 C gives off when it freezes and takes back when it melts, in joules: 80 K of its own heat, as with real water
+#define POOL_FREEZING_HEAT (80 * POOL_SPECIFIC_HEAT)
+/// The ice closes into a sheet from this share of the water on
+#define POOL_SHEET_CLOSES 0.1
+/// The sheet breaks up under this share of the water
+#define POOL_SHEET_OPENS 0.05
+/// How long a hole in the sheet stays open
+#define POOL_HOLE_TIME (1 MINUTES)
+/// Force of an object that can break the sheet
+#define POOL_ICE_BREAKING_FORCE 10
+/// How long it takes to break the sheet from above, and from under it
+#define POOL_ICE_BREAKING_TIME (3 SECONDS)
+#define POOL_ICE_ESCAPE_TIME (10 SECONDS)
 /// Heat a tile of water and the air above it trade per second and kelvin of difference, in watts per kelvin
 #define POOL_HEAT_TRANSFER 100
 /// Seconds in which the vapor above a pool covers all but 1/e of the way to its aim

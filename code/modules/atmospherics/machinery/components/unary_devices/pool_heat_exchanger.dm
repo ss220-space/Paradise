@@ -172,7 +172,7 @@
 	var/pipe_temperature = pipe_energy / pipe_capacity
 	if(abs(pipe_temperature - pool.temperature) < POOL_EXCHANGER_REST_TEMPERATURE)
 		return
-	var/heat = min(heat_flow(elapsed, pipe_temperature, pipe_capacity, pool.temperature, POOL_SPECIFIC_HEAT * pool.litres), pool.most_heat())
+	var/heat = min(heat_flow(elapsed, pipe_temperature, pipe_capacity, pool), pool.most_heat())
 	if(!heat)
 		return
 
@@ -190,19 +190,48 @@
  * Heat that flows from the pipe to the water in `seconds`, in joules, negative if it flows the other way.
  *
  * The exact solution for two bodies that approach each other, so it never passes the balance point.
- * Water that reaches boiling stays at that temperature, and from then on only the pipe approaches it.
+ * Water that boils, freezes or melts stays at its temperature, and then only the pipe approaches it. Each such stretch is worked off in turn.
  */
-/obj/machinery/atmospherics/unary/pool_heat_exchanger/proc/heat_flow(seconds, pipe_temperature, pipe_capacity, water_temperature, water_capacity)
-	var/gap = pipe_temperature - water_temperature
-	/// Joules that close the gap by a kelvin
-	var/shared_capacity = pipe_capacity * water_capacity / (pipe_capacity + water_capacity)
-	var/heat = gap * shared_capacity * (1 - NUM_E ** (-conductance * seconds / shared_capacity))
-	var/heat_to_boiling = water_capacity * (POOL_BOILING_TEMPERATURE - water_temperature)
-	if(heat <= heat_to_boiling)
-		return heat
-	var/seconds_to_boiling = -log(1 - heat_to_boiling / (gap * shared_capacity)) * shared_capacity / conductance
-	gap -= heat_to_boiling / shared_capacity
-	return heat_to_boiling + gap * pipe_capacity * (1 - NUM_E ** (-conductance * (seconds - seconds_to_boiling) / pipe_capacity))
+/obj/machinery/atmospherics/unary/pool_heat_exchanger/proc/heat_flow(seconds, pipe_temperature, pipe_capacity, datum/water_pool/pool)
+	var/water_temperature = pool.temperature
+	var/water_capacity = POOL_SPECIFIC_HEAT * pool.litres
+	var/frozen_heat = pool.frozen_heat
+	var/most_frozen = POOL_FREEZING_HEAT * pool.litres
+	var/direction = pipe_temperature > water_temperature ? 1 : -1
+	. = 0
+	while(TRUE)
+		/// Where the water's temperature goes in this stretch; it stays while the water changes its state
+		var/next_temperature = water_temperature
+		/// Joules this stretch takes to its end
+		var/stretch_heat = INFINITY
+		if(direction > 0)
+			if(water_temperature < T0C)
+				next_temperature = T0C
+			else if(frozen_heat)
+				stretch_heat = frozen_heat
+				frozen_heat = 0
+			else
+				next_temperature = POOL_BOILING_TEMPERATURE
+		else if(water_temperature > T0C)
+			next_temperature = T0C
+		else if(frozen_heat < most_frozen)
+			stretch_heat = most_frozen - frozen_heat
+			frozen_heat = most_frozen
+		else
+			next_temperature = TCMB
+		/// Joules that close the gap by a kelvin
+		var/shared_capacity = pipe_capacity
+		if(next_temperature != water_temperature)
+			shared_capacity = pipe_capacity * water_capacity / (pipe_capacity + water_capacity)
+			stretch_heat = water_capacity * abs(next_temperature - water_temperature)
+		var/gap = abs(pipe_temperature - water_temperature)
+		var/heat = gap * shared_capacity * (1 - NUM_E ** (-conductance * seconds / shared_capacity))
+		if(heat <= stretch_heat)
+			return . + heat * direction
+		seconds = max(seconds + log(1 - stretch_heat / (gap * shared_capacity)) * shared_capacity / conductance, 0)
+		pipe_temperature -= stretch_heat * direction / pipe_capacity
+		water_temperature = next_temperature
+		. += stretch_heat * direction
 
 /obj/machinery/atmospherics/unary/pool_heat_exchanger/crowbar_act(mob/user, obj/item/item)
 	if(default_deconstruction_crowbar(user, item))

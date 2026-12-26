@@ -164,6 +164,10 @@
 	if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
 		return FALSE
 
+	// The water can drain or freeze over during the grab.
+	if(!(victim in wet_dogs))
+		return FALSE
+
 	if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
 		return FALSE
 
@@ -179,6 +183,9 @@
 		return FALSE
 
 	if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
+		return FALSE
+
+	if(!(victim in wet_dogs))
 		return FALSE
 
 	if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)

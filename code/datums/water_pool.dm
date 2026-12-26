@@ -36,6 +36,10 @@
 	var/temperature_rest = 0
 	/// Heat the water took beyond the boiling temperature and that has not turned water into vapor yet, in joules
 	var/boiling_heat = 0
+	/// Heat the water gave off at 0 C to turn into ice, in joules: POOL_FREEZING_HEAT for each litre of ice. The ice is part of `litres`.
+	var/frozen_heat = 0
+	/// Whether the ice is a closed sheet that carries people. Single tiles can still be open, see /turf/simulated/floor/pool.
+	var/sheet = FALSE
 	/// One of the POOL_DEPTH_ steps
 	var/depth = POOL_DEPTH_DRY
 	/// world.time up to which the exchange with the air is done, null until the first pass after the pool got water
@@ -75,6 +79,20 @@
 /datum/water_pool/proc/capacity()
 	return length(tiles) * POOL_TILE_LITRES
 
+/// Ice in the pool, in litres of the water it is made of
+/datum/water_pool/proc/ice()
+	return min(frozen_heat / POOL_FREEZING_HEAT, litres)
+
+/// Ice as a share of all the water, from 0 to 1
+/datum/water_pool/proc/ice_share()
+	return litres ? ice() / litres : 0
+
+/// A line for examine() on how thick the ice is, or null if there is none
+/datum/water_pool/proc/ice_text()
+	if(!frozen_heat)
+		return null
+	return span_notice("Толщина льда: <b>[max(round(ice_share() * 100, 1), 1)] %</b> воды.")
+
 // MARK: Tiles
 
 /// Takes in a turf that belongs to no pool, with `new_litres` of water in it
@@ -86,13 +104,13 @@
 	if(new_litres)
 		change_water(new_litres, POOL_SPECIFIC_HEAT * new_litres * new_temperature)
 	update_depth()
-	tile.set_depth(depth)
+	tile.set_depth(depth, sheet && !tile.has_hole())
 
-/// Lets a turf go. Its share of the water goes with it, and what is left falls apart into several pools if the turf held them together.
+/// Lets a turf go. Its share of the water and the ice goes with it, and what is left falls apart into several pools if the turf held them together.
 /datum/water_pool/proc/remove_tile(turf/simulated/floor/pool/tile)
 	if(!(tile in tiles))
 		return
-	var/share = litres / length(tiles)
+	var/share = 1 / length(tiles)
 	tile.pool = null
 	tiles -= tile
 	for(var/mob/living/swimmer as anything in swimmers)
@@ -101,7 +119,7 @@
 	if(!length(tiles))
 		qdel(src)
 		return
-	take_water(share)
+	take_share(share)
 	split()
 
 /// Takes in all the tiles, water, swimmers and panels of another pool and deletes it
@@ -116,8 +134,13 @@
 	other.tiles.Cut()
 	other.swimmers.Cut()
 	other.panels.Cut()
+	// Ice that is too thin to close by itself stays open where one of the pools was open.
+	if(!litres)
+		sheet = other.sheet
+	else if(other.litres)
+		sheet = sheet && other.sheet
 	if(other.litres)
-		change_water(other.litres, POOL_SPECIFIC_HEAT * other.litres * other.temperature + other.boiling_heat)
+		change_water(other.litres, POOL_SPECIFIC_HEAT * other.litres * other.temperature + other.boiling_heat - other.frozen_heat)
 		litres_rest += other.litres_rest
 	qdel(other)
 	depth = null
@@ -128,7 +151,6 @@
 	var/list/unseen = list()
 	for(var/tile in tiles)
 		unseen[tile] = TRUE
-	var/litres_per_tile = litres / length(tiles)
 	var/first = TRUE
 	while(length(unseen))
 		var/list/group = list(unseen[1])
@@ -143,6 +165,7 @@
 			first = FALSE
 			continue
 		var/datum/water_pool/part = new()
+		var/list/share = take_share(length(group) / length(tiles))
 		part.tiles += group
 		tiles -= group
 		for(var/turf/simulated/floor/pool/tile as anything in group)
@@ -150,13 +173,13 @@
 			for(var/mob/living/swimmer in tile)
 				swimmers -= swimmer
 				part.swimmers += swimmer
-		var/share = take_water(litres_per_tile * length(group))
 		part.depth = null
-		part.change_water(share, POOL_SPECIFIC_HEAT * share * temperature)
+		part.sheet = sheet
+		part.change_water(share[1], share[2])
 		part.update_depth()
 	update_depth()
 
-/// Sets the depth step from the water per tile and passes a change on to the tiles
+/// Sets the depth step from the water per tile, closes or opens the sheet of ice, and passes a change on to the tiles
 /datum/water_pool/proc/update_depth()
 	var/litres_per_tile = length(tiles) ? litres / length(tiles) : 0
 	var/new_depth = POOL_DEPTH_DRY
@@ -164,11 +187,22 @@
 		new_depth = POOL_DEPTH_DEEP
 	else if(litres_per_tile >= POOL_SHALLOW_LITRES)
 		new_depth = POOL_DEPTH_SHALLOW
-	if(new_depth == depth)
+	// Without water to wade in, ice is only a cold floor.
+	var/new_sheet = new_depth != POOL_DEPTH_DRY && ice_share() >= (sheet ? POOL_SHEET_OPENS : POOL_SHEET_CLOSES)
+	if(new_depth == depth && new_sheet == sheet)
 		return
+	if(new_sheet != sheet)
+		rest_until = 0
 	depth = new_depth
+	sheet = new_sheet
 	for(var/turf/simulated/floor/pool/tile as anything in tiles)
-		tile.set_depth(depth)
+		tile.set_depth(depth, sheet && !tile.has_hole())
+
+/// Closes the holes in the sheet whose time is up
+/datum/water_pool/proc/close_holes()
+	for(var/turf/simulated/floor/pool/tile as anything in tiles)
+		if(!tile.iced && !tile.has_hole())
+			tile.set_depth(depth, TRUE)
 
 // MARK: Water and heat
 
@@ -177,6 +211,7 @@
  *
  * What rounding cuts off is kept for the next change: a full pool is so large a number that the vapor of one pass would vanish in it.
  * The temperature stops at boiling, and the heat beyond it waits in `boiling_heat` for boil().
+ * It also stops at 0 C until all the water has frozen or all the ice has melted, see freeze().
  * Leaves the depth alone, so that it is safe to call while the air is being changed: update_depth() does what mobs notice.
  */
 /datum/water_pool/proc/change_water(litres_change, heat_change)
@@ -186,7 +221,11 @@
 	litres = new_litres
 	if(litres)
 		wanted = (heat_change + boiling_heat - POOL_SPECIFIC_HEAT * litres_change * temperature) / (POOL_SPECIFIC_HEAT * litres) + temperature_rest
+		if(frozen_heat || temperature + wanted < T0C)
+			wanted = freeze(wanted)
 		var/new_temperature = clamp(temperature + wanted, TCMB, POOL_BOILING_TEMPERATURE)
+		if(frozen_heat && frozen_heat < POOL_FREEZING_HEAT * litres)
+			new_temperature = T0C
 		temperature_rest = wanted - (new_temperature - temperature)
 		temperature = new_temperature
 		boiling_heat = 0
@@ -196,10 +235,20 @@
 	else
 		temperature_rest = 0
 		boiling_heat = 0
+		frozen_heat = 0
 	if(litres > POOL_FILM_LITRES && !(datum_flags & DF_ISPROCESSING))
 		last_exchange = null
 		last_process = null
 		START_PROCESSING(SSobj, src)
+
+/// Freezes or melts what a change of the water by `kelvins` calls for. Returns the kelvins that are left to change the temperature by.
+/datum/water_pool/proc/freeze(kelvins)
+	var/water_capacity = POOL_SPECIFIC_HEAT * litres
+	var/most_frozen = POOL_FREEZING_HEAT * litres
+	var/new_frozen_heat = clamp(frozen_heat - (temperature - T0C + kelvins) * water_capacity, 0, most_frozen)
+	kelvins += (new_frozen_heat - frozen_heat) / water_capacity
+	frozen_heat = new_frozen_heat
+	return kelvins
 
 /// Pours in water of a given temperature, as much as fits. Returns the litres that went in.
 /datum/water_pool/proc/add_water(amount, water_temperature)
@@ -211,14 +260,21 @@
 	rest_until = 0
 	return amount
 
-/// Takes out water, as much as there is. Returns the litres that came out, at the pool's temperature.
+/// Takes out water, as much as isn't frozen. Returns the litres that came out, at the pool's temperature.
 /datum/water_pool/proc/take_water(amount)
-	amount = min(amount, litres)
+	amount = min(amount, litres - ice())
 	if(amount <= 0)
 		return 0
 	change_water(-amount, -POOL_SPECIFIC_HEAT * amount * temperature)
 	update_depth()
 	return amount
+
+/// Takes out a share of the water and of the ice, from 0 to 1. Returns list(litres, joules counted from 0 K). Heat that waits to boil the water stays.
+/datum/water_pool/proc/take_share(share)
+	var/amount = litres * share
+	var/heat = POOL_SPECIFIC_HEAT * amount * temperature - frozen_heat * share
+	change_water(-amount, -heat)
+	return list(amount, heat)
 
 /**
  * Warms the water by `joules`, or cools it if they are negative. Everything that heats a pool other than its air goes through here.
@@ -235,11 +291,11 @@
 	rest_until = 0
 	return joules
 
-/// Heat that warms the water to boiling and boils it down to the film, in joules. Without air above it the water only warms, as there is nowhere for the vapor to go.
+/// Heat that melts the ice, warms the water to boiling and boils it down to the film, in joules. Without air above it the water only warms, as there is nowhere for the vapor to go.
 /datum/water_pool/proc/most_heat()
 	if(litres <= POOL_FILM_LITRES)
 		return 0
-	var/heat = POOL_SPECIFIC_HEAT * litres * (POOL_BOILING_TEMPERATURE - temperature) - boiling_heat
+	var/heat = POOL_SPECIFIC_HEAT * litres * (POOL_BOILING_TEMPERATURE - temperature) - boiling_heat + frozen_heat
 	for(var/turf/simulated/floor/pool/tile as anything in tiles)
 		if(!tile.blocks_air)
 			heat += (litres - POOL_FILM_LITRES) * POOL_MOLES_PER_LITRE * POOL_BOILING_HEAT
@@ -259,6 +315,8 @@
 	update_depth()
 	if(litres <= POOL_FILM_LITRES)
 		return PROCESS_KILL
+	if(sheet)
+		close_holes()
 	var/elapsed = isnull(last_process) ? 0 : (world.time - last_process) / (1 SECONDS)
 	last_process = world.time
 	if(depth != POOL_DEPTH_DRY && length(swimmers))
@@ -277,17 +335,22 @@
 	if(QDELETED(pool))
 		return
 	var/list/airs = list()
+	var/list/iced_airs = list()
 	for(var/turf/simulated/floor/pool/tile as anything in pool.tiles)
-		if(!tile.blocks_air)
+		if(tile.blocks_air)
+			continue
+		if(tile.iced)
+			iced_airs += get_turf_air(tile)
+		else
 			airs += get_turf_air(tile)
-	pool.exchange_until_now(airs)
+	pool.exchange_until_now(airs, iced_airs)
 
 /**
- * Works off the game time since the last exchange.
+ * Works off the game time since the last exchange with the air of the open tiles, `airs`, and of those under the sheet of ice, `iced_airs`.
  *
  * The first pass only starts the clock, so the time a pool stood dry or waited for the round to start doesn't count.
  */
-/datum/water_pool/proc/exchange_until_now(list/datum/gas_mixture/airs)
+/datum/water_pool/proc/exchange_until_now(list/datum/gas_mixture/airs, list/datum/gas_mixture/iced_airs)
 	if(isnull(last_exchange))
 		last_exchange = world.time
 		return
@@ -295,7 +358,7 @@
 	if(elapsed <= 0)
 		return
 	last_exchange = world.time
-	var/traded = exchange(airs, elapsed)
+	var/traded = exchange(airs, elapsed, iced_airs)
 	if(!boil(airs) && !traded)
 		rest_until = world.time + POOL_REST_TIME
 		return
@@ -308,10 +371,15 @@
  * Every tile moves towards the temperature and the vapor aim of the water as it is at the end of the step.
  * That end temperature is searched for, so a step of any length stops short of the balance point.
  * Vapor leaves the water as warm as the water and comes back as warm as its air.
+ * The air of the tiles under a sheet of ice, `iced_airs`, trades heat only.
  */
-/datum/water_pool/proc/exchange(list/datum/gas_mixture/airs, seconds)
+/datum/water_pool/proc/exchange(list/datum/gas_mixture/airs, seconds, list/datum/gas_mixture/iced_airs)
 	if(seconds <= 0 || litres <= POOL_FILM_LITRES)
 		return FALSE
+
+	var/open_tiles = length(airs)
+	if(length(iced_airs))
+		airs = airs + iced_airs
 
 	var/aim = vapor_aim(temperature)
 	var/aim_margin = max(aim * POOL_REST_VAPOR, MOLAR_ACCURACY * 10)
@@ -331,17 +399,18 @@
 	var/damper_vapor = 0
 	var/damper_temperature = 0
 	var/damper_vapor_temperature = 0
-	for(var/datum/gas_mixture/air as anything in airs)
+	for(var/i in 1 to length(airs))
+		var/datum/gas_mixture/air = airs[i]
 		var/air_temperature = air.temperature()
 		var/gap = air_temperature - temperature
 		var/capacity = air.heat_capacity()
 		var/vapor = air.get_gas(/datum/gas/water_vapor)
 		var/vapor_direction = 0
-		if(vapor < aim - aim_margin)
+		if(i <= open_tiles && vapor < aim - aim_margin)
 			vapor_direction = 1
 			drier_tiles++
 			drier_vapor += vapor
-		else if(vapor > aim + aim_margin)
+		else if(i <= open_tiles && vapor > aim + aim_margin)
 			vapor_direction = -1
 			damper_tiles++
 			damper_vapor += vapor
@@ -377,8 +446,13 @@
 				+ SPECIFIC_HEAT_WATER_VAPOR * condensing_share * (damper_vapor_temperature - aim * damper_temperature) \
 				- SPECIFIC_HEAT_WATER_VAPOR * evaporated * (temperature + warming)
 			var/gained = (condensed - evaporated) / POOL_MOLES_PER_LITRE
-			// Heat that comes in beyond what warms the water by `warming`; falls as `warming` grows.
+			// Heat that comes in beyond what melts or freezes the water on the way and warms the water by `warming`; falls as `warming` grows.
 			var/excess = heat - POOL_SPECIFIC_HEAT * (gained * temperature + (litres + gained) * warming)
+			// Below 0 C all of the water ends as ice, above it none does.
+			if(temperature + warming < T0C)
+				excess += (POOL_FREEZING_HEAT * litres - frozen_heat) + POOL_FREEZING_HEAT * gained
+			else
+				excess -= frozen_heat
 			if(step == 1)
 				var/farthest = excess / (POOL_SPECIFIC_HEAT * litres)
 				low = max(min(farthest, 0), TCMB - temperature)
@@ -464,6 +538,9 @@
 		var/turf/simulated/floor/pool/tile = swimmer.loc
 		if(QDELETED(swimmer) || !istype(tile) || tile.pool != src)
 			swimmers -= swimmer
+			continue
+		// The sheet carries everyone but those it closed over.
+		if(tile.iced && !swimmer.has_status_effect(/datum/status_effect/under_ice))
 			continue
 		swimmer.ExtinguishMob()
 		if(issilicon(swimmer) || swimmer.stat == DEAD)
