@@ -216,6 +216,8 @@
 	var/obj/machinery/atmospherics/unary/vent_pump/vent = allocate(/obj/machinery/atmospherics/unary/vent_pump/on, locate(T.x, T.y + 1, T.z))
 	TEST_ASSERT(vent in room_area.air_vents, "the vent is not one of the room's")
 	TEST_ASSERT(vent.on, "the vent starts off")
+	// The trip's refill switches it on.
+	vent.on = FALSE
 
 	UNTIL(SSair.milla_tick > alarm.init_tick || world.time > deadline)
 	TEST_ASSERT(SSair.milla_tick > alarm.init_tick, "MILLA did not tick")
@@ -234,9 +236,9 @@
 	// the first machinery cycle after that.
 	var/bound = SSair.machinery_wait + 2 * SSair.self_wait + 2 * world.tick_lag
 	var/trip_deadline = writer.ran_at + 3 SECONDS
-	UNTIL(alarm.mode == AALARM_MODE_OFF || world.time > trip_deadline)
+	UNTIL(alarm.mode == AALARM_MODE_REFILL || world.time > trip_deadline)
 	var/elapsed = world.time - writer.ran_at
-	if(alarm.mode != AALARM_MODE_OFF)
+	if(alarm.mode != AALARM_MODE_REFILL)
 		TEST_FAIL("SSair did not trip the alarm within 3 s of the room's air falling to half an atmosphere")
 	else if(elapsed > bound)
 		TEST_FAIL("SSair tripped the alarm [elapsed] ds after the air fell, more than [bound] ds")
@@ -244,8 +246,8 @@
 		TEST_FAIL("the trip did not raise the room's fire alarm")
 	if(!firelock.density && firelock.operating != DOOR_CLOSING)
 		TEST_FAIL("the trip did not start closing the room's firelock")
-	if(vent.on)
-		TEST_FAIL("the trip did not turn off the room's vent")
+	if(!vent.on)
+		TEST_FAIL("the trip did not turn on the room's vent")
 	if(SSair.alarm_pressure_trips <= trips_before)
 		TEST_FAIL("SSair did not count the trip")
 
@@ -253,24 +255,24 @@
 	if(fallback.mode != AALARM_MODE_FILTERING)
 		TEST_FAIL("an alarm that never watched its tile tripped without process()")
 	fallback.process()
-	if(fallback.mode != AALARM_MODE_OFF)
+	if(fallback.mode != AALARM_MODE_REFILL)
 		TEST_FAIL("process() did not trip an alarm at half an atmosphere")
 
-/// Sets every tile of the room to `fraction` of standard air.
+/// Sets every tile of the room to `fraction` of standard air, at `temperature`.
 /datum/milla_safe/air_alarm_trip_test_write
 	/// TRUE once on_run() has written the air
 	var/done = FALSE
 	/// world.time when the write ran
 	var/ran_at
 
-/datum/milla_safe/air_alarm_trip_test_write/on_run(list/turfs, fraction)
+/datum/milla_safe/air_alarm_trip_test_write/on_run(list/turfs, fraction, temperature = T20C)
 	for(var/turf/simulated/tile in turfs)
 		if(tile.blocks_air)
 			continue
 		var/datum/gas_mixture/air = get_turf_air(tile)
 		air.set_gas(/datum/gas/oxygen, MOLES_O2STANDARD * fraction)
 		air.set_gas(/datum/gas/nitrogen, MOLES_N2STANDARD * fraction)
-		air.set_temperature(T20C)
+		air.set_temperature(temperature)
 	ran_at = world.time
 	done = TRUE
 

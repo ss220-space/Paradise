@@ -116,6 +116,8 @@ SUBSYSTEM_DEF(air)
 	var/list/alarm_trip_pressure_indexes = list()
 	/// The trip table's pressure hazard minimum of each alarm, `TLV[TLV_PRESSURE].min2`, or -1 for an alarm with no pressure limit, which never trips.
 	var/list/alarm_trip_minimums = list()
+	/// The air alarms with an automatic refill, running or waiting for its next try. A change of air connectivity brings the next try of the alarms near it forward, see notify_auto_refill_alarms().
+	var/list/auto_refill_alarms = list()
 	/// The set of active pipenets. Length shown in SS Info as PN.
 	var/list/pipenets = list()
 	/// The set of active atmos machinery. Length shown in SS Info as AM.

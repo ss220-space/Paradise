@@ -15,6 +15,17 @@
 #define MAX_TEMPERATURE 363.15 // 90C
 #define MIN_TEMPERATURE 233.15 // -40C
 
+/// An automatic refill gains pressure when a reading is at least this many kPa over the highest one of its try.
+#define AUTO_REFILL_MIN_GAIN 0.1
+/// Under this pressure in kPa, a reading must also gain at least half of the try's largest gain: over a hole each gain is smaller than the last, in a sealed room they stay the same.
+#define AUTO_REFILL_LOW_PRESSURE 20
+/// How long an automatic refill waits after its first try that stopped gaining pressure. Each further one doubles the wait.
+#define AUTO_REFILL_RETRY_DELAY (2 MINUTES)
+/// The longest wait between two tries of an automatic refill.
+#define AUTO_REFILL_RETRY_DELAY_MAX (10 MINUTES)
+/// The least time between the starts of two tries of an automatic refill.
+#define AUTO_REFILL_COOLDOWN (10 SECONDS)
+
 GLOBAL_LIST_INIT(aalarm_modes, list(
 	"[AALARM_MODE_FILTERING]" = "Filtering",
 	"[AALARM_MODE_DRAUGHT]" = "Draught",
@@ -78,6 +89,23 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	/// Each gas in `TLV` with a lower limit, mapped to its danger level when the air holds none of it.
 	/// Built by `tlv_changed()`.
 	var/list/gas_minimum_dangers = list()
+
+	/// TRUE from a low-pressure trip until the pressure is back or somebody picks a mode. Meanwhile process_auto_refill() switches us between Refill and Off.
+	var/auto_refill = FALSE
+	/// When the automatic refill last started a try, in world.time.
+	var/refill_started
+	/// When the automatic refill may start its next try, in world.time. During a try: INFINITY, unless something near our area changed air connectivity.
+	var/next_refill_try
+	/// How many readings this try took.
+	var/refill_readings = 0
+	/// How many tries of this automatic refill stopped gaining pressure.
+	var/refill_failures = 0
+	/// The highest pressure this try read.
+	var/refill_highest_pressure = 0
+	/// The most pressure this try gained between two readings.
+	var/refill_largest_gain = 0
+	/// Which of this try's readings gained nothing, one bit each, the last reading in the lowest bit.
+	var/refill_stalls = NONE
 
 	var/report_danger_level = TRUE
 
@@ -187,6 +215,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 
 /obj/machinery/alarm/Destroy()
 	SStgui.close_uis(wires)
+	end_auto_refill()
 	GLOB.air_alarms -= src
 	alarm_area?.air_alarms -= src
 	if(SSradio)
@@ -231,8 +260,9 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	// SSair checks the same between our runs, see watched_pressure_trips()
 	if(environment_pressure < cur_tlv.min2 && mode == AALARM_MODE_FILTERING)
 		pressure_hazard()
-
-	if(mode == AALARM_MODE_REFILL && environment_pressure >= cur_tlv.min1)
+	else if(auto_refill)
+		process_auto_refill()
+	else if(mode == AALARM_MODE_REFILL && environment_pressure >= cur_tlv.min1)
 		mode = AALARM_MODE_FILTERING
 		apply_mode()
 
@@ -257,13 +287,138 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 		mode = AALARM_MODE_REFILL
 		apply_mode()
 
-/// Our tile's pressure fell under the hazard minimum while filtering: stop the vents and scrubbers and close the area's firelocks.
+/// Our tile's pressure fell under the hazard minimum while filtering: start an automatic refill and close the area's firelocks.
 /// Called by process() and, through INVOKE_ASYNC, by SSair when watched_pressure_trips() says so.
 /obj/machinery/alarm/proc/pressure_hazard()
-	mode = AALARM_MODE_OFF
-	apply_mode()
+	auto_refill = TRUE
+	refill_failures = 0
+	SSair.auto_refill_alarms |= src
+	start_refill_try()
 	var/area/area = get_area(src)
 	area.firealert(src)
+
+/// Starts a try of the automatic refill, or puts it off when auto_refill_blocked().
+/obj/machinery/alarm/proc/start_refill_try()
+	refill_started = world.time
+	next_refill_try = INFINITY
+	refill_readings = 0
+	if(auto_refill_blocked())
+		stop_refill_try(refill_started + AUTO_REFILL_COOLDOWN)
+		return
+	mode = AALARM_MODE_REFILL
+	apply_mode(automatic = TRUE)
+
+/// Ends a try of the automatic refill and waits in Off until `retry_at`, or for a connectivity change that already allowed an earlier try.
+/// The vents stay as they are while another alarm of the area still refills it, or is in a mode somebody picked.
+/obj/machinery/alarm/proc/stop_refill_try(retry_at)
+	mode = AALARM_MODE_OFF
+	next_refill_try = min(next_refill_try, retry_at)
+	for(var/obj/machinery/alarm/other as anything in alarm_area.air_alarms - src)
+		if(other.has_picked_mode() || other.gains_from_refill())
+			return
+	apply_mode(automatic = TRUE)
+
+/// Ends the automatic refill and leaves the mode as it is.
+/obj/machinery/alarm/proc/end_auto_refill()
+	if(!auto_refill)
+		return
+	auto_refill = FALSE
+	SSair.auto_refill_alarms -= src
+
+/// One pass of the automatic refill, from process(). Switches the mode at most once.
+/obj/machinery/alarm/proc/process_auto_refill()
+	if(mode == AALARM_MODE_OFF)
+		if(world.time >= next_refill_try && !auto_refill_blocked())
+			start_refill_try()
+		return
+
+	if(auto_refill_blocked())
+		stop_refill_try(refill_started + AUTO_REFILL_COOLDOWN)
+		return
+
+	var/pressure = lowest_pressure_around()
+	var/stalled = refill_stalled(pressure)
+	var/datum/tlv/pressure_tlv = TLV[TLV_PRESSURE]
+	// The first reading can be from the moment of the trip.
+	if(refill_readings > 1 && pressure >= max(pressure_tlv.min1, pressure_tlv.min2))
+		finish_auto_refill()
+	else if(stalled)
+		stop_refill_try(world.time + min(AUTO_REFILL_RETRY_DELAY * 2 ** refill_failures, AUTO_REFILL_RETRY_DELAY_MAX))
+		refill_failures++
+
+/// The pressure is back: filter again. The vents go off again when another alarm of the area gave up its own refill and no third one still gains.
+/obj/machinery/alarm/proc/finish_auto_refill()
+	end_auto_refill()
+	mode = AALARM_MODE_FILTERING
+	apply_mode(automatic = TRUE)
+	var/obj/machinery/alarm/gave_up
+	for(var/obj/machinery/alarm/other as anything in alarm_area.air_alarms - src)
+		if(other.gains_from_refill())
+			return
+		if(other.auto_refill && other.mode == AALARM_MODE_OFF && other.can_process_refill())
+			gave_up = other
+	gave_up?.apply_mode(automatic = TRUE)
+
+/// Takes a reading of this try. TRUE when it and one of the two readings before it gained too little over the highest reading.
+/// The first reading never counts as a stall. When the second is lower, the room was still losing air at the first, and the try is measured from the second.
+/obj/machinery/alarm/proc/refill_stalled(pressure)
+	refill_readings++
+	if(refill_readings == 1)
+		refill_highest_pressure = pressure
+		refill_largest_gain = 0
+		refill_stalls = NONE
+		return FALSE
+	var/gain = pressure - refill_highest_pressure
+	var/stalled = gain < AUTO_REFILL_MIN_GAIN || (pressure < AUTO_REFILL_LOW_PRESSURE && gain < refill_largest_gain / 2)
+	refill_largest_gain = max(refill_largest_gain, gain)
+	refill_highest_pressure = refill_readings == 2 ? pressure : max(refill_highest_pressure, pressure)
+	. = stalled && (refill_stalls & 3)
+	refill_stalls = (refill_stalls << 1 | stalled) & 7
+
+/// The lowest pressure of our tile and the tiles that share air with it. A vent on our own tile makes it read far over the room right after each release.
+/obj/machinery/alarm/proc/lowest_pressure_around()
+	var/turf/location = loc
+	var/datum/gas_mixture/environment = location.get_air()
+	. = environment.return_pressure()
+	for(var/turf/neighbor as anything in location.GetAtmosAdjacentTurfs())
+		environment = neighbor.get_air()
+		. = min(., environment.return_pressure())
+
+/// TRUE while our automatic refill must not run: our tile's air is dangerously hot, or another alarm of the area is in a mode somebody picked.
+/// Cold doesn't count: what is left of a room's air after a breach can be cold, and a refill warms it.
+/obj/machinery/alarm/proc/auto_refill_blocked()
+	var/turf/location = loc
+	var/datum/gas_mixture/environment = location.get_air()
+	var/datum/tlv/temperature_tlv = TLV[TLV_TEMPERATURE]
+	if(temperature_tlv.max2 >= 0 && environment.temperature() > temperature_tlv.max2)
+		return TRUE
+	for(var/obj/machinery/alarm/other as anything in alarm_area.air_alarms - src)
+		if(other.has_picked_mode())
+			return TRUE
+	return FALSE
+
+/// TRUE in every mode but Filtering that our automatic refill didn't set.
+/obj/machinery/alarm/proc/has_picked_mode()
+	return !auto_refill && mode != AALARM_MODE_FILTERING && buildstage == AIR_ALARM_WIRED && !(stat & BROKEN)
+
+/// TRUE while our automatic refill runs and its last reading was no stall.
+/obj/machinery/alarm/proc/gains_from_refill()
+	return auto_refill && mode == AALARM_MODE_REFILL && !(refill_readings > 1 && (refill_stalls & 1)) && can_process_refill()
+
+/// FALSE when process() does nothing for us.
+/obj/machinery/alarm/proc/can_process_refill()
+	return !(stat & (NOPOWER|BROKEN)) && !shorted && buildstage == AIR_ALARM_WIRED
+
+/// Air may pass `changed` in another way than before: the automatic refills of its area and of the areas next to it may try again, once their cooldown is over.
+/proc/notify_auto_refill_alarms(turf/changed)
+	var/list/areas = list(changed.loc)
+	for(var/direction in GLOB.cardinal)
+		var/turf/neighbor = get_step(changed, direction)
+		if(neighbor)
+			areas |= neighbor.loc
+	for(var/obj/machinery/alarm/alarm as anything in SSair.auto_refill_alarms)
+		if(alarm.alarm_area in areas)
+			alarm.next_refill_try = min(alarm.next_refill_try, max(world.time, alarm.refill_started + AUTO_REFILL_COOLDOWN))
 
 /// Has MILLA watch our tile, for watched_pressure_trips(). Called from process(), never from SSair's machinery pass:
 /// watch_tile() and unwatch_tile() drop the list SSair fetched for it.
@@ -275,6 +430,8 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 		SSair.unwatch_tile(watched_offset)
 		watched_offset = null
 	watched_turf = null
+	// The readings of an automatic refill were the old tile's.
+	refill_readings = 0
 	// Space keeps its own air, it isn't in MILLA.
 	if(issimulatedturf(loc))
 		watched_turf = loc
@@ -406,7 +563,10 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	return TRUE
 
 // TODO refactor radio signals
-/obj/machinery/alarm/proc/apply_mode()
+/// Sends the current mode to the area's vents and scrubbers. Unless `automatic`, somebody picked the mode, and that ends our automatic refill.
+/obj/machinery/alarm/proc/apply_mode(automatic = FALSE)
+	if(!automatic)
+		end_auto_refill()
 	var/datum/tlv/pressure_tlv = TLV[TLV_PRESSURE]
 	switch(mode)
 		if(AALARM_MODE_FILTERING)
@@ -692,7 +852,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	data["atmos_alarm"] = alarm_area.atmosalm
 	data["emagged"] = (obj_flags & EMAGGED)
 	data["modes"] = list(
-		"mode[AALARM_MODE_FILTERING]"		= list("name" = GLOB.aalarm_modes["[AALARM_MODE_FILTERING]"],	"desc" = "Scrubs out contaminants. Will shut off and drop firelocks if pressure drops too low.", "id" = AALARM_MODE_FILTERING),
+		"mode[AALARM_MODE_FILTERING]"		= list("name" = GLOB.aalarm_modes["[AALARM_MODE_FILTERING]"],	"desc" = "Scrubs out contaminants. Will drop firelocks and refill the room if pressure drops too low.", "id" = AALARM_MODE_FILTERING),
 		"mode[AALARM_MODE_DRAUGHT]"			= list("name" = GLOB.aalarm_modes["[AALARM_MODE_DRAUGHT]"],			"desc" = "Siphons out air while replacing", "id" = AALARM_MODE_DRAUGHT),
 		"mode[AALARM_MODE_PANIC]"			= list("name" = GLOB.aalarm_modes["[AALARM_MODE_PANIC]"],				"desc" = "Siphons air out of the room quickly", "id" = AALARM_MODE_PANIC),
 		"mode[AALARM_MODE_CYCLE]"			= list("name" = GLOB.aalarm_modes["[AALARM_MODE_CYCLE]"],				"desc" = "Siphons air before replacing", "id" = AALARM_MODE_CYCLE),
@@ -826,6 +986,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			var/device_uid = params["uid"]
 			var/command = params["cmd"]
 			var/value = params["val"]
+			end_auto_refill()
 			mode = AALARM_MODE_CUSTOM
 			var/obj/machinery/atmospherics/machine = locateUID(device_uid)
 
@@ -1139,6 +1300,11 @@ Just an object used in constructing air alarms
 #undef MAX_ENERGY_CHANGE
 #undef MAX_TEMPERATURE
 #undef MIN_TEMPERATURE
+#undef AUTO_REFILL_MIN_GAIN
+#undef AUTO_REFILL_LOW_PRESSURE
+#undef AUTO_REFILL_RETRY_DELAY
+#undef AUTO_REFILL_RETRY_DELAY_MAX
+#undef AUTO_REFILL_COOLDOWN
 
 // MARK: Mapping Dir Helpers
 MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/alarm, 23, 23)
