@@ -2244,6 +2244,9 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/bar)
+"cwf" = (
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
+/area/ruin/unpowered)
 "cwo" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
@@ -2342,10 +2345,6 @@
 	icon_state = "tranquillite"
 	},
 /area/syndicate/unpowered/syndicate_space_base/kitchen/freezer)
-"cCS" = (
-/obj/item/key/snowmobile,
-/turf/simulated/floor/plating/ice/icemoon_atmosphere,
-/area/ruin/unpowered)
 "cDJ" = (
 /obj/machinery/portable_atmospherics/canister/air{
 	anchored = 1
@@ -2440,11 +2439,6 @@
 	icon_state = "darkblue"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/morgue)
-"cLB" = (
-/obj/structure/table/wood,
-/obj/machinery/bottler,
-/turf/simulated/floor/wood,
-/area/syndicate/unpowered/syndicate_space_base/bar/storage)
 "cLV" = (
 /obj/structure/table/wood,
 /obj/item/gun/projectile/revolver/doublebarrel,
@@ -2481,6 +2475,11 @@
 "cMm" = (
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/kitchen)
+"cNt" = (
+/obj/item/dnascrambler,
+/mob/living/simple_animal/hostile/winter/snowman/ranged,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
+/area/ruin/unpowered)
 "cNO" = (
 /obj/machinery/light{
 	dir = 8
@@ -14998,11 +14997,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"phu" = (
-/obj/item/dnascrambler,
-/mob/living/simple_animal/hostile/winter/snowman/ranged,
-/turf/simulated/floor/plating/ice/icemoon_atmosphere,
-/area/ruin/unpowered)
 "phR" = (
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
@@ -16697,10 +16691,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/torture_room)
-"qCT" = (
-/mob/living/simple_animal/hostile/skeleton/eskimo,
-/turf/simulated/floor/plating/ice/icemoon_atmosphere,
-/area/ruin/unpowered)
 "qDt" = (
 /obj/effect/turf_decal/tile/red,
 /obj/effect/turf_decal/tile/red{
@@ -18551,6 +18541,10 @@
 "srB" = (
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
+"srG" = (
+/obj/structure/table/wood,
+/turf/simulated/floor/wood,
+/area/syndicate/unpowered/syndicate_space_base/bar/storage)
 "ssU" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
@@ -20072,10 +20066,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
-"tOd" = (
-/obj/vehicle/ridden/snowmobile/blue,
-/turf/simulated/floor/plating/ice/icemoon_atmosphere,
-/area/ruin/unpowered)
 "tON" = (
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 1
@@ -21470,6 +21460,10 @@
 /obj/random/tool,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
+"uUS" = (
+/obj/vehicle/ridden/snowmobile/blue,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
+/area/ruin/unpowered)
 "uVq" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -22292,6 +22286,10 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo/storage)
+"vFJ" = (
+/mob/living/simple_animal/hostile/skeleton/eskimo,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
+/area/ruin/unpowered)
 "vGy" = (
 /obj/effect/turf_decal/tile/brown{
 	dir = 4
@@ -22443,6 +22441,10 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/surgery1)
+"vOI" = (
+/obj/item/key/snowmobile,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
+/area/ruin/unpowered)
 "vOW" = (
 /obj/structure/chair/sofa/left,
 /turf/simulated/floor/plasteel{
@@ -24304,9 +24306,6 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
-"xbI" = (
-/turf/simulated/floor/plating/ice/icemoon_atmosphere,
-/area/ruin/unpowered)
 "xds" = (
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/turf_decal/tile/brown{
@@ -55776,7 +55775,7 @@ aCs
 aOu
 bmC
 clW
-cLB
+srG
 dwq
 eBp
 clW
@@ -77975,8 +77974,8 @@ pdd
 pdd
 pdd
 aTW
-tOd
-xbI
+uUS
+cwf
 aTW
 pdd
 aTW
@@ -78231,10 +78230,10 @@ aTW
 pdd
 pdd
 aTW
-xbI
-cCS
-xbI
-xbI
+cwf
+vOI
+cwf
+cwf
 pdd
 pdd
 aTW
@@ -78488,10 +78487,10 @@ vBj
 aTW
 pdd
 pdd
-xbI
-xbI
-phu
-xbI
+cwf
+cwf
+cNt
+cwf
 aTW
 pdd
 aTW
@@ -78745,10 +78744,10 @@ vBj
 aTW
 pdd
 aTW
-xbI
-qCT
-xbI
-xbI
+cwf
+vFJ
+cwf
+cwf
 aTW
 pdd
 aTW
@@ -79003,9 +79002,9 @@ vBj
 pdd
 pdd
 aTW
-xbI
-xbI
-xbI
+cwf
+cwf
+cwf
 aTW
 pdd
 aTW
@@ -79261,7 +79260,7 @@ aTW
 pdd
 pdd
 aTW
-xbI
+cwf
 aTW
 pdd
 pdd

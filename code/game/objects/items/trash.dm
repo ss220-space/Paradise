@@ -116,8 +116,6 @@
 /obj/item/trash/can
 	name = "crushed can"
 	icon_state = "cola"
-	var/is_glass = 0
-	var/is_plastic = 0
 	resistance_flags = NONE
 
 /obj/item/trash/gum

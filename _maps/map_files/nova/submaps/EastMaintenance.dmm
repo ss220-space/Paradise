@@ -829,17 +829,6 @@
 /obj/effect/spawner/lootdrop/spentcasing,
 /turf/simulated/floor/plating,
 /area/station/maintenance/abandonedoffices)
-"jJ" = (
-/obj/structure/table/glass,
-/obj/effect/spawner/lootdrop/maintenance,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/carpet/blue,
-/area/station/maintenance/abandonedoffices)
 "ka" = (
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/wood{
@@ -945,6 +934,17 @@
 	icon_state = "cafeteria"
 	},
 /area/station/commons/trading)
+"lz" = (
+/obj/structure/table/glass,
+/obj/effect/spawner/lootdrop/maintenance,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/carpet/blue,
+/area/station/maintenance/abandonedoffices)
 "lC" = (
 /obj/effect/decal/cleanable/dust,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -1459,6 +1459,13 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/carpet/black,
 /area/station/maintenance/abandonedoffices)
+"to" = (
+/obj/item/reagent_containers/cup/glass/waterbottle,
+/obj/structure/holosign/barrier,
+/turf/simulated/floor/plasteel{
+	icon_state = "floorgrime"
+	},
+/area/station/maintenance/abandonedoffices)
 "tp" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/confetti,
@@ -1670,13 +1677,6 @@
 	icon_state = "cafeteria"
 	},
 /area/station/commons/trading)
-"vC" = (
-/obj/item/reagent_containers/cup/beaker/waterbottle,
-/obj/structure/holosign/barrier,
-/turf/simulated/floor/plasteel{
-	icon_state = "floorgrime"
-	},
-/area/station/maintenance/abandonedoffices)
 "vQ" = (
 /obj/structure/window/reinforced{
 	dir = 4
@@ -6233,7 +6233,7 @@ Ni
 Pr
 Ad
 eD
-jJ
+lz
 lf
 Xa
 ZX
@@ -6679,7 +6679,7 @@ jG
 Ff
 RC
 qY
-vC
+to
 xC
 co
 Tt

@@ -62,8 +62,9 @@
 		opened = TRUE
 		to_chat(user, span_notice("You open the [src]."))
 		update_icon(UPDATE_ICON_STATE)
-	else
 		return ..()
+	else
+		return
 
 /obj/item/reagent_containers/food/snacks/attack(mob/living/carbon/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	if(!iscarbon(target) || (user.a_intent == INTENT_HARM && force))

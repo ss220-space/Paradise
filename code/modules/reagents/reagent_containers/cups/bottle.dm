@@ -9,6 +9,7 @@
 	possible_transfer_amounts = list(5, 10, 15, 30)
 	volume = 30
 	can_lid = TRUE
+	assembly_pixel_y = 4
 	materials = list(MAT_GLASS = 1000)
 	custom_price = PAYCHECK_MIN * 0.6
 	fill_icon_thresholds = list(1, 10, 25, 50, 75, 80, 100)
@@ -1379,10 +1380,14 @@
 	possible_transfer_amounts = list(5, 10)
 	volume = 50
 	amount_per_transfer_from_this = 5
-	container_type = NONE
 	materials = list(MAT_GLASS = 500)
 	can_lid = FALSE
 	fill_icon_thresholds = list(20, 40, 60, 80, 100)
+
+/obj/item/reagent_containers/cup/bottle/syrup_bottle/Initialize(mapload)
+	. = ..()
+	// this is not done via initial_reagent_flags because it represents state
+	update_container_flags(SEALED_CONTAINER | TRANSPARENT)
 
 /obj/item/reagent_containers/cup/bottle/syrup_bottle/get_ru_names()
 	return alist(
@@ -1396,8 +1401,39 @@
 
 /obj/item/reagent_containers/cup/bottle/syrup_bottle/examine(mob/user)
 	. = ..()
+	. += span_notice("Используйте [EXAMINE_HINT("ALT+ЛКМ")], чтобы [is_open_container() ? "надеть" : "снять"] крышку-дозатор.")
 	. += span_notice("Используйте контейнер на [declent_ru(PREPOSITIONAL)], чтобы переместить в него содержимое бутылки.")
-	return
+
+/obj/item/reagent_containers/cup/bottle/syrup_bottle/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
+	. = ..()
+
+	context[SCREENTIP_CONTEXT_ALT_LMB] = is_open_container() ? "Надеть крышку-дозатор" : "Снять крышку-дозатор"
+	if(!is_open_container() && held_item?.is_refillable())
+		context[SCREENTIP_CONTEXT_LMB] = "Использовать дозатор"
+
+	return CONTEXTUAL_SCREENTIP_SET
+
+//when you attack the syrup bottle with a container it refills it
+/obj/item/reagent_containers/cup/bottle/syrup_bottle/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(!is_open_container() && tool.is_refillable())
+		return refillable_act(user, tool)
+	return ..()
+
+/obj/item/reagent_containers/cup/bottle/syrup_bottle/proc/refillable_act(mob/user, obj/item/tool)
+	if(!reagents.total_volume)
+		balloon_alert(user, "пусто!")
+		return ITEM_INTERACT_BLOCKING
+	if(tool.reagents.holder_full())
+		balloon_alert(user, "контейнер полон!")
+		return ITEM_INTERACT_BLOCKING
+
+	var/transfer_amount = round(reagents.trans_to(tool, amount_per_transfer_from_this), CHEMICAL_VOLUME_ROUNDING)
+	if(transfer_amount)
+		balloon_alert(user, "перемещено [transfer_amount] единиц[DECL_A_Y_0(transfer_amount)] вещества")
+	flick("syrup_anim", src)
+	tool.update_appearance()
+	update_appearance()
+	return ITEM_INTERACT_SUCCESS
 
 /obj/item/reagent_containers/cup/bottle/syrup_bottle/update_icon_state()
 	. = ..()
@@ -1406,39 +1442,16 @@
 	else
 		icon_state = "syrup"
 
-/obj/item/reagent_containers/cup/bottle/syrup_bottle/attack_self(mob/user)
+/obj/item/reagent_containers/cup/bottle/syrup_bottle/click_alt(mob/user)
 	if(is_open_container())
-		container_type &= ~OPENCONTAINER
-		user.balloon_alert(user, "крышка-дозатор надета")
+		balloon_alert(user, "крышка-дозатор надета")
+		update_container_flags(SEALED_CONTAINER | TRANSPARENT)
 	else
-		container_type |= OPENCONTAINER
-		user.balloon_alert(user, "крышка-дозатор снята")
+		balloon_alert(user, "крышка-дозатор снята")
+		reset_container_flags()
+
 	update_appearance()
-
-//when you attack the syrup bottle with a container it refills it
-/obj/item/reagent_containers/cup/bottle/syrup_bottle/attackby(obj/item/attacking_item, mob/user, params)
-
-	if(is_open_container())
-		return ..()
-
-	if(!check_allowed_items(attacking_item, target_self = TRUE))
-		return ATTACK_CHAIN_PROCEED
-
-	if(attacking_item.is_refillable())
-		if(!reagents.total_volume)
-			user.balloon_alert(user, "пусто!")
-			return ATTACK_CHAIN_PROCEED_SUCCESS
-
-		if(attacking_item.reagents.holder_full())
-			user.balloon_alert(user, "контейнер полон!")
-			return ATTACK_CHAIN_PROCEED_SUCCESS
-		var/transfer_amount = reagents.trans_to(attacking_item, amount_per_transfer_from_this)
-		balloon_alert(user, "перемещено [transfer_amount] единиц[DECL_A_Y_0(transfer_amount)] вещества")
-		flick("syrup_anim", src)
-
-	attacking_item.update_icon()
-	update_icon()
-	return ATTACK_CHAIN_PROCEED_SUCCESS
+	return CLICK_ACTION_SUCCESS
 
 
 //types of syrups
