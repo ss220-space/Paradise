@@ -61,3 +61,7 @@ translit = "0.5.0"
 
 [dev-dependencies]
 diff = "0.1.13"
+
+[profile.test]
+# The MILLA simulation tests take over ten minutes unoptimized.
+opt-level = 1
