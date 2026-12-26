@@ -2771,6 +2771,7 @@
 /obj/structure/table,
 /obj/item/storage/toolbox/emergency/old,
 /obj/item/clothing/head/welding,
+/obj/item/craft_blueprints/screwdriverpower,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkyellow"
@@ -5241,6 +5242,7 @@
 /obj/structure/rack,
 /obj/effect/spawner/lootdrop/maintenance,
 /obj/item/wrench,
+/obj/item/craft_blueprints/multitoolindustrial,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7618,6 +7620,7 @@
 /obj/item/airlock_electronics,
 /obj/item/airlock_electronics,
 /obj/item/airlock_electronics,
+/obj/item/craft_blueprints/knifecombat,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/engineering)
 "Hz" = (
@@ -9836,6 +9839,7 @@
 	name = "Gorky17 security camera";
 	network = list("USSP_gorky17")
 	},
+/obj/item/craft_blueprints/knifesurvival,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

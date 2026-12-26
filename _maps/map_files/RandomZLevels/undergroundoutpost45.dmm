@@ -111,6 +111,12 @@
 	icon_state = "darkblue"
 	},
 /area/awaymission/UO45/central_hall)
+"aw" = (
+/obj/structure/alien/weeds,
+/obj/structure/bed/nest,
+/obj/item/craft_blueprints/binoculars,
+/turf/simulated/floor/plating/asteroid/airless,
+/area/awaymission/UO45/caves)
 "ax" = (
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
@@ -3486,18 +3492,10 @@
 "iZ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/table,
-/obj/machinery/cell_charger,
-/obj/item/stock_parts/cell/high{
-	charge = 100;
-	maxcharge = 15000
-	},
-/obj/item/stock_parts/cell/high{
-	charge = 100;
-	maxcharge = 15000
-	},
 /obj/machinery/light/small{
 	dir = 8
 	},
+/obj/item/craft_blueprints/crossbow,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4926,6 +4924,7 @@
 	maxcharge = 15000
 	},
 /obj/effect/decal/cleanable/dirt,
+/obj/item/craft_blueprints/screwdriverpower,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
 "ma" = (
@@ -9848,6 +9847,7 @@
 "wS" = (
 /obj/structure/table/reinforced,
 /obj/item/folder/yellow,
+/obj/item/craft_blueprints/multitoolindustrial,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -10528,6 +10528,11 @@
 	color = "red";
 	icon_state = "gibdown1_flesh"
 	},
+/turf/simulated/floor/plating/asteroid/airless,
+/area/awaymission/UO45/caves)
+"KC" = (
+/obj/structure/alien/weeds,
+/obj/item/craft_blueprints/knifecombat,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/awaymission/UO45/caves)
 
@@ -12298,7 +12303,7 @@ ac
 ac
 ac
 ac
-yv
+aw
 yx
 yy
 ac
@@ -13499,7 +13504,7 @@ ac
 fo
 fo
 fo
-gg
+KC
 ac
 yA
 fo
