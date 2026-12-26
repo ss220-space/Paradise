@@ -277,6 +277,8 @@
 				message += span_notice("Atmos Mode: Sealed")
 			if(2)
 				message += span_notice("Atmos Mode: Exposed to Environment (ID: [milla[MILLA_INDEX_ENVIRONMENT_ID]])")
+			if(3)
+				message += span_notice("Atmos Mode: Sealed, No Decay")
 			else
 				message += span_notice("Atmos Mode: Unknown ([milla[MILLA_INDEX_ATMOS_MODE]]), contact a coder.")
 

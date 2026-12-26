@@ -2707,6 +2707,7 @@
 #include "code\modules\atmospherics\machinery\components\unary_devices\cold_sink.dm"
 #include "code\modules\atmospherics\machinery\components\unary_devices\generator_input.dm"
 #include "code\modules\atmospherics\machinery\components\unary_devices\heat_exchanger.dm"
+#include "code\modules\atmospherics\machinery\components\unary_devices\heat_pump.dm"
 #include "code\modules\atmospherics\machinery\components\unary_devices\heat_source.dm"
 #include "code\modules\atmospherics\machinery\components\unary_devices\outlet_injector.dm"
 #include "code\modules\atmospherics\machinery\components\unary_devices\oxygen_generator.dm"

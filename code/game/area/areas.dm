@@ -56,6 +56,8 @@
 
 	var/list/apc = list()
 	var/no_air = null
+	/// Whether the area's sealed turfs keep heat above T20C, which other sealed turfs lose for free. Change it in a round with set_keeps_heat().
+	var/keeps_heat = FALSE
 
 	var/air_doors_activated = FALSE
 
@@ -347,6 +349,17 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 	. = list()
 	for(var/list/zlevel_turfs as anything in get_zlevel_turf_lists())
 		. += zlevel_turfs
+
+/// Sets whether the area's sealed turfs keep heat above T20C. Space and turfs open to a planet's air stay as they are.
+/area/proc/set_keeps_heat(new_keeps_heat)
+	new_keeps_heat = !!new_keeps_heat
+	if(keeps_heat == new_keeps_heat)
+		return
+	keeps_heat = new_keeps_heat
+	if(!SSair.turfs_loaded)
+		return
+	var/datum/milla_safe/update_atmos_modes/milla = new()
+	milla.invoke_async(get_turfs_from_all_zlevels())
 
 /// Ensures that the contained_turfs list properly represents the turfs actually inside us
 /area/proc/cannonize_contained_turfs_by_zlevel(zlevel_to_clean, _autoclean = TRUE)

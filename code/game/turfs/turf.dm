@@ -984,9 +984,30 @@
 
 /datum/milla_safe/initialize_turf/on_run(turf/T)
 	if(!isnull(T))
-		set_tile_atmos(T, atmos_mode = T.atmos_mode, environment_id = SSmapping.environments[T.atmos_environment], innate_heat_capacity = T.heat_capacity, temperature = T.temperature)
+		set_tile_atmos(T, atmos_mode = T.milla_atmos_mode(), environment_id = SSmapping.environments[T.atmos_environment], innate_heat_capacity = T.heat_capacity, temperature = T.temperature)
 		// This writes straight to MILLA, so anything fetched from it before now may be out of date.
 		SSair.watched_tiles = null
+
+/// The mode MILLA should run this turf in: its own `atmos_mode`, but a sealed turf in an area that keeps its heat doesn't decay.
+/turf/proc/milla_atmos_mode()
+	if(atmos_mode != ATMOS_MODE_SEALED)
+		return atmos_mode
+	var/area/our_area = loc
+	return our_area.keeps_heat ? ATMOS_MODE_NO_DECAY : ATMOS_MODE_SEALED
+
+/turf/simulated/on_change_area(area/old_area, area/new_area)
+	. = ..()
+	if(old_area.keeps_heat == new_area.keeps_heat || !SSair.turfs_loaded)
+		return
+	var/datum/milla_safe/update_atmos_modes/milla = new()
+	milla.invoke_async(list(src))
+
+/// Tells MILLA the mode of each turf in `turfs` and leaves the rest of its tile alone
+/datum/milla_safe/update_atmos_modes
+
+/datum/milla_safe/update_atmos_modes/on_run(list/turfs)
+	for(var/turf/tile as anything in turfs)
+		set_tile_atmos(tile, atmos_mode = tile.milla_atmos_mode())
 
 /turf/simulated/proc/update_hotspot(update_interval)
 	// This is a horrible (but fast) way to do this. Don't copy it.
