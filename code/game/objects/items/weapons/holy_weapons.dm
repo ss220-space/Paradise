@@ -88,7 +88,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 /obj/item/nullrod/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
 	. = ..()
 
-	if(!proximity_flag || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !sanctify_force)
+	if(!proximity_flag || ATTACK_CHAIN_CANCEL_CHECK(status) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !sanctify_force)
 		return
 
 	if(isliving(target))
@@ -394,7 +394,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	desc = "What a terrible night to be on the [station_name()]."
 
 /obj/item/nullrod/whip/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag)
+	if(!proximity_flag || ATTACK_CHAIN_CANCEL_CHECK(status))
 		return
 	if(ishuman(target))
 		var/mob/living/carbon/human/H = target

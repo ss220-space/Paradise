@@ -1,0 +1,55 @@
+name: Run Rust Checks
+
+on:
+  workflow_call:
+
+env:
+  RUST_TARGET: i686-unknown-linux-gnu
+
+jobs:
+  rust_checks:
+    name: Rust Checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # Only for a pull request and the merge queue is the first parent of HEAD the target branch,
+      # so that one diff shows the whole change. Other events always run the checks.
+      - name: Look for Rust changes
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [[ "$EVENT_NAME" =~ ^(pull_request|merge_group)$ ]] &&
+            git diff --quiet HEAD^1 HEAD -- rust .github/workflows/run_rust_checks.yml; then
+            echo "No Rust changes, nothing to check."
+            echo "rust=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install 32-bit toolchain
+        if: steps.changes.outputs.rust == 'true'
+        run: |
+          rustup target add "$RUST_TARGET"
+          sudo dpkg --add-architecture i386
+          sudo timeout -k 10 120 apt-get update
+          sudo timeout -k 10 240 apt-get install -y --no-install-recommends gcc-multilib g++-multilib zlib1g-dev:i386
+
+      - name: Run Clippy
+        if: steps.changes.outputs.rust == 'true'
+        working-directory: rust
+        run: cargo clippy --locked --target "$RUST_TARGET"
+
+      # set_get_loop looks up BYOND's API in the running process, so it passes only inside DreamDaemon.
+      - name: Run Rust Tests
+        if: steps.changes.outputs.rust == 'true' && !cancelled()
+        working-directory: rust
+        run: cargo test --locked --target "$RUST_TARGET" -- --skip set_get_loop
