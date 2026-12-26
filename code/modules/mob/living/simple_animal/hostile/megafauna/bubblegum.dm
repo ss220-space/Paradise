@@ -31,6 +31,7 @@ Difficulty: Hard
 	desc = "В иерархии демонов резни, он — король."
 	health = 2500
 	maxHealth = 2500
+	enraged = FALSE
 	attacktext = "кромсает"
 	attack_sound = 'sound/misc/demon_attack1.ogg'
 	icon_state = "bubblegum"
@@ -127,20 +128,7 @@ Difficulty: Hard
 	chosen_attack_num = 4
 
 /mob/living/simple_animal/hostile/megafauna/bubblegum/enrage()
-	. = ..()
-	if(!.)
-		return
-
-	maxHealth = 2000 //Less health, as a phase 2
-	health = 2000
-	rapid_melee = 12 //Don't stand still
-	vision_range = 18
-	loot = list(/obj/effect/decal/cleanable/blood/gibs/bubblegum) //You'll get it in phase 2.
-	crusher_loot = list(/obj/effect/decal/cleanable/blood/gibs/bubblegum)
-	RegisterSignal(src, COMSIG_HOSTILE_FOUND_TARGET, PROC_REF(i_see_you))
-	for(var/mob/living/carbon/human/H in range(18)) //suprise motherfucker bubblegum wakes up fast
-		to_chat(H, span_colossus("<b>Ты СМЕЕШЬ оскорблять моё тело этими конструкциями? Я проклинаю тебя, как ты проклинаешь МЕНЯ!</b>"))
-		FindTarget(list(H)) //From down town with the pile driver
+	return FALSE
 
 /mob/living/simple_animal/hostile/megafauna/bubblegum/unrage()
 	return //They are pissed. Also whoever enraged them is stuck fighting them so, kinda a M.A.D situation.
