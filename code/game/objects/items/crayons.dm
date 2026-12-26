@@ -145,12 +145,20 @@
 			temp = "letter"
 		else if(graffiti.Find(drawtype))
 			temp = "graffiti"
-		to_chat(user, span_notice("Вы начинаете наносить рисунок \"[temp]\" на [target.declent_ru(ACCUSATIVE)]."))
+		var/drawing_name = "рисунок"
+		switch(temp)
+			if("rune")
+				drawing_name = "руну"
+			if("letter")
+				drawing_name = "букву"
+			if("graffiti")
+				drawing_name = "граффити"
+		to_chat(user, span_notice("Вы начинаете наносить [drawing_name] на [target.declent_ru(ACCUSATIVE)]."))
 		busy = TRUE
 		if(instant || do_after(user, 5 SECONDS * toolspeed, target, category = DA_CAT_TOOL))
 			var/obj/effect/decal/cleanable/crayon/C = new /obj/effect/decal/cleanable/crayon(target,colour,drawtype,temp)
 			C.add_hiddenprint(user)
-			to_chat(user, span_notice("You finish drawing [temp]."))
+			to_chat(user, span_notice("Вы закончили наносить [drawing_name]."))
 			if(uses)
 				uses--
 				if(!uses)

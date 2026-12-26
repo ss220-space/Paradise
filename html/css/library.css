@@ -1,4 +1,4 @@
-/* Scoped to the library checkout browser. Reuses the native common.css palette. */
+/* Shared by the checkout and public library browsers. Reuses the native common.css palette. */
 .library-console {
 	font-family: Verdana, Geneva, sans-serif;
 	font-size: 12px;
