@@ -388,3 +388,8 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 #define ATMOS_PASS_PROC -1
 /// just check density
 #define ATMOS_PASS_DENSITY -2
+
+///O2 value for anesthetic canister
+#define O2_ANESTHETIC 0.65
+///N2O value for anesthetic canister
+#define N2O_ANESTHETIC 0.35
