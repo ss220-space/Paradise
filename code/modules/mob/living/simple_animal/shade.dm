@@ -78,10 +78,8 @@
 	tts_seed = "Alextraza_echo"
 	nightvision = 8
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
-	/// Ckey of the master. Kept for logs and messages.
-	var/master
-	/// Weak reference to the body of the master. Resolve it before use.
-	var/datum/weakref/master_ref
+	/// Weak reference to the master's mind, independent of the body it occupies.
+	var/datum/weakref/master_mind_ref
 	/// Healing spell owned by the spirit.
 	var/datum/action/cooldown/spell/hierophant_talisman_heal/spell_heal
 	/// Teleportation spell owned by the spirit.
@@ -102,18 +100,22 @@
 	QDEL_NULL(spell_heal)
 	QDEL_NULL(spell_teleport)
 	QDEL_NULL(spell_message)
-	master_ref = null
+	master_mind_ref = null
 	return ..()
 
-/// Binds the spirit to a new master body. Only humans are remembered.
+/// Binds the spirit to the mind currently occupying new_master. Returns FALSE without changing the existing binding if invalid.
 /mob/living/simple_animal/shade/talisman/proc/set_master(mob/living/new_master)
-	var/mob/living/carbon/human/human_master = new_master
-	master_ref = ishuman(human_master) ? WEAKREF(human_master) : null
-	master = new_master?.ckey
+	if(!ishuman(new_master) || QDELETED(new_master) || QDELETED(new_master.mind) || new_master.mind.current != new_master)
+		return FALSE
+	master_mind_ref = WEAKREF(new_master.mind)
+	return TRUE
 
-/// Returns the master body, or null if it is gone.
+/// Returns the bound mind's current human body, including a corpse, or null if unavailable.
 /mob/living/simple_animal/shade/talisman/proc/get_master_mob()
-	var/mob/living/carbon/human/master_mob = master_ref?.resolve()
+	var/datum/mind/master_mind = master_mind_ref?.resolve()
+	var/mob/living/carbon/human/master_mob = master_mind?.current
+	if(!ishuman(master_mob) || QDELETED(master_mob) || master_mob.mind != master_mind)
+		return null
 	return master_mob
 
 /// Grants the talisman spells to the spirit. Called once a player possesses it, so the buttons land on their hud.
