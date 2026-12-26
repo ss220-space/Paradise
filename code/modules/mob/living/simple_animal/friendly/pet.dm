@@ -13,13 +13,13 @@
 	if(istype(I, /obj/item/newspaper))
 		add_fingerprint(user)
 		if(stat != CONSCIOUS)
-			to_chat(user, span_warning("[src] has problems with health."))
+			to_chat(user, span_warning("У [declent_ru(GENITIVE)] проблемы со здоровьем."))
 			return ATTACK_CHAIN_PROCEED
 		user.do_attack_animation(src)
 		playsound(loc, 'sound/items/handling/drop/paper_drop.ogg', 100, TRUE)
 		user.visible_message(
-			span_notice("[user] baps [name] on the nose with the rolled up newspaper."),
-			span_notice("You bap [name] on the nose with the rolled up newspaper."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] шлёпает [declent_ru(ACCUSATIVE)] свёрнутой газетой по носу."),
+			span_notice("Вы шлёпаете [declent_ru(ACCUSATIVE)] свёрнутой газетой по носу."),
 		)
 		spin(12, 1)
 		return ATTACK_CHAIN_PROCEED

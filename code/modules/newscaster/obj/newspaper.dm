@@ -111,7 +111,7 @@
 /obj/item/newspaper/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "Newspaper", name)
+		ui = new(user, src, "Newspaper", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/item/newspaper/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
