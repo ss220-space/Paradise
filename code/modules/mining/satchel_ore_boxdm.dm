@@ -32,12 +32,12 @@
 	if(isstorage(I))
 		add_fingerprint(user)
 		var/obj/item/storage/storage = I
-		storage.hide_from(user)
+		storage.atom_storage?.hide_contents(user)
 		var/loaded = 0
 		for(var/obj/item/stack/ore/ore in storage.contents)
 			loaded++
 			ore.add_fingerprint(user)
-			storage.remove_from_storage(ore, src) //This will move the item to this item's contents
+			storage.atom_storage?.attempt_remove(ore, src, silent = TRUE) //This will move the item to this item's contents
 			CHECK_TICK
 		if(!loaded)
 			to_chat(user, span_warning("[DECLENT_RU_CAP(storage, NOMINATIVE)] пуст — здесь нет руды."))

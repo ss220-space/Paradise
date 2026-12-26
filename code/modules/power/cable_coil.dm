@@ -100,9 +100,9 @@
 
 /obj/item/stack/cable_coil/update_weight()
 	if(amount == 1)
-		w_class = WEIGHT_CLASS_TINY
+		update_weight_class(WEIGHT_CLASS_TINY)
 	else
-		w_class = WEIGHT_CLASS_SMALL
+		update_weight_class(WEIGHT_CLASS_SMALL)
 
 /obj/item/stack/cable_coil/examine(mob/user)
 	. = ..()

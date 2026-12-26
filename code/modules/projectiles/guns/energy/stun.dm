@@ -134,14 +134,14 @@
 /obj/item/gun/energy/tesla_cannon/attack_self(mob/living/user)
 	. = ..()
 	if(ready_to_fire)
-		w_class = WEIGHT_CLASS_NORMAL
+		update_weight_class(WEIGHT_CLASS_NORMAL)
 		ready_to_fire = FALSE
 		playsound(user, 'sound/weapons/gun/tesla/squeak_latch.ogg', 100)
 	else
 		playsound(user, 'sound/weapons/gun/tesla/click_creak.ogg', 100)
 		if(!do_after(user, 1.5 SECONDS, src))
 			return
-		w_class = WEIGHT_CLASS_BULKY
+		update_weight_class(WEIGHT_CLASS_BULKY)
 		ready_to_fire = TRUE
 		playsound(user, 'sound/weapons/gun/tesla/squeak_latch.ogg', 100)
 

@@ -205,7 +205,7 @@ GLOBAL_LIST_EMPTY(organ_rott_overlay_icons)
 	S.icon = icon
 	S.icon_state = icon_state
 	S.origin_tech = origin_tech
-	S.w_class = w_class
+	S.update_weight_class(w_class)
 	return S
 
 /obj/item/organ/internal/attempt_become_organ(obj/item/organ/external/parent, mob/living/carbon/human/target, special = ORGAN_MANIPULATION_DEFAULT)

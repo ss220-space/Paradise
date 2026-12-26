@@ -237,7 +237,7 @@
 		if(wielded)
 			attack_self(user)
 		add_traits(list(TRAIT_TWOHANDED_BLOCKED, TRAIT_CLEAVE_BLOCKED), UNIQUE_TRAIT_SOURCE(src))
-		w_class = WEIGHT_CLASS_NORMAL
+		update_weight_class(WEIGHT_CLASS_NORMAL)
 		slot_flags = ITEM_SLOT_BELT|ITEM_SLOT_SUITSTORE // Belt or suit slot for folded
 		REMOVE_TRAIT(src, TRAIT_ITEM_ACTIVE, GENERIC_TRAIT)
 		force_charge_overlay_update()
@@ -247,7 +247,7 @@
 		return
 
 	remove_traits(list(TRAIT_TWOHANDED_BLOCKED, TRAIT_CLEAVE_BLOCKED), UNIQUE_TRAIT_SOURCE(src))
-	w_class = WEIGHT_CLASS_BULKY
+	update_weight_class(WEIGHT_CLASS_BULKY)
 	slot_flags = ITEM_SLOT_BACK
 	ADD_TRAIT(src, TRAIT_ITEM_ACTIVE, GENERIC_TRAIT)
 	force_charge_overlay_update()

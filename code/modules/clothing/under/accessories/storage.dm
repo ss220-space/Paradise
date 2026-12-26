@@ -15,6 +15,7 @@
 	. = ..()
 	hold = new/obj/item/storage/internal(src)
 	hold.storage_slots = slots
+	hold.sync_storage_settings()
 
 /obj/item/clothing/accessory/storage/Destroy()
 	QDEL_NULL(hold)
@@ -113,6 +114,7 @@
 	. = ..()
 	hold.max_combined_w_class = 4
 	hold.can_hold = list(/obj/item/hatchet/unathiknife, /obj/item/kitchen/knife)
+	hold.sync_storage_settings()
 
 	new /obj/item/hatchet/unathiknife(hold)
 	new /obj/item/hatchet/unathiknife(hold)

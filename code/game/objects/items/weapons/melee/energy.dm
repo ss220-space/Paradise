@@ -74,7 +74,7 @@
 		throwforce = throwforce_on
 		hitsound = 'sound/weapons/blade1.ogg'
 		throw_speed = 4
-		w_class = w_class_on
+		update_weight_class(w_class_on)
 		playsound(user, 'sound/weapons/saberon.ogg', 35, TRUE) //changed it from 50% volume to 35% because deafness
 		to_chat(user, span_notice("[src] is now active."))
 	else
@@ -85,7 +85,7 @@
 		throw_speed = initial(throw_speed)
 		if(length(attack_verb_on))
 			attack_verb = list()
-		w_class = initial(w_class)
+		update_weight_class(initial(w_class))
 		playsound(user, 'sound/weapons/saberoff.ogg', 35, TRUE)  //changed it from 50% volume to 35% because deafness
 		to_chat(user, span_notice("[src] can now be concealed."))
 	add_fingerprint(user)
@@ -399,7 +399,7 @@
 		throw_speed = 4
 		if(length(attack_verb_on))
 			attack_verb = attack_verb_on
-		w_class = w_class_on
+		update_weight_class(w_class_on)
 		playsound(user, 'sound/magic/fellowship_armory.ogg', 35, TRUE, frequency = 90000 - (HAS_TRAIT(src, TRAIT_ITEM_ACTIVE) * 30000))
 		to_chat(user, span_notice("You open [src]. It will now cleave enemies in a wide arc and deal additional damage to fauna."))
 	else
@@ -410,7 +410,7 @@
 		throw_speed = initial(throw_speed)
 		if(length(attack_verb_on))
 			attack_verb = list()
-		w_class = initial(w_class)
+		update_weight_class(initial(w_class))
 		playsound(user, 'sound/magic/fellowship_armory.ogg', 35, TRUE)  //changed it from 50% volume to 35% because deafness
 		to_chat(user, span_notice("You close [src]. It will now attack rapidly and cause fauna to bleed."))
 	update_icon(UPDATE_ICON_STATE)

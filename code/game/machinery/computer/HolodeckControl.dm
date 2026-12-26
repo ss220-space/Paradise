@@ -451,14 +451,14 @@
 		ADD_TRAIT(src, TRAIT_ITEM_ACTIVE, GENERIC_TRAIT)
 		force = 30
 		hitsound = 'sound/weapons/blade1.ogg'
-		w_class = WEIGHT_CLASS_BULKY
+		update_weight_class(WEIGHT_CLASS_BULKY)
 		playsound(user, 'sound/weapons/saberon.ogg', 20, TRUE)
 		to_chat(user, span_notice("[src] is now active."))
 	else
 		REMOVE_TRAIT(src, TRAIT_ITEM_ACTIVE, GENERIC_TRAIT)
 		force = 3
 		hitsound = SFX_SWING_HIT
-		w_class = WEIGHT_CLASS_SMALL
+		update_weight_class(WEIGHT_CLASS_SMALL)
 		playsound(user, 'sound/weapons/saberoff.ogg', 20, TRUE)
 		to_chat(user, span_notice("[src] can now be concealed."))
 	update_icon(UPDATE_ICON_STATE)

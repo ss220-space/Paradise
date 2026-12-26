@@ -176,9 +176,12 @@
 	/// "External" air tank. Never set this manually. Not required to stay directly equipped on the mob (i.e. could be a machine or MOD suit module).
 	var/obj/item/tank/external = null
 	/// Carbon
-	var/obj/item/storage/s_active = null
-	/// Carbon
 	var/obj/item/clothing/mask/wear_mask = null
+
+	//HUD things
+
+	/// Storage component (for mob inventory)
+	var/datum/storage/active_storage
 
 	var/datum/hud/hud_used = null
 	/// Mob hud type

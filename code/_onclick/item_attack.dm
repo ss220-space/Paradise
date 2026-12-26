@@ -188,6 +188,15 @@
 		. |= ATTACK_CHAIN_BLOCKED
 	if(signal_out & COMPONENT_NO_AFTERATTACK)
 		. |= ATTACK_CHAIN_NO_AFTERATTACK
+	if(ATTACK_CHAIN_CANCEL_CHECK(.))
+		return .
+	if(atom_storage?.insert_on_attack)
+		if(istype(item, /obj/item/hand_labeler))
+			var/obj/item/hand_labeler/labeler = item
+			if(labeler.mode)
+				return .
+		if(!isrobot(user) && atom_storage.attempt_insert(item, user))
+			. |= ATTACK_CHAIN_BLOCKED_ALL
 
 /**
  * Called on an object being right-clicked on by an item
@@ -208,6 +217,9 @@
 
 	if(signal_result & COMPONENT_SECONDARY_CONTINUE_ATTACK_CHAIN)
 		return SECONDARY_ATTACK_CONTINUE_CHAIN
+
+	if(atom_storage?.open_storage(user))
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 	return SECONDARY_ATTACK_CALL_NORMAL
 

@@ -134,7 +134,7 @@
 	if(xray)
 		add_xray(user)
 
-/obj/item/clothing/glasses/hud/debug/dropped(mob/living/carbon/human/user)
+/obj/item/clothing/glasses/hud/debug/dropped(mob/living/carbon/human/user, slot, silent = FALSE)
 	. = ..()
 	if(xray)
 		remove_xray(user)
