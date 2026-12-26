@@ -8,11 +8,11 @@ script="$(cd "$(dirname "$0")" && pwd)/wait_i386_deps.sh"
 failures=0
 
 # Writes a sudo stub to <dir>/bin that logs its calls to <dir>/sudo.log. It exits 100 when its arguments match the
-# glob pattern $FAKE_SUDO_FAIL (when that is set), else 0.
+# glob pattern $FAKE_SUDO_FAIL (when that is set), else 0. Of the commands it only runs sed, for the mirror list.
 make_sudo_stub() {
 	mkdir -p "$1/bin"
-	# shellcheck disable=SC2016 # $* and $FAKE_SUDO_FAIL expand when the stub runs
-	printf '#!/bin/bash\necho "sudo $*" >> "%s/sudo.log"\n[ -n "${FAKE_SUDO_FAIL:-}" ] && [[ "$*" == $FAKE_SUDO_FAIL ]] && exit 100\nexit 0\n' "$1" > "$1/bin/sudo"
+	# shellcheck disable=SC2016 # $*, $1, $@ and $FAKE_SUDO_FAIL expand when the stub runs
+	printf '#!/bin/bash\necho "sudo $*" >> "%s/sudo.log"\n[ -n "${FAKE_SUDO_FAIL:-}" ] && [[ "$*" == $FAKE_SUDO_FAIL ]] && exit 100\n[ "$1" = sed ] && exec "$@"\nexit 0\n' "$1" > "$1/bin/sudo"
 	chmod +x "$1/bin/sudo"
 }
 
@@ -29,7 +29,7 @@ foreground=(
 # usage: check <name> <expected exit code> <exit code the fake install writes after 1 s, or "none">
 #   <glob pattern of the sudo call that fails, or ""> <how many foreground calls the sudo log must hold, in order>
 #   [calls: how many times the job calls the script; each call must exit with the expected code]
-# A second foreground install makes the sudo log longer than expected.
+# A second foreground install makes the sudo log longer than expected. There is no mirror list here: check_mirrors has it.
 check() {
 	local name=$1 expected=$2 install_rc=$3 fail_on=$4 want_lines=$5 calls=${6:-1} tmp pid rc got="" log_ok=yes rc_ok=yes
 	tmp=$(mktemp -d)
@@ -42,7 +42,7 @@ check() {
 	fi
 	pid=$!
 	for ((i = 0; i < calls; i++)); do
-		PATH="$tmp/bin:$PATH" FAKE_SUDO_FAIL="$fail_on" RUNNER_TEMP="$tmp" I386_DEPS_PID="$pid" bash "$script" >> "$tmp/out" 2>&1
+		PATH="$tmp/bin:$PATH" FAKE_SUDO_FAIL="$fail_on" APT_MIRRORS_FILE="$tmp/none" RUNNER_TEMP="$tmp" I386_DEPS_PID="$pid" bash "$script" >> "$tmp/out" 2>&1
 		rc=$?
 		got="$got $rc"
 		[ "$rc" = "$expected" ] || rc_ok=no
@@ -75,6 +75,40 @@ check "fails when the foreground install from the cache fails" 1 124 "*--no-inst
 check "a second call after a foreground install passes without another" 0 100 "" 6 2
 check "a second call after two failed installs fails without another" 1 100 "*--no-install-recommends libgcc*" 6 2
 
+# usage: check_mirrors <name> <exit code of the background install> <mirror list before> <mirror list expected after>
+#   [glob pattern of the sudo call that fails]
+# The job passes in every case, and the retry never touches the list before the background install is over.
+check_mirrors() {
+	local name=$1 install_rc=$2 before=$3 after=$4 fail_on=${5:-} tmp rc first
+	tmp=$(mktemp -d)
+	make_sudo_stub "$tmp"
+	echo "fake install log" > "$tmp/i386-deps.log"
+	echo "$install_rc" > "$tmp/i386-deps.rc"
+	printf '%b' "$before" > "$tmp/mirrors"
+	true &
+	PATH="$tmp/bin:$PATH" FAKE_SUDO_FAIL="$fail_on" APT_MIRRORS_FILE="$tmp/mirrors" RUNNER_TEMP="$tmp" I386_DEPS_PID=$! bash "$script" > "$tmp/out" 2>&1
+	rc=$?
+	# The list has to change before the first apt run.
+	first=$(grep -nE 'sed|apt-get' "$tmp/sudo.log" 2> /dev/null | head -n 1)
+	if [ "$rc" = 0 ] && [ "$(cat "$tmp/mirrors")" = "$(printf '%b' "$after")" ] && { [ "$before" = "$after" ] || [[ "$first" == *"sudo sed"* ]]; }; then
+		echo "ok: $name"
+	else
+		echo "FAIL: $name: exit $rc (expected 0), mirror list:"
+		cat "$tmp/mirrors" "$tmp/out"
+		failures=$((failures + 1))
+	fi
+	rm -rf "$tmp"
+}
+
+azure='http://azure.archive.ubuntu.com/ubuntu/\tpriority:1\n'
+ec2='http://us-west-2.ec2.archive.ubuntu.com/ubuntu/\tpriority:1\n'
+official='https://archive.ubuntu.com/ubuntu/\tpriority:2\nhttps://security.ubuntu.com/ubuntu/\tpriority:3\n'
+check_mirrors "the retry takes the Azure mirror off the list" 124 "$azure$official" "$official"
+check_mirrors "the retry takes an EC2 mirror off the list" 124 "$ec2$official" "$official"
+check_mirrors "a successful install keeps the list" 0 "$azure$official" "$azure$official"
+check_mirrors "a list with no second mirror stays" 124 "$azure" "$azure"
+check_mirrors "the retry goes on when the list can't be changed" 124 "$azure$official" "$azure$official" "sed *"
+
 if RUNNER_TEMP=/nonexistent I386_DEPS_PID="" bash "$script"; then
 	echo "ok: does nothing without a background install"
 else
@@ -99,7 +133,7 @@ check_install() {
 		(sleep 1; echo "$install_rc" > "$tmp/i386-deps.rc") &
 		pid=$!
 	fi
-	PATH="$tmp/bin:$PATH" FAKE_SUDO_FAIL="$fail_on" HOME="$tmp/home" RUNNER_TEMP="$tmp" I386_DEPS_PID="$pid" BYOND_MAJOR=1 BYOND_MINOR=2 \
+	PATH="$tmp/bin:$PATH" FAKE_SUDO_FAIL="$fail_on" APT_MIRRORS_FILE="$tmp/none" HOME="$tmp/home" RUNNER_TEMP="$tmp" I386_DEPS_PID="$pid" BYOND_MAJOR=1 BYOND_MINOR=2 \
 		bash "$install" > "$tmp/out" 2>&1
 	got=$?
 	apt=no
@@ -126,7 +160,7 @@ check_install "install_byond.sh runs apt itself without a background install" 0 
 # command and pass its PID on: each apt run bounded, each step chained with && so a failure stops it, and the same
 # packages as the foreground install.
 read -r -d '' start_command <<'EOF'
-nohup bash -c 'o="-o Acquire::http::Timeout=20"; p="libgcc-s1:i386 libcurl4:i386"; sudo dpkg --add-architecture i386 && { sudo timeout -k 10 90 apt-get $o update || true; } && sudo timeout -k 10 120 apt-get $o install -y --no-install-recommends --download-only $p && sudo timeout -k 10 120 apt-get install -y --no-install-recommends $p; echo $? > "$RUNNER_TEMP/i386-deps.rc"' < /dev/null > "$RUNNER_TEMP/i386-deps.log" 2>&1 &
+nohup bash -c 'o="-o Acquire::http::Timeout=20"; p="libgcc-s1:i386 libcurl4:i386"; sudo dpkg --add-architecture i386 && { sudo timeout -k 10 30 apt-get $o update || true; } && sudo timeout -k 10 45 apt-get $o install -y --no-install-recommends --download-only $p && sudo timeout -k 10 120 apt-get install -y --no-install-recommends $p; echo $? > "$RUNNER_TEMP/i386-deps.rc"' < /dev/null > "$RUNNER_TEMP/i386-deps.log" 2>&1 &
 EOF
 # shellcheck disable=SC2016 # the workflow line itself, expanded by the runner
 pid_line='echo "I386_DEPS_PID=$!" >> "$GITHUB_ENV"'
