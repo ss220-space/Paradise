@@ -340,7 +340,12 @@
 
 /datum/antagonist/blob_infected/simple_animal/add_atmos_immunity(mob/living/simple_animal/affected)
 	if(..())
+		if(HAS_TRAIT_FROM(affected, TRAIT_RESIST_COLD, BLOB_INFECTED_TRAIT))
+			return TRUE
 		old_atmos_requirements = affected.atmos_requirements
+		if(old_atmos_requirements && affected.unsuitable_atmos_damage)
+			affected.RemoveElement(/datum/element/atmos_requirements, old_atmos_requirements, affected.unsuitable_atmos_damage)
+			affected.clear_alert(ALERT_NOT_ENOUGH_OXYGEN)
 		affected.atmos_requirements = BLOB_INFECTED_ATMOS_REC
 		ADD_TRAIT(affected, TRAIT_RESIST_COLD, BLOB_INFECTED_TRAIT)
 
@@ -350,7 +355,12 @@
 
 /datum/antagonist/blob_infected/simple_animal/remove_atmos_immunity(mob/living/simple_animal/affected)
 	if(..())
+		if(!HAS_TRAIT_FROM(affected, TRAIT_RESIST_COLD, BLOB_INFECTED_TRAIT))
+			return TRUE
 		affected.atmos_requirements = old_atmos_requirements
+		old_atmos_requirements = null
+		if(!QDELETED(affected) && affected.atmos_requirements && affected.unsuitable_atmos_damage)
+			affected.AddElement(/datum/element/atmos_requirements, affected.atmos_requirements, affected.unsuitable_atmos_damage)
 		REMOVE_TRAIT(affected, TRAIT_RESIST_COLD, BLOB_INFECTED_TRAIT)
 		return TRUE
 
