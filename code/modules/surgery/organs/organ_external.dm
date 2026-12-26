@@ -438,13 +438,13 @@
 
 			// We've ensured all damage to the mob is retained, now let's drop it, if necessary
 			var/limb_dropped = FALSE
-			if(dismember_at_max_damage && limb_zone != BODY_ZONE_CHEST && limb_zone != BODY_ZONE_PRECISE_GROIN)
+			if(dismember_at_max_damage && limb_zone != BODY_ZONE_CHEST && limb_zone != BODY_ZONE_PRECISE_GROIN && !HAS_TRAIT(owner, TRAIT_IPC_JOINTS_SEALED))
 				// Clean loss, just drop the limb and be done
 				droplimb(clean = TRUE, silent = silent)
 				limb_dropped = TRUE
 
 			// If limb took enough damage, try to cut or tear it off.
-			if(!limb_dropped && sharp && owner && loc == owner && !cannot_amputate)
+			if(!limb_dropped && sharp && owner && loc == owner && !cannot_amputate && !HAS_TRAIT(owner, TRAIT_IPC_JOINTS_SEALED))
 				if(original_brute && prob(original_brute / 2))
 					droplimb(clean = FALSE, disintegrate = DROPLIMB_SHARP, silent = silent)
 					limb_dropped = TRUE

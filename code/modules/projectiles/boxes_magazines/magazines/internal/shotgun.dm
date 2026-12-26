@@ -34,6 +34,11 @@
 /obj/item/ammo_box/magazine/internal/shot/improvised/cane
 	ammo_type = /obj/item/ammo_casing/shotgun/assassination
 
+/obj/item/ammo_box/magazine/internal/shot/flayer
+	name = "shell launch system internal magazine"
+	ammo_type = /obj/item/ammo_casing/shotgun/shrapnel
+	max_ammo = 1
+
 // MARK: Riot shotguns
 /obj/item/ammo_box/magazine/internal/shot/riot
 	name = "riot shotgun internal magazine"

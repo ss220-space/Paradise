@@ -110,6 +110,12 @@
 
 #define STATUS_EFFECT_MUTATION /datum/status_effect/mutation
 
+/// Mindflayer buffs
+#define STATUS_EFFECT_FLAYER_REJUV /datum/status_effect/flayer_rejuv
+#define STATUS_EFFECT_QUICKSILVER_FORM /datum/status_effect/quicksilver_form
+#define STATUS_EFFECT_OVERCLOCK /datum/status_effect/overclock
+#define STATUS_EFFECT_TERMINATOR_FORM /datum/status_effect/terminator_form
+
 /////////////
 // DEBUFFS //
 /////////////

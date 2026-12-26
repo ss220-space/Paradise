@@ -40,7 +40,7 @@
 	return TRUE
 
 /mob/living/proc/can_die()
-	return !(stat == DEAD || HAS_TRAIT(src, TRAIT_GODMODE) || HAS_TRAIT(src, TRAIT_NO_DEATH))
+	return !(stat == DEAD || HAS_TRAIT(src, TRAIT_GODMODE) || HAS_TRAIT(src, TRAIT_NO_DEATH) || (status_flags & TERMINATOR_FORM))
 
 /mob/living/proc/can_be_cremated()
 	return !(HAS_TRAIT(src, TRAIT_GODMODE) || HAS_TRAIT(src, TRAIT_NO_DEATH))

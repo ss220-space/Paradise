@@ -104,6 +104,8 @@ GLOBAL_LIST_INIT(default_pirate_channels, list(
 	var/obj/item/encryptionkey/syndicate/syndiekey = null
 	/// How many times this is disabled by EMPs
 	var/disable_timer = 0
+	/// Timer ID used to re-enable the radio after being short-circuited by a flayerprod hit.
+	var/radio_enable_timer
 
 	flags = CONDUCT
 	slot_flags = ITEM_SLOT_BELT
