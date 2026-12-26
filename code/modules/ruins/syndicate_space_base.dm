@@ -67,7 +67,7 @@
 			else
 				box = /obj/item/storage/box/survival/survival_syndi
 
-/datum/outfit/space_base_syndicate/post_equip(mob/living/carbon/human/H)
+/datum/outfit/space_base_syndicate/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	H.faction |= "syndicate"
 	if(H.dna.species)
 
@@ -93,6 +93,11 @@
 				H.equip_to_slot_or_del(new /obj/item/clothing/under/plasmaman(H), ITEM_SLOT_CLOTH_INNER)
 				H.equip_to_slot(new /obj/item/clothing/head/helmet/space/plasmaman(H), ITEM_SLOT_HEAD)
 				H.internal = H.l_hand
+
+			if(SPECIES_GREY)
+				if(!visualsOnly && !H.get_organ_slot(INTERNAL_ORGAN_SPEECH_TRANSLATOR))
+					var/obj/item/organ/internal/cyberimp/mouth/translator/grey_retraslator/retranslator = new
+					retranslator.insert(H)
 
 		H.update_action_buttons_icon()
 		H.rejuvenate() //fix any damage taken by naked vox/plasmamen/etc
