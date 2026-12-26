@@ -414,7 +414,8 @@
 					for(var/obj/item/reagent_containers/cup/G in beakers)
 						S.reagents.trans_to(G, S.reagents.total_volume)
 				else
-					S.forceMove(get_turf(src))
+					if(S.forceMove(get_turf(src)))
+						beakers -= S
 					no_splash = TRUE
 	..(user)
 
