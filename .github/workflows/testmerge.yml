@@ -57,7 +57,6 @@ jobs:
           path: tree
           ref: ${{ env.BASE_BRANCH }}
           fetch-depth: 0
-          filter: blob:none
           persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
