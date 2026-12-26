@@ -104,7 +104,8 @@
 	if(!V)
 		return
 
-	if(iscarbon(target))
+	var/attack_blocked = ATTACK_CHAIN_CANCEL_CHECK(status)
+	if(!attack_blocked && iscarbon(target))
 		var/mob/living/carbon/C = target
 		// no parameter in [affects_vampire()] so holy always protects
 		if(C.ckey && C.stat != DEAD && C.affects_vampire() && !HAS_TRAIT(C, TRAIT_NO_BLOOD))
@@ -115,8 +116,9 @@
 			if(!HAS_TRAIT(C, TRAIT_EXOTIC_BLOOD))
 				V.adjust_blood(C, blood_absorbed_amount)
 
-	for(var/datum/disease/virus/virus in attacker.diseases)
-		virus.Contract(target, BLOOD|BITES, need_protection_check = TRUE, zone = attacker.zone_selected)
+	if(!attack_blocked)
+		for(var/datum/disease/virus/virus in attacker.diseases)
+			virus.Contract(target, BLOOD|BITES, need_protection_check = TRUE, zone = attacker.zone_selected)
 
 	if(!V.get_ability(/datum/vampire_passive/blood_spill))
 		durability--
