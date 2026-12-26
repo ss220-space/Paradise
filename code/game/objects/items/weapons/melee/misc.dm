@@ -314,7 +314,7 @@
 /obj/item/melee/bigiron/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
 	. = ..()
 
-	if(!proximity_flag)
+	if(!proximity_flag || ATTACK_CHAIN_CANCEL_CHECK(status))
 		return
 
 	if(ishuman(target))
