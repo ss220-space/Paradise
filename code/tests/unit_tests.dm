@@ -87,6 +87,7 @@
 #include "test_portagrav.dm"
 #include "test_post_round_pacifism.dm"
 #include "test_push_deleted_movable.dm"
+#include "test_pushups.dm"
 #include "test_plane_double_transform.dm"
 #include "test_plane_dupe_detector.dm"
 #include "test_plant_gas_genes.dm"

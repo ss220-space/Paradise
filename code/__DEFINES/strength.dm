@@ -6,3 +6,6 @@
 
 #define STRENGTH_LEVEL_MAXDEFAULT /datum/strength_level/ideal
 #define STRENGTH_LEVEL_DEFAULT /datum/strength_level/normal
+
+#define PUSHUP_TYPE_HANDS "hands"
+#define PUSHUP_TYPE_KNEES "knees"

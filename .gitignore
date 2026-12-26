@@ -107,6 +107,9 @@ dmdoc/
 .claude/*
 !.claude/skills/
 
+# OpenCode configures
+.opencode/
+
 # dotenv
 .env
 
