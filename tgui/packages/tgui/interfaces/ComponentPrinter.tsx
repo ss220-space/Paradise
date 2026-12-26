@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   Box,
   Button,
@@ -26,28 +27,124 @@ type Material = {
   amount: number;
 };
 
+type ExportPayload = {
+  id: number;
+  name: string;
+  json: string;
+};
+
 type ComponentPrinterData = {
   designs: Record<string, Design>;
   materials: Material[];
+  export_data?: ExportPayload;
 };
 
 export const ComponentPrinter = (props) => {
   const { act, data } = useBackend<ComponentPrinterData>();
-  const { designs } = data;
+  const { designs, export_data } = data;
+  const pendingHandleRef = useRef<any>(null);
+  const lastExportIdRef = useRef<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!export_data || export_data.id === lastExportIdRef.current) {
+      return;
+    }
+    lastExportIdRef.current = export_data.id;
+    const writeFile = async () => {
+      if (pendingHandleRef.current) {
+        const handle = pendingHandleRef.current;
+        pendingHandleRef.current = null;
+        const writable = await handle.createWritable();
+        await writable.write(export_data.json);
+        await writable.close();
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(export_data.json);
+        act('export_clipboard_status', { ok: 1 });
+      } catch {
+        act('export_clipboard_status', { ok: 0 });
+      }
+    };
+    writeFile();
+  }, [export_data?.id]);
+
+  const handleExportClick = async (design: Design) => {
+    pendingHandleRef.current = null;
+    const filename = `${design.name || 'circuit'}.json`;
+    try {
+      if ('showSaveFilePicker' in window) {
+        pendingHandleRef.current = await (window as any).showSaveFilePicker({
+          suggestedName: filename,
+          types: [
+            {
+              description: 'JSON Circuit',
+              accept: { 'application/json': ['.json'] },
+            },
+          ],
+        });
+      }
+    } catch (err: any) {
+      pendingHandleRef.current = null;
+      if (err?.name === 'AbortError') {
+        return;
+      }
+    }
+    act('export', { designId: design.id, designName: design.name });
+  };
+
+  const handleFileUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const content = e.target?.result;
+      if (typeof content === 'string') {
+        const chunkSize = 400;
+        const total = Math.max(1, Math.ceil(content.length / chunkSize));
+        if (total > 150) {
+          return;
+        }
+        for (let i = 0; i < total; i++) {
+          if (i > 0) {
+            await new Promise((r) => setTimeout(r, 50));
+          }
+          act('import_part', {
+            index: i + 1,
+            total,
+            part: content.slice(i * chunkSize, (i + 1) * chunkSize),
+          });
+        }
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  };
 
   return (
     <Window title={'Дубликатор печатных плат'} width={670} height={600}>
       <Window.Content>
         <Section
-          title="Сохранённые схемы"
+          title="Сохраненные схемы"
           buttons={
-            <Button.File
-              icon="upload"
-              accept=".txt"
-              onSelectFiles={(value) => act('import', { import: value })}
-            >
-              Импорт
-            </Button.File>
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                style={{ display: 'none' }}
+                onChange={handleFileUpload}
+              />
+              <Button
+                icon="upload"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                Импорт
+              </Button>
+            </>
           }
         />
         <Box>
@@ -96,14 +193,7 @@ export const ComponentPrinter = (props) => {
                   gap: '5px',
                 }}
               >
-                <Button
-                  icon="save"
-                  onClick={() =>
-                    act('export', {
-                      designId: design.id,
-                    })
-                  }
-                >
+                <Button icon="save" onClick={() => handleExportClick(design)}>
                   Экспорт
                 </Button>
                 <Button

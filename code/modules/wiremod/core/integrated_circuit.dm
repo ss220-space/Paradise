@@ -1,3 +1,6 @@
+#define CIRCUIT_IMPORT_MAX_CHUNKS 150
+#define CIRCUIT_IMPORT_MAX_CHUNK_LEN 1024
+
 /// A list of all integrated circuits
 GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 
@@ -88,6 +91,15 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 
 	/// The current linked circuit imprinter. Lets you remotely print off circuit components and places them in the integrated circuit.
 	var/datum/weakref/linked_circuit_imprinter
+
+	/// Pending export payload keyed with sequence id and requester ckey.
+	var/list/export_payload
+	/// Monotonic counter for export requests.
+	var/export_counter = 0
+	/// Per-user chunked import buffers indexed by ckey.
+	var/list/import_buffers_by_ckey
+	/// Raw JSON string saved when a circuit with shell components is loaded outside its shell.
+	var/pending_shell_json
 
 /obj/item/integrated_circuit/get_ru_names()
 	return alist(
@@ -231,6 +243,8 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 		// Their input ports may be updated with user values, but the outputs haven't updated
 		// because on is FALSE
 		attached_component.trigger_component()
+	if(pending_shell_json)
+		addtimer(CALLBACK(src, PROC_REF(apply_pending_shell_connections)), 0.1 SECONDS)
 
 /**
  * Unregisters the current shell attached to this circuit.
@@ -327,6 +341,8 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 
 	if(shell)
 		to_add.register_shell(shell)
+	if(pending_shell_json)
+		apply_pending_shell_connections()
 	return TRUE
 
 /**
@@ -386,6 +402,13 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 /obj/item/integrated_circuit/ui_data(mob/user)
 	. = list()
 	.["components"] = list()
+	if(islist(export_payload) && export_payload["ckey"] == user?.ckey)
+		.["export_data"] = list(
+			"id" = export_payload["id"],
+			"name" = export_payload["name"],
+			"json" = export_payload["json"],
+		)
+		export_payload = null
 	for(var/obj/item/circuit_component/component as anything in attached_components)
 		if(component.circuit_flags & CIRCUIT_FLAG_HIDDEN)
 			.["components"] += null
@@ -694,7 +717,60 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 			. = TRUE
 
 		if("save_circuit")
-			return attempt_save_to(usr.client)
+			if(admin_only && !check_rights_for(usr.client, R_VAREDIT))
+				return TRUE
+			if(!trim(display_name))
+				balloon_alert(usr, "сначала укажите название схемы!")
+				return TRUE
+			export_counter++
+			export_payload = list(
+				"id" = export_counter,
+				"ckey" = usr.ckey,
+				"name" = display_name,
+				"json" = convert_to_json(),
+			)
+			ui.send_update(force = TRUE)
+			. = TRUE
+
+		if("export_clipboard_status")
+			if(text2num(params["ok"]))
+				balloon_alert(usr, "схема скопирована в буфер обмена")
+			else
+				balloon_alert(usr, "не удалось сохранить файл схемы!")
+			return TRUE
+
+		if("load_circuit_part")
+			if(locked && !check_rights_for(usr.client, R_VAREDIT))
+				balloon_alert(usr, "плата заблокирована!")
+				return TRUE
+			var/idx = text2num(params["index"])
+			var/total = text2num(params["total"])
+			var/part = params["part"]
+			if(!isnum(idx) || !isnum(total) || idx != round(idx) || total != round(total))
+				return TRUE
+			if(total < 1 || total > CIRCUIT_IMPORT_MAX_CHUNKS || idx < 1 || idx > total || !istext(part) || length(part) > CIRCUIT_IMPORT_MAX_CHUNK_LEN)
+				LAZYREMOVE(import_buffers_by_ckey, usr.ckey)
+				return TRUE
+			var/list/user_parts = LAZYACCESS(import_buffers_by_ckey, usr.ckey)
+			if(idx == 1 || !islist(user_parts) || length(user_parts) != total)
+				user_parts = new /list(total)
+				LAZYSET(import_buffers_by_ckey, usr.ckey, user_parts)
+			user_parts[idx] = part
+			for(var/i in 1 to total)
+				if(!istext(user_parts[i]))
+					return TRUE
+			var/txt = user_parts.Join("")
+			LAZYREMOVE(import_buffers_by_ckey, usr.ckey)
+			var/list/errors = list()
+			load_circuit_data(txt, errors, usr)
+			if(length(errors))
+				to_chat(usr, span_warning("<b>При импорте схемы возникли ошибки:</b>"))
+				for(var/error in errors)
+					to_chat(usr, span_warning(html_encode(error)))
+			else
+				balloon_alert(usr, "схема импортирована")
+			ui.send_update(force = TRUE)
+			. = TRUE
 
 		if("add_variable")
 			var/variable_identifier = trim(copytext(params["variable_name"], 1, PORT_MAX_NAME_LENGTH))
@@ -809,6 +885,11 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 
 #undef WITHIN_RANGE
 
+/obj/item/integrated_circuit/ui_close(mob/user)
+	. = ..()
+	if(user?.ckey)
+		LAZYREMOVE(import_buffers_by_ckey, user.ckey)
+
 /obj/item/integrated_circuit/balloon_alert(mob/viewer, text)
 	if(!shell)
 		return ..()
@@ -869,12 +950,12 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 
 /// Attempts to save a circuit to a given client
 /obj/item/integrated_circuit/proc/attempt_save_to(client/saver)
-	if(!check_rights_for(saver, R_VAREDIT))
+	if(admin_only && !check_rights_for(saver, R_VAREDIT))
 		return FALSE
-	var/temp_file = file("data/CircuitDownloadTempFile")
-	fdel(temp_file)
-	WRITE_FILE(temp_file, convert_to_json())
-	DIRECT_OUTPUT(saver, ftp(temp_file, "[display_name || "circuit"].json"))
+	var/mob/user = saver.mob
+	if(!user)
+		return FALSE
+	tgui_input_text(user, "Скопируйте текст схемы:", "Экспорт схемы", default = convert_to_json(), max_length = INFINITY)
 	return TRUE
 
 /obj/item/integrated_circuit/admin
@@ -891,3 +972,6 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 		INSTRUMENTAL = "интегральной схемой администрации",
 		PREPOSITIONAL = "интегральной схеме администрации"
 	)
+
+#undef CIRCUIT_IMPORT_MAX_CHUNKS
+#undef CIRCUIT_IMPORT_MAX_CHUNK_LEN
