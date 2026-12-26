@@ -146,6 +146,10 @@
 	. = ..()
 	update_icon()
 
+/// Stays with SSmachines, which charges the room for our power; the heat is moved in process_atmos()
+/obj/machinery/atmospherics/unary/heat_pump/process(seconds)
+	return
+
 /obj/machinery/atmospherics/unary/heat_pump/process_atmos(seconds)
 	if(!can_pump())
 		rest()

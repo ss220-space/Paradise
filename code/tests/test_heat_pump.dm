@@ -31,6 +31,7 @@
 	place_pipe(2).atmos_init()
 	pump.turn_connector(NORTH)
 	TEST_ASSERT(pump.parent && pump.parent == pipe.parent, "the pump didn't join the pipe it was turned to")
+	check_room_pays()
 
 	var/datum/milla_safe/heat_pump_test/milla = new()
 	milla.invoke_async(src)
@@ -304,6 +305,31 @@
 		TEST_FAIL("without power it shows [pump.icon_state]")
 	set_area_power(TRUE)
 	check_energy(pass(), "with its power back")
+
+/// The subsystems charge the room for a pump they run: its idle power while it is off, and more while it moves heat
+/datum/unit_test/room_test/heat_pump/proc/check_room_pays()
+	var/area/room = get_area(run_loc_floor_bottom_left)
+	pump.set_on(FALSE)
+	var/idle_charge = charge_over(room, 3)
+	if(idle_charge < pump.idle_power_usage)
+		TEST_FAIL("switched off it cost the room [idle_charge] W over 3 machine passes, expected at least [pump.idle_power_usage]")
+	fill(pump.air_contents, HEAT_PUMP_TEST_PIPE_MOLES, T20C)
+	pump.cooling = TRUE
+	pump.target_temperature = T0C - 40
+	pump.set_on(TRUE)
+	var/working_charge = charge_over(room, 3)
+	if(working_charge < 1000)
+		TEST_FAIL("cooling the room it cost the room [working_charge] W over 3 machine passes, expected at least 1000")
+	// The pipenet shared the gas out while it ran, and the other checks count only what is in the pump.
+	fill(pump.parent.air, 0, T20C)
+
+/// Power added to the use of `room` while SSmachines runs `passes` times. The room has no APC to clear its use.
+/datum/unit_test/room_test/heat_pump/proc/charge_over(area/room, passes)
+	var/before = room.usage(TOTAL)
+	var/last_pass = SSmachines.times_fired + passes
+	var/deadline = world.time + 30 SECONDS
+	UNTIL(SSmachines.times_fired >= last_pass || world.time > deadline)
+	return room.usage(TOTAL) - before
 
 /// Turns the power of the test room, which needs none by default, off or back on
 /datum/unit_test/room_test/heat_pump/proc/set_area_power(powered)
