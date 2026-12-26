@@ -178,8 +178,35 @@ pub(crate) const AGENT_B_CONVERSION_ENERGY: f32 = 20_000.0;
 /// How much thermal energy is produced, in joules per mole of sleeping agent.
 pub(crate) const NITROUS_BREAKDOWN_ENERGY: f32 = 200_000.0;
 
-/// Minimum moles of water vapor required to initiate condensation.
+/// A tile that condenses with no more water vapor than this, in moles, does not wet its floor.
 pub(crate) const WATER_VAPOR_MIN_SATURATION_MOLES: f32 = 0.001;
+
+/// The heat water gives off when it condenses, in joules per mole.
+pub(crate) const WATER_CONDENSATION_HEAT: f32 = 44_000.0;
+
+/// The share of WATER_CONDENSATION_HEAT that goes into the tile's air, from 0 (condensing leaves
+/// the temperature alone) to 1 (all of it).
+pub(crate) const CONDENSATION_HEAT_SHARE: f32 = 0.25;
+
+/// Water has no heat of condensation from this temperature up, in kelvin. Below it, the vapor a
+/// tile can hold only grows with the temperature, so a condensing tile has one balance point.
+pub(crate) const WATER_CRITICAL_TEMPERATURE: f64 = 647.1;
+
+/// Condensing with heat aims at this share of vapor above what the tile can hold, and leaves a tile
+/// with up to twice this share alone. Wide enough for the rounding of a tile's f32 values, so a
+/// tile in balance stays as it is.
+pub(crate) const CONDENSATION_BALANCE_MARGIN: f64 = 2e-5;
+
+/// The balance point is known well enough once it is bracketed this closely, in kelvin.
+pub(crate) const CONDENSATION_BALANCE_WIDTH: f64 = 1e-6;
+
+/// The most steps the search for the balance point takes. Halving a bracket of
+/// WATER_CRITICAL_TEMPERATURE down to CONDENSATION_BALANCE_WIDTH takes 30.
+pub(crate) const CONDENSATION_BALANCE_STEPS: usize = 64;
+
+/// How long a tile that goes on condensing waits between two reports to DM, in hundredths of a
+/// second of game time.
+pub(crate) const CONDENSATION_RECORD_WAIT: u8 = 100;
 
 // How much thermal energy is produced, in joules per mole of water vapor.
 pub(crate) const WATER_VAPOR_BREAKDOWN_ENERGY: f32 = 200.0;

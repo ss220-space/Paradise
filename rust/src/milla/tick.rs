@@ -1029,6 +1029,9 @@ mod tests {
         if a.updates != b.updates {
             return Some("updates");
         }
+        if a.condensation_record_wait != b.condensation_record_wait {
+            return Some("condensation_record_wait");
+        }
         if !same(a.radiation_energy, b.radiation_energy)
             || !same(a.hallucination_strength, b.hallucination_strength)
             || !same(a.nuclear_particles, b.nuclear_particles)
