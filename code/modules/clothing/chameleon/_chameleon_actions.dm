@@ -344,9 +344,11 @@
 	active_type = picked_item
 	if(ismob(chameleon_item.loc))
 		chameleon_item.update_equipped_item()
-		if(((old_flags_inv ^ chameleon_item.flags_inv) & HIDE_ALL_HAIR) && ishuman(chameleon_item.loc) && !QDELETED(chameleon_item.loc))
+		if((old_flags_inv & HIDE_ALL_HAIR) && !((chameleon_item.flags_inv | initial(chameleon_item.flags_inv)) & HIDE_ALL_HAIR) && ishuman(chameleon_item.loc) && !QDELETED(chameleon_item.loc))
 			var/mob/living/carbon/human/wearer = chameleon_item.loc
-			if(wearer.head == chameleon_item || wearer.wear_mask == chameleon_item)
+			var/obj/item/clothing/clothing_item = chameleon_item
+			var/visor_updates_hair = wearer.head == chameleon_item && istype(clothing_item) && ((clothing_item.visor_flags_inv | initial(clothing_item.visor_flags_inv)) & HIDE_ALL_HAIR)
+			if(!visor_updates_hair && (wearer.head == chameleon_item || wearer.wear_mask == chameleon_item))
 				wearer.update_hair()
 				wearer.update_fhair()
 				wearer.update_head_accessory()
