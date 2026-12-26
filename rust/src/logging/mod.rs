@@ -1,67 +1,115 @@
-use chrono::prelude::Utc;
-use meowtonin::{call_global, sync::thread_sync, ByondResult, ByondValue};
+use meowtonin::{byond_fn, call_global, sync::thread_sync, ByondResult, ByondValue, ToByond};
+use std::panic::PanicHookInfo;
+use std::sync::{mpsc, Arc, Mutex, Once, TryLockError};
+use std::thread;
+use std::time::{Duration, Instant};
 use uuid::Uuid;
 
-/// Call stack trace dm method with message.
-pub(crate) fn dm_call_stack_trace(msg: String) -> ByondResult<()> {
-    let _: () = call_global("stack_trace", &[ByondValue::new_string(msg)])?;
+/// Raises a runtime with `message` in the game's log. `file` and `line` are the place in our code.
+fn dm_report_panic(message: String, file: String, line: u32) -> ByondResult<()> {
+    // A proc called by name: nothing checks at build time that it exists.
+    let _: () = call_global(
+        "rustlib_report_panic",
+        &[
+            ByondValue::new_string(message),
+            ByondValue::new_string(file),
+            ByondValue::new_num(line as f32),
+        ],
+    )?;
 
     Ok(())
 }
 
-/// Panic handler, called on unhandled errors.
-/// Writes panic info to a text file, and calls dm stack trace proc as well.
+/// Installs our panic hook on the first call. The hook writes the panic to a text file and has BYOND's thread raise a runtime with it.
 pub(crate) fn setup_panic_handler() {
+    static INSTALLED: Once = Once::new();
+    INSTALLED.call_once(|| {
+        #[expect(
+            clippy::disallowed_methods,
+            reason = "the one place that installs our hook"
+        )]
+        std::panic::set_hook(Box::new(report_panic));
+    });
+}
+
+/// The panic hook. It runs before the unwinding, so the thread that panicked still holds its locks: nothing here may wait for another thread.
+/// A panic in here ends the process, and catch_unwind can't stop that.
+fn report_panic(info: &PanicHookInfo) {
+    let message = format!("Panic! {info}");
+    write_log_file("rustlibs_panic", &message);
+
+    let (file, line) = info.location().map_or_else(
+        || ("unknown".to_string(), 0),
+        |location| (location.file().to_string(), location.line()),
+    );
+    // Not blocking: BYOND's thread can be waiting for a lock that we hold.
+    thread_sync(
+        move || -> ByondValue {
+            let _ = std::panic::catch_unwind(|| {
+                if let Err(error) = dm_report_panic(message, file, line) {
+                    write_log_file(
+                        "rustlibs_dm_trace_failed",
+                        &format!("BYOND error \n {error:#?}"),
+                    );
+                }
+            });
+            ByondValue::default()
+        },
+        false,
+    );
+}
+
+/// Writes `text` to a new file in the day's log folder.
+fn write_log_file(name: &str, text: &str) {
+    // The id tells apart two files of the same second.
+    let path = create_dated_log_path().map(|folder| {
+        format!(
+            "{folder}/{name}_{}_{}.txt",
+            get_safe_timestamp(),
+            get_safe_uuid()
+        )
+    });
+    if let Ok(path) = path {
+        let _ = std::fs::write(path, text);
+    }
+}
+
+/// For the unit test of the panic hook: a worker panics with `message` while it holds a lock, and BYOND's thread waits for that lock.
+/// Returns TRUE when it got the lock within 5 seconds.
+#[byond_fn]
+fn panic_hook_test(message: ByondValue) -> ByondResult<ByondValue> {
+    setup_panic_handler();
+    let message = message.get_string()?;
+    let lock = Arc::new(Mutex::new(()));
+    let (send_locked, locked) = mpsc::channel();
+    let worker_lock = Arc::clone(&lock);
     #[expect(
         clippy::disallowed_methods,
-        reason = "the one place that installs our hook"
+        reason = "one short thread, only in the unit test"
     )]
-    std::panic::set_hook(Box::new(|info| {
-        let msg = format!("Panic! {info}");
-        let msg_copy = msg.clone();
-        let _ = std::panic::catch_unwind(|| {
-            thread_sync(
-                || -> ByondValue {
-                    let _ = std::panic::catch_unwind(|| {
-                        if let Err(error) = dm_call_stack_trace(msg_copy) {
-                            let second_msg = format!("BYOND error \n {:#?}", error);
-                            let panic_guid = Uuid::new_v4();
-                            let ts = Utc::now().format("%Y%m%d_%H%M%S").to_string();
-                            let file_end = format!("{}_{}", ts, panic_guid);
+    thread::spawn(move || {
+        let _guard = worker_lock.lock();
+        let _ = send_locked.send(());
+        panic!("{message}");
+    });
+    // An error means the worker is already gone, and the lock with it.
+    let _ = locked.recv();
+    let give_up_at = Instant::now() + Duration::from_secs(5);
+    while matches!(lock.try_lock(), Err(TryLockError::WouldBlock)) {
+        if Instant::now() >= give_up_at {
+            return false.to_byond();
+        }
+        thread::sleep(Duration::from_millis(1));
+    }
+    true.to_byond()
+}
 
-                            // Handle the Result from create_dated_log_path
-                            if let Ok(log_path) = create_dated_log_path() {
-                                let _ = std::fs::write(
-                                    format!(
-                                        "{}/rustlibs_dm_trace_failed_{}.txt",
-                                        log_path, file_end
-                                    ),
-                                    second_msg.clone(),
-                                );
-                            }
-                        }
-                    });
-                    Default::default()
-                },
-                true,
-            );
-        });
-
-        // GUID may seem pointless but on the off chance we get 2 panics in the same second its needed
-        let _ = std::panic::catch_unwind(|| {
-            let panic_guid = get_safe_uuid();
-            let ts = get_safe_timestamp();
-            let file_end = format!("{}_{}", ts, panic_guid);
-
-            // Handle the Result from create_dated_log_path
-            if let Ok(log_path) = create_dated_log_path() {
-                let _ = std::fs::write(
-                    format!("{}/rustlibs_panic_{}.txt", log_path, file_end),
-                    msg.clone(),
-                );
-            }
-        });
-    }))
+/// For the unit test of the panic hook: panics with `message` on BYOND's thread.
+#[byond_fn]
+fn panic_hook_test_byond_thread(message: ByondValue) -> ByondResult<ByondValue> {
+    setup_panic_handler();
+    let message = message.get_string()?;
+    panic!("{message}");
 }
 
 fn create_dated_log_path() -> std::io::Result<String> {
