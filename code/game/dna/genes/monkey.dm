@@ -66,6 +66,7 @@
 
 	mutant.real_name = mutant.dna.real_name
 	mutant.name = mutant.real_name
+	mutant.regenerate_icons()
 
 	mutant.balloon_alert(mutant, "вы трансформировались!")
 	to_chat(mutant, span_big("Вы трансформировались в [mutant.dna.species.name]."))
