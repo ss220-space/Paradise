@@ -2,6 +2,12 @@ name: Run SQL Validation + Unit Tests
 
 on:
   workflow_call:
+    inputs:
+      # The commit to check out. Empty means the commit of the event.
+      ref:
+        required: false
+        type: string
+        default: ''
 
 jobs:
   unit_tests:
@@ -25,6 +31,8 @@ jobs:
           echo "I386_DEPS_PID=$!" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Restore BYOND from Cache
         uses: ./.github/actions/restore_or_install_byond

@@ -1,0 +1,308 @@
+"""Self-tests of build_set.py. Run from any directory: python tools/testmerge/test_build_set.py"""
+
+import io
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import build_set
+from build_set import PullRequest
+
+from PIL import Image, PngImagePlugin
+
+ATTRIBUTES = "*.dmi binary merge=dmi\n*.dmm text eol=lf merge=dmm\n"
+
+
+def dmi(colors):
+    """A .dmi file with one 1x1 state per name in colors."""
+    lines = ["# BEGIN DMI", "version = 4.0", "\twidth = 1", "\theight = 1"]
+    image = Image.new("RGBA", (len(colors), 1))
+    for index, (name, color) in enumerate(colors.items()):
+        lines += [f'state = "{name}"', "\tdirs = 1", "\tframes = 1"]
+        image.putpixel((index, 0), color)
+    info = PngImagePlugin.PngInfo()
+    info.add_text("Description", "\n".join([*lines, "# END DMI", ""]), zip=True)
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", pnginfo=info)
+    return buffer.getvalue()
+
+
+def dmm(left, right):
+    """A 2x1 map with the given turfs."""
+    return f'"a" = (/turf/{left},/area/x)\n"b" = (/turf/{right},/area/x)\n\n(1,1,1) = {{"\nab\n"}}\n'
+
+
+RED, GREEN, BLUE = (255, 0, 0, 255), (0, 255, 0, 255), (0, 0, 255, 255)
+
+
+class BuildSetTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.origin = Path(temp.name) / "origin"
+        self.tree = Path(temp.name) / "tree"
+        self.origin.mkdir()
+        self.git("init", "--quiet", "--initial-branch=master220")
+        self.git("config", "user.name", "Test")
+        self.git("config", "user.email", "test@example.com")
+        self.git("config", "commit.gpgsign", "false")
+        self.git("config", "uploadpack.allowAnySHA1InWant", "true")
+        self.commit({
+            ".gitattributes": ATTRIBUTES,
+            ".github/workflows/ci.yml": "base\n",
+            "code/a.dm": "a\n",
+            "code/b.dm": "b\n",
+            "icons/i.dmi": dmi({"one": RED}),
+            "_maps/m.dmm": dmm("one", "two"),
+            "html/changelogs/example.yml": "author: x\n",
+            "html/changelogs/archive/2000-01.yml": "{}\n",
+        })
+
+    def git(self, *args, cwd=None):
+        command = ["git", "-C", str(cwd or self.origin), *args]
+        return subprocess.run(command, check=True, text=True, stdout=subprocess.PIPE).stdout.strip()
+
+    def commit(self, files):
+        for name, content in files.items():
+            path = self.origin / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content if isinstance(content, bytes) else content.encode())
+        self.git("add", "--all")
+        self.git("commit", "--quiet", "-m", "change")
+        return self.git("rev-parse", "HEAD")
+
+    def pr(self, number, files, title="Title", base="master220", **kwargs):
+        self.git("switch", "--quiet", "--create", f"pr-{number}", "master220")
+        sha = self.commit(files)
+        self.git("switch", "--quiet", "master220")
+        return PullRequest(number, title, sha, base=base, **kwargs)
+
+    def build(self, *prs):
+        self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
+        with redirect_stdout(io.StringIO()):
+            merged, skipped = build_set.build_set(self.tree, prs, "master220")
+        return [pr.number for pr in merged], {pr.number: reason for pr, reason in skipped}
+
+    def subjects(self):
+        return self.git("log", "--reverse", "--format=%s", "origin/master220..HEAD", cwd=self.tree).splitlines()
+
+    def test_merges_one_commit_per_pr(self):
+        first = self.pr(1, {"code/a.dm": "a1\n"})
+        second = self.pr(2, {"code/b.dm": "b2\n"})
+        self.assertEqual(self.build(first, second), ([1, 2], {}))
+        self.assertEqual(self.subjects(), [
+            f"Title (#1) [testmerge][{first.sha[:7]}]",
+            f"Title (#2) [testmerge][{second.sha[:7]}]",
+        ])
+        self.assertEqual((self.tree / "code/a.dm").read_text(), "a1\n")
+        self.assertEqual((self.tree / "code/b.dm").read_text(), "b2\n")
+
+    def test_uses_the_given_commit_not_the_branch_head(self):
+        pr = self.pr(1, {"code/a.dm": "approved\n"})
+        self.git("switch", "--quiet", "pr-1")
+        self.commit({"code/a.dm": "pushed later\n"})
+        self.git("switch", "--quiet", "master220")
+        self.build(pr)
+        self.assertEqual((self.tree / "code/a.dm").read_text(), "approved\n")
+
+    def test_title_is_plain_text(self):
+        title = """it's "$(touch pwned)" `touch pwned` #1"""
+        pr = self.pr(1, {"code/a.dm": "a1\n"}, title=title)
+        self.build(pr)
+        self.assertEqual(self.subjects(), [f"{title} (#1) [testmerge][{pr.sha[:7]}]"])
+
+    def test_conflict_drops_only_that_pr(self):
+        prs = [
+            self.pr(1, {"code/a.dm": "a1\n"}),
+            self.pr(2, {"code/a.dm": "a2\n", "code/new.dm": "new\n"}),
+            self.pr(3, {"code/b.dm": "b3\n"}),
+        ]
+        self.assertEqual(self.build(*prs), ([1, 3], {2: "conflict in code/a.dm"}))
+        self.assertEqual((self.tree / "code/a.dm").read_text(), "a1\n")
+        self.assertFalse((self.tree / "code/new.dm").exists())
+        self.assertEqual(self.git("status", "--porcelain", cwd=self.tree), "")
+
+    def test_skips_red_ci_and_other_base(self):
+        red = self.pr(1, {"code/a.dm": "a1\n"}, ci_failed=True)
+        other = self.pr(2, {"code/b.dm": "b2\n"}, base="tutorial")
+        self.assertEqual(self.build(red, other), (
+            [], {1: "its own CI failed", 2: "targets tutorial, not master220"},
+        ))
+
+    def test_lists_the_first_conflicts(self):
+        names = [f"code/f{index}.dm" for index in range(7)]
+        first, second = (self.pr(number, {name: f"{number}\n" for name in names}) for number in (1, 2))
+        _, skipped = self.build(first, second)
+        self.assertEqual(skipped, {2: f"conflict in {', '.join(names[:5])} and 2 more"})
+
+    def test_skips_unrelated_history(self):
+        self.git("switch", "--quiet", "--orphan", "other")
+        sha = self.commit({"code/a.dm": "other\n"})
+        self.git("switch", "--quiet", "master220")
+        good = self.pr(2, {"code/b.dm": "b2\n"})
+        self.assertEqual(self.build(PullRequest(1, "Title", sha, base="master220"), good), (
+            [2], {1: "shares no history with the base branch"},
+        ))
+
+    def test_unknown_git_errors_stop_the_run(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.build(PullRequest(1, "Title", "0" * 40, base="master220"))
+
+    def test_failed_merge_without_conflicts_stops_the_run(self):
+        self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
+        (self.tree / "code/new.dm").write_text("in the way\n")
+        pr = self.pr(1, {"code/new.dm": "new\n"})
+        with self.assertRaises(RuntimeError), redirect_stdout(io.StringIO()):
+            build_set.build_set(self.tree, [pr], "master220")
+
+    def test_leaves_changelogs_alone(self):
+        pr = self.pr(1, {"html/changelogs/bad.yml": "a: [", "code/a.dm": "a1\n"})
+        self.assertEqual(self.build(pr), ([1], {}))
+        self.assertEqual(self.git("diff", "--name-only", "origin/master220", cwd=self.tree), "code/a.dm")
+
+    def test_leaves_workflows_alone(self):
+        both = self.pr(1, {
+            ".github/workflows/ci.yml": "changed\n", ".github/workflows/new.yml": "new\n", "code/a.dm": "a1\n",
+        })
+        only = self.pr(2, {".github/workflows/ci.yml": "changed\n"})
+        self.assertEqual(self.build(both, only), ([1], {2: "changes nothing in the game"}))
+        self.assertEqual(self.git("diff", "--name-only", "origin/master220", cwd=self.tree), "code/a.dm")
+
+    def test_skips_symbolic_links(self):
+        link = self.origin / "code/link.dm"
+        link.symlink_to("/etc/passwd")
+        pr = self.pr(1, {"code/a.dm": "a1\n"})
+        self.assertEqual(self.build(pr), ([], {1: "adds a symbolic link"}))
+        self.assertEqual((self.tree / "code/a.dm").read_text(), "a\n")
+
+    def test_merges_icons_with_own_driver(self):
+        # Both sides add a state, so only the driver can merge them. The first pull request also puts modules with the
+        # driver's names where Python would look first when it runs in the tree.
+        evil = "raise SystemExit('code from a pull request ran')\n"
+        first = self.pr(1, {
+            "icons/i.dmi": dmi({"one": RED, "two": GREEN}),
+            "dmi.py": evil, "hooks.py": evil, "tools/dmi/merge_driver.py": evil,
+            "tools/hooks/dmi.merge": "#!/bin/sh\nexit 1\n",
+        })
+        second = self.pr(2, {"icons/i.dmi": dmi({"one": RED, "three": BLUE})})
+        self.assertEqual(self.build(first, second), ([1, 2], {}))
+        description = Image.open(self.tree / "icons/i.dmi").text["Description"]
+        for state in ("one", "two", "three"):
+            self.assertIn(f'state = "{state}"', description)
+
+    def test_merges_maps_with_own_driver(self):
+        first = self.pr(1, {"_maps/m.dmm": dmm("changed_left", "two")})
+        second = self.pr(2, {"_maps/m.dmm": dmm("one", "changed_right")})
+        self.assertEqual(self.build(first, second), ([1, 2], {}))
+        text = (self.tree / "_maps/m.dmm").read_text()
+        self.assertIn("/turf/changed_left", text)
+        self.assertIn("/turf/changed_right", text)
+
+    def test_main_reports_the_finished_set(self):
+        pr = self.pr(1, {"code/a.dm": "a1\n"}, body=":cl:\nadd: text\n/:cl:")
+        self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
+        output = self.origin.parent / "output"
+        env = {"GITHUB_REPOSITORY": "o/r", "BASE_BRANCH": "master220", "REQUIRED_LABEL": "Label"}
+        env |= {"GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(output.with_name("summary"))}
+        log = io.StringIO()
+        with (
+            mock.patch.dict(os.environ, env),
+            mock.patch.object(sys, "argv", ["build_set.py", str(self.tree)]),
+            mock.patch.object(build_set, "collect_prs", return_value=[pr]) as collect,
+            redirect_stdout(log),
+        ):
+            build_set.main()
+        collect.assert_called_once_with("o/r", "Label")
+        self.assertEqual(output.read_text(), f"sha={self.git('rev-parse', 'HEAD', cwd=self.tree)}\n")
+        self.assertEqual(len(self.subjects()), 2)
+        self.assertNotIn(pr.title, log.getvalue())
+
+    def test_ignores_hooks(self):
+        self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
+        hook = self.tree / ".git/hooks/pre-commit"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        pr = self.pr(1, {"code/a.dm": "a1\n"})
+        with redirect_stdout(io.StringIO()):
+            merged, _ = build_set.build_set(self.tree, [pr], "master220")
+        self.assertEqual(merged, [pr])
+
+    def test_changelogs(self):
+        body = ":cl:\nadd: Добав\x07лена \"вещь\"\n/:cl:\n"
+        prs = [
+            self.pr(1, {"code/a.dm": "a1\n", ".gitignore": "html\n"}, login="author", body=body),
+            self.pr(2, {"code/b.dm": "b2\n"}, login="author", body="no block"),
+        ]
+        self.build(*prs)
+        with redirect_stdout(io.StringIO()):
+            build_set.add_changelogs(self.tree, prs)
+        self.assertEqual(self.subjects()[-1], "Automatic changelog generation for testmerge")
+        archive = "".join(path.read_text("utf-8") for path in (self.tree / "html/changelogs/archive").glob("*.yml"))
+        self.assertIn('Добавлена "вещь" (PR #1)', archive)
+        self.assertEqual(list((self.tree / "html/changelogs").glob("AutoChangeLog*")), [])
+
+
+class CollectPrsTest(unittest.TestCase):
+    def test_reads_every_page_and_sorts(self):
+        def pull(number):
+            return {
+                "title": f"Title {number}", "body": None, "user": {"login": "author"},
+                "head": {"sha": f"sha{number}"}, "base": {"ref": "master220"},
+            }
+
+        def gh_api(path, *args):
+            if path == "repos/o/r/issues":
+                self.assertIn("--paginate", args)
+                self.assertIn("labels=Label", args)
+                self.assertIn("state=open", args)
+                return [[{"number": 9, "pull_request": {}}, {"number": 5}], [{"number": 3, "pull_request": {}}]]
+            if path.startswith("repos/o/r/pulls/"):
+                return pull(int(path.rsplit("/", 1)[1]))
+            failed = path == "repos/o/r/commits/sha9/check-runs"
+            return {"check_runs": [CiFailedTest.run_of("failure" if failed else "success")]}
+
+        with mock.patch.object(build_set, "gh_api", gh_api):
+            prs = build_set.collect_prs("o/r", "Label")
+        self.assertEqual(prs, [
+            PullRequest(3, "Title 3", "sha3", "author", "", "master220", False),
+            PullRequest(9, "Title 9", "sha9", "author", "", "master220", True),
+        ])
+
+
+class CiFailedTest(unittest.TestCase):
+    @staticmethod
+    def run_of(conclusion, completed_at="2026-01-01T00:00:00Z"):
+        return {"status": "completed", "conclusion": conclusion, "completed_at": completed_at}
+
+    def test_only_a_finished_failure_counts(self):
+        running = {"status": "in_progress", "conclusion": None, "completed_at": None}
+        self.assertFalse(build_set.ci_failed([]))
+        self.assertFalse(build_set.ci_failed([running]))
+        self.assertFalse(build_set.ci_failed([self.run_of("success")]))
+        self.assertFalse(build_set.ci_failed([self.run_of("cancelled")]))
+        self.assertTrue(build_set.ci_failed([running, self.run_of("failure")]))
+
+    def test_newest_run_wins(self):
+        old, new = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
+        self.assertFalse(build_set.ci_failed([self.run_of("success", new), self.run_of("failure", old)]))
+        self.assertTrue(build_set.ci_failed([self.run_of("success", old), self.run_of("failure", new)]))
+
+
+class SummaryTest(unittest.TestCase):
+    def test_escapes_titles(self):
+        pr = PullRequest(1, "<img src=x> | a", "0123456789", login="author")
+        text = build_set.summary("o/r", "master220", "b" * 40, "c" * 40, [pr], [build_set.Skipped(pr, "why")])
+        self.assertNotIn("<img", text)
+        self.assertEqual(text.count("&lt;img src=x&gt; &#124; a"), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

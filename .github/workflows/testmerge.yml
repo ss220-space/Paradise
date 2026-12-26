@@ -1,286 +1,152 @@
-name: "Testmerge Worker"
+name: 'Testmerge Worker'
 
 concurrency:
   group: testmerge
 
 on:
   workflow_dispatch:
+    inputs:
+      apply_to_stable:
+        description: 'Apply testmerge to stable branch'
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+cache-mode: none
 
 env:
   BASE_BRANCH: master220
   TESTMERGE_BRANCH: testmerge
-  REQUIRED_LABEL: testmerge
+  STABLE_BRANCH: stable
+  REQUIRED_LABEL: Testmerge
+  # Outside refs/heads, so an untested set is not a branch that somebody could deploy.
+  CANDIDATE_REF: refs/testmerge/candidate
 
 jobs:
-  process:
+  # This job can write to the repository, so it runs no code from pull requests.
+  build:
+    name: Build the set
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: read
+      issues: read
+      checks: read
+    env:
+      # A merged .gitattributes must not start filters from the runner's system config, such as git-lfs.
+      GIT_CONFIG_NOSYSTEM: 1
+    outputs:
+      sha: ${{ steps.build.outputs.sha }}
+      old_testmerge: ${{ steps.old.outputs.testmerge }}
+      old_stable: ${{ steps.old.outputs.stable }}
     steps:
-      - name: Get pull requests with required label and check for merge conflicts
-        id: get_labeled_prs
-        uses: actions/github-script@v9
+      - name: Check out the worker's tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          script: |
-            const label_needed = '${{ env.REQUIRED_LABEL }}';
-            const { data: pullRequests } = await github.rest.pulls.list({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              sort: 'updated',
-              direction: 'desc',
-              per_page: 100
-            });
-            const labeledPRs = [];
-            const sortedPRsASC = pullRequests.sort((a, b) => a.created_at.localeCompare(b.created_at));
-            for (const pr of sortedPRsASC) {
-              if (pr.labels.some(label => label.name === label_needed)) {
-                console.log(`PR ${pr.title}`);
+          path: worker
+          sparse-checkout: tools
+          persist-credentials: false
 
-                const { data: prInfo } = await github.rest.pulls.get({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  pull_number: pr.number
-                });
-
-                if (prInfo.mergeable) {
-                  labeledPRs.push({
-                    number: pr.number,
-                    title: pr.title
-                  });
-                }
-              }
-            }
-            const prDetails = JSON.stringify(labeledPRs);
-            console.log(`Pull Requests with the label "${label_needed}" and no merge conflicts:\n${prDetails}`);
-            if (prDetails.length == 0) {
-              core.setFailed(`No pull requests with the label "${label_needed}" and no merge conflicts found.`);
-            }
-            core.setOutput('labeled_pr_details', prDetails);
-
-      - name: Git checkout
-        uses: actions/checkout@v7
+      - name: Check out the base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
+          path: tree
           ref: ${{ env.BASE_BRANCH }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: "3.x"
-          cache: "pip"
+          python-version: '3.13'
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22.11.0
-          cache: "yarn"
-          cache-dependency-path: ./tgui/yarn.lock
+      - name: Install Python packages
+        run: pip install -r worker/tools/requirements.txt
 
-      - name: Install python packages
+      # The branches move only if nobody else has moved them since this point.
+      - name: Remember where the branches are
+        id: old
         run: |
-          pip3 install -r tools/requirements.txt
-          pip3 install GitPython
-
-      - name: Iterate over PRs and perform actions
-        id: prepare_testmerge_branch
-        run: |
-          set -e
-
-          # Define the color functions
-          red() {
-            echo -e "\033[31m$1\033[0m"
-          }
-
-          green() {
-            echo -e "\033[32m$1\033[0m"
-          }
-
-          yellow() {
-            echo -e "\033[33m$1\033[0m"
-          }
-
-          git config --local user.email "action@github.com"
-          git config --local user.name "Testmerge Worker"
-          git switch ${{ env.TESTMERGE_BRANCH }} || git switch -c ${{ env.TESTMERGE_BRANCH }}
-          git reset --hard ${{ env.BASE_BRANCH }}
-
-          ./tools/hooks/install.sh
-          ./tgui/bin/tgui --install-git-hooks
-
-          MERGED_PRS=()
-
-          # Print debug information
-          echo "PR details JSON:"
-          echo '${{ steps.get_labeled_prs.outputs.labeled_pr_details }}'
-
-          echo '${{ steps.get_labeled_prs.outputs.labeled_pr_details }}' | jq -c '.[]' | while read -r PR_DETAIL; do
-            PR_NUMBER=$(echo "$PR_DETAIL" | jq -r '.number')
-            PR_TITLE=$(echo "$PR_DETAIL" | jq -r '.title')
-            git fetch origin pull/$PR_NUMBER/head:pr-$PR_NUMBER
-            PR_LAST_COMMIT=$(git rev-parse --short pr-$PR_NUMBER | head -c 7)
-            PR_STRING="$PR_TITLE (#$PR_NUMBER) [$PR_LAST_COMMIT]"
-            echo "::group::$PR_STRING"
-            echo "Preparing..."
-
-            # Check for merge conflicts
-            git merge --no-commit --no-ff pr-$PR_NUMBER || true
-            CONFLICTS=$(git ls-files -u | wc -l)
-            if [ "$CONFLICTS" -gt 0 ] ; then
-              echo "::endgroup::"
-              echo "$(red "$PR_STRING: There is a merge conflict. Skipping!")"
-              git merge --abort
-              continue
-            fi
-            git merge --abort
-
-            git merge --squash pr-$PR_NUMBER
-            git commit -m "$PR_TITLE (#$PR_NUMBER) [testmerge][$PR_LAST_COMMIT]"
-
-            # Perform your git actions here, for example:
-            echo "::endgroup::"
-            echo "$(green "$PR_STRING:  Successfully merged!")"
-            MERGED_PRS+=("$PR_NUMBER")
+          for name in "$TESTMERGE_BRANCH" "$STABLE_BRANCH"; do
+            sha=$(git -C tree ls-remote origin "refs/heads/$name" | cut -f1)
+            echo "$name=$sha" >> "$GITHUB_OUTPUT"
           done
 
-          # Generate TGUI bundle
-          ./tgui/bin/tgui
-          CHANGES=$(git diff --name-only --cached | wc -l)
-          if [ "$CHANGES" -gt 0 ] ; then
-            git config --local user.email "action@github.com"
-            git config --local user.name "TGUI bundle Generation"
-            git commit -m "Testmerge TGUI bundle build generation"
-          fi
-
-          git push -f origin ${{ env.TESTMERGE_BRANCH }}
-
-          # Output the list of merged PRs
-          echo "merged_prs=${MERGED_PRS[*]}" >> $GITHUB_OUTPUT
-
-      - name: Generate changelog YAML for merged PRs
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const fs = require('fs');
-            const { parseChangelog } = await import('${{ github.workspace }}/tools/pull_request_hooks/changelogParser.js');
-            const { changelogToYml } = await import('${{ github.workspace }}/tools/pull_request_hooks/autoChangelog.js');
-
-            const mergedPRs = '${{ steps.prepare_testmerge_branch.outputs.merged_prs }}'.split(' ').filter(Boolean);
-            for (const prNumber of mergedPRs) {
-              console.log(`Processing PR #${prNumber}`);
-              const { data: pr } = await github.rest.pulls.get({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: parseInt(prNumber)
-              });
-              const changelog = parseChangelog(pr.body);
-              if (changelog && changelog.changes.length > 0) {
-                const yml = changelogToYml(changelog, pr.user.login);
-                fs.writeFileSync(`html/changelogs/AutoChangeLog-pr-${prNumber}.yml`, yml, 'utf8');
-                console.log(`Generated html/changelogs/AutoChangeLog-pr-${prNumber}.yml`);
-              } else {
-                console.log(`No changelog found for PR #${prNumber}`);
-              }
-            }
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Compile changelog
-        run: python3 tools/ss13_genchangelog.py html/changelogs
-
-      - name: Commit and push changelog updates
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "Changelog Generation"
-          git add html/changelogs
-          if ! git diff --cached --quiet; then
-            git commit -m "Automatic changelog generation for testmerge"
-          fi
-          git push --force-with-lease origin ${{ env.TESTMERGE_BRANCH }}
-
-      - name: "Check for CHANGELOG_DISCORD_WEBHOOK secret"
-        id: check_CHANGELOG_DISCORD_WEBHOOK
+      - name: Merge the pull requests
+        id: build
         env:
-          CHANGELOG_DISCORD_WEBHOOK: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
-        run: |
-          unset SECRET_EXISTS
-          if [ -n "$CHANGELOG_DISCORD_WEBHOOK" ]; then SECRET_EXISTS=true ; fi
-          echo "DISCORD_ENABLED=$SECRET_EXISTS" >> $GITHUB_OUTPUT
+          GH_TOKEN: ${{ github.token }}
+        run: python -P worker/tools/testmerge/build_set.py tree
 
-      - name: Send Discord notifications for merged PRs
-        if: steps.check_CHANGELOG_DISCORD_WEBHOOK.outputs.DISCORD_ENABLED == 'true'
+      - name: Push the set for CI
         env:
-          CHANGELOG_DISCORD_WEBHOOK: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
-          MERGED_PRS: ${{ steps.prepare_testmerge_branch.outputs.merged_prs }}
-        uses: actions/github-script@v9
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git -C tree -c core.hooksPath=/dev/null push --force origin "HEAD:$CANDIDATE_REF"
+
+  ci:
+    name: CI
+    needs: build
+    # With an empty ref, CI would test the base branch and pass. The runner drops an output that contains a masked value.
+    if: needs.build.outputs.sha != ''
+    # The set's code must not save caches that other runs on the default branch restore.
+    cache-mode: read
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/ci_suite.yml
+    with:
+      ref: ${{ needs.build.outputs.sha }}
+
+  # Runs started from another branch build and test the set, but leave the branches alone.
+  publish:
+    name: Update the branches
+    if: github.ref == 'refs/heads/master220'
+    needs: [build, ci]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GIT_CONFIG_NOSYSTEM: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          script: |
-            const { parseChangelog } = await import('${{ github.workspace }}/tools/pull_request_hooks/changelogParser.js');
+          ref: ${{ needs.build.outputs.sha }}
+          sparse-checkout: /paradise.dme
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
 
-            const webhookUrl = process.env.CHANGELOG_DISCORD_WEBHOOK;
-            const mergedPRs = process.env.MERGED_PRS.split(' ').filter(Boolean);
+      # CI tests the set without this line: it makes the server load a library that only runs on production CPUs.
+      - name: Add PARADISE_PRODUCTION_HARDWARE
+        run: |
+          sed -i '1i #define PARADISE_PRODUCTION_HARDWARE' paradise.dme
+          git config user.name "Testmerge Worker"
+          git config user.email "action@github.com"
+          git commit --quiet -m "Add PARADISE_PRODUCTION_HARDWARE" -- paradise.dme
 
-            async function sendDiscordMessage(pr, changelog) {
-              if (!changelog || changelog.changes.length === 0) return;
+      - name: Push
+        env:
+          OLD_TESTMERGE: ${{ needs.build.outputs.old_testmerge }}
+          OLD_STABLE: ${{ needs.build.outputs.old_stable }}
+          APPLY_TO_STABLE: ${{ inputs.apply_to_stable }}
+        run: |
+          refs=("--force-with-lease=refs/heads/$TESTMERGE_BRANCH:$OLD_TESTMERGE" "HEAD:refs/heads/$TESTMERGE_BRANCH")
+          if [ "$APPLY_TO_STABLE" = true ]; then
+            refs+=("--force-with-lease=refs/heads/$STABLE_BRANCH:$OLD_STABLE" "HEAD:refs/heads/$STABLE_BRANCH")
+          fi
+          gh auth setup-git
+          git push --atomic origin "${refs[@]}"
 
-              const prNumber = pr.number;
-              const prTitle = pr.title;
-              const author = pr.user.login;
-              const now = new Date().toISOString();
-
-              const changesText = changelog.changes
-                .map((change) => `${change.type.changelogKey}: ${change.description}`)
-                .join("\n");
-
-              const embed = {
-                title: `PR #${prNumber}: ${prTitle}`,
-                url: pull_request.html_url,
-                color: 0x00ff00,
-                fields: [
-                  {
-                    name: "Список изменений",
-                    value: `\`\`\`\n${changesText}\n\`\`\``,
-                  },
-                ],
-                footer: {
-                  text: `Автор: ${author} • Добавлен: ${new Date(now).toUTCString()}`,
-                },
-                timestamp: now,
-              };
-
-              const payload = { embeds: [embed] };
-
-              const response = await fetch(webhookUrl, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
-              });
-
-              if (!response.ok) {
-                throw new Error(`Discord webhook failed for PR #${prNumber}: ${response.statusText}`);
-              }
-              console.log(`Sent Discord notification for PR #${prNumber}`);
-            }
-
-            for (const prNumber of mergedPRs) {
-              console.log(`Fetching PR #${prNumber}`);
-              const { data: pr } = await github.rest.pulls.get({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: parseInt(prNumber)
-              });
-              const changelog = parseChangelog(pr.body);
-              await sendDiscordMessage(pr, changelog);
-            }
-
-      - name: Comment on merged PRs
-        uses: actions/github-script@v9
-        with:
-          github-token: ${{secrets.GITHUB_TOKEN}}
-          script: |
-            const mergedPRs = '${{ steps.prepare_testmerge_branch.outputs.merged_prs }}'.split(' ');
-            for (const prNumber of mergedPRs) {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: parseInt(prNumber),
-                body: 'Данный PR был добавлен в ветку "${{ env.TESTMERGE_BRANCH }}" для тестов. Он попадёт на сервер после деплоя.'
-              });
-              console.log(`Commented on PR #${prNumber}`);
-            }
+      - name: Mark the commit as tested
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" --silent \
+            -f state=success -f context=ss1984/testmerge-ci -f description="CI passed on the set" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
