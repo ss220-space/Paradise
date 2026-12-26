@@ -35,12 +35,14 @@
 	// A library built on Windows names it with backslashes.
 	var/file = replacetext("[reports[1].exc.file]", "\\", "/")
 	TEST_ASSERT(findtext(file, "logging/mod.rs"), "The runtime of a panic in [name] names the file '[file]'")
+	TEST_ASSERT(reports[1].exc.line > 0, "The runtime of a panic in [name] names no line")
 	TEST_ASSERT(panic_file_exists(message), "No rustlibs_panic file holds the text of a panic in [name]")
 
 /// The panic ends the proc that called the library, so it has its own.
 /datum/unit_test/rust_panic_hook/proc/panic_on_byond_thread(message)
 	rustlib_panic_hook_test_byond_thread(message)
 
+/// Returns the entries logged after the first `errors_before` ones whose text holds `message`.
 /datum/unit_test/rust_panic_hook/proc/find_reports(message, errors_before)
 	. = list()
 	for(var/i in errors_before + 1 to length(GLOB.error_cache.errors))

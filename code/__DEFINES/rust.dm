@@ -59,6 +59,7 @@
 /proc/rustlib_report_panic(message, file, line)
 	set waitfor = FALSE
 	// On BYOND's thread the hook runs inside the library call that panicked, and a runtime raised in there loses its text.
+	// Not addtimer(): the report must come out even when the timers don't run.
 	sleep(0)
 	_stack_trace(message, file, line)
 
