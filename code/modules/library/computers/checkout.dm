@@ -1,4 +1,5 @@
 #define BIBLE_COOLDOWN 1 MINUTES
+#define BOOK_COOLDOWN 6 SECONDS
 /*
  * Library Computer
  */
@@ -8,7 +9,7 @@
 	//var/screenstate = 0 // 0 - Main Menu, 1 - Inventory, 2 - Checked Out, 3 - Check Out a Book
 	var/buffer_book
 	var/buffer_mob
-	var/upload_category = "Художественная"
+	var/upload_category = "Fiction"
 	var/list/checkouts = list()
 	var/list/inventory = list()
 	var/checkoutperiod = 5 // In minutes
@@ -36,37 +37,52 @@
 	if(interact_check(user))
 		return
 
-	var/dat = ""
+	var/dat = "<div class='library-console'>"
+	if(screenstate != 0 && screenstate != 8)
+		dat += "<div class='library-nav'><a href='byond://?src=[UID()];switchscreen=0'>Назад в главное меню</a></div>"
 	switch(screenstate)
 		if(0)
 			// Main Menu
 
-			dat += {"<ol>
-				<li><a href='byond://?src=[UID()];switchscreen=1'>View General Inventory</a></li>
-				<li><a href='byond://?src=[UID()];switchscreen=2'>View Checked Out Inventory</a></li>
-				<li><a href='byond://?src=[UID()];switchscreen=3'>Check out a Book</a></li>
-				<li><a href='byond://?src=[UID()];switchscreen=4'>Connect to External Archive</a></li>
-				<li><a href='byond://?src=[UID()];switchscreen=5'>Upload New Title to Archive</a></li>
-				<li><a href='byond://?src=[UID()];switchscreen=6'>Print a Bible Copy</a></li>
-				<li><a href='byond://?src=[UID()];switchscreen=7'>Print a Manual</a></li>"}
+			dat += {"<div class='library-group'>
+				<h3>Фонд и выдача</h3>
+				<div class='library-actions'>
+					<a href='byond://?src=[UID()];switchscreen=1'>Библиотечный фонд</a>
+					<a href='byond://?src=[UID()];switchscreen=2'>Выданные книги</a>
+					<a href='byond://?src=[UID()];switchscreen=3'>Выдать книгу</a>
+				</div>
+			</div>
+			<div class='library-group'>
+				<h3>Архив</h3>
+				<div class='library-actions'>
+					<a href='byond://?src=[UID()];switchscreen=4'>Поиск в архиве</a>
+					<a href='byond://?src=[UID()];switchscreen=5'>Загрузить книгу</a>
+				</div>
+			</div>
+			<div class='library-group'>
+				<h3>Печать</h3>
+				<div class='library-actions'>
+					<a href='byond://?src=[UID()];switchscreen=6'>Напечатать библию</a>
+					<a href='byond://?src=[UID()];switchscreen=7'>Руководства</a>
+				</div>
+			</div>"}
 			if(obj_flags & EMAGGED)
-				dat += "<li><a href='byond://?src=[UID()];switchscreen=8'>Access the Forbidden Lore Vault</a></li>"
-			dat += "</ol>"
+				dat += "<div class='library-group library-restricted'><h3>Ограниченный доступ</h3><div class='library-actions'><a href='byond://?src=[UID()];switchscreen=8'>Архив запретных знаний</a></div></div>"
 
 			if(src.arcanecheckout)
 				new /obj/item/melee/cultblade/dagger(src.loc)
-				to_chat(user, span_warning("Your sanity barely endures the seconds spent in the vault's browsing window. The only thing to remind you of this when you stop browsing is a strange looking dagger sitting on the desk. You don't really remember where it came from."))
-				user.visible_message("[user] stares at the blank screen for a few moments, [user.p_their()] expression frozen in fear. When [user.p_they()] finally awaken[user.p_s()] from it, [user.p_they()] look[user.p_s()] a lot older.", 2)
+				to_chat(user, span_warning("Вы с трудом сохраняете рассудок после нескольких секунд просмотра архива. Единственное напоминание об этом — странный кинжал, лежащий на столе. Вы не помните, откуда он взялся."))
+				user.visible_message("[user] несколько мгновений смотрит на пустой экран с застывшим от ужаса лицом. Когда оцепенение проходит, кажется, будто на лице прибавилось несколько лет.", 2)
 				src.arcanecheckout = 0
 		if(1)
 			// Inventory
-			dat += "<h3>Inventory</h3>"
+			dat += "<h3>Библиотечный фонд</h3><div class='library-list'>"
 			for(var/obj/item/book/b in inventory)
-				dat += "[b.name] <a href='byond://?src=[UID()];delbook=[b.UID()]'>(Delete)</a><br>"
-			dat += "<a href='byond://?src=[UID()];switchscreen=0'>(Return to main menu)</a><br>"
+				dat += "<div class='library-entry'><div class='library-row-title'>[b.library_display_name()]</div><div class='library-actions'><a class='library-secondary' href='byond://?src=[UID()];delbook=[b.UID()]'>Удалить</a></div></div>"
+			dat += "</div>"
 		if(2)
 			// Checked Out
-			dat += "<h3>Checked Out Books</h3><br>"
+			dat += "<h3>Выданные книги</h3><div class='library-list'>"
 			for(var/datum/borrowbook/b in checkouts)
 				var/timetaken = world.time - b.getdate
 				//timetaken *= 10
@@ -76,100 +92,106 @@
 				//timedue *= 10
 				timedue /= 600
 				if(timedue <= 0)
-					timedue = "<span style='color: red;'><b>(OVERDUE)</b> [timedue]</span>"
+					timedue = "<span style='color: red;'><b>(ПРОСРОЧЕНО)</b> [timedue]</span>"
 				else
 					timedue = round(timedue)
 
-				dat += {"\"[b.bookname]\", Checked out to: [b.mobname]<br>--- Taken: [timetaken] minutes ago, Due: in [timedue] minutes<br>
-					<a href='byond://?src=[UID()];checkin=[b.UID()]'>(Check In)</a><br><br>"}
-			dat += "<a href='byond://?src=[UID()];switchscreen=0'>(Return to main menu)</a><br>"
+				dat += {"<div class='library-entry'>
+					<div class='library-row-title'>[b.bookname]</div>
+					<div>Читатель: [b.mobname]</div>
+					<div class='library-muted'>Выдано (мин. назад): [timetaken] &middot; Осталось (мин.): [timedue]</div>
+					<div class='library-actions'><a href='byond://?src=[UID()];checkin=[b.UID()]'>Принять книгу</a></div>
+				</div>"}
+			dat += "</div>"
 		if(3)
 			// Check Out a Book
 
-			dat += {"<h3>Check Out a Book</h3><br>
-				Book: [src.buffer_book]
-				<a href='byond://?src=[UID()];editbook=1'>\[Edit\]</a><br>
-				Recipient: [src.buffer_mob]
-				<a href='byond://?src=[UID()];editmob=1'>\[Edit\]</a><br>
-				Checkout Date : [world.time/600]<br>
-				Due Date: [(world.time + checkoutperiod)/600]<br>
-				(Checkout Period: [checkoutperiod] minutes) (<a href='byond://?src=[UID()];increasetime=1'>+</a>/<a href='byond://?src=[UID()];decreasetime=1'>-</a>)
-				<a href='byond://?src=[UID()];checkout=1'>(Commit Entry)</a><br>
-				<a href='byond://?src=[UID()];switchscreen=0'>(Return to main menu)</a><br>"}
+			dat += {"<h3>Выдать книгу</h3>
+				<div class='library-group'>
+					<table class='library-fields'>
+						<tr><td>Книга</td><td>[src.buffer_book]</td><td><a href='byond://?src=[UID()];editbook=1'>Изменить</a></td></tr>
+						<tr><td>Читатель</td><td>[src.buffer_mob]</td><td><a href='byond://?src=[UID()];editmob=1'>Изменить</a></td></tr>
+						<tr><td>Дата выдачи</td><td>[world.time/600]</td><td></td></tr>
+						<tr><td>Срок возврата</td><td>[(world.time + checkoutperiod)/600]</td><td></td></tr>
+						<tr><td>Срок выдачи (мин.)</td><td>[checkoutperiod]</td><td><a href='byond://?src=[UID()];increasetime=1'>+</a> <a href='byond://?src=[UID()];decreasetime=1'>-</a></td></tr>
+					</table>
+					<div class='library-actions'><a class='library-primary' href='byond://?src=[UID()];checkout=1'>Подтвердить выдачу</a></div>
+				</div>"}
 		if(4)
-			dat += "<h3>External Archive</h3>"
+			dat += "<h3>Внешний архив</h3>"
 			if(!SSdbcore.IsConnected())
-				dat += "<span style='color: red;'<b>ERROR</b>: Unable to contact External Archive. Please contact your system administrator for assistance.</span>"
+				dat += "<div class='library-error'><b>ОШИБКА</b>: не удалось подключиться к внешнему архиву. Обратитесь к системному администратору.</div>"
 			else
 				num_results = src.get_num_results()
 				num_pages = ceil(num_results/LIBRARY_BOOKS_PER_PAGE)
-				dat += {"<ul>
-					<li><a href='byond://?src=[UID()];id=-1'>(Order book by SS<sup>13</sup>BN)</a></li>
-				</ul>"}
 				var/pagelist = get_pagelist()
-
-				dat += {"<h2>Search Settings</h2><br />
-					<a href='byond://?src=[UID()];settitle=1'>Filter by Title: [query.title]</a><br />
-					<a href='byond://?src=[UID()];setcategory=1'>Filter by Category: [query.category]</a><br />
-					<a href='byond://?src=[UID()];setauthor=1'>Filter by Author: [query.author]</a><br />
-					<a href='byond://?src=[UID()];search=1'>\[Start Search\]</a><br />"}
+				dat += {"<div class='library-group'>
+					<h3>Настройки поиска</h3>
+					<table class='library-fields'>
+						<tr><td>Название</td><td><a href='byond://?src=[UID()];settitle=1'>[query.title || "Любое"]</a></td></tr>
+						<tr><td>Категория</td><td><a href='byond://?src=[UID()];setcategory=1'>[category_label(query.category)]</a></td></tr>
+						<tr><td>Автор</td><td><a href='byond://?src=[UID()];setauthor=1'>[query.author || "Любой"]</a></td></tr>
+					</table>
+					<div class='library-actions'>
+						<a class='library-primary' href='byond://?src=[UID()];search=1'>Начать поиск</a>
+						<a href='byond://?src=[UID()];id=-1'>Заказать по SS<sup>13</sup>BN</a>
+					</div>
+				</div>"}
 				dat += pagelist
 
-				dat += {"<form name='pagenum' action='?src=[UID()]' method='get'>
+				dat += {"<form class='library-page-form' name='pagenum' action='?src=[UID()]' method='get'>
 										<input type='hidden' name='src' value='[UID()]'>
 										<input type='text' name='pagenum' value='[page_num]' maxlength="5" size="5">
-										<input type='submit' value='Jump To Page'>
+										<input type='submit' value='Перейти на страницу'>
 							</form>"}
 
-				dat += {"<table border=\"0\">
+				dat += {"<table class='library-results'>
 					<tr>
-						<td>Author</td>
-						<td>Title</td>
-						<td>Category</td>
-						<td>Controls</td>
+						<th>Автор</th>
+						<th>Название</th>
+						<th>Категория</th>
+						<th>Действия</th>
 					</tr>"}
 
 				for(var/datum/cachedbook/CB in get_page(page_num))
 					var/author = CB.author
-					var/controls =  "<a href='byond://?src=[UID()];id=[CB.id]'>\[Order\]</a>"
-					controls += {" <a href="byond://?src=[UID()];flag=[CB.id]">\[Flag[CB.flagged ? "ged" : ""]\]</a>"}
+					var/controls =  "<a href='byond://?src=[UID()];id=[CB.id]'>\[Заказать\]</a>"
+					controls += {" <a href="byond://?src=[UID()];flag=[CB.id]">\[[CB.flagged ? "Отмечено" : "Пожаловаться"]\]</a>"}
 					if(check_rights(R_ADMIN, FALSE, user = user))
-						controls +=  " <a style='color:red' href='byond://?src=[UID()];[HrefToken()];del=[CB.id]'>\[Delete\]</a>"
+						controls +=  " <a style='color:red' href='byond://?src=[UID()];[HrefToken()];del=[CB.id]'>\[Удалить\]</a>"
 						author += " (<a style='color:red' href='byond://?src=[UID()];[HrefToken()];delbyckey=[ckey(CB.ckey)]'>[ckey(CB.ckey)])</a>)"
 					dat += {"<tr>
 						<td>[author]</td>
 						<td>[CB.title]</td>
-						<td>[CB.category]</td>
-						<td>[controls]</td>
+						<td>[category_label(CB.category)]</td>
+						<td class='library-result-actions'>[controls]</td>
 					</tr>"}
 
 				dat += "</table><br />[pagelist]"
 
-			dat += "<br /><a href='byond://?src=[UID()];switchscreen=0'>(Return to main menu)</a><br>"
 		if(5)
-			dat += "<h3>Upload a New Title</h3>"
+			dat += "<h3>Загрузить новую книгу</h3>"
 			if(!scanner)
 				for(var/obj/machinery/libraryscanner/S in range(9))
 					scanner = S
 					break
 			if(!scanner)
-				dat += "<span style='color: red;'>No scanner found within wireless network range.</span><br>"
+				dat += "<div class='library-error'>Сканер не найден в зоне действия беспроводной сети.</div>"
 			else if(!scanner.cache)
-				dat += "<span style='color: red;'>No data found in scanner memory.</span><br>"
+				dat += "<div class='library-error'>В памяти сканера нет данных.</div>"
 			else
 
-				dat += {"<tt>Data marked for upload...</tt><br>
-					<tt>Title: </tt>[scanner.cache.name]<br>"}
+				dat += {"<div class='library-group'><div class='library-muted'>Данные готовы к загрузке</div>
+					<table class='library-fields'><tr><td>Название</td><td>[scanner.cache.name]</td></tr>"}
 				if(!scanner.cache.author)
 					scanner.cache.author = "Anonymous"
 
-				dat += {"<tt>Author: </tt><a href='byond://?src=[UID()];uploadauthor=1'>[scanner.cache.author]</a><br>
-					<tt>Category: </tt><a href='byond://?src=[UID()];uploadcategory=1'>[upload_category]</a><br>
-					<a href='byond://?src=[UID()];upload=1'>\[Upload\]</a><br>"}
-			dat += "<a href='byond://?src=[UID()];switchscreen=0'>(Return to main menu)</a><br>"
+				dat += {"<tr><td>Автор</td><td><a href='byond://?src=[UID()];uploadauthor=1'>[scanner.cache.author]</a></td></tr>
+					<tr><td>Категория</td><td><a href='byond://?src=[UID()];uploadcategory=1'>[category_label(upload_category)]</a></td></tr></table>
+					<div class='library-actions'><a class='library-primary' href='byond://?src=[UID()];upload=1'>Загрузить</a></div></div>"}
 		if(7)
-			dat += "<h3>Print a Manual</h3>"
-			dat += "<table>"
+			dat += "<h3>Напечатать руководство</h3>"
+			dat += "<div class='library-manuals'>"
 
 			var/list/forbidden = list(
 				/obj/item/book/manual/random
@@ -184,22 +206,23 @@
 			for(var/manual_type in subtypesof(/obj/item/book/manual))
 				if(!(manual_type in forbidden))
 					M = new manual_type()
-					dat += "<tr><td><a href='byond://?src=[UID()];manual=[manualcount]'>[M.title]</a></td></tr>"
+					dat += "<a class='library-manual' href='byond://?src=[UID()];manual=[manualcount]'>[M.title]</a>"
 					QDEL_NULL(M)
 				manualcount++
-			dat += "</table>"
-			dat += "<br><a href='byond://?src=[UID()];switchscreen=0'>(Return to main menu)</a><br>"
+			dat += "</div>"
 
 		if(8)
 
-			dat += {"<h3>Accessing Forbidden Lore Vault v 1.3</h3>
-				Are you absolutely sure you want to proceed? EldritchArtifacts Inc. takes no responsibilities for loss of sanity resulting from this action.<p>
-				<a href='byond://?src=[UID()];arccheckout=1'>Yes.</a><br>
-				<a href='byond://?src=[UID()];switchscreen=0'>No.</a><br>"}
+			dat += {"<h3>Доступ к архиву запретных знаний, версия 1.3</h3>
+				Вы точно хотите продолжить? Компания \"Элдрич Артефактс\" не несёт ответственности за утрату рассудка в результате ваших действий.<p>
+				<a href='byond://?src=[UID()];arccheckout=1'>Да.</a><br>
+				<a href='byond://?src=[UID()];switchscreen=0'>Нет.</a><br>"}
 
-	var/datum/browser/B = new /datum/browser(user, "library", "Book Inventory Management")
+	dat += "</div>"
+	var/datum/browser/B = new /datum/browser(user, "library", "Управление библиотекой")
 	B.set_content(dat)
 	B.add_stylesheet("dark_inputs", "html/dark_inputs.css")
+	B.add_stylesheet("library_console", "html/css/library.css")
 	B.open()
 
 /obj/machinery/computer/library/checkout/emag_act(mob/user, obj/item/card/emag/emag_card)
@@ -249,19 +272,19 @@
 		else
 			page_num = clamp(text2num(href_list["page"]), 1, num_pages)
 	if(href_list["settitle"])
-		var/newtitle = tgui_input_text(usr, "Enter a title to search for:")
+		var/newtitle = tgui_input_text(usr, "Введите название книги:")
 		if(newtitle)
 			query.title = sanitize(newtitle)
 		else
 			query.title = null
 	if(href_list["setcategory"])
-		var/newcategory = tgui_input_list(usr, "Choose a category to search for:", "Select category" , list("Any") + GLOB.library_section_names)
+		var/newcategory = choose_category(usr, list("Any") + GLOB.library_section_names, "Выберите категорию для поиска:")
 		if(newcategory == "Any")
 			query.category = null
 		else if(newcategory)
 			query.category = sanitize(newcategory)
 	if(href_list["setauthor"])
-		var/newauthor = tgui_input_text(usr, "Enter an author to search for:")
+		var/newauthor = tgui_input_text(usr, "Введите имя автора:")
 		if(newauthor)
 			query.author = sanitize(newauthor)
 		else
@@ -277,8 +300,8 @@
 		if(!check_rights(R_ADMIN) || !usr.client.holder.CheckAdminHref(href, href_list))
 			return
 		var/datum/cachedbook/target = getBookByID(href_list["del"]) // Sanitized in getBookByID
-		var/ans = alert(usr, "Are you sure you wish to delete \"[target.title]\", by [target.author]? This cannot be undone.", "Library System", "Yes", "No")
-		if(ans=="Yes")
+		var/ans = alert(usr, "Вы уверены, что хотите удалить книгу \"[target.title]\" автора [target.author]? Это действие необратимо.", "Библиотека", "Да", "Нет")
+		if(ans=="Да")
 			var/datum/db_query/query = SSdbcore.NewQuery("DELETE FROM [format_table_name("library")] WHERE id=:id", list(
 				"id" = text2num(target.id)
 			))
@@ -295,8 +318,8 @@
 		if(!check_rights(R_ADMIN) || !usr.client.holder.CheckAdminHref(href, href_list))
 			return
 		var/tckey = ckey(href_list["delbyckey"])
-		var/ans = alert(usr,"Are you sure you wish to delete all books by [tckey]? This cannot be undone.", "Library System", "Yes", "No")
-		if(ans=="Yes")
+		var/ans = alert(usr,"Вы уверены, что хотите удалить все книги пользователя [tckey]? Это действие необратимо.", "Библиотека", "Да", "Нет")
+		if(ans=="Да")
 			var/datum/db_query/query = SSdbcore.NewQuery("DELETE FROM [format_table_name("library")] WHERE ckey=:ckey", list(
 				"ckey" = tckey
 			))
@@ -305,7 +328,7 @@
 				return
 
 			if(query.affected == 0)
-				to_chat(usr, span_danger("Unable to find any matching rows."))
+				to_chat(usr, span_danger("Подходящие записи не найдены."))
 				qdel(query)
 				return
 			qdel(query)
@@ -316,13 +339,13 @@
 
 	if(href_list["flag"])
 		if(!SSdbcore.IsConnected())
-			alert("Connection to Archive has been severed. Aborting.")
+			alert("Связь с архивом прервана. Операция отменена.")
 			return
 		var/id = href_list["flag"]
 		if(id)
 			var/datum/cachedbook/B = getBookByID(id)
 			if(B)
-				if((tgui_alert(usr, "Are you sure you want to flag [B.title] as having inappropriate content?", "Flag Book #[B.id]", list("Yes", "No"))) == "Yes")
+				if((tgui_alert(usr, "Вы уверены, что хотите пожаловаться на недопустимое содержание книги \"[B.title]\"?", "Жалоба на книгу №[B.id]", list("Да", "Нет"))) == "Да")
 					GLOB.library_catalog.flag_book_by_id(usr, id)
 
 	if(href_list["switchscreen"])
@@ -350,7 +373,7 @@
 					COOLDOWN_START(src, bibledelay, BIBLE_COOLDOWN)
 					return
 
-				visible_message("<b>[src]</b>'s monitor flashes, \"Bible printer currently unavailable, please wait a moment.\"")
+				visible_message("Экран [declent_ru(GENITIVE)] мигает: \"Принтер библии сейчас недоступен. Немного подождите.\"")
 
 			if("7")
 				screenstate = 7
@@ -367,9 +390,9 @@
 		if(checkoutperiod < 1)
 			checkoutperiod = 1
 	if(href_list["editbook"])
-		buffer_book = tgui_input_text(usr, "Enter the book's title:", max_length = MAX_MESSAGE_LEN)
+		buffer_book = tgui_input_text(usr, "Введите название книги:", max_length = MAX_MESSAGE_LEN)
 	if(href_list["editmob"])
-		buffer_mob = tgui_input_text(usr, "Enter the recipient's name:", max_length = MAX_MESSAGE_LEN)
+		buffer_mob = tgui_input_text(usr, "Введите имя читателя:", max_length = MAX_MESSAGE_LEN)
 	if(href_list["checkout"])
 		var/datum/borrowbook/b = new /datum/borrowbook
 		b.bookname = sanitize(buffer_book)
@@ -384,20 +407,20 @@
 		var/obj/item/book/b = locateUID(href_list["delbook"])
 		inventory.Remove(b)
 	if(href_list["uploadauthor"])
-		var/newauthor = tgui_input_text(usr, "Enter the author's name: ", max_length = MAX_MESSAGE_LEN)
+		var/newauthor = tgui_input_text(usr, "Введите имя автора:", max_length = MAX_MESSAGE_LEN)
 		if(newauthor && scanner)
 			scanner.cache.author = newauthor
 	if(href_list["uploadcategory"])
-		var/newcategory = tgui_input_list(usr, "Choose a category: ", items = list("Fiction", "Non-Fiction", "Adult", "Reference", "Religion"))
+		var/newcategory = choose_category(usr, list("Fiction", "Non-Fiction", "Adult", "Reference", "Religion"), "Выберите категорию:")
 		if(newcategory)
 			upload_category = newcategory
 	if(href_list["upload"])
 		if(scanner)
 			if(scanner.cache)
-				var/choice = tgui_alert(usr, "Are you certain you wish to upload this title to the Archive?", , list("Confirm", "Abort"))
-				if(choice == "Confirm")
+				var/choice = tgui_alert(usr, "Вы уверены, что хотите загрузить эту книгу в архив?", , list("Подтвердить", "Отмена"))
+				if(choice == "Подтвердить")
 					if(!SSdbcore.IsConnected())
-						alert("Connection to Archive has been severed. Aborting.")
+						alert("Связь с архивом прервана. Операция отменена.")
 					else
 						var/datum/db_query/query = SSdbcore.NewQuery({"
 							INSERT INTO [format_table_name("library")] (author, title, content, category, ckey, flagged)
@@ -419,52 +442,48 @@
 
 	if(href_list["id"])
 		if(href_list["id"]=="-1")
-			href_list["id"] = tgui_input_number(usr, "Enter your order:")
+			href_list["id"] = tgui_input_number(usr, "Введите номер книги SS13BN:", "Заказ книги")
 			if(!href_list["id"])
 				return
 
 		if(!SSdbcore.IsConnected())
-			alert("Connection to Archive has been severed. Aborting.")
+			alert("Связь с архивом прервана. Операция отменена.")
 			return
 
 		var/datum/cachedbook/newbook = getBookByID(href_list["id"]) // Sanitized in getBookByID
 		if(!newbook)
-			alert("No book found")
+			alert("Книга не найдена.")
 			return
 		if((newbook.forbidden == 2 && !(obj_flags & EMAGGED)) || newbook.forbidden == 1)
-			alert("This book is forbidden and cannot be printed.")
+			alert("Эта книга запрещена к печати.")
 			return
 
-		if(bibledelay)
-			visible_message("<b>[src]</b>'s monitor flashes, \"Printer unavailable. Please allow a short time before attempting to print.\"")
+		if(!COOLDOWN_FINISHED(src, bibledelay))
+			visible_message("Экран [declent_ru(GENITIVE)] мигает: \"Принтер недоступен. Подождите немного, прежде чем печатать снова.\"")
 		else
-			bibledelay = 1
-			spawn(60)
-				bibledelay = 0
+			COOLDOWN_START(src, bibledelay, BOOK_COOLDOWN)
 			make_external_book(newbook)
 	if(href_list["manual"])
 		if(!href_list["manual"]) return
 		var/bookid = href_list["manual"]
 
 		if(!SSdbcore.IsConnected())
-			alert("Connection to Archive has been severed. Aborting.")
+			alert("Связь с архивом прервана. Операция отменена.")
 			return
 
 		var/datum/cachedbook/newbook = getBookByID("M[bookid]")
 		if(!newbook)
-			alert("No book found")
+			alert("Книга не найдена.")
 			return
 		if((newbook.forbidden == 2 && !(obj_flags & EMAGGED)) || newbook.forbidden == 1)
-			alert("This book is forbidden and cannot be printed.")
+			alert("Эта книга запрещена к печати.")
 			return
 
-		if(bibledelay)
+		if(!COOLDOWN_FINISHED(src, bibledelay))
 			for(var/mob/V in hearers(src))
-				V.show_message("<b>[src]</b>'s monitor flashes, \"Printer unavailable. Please allow a short time before attempting to print.\"")
+				V.show_message("Экран [declent_ru(GENITIVE)] мигает: \"Принтер недоступен. Подождите немного, прежде чем печатать снова.\"")
 		else
-			bibledelay = 1
-			spawn(60)
-				bibledelay = 0
+			COOLDOWN_START(src, bibledelay, BOOK_COOLDOWN)
 			make_external_book(newbook)
 
 	src.add_fingerprint(usr)
@@ -487,6 +506,7 @@
 		B.dat = newbook.content
 		B.icon_state = "book[rand(1,16)]"
 		B.has_drm = TRUE
-	visible_message("[src]'s printer hums as it produces a completely bound book. How did it do that?")
+	visible_message("Принтер [declent_ru(GENITIVE)] гудит, выдавая полностью переплетённую книгу. Как это возможно?")
 
 #undef BIBLE_COOLDOWN
+#undef BOOK_COOLDOWN

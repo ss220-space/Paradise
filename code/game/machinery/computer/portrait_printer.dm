@@ -8,7 +8,7 @@
  */
 /obj/machinery/computer/portrait_printer
 	name = "Portrait Printer"
-	desc = "Marlowe Treeby's Art Galaxy. This console connects to a Spinward Sector community art site for viewing and printing art, the latter only available on stationary consoles"
+	desc = "Art Galaxy Марлоу Триби. Консоль подключается к художественной платформе сообщества Спинвард-сектора для просмотра и печати картин. Печать доступна только на стационарных консолях."
 	use_power = ACTIVE_POWER_USE
 	idle_power_usage = 20
 	active_power_usage = 80
@@ -27,6 +27,16 @@
 	var/search_mode = PAINTINGS_FILTER_SEARCH_TITLE
 	/// Stores the result of the search, for later access.
 	var/list/matching_paintings
+
+/obj/machinery/computer/portrait_printer/get_ru_names()
+	return alist(
+		NOMINATIVE = "принтер картин",
+		GENITIVE = "принтера картин",
+		DATIVE = "принтеру картин",
+		ACCUSATIVE = "принтер картин",
+		INSTRUMENTAL = "принтером картин",
+		PREPOSITIONAL = "принтере картин",
+	)
 
 /obj/machinery/computer/portrait_printer/attack_hand(mob/user)
 	. = ..()
@@ -47,11 +57,11 @@
 
 /obj/machinery/computer/portrait_printer/proc/paper_act(mob/user, obj/item/paper/new_paper)
 	if(stored_paper >= max_paper)
-		balloon_alert(user, "no more room!")
+		balloon_alert(user, "нет места!")
 		return ITEM_INTERACT_BLOCKING
 	if(!user.temporarily_remove_item_from_inventory(new_paper))
 		return ITEM_INTERACT_BLOCKING
-	balloon_alert(user, "inserted paper")
+	balloon_alert(user, "бумага вставлена")
 	qdel(new_paper)
 	playsound(src, 'sound/machines/computer/paper_insert.ogg', 40, vary = TRUE)
 	stored_paper++
@@ -60,7 +70,7 @@
 /obj/machinery/computer/portrait_printer/examine(mob/user)
 	. = ..()
 	if(IsReachableBy(user))
-		. += span_notice("Paper level: [stored_paper] / [max_paper].")
+		. += span_notice("Бумага: [stored_paper] / [max_paper].")
 
 /obj/machinery/computer/portrait_printer/ui_static_data(mob/user)
 	. = ..()
@@ -70,7 +80,7 @@
 	var/list/data = list()
 	data["paintings"] = matching_paintings || SSpersistent_paintings.painting_ui_data()
 	data["search_string"] = search_string
-	data["search_mode"] = search_mode == PAINTINGS_FILTER_SEARCH_TITLE ? "Title" : "Author"
+	data["search_mode"] = search_mode == PAINTINGS_FILTER_SEARCH_TITLE ? "Название" : "Автор"
 	return data
 
 /obj/machinery/computer/portrait_printer/ui_assets(mob/user)
@@ -109,7 +119,7 @@
 
 /obj/machinery/computer/portrait_printer/proc/print_painting(selected_painting)
 	if(stored_paper < CANVAS_PAPER_COST)
-		to_chat(usr, span_notice("Printing error: Your printer needs at least [CANVAS_PAPER_COST] paper to print a canvas."))
+		to_chat(usr, span_notice("Ошибка печати: требуется не менее [CANVAS_PAPER_COST] листов бумаги."))
 		return
 
 	//canvas printing!
@@ -117,11 +127,11 @@
 
 	var/obj/item/canvas/new_canvas = chosen_portrait.spawn_canvas(get_turf(src))
 	if(!new_canvas)
-		to_chat(usr, span_notice("Printing error: An unknown error has occurred."))
+		to_chat(usr, span_notice("Ошибка печати: неизвестная ошибка."))
 		return
 
 	stored_paper -= CANVAS_PAPER_COST
-	to_chat(usr, span_notice("You have printed [chosen_portrait.title] onto a new canvas."))
+	to_chat(usr, span_notice("Вы напечатали картину \"[chosen_portrait.title]\" на новом холсте."))
 	playsound(src, 'sound/machines/printer.ogg', 100, TRUE)
 
 /obj/machinery/computer/portrait_printer/mouse_drop_receive(atom/dropping, mob/user, params)

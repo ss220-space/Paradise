@@ -141,8 +141,25 @@
 	if(!length(contents))
 		return
 
-	var/obj/item/book/choice = tgui_input_list(user, "Какую книгу вы хотели бы достать из книжного шкафа?", "Книжный шкаф", contents)
-	if(!choice || user.incapacitated || !Adjacent(user))
+	var/list/labels = list()
+	var/list/books_by_label = list()
+	for(var/obj/item/item as anything in contents)
+		var/label = item.declent_ru(NOMINATIVE)
+		if(istype(item, /obj/item/book))
+			var/obj/item/book/book = item
+			label = book.library_display_name()
+		var/unique_label = label
+		var/suffix = 1
+		while(books_by_label[unique_label])
+			suffix++
+			unique_label = "[label] ([suffix])"
+		labels += unique_label
+		books_by_label[unique_label] = item
+	var/selected = tgui_input_list(user, "Какую книгу вы хотели бы достать из книжного шкафа?", "Книжный шкаф", labels)
+	if(!selected)
+		return
+	var/obj/item/book/choice = books_by_label[selected]
+	if(QDELETED(choice) || choice.loc != src || user.incapacitated || !Adjacent(user))
 		return
 	add_fingerprint(user)
 	choice.forceMove_turf()
@@ -180,6 +197,8 @@
 		ru_names[ACCUSATIVE] += manual_name_ru
 		ru_names[INSTRUMENTAL] += manual_name_ru
 		ru_names[PREPOSITIONAL] += manual_name_ru
+	else
+		set_ru_names_suffix(manual_name_ru)
 
 /obj/structure/bookcase/manuals/medical
 	manual_name = "Medical Manuals "
@@ -279,6 +298,14 @@
 		INSTRUMENTAL = "книгой",
 		PREPOSITIONAL = "книге",
 	)
+
+/// Returns the displayed title without changing the name used by circulation records.
+/obj/item/book/proc/library_display_name()
+	if(title)
+		return title
+	if(ru_names || name == initial(name))
+		return declent_ru(NOMINATIVE)
+	return name
 
 /obj/item/book/Initialize(mapload)
 	. = ..()
