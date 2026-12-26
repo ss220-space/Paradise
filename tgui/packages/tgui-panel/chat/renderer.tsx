@@ -270,7 +270,7 @@ class ChatRenderer {
         Array.isArray(setting.characterFilter) ? setting.characterFilter : []
       ).map((str) => String(str).trim().toLowerCase());
       const allowedRegex = /^[a-zа-яё0-9_\-$/^[\s\]\\]+$/gi;
-      const regexEscapeCharacters = /[!#$%^&*)(+=.<>{}[\]:;'"|~`_\-\\/]/g;
+      const regexEscapeCharacters = /[.*+?^${}()|[\]\\]/g;
       const lines = String(text)
         .split(',')
         .map((str) => str.trim())
@@ -325,10 +325,11 @@ class ChatRenderer {
         if (regexStr) {
           highlightRegex = new RegExp(`(${regexStr})`, flags);
         } else {
-          const pattern = `${matchWord ? '\\b' : ''}(${highlightWords.join(
-            '|',
-          )})${matchWord ? '\\b' : ''}`;
-          highlightRegex = new RegExp(pattern, flags);
+          const wordClass = '[\\p{L}\\p{M}\\p{N}_]';
+          const prefix = matchWord ? `(?<!${wordClass})` : '';
+          const suffix = matchWord ? `(?!${wordClass})` : '';
+          const pattern = `${prefix}(${highlightWords.join('|')})${suffix}`;
+          highlightRegex = new RegExp(pattern, `${flags}u`);
         }
       } catch {
         // We just reset it if it's invalid.
@@ -340,7 +341,7 @@ class ChatRenderer {
       }
       this.highlightParsers.push({
         enabled,
-        highlightWords,
+        highlightWords: regexStr ? highlightWords : null,
         highlightRegex,
         highlightColor,
         highlightWholeMessage,
