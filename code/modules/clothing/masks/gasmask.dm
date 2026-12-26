@@ -59,9 +59,9 @@
 		LAZYADD(gas_filters, inserted_filter)
 	has_filter = TRUE
 
-/// Replaces ordinary starting filters for newly issued equipment, preserving their count and condition.
+/// Replaces ordinary starting filters with the /obj/item/gas_filter typepath supplied in filter_type, preserving count and condition.
 /obj/item/clothing/mask/gas/proc/replace_default_filters(filter_type)
-	if(!max_filters || starting_filter_type != /obj/item/gas_filter || !length(gas_filters))
+	if(!ispath(filter_type, /obj/item/gas_filter) || !max_filters || starting_filter_type != /obj/item/gas_filter || !length(gas_filters))
 		return
 	for(var/index in 1 to length(gas_filters))
 		var/obj/item/gas_filter/filter = gas_filters[index]
