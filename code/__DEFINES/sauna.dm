@@ -16,6 +16,8 @@
 #define SAUNA_AIR_LIMIT (T0C + 80)
 /// Stones no more than this much warmer than the air give it no heat, in kelvin
 #define SAUNA_REST_TEMPERATURE 1
+/// Seconds in which the stones without a fire under them lose all but 1/e of their heat by themselves, whatever air is around
+#define SAUNA_STONES_COOLING_TIME 200
 /// Longest step in which the heat of a pass is worked out, in seconds
 #define SAUNA_HEAT_STEP 0.5
 /// An area with more turfs than this doesn't keep the heat of a stove
@@ -24,11 +26,19 @@
 /// Air over this temperature with this many moles of vapor on a tile makes a sauna, in kelvin and moles
 #define SAUNA_PERSON_TEMPERATURE (T0C + 45)
 #define SAUNA_PERSON_VAPOR 1
+/// Air that strains a person at the rate of 1, so that the times below pass as fast as the clock, in kelvin and moles of vapor on a tile.
+/// The strain grows from nothing at SAUNA_PERSON_TEMPERATURE. SAUNA_STRAIN_DOUBLING_VAPOR moles over SAUNA_STRAIN_VAPOR double it.
+#define SAUNA_STRAIN_TEMPERATURE (T0C + 80)
+#define SAUNA_STRAIN_VAPOR 2
+#define SAUNA_STRAIN_DOUBLING_VAPOR 10
+/// The body copes with less strain than this: the time in the sauna doesn't get past SAUNA_MILD_TIME, and comes back to it
+#define SAUNA_MILD_STRAIN 0.5
+#define SAUNA_MILD_TIME 240
 /// Clothes that keep out this share of the heat keep the sauna out
 #define SAUNA_CLOTHES_PROTECTION 0.5
 /// How long after the last time a stove reached them a person still counts as being in the sauna
 #define SAUNA_LEAVE_TIME (5 SECONDS)
-/// Seconds in the sauna after which a person is warned, tires, gets burned and faints
+/// Seconds in the sauna, at a strain of 1, after which a person is warned, tires, gets burned and faints
 #define SAUNA_WARNING_TIME 270
 #define SAUNA_TIRING_TIME 300
 #define SAUNA_BURNING_TIME 480
@@ -40,5 +50,5 @@
 /// Stamina loss a second in the sauna adds once it tires, and the most it brings a person to
 #define SAUNA_TIRING_RATE 1
 #define SAUNA_TIRING_LIMIT 40
-/// Burn damage per second in the sauna once it burns
+/// Burn damage per second in the sauna once it burns, at a strain of 1
 #define SAUNA_BURN_RATE 0.5

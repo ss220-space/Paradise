@@ -19,6 +19,8 @@
 	var/datum/milla_safe/sauna_test/milla
 	/// Every floor turf of the room, the rows along its walls included
 	var/list/turf/room_turfs = list()
+	/// Heat the stones lost by themselves since the stove was reset, in joules
+	var/lost_heat = 0
 	/// Set once checks() has finished
 	var/done = FALSE
 
@@ -86,16 +88,19 @@
 	stove.wood_heat = planks * SAUNA_PLANK_HEAT
 	stove.at_rest = FALSE
 	stove.last_pass = null
+	lost_heat = 0
 
 /// Runs the stove's own passes over `seconds`
 /datum/unit_test/room_test/sauna/proc/run_stove(seconds, step = 2)
 	for(var/i in 1 to round(seconds / step, 1))
 		stove.last_pass = world.time - step * (1 SECONDS)
 		stove.process()
+		if(!stove.burning && stove.stones_heat > 0)
+			lost_heat += stove.stones_heat * (NUM_E ** (step / SAUNA_STONES_COOLING_TIME) - 1)
 
-/// Heat of the stones, of the wood and of the room's air with what its vapor gives back when it condenses, in joules
+/// Heat of the stones with what they lost by themselves, of the wood and of the room's air with what its vapor gives back when it condenses, in joules
 /datum/unit_test/room_test/sauna/proc/all_heat()
-	. = stove.stones_heat + stove.wood_heat
+	. = stove.stones_heat + lost_heat + stove.wood_heat
 	for(var/turf/simulated/floor/tile in room_turfs)
 		var/datum/gas_mixture/air = milla.get_turf_air(tile)
 		// Counted from T20C, so that the sum doesn't round away what a pass moves
@@ -140,6 +145,7 @@
 	check_limits()
 	check_air_limit()
 	check_thin_air()
+	check_cooling()
 	check_clock()
 	check_rest()
 	check_turfs()
@@ -229,11 +235,20 @@
 			TEST_FAIL("stones at [celsius] C took thin air only to [stove_air() - T0C] C")
 		expect_near(all_heat(), heat, "heat after warming thin air")
 
-	for(var/turf/simulated/floor/tile in room_turfs)
-		fill_air(milla.get_turf_air(tile), 0, T20C)
-	reset_stove(T0C + 300)
-	run_stove(10)
-	expect_near(stove.stones_temperature(), T0C + 300, "stones in a vacuum", 0, 0.01)
+/// Without a fire the stones get cold in 10 minutes, even with no air to take their heat
+/datum/unit_test/room_test/sauna/heat/proc/check_cooling()
+	for(var/step in list(0.5, 2))
+		for(var/turf/simulated/floor/tile in room_turfs)
+			fill_air(milla.get_turf_air(tile), 0, T20C)
+		reset_stove(SAUNA_STONES_LIMIT)
+		run_stove(100, step)
+		expect_near(stove.stones_temperature(), T0C + 250.48, "stones 100 s after the fire in passes of [step] s", 0, 0.1)
+		run_stove(440, step)
+		if(!stove.is_hot())
+			TEST_FAIL("9 minutes after the fire, in passes of [step] s, the stones are at [stove.stones_temperature() - T0C] C")
+		run_stove(100, step)
+		if(!stove.is_cold() || !stove.at_rest)
+			TEST_FAIL("11 minutes after the fire, in passes of [step] s, the stones are at [stove.stones_temperature() - T0C] C, at rest: [stove.at_rest]")
 
 /// The time a stove stood cold or waited for its first pass isn't worked off
 /datum/unit_test/room_test/sauna/heat/proc/check_clock()
@@ -296,6 +311,14 @@
 	stove.ignite()
 	run_stove(2)
 	expect_near(5 * SAUNA_PLANK_HEAT - stove.wood_heat, SAUNA_FIRE_POWER * 2, "wood burnt in 2 s after a rest")
+
+	// Stones colder than a room don't warm up by themselves, so in the cold a stove rests as well.
+	reset_stove()
+	for(var/i in 1 to 120)
+		fill_room(T0C - 50)
+		run_stove(10, 2)
+	if(!stove.at_rest || stove.stones_temperature() > T0C - 45)
+		TEST_FAIL("a cold stove in air at -50 C: at rest [stove.at_rest], its stones at [stove.stones_temperature() - T0C] C")
 
 	// Hot stones under air they can't warm: the room still has to be watched.
 	fill_room(T0C + 90)
@@ -626,6 +649,8 @@
 		check_stay(step)
 	check_leaving()
 	check_two_stoves()
+	check_strain()
+	check_mild()
 	check_body_heat()
 
 /datum/unit_test/room_test/sauna/people/proc/make_person()
@@ -719,7 +744,7 @@
 
 /datum/unit_test/room_test/sauna/people/proc/check_stay(step)
 	var/label = "in passes of [step] s"
-	fill_room(T0C + 70, 5)
+	fill_room(SAUNA_STRAIN_TEMPERATURE, SAUNA_STRAIN_VAPOR)
 	var/mob/living/carbon/human/person = make_person()
 	stove.process()
 	var/datum/status_effect/sauna/effect = get_effect(person)
@@ -765,7 +790,7 @@
 
 /// Outside, the time runs back twice as fast, does nothing and ends the effect at zero
 /datum/unit_test/room_test/sauna/people/proc/check_leaving()
-	fill_room(T0C + 70, 5)
+	fill_room(SAUNA_STRAIN_TEMPERATURE, SAUNA_STRAIN_VAPOR)
 	var/mob/living/carbon/human/person = make_person()
 	stove.process()
 	sit(person, 200)
@@ -794,7 +819,7 @@
 	leave(effect, 40)
 	TEST_ASSERT_EQUAL(effect.told_time, SAUNA_TIRING_TIME, "what a person who cooled down to 340 s was told")
 	leave(effect, 30)
-	TEST_ASSERT_EQUAL(effect.told_time, 0, "what a person who cooled down to 280 s was told")
+	TEST_ASSERT_EQUAL(effect.told_time, 280, "what a person who cooled down to 280 s was told")
 	leave(effect, 30)
 	if(person.getStaminaLoss() || person.health < person.maxHealth)
 		TEST_FAIL("100 s outside: stamina loss [person.getStaminaLoss()], health [person.health]")
@@ -809,7 +834,7 @@
 	effect.tick(1)
 
 /datum/unit_test/room_test/sauna/people/proc/check_two_stoves()
-	fill_room(T0C + 70, 5)
+	fill_room(SAUNA_STRAIN_TEMPERATURE, SAUNA_STRAIN_VAPOR)
 	var/mob/living/carbon/human/person = make_person()
 	var/obj/structure/sauna_stove/second = make_stove(run_loc_floor_top_right)
 	second.stones_heat = stove.stones_heat
@@ -821,6 +846,66 @@
 		second.process()
 	TEST_ASSERT_EQUAL(effect.heat_time, 20, "seconds counted in 20 s with two stoves")
 	qdel(second)
+	qdel(person)
+
+/// Hotter and more humid air strains more, and the harm comes faster and burns more
+/datum/unit_test/room_test/sauna/people/proc/check_strain()
+	var/mob/living/carbon/human/person = make_person()
+	for(var/list/air as anything in list(list(80, 2, 1), list(62.5, 2, 0.5), list(80, 12, 2), list(62.5, 12, 1), list(80, 1, 0.9)))
+		fill_room(T0C + air[1], air[2])
+		expect_near(stove.get_strain(person), air[3], "strain of air at [air[1]] C with [air[2]] mol of vapor", rounding = 0.001)
+
+	fill_room(T0C + 80, 12)
+	stove.process()
+	sit(person, 232)
+	if(person.health < person.maxHealth)
+		TEST_FAIL("232 s in thick steam burn")
+	sit(person, 28)
+	var/datum/status_effect/sauna/effect = get_effect(person)
+	expect_near(effect.heat_time, 520, "seconds counted after 260 s in thick steam", rounding = 0.1)
+	expect_near(person.getFireLoss(), 20, "burns after 260 s in thick steam", rounding = 2.1)
+	qdel(person)
+
+/// A mild sauna never harms, and someone overheated recovers in it
+/datum/unit_test/room_test/sauna/people/proc/check_mild()
+	fill_room(T0C + 55, 2)
+	var/mob/living/carbon/human/person = make_person()
+	stove.process()
+	var/datum/status_effect/sauna/effect = get_effect(person)
+	sit(person, 100)
+	expect_near(effect.heat_time, 28.6, "seconds counted in 100 s of a mild sauna", rounding = 0.1)
+	person.setStaminaLoss(30)
+	sit(person, 1200)
+	TEST_ASSERT_EQUAL(effect.heat_time, SAUNA_MILD_TIME, "seconds counted in 20 minutes of a mild sauna")
+	if(effect.told_time || person.getStaminaLoss() || person.get_dizziness() || person.health < person.maxHealth)
+		TEST_FAIL("20 minutes in a mild sauna: told [effect.told_time], stamina loss [person.getStaminaLoss()], dizziness [person.get_dizziness()], health [person.health]")
+
+	effect.heat_time = 620
+	effect.told_time = SAUNA_FAINTING_TIME
+	sit(person, 170)
+	TEST_ASSERT_EQUAL(effect.heat_time, 280, "seconds left of 620 after 170 s in a mild sauna")
+	if(person.IsSleeping() || person.getStaminaLoss() || person.health < person.maxHealth)
+		TEST_FAIL("recovering in a mild sauna: asleep [!!person.IsSleeping()], stamina loss [person.getStaminaLoss()], health [person.health]")
+	sit(person, 60)
+	TEST_ASSERT_EQUAL(effect.heat_time, SAUNA_MILD_TIME, "seconds left after 230 s in a mild sauna")
+	TEST_ASSERT_EQUAL(effect.told_time, 0, "the last warning after 230 s in a mild sauna")
+
+	// The line between a mild sauna and one that harms in the end lies at half the strain, 62.5 C.
+	fill_room(T0C + 62, 2)
+	sit(person, 100)
+	TEST_ASSERT_EQUAL(effect.heat_time, SAUNA_MILD_TIME, "seconds counted just under the line")
+	fill_room(T0C + 63, 2)
+	sit(person, 100)
+	expect_near(effect.heat_time, SAUNA_MILD_TIME + 51.4, "seconds counted just over the line", rounding = 0.1)
+	TEST_ASSERT_EQUAL(effect.told_time, SAUNA_WARNING_TIME, "the last warning just over the line")
+
+	// Where the strain drops for a moment the warning doesn't come again.
+	fill_room(T0C + 55, 2)
+	sit(person, 10)
+	TEST_ASSERT_EQUAL(effect.told_time, SAUNA_WARNING_TIME, "the last warning after 10 s of a mild sauna")
+	sit(person, 6)
+	expect_near(effect.heat_time, 259.4, "seconds left after 16 s of a mild sauna", rounding = 0.1)
+	TEST_ASSERT_EQUAL(effect.told_time, SAUNA_WARNING_TIME, "the last warning below its own time")
 	qdel(person)
 
 /// The body's own heat stays under its damage line in the hottest air a stove makes

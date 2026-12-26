@@ -204,10 +204,13 @@ SUBSYSTEM_DEF(air)
 	/// List of gas string -> canonical gas mixture
 	var/list/strings_to_mix = list()
 
-	/// The config values load_air_speed_config() last applied; null before the first time.
+	/// The AIR_BREACH_SPEED of the config load_air_speed_config() last applied; null before the first time.
 	var/air_breach_speed
+	/// The AIR_SPREAD it last applied
 	var/air_spread
+	/// The AIR_MIXING_SCALE it last applied
 	var/air_mixing_scale
+	/// The AIR_CYCLE_WAIT it last applied. The cycle's length follows it.
 	var/air_cycle_wait
 
 	/// What get_air_settings() returned when SSair initialized. Static, so an SSair the MC recreates mid-round keeps it.
