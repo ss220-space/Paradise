@@ -214,6 +214,18 @@
 	check_vents(TRUE, "after the alarm was lost while its refill waited")
 	alarm.shorted = FALSE
 
+	// Fire picked by hand siphons too.
+	reset(alarm)
+	alarm.mode = AALARM_MODE_FIRE
+	alarm.apply_mode()
+	run_alarm(alarm, 0, 600)
+	check_scrubbers(FALSE, TRUE, "before the alarm is lost in a picked Fire mode")
+	alarm.wires.pulse(WIRE_MAIN_POWER1)
+	check_mode(alarm, AALARM_MODE_FILTERING, "after the alarm was lost in a picked Fire mode")
+	check_scrubbers(TRUE, FALSE, "after the alarm was lost in a picked Fire mode")
+	check_vents(TRUE, "after the alarm was lost in a picked Fire mode")
+	alarm.shorted = FALSE
+
 	for(var/how in list("shorted by a pulse", "shorted by a cut", "smashed", "removed"))
 		reset(alarm)
 		run_alarm(alarm, 5, 600)

@@ -504,9 +504,9 @@ GLOBAL_LIST_INIT(fire_mode_gases, list(
 	else
 		finish_auto_refill()
 
-/// We can't go on with our own Fire mode or automatic refill: filter again, unless another alarm of the area is in a mode somebody picked or fights a fire.
+/// We can't go on with the Fire mode, picked or our own, or with our automatic refill: filter again, unless another alarm of the area is in a mode somebody picked or fights a fire.
 /obj/machinery/alarm/proc/abandon_automatic_mode()
-	if(!auto_fire && !auto_refill)
+	if(mode != AALARM_MODE_FIRE && !auto_refill)
 		return
 	end_automatic_mode()
 	mode = AALARM_MODE_FILTERING
