@@ -1,5 +1,11 @@
 
 // /mob/living signals
+/// From /mob/living/proc/fov_set(): (blind_degrees, black_fov). Zero degrees removes the blind sector.
+#define COMSIG_LIVING_FOV_SET "living_fov_set"
+	#define COMPONENT_FOV_HANDLED (1<<0)
+/// From /proc/play_fov_effect(): (turf/origin). Sent to nearby listeners.
+#define COMSIG_LIVING_FOV_SOUND_CUE "living_fov_sound_cue"
+	#define COMPONENT_SHOW_FOV_CUE (1<<0)
 ///from base of mob/living/resist() (/mob/living)
 #define COMSIG_LIVING_RESIST "living_resist"
 ///from base of mob/living/IgniteMob() (/mob/living)

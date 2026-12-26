@@ -91,7 +91,7 @@
 	tracker.calculate_params()
 	if(!user_client.intended_direction)
 		user_mob.face_atom(tracker.given_turf)
-	animate(user_client, world.tick_lag, pixel_x = tracker.given_x, pixel_y = tracker.given_y)
+	user_client.pan_view(tracker.given_x, tracker.given_y, world.tick_lag)
 
 /datum/component/scope/proc/on_move(atom/movable/source, atom/oldloc, dir, forced)
 	SIGNAL_HANDLER
@@ -327,7 +327,7 @@
 		user.update_mouse_pointer()
 
 	if(user.client)
-		animate(user.client, 0.2 SECONDS, pixel_x = 0, pixel_y = 0)
+		user.client.pan_view(0, 0, 0.2 SECONDS)
 	tracker = null
 	tracker_owner_ckey = null
 
