@@ -307,6 +307,10 @@
 	for(var/i in 1 to storage_slots)
 		new /obj/item/ammo_casing/caseless/arrow/bone_tipped(src)
 
+/obj/item/storage/backpack/quiver/weaver/gibtonite/populate_contents()
+	for(var/i in 1 to storage_slots)
+		new /obj/item/ammo_casing/caseless/arrow/gibtonite_arrow(src)
+
 /obj/item/storage/backpack/quiver/modern
 	name = "modern quiver"
 	desc = "Качественный колчан из синтетической кожи."
