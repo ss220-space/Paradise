@@ -16,6 +16,7 @@
 		/obj/item/apc_electronics,
 		/obj/item/access_control,
 		/obj/item/tracker_electronics,
+		/obj/item/logistics_interface,
 		/obj/item/stock_parts,
 		/obj/item/vending_refill,
 		/obj/item/mounted/frame/light_fixture,
