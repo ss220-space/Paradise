@@ -250,7 +250,10 @@
 	if(elapsed <= 0)
 		return
 	last_pass = world.time
-	at_rest = !work(airs, elapsed) && is_cold()
+	var/gave_heat = work(airs, elapsed)
+	if(!burning && stones_heat > 0)
+		stones_heat *= NUM_E ** (-elapsed / SAUNA_STONES_COOLING_TIME)
+	at_rest = !gave_heat && is_cold()
 
 /**
  * Burns wood and warms the air of the turfs, `airs`, for `seconds`. Returns FALSE, with no air changed, if the stones gave the air nothing.
@@ -398,21 +401,32 @@
 /// Tells everyone in the sauna of this stove that they still are
 /obj/structure/sauna_stove/proc/warm_people()
 	for(var/mob/living/carbon/person as anything in GLOB.carbon_list)
-		if(!is_in_sauna(person))
+		var/strain = get_strain(person)
+		if(!strain)
 			continue
 		var/datum/status_effect/sauna/effect = person.has_status_effect(/datum/status_effect/sauna) || person.apply_status_effect(/datum/status_effect/sauna)
-		effect?.stay()
+		effect?.stay(strain)
 
-/// Whether a person feels the sauna of this stove: alive, on a turf of its area with hot and humid air, and with nothing that keeps the heat out
-/obj/structure/sauna_stove/proc/is_in_sauna(mob/living/carbon/person)
+/**
+ * How much the sauna of this stove strains a person, 0 for someone who doesn't feel it.
+ *
+ * They feel it alive, on a turf of its area with hot and humid air, and with nothing that keeps the heat out. The hotter and the more humid the air, the greater the strain.
+ */
+/obj/structure/sauna_stove/proc/get_strain(mob/living/carbon/person)
 	var/turf/place = person.loc
 	if(!isturf(loc) || !isturf(place) || place.loc != loc.loc || person.stat == DEAD)
-		return FALSE
+		return 0
 	var/datum/gas_mixture/air = place.get_air()
-	if(!air || air.temperature() <= SAUNA_PERSON_TEMPERATURE || air.get_gas(/datum/gas/water_vapor) < SAUNA_PERSON_VAPOR)
-		return FALSE
+	if(!air)
+		return 0
+	var/temperature = air.temperature()
+	var/vapor = air.get_gas(/datum/gas/water_vapor)
+	if(temperature <= SAUNA_PERSON_TEMPERATURE || vapor < SAUNA_PERSON_VAPOR)
+		return 0
 	// This is 1 for someone with TRAIT_RESIST_HEAT, whatever they wear.
-	return person.get_heat_protection(air.temperature()) < SAUNA_CLOTHES_PROTECTION
+	if(person.get_heat_protection(temperature) >= SAUNA_CLOTHES_PROTECTION)
+		return 0
+	return (temperature - SAUNA_PERSON_TEMPERATURE) / (SAUNA_STRAIN_TEMPERATURE - SAUNA_PERSON_TEMPERATURE) * (1 + (vapor - SAUNA_STRAIN_VAPOR) / SAUNA_STRAIN_DOUBLING_VAPOR)
 
 #undef SAUNA_STOVE_METAL
 #undef SAUNA_STOVE_SANDSTONE

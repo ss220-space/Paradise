@@ -3,7 +3,7 @@
 	id = "sauna"
 	processing_speed = STATUS_EFFECT_NORMAL_PROCESS
 	alert_type = /atom/movable/screen/alert/status_effect/sauna
-	/// Seconds spent in the sauna, less those worked off outside
+	/// Seconds spent in the sauna times its strain, less those worked off outside
 	var/heat_time = 0
 	/// world.time up to which `heat_time` is counted, inside or outside
 	var/counted_until = 0
@@ -30,30 +30,40 @@
 		return null
 	return span_notice("Обильно поте[PLUR_ET_YUT(owner)].")
 
-/// A stove says that the owner is in its sauna. Counts the time since the last one said so, so several stoves don't add up.
-/datum/status_effect/sauna/proc/stay()
+/// A stove says that the owner is in its sauna, with air of this `strain`. Counts the time since the last one said so, so several stoves don't add up.
+/datum/status_effect/sauna/proc/stay(strain)
 	last_stay = world.time
 	var/seconds = (world.time - counted_until) / (1 SECONDS)
 	if(seconds <= 0)
 		return
 	counted_until = world.time
-	heat_time += seconds
-	affect(seconds)
+	if(strain >= SAUNA_MILD_STRAIN)
+		heat_time += seconds * strain
+	else if(heat_time <= SAUNA_MILD_TIME)
+		heat_time = min(heat_time + seconds * strain, SAUNA_MILD_TIME)
+	else
+		cool_down(seconds, SAUNA_MILD_TIME)
+		if(heat_time >= SAUNA_WARNING_TIME)
+			return
+	affect(seconds, strain)
 
 /datum/status_effect/sauna/tick(seconds_between_ticks)
 	if(world.time - last_stay <= SAUNA_LEAVE_TIME)
 		return
-	heat_time -= SAUNA_RECOVERY_RATE * (world.time - counted_until) / (1 SECONDS)
+	cool_down((world.time - counted_until) / (1 SECONDS), 0)
 	counted_until = world.time
 	if(heat_time <= 0)
 		to_chat(owner, span_notice("Вы остыли после бани."))
 		qdel(src)
-		return
-	// Someone who comes back before the harm starts is warned of it again.
-	told_time = heat_time < SAUNA_TIRING_TIME ? 0 : min(told_time, heat_time)
 
-/// What the last `seconds` in the sauna do to the owner
-/datum/status_effect/sauna/proc/affect(seconds)
+/// Runs the time in the sauna back by `seconds` out of its heat, down to `least`
+/datum/status_effect/sauna/proc/cool_down(seconds, least)
+	heat_time = max(heat_time - SAUNA_RECOVERY_RATE * seconds, least)
+	// What got undone is told again when it comes back, but the warning only to someone who is well rested.
+	told_time = heat_time <= SAUNA_MILD_TIME ? 0 : min(told_time, max(heat_time, SAUNA_WARNING_TIME))
+
+/// What the last `seconds` in a sauna of this `strain` do to the owner
+/datum/status_effect/sauna/proc/affect(seconds, strain)
 	if(passed(SAUNA_WARNING_TIME))
 		to_chat(owner, span_boldwarning("Вам становится слишком жарко. Пора выходить, иначе будет плохо!"))
 	if(heat_time < SAUNA_TIRING_TIME)
@@ -74,7 +84,7 @@
 	if(passed(SAUNA_BURNING_TIME))
 		to_chat(owner, span_userdanger("Горячий пар обжигает вас! Выходите!"))
 	// Health changes in steps of DAMAGE_PRECISION, the rest waits for the next pass.
-	burn_rest += SAUNA_BURN_RATE * seconds
+	burn_rest += SAUNA_BURN_RATE * seconds * strain
 	var/burn = round(burn_rest, DAMAGE_PRECISION)
 	burn_rest -= burn
 	owner.apply_damage(burn, BURN, spread_damage = TRUE)
