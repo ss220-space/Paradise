@@ -635,11 +635,16 @@
 		apply_wrap()
 
 /obj/item/storage/pill_bottle/proc/apply_wrap()
-	if(wrapper_color)
-		cut_overlays()
-		var/image/I = image(icon, wrapper_state)
-		I.color = wrapper_color
-		add_overlay(I)
+	update_icon(UPDATE_OVERLAYS)
+
+/// Include the selected wrapper without replacing the other managed overlays.
+/obj/item/storage/pill_bottle/update_overlays()
+	. = ..()
+	if(!wrapper_color)
+		return
+	var/mutable_appearance/wrap = mutable_appearance(icon, wrapper_state)
+	wrap.color = wrapper_color
+	. += wrap
 
 /obj/item/storage/pill_bottle/attack(mob/living/carbon/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	if(!iscarbon(target) || !length(contents))
