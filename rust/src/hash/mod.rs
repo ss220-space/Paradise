@@ -28,9 +28,9 @@ fn decode_base64(string: ByondValue) -> ByondResult<ByondValue> {
         .decode(&string.get_string()?)
         .map_err(ByondError::boxed)?;
 
-    let mut list = ByondValue::new_list()?;
+    let list = ByondValue::new_list()?;
     for &byte in decoded_bytes.iter() {
-        let _ = list.push_list(byte.to_byond()?)?;
+        list.push_list(byte.to_byond()?)?;
     }
     Ok(list)
 }
@@ -88,10 +88,10 @@ fn totp_generate_tolerance(
     tolerance: i32,
     time_override: Option<i64>,
 ) -> ByondResult<ByondValue> {
-    let mut results: ByondValue = ByondValue::new_list()?;
+    let results = ByondValue::new_list()?;
     for i in -tolerance..(tolerance + 1) {
         let result = totp_generate(hex_seed, i.into(), time_override)?;
-        let _ = results.push_list(result.to_byond()?);
+        results.push_list(result.to_byond()?)?;
     }
     Ok(results)
 }
