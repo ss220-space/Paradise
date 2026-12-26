@@ -61,11 +61,21 @@
 
 /obj/item/assembly/control/airlock
 	name = "airlock controller"
-	desc = "A small electronic device able to control an airlock remotely."
+	desc = "Небольшое электронное устройство, способное удалённо управлять шлюзом."
 	/// Bitflag
 	var/specialfunctions = OPEN
 	/// FALSE is closed, TRUE is open.
 	var/desiredstate = FALSE
+
+/obj/item/assembly/control/airlock/get_ru_names()
+     return alist(
+        NOMINATIVE = "контроллер шлюза",
+        GENITIVE = "контроллера шлюза",
+        DATIVE = "контроллеру шлюза",
+        ACCUSATIVE = "контроллер шлюза",
+        INSTRUMENTAL = "контроллером шлюза",
+        PREPOSITIONAL = "контроллере шлюза",
+    )
 
 /obj/item/assembly/control/airlock/activate()
 	if(!..())

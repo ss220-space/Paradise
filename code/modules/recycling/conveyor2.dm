@@ -575,10 +575,20 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	icon = 'icons/obj/machines/recycling.dmi'
 	icon_state = "conveyor_construct"
 	name = "conveyor belt assembly"
-	desc = "A conveyor belt assembly, used for the assembly of conveyor belt systems."
+	desc = "Каркас конвейерной ленты для сборки конвейерных систем."
 	w_class = WEIGHT_CLASS_BULKY
 	/// ID for linking a belt to one or more switches, all conveyors with the same ID will be controlled the same switch(es).
 	var/id = ""
+
+/obj/item/conveyor_construct/get_ru_names()
+	 return alist(
+		NOMINATIVE = "каркас конвейерной ленты",
+		GENITIVE = "каркаса конвейерной ленты",
+		DATIVE = "каркасу конвейерной ленты",
+		ACCUSATIVE = "каркас конвейерной ленты",
+		INSTRUMENTAL = "каркасом конвейерной ленты",
+		PREPOSITIONAL = "каркасе конвейерной ленты",
+	)
 
 /obj/item/conveyor_construct/Initialize(mapload, new_id)
 	. = ..()
@@ -619,12 +629,22 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 
 /obj/item/conveyor_switch_construct
 	name = "conveyor switch assembly"
-	desc = "A conveyor control switch assembly. When set up, it'll control any and all conveyor belts it is linked to."
+	desc = "Переключатель конвейера. После установки управляет всеми конвейерными лентами, к которым подключён."
 	icon = 'icons/obj/machines/recycling.dmi'
 	icon_state = "switch-off"
 	w_class = WEIGHT_CLASS_BULKY
 	/// ID of the switch-in-the-making, to link conveyor belts to it.
 	var/id = ""
+
+/obj/item/conveyor_switch_construct/get_ru_names()
+	 return alist(
+		NOMINATIVE = "переключатель конвейера",
+		GENITIVE = "переключателя конвейера",
+		DATIVE = "переключателю конвейера",
+		ACCUSATIVE = "переключатель конвейера",
+		INSTRUMENTAL = "переключателем конвейера",
+		PREPOSITIONAL = "переключателе конвейера",
+	)
 
 /obj/item/conveyor_switch_construct/Initialize(mapload, new_id)
 	. = ..()

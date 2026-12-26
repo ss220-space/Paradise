@@ -110,7 +110,7 @@ GLOBAL_LIST_INIT(metal_recipes, list(
 
 /obj/item/stack/sheet/metal
 	name = "metal"
-	desc = "Sheets made out of metal."
+	desc = "Листы из металла."
 	singular_name = "metal sheet"
 	icon_state = "sheet-metal"
 	protolathe_name = "metal"
@@ -121,6 +121,16 @@ GLOBAL_LIST_INIT(metal_recipes, list(
 	resistance_flags = FIRE_PROOF
 	merge_type = /obj/item/stack/sheet/metal
 	point_value = 2
+
+/obj/item/stack/sheet/metal/get_ru_names()
+	 return alist(
+		NOMINATIVE = "лист металла",
+		GENITIVE = "листа металла",
+		DATIVE = "листу металла",
+		ACCUSATIVE = "лист металла",
+		INSTRUMENTAL = "листом металла",
+		PREPOSITIONAL = "листе металла",
+	)
 
 /obj/item/stack/sheet/metal/Initialize(mapload)
 	. = ..()

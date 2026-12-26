@@ -349,7 +349,7 @@
 
 /obj/item/destTagger
 	name = "destination tagger"
-	desc = "Used to set the destination of properly wrapped packages."
+	desc = "Служит для установки пункта назначения на правильно упакованных посылках."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "dest_tagger"
 	item_state = "electronic"
@@ -361,6 +361,16 @@
 	var/currTag = 1
 
 	var/currcc_tag
+
+/obj/item/destTagger/get_ru_names()
+    return alist(
+       NOMINATIVE = "маркировщик посылок",
+       GENITIVE = "маркировщика посылок",
+       DATIVE = "маркировщику посылок",
+       ACCUSATIVE = "маркировщик посылок",
+       INSTRUMENTAL = "маркировщиком посылок",
+       PREPOSITIONAL = "маркировщике посылок",
+    )
 
 /obj/item/destTagger/attack_self(mob/user)
 	ui_interact(user)

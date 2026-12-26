@@ -116,38 +116,80 @@
 //Rank 1
 /obj/item/stock_parts/capacitor
 	name = "capacitor"
-	desc = "A basic capacitor used in the construction of a variety of devices."
+	desc = "Базовый конденсатор, используемый при сборке различных устройств."
 	icon_state = "capacitor"
 	origin_tech = "powerstorage=1"
 	materials = list(MAT_METAL=50, MAT_GLASS=50)
 
+/obj/item/stock_parts/capacitor/get_ru_names()
+	return alist(
+		NOMINATIVE = "конденсатор",
+		GENITIVE = "конденсатора",
+		DATIVE = "конденсатору",
+		ACCUSATIVE = "конденсатор",
+		INSTRUMENTAL = "конденсатором",
+		PREPOSITIONAL = "конденсаторе",
+	)
+
 /obj/item/stock_parts/scanning_module
 	name = "scanning module"
-	desc = "A compact, high resolution scanning module used in the construction of certain devices."
+	desc = "Компактный высокоточный сканирующий модуль для некоторых устройств."
 	icon_state = "scan_module"
 	origin_tech = "magnets=1"
 	materials = list(MAT_METAL=50, MAT_GLASS=20)
 
+/obj/item/stock_parts/scanning_module/get_ru_names()
+	 return alist(
+		NOMINATIVE = "сканирующий модуль",
+		GENITIVE = "сканирующего модуля",
+		DATIVE = "сканирующему модулю",
+		ACCUSATIVE = "сканирующий модуль",
+		INSTRUMENTAL = "сканирующим модулем",
+		PREPOSITIONAL = "сканирующем модуле",
+	)
+
 /obj/item/stock_parts/manipulator
 	name = "micro-manipulator"
-	desc = "A tiny little manipulator used in the construction of certain devices."
+	desc = "Крошечный манипулятор для некоторых устройств."
 	icon_state = "micro_mani"
 	origin_tech = "materials=1;programming=1"
 	materials = list(MAT_METAL=30)
 
+/obj/item/stock_parts/manipulator/get_ru_names()
+	return alist(
+		NOMINATIVE = "манипулятор",
+		GENITIVE = "манипулятора",
+		DATIVE = "манипулятору",
+		ACCUSATIVE = "манипулятор",
+		INSTRUMENTAL = "манипулятором",
+		PREPOSITIONAL = "манипуляторе",
+	)
+
 /obj/item/stock_parts/micro_laser
 	name = "micro-laser"
-	desc = "A tiny laser used in certain devices."
+	desc = "Крошечный лазер для некоторых устройств."
 	icon_state = "micro_laser"
 	origin_tech = "magnets=1"
 	materials = list(MAT_METAL=10, MAT_GLASS=20)
 
+/obj/item/stock_parts/micro_laser/get_ru_names()
+	 return alist(
+		NOMINATIVE = "микролазер",
+		GENITIVE = "микролазера",
+		DATIVE = "микролазеру",
+		ACCUSATIVE = "микролазер",
+		INSTRUMENTAL = "микролазером",
+		PREPOSITIONAL = "микролазере",
+	)
+
 /obj/item/stock_parts/matter_bin
 	name = "matter bin"
-	desc = "A container for hold compressed matter awaiting re-construction."
+	desc = "Контейнер для сжатой материи, готовой к переработке."
 	icon_state = "matter_bin"
 	origin_tech = "materials=1"
 	materials = list(MAT_METAL=80)
+
+
 
 //Rank 2
 
@@ -186,6 +228,16 @@
 	origin_tech = "materials=3"
 	rating = 2
 	materials = list(MAT_METAL=80)
+
+/obj/item/stock_parts/matter_bin/get_ru_names()
+	return alist(
+		NOMINATIVE = "контейнер материи",
+		GENITIVE = "контейнера материи",
+		DATIVE = "контейнеру материи",
+		ACCUSATIVE = "контейнер материи",
+		INSTRUMENTAL = "контейнером материи",
+		PREPOSITIONAL = "контейнере материи",
+	)
 
 //Rating 3
 

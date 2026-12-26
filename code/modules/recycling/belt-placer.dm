@@ -1,6 +1,6 @@
 /obj/item/storage/conveyor //Stores conveyor belts, click floor to make belt, use a conveyor switch on this to link all belts to that lever.
 	name = "conveyor belt placer"
-	desc = "This device facilitates the rapid deployment of conveyor belts."
+	desc = "Устройство для оперативного размещения конвейерных лент."
 	icon = 'icons/obj/storage/boxes.dmi'
 	icon_state = "belt_placer"
 	righthand_file = 'icons/mob/inhands/storage_righthand.dmi'
@@ -16,6 +16,16 @@
 	display_contents_with_number = TRUE
 	use_to_pickup = TRUE
 	origin_tech = "engineering=1"
+
+/obj/item/storage/conveyor/get_ru_names()
+	 return alist(
+		NOMINATIVE = "укладчик конвейерной ленты",
+		GENITIVE = "укладчика конвейерной ленты",
+		DATIVE = "укладчику конвейерной ленты",
+		ACCUSATIVE = "укладчик конвейерной ленты",
+		INSTRUMENTAL = "укладчиком конвейерной ленты",
+		PREPOSITIONAL = "укладчике конвейерной ленты",
+	)
 
 /obj/item/storage/conveyor/bluespace
 	name = "bluespace conveyor belt placer"

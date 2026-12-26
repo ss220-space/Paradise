@@ -121,7 +121,7 @@
 
 /obj/item/clothing/gloves/knuckles
 	name = "knuckles"
-	desc = "The choice of the professional to beat the shit out of some jerk!"
+	desc = "Инструмент профессионала для выбивания дури из всяких уродов."
 	icon_state = "knuckles"
 	item_state = "knuckles"
 	extra_knock_chance = 15 //20% overall
@@ -195,3 +195,13 @@
 		user.visible_message(span_danger("[user] has hit [obj] with knuckles!"), span_danger("You hit [obj] with knuckles!"))
 		obj.take_damage(knobj_damage, BRUTE, MELEE, 1, get_dir(src, user))
 		return TRUE
+
+/obj/item/clothing/gloves/knuckles/get_ru_names()
+	 return alist(
+		NOMINATIVE = "кастеты",
+		GENITIVE = "кастетов",
+		DATIVE = "кастетам",
+		ACCUSATIVE = "кастеты",
+		INSTRUMENTAL = "кастетами",
+		PREPOSITIONAL = "кастетах",
+	)

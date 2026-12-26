@@ -592,6 +592,16 @@
 	storage_slots = 6
 	can_hold = list(/obj/item/reagent_containers/cup/beaker/vial)
 
+/obj/item/storage/fancy/vials/get_ru_names()
+	 return alist(
+		NOMINATIVE = "коробка с пробирками",
+		GENITIVE = "коробки с пробирками",
+		DATIVE = "коробке с пробирками",
+		ACCUSATIVE = "коробку с пробирками",
+		INSTRUMENTAL = "коробкой с пробирками",
+		PREPOSITIONAL = "коробке с пробирками",
+	)
+
 /obj/item/storage/fancy/vials/populate_contents()
 	for(var/I in 1 to storage_slots)
 		new /obj/item/reagent_containers/cup/beaker/vial(src)
@@ -599,12 +609,22 @@
 
 /obj/item/storage/lockbox/vials
 	name = "secure vial storage box"
-	desc = "A locked box for keeping things away from children."
+	desc = "Закрытая коробка, чтобы дети не добрались до содержимого."
 	icon = 'icons/obj/vialbox.dmi'
 	icon_state = "vialbox0"
 	can_hold = list(/obj/item/reagent_containers/cup/beaker/vial)
 	storage_slots = 6
 	req_access = list(ACCESS_VIROLOGY)
+
+/obj/item/storage/lockbox/vials/get_ru_names()
+	 return alist(
+		NOMINATIVE = "запираемая коробка с пробирками",
+		GENITIVE = "запираемой коробки с пробирками",
+		DATIVE = "запираемой коробке с пробирками",
+		ACCUSATIVE = "запираемую коробку с пробирками",
+		INSTRUMENTAL = "запираемой коробкой с пробирками",
+		PREPOSITIONAL = "запираемой коробке с пробирками",
+	)
 
 /obj/item/storage/lockbox/vials/populate_contents()
 	for(var/i in 1 to storage_slots)
