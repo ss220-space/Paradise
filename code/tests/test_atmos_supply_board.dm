@@ -14,7 +14,9 @@
 	var/list/turf/room_tiles = list()
 	/// The air of the room before the test
 	var/datum/milla_safe/atmos_plant_save_air/saved
+	/// Fills the tank
 	var/obj/machinery/atmospherics/unary/outlet_injector/injector
+	/// Takes gas out of the tank
 	var/obj/machinery/atmospherics/unary/vent_pump/outlet
 
 /datum/unit_test/room_test/pipenet_split/supply_board/Destroy()
@@ -91,7 +93,7 @@
 /datum/unit_test/room_test/pipenet_split/supply_board/flows/proc/check_flows()
 	for(var/seconds in list(BOARD_SECONDS, 2 * BOARD_SECONDS))
 		for(var/passes in list(1, 6))
-			var/datum/tank_supply_meter/meter = new(run_loc_floor_bottom_left)
+			var/datum/tank_supply_meter/meter = allocate(/datum/tank_supply_meter, run_loc_floor_bottom_left)
 			TEST_ASSERT_NULL(meter.gas_in, "flow in before any time passed")
 			var/room_before = room_moles()
 			var/injector_before = injector.air_contents.total_moles()
@@ -130,7 +132,7 @@
 
 /datum/unit_test/room_test/pipenet_split/supply_board/window/Run()
 	set_up_tank()
-	var/datum/tank_supply_meter/meter = new(run_loc_floor_bottom_left)
+	var/datum/tank_supply_meter/meter = allocate(/datum/tank_supply_meter, run_loc_floor_bottom_left)
 	var/moles = room_moles()
 	meter.samples = list()
 	for(var/age in list(30, 20, 12, 8, 4))
@@ -140,7 +142,7 @@
 	check_close(meter.gas_in, 1, "flow in over the last 12 s")
 	check_close(meter.gas_out, 0.5, "flow out over the last 12 s")
 
-	meter = new(run_loc_floor_bottom_left)
+	meter = allocate(/datum/tank_supply_meter, run_loc_floor_bottom_left)
 	meter.samples[1][BOARD_TIME] -= 2 SECONDS
 	meter.take_sample()
 	TEST_ASSERT_NULL(meter.gas_in, "flow in after two seconds")
@@ -148,10 +150,11 @@
 
 /// The time the gas lasts is only there while the tank loses gas, and the state does not flicker around its limits.
 /datum/unit_test/room_test/pipenet_split/supply_board/states
+	/// The meter that gets the samples
 	var/datum/tank_supply_meter/meter
 
 /datum/unit_test/room_test/pipenet_split/supply_board/states/Destroy()
-	QDEL_NULL(meter)
+	meter = null
 	return ..()
 
 /// Gives the meter two samples and checks the state it shows for them. The flow out is the same as the flow in unless given.
@@ -171,7 +174,7 @@
 
 /datum/unit_test/room_test/pipenet_split/supply_board/states/Run()
 	set_up_tank()
-	meter = new(run_loc_floor_bottom_left)
+	meter = allocate(/datum/tank_supply_meter, run_loc_floor_bottom_left)
 	// With 100 mol/s through the tank, a state starts at 5 mol/s and stops at 2.5.
 	for(var/list/step as anything in list(
 		list(0, "steady"), list(-4, "steady"), list(-6, "losing"), list(-4, "losing"), list(-2, "steady"), list(-4, "steady"),
@@ -220,7 +223,7 @@
 	outlet.siphoned_moles = 20000
 	outlet.released_moles = 20000
 	injector.released_moles = 20000
-	var/datum/tank_supply_meter/first = new(run_loc_floor_bottom_left)
+	var/datum/tank_supply_meter/first = allocate(/datum/tank_supply_meter, run_loc_floor_bottom_left)
 	TEST_ASSERT_EQUAL(outlet.siphoned_moles + outlet.released_moles + injector.released_moles, 0, "large counts left")
 	TEST_ASSERT_EQUAL(first.samples[1][BOARD_IN] + first.samples[1][BOARD_OUT], 0, "gas moved before the window was opened")
 	outlet.siphoned_moles = 100
@@ -228,7 +231,7 @@
 	first.take_sample()
 	outlet.siphoned_moles = 20000
 	injector.released_moles = 20000
-	var/datum/tank_supply_meter/second = new(run_loc_floor_bottom_left)
+	var/datum/tank_supply_meter/second = allocate(/datum/tank_supply_meter, run_loc_floor_bottom_left)
 	outlet.siphoned_moles += 7
 	injector.released_moles += 5
 	first.take_sample()
@@ -288,7 +291,7 @@
 	set_up_tank()
 	var/turf/hole = locate(run_loc_floor_bottom_left.x + 2, run_loc_floor_bottom_left.y + 2, run_loc_floor_bottom_left.z)
 	hole.ChangeTurf(/turf/space)
-	var/datum/tank_supply_meter/meter = new(run_loc_floor_bottom_left, list(WEAKREF(outlet), null))
+	var/datum/tank_supply_meter/meter = allocate(/datum/tank_supply_meter, run_loc_floor_bottom_left, list(WEAKREF(outlet), null))
 	outlet.siphoned_moles += 20
 	meter.samples[1][BOARD_TIME] -= BOARD_SECONDS SECONDS
 	meter.take_sample()
@@ -319,11 +322,11 @@
 		var/dy = spot.y - corner.y
 		spot.ChangeTurf((dx in 1 to 10) && (dy in 1 to 10) ? /turf/simulated/floor/plating/airless : /turf/simulated/wall)
 	var/turf/start = locate(corner.x + 5, corner.y + 5, corner.z)
-	var/datum/tank_supply_meter/meter = new(start)
+	var/datum/tank_supply_meter/meter = allocate(/datum/tank_supply_meter, start)
 	TEST_ASSERT_EQUAL(length(meter.tiles), 100, "tiles of the largest tank")
 	var/turf/niche = locate(corner.x + 1, corner.y + 11, corner.z)
 	niche.ChangeTurf(/turf/simulated/floor/plating/airless)
-	meter = new(start)
+	meter = allocate(/datum/tank_supply_meter, start)
 	TEST_ASSERT_NULL(meter.tiles, "tiles of a room larger than a tank")
 	TEST_ASSERT(!("moles" in meter.get_data()), "a room larger than a tank shows its gas")
 

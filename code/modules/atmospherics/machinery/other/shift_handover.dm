@@ -142,10 +142,11 @@ GLOBAL_LIST_EMPTY_TYPED(atmos_faults, /obj/effect/landmark/atmos_fault)
 	. = ..()
 	write_note()
 	if(mapload && is_station_level(z))
-		SSticker.OnRoundstart(CALLBACK(src, PROC_REF(leave_faults)))
+		RegisterSignal(SSticker, COMSIG_TICKER_ROUND_STARTING, PROC_REF(leave_faults))
 
 /// Applies random faults and writes them down
 /obj/item/paper/atmos_handover/proc/leave_faults()
+	SIGNAL_HANDLER
 	write_note(apply_faults(GLOB.atmos_faults))
 
 /// Applies up to HANDOVER_FAULTS random faults of different kinds from the list; skips those whose machine is missing. Returns the applied ones.

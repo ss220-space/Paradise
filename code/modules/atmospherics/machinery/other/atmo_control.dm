@@ -512,7 +512,8 @@
 	if(!length(.))
 		return null
 
-/// Tells a linked vent whether it serves this console's tank; other linked machines never obey an air alarm
+/// Tells a linked vent whether it serves this console's tank; other linked machines never obey an air alarm.
+/// The vents of a deleted console go on serving the tank, so that no alarm cuts the station's supply off.
 /obj/machinery/computer/general_air_control/large_tank_control/proc/set_vent_serves_tank(datum/weakref/vent_ref, serves_tank)
 	var/obj/machinery/atmospherics/unary/vent_pump/vent = vent_ref?.resolve()
 	if(istype(vent))
@@ -537,6 +538,7 @@
 /obj/machinery/computer/general_air_control/large_tank_control/proc/link_input(obj/device_to_link)
 	if(istype(device_to_link, /obj/machinery/atmospherics/unary/vent_pump))
 		var/obj/machinery/atmospherics/unary/vent_pump/input_vent_pump = device_to_link
+		unlink_input()
 		input_ref = WEAKREF(input_vent_pump)
 		set_vent_serves_tank(input_ref, TRUE)
 		input_vent_pump.update_params(list(
@@ -546,6 +548,7 @@
 		return TRUE
 	else if(istype(device_to_link, /obj/machinery/atmospherics/unary/outlet_injector))
 		var/obj/machinery/atmospherics/unary/vent_pump/input_outlet_injector = device_to_link
+		unlink_input()
 		input_ref = WEAKREF(input_outlet_injector)
 		return TRUE
 
@@ -554,6 +557,7 @@
 /obj/machinery/computer/general_air_control/large_tank_control/proc/link_output(obj/device_to_link)
 	if(istype(device_to_link, /obj/machinery/atmospherics/unary/vent_pump))
 		var/obj/machinery/atmospherics/unary/vent_pump/output_vent_pump = device_to_link
+		unlink_output()
 		output_ref = WEAKREF(output_vent_pump)
 		set_vent_serves_tank(output_ref, TRUE)
 		output_vent_pump.update_params(list(
@@ -564,12 +568,15 @@
 	return FALSE
 
 /obj/machinery/computer/general_air_control/large_tank_control/proc/unlink_input()
-	set_vent_serves_tank(input_ref, FALSE)
+	var/datum/weakref/old_ref = input_ref
 	input_ref = null
+	// The same vent can be linked twice.
+	set_vent_serves_tank(old_ref, old_ref in list(output_ref, second_output_ref))
 
 /obj/machinery/computer/general_air_control/large_tank_control/proc/unlink_output()
-	set_vent_serves_tank(output_ref, FALSE)
+	var/datum/weakref/old_ref = output_ref
 	output_ref = null
+	set_vent_serves_tank(old_ref, old_ref in list(input_ref, second_output_ref))
 
 /obj/machinery/computer/general_air_control/large_tank_control/ui_data(mob/user)
 	var/list/data = ..()

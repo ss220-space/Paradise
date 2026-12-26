@@ -107,3 +107,21 @@
 	unlinked.on = FALSE
 	alarm.apply_mode()
 	TEST_ASSERT(unlinked.on, "the alarm did not get an unlinked vent back")
+	for(var/obj/machinery/atmospherics/unary/vent_pump/vent as anything in list(unlinked, room_vent))
+		console.link_output(vent)
+	TEST_ASSERT(!unlinked.serves_tank && room_vent.serves_tank, "a replaced outlet still serves the tank instead of the new one")
+	var/obj/machinery/atmospherics/unary/vent_pump/first_inlet = vents[1]
+	console.link_input(unlinked)
+	TEST_ASSERT(!first_inlet.serves_tank && unlinked.serves_tank, "a replaced inlet still serves the tank instead of the new one")
+	console.link_input(allocate(/obj/machinery/atmospherics/unary/outlet_injector))
+	if(unlinked.serves_tank)
+		TEST_FAIL("an inlet replaced by an injector still serves the tank")
+	var/obj/machinery/atmospherics/unary/vent_pump/second_outlet = vents[3]
+	console.link_output(second_outlet)
+	console.unlink_output()
+	if(!second_outlet.serves_tank)
+		TEST_FAIL("the second outlet stopped serving the tank when its other link was removed")
+	console.link_input(second_outlet)
+	console.unlink_input()
+	if(!second_outlet.serves_tank)
+		TEST_FAIL("the second outlet stopped serving the tank when its link as the inlet was removed")
