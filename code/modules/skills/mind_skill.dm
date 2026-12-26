@@ -1,9 +1,3 @@
-/datum/mind/proc/init_skills(mob/user)
-	if(skills_initialized)
-		return
-	refresh_skills()
-	skills_initialized = WEAKREF(user)
-
 /datum/mind/proc/get_skill_level(skill_type)
 	var/level = skills[skill_type]
 	if(level == null)
@@ -18,16 +12,15 @@
 		return
 
 	var/datum/weakref/user_weakref = WEAKREF(user)
-	if(user_weakref == skills_initialized) // skills are initialized for user and exists on this mind
+	if(!user_weakref || user_weakref == skills_initialized)
 		return
 
-	if(skills_initialized) // skills initialized for mind but not on user
+	if(skills_initialized)
 		unregister_skill_signals_for_user(skills_initialized.resolve())
 
-	if(!length(selected_skills_levels))
-		init_skills(user)
-	else
-		skills_initialized = user_weakref
+	if(!length(skills))
+		refresh_skills()
+	skills_initialized = user_weakref
 	RegisterSignal(user, COMSIG_GET_SKILL_LEVEL, PROC_REF(get_skill_level_from_signal))
 	RegisterSignal(user, COMSIG_SKILL_AVAILABLE, PROC_REF(get_skill_available_from_signal))
 	for(var/skill_name, skill_datum in GLOB.skills)
@@ -35,13 +28,18 @@
 		skill.apply_to_mob(user)
 
 /datum/mind/proc/unregister_skill_signals_for_user(mob/user)
+	if(skills_initialized?.resolve() != user)
+		return
+	skills_initialized = null
 	if(!user)
 		return
 	UnregisterSignal(user, list(COMSIG_GET_SKILL_LEVEL, COMSIG_SKILL_AVAILABLE))
+	// Skill modifier handlers are shared by all minds. Do not remove the current owner's handlers.
+	if(user.mind && user.mind != src)
+		return
 	for(var/skill_name, skill_datum in GLOB.skills)
 		var/datum/skill/skill = skill_datum
 		skill.remove_from_mob(user)
-	skills_initialized = null
 
 /datum/mind/proc/get_skill_level_from_signal(datum/source, skill_type, list/levels)
 	SIGNAL_HANDLER

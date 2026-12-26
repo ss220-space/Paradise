@@ -122,7 +122,7 @@
 	///a list of objectives that a player with this job could complete for space credit rewards
 	var/list/job_objectives = list()
 
-	/// Flag for skills initialization
+	/// Body currently registered for this mind's skill signals.
 	var/datum/weakref/skills_initialized
 	/// List of skill levels (associative map of type to level (number))
 	var/list/skills = list()
@@ -167,7 +167,7 @@
 
 		qdel(antag)
 
-	unregister_skill_signals_for_user(current)
+	unregister_skill_signals_for_user(skills_initialized?.resolve())
 	current = null
 	soulOwner = null
 	return ..()
@@ -211,6 +211,7 @@
 		SStgui.on_transfer(current, new_character)
 
 	if(new_character.mind) // remove any mind currently in our new body's mind variable
+		new_character.mind.unregister_skill_signals_for_user(new_character)
 		new_character.mind.current = null
 
 	current = new_character // link ourself to our new body
