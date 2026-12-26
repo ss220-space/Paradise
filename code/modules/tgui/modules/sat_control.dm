@@ -69,7 +69,7 @@
 	data["offsetY"] = offset_y
 	data["tabIndex"] = tab_index
 
-	var/datum/station_goal/station_shield/goal = locate() in SSticker.mode?.station_goals
+	var/datum/station_goal/station_shield/goal = locate() in SSticker.mode?.station_projects
 	if(goal)
 		data["coverage"] = goal.last_coverage
 		data["coverage_goal"] = goal.coverage_goal
@@ -103,7 +103,7 @@
 
 	switch(action)
 		if("begin_test")
-			var/datum/station_goal/station_shield/goal = locate() in SSticker.mode?.station_goals
+			var/datum/station_goal/station_shield/goal = locate() in SSticker.mode?.station_projects
 			if(goal)
 				goal.simulate_meteors()
 		if("toggle")
@@ -141,7 +141,7 @@
 		return
 
 /datum/ui_module/sat_control/proc/update_notice()
-	var/datum/station_goal/station_shield/goal = locate() in SSticker.mode?.station_goals
+	var/datum/station_goal/station_shield/goal = locate() in SSticker.mode?.station_projects
 	if(!goal)
 		return
 	if(freeze_notice_until >= world.time)

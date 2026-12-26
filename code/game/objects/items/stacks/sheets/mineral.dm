@@ -316,6 +316,9 @@ GLOBAL_LIST_INIT(sandbag_recipes, list ( \
 	materials = list(MAT_BANANIUM=MINERAL_MATERIAL_AMOUNT)
 	point_value = 50
 
+/obj/item/stack/sheet/mineral/bananium/thirty
+	amount = 30
+
 /obj/item/stack/sheet/mineral/bananium/fifty
 	amount = 50
 
@@ -333,6 +336,9 @@ GLOBAL_LIST_INIT(sandbag_recipes, list ( \
 	materials = list(MAT_TRANQUILLITE=MINERAL_MATERIAL_AMOUNT)
 	wall_allowed = FALSE	//no tranquilite walls in code
 	point_value = 50
+
+/obj/item/stack/sheet/mineral/tranquillite/thirty
+	amount = 30
 
 /obj/item/stack/sheet/mineral/tranquillite/fifty
 	amount = 50
