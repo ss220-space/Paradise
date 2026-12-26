@@ -9,12 +9,11 @@ use crate::milla::tick;
 use crate::milla::vertical;
 use meowtonin::ToByond;
 use meowtonin::{
-    byond, byond_fn, call_global, misc::block, strid::lookup_string_id, sys::u4c, ByondError,
-    ByondResult, ByondValue, ByondValueType, ByondXYZ, FromByond,
+    byond_fn, call_global, misc::block, strid::lookup_string_id, ByondError, ByondResult,
+    ByondValue, ByondValueType, FromByond,
 };
 use std::env;
 use std::error::Error;
-use std::mem::MaybeUninit;
 use std::sync::{Mutex, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -208,49 +207,6 @@ pub(crate) fn internal_create_environment(
     buffers.create_environment(tile)
 }
 
-trait ByondValueExt {
-    fn xyz(&self) -> Option<ByondXYZ>;
-    fn read_var_unsafe<Name, Return>(&self, name: Name) -> ByondResult<Return>
-    where
-        Name: AsRef<str>,
-        Return: FromByond;
-}
-
-macro_rules! map_byond_error {
-    ($x:expr) => {
-        unsafe {
-            let result = $x;
-            if result {
-                Ok(())
-            } else {
-                Err(meowtonin::ByondError::get_last_byond_error())
-            }
-        }
-    };
-}
-
-impl ByondValueExt for ByondValue {
-    fn xyz(&self) -> Option<ByondXYZ> {
-        let mut pixloc = MaybeUninit::uninit();
-        if unsafe { byond().Byond_XYZ(&self.0, pixloc.as_mut_ptr()) } {
-            Some(ByondXYZ(unsafe { pixloc.assume_init() }))
-        } else {
-            None
-        }
-    }
-    /// Read a variable through the ref. Fails if this isn't a ref type.
-    fn read_var_unsafe<Name, Return>(&self, name: Name) -> ByondResult<Return>
-    where
-        Name: AsRef<str>,
-        Return: FromByond,
-    {
-        let name_id = lookup_string_id(name).ok_or(ByondError::InvalidVariable)?;
-        let mut result = MaybeUninit::uninit();
-        map_byond_error!(byond().Byond_ReadVarByStrId(&self.0, name_id, result.as_mut_ptr()))?;
-        Return::from_byond(Self(unsafe { result.assume_init() }))
-    }
-}
-
 /// Turns the space chunks of a chunk column that `milla_load_turfs` has written back into one
 /// tile each, so loading a level never holds more than one chunk column of written space.
 fn collapse_loaded_column(z: i32, chunk_y: usize) -> ByondResult<()> {
@@ -317,7 +273,7 @@ fn milla_load_turfs(
         if let Some((z, chunk_y)) = columns.enter(y, z) {
             collapse_loaded_column(z, chunk_y)?;
         }
-        let property: ByondValue = turf.read_var_unsafe(&property_ref)?;
+        let property: ByondValue = turf.read_var(&property_ref)?;
         let data = property.read_list()?;
 
         if data.len() != LOADED_TILE_DATA_LEN && data.len() != LOADED_TILE_DATA_LEN_VERTICAL {
@@ -813,7 +769,7 @@ fn stand_in_tile() -> Tile {
 
 /// BYOND API for fetching the atmos details of a tile. A failed read is reported and gives `stand_in_tile()`.
 #[byond_fn]
-fn milla_get_tile(turf: ByondValue, mut list: ByondValue) -> ByondResult<ByondValue> {
+fn milla_get_tile(turf: ByondValue, list: &ByondValue) -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
     let (x, y, z): (i16, i16, i16) = turf
         .xyz()
@@ -1350,24 +1306,6 @@ pub(crate) fn summarize_watched_tile(tile: &Tile) -> (f32, u32, f32) {
     )
 }
 
-/// Calls a global proc by a string id looked up on BYOND's thread, or by name when there is no id.
-fn call_global_by_id(id: Option<u4c>, name: &str, args: &[ByondValue]) -> ByondResult<()> {
-    let Some(id) = id else {
-        let _: () = call_global(name, args)?;
-        return Ok(());
-    };
-    let mut result = MaybeUninit::uninit();
-    map_byond_error!(byond().Byond_CallGlobalProcByStrId(
-        id,
-        args.as_ptr().cast(),
-        args.len() as _,
-        result.as_mut_ptr(),
-    ))?;
-    // Dropping it releases BYOND's reference, as call_global() does.
-    drop(ByondValue(unsafe { result.assume_init() }));
-    Ok(())
-}
-
 /// BYOND API for starting an atmos tick.
 /// `tick_seconds`: the game time this tick covers, in seconds; the flux model's speeds scale with
 /// it. Null, not a number, not finite or not positive runs the tick as one of
@@ -1379,11 +1317,10 @@ fn milla_spawn_tick_thread(byond_tick_seconds: ByondValue) -> ByondResult<ByondV
         .ok()
         .flatten()
         .unwrap_or(f32::NAN);
-    // Looked up here, on BYOND's own thread. Looked up from the tick thread, it's one more wait for
-    // BYOND's thread on top of the call itself. None means the proc name isn't known; the by-name
-    // call then fails the same way as a call to any unknown proc.
-    let tick_finished = lookup_string_id("milla_tick_finished");
-    let tick_error = lookup_string_id("milla_tick_error");
+    // Looked up here, on BYOND's own thread, so that the tick thread finds the names in the cache.
+    // Looked up from the tick thread, each is one more wait for BYOND's thread.
+    lookup_string_id("milla_tick_finished");
+    lookup_string_id("milla_tick_error");
     #[expect(
         clippy::disallowed_methods,
         reason = "one tick thread at a time, started by SSair"
@@ -1397,14 +1334,10 @@ fn milla_spawn_tick_thread(byond_tick_seconds: ByondValue) -> ByondResult<ByondV
             std::sync::atomic::Ordering::Relaxed,
         );
         if result.is_ok() {
-            call_global_by_id(tick_finished, "milla_tick_finished", &[])?;
+            let _: () = call_global("milla_tick_finished", &[] as &[ByondValue])?;
         } else {
             let err = format!("MILLA tick error:\n----\n{:#?}\n----", result);
-            call_global_by_id(
-                tick_error,
-                "milla_tick_error",
-                &[ByondValue::new_string(err)],
-            )?;
+            let _: () = call_global("milla_tick_error", &[ByondValue::new_string(err)])?;
         }
 
         Ok(())
