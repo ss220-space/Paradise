@@ -11,6 +11,8 @@
 	var/volume_rate = 50
 	/// When set, we inject nothing while our tile has at least this pressure, in kPa.
 	var/external_pressure_bound
+	/// Moles this injector has let out into its tile so far; a tank console reads the difference and may set it back to 0
+	var/released_moles = 0
 	var/id
 
 /obj/machinery/atmospherics/unary/outlet_injector/on
@@ -67,6 +69,7 @@
 		var/transfer_moles = (air_contents.return_pressure()) * volume_rate / (temperature * R_IDEAL_GAS_EQUATION)
 
 		var/datum/gas_mixture/removed = air_contents.remove(transfer_moles)
+		released_moles += removed?.total_moles()
 
 		var/turf/turf = get_turf(src)
 		turf.blind_release_air(removed)
@@ -87,6 +90,7 @@
 		var/transfer_moles = (air_contents.return_pressure()) * volume_rate / (temperature * R_IDEAL_GAS_EQUATION)
 
 		var/datum/gas_mixture/removed = air_contents.remove(transfer_moles)
+		released_moles += removed?.total_moles()
 
 		var/turf/turf = get_turf(src)
 		turf.blind_release_air(removed)

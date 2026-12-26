@@ -29,6 +29,10 @@
 	var/serves_tank = FALSE
 
 	var/releasing = TRUE // FALSE = siphoning, TRUE = releasing
+	/// Moles this vent has let out into its tile so far; a tank console reads the difference and may set it back to 0
+	var/released_moles = 0
+	/// Moles this vent has taken from its tile so far, read the same way as `released_moles`
+	var/siphoned_moles = 0
 	var/max_transfer_joules = 200 /*kPa*/ * 2 * ONE_ATMOSPHERE
 
 	var/external_pressure_bound = EXTERNAL_PRESSURE_BOUND
@@ -204,6 +208,7 @@
 			var/transfer_moles = min(max_transfer_joules, wanted_joules) / (air_contents.temperature() * R_IDEAL_GAS_EQUATION)
 			var/datum/gas_mixture/removed = air_contents.remove(transfer_moles)
 			// This isn't exactly "blind", but using the data from last tick is good enough for a vent.
+			released_moles += removed?.total_moles()
 			T.blind_release_air(removed)
 			parent.update = TRUE
 
@@ -229,6 +234,7 @@
 		var/wanted_joules = pressure_delta * environment.volume
 		var/transfer_moles = min(vent_pump.max_transfer_joules, wanted_joules) / (environment.temperature() * R_IDEAL_GAS_EQUATION)
 		var/datum/gas_mixture/removed = environment.remove(transfer_moles)
+		vent_pump.siphoned_moles += removed?.total_moles()
 		vent_pump.air_contents.merge(removed)
 		vent_pump.parent.update = TRUE
 

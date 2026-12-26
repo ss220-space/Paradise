@@ -21492,6 +21492,7 @@
 /obj/machinery/atmospherics/binary/pump/on{
 	desc = "Отправляет дыхательную смесь из трубы распространяться по станции через вентиляции";
 	dir = 8;
+	id_tag = "air_feed";
 	name = "Дыхательную смесь на станцию";
 	target_pressure = 303.325
 	},
@@ -24660,6 +24661,7 @@
 /area/station/engineering/atmos)
 "dgQ" = (
 /obj/machinery/computer/general_air_control/large_tank_control{
+	feed_pump_tag = "air_feed";
 	frequency = 1443;
 	input_tag = "air_in";
 	name = "Mixed Air Supply Control";

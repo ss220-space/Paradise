@@ -31,6 +31,8 @@
 #define ATMOS_PLANT_MAX_OXYGEN 0.211
 /// Largest share of gases other than oxygen and nitrogen in that air
 #define ATMOS_PLANT_MAX_OTHER 0.001
+/// Largest gap between a tank console's numbers and the measured ones, as a share of the tank's flow
+#define ATMOS_PLANT_BOARD_ERROR 0.05
 /// Kelvins that air may be warmer or colder than the gas the tanks start with
 #define ATMOS_PLANT_MAX_TEMPERATURE_CHANGE 5
 /// Largest tank room, in tiles, that is followed from its outlet
@@ -312,8 +314,16 @@ GLOBAL_DATUM_INIT(atmos_plant_start_sample, /datum/atmos_plant_start_sample, new
 	var/list/obj/machinery/atmospherics/binary/valve/opened_valves = list()
 	/// The feed pump's pressure before the test raised it
 	var/feed_pressure
+	/// Console of the air tank
+	var/obj/machinery/computer/general_air_control/large_tank_control/air_console
+	/// Consoles whose supply meter the test started
+	var/list/obj/machinery/computer/general_air_control/large_tank_control/measured_consoles = list()
 
 /datum/unit_test/atmos_plant/supply/Destroy()
+	for(var/obj/machinery/computer/general_air_control/large_tank_control/console as anything in measured_consoles)
+		QDEL_NULL(console.supply_meter)
+	measured_consoles = null
+	air_console = null
 	for(var/obj/machinery/atmospherics/unary/vent_pump/vent as anything in opened_vents)
 		var/list/settings = opened_vents[vent]
 		vent.on = settings[1]
@@ -342,6 +352,7 @@ GLOBAL_DATUM_INIT(atmos_plant_start_sample, /datum/atmos_plant_start_sample, new
 	if(!station_pipe)
 		return
 
+	check_consoles()
 	var/list/obj/machinery/atmospherics/unary/vent_pump/usable = list()
 	for(var/obj/machinery/atmospherics/unary/vent_pump/vent in station_pipe.other_atmosmch)
 		if(vent.max_transfer_joules != /obj/machinery/atmospherics/unary/vent_pump::max_transfer_joules)
@@ -385,6 +396,25 @@ GLOBAL_DATUM_INIT(atmos_plant_start_sample, /datum/atmos_plant_start_sample, new
 	set_up_second_line(second_outlets)
 	check_alarms(second_outlets)
 	measure(station_pipe, ATMOS_PLANT_MIN_SECOND_SUPPLY, "with the second line")
+
+/// Every tank console of the world shows its tank, and only the one of the air tank shows the station pipe
+/datum/unit_test/atmos_plant/supply/proc/check_consoles()
+	for(var/obj/machinery/computer/general_air_control/large_tank_control/console as anything in SSmachines.get_by_type(/obj/machinery/computer/general_air_control/large_tank_control))
+		measured_consoles += console
+		console.supply_meter = new(console.tank_start(), list(console.input_ref, console.output_ref, console.second_output_ref))
+		var/list/data = console.ui_data()["supply"]
+		if(!is_station_level(console.z))
+			continue
+		for(var/part in list("gas_in", "gas_out", "moles"))
+			if(!(part in data))
+				TEST_FAIL("[console] at [AREACOORD(console)] does not show [part]")
+		if("feed_pressure" in data)
+			TEST_ASSERT_NULL(air_console, "more than one tank console shows the station pipe")
+			air_console = console
+	TEST_ASSERT_NOTNULL(air_console, "no tank console shows the station pipe")
+	TEST_ASSERT(air_console.feed_pump_ref.resolve() == feed, "[air_console] shows the pressure behind another pump")
+	TEST_ASSERT_EQUAL(length(air_console.supply_meter.tiles & air_tank), length(air_tank), "tiles of the air tank [air_console] measures")
+	TEST_ASSERT_EQUAL(length(air_console.supply_meter.tiles), length(air_tank), "tiles [air_console] measures")
 
 /// No air alarm controls an outlet the station's air comes through
 /datum/unit_test/atmos_plant/supply/proc/check_alarms(list/second_outlets)
@@ -450,13 +480,15 @@ GLOBAL_DATUM_INIT(atmos_plant_start_sample, /datum/atmos_plant_start_sample, new
 	var/air_tank_start = turf_moles(air_tank)
 	var/plant_start = plant_moles()
 	var/feed_line_start = feed.parent1.air.return_pressure()
-	var/runs = wait_for_runs(ATMOS_PLANT_MEASURED_RUNS)
+	var/list/moved = start_boards()
+	var/runs = wait_for_runs(ATMOS_PLANT_MEASURED_RUNS, moved)
 
 	var/seconds = runs * SSair.machinery_wait / (1 SECONDS)
 	var/supply = (plant_start - plant_moles()) / seconds
 	if(supply < min_supply)
 		TEST_FAIL("[state]: the station pipe got [supply] mol/s with [ATMOS_PLANT_OPEN_VENTS] vents open, expected at least [min_supply]")
 	var/air_tank_change = (turf_moles(air_tank) - air_tank_start) / seconds
+	check_boards(moved, supply * seconds, station_pipe, state)
 	log_world("[state]: [supply] mol/s to the station pipe, [air_tank_change] mol/s to the air tank, [feed_line_start] to [feed.parent1.air.return_pressure()] kPa before the feed pump, [station_pipe.air.return_pressure()] kPa after it")
 	// A full air tank takes only what it lost, so its amount swings a little around the injector's limit.
 	if(air_tank_change < -0.05 * supply)
@@ -472,6 +504,46 @@ GLOBAL_DATUM_INIT(atmos_plant_start_sample, /datum/atmos_plant_start_sample, new
 		var/pressure = net.air.return_pressure()
 		if(pressure >= /obj/machinery/atmospherics/pipe/simple::fatigue_pressure)
 			TEST_FAIL("a pipe net of the air plant with [length(net.members)] sections holds [pressure] kPa, and a pipe can burst from [/obj/machinery/atmospherics/pipe/simple::fatigue_pressure]")
+
+/// Starts the supply meters of the station's tank consoles again. Returns console -> list of the moles in its tank, moved in, moved out and the states it showed.
+/datum/unit_test/atmos_plant/supply/proc/start_boards()
+	. = list()
+	for(var/obj/machinery/computer/general_air_control/large_tank_control/console as anything in measured_consoles)
+		if(!is_station_level(console.z))
+			continue
+		QDEL_NULL(console.supply_meter)
+		console.supply_meter = new(console.tank_start(), list(console.input_ref, console.output_ref, console.second_output_ref))
+		.[console] = list(turf_moles(console.supply_meter.tiles), 0, 0, list())
+
+/// Takes a sample for every console in `moved` and adds it up there
+/datum/unit_test/atmos_plant/supply/proc/sample_boards(list/moved)
+	for(var/obj/machinery/computer/general_air_control/large_tank_control/console as anything in moved)
+		var/datum/tank_supply_meter/meter = console.supply_meter
+		meter.take_sample()
+		var/list/sample = meter.samples[length(meter.samples)]
+		moved[console][2] += sample[2]
+		moved[console][3] += sample[3]
+		var/list/states = moved[console][4]
+		if(!length(states) || states[length(states)] != meter.state)
+			states += meter.state
+
+/// The consoles' flows match what happened to their tanks, and the air tank's console shows the supply and the station pipe
+/datum/unit_test/atmos_plant/supply/proc/check_boards(list/moved, supplied, datum/pipeline/station_pipe, state)
+	for(var/obj/machinery/computer/general_air_control/large_tank_control/console as anything in moved)
+		var/list/board = moved[console]
+		var/change = turf_moles(console.supply_meter.tiles) - board[1]
+		var/flow = max(board[2], board[3])
+		log_world("[state]: [console] counted [board[2]] mol in and [board[3]] mol out, its tank changed by [change] mol, shows [json_encode(console.supply_data())], went through [json_encode(board[4])]")
+		if(abs(board[2] - board[3] - change) > max(1, ATMOS_PLANT_BOARD_ERROR * flow))
+			TEST_FAIL("[state]: [console] counted [board[2]] mol in and [board[3]] mol out, but its tank changed by [change] mol")
+		if(length(board[4]) > 3)
+			TEST_FAIL("[state]: [console] keeps changing its mind: [json_encode(board[4])]")
+	var/air_out = moved[air_console][3]
+	if(abs(air_out - supplied) > ATMOS_PLANT_BOARD_ERROR * supplied)
+		TEST_FAIL("[state]: [air_console] counted [air_out] mol out of the air tank, the station pipe got [supplied]")
+	var/shown = air_console.supply_data()["feed_pressure"]
+	if(abs(shown - station_pipe.air.return_pressure()) > 0.1)
+		TEST_FAIL("[state]: [air_console] shows [shown] kPa in the station pipe, which holds [station_pipe.air.return_pressure()]")
 
 /// Takes out the gas stored in the pipes to the feed pump, which would hide how much the tank outlets give
 /datum/unit_test/atmos_plant/supply/proc/drain_feed_line()
@@ -490,11 +562,13 @@ GLOBAL_DATUM_INIT(atmos_plant_start_sample, /datum/atmos_plant_start_sample, new
 		for(var/datum/gas_mixture/pipe_air as anything in net.other_airs + net.air)
 			pipe_air.remove_ratio(1 - ATMOS_PLANT_FEED_LINE_PRESSURE / stored_pressure)
 
-/// Waits until the atmos machines ran `wanted` times. Returns how often they ran.
-/datum/unit_test/atmos_plant/supply/proc/wait_for_runs(wanted)
+/// Waits until the atmos machines ran `wanted` times, with samples for the consoles in `moved` meanwhile. Returns how often they ran.
+/datum/unit_test/atmos_plant/supply/proc/wait_for_runs(wanted, list/moved)
 	var/first_run = SSair.machinery_tick
 	var/deadline = world.time + 3 * wanted * SSair.machinery_wait
-	UNTIL(SSair.machinery_tick >= first_run + wanted || world.time > deadline)
+	while(SSair.machinery_tick < first_run + wanted && world.time <= deadline)
+		sleep(moved ? SSmachines.wait : world.tick_lag)
+		sample_boards(moved)
 	. = SSair.machinery_tick - first_run
 	TEST_ASSERT(. >= wanted, "the atmos machines ran only [.] times")
 
@@ -634,5 +708,6 @@ GLOBAL_DATUM_INIT(atmos_plant_start_sample, /datum/atmos_plant_start_sample, new
 #undef ATMOS_PLANT_MIN_OXYGEN
 #undef ATMOS_PLANT_MAX_OXYGEN
 #undef ATMOS_PLANT_MAX_OTHER
+#undef ATMOS_PLANT_BOARD_ERROR
 #undef ATMOS_PLANT_MAX_TEMPERATURE_CHANGE
 #undef ATMOS_PLANT_MAX_TANK_TILES
