@@ -113,6 +113,7 @@ A hole found in code already on `master220` is reported through GitHub private v
 ## Production
 
 - The servers are built from the `testmerge` branch, which the Testmerge Worker rebuilds from `master220` plus test-merged PRs. It adds `#define PARADISE_PRODUCTION_HARDWARE`, which makes the server load `librustlibs_prod.so` ([`code/__DEFINES/rust.dm`](code/__DEFINES/rust.dm)). That library is built for production CPUs and crashes with SIGILL elsewhere, so don't run a `testmerge` build on other hardware.
+- `stable` is a `master220` commit that passed CI, without test merges. An admin moves it forward with the «Move stable» workflow; nothing else should change it.
 
 ## For AI reviewers
 
