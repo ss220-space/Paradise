@@ -1,5 +1,3 @@
-
-// Local defines for kits
 #define OFFICER_EQUIPMENT (1<<0)
 #define OFFICER_VOUCHER "Officer voucher"
 #define DETECTIVE_EQUIPMENT (1<<1)
@@ -10,6 +8,7 @@ GLOBAL_LIST_INIT(security_voucher_kits, list(
 	DETECTIVE_VOUCHER = get_voucher_kits(DETECTIVE_EQUIPMENT),
 ))
 
+/// Returns kits with suitable role_equipment, equipment gives what kits we need
 /proc/get_voucher_kits(equipment = OFFICER_EQUIPMENT)
 	. = list()
 	var/list/kits = subtypesof(/datum/security_voucher_kit)
@@ -226,6 +225,7 @@ GLOBAL_LIST_INIT(security_voucher_kits, list(
 	gender = MALE
 	icon_state = "security_voucher"
 	w_class = WEIGHT_CLASS_SMALL
+	/// Text, what kits are available for this specific voucher, look at global list for more info
 	var/available_equipment = OFFICER_VOUCHER
 
 /obj/item/security_voucher/get_ru_names()
@@ -256,6 +256,7 @@ GLOBAL_LIST_INIT(security_voucher_kits, list(
 
 /datum/security_voucher_kit
 	var/obj/item/storage/box/kit_box
+	/// Bits, what voucher can access it, look at global list for more info
 	var/role_equipment = OFFICER_EQUIPMENT
 	var/icon
 	var/icon_state
