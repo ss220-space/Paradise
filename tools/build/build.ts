@@ -559,6 +559,9 @@ export const TgsTarget = new Juke.Target({
   },
 });
 
+// Bun exits with this code when a target never settles and nothing else is left to run.
+process.exitCode = 1;
+
 Juke.setup({ file: import.meta.url }).then((code) => {
   // We're using the currently available quirk in Juke Build, which
   // prevents it from exiting on Windows, to wait on errors.
