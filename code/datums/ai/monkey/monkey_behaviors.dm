@@ -238,9 +238,9 @@
 
 /datum/ai_behavior/disposal_mob/finish_action(datum/ai_controller/controller, succeeded, attack_target_key, disposal_target_key)
 	. = ..()
-	controller.clear_blackboard_key(attack_target_key) //Reset attack target
-	controller.blackboard[BB_MONKEY_DISPOSING] = FALSE //No longer disposing
-	controller.clear_blackboard_key(disposal_target_key) //No target disposal
+	controller.clear_blackboard_key(attack_target_key)
+	controller.blackboard[BB_MONKEY_DISPOSING] = FALSE
+	controller.clear_blackboard_key(disposal_target_key)
 
 /datum/ai_behavior/disposal_mob/perform(delta_time, datum/ai_controller/controller, attack_target_key, disposal_target_key)
 	. = ..()
