@@ -55,7 +55,7 @@ jobs:
       - name: Download build outputs
         uses: actions/download-artifact@v8
         with:
-          name: build-artifact-station-${{ matrix.byondtype }}
+          name: build-artifact-station-${{ matrix.byondtype }}-${{ inputs.ref || github.sha }}
           path: ./
 
       - name: Install RUST_G
