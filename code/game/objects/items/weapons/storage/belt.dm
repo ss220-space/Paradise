@@ -20,7 +20,7 @@
 
 /obj/item/storage/belt
 	name = "not actually a toolbelt"
-	desc = "Can hold various things. This is the base type of /belt, are you sure you should have this?"
+	desc = "Базовый тип пояса для переноски предметов."
 	gender = MALE
 	icon = 'icons/obj/clothing/belts.dmi'
 	icon_state = "utilitybelt"
@@ -39,6 +39,18 @@
 
 	/// Do we have overlays for items held inside the belt?
 	var/use_item_overlays = FALSE
+
+/obj/item/storage/belt/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пояс",
+		GENITIVE = "пояса",
+		DATIVE = "поясу",
+		ACCUSATIVE = "пояс",
+		INSTRUMENTAL = "поясом",
+		PREPOSITIONAL = "поясе",
+	)
 
 /obj/item/storage/belt/Initialize(mapload)
 	. = ..()
@@ -131,12 +143,24 @@
 
 /obj/item/storage/belt/utility
 	name = "tool-belt" // Utility belt is nicer, but it bamboozles the text parsing.
-	desc = "Can hold various tools."
+	desc = "Вмещает различные инструменты."
 	use_item_overlays = TRUE
 	max_combined_w_class = 18
 	max_w_class = WEIGHT_CLASS_NORMAL
 	can_hold = ALLOWED_TOOL_BELT_ITEMS
 	w_class_override = ALLOWED_TOOL_BELT_ITEMS
+
+/obj/item/storage/belt/utility/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/utility::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пояс для инструментов",
+		GENITIVE = "пояса для инструментов",
+		DATIVE = "поясу для инструментов",
+		ACCUSATIVE = "пояс для инструментов",
+		INSTRUMENTAL = "поясом для инструментов",
+		PREPOSITIONAL = "поясе для инструментов",
+	)
 
 /obj/item/storage/belt/utility/full/populate_contents()
 	new /obj/item/screwdriver(src)
@@ -164,12 +188,24 @@
 
 /obj/item/storage/belt/utility/chief
 	name = "advanced toolbelt"
-	desc = "Holds tools, looks snazzy"
+	desc = "Вмещает инструменты и выглядит стильно."
 	icon_state = "utilitybelt_ce"
 	item_state = "utility_ce"
 	storage_slots = 8
 	max_combined_w_class = 20 // set of tools + RCD/RPD
 	dynamic_storage_size = FALSE
+
+/obj/item/storage/belt/utility/chief/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/utility/chief::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "продвинутый пояс для инструментов",
+		GENITIVE = "продвинутого пояса для инструментов",
+		DATIVE = "продвинутому поясу для инструментов",
+		ACCUSATIVE = "продвинутый пояс для инструментов",
+		INSTRUMENTAL = "продвинутым поясом для инструментов",
+		PREPOSITIONAL = "продвинутом поясе для инструментов",
+	)
 
 /obj/item/storage/belt/utility/chief/full/populate_contents()
 	new /obj/item/screwdriver/power(src)
@@ -347,7 +383,7 @@
 
 /obj/item/storage/belt/botany
 	name = "botanist belt"
-	desc = "Can hold various botanical supplies."
+	desc = "Вмещает различные принадлежности для работы с растениями."
 	icon_state = "botanybelt"
 	item_state = "botany"
 	use_item_overlays = TRUE
@@ -368,9 +404,21 @@
 		/obj/item/radio,
 	)
 
+/obj/item/storage/belt/botany/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/botany::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пояс ботаника",
+		GENITIVE = "пояса ботаника",
+		DATIVE = "поясу ботаника",
+		ACCUSATIVE = "пояс ботаника",
+		INSTRUMENTAL = "поясом ботаника",
+		PREPOSITIONAL = "поясе ботаника",
+	)
+
 /obj/item/storage/belt/security
 	name = "security belt"
-	desc = "Can hold security gear like handcuffs and flashes."
+	desc = "Предназначен для переноски снаряжения службы безопасности."
 	icon_state = "securitybelt"
 	item_state = "security"
 	storage_slots = 5
@@ -402,6 +450,18 @@
 		/obj/item/radio,
 	)
 
+/obj/item/storage/belt/security/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/security::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пояс службы безопасности",
+		GENITIVE = "пояса службы безопасности",
+		DATIVE = "поясу службы безопасности",
+		ACCUSATIVE = "пояс службы безопасности",
+		INSTRUMENTAL = "поясом службы безопасности",
+		PREPOSITIONAL = "поясе службы безопасности",
+	)
+
 /obj/item/storage/belt/security/sec/populate_contents()
 	new /obj/item/reagent_containers/spray/pepper(src)
 	new /obj/item/restraints/handcuffs(src)
@@ -412,9 +472,21 @@
 
 /obj/item/storage/belt/security/detective
 	name = "detective belt"
-	desc = "An old fashion security belt. Made of leather"
+	desc = "Старомодный пояс службы безопасности из кожи."
 	icon_state = "detective_belt"
 	item_state = "detective_belt"
+
+/obj/item/storage/belt/security/detective/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/security/detective::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пояс детектива",
+		GENITIVE = "пояса детектива",
+		DATIVE = "поясу детектива",
+		ACCUSATIVE = "пояс детектива",
+		INSTRUMENTAL = "поясом детектива",
+		PREPOSITIONAL = "поясе детектива",
+	)
 
 /obj/item/storage/belt/security/detective/populate_contents()
 	new /obj/item/flash(src)
@@ -613,21 +685,45 @@
 
 /obj/item/storage/belt/champion
 	name = "championship belt"
-	desc = "Proves to the world that you are the strongest!"
+	desc = "Доказывает всему миру, что вы — сильнейший!"
 	icon_state = "championbelt"
 	item_state = "champion"
 	materials = list(MAT_GOLD=400)
 	storage_slots = 1
 	can_hold = list(/obj/item/clothing/mask)
 
+/obj/item/storage/belt/champion/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/champion::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пояс чемпиона",
+		GENITIVE = "пояса чемпиона",
+		DATIVE = "поясу чемпиона",
+		ACCUSATIVE = "пояс чемпиона",
+		INSTRUMENTAL = "поясом чемпиона",
+		PREPOSITIONAL = "поясе чемпиона",
+	)
+
 /obj/item/storage/belt/military
 	name = "military belt"
-	desc = "A syndicate belt designed to be used by boarding parties.  Its style is modelled after the hardsuits they wear."
+	desc = "Пояс Синдиката, стилизованный под его экипировку."
 	icon_state = "militarybelt"
 	item_state = "military"
 	max_combined_w_class = 18
 	dynamic_storage_size = FALSE
 	resistance_flags = FIRE_PROOF
+
+/obj/item/storage/belt/military/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/military::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "военный пояс",
+		GENITIVE = "военного пояса",
+		DATIVE = "военному поясу",
+		ACCUSATIVE = "военный пояс",
+		INSTRUMENTAL = "военным поясом",
+		PREPOSITIONAL = "военном поясе",
+	)
 
 /obj/item/storage/belt/military/sst
 	icon_state = "assaultbelt"
@@ -635,11 +731,23 @@
 
 /obj/item/storage/belt/military/traitor
 	name = "tool-belt"
-	desc = "Can hold various tools. This model seems to have additional compartments."
+	desc = "Вмещает различные инструменты. У этой модели есть дополнительные отсеки."
 	icon_state = "utilitybelt"
 	item_state = "utility"
 	use_item_overlays = TRUE // So it will still show tools in it in case sec get lazy and just glance at it.
 	w_class_override = ALLOWED_TOOL_BELT_ITEMS
+
+/obj/item/storage/belt/military/traitor/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/military/traitor::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пояс для инструментов",
+		GENITIVE = "пояса для инструментов",
+		DATIVE = "поясу для инструментов",
+		ACCUSATIVE = "пояс для инструментов",
+		INSTRUMENTAL = "поясом для инструментов",
+		PREPOSITIONAL = "поясе для инструментов",
+	)
 
 /obj/item/storage/belt/military/traitor/hacker/populate_contents()
 	new /obj/item/screwdriver(src, "red")
@@ -653,9 +761,21 @@
 
 /obj/item/storage/belt/military/traitor/sec
 	name = "security belt"
-	desc = "Can hold security gear like handcuffs and flashes."
+	desc = "Предназначен для переноски снаряжения службы безопасности."
 	icon_state = "securitybelt"
 	item_state = "security"
+
+/obj/item/storage/belt/military/traitor/sec/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/military/traitor/sec::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пояс службы безопасности",
+		GENITIVE = "пояса службы безопасности",
+		DATIVE = "поясу службы безопасности",
+		ACCUSATIVE = "пояс службы безопасности",
+		INSTRUMENTAL = "поясом службы безопасности",
+		PREPOSITIONAL = "поясе службы безопасности",
+	)
 
 /obj/item/storage/belt/grenade
 	name = "grenadier belt"
@@ -740,10 +860,22 @@
 
 /obj/item/storage/belt/military/abductor
 	name = "agent belt"
-	desc = "A belt used by abductor agents."
+	desc = "Пояс, используемый агентами Похитителей."
 	icon = 'icons/obj/abductor.dmi'
 	icon_state = "belt"
 	item_state = "security"
+
+/obj/item/storage/belt/military/abductor/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/military/abductor::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пояс агента",
+		GENITIVE = "пояса агента",
+		DATIVE = "поясу агента",
+		ACCUSATIVE = "пояс агента",
+		INSTRUMENTAL = "поясом агента",
+		PREPOSITIONAL = "поясе агента",
+	)
 
 /obj/item/storage/belt/military/abductor/full/populate_contents()
 	new /obj/item/screwdriver/abductor(src)
@@ -756,10 +888,22 @@
 
 /obj/item/storage/belt/military/assault
 	name = "assault belt"
-	desc = "A tactical assault belt."
+	desc = "Тактический пояс."
 	icon_state = "assaultbelt"
 	item_state = "assault"
 	storage_slots = 6
+
+/obj/item/storage/belt/military/assault/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/military/assault::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "тактический пояс",
+		GENITIVE = "тактического пояса",
+		DATIVE = "тактическому поясу",
+		ACCUSATIVE = "тактический пояс",
+		INSTRUMENTAL = "тактическим поясом",
+		PREPOSITIONAL = "тактическом поясе",
+	)
 
 /obj/item/storage/belt/military/assault/marines/full/populate_contents()
 	new /obj/item/ammo_box/magazine/m12g(src)
@@ -809,7 +953,7 @@
 
 /obj/item/storage/belt/janitor
 	name = "janibelt"
-	desc = "A belt used to hold most janitorial supplies."
+	desc = "Пояс с креплениями для уборочного инвентаря."
 	icon_state = "janibelt"
 	item_state = "janibelt"
 	storage_slots = 6
@@ -825,6 +969,16 @@
 		/obj/item/melee/flyswatter,
 		/obj/item/radio,
 		/obj/item/door_remote/janikeyring,
+	)
+
+/obj/item/storage/belt/janitor/get_ru_names()
+	return alist(
+		NOMINATIVE = "пояс уборщика",
+		GENITIVE = "пояса уборщика",
+		DATIVE = "поясу уборщика",
+		ACCUSATIVE = "пояс уборщика",
+		INSTRUMENTAL = "поясом уборщика",
+		PREPOSITIONAL = "поясе уборщика",
 	)
 
 /obj/item/storage/belt/janitor/full/populate_contents()
@@ -962,60 +1116,193 @@
 
 /obj/item/storage/belt/fannypack
 	name = "fannypack"
-	desc = "A dorky fannypack for keeping small items in."
+	gender = FEMALE
+	desc = "Забавная поясная сумка для мелких предметов."
 	icon_state = "fannypack_leather"
 	item_state = "fannypack_leather"
 	storage_slots = 3
+
+/obj/item/storage/belt/fannypack/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/fannypack::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "поясная сумка",
+		GENITIVE = "поясной сумки",
+		DATIVE = "поясной сумке",
+		ACCUSATIVE = "поясную сумку",
+		INSTRUMENTAL = "поясной сумкой",
+		PREPOSITIONAL = "поясной сумке",
+	)
 
 /obj/item/storage/belt/fannypack/black
 	name = "black fannypack"
 	icon_state = "fannypack_black"
 	item_state = "fannypack_black"
 
+/obj/item/storage/belt/fannypack/black/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/fannypack/black::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "чёрная поясная сумка",
+		GENITIVE = "чёрной поясной сумки",
+		DATIVE = "чёрной поясной сумке",
+		ACCUSATIVE = "чёрную поясную сумку",
+		INSTRUMENTAL = "чёрной поясной сумкой",
+		PREPOSITIONAL = "чёрной поясной сумке",
+	)
+
 /obj/item/storage/belt/fannypack/red
 	name = "red fannypack"
 	icon_state = "fannypack_red"
 	item_state = "fannypack_red"
+
+/obj/item/storage/belt/fannypack/red/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/fannypack/red::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "красная поясная сумка",
+		GENITIVE = "красной поясной сумки",
+		DATIVE = "красной поясной сумке",
+		ACCUSATIVE = "красную поясную сумку",
+		INSTRUMENTAL = "красной поясной сумкой",
+		PREPOSITIONAL = "красной поясной сумке",
+	)
 
 /obj/item/storage/belt/fannypack/purple
 	name = "purple fannypack"
 	icon_state = "fannypack_purple"
 	item_state = "fannypack_purple"
 
+/obj/item/storage/belt/fannypack/purple/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/fannypack/purple::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "фиолетовая поясная сумка",
+		GENITIVE = "фиолетовой поясной сумки",
+		DATIVE = "фиолетовой поясной сумке",
+		ACCUSATIVE = "фиолетовую поясную сумку",
+		INSTRUMENTAL = "фиолетовой поясной сумкой",
+		PREPOSITIONAL = "фиолетовой поясной сумке",
+	)
+
 /obj/item/storage/belt/fannypack/blue
 	name = "blue fannypack"
 	icon_state = "fannypack_blue"
 	item_state = "fannypack_blue"
+
+/obj/item/storage/belt/fannypack/blue/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/fannypack/blue::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "синяя поясная сумка",
+		GENITIVE = "синей поясной сумки",
+		DATIVE = "синей поясной сумке",
+		ACCUSATIVE = "синюю поясную сумку",
+		INSTRUMENTAL = "синей поясной сумкой",
+		PREPOSITIONAL = "синей поясной сумке",
+	)
 
 /obj/item/storage/belt/fannypack/orange
 	name = "orange fannypack"
 	icon_state = "fannypack_orange"
 	item_state = "fannypack_orange"
 
+/obj/item/storage/belt/fannypack/orange/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/fannypack/orange::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "оранжевая поясная сумка",
+		GENITIVE = "оранжевой поясной сумки",
+		DATIVE = "оранжевой поясной сумке",
+		ACCUSATIVE = "оранжевую поясную сумку",
+		INSTRUMENTAL = "оранжевой поясной сумкой",
+		PREPOSITIONAL = "оранжевой поясной сумке",
+	)
+
 /obj/item/storage/belt/fannypack/white
 	name = "white fannypack"
 	icon_state = "fannypack_white"
 	item_state = "fannypack_white"
+
+/obj/item/storage/belt/fannypack/white/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/fannypack/white::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "белая поясная сумка",
+		GENITIVE = "белой поясной сумки",
+		DATIVE = "белой поясной сумке",
+		ACCUSATIVE = "белую поясную сумку",
+		INSTRUMENTAL = "белой поясной сумкой",
+		PREPOSITIONAL = "белой поясной сумке",
+	)
 
 /obj/item/storage/belt/fannypack/green
 	name = "green fannypack"
 	icon_state = "fannypack_green"
 	item_state = "fannypack_green"
 
+/obj/item/storage/belt/fannypack/green/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/fannypack/green::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "зелёная поясная сумка",
+		GENITIVE = "зелёной поясной сумки",
+		DATIVE = "зелёной поясной сумке",
+		ACCUSATIVE = "зелёную поясную сумку",
+		INSTRUMENTAL = "зелёной поясной сумкой",
+		PREPOSITIONAL = "зелёной поясной сумке",
+	)
+
 /obj/item/storage/belt/fannypack/pink
 	name = "pink fannypack"
 	icon_state = "fannypack_pink"
 	item_state = "fannypack_pink"
+
+/obj/item/storage/belt/fannypack/pink/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/fannypack/pink::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "розовая поясная сумка",
+		GENITIVE = "розовой поясной сумки",
+		DATIVE = "розовой поясной сумке",
+		ACCUSATIVE = "розовую поясную сумку",
+		INSTRUMENTAL = "розовой поясной сумкой",
+		PREPOSITIONAL = "розовой поясной сумке",
+	)
 
 /obj/item/storage/belt/fannypack/cyan
 	name = "cyan fannypack"
 	icon_state = "fannypack_cyan"
 	item_state = "fannypack_cyan"
 
+/obj/item/storage/belt/fannypack/cyan/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/fannypack/cyan::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "голубая поясная сумка",
+		GENITIVE = "голубой поясной сумки",
+		DATIVE = "голубой поясной сумке",
+		ACCUSATIVE = "голубую поясную сумку",
+		INSTRUMENTAL = "голубой поясной сумкой",
+		PREPOSITIONAL = "голубой поясной сумке",
+	)
+
 /obj/item/storage/belt/fannypack/yellow
 	name = "yellow fannypack"
 	icon_state = "fannypack_yellow"
 	item_state = "fannypack_yellow"
+
+/obj/item/storage/belt/fannypack/yellow/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/fannypack/yellow::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "жёлтая поясная сумка",
+		GENITIVE = "жёлтой поясной сумки",
+		DATIVE = "жёлтой поясной сумке",
+		ACCUSATIVE = "жёлтую поясную сумку",
+		INSTRUMENTAL = "жёлтой поясной сумкой",
+		PREPOSITIONAL = "жёлтой поясной сумке",
+	)
 
 /obj/item/storage/belt/rapier
 	name = "rapier sheath"
@@ -1095,7 +1382,7 @@
 
 /obj/item/storage/belt/bluespace
 	name = "Belt of Holding"
-	desc = "The greatest in pants-supporting technology."
+	desc = "Вершина технологий удержания штанов."
 	icon_state = "holdingbelt"
 	item_state = "holdingbelt"
 	storage_slots = 14
@@ -1124,9 +1411,21 @@
 		/obj/item/handheld_defibrillator,
 	)
 
+/obj/item/storage/belt/bluespace/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/bluespace::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "блюспейс-пояс",
+		GENITIVE = "блюспейс-пояса",
+		DATIVE = "блюспейс-поясу",
+		ACCUSATIVE = "блюспейс-пояс",
+		INSTRUMENTAL = "блюспейс-поясом",
+		PREPOSITIONAL = "блюспейс-поясе",
+	)
+
 /obj/item/storage/belt/bluespace/owlman
 	name = "Owlman's utility belt"
-	desc = "Sometimes people choose justice.  Sometimes, justice chooses you..."
+	desc = "Иногда люди выбирают правосудие. Иногда правосудие выбирает вас..."
 	icon_state = "securitybelt"
 	item_state = "security"
 	storage_slots = 6
@@ -1141,6 +1440,18 @@
 	var/smokecount = 0
 	var/bolacount = 0
 	var/cooldown = 0
+
+/obj/item/storage/belt/bluespace/owlman/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/bluespace/owlman::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пояс Человека-Совы",
+		GENITIVE = "пояса Человека-Совы",
+		DATIVE = "поясу Человека-Совы",
+		ACCUSATIVE = "пояс Человека-Совы",
+		INSTRUMENTAL = "поясом Человека-Совы",
+		PREPOSITIONAL = "поясе Человека-Совы",
+	)
 
 /obj/item/storage/belt/bluespace/owlman/Initialize(mapload)
 	. = ..()
@@ -1350,7 +1661,7 @@
 
 /obj/item/storage/belt/chef
 	name = "culinary tool apron"
-	desc = "An apron with various pockets for holding all your cooking tools and equipment."
+	desc = "Фартук с карманами для кухонных инструментов и оборудования."
 	icon_state = "chefbelt"
 	item_state = "chefbelt"
 	storage_slots = 10
@@ -1377,17 +1688,49 @@
 	)
 	custom_price = PAYCHECK_LOWER
 
+/obj/item/storage/belt/chef/get_ru_names()
+	if(initial(name) != /obj/item/storage/belt/chef::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "фартук повара",
+		GENITIVE = "фартука повара",
+		DATIVE = "фартуку повара",
+		ACCUSATIVE = "фартук повара",
+		INSTRUMENTAL = "фартуком повара",
+		PREPOSITIONAL = "фартуке повара",
+	)
+
 /obj/item/storage/belt/chef/artist
 	name = "delicate apron"
-	desc = "Apron with pockets. Ideal for the best butchers!"
+	desc = "Фартук с карманами. Идеально подойдёт лучшим мясникам!"
 	icon_state = "cabelt"
 	item_state = "cabelt"
 
+/obj/item/storage/belt/chef/artist/get_ru_names()
+	return alist(
+		NOMINATIVE = "фартук мясника",
+		GENITIVE = "фартука мясника",
+		DATIVE = "фартуку мясника",
+		ACCUSATIVE = "фартук мясника",
+		INSTRUMENTAL = "фартуком мясника",
+		PREPOSITIONAL = "фартуке мясника",
+	)
+
 /obj/item/storage/belt/chef/artistred
 	name = "red delicate apron"
-	desc = "Red apron with pockets. Ideal for the best butchers!"
+	desc = "Красный фартук с карманами. Идеально подойдёт лучшим мясникам!"
 	icon_state = "cabeltred"
 	item_state = "cabeltred"
+
+/obj/item/storage/belt/chef/artistred/get_ru_names()
+	return alist(
+		NOMINATIVE = "красный фартук мясника",
+		GENITIVE = "красного фартука мясника",
+		DATIVE = "красному фартуку мясника",
+		ACCUSATIVE = "красный фартук мясника",
+		INSTRUMENTAL = "красным фартуком мясника",
+		PREPOSITIONAL = "красном фартуке мясника",
+	)
 
 /obj/item/storage/belt/claymore
 	name = "holy claymore sheath"
@@ -1479,3 +1822,8 @@
 		new /obj/item/plague_talisman(src)
 	update_icon()
 
+
+/obj/item/storage/belt/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()

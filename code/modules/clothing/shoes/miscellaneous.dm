@@ -1,11 +1,24 @@
 /obj/item/clothing/shoes/mime
 	name = "mime shoes"
+	desc = "Пара аккуратных туфель мима."
 	icon_state = "mime"
 	item_color = "mime"
 
+/obj/item/clothing/shoes/mime/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/mime::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "туфли мима",
+		GENITIVE = "туфель мима",
+		DATIVE = "туфлям мима",
+		ACCUSATIVE = "туфли мима",
+		INSTRUMENTAL = "туфлями мима",
+		PREPOSITIONAL = "туфлях мима",
+	)
+
 /obj/item/clothing/shoes/combat //basic syndicate combat boots for nuke ops and mob corpses
 	name = "combat boots"
-	desc = "High speed, low drag combat boots."
+	desc = "Прочные боевые ботинки."
 	w_class = WEIGHT_CLASS_NORMAL
 	can_cut_open = 1
 	icon_state = "jackboots"
@@ -16,9 +29,21 @@
 	pickup_sound = 'sound/items/handling/pickup/boots_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/boots_drop.ogg'
 
+/obj/item/clothing/shoes/combat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/combat::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "боевые ботинки",
+		GENITIVE = "боевых ботинок",
+		DATIVE = "боевым ботинкам",
+		ACCUSATIVE = "боевые ботинки",
+		INSTRUMENTAL = "боевыми ботинками",
+		PREPOSITIONAL = "боевых ботинках",
+	)
+
 /obj/item/clothing/shoes/combat/riot
 	name = "riot boots"
-	desc = "High speed, low drag riot boots."
+	desc = "Ботинки службы безопасности для борьбы с беспорядками."
 	can_cut_open = FALSE
 	icon_state = "riotboots"
 	item_state = "riotboots"
@@ -36,15 +61,39 @@
 		SPECIES_DRACONOID = 'icons/mob/clothing/species/unathi/shoes.dmi',
 	)
 
+/obj/item/clothing/shoes/combat/riot/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/combat/riot::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "противобунтовые ботинки",
+		GENITIVE = "противобунтовых ботинок",
+		DATIVE = "противобунтовым ботинкам",
+		ACCUSATIVE = "противобунтовые ботинки",
+		INSTRUMENTAL = "противобунтовыми ботинками",
+		PREPOSITIONAL = "противобунтовых ботинках",
+	)
+
 /obj/item/clothing/shoes/combat/swat //overpowered boots for death squads
 	name = "SWAT shoes"
-	desc = "High speed, no drag combat boots."
+	desc = "Ботинки спецназа."
 	permeability_coefficient = 0.01
 	armor = list(MELEE = 40, BULLET = 30, LASER = 25, ENERGY = 25, BOMB = 50, BIO = 30, FIRE = 90, ACID = 50)
 	clothing_traits = list(TRAIT_NO_SLIP_WATER, TRAIT_NO_SLIP_ICE)
 
+/obj/item/clothing/shoes/combat/swat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/combat/swat::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "ботинки спецназа",
+		GENITIVE = "ботинок спецназа",
+		DATIVE = "ботинкам спецназа",
+		ACCUSATIVE = "ботинки спецназа",
+		INSTRUMENTAL = "ботинками спецназа",
+		PREPOSITIONAL = "ботинках спецназа",
+	)
+
 /obj/item/clothing/shoes/sandal
-	desc = "A pair of rather plain, wooden sandals."
+	desc = "Пара простых деревянных сандалий."
 	name = "sandals"
 	icon_state = "wizard"
 	strip_delay = 50
@@ -52,13 +101,37 @@
 	magical = TRUE
 	clothing_flags = CASTING_CLOTHES
 
+/obj/item/clothing/shoes/sandal/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/sandal::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "деревянные сандалии",
+		GENITIVE = "деревянных сандалий",
+		DATIVE = "деревянным сандалиям",
+		ACCUSATIVE = "деревянные сандалии",
+		INSTRUMENTAL = "деревянными сандалиями",
+		PREPOSITIONAL = "деревянных сандалиях",
+	)
+
 /obj/item/clothing/shoes/sandal/marisa
-	desc = "A pair of magic, black shoes."
+	desc = "Пара волшебных чёрных туфель."
 	name = "magic shoes"
 	icon = 'icons/map_icons/clothing/shoes.dmi'
 	icon_state = "/obj/item/clothing/shoes/color"
 	post_init_icon_state = "sneakers"
 	resistance_flags = FIRE_PROOF |  ACID_PROOF
+
+/obj/item/clothing/shoes/sandal/marisa/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/sandal/marisa::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "волшебные чёрные туфли",
+		GENITIVE = "волшебных чёрных туфель",
+		DATIVE = "волшебным чёрным туфлям",
+		ACCUSATIVE = "волшебные чёрные туфли",
+		INSTRUMENTAL = "волшебными чёрными туфлями",
+		PREPOSITIONAL = "волшебных чёрных туфлях",
+	)
 
 /obj/item/clothing/shoes/sandal/marisa/Initialize(mapload)
 	. = ..()
@@ -70,11 +143,23 @@
 
 /obj/item/clothing/shoes/sandal/magic
 	name = "magical sandals"
-	desc = "A pair of sandals imbued with magic."
+	desc = "Пара сандалий, наделённых магией."
 	resistance_flags = FIRE_PROOF |  ACID_PROOF
 
+/obj/item/clothing/shoes/sandal/magic/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/sandal/magic::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "волшебные сандалии",
+		GENITIVE = "волшебных сандалий",
+		DATIVE = "волшебным сандалиям",
+		ACCUSATIVE = "волшебные сандалии",
+		INSTRUMENTAL = "волшебными сандалиями",
+		PREPOSITIONAL = "волшебных сандалиях",
+	)
+
 /obj/item/clothing/shoes/galoshes
-	desc = "A pair of yellow rubber boots, designed to prevent slipping on wet surfaces."
+	desc = "Жёлтая резиновая обувь, не скользящая на мокром полу."
 	name = "galoshes"
 	icon_state = "galoshes"
 	permeability_coefficient = 0.05
@@ -85,10 +170,34 @@
 	resistance_flags = NONE
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 40, ACID = 75)
 
+/obj/item/clothing/shoes/galoshes/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/galoshes::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "галоши",
+		GENITIVE = "галош",
+		DATIVE = "галошам",
+		ACCUSATIVE = "галоши",
+		INSTRUMENTAL = "галошами",
+		PREPOSITIONAL = "галошах",
+	)
+
 /obj/item/clothing/shoes/galoshes/dry
 	name = "absorbent galoshes"
-	desc = "A pair of purple rubber boots, designed to prevent slipping on wet surfaces while also drying them."
+	desc = "Фиолетовая резиновая обувь препятствует скольжению и осушает намокший пол."
 	icon_state = "galoshes_dry"
+
+/obj/item/clothing/shoes/galoshes/dry/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/galoshes/dry::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "впитывающие галоши",
+		GENITIVE = "впитывающих галош",
+		DATIVE = "впитывающим галошам",
+		ACCUSATIVE = "впитывающие галоши",
+		INSTRUMENTAL = "впитывающими галошами",
+		PREPOSITIONAL = "впитывающих галошах",
+	)
 
 /obj/item/clothing/shoes/galoshes/dry/Initialize(mapload)
 	. = ..()
@@ -103,13 +212,25 @@
 	slowdown = 0
 
 /obj/item/clothing/shoes/clown_shoes
-	desc = "The prankster's standard-issue clowning shoes. Damn they're huge! Ctrl-click to toggle the waddle dampeners!"
+	desc = "Стандартная обувь любого шутника. Ну и размер! Ctrl + ЛКМ, чтобы включить или выключить переваливающуюся походку."
 	name = "clown shoes"
 	icon_state = "clown"
 	item_state = "clown_shoes"
 	slowdown = SHOES_SLOWDOWN+1
 	item_color = "clown"
 	var/enabled_waddle = TRUE
+
+/obj/item/clothing/shoes/clown_shoes/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/clown_shoes::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "клоунские башмаки",
+		GENITIVE = "клоунских башмаков",
+		DATIVE = "клоунским башмакам",
+		ACCUSATIVE = "клоунские башмаки",
+		INSTRUMENTAL = "клоунскими башмаками",
+		PREPOSITIONAL = "клоунских башмаках",
+	)
 
 /obj/item/clothing/shoes/clown_shoes/Initialize(mapload)
 	. = ..()
@@ -129,13 +250,13 @@
 	if(!isliving(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 	if(user.get_active_hand() != src)
-		to_chat(user, "You must hold [src] in your hand to do this.")
+		to_chat(user, "Для этого нужно держать обувь в руке.")
 		return
 	if(!enabled_waddle)
-		to_chat(user, span_notice("You switch off the waddle dampeners!"))
+		to_chat(user, span_notice("Вы отключаете компенсаторы переваливающейся походки!"))
 		enabled_waddle = TRUE
 	else
-		to_chat(user, span_notice("You switch on the waddle dampeners!"))
+		to_chat(user, span_notice("Вы включаете компенсаторы переваливающейся походки!"))
 		enabled_waddle = FALSE
 
 /obj/item/clothing/shoes/clown_shoes/nodrop
@@ -146,12 +267,24 @@
 
 /obj/item/clothing/shoes/clown_shoes/magical
 	name = "magical clown shoes"
-	desc = "Standard-issue shoes of the wizarding class clown. Damn they're huge! And powerful! Somehow."
+	desc = "Штатная обувь клоуна-волшебника. Огромная! И почему-то могущественная."
 	magical = TRUE
+
+/obj/item/clothing/shoes/clown_shoes/magical/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/clown_shoes/magical::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "волшебные клоунские башмаки",
+		GENITIVE = "волшебных клоунских башмаков",
+		DATIVE = "волшебным клоунским башмакам",
+		ACCUSATIVE = "волшебные клоунские башмаки",
+		INSTRUMENTAL = "волшебными клоунскими башмаками",
+		PREPOSITIONAL = "волшебных клоунских башмаках",
+	)
 
 /obj/item/clothing/shoes/jackboots
 	name = "jackboots"
-	desc = "Nanotrasen-issue Security combat boots for combat scenarios or combat situations. All combat, all the time."
+	desc = "Боевые берцы Службы безопасности \"Нанотрейзен\". Для боевых задач и исключительно боевого настроя."
 	can_cut_open = 1
 	icon_state = "jackboots"
 	item_state = "jackboots"
@@ -161,6 +294,18 @@
 	resistance_flags = NONE
 	pickup_sound = 'sound/items/handling/pickup/boots_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/boots_drop.ogg'
+
+/obj/item/clothing/shoes/jackboots/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/jackboots::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "боевые берцы",
+		GENITIVE = "боевых берцев",
+		DATIVE = "боевым берцам",
+		ACCUSATIVE = "боевые берцы",
+		INSTRUMENTAL = "боевыми берцами",
+		PREPOSITIONAL = "боевых берцах",
+	)
 
 /obj/item/clothing/shoes/jackboots/high
 	name = "high jackboots"
@@ -184,21 +329,43 @@
 
 /obj/item/clothing/shoes/jackboots/jacksandals
 	name = "jacksandals"
-	desc = "Nanotrasen-issue Security combat sandals for combat scenarios. They're jacksandals, however that works."
+	desc = "Боевые сандалии Службы безопасности \"Нанотрейзен\". Да, такое тоже бывает."
 	can_cut_open = 0
 	icon_state = "jacksandal"
 	item_color = "jacksandal"
 
+/obj/item/clothing/shoes/jackboots/jacksandals/get_ru_names()
+	return alist(
+		NOMINATIVE = "боевые сандалии",
+		GENITIVE = "боевых сандалий",
+		DATIVE = "боевым сандалиям",
+		ACCUSATIVE = "боевые сандалии",
+		INSTRUMENTAL = "боевыми сандалиями",
+		PREPOSITIONAL = "боевых сандалиях",
+	)
+
 /obj/item/clothing/shoes/jackboots/cross
 	name = "jackcross"
-	desc = "Nanotrasen-issue Security combat cross for combat scenarios. They're jackcross, however that works."
+	desc = "Штатные боевые кроссовки службы безопасности \"Нанотрейзен\". Да, такие тоже бывают."
 	icon_state = "jackboots_cross"
 	item_color = "jackboots_cross"
 	can_cut_open = FALSE
 
+/obj/item/clothing/shoes/jackboots/cross/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/jackboots/cross::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "боевые кроссовки",
+		GENITIVE = "боевых кроссовок",
+		DATIVE = "боевым кроссовкам",
+		ACCUSATIVE = "боевые кроссовки",
+		INSTRUMENTAL = "боевыми кроссовками",
+		PREPOSITIONAL = "боевых кроссовках",
+	)
+
 /obj/item/clothing/shoes/jackboots/armored
 	name = "armored shoes"
-	desc = "Combat shoed for combat scenarios. When you need some ballistic protection."
+	desc = "Защитная обувь службы безопасности."
 	icon_state = "armored_shoes"
 	item_color = "armored_shoes"
 	item_state = "armored_shoes"
@@ -217,13 +384,37 @@
 		SPECIES_DRACONOID = 'icons/mob/clothing/species/unathi/shoes.dmi',
 	)
 
+/obj/item/clothing/shoes/jackboots/armored/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/jackboots/armored::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "бронированные туфли",
+		GENITIVE = "бронированных туфель",
+		DATIVE = "бронированным туфлям",
+		ACCUSATIVE = "бронированные туфли",
+		INSTRUMENTAL = "бронированными туфлями",
+		PREPOSITIONAL = "бронированных туфлях",
+	)
+
 /obj/item/clothing/shoes/workboots
 	name = "work boots"
-	desc = "Thick-soled boots for industrial work environments."
+	desc = "Ботинки на толстой подошве для тяжёлой работы."
 	can_cut_open = 1
 	icon_state = "workboots"
 	pickup_sound = 'sound/items/handling/pickup/boots_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/boots_drop.ogg'
+
+/obj/item/clothing/shoes/workboots/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/workboots::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "рабочие ботинки",
+		GENITIVE = "рабочих ботинок",
+		DATIVE = "рабочим ботинкам",
+		ACCUSATIVE = "рабочие ботинки",
+		INSTRUMENTAL = "рабочими ботинками",
+		PREPOSITIONAL = "рабочих ботинках",
+	)
 
 /obj/item/clothing/shoes/workboots/mining
 	name = "mining boots"
@@ -278,7 +469,7 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 
 /obj/item/clothing/shoes/winterboots
 	name = "winter boots"
-	desc = "Boots lined with 'synthetic' animal fur."
+	desc = "Сапоги с подкладкой из \"искусственного\" звериного меха."
 	can_cut_open = 1
 	icon_state = "winterboots"
 	cold_protection = FEET|LEGS
@@ -286,9 +477,21 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	heat_protection = FEET|LEGS
 	max_heat_protection_temperature = SHOES_MAX_TEMP_PROTECT
 
+/obj/item/clothing/shoes/winterboots/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/winterboots::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "зимние сапоги",
+		GENITIVE = "зимних сапог",
+		DATIVE = "зимним сапогам",
+		ACCUSATIVE = "зимние сапоги",
+		INSTRUMENTAL = "зимними сапогами",
+		PREPOSITIONAL = "зимних сапогах",
+	)
+
 /obj/item/clothing/shoes/cult
 	name = "boots"
-	desc = "A pair of boots usually worn by cultists."
+	desc = "Ботинки, которые обычно носят культисты."
 	icon_state = "cult"
 	item_state = "cult"
 	item_color = "cult"
@@ -299,75 +502,217 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	max_heat_protection_temperature = SHOES_MAX_TEMP_PROTECT
 	magical = TRUE
 
+/obj/item/clothing/shoes/cult/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/cult::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "ботинки культиста",
+		GENITIVE = "ботинок культиста",
+		DATIVE = "ботинкам культиста",
+		ACCUSATIVE = "ботинки культиста",
+		INSTRUMENTAL = "ботинками культиста",
+		PREPOSITIONAL = "ботинках культиста",
+	)
+
 /obj/item/clothing/shoes/cyborg
 	name = "cyborg boots"
-	desc = "Shoes for a cyborg costume"
+	desc = "Обувь от костюма робота."
 	icon_state = "boots"
+
+/obj/item/clothing/shoes/cyborg/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/cyborg::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "ботинки робота",
+		GENITIVE = "ботинок робота",
+		DATIVE = "ботинкам робота",
+		ACCUSATIVE = "ботинки робота",
+		INSTRUMENTAL = "ботинками робота",
+		PREPOSITIONAL = "ботинках робота",
+	)
 
 /obj/item/clothing/shoes/slippers
 	name = "bunny slippers"
-	desc = "Fluffy!"
+	desc = "Пушистые!"
 	icon_state = "slippers"
 	item_state = "slippers"
 
+/obj/item/clothing/shoes/slippers/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/slippers::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "тапочки с зайчиками",
+		GENITIVE = "тапочек с зайчиками",
+		DATIVE = "тапочкам с зайчиками",
+		ACCUSATIVE = "тапочки с зайчиками",
+		INSTRUMENTAL = "тапочками с зайчиками",
+		PREPOSITIONAL = "тапочках с зайчиками",
+	)
+
 /obj/item/clothing/shoes/slippers_worn
 	name = "worn bunny slippers"
-	desc = "Fluffy..."
+	desc = "Когда-то были пушистыми..."
 	icon_state = "slippers_worn"
 	item_state = "slippers_worn"
 
+/obj/item/clothing/shoes/slippers_worn/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/slippers_worn::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "потёртые тапочки с зайчиками",
+		GENITIVE = "потёртых тапочек с зайчиками",
+		DATIVE = "потёртым тапочкам с зайчиками",
+		ACCUSATIVE = "потёртые тапочки с зайчиками",
+		INSTRUMENTAL = "потёртыми тапочками с зайчиками",
+		PREPOSITIONAL = "потёртых тапочках с зайчиками",
+	)
+
 /obj/item/clothing/shoes/laceup
 	name = "laceup shoes"
-	desc = "The height of fashion, and they're pre-polished!"
+	desc = "Последний писк моды. Уже начищены до блеска!"
 	icon_state = "laceups"
 	put_on_delay = 50
+
+/obj/item/clothing/shoes/laceup/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/laceup::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "классические туфли на шнуровке",
+		GENITIVE = "классических туфель на шнуровке",
+		DATIVE = "классическим туфлям на шнуровке",
+		ACCUSATIVE = "классические туфли на шнуровке",
+		INSTRUMENTAL = "классическими туфлями на шнуровке",
+		PREPOSITIONAL = "классических туфлях на шнуровке",
+	)
 
 /obj/item/clothing/shoes/laceup/cap
 	name = "captain's laceup shoes"
 	icon_state = "cap_laceups"
 	item_state = "cap_laceups"
 
+/obj/item/clothing/shoes/laceup/cap/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/laceup/cap::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "туфли капитана на шнуровке",
+		GENITIVE = "туфель капитана на шнуровке",
+		DATIVE = "туфлям капитана на шнуровке",
+		ACCUSATIVE = "туфли капитана на шнуровке",
+		INSTRUMENTAL = "туфлями капитана на шнуровке",
+		PREPOSITIONAL = "туфлях капитана на шнуровке",
+	)
+
 /obj/item/clothing/shoes/roman
 	name = "roman sandals"
-	desc = "Sandals with buckled leather straps on it."
+	desc = "Сандалии с застёгивающимися кожаными ремешками."
 	icon_state = "roman"
 	item_state = "roman"
 	strip_delay = 100
 	put_on_delay = 100
 
+/obj/item/clothing/shoes/roman/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/roman::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "римские сандалии",
+		GENITIVE = "римских сандалий",
+		DATIVE = "римским сандалиям",
+		ACCUSATIVE = "римские сандалии",
+		INSTRUMENTAL = "римскими сандалиями",
+		PREPOSITIONAL = "римских сандалиях",
+	)
+
 /obj/item/clothing/shoes/centcom
 	name = "dress shoes"
-	desc = "They appear impeccably polished."
+	desc = "Безупречно отполированы."
 	icon_state = "laceups"
+
+/obj/item/clothing/shoes/centcom/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/centcom::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "парадные туфли",
+		GENITIVE = "парадных туфель",
+		DATIVE = "парадным туфлям",
+		ACCUSATIVE = "парадные туфли",
+		INSTRUMENTAL = "парадными туфлями",
+		PREPOSITIONAL = "парадных туфлях",
+	)
 
 /obj/item/clothing/shoes/griffin
 	name = "griffon boots"
-	desc = "A pair of costume boots fashioned after bird talons."
+	desc = "Костюмная обувь в форме птичьих лап."
 	icon_state = "griffinboots"
 	item_state = "griffinboots"
 
+/obj/item/clothing/shoes/griffin/get_ru_names()
+	return alist(
+		NOMINATIVE = "ботинки грифона",
+		GENITIVE = "ботинок грифона",
+		DATIVE = "ботинкам грифона",
+		ACCUSATIVE = "ботинки грифона",
+		INSTRUMENTAL = "ботинками грифона",
+		PREPOSITIONAL = "ботинках грифона",
+	)
+
 /obj/item/clothing/shoes/fluff/noble_boot
 	name = "noble boots"
-	desc = "The boots are economically designed to balance function and comfort, so that you can step on peasants without having to worry about blisters. The leather also resists unwanted blood stains."
+	desc = "Удобные и практичные сапоги, достойные дворянина."
 	icon_state = "noble_boot"
 	item_color = "noble_boot"
 	item_state = "noble_boot"
 
+/obj/item/clothing/shoes/fluff/noble_boot/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/fluff/noble_boot::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "дворянские сапоги",
+		GENITIVE = "дворянских сапог",
+		DATIVE = "дворянским сапогам",
+		ACCUSATIVE = "дворянские сапоги",
+		INSTRUMENTAL = "дворянскими сапогами",
+		PREPOSITIONAL = "дворянских сапогах",
+	)
+
 /obj/item/clothing/shoes/sandal/white
 	name = "White Sandals"
-	desc = "Medical sandals that nerds wear."
+	desc = "Белые медицинские сандалии."
 	icon_state = "medsandal"
 	item_state = "medsandal"
 
+/obj/item/clothing/shoes/sandal/white/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/sandal/white::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "белые сандалии",
+		GENITIVE = "белых сандалий",
+		DATIVE = "белым сандалиям",
+		ACCUSATIVE = "белые сандалии",
+		INSTRUMENTAL = "белыми сандалиями",
+		PREPOSITIONAL = "белых сандалиях",
+	)
+
 /obj/item/clothing/shoes/sandal/fancy
 	name = "Fancy Sandals"
-	desc = "FANCY!!."
+	desc = "Роскошные!"
 	icon_state = "fancysandal"
 	item_color = "fancysandal"
 
+/obj/item/clothing/shoes/sandal/fancy/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/sandal/fancy::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "нарядные сандалии",
+		GENITIVE = "нарядных сандалий",
+		DATIVE = "нарядным сандалиям",
+		ACCUSATIVE = "нарядные сандалии",
+		INSTRUMENTAL = "нарядными сандалиями",
+		PREPOSITIONAL = "нарядных сандалиях",
+	)
+
 /obj/item/clothing/shoes/cursedclown
 	name = "cursed clown shoes"
-	desc = "Moldering clown flip flops. They're neon green for some reason."
+	desc = "Плесневелые клоунские шлёпанцы. Почему-то неоново-зелёные."
 	icon = 'icons/goonstation/objects/clothing/feet.dmi'
 	icon_state = "cursedclown"
 	item_state = "cclown_shoes"
@@ -378,6 +723,18 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	righthand_file = 'icons/goonstation/mob/inhands/clothing_righthand.dmi'
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | ACID_PROOF
 
+/obj/item/clothing/shoes/cursedclown/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/cursedclown::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "проклятые клоунские башмаки",
+		GENITIVE = "проклятых клоунских башмаков",
+		DATIVE = "проклятым клоунским башмакам",
+		ACCUSATIVE = "проклятые клоунские башмаки",
+		INSTRUMENTAL = "проклятыми клоунскими башмаками",
+		PREPOSITIONAL = "проклятых клоунских башмаках",
+	)
+
 /obj/item/clothing/shoes/cursedclown/Initialize(mapload)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
@@ -385,7 +742,7 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 
 /obj/item/clothing/shoes/clown_shoes/false_cluwne_shoes
 	name = "cursed clown shoes"
-	desc = "Moldering clown flip flops. They're neon green for some reason."
+	desc = "Плесневелые клоунские шлёпанцы. Почему-то неоново-зелёные."
 	icon = 'icons/goonstation/objects/clothing/feet.dmi'
 	icon_state = "cursedclown"
 	item_state = "cclown_shoes"
@@ -395,60 +752,176 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	lefthand_file = 'icons/goonstation/mob/inhands/clothing_lefthand.dmi'
 	righthand_file = 'icons/goonstation/mob/inhands/clothing_righthand.dmi'
 
+/obj/item/clothing/shoes/clown_shoes/false_cluwne_shoes/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/clown_shoes/false_cluwne_shoes::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "проклятые клоунские башмаки",
+		GENITIVE = "проклятых клоунских башмаков",
+		DATIVE = "проклятым клоунским башмакам",
+		ACCUSATIVE = "проклятые клоунские башмаки",
+		INSTRUMENTAL = "проклятыми клоунскими башмаками",
+		PREPOSITIONAL = "проклятых клоунских башмаках",
+	)
+
 /obj/item/clothing/shoes/singery
 	name = "yellow performer's boots"
-	desc = "These boots were made for dancing."
+	desc = "Эти ботинки созданы для танцев."
 	icon_state = "ysing"
 	put_on_delay = 50
 
+/obj/item/clothing/shoes/singery/get_ru_names()
+	return alist(
+		NOMINATIVE = "жёлтые ботинки артиста",
+		GENITIVE = "жёлтых ботинок артиста",
+		DATIVE = "жёлтым ботинкам артиста",
+		ACCUSATIVE = "жёлтые ботинки артиста",
+		INSTRUMENTAL = "жёлтыми ботинками артиста",
+		PREPOSITIONAL = "жёлтых ботинках артиста",
+	)
+
 /obj/item/clothing/shoes/singerb
 	name = "blue performer's boots"
-	desc = "These boots were made for dancing."
+	desc = "Эти ботинки созданы для танцев."
 	icon_state = "bsing"
 	put_on_delay = 50
 
+/obj/item/clothing/shoes/singerb/get_ru_names()
+	return alist(
+		NOMINATIVE = "синие ботинки артиста",
+		GENITIVE = "синих ботинок артиста",
+		DATIVE = "синим ботинкам артиста",
+		ACCUSATIVE = "синие ботинки артиста",
+		INSTRUMENTAL = "синими ботинками артиста",
+		PREPOSITIONAL = "синих ботинках артиста",
+	)
+
 /obj/item/clothing/shoes/cowboy
 	name = "cowboy boots"
-	desc = "A pair a' brown boots."
+	desc = "Пара коричневых ковбойских сапог."
 	icon_state = "cowboy_brown"
 	item_color = "cowboy_brown"
 	pickup_sound = 'sound/items/handling/pickup/boots_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/boots_drop.ogg'
 
+/obj/item/clothing/shoes/cowboy/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/cowboy::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "ковбойские сапоги",
+		GENITIVE = "ковбойских сапог",
+		DATIVE = "ковбойским сапогам",
+		ACCUSATIVE = "ковбойские сапоги",
+		INSTRUMENTAL = "ковбойскими сапогами",
+		PREPOSITIONAL = "ковбойских сапогах",
+	)
+
 /obj/item/clothing/shoes/cowboy/black
 	name = "black cowboy boots"
-	desc = "A pair a' black rustlers' boots"
+	desc = "Чёрные сапоги для лихого угонщика скота."
 	icon_state = "cowboy_black"
 	item_color = "cowboy_black"
 
+/obj/item/clothing/shoes/cowboy/black/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/cowboy/black::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "чёрные ковбойские сапоги",
+		GENITIVE = "чёрных ковбойских сапог",
+		DATIVE = "чёрным ковбойским сапогам",
+		ACCUSATIVE = "чёрные ковбойские сапоги",
+		INSTRUMENTAL = "чёрными ковбойскими сапогами",
+		PREPOSITIONAL = "чёрных ковбойских сапогах",
+	)
+
 /obj/item/clothing/shoes/cowboy/white
 	name = "white cowboy boots"
-	desc = "For the rancher in us all."
+	desc = "Для хозяина ранчо в душе."
 	icon_state = "cowboy_white"
 	item_color = "cowboy_white"
 
+/obj/item/clothing/shoes/cowboy/white/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/cowboy/white::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "белые ковбойские сапоги",
+		GENITIVE = "белых ковбойских сапог",
+		DATIVE = "белым ковбойским сапогам",
+		ACCUSATIVE = "белые ковбойские сапоги",
+		INSTRUMENTAL = "белыми ковбойскими сапогами",
+		PREPOSITIONAL = "белых ковбойских сапогах",
+	)
+
 /obj/item/clothing/shoes/cowboy/fancy
 	name = "bilton wrangler boots"
-	desc = "A pair of authentic haute couture boots from Japanifornia. You doubt they have ever been close to cattle."
+	desc = "Настоящая высокая мода из Японифорнии. Вряд ли эти сапоги когда-либо бывали рядом с коровами."
 	icon_state = "cowboy_fancy"
 	item_color = "cowboy_fancy"
 
+/obj/item/clothing/shoes/cowboy/fancy/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/cowboy/fancy::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "сапоги \"Билтон Рэнглер\"",
+		GENITIVE = "сапог \"Билтон Рэнглер\"",
+		DATIVE = "сапогам \"Билтон Рэнглер\"",
+		ACCUSATIVE = "сапоги \"Билтон Рэнглер\"",
+		INSTRUMENTAL = "сапогами \"Билтон Рэнглер\"",
+		PREPOSITIONAL = "сапогах \"Билтон Рэнглер\"",
+	)
+
 /obj/item/clothing/shoes/cowboy/pink
 	name = "pink cowgirl boots"
-	desc = "For a Rustlin' tustlin' cowgirl."
+	desc = "Для лихой покорительницы Дикого Запада."
 	icon_state = "cowboyboots_pink"
 	item_color = "cowboyboots_pink"
 
+/obj/item/clothing/shoes/cowboy/pink/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/cowboy/pink::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "розовые ковбойские сапоги",
+		GENITIVE = "розовых ковбойских сапог",
+		DATIVE = "розовым ковбойским сапогам",
+		ACCUSATIVE = "розовые ковбойские сапоги",
+		INSTRUMENTAL = "розовыми ковбойскими сапогами",
+		PREPOSITIONAL = "розовых ковбойских сапогах",
+	)
+
 /obj/item/clothing/shoes/cowboy/lizard
 	name = "lizard skin boots"
-	desc = "You can hear a faint hissing from inside the boots; you hope it is just a mournful ghost."
+	desc = "Изнутри доносится тихое шипение. Надеетесь, что это просто печальный призрак."
 	icon_state = "lizardboots_green"
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 40, ACID = 0) //lizards like to stay warm
 
+/obj/item/clothing/shoes/cowboy/lizard/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/cowboy/lizard::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "сапоги из кожи ящера",
+		GENITIVE = "сапог из кожи ящера",
+		DATIVE = "сапогам из кожи ящера",
+		ACCUSATIVE = "сапоги из кожи ящера",
+		INSTRUMENTAL = "сапогами из кожи ящера",
+		PREPOSITIONAL = "сапогах из кожи ящера",
+	)
+
 /obj/item/clothing/shoes/cowboy/lizardmasterwork
 	name = "Hugs-The-Feet lizard skin boots"
-	desc = "A pair of masterfully crafted lizard skin boots. Finally a good application for the station's most bothersome inhabitants."
+	desc = "Мастерски сшитые сапоги из кожи ящера."
 	icon_state = "lizardboots_blue"
+
+/obj/item/clothing/shoes/cowboy/lizardmasterwork/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/cowboy/lizardmasterwork::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "сапоги \"Обнимает-Ступни\"",
+		GENITIVE = "сапог \"Обнимает-Ступни\"",
+		DATIVE = "сапогам \"Обнимает-Ступни\"",
+		ACCUSATIVE = "сапоги \"Обнимает-Ступни\"",
+		INSTRUMENTAL = "сапогами \"Обнимает-Ступни\"",
+		PREPOSITIONAL = "сапогах \"Обнимает-Ступни\"",
+	)
 
 /obj/effect/spawner/lootdrop/lizardboots
 	name = "random lizard boot quality"
@@ -462,11 +935,23 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 
 /obj/item/clothing/shoes/footwraps
 	name = "cloth footwraps"
-	desc = "A roll of treated canvas used for wrapping claws or paws."
+	desc = "Полосы обработанной ткани для обмотки лап или ступней."
 	icon_state = "clothwrap"
 	item_state = "clothwrap"
 	silence_steps = TRUE
 	var/paintable = TRUE
+
+/obj/item/clothing/shoes/footwraps/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/footwraps::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "тканевые обмотки",
+		GENITIVE = "тканевых обмоток",
+		DATIVE = "тканевым обмоткам",
+		ACCUSATIVE = "тканевые обмотки",
+		INSTRUMENTAL = "тканевыми обмотками",
+		PREPOSITIONAL = "тканевых обмотках",
+	)
 
 /obj/item/clothing/shoes/footwraps/ComponentInitialize()
 	if(paintable)
@@ -512,7 +997,7 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 
 /obj/item/clothing/shoes/bhop
 	name = "jump boots"
-	desc = "A specialized pair of combat boots with a built-in propulsion system for rapid foward movement."
+	desc = "Специальные ботинки со встроенной системой для прыжков."
 	icon_state = "jetboots"
 	item_state = "jetboots"
 	item_color = "hosred"
@@ -525,6 +1010,18 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	var/recharging_time = 0 //time until next dash
 	var/datum/callback/last_jump = null
 
+/obj/item/clothing/shoes/bhop/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/bhop::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "прыжковые ботинки",
+		GENITIVE = "прыжковых ботинок",
+		DATIVE = "прыжковым ботинкам",
+		ACCUSATIVE = "прыжковые ботинки",
+		INSTRUMENTAL = "прыжковыми ботинками",
+		PREPOSITIONAL = "прыжковых ботинках",
+	)
+
 /obj/item/clothing/shoes/bhop/item_action_slot_check(slot, mob/user, datum/action/action)
 	if(slot == ITEM_SLOT_FEET)
 		return TRUE
@@ -534,16 +1031,16 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 		return
 	var/mob/living/carbon/human/jumper = user
 	if(jumper.shoes != src)
-		to_chat(user, span_warning("You need to wear [src] to use them!"))
+		to_chat(user, span_warning("Сначала наденьте [declent_ru(ACCUSATIVE)]!"))
 		return
 	if(recharging_time > world.time)
-		to_chat(user, span_warning("The boot's internal propulsion needs to recharge still!"))
+		to_chat(user, span_warning("Механизм прыжка ещё не перезарядился!"))
 		return
 	if(user.throwing)
-		to_chat(user, span_warning("You can't jump in the middle of another jump!"))
+		to_chat(user, span_warning("Нельзя прыгнуть во время другого прыжка!"))
 		return
 	if(jumper.no_gravity())
-		to_chat(user, span_warning("You can't jump without gravity!"))
+		to_chat(user, span_warning("Нельзя прыгнуть без гравитации!"))
 		return
 
 	var/atom/target = get_edge_target_turf(user, user.dir) //gets the user's direction
@@ -555,10 +1052,10 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	if(user.throw_at(target, jumpdistance, jumpspeed, spin = FALSE, diagonals_first = TRUE, callback = after_jump_callback))
 		last_jump = after_jump_callback
 		playsound(src, 'sound/effects/stealthoff.ogg', 50, TRUE, 1)
-		user.visible_message(span_warning("[user] dashes forward into the air!"))
+		user.visible_message(span_warning("[user] совершает прыжок вперёд!"))
 		recharging_time = world.time + recharging_rate
 	else
-		to_chat(user, span_warning("Something prevents you from dashing forward!"))
+		to_chat(user, span_warning("Что-то мешает прыгнуть вперёд!"))
 		after_jump(user)
 
 /obj/item/clothing/shoes/bhop/proc/after_jump(mob/user)
@@ -626,13 +1123,25 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	icon_state = "ducky"
 	item_state = "ducky"
 
+/obj/item/clothing/shoes/ducky/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/ducky::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "тапочки с уточками",
+		GENITIVE = "тапочек с уточками",
+		DATIVE = "тапочкам с уточками",
+		ACCUSATIVE = "тапочки с уточками",
+		INSTRUMENTAL = "тапочками с уточками",
+		PREPOSITIONAL = "тапочках с уточками",
+	)
+
 /obj/item/clothing/shoes/ducky/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/squeak, list('sound/items/squeaktoy.ogg'), 50, falloff_exponent = 20) //die off quick please
 
 /obj/item/clothing/shoes/pathtreads
 	name = "pathfinder treads"
-	desc = "Massive boots made from chitin, they look hand-crafted."
+	desc = "Массивные хитиновые ботинки ручной работы."
 	icon_state = "pathtreads"
 	item_state = "pathtreads"
 	body_parts_covered = LEGS|FEET
@@ -642,22 +1151,58 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	cold_protection = LEGS|FEET
 	min_cold_protection_temperature = FIRE_SUIT_MIN_TEMP_PROTECT
 
+/obj/item/clothing/shoes/pathtreads/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/pathtreads::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "ботинки следопыта",
+		GENITIVE = "ботинок следопыта",
+		DATIVE = "ботинкам следопыта",
+		ACCUSATIVE = "ботинки следопыта",
+		INSTRUMENTAL = "ботинками следопыта",
+		PREPOSITIONAL = "ботинках следопыта",
+	)
+
 /obj/item/clothing/shoes/mr_chang_sandals
 	name = "Flashy slippers"
-	desc = "Made of wood. Used to support world's economics stable."
+	desc = "Деревянные тапочки. Поддерживают мировую экономику."
 	icon_state = "mr_chang_sandals"
 	item_state = "mr_chang_sandals"
 
+/obj/item/clothing/shoes/mr_chang_sandals/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/mr_chang_sandals::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "броские тапочки",
+		GENITIVE = "броских тапочек",
+		DATIVE = "броским тапочкам",
+		ACCUSATIVE = "броские тапочки",
+		INSTRUMENTAL = "броскими тапочками",
+		PREPOSITIONAL = "броских тапочках",
+	)
+
 /obj/item/clothing/shoes/combat/commando //basic syndicate combat boots for nuke ops and mob corpses
 	name = "Black military boots"
-	desc = "A pair of black military boots. They look really well-made. They have a metal sole, as if specially added to crush bones."
+	desc = "Добротные чёрные военные ботинки с металлическими подошвами."
 	can_cut_open = FALSE
 	icon_state = "commandos_boots"
 	item_state = "commandos_boots"
 
+/obj/item/clothing/shoes/combat/commando/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/combat/commando::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "чёрные военные ботинки",
+		GENITIVE = "чёрных военных ботинок",
+		DATIVE = "чёрным военным ботинкам",
+		ACCUSATIVE = "чёрные военные ботинки",
+		INSTRUMENTAL = "чёрными военными ботинками",
+		PREPOSITIONAL = "чёрных военных ботинках",
+	)
+
 /obj/item/clothing/shoes/leather_boots
 	name = "high leather boots"
-	desc = "Стройные сапоги сделанные из кожи."
+	desc = "Высокие сапоги из кожи."
 	icon_state = "leather_boots"
 	item_state = "leather_boots"
 	sprite_sheets = list(
@@ -674,6 +1219,18 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/shoes.dmi',
 	)
 
+/obj/item/clothing/shoes/leather_boots/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/leather_boots::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "высокие кожаные сапоги",
+		GENITIVE = "высоких кожаных сапог",
+		DATIVE = "высоким кожаным сапогам",
+		ACCUSATIVE = "высокие кожаные сапоги",
+		INSTRUMENTAL = "высокими кожаными сапогами",
+		PREPOSITIONAL = "высоких кожаных сапогах",
+	)
+
 /obj/item/clothing/shoes/chad
 	name = "Chad shoes"
 	desc = "Сапоги с сильной аурой."
@@ -684,8 +1241,8 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 /obj/item/clothing/shoes/chad/get_ru_names()
 	return alist(
 		NOMINATIVE = "сапоги Гигачада",
-		GENITIVE = "сапога Гигачада",
-		DATIVE = "сапогу Гигачада",
+		GENITIVE = "сапог Гигачада",
+		DATIVE = "сапогам Гигачада",
 		ACCUSATIVE = "сапоги Гигачада",
 		INSTRUMENTAL = "сапогами Гигачада",
 		PREPOSITIONAL = "сапогах Гигачада",
@@ -698,12 +1255,12 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_state = "crocks"
 	species_restricted = list("exclude", SPECIES_ASHWALKER_BASIC, SPECIES_ASHWALKER_SHAMAN, SPECIES_UNATHI)
 
-/obj/item/clothing/shoes/chad/get_ru_names()
+/obj/item/clothing/shoes/crocks/get_ru_names()
 	return alist(
-		NOMINATIVE = "жёлтые кроксы",
-		GENITIVE = "жёлтых кроксов",
-		DATIVE = "жёлтым кроксам",
-		ACCUSATIVE = "жёлтые кроксы",
-		INSTRUMENTAL = "жёлтыми кроксами",
-		PREPOSITIONAL = "жёлтых кроксах",
+		NOMINATIVE = "резиновые сабо",
+		GENITIVE = "резиновых сабо",
+		DATIVE = "резиновым сабо",
+		ACCUSATIVE = "резиновые сабо",
+		INSTRUMENTAL = "резиновыми сабо",
+		PREPOSITIONAL = "резиновых сабо",
 	)

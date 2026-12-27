@@ -503,6 +503,11 @@
 	clipped = TRUE
 	update_appearance()
 
+/obj/item/clothing/gloves/get_ru_names_cached()
+	if(clipped && name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
 /obj/item/clothing/gloves/update_name(updates = ALL)
 	. = ..()
 	name = clipped ? "mangled [initial(name)]" : initial(name)
@@ -821,6 +826,11 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 		user.drop_item_ground(match, force = TRUE)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
+	return ..()
+
+/obj/item/clothing/shoes/get_ru_names_cached()
+	if(cut_open && name != initial(name) && !length(ru_names))
+		return null
 	return ..()
 
 /obj/item/clothing/shoes/update_name()

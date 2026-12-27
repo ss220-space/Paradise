@@ -248,7 +248,6 @@
 /obj/item/storage/backpack/quiver
 	name = "quiver"
 	desc = "Колчан для хранения стрел."
-	gender =  MALE
 	icon_state = "quiver"
 	item_state = "quiver"
 	max_combined_w_class = INFINITY

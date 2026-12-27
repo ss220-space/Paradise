@@ -1,6 +1,6 @@
 /obj/item/clothing/accessory
 	name = "tie"
-	desc = "A neosilk clip-on tie."
+	desc = "Галстук из неошёлка на зажиме."
 	icon = 'icons/obj/clothing/ties.dmi'
 	icon_state = "bluetie"
 	item_state = ""	//no inhands
@@ -16,6 +16,18 @@
 	var/allow_duplicates = TRUE
 	/// Overlay used when the accessory is attached to the clothing.
 	var/mutable_appearance/acc_overlay
+
+/obj/item/clothing/accessory/get_ru_names()
+	if(initial(name) != /obj/item/clothing/accessory::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "галстук",
+		GENITIVE = "галстука",
+		DATIVE = "галстуку",
+		ACCUSATIVE = "галстук",
+		INSTRUMENTAL = "галстуком",
+		PREPOSITIONAL = "галстуке",
+	)
 
 /obj/item/clothing/accessory/Initialize(mapload)
 	. = ..()
@@ -159,22 +171,62 @@
 /obj/item/clothing/accessory/blue
 	name = "blue tie"
 
+/obj/item/clothing/accessory/blue/get_ru_names()
+	return alist(
+		NOMINATIVE = "синий галстук",
+		GENITIVE = "синего галстука",
+		DATIVE = "синему галстуку",
+		ACCUSATIVE = "синий галстук",
+		INSTRUMENTAL = "синим галстуком",
+		PREPOSITIONAL = "синем галстуке",
+	)
+
 /obj/item/clothing/accessory/red
 	name = "red tie"
 	icon_state = "redtie"
+
+/obj/item/clothing/accessory/red/get_ru_names()
+	return alist(
+		NOMINATIVE = "красный галстук",
+		GENITIVE = "красного галстука",
+		DATIVE = "красному галстуку",
+		ACCUSATIVE = "красный галстук",
+		INSTRUMENTAL = "красным галстуком",
+		PREPOSITIONAL = "красном галстуке",
+	)
 
 /obj/item/clothing/accessory/black
 	name = "black tie"
 	icon_state = "blacktie"
 
+/obj/item/clothing/accessory/black/get_ru_names()
+	return alist(
+		NOMINATIVE = "чёрный галстук",
+		GENITIVE = "чёрного галстука",
+		DATIVE = "чёрному галстуку",
+		ACCUSATIVE = "чёрный галстук",
+		INSTRUMENTAL = "чёрным галстуком",
+		PREPOSITIONAL = "чёрном галстуке",
+	)
+
 /obj/item/clothing/accessory/horrible
 	name = "horrible tie"
-	desc = "A neosilk clip-on tie. This one is disgusting."
+	desc = "Галстук из неошёлка на зажиме. Просто отвратительный."
 	icon_state = "horribletie"
+
+/obj/item/clothing/accessory/horrible/get_ru_names()
+	return alist(
+		NOMINATIVE = "ужасный галстук",
+		GENITIVE = "ужасного галстука",
+		DATIVE = "ужасному галстуку",
+		ACCUSATIVE = "ужасный галстук",
+		INSTRUMENTAL = "ужасным галстуком",
+		PREPOSITIONAL = "ужасном галстуке",
+	)
 
 /obj/item/clothing/accessory/waistcoat // No overlay
 	name = "waistcoat"
-	desc = "For some classy, murderous fun."
+	desc = "Для изысканного и смертоносного веселья."
 	icon_state = "waistcoat"
 	item_state = "waistcoat"
 
@@ -185,6 +237,16 @@
 		SPECIES_WOLPIN = 'icons/mob/clothing/species/monkey/suit.dmi',
 		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/suit.dmi',
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/suit.dmi',
+	)
+
+/obj/item/clothing/accessory/waistcoat/get_ru_names()
+	return alist(
+		NOMINATIVE = "жилет",
+		GENITIVE = "жилета",
+		DATIVE = "жилету",
+		ACCUSATIVE = "жилет",
+		INSTRUMENTAL = "жилетом",
+		PREPOSITIONAL = "жилете",
 	)
 
 /obj/item/clothing/accessory/stethoscope

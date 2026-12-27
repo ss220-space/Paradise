@@ -39,6 +39,18 @@
 	/// Whether the eyewear is rendered above the mask (purely cosmetic).
 	var/over_mask = FALSE
 
+/obj/item/clothing/glasses/get_ru_names()
+	if(initial(name) != /obj/item/clothing/glasses::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "очки",
+		GENITIVE = "очков",
+		DATIVE = "очкам",
+		ACCUSATIVE = "очки",
+		INSTRUMENTAL = "очками",
+		PREPOSITIONAL = "очках",
+	)
+
 /obj/item/clothing/glasses/Initialize(mapload)
 	. = ..()
 	register_context()

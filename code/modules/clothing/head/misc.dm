@@ -2,29 +2,80 @@
 
 /obj/item/clothing/head/centhat
 	name = "CentComm. hat"
+	gender = FEMALE
 	icon_state = "centcom"
-	desc = "It's good to be emperor."
+	desc = "Хорошо быть императором."
 	item_state = "centhat"
 	armor = list(MELEE = 30, BULLET = 15, LASER = 30, ENERGY = 10, BOMB = 25, BIO = 0, FIRE = 50, ACID = 50)
 	strip_delay = 80
 
+/obj/item/clothing/head/centhat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/centhat::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "фуражка Центрального командования",
+		GENITIVE = "фуражки Центрального командования",
+		DATIVE = "фуражке Центрального командования",
+		ACCUSATIVE = "фуражку Центрального командования",
+		INSTRUMENTAL = "фуражкой Центрального командования",
+		PREPOSITIONAL = "фуражке Центрального командования",
+	)
+
 /obj/item/clothing/head/hairflower
 	name = "hair flower pin"
+	gender = FEMALE
 	icon_state = "hairflower"
-	desc = "Smells nice."
+	desc = "Приятно пахнет."
 	item_state = "hairflower"
+
+/obj/item/clothing/head/hairflower/get_ru_names()
+	return alist(
+		NOMINATIVE = "заколка с цветком",
+		GENITIVE = "заколки с цветком",
+		DATIVE = "заколке с цветком",
+		ACCUSATIVE = "заколку с цветком",
+		INSTRUMENTAL = "заколкой с цветком",
+		PREPOSITIONAL = "заколке с цветком",
+	)
 
 /obj/item/clothing/head/powdered_wig
 	name = "powdered wig"
-	desc = "A powdered wig."
+	desc = "Парик, посыпанный пудрой."
 	icon_state = "pwig"
 	item_state = "pwig"
 
+/obj/item/clothing/head/powdered_wig/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/clothing/head/powdered_wig/get_ru_names()
+	return alist(
+		NOMINATIVE = "напудренный парик",
+		GENITIVE = "напудренного парика",
+		DATIVE = "напудренному парику",
+		ACCUSATIVE = "напудренный парик",
+		INSTRUMENTAL = "напудренным париком",
+		PREPOSITIONAL = "напудренном парике",
+	)
+
 /obj/item/clothing/head/justice_wig
 	name = "Justice wig"
-	desc = "A fancy powdered wig given to arbitrators of the law. It looks itchy."
+	desc = "Нарядный напудренный парик для служителей закона. Выглядит колючим."
 	icon_state = "jwig"
 	item_state = "jwig"
+
+/obj/item/clothing/head/justice_wig/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/justice_wig::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "судейский парик",
+		GENITIVE = "судейского парика",
+		DATIVE = "судейскому парику",
+		ACCUSATIVE = "судейский парик",
+		INSTRUMENTAL = "судейским париком",
+		PREPOSITIONAL = "судейском парике",
+	)
 
 /obj/item/clothing/head/beret/blue
 	icon_state = "beret_blue"
@@ -37,45 +88,117 @@
 
 /obj/item/clothing/head/that
 	name = "top-hat"
-	desc = "It's an amish looking hat."
+	desc = "Высокая строгая шляпа в старомодном стиле."
 	icon_state = "tophat"
 	item_state = "that"
 	dog_fashion = /datum/dog_fashion/head
 
+/obj/item/clothing/head/that/get_ru_names()
+	return alist(
+		NOMINATIVE = "цилиндр",
+		GENITIVE = "цилиндра",
+		DATIVE = "цилиндру",
+		ACCUSATIVE = "цилиндр",
+		INSTRUMENTAL = "цилиндром",
+		PREPOSITIONAL = "цилиндре",
+	)
+
 /obj/item/clothing/head/redcoat
 	name = "redcoat's hat"
+	gender = FEMALE
 	icon_state = "redcoat"
-	desc = "<i>'I guess it's a redhead.'</i>"
+	desc = "<i>Похоже, он красноголовый.</i>"
+
+/obj/item/clothing/head/redcoat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/redcoat::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "шляпа красномундирника",
+		GENITIVE = "шляпы красномундирника",
+		DATIVE = "шляпе красномундирника",
+		ACCUSATIVE = "шляпу красномундирника",
+		INSTRUMENTAL = "шляпой красномундирника",
+		PREPOSITIONAL = "шляпе красномундирника",
+	)
 
 /obj/item/clothing/head/mailman
 	name = "mailman's hat"
+	gender = FEMALE
 	icon_state = "mailman"
-	desc = "<i>'Right-on-time'</i> mail service head wear."
+	desc = "Головной убор почтовой службы \"Точно в срок\"."
+
+/obj/item/clothing/head/mailman/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/mailman::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "фуражка почтальона",
+		GENITIVE = "фуражки почтальона",
+		DATIVE = "фуражке почтальона",
+		ACCUSATIVE = "фуражку почтальона",
+		INSTRUMENTAL = "фуражкой почтальона",
+		PREPOSITIONAL = "фуражке почтальона",
+	)
 
 /obj/item/clothing/head/plaguedoctorhat
 	name = "plague doctor's hat"
-	desc = "These were once used by Plague doctors. They're pretty much useless."
+	gender = FEMALE
+	desc = "Когда-то такие шляпы носили чумные доктора. Сейчас они практически бесполезны."
 	icon_state = "plaguedoctor"
 	permeability_coefficient = 0.01
 
+/obj/item/clothing/head/plaguedoctorhat/get_ru_names()
+	return alist(
+		NOMINATIVE = "шляпа чумного доктора",
+		GENITIVE = "шляпы чумного доктора",
+		DATIVE = "шляпе чумного доктора",
+		ACCUSATIVE = "шляпу чумного доктора",
+		INSTRUMENTAL = "шляпой чумного доктора",
+		PREPOSITIONAL = "шляпе чумного доктора",
+	)
+
 /obj/item/clothing/head/hasturhood
 	name = "hastur's hood"
-	desc = "It's unspeakably stylish"
+	desc = "Невыразимо стильно."
 	icon_state = "hasturhood"
 	flags_inv = HIDEHAIR
 	flags_cover = HEADCOVERSEYES
 
+/obj/item/clothing/head/hasturhood/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/hasturhood::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "капюшон Хастура",
+		GENITIVE = "капюшона Хастура",
+		DATIVE = "капюшону Хастура",
+		ACCUSATIVE = "капюшон Хастура",
+		INSTRUMENTAL = "капюшоном Хастура",
+		PREPOSITIONAL = "капюшоне Хастура",
+	)
+
 /obj/item/clothing/head/nursehat
 	name = "nurse's hat"
-	desc = "It allows quick identification of trained medical personnel."
+	desc = "Позволяет быстро распознать обученного медицинского работника."
 	icon_state = "nursehat"
 	dog_fashion = /datum/dog_fashion/head/nurse
 
+/obj/item/clothing/head/nursehat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/nursehat::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "чепчик медсестры",
+		GENITIVE = "чепчика медсестры",
+		DATIVE = "чепчику медсестры",
+		ACCUSATIVE = "чепчик медсестры",
+		INSTRUMENTAL = "чепчиком медсестры",
+		PREPOSITIONAL = "чепчике медсестры",
+	)
+
 /obj/item/clothing/head/syndicatefake
 	name = "black and red space-helmet replica"
+	gender = FEMALE
 	icon_state = "syndicate-helm-black-red"
 	item_state = "syndicate-helm-black-red"
-	desc = "A plastic replica of a syndicate agent's space helmet, you'll look just like a real murderous syndicate agent in this! This is a toy, it is not made for use in space!"
+	desc = "Пластиковая копия космического шлема агента Синдиката. Вы будете выглядеть почти как настоящий кровожадный агент! Это игрушка, а не снаряжение для космоса."
 	clothing_flags = parent_type::clothing_flags|STACKABLE_HELMET_EXEMPT
 	flags_inv = HIDEMASK|HIDEHEADSETS|HIDEGLASSES|HIDENAME|HIDEHAIR
 	undyeable = TRUE
@@ -88,9 +211,21 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
 	)
 
+/obj/item/clothing/head/syndicatefake/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/syndicatefake::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "копия чёрно-красного космического шлема",
+		GENITIVE = "копии чёрно-красного космического шлема",
+		DATIVE = "копии чёрно-красного космического шлема",
+		ACCUSATIVE = "копию чёрно-красного космического шлема",
+		INSTRUMENTAL = "копией чёрно-красного космического шлема",
+		PREPOSITIONAL = "копии чёрно-красного космического шлема",
+	)
+
 /obj/item/clothing/head/cueball
 	name = "cueball helmet"
-	desc = "A large, featureless white orb meant to be worn on your head. How do you even see out of this thing?"
+	desc = "Большой белый шар без каких-либо деталей, надеваемый на голову. Как сквозь него вообще можно видеть?"
 	icon_state = "cueball"
 	item_state = "cueball"
 	flags_inv = HIDEMASK|HIDEHEADSETS|HIDEGLASSES|HIDENAME|HIDEHAIR
@@ -105,9 +240,20 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
 	)
 
+/obj/item/clothing/head/cueball/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлем в виде белого шара",
+		GENITIVE = "шлема в виде белого шара",
+		DATIVE = "шлему в виде белого шара",
+		ACCUSATIVE = "шлем в виде белого шара",
+		INSTRUMENTAL = "шлемом в виде белого шара",
+		PREPOSITIONAL = "шлеме в виде белого шара",
+	)
+
 /obj/item/clothing/head/snowman
 	name = "snowman head"
-	desc = "A ball of white styrofoam. So festive."
+	gender = FEMALE
+	desc = "Шар из белого пенопласта. Как празднично!"
 	icon_state = "snowman_h"
 	item_state = "snowman_h"
 	flags_inv = HIDEMASK|HIDEHEADSETS|HIDEGLASSES|HIDENAME|HIDEHAIR
@@ -123,19 +269,55 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
 	)
 
+/obj/item/clothing/head/snowman/get_ru_names()
+	return alist(
+		NOMINATIVE = "голова снеговика",
+		GENITIVE = "головы снеговика",
+		DATIVE = "голове снеговика",
+		ACCUSATIVE = "голову снеговика",
+		INSTRUMENTAL = "головой снеговика",
+		PREPOSITIONAL = "голове снеговика",
+	)
+
 /obj/item/clothing/head/greenbandana
 	name = "green bandana"
-	desc = "It's a green bandana with some fine nanotech lining."
+	gender = FEMALE
+	desc = "Зелёная бандана с тонкой нанотехнологической подкладкой."
 	icon_state = "greenbandana"
 	item_state = "greenbandana"
 
+/obj/item/clothing/head/greenbandana/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/greenbandana::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "зелёная бандана",
+		GENITIVE = "зелёной банданы",
+		DATIVE = "зелёной бандане",
+		ACCUSATIVE = "зелёную бандану",
+		INSTRUMENTAL = "зелёной банданой",
+		PREPOSITIONAL = "зелёной бандане",
+	)
+
 /obj/item/clothing/head/justice
 	name = "justice hat"
-	desc = "Fight for what's righteous!"
+	gender = FEMALE
+	desc = "Боритесь за справедливость!"
 	icon_state = "justicered"
 	item_state = "justicered"
 	flags_inv = HIDEHAIR
 	flags_cover = HEADCOVERSEYES|HEADCOVERSMOUTH
+
+/obj/item/clothing/head/justice/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/justice::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "шляпа правосудия",
+		GENITIVE = "шляпы правосудия",
+		DATIVE = "шляпе правосудия",
+		ACCUSATIVE = "шляпу правосудия",
+		INSTRUMENTAL = "шляпой правосудия",
+		PREPOSITIONAL = "шляпе правосудия",
+	)
 
 /obj/item/clothing/head/justice/blue
 	icon_state = "justiceblue"
@@ -155,28 +337,79 @@
 
 /obj/item/clothing/head/rabbitears
 	name = "rabbit ears"
-	desc = "Wearing these makes you look useless, and only good for your sex appeal."
+	gender = PLURAL
+	desc = "В них вы выглядите несерьёзным созданием, но очарования вам не занимать."
 	icon_state = "bunny"
 	dog_fashion = /datum/dog_fashion/head/rabbit
 
+/obj/item/clothing/head/rabbitears/get_ru_names()
+	return alist(
+		NOMINATIVE = "кроличьи ушки",
+		GENITIVE = "кроличьих ушек",
+		DATIVE = "кроличьим ушкам",
+		ACCUSATIVE = "кроличьи ушки",
+		INSTRUMENTAL = "кроличьими ушками",
+		PREPOSITIONAL = "кроличьих ушках",
+	)
+
 /obj/item/clothing/head/pirate
 	name = "pirate hat"
-	desc = "Yarr."
+	gender = FEMALE
+	desc = "Йо-хо-хо!"
 	icon_state = "pirate"
 	item_state = "pirate"
 	dog_fashion = /datum/dog_fashion/head/pirate
 
+/obj/item/clothing/head/pirate/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/clothing/head/pirate/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/pirate::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пиратская шляпа",
+		GENITIVE = "пиратской шляпы",
+		DATIVE = "пиратской шляпе",
+		ACCUSATIVE = "пиратскую шляпу",
+		INSTRUMENTAL = "пиратской шляпой",
+		PREPOSITIONAL = "пиратской шляпе",
+	)
+
 /obj/item/clothing/head/hgpiratecap
 	name = "pirate hat"
-	desc = "Yarr."
+	gender = FEMALE
+	desc = "Йо-хо-хо!"
 	icon_state = "hgpiratecap"
 	item_state = "hgpiratecap"
 
+/obj/item/clothing/head/hgpiratecap/get_ru_names()
+	return alist(
+		NOMINATIVE = "шляпа пиратского капитана",
+		GENITIVE = "шляпы пиратского капитана",
+		DATIVE = "шляпе пиратского капитана",
+		ACCUSATIVE = "шляпу пиратского капитана",
+		INSTRUMENTAL = "шляпой пиратского капитана",
+		PREPOSITIONAL = "шляпе пиратского капитана",
+	)
+
 /obj/item/clothing/head/bandana
 	name = "pirate bandana"
-	desc = "Yarr."
+	gender = FEMALE
+	desc = "Йо-хо-хо!"
 	icon_state = "bandana"
 	item_state = "bandana"
+
+/obj/item/clothing/head/bandana/get_ru_names()
+	return alist(
+		NOMINATIVE = "пиратская бандана",
+		GENITIVE = "пиратской банданы",
+		DATIVE = "пиратской бандане",
+		ACCUSATIVE = "пиратскую бандану",
+		INSTRUMENTAL = "пиратской банданой",
+		PREPOSITIONAL = "пиратской бандане",
+	)
 
 //stylish bs12 hats
 
@@ -184,55 +417,153 @@
 	name = "bowler hat"
 	icon_state = "bowler_hat"
 	item_state = "bowler_hat"
-	desc = "For that industrial age look."
+	desc = "Шляпа в стиле индустриальной эпохи."
+
+/obj/item/clothing/head/bowlerhat/get_ru_names()
+	return alist(
+		NOMINATIVE = "котелок",
+		GENITIVE = "котелка",
+		DATIVE = "котелку",
+		ACCUSATIVE = "котелок",
+		INSTRUMENTAL = "котелком",
+		PREPOSITIONAL = "котелке",
+	)
 
 /obj/item/clothing/head/beaverhat
 	name = "beaver hat"
+	gender = FEMALE
 	icon_state = "beaver_hat"
 	item_state = "beaver_hat"
-	desc = "Like a top hat, but made of beavers."
+	desc = "Как цилиндр, но из бобровой шерсти."
+
+/obj/item/clothing/head/beaverhat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/beaverhat::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "бобровая шляпа",
+		GENITIVE = "бобровой шляпы",
+		DATIVE = "бобровой шляпе",
+		ACCUSATIVE = "бобровую шляпу",
+		INSTRUMENTAL = "бобровой шляпой",
+		PREPOSITIONAL = "бобровой шляпе",
+	)
 
 /obj/item/clothing/head/boaterhat
 	name = "boater hat"
+	gender = NEUTER
 	icon_state = "boater_hat"
 	item_state = "boater_hat"
-	desc = "Goes well with celery."
+	desc = "Хорошо сочетается с сельдереем."
+
+/obj/item/clothing/head/boaterhat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/boaterhat::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "канотье",
+		GENITIVE = "канотье",
+		DATIVE = "канотье",
+		ACCUSATIVE = "канотье",
+		INSTRUMENTAL = "канотье",
+		PREPOSITIONAL = "канотье",
+	)
 
 /obj/item/clothing/head/cowboyhat
 	name = "cowboy hat"
+	gender = FEMALE
 	icon_state = "cowboyhat"
 	item_state = "cowboyhat"
-	desc = "For the Rancher in us all."
+	desc = "Для скотовода, который живёт в каждом из нас."
+
+/obj/item/clothing/head/cowboyhat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/cowboyhat::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "ковбойская шляпа",
+		GENITIVE = "ковбойской шляпы",
+		DATIVE = "ковбойской шляпе",
+		ACCUSATIVE = "ковбойскую шляпу",
+		INSTRUMENTAL = "ковбойской шляпой",
+		PREPOSITIONAL = "ковбойской шляпе",
+	)
 
 /obj/item/clothing/head/cowboyhat/tan
 	name = "tan cowboy hat"
 	icon_state = "cowboyhat_tan"
 	item_state = "cowboyhat_tan"
-	desc = "There's a new sheriff in town. Pass the whiskey."
+	desc = "В городе новый шериф. Передавайте виски."
+
+/obj/item/clothing/head/cowboyhat/tan/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/cowboyhat/tan::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "бежевая ковбойская шляпа",
+		GENITIVE = "бежевой ковбойской шляпы",
+		DATIVE = "бежевой ковбойской шляпе",
+		ACCUSATIVE = "бежевую ковбойскую шляпу",
+		INSTRUMENTAL = "бежевой ковбойской шляпой",
+		PREPOSITIONAL = "бежевой ковбойской шляпе",
+	)
 
 /obj/item/clothing/head/cowboyhat/black
 	name = "black cowboy hat"
 	icon_state = "cowboyhat_black"
 	item_state = "cowboyhat_black"
-	desc = "This station ain't big enough for the two ah' us."
+	desc = "Эта станция слишком мала для нас двоих."
+
+/obj/item/clothing/head/cowboyhat/black/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/cowboyhat/black::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "чёрная ковбойская шляпа",
+		GENITIVE = "чёрной ковбойской шляпы",
+		DATIVE = "чёрной ковбойской шляпе",
+		ACCUSATIVE = "чёрную ковбойскую шляпу",
+		INSTRUMENTAL = "чёрной ковбойской шляпой",
+		PREPOSITIONAL = "чёрной ковбойской шляпе",
+	)
 
 /obj/item/clothing/head/cowboyhat/white
 	name = "white cowboy hat"
 	icon_state = "cowboyhat_white"
 	item_state = "cowboyhat_white"
-	desc = "Authentic Marshall hair case. Now ya can protect this here homestead. Navy Model not included."
+	desc = "Настоящая шляпа маршала для защиты своего ранчо. Револьвер Navy в комплект не входит."
+
+/obj/item/clothing/head/cowboyhat/white/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/cowboyhat/white::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "белая ковбойская шляпа",
+		GENITIVE = "белой ковбойской шляпы",
+		DATIVE = "белой ковбойской шляпе",
+		ACCUSATIVE = "белую ковбойскую шляпу",
+		INSTRUMENTAL = "белой ковбойской шляпой",
+		PREPOSITIONAL = "белой ковбойской шляпе",
+	)
 
 /obj/item/clothing/head/cowboyhat/pink
 	name = "cowgirl hat"
 	icon_state = "cowboyhat_pink"
 	item_state = "cowboyhat_pink"
-	desc = "For those buckle bunnies wanta' become a real buckaroo."
+	desc = "Для любительниц родео, которые хотят стать настоящими ковбоями."
+
+/obj/item/clothing/head/cowboyhat/pink/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/cowboyhat/pink::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "розовая ковбойская шляпа",
+		GENITIVE = "розовой ковбойской шляпы",
+		DATIVE = "розовой ковбойской шляпе",
+		ACCUSATIVE = "розовую ковбойскую шляпу",
+		INSTRUMENTAL = "розовой ковбойской шляпой",
+		PREPOSITIONAL = "розовой ковбойской шляпе",
+	)
 
 /obj/item/clothing/head/fedora
 	name = "fedora"
+	gender = FEMALE
 	icon_state = "fedora"
 	item_state = "fedora"
-	desc = "A great hat ruined by being within fifty yards of you."
+	desc = "Отличная шляпа, которую портит одно ваше присутствие поблизости."
 
 	sprite_sheets = list(
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/head.dmi',
@@ -241,6 +572,18 @@
 		SPECIES_WOLPIN = 'icons/mob/clothing/species/monkey/head.dmi',
 		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/head.dmi',
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
+	)
+
+/obj/item/clothing/head/fedora/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/fedora::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "федора",
+		GENITIVE = "федоры",
+		DATIVE = "федоре",
+		ACCUSATIVE = "федору",
+		INSTRUMENTAL = "федорой",
+		PREPOSITIONAL = "федоре",
 	)
 
 /obj/item/clothing/head/fedora/ComponentInitialize()
@@ -259,22 +602,46 @@
 
 /obj/item/clothing/head/fez
 	name = "fez"
+	gender = FEMALE
 	icon_state = "fez"
 	item_state = "fez"
-	desc = "Put it on your monkey, make lots of cash money."
+	desc = "Наденьте на обезьянку и заработайте кучу денег."
+
+/obj/item/clothing/head/fez/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/fez::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "феска",
+		GENITIVE = "фески",
+		DATIVE = "феске",
+		ACCUSATIVE = "феску",
+		INSTRUMENTAL = "феской",
+		PREPOSITIONAL = "феске",
+	)
 
 //end bs12 hats
 
 /obj/item/clothing/head/witchwig
 	name = "witch costume wig"
-	desc = "Eeeee~heheheheheheh!"
+	desc = "Хи-хи-хи-хи-и-и!"
 	icon_state = "witch"
 	item_state = "witch"
 	flags_inv = HIDEHAIR
 
+/obj/item/clothing/head/witchwig/get_ru_names()
+	return alist(
+		NOMINATIVE = "парик ведьмы",
+		GENITIVE = "парика ведьмы",
+		DATIVE = "парику ведьмы",
+		ACCUSATIVE = "парик ведьмы",
+		INSTRUMENTAL = "париком ведьмы",
+		PREPOSITIONAL = "парике ведьмы",
+	)
+
 /obj/item/clothing/head/chicken
 	name = "chicken suit head"
-	desc = "Bkaw!"
+	gender = FEMALE
+	desc = "Кудах-тах-тах!"
 	icon_state = "chickenhead"
 	item_state = "chickensuit"
 	flags_inv = HIDEHAIR
@@ -290,17 +657,52 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
 	)
 
+/obj/item/clothing/head/chicken/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска курицы",
+		GENITIVE = "маски курицы",
+		DATIVE = "маске курицы",
+		ACCUSATIVE = "маску курицы",
+		INSTRUMENTAL = "маской курицы",
+		PREPOSITIONAL = "маске курицы",
+	)
+
 /obj/item/clothing/head/corgi
 	name = "corgi suit head"
-	desc = "Woof!"
+	gender = FEMALE
+	desc = "Гав!"
 	icon_state = "corgihead"
 	item_state = "chickensuit"
 	flags_inv = HIDEHAIR
 	flags_cover = HEADCOVERSMOUTH|HEADCOVERSEYES
 
+/obj/item/clothing/head/corgi/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/corgi::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "голова костюма корги",
+		GENITIVE = "головы костюма корги",
+		DATIVE = "голове костюма корги",
+		ACCUSATIVE = "голову костюма корги",
+		INSTRUMENTAL = "головой костюма корги",
+		PREPOSITIONAL = "голове костюма корги",
+	)
+
 /obj/item/clothing/head/corgi/super_hero
 	name = "super-hero corgi suit head"
-	desc = "Woof! This one seems to pulse with a strange power"
+	desc = "Гав! Кажется, она пульсирует странной силой."
+
+/obj/item/clothing/head/corgi/super_hero/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/corgi/super_hero::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "голова костюма корги-супергероя",
+		GENITIVE = "головы костюма корги-супергероя",
+		DATIVE = "голове костюма корги-супергероя",
+		ACCUSATIVE = "голову костюма корги-супергероя",
+		INSTRUMENTAL = "головой костюма корги-супергероя",
+		PREPOSITIONAL = "голове костюма корги-супергероя",
+	)
 
 /obj/item/clothing/head/corgi/super_hero/Initialize(mapload)
 	. = ..()
@@ -310,27 +712,77 @@
 	name = "E-N suit head"
 	icon_state = "enhead"
 
+/obj/item/clothing/head/corgi/super_hero/en/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/corgi/super_hero/en::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "голова костюма E-N",
+		GENITIVE = "головы костюма E-N",
+		DATIVE = "голове костюма E-N",
+		ACCUSATIVE = "голову костюма E-N",
+		INSTRUMENTAL = "головой костюма E-N",
+		PREPOSITIONAL = "голове костюма E-N",
+	)
+
 /obj/item/clothing/head/bearpelt
 	name = "bear pelt hat"
-	desc = "Fuzzy."
+	gender = FEMALE
+	desc = "Пушистая."
 	icon_state = "bearpelt"
 	item_state = "bearpelt"
 	flags_inv = HIDEHAIR
 
+/obj/item/clothing/head/bearpelt/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/bearpelt::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "шапка из медвежьей шкуры",
+		GENITIVE = "шапки из медвежьей шкуры",
+		DATIVE = "шапке из медвежьей шкуры",
+		ACCUSATIVE = "шапку из медвежьей шкуры",
+		INSTRUMENTAL = "шапкой из медвежьей шкуры",
+		PREPOSITIONAL = "шапке из медвежьей шкуры",
+	)
+
 /obj/item/clothing/head/corgipelt
 	name = "corgi pelt hat"
-	desc = "What have i done."
+	gender = FEMALE
+	desc = "Что же я натворил..."
 	icon_state = "corgipelt"
 	item_state = "corgipelt"
 	flags_inv = HIDEHAIR
+
+/obj/item/clothing/head/corgipelt/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/corgipelt::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "шапка из шкуры корги",
+		GENITIVE = "шапки из шкуры корги",
+		DATIVE = "шапке из шкуры корги",
+		ACCUSATIVE = "шапку из шкуры корги",
+		INSTRUMENTAL = "шапкой из шкуры корги",
+		PREPOSITIONAL = "шапке из шкуры корги",
+	)
 
 /obj/item/clothing/head/xenos
 	name = "xenos helmet"
 	icon_state = "xenos"
 	item_state = "xenos_helm"
-	desc = "A helmet made out of chitinous alien hide."
+	desc = "Шлем из хитинового панциря пришельца."
 	flags_inv = HIDEMASK|HIDEHEADSETS|HIDEGLASSES|HIDENAME|HIDEHAIR
 	flags_cover = HEADCOVERSMOUTH|HEADCOVERSEYES
+
+/obj/item/clothing/head/xenos/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/xenos::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "шлем ксеноморфа",
+		GENITIVE = "шлема ксеноморфа",
+		DATIVE = "шлему ксеноморфа",
+		ACCUSATIVE = "шлем ксеноморфа",
+		INSTRUMENTAL = "шлемом ксеноморфа",
+		PREPOSITIONAL = "шлеме ксеноморфа",
+	)
 
 /obj/item/clothing/head/fedora/whitefedora
 	name = "white fedora"
@@ -343,6 +795,18 @@
 		SPECIES_WOLPIN = 'icons/mob/clothing/species/monkey/head.dmi',
 		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/head.dmi',
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
+	)
+
+/obj/item/clothing/head/fedora/whitefedora/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/fedora/whitefedora::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "белая федора",
+		GENITIVE = "белой федоры",
+		DATIVE = "белой федоре",
+		ACCUSATIVE = "белую федору",
+		INSTRUMENTAL = "белой федорой",
+		PREPOSITIONAL = "белой федоре",
 	)
 
 /obj/item/clothing/head/fedora/brownfedora
@@ -358,84 +822,246 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
 	)
 
+/obj/item/clothing/head/fedora/brownfedora/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/fedora/brownfedora::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "коричневая федора",
+		GENITIVE = "коричневой федоры",
+		DATIVE = "коричневой федоре",
+		ACCUSATIVE = "коричневую федору",
+		INSTRUMENTAL = "коричневой федорой",
+		PREPOSITIONAL = "коричневой федоре",
+	)
+
 /obj/item/clothing/head/stalhelm
 	name = "Clown Stalhelm"
-	desc = "The typical clown soldier's helmet."
+	desc = "Типичный шлем клоунского солдата."
 	icon_state = "stalhelm"
 	item_state = "stalhelm"
 	flags_inv = HIDEHEADSETS|HIDEHAIR
 
+/obj/item/clothing/head/stalhelm/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/stalhelm::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "клоунский шлем",
+		GENITIVE = "клоунского шлема",
+		DATIVE = "клоунскому шлему",
+		ACCUSATIVE = "клоунский шлем",
+		INSTRUMENTAL = "клоунским шлемом",
+		PREPOSITIONAL = "клоунском шлеме",
+	)
+
 /obj/item/clothing/head/panzer
 	name = "Clown HONKMech Cap"
-	desc = "The softcap worn by HONK Mech pilots."
+	gender = FEMALE
+	desc = "Пилотка пилотов экзоскелета HONK."
 	icon_state = "panzercap"
 	item_state = "panzercap"
 	flags_inv = HIDEHAIR
 
+/obj/item/clothing/head/panzer/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/panzer::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "пилотка пилота HONK",
+		GENITIVE = "пилотки пилота HONK",
+		DATIVE = "пилотке пилота HONK",
+		ACCUSATIVE = "пилотку пилота HONK",
+		INSTRUMENTAL = "пилоткой пилота HONK",
+		PREPOSITIONAL = "пилотке пилота HONK",
+	)
+
 /obj/item/clothing/head/naziofficer
 	name = "Clown Officer Cap"
-	desc = "The peaked clown officer's cap, disturbingly similar to the warden's."
+	gender = FEMALE
+	desc = "Фуражка клоунского офицера, тревожно напоминающая головной убор смотрителя."
 	icon_state = "officercap"
 	item_state = "officercap"
 	flags_inv = HIDEHEADSETS|HIDEHAIR
 
+/obj/item/clothing/head/naziofficer/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/naziofficer::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "фуражка клоунского офицера",
+		GENITIVE = "фуражки клоунского офицера",
+		DATIVE = "фуражке клоунского офицера",
+		ACCUSATIVE = "фуражку клоунского офицера",
+		INSTRUMENTAL = "фуражкой клоунского офицера",
+		PREPOSITIONAL = "фуражке клоунского офицера",
+	)
+
+/obj/item/clothing/head/naziofficer/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
 /obj/item/clothing/head/beret/centcom/officer
 	name = "officers beret"
-	desc = "A black beret adorned with the shield—a silver kite shield with an engraved sword—of the Nanotrasen security forces, announcing to the world that the wearer is a defender of Nanotrasen."
+	desc = "Чёрный берет с эмблемой сил безопасности \"Нанотрейзен\" — серебряным щитом с выгравированным мечом. Обозначает защитника интересов корпорации."
 	icon_state = "beret_centcom_officer"
 	armor = list(MELEE = 40, BULLET = 30, LASER = 30,ENERGY = 10, BOMB = 25, BIO = 0, FIRE = 20, ACID = 50)
 	strip_delay = 60
 
+/obj/item/clothing/head/beret/centcom/officer/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/beret/centcom/officer::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "офицерский берет",
+		GENITIVE = "офицерского берета",
+		DATIVE = "офицерскому берету",
+		ACCUSATIVE = "офицерский берет",
+		INSTRUMENTAL = "офицерским беретом",
+		PREPOSITIONAL = "офицерском берете",
+	)
+
+/obj/item/clothing/head/beret/centcom/officer/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
 /obj/item/clothing/head/beret/centcom/officer/navy
 	name = "navy blue officers beret"
-	desc = "A navy blue beret adorned with the shield—a silver kite shield with an engraved sword—of the Nanotrasen security forces, announcing to the world that the wearer is a defender of Nanotrasen."
+	desc = "Тёмно-синий берет с эмблемой сил безопасности \"Нанотрейзен\" — серебряным щитом с выгравированным мечом. Обозначает защитника интересов корпорации."
 	icon_state = "beret_centcom_officer_navy"
 	armor = list(MELEE = 40, BULLET = 30, LASER = 30,ENERGY = 10, BOMB = 25, BIO = 0, FIRE = 20, ACID = 50)
 
+/obj/item/clothing/head/beret/centcom/officer/navy/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/beret/centcom/officer/navy::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "тёмно-синий офицерский берет",
+		GENITIVE = "тёмно-синего офицерского берета",
+		DATIVE = "тёмно-синему офицерскому берету",
+		ACCUSATIVE = "тёмно-синий офицерский берет",
+		INSTRUMENTAL = "тёмно-синим офицерским беретом",
+		PREPOSITIONAL = "тёмно-синем офицерском берете",
+	)
+
 /obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret
 	name = "royal marines commando beret"
-	desc = "Dark Green beret with an old insignia on it."
+	desc = "Тёмно-зелёный берет со старой эмблемой."
 	icon = 'icons/obj/custom_items.dmi'
 	icon_state = "sparkyninja_beret"
 
+/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "берет королевского морского спецназа",
+		GENITIVE = "берета королевского морского спецназа",
+		DATIVE = "берету королевского морского спецназа",
+		ACCUSATIVE = "берет королевского морского спецназа",
+		INSTRUMENTAL = "беретом королевского морского спецназа",
+		PREPOSITIONAL = "берете королевского морского спецназа",
+	)
+
 /obj/item/clothing/head/beret/centcom/officer/sigholt
 	name = "marine lieutenant beret"
-	desc = "This beret bears insignia of the SOLGOV Marine Corps 417th Regiment, 2nd Battalion, Bravo Company. It looks meticulously maintained."
+	desc = "На берете знак 417-го полка, 2-го батальона, роты \"Браво\" морской пехоты Солнечной Федерации. За ним тщательно ухаживают."
 	icon_state = "beret_hos"
 	item_state = "beret_hos"
 
+/obj/item/clothing/head/beret/centcom/officer/sigholt/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/beret/centcom/officer/sigholt::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "берет лейтенанта морской пехоты",
+		GENITIVE = "берета лейтенанта морской пехоты",
+		DATIVE = "берету лейтенанта морской пехоты",
+		ACCUSATIVE = "берет лейтенанта морской пехоты",
+		INSTRUMENTAL = "беретом лейтенанта морской пехоты",
+		PREPOSITIONAL = "берете лейтенанта морской пехоты",
+	)
+
 /obj/item/clothing/head/beret/centcom/captain
 	name = "captains beret"
-	desc = "A white beret adorned with the shield—a cobalt kite shield with an engraved sword—of the Nanotrasen security forces, worn only by those captaining a vessel of the Nanotrasen Navy."
+	desc = "Белый берет с кобальтовым щитом и выгравированным мечом. Такие носят только командиры кораблей флота \"Нанотрейзен\"."
 	icon_state = "beret_centcom_captain"
+
+/obj/item/clothing/head/beret/centcom/captain/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/beret/centcom/captain::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "берет капитана",
+		GENITIVE = "берета капитана",
+		DATIVE = "берету капитана",
+		ACCUSATIVE = "берет капитана",
+		INSTRUMENTAL = "беретом капитана",
+		PREPOSITIONAL = "берете капитана",
+	)
+
+/obj/item/clothing/head/beret/centcom/captain/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
 
 /obj/item/clothing/head/sombrero
 	name = "sombrero"
+	gender = NEUTER
 	icon_state = "sombrero"
 	item_state = "sombrero"
-	desc = "You can practically taste the fiesta."
+	desc = "Вы уже почти чувствуете вкус фиесты."
 	dog_fashion = /datum/dog_fashion/head/sombrero
+
+/obj/item/clothing/head/sombrero/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/sombrero::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "сомбреро",
+		GENITIVE = "сомбреро",
+		DATIVE = "сомбреро",
+		ACCUSATIVE = "сомбреро",
+		INSTRUMENTAL = "сомбреро",
+		PREPOSITIONAL = "сомбреро",
+	)
 
 /obj/item/clothing/head/sombrero/green
 	name = "green sombrero"
 	icon_state = "greensombrero"
 	item_state = "greensombrero"
-	desc = "As elegant as a dancing cactus."
+	desc = "Элегантно, словно танцующий кактус."
 	dog_fashion = null
+
+/obj/item/clothing/head/sombrero/green/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/sombrero/green::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "зелёное сомбреро",
+		GENITIVE = "зелёного сомбреро",
+		DATIVE = "зелёному сомбреро",
+		ACCUSATIVE = "зелёное сомбреро",
+		INSTRUMENTAL = "зелёным сомбреро",
+		PREPOSITIONAL = "зелёном сомбреро",
+	)
 
 /obj/item/clothing/head/sombrero/shamebrero
 	name = "shamebrero"
 	icon_state = "shamebrero"
 	item_state = "shamebrero"
-	desc = "Once it's on, it never comes off."
+	desc = "Если надеть, уже не снять."
 	dog_fashion = null
+
+/obj/item/clothing/head/sombrero/shamebrero/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/sombrero/shamebrero::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "сомбреро позора",
+		GENITIVE = "сомбреро позора",
+		DATIVE = "сомбреро позора",
+		ACCUSATIVE = "сомбреро позора",
+		INSTRUMENTAL = "сомбреро позора",
+		PREPOSITIONAL = "сомбреро позора",
+	)
 
 /obj/item/clothing/head/sombrero/shamebrero/Initialize(mapload)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
 
 /obj/item/clothing/head/cone
-	desc = "This cone is trying to warn you of something!"
+	desc = "Этот конус пытается вас о чём-то предупредить!"
 	name = "warning cone"
 	icon = 'icons/obj/janitor.dmi'
 	icon_state = "cone"
@@ -447,14 +1073,42 @@
 	resistance_flags = NONE
 	dog_fashion = /datum/dog_fashion/head/cone
 
+/obj/item/clothing/head/cone/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/cone::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "предупреждающий конус",
+		GENITIVE = "предупреждающего конуса",
+		DATIVE = "предупреждающему конусу",
+		ACCUSATIVE = "предупреждающий конус",
+		INSTRUMENTAL = "предупреждающим конусом",
+		PREPOSITIONAL = "предупреждающем конусе",
+	)
+
+/obj/item/clothing/head/cone/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
 /obj/item/clothing/head/jester
 	name = "jester hat"
-	desc = "A hat with bells, to add some merryness to the suit."
+	desc = "Шутовской колпак с бубенчиками. Придаёт костюму ещё больше веселья."
 	icon_state = "jester_hat"
+
+/obj/item/clothing/head/jester/get_ru_names()
+	return alist(
+		NOMINATIVE = "колпак шута",
+		GENITIVE = "колпака шута",
+		DATIVE = "колпаку шута",
+		ACCUSATIVE = "колпак шута",
+		INSTRUMENTAL = "колпаком шута",
+		PREPOSITIONAL = "колпаке шута",
+	)
 
 /obj/item/clothing/head/rockso
 	name = "Rockso Hat"
-	desc = "I'M B-B-B-B-B-B-B-B-BACK, BABY!"
+	gender = FEMALE
+	desc = "Я ве-е-е-е-е-е-ернулся, детка!"
 	icon_state = "rocksohat"
 	item_state = "rocksohat"
 	sprite_sheets = list(
@@ -466,14 +1120,38 @@
 		SPECIES_WRYN = 'icons/mob/clothing/species/wryn/head.dmi',
 	)
 
+/obj/item/clothing/head/rockso/get_ru_names()
+	return alist(
+		NOMINATIVE = "шляпа Роксо",
+		GENITIVE = "шляпы Роксо",
+		DATIVE = "шляпе Роксо",
+		ACCUSATIVE = "шляпу Роксо",
+		INSTRUMENTAL = "шляпой Роксо",
+		PREPOSITIONAL = "шляпе Роксо",
+	)
+
 /obj/item/clothing/head/rice_hat
 	name = "rice hat"
-	desc = "Welcome to the rice fields, motherfucker."
+	gender = FEMALE
+	desc = "Добро пожаловать на рисовые поля, ублюдок."
 	icon_state = "rice_hat"
+
+/obj/item/clothing/head/rice_hat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/rice_hat::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "шляпа из рисовой соломы",
+		GENITIVE = "шляпы из рисовой соломы",
+		DATIVE = "шляпе из рисовой соломы",
+		ACCUSATIVE = "шляпу из рисовой соломы",
+		INSTRUMENTAL = "шляпой из рисовой соломы",
+		PREPOSITIONAL = "шляпе из рисовой соломы",
+	)
 
 /obj/item/clothing/head/griffin
 	name = "griffon head"
-	desc = "Why not 'eagle head'? Who knows."
+	gender = FEMALE
+	desc = "Почему не орлиная голова? Кто знает."
 	icon_state = "griffinhat"
 	item_state = "griffinhat"
 	flags_inv = HIDEMASK|HIDEHEADSETS|HIDEGLASSES|HIDENAME|HIDEHAIR
@@ -490,6 +1168,16 @@
 	)
 	actions_types = list(/datum/action/item_action/caw)
 
+/obj/item/clothing/head/griffin/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска грифона",
+		GENITIVE = "маски грифона",
+		DATIVE = "маске грифона",
+		ACCUSATIVE = "маску грифона",
+		INSTRUMENTAL = "маской грифона",
+		PREPOSITIONAL = "маске грифона",
+	)
+
 /obj/item/clothing/head/griffin/ComponentInitialize()
 	. = ..()
 	AddElement(/datum/element/right_click_mapper/attack_self, "Каркнуть")
@@ -504,9 +1192,22 @@
 
 /obj/item/clothing/head/lordadmiralhat
 	name = "Lord Admiral's Hat"
-	desc = "A hat suitable for any man of high and exalted rank."
+	gender = FEMALE
+	desc = "Головной убор, достойный человека высокого положения."
 	icon_state = "lordadmiralhat"
 	item_state = "lordadmiralhat"
+
+/obj/item/clothing/head/lordadmiralhat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/lordadmiralhat::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "фуражка лорда-адмирала",
+		GENITIVE = "фуражки лорда-адмирала",
+		DATIVE = "фуражке лорда-адмирала",
+		ACCUSATIVE = "фуражку лорда-адмирала",
+		INSTRUMENTAL = "фуражкой лорда-адмирала",
+		PREPOSITIONAL = "фуражке лорда-адмирала",
+	)
 
 /obj/item/clothing/head/lordadmiralhat/admiral
 	name = "admiral hat"
@@ -524,10 +1225,23 @@
 
 /obj/item/clothing/head/human_head
 	name = "bloated human head"
-	desc = "A horribly bloated and mismatched human head."
+	gender = FEMALE
+	desc = "Ужасно вздутая и неестественная человеческая голова."
 	icon_state = "lingspacehelmet"
 	item_state = "lingspacehelmet"
 	flags_cover = MASKCOVERSEYES|MASKCOVERSMOUTH
+
+/obj/item/clothing/head/human_head/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/human_head::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "вздутая человеческая голова",
+		GENITIVE = "вздутой человеческой головы",
+		DATIVE = "вздутой человеческой голове",
+		ACCUSATIVE = "вздутую человеческую голову",
+		INSTRUMENTAL = "вздутой человеческой головой",
+		PREPOSITIONAL = "вздутой человеческой голове",
+	)
 
 /obj/item/clothing/head/oldhuman_head
 	name = "old human head"
@@ -549,7 +1263,7 @@
 
 /obj/item/clothing/head/papersack
 	name = "paper sack hat"
-	desc = "A paper sack with crude holes cut out for eyes. Useful for hiding one's identity or ugliness."
+	desc = "Бумажный пакет с грубо прорезанными отверстиями для глаз. Поможет скрыть личность или непривлекательную внешность."
 	icon_state = "papersack"
 	flags_inv = HIDENAME|HIDEHEADSETS|HIDEHAIR
 
@@ -563,8 +1277,20 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
 	)
 
+/obj/item/clothing/head/papersack/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/papersack::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "бумажный пакет",
+		GENITIVE = "бумажного пакета",
+		DATIVE = "бумажному пакету",
+		ACCUSATIVE = "бумажный пакет",
+		INSTRUMENTAL = "бумажным пакетом",
+		PREPOSITIONAL = "бумажном пакете",
+	)
+
 /obj/item/clothing/head/papersack/smiley
-	desc = "A paper sack with crude holes cut out for eyes and a sketchy smile drawn on the front. Not creepy at all."
+	desc = "Бумажный пакет с грубо прорезанными отверстиями для глаз и неумело нарисованной улыбкой. Совсем не жутко."
 	icon_state = "papersack_smile"
 
 	sprite_sheets = list(
@@ -579,33 +1305,92 @@
 
 /obj/item/clothing/head/crown
 	name = "crown"
-	desc = "A crown fit for a king, a petty king maybe."
+	gender = FEMALE
+	desc = "Корона, достойная короля. Возможно, совсем мелкого."
 	icon_state = "crown"
 	armor = list(MELEE = 15, BULLET = 0, LASER = 0,ENERGY = 15, BOMB = 0, BIO = 0, FIRE = 100, ACID = 50)
 	resistance_flags = FIRE_PROOF
 
+/obj/item/clothing/head/crown/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/crown::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "корона",
+		GENITIVE = "короны",
+		DATIVE = "короне",
+		ACCUSATIVE = "корону",
+		INSTRUMENTAL = "короной",
+		PREPOSITIONAL = "короне",
+	)
+
 /obj/item/clothing/head/crown/fancy
 	name = "magnificent crown"
-	desc = "A crown worn by only the highest emperors of the land."
+	desc = "Такую корону носят лишь величайшие императоры."
 	icon_state = "fancycrown"
+
+/obj/item/clothing/head/crown/fancy/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/crown/fancy::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "роскошная корона",
+		GENITIVE = "роскошной короны",
+		DATIVE = "роскошной короне",
+		ACCUSATIVE = "роскошную корону",
+		INSTRUMENTAL = "роскошной короной",
+		PREPOSITIONAL = "роскошной короне",
+	)
 
 /obj/item/clothing/head/zepelli
 	name = "chequered diamond hat"
-	desc = "Wearing this makes you feel like a real mozzarella cheeseball. "
+	gender = FEMALE
+	desc = "Надев её, чувствуешь себя настоящим итальянским джентльменом."
 	icon_state = "zepelli"
 	item_state = "zepelli"
 
+/obj/item/clothing/head/zepelli/get_ru_names()
+	return alist(
+		NOMINATIVE = "шляпа с ромбами",
+		GENITIVE = "шляпы с ромбами",
+		DATIVE = "шляпе с ромбами",
+		ACCUSATIVE = "шляпу с ромбами",
+		INSTRUMENTAL = "шляпой с ромбами",
+		PREPOSITIONAL = "шляпе с ромбами",
+	)
+
 /obj/item/clothing/head/cuban_hat
 	name = "rhumba hat"
-	desc = "Now just to find some maracas!"
+	gender = FEMALE
+	desc = "Осталось раздобыть маракасы!"
 	icon_state = "cuban_hat"
 	item_state = "cuban_hat"
 
+/obj/item/clothing/head/cuban_hat/get_ru_names()
+	return alist(
+		NOMINATIVE = "шляпа для румбы",
+		GENITIVE = "шляпы для румбы",
+		DATIVE = "шляпе для румбы",
+		ACCUSATIVE = "шляпу для румбы",
+		INSTRUMENTAL = "шляпой для румбы",
+		PREPOSITIONAL = "шляпе для румбы",
+	)
+
 /obj/item/clothing/head/shamanash
 	name = "shaman skull"
-	desc = "The skull of a long dead animal bolted to the front of a repurposed pan."
+	desc = "Череп давно погибшего животного, прикрученный к переделанной сковороде."
 	icon_state = "shamskull"
 	species_restricted = list(SPECIES_UNATHI, SPECIES_ASHWALKER_BASIC, SPECIES_ASHWALKER_SHAMAN, SPECIES_DRACONOID)
+
+/obj/item/clothing/head/shamanash/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/shamanash::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "череп шамана",
+		GENITIVE = "черепа шамана",
+		DATIVE = "черепу шамана",
+		ACCUSATIVE = "череп шамана",
+		INSTRUMENTAL = "черепом шамана",
+		PREPOSITIONAL = "черепе шамана",
+	)
 
 /obj/item/clothing/head/scorched_skull
 	name = "scorched skull"
@@ -668,21 +1453,47 @@
 
 /obj/item/clothing/head/mr_chang_band
 	name = "Tight headband"
-	desc = "It is a safety tool, designed to prevent all marketing and selling techniques from escaping the wearers skull. Handle with care."
+	gender = FEMALE
+	desc = "Защитное средство, не дающее приёмам маркетинга и продаж вылететь из головы. Обращаться осторожно."
 	w_class = WEIGHT_CLASS_TINY
 	icon_state = "mr_chang_band"
 	item_state = "mr_chang_band"
 
+/obj/item/clothing/head/mr_chang_band/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/mr_chang_band::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "тугая повязка на голову",
+		GENITIVE = "тугой повязки на голову",
+		DATIVE = "тугой повязке на голову",
+		ACCUSATIVE = "тугую повязку на голову",
+		INSTRUMENTAL = "тугой повязкой на голову",
+		PREPOSITIONAL = "тугой повязке на голову",
+	)
+
 /obj/item/clothing/head/commando
 	name = "Red headband"
-	desc = "Simple red headband. Is that blood stains on it?"
+	gender = FEMALE
+	desc = "Простая красная повязка. Это пятна крови?"
 	w_class = WEIGHT_CLASS_TINY
 	icon_state = "commandos_band"
 	item_state = "commandos_band"
 
+/obj/item/clothing/head/commando/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/commando::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "красная повязка на голову",
+		GENITIVE = "красной повязки на голову",
+		DATIVE = "красной повязке на голову",
+		ACCUSATIVE = "красную повязку на голову",
+		INSTRUMENTAL = "красной повязкой на голову",
+		PREPOSITIONAL = "красной повязке на голову",
+	)
+
 /obj/item/clothing/head/flower_crown
 	name = "flower crown"
-	desc = "A colorful flower crown made out of lilies, sunflowers and poppies."
+	desc = "Разноцветный венок из лилий, подсолнухов и маков."
 	icon_state = "flower_crown"
 	item_state = "flower_crown"
 	sprite_sheets = list(
@@ -691,9 +1502,21 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/head.dmi',
 	)
 
+/obj/item/clothing/head/flower_crown/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/flower_crown::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "цветочный венок",
+		GENITIVE = "цветочного венка",
+		DATIVE = "цветочному венку",
+		ACCUSATIVE = "цветочный венок",
+		INSTRUMENTAL = "цветочным венком",
+		PREPOSITIONAL = "цветочном венке",
+	)
+
 /obj/item/clothing/head/sunflower_crown
 	name = "sunflower crown"
-	desc = "A bright flower crown made out sunflowers that is sure to brighten up anyone's day!"
+	desc = "Яркий венок из подсолнухов, способный поднять настроение."
 	icon_state = "sunflower_crown"
 	item_state = "sunflower_crown"
 	sprite_sheets = list(
@@ -702,9 +1525,21 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/head.dmi',
 	)
 
+/obj/item/clothing/head/sunflower_crown/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/sunflower_crown::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "венок из подсолнухов",
+		GENITIVE = "венка из подсолнухов",
+		DATIVE = "венку из подсолнухов",
+		ACCUSATIVE = "венок из подсолнухов",
+		INSTRUMENTAL = "венком из подсолнухов",
+		PREPOSITIONAL = "венке из подсолнухов",
+	)
+
 /obj/item/clothing/head/poppy_crown
 	name = "poppy crown"
-	desc = "A flower crown made out of a string of bright red poppies."
+	desc = "Венок из ярко-красных маков."
 	icon_state = "poppy_crown"
 	item_state = "poppy_crown"
 	sprite_sheets = list(
@@ -713,9 +1548,21 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/head.dmi',
 	)
 
+/obj/item/clothing/head/poppy_crown/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/poppy_crown::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "венок из маков",
+		GENITIVE = "венка из маков",
+		DATIVE = "венку из маков",
+		ACCUSATIVE = "венок из маков",
+		INSTRUMENTAL = "венком из маков",
+		PREPOSITIONAL = "венке из маков",
+	)
+
 /obj/item/clothing/head/lily_crown
 	name = "lily crown"
-	desc = "A leafy flower crown with a cluster of large white lilies at the front."
+	desc = "Венок из листьев с крупными белыми лилиями спереди."
 	icon_state = "lily_crown"
 	item_state = "lily_crown"
 	sprite_sheets = list(
@@ -724,15 +1571,39 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/head.dmi',
 	)
 
+/obj/item/clothing/head/lily_crown/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/lily_crown::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "венок из лилий",
+		GENITIVE = "венка из лилий",
+		DATIVE = "венку из лилий",
+		ACCUSATIVE = "венок из лилий",
+		INSTRUMENTAL = "венком из лилий",
+		PREPOSITIONAL = "венке из лилий",
+	)
+
 /obj/item/clothing/head/geranium_crown
 	name = "geranium crown"
-	desc = "A flower crown made out of an array of rich purple geraniums."
+	desc = "Венок из насыщенно-фиолетовых гераней."
 	icon_state = "geranium_crown"
 	item_state = "geranium_crown"
 	sprite_sheets = list(
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/head.dmi',
 		SPECIES_GREY = 'icons/mob/clothing/species/grey/head.dmi',
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/head.dmi',
+	)
+
+/obj/item/clothing/head/geranium_crown/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/geranium_crown::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "венок из гераней",
+		GENITIVE = "венка из гераней",
+		DATIVE = "венку из гераней",
+		ACCUSATIVE = "венок из гераней",
+		INSTRUMENTAL = "венком из гераней",
+		PREPOSITIONAL = "венке из гераней",
 	)
 
 /obj/item/clothing/head/colour/headband

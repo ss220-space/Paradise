@@ -194,7 +194,7 @@
 	desc = "Плотно сшитая круглая нашивка серого цвета с расположенным в центре противогазом."
 	icon_state = "greytstrip"
 	item_state = "greytstrip"
-	strip_ru_name = "GreyTide"
+	strip_ru_name = "Грейтайд"
 
 /obj/item/clothing/accessory/head_strip/greytide/get_bubble_override()
 	return "greyt"

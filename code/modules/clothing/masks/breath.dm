@@ -115,10 +115,13 @@
 
 /obj/item/clothing/mask/breath/vox/respirator
 	name = "vox respirator"
+	gender = MALE
 	desc = "Эта маска для дыхания странной формы, похоже, предназначена для вокс-рейдера."
 	icon_state = "voxmask2"
 
-/obj/item/clothing/mask/breath/vox/get_ru_names()
+/obj/item/clothing/mask/breath/vox/respirator/get_ru_names()
+	if(initial(name) != /obj/item/clothing/mask/breath/vox/respirator::name)
+		return alist()
 	return alist(
 		NOMINATIVE = "респиратор воксов",
 		GENITIVE = "респиратора воксов",

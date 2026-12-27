@@ -27,6 +27,17 @@
 		SPECIES_STOK = /datum/greyscale_config/jumpsuit_worn/monkey,
 	)
 
+/obj/item/clothing/under/color/get_ru_names()
+	if(initial(name) != /obj/item/clothing/under/color::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "цветный комбинезон",
+		GENITIVE = "цветного комбинезона",
+		DATIVE = "цветному комбинезону",
+		ACCUSATIVE = "цветный комбинезон",
+		INSTRUMENTAL = "цветным комбинезоном",
+		PREPOSITIONAL = "цветном комбинезоне",
+	)
 
 /obj/item/clothing/under/color/random/Initialize(mapload)
 	. = ..()
@@ -44,6 +55,13 @@
 		allowed_colors = subtypesof(/obj/item/clothing/under/color) - excluded
 	var/obj/item/clothing/under/color/new_color = pick(allowed_colors)
 	name = new_color.name
+	var/alist/color_names = GLOB.cached_ru_names[new_color]
+	if(!length(color_names))
+		var/obj/item/clothing/under/color/sample = new new_color()
+		color_names = sample.get_ru_names_cached()
+		qdel(sample)
+	ru_names = color_names?.Copy()
+	gender = initial(new_color.gender)
 	item_color = initial(new_color.item_color)
 	set_greyscale_colors(new_color.greyscale_colors)
 
@@ -463,6 +481,7 @@
 
 /obj/item/clothing/under/color/darkblue
 	name = "dark blue jumpskirt"
+	gender = FEMALE
 	icon_state = "/obj/item/clothing/under/color/darkblue"
 	greyscale_colors = "#3285ba"
 

@@ -810,24 +810,24 @@
 	var/safety = 1
 	var/static/list/phrase_list = list(
 
-								"halt"			= "HALT! HALT! HALT! HALT!",
-								"bobby"		= "Stop in the name of the Law.",
-								"compliance"	= "Compliance is in your best interest.",
-								"justice"		= "Prepare for justice!",
-								"running"		= "Running will only increase your sentence.",
-								"dontmove"		= "Don't move, Creep!",
-								"floor"			= "Down on the floor, Creep!",
-								"robocop"		= "Dead or alive you're coming with me.",
-								"god"			= "God made today for the crooks we could not catch yesterday.",
-								"freeze"		= "Freeze, Scum Bag!",
-								"imperial"		= "Stop right there, criminal scum!",
-								"bash"			= "Stop or I'll bash you.",
-								"harry"			= "Go ahead, make my day.",
-								"asshole"		= "Stop breaking the law, asshole.",
-								"stfu"			= "You have the right to shut the fuck up",
-								"shutup"		= "Shut up crime!",
-								"super"			= "Face the wrath of the golden bolt.",
-								"dredd"			= "I am, the LAW!"
+								"halt"			= "СТОЯТЬ! СТОЯТЬ! СТОЯТЬ! СТОЯТЬ!",
+								"bobby"		= "Остановитесь именем закона.",
+								"compliance"	= "Подчиниться — в ваших же интересах.",
+								"justice"		= "Готовьтесь к правосудию!",
+								"running"		= "Побег лишь увеличит ваш срок.",
+								"dontmove"		= "Не двигайся, мерзавец!",
+								"floor"			= "На пол, мерзавец!",
+								"robocop"		= "Живым или мёртвым — ты пойдёшь со мной.",
+								"god"			= "Бог создал сегодняшний день для преступников, которых мы не поймали вчера.",
+								"freeze"		= "Замри, подонок!",
+								"imperial"		= "Стоять, преступная мразь!",
+								"bash"			= "Стой, или я тебя разделаю.",
+								"harry"			= "Ну же, сделай мой день.",
+								"asshole"		= "Прекрати нарушать закон, придурок.",
+								"stfu"			= "Вы имеете право заткнуться нахрен.",
+								"shutup"		= "Заткнись, преступность!",
+								"super"			= "Познай гнев золотой молнии.",
+								"dredd"			= "Я — ЗАКОН!"
 								)
 
 /obj/item/clothing/mask/gas/sechailer/get_ru_names()
@@ -1012,7 +1012,7 @@
 	var/message = phrase_list[key]
 
 	if(obj_flags & EMAGGED)
-		to_chat(user, span_notice("You set the restrictor to: FUCK YOUR CUNT YOU SHIT EATING COCKSUCKER MAN EAT A DONG FUCKING ASS RAMMING SHIT FUCK EAT PENISES IN YOUR FUCK FACE AND SHIT OUT ABORTIONS OF FUCK AND DO SHIT IN YOUR ASS YOU COCK FUCK SHIT MONKEY FUCK ASS WANKER FROM THE DEPTHS OF SHIT."))
+		to_chat(user, span_notice("Выбрана фраза: ПОШЁЛ ТЫ НАХРЕН, МУДАК, ГОВНОЕД, УБЛЮДОК, ПОДАВИСЬ ХУЁМ И КАТИСЬ К ЧЕРТЯМ! ЧЁРТОВ ЗАСРАНЕЦ, КУСОК ДЕРЬМА, СРАНАЯ ОБЕЗЬЯНА ИЗ САМОЙ ГЛУБИНЫ АДА!"))
 		return
 
 	switch(aggressiveness)
@@ -1020,24 +1020,24 @@
 			phrase = (phrase < 6) ? (phrase + 1) : 1
 			key = phrase_list[phrase]
 			message = phrase_list[key]
-			to_chat(user,span_notice("You set the restrictor to: [message]"))
+			to_chat(user,span_notice("Выбрана фраза: [message]"))
 		if(AGGRESSIVENESS_SECOND_POSITION)
 			phrase = (phrase < 11 && phrase >= 7) ? (phrase + 1) : 7
 			key = phrase_list[phrase]
 			message = phrase_list[key]
-			to_chat(user,span_notice("You set the restrictor to: [message]"))
+			to_chat(user,span_notice("Выбрана фраза: [message]"))
 		if(AGGRESSIVENESS_THIRD_POSITION)
 			phrase = (phrase < 18 && phrase >= 12 ) ? (phrase + 1) : 12
 			key = phrase_list[phrase]
 			message = phrase_list[key]
-			to_chat(user,span_notice("You set the restrictor to: [message]"))
+			to_chat(user,span_notice("Выбрана фраза: [message]"))
 		if(AGGRESSIVENESS_FOURTH_POSITION)
 			phrase = (phrase < 18 && phrase >= 1 ) ? (phrase + 1) : 1
 			key = phrase_list[phrase]
 			message = phrase_list[key]
-			to_chat(user,span_notice("You set the restrictor to: [message]"))
+			to_chat(user,span_notice("Выбрана фраза: [message]"))
 		else
-			to_chat(user, span_notice("It's broken."))
+			to_chat(user, span_notice("Механизм сломан."))
 
 	return key
 
@@ -1047,36 +1047,40 @@
 		return .
 	switch(aggressiveness)
 		if(AGGRESSIVENESS_FIRST_POSITION)
-			to_chat(user, span_notice("You set the aggressiveness restrictor to the second position."))
+			to_chat(user, span_notice("Вы переводите ограничитель агрессивности в второе положение."))
 			aggressiveness = AGGRESSIVENESS_SECOND_POSITION
 			phrase = 7
 		if(AGGRESSIVENESS_SECOND_POSITION)
-			to_chat(user, span_notice("You set the aggressiveness restrictor to the third position."))
+			to_chat(user, span_notice("Вы переводите ограничитель агрессивности в третье положение."))
 			aggressiveness = AGGRESSIVENESS_THIRD_POSITION
 			phrase = 13
 		if(AGGRESSIVENESS_THIRD_POSITION)
-			to_chat(user, span_notice("You set the aggressiveness restrictor to the fourth position."))
+			to_chat(user, span_notice("Вы переводите ограничитель агрессивности в четвёртое положение."))
 			aggressiveness = AGGRESSIVENESS_FOURTH_POSITION
 			phrase = 1
 		if(AGGRESSIVENESS_FOURTH_POSITION)
-			to_chat(user, span_notice("You set the aggressiveness restrictor to the first position."))
+			to_chat(user, span_notice("Вы переводите ограничитель агрессивности в первое положение."))
 			aggressiveness = AGGRESSIVENESS_FIRST_POSITION
 			phrase = 1
 		if(5)
-			to_chat(user, span_warning("You adjust the restrictor but nothing happens, probably because its broken."))
+			to_chat(user, span_warning("Вы регулируете ограничитель, но ничего не происходит. Вероятно, он сломан."))
+
+#define SECHAILER_CONFIRM_CUT "Да"
 
 /obj/item/clothing/mask/gas/sechailer/wirecutter_act(mob/living/user, obj/item/I)
 	. = TRUE
 	if(aggressiveness == AGGRESSIVENESS_BROKEN)
-		to_chat(user, span_warning("The [name] is already broken."))
+		to_chat(user, span_warning("Маска уже сломана."))
 		return .
-	var/confirm = tgui_alert(user, "Do you want to cut off the voice modulator? Warning: It will destroy mask's functionality.", "Cut voice modulator?", list("Yes", "No"))
-	if(confirm != "Yes" || aggressiveness == AGGRESSIVENESS_BROKEN || !Adjacent(user) || user.incapacitated)
+	var/confirm = tgui_alert(user, "Отсоединить голосовой модулятор? Это выведет маску из строя.", "Отсоединение модулятора", list(SECHAILER_CONFIRM_CUT, "Нет"))
+	if(confirm != SECHAILER_CONFIRM_CUT || aggressiveness == AGGRESSIVENESS_BROKEN || !Adjacent(user) || user.incapacitated)
 		return .
 	if(!I.use_tool(src, user, volume = I.tool_volume))
 		return .
 	aggressiveness = AGGRESSIVENESS_BROKEN
-	to_chat(user, span_warning("You have cut off the voice modulator, the mask is broken now."))
+	to_chat(user, span_warning("Вы отсоединяете голосовой модулятор. Маска сломана."))
+
+#undef SECHAILER_CONFIRM_CUT
 
 /obj/item/clothing/mask/gas/sechailer/attack_self(mob/user)
 	adjust_visor(user)
@@ -1087,7 +1091,7 @@
 		return FALSE
 	obj_flags |= EMAGGED
 	if(user)
-		to_chat(user, "<span class='warning'>You silently fry [src]'s vocal circuit with the cryptographic sequencer.")
+		to_chat(user, "<span class='warning'>Вы незаметно выжигаете речевой контур маски криптографическим секвенсором.")
 	return TRUE
 
 /obj/item/clothing/mask/gas/sechailer/proc/halt()
@@ -1096,13 +1100,13 @@
 
 	if(cooldown < world.time - 35) // A cooldown, to stop people being jerks
 		if(obj_flags & EMAGGED)
-			message = "FUCK YOUR CUNT YOU SHIT EATING COCKSUCKER MAN EAT A DONG FUCKING ASS RAMMING SHIT FUCK EAT PENISES IN YOUR FUCK FACE AND SHIT OUT ABORTIONS OF FUCK AND DO SHIT IN YOUR ASS YOU COCK FUCK SHIT MONKEY FUCK ASS WANKER FROM THE DEPTHS OF SHIT."
-			usr.visible_message("[usr]'s Compli-o-Nator: <font color='red' size='4'><b>[message]</b></font>")
+			message = "ПОШЁЛ ТЫ НАХРЕН, МУДАК, ГОВНОЕД, УБЛЮДОК, ПОДАВИСЬ ХУЁМ И КАТИСЬ К ЧЕРТЯМ! ЧЁРТОВ ЗАСРАНЕЦ, КУСОК ДЕРЬМА, СРАНАЯ ОБЕЗЬЯНА ИЗ САМОЙ ГЛУБИНЫ АДА!"
+			usr.visible_message("[usr] (мегафон): <font color='red' size='4'><b>[message]</b></font>")
 			playsound(src.loc, 'sound/voice/binsult.ogg', 100, FALSE, 4)
 			cooldown = world.time
 			return
 
-		usr.visible_message("[usr]'s Compli-o-Nator: <font color='red' size='4'><b>[message]</b></font>")
+		usr.visible_message("[usr] (мегафон): <font color='red' size='4'><b>[message]</b></font>")
 		playsound(src.loc, "sound/voice/complionator/[key].ogg", 100, FALSE, 4)
 		cooldown = world.time
 

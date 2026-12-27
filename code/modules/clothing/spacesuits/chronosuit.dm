@@ -1,12 +1,22 @@
 /obj/item/clothing/head/helmet/space/chronos
 	name = "Chronosuit Helmet"
-	desc = "A white helmet with an opaque blue visor."
+	desc = "Белый шлем с непрозрачным синим визором."
 	icon_state = "chronohelmet"
 	item_state = "chronohelmet"
 	slowdown = 1
 	armor = list(MELEE = 60, BULLET = 60, LASER = 60, ENERGY = 60, BOMB = 30, BIO = 90, FIRE = 100, ACID = 100)
 	resistance_flags = FIRE_PROOF | ACID_PROOF
 	var/obj/item/clothing/suit/space/chronos/suit = null
+
+/obj/item/clothing/head/helmet/space/chronos/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлем хроноскафандра",
+		GENITIVE = "шлема хроноскафандра",
+		DATIVE = "шлему хроноскафандра",
+		ACCUSATIVE = "шлем хроноскафандра",
+		INSTRUMENTAL = "шлемом хроноскафандра",
+		PREPOSITIONAL = "шлеме хроноскафандра",
+	)
 
 /obj/item/clothing/head/helmet/space/chronos/dropped(mob/user, slot, silent = FALSE)
 	if(suit && slot == ITEM_SLOT_HEAD)
@@ -19,7 +29,7 @@
 
 /obj/item/clothing/suit/space/chronos
 	name = "Chronosuit"
-	desc = "An advanced spacesuit equipped with teleportation and anti-compression technology"
+	desc = "Улучшенный скафандр с системами телепортации и защиты от сжатия."
 	icon_state = "chronosuit"
 	item_state = "chronosuit"
 	actions_types = list(/datum/action/item_action/toggle)
@@ -31,6 +41,16 @@
 	var/activated = 0
 	var/cooldowntime = 50 //deciseconds
 	var/teleporting = 0
+
+/obj/item/clothing/suit/space/chronos/get_ru_names()
+	return alist(
+		NOMINATIVE = "хроноскафандр",
+		GENITIVE = "хроноскафандра",
+		DATIVE = "хроноскафандру",
+		ACCUSATIVE = "хроноскафандр",
+		INSTRUMENTAL = "хроноскафандром",
+		PREPOSITIONAL = "хроноскафандре",
+	)
 
 /obj/item/clothing/suit/space/chronos/proc/new_camera(mob/user)
 	if(camera)

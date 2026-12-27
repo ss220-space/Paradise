@@ -358,12 +358,24 @@ GAME_VERB_PROC_DESC(/mob/living/carbon/human, dirslash_enabling, "Атака п�
 
 /obj/item/clothing/gloves/boxing
 	name = "boxing gloves"
-	desc = "Because you really needed another excuse to punch your crewmates."
+	desc = "Будто вам нужен был ещё один повод боксировать с коллегами."
 	icon_state = "boxing"
 	item_state = "boxing"
 	put_on_delay = 60
 
 	var/datum/martial_art/boxing/style
+
+/obj/item/clothing/gloves/boxing/get_ru_names()
+	if(initial(name) != /obj/item/clothing/gloves/boxing::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "боксёрские перчатки",
+		GENITIVE = "боксёрских перчаток",
+		DATIVE = "боксёрским перчаткам",
+		ACCUSATIVE = "боксёрские перчатки",
+		INSTRUMENTAL = "боксёрскими перчатками",
+		PREPOSITIONAL = "боксёрских перчатках",
+	)
 
 /obj/item/clothing/gloves/boxing/Initialize(mapload)
 	. = ..()

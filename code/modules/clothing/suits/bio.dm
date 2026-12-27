@@ -2,7 +2,7 @@
 /obj/item/clothing/head/bio_hood
 	name = "bio hood"
 	icon_state = "bio"
-	desc = "A hood that protects the head and face from biological comtaminants."
+	desc = "Капюшон, защищающий голову и лицо от биологических загрязнений."
 	permeability_coefficient = 0.01
 	clothing_flags = THICKMATERIAL|HEADINTERNALS
 	flags_inv = HIDEHAIR|HIDEMASK|HIDEHEADSETS|HIDEGLASSES
@@ -27,9 +27,19 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
 	)
 
+/obj/item/clothing/head/bio_hood/get_ru_names()
+	return alist(
+		NOMINATIVE = "биозащитный капюшон",
+		GENITIVE = "биозащитного капюшона",
+		DATIVE = "биозащитному капюшону",
+		ACCUSATIVE = "биозащитный капюшон",
+		INSTRUMENTAL = "биозащитным капюшоном",
+		PREPOSITIONAL = "биозащитном капюшоне",
+	)
+
 /obj/item/clothing/suit/bio_suit
 	name = "bio suit"
-	desc = "A suit that protects against biological contamination."
+	desc = "Костюм, защищающий от биологических загрязнений."
 	icon_state = "bio"
 	item_state = "bio_suit"
 	w_class = WEIGHT_CLASS_BULKY
@@ -60,6 +70,16 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/suit.dmi',
 	)
 
+/obj/item/clothing/suit/bio_suit/get_ru_names()
+	return alist(
+		NOMINATIVE = "биозащитный костюм",
+		GENITIVE = "биозащитного костюма",
+		DATIVE = "биозащитному костюму",
+		ACCUSATIVE = "биозащитный костюм",
+		INSTRUMENTAL = "биозащитным костюмом",
+		PREPOSITIONAL = "биозащитном костюме",
+	)
+
 //Standard biosuit, orange stripe
 /obj/item/clothing/head/bio_hood/general
 	icon_state = "bio_general"
@@ -85,10 +105,32 @@
 
 //Janitor's biosuit, grey with purple arms
 /obj/item/clothing/head/bio_hood/janitor
+	desc = "Капюшон защитного комплекта уборщика. Защищает голову и лицо от биологических загрязнений."
 	icon_state = "bio_janitor"
 
+/obj/item/clothing/head/bio_hood/janitor/get_ru_names()
+	return alist(
+		NOMINATIVE = "биозащитный капюшон уборщика",
+		GENITIVE = "биозащитного капюшона уборщика",
+		DATIVE = "биозащитному капюшону уборщика",
+		ACCUSATIVE = "биозащитный капюшон уборщика",
+		INSTRUMENTAL = "биозащитным капюшоном уборщика",
+		PREPOSITIONAL = "биозащитном капюшоне уборщика",
+	)
+
 /obj/item/clothing/suit/bio_suit/janitor
+	desc = "Защитный костюм для работы с биологическими загрязнениями."
 	icon_state = "bio_janitor"
+
+/obj/item/clothing/suit/bio_suit/janitor/get_ru_names()
+	return alist(
+		NOMINATIVE = "биозащитный костюм уборщика",
+		GENITIVE = "биозащитного костюма уборщика",
+		DATIVE = "биозащитному костюму уборщика",
+		ACCUSATIVE = "биозащитный костюм уборщика",
+		INSTRUMENTAL = "биозащитным костюмом уборщика",
+		PREPOSITIONAL = "биозащитном костюме уборщика",
+	)
 
 //Scientist's biosuit, white with a pink-ish hue
 /obj/item/clothing/head/bio_hood/scientist
@@ -107,7 +149,7 @@
 //Plague Dr mask can be found in clothing/masks/gasmask.dm
 /obj/item/clothing/suit/bio_suit/plaguedoctorsuit
 	name = "Plague doctor suit"
-	desc = "It protected doctors from the Black Death, back then. You bet your arse it's gonna help you against viruses."
+	desc = "Когда-то защищал врачей от чёрной смерти. Теперь уж точно спасёт от вирусов... наверное."
 	icon_state = "plaguedoctor"
 	strip_delay = 40
 	put_on_delay = 20
@@ -127,3 +169,13 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/suit.dmi',
 	)
 	hide_tail_by_species = list(SPECIES_TAJARAN, SPECIES_UNATHI, SPECIES_ASHWALKER_BASIC, SPECIES_ASHWALKER_SHAMAN, SPECIES_DRACONOID, SPECIES_VULPKANIN)
+
+/obj/item/clothing/suit/bio_suit/plaguedoctorsuit/get_ru_names()
+	return alist(
+		NOMINATIVE = "костюм чумного доктора",
+		GENITIVE = "костюма чумного доктора",
+		DATIVE = "костюму чумного доктора",
+		ACCUSATIVE = "костюм чумного доктора",
+		INSTRUMENTAL = "костюмом чумного доктора",
+		PREPOSITIONAL = "костюме чумного доктора",
+	)

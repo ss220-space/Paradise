@@ -1,6 +1,7 @@
 /obj/item/clothing/accessory/holster
 	name = "shoulder holster"
-	desc = "A handgun holster."
+	gender = FEMALE
+	desc = "Кобура для пистолета, крепится под плечом."
 	icon_state = "holster"
 	slot = ACCESSORY_SLOT_UTILITY
 	pickup_sound = 'sound/items/handling/pickup/toolbelt_pickup.ogg'
@@ -13,6 +14,23 @@
 	var/max_content = 1
 	var/sound_holster = 'sound/weapons/gun_interactions/1holster.ogg'
 	var/sound_unholster = 'sound/weapons/gun_interactions/1unholster.ogg'
+
+/obj/item/clothing/accessory/holster/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/clothing/accessory/holster/get_ru_names()
+	if(initial(name) != /obj/item/clothing/accessory/holster::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "наплечная кобура",
+		GENITIVE = "наплечной кобуры",
+		DATIVE = "наплечной кобуре",
+		ACCUSATIVE = "наплечную кобуру",
+		INSTRUMENTAL = "наплечной кобурой",
+		PREPOSITIONAL = "наплечной кобуре",
+	)
 
 /obj/item/clothing/accessory/holster/Destroy()
 	for(var/obj/item/I in holstered)
@@ -43,19 +61,19 @@
 
 /obj/item/clothing/accessory/holster/proc/holster(obj/item/I, mob/user)
 	if(istype(I, /obj/item/clothing/accessory/holster))
-		to_chat(user, span_warning("Putting holster into another holster was pretty dumb idea!"))
+		to_chat(user, span_warning("Кобуру нельзя положить в другую кобуру!"))
 		return FALSE
 
 	if(length(holstered) >= max_content)
-		to_chat(user, span_warning("Holster is full!"))
+		to_chat(user, span_warning("Кобура уже заполнена!"))
 		return FALSE
 
 	if(!can_holster(I))
-		to_chat(user, span_warning("The [I.name] won't fit in [src]!"))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(I, NOMINATIVE)] не помещается в кобуру!"))
 		return FALSE
 
 	if(I.loc == user && !user.can_unEquip(I))
-		to_chat(user, span_warning("You cannnot let go of [I]!"))
+		to_chat(user, span_warning("Вы не можете выпустить [I.declent_ru(ACCUSATIVE)] из рук!"))
 		return FALSE
 
 	. = TRUE
@@ -64,22 +82,22 @@
 		user.temporarily_remove_item_from_inventory(I)
 	I.forceMove(src)
 	I.add_fingerprint(user)
-	user.visible_message(span_notice("[user] holsters the [I]."), span_notice("You holster the [I]."))
+	user.visible_message(span_notice("[user] убира[PLUR_ET_YUT(user)] [I.declent_ru(ACCUSATIVE)] в кобуру."), span_notice("Вы убираете [I.declent_ru(ACCUSATIVE)] в кобуру."))
 	playsound(user.loc, sound_holster, 50, TRUE)
 
 /obj/item/clothing/accessory/holster/proc/unholster(mob/user)
 	if(!length(holstered))
-		to_chat(user, span_warning("Holster is empty!"))
+		to_chat(user, span_warning("Кобура пуста!"))
 		return
 
 	var/obj/item/next_item = holstered[length(holstered)]
 
 	if(user.stat || HAS_TRAIT(user, TRAIT_INCAPACITATED))
-		to_chat(user, span_warning("You can't get [next_item] now!"))
+		to_chat(user, span_warning("Сейчас вы не можете достать [next_item.declent_ru(ACCUSATIVE)]!"))
 		return
 
 	if(isobj(user.get_active_hand()) && isobj(user.get_inactive_hand()))
-		to_chat(user, span_warning("You need an empty hand to draw the [next_item]!"))
+		to_chat(user, span_warning("Нужна свободная рука, чтобы достать [next_item.declent_ru(ACCUSATIVE)]!"))
 	else
 		user.put_in_hands(next_item)
 		next_item.add_fingerprint(user)
@@ -90,13 +108,13 @@
 /obj/item/clothing/accessory/holster/proc/unholster_message(mob/user, obj/item/I)
 	if(user.a_intent == INTENT_HARM)
 		usr.visible_message(
-			span_warning("[user] draws the [I], ready to shoot!"),
-			span_warning("You draw the [I], ready to shoot!")
+			span_warning("[user] выхватыва[PLUR_ET_YUT(user)] [I.declent_ru(ACCUSATIVE)], намереваясь стрелять!"),
+			span_warning("Вы выхватываете [I.declent_ru(ACCUSATIVE)], готовясь стрелять!")
 		)
 	else
 		user.visible_message(
-			span_notice("[user] draws the [I], pointing it at the ground."),
-			span_notice("You draw the [I], pointing it at the ground.")
+			span_notice("[user] вынима[PLUR_ET_YUT(user)] [I.declent_ru(ACCUSATIVE)], направляя оружие в пол."),
+			span_notice("Вы вынимаете [I.declent_ru(ACCUSATIVE)], направляя оружие в пол.")
 		)
 
 /obj/item/clothing/accessory/holster/attack_hand(mob/user)
@@ -121,40 +139,94 @@
 	. = ..(user)
 	if(length(holstered))
 		for(var/obj/item/I in holstered)
-			. += span_notice("A [I] is holstered here.")
+			. += span_notice("В кобуре находится [I.declent_ru(NOMINATIVE)].")
 	else
-		. += span_notice("It is empty.")
+		. += span_notice("Кобура пуста.")
 
 /obj/item/clothing/accessory/holster/armpit
-	desc = "A worn-out handgun holster. Perfect for concealed carry"
+	desc = "Потёртая кобура для пистолета. Отлично подходит для скрытого ношения."
 	holster_allow = /obj/item/gun/projectile
 
 /obj/item/clothing/accessory/holster/waist
-	desc = "A handgun holster. Made of expensive leather."
+	desc = "Кобура для пистолета, изготовленная из дорогой кожи."
+
+/obj/item/clothing/accessory/holster/waist/get_ru_names()
+	return alist(
+		NOMINATIVE = "поясная кобура",
+		GENITIVE = "поясной кобуры",
+		DATIVE = "поясной кобуре",
+		ACCUSATIVE = "поясную кобуру",
+		INSTRUMENTAL = "поясной кобурой",
+		PREPOSITIONAL = "поясной кобуре",
+	)
 
 /obj/item/clothing/accessory/holster/leg
 	name = "leg holster"
-	desc = "A handgun holster. This one for spies."
+	desc = "Пистолетная кобура для шпионов."
 	icon_state = "leg_holster"
+
+/obj/item/clothing/accessory/holster/leg/get_ru_names()
+	if(initial(name) != /obj/item/clothing/accessory/holster/leg::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "набедренная кобура",
+		GENITIVE = "набедренной кобуры",
+		DATIVE = "набедренной кобуре",
+		ACCUSATIVE = "набедренную кобуру",
+		INSTRUMENTAL = "набедренной кобурой",
+		PREPOSITIONAL = "набедренной кобуре",
+	)
 
 /obj/item/clothing/accessory/holster/leg/black
 	name = "black leg holster"
-	desc = "A handgun holster. This one for spies. Comes in stealthy black."
+	desc = "Пистолетная кобура для шпионов в незаметном чёрном цвете."
 	icon_state = "leg_holster_black"
+
+/obj/item/clothing/accessory/holster/leg/black/get_ru_names()
+	return alist(
+		NOMINATIVE = "чёрная набедренная кобура",
+		GENITIVE = "чёрной набедренной кобуры",
+		DATIVE = "чёрной набедренной кобуре",
+		ACCUSATIVE = "чёрную набедренную кобуру",
+		INSTRUMENTAL = "чёрной набедренной кобурой",
+		PREPOSITIONAL = "чёрной набедренной кобуре",
+	)
 
 /obj/item/clothing/accessory/holster/belt
 	name = "belt holster"
-	desc = "A handgun holster. This one for security officers to remind some good ol' times."
+	desc = "Пистолетная кобура для сотрудников службы безопасности, напоминающая о старых добрых временах."
 	icon_state = "belt_holster"
+
+/obj/item/clothing/accessory/holster/belt/get_ru_names()
+	if(initial(name) != /obj/item/clothing/accessory/holster/belt::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "поясная кобура",
+		GENITIVE = "поясной кобуры",
+		DATIVE = "поясной кобуре",
+		ACCUSATIVE = "поясную кобуру",
+		INSTRUMENTAL = "поясной кобурой",
+		PREPOSITIONAL = "поясной кобуре",
+	)
 
 /obj/item/clothing/accessory/holster/belt/black
 	name = "black belt holster"
-	desc = "A handgun holster. This one for security officers to remind some good ol' times. Comes in black, just like in the America!"
+	desc = "Чёрная кобура для сотрудников службы безопасности в стиле старой Америки."
 	icon_state = "belt_holster_black"
+
+/obj/item/clothing/accessory/holster/belt/black/get_ru_names()
+	return alist(
+		NOMINATIVE = "чёрная поясная кобура",
+		GENITIVE = "чёрной поясной кобуры",
+		DATIVE = "чёрной поясной кобуре",
+		ACCUSATIVE = "чёрную поясную кобуру",
+		INSTRUMENTAL = "чёрной поясной кобурой",
+		PREPOSITIONAL = "чёрной поясной кобуре",
+	)
 
 /obj/item/clothing/accessory/holster/knives
 	name = "knife holster"
-	desc = "A bunch of straps connected into one holster. Has 7 special slots for holding knives."
+	desc = "Несколько ремней, образующих кобуру с семью отдельными петлями для ножей."
 	icon_state = "holsterknife"
 	holster_allow = list(
 		/obj/item/kitchen/knife,
@@ -170,20 +242,30 @@
 	sound_holster = 'sound/weapons/knife_holster/knife_holster.ogg'
 	sound_unholster = 'sound/weapons/knife_holster/knife_unholster.ogg'
 
+/obj/item/clothing/accessory/holster/knives/get_ru_names()
+	return alist(
+		NOMINATIVE = "кобура для ножей",
+		GENITIVE = "кобуры для ножей",
+		DATIVE = "кобуре для ножей",
+		ACCUSATIVE = "кобуру для ножей",
+		INSTRUMENTAL = "кобурой для ножей",
+		PREPOSITIONAL = "кобуре для ножей",
+	)
+
 /obj/item/clothing/accessory/holster/knives/unholster_message(mob/user, obj/item/I)
 	if(user.a_intent == INTENT_HARM)
 		user.visible_message(
-			span_warning("[user] takes the [I] out, ready to throw!"),
-			span_warning("You takes the [I] out, [length(holstered)] knives left!")
+			span_warning("[user] вынима[PLUR_ET_YUT(user)] [I.declent_ru(ACCUSATIVE)], намереваясь бросить!"),
+			span_warning("Вы достаёте [I.declent_ru(ACCUSATIVE)]! Осталось ножей: [length(holstered)].")
 		)
 	else
 		user.visible_message(
-			span_notice("[user] takes the [I] out."),
-			span_notice("You takes the [I] out, [length(holstered)] knives left")
+			span_notice("[user] доста[PLUR_ET_YUT(user)] [I.declent_ru(ACCUSATIVE)]."),
+			span_notice("Вы достаёте [I.declent_ru(ACCUSATIVE)]. Осталось ножей: [length(holstered)].")
 		)
 
 /obj/item/clothing/accessory/holster/knives/can_holster(obj/item/I)
 	return is_type_in_list(I, holster_allow, FALSE)
 
 /obj/item/clothing/accessory/holster/knives/attached_examine(mob/user)
-	return span_notice("\A [src] with [length(holstered)] knives attached to it.")
+	return span_notice("В [declent_ru(PREPOSITIONAL)] ножей: [length(holstered)].")

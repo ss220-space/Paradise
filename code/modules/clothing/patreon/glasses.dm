@@ -4,7 +4,7 @@
 //Kamina shades
 /obj/item/clothing/glasses/fluff/kamina
 	name = "Spiky Orange-tinted Shades"
-	desc = "Row row!"
+	desc = "Давай, давай!"
 	icon_state = "gar"
 	item_state = "gar"
 
@@ -17,9 +17,33 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/eyes.dmi',
 	)
 
+/obj/item/clothing/glasses/fluff/kamina/get_ru_names()
+	if(initial(name) != /obj/item/clothing/glasses/fluff/kamina::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "очки с заострёнными оранжевыми стёклами",
+		GENITIVE = "очков с заострёнными оранжевыми стёклами",
+		DATIVE = "очкам с заострёнными оранжевыми стёклами",
+		ACCUSATIVE = "очки с заострёнными оранжевыми стёклами",
+		INSTRUMENTAL = "очками с заострёнными оранжевыми стёклами",
+		PREPOSITIONAL = "очках с заострёнными оранжевыми стёклами",
+	)
+
 //Green Kamina shades
 /obj/item/clothing/glasses/fluff/kamina/green
 	name = "Spiky Green-tinted Shades"
-	desc = "Fight the power!"
+	desc = "Боритесь с системой!"
 	icon_state = "garm"
 	item_state = "garm"
+
+/obj/item/clothing/glasses/fluff/kamina/green/get_ru_names()
+	if(initial(name) != /obj/item/clothing/glasses/fluff/kamina/green::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "очки с заострёнными зелёными стёклами",
+		GENITIVE = "очков с заострёнными зелёными стёклами",
+		DATIVE = "очкам с заострёнными зелёными стёклами",
+		ACCUSATIVE = "очки с заострёнными зелёными стёклами",
+		INSTRUMENTAL = "очками с заострёнными зелёными стёклами",
+		PREPOSITIONAL = "очках с заострёнными зелёными стёклами",
+	)

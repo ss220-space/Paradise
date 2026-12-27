@@ -1,5 +1,5 @@
 /obj/item/clothing/shoes/magboots
-	desc = "Magnetic boots, often used during extravehicular activity to ensure the user remains safely attached to the vehicle."
+	desc = "Магбутсы для работы в открытом космосе. Помогают удерживаться на поверхности."
 	name = "magboots"
 	icon_state = "magboots0"
 	origin_tech = "materials=3;magnets=4;engineering=4"
@@ -11,7 +11,7 @@
 	pickup_sound = 'sound/items/handling/pickup/boots_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/boots_drop.ogg'
 	/// Fluff name for our magpulse system.
-	var/magpulse_name = "mag-pulse traction system"
+	var/magpulse_name = "магнитную систему сцепления"
 	/// Whether the magpulse system is active
 	var/magpulse = FALSE
 	/// Slowdown applied when magpulse is inactive.
@@ -21,32 +21,80 @@
 	/// A list of traits we apply when we get activated
 	var/list/active_traits = list(TRAIT_NEGATES_GRAVITY, TRAIT_NO_SLIP_WATER, TRAIT_NO_SLIP_SLIDE)
 
+/obj/item/clothing/shoes/magboots/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/magboots::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "магбутсы",
+		GENITIVE = "магбутсов",
+		DATIVE = "магбутсам",
+		ACCUSATIVE = "магбутсы",
+		INSTRUMENTAL = "магбутсами",
+		PREPOSITIONAL = "магбутсах",
+	)
+
 /obj/item/clothing/shoes/magboots/ComponentInitialize()
 	. = ..()
 	AddElement(/datum/element/right_click_mapper/attack_self, "Переключить [declent_ru(ACCUSATIVE)]")
 
 /obj/item/clothing/shoes/magboots/atmos
-	desc = "Magnetic boots, made to withstand gusts of space wind over 500kmph."
+	desc = "Модель магбутсов для работы в условиях сильных порывов космического ветра."
 	name = "atmospheric magboots"
 	icon_state = "atmosmagboots0"
 	base_icon_state = "atmosmagboots"
 	active_traits = list(TRAIT_NEGATES_GRAVITY, TRAIT_NO_SLIP_WATER, TRAIT_NO_SLIP_SLIDE, TRAIT_GUSTPROTECTION)
 
+/obj/item/clothing/shoes/magboots/atmos/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/magboots/atmos::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "магбутсы атмосферного техника",
+		GENITIVE = "магбутсов атмосферного техника",
+		DATIVE = "магбутсам атмосферного техника",
+		ACCUSATIVE = "магбутсы атмосферного техника",
+		INSTRUMENTAL = "магбутсами атмосферного техника",
+		PREPOSITIONAL = "магбутсах атмосферного техника",
+	)
+
 /obj/item/clothing/shoes/magboots/security
 	name = "combat magboots"
-	desc = "Combat-edition magboots issued by Nanotrasen Security for extravehicular missions."
+	desc = "Магбутсы службы безопасности \"Нанотрейзен\" для работы в открытом космосе."
 	icon_state = "cmagboots0"
 	base_icon_state = "cmagboots"
 	armor = list(MELEE = 30, BULLET = 20, LASER = 25, ENERGY = 25, BOMB = 60, BIO = 30, FIRE = 90, ACID = 50)
 	slowdown_active = 1
 
+/obj/item/clothing/shoes/magboots/security/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/magboots/security::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "боевые магбутсы",
+		GENITIVE = "боевых магбутсов",
+		DATIVE = "боевым магбутсам",
+		ACCUSATIVE = "боевые магбутсы",
+		INSTRUMENTAL = "боевыми магбутсами",
+		PREPOSITIONAL = "боевых магбутсах",
+	)
+
 /obj/item/clothing/shoes/magboots/security/captain
 	name = "captain's greaves"
-	desc = "A relic predating magboots, these ornate greaves have retractable spikes in the soles to maintain grip."
+	desc = "Декоративные поножи старинного образца с системой сцепления."
 	icon_state = "capboots0"
 	base_icon_state = "capboots"
-	magpulse_name = "anchoring spikes"
+	magpulse_name = "фиксирующие шипы"
 	slowdown_active = 2
+
+/obj/item/clothing/shoes/magboots/security/captain/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/magboots/security/captain::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "поножи капитана",
+		GENITIVE = "поножей капитана",
+		DATIVE = "поножам капитана",
+		ACCUSATIVE = "поножи капитана",
+		INSTRUMENTAL = "поножами капитана",
+		PREPOSITIONAL = "поножах капитана",
+	)
 
 /obj/item/clothing/shoes/magboots/update_icon_state()
 	icon_state = "[base_icon_state][magpulse]"
@@ -76,15 +124,15 @@
 		slowdown = slowdown_passive
 	update_icon(UPDATE_ICON_STATE)
 	if(!silent)
-		to_chat(user, "You [magpulse ? "enable" : "disable"] the [magpulse_name].")
+		to_chat(user, "Вы [magpulse ? "включаете" : "выключаете"] [magpulse_name].")
 	update_equipped_item()
 
 /obj/item/clothing/shoes/magboots/examine(mob/user)
 	. = ..()
-	. += span_notice("Its [magpulse_name] appears to be [magpulse ? "enabled" : "disabled"].")
+	. += span_notice("Сцепление с поверхностью: [magpulse ? "включено" : "выключено"].")
 
 /obj/item/clothing/shoes/magboots/advance
-	desc = "Advanced magnetic boots that have a lighter magnetic pull, placing less burden on the wearer."
+	desc = "Улучшенная модель магбутсов с облегчённым магнитным притяжением."
 	name = "advanced magboots"
 	icon_state = "advmag0"
 	base_icon_state = "advmag"
@@ -93,25 +141,61 @@
 	origin_tech = null
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | ACID_PROOF
 
+/obj/item/clothing/shoes/magboots/advance/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/magboots/advance::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "улучшенные магбутсы",
+		GENITIVE = "улучшенных магбутсов",
+		DATIVE = "улучшенным магбутсам",
+		ACCUSATIVE = "улучшенные магбутсы",
+		INSTRUMENTAL = "улучшенными магбутсами",
+		PREPOSITIONAL = "улучшенных магбутсах",
+	)
+
 /obj/item/clothing/shoes/magboots/advance/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/high_value_item)
 
 /obj/item/clothing/shoes/magboots/syndie
-	desc = "Reverse-engineered magnetic boots that have a heavy magnetic pull. Property of Gorlex Marauders."
+	desc = "Магбутсы жутковатого вида. Собственность мародёров Горлекса."
 	name = "blood-red magboots"
 	icon_state = "syndiemag0"
 	base_icon_state = "syndiemag"
 	armor = list(MELEE = 40, BULLET = 30, LASER = 25, ENERGY = 25, BOMB = 50, BIO = 30, FIRE = 90, ACID = 50)
 	origin_tech = "magnets=4;syndicate=2"
 
+/obj/item/clothing/shoes/magboots/syndie/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/magboots/syndie::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "кроваво-красные магбутсы",
+		GENITIVE = "кроваво-красных магбутсов",
+		DATIVE = "кроваво-красным магбутсам",
+		ACCUSATIVE = "кроваво-красные магбутсы",
+		INSTRUMENTAL = "кроваво-красными магбутсами",
+		PREPOSITIONAL = "кроваво-красных магбутсах",
+	)
+
 /obj/item/clothing/shoes/magboots/syndie/advance //For the Syndicate Strike Team and Nuclear operative
-	desc = "Reverse-engineered magboots that appear to be based on an advanced model, as they have a lighter magnetic pull. Property of Gorlex Marauders."
+	desc = "Облегчённая модель магбутсов мародёров Горлекса."
 	name = "advanced blood-red magboots"
 	icon_state = "advsyndiemag0"
 	base_icon_state = "advsyndiemag"
 	slowdown_active = SHOES_SLOWDOWN
 	active_traits = list(TRAIT_NEGATES_GRAVITY, TRAIT_NO_SLIP_ALL, TRAIT_NO_SLIP_SLIDE, TRAIT_GUSTPROTECTION)
+
+/obj/item/clothing/shoes/magboots/syndie/advance/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/magboots/syndie/advance::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "улучшенные кроваво-красные магбутсы",
+		GENITIVE = "улучшенных кроваво-красных магбутсов",
+		DATIVE = "улучшенным кроваво-красным магбутсам",
+		ACCUSATIVE = "улучшенные кроваво-красные магбутсы",
+		INSTRUMENTAL = "улучшенными кроваво-красными магбутсами",
+		PREPOSITIONAL = "улучшенных кроваво-красных магбутсах",
+	)
 
 /obj/item/clothing/shoes/magboots/clown
 	name = "clown shoes"
@@ -122,7 +206,7 @@
 	slowdown = SHOES_SLOWDOWN + 1
 	slowdown_active = SHOES_SLOWDOWN + 1
 	slowdown_passive = SHOES_SLOWDOWN + 1
-	magpulse_name = "honk-powered traction system"
+	magpulse_name = "хонковую систему сцепления"
 	item_color = "clown"
 	origin_tech = "magnets=4;syndicate=2"
 	pickup_sound = 'sound/items/handling/pickup/shoes_pickup.ogg'
@@ -168,16 +252,28 @@
 
 /obj/item/clothing/shoes/magboots/wizard //bundled with the wiz hardsuit
 	name = "boots of gripping"
-	desc = "These magical boots, once activated, will stay gripped to any surface without slowing you down."
+	desc = "Волшебные ботинки, помогающие удерживаться на поверхности."
 	icon_state = "wizmag0"
 	base_icon_state = "wizmag"
 	slowdown_active = SHOES_SLOWDOWN //wiz hardsuit already slows you down, no need to double it
-	magpulse_name = "gripping ability"
+	magpulse_name = "способность сцепления"
 	magical = TRUE
 	light_system = OVERLAY_LIGHT
 	light_on = FALSE
 	light_range = 2
 	clothing_flags = CASTING_CLOTHES
+
+/obj/item/clothing/shoes/magboots/wizard/get_ru_names()
+	if(initial(name) != /obj/item/clothing/shoes/magboots/wizard::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "ботинки сцепления",
+		GENITIVE = "ботинок сцепления",
+		DATIVE = "ботинкам сцепления",
+		ACCUSATIVE = "ботинки сцепления",
+		INSTRUMENTAL = "ботинками сцепления",
+		PREPOSITIONAL = "ботинках сцепления",
+	)
 
 /obj/item/clothing/shoes/magboots/wizard/toggle_magpulse(mob/user, silent = FALSE)
 	if(!user || !user.mind)
@@ -192,5 +288,4 @@
 		return
 
 	if(!silent)
-		to_chat(user, span_notice("You poke the gem on [src]. Nothing happens."))
-
+		to_chat(user, span_notice("Вы касаетесь самоцвета на обуви. Ничего не происходит."))

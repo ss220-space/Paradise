@@ -1063,9 +1063,20 @@ GAME_VERB_SRC(/obj/item/clothing/suit/fluff/kluys, toggle, usr, "Режим на
 	item_color = "elishirt"
 	displays_id = 0
 
+/obj/item/clothing/under/fluff/jay_turtleneck/get_ru_names()
+	return alist(
+		NOMINATIVE = "водолазка по выкройке Мар",
+		GENITIVE = "водолазки по выкройке Мар",
+		DATIVE = "водолазке по выкройке Мар",
+		ACCUSATIVE = "водолазку по выкройке Мар",
+		INSTRUMENTAL = "водолазкой по выкройке Мар",
+		PREPOSITIONAL = "водолазке по выкройке Мар",
+	)
+
 /obj/item/clothing/under/fluff/jay_turtleneck // Jayfeather: Jay Wingler
 	name = "Mar's Pattern Custom Turtleneck"
-	desc = "It seems to be lightly dusted in orange fuzz, and damp with the smell of anti-freeze. It has a strange symbol in the middle."
+	gender = FEMALE
+	desc = "Кажется, она слегка покрыта оранжевым пухом и пропитана запахом антифриза. В центре виден странный символ."
 	icon = 'icons/obj/custom_items.dmi'
 	icon_state = "jaywingler"
 	item_state = "jaywingler"

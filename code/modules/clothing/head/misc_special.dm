@@ -58,28 +58,88 @@
 
 /obj/item/clothing/head/welding/flamedecal
 	name = "flame decal welding helmet"
-	desc = "A welding helmet adorned with flame decals, and several cryptic slogans of varying degrees of legibility."
+	desc = "Сварочный шлем с рисунком пламени и несколькими загадочными, едва разборчивыми надписями."
 	icon_state = "welding_redflame"
+
+/obj/item/clothing/head/welding/flamedecal/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/welding/flamedecal::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "сварочный шлем с рисунком пламени",
+		GENITIVE = "сварочного шлема с рисунком пламени",
+		DATIVE = "сварочному шлему с рисунком пламени",
+		ACCUSATIVE = "сварочный шлем с рисунком пламени",
+		INSTRUMENTAL = "сварочным шлемом с рисунком пламени",
+		PREPOSITIONAL = "сварочном шлеме с рисунком пламени",
+	)
 
 /obj/item/clothing/head/welding/flamedecal/blue
 	name = "blue flame decal welding helmet"
-	desc = "A welding helmet with blue flame decals on it."
+	desc = "Сварочный шлем с рисунком синего пламени."
 	icon_state = "welding_blueflame"
+
+/obj/item/clothing/head/welding/flamedecal/blue/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/welding/flamedecal/blue::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "сварочный шлем с синим пламенем",
+		GENITIVE = "сварочного шлема с синим пламенем",
+		DATIVE = "сварочному шлему с синим пламенем",
+		ACCUSATIVE = "сварочный шлем с синим пламенем",
+		INSTRUMENTAL = "сварочным шлемом с синим пламенем",
+		PREPOSITIONAL = "сварочном шлеме с синим пламенем",
+	)
 
 /obj/item/clothing/head/welding/flamedecal/white
 	name = "white decal welding helmet"
-	desc = "A white welding helmet with a character written across it."
+	desc = "Белый сварочный шлем с нанесённым на него символом."
 	icon_state = "welding_white"
+
+/obj/item/clothing/head/welding/flamedecal/white/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/welding/flamedecal/white::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "белый сварочный шлем",
+		GENITIVE = "белого сварочного шлема",
+		DATIVE = "белому сварочному шлему",
+		ACCUSATIVE = "белый сварочный шлем",
+		INSTRUMENTAL = "белым сварочным шлемом",
+		PREPOSITIONAL = "белом сварочном шлеме",
+	)
 
 /obj/item/clothing/head/welding/bigbrother
 	name = "big brother decal welding helmet"
-	desc = "A welding helmet with lines and red protective glass."
+	desc = "Сварочный шлем с полосами и красным защитным стеклом."
 	icon_state = "welding_bigbrother"
+
+/obj/item/clothing/head/welding/bigbrother/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/welding/bigbrother::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "сварочный шлем Большого Брата",
+		GENITIVE = "сварочного шлема Большого Брата",
+		DATIVE = "сварочному шлему Большого Брата",
+		ACCUSATIVE = "сварочный шлем Большого Брата",
+		INSTRUMENTAL = "сварочным шлемом Большого Брата",
+		PREPOSITIONAL = "сварочном шлеме Большого Брата",
+	)
 
 /obj/item/clothing/head/welding/slavic
 	name = "slavic decal welding helmet"
-	desc = "A welding helmet with lines and yellow protective glass."
+	desc = "Сварочный шлем с полосами и жёлтым защитным стеклом."
 	icon_state = "welding_slavic"
+
+/obj/item/clothing/head/welding/slavic/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/welding/slavic::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "славянский сварочный шлем",
+		GENITIVE = "славянского сварочного шлема",
+		DATIVE = "славянскому сварочному шлему",
+		ACCUSATIVE = "славянский сварочный шлем",
+		INSTRUMENTAL = "славянским сварочным шлемом",
+		PREPOSITIONAL = "славянском сварочном шлеме",
+	)
 
 /obj/item/clothing/head/welding/attack_self(mob/user)
 	adjust_visor(user)
@@ -126,7 +186,8 @@
  */
 /obj/item/clothing/head/cakehat
 	name = "cake-hat"
-	desc = "It's tasty looking!"
+	gender = FEMALE
+	desc = "Выглядит аппетитно!"
 	icon_state = "cake0"
 	base_icon_state = "cake"
 	flags_cover = HEADCOVERSEYES
@@ -137,6 +198,16 @@
 	light_range = 1.5
 	light_color = LIGHT_COLOR_DIM_YELLOW
 	heat = T999K
+
+/obj/item/clothing/head/cakehat/get_ru_names()
+	return alist(
+		NOMINATIVE = "шляпа в виде торта",
+		GENITIVE = "шляпы в виде торта",
+		DATIVE = "шляпе в виде торта",
+		ACCUSATIVE = "шляпу в виде торта",
+		INSTRUMENTAL = "шляпой в виде торта",
+		PREPOSITIONAL = "шляпе в виде торта",
+	)
 
 /obj/item/clothing/head/cakehat/process()
 	if(!on_fire)
@@ -156,8 +227,8 @@
 	on_fire = !on_fire
 	update_icon(UPDATE_ICON_STATE)
 	user?.visible_message(
-		span_notice("[user] [on_fire ? "lights up" : "extinguishes"] [src]."),
-		span_notice("You [on_fire ? "lighted up" : "extinguished"] [src]."),
+		span_notice("[user] [on_fire ? "зажига[PLUR_ET_YUT(user)]" : "туш[PLUR_IT_AT(user)]"] [declent_ru(ACCUSATIVE)]."),
+		span_notice("Вы [on_fire ? "зажигаете" : "тушите"] [declent_ru(ACCUSATIVE)]."),
 	)
 	if(on_fire)
 		set_light_on(TRUE)
@@ -186,7 +257,8 @@
  */
 /obj/item/clothing/head/ushanka
 	name = "ushanka"
-	desc = "Perfect for winter in Siberia, da?"
+	gender = FEMALE
+	desc = "Идеальный головной убор для сибирской зимы, да?"
 	icon_state = "ushanka"
 	item_state = "ushanka"
 	flags_inv = HIDEHEADSETS
@@ -205,43 +277,104 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
 	)
 
+/obj/item/clothing/head/ushanka/get_ru_names()
+	return alist(
+		NOMINATIVE = "ушанка",
+		GENITIVE = "ушанки",
+		DATIVE = "ушанке",
+		ACCUSATIVE = "ушанку",
+		INSTRUMENTAL = "ушанкой",
+		PREPOSITIONAL = "ушанке",
+	)
+
 /obj/item/clothing/head/ushanka/ComponentInitialize()
 	. = ..()
 	AddElement(/datum/element/right_click_mapper/attack_self, "Опустить/поднять уши")
 
 /obj/item/clothing/head/sovietsidecap
 	name = "Soviet side cap"
-	desc = "A simple military cap with a Soviet star on the front. What it lacks in protection it makes up for in revolutionary spirit."
+	gender = FEMALE
+	desc = "Простая военная пилотка с советской звездой. Вместо защиты даёт революционный дух."
 	icon_state = "sovietsidecap"
 	item_state = "sovietsidecap"
 
+/obj/item/clothing/head/sovietsidecap/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/sovietsidecap::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "советская пилотка",
+		GENITIVE = "советской пилотки",
+		DATIVE = "советской пилотке",
+		ACCUSATIVE = "советскую пилотку",
+		INSTRUMENTAL = "советской пилоткой",
+		PREPOSITIONAL = "советской пилотке",
+	)
+
 /obj/item/clothing/head/sovietofficerhat
 	name = "Soviet officer hat"
-	desc = "A military officer hat designed to stand out so the conscripts know who is in charge."
+	gender = FEMALE
+	desc = "Офицерская фуражка, выделяющая владельца среди солдат."
 	icon_state = "sovietofficerhat"
 	item_state = "sovietofficerhat"
 
+/obj/item/clothing/head/sovietofficerhat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/sovietofficerhat::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "советская офицерская фуражка",
+		GENITIVE = "советской офицерской фуражки",
+		DATIVE = "советской офицерской фуражке",
+		ACCUSATIVE = "советскую офицерскую фуражку",
+		INSTRUMENTAL = "советской офицерской фуражкой",
+		PREPOSITIONAL = "советской офицерской фуражке",
+	)
+
 /obj/item/clothing/head/sovietadmiralhat
 	name = "Soviet admiral hat"
-	desc = "This hat clearly belongs to someone very important."
+	gender = FEMALE
+	desc = "Эта фуражка явно принадлежит кому-то очень важному."
 	icon_state = "sovietadmiralhat"
 	item_state = "sovietadmiralhat"
 
+/obj/item/clothing/head/sovietadmiralhat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/sovietadmiralhat::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "советская адмиральская фуражка",
+		GENITIVE = "советской адмиральской фуражки",
+		DATIVE = "советской адмиральской фуражке",
+		ACCUSATIVE = "советскую адмиральскую фуражку",
+		INSTRUMENTAL = "советской адмиральской фуражкой",
+		PREPOSITIONAL = "советской адмиральской фуражке",
+	)
+
 /obj/item/clothing/head/soviethelmet
 	name = "SSh-68"
-	desc = "Soviet steel combat helmet."
+	desc = "Советский стальной боевой шлем."
 	icon_state = "soviethelm"
 	item_state = "soviethelm"
 	flags_inv = HIDEHEADSETS|HIDEHAIR
 	armor = list(MELEE = 25, BULLET = 35, LASER = 15, ENERGY = 10, BOMB = 30, BIO = 0, FIRE = 30, ACID = 30)
 	materials = list(MAT_METAL=2500)
 
+/obj/item/clothing/head/soviethelmet/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/soviethelmet::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "шлем СШ-68",
+		GENITIVE = "шлема СШ-68",
+		DATIVE = "шлему СШ-68",
+		ACCUSATIVE = "шлем СШ-68",
+		INSTRUMENTAL = "шлемом СШ-68",
+		PREPOSITIONAL = "шлеме СШ-68",
+	)
+
 /*
  * Pumpkin head
  */
 /obj/item/clothing/head/hardhat/pumpkinhead
 	name = "carved pumpkin"
-	desc = "A jack o' lantern! Believed to ward off evil spirits."
+	desc = "Светильник Джека! Считается, что он отгоняет злых духов."
 	icon_state = "hardhat0_pumpkin"//Could stand to be renamed
 	item_state = "hardhat0_pumpkin"
 	item_color = "pumpkin"
@@ -261,9 +394,21 @@
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0,ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 0, ACID = 0)
 	light_range = 2 //luminosity when on
 
+/obj/item/clothing/head/hardhat/pumpkinhead/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/hardhat/pumpkinhead::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "резная тыква",
+		GENITIVE = "резной тыквы",
+		DATIVE = "резной тыкве",
+		ACCUSATIVE = "резную тыкву",
+		INSTRUMENTAL = "резной тыквой",
+		PREPOSITIONAL = "резной тыкве",
+	)
+
 /obj/item/clothing/head/hardhat/reindeer
 	name = "novelty reindeer hat"
-	desc = "Some fake antlers and a very fake red nose."
+	desc = "Искусственные оленьи рога и такой же ненастоящий красный нос."
 	icon_state = "hardhat0_reindeer"
 	item_state = "hardhat0_reindeer"
 	item_color = "reindeer"
@@ -271,24 +416,61 @@
 	light_range = 1 //luminosity when on
 	dog_fashion = /datum/dog_fashion/head/reindeer
 
+/obj/item/clothing/head/hardhat/reindeer/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/hardhat/reindeer::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "шапка с оленьими рогами",
+		GENITIVE = "шапки с оленьими рогами",
+		DATIVE = "шапке с оленьими рогами",
+		ACCUSATIVE = "шапку с оленьими рогами",
+		INSTRUMENTAL = "шапкой с оленьими рогами",
+		PREPOSITIONAL = "шапке с оленьими рогами",
+	)
+
 /*
  * Kitty ears
  */
 /obj/item/clothing/head/kitty
 	name = "kitty ears"
-	desc = "A pair of kitty ears. Meow!"
+	gender = PLURAL
+	desc = "Пара кошачьих ушек. Мяу!"
 	icon_state = "kitty"
 	dog_fashion = /datum/dog_fashion/head/kitty
 	var/mob/living/carbon/human/previous_owner
 	var/outer_state = "kitty"
 	var/inner_state = "kittyinner"
 
+/obj/item/clothing/head/kitty/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/kitty::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "кошачьи ушки",
+		GENITIVE = "кошачьих ушек",
+		DATIVE = "кошачьим ушкам",
+		ACCUSATIVE = "кошачьи ушки",
+		INSTRUMENTAL = "кошачьими ушками",
+		PREPOSITIONAL = "кошачьих ушках",
+	)
+
 /obj/item/clothing/head/kitty/mouse
 	name = "mouse ears"
-	desc = "A pair of mouse ears. Squeak!"
+	desc = "Пара мышиных ушек. Пи-пи!"
 	icon_state = "mousey"
 	outer_state = "mousey"
 	inner_state = "mouseyinner"
+
+/obj/item/clothing/head/kitty/mouse/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/kitty/mouse::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "мышиные ушки",
+		GENITIVE = "мышиных ушек",
+		DATIVE = "мышиным ушкам",
+		ACCUSATIVE = "мышиные ушки",
+		INSTRUMENTAL = "мышиными ушками",
+		PREPOSITIONAL = "мышиных ушках",
+	)
 
 /obj/item/clothing/head/kitty/Destroy()
 	previous_owner = null
@@ -312,7 +494,7 @@
 
 /obj/item/clothing/head/cardborg
 	name = "cardborg helmet"
-	desc = "A helmet made out of a box."
+	desc = "Шлем из картонной коробки."
 	icon_state = "cardborg_h"
 	item_state = "cardborg_h"
 	flags_inv = HIDEMASK|HIDEHEADSETS|HIDEGLASSES|HIDENAME
@@ -327,6 +509,18 @@
 		SPECIES_WOLPIN = 'icons/mob/clothing/species/monkey/head.dmi',
 		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/head.dmi',
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
+	)
+
+/obj/item/clothing/head/cardborg/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/cardborg::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "картонный шлем",
+		GENITIVE = "картонного шлема",
+		DATIVE = "картонному шлему",
+		ACCUSATIVE = "картонный шлем",
+		INSTRUMENTAL = "картонным шлемом",
+		PREPOSITIONAL = "картонном шлеме",
 	)
 
 /obj/item/clothing/head/cardborg/equipped(mob/living/carbon/human/user, slot, initial)
@@ -344,7 +538,7 @@
  */
 /obj/item/clothing/head/headmirror
 	name = "head mirror"
-	desc = "A band of rubber with a very reflective looking mirror attached to the front of it. One of the early signs of medical budget cuts."
+	desc = "Резиновая повязка с блестящим зеркалом спереди. Один из первых признаков сокращения бюджета медотсека."
 	icon_state = "head_mirror"
 	item_state = "head_mirror"
 
@@ -357,6 +551,18 @@
 		SPECIES_WOLPIN = 'icons/mob/clothing/species/monkey/head.dmi',
 		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/head.dmi',
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
+	)
+
+/obj/item/clothing/head/headmirror/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/headmirror::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "налобный рефлектор",
+		GENITIVE = "налобного рефлектора",
+		DATIVE = "налобному рефлектору",
+		ACCUSATIVE = "налобный рефлектор",
+		INSTRUMENTAL = "налобным рефлектором",
+		PREPOSITIONAL = "налобном рефлекторе",
 	)
 
 /obj/item/clothing/head/shapka_pepega

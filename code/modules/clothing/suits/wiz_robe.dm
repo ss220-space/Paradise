@@ -1,6 +1,7 @@
 /obj/item/clothing/head/wizard
 	name = "wizard hat"
-	desc = "Strange-looking hat-wear that most certainly belongs to a real magic user."
+	gender = FEMALE
+	desc = "Причудливая шляпа, несомненно принадлежащая настоящему магу."
 	icon_state = "wizard"
 	gas_transfer_coefficient = 0.01 // IT'S MAGICAL OKAY JEEZ +1 TO NOT DIE
 	permeability_coefficient = 0.01
@@ -15,26 +16,57 @@
 
 /obj/item/clothing/head/wizard/red
 	name = "red wizard hat"
-	desc = "Strange-looking, red, hat-wear that most certainly belongs to a real magic user."
+	desc = "Причудливая красная шляпа, несомненно принадлежащая настоящему магу."
 	icon_state = "redwizard"
 	dog_fashion = /datum/dog_fashion/head/red_wizard
 
+/obj/item/clothing/head/wizard/red/get_ru_names()
+	return alist(
+		NOMINATIVE = "красная шляпа мага",
+		GENITIVE = "красной шляпы мага",
+		DATIVE = "красной шляпе мага",
+		ACCUSATIVE = "красную шляпу мага",
+		INSTRUMENTAL = "красной шляпой мага",
+		PREPOSITIONAL = "красной шляпе мага",
+	)
+
 /obj/item/clothing/head/wizard/black
 	name = "black wizard hat"
-	desc = "Strange-looking black hat-wear that most certainly belongs to a real skeleton. Spooky."
+	desc = "Причудливая чёрная шляпа, явно принадлежавшая настоящему скелету. Жуть."
 	icon_state = "blackwizard"
 	dog_fashion = null
 
+/obj/item/clothing/head/wizard/black/get_ru_names()
+	return alist(
+		NOMINATIVE = "чёрная шляпа мага",
+		GENITIVE = "чёрной шляпы мага",
+		DATIVE = "чёрной шляпе мага",
+		ACCUSATIVE = "чёрную шляпу мага",
+		INSTRUMENTAL = "чёрной шляпой мага",
+		PREPOSITIONAL = "чёрной шляпе мага",
+	)
+
 /obj/item/clothing/head/wizard/clown
 	name = "purple wizard hat"
-	desc = "Strange-looking purple hat-wear that most certainly belongs to a real magic user."
+	desc = "Причудливая фиолетовая шляпа, несомненно принадлежащая настоящему магу."
 	icon_state = "wizhatclown"
 	item_state = "wizhatclown" // cheating
 	dog_fashion = null
 
+/obj/item/clothing/head/wizard/clown/get_ru_names()
+	return alist(
+		NOMINATIVE = "фиолетовая шляпа мага",
+		GENITIVE = "фиолетовой шляпы мага",
+		DATIVE = "фиолетовой шляпе мага",
+		ACCUSATIVE = "фиолетовую шляпу мага",
+		INSTRUMENTAL = "фиолетовой шляпой мага",
+		PREPOSITIONAL = "фиолетовой шляпе мага",
+	)
+
 /obj/item/clothing/head/wizard/mime
 	name = "magical beret"
-	desc = "A magical red beret."
+	gender = MALE
+	desc = "Красный магический берет."
 	icon_state = "wizhatmime"
 	item_state = "wizhatmime"
 	dog_fashion = null
@@ -50,8 +82,35 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
 	)
 
+/obj/item/clothing/head/wizard/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "магический берет",
+		GENITIVE = "магического берета",
+		DATIVE = "магическому берету",
+		ACCUSATIVE = "магический берет",
+		INSTRUMENTAL = "магическим беретом",
+		PREPOSITIONAL = "магическом берете",
+	)
+
+/obj/item/clothing/head/wizard/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/clothing/head/wizard/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/wizard::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "шляпа мага",
+		GENITIVE = "шляпы мага",
+		DATIVE = "шляпе мага",
+		ACCUSATIVE = "шляпу мага",
+		INSTRUMENTAL = "шляпой мага",
+		PREPOSITIONAL = "шляпе мага",
+	)
+
 /obj/item/clothing/head/wizard/fake
-	desc = "It has WIZZARD written across it in sequins. Comes with a cool beard."
+	desc = "На ней блёстками выложено слово \"ВОЛШЕБНЕГ\". Прилагается шикарная борода."
 	icon_state = "wizard-fake"
 	gas_transfer_coefficient = 1
 	permeability_coefficient = 1
@@ -65,21 +124,33 @@
 
 /obj/item/clothing/head/wizard/marisa
 	name = "Witch Hat"
-	desc = "Strange-looking hat-wear, makes you want to cast fireballs."
+	desc = "Причудливая шляпа, вызывающая желание метать огненные шары."
 	icon_state = "marisa"
 	dog_fashion = null
 
 /obj/item/clothing/head/wizard/magus
 	name = "Magus Helm"
-	desc = "A mysterious helmet that hums with an unearthly power"
+	gender = MALE
+	desc = "Загадочный шлем, гудящий от потусторонней силы."
 	icon_state = "magus"
 	item_state = "magus"
 	dog_fashion = null
 	flags_cover = HEADCOVERSMOUTH|HEADCOVERSEYES
 
+/obj/item/clothing/head/wizard/magus/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлем магуса",
+		GENITIVE = "шлема магуса",
+		DATIVE = "шлему магуса",
+		ACCUSATIVE = "шлем магуса",
+		INSTRUMENTAL = "шлемом магуса",
+		PREPOSITIONAL = "шлеме магуса",
+	)
+
 /obj/item/clothing/head/wizard/magusdefender
 	name = "Magus Helm"
-	desc = "A mysterious helmet that hums with an unearthly power"
+	gender = MALE
+	desc = "Загадочный шлем, гудящий от потусторонней силы."
 	icon_state = "magusdefender"
 	item_state = "magusdefender"
 	dog_fashion = null
@@ -92,9 +163,19 @@
 		SPECIES_TAJARAN = 'icons/mob/clothing/species/tajaran/head.dmi',
 	)
 
+/obj/item/clothing/head/wizard/magusdefender/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлем магуса",
+		GENITIVE = "шлема магуса",
+		DATIVE = "шлему магуса",
+		ACCUSATIVE = "шлем магуса",
+		INSTRUMENTAL = "шлемом магуса",
+		PREPOSITIONAL = "шлеме магуса",
+	)
+
 /obj/item/clothing/head/wizard/necromage
 	name = "Necronat Mask"
-	desc = "A mysterious mask made from the skull of the previous owner."
+	desc = "Загадочная маска из черепа предыдущего владельца."
 	icon_state = "necromage"
 	item_state = "necromage"
 	dog_fashion = null
@@ -107,9 +188,20 @@
 		SPECIES_TAJARAN = 'icons/mob/clothing/species/tajaran/head.dmi',
 	)
 
+/obj/item/clothing/head/wizard/necromage/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска некроната",
+		GENITIVE = "маски некроната",
+		DATIVE = "маске некроната",
+		ACCUSATIVE = "маску некроната",
+		INSTRUMENTAL = "маской некроната",
+		PREPOSITIONAL = "маске некроната",
+	)
+
 /obj/item/clothing/head/wizard/artmage
 	name = "Wizard Sculptor's Beret"
-	desc = "The classic beret of the followers of the school of sculpture allows you to look like a real artist."
+	gender = MALE
+	desc = "Классический берет последователя школы скульптуры. Выглядит как у настоящего художника."
 	icon_state = "artmage"
 	item_state = "artmage"
 	dog_fashion = null
@@ -118,9 +210,19 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/head.dmi',
 	)
 
+/obj/item/clothing/head/wizard/artmage/get_ru_names()
+	return alist(
+		NOMINATIVE = "берет мага-скульптора",
+		GENITIVE = "берета мага-скульптора",
+		DATIVE = "берету мага-скульптора",
+		ACCUSATIVE = "берет мага-скульптора",
+		INSTRUMENTAL = "беретом мага-скульптора",
+		PREPOSITIONAL = "берете мага-скульптора",
+	)
+
 /obj/item/clothing/head/wizard/visionmage
 	name = "Golden tiara"
-	desc = "Golden tiara with a third eye, don't look directly into it."
+	desc = "Золотая тиара с третьим глазом. Не смотрите в него."
 	icon_state = "visionmage"
 	item_state = "visionmage"
 	dog_fashion = null
@@ -129,9 +231,19 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/head.dmi',
 	)
 
+/obj/item/clothing/head/wizard/visionmage/get_ru_names()
+	return alist(
+		NOMINATIVE = "золотая тиара",
+		GENITIVE = "золотой тиары",
+		DATIVE = "золотой тиаре",
+		ACCUSATIVE = "золотую тиару",
+		INSTRUMENTAL = "золотой тиарой",
+		PREPOSITIONAL = "золотой тиаре",
+	)
+
 /obj/item/clothing/head/wizard/healmage
 	name = "Healer's Hat"
-	desc = "The magical hat of a healer's robe that protects against leprosy."
+	desc = "Волшебная шляпа целителя, защищающая от проказы."
 	icon_state = "healmage"
 	item_state = "healmage"
 	dog_fashion = null
@@ -139,15 +251,37 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/head.dmi',
 	)
 
+/obj/item/clothing/head/wizard/healmage/get_ru_names()
+	return alist(
+		NOMINATIVE = "шляпа целителя",
+		GENITIVE = "шляпы целителя",
+		DATIVE = "шляпе целителя",
+		ACCUSATIVE = "шляпу целителя",
+		INSTRUMENTAL = "шляпой целителя",
+		PREPOSITIONAL = "шляпе целителя",
+	)
+
 /obj/item/clothing/head/wizard/amp
 	name = "psychic amplifier"
-	desc = "A crown-of-thorns psychic amplifier. Kind of looks like a tiara having sex with an industrial robot."
+	gender = MALE
+	desc = "Психический усилитель в форме тернового венца. Напоминает странный гибрид тиары и промышленного робота."
 	icon_state = "amp"
 	dog_fashion = null
 
+/obj/item/clothing/head/wizard/amp/get_ru_names()
+	return alist(
+		NOMINATIVE = "пси-усилитель",
+		GENITIVE = "пси-усилителя",
+		DATIVE = "пси-усилителю",
+		ACCUSATIVE = "пси-усилитель",
+		INSTRUMENTAL = "пси-усилителем",
+		PREPOSITIONAL = "пси-усилителе",
+	)
+
 /obj/item/clothing/suit/wizrobe
 	name = "wizard robe"
-	desc = "A magnificant, gem-lined robe that seems to radiate power."
+	gender = FEMALE
+	desc = "Великолепная мантия, украшенная драгоценными камнями. Кажется, она излучает силу."
 	icon_state = "wizard"
 	item_state = "wizrobe"
 	gas_transfer_coefficient = 0.01
@@ -165,25 +299,55 @@
 
 /obj/item/clothing/suit/wizrobe/red
 	name = "red wizard robe"
-	desc = "A magnificant, red, gem-lined robe that seems to radiate power."
+	desc = "Великолепная красная мантия, украшенная драгоценными камнями. Кажется, она излучает силу."
 	icon_state = "redwizard"
 	item_state = "redwizrobe"
 
+/obj/item/clothing/suit/wizrobe/red/get_ru_names()
+	return alist(
+		NOMINATIVE = "красная мантия мага",
+		GENITIVE = "красной мантии мага",
+		DATIVE = "красной мантии мага",
+		ACCUSATIVE = "красную мантию мага",
+		INSTRUMENTAL = "красной мантией мага",
+		PREPOSITIONAL = "красной мантии мага",
+	)
+
 /obj/item/clothing/suit/wizrobe/black
 	name = "black wizard robe"
-	desc = "An unnerving black gem-lined robe that reeks of death and decay."
+	desc = "Зловещая чёрная мантия с драгоценными камнями. От неё веет смертью и тленом."
 	icon_state = "blackwizard"
 	item_state = "blackwizrobe"
 
+/obj/item/clothing/suit/wizrobe/black/get_ru_names()
+	return alist(
+		NOMINATIVE = "чёрная мантия мага",
+		GENITIVE = "чёрной мантии мага",
+		DATIVE = "чёрной мантии мага",
+		ACCUSATIVE = "чёрную мантию мага",
+		INSTRUMENTAL = "чёрной мантией мага",
+		PREPOSITIONAL = "чёрной мантии мага",
+	)
+
 /obj/item/clothing/suit/wizrobe/clown
 	name = "clown robe"
-	desc = "A set of armoured robes that seem to radiate a dark power. That, and bad fashion decisions."
+	desc = "Бронированная мантия, излучающая тёмную силу. И очень сомнительное чувство стиля."
 	icon_state = "wizzclown"
 	item_state = "wizzclown"
 
+/obj/item/clothing/suit/wizrobe/clown/get_ru_names()
+	return alist(
+		NOMINATIVE = "мантия клоуна",
+		GENITIVE = "мантии клоуна",
+		DATIVE = "мантии клоуна",
+		ACCUSATIVE = "мантию клоуна",
+		INSTRUMENTAL = "мантией клоуна",
+		PREPOSITIONAL = "мантии клоуна",
+	)
+
 /obj/item/clothing/suit/wizrobe/mime
 	name = "mime robe"
-	desc = "Red, black, and white robes. There is not much else to say about them."
+	desc = "Красно-чёрно-белая мантия. Больше и сказать нечего."
 	icon_state = "wizzmime"
 	item_state = "wizzmime"
 	sprite_sheets = list(
@@ -198,15 +362,25 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/suit.dmi',
 	)
 
+/obj/item/clothing/suit/wizrobe/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "мантия мима",
+		GENITIVE = "мантии мима",
+		DATIVE = "мантии мима",
+		ACCUSATIVE = "мантию мима",
+		INSTRUMENTAL = "мантией мима",
+		PREPOSITIONAL = "мантии мима",
+	)
+
 /obj/item/clothing/suit/wizrobe/marisa
 	name = "Witch Robe"
-	desc = "Magic is all about the spell power, ZE!"
+	desc = "Магия — это прежде всего мощь заклинаний, ЗЭ!"
 	icon_state = "marisa"
 	item_state = "marisarobe"
 
 /obj/item/clothing/suit/wizrobe/magusblue
 	name = "Magus Robe"
-	desc = "A set of armoured robes that seem to radiate a dark power"
+	desc = "Бронированная мантия, словно излучающая тёмную силу."
 	icon_state = "magusblue"
 	item_state = "magusblue"
 	sprite_sheets = list(
@@ -217,9 +391,19 @@
 		SPECIES_UNATHI = 'icons/mob/clothing/species/unathi/suit.dmi',
 	)
 
+/obj/item/clothing/suit/wizrobe/magusblue/get_ru_names()
+	return alist(
+		NOMINATIVE = "мантия магуса",
+		GENITIVE = "мантии магуса",
+		DATIVE = "мантии магуса",
+		ACCUSATIVE = "мантию магуса",
+		INSTRUMENTAL = "мантией магуса",
+		PREPOSITIONAL = "мантии магуса",
+	)
+
 /obj/item/clothing/suit/wizrobe/magusred
 	name = "Magus Robe"
-	desc = "A set of armoured robes that seem to radiate a dark power"
+	desc = "Бронированная мантия, словно излучающая тёмную силу."
 	icon_state = "magusred"
 	item_state = "magusred"
 	sprite_sheets = list(
@@ -230,9 +414,19 @@
 		SPECIES_UNATHI = 'icons/mob/clothing/species/unathi/suit.dmi',
 	)
 
+/obj/item/clothing/suit/wizrobe/magusred/get_ru_names()
+	return alist(
+		NOMINATIVE = "мантия магуса",
+		GENITIVE = "мантии магуса",
+		DATIVE = "мантии магуса",
+		ACCUSATIVE = "мантию магуса",
+		INSTRUMENTAL = "мантией магуса",
+		PREPOSITIONAL = "мантии магуса",
+	)
+
 /obj/item/clothing/suit/wizrobe/magusdefender
 	name = "Magus Robe"
-	desc = "A set of armoured robes that seem to radiate a dark power."
+	desc = "Бронированная мантия, словно излучающая тёмную силу."
 	icon_state = "magusdefender"
 	item_state = "magusdefender"
 	sprite_sheets = list(
@@ -240,9 +434,19 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/suit.dmi',
 	)
 
+/obj/item/clothing/suit/wizrobe/magusdefender/get_ru_names()
+	return alist(
+		NOMINATIVE = "мантия магуса",
+		GENITIVE = "мантии магуса",
+		DATIVE = "мантии магуса",
+		ACCUSATIVE = "мантию магуса",
+		INSTRUMENTAL = "мантией магуса",
+		PREPOSITIONAL = "мантии магуса",
+	)
+
 /obj/item/clothing/suit/wizrobe/necromage
 	name = "Necronat Robe"
-	desc = "Black and toxic green robes that seem to radiate a dark power and scent of death."
+	desc = "Чёрно-зелёная мантия, излучающая тёмную силу и запах смерти."
 	icon_state = "necromage"
 	item_state = "necromage"
 	sprite_sheets = list(
@@ -250,9 +454,20 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/suit.dmi',
 	)
 
+/obj/item/clothing/suit/wizrobe/necromage/get_ru_names()
+	return alist(
+		NOMINATIVE = "мантия некроната",
+		GENITIVE = "мантии некроната",
+		DATIVE = "мантии некроната",
+		ACCUSATIVE = "мантию некроната",
+		INSTRUMENTAL = "мантией некроната",
+		PREPOSITIONAL = "мантии некроната",
+	)
+
 /obj/item/clothing/suit/wizrobe/artmage
 	name = "Wizard Sculptor's Apron"
-	desc = "A classic apron of followers of the school of sculpture, it protects well from flying clay."
+	gender = MALE
+	desc = "Классический фартук последователей школы скульптуры. Хорошо защищает от брызг глины."
 	icon_state = "artmage"
 	item_state = "artmage"
 	sprite_sheets = list(
@@ -260,9 +475,19 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/suit.dmi',
 	)
 
+/obj/item/clothing/suit/wizrobe/artmage/get_ru_names()
+	return alist(
+		NOMINATIVE = "фартук мага-скульптора",
+		GENITIVE = "фартука мага-скульптора",
+		DATIVE = "фартуку мага-скульптора",
+		ACCUSATIVE = "фартук мага-скульптора",
+		INSTRUMENTAL = "фартуком мага-скульптора",
+		PREPOSITIONAL = "фартуке мага-скульптора",
+	)
+
 /obj/item/clothing/suit/wizrobe/visionmage
 	name = "Dark robe"
-	desc = "A dark seer's robe woven from otherworldly threads. Emits dark energy."
+	desc = "Тёмная мантия провидца, сотканная из потусторонних нитей. Излучает тёмную энергию."
 	icon_state = "visionmage"
 	item_state = "visionmage"
 	sprite_sheets = list(
@@ -270,9 +495,19 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/suit.dmi',
 	)
 
+/obj/item/clothing/suit/wizrobe/visionmage/get_ru_names()
+	return alist(
+		NOMINATIVE = "тёмная мантия провидца",
+		GENITIVE = "тёмной мантии провидца",
+		DATIVE = "тёмной мантии провидца",
+		ACCUSATIVE = "тёмную мантию провидца",
+		INSTRUMENTAL = "тёмной мантией провидца",
+		PREPOSITIONAL = "тёмной мантии провидца",
+	)
+
 /obj/item/clothing/suit/wizrobe/healmage
 	name = "Healer's Robe"
-	desc = "Magical robe of a healing servant that protects against leprosy."
+	desc = "Волшебная мантия целителя, защищающая от проказы."
 	icon_state = "healmage"
 	item_state = "healmage"
 	sprite_sheets = list(
@@ -281,14 +516,51 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/suit.dmi',
 	)
 
+/obj/item/clothing/suit/wizrobe/healmage/get_ru_names()
+	return alist(
+		NOMINATIVE = "мантия целителя",
+		GENITIVE = "мантии целителя",
+		DATIVE = "мантии целителя",
+		ACCUSATIVE = "мантию целителя",
+		INSTRUMENTAL = "мантией целителя",
+		PREPOSITIONAL = "мантии целителя",
+	)
+
 /obj/item/clothing/suit/wizrobe/psypurple
 	name = "purple robes"
-	desc = "Heavy, royal purple robes threaded with psychic amplifiers and weird, bulbous lenses. Do not machine wash."
+	desc = "Тяжёлая пурпурная мантия с психическими усилителями и странными выпуклыми линзами. Не стирать в машине."
 	icon_state = "psyamp"
 	item_state = "psyamp"
 
+/obj/item/clothing/suit/wizrobe/psypurple/get_ru_names()
+	return alist(
+		NOMINATIVE = "фиолетовая мантия",
+		GENITIVE = "фиолетовой мантии",
+		DATIVE = "фиолетовой мантии",
+		ACCUSATIVE = "фиолетовую мантию",
+		INSTRUMENTAL = "фиолетовой мантией",
+		PREPOSITIONAL = "фиолетовой мантии",
+	)
+
+/obj/item/clothing/suit/wizrobe/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/clothing/suit/wizrobe/get_ru_names()
+	if(initial(name) != /obj/item/clothing/suit/wizrobe::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "мантия мага",
+		GENITIVE = "мантии мага",
+		DATIVE = "мантии мага",
+		ACCUSATIVE = "мантию мага",
+		INSTRUMENTAL = "мантией мага",
+		PREPOSITIONAL = "мантии мага",
+	)
+
 /obj/item/clothing/suit/wizrobe/fake
-	desc = "A rather dull, blue robe meant to mimick real wizard robes."
+	desc = "Незатейливая синяя мантия, лишь имитирующая настоящую мантию мага."
 	icon_state = "wizard-fake"
 	gas_transfer_coefficient = 1
 	permeability_coefficient = 1
@@ -296,7 +568,20 @@
 	resistance_flags = FLAMMABLE
 	magical = FALSE
 
+/obj/item/clothing/head/wizard/marisa/get_ru_names()
+	if(initial(name) != /obj/item/clothing/head/wizard/marisa::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "шляпа ведьмы",
+		GENITIVE = "шляпы ведьмы",
+		DATIVE = "шляпе ведьмы",
+		ACCUSATIVE = "шляпу ведьмы",
+		INSTRUMENTAL = "шляпой ведьмы",
+		PREPOSITIONAL = "шляпе ведьмы",
+	)
+
 /obj/item/clothing/head/wizard/marisa/fake
+	desc = "Бутафорская шляпа ведьмы."
 	gas_transfer_coefficient = 1
 	permeability_coefficient = 1
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 0, ACID = 0)
@@ -307,7 +592,20 @@
 	icon_state = "marisa_alt"
 	item_state = "marisa_alt"
 
+/obj/item/clothing/suit/wizrobe/marisa/get_ru_names()
+	if(initial(name) != /obj/item/clothing/suit/wizrobe/marisa::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "мантия ведьмы",
+		GENITIVE = "мантии ведьмы",
+		DATIVE = "мантии ведьмы",
+		ACCUSATIVE = "мантию ведьмы",
+		INSTRUMENTAL = "мантией ведьмы",
+		PREPOSITIONAL = "мантии ведьмы",
+	)
+
 /obj/item/clothing/suit/wizrobe/marisa/fake
+	desc = "Бутафорское одеяние ведьмы."
 	gas_transfer_coefficient = 1
 	permeability_coefficient = 1
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 0, ACID = 0)
@@ -316,7 +614,7 @@
 
 /obj/item/clothing/suit/space/hardsuit/wizard
 	name = "battlemage armour"
-	desc = "Not all wizards are afraid of getting up close and personal. Not spaceproof despite its appearance."
+	desc = "Не все маги боятся ближнего боя. Несмотря на вид, не защищает от вакуума."
 	icon_state = "hardsuit-wiz"
 	item_state = "wiz_hardsuit"
 	armor = list(melee = 30, bullet = 20, laser = 20, energy = 20, bomb = 20, bio = 20, fire = 100, acid = 100)
@@ -329,9 +627,19 @@
 	magical = TRUE
 	clothing_flags = CASTING_CLOTHES
 
+/obj/item/clothing/suit/space/hardsuit/wizard/get_ru_names()
+	return alist(
+		NOMINATIVE = "доспех боевого мага",
+		GENITIVE = "доспеха боевого мага",
+		DATIVE = "доспеху боевого мага",
+		ACCUSATIVE = "доспех боевого мага",
+		INSTRUMENTAL = "доспехом боевого мага",
+		PREPOSITIONAL = "доспехе боевого мага",
+	)
+
 /obj/item/clothing/head/helmet/space/hardsuit/wizard
 	name = "battlemage helmet"
-	desc = "A suitably impressive helmet."
+	desc = "Внушительный шлем под стать доспеху."
 	icon_state = "hardsuit0-wiz"
 	item_state = "wiz_helm"
 	armor = list(melee = 30, bullet = 20, laser = 20, energy = 20, bomb = 20, bio = 20, fire = 100, acid = 100)
@@ -343,16 +651,26 @@
 	magical = TRUE
 	clothing_flags = CASTING_CLOTHES
 
+/obj/item/clothing/head/helmet/space/hardsuit/wizard/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлем боевого мага",
+		GENITIVE = "шлема боевого мага",
+		DATIVE = "шлему боевого мага",
+		ACCUSATIVE = "шлем боевого мага",
+		INSTRUMENTAL = "шлемом боевого мага",
+		PREPOSITIONAL = "шлеме боевого мага",
+	)
+
 /obj/item/clothing/head/helmet/space/hardsuit/wizard/attack_self(mob/user)
 	return
 
 /obj/item/clothing/suit/space/hardsuit/wizard/arch
-	desc = "For the arch wizard in need of additional protection."
+	desc = "Для архимага, нуждающегося в дополнительной защите."
 	min_cold_protection_temperature = SPACE_SUIT_MIN_TEMP_PROTECT
 	max_heat_protection_temperature = SPACE_SUIT_MAX_TEMP_PROTECT
 	helmettype = /obj/item/clothing/head/helmet/space/hardsuit/wizard/arch
 
 /obj/item/clothing/head/helmet/space/hardsuit/wizard/arch
-	desc = "A truly protective helmet."
+	desc = "По-настоящему защитный шлем."
 	min_cold_protection_temperature = SPACE_HELM_MIN_TEMP_PROTECT
 	max_heat_protection_temperature = SPACE_HELM_MAX_TEMP_PROTECT

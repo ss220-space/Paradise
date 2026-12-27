@@ -11,7 +11,7 @@
 
 /obj/item/clothing/suit/fire
 	name = "emergency firesuit"
-	desc = "A suit that protects against fire and heat."
+	desc = "Костюм, защищающий от огня и высокой температуры."
 	icon_state = "fire"
 	item_state = "fire_suit"
 	w_class = WEIGHT_CLASS_BULKY
@@ -38,7 +38,18 @@
 		SPECIES_UNATHI = 'icons/mob/clothing/species/unathi/suit.dmi',
 	)
 
+/obj/item/clothing/suit/fire/get_ru_names()
+	return alist(
+		NOMINATIVE = "аварийный огнезащитный костюм",
+		GENITIVE = "аварийного огнезащитного костюма",
+		DATIVE = "аварийному огнезащитному костюму",
+		ACCUSATIVE = "аварийный огнезащитный костюм",
+		INSTRUMENTAL = "аварийным огнезащитным костюмом",
+		PREPOSITIONAL = "аварийном огнезащитном костюме",
+	)
+
 /obj/item/clothing/suit/fire/firefighter
+	desc = "Защищает тело от огня и высокой температуры."
 	icon_state = "firesuit"
 	item_state = "firefighter"
 
@@ -53,16 +64,36 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
 	)
 
+/obj/item/clothing/suit/fire/firefighter/get_ru_names()
+	return alist(
+		NOMINATIVE = "костюм пожарного",
+		GENITIVE = "костюма пожарного",
+		DATIVE = "костюму пожарного",
+		ACCUSATIVE = "костюм пожарного",
+		INSTRUMENTAL = "костюмом пожарного",
+		PREPOSITIONAL = "костюме пожарного",
+	)
+
 /obj/item/clothing/suit/fire/heavy
 	name = "firesuit"
-	desc = "A suit that protects against extreme fire and heat."
+	desc = "Костюм, защищающий от экстремального жара и огня."
 	//icon_state = "thermal"
 	item_state = "ro_suit"
 	slowdown = 1.5
 
+/obj/item/clothing/suit/fire/heavy/get_ru_names()
+	return alist(
+		NOMINATIVE = "огнезащитный костюм",
+		GENITIVE = "огнезащитного костюма",
+		DATIVE = "огнезащитному костюму",
+		ACCUSATIVE = "огнезащитный костюм",
+		INSTRUMENTAL = "огнезащитным костюмом",
+		PREPOSITIONAL = "огнезащитном костюме",
+	)
+
 /obj/item/clothing/suit/fire/atmos
 	name = "firesuit"
-	desc = "An expensive firesuit that protects against even the most deadly of station fires. Designed to protect even if the wearer is set aflame."
+	desc = "Дорогой огнезащитный костюм для самых опасных пожаров на станции. Защищает, даже если на владельце загорелась одежда."
 	icon_state = "atmos_firesuit"
 	item_state = "firesuit_atmos"
 	max_heat_protection_temperature = FIRE_IMMUNITY_MAX_TEMP_PROTECT
@@ -78,12 +109,22 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
 	)
 
+/obj/item/clothing/suit/fire/atmos/get_ru_names()
+	return alist(
+		NOMINATIVE = "огнезащитный костюм атмосферного техника",
+		GENITIVE = "огнезащитного костюма атмосферного техника",
+		DATIVE = "огнезащитному костюму атмосферного техника",
+		ACCUSATIVE = "огнезащитный костюм атмосферного техника",
+		INSTRUMENTAL = "огнезащитным костюмом атмосферного техника",
+		PREPOSITIONAL = "огнезащитном костюме атмосферного техника",
+	)
+
 /*
  * Bomb protection
  */
 /obj/item/clothing/head/bomb_hood
 	name = "bomb hood"
-	desc = "Use in case of bomb."
+	desc = "Использовать при угрозе взрыва."
 	icon_state = "bombsuit"
 	armor = list(MELEE = 20, BULLET = 0, LASER = 20,ENERGY = 10, BOMB = 100, BIO = 0, FIRE = 80, ACID = 50)
 	w_class = WEIGHT_CLASS_NORMAL
@@ -109,9 +150,19 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/helmet.dmi',
 	)
 
+/obj/item/clothing/head/bomb_hood/get_ru_names()
+	return alist(
+		NOMINATIVE = "взрывозащитный капюшон",
+		GENITIVE = "взрывозащитного капюшона",
+		DATIVE = "взрывозащитному капюшону",
+		ACCUSATIVE = "взрывозащитный капюшон",
+		INSTRUMENTAL = "взрывозащитным капюшоном",
+		PREPOSITIONAL = "взрывозащитном капюшоне",
+	)
+
 /obj/item/clothing/suit/bomb_suit
 	name = "bomb suit"
-	desc = "A suit designed for safety when handling explosives."
+	desc = "Костюм для безопасной работы с взрывчатыми веществами."
 	icon_state = "bombsuit"
 	item_state = "bombsuit"
 	w_class = WEIGHT_CLASS_BULKY
@@ -142,6 +193,16 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/suit.dmi',
 	)
 
+/obj/item/clothing/suit/bomb_suit/get_ru_names()
+	return alist(
+		NOMINATIVE = "взрывозащитный костюм",
+		GENITIVE = "взрывозащитного костюма",
+		DATIVE = "взрывозащитному костюму",
+		ACCUSATIVE = "взрывозащитный костюм",
+		INSTRUMENTAL = "взрывозащитным костюмом",
+		PREPOSITIONAL = "взрывозащитном костюме",
+	)
+
 /obj/item/clothing/head/bomb_hood/security
 	icon_state = "bombsuitsec"
 	item_state = "bombsuitsec"
@@ -149,6 +210,11 @@
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/helmet.dmi',
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/helmet.dmi',
 	)
+
+/obj/item/clothing/head/bomb_hood/security/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
 
 /obj/item/clothing/suit/bomb_suit/security
 	icon_state = "bombsuitsec"
@@ -168,7 +234,7 @@
 	name = "radiation hood"
 	icon_state = "rad"
 	item_state = "rad"
-	desc = "A hood with radiation protective properties. Label: Made with lead, do not eat insulation"
+	desc = "Капюшон с защитой от радиации. На этикетке написано: \"Содержит свинец. Не употребляйте изоляцию в пищу\"."
 	clothing_flags = THICKMATERIAL
 	flags_inv = HIDEHAIR|HIDEMASK|HIDEHEADSETS|HIDEGLASSES
 	flags_cover = HEADCOVERSEYES|HEADCOVERSMOUTH
@@ -188,13 +254,23 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/helmet.dmi',
 	)
 
+/obj/item/clothing/head/radiation/get_ru_names()
+	return alist(
+		NOMINATIVE = "радиозащитный капюшон",
+		GENITIVE = "радиозащитного капюшона",
+		DATIVE = "радиозащитному капюшону",
+		ACCUSATIVE = "радиозащитный капюшон",
+		INSTRUMENTAL = "радиозащитным капюшоном",
+		PREPOSITIONAL = "радиозащитном капюшоне",
+	)
+
 /obj/item/clothing/head/radiation/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/radiation_protected_clothing)
 
 /obj/item/clothing/suit/radiation
 	name = "Radiation suit"
-	desc = "A suit that protects against radiation. Label: Made with lead, do not eat insulation."
+	desc = "Костюм для защиты от радиации. На этикетке написано: \"Содержит свинец. Не употребляйте изоляцию в пищу\"."
 	icon_state = "rad"
 	item_state = "rad_suit"
 	w_class = WEIGHT_CLASS_BULKY
@@ -219,6 +295,16 @@
 		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/suit.dmi',
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/suit.dmi',
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
+	)
+
+/obj/item/clothing/suit/radiation/get_ru_names()
+	return alist(
+		NOMINATIVE = "радиозащитный костюм",
+		GENITIVE = "радиозащитного костюма",
+		DATIVE = "радиозащитному костюму",
+		ACCUSATIVE = "радиозащитный костюм",
+		INSTRUMENTAL = "радиозащитным костюмом",
+		PREPOSITIONAL = "радиозащитном костюме",
 	)
 
 /obj/item/clothing/suit/radiation/Initialize(mapload)
