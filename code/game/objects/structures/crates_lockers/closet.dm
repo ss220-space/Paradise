@@ -251,7 +251,7 @@ GLOBAL_LIST_EMPTY(closets)
 	for(var/obj/structure/closet/closet in current_turf)
 		if(closet != src && !closet.wall_mounted)
 			if(user)
-				balloon_alert(user, "мешает [closet.declent_ru(NOMINATIVE)]!")
+				balloon_alert(user, "место занято!")
 			return FALSE
 	for(var/mob/living/user_living in current_turf)
 		if(user_living.anchored || IS_HORIZONTAL(user_living) && user_living.mob_size > MOB_SIZE_TINY && user_living.density)

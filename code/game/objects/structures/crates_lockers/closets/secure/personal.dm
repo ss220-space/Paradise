@@ -129,12 +129,12 @@
 
 /obj/structure/closet/secure_closet/personal/explorer/get_ru_names()
 	return alist(
-		NOMINATIVE = "личный шкафчик исследователя",
-		GENITIVE = "личного шкафчика исследователя",
-		DATIVE = "личному шкафчику исследователя",
-		ACCUSATIVE = "личный шкафчик исследователя",
-		INSTRUMENTAL = "личным шкафчиком исследователя",
-		PREPOSITIONAL = "личном шкафчике исследователя",
+		NOMINATIVE = "личный шкафчик исследователя врат",
+		GENITIVE = "личного шкафчика исследователя врат",
+		DATIVE = "личному шкафчику исследователя врат",
+		ACCUSATIVE = "личный шкафчик исследователя врат",
+		INSTRUMENTAL = "личным шкафчиком исследователя врат",
+		PREPOSITIONAL = "личном шкафчике исследователя врат",
 	)
 
 /obj/structure/closet/secure_closet/personal/explorer/populate_contents()

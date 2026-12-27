@@ -242,12 +242,12 @@
 
 /obj/structure/closet/wardrobe/atmospherics_yellow/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкафчик для формы атмосферных техников",
-		GENITIVE = "шкафчика для формы атмосферных техников",
-		DATIVE = "шкафчику для формы атмосферных техников",
-		ACCUSATIVE = "шкафчик для формы атмосферных техников",
-		INSTRUMENTAL = "шкафчиком для формы атмосферных техников",
-		PREPOSITIONAL = "шкафчике для формы атмосферных техников",
+		NOMINATIVE = "шкафчик для формы атмосферных специалистов",
+		GENITIVE = "шкафчика для формы атмосферных специалистов",
+		DATIVE = "шкафчику для формы атмосферных специалистов",
+		ACCUSATIVE = "шкафчик для формы атмосферных специалистов",
+		INSTRUMENTAL = "шкафчиком для формы атмосферных специалистов",
+		PREPOSITIONAL = "шкафчике для формы атмосферных специалистов",
 	)
 
 /obj/structure/closet/wardrobe/atmospherics_yellow/populate_contents()
@@ -463,12 +463,12 @@
 
 /obj/structure/closet/wardrobe/student/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкафчик для формы студентов",
-		GENITIVE = "шкафчика для формы студентов",
-		DATIVE = "шкафчику для формы студентов",
-		ACCUSATIVE = "шкафчик для формы студентов",
-		INSTRUMENTAL = "шкафчиком для формы студентов",
-		PREPOSITIONAL = "шкафчике для формы студентов",
+		NOMINATIVE = "шкафчик для формы учёных-студентов",
+		GENITIVE = "шкафчика для формы учёных-студентов",
+		DATIVE = "шкафчику для формы учёных-студентов",
+		ACCUSATIVE = "шкафчик для формы учёных-студентов",
+		INSTRUMENTAL = "шкафчиком для формы учёных-студентов",
+		PREPOSITIONAL = "шкафчике для формы учёных-студентов",
 	)
 
 /obj/structure/closet/wardrobe/student/populate_contents()
@@ -747,12 +747,12 @@
 
 /obj/structure/closet/wardrobe/coroner/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкафчик для формы коронера",
-		GENITIVE = "шкафчика для формы коронера",
-		DATIVE = "шкафчику для формы коронера",
-		ACCUSATIVE = "шкафчик для формы коронера",
-		INSTRUMENTAL = "шкафчиком для формы коронера",
-		PREPOSITIONAL = "шкафчике для формы коронера",
+		NOMINATIVE = "шкафчик для формы патологоанатома",
+		GENITIVE = "шкафчика для формы патологоанатома",
+		DATIVE = "шкафчику для формы патологоанатома",
+		ACCUSATIVE = "шкафчик для формы патологоанатома",
+		INSTRUMENTAL = "шкафчиком для формы патологоанатома",
+		PREPOSITIONAL = "шкафчике для формы патологоанатома",
 	)
 
 /obj/structure/closet/wardrobe/coroner/populate_contents()

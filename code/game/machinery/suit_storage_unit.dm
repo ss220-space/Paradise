@@ -198,12 +198,12 @@
 
 /obj/machinery/suit_storage_unit/security/pod_pilot/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкаф для скафандра пилота",
-		GENITIVE = "шкафа для скафандра пилота",
-		DATIVE = "шкафу для скафандра пилота",
-		ACCUSATIVE = "шкаф для скафандра пилота",
-		INSTRUMENTAL = "шкафом для скафандра пилота",
-		PREPOSITIONAL = "шкафе для скафандра пилота",
+		NOMINATIVE = "шкаф для скафандра пилота СБ",
+		GENITIVE = "шкафа для скафандра пилота СБ",
+		DATIVE = "шкафу для скафандра пилота СБ",
+		ACCUSATIVE = "шкаф для скафандра пилота СБ",
+		INSTRUMENTAL = "шкафом для скафандра пилота СБ",
+		PREPOSITIONAL = "шкафе для скафандра пилота СБ",
 	)
 
 /obj/machinery/suit_storage_unit/brigmed
@@ -234,12 +234,12 @@
 
 /obj/machinery/suit_storage_unit/atmos/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкаф для скафандра атмосферного техника",
-		GENITIVE = "шкафа для скафандра атмосферного техника",
-		DATIVE = "шкафу для скафандра атмосферного техника",
-		ACCUSATIVE = "шкаф для скафандра атмосферного техника",
-		INSTRUMENTAL = "шкафом для скафандра атмосферного техника",
-		PREPOSITIONAL = "шкафе для скафандра атмосферного техника",
+		NOMINATIVE = "шкаф для скафандра атмосферного специалиста",
+		GENITIVE = "шкафа для скафандра атмосферного специалиста",
+		DATIVE = "шкафу для скафандра атмосферного специалиста",
+		ACCUSATIVE = "шкаф для скафандра атмосферного специалиста",
+		INSTRUMENTAL = "шкафом для скафандра атмосферного специалиста",
+		PREPOSITIONAL = "шкафе для скафандра атмосферного специалиста",
 	)
 
 /obj/machinery/suit_storage_unit/mining
@@ -284,12 +284,12 @@
 
 /obj/machinery/suit_storage_unit/mining_medic/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкаф для скафандра шахтёрского медика",
-		GENITIVE = "шкафа для скафандра шахтёрского медика",
-		DATIVE = "шкафу для скафандра шахтёрского медика",
-		ACCUSATIVE = "шкаф для скафандра шахтёрского медика",
-		INSTRUMENTAL = "шкафом для скафандра шахтёрского медика",
-		PREPOSITIONAL = "шкафе для скафандра шахтёрского медика",
+		NOMINATIVE = "шкаф для скафандра шахтёрского врача",
+		GENITIVE = "шкафа для скафандра шахтёрского врача",
+		DATIVE = "шкафу для скафандра шахтёрского врача",
+		ACCUSATIVE = "шкаф для скафандра шахтёрского врача",
+		INSTRUMENTAL = "шкафом для скафандра шахтёрского врача",
+		PREPOSITIONAL = "шкафе для скафандра шахтёрского врача",
 	)
 
 /obj/machinery/suit_storage_unit/cmo

@@ -150,9 +150,19 @@
  */
 /obj/structure/closet/radiation
 	name = "radiation suit closet"
-	desc = "It's a storage unit for rad-protective suits."
+	desc = "Шкафчик для хранения противорадиационных костюмов."
 	icon_state = "toolcloset"
 	custom_door_overlay = "radsuit"
+
+/obj/structure/closet/radiation/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для противорадиационных костюмов",
+		GENITIVE = "шкафчика для противорадиационных костюмов",
+		DATIVE = "шкафчику для противорадиационных костюмов",
+		ACCUSATIVE = "шкафчик для противорадиационных костюмов",
+		INSTRUMENTAL = "шкафчиком для противорадиационных костюмов",
+		PREPOSITIONAL = "шкафчике для противорадиационных костюмов",
+	)
 
 /obj/structure/closet/radiation/populate_contents()
 	new /obj/item/geiger_counter(src)
@@ -164,8 +174,18 @@
  */
 /obj/structure/closet/bombcloset
 	name = "EOD closet"
-	desc = "It's a storage unit for explosion-protective suits."
+	desc = "Шкафчик для хранения взрывозащитных костюмов."
 	icon_state = "bombsuit"
+
+/obj/structure/closet/bombcloset/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для взрывозащитных костюмов",
+		GENITIVE = "шкафчика для взрывозащитных костюмов",
+		DATIVE = "шкафчику для взрывозащитных костюмов",
+		ACCUSATIVE = "шкафчик для взрывозащитных костюмов",
+		INSTRUMENTAL = "шкафчиком для взрывозащитных костюмов",
+		PREPOSITIONAL = "шкафчике для взрывозащитных костюмов",
+	)
 
 /obj/structure/closet/bombcloset/populate_contents()
 	new /obj/item/clothing/suit/bomb_suit( src )
@@ -175,8 +195,18 @@
 
 /obj/structure/closet/bombclosetsecurity
 	name = "EOD closet"
-	desc = "It's a storage unit for explosion-protective suits."
+	desc = "Шкафчик для хранения взрывозащитных костюмов."
 	icon_state = "bombsuitsec"
+
+/obj/structure/closet/bombclosetsecurity/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для взрывозащитных костюмов",
+		GENITIVE = "шкафчика для взрывозащитных костюмов",
+		DATIVE = "шкафчику для взрывозащитных костюмов",
+		ACCUSATIVE = "шкафчик для взрывозащитных костюмов",
+		INSTRUMENTAL = "шкафчиком для взрывозащитных костюмов",
+		PREPOSITIONAL = "шкафчике для взрывозащитных костюмов",
+	)
 
 /obj/structure/closet/bombclosetsecurity/populate_contents()
 	new /obj/item/clothing/suit/bomb_suit/security( src )

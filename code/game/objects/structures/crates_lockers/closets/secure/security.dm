@@ -151,6 +151,16 @@
 	req_access = list(ACCESS_PILOT)
 	icon_state = "sniper"
 
+/obj/structure/closet/secure_closet/pilot_sniper/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для снайперской винтовки",
+		GENITIVE = "шкафа для снайперской винтовки",
+		DATIVE = "шкафу для снайперской винтовки",
+		ACCUSATIVE = "шкаф для снайперской винтовки",
+		INSTRUMENTAL = "шкафом для снайперской винтовки",
+		PREPOSITIONAL = "шкафе для снайперской винтовки",
+	)
+
 /obj/structure/closet/secure_closet/pilot_sniper/populate_contents()
 	new /obj/item/gun/energy/sniperrifle/pod_pilot(src)
 
@@ -855,6 +865,16 @@
 /obj/structure/closet/secure_closet/injection
 	name = "lethal injections locker"
 	req_access = list(ACCESS_SECURITY)
+
+/obj/structure/closet/secure_closet/injection/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для летальных инъекций",
+		GENITIVE = "шкафчика для летальных инъекций",
+		DATIVE = "шкафчику для летальных инъекций",
+		ACCUSATIVE = "шкафчик для летальных инъекций",
+		INSTRUMENTAL = "шкафчиком для летальных инъекций",
+		PREPOSITIONAL = "шкафчике для летальных инъекций",
+	)
 
 /obj/structure/closet/secure_closet/injection/populate_contents()
 	new /obj/item/reagent_containers/syringe/lethal(src)

@@ -137,12 +137,12 @@
 
 /obj/structure/closet/secure_closet/atmos_personal/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкафчик атмосферного техника",
-		GENITIVE = "шкафчика атмосферного техника",
-		DATIVE = "шкафчику атмосферного техника",
-		ACCUSATIVE = "шкафчик атмосферного техника",
-		INSTRUMENTAL = "шкафчиком атмосферного техника",
-		PREPOSITIONAL = "шкафчике атмосферного техника",
+		NOMINATIVE = "шкафчик атмосферного специалиста",
+		GENITIVE = "шкафчика атмосферного специалиста",
+		DATIVE = "шкафчику атмосферного специалиста",
+		ACCUSATIVE = "шкафчик атмосферного специалиста",
+		INSTRUMENTAL = "шкафчиком атмосферного специалиста",
+		PREPOSITIONAL = "шкафчике атмосферного специалиста",
 	)
 
 /obj/structure/closet/secure_closet/atmos_personal/populate_contents()

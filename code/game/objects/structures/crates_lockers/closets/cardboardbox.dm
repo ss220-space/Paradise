@@ -165,17 +165,17 @@
 
 	var/static/list/decal_collection = list(
 		"Атмосферный отдел" = "atmospherics", "Бармен" = "bartender", "Парикмахер" = "barber",
-		"Синий Щит" = "blueshield", "Врач брига" = "brig_physician", "Капитан" = "captain",
-		"Снабжение" = "cargo", "Старший инженер" = "chief_engineer", "Священник" = "chaplain",
+		"Офицер \"Синий Щит\"" = "blueshield", "Бриг-медик" = "brig_physician", "Капитан" = "captain",
+		"Снабжение" = "cargo", "Главный инженер" = "chief_engineer", "Священник" = "chaplain",
 		"Повар" = "chef", "Химик" = "chemist", "Гражданский" = "civilian",
-		"Клоун" = "clown", "Главный врач" = "cmo", "Коронер" = "coroner",
+		"Клоун" = "clown", "Главный врач" = "cmo", "Патологоанатом" = "coroner",
 		"Детектив" = "detective", "Инженерный отдел" = "engineering", "Генетика" = "genetics",
-		"Глава персонала" = "hop", "Глава службы безопасности" = "hos", "Гидропоника" = "hydroponics",
+		"Глава персонала" = "hop", "Глава Службы Безопасности" = "hos", "Гидропоника" = "hydroponics",
 		"Адвокат" = "lawyer", "Уборщик" = "janitor", "Магистрат" = "magistrate",
 		"Механик" = "mechanic", "Медицинский отдел" = "medical", "Мим" = "mime",
-		"Шахтёры" = "mining", "Представитель НТ" = "nt_representative", "Парамедик" = "paramedic",
-		"Пилот пода" = "pod_pilot", "Заключённый" = "prisoner", "Научный руководитель" = "research_director",
-		"Служба безопасности" = "security", "Синдикат" = "syndicate", "Психотерапевт" = "therapist",
+		"Шахтёры" = "mining", "Представитель \"Нанотрейзен\"" = "nt_representative", "Парамедик" = "paramedic",
+		"Пилот СБ" = "pod_pilot", "Заключённый" = "prisoner", "Научный руководитель" = "research_director",
+		"Служба безопасности" = "security", "Синдикат" = "syndicate", "Психиатр" = "therapist",
 		"Вирусология" = "virology", "Смотритель" = "warden", "Ксенобиология" = "xenobiology",
 	)
 	var/new_decal = tgui_input_list(user, "Выберите рисунок", "Раскрасить коробку", decal_collection)
