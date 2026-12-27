@@ -103,23 +103,37 @@
 		return .
 	blood_reagent.reaction_turf(loc, amt * EXOTIC_BLEED_MULTIPLIER, dna.species.blood_color)
 
-/mob/living/proc/AdjustBlood(amount = 0)
+/// Adjusts blood volume without moving an already out-of-bounds volume towards a bound.
+/// The minimum limits losses and the maximum limits gains. Bleed mode scaling is human-specific.
+/mob/living/proc/AdjustBlood(amount = 0, bleed_mode_affect = FALSE, minimum = 0, maximum = null)
 	if(HAS_TRAIT(src, TRAIT_NO_BLOOD))
 		return FALSE
+
+	if(isnull(maximum))
+		maximum = BLOOD_VOLUME_MAXIMUM
+
+	if(amount > 0)
+		amount = min(amount, max(0, maximum - blood_volume))
+	else if(amount < 0)
+		amount = max(amount, min(0, max(0, minimum) - blood_volume))
 
 	if(SEND_SIGNAL(src, COMSIG_LIVING_BLOOD_ADJUST, amount) & COMPONENT_PREVENT_BLOODLOSS)
 		return FALSE
 
-	blood_volume = max(round(blood_volume + amount, DAMAGE_PRECISION), 0)
+	if(amount > 0)
+		blood_volume = max(blood_volume, min(round(blood_volume + amount, DAMAGE_PRECISION), maximum))
+	else if(amount < 0)
+		blood_volume = min(blood_volume, max(round(blood_volume + amount, DAMAGE_PRECISION), minimum, 0))
+
 	SEND_SIGNAL(src, COMSIG_LIVING_BLOOD_ADJUSTED, amount)
 
 	return TRUE
 
-/mob/living/carbon/human/AdjustBlood(amount = 0, bleed_mode_affect = FALSE)
+/mob/living/carbon/human/AdjustBlood(amount = 0, bleed_mode_affect = FALSE, minimum = 0, maximum = null)
 	if(bleed_mode_affect)
 		amount *= physiology.bleed_mod
 
-	return ..(amount)
+	return ..(amount, bleed_mode_affect, minimum, isnull(maximum) ? max_blood : maximum)
 
 /mob/living/proc/setBlood(amount)
 	if(HAS_TRAIT(src, TRAIT_NO_BLOOD))
