@@ -47,9 +47,11 @@ jobs:
       main_sha: ${{ steps.plan.outputs.main_sha }}
       main_ci_sha: ${{ steps.plan.outputs.main_ci_sha }}
       main_description: ${{ steps.plan.outputs.main_description }}
+      main_payload: ${{ steps.plan.outputs.main_payload }}
       secondary_sha: ${{ steps.plan.outputs.secondary_sha }}
       secondary_ci_sha: ${{ steps.plan.outputs.secondary_ci_sha }}
       secondary_description: ${{ steps.plan.outputs.secondary_description }}
+      secondary_payload: ${{ steps.plan.outputs.secondary_payload }}
     steps:
       - &admins_only
         name: Only repository admins
@@ -165,6 +167,8 @@ jobs:
       SHA: ${{ needs.plan.outputs.main_sha }}
       TESTED_SHA: ${{ needs.plan.outputs.main_ci_sha }}
       DESCRIPTION: ${{ needs.plan.outputs.main_description }}
+      # The whole branch name and reason: a description holds 140 characters.
+      PAYLOAD: ${{ needs.plan.outputs.main_payload }}
     steps: &deploy_steps
       # A re-run of selected jobs keeps the old result of the plan job.
       - *admins_only
@@ -184,8 +188,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          id=$(jq -n --arg ref "$SHA" --arg env "$ENVIRONMENT" --arg text "$DESCRIPTION" \
-            '{ref: $ref, environment: $env, description: $text, auto_merge: false, required_contexts: [], production_environment: true}' |
+          id=$(jq -n --arg ref "$SHA" --arg env "$ENVIRONMENT" --arg text "$DESCRIPTION" --argjson payload "${PAYLOAD:-{\}}" \
+            '{ref: $ref, environment: $env, description: $text, payload: $payload, auto_merge: false, required_contexts: [], production_environment: true}' |
             gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
           echo "id=$id" >> "$GITHUB_OUTPUT"
           gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --silent -f state=in_progress \
@@ -272,4 +276,5 @@ jobs:
       SHA: ${{ needs.plan.outputs.secondary_sha }}
       TESTED_SHA: ${{ needs.plan.outputs.secondary_ci_sha }}
       DESCRIPTION: ${{ needs.plan.outputs.secondary_description }}
+      PAYLOAD: ${{ needs.plan.outputs.secondary_payload }}
     steps: *deploy_steps

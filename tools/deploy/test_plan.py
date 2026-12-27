@@ -1,5 +1,6 @@
 """Self-tests of plan.py on a made-up repository."""
 
+import json
 import subprocess
 import tempfile
 import unittest
@@ -31,12 +32,16 @@ def production_commit(message=plan.PRODUCTION_COMMIT, line=plan.PRODUCTION_LINE,
     return commit(message, (SET_TESTED,), ({"filename": "paradise.dme", "additions": additions, "deletions": deletions, "patch": patch},))
 
 
-def status(context="ss1984/testmerge-ci", state="success", creator=plan.ACTIONS_BOT_ID):
-    return {"context": context, "state": state, "creator": {"id": creator}}
+def at(minute):
+    return f"2026-12-27T10:{minute:02}:00Z"
 
 
-def run(conclusion="success", event="push", number=1):
-    return {"event": event, "conclusion": conclusion, "run_number": number}
+def status(context="ss1984/testmerge-ci", state="success", creator=plan.ACTIONS_BOT_ID, minute=1):
+    return {"context": context, "state": state, "creator": {"id": creator}, "created_at": at(minute)}
+
+
+def run(conclusion="success", event="push", minute=1):
+    return {"event": event, "conclusion": conclusion, "run_started_at": at(minute), "updated_at": "2027"}
 
 
 class PlanCase(unittest.TestCase):
@@ -146,10 +151,23 @@ class PlanCase(unittest.TestCase):
         self.assertEqual(self.only(MAIN_OTHER_BRANCH="my/fix", RUN_CI_AGAIN="true").ci_sha, FEATURE)
 
     def test_newest_status_counts(self):
-        self.statuses = {SET: [status("ss1984/deploy-ci", "failure"), status()]}
+        self.statuses = {SET: [status("ss1984/deploy-ci", "failure", minute=2), status()]}
         self.refused("failed CI")
-        self.statuses = {SET: [status("ss1984/deploy-ci"), status("ss1984/deploy-ci", "failure"), status()]}
+        self.statuses = {SET: [status("ss1984/deploy-ci", minute=3), status("ss1984/deploy-ci", "failure", minute=2), status()]}
         self.assertEqual(self.only().ci_sha, "")
+
+    def test_newest_of_a_status_and_a_run_counts(self):
+        for state, conclusion, minutes, green in (
+            ("success", "failure", (1, 2), False), ("success", "failure", (2, 1), True), ("success", "failure", (1, 1), False),
+            ("failure", "success", (1, 2), True), ("failure", "success", (2, 1), False), ("failure", "success", (1, 1), False),
+        ):
+            self.statuses = {FEATURE: [status("ss1984/deploy-ci", state, minute=minutes[0])]}
+            self.runs = {FEATURE: [run(conclusion, minute=minutes[1])]}
+            with self.subTest(state=state, minutes=minutes):
+                if green:
+                    self.assertEqual(self.only(MAIN_OTHER_BRANCH="my/fix").ci_sha, "")
+                else:
+                    self.refused("failed CI", MAIN_OTHER_BRANCH="my/fix")
 
     def test_status_of_a_deleted_account_does_not_count(self):
         self.statuses = {SET: [status() | {"creator": None}]}
@@ -181,9 +199,9 @@ class PlanCase(unittest.TestCase):
             self.refused("failed CI", MAIN_OTHER_BRANCH="my/fix")
 
     def test_newest_run_counts(self):
-        self.runs = {FEATURE: [run("success", number=1), run("failure", number=2)]}
+        self.runs = {FEATURE: [run("success", minute=1), run("failure", minute=2)]}
         self.refused("failed CI", MAIN_OTHER_BRANCH="my/fix")
-        self.runs = {FEATURE: [run("success", number=3), run("failure", number=2)]}
+        self.runs = {FEATURE: [run("success", minute=3), run("failure", minute=2)]}
         self.assertEqual(self.only(MAIN_OTHER_BRANCH="my/fix").ci_sha, "")
 
     def test_changelog_commit_has_the_result_below(self):
@@ -246,8 +264,18 @@ class PlanCase(unittest.TestCase):
     def test_outputs_are_one_line_each(self):
         targets = self.plan(MAIN_OTHER_BRANCH="my/fix", SKIP_CI_REASON="x\nmain_sha=1 " + "y" * 200)
         lines = plan.outputs(targets).split("\n")
-        self.assertEqual([line.split("=")[0] for line in lines], ["main_sha", "main_ci_sha", "main_description"])
+        self.assertEqual([line.split("=")[0] for line in lines], ["main_sha", "main_ci_sha", "main_description", "main_payload"])
         self.assertEqual(len(lines[2].removeprefix("main_description=")), plan.MAX_DESCRIPTION)
+
+    def test_a_long_branch_name_leaves_the_reason(self):
+        self.branches["b" * 200] = FEATURE
+        lines = plan.outputs(self.plan(MAIN_OTHER_BRANCH="b" * 200, SKIP_CI_REASON="сервер лежит")).split("\n")
+        self.assertEqual(lines[2], "main_description=" + "b" * 39 + "…, без CI: сервер лежит")
+        self.assertEqual(json.loads(lines[3].removeprefix("main_payload=")), {"branch": "b" * 200, "ci": "без CI: сервер лежит"})
+
+    def test_a_long_reason_stays_whole_in_the_payload(self):
+        lines = plan.outputs(self.plan(MAIN_OTHER_BRANCH="my/fix", SKIP_CI_REASON="why " * 100)).split("\n")
+        self.assertEqual(json.loads(lines[3].removeprefix("main_payload="))["ci"], "без CI: " + ("why " * 100).strip())
 
     def test_summary_escapes_the_form(self):
         self.branches["a|<b>"] = FEATURE

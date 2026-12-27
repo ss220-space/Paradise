@@ -29,6 +29,8 @@ MAX_CHANGELOG_COMMITS = 20
 # GitHub lists this many files of a commit at once, and the rest on more pages.
 MAX_LISTED_FILES = 300
 MAX_DESCRIPTION = 140
+# A longer name would push the note about CI out of the description.
+MAX_BRANCH_IN_DESCRIPTION = 40
 
 
 class Refused(Exception):
@@ -63,19 +65,22 @@ def branch_head(repo, branch):
 
 
 def ci_result(repo, sha):
-    """True or False when CI finished on exactly this commit, None without a result."""
-    for status in gh_api(f"repos/{repo}/commits/{sha}/statuses?per_page=100"):
+    """The newest result of CI on exactly this commit: True, False, or None when it never finished."""
+    results = [
+        (status["created_at"], status["state"] == "success")
+        for status in gh_api(f"repos/{repo}/commits/{sha}/statuses?per_page=100")
         # Any account with write access can create a status.
-        if status["context"] in CI_STATUSES and status["creator"] and status["creator"]["id"] == ACTIONS_BOT_ID:
-            return status["state"] == "success"
-    # A pull request's run tests a merge with the base branch, not the commit itself.
-    runs = [
-        run for run in gh_api(f"repos/{repo}/actions/workflows/ci_suite.yml/runs?head_sha={sha}&per_page=100")["workflow_runs"]
+        if status["context"] in CI_STATUSES and status["creator"] and status["creator"]["id"] == ACTIONS_BOT_ID
+    ]
+    results += [
+        # Not updated_at: GitHub changes that again about three months after the run.
+        (run["run_started_at"], run["conclusion"] == "success")
+        for run in gh_api(f"repos/{repo}/actions/workflows/ci_suite.yml/runs?head_sha={sha}&per_page=100")["workflow_runs"]
+        # A pull request's run tests a merge with the base branch, not the commit itself.
         if run["event"] in ("push", "merge_group") and run["conclusion"] in ("success", "failure", "timed_out")
     ]
-    if not runs:
-        return None
-    return max(runs, key=lambda run: run["run_number"])["conclusion"] == "success"
+    # Of two results from the same second, the failure counts.
+    return max(results, key=lambda result: (result[0], not result[1]))[1] if results else None
 
 
 def result_before_changelogs(repo, sha):
@@ -140,16 +145,19 @@ def make_plan(repo, form):
     return targets
 
 
+def shorten(text, length):
+    return text if len(text) <= length else text[:length - 1] + "…"
+
+
 def outputs(targets):
     lines = []
     for target in targets:
-        description = f"{target.branch}, {target.note}"
-        if len(description) > MAX_DESCRIPTION:
-            description = description[:MAX_DESCRIPTION - 1] + "…"
+        description = shorten(f"{shorten(target.branch, MAX_BRANCH_IN_DESCRIPTION)}, {target.note}", MAX_DESCRIPTION)
         lines += [
             f"{target.server}_sha={target.sha}",
             f"{target.server}_ci_sha={target.ci_sha}",
             f"{target.server}_description={description}",
+            f"{target.server}_payload={json.dumps({'branch': target.branch, 'ci': target.note}, ensure_ascii=False)}",
         ]
     return "\n".join(lines)
 
