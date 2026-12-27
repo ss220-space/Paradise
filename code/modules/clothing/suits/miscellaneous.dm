@@ -1428,7 +1428,7 @@
 
 /obj/item/clothing/suit/storage/blacktrenchcoat
 	name = "black trench coat"
-	desc = "Этот оттенок чёрного придаёт вам немного зловещий вид. Для любителей мафиозного стиля."
+	desc = "Этот оттенок чёрного придаёт Вам немного зловещий вид. Для любителей мафиозного стиля."
 	icon_state = "bltrenchcoat"
 	item_state = "bltrenchcoat"
 	sprite_sheets = list(
@@ -2061,7 +2061,7 @@
 /obj/item/clothing/suit/lordadmiral
 	name = "Lord Admiral's Coat"
 	gender = NEUTER
-	desc = "Скоро вы будете управлять королевским флотом!"
+	desc = "Скоро Вы будете управлять королевским флотом!"
 	icon_state = "lordadmiral"
 	item_state = "lordadmiral"
 	allowed = list (/obj/item/gun)
@@ -2568,7 +2568,7 @@
 
 /obj/item/clothing/suit/storage/suragi_jacket/medsec
 	name = "Medical Security Suragi Jacket"
-	desc = "Стандартная бело-красная куртка от \"Сураги Кит\". Очень прочная. Все вокруг сразу поймут, что клятву Гиппократа вы не давали."
+	desc = "Стандартная бело-красная куртка от \"Сураги Кит\". Очень прочная. Все вокруг сразу поймут, что клятву Гиппократа Вы не давали."
 	icon_state = "suragi_jacket_brigmed"
 	item_state = "suragi_jacket_brigmed"
 	armor = list(MELEE = 5, BULLET = 0, LASER = 0,ENERGY = 0, BOMB = 0, BIO = 5, FIRE = 0, ACID = 0)
@@ -2625,7 +2625,7 @@
 
 /obj/item/clothing/suit/storage/suragi_jacket/genetics
 	name = "Genetics Suragi Jacket"
-	desc = "Стандартная бело-голубая куртка от \"Сураги Кит\". Очень прочная, но не для ваших экспериментов. Снимите её перед облучением, она дорогая."
+	desc = "Стандартная бело-голубая куртка от \"Сураги Кит\". Очень прочная, но не для Ваших экспериментов. Снимите её перед облучением, она дорогая."
 	icon_state = "suragi_jacket_genet"
 	item_state = "suragi_jacket_genet"
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0,ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 0, ACID = 0)
@@ -2679,7 +2679,7 @@
 
 /obj/item/clothing/suit/storage/suragi_jacket/janitor
 	name = "Janitor Suragi Jacket"
-	desc = "Стандартная фиолетовая куртка от \"Сураги Кит\". Очень прочная и легко моется. В ней вы чувствуете себя сутенёром."
+	desc = "Стандартная фиолетовая куртка от \"Сураги Кит\". Очень прочная и легко моется. В ней Вы чувствуете себя сутенёром."
 	icon_state = "suragi_jacket_jan"
 	item_state = "suragi_jacket_jan"
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0,ENERGY = 0, BOMB = 0, BIO = 3, FIRE = 0, ACID = 3)

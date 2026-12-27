@@ -93,7 +93,7 @@
 
 /obj/item/clothing/accessory/storage/webbing
 	name = "webbing"
-	desc = "Прочная система синтетических хлопковых ремней и пряжек. Готова разделить вашу ношу."
+	desc = "Прочная система синтетических хлопковых ремней и пряжек. Готова разделить Вашу ношу."
 
 	sprite_sheets = list(
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/suit.dmi',

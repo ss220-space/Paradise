@@ -685,7 +685,7 @@
 
 /obj/item/storage/belt/champion
 	name = "championship belt"
-	desc = "Доказывает всему миру, что вы — сильнейший!"
+	desc = "Доказывает всему миру, что Вы — сильнейший!"
 	icon_state = "championbelt"
 	item_state = "champion"
 	materials = list(MAT_GOLD=400)
@@ -1425,7 +1425,7 @@
 
 /obj/item/storage/belt/bluespace/owlman
 	name = "Owlman's utility belt"
-	desc = "Иногда люди выбирают правосудие. Иногда правосудие выбирает вас..."
+	desc = "Иногда люди выбирают правосудие. Иногда правосудие выбирает Вас..."
 	icon_state = "securitybelt"
 	item_state = "security"
 	storage_slots = 6

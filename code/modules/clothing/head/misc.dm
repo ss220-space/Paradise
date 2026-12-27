@@ -339,7 +339,7 @@
 /obj/item/clothing/head/rabbitears
 	name = "rabbit ears"
 	gender = PLURAL
-	desc = "В них вы выглядите несерьёзным созданием, но очарования вам не занимать."
+	desc = "В них Вы выглядите несерьёзным созданием, но очарования Вам не занимать."
 	icon_state = "bunny"
 	dog_fashion = /datum/dog_fashion/head/rabbit
 
@@ -565,7 +565,7 @@
 	gender = FEMALE
 	icon_state = "fedora"
 	item_state = "fedora"
-	desc = "Отличная шляпа, которую портит одно ваше присутствие поблизости."
+	desc = "Отличная шляпа, которую портит одно Ваше присутствие поблизости."
 
 	sprite_sheets = list(
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/head.dmi',
@@ -1065,7 +1065,7 @@
 	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
 
 /obj/item/clothing/head/cone
-	desc = "Этот конус пытается вас о чём-то предупредить!"
+	desc = "Этот конус пытается Вас о чём-то предупредить!"
 	name = "warning cone"
 	icon = 'icons/obj/janitor.dmi'
 	icon_state = "cone"

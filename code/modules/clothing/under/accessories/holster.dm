@@ -94,7 +94,7 @@
 	var/obj/item/next_item = holstered[length(holstered)]
 
 	if(user.stat || HAS_TRAIT(user, TRAIT_INCAPACITATED))
-		to_chat(user, span_warning("Сейчас вы не можете достать [next_item.declent_ru(ACCUSATIVE)]!"))
+		to_chat(user, span_warning("Сейчас Вы не можете достать [next_item.declent_ru(ACCUSATIVE)]!"))
 		return
 
 	if(isobj(user.get_active_hand()) && isobj(user.get_inactive_hand()))

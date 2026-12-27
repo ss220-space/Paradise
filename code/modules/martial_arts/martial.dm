@@ -358,7 +358,7 @@ GAME_VERB_PROC_DESC(/mob/living/carbon/human, dirslash_enabling, "Атака п�
 
 /obj/item/clothing/gloves/boxing
 	name = "boxing gloves"
-	desc = "Будто вам нужен был ещё один повод боксировать с коллегами."
+	desc = "Будто Вам нужен был ещё один повод боксировать с коллегами."
 	icon_state = "boxing"
 	item_state = "boxing"
 	put_on_delay = 60

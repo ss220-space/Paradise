@@ -131,7 +131,7 @@
 
 /obj/item/clothing/head/collectable/captain
 	name = "collectable captain's hat"
-	desc = "С этой коллекционной фуражкой вы будете выглядеть почти как настоящий командир!"
+	desc = "С этой коллекционной фуражкой Вы будете выглядеть почти как настоящий командир!"
 	icon_state = "captain"
 	item_state = "caphat"
 	dog_fashion = /datum/dog_fashion/head/captain
@@ -150,7 +150,7 @@
 
 /obj/item/clothing/head/collectable/police
 	name = "collectable police officer's hat"
-	desc = "Эта коллекционная фуражка подчёркивает: закон — это вы."
+	desc = "Эта коллекционная фуражка подчёркивает: закон — это Вы."
 	icon_state = "policehelm"
 	dog_fashion = /datum/dog_fashion/head/warden
 
@@ -239,7 +239,7 @@
 
 /obj/item/clothing/head/collectable/pirate
 	name = "collectable pirate hat"
-	desc = "Из вас получился бы отличный грозный пират Робертс!"
+	desc = "Из Вас получился бы отличный грозный пират Робертс!"
 	icon_state = "pirate"
 	item_state = "pirate"
 	dog_fashion = /datum/dog_fashion/head/pirate
@@ -335,7 +335,7 @@
 
 /obj/item/clothing/head/collectable/HoS
 	name = "collectable HoS hat"
-	desc = "Теперь и вы можете избивать заключённых, выносить нелепые приговоры и арестовывать без причины!"
+	desc = "Теперь и Вы можете избивать заключённых, выносить нелепые приговоры и арестовывать без причины!"
 	icon_state = "hoscap"
 
 /obj/item/clothing/head/collectable/HoS/get_ru_names()
@@ -352,7 +352,7 @@
 
 /obj/item/clothing/head/collectable/HoP
 	name = "collectable HoP hat"
-	desc = "Теперь ваша очередь требовать кипы документов, подписей и печатей и нанимать ещё больше клоунов. Документы, пожалуйста!"
+	desc = "Теперь Ваша очередь требовать кипы документов, подписей и печатей и нанимать ещё больше клоунов. Документы, пожалуйста!"
 	icon_state = "hopcap"
 	dog_fashion = /datum/dog_fashion/head/hop
 
@@ -390,7 +390,7 @@
 /obj/item/clothing/head/collectable/swat
 	name = "collectable SWAT helmet"
 	gender = MALE
-	desc = "Теперь и вы можете почувствовать себя бойцом отряда смерти!"
+	desc = "Теперь и Вы можете почувствовать себя бойцом отряда смерти!"
 	icon_state = "swat"
 	item_state = "swat"
 

@@ -648,7 +648,7 @@
 /obj/item/clothing/suit/storage/blueshield
 	name = "blueshield coat"
 	gender = NEUTER
-	desc = "Дорогая вещь от НТ. Наконец-то у вас есть собственное пальто."
+	desc = "Дорогая вещь от НТ. Наконец-то у Вас есть собственное пальто."
 	icon_state = "blueshieldcoat"
 	item_state = "blueshieldcoat"
 	blood_overlay_type = "coat"

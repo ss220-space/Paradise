@@ -67,7 +67,7 @@
 		REMOVE_TRAIT(src, TRAIT_NODROP, MUZZLE_TRAIT)
 		return TRUE
 
-	to_chat(user, span_warning("Чтобы снять намордник, нужна ID-карта с доступом в бриг (на вас или в неактивной руке)."))
+	to_chat(user, span_warning("Чтобы снять намордник, нужна ID-карта с доступом в бриг (на Вас или в неактивной руке)."))
 	return FALSE
 
 /obj/item/clothing/mask/muzzle/proc/do_lock(mob/living/carbon/human/user)
@@ -1071,7 +1071,7 @@
 
 	var/mob/living/carbon/human/H = user
 	if(istype(H) && slot == ITEM_SLOT_MASK)
-		to_chat(H, span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] вцепляется в ваше лицо!"))
+		to_chat(H, span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] вцепляется в Ваше лицо!"))
 		if(H.mind && H.mind.assigned_role != "Cluwne")
 			H.makeCluwne()
 

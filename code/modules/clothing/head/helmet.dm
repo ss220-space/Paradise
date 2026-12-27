@@ -797,7 +797,7 @@
 
 /obj/item/clothing/head/helmet/buckhelm
 	name = "buckhelm"
-	desc = "Самодельный шлем из ведра. Теперь вы можете назвать себя рыцарем швабры и мыла."
+	desc = "Самодельный шлем из ведра. Теперь Вы можете назвать себя рыцарем швабры и мыла."
 	icon_state = "buckhelm"
 	item_state = "buckhelm"
 	flags_inv = HIDEHEADSETS

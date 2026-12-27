@@ -340,7 +340,7 @@
 
 /obj/item/clothing/neck/cloak/syndieadm
 	name = "syndicate admiral's cloak"
-	desc = "Тёмно-красный плащ прославленных адмиралов Синдиката. Если вы его видите, вам, вероятно, осталось смотреть недолго."
+	desc = "Тёмно-красный плащ прославленных адмиралов Синдиката. Если Вы его видите, Вам, вероятно, осталось смотреть недолго."
 	icon_state = "syndadmiral"
 	item_state = "syndadmiral"
 
@@ -364,7 +364,7 @@
 
 /obj/item/clothing/neck/cloak/spacecloak
 	name = "space cloak"
-	desc = "Дыра! Чёрная дыра прямо у вас на спине!"
+	desc = "Дыра! Чёрная дыра прямо у Вас на спине!"
 	icon_state = "spacecloak"
 	item_state = "spacecloak"
 

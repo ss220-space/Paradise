@@ -29,7 +29,7 @@
 
 /obj/item/clothing/under/pants/classicjeans
 	name = "classic jeans"
-	desc = "В них вы уже чувствуете себя круче."
+	desc = "В них Вы уже чувствуете себя круче."
 	icon_state = "jeansclassic"
 	item_color = "jeansclassic"
 
@@ -143,7 +143,7 @@
 
 /obj/item/clothing/under/pants/black
 	name = "black pants"
-	desc = "Тёмные, как ваша душа."
+	desc = "Тёмные, как Ваша душа."
 	icon_state = "blackpants"
 	item_color = "blackpants"
 
@@ -159,7 +159,7 @@
 
 /obj/item/clothing/under/pants/tan
 	name = "tan pants"
-	desc = "Бежевые брюки, в которых вы похожи на офисного работника."
+	desc = "Бежевые брюки, в которых Вы похожи на офисного работника."
 	icon_state = "tanpants"
 	item_color = "tanpants"
 

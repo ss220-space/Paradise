@@ -1239,7 +1239,7 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 /obj/item/storage/backpack/duffel/minebot_kit
 	name = "minebot Kit"
 	gender = MALE
-	desc = "Набор всего необходимого для сборки вашего нового шахтёрского помощника."
+	desc = "Набор всего необходимого для сборки Вашего нового шахтёрского помощника."
 
 /obj/item/storage/backpack/duffel/minebot_kit/get_ru_names()
 	if(initial(name) != /obj/item/storage/backpack/duffel/minebot_kit::name)

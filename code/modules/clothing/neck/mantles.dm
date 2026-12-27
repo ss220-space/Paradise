@@ -216,7 +216,7 @@
 
 /obj/item/clothing/neck/mantle/head_of_security
 	name = "head of security's mantle"
-	desc = "Мантия главы службы безопасности. Осмелитесь ли вы примерить её?"
+	desc = "Мантия главы службы безопасности. Осмелитесь ли Вы примерить её?"
 	icon_state = "hosmantle"
 
 /obj/item/clothing/neck/mantle/head_of_security/get_ru_names()

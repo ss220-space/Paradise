@@ -1408,7 +1408,7 @@
 
 /obj/item/clothing/accessory/petcollar
 	name = "pet collar"
-	desc = "Последняя новинка моды для ваших любимых питомцев!"
+	desc = "Последняя новинка моды для Ваших любимых питомцев!"
 	icon_state = "petcollar"
 	actions_types = list(/datum/action/item_action/accessory/petcollar)
 	var/tagname = null

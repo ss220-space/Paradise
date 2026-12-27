@@ -2,7 +2,7 @@
 
 /obj/item/clothing/neck/poncho
 	name = "classic poncho"
-	desc = "Защищает от палящего солнца и помогает беречь силы в пустыне. Пригоршня кредитов — и оно ваше."
+	desc = "Защищает от палящего солнца и помогает беречь силы в пустыне. Пригоршня кредитов — и оно Ваше."
 	icon_state = "classicponcho"
 	dying_key = DYE_REGISTRY_PONCHO
 	var/flipped = FALSE

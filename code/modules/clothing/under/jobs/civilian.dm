@@ -262,7 +262,7 @@
 
 /obj/item/clothing/under/rank/clown/sexy
 	name = "sexy-clown suit"
-	desc = "Делает вас привлекательным объектом для хонков!"
+	desc = "Делает Вас привлекательным объектом для хонков!"
 	icon_state = "sexyclown"
 	item_state = "sexyclown"
 	item_color = "sexyclown"
@@ -279,7 +279,7 @@
 
 /obj/item/clothing/under/rank/clown/clussy
 	name = "pink clown suit"
-	desc = "Делает вас особенно привлекательным объектом для хонков!"
+	desc = "Делает Вас особенно привлекательным объектом для хонков!"
 	icon_state = "clussy_clown"
 	item_state = "clussy_clown"
 	item_color = "clussy_clown"
@@ -318,7 +318,7 @@
 	)
 
 /obj/item/clothing/under/rank/head_of_personnel_whimsy
-	desc = "Синий пиджак, красный галстук и красные манжеты в тон. Стильно! В этом костюме вы чувствуете себя важнее, чем позволяет должность."
+	desc = "Синий пиджак, красный галстук и красные манжеты в тон. Стильно! В этом костюме Вы чувствуете себя важнее, чем позволяет должность."
 	name = "head of personnel's suit"
 	icon_state = "hopwhimsy"
 	item_state = "hopwhimsy"
