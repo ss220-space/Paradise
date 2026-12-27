@@ -104,10 +104,12 @@
 /datum/unit_test/room_test/air_alarm_refill/fire/tools
 
 /datum/unit_test/room_test/air_alarm_refill/fire/tools/Run()
-	setup_room(1)
+	setup_room(2)
 	var/turf/centre = locate(run_loc_floor_bottom_left.x + 6, run_loc_floor_bottom_left.y + 1, run_loc_floor_bottom_left.z)
 	var/obj/machinery/atmospherics/unary/vent_pump/vent = vents[1]
 	vent.forceMove(locate(centre.x + 2, centre.y, centre.z))
+	var/obj/machinery/atmospherics/unary/vent_pump/far_vent = vents[2]
+	far_vent.forceMove(locate(centre.x - 3, centre.y, centre.z))
 	for(var/tool in list("nothing", "foam", "nanofrost"))
 		var/datum/milla_safe/fire_test_read/before = light(centre)
 		if(before.burning != 9)
@@ -131,6 +133,8 @@
 			TEST_FAIL(result)
 		if(!!vent.welded != (tool == "nanofrost"))
 			TEST_FAIL("[tool]: the vent two tiles away has welded [vent.welded]")
+		if(far_vent.welded)
+			TEST_FAIL("[tool]: the vent three tiles away is welded")
 
 	// Foam leaves plasma that doesn't burn.
 	write_gas(get_area_turfs(room_area.type), 5, T20C)
@@ -144,6 +148,58 @@
 	var/datum/milla_safe/fire_test_read/cold = read_gas(RANGE_TURFS(1, centre))
 	if(cold.plasma < 44)
 		TEST_FAIL("foam took plasma that doesn't burn: [cold.plasma] of 45 moles are left")
+	check_wall(centre, vent)
+
+/// Nanofrost puts out its side of a wall and changes nothing behind it, but the smoke of the decontamination event does.
+/datum/unit_test/room_test/air_alarm_refill/fire/tools/proc/check_wall(turf/centre, obj/machinery/atmospherics/unary/vent_pump/vent)
+	for(var/turf/tile as anything in block(centre.x + 1, centre.y - 2, centre.z, centre.x + 1, centre.y + 3, centre.z))
+		TEST_ASSERT(isfloorturf(tile), "[tile.type] where the wall must stand")
+		replace_turf(tile, /turf/simulated/wall/indestructible)
+	var/list/turf/behind = block(centre.x + 2, centre.y - 1, centre.z, centre.x + 2, centre.y + 1, centre.z)
+	light(centre)
+	write_gas(behind, 20, 700)
+	pause(0.5 SECONDS)
+	if(freezes_vent(centre, vent))
+		TEST_FAIL("Nanofrost froze a vent behind a wall")
+	pause(0.5 SECONDS)
+	var/datum/milla_safe/fire_test_read/our_side = read_gas(block(centre.x - 1, centre.y - 1, centre.z, centre.x, centre.y + 1, centre.z))
+	var/datum/milla_safe/fire_test_read/other_side = read_gas(behind)
+	if(our_side.burning || our_side.hottest > T0C)
+		TEST_FAIL("[our_side.burning] of 6 tiles burn at up to [our_side.hottest] K on the side of a wall where Nanofrost went off")
+	if(other_side.burning != 3 || other_side.hottest < 500)
+		TEST_FAIL("Nanofrost went through a wall: [other_side.burning] of 3 tiles burn behind it, at up to [other_side.hottest] K")
+
+	var/datum/effect_system/fluid_spread/smoke/freezing/decon/smoke = new
+	// The whole room, as the fire has spread behind the wall by now
+	smoke.set_up(amount = 1, location = centre, blast_radius = 9)
+	smoke.start()
+	pause(0.5 SECONDS)
+	other_side = read_gas(behind)
+	if(other_side.burning)
+		TEST_FAIL("the decontamination smoke stopped at a wall: [other_side.burning] of 3 tiles burn behind it")
+
+	// A doorway in the wall, with a closed door and without one
+	var/turf/doorway = replace_turf(locate(centre.x + 1, centre.y, centre.z), /turf/simulated/floor/plasteel)
+	var/obj/machinery/door/door = allocate(/obj/machinery/door/poddoor, doorway)
+	if(freezes_vent(centre, vent))
+		TEST_FAIL("Nanofrost froze a vent behind a closed door")
+	qdel(door)
+	if(!freezes_vent(centre, vent))
+		TEST_FAIL("Nanofrost didn't freeze a vent behind an open doorway")
+
+	// Last, as the room loses its air through the hole
+	var/turf/hole = replace_turf(centre, /turf/space)
+	if(!freezes_vent(hole, vent))
+		TEST_FAIL("Nanofrost that went off in space didn't freeze a vent two tiles away")
+	// Smoke that is deleted while it still spreads is a runtime.
+	pause(1 SECONDS)
+
+/// Sets Nanofrost off on `spot`. TRUE when that froze the vent.
+/datum/unit_test/room_test/air_alarm_refill/fire/tools/proc/freezes_vent(turf/spot, obj/machinery/atmospherics/unary/vent_pump/vent)
+	vent.welded = FALSE
+	var/obj/effect/nanofrost_container/shell = new(spot)
+	shell.Smoke()
+	return vent.welded
 
 /// A fire on the 3x3 around `centre`, in a room of station air.
 /datum/unit_test/room_test/air_alarm_refill/fire/tools/proc/light(turf/centre)

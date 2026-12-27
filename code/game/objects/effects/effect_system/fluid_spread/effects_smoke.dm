@@ -308,8 +308,8 @@
 	var/temperature = 2
 	/// Whether to weld every vent and air scrubber in the affected area shut.
 	var/weldvents = TRUE
-	/// Whether to make sure each affected turf is actually within range before cooling it.
-	var/distcheck = TRUE
+	/// Whether the blast only chills the turfs its air gets to, not those behind walls and closed doors.
+	var/needs_air_path = TRUE
 
 /**
  * Chills an open turf.
@@ -350,8 +350,7 @@
 	if(env.fuel_burnt() == 0)
 		return
 
-	if(!smoke.distcheck || get_dist(turf, smoke.location) <= smoke.blast) // Otherwise we'll get silliness like people using Nanofrost to kill people through walls with cold air
-		env.set_temperature(smoke.temperature)
+	env.set_temperature(smoke.temperature)
 
 	if(env.moles[/datum/gas/plasma])
 		var/mole_count = env.moles[/datum/gas/plasma]
@@ -368,14 +367,30 @@
 
 /datum/effect_system/fluid_spread/smoke/freezing/start(log = FALSE)
 	if(blast)
-		for(var/turf/T in RANGE_TURFS(blast, location))
-			Chilled(T)
+		for(var/turf/chilly as anything in blast_turfs())
+			Chilled(chilly)
 	return ..()
+
+/// The turfs within the blast radius, only those that share air with our location through other such turfs if needs_air_path
+/datum/effect_system/fluid_spread/smoke/freezing/proc/blast_turfs()
+	if(!needs_air_path)
+		return RANGE_TURFS(blast, location)
+	var/list/turf/reached = list(location)
+	for(var/i = 1, i <= length(reached), i++)
+		var/turf/chilly = reached[i]
+		// GetAtmosAdjacentTurfs() knows no neighbors of a space turf.
+		for(var/direction in GLOB.cardinal)
+			var/turf/neighbor = get_step(chilly, direction)
+			if(!neighbor || get_dist(neighbor, location) > blast)
+				continue
+			if(chilly.CanAtmosPass(direction) && neighbor.CanAtmosPass(REVERSE_DIR(direction)))
+				reached |= neighbor
+	return reached
 
 /// A variant of the base freezing smoke formerly used by the vent decontamination event.
 /datum/effect_system/fluid_spread/smoke/freezing/decon
 	temperature = T20C
-	distcheck = FALSE
+	needs_air_path = FALSE
 	weldvents = FALSE
 
 /////////////////////////////////////////////
