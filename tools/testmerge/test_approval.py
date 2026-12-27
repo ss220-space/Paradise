@@ -3,6 +3,7 @@
 import io
 import subprocess
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -24,6 +25,9 @@ class Repo:
         self.commits = [OLD, HEAD]
         self.statuses = {sha: {"ss1984/testmerge/7": value} for sha, value in (statuses or {}).items()}
         self.label_events = []
+        self.state = "open"
+        # Whether the last event changed the set.
+        self.changed = None
         self.minutes = 0
 
     def now(self):
@@ -70,7 +74,7 @@ class Repo:
             "action": action,
             "sender": {"login": login},
             "pull_request": {
-                "number": 7, "head": {"sha": self.commits[-1]}, "updated_at": self.now(),
+                "number": 7, "state": self.state, "head": {"sha": self.commits[-1]}, "updated_at": self.now(),
                 "labels": [{"name": name} for name in self.labels],
             },
         }
@@ -82,7 +86,7 @@ class Repo:
 
     def run(self, event):
         with mock.patch.object(approval, "gh_api", self.gh_api), redirect_stdout(io.StringIO()):
-            approval.handle("o/r", event)
+            self.changed = approval.handle("o/r", event)
 
     def label(self, name, login):
         self.labels.add(name)
@@ -252,6 +256,58 @@ class HandleTest(unittest.TestCase):
         repo = Repo(["Testmerge"])
         repo.label("Fix", "boss")
         self.assertEqual(repo.approved(), [])
+
+
+
+class ChangedTest(unittest.TestCase):
+    """What starts a new build."""
+
+    def test_an_approval_changes_the_set(self):
+        repo = Repo()
+        event = repo.label("Testmerge", "boss")
+        self.assertIs(repo.changed, True)
+        # A re-run after a failure behind the approval.
+        repo.run(event)
+        self.assertIs(repo.changed, True)
+
+    def test_removing_the_candidate_label_changes_the_set(self):
+        repo = Repo(["Testmerge", "Testmerge Candidate"])
+        repo.unlabel("Testmerge Candidate", "boss")
+        self.assertIs(repo.changed, True)
+
+    def test_leaving_the_set_changes_it(self):
+        repo = Repo(["Testmerge"], {HEAD: status()})
+        repo.unlabel("Testmerge", "anyone")
+        self.assertIs(repo.changed, True)
+        self.assertEqual(repo.labels, set())
+
+    def test_these_leave_the_set_as_it_was(self):
+        repo = Repo(["Testmerge"], {OLD: status()})
+        repo.run(repo.event("synchronize", "author"))
+        self.assertIs(repo.changed, False)
+        repo.unlabel("Testmerge Candidate", "author")
+        self.assertIs(repo.changed, False)
+        repo = Repo()
+        repo.label("Testmerge", "author")
+        self.assertIs(repo.changed, False)
+
+    def test_a_closed_pull_request_is_not_in_the_set(self):
+        repo = Repo()
+        repo.state = "closed"
+        repo.label("Testmerge", "boss")
+        self.assertIs(repo.changed, False)
+        repo.unlabel("Testmerge", "boss")
+        self.assertIs(repo.changed, False)
+
+    def test_main_tells_the_workflow(self):
+        with tempfile.TemporaryDirectory() as folder:
+            event, output = Path(folder, "event"), Path(folder, "output")
+            event.write_text("{}")
+            env = {"GITHUB_EVENT_PATH": str(event), "GITHUB_REPOSITORY": "o/r", "GITHUB_OUTPUT": str(output)}
+            for changed in (True, False):
+                with mock.patch.dict("os.environ", env), mock.patch.object(approval, "handle", return_value=changed):
+                    approval.main()
+            self.assertEqual(output.read_text(), "changed=true\nchanged=false\n")
 
 
 if __name__ == "__main__":

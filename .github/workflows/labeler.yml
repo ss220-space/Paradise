@@ -19,10 +19,14 @@ jobs:
           script: |
             const { get_updated_label_set } = await import('${{ github.workspace }}/tools/pull_request_hooks/autoLabel.js');
             const new_labels = await get_updated_label_set({ github, context });
-            github.rest.issues.setLabels({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              labels: new_labels,
-            });
+            // Only the differences: setLabels would drop a label that somebody adds at the same moment.
+            const old_labels = context.payload.pull_request.labels.map((label) => label.name);
+            const issue = { issue_number: context.issue.number, owner: context.repo.owner, repo: context.repo.repo };
+            const labels = new_labels.filter((label) => !old_labels.includes(label));
+            if (labels.length) await github.rest.issues.addLabels({ ...issue, labels });
+            for (const name of old_labels.filter((label) => !new_labels.includes(label))) {
+              await github.rest.issues.removeLabel({ ...issue, name }).catch((error) => {
+                if (error.status !== 404) throw error;
+              });
+            }
             console.log(`Labels updated: ${new_labels}`);

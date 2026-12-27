@@ -4,7 +4,12 @@ concurrency:
   group: testmerge
 
 on:
+  # The button, and testmerge_approval.yml when an approval changes the set.
   workflow_dispatch:
+  # Builds only when master220 or the set changed, or once more after a set that was not published.
+  # It takes the place of a waiting run: an approval is built anyway, a button press on an unchanged set is lost.
+  schedule:
+    - cron: '23 * * * *'
 
 permissions:
   contents: read
@@ -22,9 +27,39 @@ env:
   GIT_HTTP_LOW_SPEED_TIME: 60
 
 jobs:
+  check:
+    name: Look for changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
+      pull-requests: read
+      issues: read
+      checks: read
+      statuses: read
+    outputs:
+      build: ${{ github.event_name != 'schedule' || steps.changed.outputs.changed == 'true' }}
+    # Without steps to do, the job still runs: jobs that depend on a skipped one are skipped too.
+    steps:
+      - if: github.event_name == 'schedule'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: tools/testmerge
+          persist-credentials: false
+
+      - name: Compare with the newest set
+        id: changed
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/testmerge/changed.py
+
   # This job can write to the repository, so it runs no code from pull requests.
   build:
     name: Build the set
+    needs: check
+    if: needs.check.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -40,6 +75,7 @@ jobs:
     outputs:
       sha: ${{ steps.build.outputs.sha }}
       result: ${{ steps.build.outputs.result }}
+      key: ${{ steps.build.outputs.key }}
       old_sha: ${{ steps.old.outputs.sha }}
     steps:
       - name: Check out the worker's tools
@@ -161,18 +197,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RESULT: ${{ needs.build.outputs.result }}
+          # The hourly run compares it with the set it would build.
+          KEY: ${{ needs.build.outputs.key }}
           TESTED_SHA: ${{ needs.build.outputs.sha }}
           PUBLISHED_SHA: ${{ needs.publish.outputs.sha }}
         run: |
           counts=$(jq -r '"вошло \(.merged | length), пропущено \(.skipped | length)"' <<< "$RESULT")
           if [ -n "$PUBLISHED_SHA" ]; then
-            state=success text="Набор тестмерджей: $counts"
+            state=success published=true text="Набор тестмерджей: $counts"
           else
-            state=failure text="Набор не опубликован: $counts"
+            state=failure published=false text="Набор не опубликован: $counts"
           fi
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          id=$(jq -n --arg ref "${PUBLISHED_SHA:-$TESTED_SHA}" --arg env "$TESTMERGE_BRANCH" --arg text "$text" \
-            '{ref: $ref, environment: $env, description: $text, auto_merge: false, required_contexts: [], production_environment: false}' |
+          id=$(jq -n --arg ref "${PUBLISHED_SHA:-$TESTED_SHA}" --arg env "$TESTMERGE_BRANCH" --arg text "$text" --arg key "$KEY" --argjson published "$published" \
+            '{ref: $ref, environment: $env, description: $text, payload: {key: $key, published: $published}, auto_merge: false, required_contexts: [], production_environment: false}' |
             gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
           gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --silent \
             -f state="$state" -f description="$text" -f log_url="$run_url" -f environment_url="$run_url"

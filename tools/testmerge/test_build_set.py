@@ -15,6 +15,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_set
+import changed
 import comment
 import gh
 from build_set import PullRequest
@@ -234,6 +235,7 @@ class BuildSetTest(unittest.TestCase):
         collect.assert_called_once_with("o/r", "Label")
         lines = dict(line.split("=", 1) for line in output.read_text().splitlines())
         self.assertEqual(lines["sha"], self.git("rev-parse", "HEAD", cwd=self.tree))
+        self.assertEqual(lines["key"], build_set.set_key(self.git("rev-parse", "HEAD"), [pr, red]))
         self.assertEqual(json.loads(lines["result"]), {
             "merged": [1], "skipped": [{"number": 2, "sha": red.sha, "reason": mock.ANY}],
         })
@@ -325,6 +327,63 @@ class CollectPrsTest(unittest.TestCase):
             PullRequest(3, "Title 3", "sha3", "author", "", "master220", False, False),
             PullRequest(9, "Title 9", "approved9", "author", "", "master220", True, True),
         ])
+
+
+class ChangedTest(unittest.TestCase):
+    PR = PullRequest(1, "Title", "a", "author", "", "master220", False, True)
+    WAITING = PullRequest(2, "Title", "b", "author", "", "master220", False, False)
+
+    def key(self, *prs, base="base"):
+        return build_set.set_key(base, prs)
+
+    def test_key_of_the_same_set(self):
+        same = self.PR._replace(title="New title", body="text")
+        self.assertEqual(self.key(self.PR), self.key(same))
+        pushed = self.WAITING._replace(sha="c", ci_failed=True)
+        self.assertEqual(self.key(self.PR, self.WAITING), self.key(self.PR, pushed))
+
+    def test_key_of_another_set(self):
+        keys = {
+            self.key(self.PR), self.key(self.PR, base="new"), self.key(), self.key(self.PR, self.WAITING),
+            self.key(self.PR._replace(sha="c")), self.key(self.PR._replace(ci_failed=True)),
+            self.key(self.PR._replace(approved=False)), self.key(self.PR._replace(base="dev")),
+            self.key(self.PR, self.WAITING._replace(base="dev")),
+        }
+        self.assertEqual(len(keys), 9)
+
+    def answer(self, entries):
+        """What the workflow gets when these are the payloads of the entries in Deployments, newest first."""
+        def gh_api(path, *args):
+            if path == "repos/o/r/deployments":
+                self.assertEqual(args[:2], ("--method", "GET"))
+                self.assertIn("environment=testmerge", args)
+                return [{"payload": payload} for payload in entries]
+            self.assertEqual(path, "repos/o/r/branches/master220")
+            return {"commit": {"sha": "base"}}
+
+        env = {"GITHUB_REPOSITORY": "o/r", "BASE_BRANCH": "master220", "REQUIRED_LABEL": "Label", "TESTMERGE_BRANCH": "testmerge"}
+        with (
+            mock.patch.dict(os.environ, env),
+            mock.patch.object(changed, "gh_api", gh_api),
+            mock.patch.object(changed, "collect_prs", lambda repo, label: {("o/r", "Label"): [self.PR]}[repo, label]),
+            mock.patch.object(changed, "append_to") as append_to,
+            redirect_stdout(io.StringIO()),
+        ):
+            changed.main()
+        self.assertEqual(append_to.call_args.args[0], "GITHUB_OUTPUT")
+        return append_to.call_args.args[1]
+
+    def test_only_a_change_starts_a_build(self):
+        done = {"key": self.key(self.PR), "published": True}
+        self.assertEqual(self.answer([done]), "changed=false")
+        for entries in ([], [{}], [""], [{"key": self.key(), "published": True}, done]):
+            self.assertEqual(self.answer(entries), "changed=true", entries)
+
+    def test_a_set_that_was_not_published_is_tried_twice(self):
+        red, other = {"key": self.key(self.PR), "published": False}, {"key": self.key(), "published": False}
+        for entries in ([red], [red, other], [red, {}]):
+            self.assertEqual(self.answer(entries), "changed=true", entries)
+        self.assertEqual(self.answer([red, red]), "changed=false")
 
 
 class CiFailedTest(unittest.TestCase):
