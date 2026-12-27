@@ -1,14 +1,15 @@
 """Tells the hourly run of the worker whether there is anything to build.
 
-testmerge.yml keeps the key of each finished set in its entry in the repository's Deployments.
+testmerge.yml keeps the key of each set it tried in an entry in the repository's Deployments.
 
-Environment: GITHUB_REPOSITORY, GH_TOKEN, REQUIRED_LABEL, BASE_BRANCH, TESTMERGE_BRANCH; GITHUB_OUTPUT is optional.
+Environment: GITHUB_REPOSITORY, GH_TOKEN, SET; GITHUB_OUTPUT is optional.
 """
 
 import os
 
-from build_set import append_to, collect_prs, set_key
+from build_set import collect_prs, set_key
 from gh import gh_api
+from sets import append_to, find_base, named
 
 
 def is_done(repo, environment, key):
@@ -24,9 +25,10 @@ def is_done(repo, environment, key):
 
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
-    base = gh_api(f"repos/{repo}/branches/{os.environ['BASE_BRANCH']}")["commit"]["sha"]
-    key = set_key(base, collect_prs(repo, os.environ["REQUIRED_LABEL"]))
-    changed = not is_done(repo, os.environ["TESTMERGE_BRANCH"], key)
+    testmerge_set = named(os.environ["SET"])
+    _, base = find_base(repo, testmerge_set.base)
+    key = set_key(base, collect_prs(repo, testmerge_set))
+    changed = not is_done(repo, testmerge_set.branch, key)
     print("A build is needed" if changed else "The newest set is up to date")
     append_to("GITHUB_OUTPUT", f"changed={str(changed).lower()}")
 
