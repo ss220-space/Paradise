@@ -53,6 +53,28 @@
 	TEST_ASSERT_EQUAL(cut_lines[1], "list #5 is in global var things", "first line, for a global behind a full limit of list rows")
 	TEST_ASSERT_EQUAL(cut_lines[2], "in sleeping /proc/foo (code/foo.dm:12), src", "second line, for a proc behind a full limit of list rows")
 
+/// Checks the text SSgarbage's native search logs for where a deleted atom still lies, and that a scan without holders counts as done and logs it.
+/datum/unit_test/room_test/native_reference_search_location
+
+/datum/unit_test/room_test/native_reference_search_location/Run()
+	var/obj/item/crowbar/crowbar = allocate(/obj/item/crowbar, run_loc_floor_bottom_left)
+	var/turf/floor = run_loc_floor_bottom_left
+	TEST_ASSERT_EQUAL(SSgarbage.native_location_text(crowbar), "in the contents of [floor.type] [text_ref(floor)] at ([floor.x],[floor.y],[floor.z])", "text for an item on the floor")
+	var/obj/item/storage/box/box = allocate(/obj/item/storage/box, floor)
+	crowbar.forceMove(box)
+	var/box_text = "in the contents of [box.type] [text_ref(box)] at ([floor.x],[floor.y],[floor.z])"
+	TEST_ASSERT_EQUAL(SSgarbage.native_location_text(crowbar), box_text, "text for an item in a box on the floor")
+
+	var/log_length = length(file2text(GLOB.gc_log))
+	TEST_ASSERT(SSgarbage.native_log_scan(crowbar, 1, list(), 0), "a scan that found no holder counts as failed")
+	TEST_ASSERT(findtext(copytext(file2text(GLOB.gc_log), log_length + 1), box_text), "gc_debug.log does not say where the scanned item lies")
+
+	crowbar.move_to_null_space()
+	TEST_ASSERT_NULL(SSgarbage.native_location_text(crowbar), "text for an item that lies nowhere")
+	var/datum/native_search_target/target = new
+	TEST_ASSERT_NULL(SSgarbage.native_location_text(target), "text for a datum")
+	qdel(target)
+
 /// The object the failed-load test searches for. Its DM search only notes that it ran.
 /datum/native_search_target
 	/// TRUE once the DM search ran.
@@ -61,7 +83,7 @@
 /datum/native_search_target/_search_references()
 	dm_searched = TRUE
 
-/// Checks that a library file that does not load is logged once and leaves the search to the DM code, and that an unreadable reply is logged without its text.
+/// Checks that a library file that does not load is logged once, that a failed load and a failed scan leave the search to the DM code, and that an unreadable reply is logged without its text.
 /datum/unit_test/native_reference_search_failure
 
 /datum/unit_test/native_reference_search_failure/Run()
@@ -77,16 +99,23 @@
 	var/ready_first = SSgarbage.native_scanner_ready()
 	SSgarbage.hunt_references(target, 1)
 	var/ready_after = SSgarbage.native_scanner_ready()
+	var/datum/native_search_target/scan_target = new
+	SSgarbage.native_scanner_error = ""
+	SSgarbage.hunt_references(scan_target, 1)
 	fdel(NATIVE_SEARCH_TEST_LIB)
 	var/list/bad_reply_rows = SSgarbage.native_decode("\[{\"key\":[NATIVE_SEARCH_TEST_KEY]")
 	var/new_log = copytext(file2text(GLOB.gc_log), log_length + 1)
 	var/dm_searched = target.dm_searched
+	var/dm_searched_after_scan = scan_target.dm_searched
 	SSgarbage.native_scanner_error = old_error
 	SSgarbage.last_hunt_end = old_last_hunt_end
 	qdel(target)
+	qdel(scan_target)
 
 	TEST_ASSERT(!ready_first && !ready_after, "a text file was taken for a scanner that is ready")
 	TEST_ASSERT(dm_searched, "the DM search did not run after a failed load")
+	TEST_ASSERT(findtext(new_log, "The scan failed"), "no log line about a failed scan")
+	TEST_ASSERT(dm_searched_after_scan, "the DM search did not run after a failed scan")
 	TEST_ASSERT_EQUAL(length(splittext(new_log, "The scanner did not load")) - 1, 1, "log lines about the failed load")
 	TEST_ASSERT_NULL(bad_reply_rows, "rows of a reply that is not JSON")
 	TEST_ASSERT(findtext(new_log, "not valid JSON"), "no log line about a reply that is not JSON")

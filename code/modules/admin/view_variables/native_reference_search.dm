@@ -9,20 +9,35 @@
 /**
  * Logs what holds `failed` to gc_debug.log with the native scanner, which reads the whole server memory in one call.
  *
- * The server stands still for the scan. It does not see references of the running proc and its callers, and it skips SSgarbage's own.
- * Returns TRUE if it logged at least one holder, FALSE without the library, after a failed scan or if nothing was found.
+ * The server stands still for the scan. It does not see references of the running proc and its callers or the contents of atoms, and it skips SSgarbage's own.
+ * Returns TRUE if the scan worked, also when it found no holder, and FALSE without the library or after a failed scan.
  */
 /datum/controller/subsystem/garbage/proc/native_search(datum/failed, refs_to_find)
 	if(!native_scanner_ready())
 		return FALSE
 	var/usage_before = TICK_USAGE_REAL
 	var/list/rows = native_scan(failed)
+	return native_log_scan(failed, refs_to_find, rows, TICK_USAGE_TO_MS(usage_before))
+
+/// Logs the `rows` that a scan for `failed` returned and where it lies. Returns TRUE, or FALSE without logging if `rows` is null, which means the scan failed.
+/datum/controller/subsystem/garbage/proc/native_log_scan(datum/failed, refs_to_find, list/rows, scan_ms)
 	if(isnull(rows))
 		return FALSE
-	log_reftracker("(native) [failed.type] [text_ref(failed)]: [length(rows)] holder lines, [refs_to_find] references expected, scan took [round(TICK_USAGE_TO_MS(usage_before), 0.1)] ms.")
+	log_reftracker("(native) [failed.type] [text_ref(failed)]: [length(rows)] holder lines, [refs_to_find] references expected, scan took [round(scan_ms, 0.1)] ms.")
+	var/location = native_location_text(failed)
+	if(location)
+		log_reftracker("(native) [location]")
 	for(var/line in native_scan_lines(rows))
 		log_reftracker("(native) [line]")
-	return length(rows) > 0
+	return TRUE
+
+/// Describes where a deleted atom still lies, by the type of its place and the coordinates of the turf under it, or returns null if it lies nowhere. Its place's contents hold it, which the scanner does not see.
+/datum/controller/subsystem/garbage/proc/native_location_text(datum/failed)
+	var/atom/failed_atom = failed
+	if(!isatom(failed_atom) || !failed_atom.loc)
+		return null
+	var/turf/turf_under = get_turf(failed_atom)
+	return "in the contents of [failed_atom.loc.type] [text_ref(failed_atom.loc)] at [COORD(turf_under)]"
 
 /**
  * Loads the native scanner on the first call that finds its file. Returns TRUE if it is ready; a failed load is logged once and not tried again.

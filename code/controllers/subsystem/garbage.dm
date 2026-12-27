@@ -358,19 +358,19 @@ SUBSYSTEM_DEF(garbage)
 	hunt_started_at = REALTIMEOFDAY
 	INVOKE_ASYNC(src, PROC_REF(hunt_references), failed, refs_to_find)
 
-/// Logs what still holds `failed` to gc_debug.log, then lets the next search start. The slow DM search runs only if native_search() names no holder.
+/// Logs what still holds `failed` to gc_debug.log, then lets the next search start. The slow DM search runs only if the native scan could not.
 /datum/controller/subsystem/garbage/proc/hunt_references(datum/failed, refs_to_find)
 	var/search_ref = text_ref(failed)
 	var/failed_type = failed.type
 	var/started_at = REALTIMEOFDAY
 	failed.references_to_clear = refs_to_find
-	var/found_natively = native_search(failed, refs_to_find)
-	if(!found_natively)
+	var/scanned_natively = native_search(failed, refs_to_find)
+	if(!scanned_natively)
 		failed._search_references()
 	// Past the timeout the hard delete queue deletes the object, which ends its search and nulls `failed` here.
 	if(isnull(failed))
 		log_reftracker("Live search for [failed_type] [search_ref] ended after [DisplayTimeText(REALTIMEOFDAY - started_at)]: its object was hard deleted first.")
-	else if(!found_natively)
+	else if(!scanned_natively)
 		log_reftracker("Live search for [failed_type] [search_ref] took [DisplayTimeText(REALTIMEOFDAY - started_at)], [failed.references_to_clear] of [refs_to_find] references not found.")
 	last_hunt_end = world.time
 	if(hunted_ref && hunted_ref != search_ref)
