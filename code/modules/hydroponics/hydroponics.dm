@@ -362,9 +362,9 @@
 	. = ..()
 	if(myseed)
 		if(myseed.variant)
-			. += span_notice("Здесь растёт [span_name("[myseed.get_short_name()]")], сорт: [span_name("[myseed.variant]")].")
+			. += span_notice("Текущая культура: [span_name("[myseed.get_short_name()]")], сорт: [span_name("[myseed.variant]")].")
 		else
-			. += span_notice("Здесь растёт [span_name("[myseed.get_short_name()]")].")
+			. += span_notice("Текущая культура: [span_name("[myseed.get_short_name()]")].")
 		if(hasHUD(user, EXAMINE_HUD_BOTANY) || isobserver(user))
 			. += myseed.get_analyzer_text()
 			. += span_notice("Сорняки: [weedlevel] / 10")
@@ -853,7 +853,7 @@
 	if(istype(I, /obj/item/seeds) && !istype(I, /obj/item/seeds/sample))
 		add_fingerprint(user)
 		if(myseed)
-			to_chat(user, span_warning("Здесь уже растёт [myseed.get_short_name()]."))
+			to_chat(user, span_warning("Здесь уже посажена культура: [myseed.get_short_name()]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()

@@ -126,8 +126,8 @@
 		if(!do_after(user, 30 SECONDS, src))
 			if(target?.buckled)
 				target.visible_message(
-					span_notice("[user] не удаётся освободить [target.declent_ru(ACCUSATIVE)]!"),
-					span_notice("[user] не удаётся снять вас с крюка.")
+					span_notice("[DECLENT_RU_CAP(user, DATIVE)] не удаётся освободить [target.declent_ru(ACCUSATIVE)]!"),
+					span_notice("[DECLENT_RU_CAP(user, DATIVE)] не удаётся снять вас с крюка.")
 				)
 			return
 	else

@@ -569,7 +569,7 @@
 	. = ..()
 	if(LAZYLEN(ingredients))
 		var/obj/item/whatsinside = pick(ingredients)
-		. += span_notice("Кажется, внутри виднеется [whatsinside.declent_ru(NOMINATIVE)].")
+		. += span_notice("Кажется, внутри видне[PLUR_ET_YUT(whatsinside)]ся [whatsinside.declent_ru(NOMINATIVE)].")
 
 /obj/item/reagent_containers/food/snacks/customizable/attackby(obj/item/I, mob/user, params)
 	if(!istype(I, /obj/item/reagent_containers/food/snacks))
