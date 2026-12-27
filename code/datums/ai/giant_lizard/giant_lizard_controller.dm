@@ -78,7 +78,7 @@
 	SIGNAL_HANDLER
 	CancelActions()
 	blackboard[BB_LIZARD_TARGET] = null
-	blackboard[BB_LIZARD_FOOD_TARGET] = null
+	clear_blackboard_key(BB_LIZARD_FOOD_TARGET)
 	var/mob/living/simple_animal/hostile/giant_lizard/lizard = pawn
 	if(isliving(lizard))
 		lizard.GiveTarget(null)

@@ -107,7 +107,7 @@ have ways of interacting with a specific mob and control it.
 	if(!weapon || (weapon in list(living_pawn.get_active_hand(), living_pawn.get_inactive_hand())))
 		return FALSE
 
-	blackboard[BB_MONKEY_PICKUPTARGET] = weapon
+	set_blackboard_key(BB_MONKEY_PICKUPTARGET, weapon)
 	current_movement_target = weapon
 	if(pickpocket)
 		queue_behavior(/datum/ai_behavior/monkey_equip/pickpocket)
@@ -155,7 +155,7 @@ have ways of interacting with a specific mob and control it.
 ///Reactive events to being hit
 /datum/ai_controller/monkey/proc/retaliate(mob/living/L)
 	var/list/enemies = blackboard[BB_MONKEY_ENEMIES]
-	enemies[L] += MONKEY_HATRED_AMOUNT
+	set_blackboard_key_assoc(BB_MONKEY_ENEMIES, L, enemies[L] + MONKEY_HATRED_AMOUNT)
 
 /datum/ai_controller/monkey/proc/on_attackby(datum/source, obj/item/I, mob/user)
 	SIGNAL_HANDLER

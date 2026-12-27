@@ -835,9 +835,7 @@
 	TEST_ASSERT_NOTNULL(controller, "The monkey has no AI controller")
 	var/obj/item/item = allocate(/obj/item/screwdriver)
 
-	// The monkey code still writes the pickup target without the API.
-	var/list/board = controller.blackboard
-	board[BB_MONKEY_PICKUPTARGET] = item
+	controller.set_blackboard_key(BB_MONKEY_PICKUPTARGET, item)
 	var/datum/ai_behavior/monkey_equip/equip = GET_AI_BEHAVIOR(/datum/ai_behavior/monkey_equip)
 	equip.finish_action(controller, FALSE)
 	TEST_ASSERT(controller.blackboard[BB_MONKEY_BLACKLISTITEMS][item], "A failed pickup did not blacklist the item")
@@ -936,3 +934,283 @@
 	if(controller.current_movement_target == receiver)
 		TEST_FAIL("The monkey AI kept the deleted mob as its movement target")
 	controller.CancelActions()
+
+/// Makes a dog notice an item the thrower throws and lands the item at the thrower's feet. The dog's AI is off, so nothing but the deletion can end the fetch.
+/datum/unit_test/room_test/proc/make_dog_fetch(mob/living/simple_animal/pet/dog/dog, mob/living/carbon/human/thrower, obj/item/toy)
+	var/datum/ai_controller/dog/controller = dog.ai_controller
+	controller.set_ai_status(AI_STATUS_OFF)
+	thrower.put_in_active_hand(toy)
+	controller.listened_throw(SSdcs, thrower)
+	thrower.drop_item_ground(toy)
+	var/datum/thrownthing/throwing = allocate(/datum/thrownthing, toy, get_turf(toy), NORTH, 1, 1, thrower)
+	SEND_SIGNAL(toy, COMSIG_MOVABLE_THROW_LANDED, throwing)
+	return controller
+
+/// Checks that a dog lets go of a thrown item that is deleted after it landed (live scan, round 54939).
+/datum/unit_test/room_test/dog_ai_forgets_deleted_fetch_target
+
+/datum/unit_test/room_test/dog_ai_forgets_deleted_fetch_target/Run()
+	var/mob/living/simple_animal/pet/dog/dog = allocate(/mob/living/simple_animal/pet/dog/corgi)
+	var/mob/living/carbon/human/thrower = allocate(/mob/living/carbon/human)
+	var/obj/item/toy = allocate(/obj/item/screwdriver)
+	var/datum/ai_controller/dog/controller = make_dog_fetch(dog, thrower, toy)
+	TEST_ASSERT(controller.blackboard[BB_FETCH_TARGET] == toy, "The dog did not pick the thrown item to fetch")
+	TEST_ASSERT(controller.blackboard[BB_FETCH_DELIVER_TO] == thrower, "The dog did not pick the thrower to bring the item to")
+	TEST_ASSERT(controller.current_movement_target == toy, "The dog does not go to the thrown item")
+
+	qdel(toy)
+	if(controller.blackboard[BB_FETCH_TARGET] == toy)
+		TEST_FAIL("The dog AI kept the deleted item as its fetch target")
+	if(controller.current_movement_target == toy)
+		TEST_FAIL("The dog AI kept the deleted item as its movement target")
+	TEST_ASSERT_EQUAL(length(controller.current_behaviors), 0, "The dog AI kept fetching a deleted item")
+
+/// Checks that a dog lets go of the person it brings an item to and of the carried item when they are deleted.
+/datum/unit_test/room_test/dog_ai_forgets_deleted_thrower_and_carried_item
+
+/datum/unit_test/room_test/dog_ai_forgets_deleted_thrower_and_carried_item/Run()
+	var/mob/living/simple_animal/pet/dog/dog = allocate(/mob/living/simple_animal/pet/dog/corgi)
+	var/mob/living/carbon/human/thrower = allocate(/mob/living/carbon/human)
+	var/obj/item/toy = allocate(/obj/item/screwdriver)
+	var/datum/ai_controller/dog/controller = make_dog_fetch(dog, thrower, toy)
+
+	var/datum/ai_behavior/fetch/fetch = GET_AI_BEHAVIOR(/datum/ai_behavior/fetch)
+	fetch.perform(1, controller)
+	controller.SelectBehaviors(1)
+	var/datum/ai_behavior/simple_equip/equip = GET_AI_BEHAVIOR(/datum/ai_behavior/simple_equip)
+	TEST_ASSERT(equip in controller.current_behaviors, "The dog did not go on to pick the item up")
+	equip.perform(1, controller)
+	TEST_ASSERT(controller.blackboard[BB_SIMPLE_CARRY_ITEM] == toy, "The dog did not pick the item up")
+	if(controller.current_movement_target == toy)
+		TEST_FAIL("The dog AI still goes to the item it carries")
+
+	controller.SelectBehaviors(1)
+	TEST_ASSERT(controller.current_movement_target == thrower, "The dog does not bring the item to the thrower")
+	qdel(thrower)
+	if(controller.blackboard[BB_FETCH_DELIVER_TO] == thrower)
+		TEST_FAIL("The dog AI kept the deleted thrower as its delivery target")
+	if(controller.current_movement_target == thrower)
+		TEST_FAIL("The dog AI kept the deleted thrower as its movement target")
+
+	qdel(toy)
+	if(controller.blackboard[BB_SIMPLE_CARRY_ITEM] == toy)
+		TEST_FAIL("The dog AI kept the deleted item it carried")
+
+/// Checks that a monkey forgets a deleted weapon, a deleted enemy and a deleted disposal unit.
+/datum/unit_test/room_test/monkey_ai_forgets_deleted_combat_targets
+
+/datum/unit_test/room_test/monkey_ai_forgets_deleted_combat_targets/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/monkey/controller = monkey.ai_controller
+	TEST_ASSERT(istype(controller), "The monkey has no monkey AI controller")
+	controller.set_ai_status(AI_STATUS_OFF)
+
+	var/obj/item/weapon = allocate(/obj/item/crowbar)
+	controller.TryFindWeapon()
+	TEST_ASSERT(controller.blackboard[BB_MONKEY_PICKUPTARGET] == weapon, "The monkey did not pick the crowbar")
+	qdel(weapon)
+	if(controller.blackboard[BB_MONKEY_PICKUPTARGET] == weapon)
+		TEST_FAIL("The monkey AI kept the deleted weapon as its pickup target")
+	if(controller.current_movement_target == weapon)
+		TEST_FAIL("The monkey AI kept the deleted weapon as its movement target")
+	TEST_ASSERT_EQUAL(length(controller.blackboard[BB_MONKEY_BLACKLISTITEMS]), 0, "The monkey blacklisted something after its weapon was deleted")
+
+	var/mob/living/carbon/human/enemy = allocate(/mob/living/carbon/human)
+	var/datum/ai_planning_subtree/subtree = SSai_controllers.ai_subtrees[/datum/ai_planning_subtree/monkey_tree]
+	controller.retaliate(enemy)
+	TEST_ASSERT_EQUAL(controller.blackboard[BB_MONKEY_ENEMIES][enemy], MONKEY_HATRED_AMOUNT, "The monkey does not hate its attacker")
+	subtree.SelectBehaviors(controller, 1)
+	TEST_ASSERT(controller.blackboard[BB_MONKEY_CURRENT_ATTACK_TARGET] == enemy, "The monkey did not attack its enemy")
+	qdel(enemy)
+	if(controller.blackboard[BB_MONKEY_CURRENT_ATTACK_TARGET] == enemy)
+		TEST_FAIL("The monkey AI kept the deleted enemy as its attack target")
+	if(controller.current_movement_target == enemy)
+		TEST_FAIL("The monkey AI kept the deleted enemy as its movement target")
+	if(enemy in controller.blackboard[BB_MONKEY_ENEMIES])
+		TEST_FAIL("The monkey AI kept the deleted enemy in its list of enemies")
+
+	// The monkey goes to the disposal unit when the body it carries there is deleted, then the other way around.
+	var/obj/machinery/disposal/disposal = allocate(/obj/machinery/disposal)
+	var/datum/ai_behavior/disposal_mob/dispose = GET_AI_BEHAVIOR(/datum/ai_behavior/disposal_mob)
+	for(var/delete_body in list(TRUE, FALSE))
+		var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+		body.death()
+		controller.retaliate(body)
+		subtree.SelectBehaviors(controller, 1)
+		TEST_ASSERT(controller.blackboard[BB_MONKEY_TARGET_DISPOSAL] == disposal, "The monkey did not pick the disposal unit for the body")
+		if(delete_body)
+			controller.current_movement_target = disposal
+			qdel(body)
+		else
+			qdel(disposal)
+		dispose.perform(1, controller, BB_MONKEY_CURRENT_ATTACK_TARGET, BB_MONKEY_TARGET_DISPOSAL)
+		TEST_ASSERT_NULL(controller.blackboard[BB_MONKEY_CURRENT_ATTACK_TARGET], "The monkey did not forget the body")
+		TEST_ASSERT_NULL(controller.blackboard[BB_MONKEY_TARGET_DISPOSAL], "The monkey did not forget the disposal unit")
+		TEST_ASSERT_NULL(controller.current_movement_target, "The monkey still goes somewhere with half of its disposal plan deleted")
+
+/// Checks that a monkey that calmed down takes its tracking trait off the former enemy.
+/datum/unit_test/room_test/ai_blackboard_untracks_removed_list_key
+
+/datum/unit_test/room_test/ai_blackboard_untracks_removed_list_key/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/monkey/controller = monkey.ai_controller
+	TEST_ASSERT(istype(controller), "The monkey has no monkey AI controller")
+	var/mob/living/carbon/human/enemy = allocate(/mob/living/carbon/human)
+	var/base_traits = length(enemy._status_traits)
+
+	controller.retaliate(enemy)
+	TEST_ASSERT_EQUAL(length(enemy._status_traits), base_traits + 1, "The monkey does not track its enemy")
+	// No hatred left, so the monkey calms down after this attack.
+	controller.set_blackboard_key_assoc(BB_MONKEY_ENEMIES, enemy, 0)
+	var/datum/ai_behavior/monkey_attack_mob/attack = GET_AI_BEHAVIOR(/datum/ai_behavior/monkey_attack_mob)
+	attack.monkey_attack(controller, enemy, 1, FALSE)
+	if(enemy in controller.blackboard[BB_MONKEY_ENEMIES])
+		TEST_FAIL("The former enemy stayed in the list")
+	TEST_ASSERT_EQUAL(length(enemy._status_traits), base_traits, "The removed enemy kept the tracking trait")
+
+/// Checks that a giant lizard forgets the food it was going to eat when the food is deleted.
+/datum/unit_test/room_test/giant_lizard_ai_forgets_deleted_food
+
+/datum/unit_test/room_test/giant_lizard_ai_forgets_deleted_food/Run()
+	var/mob/living/simple_animal/hostile/giant_lizard/lizard = allocate(/mob/living/simple_animal/hostile/giant_lizard)
+	var/datum/ai_controller/giant_lizard/controller = lizard.ai_controller
+	TEST_ASSERT(istype(controller), "The lizard has no giant lizard AI controller")
+	controller.set_ai_status(AI_STATUS_OFF)
+	var/obj/item/reagent_containers/food/snacks/meat/meat = allocate(/obj/item/reagent_containers/food/snacks/meat)
+
+	var/datum/ai_planning_subtree/subtree = SSai_controllers.ai_subtrees[/datum/ai_planning_subtree/giant_lizard_hunt_food]
+	subtree.SelectBehaviors(controller, 1)
+	TEST_ASSERT(controller.blackboard[BB_LIZARD_FOOD_TARGET] == meat, "The lizard did not pick the meat")
+	qdel(meat)
+	if(controller.blackboard[BB_LIZARD_FOOD_TARGET] == meat)
+		TEST_FAIL("The lizard AI kept the deleted meat as its food target")
+	if(controller.current_movement_target == meat)
+		TEST_FAIL("The lizard AI kept the deleted meat as its movement target")
+
+/// Checks that a basic mob forgets a deleted target it found with its targeting behavior.
+/datum/unit_test/room_test/basic_mob_ai_forgets_deleted_target
+
+/datum/unit_test/room_test/basic_mob_ai_forgets_deleted_target/Run()
+	var/mob/living/basic/cockroach/hauberoach/roach = allocate(/mob/living/basic/cockroach/hauberoach)
+	var/datum/ai_controller/controller = roach.ai_controller
+	TEST_ASSERT_NOTNULL(controller, "The roach has no AI controller")
+	controller.set_ai_status(AI_STATUS_OFF)
+	var/mob/living/carbon/human/prey = allocate(/mob/living/carbon/human)
+
+	var/datum/ai_behavior/find_potential_targets/find = GET_AI_BEHAVIOR(/datum/ai_behavior/find_potential_targets)
+	find.perform(1, controller, BB_BASIC_MOB_CURRENT_TARGET, BB_TARGETTING_DATUM, BB_BASIC_MOB_CURRENT_TARGET_HIDING_LOCATION)
+	TEST_ASSERT(controller.blackboard[BB_BASIC_MOB_CURRENT_TARGET] == prey, "The roach did not find its prey")
+	controller.queue_behavior(/datum/ai_behavior/basic_melee_attack, BB_BASIC_MOB_CURRENT_TARGET, BB_TARGETTING_DATUM, BB_BASIC_MOB_CURRENT_TARGET_HIDING_LOCATION)
+	TEST_ASSERT(controller.current_movement_target == prey, "The roach does not go to its prey")
+	qdel(prey)
+	if(controller.blackboard[BB_BASIC_MOB_CURRENT_TARGET] == prey)
+		TEST_FAIL("The roach AI kept the deleted prey as its target")
+	if(controller.current_movement_target == prey)
+		TEST_FAIL("The roach AI kept the deleted prey as its movement target")
+
+/// Checks that a dog told to fetch an item lets go of it when it is deleted, also while the dog goes somewhere else.
+/datum/unit_test/room_test/dog_ai_forgets_deleted_pointed_item
+
+/datum/unit_test/room_test/dog_ai_forgets_deleted_pointed_item/Run()
+	var/mob/living/simple_animal/pet/dog/dog = allocate(/mob/living/simple_animal/pet/dog/corgi)
+	var/mob/living/carbon/human/friend = allocate(/mob/living/carbon/human)
+	var/obj/item/toy = allocate(/obj/item/screwdriver)
+	var/datum/ai_controller/dog/controller = dog.ai_controller
+	controller.set_ai_status(AI_STATUS_OFF)
+	controller.set_blackboard_key(BB_DOG_ORDER_MODE, DOG_COMMAND_FETCH)
+	controller.check_point(friend, toy)
+	TEST_ASSERT(controller.blackboard[BB_FETCH_TARGET] == toy, "The dog did not pick the item it was pointed at")
+	TEST_ASSERT(controller.blackboard[BB_FETCH_DELIVER_TO] == friend, "The dog did not pick the friend to bring the item to")
+
+	controller.current_movement_target = friend
+	qdel(toy)
+	if(controller.blackboard[BB_FETCH_TARGET] == toy)
+		TEST_FAIL("The dog AI kept the deleted item as its fetch target")
+	var/datum/ai_behavior/fetch/fetch = GET_AI_BEHAVIOR(/datum/ai_behavior/fetch)
+	fetch.perform(1, controller)
+	if(fetch in controller.current_behaviors)
+		TEST_FAIL("The dog AI kept fetching a deleted item")
+	TEST_ASSERT_NULL(controller.blackboard[BB_FETCH_DELIVER_TO], "The dog AI kept its delivery target after the fetch ended")
+
+/// Checks that a monkey recruited against an enemy forgets the enemy when it is deleted.
+/datum/unit_test/room_test/monkey_ai_forgets_deleted_recruit_enemy
+
+/datum/unit_test/room_test/monkey_ai_forgets_deleted_recruit_enemy/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/mob/living/carbon/human/lesser/monkey/recruit = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/mob/living/carbon/human/enemy = allocate(/mob/living/carbon/human)
+	var/datum/ai_controller/monkey/controller = monkey.ai_controller
+	var/datum/ai_controller/monkey/recruit_controller = recruit.ai_controller
+	controller.set_ai_status(AI_STATUS_OFF)
+	recruit_controller.set_ai_status(AI_STATUS_OFF)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_ATTACK_TARGET, enemy)
+	var/datum/ai_behavior/recruit_monkeys/recruiting = GET_AI_BEHAVIOR(/datum/ai_behavior/recruit_monkeys)
+	// A long delta_time makes the per-second recruit roll always pass.
+	recruiting.perform(1000, controller)
+	TEST_ASSERT_EQUAL(recruit_controller.blackboard[BB_MONKEY_ENEMIES][enemy], MONKEY_RECRUIT_HATED_AMOUNT, "The monkey did not recruit the other one")
+	qdel(enemy)
+	if(enemy in recruit_controller.blackboard[BB_MONKEY_ENEMIES])
+		TEST_FAIL("The recruited monkey kept the deleted enemy in its list of enemies")
+
+/// Checks that a monkey keeps its next plan when the item it was stealing or the disposal unit it was stuffing is deleted.
+/datum/unit_test/room_test/monkey_ai_keeps_new_plan_after_deleted_target
+
+/datum/unit_test/room_test/monkey_ai_keeps_new_plan_after_deleted_target/Run()
+	var/mob/living/carbon/human/lesser/monkey/thief = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/monkey/thief_controller = thief.ai_controller
+	thief_controller.set_ai_status(AI_STATUS_OFF)
+	var/mob/living/carbon/human/victim = allocate(/mob/living/carbon/human)
+	var/obj/item/weapon = allocate(/obj/item/crowbar)
+	victim.put_in_active_hand(weapon)
+	thief_controller.TryFindWeapon()
+	var/datum/ai_behavior/monkey_equip/pickpocket/steal = GET_AI_BEHAVIOR(/datum/ai_behavior/monkey_equip/pickpocket)
+	steal.perform(1, thief_controller)
+	TEST_ASSERT(thief_controller.blackboard[BB_MONKEY_PICKPOCKETING], "The monkey did not start to steal the crowbar")
+	qdel(weapon)
+
+	var/mob/living/carbon/human/lesser/monkey/stuffer = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/monkey/stuffer_controller = stuffer.ai_controller
+	stuffer_controller.set_ai_status(AI_STATUS_OFF)
+	var/obj/machinery/disposal/disposal = allocate(/obj/machinery/disposal)
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	body.death()
+	stuffer_controller.set_blackboard_key(BB_MONKEY_CURRENT_ATTACK_TARGET, body)
+	stuffer_controller.set_blackboard_key(BB_MONKEY_TARGET_DISPOSAL, disposal)
+	stuffer_controller.current_movement_target = disposal
+	stuffer_controller.queue_behavior(/datum/ai_behavior/disposal_mob, BB_MONKEY_CURRENT_ATTACK_TARGET, BB_MONKEY_TARGET_DISPOSAL)
+	var/datum/ai_behavior/disposal_mob/dispose = GET_AI_BEHAVIOR(/datum/ai_behavior/disposal_mob)
+	INVOKE_ASYNC(dispose, TYPE_PROC_REF(/datum/ai_behavior/disposal_mob, try_disposal_mob), stuffer_controller, BB_MONKEY_CURRENT_ATTACK_TARGET, BB_MONKEY_TARGET_DISPOSAL)
+	TEST_ASSERT(stuffer_controller.blackboard[BB_MONKEY_DISPOSING], "The monkey did not start to stuff the body")
+	qdel(disposal)
+
+	for(var/datum/ai_controller/monkey/controller as anything in list(thief_controller, stuffer_controller))
+		TEST_ASSERT_EQUAL(length(controller.current_behaviors), 0, "The monkey kept its plan after the target was deleted")
+		controller.set_blackboard_key(BB_MONKEY_CURRENT_ATTACK_TARGET, victim)
+		controller.current_movement_target = victim
+		controller.queue_behavior(/datum/ai_behavior/monkey_attack_mob)
+	// Both waits of the old plans end within this time.
+	sleep(MONKEY_ITEM_SNATCH_DELAY + 1 SECONDS)
+	if(thief_controller.current_movement_target != victim)
+		TEST_FAIL("The end of the old theft took the movement target of the new plan")
+	if(stuffer_controller.current_movement_target != victim)
+		TEST_FAIL("The end of the old stuffing took the movement target of the new plan")
+	thief_controller.CancelActions()
+	stuffer_controller.CancelActions()
+
+/// Checks that a basic mob forgets the closet its target hides in when the closet is deleted.
+/datum/unit_test/room_test/basic_mob_ai_forgets_deleted_hiding_location
+
+/datum/unit_test/room_test/basic_mob_ai_forgets_deleted_hiding_location/Run()
+	var/mob/living/basic/cockroach/hauberoach/roach = allocate(/mob/living/basic/cockroach/hauberoach)
+	var/datum/ai_controller/controller = roach.ai_controller
+	controller.set_ai_status(AI_STATUS_OFF)
+	for(var/behavior_type in list(/datum/ai_behavior/basic_melee_attack, /datum/ai_behavior/basic_ranged_attack))
+		var/obj/structure/closet/closet = allocate(/obj/structure/closet)
+		var/mob/living/carbon/human/prey = allocate(/mob/living/carbon/human, closet)
+		controller.set_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET, prey)
+		var/datum/ai_behavior/attack = GET_AI_BEHAVIOR(behavior_type)
+		attack.perform(1, controller, BB_BASIC_MOB_CURRENT_TARGET, BB_TARGETTING_DATUM, BB_BASIC_MOB_CURRENT_TARGET_HIDING_LOCATION)
+		TEST_ASSERT(controller.blackboard[BB_BASIC_MOB_CURRENT_TARGET_HIDING_LOCATION] == closet, "The roach did not find the closet its prey hides in ([behavior_type])")
+		qdel(closet)
+		if(controller.blackboard[BB_BASIC_MOB_CURRENT_TARGET_HIDING_LOCATION] == closet)
+			TEST_FAIL("The roach AI kept the deleted closet as the hiding location ([behavior_type])")

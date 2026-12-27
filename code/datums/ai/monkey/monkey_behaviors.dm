@@ -7,10 +7,11 @@
 /datum/ai_behavior/monkey_equip/finish_action(datum/ai_controller/controller, success)
 	. = ..()
 
-	if(!success) //Don't try again on this item if we failed
-		controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, controller.blackboard[BB_MONKEY_PICKUPTARGET], TRUE)
+	var/obj/item/target = controller.blackboard[BB_MONKEY_PICKUPTARGET]
+	if(!success && target) //Don't try again on this item if we failed
+		controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, target, TRUE)
 
-	controller.blackboard[BB_MONKEY_PICKUPTARGET] = null
+	controller.clear_blackboard_key(BB_MONKEY_PICKUPTARGET)
 
 /datum/ai_behavior/monkey_equip/proc/equip_item(datum/ai_controller/controller)
 	var/mob/living/living_pawn = controller.pawn
@@ -106,12 +107,14 @@
 						span_userdanger("[living_pawn] пыта[PLUR_ET_YUT(living_pawn)]ся украсть [target.declent_ru(ACCUSATIVE)]!")
 					)
 
+	if(controller.blackboard[BB_MONKEY_PICKUPTARGET] != target) // the plan ended while we were stealing, a new one may be running
+		return
 	finish_action(controller, success) //We either fucked up or got the item.
 
 /datum/ai_behavior/monkey_equip/pickpocket/finish_action(datum/ai_controller/controller, success)
 	. = ..()
 	controller.blackboard[BB_MONKEY_PICKPOCKETING] = FALSE
-	controller.blackboard[BB_MONKEY_PICKUPTARGET] = null
+	controller.clear_blackboard_key(BB_MONKEY_PICKUPTARGET)
 
 /datum/ai_behavior/monkey_flee
 
@@ -167,7 +170,7 @@
 	. = ..()
 	var/mob/living/living_pawn = controller.pawn
 	GLOB.move_manager.stop_looping(living_pawn)
-	controller.blackboard[BB_MONKEY_CURRENT_ATTACK_TARGET] = null
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_ATTACK_TARGET)
 
 /// attack using a held weapon otherwise bite the enemy, then if we are angry there is a chance we might calm down a little
 /datum/ai_behavior/monkey_attack_mob/proc/monkey_attack(datum/ai_controller/controller, mob/living/target, delta_time, disarm)
@@ -226,8 +229,7 @@
 
 	// if we are not angry at our target, go back to idle
 	if(controller.blackboard[BB_MONKEY_ENEMIES][target] <= 0)
-		var/list/enemies = controller.blackboard[BB_MONKEY_ENEMIES]
-		enemies.Remove(target)
+		controller.remove_thing_from_blackboard_key(BB_MONKEY_ENEMIES, target)
 		if(controller.blackboard[BB_MONKEY_CURRENT_ATTACK_TARGET] == target)
 			finish_action(controller, TRUE)
 
@@ -236,9 +238,9 @@
 
 /datum/ai_behavior/disposal_mob/finish_action(datum/ai_controller/controller, succeeded, attack_target_key, disposal_target_key)
 	. = ..()
-	controller.blackboard[attack_target_key] = null //Reset attack target
+	controller.clear_blackboard_key(attack_target_key) //Reset attack target
 	controller.blackboard[BB_MONKEY_DISPOSING] = FALSE //No longer disposing
-	controller.blackboard[disposal_target_key] = null //No target disposal
+	controller.clear_blackboard_key(disposal_target_key) //No target disposal
 
 /datum/ai_behavior/disposal_mob/perform(delta_time, datum/ai_controller/controller, attack_target_key, disposal_target_key)
 	. = ..()
@@ -247,7 +249,12 @@
 		return
 
 	var/mob/living/target = controller.blackboard[attack_target_key]
+	var/obj/machinery/disposal/disposal = controller.blackboard[disposal_target_key]
 	var/mob/living/living_pawn = controller.pawn
+
+	if(!target || !disposal) // one of them was deleted while we were busy with the other
+		finish_action(controller, FALSE, attack_target_key, disposal_target_key)
+		return
 
 	controller.current_movement_target = target
 
@@ -256,7 +263,6 @@
 			target.grabbedby(living_pawn)
 		return //Do the rest next turn
 
-	var/obj/machinery/disposal/disposal = controller.blackboard[disposal_target_key]
 	controller.current_movement_target = disposal
 
 	if(living_pawn.Adjacent(disposal))
@@ -273,6 +279,8 @@
 
 	if(target && disposal?.monkey_stuff_mob(target, living_pawn))
 		disposal.flush()
+	if(controller.blackboard[disposal_target_key] != disposal) // the plan ended while we were stuffing, a new one may be running
+		return
 	finish_action(controller, TRUE, attack_target_key, disposal_target_key)
 
 /datum/ai_behavior/recruit_monkeys/perform(delta_time, datum/ai_controller/controller)
@@ -290,8 +298,7 @@
 
 		var/datum/ai_controller/monkey/monkey_ai = L.ai_controller
 		var/atom/your_enemy = controller.blackboard[BB_MONKEY_CURRENT_ATTACK_TARGET]
-		var/list/enemies = L.ai_controller.blackboard[BB_MONKEY_ENEMIES]
-		enemies[your_enemy] = MONKEY_RECRUIT_HATED_AMOUNT
+		monkey_ai.set_blackboard_key_assoc(BB_MONKEY_ENEMIES, your_enemy, MONKEY_RECRUIT_HATED_AMOUNT)
 		monkey_ai.blackboard[BB_MONKEY_RECRUIT_COOLDOWN] = world.time + MONKEY_RECRUIT_COOLDOWN
 	finish_action(controller, TRUE)
 
