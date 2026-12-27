@@ -171,7 +171,7 @@
 	TEST_ASSERT_NULL(spell.attached_hand, "The spell kept a hand deleted outside its caster")
 	TEST_ASSERT(spell.next_use_time <= world.time, "The spell stayed on cooldown although its hand was not used")
 
-/// Checks that a touch spell doesn't lose track of its new hand when an older one is deleted.
+/// Checks that a touch spell keeps its new hand when an older one is deleted.
 /datum/unit_test/room_test/touch_spell_keeps_track_of_new_hand
 
 /datum/unit_test/room_test/touch_spell_keeps_track_of_new_hand/Run()
@@ -187,7 +187,8 @@
 
 	qdel(old_hand)
 
-	TEST_ASSERT(QDELETED(new_hand) || spell.attached_hand == new_hand, "The spell lost track of its new hand")
+	TEST_ASSERT(!QDELETED(new_hand), "The new hand was deleted together with the old one")
+	TEST_ASSERT_EQUAL(spell.attached_hand, new_hand, "The spell lost track of its new hand")
 
 /// Checks that an aoe spell made without a target keeps its targeting only while it has an owner, and that the targeting always sees the current owner.
 /datum/unit_test/room_test/aoe_spell_targeting_follows_owner
