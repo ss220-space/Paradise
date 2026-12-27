@@ -30,6 +30,7 @@
 #include "test_camera_console_filter.dm"
 #include "test_camera_watch_near_eye.dm"
 #include "test_chameleon_random_look.dm"
+#include "test_change_turf_listeners.dm"
 #include "test_client_holder_callbacks.dm"
 #include "test_closet_contained_light.dm"
 #include "test_cm_wall_blend.dm"
