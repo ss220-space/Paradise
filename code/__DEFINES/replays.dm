@@ -1,0 +1,28 @@
+// Kinds of input the round recorder takes, numbered as its log format has them
+#define REPLAY_INPUT_CLICK 1
+#define REPLAY_INPUT_DOUBLE_CLICK 2
+#define REPLAY_INPUT_DRAG 3
+#define REPLAY_INPUT_KEY_DOWN 4
+#define REPLAY_INPUT_KEY_UP 5
+#define REPLAY_INPUT_UI_ACTION 6
+#define REPLAY_INPUT_VERB 7
+
+/// Whether the round is being recorded. The only check code outside the recorder makes before it calls a `record_*` proc
+#define REPLAY_RECORDING (SSreplays?.recording)
+
+// What the round recorder is told about a window, numbered as its log format has them
+#define REPLAY_WINDOW_OPEN 0
+#define REPLAY_WINDOW_DATA 1
+#define REPLAY_WINDOW_HTML 2
+#define REPLAY_WINDOW_OTHER 3
+#define REPLAY_WINDOW_CLOSED 4
+#define REPLAY_WINDOW_HIDDEN 5
+
+/// Shows a flick and tells the round recorder about it. Called as `flick()`, through the macro below.
+/proc/replay_flick(value, target)
+	flick(value, target)
+	if(REPLAY_RECORDING)
+		SSreplays.record_flick(target, value)
+
+// Below `replay_flick()`, which needs the engine's own flick(): DreamMaker refuses a macro that uses its own name
+#define flick(value, target) replay_flick(value, target)

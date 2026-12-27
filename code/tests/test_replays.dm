@@ -1,0 +1,1127 @@
+/// Stands in for the recorder's library, which unit tests can't load: it keeps every call as a list with the proc's name and its arguments.
+/datum/replay_library/test
+	/// The calls so far, except `tick()` and `unresolved()`
+	var/list/calls = list()
+	/// How many times `tick()` was called
+	var/ticks = 0
+	/// What `tick()` returns: recording by default, as `/world/Tick()` runs while a test sleeps
+	var/tick_answer = 1
+	/// What `unresolved()` returns
+	var/list/waiting_resources = list()
+	/// The copies `embed()` was given that existed at that moment
+	var/list/copies_seen = list()
+	/// Whether the last start got an object whose icon is a file of the game
+	var/probe_has_icon = FALSE
+
+	/// What `status()` returns
+	var/status_answer = "{}"
+	/// What `stop()` returns
+	var/stop_answer = "{\"state\":\"ended\"}"
+
+/datum/replay_library/test/start(log_path, header, max_mb, obj/probe_obj)
+	probe_has_icon = isfile(probe_obj.icon) && length("[probe_obj.icon]")
+	calls += list(list("start") + args)
+	return "ok"
+
+/datum/replay_library/test/tick(time, tick_usage)
+	ticks++
+	return tick_answer
+
+/datum/replay_library/test/unresolved()
+	. = waiting_resources
+	waiting_resources = list()
+
+/datum/replay_library/test/embed(resource, copy_path)
+	calls += list(list("embed") + args)
+	if(fexists(copy_path))
+		copies_seen += copy_path
+	fdel(copy_path)
+
+/datum/replay_library/test/add_chat(audience, kind, text, is_html, staff)
+	if(audience != 1 && !length(audience))
+		CRASH("The library refuses a chat message without an audience")
+	calls += list(list("chat", "audience" = audience, "kind" = kind, "text" = text, "is_html" = is_html, "staff" = staff))
+
+/datum/replay_library/test/add_input(kind, user, target, place, over, held, buttons, intent, icon_x, icon_y, screen, name, detail)
+	calls += list(list("input", "kind" = kind, "user" = user, "target" = target, "place" = place, "over" = over, "held" = held, "buttons" = buttons, "intent" = intent, "icon_x" = icon_x, "icon_y" = icon_y, "screen" = screen, "name" = name, "detail" = detail))
+
+/datum/replay_library/test/add_note(json, staff)
+	calls += list(list("note", "json" = json, "staff" = staff))
+
+/datum/replay_library/test/add_flick(target, value)
+	calls += list(list("flick", "target" = target, "value" = value))
+
+/datum/replay_library/test/add_default_screen(depth, list/atoms)
+	calls += list(list("default_screen", "depth" = depth, "atoms" = atoms))
+
+/datum/replay_library/test/add_window(viewer, window_id, what, name, text, extra)
+	calls += list(list("window", "viewer" = viewer, "id" = window_id, "what" = what, "name" = name, "text" = text, "extra" = extra))
+
+/datum/replay_library/test/add_map_control(viewer, zoom, mode, icon_size)
+	calls += list(list("map_control", "viewer" = viewer, "zoom" = zoom, "mode" = mode, "icon_size" = icon_size))
+
+/datum/replay_library/test/status()
+	calls += list(list("status"))
+	return status_answer
+
+/datum/replay_library/test/stop()
+	calls += list(list("stop"))
+	return stop_answer
+
+/// Stands in for a client: unit tests can't make one
+/datum/replay_test_client
+	/// The mob the client plays
+	var/mob/mob
+	/// The client's admin datum. Only checked for being there
+	var/holder
+
+/// Puts the stand-in library into the recorder for one test
+/datum/unit_test/room_test/replays
+	abstract_type = /datum/unit_test/room_test/replays
+	/// The library the recorder calls during the test
+	var/datum/replay_library/test/library
+
+/datum/unit_test/room_test/replays/New()
+	..()
+	library = new
+	SSreplays.library = library
+	SSreplays.recording = TRUE
+
+/datum/unit_test/room_test/replays/Destroy()
+	SSreplays.recording = FALSE
+	SSreplays.library = null
+	SSreplays.round_end_noted = FALSE
+	QDEL_LIST(SSreplays.default_screens)
+	SSreplays.default_screens = list()
+	SSreplays.windows_to_resend = null
+	QDEL_NULL(library)
+	return ..()
+
+/// Returns the arguments of the last `add_chat()` call and forgets all calls.
+/datum/unit_test/room_test/replays/proc/take_chat(text)
+	for(var/list/call_data in library.calls)
+		if(call_data[1] == "chat" && findtext(call_data["text"], text))
+			. = call_data
+	library.calls.Cut()
+
+/// Each staff channel goes to the staff track and each player channel doesn't, unless the audience is the staff list or unknown
+/datum/unit_test/room_test/replays/staff_channels/Run()
+	var/list/staff_kinds = list(
+		MESSAGE_TYPE_ADMINPM,
+		MESSAGE_TYPE_MENTORPM,
+		MESSAGE_TYPE_ADMINCHAT,
+		MESSAGE_TYPE_MENTORCHAT,
+		MESSAGE_TYPE_DEVCHAT,
+		MESSAGE_TYPE_EVENTCHAT,
+		MESSAGE_TYPE_ADMINLOG,
+		MESSAGE_TYPE_ATTACKLOG,
+		MESSAGE_TYPE_DEBUG,
+	)
+	var/list/player_kinds = list(
+		MESSAGE_TYPE_SYSTEM,
+		MESSAGE_TYPE_LOCALCHAT,
+		MESSAGE_TYPE_RADIO,
+		MESSAGE_TYPE_INFO,
+		MESSAGE_TYPE_WARNING,
+		MESSAGE_TYPE_DEADCHAT,
+		MESSAGE_TYPE_OOC,
+		MESSAGE_TYPE_COMBAT,
+		null,
+	)
+	for(var/kind in staff_kinds)
+		to_chat(world, "recorder test", kind)
+		var/list/chat = take_chat("recorder test")
+		TEST_ASSERT(chat?["staff"], "a message of the staff channel [kind] is not staff")
+		TEST_ASSERT_EQUAL(chat["kind"], kind, "the channel didn't reach the library")
+	for(var/kind in player_kinds)
+		to_chat(world, "recorder test", kind)
+		var/list/chat = take_chat("recorder test")
+		TEST_ASSERT_NOTNULL(chat, "a message of the channel [kind || "none"] didn't reach the library")
+		TEST_ASSERT_NOT(chat["staff"], "a message of the player channel [kind || "none"] is staff")
+		TEST_ASSERT_EQUAL(chat["audience"], 1, "a message for the world is not for everyone")
+
+	var/mob/target = allocate(/mob/living/carbon/human)
+	var/datum/replay_test_client/client = allocate(/datum/replay_test_client)
+	to_chat(target, "recorder test")
+	TEST_ASSERT_NULL(take_chat("recorder test"), "a message that nobody got reached the library")
+	SSreplays.record_chat(target, list(client), list("html" = "recorder test"), FALSE)
+	var/list/audience = take_chat("recorder test")?["audience"]
+	TEST_ASSERT(length(audience) == 1 && audience[1] == client, "a message for one player lost its audience")
+	TEST_ASSERT_NOT(SSreplays.is_staff_message(target, list(client), null, FALSE), "a message for one player is staff")
+	var/datum/replay_test_client/admin_client = allocate(/datum/replay_test_client)
+	admin_client.holder = TRUE
+	TEST_ASSERT(SSreplays.is_staff_message(target, list(admin_client), null, FALSE), "a message without a type that only an admin got is not staff")
+	TEST_ASSERT_NOT(SSreplays.is_staff_message(target, list(admin_client), MESSAGE_TYPE_RADIO, FALSE), "a radio message an admin heard is staff")
+	TEST_ASSERT_NOT(SSreplays.is_staff_message(target, list(admin_client, client), null, FALSE), "a message a player got too is staff")
+	TEST_ASSERT(SSreplays.is_staff_message(GLOB.admins, list(client), null, FALSE), "a message for the staff list is not staff")
+	TEST_ASSERT(SSreplays.is_staff_message(target, list(), MESSAGE_TYPE_RADIO, FALSE), "a message with no known audience is not staff")
+
+/// `confidential` reaches the recorder from `to_chat()` through both of its paths and doesn't change the message
+/datum/unit_test/room_test/replays/confidential_chat
+	/// Whether SSchat was initialized before the test
+	var/chat_was_initialized
+
+/datum/unit_test/room_test/replays/confidential_chat/Destroy()
+	if(!isnull(chat_was_initialized))
+		SSchat.initialized = chat_was_initialized
+	return ..()
+
+/datum/unit_test/room_test/replays/confidential_chat/Run()
+	chat_was_initialized = SSchat.initialized
+	for(var/path in list("queued", "immediate"))
+		SSchat.initialized = path == "queued"
+		to_chat(world, "recorder [path]", MESSAGE_TYPE_INFO, confidential = TRUE)
+		var/list/marked = take_chat("recorder [path]")
+		to_chat(world, "recorder [path]", MESSAGE_TYPE_INFO)
+		var/list/plain = take_chat("recorder [path]")
+		TEST_ASSERT(marked?["staff"], "a confidential message lost its mark on the [path] path")
+		TEST_ASSERT_NOTNULL(plain, "a message on the [path] path didn't reach the library")
+		TEST_ASSERT_NOT(plain["staff"], "a plain message on the [path] path is staff")
+		TEST_ASSERT_EQUAL(marked["text"], plain["text"], "confidential changed the message on the [path] path")
+
+/// Links carry admin tokens, so the recorder gets the message without them
+/datum/unit_test/room_test/replays/chat_links/Run()
+	to_chat(world, "recorder <a class='x' href='byond://?src=1;admin_token=secret1'>one</a> <a href=\"byond://?admin_token=secret2\">two</a> <a HREF = byond://secret3>three</a>")
+	var/text = take_chat("recorder")?["text"]
+	TEST_ASSERT_EQUAL(text, "recorder <a class='x' >one</a> <a >two</a> <a >three</a>", "links were not cut out of the message")
+	to_chat(world, text = "recorder plain")
+	var/list/chat = take_chat("recorder plain")
+	TEST_ASSERT_NOTNULL(chat, "a plain text message didn't reach the library")
+	TEST_ASSERT_NOT(chat["is_html"], "a plain text message is marked as HTML")
+
+/// Words a player typed stay in the message although they look like a link, and a link after a `>` in a value of its tag doesn't
+/datum/unit_test/room_test/replays/chat_words/Run()
+	to_chat(world, "recorder says href=meet_me <b>href='here'</b> action=now")
+	TEST_ASSERT_EQUAL(take_chat("recorder")?["text"], "recorder says href=meet_me <b>href='here'</b> action=now", "a player's words were cut")
+	to_chat(world, "recorder <a title='a > b' href='byond://?admin_token=secret1'>one</a> <a href=byond://?admin_token=secret2")
+	TEST_ASSERT_EQUAL(take_chat("recorder")?["text"], "recorder <a title='a > b' >one</a> <a ", "a link stayed in the message")
+
+/// Admins can't delete the recorder or its library, and a plain qdel() leaves the library alone
+/datum/unit_test/room_test/replays/delete_refused/Run()
+	TEST_ASSERT_NOT(SSreplays.can_vv_delete(), "admins can delete the recorder")
+	TEST_ASSERT_NOT(library.can_vv_delete(), "admins can delete the recorder's library")
+	qdel(library)
+	TEST_ASSERT(!QDELETED(library), "qdel() deleted the library")
+	TEST_ASSERT(SSreplays.recording && SSreplays.library == library, "qdel() of the library ended the recording")
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "qdel() of the library closed the log")
+
+/// Clicks, drags, keybindings and verbs reach the library with the user's hand and intent, and leave no reference behind
+/datum/unit_test/room_test/replays/input/Run()
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
+	var/obj/item/held = allocate(/obj/item/wrench)
+	var/obj/item/target = allocate(/obj/item/crowbar)
+	var/datum/replay_test_client/client = allocate(/datum/replay_test_client)
+	client.mob = user
+	user.put_in_active_hand(held)
+	user.a_intent = INTENT_GRAB
+	var/turf/place = get_turf(target)
+	// The mob's count falls by one during the first call, so the baseline comes after it.
+	// The second call is another player's: a recorder that keeps its last input would otherwise hold these in the baseline too
+	SSreplays.record_pointer(REPLAY_INPUT_CLICK, client, target, place, null, list())
+	var/mob/living/carbon/human/other_user = allocate(/mob/living/carbon/human)
+	var/datum/replay_test_client/other_client = allocate(/datum/replay_test_client)
+	other_client.mob = other_user
+	other_user.put_in_active_hand(allocate(/obj/item/screwdriver))
+	SSreplays.record_pointer(REPLAY_INPUT_CLICK, other_client, other_user, place, null, list())
+	other_client.mob = null
+	library.calls.Cut()
+	var/client_references = refcount(client)
+	var/user_references = refcount(user)
+	var/held_references = refcount(held)
+	var/target_references = refcount(target)
+
+	SSreplays.record_pointer(REPLAY_INPUT_CLICK, client, target, place, null, params2list("button=middle;shift=1;alt=1;icon-x=0;icon-y=17;screen-loc=8:3,9:17"))
+	var/list/click = library.calls[1]
+	TEST_ASSERT_EQUAL(click["kind"], 1, "wrong kind of input")
+	TEST_ASSERT(click["user"] == client && click["target"] == target && click["place"] == place && click["held"] == held, "the click lost its client, target, turf or held item")
+	TEST_ASSERT_EQUAL(click["buttons"], 3 | 4 | 16, "wrong buttons")
+	TEST_ASSERT_EQUAL(click["intent"], 3, "wrong intent")
+	TEST_ASSERT_EQUAL(click["icon_x"], 0, "a click at the icon's edge lost its x")
+	TEST_ASSERT_EQUAL(click["icon_y"], 17, "wrong y in the icon")
+	TEST_ASSERT_EQUAL(click["screen"], "8:3,9:17", "wrong place on the screen")
+
+	var/turf/drop_place = get_step(place, EAST)
+	target.forceMove(drop_place)
+	SSreplays.record_pointer(REPLAY_INPUT_DRAG, client, held, null, target, list())
+	var/list/drag = library.calls[2]
+	TEST_ASSERT(drag["target"] == held && drag["over"] == target && drag["place"] == drop_place, "the drag lost what was dragged, where or onto what")
+	TEST_ASSERT_EQUAL(drag["icon_x"], -1, "an unknown x is not -1")
+
+	SSreplays.record_keybinding(REPLAY_INPUT_KEY_UP, client, "swap_hands")
+	var/list/key = library.calls[3]
+	TEST_ASSERT_EQUAL(key["name"], "swap_hands", "the keybinding lost its name")
+
+	SSreplays.record_verb(client, client, "Pray")
+	var/list/verb_call = library.calls[4]
+	TEST_ASSERT_NULL(verb_call["target"], "a target that is no atom reached the library")
+
+	click = null
+	drag = null
+	key = null
+	verb_call = null
+	library.calls.Cut()
+	TEST_ASSERT_EQUAL(refcount(client), client_references, "the recorder kept the client")
+	TEST_ASSERT_EQUAL(refcount(user), user_references, "the recorder kept the mob")
+	TEST_ASSERT_EQUAL(refcount(held), held_references, "the recorder kept the held item")
+	TEST_ASSERT_EQUAL(refcount(target), target_references, "the recorder kept the target")
+	client.mob = null
+
+/// Resources with no file name are copied to files a few per tick, and a failed copy leaves no file
+/datum/unit_test/room_test/replays/resources/Run()
+	library.tick_answer = 3
+	library.waiting_resources = list("no such file", icon('icons/effects/effects.dmi', "nothing"), icon('icons/effects/effects.dmi', "nothing"), icon('icons/effects/effects.dmi', "nothing"), icon('icons/effects/effects.dmi', "nothing"))
+	SSreplays.record_tick()
+	library.tick_answer = 1
+	TEST_ASSERT_EQUAL(length(library.calls), 3, "wrong number of resources in one tick")
+	TEST_ASSERT_EQUAL(length(library.copies_seen), 3, "the library got a path with no file")
+	TEST_ASSERT_EQUAL(length(flist("tmp/replays/")), 0, "copies were left behind")
+
+/// The round's start and end are written once, and the game mode only at the end
+/datum/unit_test/room_test/replays/round_notes/Run()
+	SSreplays.on_game_state_changed(SSticker, GAME_STATE_PLAYING)
+	SSreplays.on_game_state_changed(SSticker, GAME_STATE_FINISHED)
+	SSreplays.on_game_state_changed(SSticker, GAME_STATE_FINISHED)
+	TEST_ASSERT_EQUAL(length(library.calls), 2, "wrong number of round notes")
+	var/list/start = json_decode(library.calls[1]["json"])
+	var/list/end = json_decode(library.calls[2]["json"])
+	TEST_ASSERT_EQUAL(start["kind"], "round_start", "no round start")
+	TEST_ASSERT_EQUAL(length(start), 1, "the round start says more than that the round started")
+	TEST_ASSERT_NOT(library.calls[1]["staff"] || library.calls[2]["staff"], "the start or the end of the round is only for staff")
+	TEST_ASSERT_EQUAL(end["kind"], "round_end", "no round end")
+
+	library.calls.Cut()
+	SSreplays.round_end_noted = FALSE
+	SSreplays.recording = FALSE
+	SSreplays.on_game_state_changed(SSticker, GAME_STATE_PLAYING)
+	SSreplays.on_game_state_changed(SSticker, GAME_STATE_FINISHED)
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "a round note was written while the recorder is off")
+
+/// When the library ends the log by itself, the recorder stops calling it until Shutdown() closes it
+/datum/unit_test/room_test/replays/early_end/Run()
+	library.tick_answer = 0
+	SSreplays.record_tick()
+	TEST_ASSERT_NOT(SSreplays.recording, "the recorder goes on after its library stopped")
+	library.calls.Cut()
+	to_chat(world, "recorder test")
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "a stopped library was called")
+	SSreplays.Shutdown()
+	TEST_ASSERT_EQUAL(library.calls[1][1], "stop", "Shutdown() didn't close the library")
+	TEST_ASSERT_NULL(SSreplays.library, "Shutdown() kept the library")
+	SSreplays.Shutdown()
+	TEST_ASSERT_EQUAL(length(library.calls), 1, "a second Shutdown() called the library again")
+
+/// An admin with the server right can end the recording while the round goes on, once
+/datum/unit_test/room_test/replays/stopped_by_admin/Run()
+	var/datum/admin_verb/stop_verb = SSadmin_verbs.admin_verbs_by_type[/datum/admin_verb/stop_round_recording]
+	TEST_ASSERT_EQUAL(stop_verb?.permissions, R_SERVER, "the verb that stops the recorder needs another right")
+	var/lines_before = length(GLOB.admin_log)
+	SSreplays.stop_by_admin()
+	SSreplays.stop_by_admin()
+	TEST_ASSERT_NOT(SSreplays.recording, "the recorder goes on after an admin stopped it")
+	TEST_ASSERT_NULL(SSreplays.library, "the recorder kept its library after an admin stopped it")
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "the stop is not in the admin log once")
+	var/stops = 0
+	for(var/list/call_data as anything in library.calls)
+		stops += call_data[1] == "stop"
+	TEST_ASSERT_EQUAL(stops, 1, "the log is not closed once")
+	library.calls.Cut()
+	world.Tick()
+	to_chat(world, "recorder test")
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "a stopped library was called")
+
+/// A library that doesn't close its log when an admin stops the recorder is named in the admin log
+/datum/unit_test/room_test/replays/stopped_by_admin_unclosed/Run()
+	var/lines_before = length(GLOB.admin_log)
+	library.stop_answer = ""
+	SSreplays.stop_by_admin()
+	TEST_ASSERT_NOT(SSreplays.recording, "the recorder goes on after an admin stopped it")
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 2, "the admin log doesn't say that the log stayed open")
+
+/// The admins hear once that the log ended early, with the library's reason
+/datum/unit_test/room_test/replays/early_end_report/Run()
+	var/lines_before = length(GLOB.admin_log)
+	SSreplays.record_tick()
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before, "a tick that records is reported to the admins")
+	library.tick_answer = 0
+	library.status_answer = json_encode(list("reason" = "recorder test reason"))
+	SSreplays.record_tick()
+	world.Tick()
+	SSreplays.Shutdown()
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "the early end is not in the admin log once")
+	TEST_ASSERT(findtext(GLOB.admin_log[lines_before + 1], "recorder test reason"), "the admin log doesn't tell why the log ended")
+
+/// With the recorder off nothing calls the library, and a start with no library changes nothing
+/datum/unit_test/room_test/replays/off
+	/// The recorder's config flag before the test
+	var/was_enabled
+	/// Whether the recorder tried to start before the test
+	var/was_attempted
+
+/datum/unit_test/room_test/replays/off/Destroy()
+	if(!isnull(was_attempted))
+		CONFIG_SET(flag/replays_enabled, was_enabled)
+		SSreplays.start_attempted = was_attempted
+	return ..()
+
+/datum/unit_test/room_test/replays/off/Run()
+	SSreplays.recording = FALSE
+	var/ticks_before = library.ticks
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
+	var/datum/replay_test_client/client = allocate(/datum/replay_test_client)
+	client.mob = user
+	var/datum/keybinding/keybinding = GLOB.keybindings_by_name[GLOB.keybindings_by_name[1]]
+	keybinding.up(client)
+	client.mob = null
+	to_chat(world, "recorder test")
+	flick("nothing", user)
+	world.Tick()
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "the library was called while the recorder is off")
+	TEST_ASSERT_EQUAL(library.ticks, ticks_before, "the library got a tick while the recorder is off")
+
+	was_enabled = CONFIG_GET(flag/replays_enabled)
+	was_attempted = SSreplays.start_attempted
+	TEST_ASSERT(was_attempted, "init never came to the recorder")
+	SSreplays.library = null
+	var/mob_count = length(GLOB.mob_list)
+	for(var/enabled in list(FALSE, TRUE))
+		CONFIG_SET(flag/replays_enabled, enabled)
+		SSreplays.start_attempted = FALSE
+		TEST_ASSERT_EQUAL(SSreplays.Initialize(), SS_INIT_NO_NEED, "the recorder reports an init without a library")
+		SSreplays.start_recording()
+		TEST_ASSERT_NOT(SSreplays.recording, "the recorder started without a library")
+		TEST_ASSERT_NULL(SSreplays.library, "the recorder kept a library that didn't start")
+		TEST_ASSERT_EQUAL(length(GLOB.mob_list), mob_count, "a probe mob was left behind")
+
+/// The window of the test below: it takes every action
+/datum/replay_test_window
+
+/datum/replay_test_window/ui_status(mob/user, datum/ui_state/state)
+	return UI_INTERACTIVE
+
+/// Stands in for the user of a window: unit tests can't make a mob with a client
+/datum/replay_test_user
+	/// The user's client
+	var/client
+
+/// Pressing a keybinding and acting in a TGUI window reach the library from the game's own code
+/datum/unit_test/room_test/replays/input_hooks/Run()
+	var/datum/replay_test_client/client = allocate(/datum/replay_test_client)
+	var/mob/living/carbon/human/player = allocate(/mob/living/carbon/human)
+	client.mob = player
+	var/datum/keybinding/movement/north/keybinding = allocate(/datum/keybinding/movement/north)
+	keybinding.down(client)
+	keybinding.up(client)
+	client.mob = null
+	TEST_ASSERT_EQUAL(length(library.calls), 2, "wrong number of inputs for a key that went down and up")
+	TEST_ASSERT_EQUAL(library.calls[1]["kind"], REPLAY_INPUT_KEY_DOWN, "the press of a key is not recorded as one")
+	TEST_ASSERT_EQUAL(library.calls[2]["kind"], REPLAY_INPUT_KEY_UP, "the release of a key is not recorded as one")
+	TEST_ASSERT_EQUAL(library.calls[1]["name"], keybinding.name, "the press of a key lost the keybinding's name")
+	library.calls.Cut()
+
+	var/datum/replay_test_user/user = allocate(/datum/replay_test_user)
+	user.client = client
+	var/datum/tgui/window = allocate(/datum/tgui, user, allocate(/datum/replay_test_window), "RecorderTest")
+	var/mob/previous_usr = usr
+	usr = player
+	window.on_message("act/press", list("_secret_code" = "wrong"), list())
+	usr = previous_usr
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "an action without the window's secret was recorded")
+	window.on_message("act/press", list("_secret_code" = window.secret, "typed" = "hidden"), list())
+	TEST_ASSERT_EQUAL(length(library.calls), 1, "an action in a window was not recorded once")
+	var/list/action = library.calls[1]
+	TEST_ASSERT_EQUAL(action["kind"], REPLAY_INPUT_UI_ACTION, "wrong kind of input for an action in a window")
+	TEST_ASSERT_EQUAL(action["name"], "press", "the action lost its name")
+	TEST_ASSERT_EQUAL(action["detail"], "RecorderTest", "the action lost its window")
+
+/// A start gives the library a log path that no file has and a header with the planes. Shutdown() lets go of the ticker
+/datum/unit_test/room_test/replays/start
+	/// Whether the recorder tried to start before the test
+	var/was_attempted
+	/// The file made in the place of an earlier recording
+	var/earlier_log
+
+/datum/unit_test/room_test/replays/start/Destroy()
+	if(!isnull(was_attempted))
+		SSreplays.start_attempted = was_attempted
+	if(earlier_log)
+		fdel(earlier_log)
+	return ..()
+
+/// Starts the recorder with the test's library, stops it and returns the arguments of the start.
+/datum/unit_test/room_test/replays/start/proc/start_and_stop()
+	SSreplays.recording = FALSE
+	SSreplays.library = null
+	SSreplays.found_library = library
+	SSreplays.start_attempted = FALSE
+	QDEL_LIST(SSreplays.default_screens)
+	SSreplays.default_screens = list()
+	library.calls.Cut()
+	SSreplays.start_recording()
+	TEST_ASSERT(SSreplays.recording, "the recorder didn't start")
+	TEST_ASSERT(library.probe_has_icon, "the library refuses a probe without an icon from a file")
+	TEST_ASSERT(SSreplays._signal_procs?[SSticker], "a started recorder doesn't listen to the ticker")
+	. = library.calls[1]
+	TEST_ASSERT_EQUAL(library.calls[2]?[1], "note", "a start isn't followed by the note about the map control")
+	TEST_ASSERT_EQUAL(library.calls[3]?[1], "default_screen", "a start doesn't name the default screen")
+	SSreplays.Shutdown()
+	TEST_ASSERT_NOT(SSreplays._signal_procs?[SSticker], "a stopped recorder still listens to the ticker")
+
+/datum/unit_test/room_test/replays/start/Run()
+	was_attempted = SSreplays.start_attempted
+	var/list/first_start = start_and_stop()
+	var/list/planes = json_decode(first_start[3])["planes"]
+	TEST_ASSERT(planes["range"] > 0 && planes["lowest"] < 0, "the header doesn't tell how planes are stacked")
+	TEST_ASSERT_EQUAL(json_encode(planes["light"]), json_encode(list(LIGHTING_PLANE, O_LIGHTING_VISUAL_PLANE, EMISSIVE_PLANE)), "the header doesn't name the planes of light")
+
+	var/list/quiet_sounds = first_start[9]
+	TEST_ASSERT(length(quiet_sounds) <= 64, "the library takes no more than 64 quiet sounds")
+	for(var/staff_sound in list('sound/effects/adminhelp.ogg', 'sound/effects/adminticketopen.ogg'))
+		TEST_ASSERT("[staff_sound]" in quiet_sounds, "the start doesn't name [staff_sound], which only staff contact plays")
+	for(var/quiet_sound in quiet_sounds)
+		TEST_ASSERT(istext(quiet_sound) && findtext(quiet_sound, "sound/") == 1, "[quiet_sound] is not the path of a sound")
+
+	var/list/header = json_decode(first_start[3])
+	for(var/key in list("fps", "icon_size", "map_format", "engine"))
+		TEST_ASSERT_NOT(key in header, "the header has [key], which the library adds itself")
+
+	var/first_path = first_start[2]
+	TEST_ASSERT_NOT(fexists(first_path), "the path of the log is taken")
+	text2file("recorder test", first_path)
+	earlier_log = first_path
+	var/list/second_start = start_and_stop()
+	TEST_ASSERT_NOTEQUAL(second_start[2], first_path, "a second recording got the path of the first one")
+	TEST_ASSERT_NOT(fexists(second_start[2]), "the path of the second log is taken")
+
+/// A shuttle that docks is written to the log
+/datum/unit_test/room_test/shuttle_dock_light/recorded
+	/// The library the recorder calls during the test
+	var/datum/replay_library/test/library
+
+/datum/unit_test/room_test/shuttle_dock_light/recorded/Destroy()
+	SSreplays.recording = FALSE
+	SSreplays.library = null
+	QDEL_NULL(library)
+	return ..()
+
+/datum/unit_test/room_test/shuttle_dock_light/recorded/Run()
+	library = new
+	SSreplays.library = library
+	SSreplays.recording = TRUE
+	..()
+	SSreplays.recording = FALSE
+	var/docks = 0
+	for(var/list/call_data as anything in library.calls)
+		if(call_data[1] != "note")
+			continue
+		var/list/note = json_decode(call_data["json"])
+		if(note["kind"] == "shuttle" && note["event"] == "dock")
+			docks++
+			TEST_ASSERT(call_data["staff"], "the dock of a shuttle nobody hears of is not only for staff")
+	TEST_ASSERT_EQUAL(docks, 1, "wrong number of dock notes for one dock")
+	library.calls.Cut()
+	SSreplays.record_shuttle("call", SSshuttle.emergency)
+	TEST_ASSERT_NOT(library.calls[1]["staff"], "the call of the emergency shuttle is only for staff")
+
+/// Stands in for a client with windows: unit tests can't make one. An object, because the game sends output to it
+/obj/effect/abstract/replay_test_viewer
+	/// Itself, as the game looks for a client in a user
+	var/client
+	var/ckey = "recordertestckey"
+	var/address = "203.0.113.77"
+	var/computer_id = "4085551234"
+	/// The client's admin datum
+	var/datum/replay_test_holder/holder
+	var/datum/replay_test_settings/prefs
+	var/datum/replay_test_settings/view_size
+	var/window_scaling = 0
+	var/list/tgui_windows = list()
+	var/list/tgui_open_uis = list()
+	var/list/recorded_browsers
+
+/// Stands in for an admin datum
+/datum/replay_test_holder
+	var/href_token = "recordertestadmintoken"
+
+/// Stands in for a client's preferences and its view data
+/datum/replay_test_settings
+	var/zoom = 2
+	var/zoom_mode = "blur"
+	var/toggles2 = NONE
+	var/toggles3 = NONE
+
+/// The object behind the TGUI window of the tests below
+/datum/replay_test_window/recorded
+	/// What the window shows
+	var/list/shown = list("text" = "кириллица \"quoted\"", "number" = 1.5, "empty" = list(), "nested" = list(list("a" = null)))
+
+/datum/replay_test_window/recorded/ui_data(mob/user)
+	return shown.Copy()
+
+/datum/replay_test_window/recorded/ui_static_data(mob/user)
+	return list("static_text" = "static")
+
+/// Gives the test a viewer whom the recorder finds among the clients
+/datum/unit_test/room_test/replays/windows
+	abstract_type = /datum/unit_test/room_test/replays/windows
+	/// The viewer
+	var/obj/effect/abstract/replay_test_viewer/viewer
+
+/datum/unit_test/room_test/replays/windows/New()
+	..()
+	viewer = allocate(/obj/effect/abstract/replay_test_viewer)
+	viewer.client = viewer
+	viewer.prefs = allocate(/datum/replay_test_settings)
+	viewer.view_size = viewer.prefs
+
+/datum/unit_test/room_test/replays/windows/Destroy()
+	GLOB.clients -= viewer
+	GLOB.directory -= viewer.ckey
+	for(var/window_id, window in viewer.tgui_windows)
+		if(window)
+			qdel(window)
+	viewer.client = null
+	viewer.prefs = null
+	viewer.view_size = null
+	viewer.holder = null
+	viewer = null
+	return ..()
+
+/// Opens a recorded TGUI window for the viewer. Its messages wait in the window's queue, so the test can read them.
+/datum/unit_test/room_test/replays/windows/proc/open_tgui(interface = "RecorderTest", id = "recorder-test")
+	RETURN_TYPE(/datum/tgui)
+	var/datum/tgui/ui = allocate(/datum/tgui, viewer, allocate(/datum/replay_test_window/recorded), interface)
+	ui.window = new /datum/tgui_window(viewer, id)
+	ui.window.status = TGUI_WINDOW_LOADING
+	ui.window.acquire_lock(ui)
+	SSreplays.record_tgui_open(ui)
+	return ui
+
+/// Closes a window of `open_tgui()` without output to the viewer.
+/datum/unit_test/room_test/replays/windows/proc/close_tgui(datum/tgui/ui)
+	ui.window.fatally_errored = TRUE
+	ui.window.close(can_be_suspended = FALSE)
+	ui.window = null
+	ui.user = null
+
+/// Returns the recorded calls about windows and forgets all calls.
+/datum/unit_test/room_test/replays/windows/proc/take_windows()
+	. = list()
+	for(var/list/call_data as anything in library.calls)
+		if(call_data[1] == "window")
+			. += list(call_data)
+	library.calls.Cut()
+
+/// When the library is deleted all the same, its log is closed, the recorder is off at once and nothing that records throws
+/datum/unit_test/room_test/replays/windows/library_deleted/Run()
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
+	var/datum/browser/popup = allocate(/datum/browser, viewer, "book", "Title")
+	var/datum/tgui/ui = open_tgui()
+	for(var/way in list("qdel", "del"))
+		var/lines_before = length(GLOB.admin_log)
+		var/datum/replay_library/test/doomed = new
+		var/list/calls = doomed.calls
+		SSreplays.library = doomed
+		SSreplays.recording = TRUE
+		if(way == "qdel")
+			qdel(doomed, force = TRUE)
+		else
+			del(doomed)
+		TEST_ASSERT_NOT(SSreplays.recording, "the recorder goes on after [way] of its library")
+		TEST_ASSERT_NULL(SSreplays.library, "the recorder kept its library after [way]")
+		TEST_ASSERT(length(calls) == 1 && calls[1][1] == "stop", "the log is not closed once after [way]")
+		TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "[way] of the library is not in the admin log once")
+
+	var/lines_before = length(GLOB.admin_log)
+	var/datum/replay_library/test/idle = new
+	SSreplays.library = idle
+	qdel(idle, force = TRUE)
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before, "a library that recorded nothing is reported")
+	SSreplays.library = library
+	SSreplays.recording = TRUE
+	del(idle)
+	TEST_ASSERT(SSreplays.recording && SSreplays.library == library, "the second delete of an old library stops the recorder")
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before, "the second delete of an old library is reported")
+	SSreplays.library = null
+	SSreplays.recording = FALSE
+
+	SSreplays.record_chat(GLOB.clients, list(), list("html" = "recorder test"), FALSE)
+	SSreplays.record_pointer(REPLAY_INPUT_CLICK, allocate(/datum/replay_test_client), user, null, null, list())
+	SSreplays.record_shuttle("call", SSshuttle.emergency)
+	SSreplays.record_flick(user, "state")
+	SSreplays.record_map_control(viewer, 1)
+	SSreplays.record_browser(popup, viewer, "page")
+	SSreplays.record_window_closed(viewer, "book")
+	SSreplays.record_tgui_open(ui)
+	ui.window.recorded_parts = list()
+	SSreplays.record_tgui_update(ui.window, ui.get_payload(with_data = TRUE))
+	SSreplays.record_tgui_asset(ui.window, get_asset_datum(/datum/asset/simple/namespaced/tgfont))
+	SSreplays.recording = TRUE
+	SSreplays.on_game_state_changed(SSticker, GAME_STATE_PLAYING)
+	SSreplays.record_tick()
+	TEST_ASSERT_NOT(SSreplays.recording, "a tick without a library leaves the recorder on")
+	close_tgui(ui)
+
+/// Texts that never close a tag, a quote or a line cost no more than their length: a pattern that searches them again takes seconds
+/datum/unit_test/room_test/replays/windows/pattern_cost/Run()
+	var/list/parts = list(
+		"type=hidden " = "<input ",
+		"<input " = "",
+		"<input type=hidden" = "",
+		"<a href=\"" = "",
+		"<a =" = "",
+		"<a \"=\"" = "",
+		"href=\"'" = "<a ",
+		"href " = "<a ",
+		"<script " = "",
+		"byond://" = "<script>",
+		"<" = "",
+	)
+	for(var/part, beginning in parts)
+		var/page = beginning + repeat_text(part, 120000)
+		var/usage = TICK_USAGE_REAL
+		SSreplays.cut_html_secrets(page, viewer)
+		var/cost = TICK_DELTA_TO_MS(TICK_USAGE_REAL - usage)
+		log_world("recorder pattern: [length(page)] bytes of [part] took [cost] ms")
+		TEST_ASSERT(cost < 200, "a page of [length(page)] bytes with [part] took [cost] ms")
+	var/skin = "\n\telem \"map\"\n" + repeat_text("\t\tstyle = ", 120000) + ascii2text(13) + "x\n"
+	var/skin_usage = TICK_USAGE_REAL
+	SSreplays.get_skin_note(skin)
+	var/skin_cost = TICK_DELTA_TO_MS(TICK_USAGE_REAL - skin_usage)
+	log_world("recorder pattern: a line of [length(skin)] bytes in the skin took [skin_cost] ms")
+	TEST_ASSERT(skin_cost < 200, "a line of [length(skin)] bytes in the skin took [skin_cost] ms")
+
+/// Returns `part` again and again, up to a length in bytes.
+/datum/unit_test/room_test/replays/windows/pattern_cost/proc/repeat_text(part, wanted_length)
+	var/list/copies = list()
+	for(var/i in 1 to wanted_length / length(part))
+		copies += part
+	return copies.Join()
+
+/// Which windows get into the recording: rules first, then whether an admin's tool opened it
+/datum/unit_test/room_test/replays/windows/rules/Run()
+	for(var/name in list("PermissionsEdit", "PlayerPanel", "AdminGeoIP", "VotePanel", "roundstats", "ban_panel", "preferences", "edit_memory\[0x1]", "SDQL-result-4", "[ADMINHELP_SYSTEM_NAME]detail"))
+		TEST_ASSERT_NOT(SSreplays.is_recorded_window(name, FALSE, FALSE), "[name] is recorded")
+	TEST_ASSERT_NOT(SSreplays.is_recorded_window("library", TRUE, TRUE), "the library, which names the authors' accounts to staff, is recorded for staff")
+	for(var/name in list("LawManager", "SpawnPanel", "PaperBundle_1", "book"))
+		TEST_ASSERT(SSreplays.is_recorded_window(name, TRUE, TRUE), "[name] is not recorded")
+	TEST_ASSERT(SSreplays.is_recorded_window("ListInputWindow", FALSE, FALSE), "a list a player picks from is not recorded")
+	TEST_ASSERT_NOT(SSreplays.is_recorded_window("ListInputWindow", FALSE, TRUE), "a list staff picks from is recorded")
+	TEST_ASSERT(SSreplays.is_recorded_window("NoRuleForThis", FALSE, TRUE), "a game window without a rule is not recorded")
+	TEST_ASSERT_NOT(SSreplays.is_recorded_window("NoRuleForThis", TRUE, TRUE), "an admin's window without a rule is recorded")
+
+	var/datum/tgui/ui = open_tgui("PermissionsEdit")
+	ui.window.send_message("update", ui.get_payload(with_data = TRUE, with_static_data = TRUE))
+	close_tgui(ui)
+	TEST_ASSERT_EQUAL(length(take_windows()), 0, "a window that must stay out reached the library")
+
+/// An update reaches the library in parts without account data, and the client gets the same bytes as without the recorder
+/datum/unit_test/room_test/replays/windows/tgui_update/Run()
+	var/datum/tgui/ui = open_tgui()
+	var/datum/tgui_window/window = ui.window
+	var/datum/replay_test_window/recorded/host = ui.src_object
+	host.tgui_shared_states = list("tab" = "1")
+	var/list/open = take_windows()
+	TEST_ASSERT_EQUAL(length(open), 1, "wrong number of calls for a window that opened")
+	TEST_ASSERT(open[1]["what"] == 0 && open[1]["name"] == "RecorderTest" && open[1]["id"] == "recorder-test", "the opened window lost its name or id")
+
+	var/list/payload = ui.get_payload(with_data = TRUE, with_static_data = TRUE)
+	window.message_queue = list()
+	window.send_message("update", payload)
+	TEST_ASSERT_EQUAL(window.message_queue[1], TGUI_CREATE_MESSAGE("update", payload), "the recorder changed what the client gets")
+	var/list/parts = list()
+	for(var/list/call_data as anything in take_windows())
+		TEST_ASSERT_EQUAL(call_data["what"], 1, "an update is not recorded as data")
+		parts[call_data["name"]] = call_data["text"]
+	TEST_ASSERT_EQUAL(json_encode(assoc_to_keys(parts)), json_encode(list("config", "data", "static", "shared")), "wrong parts")
+	TEST_ASSERT_EQUAL(parts["data"], json_encode(host.shown), "wrong data")
+	TEST_ASSERT_EQUAL(parts["static"], json_encode(host.ui_static_data()), "wrong static data")
+	TEST_ASSERT_EQUAL(parts["shared"], json_encode(host.tgui_shared_states), "wrong shared states")
+	for(var/secret in list(viewer.ckey, viewer.address, viewer.computer_id, ui.secret, "client", "secret"))
+		TEST_ASSERT_NOT(findtext(parts["config"], secret), "the config holds [secret]")
+	TEST_ASSERT(findtext(parts["config"], "RecorderTest"), "the config lost the interface")
+	TEST_ASSERT(payload["config"]["client"] && payload["config"]["secret"], "the recorder changed the payload itself")
+
+	window.send_message("update", ui.get_payload(with_data = TRUE))
+	TEST_ASSERT_EQUAL(length(take_windows()), 0, "an update that changed nothing reached the library")
+	host.shown["number"] = 2
+	window.send_message("update", ui.get_payload(with_data = TRUE))
+	var/list/changed = take_windows()
+	TEST_ASSERT(length(changed) == 1 && changed[1]["name"] == "data", "a change of the data is not recorded as one part")
+
+	viewer.name = "Recorder Test Ckey"
+	window.send_message("update", ui.get_payload())
+	TEST_ASSERT_EQUAL(json_decode(take_windows()[1]["text"])["user"]["name"], "", "the name of a lobby mob, which is the account's, is recorded")
+
+	close_tgui(ui)
+	var/list/closed = take_windows()
+	TEST_ASSERT(length(closed) == 1 && closed[1]["what"] == 4, "a closed window is not recorded as closed")
+	TEST_ASSERT_NULL(window.recorded_parts, "a closed window keeps its data")
+
+	var/datum/tgui/suspended = open_tgui()
+	take_windows()
+	suspended.window.pooled = TRUE
+	suspended.window.pool_index = 1
+	suspended.window.status = TGUI_WINDOW_READY
+	suspended.window.close()
+	var/list/hidden = take_windows()
+	TEST_ASSERT(length(hidden) == 1 && hidden[1]["what"] == 5, "a suspended window is not recorded as hidden")
+	close_tgui(suspended)
+
+/// What a player types into a search field the window's viewers share stays out, and the client still gets it
+/datum/unit_test/room_test/replays/windows/typed_text/Run()
+	var/datum/tgui/ui = open_tgui()
+	ui.src_object.tgui_shared_states = list("category" = "\"Tools\"", "search_text" = "\"typed by a player\"")
+	library.calls.Cut()
+	var/list/payload = ui.get_payload()
+	ui.window.message_queue = list()
+	ui.window.send_message("update", payload)
+	TEST_ASSERT_EQUAL(ui.window.message_queue[1], TGUI_CREATE_MESSAGE("update", payload), "the recorder changed what the client gets")
+	TEST_ASSERT(findtext(ui.window.message_queue[1], "search_text"), "the client lost the search text")
+	var/shared
+	for(var/list/call_data as anything in take_windows())
+		TEST_ASSERT_NOT(findtext(call_data["text"], "typed by a player"), "a text a player typed is recorded")
+		if(call_data["name"] == "shared")
+			shared = call_data["text"]
+	TEST_ASSERT_EQUAL(shared, json_encode(list("category" = "\"Tools\"")), "the other shared states are not recorded")
+
+	// Windows of the game that show the text of their search field again name it in their data
+	var/datum/replay_test_window/recorded/host = ui.src_object
+	host.shown = list("search_string" = "typed by a player", "research" = "kept", "search_count" = 3)
+	payload = ui.get_payload(with_data = TRUE)
+	ui.window.message_queue = list()
+	ui.window.send_message("update", payload)
+	TEST_ASSERT_EQUAL(ui.window.message_queue[1], TGUI_CREATE_MESSAGE("update", payload), "the recorder changed what the client gets")
+	var/list/data = take_windows()
+	TEST_ASSERT_EQUAL(length(data), 1, "the data is not recorded once")
+	TEST_ASSERT_EQUAL(data[1]["text"], json_encode(list("research" = "kept", "search_count" = 3)), "wrong data without the typed text")
+	close_tgui(ui)
+
+/// A window that staff must not have in the recording is closed there when its viewer becomes staff, and the client still gets its data
+/datum/unit_test/room_test/replays/windows/became_staff/Run()
+	var/datum/tgui/ui = open_tgui("Newscaster")
+	var/datum/tgui/other = open_tgui("RecorderTest", "recorder-test-2")
+	take_windows()
+	viewer.holder = allocate(/datum/replay_test_holder)
+	ui.window.message_queue = list()
+	var/list/payload = ui.get_payload(with_data = TRUE)
+	ui.window.send_message("update", payload)
+	TEST_ASSERT_EQUAL(ui.window.message_queue[1], TGUI_CREATE_MESSAGE("update", payload), "the client didn't get the update")
+	ui.window.send_message("update", payload)
+	var/list/calls = take_windows()
+	TEST_ASSERT(length(calls) == 1 && calls[1]["what"] == 4, "a window that is not for staff goes on in the recording")
+	other.window.send_message("update", other.get_payload(with_data = TRUE))
+	TEST_ASSERT_EQUAL(length(take_windows()), 2, "a window for everyone is no longer recorded")
+	close_tgui(ui)
+	close_tgui(other)
+
+/// A window that sends no files
+/datum/tgui/replay_test/send_assets()
+	return
+
+/// The game's own ways to open and close windows reach the library, and so does a window that is open before the start
+/datum/unit_test/room_test/replays/windows/open_and_start
+	/// Whether the recorder tried to start before the test
+	var/was_attempted
+
+/datum/unit_test/room_test/replays/windows/open_and_start/Destroy()
+	if(!isnull(was_attempted))
+		SSreplays.start_attempted = was_attempted
+	return ..()
+
+/// Opens a window as the game does.
+/datum/unit_test/room_test/replays/windows/open_and_start/proc/open_as_game(id)
+	RETURN_TYPE(/datum/tgui)
+	var/datum/tgui/replay_test/ui = allocate(/datum/tgui/replay_test, viewer, allocate(/datum/replay_test_window/recorded), "RecorderTest")
+	var/datum/tgui_window/window = new(viewer, id)
+	window.status = TGUI_WINDOW_READY
+	TEST_ASSERT(ui.open(window), "the window didn't open")
+	return ui
+
+/datum/unit_test/room_test/replays/windows/open_and_start/Run()
+	var/datum/tgui/ui = open_as_game("recorder-test")
+	var/datum/tgui_window/window = ui.window
+	var/list/calls = take_windows()
+	TEST_ASSERT_EQUAL(length(calls), 4, "a window the game opened is not recorded whole")
+	TEST_ASSERT(calls[1]["what"] == 0 && calls[1]["name"] == "RecorderTest", "the window's data came before the window")
+	SStgui.force_close_all_windows(viewer)
+	calls = take_windows()
+	TEST_ASSERT(length(calls) == 1 && calls[1]["what"] == 4 && calls[1]["id"] == "recorder-test", "a window closed by force is not recorded as closed")
+	SStgui.on_close(ui)
+	ui.window = window
+	close_tgui(ui)
+
+	was_attempted = SSreplays.start_attempted
+	SSreplays.recording = FALSE
+	ui = open_as_game("recorder-test-2")
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "a window was recorded before the start")
+	SSreplays.library = null
+	SSreplays.found_library = library
+	SSreplays.start_attempted = FALSE
+	SSreplays.start_recording()
+	var/list/parts = list()
+	for(var/list/call_data as anything in take_windows())
+		if(call_data["id"] == "recorder-test-2")
+			parts += "[call_data["what"]] [call_data["name"]]"
+	SSreplays.Shutdown()
+	SStgui.on_close(ui)
+	close_tgui(ui)
+	TEST_ASSERT_EQUAL(json_encode(parts), json_encode(list("0 RecorderTest", "1 config", "1 data", "1 static")), "a window open before the start is not recorded whole")
+
+/// An HTML window is recorded without links, tokens and addresses, and closes when the game or the viewer closes it
+/datum/unit_test/room_test/replays/windows/browser
+	/// The windows' owner
+	var/obj/item/owner
+
+/datum/unit_test/room_test/replays/windows/browser/Destroy()
+	owner = null
+	return ..()
+
+/// Opens an HTML window for the viewer.
+/datum/unit_test/room_test/replays/windows/browser/proc/open_browser(id, content, atom/reference)
+	RETURN_TYPE(/datum/browser)
+	var/datum/browser/popup = allocate(/datum/browser, viewer, id, "Title", 0, 0, reference)
+	popup.include_default_stylesheet = FALSE
+	popup.set_content(content)
+	popup.open(use_onclose = FALSE)
+	return popup
+
+/datum/unit_test/room_test/replays/windows/browser/Run()
+	owner = allocate(/obj/item/wrench)
+	viewer.holder = allocate(/datum/replay_test_holder)
+	var/content = {"<link rel='stylesheet' href='common.css'><a class='x' href='byond://?src=1;admin_token=linktoken'>text</a>
+		<script>window.location = "byond://?src=2;admin_token=scripttoken"</script><a ["href"]='?src=3;x=.css'>old</a>
+		<form action='?src=4' method='get'><input type='hidden' name='src' value='formsource'><input type='text' value='shown'></form>
+		[viewer.holder.href_token] [GLOB.href_token] [viewer.address] [viewer.computer_id]"}
+	open_browser("book", content)
+	var/list/calls = take_windows()
+	TEST_ASSERT_EQUAL(length(calls), 1, "an HTML window is not recorded once")
+	TEST_ASSERT(calls[1]["what"] == 2 && calls[1]["name"] == "Title" && calls[1]["id"] == "book", "the HTML window lost its title or id")
+	var/html = calls[1]["text"]
+	for(var/secret in list("linktoken", "scripttoken", "src=", "formsource", viewer.holder.href_token, GLOB.href_token, viewer.address, viewer.computer_id))
+		TEST_ASSERT_NOT(findtext(html, secret), "the HTML window holds [secret]")
+	TEST_ASSERT(findtext(html, "href='common.css'"), "the HTML window lost its stylesheet")
+	TEST_ASSERT(findtext(html, ">text</a>") && findtext(html, "value='shown'"), "the HTML window lost its text")
+
+	// Players can write tags that never close. Each one must not cost a search through the rest of the page
+	var/list/open_tags = list()
+	for(var/i in 1 to 7000)
+		open_tags += "<input "
+	var/page = open_tags.Join()
+	var/usage = TICK_USAGE_REAL
+	SSreplays.cut_html_secrets(page, viewer)
+	var/cost = TICK_DELTA_TO_MS(TICK_USAGE_REAL - usage)
+	TEST_ASSERT(cost < 200, "a page of tags that never close took [cost] ms")
+
+	open_browser("no_rule_for_this", content)
+	open_browser("ban_panel", content)
+	TEST_ASSERT_EQUAL(length(take_windows()), 0, "a window of staff that must stay out reached the library")
+
+	close_window(viewer, "ban_panel")
+	close_window(viewer, "book")
+	calls = take_windows()
+	TEST_ASSERT(length(calls) == 1 && calls[1]["what"] == 4 && calls[1]["id"] == "book", "a window the game closed is not recorded as closed once")
+	TEST_ASSERT_NULL(viewer.recorded_browsers, "the recorder keeps a closed window")
+
+	open_browser("paper_help", "one")
+	open_browser("idcard", "two", owner)
+	take_windows()
+	SSreplays.record_browser_closed_by_viewer(viewer, owner.UID())
+	calls = take_windows()
+	TEST_ASSERT(length(calls) == 1 && calls[1]["id"] == "idcard", "the window the viewer closed is not recorded as closed")
+	open_browser("book", "three")
+	take_windows()
+	SSreplays.record_browser_closed_by_viewer(viewer, "null")
+	TEST_ASSERT_EQUAL(length(take_windows()), 0, "one of two windows that both fit was taken for closed")
+
+	for(var/i in 1 to 40)
+		open_browser("Paper[i]", "many")
+	TEST_ASSERT_EQUAL(length(viewer.recorded_browsers), 32, "the recorder keeps too many HTML windows")
+
+/// In a page only links in tags and scripts are cut: the words of a player stay
+/datum/unit_test/room_test/replays/windows/page_words/Run()
+	var/page = "say href=words action=now byond://station <b it's>bold</b>"
+	TEST_ASSERT_EQUAL(SSreplays.cut_html_secrets(page, viewer), page, "a player's words were cut")
+	page = {"<b it's>1</b><form action='?src=4'><input value='>' type=hidden name="a"><input type='text' value='shown'></form>
+<a title="a > b" href="byond://?token">2</a><i onclick='location="byond://?token"'>3</i><script>if(1 > 0) location.["href"] = "?token"; open('byond://?token')</script>
+<input type=hidden value=token"}
+	TEST_ASSERT_EQUAL(SSreplays.cut_html_secrets(page, viewer), {"<b it's>1</b><form ><input type='text' value='shown'></form>
+<a title="a > b" >2</a><i onclick='location=""'>3</i><script>if(1 > 0) location.; open('')</script>
+"}, "a link or a hidden field stayed, or more than that was cut")
+	page = {"<script>
+location.["href"] = '?token';
+</script>say href=words <script>
+open("byond://?token")"}
+	TEST_ASSERT_EQUAL(SSreplays.cut_html_secrets(page, viewer), {"<script>
+location.;
+</script>say href=words <script>
+open("")"}, "a script of several lines kept a link, or more than that was cut")
+	TEST_ASSERT_EQUAL(SSreplays.cut_html_secrets("<b title=a<3 < action='?token'>1 < 2 href=words</b>", viewer), "<b title=a<3 < >1 < 2 href=words</b>", "a tag with a < in it kept a link, or more than that was cut")
+
+/// A page that opens again unchanged is not sent again, but one with a new title or text is, and so is every page after the log lost them
+/datum/unit_test/room_test/replays/windows/browser/same_page/Run()
+	GLOB.clients += viewer
+	GLOB.directory[viewer.ckey] = viewer
+	for(var/i in 1 to 5)
+		open_browser("book", "one")
+	TEST_ASSERT_EQUAL(length(take_windows()), 1, "a page that didn't change is not sent once")
+	open_browser("book", "two")
+	TEST_ASSERT_EQUAL(length(take_windows()), 1, "a page that changed is not sent")
+	var/datum/browser/popup = allocate(/datum/browser, viewer, "book", "Other title")
+	popup.include_default_stylesheet = FALSE
+	popup.set_content("two")
+	SSreplays.record_browser(popup, viewer, viewer.recorded_browsers["book"][2])
+	TEST_ASSERT_EQUAL(length(take_windows()), 1, "a page with another title is not sent")
+
+	library.tick_answer = 1 | 4
+	SSreplays.record_tick()
+	library.tick_answer = 1
+	SSreplays.record_browser(popup, viewer, viewer.recorded_browsers["book"][2])
+	var/list/calls = take_windows()
+	TEST_ASSERT(length(calls) == 1 && calls[1]["what"] == 2 && calls[1]["name"] == "Other title", "a page the log lost is not sent once")
+
+	close_window(viewer, "book")
+	take_windows()
+	open_browser("book", "two")
+	TEST_ASSERT_EQUAL(length(take_windows()), 1, "a page that was closed is not sent when it opens again")
+
+/// The library gets a zoom mode only when the game knows it: the client can answer with any text
+/datum/unit_test/room_test/replays/windows/zoom_mode/Run()
+	var/list/expected = list("blur" = "blur", "distort" = "distort", "normal" = "normal", "made up by a client" = "")
+	for(var/mode, recorded in expected)
+		viewer.prefs.zoom_mode = mode
+		library.calls.Cut()
+		SSreplays.record_map_control(viewer, 1)
+		TEST_ASSERT_EQUAL(library.calls[1]["mode"], recorded, "wrong mode for [mode]")
+
+/// After the log lost its windows each open one is sent whole again, a few in each tick
+/datum/unit_test/room_test/replays/windows/resend/Run()
+	GLOB.clients += viewer
+	GLOB.directory[viewer.ckey] = viewer
+	var/datum/tgui/ui = open_tgui()
+	var/datum/asset/asset = get_asset_datum(/datum/asset/simple/namespaced/tgfont)
+	ui.window.sent_assets = list(asset)
+	ui.window.send_message("update", ui.get_payload(with_data = TRUE, with_static_data = TRUE))
+	ui.window.send_message("update", ui.get_payload())
+	for(var/i in 1 to 10)
+		viewer.recorded_browsers = (viewer.recorded_browsers || list()) + list("Paper[i]" = list("Title", "html [i]", "null"))
+	library.calls.Cut()
+
+	library.tick_answer = 1 | 4
+	SSreplays.record_tick()
+	library.tick_answer = 1
+	var/map_controls = 0
+	for(var/list/call_data as anything in library.calls)
+		if(call_data[1] == "map_control" && call_data["viewer"] == viewer)
+			map_controls++
+			TEST_ASSERT(call_data["zoom"] == 2 && call_data["mode"] == "blur" && call_data["icon_size"] == 0, "wrong map control")
+	TEST_ASSERT_EQUAL(map_controls, 1, "the map control is not sent again")
+	var/list/first_tick = take_windows()
+	var/list/names = list()
+	var/list/ids = list()
+	for(var/list/call_data as anything in first_tick)
+		ids[call_data["id"]] = TRUE
+		if(call_data["id"] == "recorder-test")
+			names += "[call_data["what"]] [call_data["name"]]"
+	TEST_ASSERT_EQUAL(length(ids), 8, "wrong number of windows sent in one tick")
+	TEST_ASSERT_EQUAL(json_encode(names), json_encode(list("0 RecorderTest", "3 asset/mappings", "1 config", "1 data", "1 static")), "the TGUI window is not sent whole")
+	SSreplays.record_tick()
+	for(var/list/call_data as anything in take_windows())
+		ids[call_data["id"]] = TRUE
+	TEST_ASSERT_EQUAL(length(ids), 11, "not every window was sent again")
+	SSreplays.record_tick()
+	TEST_ASSERT_EQUAL(length(take_windows()), 0, "windows are sent more than once")
+
+	ui.window.sent_assets = list()
+	library.tick_answer = 0
+	SSreplays.record_tick()
+	library.tick_answer = 1
+	TEST_ASSERT_NULL(viewer.recorded_browsers, "HTML is kept after the recording ended")
+	TEST_ASSERT_NULL(ui.window.recorded_parts, "data of a window is kept after the recording ended")
+	close_tgui(ui)
+
+/// The map control is recorded at login, before the client has its view data, and at each change of the zoom or its mode
+/datum/unit_test/room_test/replays/windows/map_control/Run()
+	viewer.view_size = null
+	var/datum/view_data/view = allocate(/datum/view_data/replay_test)
+	view.chief = viewer
+	var/list/expected = list("resetFormat" = 2, "setZoomMode" = 2, "assertFormat" = 0)
+	for(var/change, zoom in expected)
+		library.calls.Cut()
+		// The stand-in isn't a client, so the change of the control itself fails
+		try
+			call(view, change)()
+		catch
+		TEST_ASSERT_EQUAL(length(library.calls), 1, "[change] is not recorded once")
+		TEST_ASSERT(library.calls[1]["viewer"] == viewer && library.calls[1]["mode"] == "blur", "[change] lost its viewer or mode")
+		TEST_ASSERT_EQUAL(library.calls[1]["zoom"], zoom, "[change] has a wrong zoom")
+	view.chief = null
+
+/// View data that waits for its owner
+/datum/view_data/replay_test/New()
+	return
+
+/// flick() reaches the library with its target and what it shows
+/datum/unit_test/room_test/replays/flicks/Run()
+	var/obj/item/target = allocate(/obj/item/wrench)
+	var/icon/shown = icon('icons/effects/effects.dmi', "nothing")
+	flick("state", target)
+	flick(shown, target)
+	flick(null, target)
+	TEST_ASSERT_EQUAL(length(library.calls), 2, "wrong number of flicks")
+	TEST_ASSERT(library.calls[1]["target"] == target && library.calls[1]["value"] == "state", "the flick of a state lost its target or state")
+	TEST_ASSERT(library.calls[2]["value"] == shown, "the flick of an icon lost the icon")
+
+/// The default screen is what a player without special sight has: planes, relays and the light's backdrops, and no mob stays behind
+/datum/unit_test/room_test/replays/default_screen/Run()
+	var/mob_count = length(GLOB.mob_list)
+	SSreplays.on_plane_offset_increase(SSmapping, -1, 0)
+	TEST_ASSERT_EQUAL(length(GLOB.mob_list), mob_count, "a mob was left behind")
+	TEST_ASSERT_EQUAL(length(library.calls), 1, "wrong number of default screens")
+	TEST_ASSERT_EQUAL(library.calls[1]["depth"], 0, "wrong depth")
+	var/list/objects = library.calls[1]["atoms"]
+	var/list/planes = list()
+	var/backdrops = 0
+	var/relays = 0
+	for(var/atom/movable/object as anything in objects)
+		TEST_ASSERT(!QDELETED(object), "[object?.type] is deleted")
+		if(istype(object, /atom/movable/screen/plane_master))
+			planes[object.type] = TRUE
+		else if(istype(object, /atom/movable/screen/fullscreen/lighting_backdrop))
+			backdrops++
+		else if(istype(object, /atom/movable/render_plane_relay))
+			relays++
+	TEST_ASSERT_EQUAL(backdrops, 2, "wrong number of backdrops of the light")
+	TEST_ASSERT(relays > length(planes) / 2, "the relays are missing")
+	for(var/shown in list(/atom/movable/screen/plane_master/rendering_plate/master, /atom/movable/screen/plane_master/rendering_plate/lighting, /atom/movable/screen/plane_master/game, /atom/movable/screen/plane_master/weather, /atom/movable/screen/plane_master/displacement))
+		TEST_ASSERT(planes[shown], "[shown] is missing")
+	for(var/hidden in list(/atom/movable/screen/plane_master/rendering_plate/masked_game_plate, /atom/movable/screen/plane_master/pipecrawl))
+		TEST_ASSERT_NOT(planes[hidden], "[hidden] is shown")
+	SSreplays.on_plane_offset_increase(SSmapping, -1, 0)
+	TEST_ASSERT_EQUAL(length(library.calls), 1, "a depth is named twice")
+
+/// The note about the map control has its style and the fonts the style names
+/datum/unit_test/room_test/replays/skin_note/Run()
+	var/list/note = SSreplays.get_skin_note(file2text('interface/skin.dmf'))
+	TEST_ASSERT_EQUAL(note["kind"], "skin", "wrong kind")
+	TEST_ASSERT(findtext(note["style"], ".maptext {") && findtext(note["style"], ".command_headset { font-weight: bold;}"), "the style is not whole")
+	TEST_ASSERT_EQUAL(note["font-family"], "Grand9K Pixel", "wrong font")
+	TEST_ASSERT_EQUAL(note["font-size"], "6", "wrong font size")
+	var/list/names = list()
+	for(var/list/font as anything in note["fonts"])
+		names += font["name"]
+		TEST_ASSERT(findtext(font["file"], ".ttf"), "[font["name"]] has no file")
+	TEST_ASSERT_EQUAL(json_encode(sort_list(names)), json_encode(list("Grand9K Pixel", "Pixellari", "TinyUnicode")), "wrong fonts")
+
+	note = SSreplays.get_skin_note({"
+	elem "other"
+		style = "other"
+	elem "map"
+		type = MAP
+		font-family = "Pixellari"
+		style = ".a { content: \\"x\\";\\tcolor: red }"
+	elem "last"
+		font-size = 9
+"})
+	TEST_ASSERT_EQUAL(note["style"], ".a { content: \"x\";\tcolor: red }", "the style isn't the map control's, unescaped")
+	TEST_ASSERT_NULL(note["font-size"], "the note has a value of another control")
+	TEST_ASSERT_EQUAL(length(note["fonts"]), 1, "a font named only by the control is missing")

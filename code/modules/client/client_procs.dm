@@ -363,7 +363,7 @@
 	INVOKE_ASYNC(src, PROC_REF(acquire_dpi))
 	if(ckey in GLOB.clientmessages)
 		for(var/message in GLOB.clientmessages[ckey])
-			to_chat(src, message)
+			to_chat(src, message, confidential = TRUE)
 		GLOB.clientmessages.Remove(ckey)
 
 	if(SSinput.initialized)
@@ -1190,6 +1190,9 @@
 	var/ab = FALSE
 	var/list/modifiers = params2list(params)
 
+	if(REPLAY_RECORDING)
+		SSreplays.record_pointer(REPLAY_INPUT_CLICK, src, object, location, null, modifiers)
+
 	var/button_clicked = LAZYACCESS(modifiers, BUTTON)
 
 	var/dragged = LAZYACCESS(modifiers, DRAG)
@@ -1248,6 +1251,11 @@
 
 	SEND_SIGNAL(src, COMSIG_CLIENT_CLICK, object, location, control, params, usr)
 
+	..()
+
+/client/DblClick(atom/object, atom/location, control, params)
+	if(REPLAY_RECORDING)
+		SSreplays.record_pointer(REPLAY_INPUT_DOUBLE_CLICK, src, object, location, null, params2list(params))
 	..()
 
 /client/proc/generate_clickcatcher()

@@ -791,9 +791,14 @@ ENABLE_MULTI_INSTANCE
 ## Default: youtube.com/watch,youtu.be/,soundcloud.com/,bandcamp.com/track/
 #REQUEST_INTERNET_ALLOWED youtube.com/watch,youtu.be/,soundcloud.com/,bandcamp.com/track/
 
-## Enable the replay demo recording subsystem
+## Record the round to a binary log in its log folder with the roundtape library (libroundtape.so or roundtape.dll next to the server binary).
+## The log holds staff data. Without the library the recorder stays off.
 ## Default: off
-#DEMOS_ENABLED
+#REPLAYS_ENABLED
+
+## Size in MiB at which the recorder ends its log
+## Default: 4096
+#REPLAYS_MAX_MB 4096
 
 ## Uncomment to turn on the live reference hunt (needs a build with LIVE_REFERENCE_HUNT in code/_compile_options.dm).
 ## Nothing is searched until an admin raises SSgarbage.max_hunted_types (or the gchunt world topic does) or SSgarbage.max_client_checks.

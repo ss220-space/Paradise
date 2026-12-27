@@ -77,7 +77,7 @@ ADMIN_VERB(syndicate_strike_team, R_EVENT, "Отправить Ударный О
 				new_syndicate_commando.mind.store_memory("<b>Коды от боеголовки:</b> [span_warning("[nuke_code]")].")
 			new_syndicate_commando.mind.store_memory("<b>Миссия:</b> [span_warning("[input]")].")
 
-			to_chat(new_syndicate_commando, span_notice("Вы [is_leader ? "<b>Лидер</b>" : "боец"] Элитного Отряда в подчинении \"Синдиката\". \nВаша миссия: [span_userdanger("[input]")]"))
+			to_chat(new_syndicate_commando, span_notice("Вы [is_leader ? "<b>Лидер</b>" : "боец"] Элитного Отряда в подчинении \"Синдиката\". \nВаша миссия: [span_userdanger("[input]")]"), confidential = TRUE)
 			new_syndicate_commando.faction += "syndicate"
 			var/datum/atom_hud/antag/opshud = GLOB.huds[ANTAG_HUD_OPS]
 			opshud.join_hud(new_syndicate_commando.mind.current)

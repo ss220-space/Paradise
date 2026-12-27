@@ -5,7 +5,8 @@
 
 /**
  * Circumvents the message queue and sends the message to the recipient (target) as soon as possible.
- * trailing_newline, confidential, and handle_whitespace currently have no effect, please fix this in the future or remove the arguments to lower cache!
+ * trailing_newline and handle_whitespace currently have no effect, please fix this in the future or remove the arguments to lower cache!
+ * confidential: the message is for staff or holds staff data. It changes nothing in the chat, only the track of the round recorder it goes to.
  */
 /proc/to_chat_immediate(target, html, type, text, avoid_highlighting = FALSE, handle_whitespace = TRUE, trailing_newline = TRUE, confidential = FALSE, ticket_id = -1)
 	// Useful where the integer 0 is the entire message. Use case is enabling to_chat(target, some_boolean) while preventing to_chat(target, "")
@@ -32,11 +33,8 @@
 	if(ticket_id != -1)
 		message["ticket_id"] = ticket_id
 
-	//if(!confidential)
-	//	SSdemo.write_chat(target, message)
-
 	// send it immediately
-	SSchat.send_immediate(target, message)
+	SSchat.send_immediate(target, message, confidential)
 
 /**
  * Sends the message to the recipient (target).
@@ -51,12 +49,13 @@
  * TYPE: The chat tab that this message will be sent to, a list of all valid types can be found in chat.dm
  * TEXT: Unused
  * AVOID_HIGHLIGHTING: Unused
- * trailing_newline, confidential, and handle_whitespace currently have no effect, please fix this in the future or remove the arguments to lower cache!
+ * trailing_newline and handle_whitespace currently have no effect, please fix this in the future or remove the arguments to lower cache!
+ * confidential: the message is for staff or holds staff data. It changes nothing in the chat, only the track of the round recorder it goes to.
  */
 /proc/to_chat(target, html, type, text, avoid_highlighting, handle_whitespace = TRUE, trailing_newline = TRUE, confidential = FALSE, ticket_id = -1)
 	html = replacetext(html, "\n", "<br>")
 	if(isnull(Master) || !SSchat?.initialized || !MC_RUNNING(SSchat.init_stage))
-		to_chat_immediate(target, html, type, text)
+		to_chat_immediate(target, html, type, text, confidential = confidential)
 		return
 
 	// Useful where the integer 0 is the entire message. Use case is enabling to_chat(target, some_boolean) while preventing to_chat(target, "")

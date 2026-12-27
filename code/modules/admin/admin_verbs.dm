@@ -562,7 +562,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(man_up, R_ADMIN, "Man Up", /mob)
 	VERB_ARG_TYPED(player_mob, VERB_ARG_TYPE_OBJ, VERB_ARG_SOURCE_WORLD, /mob)
 	if(QDELETED(player_mob))
 		return
-	to_chat(player_mob, custom_boxed_message("blue_box center", span_notice("[span_fontsize4("<b>Man up.<br> Deal with it.</b>")]<br>Move on.")))
+	to_chat(player_mob, custom_boxed_message("blue_box center", span_notice("[span_fontsize4("<b>Man up.<br> Deal with it.</b>")]<br>Move on.")), confidential = TRUE)
 	SEND_SOUND(player_mob, sound('sound/voice/manup1.ogg'))
 
 	log_and_message_admins("told [key_name_log(player_mob)] to man up and deal with it.")

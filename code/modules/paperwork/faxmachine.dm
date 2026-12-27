@@ -435,7 +435,7 @@ GAME_VERB_SRC(/obj/machinery/photocopier/faxmachine, eject_id, oview(1), "Дос
 	var/fax_sound = sound('sound/effects/adminhelp.ogg')
 	for(var/client/C in GLOB.admins)
 		if(check_rights(R_EVENT, FALSE, C.mob))
-			to_chat(C, msg)
+			to_chat(C, msg, confidential = TRUE)
 			if(C.prefs.sound & SOUND_ADMINHELP)
 				SEND_SOUND(C, fax_sound)
 

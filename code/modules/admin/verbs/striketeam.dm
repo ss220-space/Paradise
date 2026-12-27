@@ -85,7 +85,7 @@ GLOBAL_VAR_INIT(sent_strike_team, FALSE)
 				if(nuke_code)
 					R.mind.store_memory("<b>Коды от боеголовки:</b> [span_warning("[nuke_code].")]")
 				R.mind.store_memory("<b>Миссия:</b> [span_warning("[input].")]")
-				to_chat(R, span_userdanger("Вы борг отдела Специальных Операций, подчиняющийся Центральному Командованию. \nВаша миссия: [span_danger("[input]")]"))
+				to_chat(R, span_userdanger("Вы борг отдела Специальных Операций, подчиняющийся Центральному Командованию. \nВаша миссия: [span_danger("[input]")]"), confidential = TRUE)
 			else
 				var/mob/living/carbon/human/new_commando = create_death_commando(L, is_leader)
 				new_commando.mind.key = ghost_mob.key
@@ -96,7 +96,7 @@ GLOBAL_VAR_INIT(sent_strike_team, FALSE)
 				if(nuke_code)
 					new_commando.mind.store_memory("<b>Коды от боеголовки:</b> [span_warning("[nuke_code].")]")
 				new_commando.mind.store_memory("<b>Миссия:</b> [span_warning("[input].")]")
-				to_chat(new_commando, span_userdanger("Вы [is_leader ? "<b>КОМАНДИР</b>" : "боец"] отряда Специальных Операций, подчиняющийся Центральному Командованию. \nВаша миссия: [span_danger("[input]")]"))
+				to_chat(new_commando, span_userdanger("Вы [is_leader ? "<b>КОМАНДИР</b>" : "боец"] отряда Специальных Операций, подчиняющийся Центральному Командованию. \nВаша миссия: [span_danger("[input]")]"), confidential = TRUE)
 
 			is_leader = FALSE
 			commando_number--

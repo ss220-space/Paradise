@@ -95,6 +95,10 @@ GLOBAL_LIST_EMPTY(world_topic_spam_prevention_handlers)
 /// List of all world topic handler datums. Populated inside makeDatumRefLists()
 GLOBAL_LIST_EMPTY(world_topic_handlers)
 
+/world/Tick()
+	if(REPLAY_RECORDING)
+		SSreplays.record_tick()
+
 /world/Topic(T, addr, master, key)
 	TGS_TOPIC
 	var/list/input = params2list(T)
@@ -140,6 +144,9 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 				return
 			log_and_message_admins("has requested an immediate world restart via client side debugging tools")
 			to_chat(world, span_boldannounceooc("Rebooting world immediately due to host request"))
+
+		// The fast path skips Master.Shutdown(), and the recorder's library must let go of the engine before the world goes
+		SSreplays?.Shutdown()
 
 		// Now handle a reboot
 		if(config && CONFIG_GET(flag/shutdown_on_reboot))
@@ -313,7 +320,6 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 	GLOB.world_qdel_log = "[GLOB.log_directory]/qdel.log"
 	GLOB.world_asset_log = "[GLOB.log_directory]/asset.log"
 	GLOB.tgui_log = "[GLOB.log_directory]/tgui.log"
-	GLOB.demo_log = "[GLOB.log_directory]/demo.txt"
 	GLOB.http_log = "[GLOB.log_directory]/http.log"
 	GLOB.sql_log = "[GLOB.log_directory]/sql.log"
 	GLOB.mapmanip_log = "[GLOB.log_directory]/mapmanip.log"

@@ -27,6 +27,11 @@
 
 	var/list/oversized_payloads = list()
 
+	/// The parts of the window's data the round recorder has, as JSON text by part. Null unless the window is open in the recording
+	var/list/recorded_parts
+	/// Whether the round recorder has to stop when the window's viewer becomes staff
+	var/recorded_for_players_only = FALSE
+
 /**
  * public
  *
@@ -49,6 +54,7 @@
 	client.tgui_windows[id] = null
 	client = null
 	message_queue = null
+	recorded_parts = null
 	oversized_payloads = null
 	sent_assets = null
 	return ..()
@@ -224,11 +230,15 @@
 	if(!client)
 		return
 	if(can_be_suspended && can_be_suspended())
+		if(recorded_parts)
+			SSreplays.record_tgui_end(src, REPLAY_WINDOW_HIDDEN)
 		log_tgui(client, "[id]/close: suspending")
 		visible = FALSE
 		status = TGUI_WINDOW_READY
 		send_message("suspend")
 		return
+	if(recorded_parts)
+		SSreplays.record_tgui_end(src, REPLAY_WINDOW_CLOSED)
 	log_tgui(client, "[id]/close")
 	release_lock()
 	visible = FALSE
@@ -251,7 +261,10 @@
 /datum/tgui_window/proc/send_message(type, payload, force)
 	if(!client)
 		return
-	var/message = TGUI_CREATE_MESSAGE(type, payload)
+	var/message
+	if(recorded_parts && type == "update" && REPLAY_RECORDING)
+		message = SSreplays.record_tgui_update(src, payload)
+	message ||= TGUI_CREATE_MESSAGE(type, payload)
 	// Place into queue if window is still loading
 	if(!force && status != TGUI_WINDOW_READY)
 		if(!message_queue)
@@ -306,6 +319,8 @@
 		var/datum/asset/spritesheet_batched/spritesheet = asset
 		send_message("asset/stylesheet", spritesheet.css_filename())
 	send_raw_message(asset.get_serialized_url_mappings())
+	if(recorded_parts && REPLAY_RECORDING)
+		SSreplays.record_tgui_asset(src, asset)
 
 /**
  * private

@@ -201,6 +201,9 @@
 /client/MouseDrop(atom/src_object, atom/over_object, atom/src_location, atom/over_location, src_control, over_control, params)
 	SHOULD_NOT_OVERRIDE(TRUE)
 
+	if(REPLAY_RECORDING)
+		SSreplays.record_pointer(REPLAY_INPUT_DRAG, src, src_object, over_location, over_object, params2list(params))
+
 	if(IS_WEAKREF_OF(src_object, middle_drag_atom_ref))
 		middragtime = 0
 		middle_drag_atom_ref = null

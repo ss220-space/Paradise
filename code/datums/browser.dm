@@ -161,7 +161,10 @@
 		SSassets.transport.send_assets(user, stylesheets)
 	if(length(scripts))
 		SSassets.transport.send_assets(user, scripts)
-	user << browse(get_content(), "window=[window_id];[window_size][window_options]")
+	var/html = get_content()
+	user << browse(html, "window=[window_id];[window_size][window_options]")
+	if(REPLAY_RECORDING)
+		SSreplays.record_browser(src, client, html)
 	if(no_focus)
 		winset(user, SKIN_MAPWINDOW_MAP, "focus=true")
 	if(use_onclose)
@@ -512,6 +515,8 @@
 // otherwise, just reset the client mob's machine var.
 //
 GAME_VERB_NATIVE(/client, windowclose, ".windowclose", VERB_CATEGORY_HIDDEN, atomref as text)
+	if(REPLAY_RECORDING)
+		SSreplays.record_browser_closed_by_viewer(src, atomref)
 	if(atomref != "null") // if passed a real atomref
 		var/hsrc = locateUID(atomref) // find the reffed atom
 		var/href = "close=1"

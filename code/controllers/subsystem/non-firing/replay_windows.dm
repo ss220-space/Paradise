@@ -1,0 +1,543 @@
+/// The window is never recorded: it shows account data, tokens or messages between staff and players
+#define REPLAY_WINDOWS_NEVER 1
+/// The window is recorded, also when an admin's tool opened it
+#define REPLAY_WINDOWS_ALWAYS 2
+/// The window is recorded unless its viewer is staff: staff tools use it too, and then it can show account data
+#define REPLAY_WINDOWS_NOT_FOR_STAFF 3
+/// The most windows sent again in one tick
+#define REPLAY_WINDOWS_PER_TICK 8
+/// The length of texts sent again after which the other windows wait for the next tick
+#define REPLAY_WINDOW_TEXT_PER_TICK (64 * 1024)
+/// The most HTML windows kept for one client: a viewer can close one in a way the game never hears of
+#define REPLAY_BROWSERS_KEPT 32
+/// The pattern of a tag after its name, with any `>` in its quoted values and any `<` that opens no tag. It takes a tag that never closes too: a pattern that can't fail never searches a text twice
+#define REPLAY_REST_OF_TAG @{"[^<>=]*(?:(?:=[ \t\r\n]*(?:"[^"]*"|'[^']*')?|<(?![a-z/!]))[^<>=]*)*>?"}
+
+/**
+ * Returns whether a window may be recorded.
+ *
+ * `tools/ci/check_recorded_windows.py` fails when a window of an admin tool has no rule here.
+ *
+ * Arguments:
+ * * name - the interface of a TGUI window, or the window id of an HTML window
+ * * admin_tool - whether the window is known to need admin rights. Without a rule such a window is not recorded
+ * * staff_viewer - whether the viewer is staff
+ */
+/datum/controller/subsystem/replays/proc/is_recorded_window(name, admin_tool, staff_viewer)
+	var/static/list/rules = list(
+		// TGUI interfaces
+		"Achievements" = REPLAY_WINDOWS_NEVER,
+		"AchievementsAdminPanel" = REPLAY_WINDOWS_NEVER,
+		"AdminAntagMenu" = REPLAY_WINDOWS_NEVER,
+		"AdminGeoIP" = REPLAY_WINDOWS_NEVER,
+		"AdminVerbPanel" = REPLAY_WINDOWS_NEVER,
+		"CircuitAdminPanel" = REPLAY_WINDOWS_NEVER,
+		"DeathmatchLobby" = REPLAY_WINDOWS_NEVER,
+		"DeathmatchPanel" = REPLAY_WINDOWS_NEVER,
+		"DropLightningBolt" = REPLAY_WINDOWS_NEVER,
+		"PaintingAdminPanel" = REPLAY_WINDOWS_NEVER,
+		"PermissionsEdit" = REPLAY_WINDOWS_NEVER,
+		"PlayerPanel" = REPLAY_WINDOWS_NEVER,
+		"PollListPanel" = REPLAY_WINDOWS_NEVER,
+		"PollManagement" = REPLAY_WINDOWS_NEVER,
+		"PollOptionPanel" = REPLAY_WINDOWS_NEVER,
+		"RequestManager" = REPLAY_WINDOWS_NEVER,
+		"VethPlayerPanel" = REPLAY_WINDOWS_NEVER,
+		"VotePanel" = REPLAY_WINDOWS_NEVER,
+		"AlertModal" = REPLAY_WINDOWS_NOT_FOR_STAFF,
+		"CheckboxListInputModal" = REPLAY_WINDOWS_NOT_FOR_STAFF,
+		"ColorPickerModal" = REPLAY_WINDOWS_NOT_FOR_STAFF,
+		"KeyComboModal" = REPLAY_WINDOWS_NOT_FOR_STAFF,
+		"ListInputWindow" = REPLAY_WINDOWS_NOT_FOR_STAFF,
+		"Newscaster" = REPLAY_WINDOWS_NOT_FOR_STAFF,
+		"NumberInputModal" = REPLAY_WINDOWS_NOT_FOR_STAFF,
+		"RankedListInputModal" = REPLAY_WINDOWS_NOT_FOR_STAFF,
+		"TextInputModal" = REPLAY_WINDOWS_NOT_FOR_STAFF,
+		"AbandonedCrate" = REPLAY_WINDOWS_ALWAYS,
+		"AppearanceChanger" = REPLAY_WINDOWS_ALWAYS,
+		"AppearanceDebug" = REPLAY_WINDOWS_ALWAYS,
+		"AtmosBuildMode" = REPLAY_WINDOWS_ALWAYS,
+		"BeakerPanel" = REPLAY_WINDOWS_ALWAYS,
+		"BorgPanel" = REPLAY_WINDOWS_ALWAYS,
+		"CentcomPodLauncher" = REPLAY_WINDOWS_ALWAYS,
+		"Chameleon" = REPLAY_WINDOWS_ALWAYS,
+		"ColorMatrixEditor" = REPLAY_WINDOWS_ALWAYS,
+		"CommandReport" = REPLAY_WINDOWS_ALWAYS,
+		"CommunicationsComputer" = REPLAY_WINDOWS_ALWAYS,
+		"ControllerOverview" = REPLAY_WINDOWS_ALWAYS,
+		"CustomOutfit" = REPLAY_WINDOWS_ALWAYS,
+		"CustomOutfitID" = REPLAY_WINDOWS_ALWAYS,
+		"CustomOutfitMod" = REPLAY_WINDOWS_ALWAYS,
+		"ERTManager" = REPLAY_WINDOWS_ALWAYS,
+		"EventLogger" = REPLAY_WINDOWS_ALWAYS,
+		"FaxMachine" = REPLAY_WINDOWS_ALWAYS,
+		"Filterrific" = REPLAY_WINDOWS_ALWAYS,
+		"GhostHudPanel" = REPLAY_WINDOWS_ALWAYS,
+		"GreyscaleModifyMenu" = REPLAY_WINDOWS_ALWAYS,
+		"IntegratedCircuit" = REPLAY_WINDOWS_ALWAYS,
+		"KeycardAuth" = REPLAY_WINDOWS_ALWAYS,
+		"LawManager" = REPLAY_WINDOWS_ALWAYS,
+		"MatrixMathTester" = REPLAY_WINDOWS_ALWAYS,
+		"MCDependencyDebug" = REPLAY_WINDOWS_ALWAYS,
+		"NuclearBomb" = REPLAY_WINDOWS_ALWAYS,
+		"ParticleEdit" = REPLAY_WINDOWS_ALWAYS,
+		"PlaneMasterDebug" = REPLAY_WINDOWS_ALWAYS,
+		"ReagentsEditor" = REPLAY_WINDOWS_ALWAYS,
+		"RndConsole" = REPLAY_WINDOWS_ALWAYS,
+		"ShuttleManipulator" = REPLAY_WINDOWS_ALWAYS,
+		"SmiteMenu" = REPLAY_WINDOWS_ALWAYS,
+		"SpawnPanel" = REPLAY_WINDOWS_ALWAYS,
+		"SpawnSearch" = REPLAY_WINDOWS_ALWAYS,
+		"StationTraitsPanel" = REPLAY_WINDOWS_ALWAYS,
+		"SyndicateComputerSimple" = REPLAY_WINDOWS_ALWAYS,
+		"SyndieCargoConsole" = REPLAY_WINDOWS_ALWAYS,
+		// HTML windows
+		ADMINHELP_SYSTEM_NAME = REPLAY_WINDOWS_NEVER,
+		MENTORHELP_SYSTEM_NAME = REPLAY_WINDOWS_NEVER,
+		"admin_log" = REPLAY_WINDOWS_NEVER,
+		"admin_view_book" = REPLAY_WINDOWS_NEVER,
+		"admin_view_flagged_books" = REPLAY_WINDOWS_NEVER,
+		"adminplayeropts" = REPLAY_WINDOWS_NEVER,
+		"airreport" = REPLAY_WINDOWS_NEVER,
+		"asay" = REPLAY_WINDOWS_NEVER,
+		"atvis" = REPLAY_WINDOWS_NEVER,
+		"ban_panel" = REPLAY_WINDOWS_NEVER,
+		"c_mode" = REPLAY_WINDOWS_NEVER,
+		"capturekeypress" = REPLAY_WINDOWS_NEVER,
+		"change_weights" = REPLAY_WINDOWS_NEVER,
+		"dellog" = REPLAY_WINDOWS_NEVER,
+		"devsay" = REPLAY_WINDOWS_NEVER,
+		"disabil" = REPLAY_WINDOWS_NEVER,
+		"DNA" = REPLAY_WINDOWS_NEVER,
+		"dressup" = REPLAY_WINDOWS_NEVER,
+		"editrights" = REPLAY_WINDOWS_NEVER,
+		"emitter" = REPLAY_WINDOWS_NEVER,
+		"error_viewer" = REPLAY_WINDOWS_NEVER,
+		"event_manager" = REPLAY_WINDOWS_NEVER,
+		"f_secret" = REPLAY_WINDOWS_NEVER,
+		"fax_panel" = REPLAY_WINDOWS_NEVER,
+		"fingerprints" = REPLAY_WINDOWS_NEVER,
+		"game_panel" = REPLAY_WINDOWS_NEVER,
+		"goals" = REPLAY_WINDOWS_NEVER,
+		"initdebug" = REPLAY_WINDOWS_NEVER,
+		"jobban" = REPLAY_WINDOWS_NEVER,
+		"jobban2" = REPLAY_WINDOWS_NEVER,
+		"jobdebug" = REPLAY_WINDOWS_NEVER,
+		"lastsignalers" = REPLAY_WINDOWS_NEVER,
+		"lawchanges" = REPLAY_WINDOWS_NEVER,
+		"Log Viewer" = REPLAY_WINDOWS_NEVER,
+		"memoeditlist" = REPLAY_WINDOWS_NEVER,
+		"mob_occupation" = REPLAY_WINDOWS_NEVER,
+		"msay" = REPLAY_WINDOWS_NEVER,
+		"oneclickantag" = REPLAY_WINDOWS_NEVER,
+		"outfitmanager" = REPLAY_WINDOWS_NEVER,
+		"player_age_check" = REPLAY_WINDOWS_NEVER,
+		"player_playtime_check" = REPLAY_WINDOWS_NEVER,
+		"player_ssd_afk_check" = REPLAY_WINDOWS_NEVER,
+		"playerpoll" = REPLAY_WINDOWS_NEVER,
+		"playerpolllist" = REPLAY_WINDOWS_NEVER,
+		"pms_window" = REPLAY_WINDOWS_NEVER,
+		"preferences" = REPLAY_WINDOWS_NEVER,
+		"radioreport" = REPLAY_WINDOWS_NEVER,
+		"records" = REPLAY_WINDOWS_NEVER,
+		"robotdebug" = REPLAY_WINDOWS_NEVER,
+		"roundstatus" = REPLAY_WINDOWS_NEVER,
+		"saves" = REPLAY_WINDOWS_NEVER,
+		"secrets" = REPLAY_WINDOWS_NEVER,
+		"secstatus" = REPLAY_WINDOWS_NEVER,
+		"show_details" = REPLAY_WINDOWS_NEVER,
+		"show_dna" = REPLAY_WINDOWS_NEVER,
+		"show_notes" = REPLAY_WINDOWS_NEVER,
+		"simpledellog" = REPLAY_WINDOWS_NEVER,
+		"stickybans" = REPLAY_WINDOWS_NEVER,
+		"tag" = REPLAY_WINDOWS_NEVER,
+		"teams" = REPLAY_WINDOWS_NEVER,
+		"testareas" = REPLAY_WINDOWS_NEVER,
+		"timerdebug" = REPLAY_WINDOWS_NEVER,
+		"timerlog" = REPLAY_WINDOWS_NEVER,
+		"uidlog" = REPLAY_WINDOWS_NEVER,
+		"unbanp" = REPLAY_WINDOWS_NEVER,
+		"watchedits" = REPLAY_WINDOWS_NEVER,
+		"watchwin" = REPLAY_WINDOWS_NEVER,
+		"ai_slipper" = REPLAY_WINDOWS_ALWAYS,
+		"aialerts" = REPLAY_WINDOWS_ALWAYS,
+		"announce_help" = REPLAY_WINDOWS_ALWAYS,
+		"anomalyscanner" = REPLAY_WINDOWS_ALWAYS,
+		"arcade" = REPLAY_WINDOWS_ALWAYS,
+		"blueprints" = REPLAY_WINDOWS_ALWAYS,
+		"book" = REPLAY_WINDOWS_ALWAYS,
+		"bottler" = REPLAY_WINDOWS_ALWAYS,
+		"ccmsg" = REPLAY_WINDOWS_ALWAYS,
+		"checklanguage" = REPLAY_WINDOWS_ALWAYS,
+		"Claw Game" = REPLAY_WINDOWS_ALWAYS,
+		"clipboard" = REPLAY_WINDOWS_ALWAYS,
+		"computer" = REPLAY_WINDOWS_ALWAYS,
+		"console_stacking_machine" = REPLAY_WINDOWS_ALWAYS,
+		"crayon" = REPLAY_WINDOWS_ALWAYS,
+		"dartgun" = REPLAY_WINDOWS_ALWAYS,
+		"engicart" = REPLAY_WINDOWS_ALWAYS,
+		"experiment" = REPLAY_WINDOWS_ALWAYS,
+		"filingcabinet" = REPLAY_WINDOWS_ALWAYS,
+		"findPai" = REPLAY_WINDOWS_ALWAYS,
+		"folder" = REPLAY_WINDOWS_ALWAYS,
+		"holodeck_computer" = REPLAY_WINDOWS_ALWAYS,
+		"holopad" = REPLAY_WINDOWS_ALWAYS,
+		"honkputer" = REPLAY_WINDOWS_ALWAYS,
+		"hscan" = REPLAY_WINDOWS_ALWAYS,
+		"idcard" = REPLAY_WINDOWS_ALWAYS,
+		"implant" = REPLAY_WINDOWS_ALWAYS,
+		"infra" = REPLAY_WINDOWS_ALWAYS,
+		"juicer" = REPLAY_WINDOWS_ALWAYS,
+		"latechoices" = REPLAY_WINDOWS_ALWAYS,
+		"library" = REPLAY_WINDOWS_NOT_FOR_STAFF,
+		"libraryscanner" = REPLAY_WINDOWS_ALWAYS,
+		"log" = REPLAY_WINDOWS_ALWAYS,
+		"magnet" = REPLAY_WINDOWS_ALWAYS,
+		"manifest" = REPLAY_WINDOWS_ALWAYS,
+		"memory" = REPLAY_WINDOWS_ALWAYS,
+		"merch" = REPLAY_WINDOWS_ALWAYS,
+		"message" = REPLAY_WINDOWS_ALWAYS,
+		"modpicker" = REPLAY_WINDOWS_ALWAYS,
+		"navbeacon" = REPLAY_WINDOWS_ALWAYS,
+		"noticeboard" = REPLAY_WINDOWS_ALWAYS,
+		"orebox" = REPLAY_WINDOWS_ALWAYS,
+		"paicard" = REPLAY_WINDOWS_ALWAYS,
+		"paiRecruit" = REPLAY_WINDOWS_ALWAYS,
+		"paper_help" = REPLAY_WINDOWS_ALWAYS,
+		"pipedispenser" = REPLAY_WINDOWS_ALWAYS,
+		"pod_computer" = REPLAY_WINDOWS_ALWAYS,
+		"privacy_consent" = REPLAY_WINDOWS_ALWAYS,
+		"prize_counter" = REPLAY_WINDOWS_ALWAYS,
+		"processing" = REPLAY_WINDOWS_ALWAYS,
+		"prox" = REPLAY_WINDOWS_ALWAYS,
+		"radio" = REPLAY_WINDOWS_ALWAYS,
+		"radlaser" = REPLAY_WINDOWS_ALWAYS,
+		"reagentgrinder" = REPLAY_WINDOWS_ALWAYS,
+		"robotalerts" = REPLAY_WINDOWS_ALWAYS,
+		"robotmod" = REPLAY_WINDOWS_ALWAYS,
+		"roundstats" = REPLAY_WINDOWS_NEVER,
+		"save_nttc" = REPLAY_WINDOWS_ALWAYS,
+		"scroll" = REPLAY_WINDOWS_ALWAYS,
+		"show_paper" = REPLAY_WINDOWS_ALWAYS,
+		"spaceheater" = REPLAY_WINDOWS_ALWAYS,
+		"SpessChess" = REPLAY_WINDOWS_ALWAYS,
+		"syndbeacon" = REPLAY_WINDOWS_ALWAYS,
+		"telesci" = REPLAY_WINDOWS_ALWAYS,
+		"tempgun" = REPLAY_WINDOWS_ALWAYS,
+		"timer" = REPLAY_WINDOWS_ALWAYS,
+		"warning_popup" = REPLAY_WINDOWS_ALWAYS,
+	)
+	// HTML windows whose id begins with one of these
+	var/static/list/prefix_rules = list(
+		ADMINHELP_SYSTEM_NAME = REPLAY_WINDOWS_NEVER,
+		MENTORHELP_SYSTEM_NAME = REPLAY_WINDOWS_NEVER,
+		"ccbdblookup-" = REPLAY_WINDOWS_NEVER,
+		"edit_memory" = REPLAY_WINDOWS_NEVER,
+		"investigate" = REPLAY_WINDOWS_NEVER,
+		"playerplaytime" = REPLAY_WINDOWS_NEVER,
+		"redirect_" = REPLAY_WINDOWS_NEVER,
+		"related_" = REPLAY_WINDOWS_NEVER,
+		"SDQL-result-" = REPLAY_WINDOWS_NEVER,
+		"stats" = REPLAY_WINDOWS_NEVER,
+		"viewfile." = REPLAY_WINDOWS_NEVER,
+		"Paper" = REPLAY_WINDOWS_ALWAYS,
+		"Photo" = REPLAY_WINDOWS_ALWAYS,
+		"viewBorer" = REPLAY_WINDOWS_ALWAYS,
+	)
+	var/rule = rules[name]
+	if(!rule)
+		for(var/prefix, prefix_rule in prefix_rules)
+			if(findtextEx(name, prefix) == 1)
+				rule = prefix_rule
+				break
+	switch(rule)
+		if(REPLAY_WINDOWS_NEVER)
+			return FALSE
+		if(REPLAY_WINDOWS_ALWAYS)
+			return TRUE
+		if(REPLAY_WINDOWS_NOT_FOR_STAFF)
+			return !staff_viewer
+	return !admin_tool
+
+/// Records that a TGUI window opened, unless a rule keeps it out. Comes before the window's assets and data.
+/datum/controller/subsystem/replays/proc/record_tgui_open(datum/tgui/ui)
+	var/datum/tgui_window/window = ui.window
+	if(!window?.client)
+		return
+	if(window.recorded_parts)
+		record_tgui_end(window, REPLAY_WINDOW_CLOSED)
+	var/admin_tool = istype(ui.state, /datum/ui_state/admin_state)
+	if(!is_recorded_window(ui.interface, admin_tool, !!window.client.holder))
+		return
+	window.recorded_parts = list()
+	window.recorded_for_players_only = !is_recorded_window(ui.interface, admin_tool, TRUE)
+	send_tgui_open(window, ui)
+
+/// Tells the library that a TGUI window is open. It has no data then. The theme is chosen by the interface, so the server doesn't know it.
+/datum/controller/subsystem/replays/proc/send_tgui_open(datum/tgui_window/window, datum/tgui/ui)
+	PRIVATE_PROC(TRUE)
+	var/list/size = ui.window_size
+	library?.add_window(window.client, window.id, REPLAY_WINDOW_OPEN, ui.interface, length(size) == 2 ? "[size[1]]x[size[2]]" : null, null)
+
+/**
+ * Records an update of an open TGUI window: each part whose text changed, without the viewer's account data and the window's secret.
+ * Encodes each part once and puts the texts together, so the client gets the bytes `TGUI_CREATE_MESSAGE()` makes of the payload.
+ *
+ * Returns the message for the client, or null when the window is no longer recorded, as its viewer became staff.
+ *
+ * Arguments:
+ * * window - the window
+ * * list/payload - what `/datum/tgui/proc/get_payload()` returned
+ */
+/datum/controller/subsystem/replays/proc/record_tgui_update(datum/tgui_window/window, list/payload)
+	if(window.recorded_for_players_only && window.client.holder)
+		record_tgui_end(window, REPLAY_WINDOW_CLOSED)
+		return
+	// Joined once at the end: each text made on the way would be one more copy of a message that can have tens of kilobytes
+	var/list/pieces = list()
+	for(var/key, value in payload)
+		var/text = json_encode(value)
+		pieces += length(pieces) ? ",\"[key]\":" : "{\"[key]\":"
+		pieces += text
+		var/part
+		switch(key)
+			if("config")
+				part = "config"
+				text = json_encode(cut_config_secrets(value, window.client))
+			if("data")
+				part = "data"
+				var/kept = cut_typed_texts(value)
+				if(kept != value)
+					text = json_encode(kept)
+			if("static_data")
+				part = "static"
+			if("shared")
+				part = "shared"
+				var/kept = cut_typed_texts(value)
+				if(kept != value)
+					text = json_encode(kept)
+		if(!part || window.recorded_parts[part] == text)
+			continue
+		window.recorded_parts[part] = text
+		library?.add_window(window.client, window.id, REPLAY_WINDOW_DATA, part, text, null)
+	pieces += "}"
+	return TGUI_CREATE_MESSAGE_FROM_JSON("update", pieces.Join())
+
+/// Returns a copy of a TGUI window's config without the viewer's address, computer id and ckey and without the window's secret.
+/datum/controller/subsystem/replays/proc/cut_config_secrets(list/config, client/viewer)
+	. = config.Copy()
+	. -= list("client", "secret")
+	// In the lobby a player's mob is named after the account
+	var/list/user = config["user"]
+	if(user && ckey(user["name"]) == viewer.ckey)
+		user = user.Copy()
+		user["name"] = ""
+		.["user"] = user
+
+/// Returns a TGUI window's data or shared states without the texts players type into its search fields: a copy, or the same list if it has none.
+/datum/controller/subsystem/replays/proc/cut_typed_texts(list/values)
+	. = values
+	if(!islist(values))
+		return
+	for(var/key, value in values)
+		if(!istext(value) || !findtext(key, "search") || findtext(key, "research"))
+			continue
+		if(. == values)
+			. = values.Copy()
+		. -= key
+
+/// Records the stylesheet and the addresses a TGUI window got with an asset.
+/datum/controller/subsystem/replays/proc/record_tgui_asset(datum/tgui_window/window, datum/asset/asset)
+	// Encoded address lists by the message made of them, which each asset keeps until its addresses change
+	var/static/list/mappings_by_message = list()
+	var/stylesheet
+	if(istype(asset, /datum/asset/spritesheet))
+		var/datum/asset/spritesheet/spritesheet = asset
+		stylesheet = spritesheet.css_filename()
+	else if(istype(asset, /datum/asset/spritesheet_batched))
+		var/datum/asset/spritesheet_batched/spritesheet = asset
+		stylesheet = spritesheet.css_filename()
+	if(stylesheet)
+		library?.add_window(window.client, window.id, REPLAY_WINDOW_OTHER, "asset/stylesheet", json_encode(stylesheet), null)
+	var/message = asset.get_serialized_url_mappings()
+	var/mappings = mappings_by_message[message] ||= json_encode(asset.get_url_mappings())
+	library?.add_window(window.client, window.id, REPLAY_WINDOW_OTHER, "asset/mappings", mappings, null)
+
+/// Records that a TGUI window closed or was hidden, and forgets its data. `what` is `REPLAY_WINDOW_CLOSED` or `REPLAY_WINDOW_HIDDEN`.
+/datum/controller/subsystem/replays/proc/record_tgui_end(datum/tgui_window/window, what)
+	window.recorded_parts = null
+	window.recorded_for_players_only = FALSE
+	if(recording && window.client)
+		library?.add_window(window.client, window.id, what, null, null, null)
+
+/// Records a TGUI window that was open before the recording started.
+/datum/controller/subsystem/replays/proc/record_open_tgui(datum/tgui/ui)
+	PRIVATE_PROC(TRUE)
+	record_tgui_open(ui)
+	var/datum/tgui_window/window = ui.window
+	if(!window?.recorded_parts)
+		return
+	for(var/asset in window.sent_assets)
+		record_tgui_asset(window, asset)
+	var/list/payload = ui.get_payload(with_data = ui.status >= UI_UPDATE, with_static_data = TRUE)
+	if(recording && window.recorded_parts)
+		record_tgui_update(window, payload)
+
+/**
+ * Records an HTML window as `/datum/browser` sent it, without its links and tokens. One that opens again unchanged is in the log already:
+ * after a gap `resend_windows()` sends the kept copy.
+ *
+ * Arguments:
+ * * popup - the window
+ * * client/viewer - who sees it
+ * * html - the page
+ */
+/datum/controller/subsystem/replays/proc/record_browser(datum/browser/popup, client/viewer, html)
+	if(!viewer)
+		return
+	var/window_id = "[popup.window_id]"
+	var/is_staff = !!viewer.holder
+	if(!is_recorded_window(window_id, is_staff, is_staff))
+		return
+	html = cut_html_secrets(html, viewer)
+	var/datum/owner = popup.ref?.resolve()
+	var/list/kept = viewer.recorded_browsers?[window_id]
+	LAZYINITLIST(viewer.recorded_browsers)
+	viewer.recorded_browsers -= window_id
+	if(length(viewer.recorded_browsers) >= REPLAY_BROWSERS_KEPT)
+		viewer.recorded_browsers.Cut(1, 2)
+	viewer.recorded_browsers[window_id] = list(popup.title, html, owner ? owner.UID() : "null")
+	if(kept && kept[1] == popup.title && kept[2] == html)
+		return
+	library?.add_window(viewer, window_id, REPLAY_WINDOW_HTML, popup.title, html, null)
+
+/**
+ * Returns the page without links other than stylesheets, hidden fields of forms, the tokens of admins and the viewer's address and computer id.
+ * Text outside of tags and scripts stays: a player may have typed it.
+ */
+/datum/controller/subsystem/replays/proc/cut_html_secrets(html, client/viewer)
+	var/static/regex/inputs = regex(@{"<input\b"} + REPLAY_REST_OF_TAG, "gi")
+	// A script that never closes goes on to the end of the page. In BYOND [\s\S] matches no line feed
+	var/static/regex/scripts = regex(@{"<script\b(?:[\s\S]|\n)*?(?:</script|$)"}, "gi")
+	. = html
+	if(findtext(., "<input"))
+		. = inputs.Replace(., GLOBAL_PROC_REF(replay_cut_hidden_field))
+	. = cut_tag_links(.)
+	if(findtext(., "<script"))
+		. = scripts.Replace(., GLOBAL_PROC_REF(replay_cut_links))
+	for(var/secret in list(GLOB.href_token, viewer.holder?.href_token, viewer.address, viewer.computer_id))
+		if(secret)
+			. = replacetextEx(., "[secret]", "")
+
+/// Returns the HTML without the links inside of its tags, other than stylesheets.
+/datum/controller/subsystem/replays/proc/cut_tag_links(html)
+	var/static/regex/tags = regex(@{"<[a-z]"} + REPLAY_REST_OF_TAG, "gi")
+	return tags.Replace(html, GLOBAL_PROC_REF(replay_cut_links))
+
+/// Returns an `<input>` tag, or an empty text if the field is hidden. For `Replace()` of a regex.
+/proc/replay_cut_hidden_field(tag)
+	var/static/regex/hidden = regex(@{"\btype[ \t\r\n]*=[ \t\r\n]*["']?hidden\b"}, "i")
+	return findtext(tag, "hidden") && hidden.Find(tag) ? "" : tag
+
+/// Returns the code of a tag or a script without its links, other than stylesheets. For `Replace()` of a regex.
+/proc/replay_cut_links(code)
+	var/static/regex/links = regex(@{"\b(?:href|action)[ \t\r\n]*=[ \t\r\n]*(?!"[^"?]*\.css"|'[^'?]*\.css')("[^"]*"|'[^']*'|[^ \t\r\n>]*)"}, "gi")
+	var/static/regex/calls = regex(@{"byond://[^"'<> \t\r\n]*"}, "gi")
+	. = code
+	if(findtext(., "href") || findtext(., "action"))
+		. = links.Replace(., "")
+	if(findtext(., "byond://"))
+		. = calls.Replace(., "")
+
+/// Records that the game closed a window of a mob or a client. TGUI windows report their end by themselves.
+/datum/controller/subsystem/replays/proc/record_window_closed(mob/user, window_id)
+	var/client/viewer = isclient(user) ? user : user?.client
+	if(!viewer?.recorded_browsers?[window_id])
+		return
+	viewer.recorded_browsers -= window_id
+	UNSETEMPTY(viewer.recorded_browsers)
+	library?.add_window(viewer, window_id, REPLAY_WINDOW_CLOSED, null, null, null)
+
+/**
+ * Records that the viewer closed an HTML window. The client names only the object the window belongs to,
+ * so when several open windows fit, none is taken for closed.
+ *
+ * Arguments:
+ * * client/viewer - who closed it
+ * * owner - the UID given to `onclose()`, or "null"
+ */
+/datum/controller/subsystem/replays/proc/record_browser_closed_by_viewer(client/viewer, owner)
+	var/closed_id
+	for(var/window_id, value in viewer.recorded_browsers)
+		var/list/browser = value
+		if(browser[3] != owner)
+			continue
+		if(closed_id)
+			return
+		closed_id = window_id
+	if(closed_id)
+		record_window_closed(viewer, closed_id)
+
+/// Lists every open window to be sent again after the log lost them. The clients' map controls are few and small, so they go at once.
+/datum/controller/subsystem/replays/proc/queue_open_windows()
+	PRIVATE_PROC(TRUE)
+	windows_to_resend = list()
+	for(var/client/viewer as anything in GLOB.clients)
+		record_map_control(viewer, viewer.view_size?.zoom)
+		for(var/window_id in viewer.recorded_browsers)
+			windows_to_resend += list(list(viewer.ckey, window_id))
+		for(var/window_id, value in viewer.tgui_windows)
+			var/datum/tgui_window/window = value
+			if(window?.recorded_parts)
+				windows_to_resend += list(list(viewer.ckey, window_id))
+
+/// Sends listed windows again until the limits of one tick are reached.
+/datum/controller/subsystem/replays/proc/resend_windows()
+	PRIVATE_PROC(TRUE)
+	var/sent_length = 0
+	for(var/i in 1 to REPLAY_WINDOWS_PER_TICK)
+		if(!length(windows_to_resend))
+			windows_to_resend = null
+			return
+		var/list/entry = windows_to_resend[length(windows_to_resend)]
+		windows_to_resend.len--
+		sent_length += resend_window(GLOB.directory[entry[1]], entry[2])
+		if(sent_length >= REPLAY_WINDOW_TEXT_PER_TICK)
+			return
+
+/// Sends one window whole, from the texts kept of it, if it is still open. Returns the length of its texts.
+/datum/controller/subsystem/replays/proc/resend_window(client/viewer, window_id)
+	. = 0
+	if(!viewer)
+		return
+	var/list/browser = viewer.recorded_browsers?[window_id]
+	if(browser)
+		library?.add_window(viewer, window_id, REPLAY_WINDOW_HTML, browser[1], browser[2], null)
+		return length(browser[2])
+	var/datum/tgui_window/window = viewer.tgui_windows[window_id]
+	if(!window?.recorded_parts || !window.locked_by)
+		return
+	send_tgui_open(window, window.locked_by)
+	for(var/asset in window.sent_assets)
+		record_tgui_asset(window, asset)
+	for(var/part, text in window.recorded_parts)
+		library?.add_window(viewer, window_id, REPLAY_WINDOW_DATA, part, text, null)
+		. += length(text)
+
+/// Drops the texts kept of open windows, when the recording is over.
+/datum/controller/subsystem/replays/proc/forget_windows()
+	PRIVATE_PROC(TRUE)
+	windows_to_resend = null
+	for(var/client/viewer as anything in GLOB.clients)
+		viewer.recorded_browsers = null
+		for(var/window_id, value in viewer.tgui_windows)
+			var/datum/tgui_window/window = value
+			window?.recorded_parts = null
+
+#undef REPLAY_WINDOWS_NEVER
+#undef REPLAY_WINDOWS_ALWAYS
+#undef REPLAY_WINDOWS_NOT_FOR_STAFF
+#undef REPLAY_WINDOWS_PER_TICK
+#undef REPLAY_WINDOW_TEXT_PER_TICK
+#undef REPLAY_BROWSERS_KEPT
+#undef REPLAY_REST_OF_TAG
