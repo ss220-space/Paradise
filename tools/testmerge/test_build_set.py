@@ -4,6 +4,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,8 +16,10 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_set
+import changed
 import comment
 import gh
+import sets
 from build_set import PullRequest
 
 from PIL import Image, PngImagePlugin
@@ -88,10 +91,10 @@ class BuildSetTest(unittest.TestCase):
         self.git("switch", "--quiet", "master220")
         return PullRequest(number, title, sha, base=base, approved=approved, **kwargs)
 
-    def build(self, *prs):
+    def build(self, *prs, testmerge_set=sets.SETS[0]):
         self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
         with redirect_stdout(io.StringIO()):
-            merged, skipped = build_set.build_set(self.tree, prs, "master220")
+            merged, skipped = build_set.build_set(self.tree, prs, testmerge_set)
         return [pr.number for pr in merged], {pr.number: reason for pr, reason in skipped}
 
     def subjects(self):
@@ -128,10 +131,27 @@ class BuildSetTest(unittest.TestCase):
             self.pr(2, {"code/a.dm": "a2\n", "code/new.dm": "new\n"}),
             self.pr(3, {"code/b.dm": "b3\n"}),
         ]
-        self.assertEqual(self.build(*prs), ([1, 3], {2: build_set.conflict_reason(["code/a.dm"])}))
+        self.assertEqual(self.build(*prs), ([1, 3], {2: build_set.conflict_reason(["code/a.dm"], sets.SETS[0])}))
         self.assertEqual((self.tree / "code/a.dm").read_text(), "a1\n")
         self.assertFalse((self.tree / "code/new.dm").exists())
         self.assertEqual(self.git("status", "--porcelain", cwd=self.tree), "")
+
+    def test_reasons_name_the_set_below(self):
+        first, second = (self.pr(number, {"code/a.dm": f"a{number}\n"}) for number in (1, 2))
+        empty = self.pr(3, {".github/workflows/x.yml": "x\n"})
+        for testmerge_set, conflict, no_change in (
+            (sets.SETS[0], "другим ПР из `testmerge`.", "в целевой ветке либо касаются"),
+            (sets.SETS[1], "другим ПР из `testmerge-experimental` или из `testmerge`.", "в целевой ветке или в `testmerge` либо касаются"),
+        ):
+            _, skipped = self.build(first, second, empty, testmerge_set=testmerge_set)
+            self.assertTrue(skipped[2].endswith(conflict), skipped[2])
+            self.assertIn(no_change, skipped[3])
+            shutil.rmtree(self.tree)
+
+    def test_waiting_reason_names_the_label_of_the_set(self):
+        waiting = self.pr(1, {"code/a.dm": "a1\n"}, approved=False)
+        _, skipped = self.build(waiting, testmerge_set=sets.SETS[1])
+        self.assertIn("`Testmerge Experimental`", skipped[1])
 
     def test_skips_red_ci_and_other_base(self):
         red = self.pr(1, {"code/a.dm": "a1\n"}, ci_failed=True)
@@ -151,7 +171,7 @@ class BuildSetTest(unittest.TestCase):
         names = [f"code/f{index}.dm" for index in range(7)]
         first, second = (self.pr(number, {name: f"{number}\n" for name in names}) for number in (1, 2))
         _, skipped = self.build(first, second)
-        self.assertEqual(skipped, {2: build_set.conflict_reason(names)})
+        self.assertEqual(skipped, {2: build_set.conflict_reason(names, sets.SETS[0])})
 
     def test_skips_unrelated_history(self):
         self.git("switch", "--quiet", "--orphan", "other")
@@ -171,7 +191,7 @@ class BuildSetTest(unittest.TestCase):
         (self.tree / "code/new.dm").write_text("in the way\n")
         pr = self.pr(1, {"code/new.dm": "new\n"})
         with self.assertRaises(RuntimeError), redirect_stdout(io.StringIO()):
-            build_set.build_set(self.tree, [pr], "master220")
+            build_set.build_set(self.tree, [pr], sets.SETS[0])
 
     def test_leaves_changelogs_alone(self):
         pr = self.pr(1, {"html/changelogs/bad.yml": "a: [", "code/a.dm": "a1\n"})
@@ -216,29 +236,78 @@ class BuildSetTest(unittest.TestCase):
         self.assertIn("/turf/changed_left", text)
         self.assertIn("/turf/changed_right", text)
 
-    def test_main_reports_the_finished_set(self):
-        pr = self.pr(1, {"code/a.dm": "a1\n"}, body=":cl:\nadd: text\n/:cl:")
-        red = self.pr(2, {"code/b.dm": "b2\n"}, ci_failed=True)
-        self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
+    def run_main(self, testmerge_set, prs):
+        """Runs main on a clone, or on the set that the run before left there. Returns its outputs and its log."""
+        if not self.tree.exists():
+            self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
         output = self.origin.parent / "output"
-        env = {"GITHUB_REPOSITORY": "o/r", "BASE_BRANCH": "master220", "REQUIRED_LABEL": "Label"}
+        env = {"GITHUB_REPOSITORY": "o/r", "SET": testmerge_set}
         env |= {"GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(output.with_name("summary"))}
         log = io.StringIO()
         with (
             mock.patch.dict(os.environ, env),
             mock.patch.object(sys, "argv", ["build_set.py", str(self.tree)]),
-            mock.patch.object(build_set, "collect_prs", return_value=[pr, red]) as collect,
+            mock.patch.object(build_set, "collect_prs", return_value=prs) as collect,
+            mock.patch.object(build_set, "add_changelogs", wraps=build_set.add_changelogs) as self.add_changelogs,
             redirect_stdout(log),
         ):
             build_set.main()
-        collect.assert_called_once_with("o/r", "Label")
-        lines = dict(line.split("=", 1) for line in output.read_text().splitlines())
+        collect.assert_called_once_with("o/r", sets.named(testmerge_set))
+        return dict(line.split("=", 1) for line in output.read_text().splitlines()), log.getvalue()
+
+    def test_main_reports_the_finished_set(self):
+        pr = self.pr(1, {"code/a.dm": "a1\n"}, body=":cl:\nadd: text\n/:cl:")
+        red = self.pr(2, {"code/b.dm": "b2\n"}, ci_failed=True)
+        lines, log = self.run_main("testmerge", [pr, red])
+        self.assertEqual(lines["same_as_base"], "false")
         self.assertEqual(lines["sha"], self.git("rev-parse", "HEAD", cwd=self.tree))
+        self.assertEqual(lines["key"], build_set.set_key(self.git("rev-parse", "HEAD"), [pr, red]))
         self.assertEqual(json.loads(lines["result"]), {
             "merged": [1], "skipped": [{"number": 2, "sha": red.sha, "reason": mock.ANY}],
         })
         self.assertEqual(len(self.subjects()), 2)
-        self.assertNotIn(pr.title, log.getvalue())
+        self.assertNotIn(pr.title, log)
+
+    def test_testmerge_without_pull_requests_is_built_and_tested(self):
+        lines, _ = self.run_main("testmerge", [])
+        self.assertEqual(lines["same_as_base"], "false")
+        self.add_changelogs.assert_called_once()
+
+    def test_an_empty_set_on_another_set_is_that_set(self):
+        waiting = self.pr(1, {"code/b.dm": "b2\n"})._replace(approved=False)
+        lines, _ = self.run_main("testmerge-experimental", [waiting])
+        self.assertIn("ставит `Testmerge Experimental` заново", json.loads(lines["result"])["skipped"][0]["reason"])
+        self.add_changelogs.assert_not_called()
+        self.assertEqual((lines["same_as_base"], lines["sha"]), ("true", self.git("rev-parse", "HEAD")))
+
+    def test_a_set_on_another_set_with_a_pull_request_is_tested(self):
+        lines, _ = self.run_main("testmerge-experimental", [self.pr(1, {"code/b.dm": "b2\n"})])
+        self.assertEqual(lines["same_as_base"], "false")
+
+    def test_a_set_on_another_set_keeps_what_that_one_has(self):
+        first = self.pr(1, {"code/a.dm": "a1\n"}, login="author", body=":cl:\nadd: first\n/:cl:")
+        second = self.pr(2, {"code/b.dm": "b2\n"}, login="author", body=":cl:\nadd: second\n/:cl:")
+        base = self.run_main("testmerge", [first])[0]["sha"]
+        lines, _ = self.run_main("testmerge-experimental", [second])
+        self.assertEqual(lines["key"], build_set.set_key(base, [second]))
+        self.git("merge-base", "--is-ancestor", base, lines["sha"], cwd=self.tree)
+        self.assertEqual([(self.tree / f"code/{name}.dm").read_text() for name in "ab"], ["a1\n", "b2\n"])
+        entries = "".join(path.read_text() for path in (self.tree / "html/changelogs/archive").iterdir())
+        self.assertEqual((entries.count("first"), entries.count("second")), (1, 1))
+
+    def test_main_reports_the_key_of_a_broken_set(self):
+        self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
+        output = self.origin.parent / "output"
+        env = {"GITHUB_REPOSITORY": "o/r", "SET": "testmerge", "GITHUB_OUTPUT": str(output)}
+        with (
+            mock.patch.dict(os.environ, env),
+            mock.patch.object(sys, "argv", ["build_set.py", str(self.tree)]),
+            mock.patch.object(build_set, "collect_prs", return_value=[]),
+            mock.patch.object(build_set, "build_set", side_effect=RuntimeError),
+            self.assertRaises(RuntimeError),
+        ):
+            build_set.main()
+        self.assertEqual(output.read_text(), f"key={build_set.set_key(self.git('rev-parse', 'HEAD'), [])}\n")
 
     def test_ignores_hooks(self):
         self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
@@ -248,7 +317,7 @@ class BuildSetTest(unittest.TestCase):
         hook.chmod(0o755)
         pr = self.pr(1, {"code/a.dm": "a1\n"})
         with redirect_stdout(io.StringIO()):
-            merged, _ = build_set.build_set(self.tree, [pr], "master220")
+            merged, _ = build_set.build_set(self.tree, [pr], sets.SETS[0])
         self.assertEqual(merged, [pr])
 
     def test_changelogs(self):
@@ -307,24 +376,129 @@ class CollectPrsTest(unittest.TestCase):
         def gh_api(path, *args):
             if path == "repos/o/r/issues":
                 self.assertIn("--paginate", args)
-                self.assertIn("labels=Label", args)
+                self.assertIn(f"labels={testmerge_set.label}", args)
                 self.assertIn("state=open", args)
-                return [[{"number": 9, "pull_request": {}}, {"number": 5}], [{"number": 3, "pull_request": {}}]]
+                own = [{"name": "Fix"}, {"name": testmerge_set.label}]
+                both = [{"name": one.label} for one in sets.SETS]
+                return [
+                    [{"number": 9, "pull_request": {}, "labels": own}, {"number": 5, "labels": own}],
+                    [{"number": 3, "pull_request": {}, "labels": own}, {"number": 7, "pull_request": {}, "labels": both}],
+                ]
             if path.startswith("repos/o/r/pulls/"):
                 return pull(int(path.rsplit("/", 1)[1]))
             failed = path == "repos/o/r/commits/approved9/check-runs"
             return {"check_runs": [CiFailedTest.run_of("failure" if failed else "success")]}
 
-        approved = {3: [], 9: ["older9", "approved9"]}
+        approved = {3: [], 7: ["approved7"], 9: ["older9", "approved9"]}
+        testmerge_set = sets.SETS[1]
         with (
             mock.patch.object(build_set, "gh_api", gh_api),
-            mock.patch.object(build_set, "approved_commits", lambda repo, number: approved[number]),
+            mock.patch.object(build_set, "approved_commits", lambda repo, one, number: approved[number] if one == testmerge_set else []),
         ):
-            prs = build_set.collect_prs("o/r", "Label")
+            prs = build_set.collect_prs("o/r", testmerge_set)
         self.assertEqual(prs, [
             PullRequest(3, "Title 3", "sha3", "author", "", "master220", False, False),
             PullRequest(9, "Title 9", "approved9", "author", "", "master220", True, True),
         ])
+        testmerge_set, approved = sets.SETS[0], {3: [], 7: ["approved7"], 9: []}
+        with (
+            mock.patch.object(build_set, "gh_api", gh_api),
+            mock.patch.object(build_set, "approved_commits", lambda repo, one, number: approved[number]),
+        ):
+            prs = build_set.collect_prs("o/r", testmerge_set)
+        self.assertEqual([pr.number for pr in prs], [3, 7, 9])
+
+
+class SetsTest(unittest.TestCase):
+    def find(self, branch, message):
+        commit = {"sha": "head", "commit": {"message": message}, "parents": [{"sha": "parent"}]}
+        with mock.patch.object(sets, "gh_api", lambda path: {"repos/o/r/branches/" + branch: {"commit": commit}}[path]):
+            return sets.find_base("o/r", branch)
+
+    def test_a_set_on_another_set_starts_below_the_production_commit(self):
+        self.assertEqual(self.find("testmerge", sets.PRODUCTION_COMMIT), ("head", "parent"))
+        self.assertEqual(self.find("testmerge", "Something else"), ("head", "head"))
+        self.assertEqual(self.find("master220", sets.PRODUCTION_COMMIT), ("head", "head"))
+
+    def test_main_tells_the_workflow(self):
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r", "SET": "testmerge-experimental"}),
+            mock.patch.object(sets, "find_base", return_value=("head", "parent")) as find,
+            mock.patch.object(sets, "append_to") as append_to,
+        ):
+            sets.main()
+        find.assert_called_once_with("o/r", "testmerge")
+        append_to.assert_called_once_with("GITHUB_OUTPUT", "head=head\nsha=parent")
+
+    def test_the_workflows_know_every_set(self):
+        folder = Path(__file__).resolve().parents[2] / ".github/workflows"
+        worker, approval, stale = (
+            (folder / name).read_text("utf-8") for name in ("testmerge.yml", "testmerge_approval.yml", "stale.yml")
+        )
+        self.assertIn(f"options: [{', '.join(one.branch for one in sets.SETS)}]\n", worker)
+        self.assertIn(f'git commit --quiet -m "{sets.PRODUCTION_COMMIT}" -- paradise.dme\n', worker)
+        exempt = re.search(r'exempt-pr-labels: "(.*)"', stale)[1].split(",")
+        for one in sets.SETS:
+            self.assertIn(one.label, exempt)
+            self.assertIn(f"github.event.label.name == '{one.label}' ||", approval)
+            self.assertIn(f"contains(github.event.pull_request.labels.*.name, '{one.label}')", approval)
+
+
+class ChangedTest(unittest.TestCase):
+    PR = PullRequest(1, "Title", "a", "author", "", "master220", False, True)
+    WAITING = PullRequest(2, "Title", "b", "author", "", "master220", False, False)
+
+    def key(self, *prs, base="base"):
+        return build_set.set_key(base, prs)
+
+    def test_key_of_the_same_set(self):
+        same = self.PR._replace(title="New title", body="text")
+        self.assertEqual(self.key(self.PR), self.key(same))
+        pushed = self.WAITING._replace(sha="c", ci_failed=True)
+        self.assertEqual(self.key(self.PR, self.WAITING), self.key(self.PR, pushed))
+
+    def test_key_of_another_set(self):
+        keys = {
+            self.key(self.PR), self.key(self.PR, base="new"), self.key(), self.key(self.PR, self.WAITING),
+            self.key(self.PR._replace(sha="c")), self.key(self.PR._replace(ci_failed=True)),
+            self.key(self.PR._replace(approved=False)), self.key(self.PR._replace(base="dev")),
+            self.key(self.PR, self.WAITING._replace(base="dev")),
+        }
+        self.assertEqual(len(keys), 9)
+
+    def answer(self, entries):
+        """What the workflow gets when these are the payloads of the entries in Deployments, newest first."""
+        def gh_api(path, *args):
+            if path == "repos/o/r/deployments":
+                self.assertEqual(args[:2], ("--method", "GET"))
+                self.assertIn("environment=testmerge-experimental", args)
+                return [{"payload": payload} for payload in entries]
+            raise AssertionError(path)
+
+        env = {"GITHUB_REPOSITORY": "o/r", "SET": "testmerge-experimental"}
+        with (
+            mock.patch.dict(os.environ, env),
+            mock.patch.object(changed, "gh_api", gh_api),
+            mock.patch.object(changed, "find_base", lambda repo, branch: ("head", {"testmerge": "base"}[branch])),
+            mock.patch.object(changed, "collect_prs", lambda repo, one: [self.PR] if one == sets.SETS[1] else []),
+            mock.patch.object(changed, "append_to") as append_to,
+            redirect_stdout(io.StringIO()),
+        ):
+            changed.main()
+        self.assertEqual(append_to.call_args.args[0], "GITHUB_OUTPUT")
+        return append_to.call_args.args[1]
+
+    def test_only_a_change_starts_a_build(self):
+        done = {"key": self.key(self.PR), "published": True}
+        self.assertEqual(self.answer([done]), "changed=false")
+        for entries in ([], [{}], [""], [{"key": self.key(), "published": True}, done]):
+            self.assertEqual(self.answer(entries), "changed=true", entries)
+
+    def test_a_set_that_was_not_published_is_tried_twice(self):
+        red, other = {"key": self.key(self.PR), "published": False}, {"key": self.key(), "published": False}
+        for entries in ([red], [red, other], [red, {}]):
+            self.assertEqual(self.answer(entries), "changed=true", entries)
+        self.assertEqual(self.answer([red, red]), "changed=false")
 
 
 class CiFailedTest(unittest.TestCase):
@@ -348,22 +522,26 @@ class CiFailedTest(unittest.TestCase):
 
 class ConflictReasonTest(unittest.TestCase):
     def test_lists_five_files(self):
-        reason = build_set.conflict_reason([f"f{index}`" for index in range(7)])
+        reason = build_set.conflict_reason([f"f{index}`" for index in range(7)], sets.SETS[0])
         self.assertIn("`f0'`, `f1'`, `f2'`, `f3'`, `f4'` и ещё 2.", reason)
-        self.assertNotIn("ещё", build_set.conflict_reason(["f0"]))
+        self.assertNotIn("ещё", build_set.conflict_reason(["f0"], sets.SETS[0]))
 
     def test_cuts_long_names(self):
-        self.assertLess(len(build_set.conflict_reason(["f" * 4000] * 5)), 1200)
+        self.assertLess(len(build_set.conflict_reason(["f" * 4000] * 5, sets.SETS[1])), 1200)
 
 
 class CommentTest(unittest.TestCase):
     SKIPPED = {"number": 2, "sha": "0123456789", "reason": "why"}
+    MARKER = comment.marker("testmerge")
 
-    def run_main(self, result, comments):
+    def run_main(self, result, comments, branch="testmerge", labels=None):
         """Runs main with the given comments per pull request. Returns the write calls."""
         calls = []
+        labels = [sets.named(branch).label] if labels is None else labels
 
         def gh_api(path, *args, data=None):
+            if path.endswith("/labels?per_page=100"):
+                return [{"name": name} for name in ["Fix", *labels]]
             if "GET" in args:
                 self.assertIn("--paginate", args)
                 return [[], comments.get(int(path.split("/")[-2]), [])]
@@ -371,7 +549,7 @@ class CommentTest(unittest.TestCase):
                 raise subprocess.CalledProcessError(1, "gh")
             calls.append((args[1], path, data and data["body"]))
 
-        env = {"GITHUB_REPOSITORY": "o/r", "RESULT": json.dumps(result)}
+        env = {"GITHUB_REPOSITORY": "o/r", "SET": branch, "RESULT": json.dumps(result)}
         with mock.patch.dict(os.environ, env), mock.patch.object(comment, "gh_api", gh_api):
             try:
                 comment.main()
@@ -384,36 +562,62 @@ class CommentTest(unittest.TestCase):
         return {"id": number, "body": body, "user": {"login": login}}
 
     def test_new_skip_gets_a_comment(self):
-        body = comment.comment_body("0123456789", "why")
+        body = comment.comment_body("testmerge", "0123456789", "why")
         self.assertIn("`0123456`", body)
         self.assertIn("why", body)
-        deleted_user = {"id": 9, "body": comment.MARKER, "user": None}
-        others = [self.old(comment.MARKER, login="someone"), self.old("other text"), deleted_user]
+        deleted_user = {"id": 9, "body": self.MARKER, "user": None}
+        others = [self.old(self.MARKER, login="someone"), self.old("other text"), deleted_user]
         self.assertEqual(
             self.run_main({"merged": [1], "skipped": [self.SKIPPED]}, {2: others}),
             [("POST", "repos/o/r/issues/2/comments", body)],
         )
 
     def test_same_reason_changes_nothing(self):
-        same = self.old(comment.comment_body("0123456789", "why"))
+        same = self.old(comment.comment_body("testmerge", "0123456789", "why"))
         self.assertEqual(self.run_main({"merged": [], "skipped": [self.SKIPPED]}, {2: [same]}), [])
 
     def test_new_reason_edits_the_comment(self):
-        other = self.old(comment.comment_body("0123456789", "another"))
+        other = self.old(comment.comment_body("testmerge", "0123456789", "another"))
         self.assertEqual(
             self.run_main({"merged": [], "skipped": [self.SKIPPED]}, {2: [other]}),
-            [("PATCH", "repos/o/r/issues/comments/7", comment.comment_body("0123456789", "why"))],
+            [("PATCH", "repos/o/r/issues/comments/7", comment.comment_body("testmerge", "0123456789", "why"))],
         )
 
     def test_merged_loses_only_its_own_comment(self):
-        comments = [self.old(comment.MARKER), self.old(comment.MARKER, login="someone", number=8)]
+        comments = [self.old(self.MARKER), self.old(self.MARKER, login="someone", number=8)]
         self.assertEqual(
             self.run_main({"merged": [2], "skipped": []}, {2: comments}),
             [("DELETE", "repos/o/r/issues/comments/7", None)],
         )
 
+    def test_merged_loses_the_comment_of_another_set(self):
+        comments = [self.old(comment.comment_body("testmerge-experimental", "0123456789", "why"))]
+        self.assertEqual(
+            self.run_main({"merged": [2], "skipped": []}, {2: comments}),
+            [("DELETE", "repos/o/r/issues/comments/7", None)],
+        )
+
+    def test_skipped_loses_the_comment_of_another_set(self):
+        old = [self.old(comment.comment_body("testmerge", "0123456789", "why"))]
+        self.assertEqual(self.run_main({"merged": [], "skipped": [self.SKIPPED]}, {2: old}, "testmerge-experimental"), [
+            ("DELETE", "repos/o/r/issues/comments/7", None),
+            ("POST", "repos/o/r/issues/2/comments", comment.comment_body("testmerge-experimental", "0123456789", "why")),
+        ])
+
+    def test_a_pull_request_that_left_the_set_is_not_touched(self):
+        comments = {number: [self.old(comment.comment_body("testmerge", "0123456789", "new"))] for number in (1, 2)}
+        for labels in (["Testmerge"], ["Testmerge", "Testmerge Experimental"], []):
+            result = {"merged": [1], "skipped": [self.SKIPPED]}
+            self.assertEqual(self.run_main(result, comments, "testmerge-experimental", labels), [], labels)
+
+    def test_comment_of_the_second_set(self):
+        self.assertEqual(
+            self.run_main({"merged": [], "skipped": [self.SKIPPED]}, {}, "testmerge-experimental"),
+            [("POST", "repos/o/r/issues/2/comments", comment.comment_body("testmerge-experimental", "0123456789", "why"))],
+        )
+
     def test_one_failure_does_not_stop_the_rest(self):
-        comments = {1: [self.old(comment.MARKER, number=404)]}
+        comments = {1: [self.old(self.MARKER, number=404)]}
         calls = self.run_main({"merged": [1], "skipped": [self.SKIPPED]}, comments)
         self.assertEqual([call[0] for call in calls[:-1]], ["POST"])
         self.assertIn("#1", calls[-1])
@@ -422,7 +626,7 @@ class CommentTest(unittest.TestCase):
 class SummaryTest(unittest.TestCase):
     def test_escapes_titles(self):
         pr = PullRequest(1, "<img src=x> | a", "0123456789", login="author")
-        text = build_set.summary("o/r", "master220", "b" * 40, "c" * 40, [pr], [build_set.Skipped(pr, "why")])
+        text = build_set.summary("o/r", sets.SETS[0], "b" * 40, "c" * 40, [pr], [build_set.Skipped(pr, "why")])
         self.assertNotIn("<img", text)
         self.assertEqual(text.count("&lt;img src=x&gt; &#124; a"), 2)
 

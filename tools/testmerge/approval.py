@@ -1,9 +1,9 @@
-"""Keeps the approvals of the test-merge set: a pull request is in the set at the commit an admin or maintainer approved.
+"""Keeps the approvals of the test-merge sets: a pull request is in its set at the commit an admin or maintainer approved.
 
 An approval is a commit status made by the worker's GitHub App, so it belongs to one commit, and nobody else can make one.
-Removing the label withdraws every approval made before that. Run by testmerge_approval.yml; see handle() for the events.
+Each set has its own approvals. Removing its label withdraws every approval made before that. Run by testmerge_approval.yml; see handle() for the events.
 
-Environment: GITHUB_REPOSITORY, GITHUB_EVENT_PATH, GH_TOKEN (a token of the app).
+Environment: GITHUB_REPOSITORY, GITHUB_EVENT_PATH, GH_TOKEN (a token of the app); GITHUB_OUTPUT is optional.
 """
 
 import json
@@ -11,8 +11,8 @@ import os
 import subprocess
 
 from gh import gh_api
+from sets import SETS, append_to, set_of
 
-LABEL = "Testmerge"
 CANDIDATE_LABEL = "Testmerge Candidate"
 APP = "ss1984-testmerge"
 # Only the newest commits are searched for an approval.
@@ -29,31 +29,40 @@ query($owner: String!, $name: String!, $number: Int!, $context: String!) {
 """
 
 
-def status_context(number):
+def status_context(testmerge_set, number):
     # The number keeps an approval out of another pull request that has the same commit.
-    return f"ss1984/testmerge/{number}"
+    return f"ss1984/{testmerge_set.branch}/{number}"
 
 
 def approval_text(login, time):
     return f"одобрено, {login}, {time}"
 
 
-def last_withdrawal(repo, number):
-    """Time of the newest removal of the label, or an empty string."""
+def label_events(repo, testmerge_set, number, kind):
+    """Events of one kind, labeled or unlabeled, of the set's label."""
     pages = gh_api(f"repos/{repo}/issues/{number}/events", "--method", "GET", "--paginate", "--slurp", "-F", "per_page=100")
-    return max((
-        event["created_at"] for page in pages for event in page
-        if event["event"] == "unlabeled" and event["label"]["name"] == LABEL
-    ), default="")
+    return [event for page in pages for event in page if event["event"] == kind and event["label"]["name"] == testmerge_set.label]
 
 
-def approved_commits(repo, number):
-    """Commits of the pull request with a valid approval, oldest first."""
+def last_withdrawal(repo, testmerge_set, number):
+    """Time of the newest removal of the set's label, or an empty string."""
+    return max((event["created_at"] for event in label_events(repo, testmerge_set, number, "unlabeled")), default="")
+
+
+def set_by_maintainer(repo, testmerge_set, number):
+    """Whether an admin or maintainer was the last to set the set's label."""
+    events = label_events(repo, testmerge_set, number, "labeled")
+    actor = max(events, key=lambda event: (event["created_at"], event["id"]))["actor"] if events else None
+    return actor is not None and is_maintainer(repo, actor["login"])
+
+
+def approved_commits(repo, testmerge_set, number):
+    """Commits of the pull request with a valid approval for the set, oldest first."""
     owner, name = repo.split("/")
     answer = gh_api("graphql", data={"query": APPROVALS_QUERY, "variables": {
-        "owner": owner, "name": name, "number": number, "context": status_context(number),
+        "owner": owner, "name": name, "number": number, "context": status_context(testmerge_set, number),
     }})
-    withdrawn = last_withdrawal(repo, number)
+    withdrawn = last_withdrawal(repo, testmerge_set, number)
     approved = []
     for node in answer["data"]["repository"]["pullRequest"]["commits"]["nodes"]:
         status = (node["commit"]["status"] or {}).get("context")
@@ -70,9 +79,9 @@ def is_maintainer(repo, login):
     return gh_api(f"repos/{repo}/collaborators/{login}/permission")["user"]["permissions"]["maintain"]
 
 
-def approve(repo, number, sha, login, time):
+def approve(repo, testmerge_set, number, sha, login, time):
     gh_api(f"repos/{repo}/statuses/{sha}", "--method", "POST", data={
-        "state": "success", "context": status_context(number), "description": approval_text(login, time),
+        "state": "success", "context": status_context(testmerge_set, number), "description": approval_text(login, time),
     })
 
 
@@ -91,43 +100,64 @@ def remove_label(repo, number, label):
 
 
 def handle(repo, event):
+    """Answers the event. Returns the set that it changes, or None."""
     pr = event["pull_request"]
     number, sha = pr["number"], pr["head"]["sha"]
     labels = {label["name"] for label in pr["labels"]}
     action, login = event["action"], event["sender"]["login"]
     label = event.get("label", {}).get("name")
+    # A label of a later set changes nothing on a pull request that is in an earlier one.
+    current = set_of(labels)
 
     if action in ("synchronize", "reopened"):
         # The approved commit stays in the set; the new ones wait.
-        if LABEL in labels and sha not in approved_commits(repo, number):
+        if current and sha not in approved_commits(repo, current, number):
             add_label(repo, number, CANDIDATE_LABEL)
             print(f"#{number}: new commits wait for an approval")
-        return
+        return None
+    if action == "unlabeled" and label in {one.label for one in SETS}:
+        left = set_of(labels | {label})
+        if left == current or pr["state"] != "open":
+            return None
+        # The pull request may have an older approval, or none, for the set it is in now.
+        if current and sha not in approved_commits(repo, current, number):
+            add_label(repo, number, CANDIDATE_LABEL)
+        print(f"#{number}: left {left.branch}")
+        return left
 
-    set_testmerge = action == "labeled" and label == LABEL and LABEL in labels
-    removed_candidate = action == "unlabeled" and label == CANDIDATE_LABEL and LABEL in labels
-    if not set_testmerge and not removed_candidate:
-        return
+    set_label = action == "labeled" and current and label == current.label
+    removed_candidate = action == "unlabeled" and label == CANDIDATE_LABEL and current
+    if not set_label and not removed_candidate:
+        return None
 
     if is_maintainer(repo, login):
+        # Somebody else may have set the label of an earlier set a moment ago, and the job that takes it off is still
+        # running. The maintainer means the set that the pull request was in before. An approval for the earlier set
+        # shows that it is in that one: a new label of somebody else never has one.
+        rest = set_of(labels - {current.label})
+        if removed_candidate and rest and not approved_commits(repo, current, number) and not set_by_maintainer(repo, current, number):
+            current = rest
         # The commit of the event: a push that came right after it is not approved.
         # Without the check, a re-run would put its old time over a newer approval.
-        if sha not in approved_commits(repo, number):
-            approve(repo, number, sha, login, pr["updated_at"])
+        if sha not in approved_commits(repo, current, number):
+            approve(repo, current, number, sha, login, pr["updated_at"])
         # After a push that came in between, the label stands for the new commits.
         if CANDIDATE_LABEL in labels and gh_api(f"repos/{repo}/pulls/{number}")["head"]["sha"] == sha:
             remove_label(repo, number, CANDIDATE_LABEL)
-        print(f"#{number}: {sha[:7]} approved")
-        return
-    if set_testmerge:
-        remove_label(repo, number, LABEL)
+        print(f"#{number}: {sha[:7]} approved for {current.branch}")
+        # Also when the approval was there: the run that stored it may have failed after that.
+        return current if pr["state"] == "open" else None
+    if set_label:
+        remove_label(repo, number, current.label)
     add_label(repo, number, CANDIDATE_LABEL)
     print(f"#{number}: only an admin or maintainer can approve")
+    return None
 
 
 def main():
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as file:
-        handle(os.environ["GITHUB_REPOSITORY"], json.load(file))
+        changed = handle(os.environ["GITHUB_REPOSITORY"], json.load(file))
+    append_to("GITHUB_OUTPUT", f"changed={changed.branch if changed else ''}")
 
 
 if __name__ == "__main__":

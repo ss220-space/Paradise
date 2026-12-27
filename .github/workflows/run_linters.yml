@@ -105,8 +105,13 @@ jobs:
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: |
           bash tools/ci/test_wait_i386_deps.sh
-          python tools/testmerge/test_build_set.py
-          python tools/testmerge/test_approval.py
+          # Deploy can test a commit from before some of these files.
+          for test in tools/testmerge/test_*.py tools/deploy/test_*.py; do
+            [ ! -f "$test" ] || python "$test"
+          done
+          for test in tools/pull_request_hooks/applyLabels.test.js; do
+            [ ! -f "$test" ] || node --test "$test"
+          done
 
       - name: Check Unescaped Brackets
         if: steps.linter-setup.conclusion == 'success' && !cancelled()

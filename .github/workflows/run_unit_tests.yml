@@ -47,7 +47,7 @@ jobs:
       - name: Download build outputs
         uses: actions/download-artifact@v8
         with:
-          name: build-artifact-game-${{ matrix.byondtype }}
+          name: build-artifact-game-${{ matrix.byondtype }}-${{ inputs.ref || github.sha }}
           path: ./
 
       # The i386 install upgrades libc6, and needrestart then restarts mysql.service: let it finish first.

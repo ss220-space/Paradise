@@ -65,6 +65,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v7
         with:
-          name: build-artifact-station-${{ matrix.byondtype }}
+          # One run can test two commits (deploy.yml).
+          name: build-artifact-station-${{ matrix.byondtype }}-${{ inputs.ref || github.sha }}
           path: ${{ env.OUTPUT_DIR }}
           retention-days: 1

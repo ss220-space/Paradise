@@ -5,23 +5,53 @@ concurrency:
 
 on:
   workflow_dispatch:
+    # tools/deploy/plan.py reads the fields and explains what counts as green CI.
     inputs:
-      ci_required:
-        description: "CI Suite is required"
+      main_branch:
+        description: "Main: branch"
+        type: choice
+        options: &branches [testmerge, testmerge-experimental, stable, master220, no deploy]
+        default: testmerge
+      main_other_branch:
+        description: "Main: another branch (replaces the choice above)"
+        type: string
+      secondary_branch:
+        description: "Secondary: branch"
+        type: choice
+        options: *branches
+        default: testmerge
+      secondary_other_branch:
+        description: "Secondary: another branch (replaces the choice above)"
+        type: string
+      run_ci_again:
+        description: "Run CI again, even on a commit that passed or failed it"
         type: boolean
-        required: true
-        default: true
+        default: false
+      skip_ci_reason:
+        description: "Deploy without green CI, because (empty: CI is required)"
+        type: string
 
-      perform_deploy_main:
-        description: "Deploy Paradise Main/Secondary"
-        type: boolean
-        required: true
-        default: true
+permissions:
+  contents: read
 
 jobs:
-  check:
-    name: Check User Permission
+  plan:
+    name: Check the form
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      statuses: read
+    outputs:
+      main_sha: ${{ steps.plan.outputs.main_sha }}
+      main_ci_sha: ${{ steps.plan.outputs.main_ci_sha }}
+      main_description: ${{ steps.plan.outputs.main_description }}
+      main_payload: ${{ steps.plan.outputs.main_payload }}
+      secondary_sha: ${{ steps.plan.outputs.secondary_sha }}
+      secondary_ci_sha: ${{ steps.plan.outputs.secondary_ci_sha }}
+      secondary_description: ${{ steps.plan.outputs.secondary_description }}
+      secondary_payload: ${{ steps.plan.outputs.secondary_payload }}
     steps:
       - &admins_only
         name: Only repository admins
@@ -38,41 +68,134 @@ jobs:
             fi
           done
 
-  CI:
-    needs: [check]
-    uses: ./.github/workflows/ci_suite.yml # use the callable tests job to run tests
-    if: ${{ inputs.ci_required }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: tools/deploy
+          persist-credentials: false
+
+      - name: Choose the commits
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAIN_BRANCH: ${{ inputs.main_branch }}
+          MAIN_OTHER_BRANCH: ${{ inputs.main_other_branch }}
+          SECONDARY_BRANCH: ${{ inputs.secondary_branch }}
+          SECONDARY_OTHER_BRANCH: ${{ inputs.secondary_other_branch }}
+          RUN_CI_AGAIN: ${{ inputs.run_ci_again }}
+          SKIP_CI_REASON: ${{ inputs.skip_ci_reason }}
+        run: python3 tools/deploy/plan.py
+
+  ci_main:
+    name: CI (Main)
+    needs: plan
+    if: needs.plan.outputs.main_ci_sha != ''
+    # The commit's code must not save caches that other runs on the default branch restore.
+    cache-mode: read
+    permissions: &ci_permissions
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/ci_suite.yml
+    with:
+      ref: ${{ needs.plan.outputs.main_ci_sha }}
+
+  ci_secondary:
+    name: CI (Secondary)
+    needs: plan
+    # A commit that both servers get is tested once, for Main.
+    if: needs.plan.outputs.secondary_ci_sha != '' && needs.plan.outputs.secondary_ci_sha != needs.plan.outputs.main_ci_sha
+    cache-mode: read
+    permissions: *ci_permissions
+    uses: ./.github/workflows/ci_suite.yml
+    with:
+      ref: ${{ needs.plan.outputs.secondary_ci_sha }}
+
+  # Without this, the next Deploy would find an older green result and accept the commit.
+  ci_main_failed:
+    name: Record the failed CI (Main)
+    needs: [plan, ci_main]
+    # A job that hits its time limit has the result "cancelled". cancelled() is only for a stopped run.
+    if: ${{ !cancelled() && !contains(fromJSON('["success", "skipped"]'), needs.ci_main.result) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: &mark_permissions
+      statuses: write
+    env:
+      # When both servers get the commit that CI tested here, it stands for both.
+      COMMITS: ${{ needs.plan.outputs.main_sha }} ${{ needs.plan.outputs.secondary_ci_sha == needs.plan.outputs.main_ci_sha && needs.plan.outputs.secondary_sha || '' }}
+    steps: &mark_steps
+      - name: Mark the commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for sha in $COMMITS; do
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$sha" --silent \
+              -f state=failure -f context=ss1984/deploy-ci -f description="CI failed in a Deploy" \
+              -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          done
+
+  ci_secondary_failed:
+    name: Record the failed CI (Secondary)
+    needs: [plan, ci_secondary]
+    if: ${{ !cancelled() && !contains(fromJSON('["success", "skipped"]'), needs.ci_secondary.result) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: *mark_permissions
+    env:
+      COMMITS: ${{ needs.plan.outputs.secondary_sha }}
+    steps: *mark_steps
 
   main:
-    name: Deploy Paradise (Main)
+    name: Deploy Main
+    needs: [plan, ci_main]
+    if: >-
+      !cancelled() && needs.plan.outputs.main_sha != '' &&
+      (needs.plan.outputs.main_ci_sha == '' || needs.ci_main.result == 'success')
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    permissions:
+    timeout-minutes: 55
+    permissions: &deploy_permissions
       deployments: write
-    environment: Main
+      statuses: write
+    environment: &host_access
+      # The key for the host is kept only in this environment, for both servers.
+      name: Main
+      # The step below makes the entry in Deployments, with the server's name and the commit that it gets.
+      deployment: false
     env:
+      SERVER: main
       ENVIRONMENT: Main
-    needs: [check, CI]
-    if: always() && !cancelled() && !failure() && inputs.perform_deploy_main
-
-    steps:
-      # A re-run of selected jobs keeps the old result of the check job.
+      ENVIRONMENT_URL: https://ss220.space/play/main
+      SHA: ${{ needs.plan.outputs.main_sha }}
+      TESTED_SHA: ${{ needs.plan.outputs.main_ci_sha }}
+      DESCRIPTION: ${{ needs.plan.outputs.main_description }}
+      # The whole branch name and reason: a description holds 140 characters.
+      PAYLOAD: ${{ needs.plan.outputs.main_payload }}
+    steps: &deploy_steps
+      # A re-run of selected jobs keeps the old result of the plan job.
       - *admins_only
 
-      - &create_deployment
-        uses: chrnorm/deployment-action@500aa6a23c81ffa1acf71072aee3cfa2cc2e556a # v2.0.8
-        name: Create GitHub deployment
-        id: deployment
-        with:
-          token: "${{ github.token }}"
-          environment: ${{ env.ENVIRONMENT }}
-          environment-url: ${{ vars.ENVIRONMENT_URL }}
-          log-url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          ref: ${{ vars.BRANCH }}
-          production-environment: true
-          initial-status: "in_progress"
+      # On the commit that the server gets, where the next Deploy looks. For a set, CI tested the commit below it.
+      - name: Mark the commit as tested
+        if: env.TESTED_SHA != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent \
+            -f state=success -f context=ss1984/deploy-ci -f description="CI passed in a Deploy" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
-      - name: Update and Build Paradise
+      - name: Create the entry in Deployments
+        id: deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(jq -n --arg ref "$SHA" --arg env "$ENVIRONMENT" --arg text "$DESCRIPTION" --argjson payload "${PAYLOAD:-{\}}" \
+            '{ref: $ref, environment: $env, description: $text, payload: $payload, auto_merge: false, required_contexts: [], production_environment: true}' |
+            gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --silent -f state=in_progress \
+            -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+      - name: Build and activate on the host
         env:
           SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
           SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
@@ -99,7 +222,7 @@ jobs:
             ServerAliveCountMax 10
           EOF
 
-          # The key can only run the commands that ss1984-deploy-ssh on the host knows by name.
+          # The key can only run the commands that ss1984-deploy-ssh on the host knows.
           on_host() {
             env -u SSH_KEY timeout "$1" ssh -F "$dir/config" production "$2" < /dev/null 2>&1
           }
@@ -110,7 +233,7 @@ jobs:
           isp_lists=0
           on_host 5m isp-lists || isp_lists=$?
           build=0
-          on_host 30m deploy-main || build=$?
+          on_host 45m "deploy $SERVER $SHA" || build=$?
           printf '\n::%s::\n' "$marker"
 
           if [ "$isp_lists" != 0 ]; then
@@ -118,84 +241,40 @@ jobs:
           fi
           case $build in
             0) ;;
-            124) echo "::error::The build on the host took longer than 30 minutes. It may still be running there."; exit 1 ;;
+            124) echo "::error::The host did not finish in 45 minutes. The build may still be running there."; exit 1 ;;
             255) echo "::error::The connection to the host failed. If the build had started, it may still be running there."; exit 1 ;;
-            *) echo "::error::The build on the host failed (exit code $build)."; exit 1 ;;
+            *) echo "::error::The host did not build or activate the commit (exit code $build). Its log is above."; exit 1 ;;
           esac
 
-      - &deployment_succeeded
-        name: Update deployment status (success)
-        if: |
-          success()
-        uses: chrnorm/deployment-status@6df8d036fd2fee9eb82936733953da1f8382b41e # v2.0.4
-        with:
-          token: "${{ github.token }}"
-          environment-url: ${{ steps.deployment.outputs.environment_url }}
-          log-url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          deployment-id: ${{ steps.deployment.outputs.deployment_id }}
-          state: "success"
-
-      - &deployment_failed
-        name: Update deployment status (failure)
-        if: failure() && steps.deployment.outputs.deployment_id
-        uses: chrnorm/deployment-status@6df8d036fd2fee9eb82936733953da1f8382b41e # v2.0.4
-        with:
-          token: "${{ github.token }}"
-          environment-url: ${{ steps.deployment.outputs.environment_url }}
-          log-url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          deployment-id: ${{ steps.deployment.outputs.deployment_id }}
-          state: "failure"
-
-  # deploy-main on the host makes one release for both servers, so this job only records the deployment.
-  secondary:
-    name: Deploy Paradise (Secondary)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      deployments: write
-    environment: Secondary
-    env:
-      ENVIRONMENT: Secondary
-    needs: [main]
-    if: ${{ !cancelled() && needs.main.result == 'success' }}
-
-    steps:
-      - *admins_only
-      - *create_deployment
-      - *deployment_succeeded
-      - *deployment_failed
-
-  delete-automatic-deployments:
-    name: Delete Automatic Deployments
-    runs-on: ubuntu-24.04
-    needs: [main, secondary]
-    if: always()
-
-    steps:
-      - name: Delete previous automatic deployments
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      - name: Update the entry in Deployments
+        if: always() && steps.deployment.outputs.id
         env:
-          GITHUB_SHA_HEAD: ${{ github.sha }}
-        with:
-          script: |
-            const { GITHUB_SHA_HEAD } = process.env
-            const deployments = await github.rest.repos.listDeployments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              sha: GITHUB_SHA_HEAD
-            });
-            await Promise.all(
-              deployments.data.filter((d) => d.performed_via_github_app).map(async (deployment) => {
-                await github.rest.repos.createDeploymentStatus({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  deployment_id: deployment.id,
-                  state: 'inactive'
-                });
-                return github.rest.repos.deleteDeployment({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  deployment_id: deployment.id
-                });
-              })
-            );
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.deployment.outputs.id }}
+          STATE: ${{ job.status == 'success' && 'success' || 'failure' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$ID/statuses" --silent -f state="$STATE" \
+            -f environment_url="$ENVIRONMENT_URL" -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  # On the host the two servers wait for each other, and a commit that both get is built once.
+  secondary:
+    name: Deploy Secondary
+    needs: [plan, ci_main, ci_secondary]
+    if: >-
+      !cancelled() && needs.plan.outputs.secondary_sha != '' && (
+        needs.plan.outputs.secondary_ci_sha == '' || needs.ci_secondary.result == 'success' ||
+        needs.plan.outputs.secondary_ci_sha == needs.plan.outputs.main_ci_sha && needs.ci_main.result == 'success'
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions: *deploy_permissions
+    environment: *host_access
+    env:
+      SERVER: secondary
+      ENVIRONMENT: Secondary
+      ENVIRONMENT_URL: https://ss220.space/play/secondary
+      SHA: ${{ needs.plan.outputs.secondary_sha }}
+      TESTED_SHA: ${{ needs.plan.outputs.secondary_ci_sha }}
+      DESCRIPTION: ${{ needs.plan.outputs.secondary_description }}
+      PAYLOAD: ${{ needs.plan.outputs.secondary_payload }}
+    steps: *deploy_steps
