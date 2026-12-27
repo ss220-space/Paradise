@@ -44,6 +44,7 @@
 	icon_state = "pwig"
 	item_state = "pwig"
 
+/// Keeps the mapped Supreme Judge wig name rather than the standard powdered wig name.
 /obj/item/clothing/head/powdered_wig/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
@@ -360,6 +361,7 @@
 	item_state = "pirate"
 	dog_fashion = /datum/dog_fashion/head/pirate
 
+/// Preserves custom pirate captain hat names used in mapped ruins.
 /obj/item/clothing/head/pirate/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
@@ -893,6 +895,7 @@
 		PREPOSITIONAL = "фуражке клоунского офицера",
 	)
 
+/// Keeps the custom officer cap name placed in the Admin Zone.
 /obj/item/clothing/head/naziofficer/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
@@ -917,6 +920,7 @@
 		PREPOSITIONAL = "офицерском берете",
 	)
 
+/// Preserves mapped generic beret names in the CentCom officer and captain variants.
 /obj/item/clothing/head/beret/centcom/officer/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
@@ -1085,6 +1089,7 @@
 		PREPOSITIONAL = "предупреждающем конусе",
 	)
 
+/// Allows the specially named cone placed on station maps to retain its name.
 /obj/item/clothing/head/cone/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

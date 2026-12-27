@@ -21,6 +21,7 @@
 	/// A list of traits we apply when we get activated
 	var/list/active_traits = list(TRAIT_NEGATES_GRAVITY, TRAIT_NO_SLIP_WATER, TRAIT_NO_SLIP_SLIDE)
 
+/// Returns magboot case forms for the default name and defers differently named variants to the parent lookup.
 /obj/item/clothing/shoes/magboots/get_ru_names()
 	if(initial(name) != /obj/item/clothing/shoes/magboots::name)
 		return ..()

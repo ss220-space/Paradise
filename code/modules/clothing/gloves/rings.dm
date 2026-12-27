@@ -14,6 +14,7 @@
 	var/stud = FALSE
 	var/ring_color = "iron"
 
+/// Returns iron ring case forms for the matching initial name and defers differently named subtypes to the parent.
 /obj/item/clothing/gloves/ring/get_ru_names()
 	if(initial(name) != /obj/item/clothing/gloves/ring::name)
 		return ..()

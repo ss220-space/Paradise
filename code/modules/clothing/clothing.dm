@@ -1,3 +1,6 @@
+/// Type-level Russian case forms are cached per concrete type; inherited lookups must guard against a subtype with a different initial name.
+/// On a mismatch, delegate to the parent if its forms may match, or return an empty alist to preserve the current name.
+/// Renamed instances without their own case forms must bypass the type cache to keep the changed name visible.
 /obj/item/clothing
 	name = "clothing"
 	integrity_failure = 80
@@ -503,6 +506,7 @@
 	clipped = TRUE
 	update_appearance()
 
+/// Keeps the changed name of clipped gloves visible unless instance-specific case forms are supplied.
 /obj/item/clothing/gloves/get_ru_names_cached()
 	if(clipped && name != initial(name) && !length(ru_names))
 		return null
@@ -828,6 +832,7 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 
 	return ..()
 
+/// Keeps the changed name of cut-open shoes visible unless instance-specific case forms are supplied.
 /obj/item/clothing/shoes/get_ru_names_cached()
 	if(cut_open && name != initial(name) && !length(ru_names))
 		return null

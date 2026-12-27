@@ -569,6 +569,7 @@
 	item_state = "wgloves"
 	item_color = "mime"
 
+/// Preserves the custom name of the Supreme Judge gloves placed on CentCom maps.
 /obj/item/clothing/gloves/color/white/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

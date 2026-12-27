@@ -255,6 +255,7 @@
 	ignore_suitadjust = FALSE
 	adjust_flavour = "unbutton"
 
+/// Keeps the mapped Warden coat name instead of showing the standard armor case forms.
 /obj/item/clothing/suit/armor/hos/alt/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
@@ -538,6 +539,7 @@
 		SPECIES_DRACONOID = 'icons/mob/clothing/species/unathi/suit.dmi',
 	)
 
+/// Preserves custom names on armor placed for the Special Reaction Team.
 /obj/item/clothing/suit/armor/bulletproof/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

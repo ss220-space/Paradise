@@ -230,6 +230,7 @@
 	allowed = list(/obj/item/storage/fancy/cigarettes,/obj/item/stack/spacecash)
 	flags_inv = HIDEJUMPSUIT
 
+/// Keeps the custom name of the Supreme Judge robe placed on CentCom maps.
 /obj/item/clothing/suit/judgerobe/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
@@ -1567,6 +1568,7 @@
 	icon_state = "mankini"
 	item_color = "mankini"
 
+/// Preserves the lucky underwear name used in the USSP ruin.
 /obj/item/clothing/under/stripper/mankini/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

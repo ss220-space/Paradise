@@ -1823,6 +1823,7 @@
 	update_icon()
 
 
+/// Does not use type-cached case forms for a custom belt name without its own declensions.
 /obj/item/storage/belt/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

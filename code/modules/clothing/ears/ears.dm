@@ -18,6 +18,7 @@
 	item_state = "earring_gold"
 	species_restricted = list(SPECIES_HUMAN, SPECIES_VOX, SPECIES_VULPKANIN, SPECIES_TAJARAN, SPECIES_DIONA, SPECIES_DRASK, SPECIES_SLIMEPERSON, SPECIES_SKRELL, SPECIES_MACHINEPERSON, SPECIES_MOTH, SPECIES_NUCLEATION)
 
+/// Returns an empty alist for differently named earrings rather than displaying the gold pair's case forms.
 /obj/item/clothing/ears/earrings/get_ru_names()
 	if(initial(name) != /obj/item/clothing/ears/earrings::name)
 		return alist()

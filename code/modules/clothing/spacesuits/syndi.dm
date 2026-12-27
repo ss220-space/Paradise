@@ -120,6 +120,7 @@
 	icon_state = "syndicate-helm-orange"
 	item_state = "syndicate-helm-orange"
 
+/// Preserves mapped cosmonaut names for this and the other renamed suit and helmet variants below.
 /obj/item/clothing/head/helmet/space/syndicate/orange/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

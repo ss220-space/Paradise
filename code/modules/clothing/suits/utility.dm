@@ -211,6 +211,7 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/helmet.dmi',
 	)
 
+/// Preserves the custom Altyn name on the bomb hoods placed in ruins.
 /obj/item/clothing/head/bomb_hood/security/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

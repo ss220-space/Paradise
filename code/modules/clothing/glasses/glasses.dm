@@ -39,6 +39,7 @@
 	/// Whether the eyewear is rendered above the mask (purely cosmetic).
 	var/over_mask = FALSE
 
+/// Avoids applying the generic glasses case forms to subtypes with a different initial name.
 /obj/item/clothing/glasses/get_ru_names()
 	if(initial(name) != /obj/item/clothing/glasses::name)
 		return alist()

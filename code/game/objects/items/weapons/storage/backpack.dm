@@ -2028,6 +2028,7 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 		PREPOSITIONAL = "спортивной сумке детектива",
 	)
 
+/// Preserves a renamed backpack instance when no instance-specific case forms are available.
 /obj/item/storage/backpack/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
