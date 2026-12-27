@@ -571,7 +571,7 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 
 /datum/reagent/drying_agent/reaction_turf(turf/simulated/T, volume)
 	if(istype(T))
-		T.MakeDry(TURF_WET_WATER)
+		T.MakeDry(TURF_WET_WATER, FALSE, volume / WET_FLOOR_LITRES_PER_TIME)
 
 /datum/reagent/drying_agent/reaction_obj(obj/O, volume)
 	if(istype(O, /obj/item/clothing/shoes/galoshes))

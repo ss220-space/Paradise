@@ -29,6 +29,8 @@ pub(crate) const TILE_VOLUME: f32 = 2500.0;
 pub(crate) const TOXINS_MIN_VISIBILITY_MOLES: f32 = 0.5;
 pub(crate) const SLEEPING_GAS_VISIBILITY_MOLES: f32 = 1.0;
 pub(crate) const WATER_VAPOR_VISIBILITY_MOLES: f32 = 2.0;
+/// The amounts of water vapor, in moles, at which its haze gets thicker. The first makes it visible.
+pub(crate) const WATER_VAPOR_HAZE_MOLES: [f32; 4] = [WATER_VAPOR_VISIBILITY_MOLES, 5.0, 10.0, 20.0];
 pub(crate) const TRITIUM_VISIBILITY_MOLES: f32 = 0.25;
 pub(crate) const FREON_VISIBILITY_MOLES: f32 = 7.5;
 pub(crate) const MIASMA_VISIBILITY_MOLES: f32 = 15.0;
@@ -178,7 +180,8 @@ pub(crate) const AGENT_B_CONVERSION_ENERGY: f32 = 20_000.0;
 /// How much thermal energy is produced, in joules per mole of sleeping agent.
 pub(crate) const NITROUS_BREAKDOWN_ENERGY: f32 = 200_000.0;
 
-/// A tile that condenses with no more water vapor than this, in moles, does not wet its floor.
+/// A tile with no more water vapor than this, in moles, condenses nothing: the trace stays in the
+/// air, so that no water is lost and no floor gets wet from it.
 pub(crate) const WATER_VAPOR_MIN_SATURATION_MOLES: f32 = 0.001;
 
 /// The heat water gives off when it condenses, in joules per mole.
@@ -204,8 +207,8 @@ pub(crate) const CONDENSATION_BALANCE_WIDTH: f64 = 1e-6;
 /// WATER_CRITICAL_TEMPERATURE down to CONDENSATION_BALANCE_WIDTH takes 30.
 pub(crate) const CONDENSATION_BALANCE_STEPS: usize = 64;
 
-/// How long a tile that goes on condensing waits between two reports to DM, in hundredths of a
-/// second of game time.
+/// How long a tile that condensed keeps its vapor in the air before it condenses and is reported to
+/// DM again, in hundredths of a second of game time.
 pub(crate) const CONDENSATION_RECORD_WAIT: u8 = 100;
 
 // How much thermal energy is produced, in joules per mole of water vapor.

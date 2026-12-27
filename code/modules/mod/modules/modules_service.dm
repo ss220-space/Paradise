@@ -99,4 +99,4 @@
 
 	var/turf/simulated/t_loc = get_turf(src)
 	if(istype(t_loc) && t_loc.is_wet())
-		t_loc.MakeDry(TURF_WET_WATER)
+		t_loc.MakeDry(TURF_WET_WATER, FALSE, WET_FLOOR_STEP_LITRES / WET_FLOOR_LITRES_PER_TIME)

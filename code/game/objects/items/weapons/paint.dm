@@ -26,8 +26,16 @@
 	if(istype(target) && reagents.total_volume >= 5)
 		user.visible_message(span_warning("[target] has been splashed with something by [user]!"))
 		spawn(5)
+			var/turf/simulated/floor = target
+			var/wettable = istype(floor) && !floor.density
+			var/floor_water = wettable ? floor.get_floor_water() : 0
+			var/water_units = reagents.get_water_units()
 			reagents.reaction(target, REAGENT_TOUCH)
 			reagents.remove_any(5)
+			if(wettable)
+				// The film that the reaction of water leaves is a part of what was poured.
+				var/film = max(floor.get_floor_water() - floor_water, 0)
+				floor.add_floor_water((water_units - reagents.get_water_units()) * POOL_LITRES_PER_UNIT - film, reagents.chem_temp)
 	else
 		return ..()
 

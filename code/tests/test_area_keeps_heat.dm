@@ -19,11 +19,17 @@
 	var/turf/kept
 	/// Hot wall in an area that doesn't
 	var/turf/plain
+	/// The area that keeps its heat and the one that doesn't
+	var/list/area/test_areas = list()
 
 /datum/unit_test/area_keeps_heat/Destroy()
 	QDEL_NULL(reservation)
 	kept = null
 	plain = null
+	for(var/area/made as anything in test_areas)
+		for(var/list/zlevel_turfs as anything in made.get_zlevel_turf_lists())
+			set_turfs_to_area(zlevel_turfs.Copy(), GLOB.areas_by_type[world.area])
+	QDEL_LIST(test_areas)
 	return ..()
 
 /datum/unit_test/area_keeps_heat/Run()
@@ -64,6 +70,7 @@
 	var/turf/corner = reservation.bottom_left_turfs[1]
 	var/area/warm = new /area/keeps_heat_test(null)
 	var/area/cool = new /area/keeps_heat_test(null)
+	test_areas = list(warm, cool)
 	kept = corner.ChangeTurf(/turf/simulated/wall)
 	var/turf/exposed = locate(corner.x + 1, corner.y, corner.z)
 	exposed = exposed.ChangeTurf(KEEPS_HEAT_EXPOSED_TURF)

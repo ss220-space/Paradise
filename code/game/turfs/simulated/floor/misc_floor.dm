@@ -168,6 +168,9 @@
 /turf/simulated/floor/noslip/MakeSlippery(wet_setting = TURF_WET_WATER, min_wet_time = 0, wet_time_to_add = 0, max_wet_time = MAXIMUM_WET_TIME, permanent = FALSE, should_display_overlay = TRUE)
 	return
 
+/turf/simulated/floor/noslip/add_floor_water(litres, temperature)
+	return 0
+
 /turf/simulated/floor/noslip/lavaland
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS

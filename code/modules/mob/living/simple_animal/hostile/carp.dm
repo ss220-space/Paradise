@@ -79,7 +79,7 @@
 		carp_randomify(rarechance)
 	. = ..()
 	update_icons()
-	ADD_TRAIT(src, TRAIT_HEALS_FROM_CARP_RIFTS, INNATE_TRAIT)
+	add_traits(list(TRAIT_HEALS_FROM_CARP_RIFTS, TRAIT_NODROWN, TRAIT_SWIMMER), INNATE_TRAIT)
 	AddElement(/datum/element/simple_flying)
 
 /**

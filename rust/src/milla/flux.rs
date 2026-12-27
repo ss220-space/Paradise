@@ -5228,7 +5228,8 @@ mod tests {
                     &[(GAS_HYDROGEN, 10.0), (GAS_O2, 100.0), (GAS_N2, 500.0)],
                     3000.0,
                 ),
-                1e-3,
+                // How much of its steam waits to condense at the end depends on the tick.
+                6e-3,
             ),
         ];
         let tiles: Vec<Tile> = rows.iter().map(|r| r.2.clone()).collect();
@@ -5508,6 +5509,109 @@ mod tests {
                     fed_tick(false);
                 }
                 assert!(fed_tick(true), "{tick} s: the fog that came back");
+            }
+        }
+    }
+
+    /// The moles in the reports are the moles that left the air, for a tile fed at every tick and for
+    /// steam that spreads through a room, and no tile is in two reports within a second. A tick of
+    /// 0.5 s covers the most one can, FLUX_TICK_SECONDS_MAX.
+    #[test]
+    fn every_condensed_mole_is_reported() {
+        for tick in [0.1f32, 0.5].map(clamp_tick_seconds) {
+            for side in [1, 4] {
+                let mut map = Map::new(AirSettings::flux_for(FAST, tick));
+                let fill = gas_tile(AtmosMode::NoDecay, &[(GAS_N2, 104.0)], T20C);
+                map.room(60, 60, side, side, &fill);
+                let (mut fed, mut reported) = (0.0f64, 0.0f64);
+                let mut last_report = std::collections::HashMap::new();
+                for n in 0..(12.0 / tick).round() as usize {
+                    if (n as f32) * tick < 9.0 {
+                        let mut tile = map.get(60, 60);
+                        let vapor = tile.gases.water_vapor();
+                        tile.gases.set_water_vapor(vapor + 6.0 * tick);
+                        tile.thermal_energy = T20C * tile.heat_capacity();
+                        fed += (tile.gases.water_vapor() - vapor) as f64;
+                        map.set(60, 60, &tile);
+                    }
+                    for record in map.tick() {
+                        let condensed = record.reasons.contains(ReasonFlags::CONDENSATION);
+                        assert_eq!(condensed, record.condensed_moles > 0.0, "{tick} s");
+                        if !condensed {
+                            continue;
+                        }
+                        reported += record.condensed_moles as f64;
+                        let at = (record.coords.x(), record.coords.y());
+                        if let Some(last) = last_report.insert(at, n) {
+                            let gap = (n - last) as f32 * tick;
+                            assert!(gap > 0.99, "{tick} s: {gap} s between reports of {at:?}");
+                        }
+                    }
+                }
+                let left = map.totals().0[GAS_WATER_VAPOR];
+                assert!(reported > 10.0, "{tick} s, {side}: {reported}");
+                assert_rel(reported + left, fed, 1e-5, "vapor fed");
+            }
+        }
+    }
+
+    /// Hyper-noblium that comes while a tile waits for its next report keeps the vapor in the air
+    /// past the wait, and the tile condenses on the first tick after it is gone.
+    #[test]
+    fn hypernoblium_holds_condensing_and_lets_it_go() {
+        let gases = [(GAS_N2, 104.0), (GAS_WATER_VAPOR, 10.0)];
+        let map = reaction_map(0.1, &[gas_tile(AtmosMode::NoDecay, &gases, T20C)]);
+        let condensed = || map.tick().iter().map(|t| t.condensed_moles).sum::<f32>();
+        assert!(condensed() > 1.0);
+        let refill = |hypernoblium: f32| {
+            let mut tile = reaction_tile(&map, 0);
+            tile.gases.set_hypernoblium(hypernoblium);
+            tile.gases.set_water_vapor(10.0);
+            tile.thermal_energy = T20C * tile.heat_capacity();
+            map.set(10, 10, &tile);
+        };
+        refill(5.0);
+        for n in 0..30 {
+            assert_eq!(condensed(), 0.0, "tick {n}");
+        }
+        assert_eq!(reaction_tile(&map, 0).gases.water_vapor(), 10.0);
+        refill(0.0);
+        assert!(condensed() > 1.0);
+    }
+
+    /// Water vapor that crosses 2, 5, 10 or 20 moles either way is reported for display, once; vapor
+    /// that changes between two lines is not.
+    #[test]
+    fn haze_is_reported_at_each_step() {
+        let hot = |water_vapor: f32| {
+            gas_tile(
+                AtmosMode::NoDecay,
+                &[(GAS_N2, 104.0), (GAS_WATER_VAPOR, water_vapor)],
+                360.0,
+            )
+        };
+        for line in [2.0f32, 5.0, 10.0, 20.0] {
+            for (from, to, shown) in [
+                (line * 0.95, line * 1.05, true),
+                (line * 1.05, line * 0.95, true),
+                (line * 1.05, line * 1.15, false),
+                (line * 0.95, line * 0.85, false),
+            ] {
+                // The writes go around the tick, so the second tile takes what the first gives off.
+                let mut map = Map::new(AirSettings::flux_for(FAST, 0.25));
+                map.room(60, 60, 2, 1, &hot(from));
+                map.set(61, 60, &hot(2.0 * to - from));
+                let mut reports = 0;
+                for _ in 0..80 {
+                    reports += map
+                        .tick()
+                        .iter()
+                        .filter(|t| t.coords.x() == 61 && t.reasons.contains(ReasonFlags::DISPLAY))
+                        .count();
+                }
+                let end = map.get(60, 60).gases.water_vapor();
+                assert!((end / to - 1.0).abs() < 0.02, "{from} to {to}: {end}");
+                assert_eq!(reports, shown as usize, "{from} to {to}");
             }
         }
     }
@@ -6122,7 +6226,8 @@ mod tests {
     }
 
     /// At 0.25 s ticks every scaled rule does today's arithmetic bit for bit. The
-    /// digests were taken from the same scenarios on the code before the scaling (`ad9f6da11f`).
+    /// digests were taken from the same scenarios on the code before the scaling (`ad9f6da11f`),
+    /// except that of hydrogen: its steam waits for the tile's next condensation report.
     #[test]
     fn quarter_second_tick_is_todays_reaction() {
         let digests = reaction_digests(0.25);
@@ -6213,7 +6318,7 @@ mod tests {
         ("plasma_supersaturated", 0xc095ed4163d971d4),
         ("tritium", 0xd661bb5c697d024a),
         ("freon", 0x214fcd1623879fdb),
-        ("hydrogen", 0x0799cee12762768b),
+        ("hydrogen", 0x9cc771c457b764f7),
         ("n2o_breakdown", 0xcccb53f4798c2f75),
         ("agent_b", 0x57dbe68b5850bf42),
         ("nitrium_decomposition", 0x0aa839be711f3026),

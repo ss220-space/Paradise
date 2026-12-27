@@ -76,9 +76,10 @@
 		span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] лопается!"),
 		"Вы слышите хлопок и всплеск."
 	)
-	reagents.reaction(get_turf(hit_atom))
+	reagents.pour_on(get_turf(hit_atom))
 	for(var/atom/A in get_turf(hit_atom))
 		reagents.reaction(A)
+	reagents.clear_reagents()
 	icon_state = "burst"
 	addtimer(CALLBACK(src, PROC_REF(delete_balloon)), 0.5 SECONDS)
 

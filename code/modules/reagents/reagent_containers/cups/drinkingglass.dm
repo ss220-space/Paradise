@@ -103,7 +103,7 @@
 /obj/item/reagent_containers/cup/glass/drinkingglass/on_tripwire_trigger(obj/item/tripwire/base, mob/user)
 	var/turf/turf = get_turf(base)
 	if(reagents?.total_volume)
-		reagents.reaction(turf, REAGENT_TOUCH)
+		reagents.pour_on(turf)
 		for(var/mob/living/living in turf)
 			reagents.reaction(living, REAGENT_TOUCH)
 		reagents.clear_reagents()

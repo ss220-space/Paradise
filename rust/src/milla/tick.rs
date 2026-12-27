@@ -5,9 +5,11 @@ use crate::milla::statics::*;
 use crate::milla::vertical::{self, LevelLinks};
 use meowtonin::ByondError;
 use meowtonin::ByondResult;
+use meowtonin::ByondXYZ;
 use rayon::prelude::*;
 use scc::Bag;
 use std::cell::Cell;
+use std::collections::HashMap;
 use std::error::Error;
 use std::sync::{RwLock, RwLockReadGuard, RwLockWriteGuard};
 use thread_priority;
@@ -72,10 +74,49 @@ pub(crate) fn tick_with_links(
         interesting_tiles.shrink_to(new_items_count);
     }
 
+    let untaken = take_condensation(&mut interesting_tiles);
     interesting_tiles.clear();
     interesting_tiles.extend(new_interesting_tiles);
+    add_condensation(&mut interesting_tiles, untaken);
 
     Ok(())
+}
+
+/// Takes the condensed moles out of the records of `tiles`: a record for each tile that had some,
+/// with no other reason to be interesting.
+pub(crate) fn take_condensation(tiles: &mut [InterestingTile]) -> Vec<InterestingTile> {
+    tiles
+        .iter_mut()
+        .filter(|record| record.condensed_moles > 0.0)
+        .map(|record| InterestingTile {
+            tile: record.tile.clone(),
+            coords: record.coords,
+            reasons: ReasonFlags::CONDENSATION,
+            wind_x: 0.0,
+            wind_y: 0.0,
+            condensed_moles: std::mem::take(&mut record.condensed_moles),
+        })
+        .collect()
+}
+
+/// Adds the condensed moles of `records`, one for each tile, to the records that `tiles` has of the
+/// same tiles, or the whole record where it has none.
+pub(crate) fn add_condensation(tiles: &mut Vec<InterestingTile>, records: Vec<InterestingTile>) {
+    if records.is_empty() {
+        return;
+    }
+    let key = |coords: &ByondXYZ| (coords.x(), coords.y(), coords.z());
+    let mut waiting: HashMap<_, _> = records
+        .into_iter()
+        .map(|record| (key(&record.coords), record))
+        .collect();
+    for tile in tiles.iter_mut() {
+        if let Some(record) = waiting.remove(&key(&tile.coords)) {
+            tile.condensed_moles += record.condensed_moles;
+            tile.reasons |= ReasonFlags::CONDENSATION;
+        }
+    }
+    tiles.extend(waiting.into_values());
 }
 
 /// Runs a single tick of one Z level's atmospherics model.
@@ -1726,6 +1767,95 @@ mod tests {
             !copy_plan(&buffers, 0).unwrap().contains(chunk),
             "change kept"
         );
+    }
+
+    fn condensation_record(x: i16, condensed_moles: f32, reasons: ReasonFlags) -> InterestingTile {
+        InterestingTile {
+            tile: Tile::new(),
+            coords: ByondXYZ::new(x, 7, 1),
+            reasons,
+            wind_x: 3.0,
+            wind_y: 0.0,
+            condensed_moles,
+        }
+    }
+
+    /// Condensed moles that DM has not taken join the new record of their tile, or get one of their
+    /// own that gives no other reason; moles it took do not come back.
+    #[test]
+    fn untaken_condensation_is_carried_over() {
+        let wet = ReasonFlags::CONDENSATION;
+        let mut old = vec![
+            condensation_record(1, 0.5, wet),
+            condensation_record(2, 0.25, wet | ReasonFlags::DISPLAY),
+            condensation_record(3, 0.0, wet),
+        ];
+        let untaken = take_condensation(&mut old);
+        assert!(old.iter().all(|record| record.condensed_moles == 0.0));
+        let mut new = vec![
+            condensation_record(1, 2.0, wet),
+            condensation_record(3, 0.0, ReasonFlags::WIND),
+        ];
+        add_condensation(&mut new, untaken);
+        let got: Vec<_> = new
+            .iter()
+            .map(|r| (r.coords.x(), r.condensed_moles, r.reasons, r.wind_x))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                (1, 2.5, wet, 3.0),
+                (3, 0.0, ReasonFlags::WIND, 3.0),
+                (2, 0.25, wet, 0.0)
+            ]
+        );
+    }
+
+    /// Whole ticks that DM reads nothing between: the list holds every mole that left the air. Its
+    /// tile is one no other test uses, as they may tick the same list at the same time.
+    #[test]
+    fn ticks_keep_what_nobody_took() {
+        let buffers = Buffers::new();
+        buffers.init_to(0);
+        let (x, y) = (233, 211);
+        let index = ZLevel::maybe_get_index(x, y).unwrap();
+        let feed = || {
+            let active = buffers.get_active().read().unwrap();
+            let mut level = active.0[0].write().unwrap();
+            let mut tile = level.write_tile(index);
+            tile.mode = AtmosMode::NoDecay;
+            tile.airtight_directions = AirtightDirections::NORTH
+                | AirtightDirections::EAST
+                | AirtightDirections::SOUTH
+                | AirtightDirections::WEST;
+            tile.gases.set_n2(104.0);
+            tile.gases.set_water_vapor(10.0);
+            tile.thermal_energy = T20C * tile.heat_capacity();
+        };
+        let mut condensed = 0.0;
+        for n in 0..12 {
+            if n == 0 || n == 5 {
+                feed();
+            }
+            let vapor = |buffers: &Buffers| {
+                let active = buffers.get_active().read().unwrap();
+                let level = active.0[0].read().unwrap();
+                let vapor = level.get_tile(index).gases.water_vapor();
+                vapor
+            };
+            let before = vapor(&buffers);
+            tick_with_links(&buffers, 0.25, &[]).unwrap();
+            condensed += before - vapor(&buffers);
+        }
+        let listed: f32 = INTERESTING_TILES
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|t| t.coords.x() == x as i16 + 1 && t.coords.y() == y as i16 + 1)
+            .map(|t| t.condensed_moles)
+            .sum();
+        assert!(condensed > 5.0, "{condensed}");
+        assert!((listed - condensed).abs() < 1e-4, "{listed} of {condensed}");
     }
 
     /// A tick that fails part way leaves its level unknown, so the next tick copies it whole:

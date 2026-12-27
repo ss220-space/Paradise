@@ -503,6 +503,18 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stack/sheet/glass = 1,
 	)
 
+/obj/item/circuitboard/pool_heat_exchanger
+	board_name = "Pool Heat Exchanger"
+	build_path = /obj/machinery/atmospherics/unary/pool_heat_exchanger
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "materials=2;engineering=2"
+	req_components = list(
+		/obj/item/stock_parts/matter_bin = 2,
+		/obj/item/stock_parts/manipulator = 2,
+		/obj/item/stack/sheet/metal = 2,
+	)
+
 /obj/item/circuitboard/cell_charger
 	board_name = "Cell Recharger"
 	build_path = /obj/machinery/cell_charger

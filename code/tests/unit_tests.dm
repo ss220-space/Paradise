@@ -120,12 +120,15 @@
 #include "test_milla_watched_tiles.dm"
 #include "test_modsuit.dm"
 #include "test_missing_icons.dm"
+#include "test_moving_water.dm"
 #include "test_optable.dm"
 #include "test_orphaned_genturf.dm"
 #include "test_outlet_injector_bound.dm"
 #include "test_paintings.dm"
 #include "test_pipenet_build.dm"
 #include "test_pipenet_split.dm"
+#include "test_pool_heat.dm"
+#include "test_pool_ice.dm"
 #include "test_portagrav.dm"
 #include "test_post_round_pacifism.dm"
 #include "test_push_deleted_movable.dm"
@@ -143,6 +146,7 @@
 #include "test_research_shared_designs.dm"
 #include "test_revision_release.dm"
 #include "test_rust_panic_hook.dm"
+#include "test_sauna.dm"
 #include "test_sdql_delete_guard.dm"
 #include "test_security_levels.dm"
 #include "test_shared_instance_guard.dm"
@@ -193,6 +197,9 @@
 #include "test_vv_protect_datum.dm"
 #include "test_vv_readable_vars.dm"
 #include "test_washing.dm"
+#include "test_water_effects.dm"
+#include "test_water_pool.dm"
+#include "test_wet_floor.dm"
 #endif
 
 #ifdef REFERENCE_TRACKING_DEBUG //Don't try and parse this file if ref tracking isn't turned on. IE: don't parse ref tracking please mr linter
@@ -206,4 +213,5 @@
 #include "test_atmos_plant_supply.dm"
 #include "test_atmos_setup_gate.dm"
 #include "test_server_room_cooling.dm"
+#include "test_water_pool_maps.dm"
 #endif

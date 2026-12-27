@@ -787,6 +787,7 @@ fn post_process_cell<N: LevelTilesMut>(
         }
     }
 
+    let mut condensed_moles = 0.0;
     {
         let my_next_tile = next.get_tile_mut(my_index);
         // New tick, reset the fuel tracker.
@@ -807,7 +808,7 @@ fn post_process_cell<N: LevelTilesMut>(
             if my_next_tile.hotspot_volume > 0.0 {
                 react(my_next_tile, true, reaction_scale);
             }
-            do_turf_effects(my_next_tile);
+            condensed_moles = do_turf_effects(my_next_tile);
         }
 
         // Sanitize the tile, to avoid negative/NaN/infinity spread.
@@ -829,6 +830,7 @@ fn post_process_cell<N: LevelTilesMut>(
         my_index,
         new_interesting_tiles,
         model,
+        condensed_moles,
     )? {
         marks.interesting.insert(chunk);
     }
@@ -932,7 +934,8 @@ pub(crate) fn sanitize(my_next_tile: &mut Tile, my_tile: &Tile) -> bool {
 
 #[allow(clippy::if_same_then_else)]
 /// Checks a tile to see if it's "interesting" and should be sent to BYOND. Returns whether it
-/// was. `model` picks the wind report (`legacy_wind_report`, `flux_wind_report`).
+/// was. `model` picks the wind report (`legacy_wind_report`, `flux_wind_report`), and
+/// `condensed_moles` is the water vapor that condensed on the tile in this tick.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn check_interesting<N: LevelTilesMut>(
     x: i32,
@@ -943,6 +946,7 @@ pub(crate) fn check_interesting<N: LevelTilesMut>(
     my_index: usize,
     new_interesting_tiles: &Bag<InterestingTile>,
     model: AirModel,
+    condensed_moles: f32,
 ) -> ByondResult<bool> {
     let mut reasons: ReasonFlags = ReasonFlags::empty();
     {
@@ -966,9 +970,7 @@ pub(crate) fn check_interesting<N: LevelTilesMut>(
             reasons |= ReasonFlags::DISPLAY;
         }
 
-        if (my_next_tile.gases.water_vapor() >= WATER_VAPOR_VISIBILITY_MOLES)
-            != (my_tile.gases.water_vapor() >= WATER_VAPOR_VISIBILITY_MOLES)
-        {
+        if haze_step(my_next_tile.gases.water_vapor()) != haze_step(my_tile.gases.water_vapor()) {
             reasons |= ReasonFlags::DISPLAY;
         }
         if (my_next_tile.gases.tritium() >= TRITIUM_VISIBILITY_MOLES)
@@ -1076,10 +1078,20 @@ pub(crate) fn check_interesting<N: LevelTilesMut>(
             reasons,
             wind_x,
             wind_y,
+            condensed_moles,
         });
     }
 
     Ok(!reasons.is_empty())
+}
+
+/// How thick the haze of `water_vapor` moles is: how many of WATER_VAPOR_HAZE_MOLES they reach.
+#[inline(always)]
+fn haze_step(water_vapor: f32) -> usize {
+    WATER_VAPOR_HAZE_MOLES
+        .iter()
+        .filter(|&&line| water_vapor >= line)
+        .count()
 }
 
 /// The outgoing wind on one axis from a tile's `borders` on it (`check_interesting`), each scaled
@@ -2323,12 +2335,12 @@ fn condensation_balance(
 }
 
 /// Condenses the water vapor the tile's air cannot hold, each mole giving `heat_per_mole` joules
-/// to the tile, and returns whether that wets the floor.
-fn condense(my_next_tile: &mut Tile, heat_per_mole: f32) -> bool {
+/// to the tile, and returns the moles that condensed.
+fn condense(my_next_tile: &mut Tile, heat_per_mole: f32) -> f32 {
     let water_vapor: f32 = my_next_tile.gases.water_vapor();
 
     if water_vapor <= 0.0 {
-        return false;
+        return 0.0;
     }
 
     let heat_capacity = my_next_tile.heat_capacity();
@@ -2337,7 +2349,7 @@ fn condense(my_next_tile: &mut Tile, heat_per_mole: f32) -> bool {
         / TILE_VOLUME)
         / water_saturation_pressure(cached_temperature);
     if relative_humidity <= 1.0 || relative_humidity.is_nan() {
-        return false;
+        return 0.0;
     }
 
     let releases_heat =
@@ -2350,7 +2362,7 @@ fn condense(my_next_tile: &mut Tile, heat_per_mole: f32) -> bool {
             heat_per_mole as f64,
         );
         let Some((vapor_left, new_temperature)) = balance else {
-            return false;
+            return 0.0;
         };
         (vapor_left as f32, new_temperature)
     } else {
@@ -2362,7 +2374,7 @@ fn condense(my_next_tile: &mut Tile, heat_per_mole: f32) -> bool {
     // The condensed water takes the thermal energy it had as vapor with it, and what is left is as
     // warm as the heat of condensing makes it.
     my_next_tile.thermal_energy = (new_temperature * my_next_tile.heat_capacity() as f64) as f32;
-    water_vapor > WATER_VAPOR_MIN_SATURATION_MOLES
+    water_vapor - vapor_left
 }
 
 /// The length of a tick in hundredths of a second. `x` is that length over
@@ -2371,16 +2383,23 @@ fn tick_hundredths(x: f32) -> u8 {
     (x * REACTION_REFERENCE_TICK_SECONDS * 100.0).round() as u8
 }
 
-/// Apply the effects of the gas onto the turf itself.
-pub(crate) fn do_turf_effects(my_next_tile: &mut Tile) {
-    let wets_floor = condense(
+/// Apply the effects of the gas onto the turf itself. Returns the moles of water vapor that
+/// condensed on it: a tile condenses only when it may be reported, so every mole is in a report.
+pub(crate) fn do_turf_effects(my_next_tile: &mut Tile) -> f32 {
+    if my_next_tile.condensation_record_wait != 0
+        || my_next_tile.gases.water_vapor() <= WATER_VAPOR_MIN_SATURATION_MOLES
+    {
+        return 0.0;
+    }
+    let condensed_moles = condense(
         my_next_tile,
         CONDENSATION_HEAT_SHARE * WATER_CONDENSATION_HEAT,
     );
-    if wets_floor && my_next_tile.condensation_record_wait == 0 {
+    if condensed_moles > 0.0 {
         my_next_tile.updates |= ReasonFlags::CONDENSATION;
         my_next_tile.condensation_record_wait = CONDENSATION_RECORD_WAIT;
     }
+    condensed_moles
 }
 
 /// Apply effects caused by the tile's atmos mode. `x` is the tick's length over
@@ -3000,7 +3019,7 @@ mod tests {
 
     /// What condensing without heat does, written out in one piece: all vapor over the limit goes,
     /// with the thermal energy it had.
-    fn cut_to_saturation(tile: &mut Tile) -> bool {
+    fn cut_to_saturation(tile: &mut Tile) -> f32 {
         let water_vapor = tile.gases.water_vapor();
         let temperature = tile.thermal_energy / tile.heat_capacity();
         let diff = temperature - T0C;
@@ -3012,12 +3031,12 @@ mod tests {
         let humidity = (water_vapor * R_IDEAL_GAS_EQUATION * temperature / TILE_VOLUME)
             / (0.61121 * E.powf(exponent));
         if humidity <= 1.0 || humidity.is_nan() {
-            return false;
+            return 0.0;
         }
         let condensed = water_vapor - water_vapor / humidity;
         tile.gases.set_water_vapor(water_vapor - condensed);
         tile.thermal_energy = temperature * tile.heat_capacity();
-        water_vapor > WATER_VAPOR_MIN_SATURATION_MOLES
+        water_vapor - tile.gases.water_vapor()
     }
 
     fn damp_tile(nitrogen: f32, water_vapor: f32, temperature: f32) -> Tile {
@@ -3100,12 +3119,64 @@ mod tests {
             tile.gases.set_o2(20.0);
             tile.gases.set_water_vapor(water_vapor);
             tile.thermal_energy = 1e5;
-            assert!(!condense(&mut tile, WATER_CONDENSATION_HEAT));
+            assert_eq!(condense(&mut tile, WATER_CONDENSATION_HEAT), 0.0);
             assert_eq!(tile.gases.water_vapor().to_bits(), water_vapor.to_bits());
             assert_eq!(tile.thermal_energy, 1e5);
             tile.gases.values[GAS_O2] = 40.0;
             assert!(tile.heat_capacity() > 30.0 * SPECIFIC_HEAT_OXYGEN);
         }
+    }
+
+    /// `do_turf_effects` returns what left the air and reports it. A tile that waits for its next
+    /// report, or holds no more than a trace of vapor, keeps all of it.
+    #[test]
+    fn a_tile_condenses_only_when_it_is_reported() {
+        let start = damp_tile(104.0, 10.0, T20C);
+        let mut tile = start.clone();
+        let condensed = do_turf_effects(&mut tile);
+        assert!(condensed > 1.0, "{condensed}");
+        assert_eq!(condensed, 10.0 - tile.gases.water_vapor());
+        assert_eq!(tile.updates, ReasonFlags::CONDENSATION);
+        assert_eq!(tile.condensation_record_wait, 100);
+
+        let mut waiting = start.clone();
+        waiting.condensation_record_wait = 1;
+        let before = waiting.clone();
+        assert_eq!(do_turf_effects(&mut waiting), 0.0);
+        assert!(waiting.same_bits(&before));
+
+        for (water_vapor, condenses) in [(0.0009, false), (0.0011, true)] {
+            let mut cold = damp_tile(104.0, water_vapor, 150.0);
+            let before = cold.clone();
+            let condensed = do_turf_effects(&mut cold);
+            assert_eq!(condensed > 0.0, condenses, "{water_vapor}: {condensed}");
+            assert_eq!(!cold.same_bits(&before), condenses, "{water_vapor}");
+        }
+    }
+
+    /// The haze gets a step thicker at 2, 5, 10 and 20 moles.
+    #[test]
+    fn haze_has_four_steps() {
+        for (water_vapor, step) in [
+            (0.0, 0),
+            (1.99, 0),
+            (2.0, 1),
+            (4.99, 1),
+            (5.0, 2),
+            (9.99, 2),
+            (10.0, 3),
+            (19.99, 3),
+            (20.0, 4),
+            (500.0, 4),
+        ] {
+            assert_eq!(haze_step(water_vapor), step, "{water_vapor}");
+        }
+    }
+
+    /// A level holds 65025 tiles in each buffer, so a new field of a word costs half a megabyte.
+    #[test]
+    fn a_tile_stays_this_small() {
+        assert_eq!(std::mem::size_of::<Tile>(), 160);
     }
 
     /// Condensing keeps the energy: the tile loses what the condensed vapor carried and gains the
@@ -3160,7 +3231,7 @@ mod tests {
                     "{heat} {tile:?}: {humidity}"
                 );
                 let mut again = end.clone();
-                assert!(!condense(&mut again, heat), "{heat} {tile:?}");
+                assert_eq!(condense(&mut again, heat), 0.0, "{heat} {tile:?}");
                 assert!(again.same_bits(&end), "{heat} {tile:?}");
                 checked += 1;
             }
@@ -3174,7 +3245,7 @@ mod tests {
     fn dense_steam_stops_at_the_critical_temperature() {
         for heat in CONDENSING_HEATS {
             let mut tile = damp_tile(104.0, 1e5, T20C);
-            assert!(condense(&mut tile, heat));
+            assert!(condense(&mut tile, heat) > 0.0);
             assert!((tile.temperature() - 647.1).abs() < 1e-3, "{tile:?}");
             let humidity = humidity(&tile);
             assert!((humidity - 1.0).abs() < 1e-4, "{humidity}");
@@ -3228,7 +3299,7 @@ mod tests {
     fn a_tile_that_does_not_change_does_not_wet_the_floor() {
         let tile = damp_tile(59_874.1, 0.009_673_686, 228.22);
         let mut end = tile.clone();
-        assert!(!condense(&mut end, CONDENSING_HEATS[0]));
+        assert_eq!(condense(&mut end, CONDENSING_HEATS[0]), 0.0);
         assert!(end.same_bits(&tile), "{end:?}");
     }
 
@@ -3282,7 +3353,7 @@ mod tests {
                 tile.gases.set_water_vapor(water_vapor);
                 tile.thermal_energy = energy;
                 let start = tile.clone();
-                assert!(!condense(&mut tile, heat));
+                assert_eq!(condense(&mut tile, heat), 0.0);
                 assert!(tile.same_bits(&start), "{water_vapor} {energy}: {tile:?}");
             }
         }

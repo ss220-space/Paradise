@@ -72,7 +72,7 @@ GLOBAL_LIST_INIT(immerse_ignored_movable, typecacheof(list(
 	SIGNAL_HANDLER
 	if(QDELETED(movable))
 		return
-	if(HAS_TRAIT(movable, TRAIT_IMMERSED) || HAS_TRAIT(movable, TRAIT_WALLMOUNTED))
+	if(HAS_TRAIT_NOT_FROM(movable, TRAIT_IMMERSED, POOL_LOOK_TRAIT) || HAS_TRAIT(movable, TRAIT_WALLMOUNTED))
 		return
 	if(!ISINRANGE(PLANE_TO_TRUE(movable.plane), FLOOR_PLANE, GAME_PLANE))
 		return

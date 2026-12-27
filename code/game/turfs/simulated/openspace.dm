@@ -44,6 +44,11 @@
 	. = ..()
 	AddElement(/datum/element/turf_z_transparency)
 
+/// Water falls on the turf below
+/turf/simulated/openspace/add_floor_water(litres, temperature = T20C)
+	var/turf/simulated/below = GET_TURF_BELOW(src)
+	return istype(below) && !below.density ? below.add_floor_water(litres, temperature) : 0
+
 /turf/simulated/openspace/ChangeTurf(path, defer_change, keep_icon, after_flags, copy_existing_baseturf)
 	UnregisterSignal(src, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON)
 	return ..()

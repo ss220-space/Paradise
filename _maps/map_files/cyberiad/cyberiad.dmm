@@ -6071,9 +6071,7 @@
 /obj/structure/window/reinforced{
 	dir = 1
 	},
-/turf/simulated/floor/beach/water{
-	icon_state = "seadeep"
-	},
+/turf/simulated/floor/pool/filled,
 /area/station/commons/dorms)
 "aSE" = (
 /turf/simulated/floor/plasteel{
@@ -6088,9 +6086,7 @@
 /obj/structure/window/reinforced{
 	dir = 4
 	},
-/turf/simulated/floor/beach/water{
-	icon_state = "seadeep"
-	},
+/turf/simulated/floor/pool/filled,
 /area/station/commons/dorms)
 "aSI" = (
 /obj/structure/table/glass,
@@ -6254,9 +6250,7 @@
 /mob/living/simple_animal/walrus{
 	name = "Джеди"
 	},
-/turf/simulated/floor/beach/water{
-	icon_state = "seadeep"
-	},
+/turf/simulated/floor/pool/filled,
 /area/station/commons/dorms)
 "aTL" = (
 /obj/effect/spawner/window/reinforced,
@@ -6281,9 +6275,7 @@
 	},
 /area/station/medical/morgue)
 "aTR" = (
-/turf/simulated/floor/beach/water{
-	icon_state = "seadeep"
-	},
+/turf/simulated/floor/pool/filled,
 /area/station/commons/dorms)
 "aTS" = (
 /obj/machinery/camera{
@@ -6653,17 +6645,13 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
-/turf/simulated/floor/beach/water{
-	icon_state = "seadeep"
-	},
+/turf/simulated/floor/pool/filled,
 /area/station/commons/dorms)
 "aWF" = (
 /mob/living/simple_animal/hostile/carp/koi{
 	name = "Jeremy"
 	},
-/turf/simulated/floor/beach/water{
-	icon_state = "seadeep"
-	},
+/turf/simulated/floor/pool/filled,
 /area/station/commons/dorms)
 "aWG" = (
 /obj/structure/chair{
@@ -6678,9 +6666,7 @@
 /obj/structure/window/reinforced{
 	dir = 4
 	},
-/turf/simulated/floor/beach/water{
-	icon_state = "seadeep"
-	},
+/turf/simulated/floor/pool/filled,
 /area/station/commons/dorms)
 "aWJ" = (
 /obj/structure/chair/stool{
@@ -7094,9 +7080,7 @@
 	dir = 8
 	},
 /obj/structure/window/reinforced,
-/turf/simulated/floor/beach/water{
-	icon_state = "seadeep"
-	},
+/turf/simulated/floor/pool/filled,
 /area/station/commons/dorms)
 "aZy" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -7618,10 +7602,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/poolcontroller{
-	pixel_y = -25;
-	srange = 7
-	},
+/obj/machinery/pool_panel/directional/south,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralcorner"
 	},
@@ -68367,9 +68348,7 @@
 /area/station/maintenance/genetics)
 "sIc" = (
 /obj/structure/window/reinforced,
-/turf/simulated/floor/beach/water{
-	icon_state = "seadeep"
-	},
+/turf/simulated/floor/pool/filled,
 /area/station/commons/dorms)
 "sIh" = (
 /obj/effect/decal/cleanable/dirt,

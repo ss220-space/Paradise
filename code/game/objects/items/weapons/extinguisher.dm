@@ -310,7 +310,8 @@
 		var/datum/reagents/water_reagents = new(5)
 		water.reagents = water_reagents
 		water_reagents.my_atom = water
-		reagents.trans_to(water, 1)
+		// The extinguisher would drop a rest smaller than POOL_LEAST_UNITS, so it goes with the last unit.
+		reagents.trans_to(water, reagents.total_volume < 1 + POOL_LEAST_UNITS ? reagents.total_volume : 1)
 
 	//Make em move dat ass, hun
 	move_particles(water_particles)

@@ -840,17 +840,35 @@ pub(crate) fn internal_get_tile(x: i32, y: i32, z: i32) -> ByondResult<Tile> {
         .clone())
 }
 
-/// BYOND API for getting a list of interesting tiles this tick.
-#[byond_fn]
-fn milla_get_interesting_tiles() -> ByondResult<ByondValue> {
-    logging::setup_panic_handler();
-    let interesting_tiles = INTERESTING_TILES.lock().unwrap();
-    let byond_interesting_tiles = interesting_tiles
+/// The records of `tiles` as one flat BYOND list.
+fn interesting_tiles_to_byond(tiles: &[InterestingTile]) -> ByondResult<ByondValue> {
+    let byond_interesting_tiles = tiles
         .iter()
         .filter_map(|v| Vec::try_from(v).ok())
         .flatten()
         .collect::<Vec<ByondValue>>();
     byond_interesting_tiles.as_slice().to_byond()
+}
+
+/// BYOND API for looking at the list of interesting tiles this tick.
+#[byond_fn]
+fn milla_get_interesting_tiles() -> ByondResult<ByondValue> {
+    logging::setup_panic_handler();
+    interesting_tiles_to_byond(&INTERESTING_TILES.lock().unwrap())
+}
+
+/// BYOND API for getting the list of interesting tiles this tick together with the water that
+/// condensed on them: a mole that was taken once is in no later list, and one that was not is kept
+/// for the list of the next tick.
+#[byond_fn]
+fn milla_take_interesting_tiles() -> ByondResult<ByondValue> {
+    logging::setup_panic_handler();
+    let mut interesting_tiles = INTERESTING_TILES.lock().unwrap();
+    let list = interesting_tiles_to_byond(&interesting_tiles)?;
+    for tile in interesting_tiles.iter_mut() {
+        tile.condensed_moles = 0.0;
+    }
+    Ok(list)
 }
 
 /// BYOND API for getting a single random interesting tile.

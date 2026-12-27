@@ -21,7 +21,8 @@
 	var/mask_color = null
 	var/blood = TRUE
 	var/list/target_types = list()
-	var/obj/effect/decal/cleanable/target
+	/// The dirt, or the turf with a puddle, the bot goes to
+	var/atom/target
 	var/max_targets = 50 //Maximum number of targets a cleanbot can ignore.
 	var/oldloc = null
 	var/closest_dist
@@ -136,12 +137,20 @@
 	else if(prob(5))
 		custom_emote(EMOTE_VISIBLE, "бипает и бупает!")
 
-	if(!target) //Search for cleanables it can see.
-		target = scan(/obj/effect/decal/cleanable)
+	if(isturf(target) && (target == loc || !wants_puddle(target)))
+		target = null
+		path = list()
+		mode = BOT_IDLE
+
+	if(soak_up() && !target)
+		return
+
+	if(!target) //Search for cleanables and puddles it can see.
+		target = find_work()
 
 	var/mob/living/simple_animal/bot/cleanbot/otherbot
 	if(target)
-		otherbot = locate(src.type) in target.loc
+		otherbot = locate(src.type) in get_turf(target)
 
 	if(otherbot && (src != otherbot) && otherbot.mode == BOT_CLEANING)
 		target = null
@@ -163,6 +172,9 @@
 		if(!path || !length(path)) //No path, need a new one
 			//Try to produce a path to the target, and ignore airlocks to which it has access.
 			path = get_path_to(src, target, max_distance = 30, access = access_card.GetAccess())
+			if(!target) //It was dropped while the path was being found.
+				path = list()
+				return
 			if(!bot_move(target))
 				add_to_ignore(target)
 				target = null
@@ -176,6 +188,34 @@
 			return
 
 	oldloc = loc
+
+/// Dirt the bot can see, or else a turf with a puddle
+/mob/living/simple_animal/bot/cleanbot/proc/find_work()
+	RETURN_TYPE(/atom)
+	var/turf/puddle
+	for(var/atom/thing as anything in shuffle(view(DEFAULT_SCAN_RANGE, src)))
+		if(istype(thing, /obj/effect/decal/cleanable))
+			if(!(thing.UID() in ignore_list) && process_scan(thing))
+				return thing
+		else if(!puddle && wants_puddle(thing) && !(thing.UID() in ignore_list) && !(locate(type) in thing))
+			puddle = thing
+	return puddle
+
+/// Whether a turf has a puddle for the bot to take up. An emagged bot leaves them alone.
+/mob/living/simple_animal/bot/cleanbot/proc/wants_puddle(turf/simulated/place)
+	return emagged != 2 && istype(place) && place.get_floor_water() >= WET_FLOOR_PUDDLE_LITRES
+
+/mob/living/simple_animal/bot/cleanbot/stays_ignored(atom/subject)
+	return ..() && (!isturf(subject) || wants_puddle(subject))
+
+/// Takes water off the floor under the bot, for good. Returns whether there is more than a damp floor left to do here.
+/mob/living/simple_animal/bot/cleanbot/proc/soak_up()
+	var/turf/simulated/place = loc
+	if(emagged == 2 || !istype(place) || place.get_floor_water() <= WET_FLOOR_DAMP_LITRES)
+		return FALSE
+	place.take_floor_water(WET_FLOOR_STEP_LITRES)
+	playsound(src, 'sound/effects/slosh.ogg', 10, TRUE)
+	return place.get_floor_water() > WET_FLOOR_DAMP_LITRES
 
 /mob/living/simple_animal/bot/cleanbot/proc/get_targets()
 	target_types = new/list()

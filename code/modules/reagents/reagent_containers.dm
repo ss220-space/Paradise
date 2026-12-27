@@ -170,7 +170,10 @@
 	splash_animation.color = mix_color_from_reagents(reagents.reagent_list)
 	target.flick_overlay_view(splash_animation, 1 SECONDS)
 
-	reagents.reaction(target, REAGENT_TOUCH)
+	if(isturf(target))
+		reagents.pour_on(target)
+	else
+		reagents.reaction(target, REAGENT_TOUCH)
 	add_attack_logs(user, target, "splashed [reagents.log_list()]")
 	reagents.clear_reagents()
 
@@ -241,13 +244,16 @@
 			add_attack_logs(splasher, target, "splashed")
 		reagents.reaction(target, REAGENT_TOUCH)
 		if(turf_splash_multiplier > 0)
-			reagents.reaction(target_turf, REAGENT_TOUCH, turf_splash_multiplier) // 1 - splash_multiplier because it's what didn't hit the target
+			reagents.pour_on(target_turf, turf_splash_multiplier) // 1 - splash_multiplier because it's what didn't hit the target
 	else
 		if(isturf(target) && length(reagents.reagent_list) && splasher)
 			add_attack_logs(splasher, target, "splashed (thrown) [english_list(reagents.reagent_list)]")
 			message_admins("[ADMIN_LOOKUPFLW(splasher)] splashed (thrown) [english_list(reagents.reagent_list)] on [target] in [ADMIN_VERBOSEJMP(target)].")
 		visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] выливается на [target.declent_ru(ACCUSATIVE)]."))
-		reagents.reaction(target, REAGENT_TOUCH)
+		if(isturf(target))
+			reagents.pour_on(target)
+		else
+			reagents.reaction(target, REAGENT_TOUCH)
 		if(QDELETED(src))
 			return
 

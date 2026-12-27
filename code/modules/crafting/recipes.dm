@@ -1240,6 +1240,16 @@
 		/obj/item/reagent_containers/food/snacks/grown/ash_flora/coaltree_log = 5,
 	)
 
+/datum/crafting_recipe/sauna_stove
+	name = "Sauna stove"
+	time = 10 SECONDS
+	reqs = list(
+		/obj/item/stack/sheet/metal = 5,
+		/obj/item/stack/sheet/mineral/sandstone = 10,
+	)
+	result = /obj/structure/sauna_stove
+	category = CAT_MISC
+
 /datum/crafting_recipe/rake //Category resorting incoming
 	name = "Rake"
 	reqs = list(

@@ -349,8 +349,8 @@ pub(crate) struct Tile {
     /// Is there a wall in this direction?
     pub(crate) wall: [bool; AXES.len()],
     pub(crate) updates: ReasonFlags,
-    /// Hundredths of a second of game time until condensing on this tile may be reported to DM
-    /// again. Not ticks: their length changes with the server's load.
+    /// Hundredths of a second of game time until this tile may condense, and be reported to DM for
+    /// it, again. Not ticks: their length changes with the server's load.
     pub(crate) condensation_record_wait: u8,
     pub(crate) radiation_energy: f32,
     pub(crate) hallucination_strength: f32,
@@ -565,6 +565,8 @@ pub(crate) struct InterestingTile {
     pub(crate) wind_x: f32,
     /// See wind_x.
     pub(crate) wind_y: f32,
+    /// The moles of water vapor that condensed on the tile and that DM has not taken yet.
+    pub(crate) condensed_moles: f32,
 }
 
 /// Convert an InterestingTile into a flat vector of ByondValues.
@@ -586,6 +588,7 @@ impl TryFrom<&InterestingTile> for Vec<ByondValue> {
             value.tile.radiation_energy.to_byond()?,
             value.tile.hallucination_strength.to_byond()?,
             value.tile.nuclear_particles.to_byond()?,
+            value.condensed_moles.to_byond()?,
         ]);
 
         Ok(ret)

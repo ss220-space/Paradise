@@ -110,6 +110,10 @@
 	immerse_overlay = "immerse_deep"
 	baseturf = /turf/simulated/floor/water/no_planet_atmos/deep
 	is_swimming_tile = TRUE
+	footstep = FOOTSTEP_DEEP_WATER
+	barefootstep = FOOTSTEP_DEEP_WATER
+	clawfootstep = FOOTSTEP_DEEP_WATER
+	heavyfootstep = FOOTSTEP_DEEP_WATER
 
 /turf/simulated/floor/water/no_planet_atmos/deep/lethal
 	name = "treacherous water"
@@ -147,6 +151,10 @@
 	baseturf = /turf/simulated/floor/water/deep_beach
 	//fishing_datum = /datum/fish_source/ocean
 	is_swimming_tile = TRUE
+	footstep = FOOTSTEP_DEEP_WATER
+	barefootstep = FOOTSTEP_DEEP_WATER
+	clawfootstep = FOOTSTEP_DEEP_WATER
+	heavyfootstep = FOOTSTEP_DEEP_WATER
 
 /turf/simulated/floor/water/deep_beach/lethal
 	name = "treacherous water"

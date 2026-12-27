@@ -5,6 +5,7 @@
 #define FOOTSTEP_SAND "sand"
 #define FOOTSTEP_GRASS "grass"
 #define FOOTSTEP_WATER "water"
+#define FOOTSTEP_DEEP_WATER "deepwater"
 #define FOOTSTEP_LAVA "lava"
 #define FOOTSTEP_MEAT "meat"
 #define FOOTSTEP_GLASS "glass"
@@ -76,6 +77,11 @@ GLOBAL_LIST_INIT(footstep, list(
 		'sound/effects/footstep/water2.ogg',
 		'sound/effects/footstep/water3.ogg',
 		'sound/effects/footstep/water4.ogg'), 100, 1),
+	FOOTSTEP_DEEP_WATER = list(list(
+		'sound/effects/water/deepwading1.ogg',
+		'sound/effects/water/deepwading2.ogg',
+		'sound/effects/water/deepwading3.ogg',
+		'sound/effects/water/deepwading4.ogg'), 20, 1),
 	FOOTSTEP_LAVA = list(list(
 		'sound/effects/footstep/lava1.ogg',
 		'sound/effects/footstep/lava2.ogg',
@@ -123,6 +129,11 @@ GLOBAL_LIST_INIT(barefootstep, list(
 		'sound/effects/footstep/water2.ogg',
 		'sound/effects/footstep/water3.ogg',
 		'sound/effects/footstep/water4.ogg'), 100, 1),
+	FOOTSTEP_DEEP_WATER = list(list(
+		'sound/effects/water/deepwading1.ogg',
+		'sound/effects/water/deepwading2.ogg',
+		'sound/effects/water/deepwading3.ogg',
+		'sound/effects/water/deepwading4.ogg'), 20, 1),
 	FOOTSTEP_LAVA = list(list(
 		'sound/effects/footstep/lava1.ogg',
 		'sound/effects/footstep/lava2.ogg',
@@ -171,6 +182,11 @@ GLOBAL_LIST_INIT(clawfootstep, list(
 		'sound/effects/footstep/water2.ogg',
 		'sound/effects/footstep/water3.ogg',
 		'sound/effects/footstep/water4.ogg'), 100, 1),
+	FOOTSTEP_DEEP_WATER = list(list(
+		'sound/effects/water/deepwading1.ogg',
+		'sound/effects/water/deepwading2.ogg',
+		'sound/effects/water/deepwading3.ogg',
+		'sound/effects/water/deepwading4.ogg'), 20, 1),
 	FOOTSTEP_LAVA = list(list(
 		'sound/effects/footstep/lava1.ogg',
 		'sound/effects/footstep/lava2.ogg',
@@ -193,6 +209,11 @@ GLOBAL_LIST_INIT(heavyfootstep, list(
 		'sound/effects/footstep/water2.ogg',
 		'sound/effects/footstep/water3.ogg',
 		'sound/effects/footstep/water4.ogg'), 100, 2),
+	FOOTSTEP_DEEP_WATER = list(list(
+		'sound/effects/water/deepwading1.ogg',
+		'sound/effects/water/deepwading2.ogg',
+		'sound/effects/water/deepwading3.ogg',
+		'sound/effects/water/deepwading4.ogg'), 20, 2),
 	FOOTSTEP_LAVA = list(list(
 		'sound/effects/footstep/lava1.ogg',
 		'sound/effects/footstep/lava2.ogg',

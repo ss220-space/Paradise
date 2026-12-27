@@ -93,6 +93,34 @@
 /turf/simulated/proc/MakeDry(wet_setting = TURF_WET_WATER, immediate = FALSE, amount = INFINITY)
 	SEND_SIGNAL(src, COMSIG_TURF_MAKE_DRY, wet_setting, immediate, amount)
 
+/// Pours water on the floor, as much as fits. Returns the litres that did. Floors that can't get wet override it, and the water is lost.
+/// So is a trace of water on a dry floor.
+/// Only a pool keeps the `temperature` of the water, in kelvin. A floor has none for its water, which freezes by the air above it.
+/turf/simulated/proc/add_floor_water(litres, temperature = T20C)
+	if(litres <= 0)
+		return 0
+	var/datum/component/wet_floor/wet_floor = litres > WET_FLOOR_TRACE_LITRES ? LoadComponent(/datum/component/wet_floor) : GetComponent(/datum/component/wet_floor)
+	return wet_floor ? wet_floor.add_litres(litres) : 0
+
+/// Takes water off the floor, as much as isn't frozen. Returns the litres taken.
+/turf/simulated/proc/take_floor_water(litres)
+	var/datum/component/wet_floor/wet_floor = GetComponent(/datum/component/wet_floor)
+	return wet_floor ? wet_floor.take_litres(litres) : 0
+
+/// Litres of water on the floor that aren't frozen
+/turf/simulated/proc/get_floor_water()
+	var/datum/component/wet_floor/wet_floor = GetComponent(/datum/component/wet_floor)
+	return wet_floor ? wet_floor.water : 0
+
+/turf/simulated/examine(mob/user)
+	. = ..()
+	if(density)
+		return
+	var/datum/component/wet_floor/wet_floor = GetComponent(/datum/component/wet_floor)
+	var/wet_text = wet_floor?.examine_text()
+	if(wet_text)
+		. += wet_text
+
 /turf/simulated/proc/is_wet()
 	return SEND_SIGNAL(src, COMSIG_TURF_IS_WET)
 
@@ -112,9 +140,12 @@
 	. = ..()
 	ASSERT(issimulatedturf(copy_to_turf))
 	var/datum/component/wet_floor/slip = GetComponent(/datum/component/wet_floor)
-	if(slip)
+	slip?.check() // It may have dried since its last pass
+	if(!QDELETED(slip))
 		var/datum/component/wet_floor/new_wet_floor_component = copy_to_turf.AddComponent(/datum/component/wet_floor)
+		// The water moves to the copy, so that there is no more of it than before.
 		new_wet_floor_component.InheritComponent(slip)
+		slip.check()
 
 /turf/simulated/ChangeTurf(path, defer_change = FALSE, keep_icon = TRUE, after_flags = NONE, copy_existing_baseturf = TRUE)
 	QUEUE_SMOOTH_NEIGHBORS(src)

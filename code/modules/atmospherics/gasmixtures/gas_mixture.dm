@@ -184,6 +184,12 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	moles[gas_specie] = clamped
 	garbage_collect()
 
+/// Adds `amount` moles of water vapor, 0 or more, and sets the temperature. Cheaper than set_gas() and set_temperature() for many tiles at once: only a tile with haze is drawn anew, and once.
+/datum/gas_mixture/proc/add_vapor(amount, new_temperature)
+	if(amount)
+		moles[/datum/gas/water_vapor] += amount
+	private_temperature = new_temperature
+
 /// Add a specific amount of moles to specified gas or add a new gas to the mix
 /// amount is added so make it negative to remove
 /datum/gas_mixture/proc/adjust_gas(gas, amount)
@@ -876,6 +882,14 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 /datum/gas_mixture/bound_to_turf/set_gas(gas_specie, amount)
 	moles[gas_specie] = amount
 	set_dirty()
+
+/datum/gas_mixture/bound_to_turf/add_vapor(amount, new_temperature)
+	..()
+	dirty = TRUE
+	if(moles[/datum/gas/water_vapor] <= /datum/gas/water_vapor::moles_visible || !issimulatedturf(bound_turf))
+		return
+	var/turf/simulated/tile = bound_turf
+	tile.update_visuals()
 
 /datum/gas_mixture/bound_to_turf/hotspot_expose(temperature, volume)
 	if(temperature > private_temperature)

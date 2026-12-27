@@ -18,6 +18,14 @@
 	build_path = /obj/item/circuitboard/heat_pump
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
 
+/datum/design/pool_heat_exchanger
+	id = "pool_heat_exchanger"
+	req_tech = list(RESEARCH_TREE_MATERIALS = 2, RESEARCH_TREE_ENGINEERING = 2)
+	build_type = IMPRINTER
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/pool_heat_exchanger
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
 /datum/design/cell_charger
 	id = "cell_charger"
 	build_path = /obj/item/circuitboard/cell_charger

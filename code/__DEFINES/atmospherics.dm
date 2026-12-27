@@ -272,9 +272,11 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 #define MILLA_INDEX_RADIATION_ENERGY 40
 #define MILLA_INDEX_HALLUCINATION_STRENGTH 41
 #define MILLA_INDEX_NUCLEAR_PARTICLES 42
+/// Water vapor that condensed on the tile and that no earlier list had, in moles
+#define MILLA_INDEX_CONDENSED_MOLES 43
 
 /// The number of values per interesting tile.
-#define MILLA_INTERESTING_TILE_SIZE MILLA_INDEX_NUCLEAR_PARTICLES
+#define MILLA_INTERESTING_TILE_SIZE MILLA_INDEX_CONDENSED_MOLES
 
 // Indexes for watched tiles, from get_watched_atmos_tiles(). How watched tiles work: SSair.watched_tiles
 // Must match the order in rust/src/milla/api.rs

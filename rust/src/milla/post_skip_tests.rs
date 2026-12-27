@@ -60,7 +60,7 @@ fn rod(temperature: f32) -> Tile {
 }
 
 /// What one tick reported, sorted by place: (x, y, z), reasons, wind_x, wind_y and the tile.
-type Report = Vec<((i16, i16, i16), u16, u32, u32, Tile)>;
+type Report = Vec<((i16, i16, i16), u16, u32, u32, Tile, f32)>;
 
 /// One model of a twin, all space but what a test puts there.
 struct Model {
@@ -165,6 +165,7 @@ impl Model {
                     t.wind_x.to_bits(),
                     t.wind_y.to_bits(),
                     t.tile,
+                    t.condensed_moles,
                 )
             })
             .collect();
@@ -229,6 +230,7 @@ impl Twin {
                 "{when}: interesting tile"
             );
             assert!(a.4.same_bits(&b.4), "{when}: interesting tile at {:?}", a.0);
+            assert_eq!(a.5, b.5, "{when}: moles condensed at {:?}", a.0);
         }
         let active = self.cut.buffers.get_active().read().unwrap();
         for (z, level) in active.0.iter().enumerate() {
@@ -626,6 +628,44 @@ fn condensation_wait_runs_out_before_the_chunk_is_skipped() {
             "{store:?}: {:?}",
             twin.uncut.get(60, 60, 0)
         );
+    }
+}
+
+/// Steam let onto a tile until 0.1 s after a report leaves it waiting with more vapor than it can
+/// hold. The chunk runs until the tile has condensed it and is skipped once that is done, with every
+/// mole that left the air in a report.
+#[test]
+fn condensing_ends_before_the_chunk_is_skipped() {
+    for store in STORES {
+        let mut twin = Twin::new(1, Some(store));
+        twin.each(|m| m.room((60, 60), (60, 60), 0, &air(T20C)));
+        let (mut fed, mut reported) = (0.0f64, 0.0f64);
+        let mut rested = None;
+        for n in 0..60 {
+            if n < 14 {
+                let mut tile = twin.uncut.get(60, 60, 0);
+                let vapor = tile.gases.water_vapor();
+                tile.gases.set_water_vapor(vapor + 1.0);
+                tile.thermal_energy = T20C * tile.heat_capacity();
+                fed += (tile.gases.water_vapor() - vapor) as f64;
+                twin.each(|m| m.set(60, 60, 0, &tile));
+            }
+            twin.tick(0.1);
+            let condensed: f64 = twin.report.iter().map(|r| r.5 as f64).sum();
+            reported += condensed;
+            if n == 14 {
+                assert_eq!(condensed, 0.0, "{store:?}: the tile does not wait");
+            }
+            if twin.last_skipped[0].contains(chunk(60, 60)) {
+                rested = rested.or(Some((n, reported)));
+            }
+        }
+        let (at, reported_at_rest) = rested.expect("the chunk is never skipped");
+        // The last report comes at tick 22 and its wait ends at tick 32.
+        assert!((32..=36).contains(&at), "{store:?}: skipped at tick {at}");
+        assert_eq!(reported_at_rest, reported, "{store:?}: condensed later");
+        let left = twin.uncut.get(60, 60, 0).gases.water_vapor() as f64;
+        assert!(reported > 1.0 && (reported + left - fed).abs() < 1e-4 * fed);
     }
 }
 
