@@ -105,7 +105,7 @@
 
 /// Binds the spirit to the mind currently occupying new_master. Returns FALSE without changing the existing binding if invalid.
 /mob/living/simple_animal/shade/talisman/proc/set_master(mob/living/new_master)
-	if(!ishuman(new_master) || QDELETED(new_master) || QDELETED(new_master.mind) || new_master.mind.current != new_master)
+	if(!ishuman(new_master) || QDELETED(new_master) || !new_master.mind || new_master.mind.current != new_master)
 		return FALSE
 	master_mind_ref = WEAKREF(new_master.mind)
 	return TRUE

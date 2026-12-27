@@ -330,7 +330,7 @@
 
 /// Validates the initiating mind and physical possession. A completed poll may also accept the talisman attached to a worn or held uniform.
 /obj/item/clothing/accessory/necklace/hierophant_talisman/proc/can_bind_master(mob/living/user, datum/mind/binding_mind, allow_worn = FALSE)
-	if(QDELETED(user) || !ishuman(user) || QDELETED(binding_mind) || user.mind != binding_mind || binding_mind.current != user)
+	if(QDELETED(user) || !ishuman(user) || !binding_mind || user.mind != binding_mind || binding_mind.current != user)
 		return FALSE
 	if(loc == user && user.is_in_hands(src))
 		return TRUE
