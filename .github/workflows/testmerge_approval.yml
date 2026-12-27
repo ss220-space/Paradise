@@ -16,10 +16,10 @@ jobs:
     if: >-
       github.event.sender.login != 'ss1984-testmerge[bot]' && (
         github.event.action != 'labeled' && github.event.action != 'unlabeled' &&
-        contains(github.event.pull_request.labels.*.name, 'Testmerge') ||
-        github.event.action == 'labeled' && github.event.label.name == 'Testmerge' ||
-        github.event.action == 'unlabeled' &&
-        (github.event.label.name == 'Testmerge' || github.event.label.name == 'Testmerge Candidate')
+        (contains(github.event.pull_request.labels.*.name, 'Testmerge') ||
+        contains(github.event.pull_request.labels.*.name, 'Testmerge Experimental')) ||
+        github.event.label.name == 'Testmerge' || github.event.label.name == 'Testmerge Experimental' ||
+        github.event.action == 'unlabeled' && github.event.label.name == 'Testmerge Candidate'
       )
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -55,7 +55,7 @@ jobs:
   rebuild:
     name: Start the Testmerge Worker
     needs: approval
-    if: needs.approval.outputs.changed == 'true'
+    if: needs.approval.outputs.changed != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -65,4 +65,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.event.repository.default_branch }}
-        run: gh workflow run testmerge.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          SET: ${{ needs.approval.outputs.changed }}
+        run: gh workflow run testmerge.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" -f set="$SET"
