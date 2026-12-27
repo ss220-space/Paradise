@@ -13,8 +13,18 @@
  */
 /obj/structure/closet/gmcloset
 	name = "formal closet"
-	desc = "It's a storage unit for formal clothing."
+	desc = "Шкафчик, в котором хранится одежда для торжественных случаев."
 	custom_door_overlay = "black"
+
+/obj/structure/closet/gmcloset/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для парадной одежды",
+		GENITIVE = "шкафчика для парадной одежды",
+		DATIVE = "шкафчику для парадной одежды",
+		ACCUSATIVE = "шкафчик для парадной одежды",
+		INSTRUMENTAL = "шкафчиком для парадной одежды",
+		PREPOSITIONAL = "шкафчике для парадной одежды",
+	)
 
 /obj/structure/closet/gmcloset/populate_contents()
 	new /obj/item/clothing/head/that(src)
@@ -41,8 +51,18 @@
  */
 /obj/structure/closet/chefcloset
 	name = "chef's closet"
-	desc = "It's a storage unit for foodservice garments."
+	desc = "Здесь хранится одежда для работы на кухне."
 	icon_state = "chef"
+
+/obj/structure/closet/chefcloset/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик повара",
+		GENITIVE = "шкафчика повара",
+		DATIVE = "шкафчику повара",
+		ACCUSATIVE = "шкафчик повара",
+		INSTRUMENTAL = "шкафчиком повара",
+		PREPOSITIONAL = "шкафчике повара",
+	)
 
 /obj/structure/closet/chefcloset/populate_contents()
 	new /obj/item/clothing/under/waiter(src)
@@ -69,8 +89,18 @@
  */
 /obj/structure/closet/jcloset
 	name = "custodial closet"
-	desc = "It's a storage unit for janitorial clothes and gear."
+	desc = "Шкафчик с рабочей одеждой и инвентарём уборщика."
 	icon_state = "janitor"
+
+/obj/structure/closet/jcloset/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик уборщика",
+		GENITIVE = "шкафчика уборщика",
+		DATIVE = "шкафчику уборщика",
+		ACCUSATIVE = "шкафчик уборщика",
+		INSTRUMENTAL = "шкафчиком уборщика",
+		PREPOSITIONAL = "шкафчике уборщика",
+	)
 
 /obj/structure/closet/jcloset/populate_contents()
 	new /obj/item/flashlight(src)
@@ -108,8 +138,18 @@
  */
 /obj/structure/closet/lawcloset
 	name = "legal closet"
-	desc = "It's a storage unit for courtroom apparel and items."
+	desc = "Внутри лежат одежда и принадлежности для суда."
 	custom_door_overlay = "blue"
+
+/obj/structure/closet/lawcloset/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик юриста",
+		GENITIVE = "шкафчика юриста",
+		DATIVE = "шкафчику юриста",
+		ACCUSATIVE = "шкафчик юриста",
+		INSTRUMENTAL = "шкафчиком юриста",
+		PREPOSITIONAL = "шкафчике юриста",
+	)
 
 /obj/structure/closet/lawcloset/populate_contents()
 	new /obj/item/storage/box/tapes(src)
@@ -132,8 +172,18 @@
 
 /obj/structure/closet/paramedic
 	name = "paramedic wardrobe"
-	desc = "It's a storage unit for paramedic equipment."
+	desc = "Шкафчик для хранения снаряжения парамедика."
 	icon_state = "paramed"
+
+/obj/structure/closet/paramedic/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для формы парамедика",
+		GENITIVE = "шкафчика для формы парамедика",
+		DATIVE = "шкафчику для формы парамедика",
+		ACCUSATIVE = "шкафчик для формы парамедика",
+		INSTRUMENTAL = "шкафчиком для формы парамедика",
+		PREPOSITIONAL = "шкафчике для формы парамедика",
+	)
 
 /obj/structure/closet/paramedic/populate_contents()
 	new /obj/item/storage/garmentbag/paramedic(src)
@@ -147,8 +197,18 @@
 
 /obj/structure/closet/librarian
 	name = "librarian wardrobe"
-	desc = "It's a storage unit for librarian clothes and gear."
+	desc = "Шкафчик с одеждой и принадлежностями библиотекаря."
 	custom_door_overlay = "black"
+
+/obj/structure/closet/librarian/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик библиотекаря",
+		GENITIVE = "шкафчика библиотекаря",
+		DATIVE = "шкафчику библиотекаря",
+		ACCUSATIVE = "шкафчик библиотекаря",
+		INSTRUMENTAL = "шкафчиком библиотекаря",
+		PREPOSITIONAL = "шкафчике библиотекаря",
+	)
 
 /obj/structure/closet/librarian/populate_contents()
 	new /obj/item/clothing/under/suit_jacket/red(src)

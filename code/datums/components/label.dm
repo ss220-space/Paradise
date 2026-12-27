@@ -78,8 +78,8 @@
 /// Applies a label to the name of the parent in the format of: "parent_name (label)"
 /datum/component/label/proc/apply_label()
 	var/atom/owner = parent
-	owner.name += " ([label_name])"
 	var/alist/names = owner.ru_names || owner.get_ru_names_cached()
+	owner.name += " ([label_name])"
 	if(!length(names))
 		return
 

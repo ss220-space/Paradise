@@ -3,7 +3,7 @@ GLOBAL_LIST_EMPTY(closets)
 // MARK: Basic Closet
 /obj/structure/closet
 	name = "closet"
-	desc = "It's a basic storage unit."
+	desc = "Обычный шкафчик для хранения вещей."
 	gender = MALE
 	icon = 'icons/obj/closet.dmi'
 	icon_state = "closed"
@@ -90,6 +90,25 @@ GLOBAL_LIST_EMPTY(closets)
 	/// Maximum pixel shift along the Y axis during shaking animation.
 	var/y_shake_pixel_shift = 1
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
+/obj/structure/closet/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/// Only use generic declensions for types that keep the base name; named variants fall back to their own names.
+/obj/structure/closet/get_ru_names()
+	if(initial(name) != /obj/structure/closet::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "шкафчик",
+		GENITIVE = "шкафчика",
+		DATIVE = "шкафчику",
+		ACCUSATIVE = "шкафчик",
+		INSTRUMENTAL = "шкафчиком",
+		PREPOSITIONAL = "шкафчике",
+	)
+
 
 // Please dont override this unless you absolutely have to
 /obj/structure/closet/Initialize(mapload)
@@ -112,35 +131,35 @@ GLOBAL_LIST_EMPTY(closets)
 
 	if(isnull(held_item))
 		if(!welded)
-			context[SCREENTIP_CONTEXT_LMB] = opened ? "Close" : "Open"
-			context[SCREENTIP_CONTEXT_RMB] = opened ? "Close" : "Open"
+			context[SCREENTIP_CONTEXT_LMB] = opened ? "Закрыть" : "Открыть"
+			context[SCREENTIP_CONTEXT_RMB] = opened ? "Закрыть" : "Открыть"
 		if(secure && !broken)
 			if(opened)
-				context[SCREENTIP_CONTEXT_RMB] = "Close"
+				context[SCREENTIP_CONTEXT_RMB] = "Закрыть"
 			else
-				context[SCREENTIP_CONTEXT_RMB] = !locked ? "Lock" : "Unlock"
+				context[SCREENTIP_CONTEXT_RMB] = !locked ? "Запереть" : "Отпереть"
 				if(locked)
-					context[SCREENTIP_CONTEXT_LMB] = "Unlock"
+					context[SCREENTIP_CONTEXT_LMB] = "Отпереть"
 		screentip_change = TRUE
 	if(secure && !opened && is_id_card(held_item))
-		context[SCREENTIP_CONTEXT_LMB] = !locked ? "Lock" : "Unlock"
-		context[SCREENTIP_CONTEXT_RMB] = !locked ? "Lock" : "Unlock"
+		context[SCREENTIP_CONTEXT_LMB] = !locked ? "Запереть" : "Отпереть"
+		context[SCREENTIP_CONTEXT_RMB] = !locked ? "Запереть" : "Отпереть"
 		screentip_change = TRUE
 
 	if(iswelder(held_item))
 		if(opened)
-			context[SCREENTIP_CONTEXT_LMB] = "Deconstruct"
+			context[SCREENTIP_CONTEXT_LMB] = "Разобрать"
 			screentip_change = TRUE
 		else
 			if(!welded && can_weld_shut)
-				context[SCREENTIP_CONTEXT_LMB] = "Weld"
+				context[SCREENTIP_CONTEXT_LMB] = "Заварить"
 				screentip_change = TRUE
 			else if(welded)
-				context[SCREENTIP_CONTEXT_LMB] = "Unweld"
+				context[SCREENTIP_CONTEXT_LMB] = "Разрезать шов"
 				screentip_change = TRUE
 
 	if(istype(held_item) && held_item.tool_behaviour == TOOL_WRENCH && anchorable)
-		context[SCREENTIP_CONTEXT_RMB] = anchored ? "Unanchor" : "Anchor"
+		context[SCREENTIP_CONTEXT_RMB] = anchored ? "Открепить" : "Закрепить"
 		screentip_change = TRUE
 
 	return screentip_change ? CONTEXTUAL_SCREENTIP_SET : NONE
@@ -148,13 +167,13 @@ GLOBAL_LIST_EMPTY(closets)
 /obj/structure/closet/examine(mob/user)
 	. = ..()
 	if(can_weld_shut && !welded)
-		. += span_notice("It can be [EXAMINE_HINT("welded")] shut.")
+		. += span_notice("Можно [EXAMINE_HINT("заварить")], чтобы не открывалось.")
 	if(welded)
-		. += span_notice("It's [EXAMINE_HINT("welded")] shut.")
+		. += span_notice("Швы [EXAMINE_HINT("заварены")].")
 	if(anchorable && !anchored)
-		. += span_notice("It can be [EXAMINE_HINT("bolted")] to the ground.")
+		. += span_notice("Можно прикрепить к полу [EXAMINE_HINT("болтами")].")
 	if(anchored)
-		. += span_notice("It's [anchorable ? EXAMINE_HINT("bolted") : "attached firmly"] to the ground.")
+		. += span_notice("Крепление к полу: [anchorable ? EXAMINE_HINT("болты") : "несъёмное"].")
 
 /// Override this to spawn your things in. This lets you use probabilities, and also doesnt cause init overrides
 /obj/structure/closet/proc/populate_contents()
@@ -223,7 +242,7 @@ GLOBAL_LIST_EMPTY(closets)
 	for(var/mob/living/user_living in current_turf)
 		if(user_living.anchored || IS_HORIZONTAL(user_living) && user_living.mob_size > MOB_SIZE_TINY && user_living.density)
 			if(user)
-				to_chat(user, span_danger("There's something large on top of [src], preventing it from opening."))
+				to_chat(user, span_danger("Сверху лежит что-то большое и мешает открыть [declent_ru(ACCUSATIVE)]."))
 			return FALSE
 	return TRUE
 
@@ -232,12 +251,12 @@ GLOBAL_LIST_EMPTY(closets)
 	for(var/obj/structure/closet/closet in current_turf)
 		if(closet != src && !closet.wall_mounted)
 			if(user)
-				balloon_alert(user, "[closet.name] is in the way!")
+				balloon_alert(user, "мешает [closet.declent_ru(NOMINATIVE)]!")
 			return FALSE
 	for(var/mob/living/user_living in current_turf)
 		if(user_living.anchored || IS_HORIZONTAL(user_living) && user_living.mob_size > MOB_SIZE_TINY && user_living.density)
 			if(user)
-				to_chat(user, span_danger("There's something too large in [src], preventing it from closing."))
+				to_chat(user, span_danger("Внутри что-то слишком большое. Закрыть [declent_ru(ACCUSATIVE)] не получается."))
 			return FALSE
 	return TRUE
 
@@ -441,7 +460,7 @@ GLOBAL_LIST_EMPTY(closets)
 /obj/structure/closet/welder_act(mob/user, obj/item/used)
 	. = TRUE
 	if(!opened && user.loc == src)
-		to_chat(user, span_warning("You can't weld [src] from inside!"))
+		to_chat(user, span_warning("Изнутри до сварного шва не добраться!"))
 		return
 	if(!used.tool_use_check(user, 0))
 		return
@@ -455,20 +474,20 @@ GLOBAL_LIST_EMPTY(closets)
 	else
 		if(!can_weld_shut)
 			return
-		var/adjective = welded ? "open" : "shut"
+		var/welding_action = welded ? "разрезать" : "заваривать"
 		user.visible_message(
-			span_notice("[user] begins welding [src] [adjective]..."),
-			span_notice("You begin welding [src] [adjective]..."),
-			span_warning("You hear welding.")
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] [welding_action] шов на [declent_ru(PREPOSITIONAL)]..."),
+			span_notice("Вы начинаете [welding_action] шов на [declent_ru(PREPOSITIONAL)]..."),
+			span_warning("Слышен треск сварки.")
 		)
 		CALCULATE_SKILL_MOD(user, CONSTRUCTING_SPEED_MOD, construction_mod)
 		if(used.use_tool(src, user, 1.5 SECONDS * construction_mod, volume = used.tool_volume))
 			if(opened)
-				to_chat(user, span_notice("Keep [src] shut while doing that!"))
+				to_chat(user, span_notice("Для этого нужно закрыть [declent_ru(ACCUSATIVE)]!"))
 				return
 			user.visible_message(
-				span_notice("[user] welds [src] [adjective]!"),
-				span_notice("You weld [src] [adjective]!")
+				span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] [welded ? "разреза" : "заварива"][PLUR_ET_YUT(user)] шов на [declent_ru(PREPOSITIONAL)]!"),
+				span_notice("Вы [welded ? "разрезаете" : "завариваете"] шов на [declent_ru(PREPOSITIONAL)]!")
 			)
 			welded = !welded
 			update_icon()
@@ -493,16 +512,16 @@ GLOBAL_LIST_EMPTY(closets)
 	var/turf/current_turf = get_turf(src)
 	add_fingerprint(user)
 	user.visible_message(
-		span_warning("[user] [actually_is_mob ? "tries to ":""]stuff [target_movable] into [src]."),
-		span_warning("You [actually_is_mob ? "try to ":""]stuff [target_movable] into [src]."),
-		span_hear("You hear clanging."),
+		span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] [actually_is_mob ? "пыта[PLUR_ET_YUT(user)]ся запихнуть" : "запихива[PLUR_ET_YUT(user)]"] [target_movable.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
+		span_warning("Вы [actually_is_mob ? "пытаетесь запихнуть" : "запихиваете"] [target_movable.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
+		span_hear("Слышен лязг."),
 	)
 	if(actually_is_mob)
 		if(do_after(user, 4 SECONDS, target_movable))
 			user.visible_message(
-				span_notice("[user] stuffs [target_movable] into [src]."),
-				span_notice("You stuff [target_movable] into [src]."),
-				span_hear("You hear a loud metal bang."),
+				span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] запихива[PLUR_ET_YUT(user)] [target_movable.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
+				span_notice("Вы запихиваете [target_movable.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
+				span_hear("Слышен громкий металлический лязг."),
 			)
 			var/mob/living/target_living = target_movable
 			if(!issilicon(target_living))
@@ -517,14 +536,14 @@ GLOBAL_LIST_EMPTY(closets)
 
 /obj/structure/closet/wrench_act_secondary(mob/living/user, obj/item/tool)
 	if(!anchorable)
-		balloon_alert(user, "no anchor bolts!")
+		balloon_alert(user, "нет крепёжных болтов!")
 		return TRUE
 	if(isinspace() && !anchored) // We want to prevent anchoring a locker in space, but we should still be able to unanchor it there
-		balloon_alert(user, "nothing to anchor to!")
+		balloon_alert(user, "не к чему прикрутить!")
 		return TRUE
 	default_unfasten_wrench(user, tool, 5 SECONDS)
 	tool.play_tool_sound(src, 75)
-	user.balloon_alert_to_viewers("[anchored ? "anchored" : "unanchored"]")
+	user.balloon_alert_to_viewers("[anchored ? "закреплено" : "откреплено"]")
 	return TRUE
 
 /obj/structure/closet/relaymove(mob/living/user, direction)
@@ -533,7 +552,7 @@ GLOBAL_LIST_EMPTY(closets)
 	if(locked)
 		if(COOLDOWN_FINISHED(src, message_cd))
 			COOLDOWN_START(src, message_cd, 5 SECONDS)
-			to_chat(user, span_warning("[src]'s door won't budge!"))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(src, ACCUSATIVE)] никак не открыть!"))
 		return
 	container_resist_act(user)
 
@@ -591,7 +610,7 @@ GAME_VERB_SRC(/obj/structure/closet, verb_toggleopen, view(1), "Toggle Open", VE
 		add_fingerprint(usr)
 		toggle(usr)
 	else
-		to_chat(usr, span_warning("This mob type can't use this verb."))
+		to_chat(usr, span_warning("Вы не можете этого сделать."))
 
 /obj/structure/closet/update_icon(updates = ALL)
 	if(no_overlays)
@@ -654,9 +673,9 @@ GAME_VERB_SRC(/obj/structure/closet, verb_toggleopen, view(1), "Toggle Open", VE
 	user.changeNext_move(CLICK_CD_BREAKOUT)
 	user.last_special = world.time + CLICK_CD_BREAKOUT
 	user.visible_message(
-		span_warning("[src] begins to shake violently!"),
-		span_notice("You lean on the back of [src] and start pushing the door open... (this will take about [DisplayTimeText(breakout_time)].)"),
-		span_hear("You hear banging from [src]."),
+		span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] начина[PLUR_ET_YUT(src)] ходить ходуном!"),
+		span_notice("Вы упираетесь спиной в стенку и пытаетесь выдавить дверь. Это займёт примерно [breakout_time / (1 SECONDS)] сек."),
+		span_hear("Из [declent_ru(GENITIVE)] доносится стук."),
 	)
 
 	addtimer(CALLBACK(src, PROC_REF(check_if_shake)), 1 SECONDS)
@@ -666,8 +685,8 @@ GAME_VERB_SRC(/obj/structure/closet, verb_toggleopen, view(1), "Toggle Open", VE
 			return
 		//we check after a while whether there is a point of resisting anymore and whether the user is capable of resisting
 		user.visible_message(
-			span_danger("[user] successfully broke out of [src]!"),
-			span_notice("You successfully break out of [src]!"),
+			span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] вырыва[PLUR_ET_YUT(user)]ся из [declent_ru(GENITIVE)]!"),
+			span_notice("Вы вырываетесь из [declent_ru(GENITIVE)]!"),
 		)
 		if(secure)
 			playsound(loc, SFX_SPARKS, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
@@ -675,7 +694,7 @@ GAME_VERB_SRC(/obj/structure/closet, verb_toggleopen, view(1), "Toggle Open", VE
 		bust_open()
 	else
 		if(user.loc == src) //so we don't get the message if we resisted multiple times and succeeded.
-			to_chat(user, span_warning("You fail to break out of [src]!"))
+			to_chat(user, span_warning("Вам не удалось выбраться из [declent_ru(GENITIVE)]!"))
 
 /obj/structure/closet/relay_container_resist_act(mob/living/user, obj/container)
 	container_resist_act(user)
@@ -764,9 +783,9 @@ GAME_VERB_SRC(/obj/structure/closet, verb_toggleopen, view(1), "Toggle Open", VE
 	if(opened && can_close())
 		target.forceMove(src)
 		visible_message(
-			span_danger("[attacker] shoves [target] inside [src]!"),
-			span_userdanger("You shove [target] inside [src]!"),
-			span_warning("You hear a thud, and something clangs shut.")
+			span_danger("[DECLENT_RU_CAP(attacker, NOMINATIVE)] заталкива[PLUR_ET_YUT(attacker)] [target.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]!"),
+			span_userdanger("Вы заталкиваете [target.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]!"),
+			span_warning("Слышен глухой удар, а затем лязг захлопнувшейся дверцы.")
 		)
 		close()
 		add_attack_logs(attacker, target, "shoved into [src]")
@@ -774,7 +793,7 @@ GAME_VERB_SRC(/obj/structure/closet, verb_toggleopen, view(1), "Toggle Open", VE
 
 	if(locked && allowed(target))
 		locked = !locked
-		visible_message(span_danger("[attacker] shoves [target] against [src], knocking the lock [locked ? null : "un"]locked!"))
+		visible_message(span_danger("[DECLENT_RU_CAP(attacker, NOMINATIVE)] толка[PLUR_ET_YUT(attacker)] [target.declent_ru(ACCUSATIVE)] на [declent_ru(ACCUSATIVE)]. От удара замок [locked ? "закрывается" : "открывается"]!"))
 		target.Knockdown(3 SECONDS)
 		playsound(loc, SFX_CLOSET_TOGGLE_LOCK, 15, TRUE, -3)
 		update_icon()
@@ -782,7 +801,7 @@ GAME_VERB_SRC(/obj/structure/closet, verb_toggleopen, view(1), "Toggle Open", VE
 
 	if(!opened && can_open())
 		open()
-		visible_message(span_danger("[attacker] shoves [target] against [src], knocking it open!"))
+		visible_message(span_danger("[DECLENT_RU_CAP(attacker, NOMINATIVE)] толка[PLUR_ET_YUT(attacker)] [target.declent_ru(ACCUSATIVE)] на [declent_ru(ACCUSATIVE)]. От удара дверца распахивается!"))
 		target.Knockdown(3 SECONDS)
 		return TRUE
 

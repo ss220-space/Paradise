@@ -6,7 +6,7 @@
 // MARK: Secure crate
 /obj/structure/closet/crate/secure
 	name = "secure crate"
-	desc = "A secure crate."
+	desc = "Грузовой ящик с замком."
 	icon_state = "securecrate"
 	overlay_locked = "securecrater"
 	overlay_unlocked = "securecrateg"
@@ -22,6 +22,18 @@
 	var/tamperproof = 0
 	/// Overlay for crate with broken lock
 	var/overlay_broken = "securecrateemag"
+
+/obj/structure/closet/crate/secure/get_ru_names()
+	if(initial(name) != /obj/structure/closet/crate/secure::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "защищённый ящик",
+		GENITIVE = "защищённого ящика",
+		DATIVE = "защищённому ящику",
+		ACCUSATIVE = "защищённый ящик",
+		INSTRUMENTAL = "защищённым ящиком",
+		PREPOSITIONAL = "защищённом ящике",
+	)
 
 /obj/structure/closet/crate/secure/update_overlays()
 	. = ..()
@@ -40,7 +52,7 @@
 
 /obj/structure/closet/crate/secure/proc/boom(mob/user)
 	if(user)
-		to_chat(user, span_danger("The crate's anti-tamper system activates!"))
+		to_chat(user, span_danger("Срабатывает защита ящика от вскрытия!"))
 		investigate_log("[key_name_log(user)] has detonated a [src]", INVESTIGATE_BOMB)
 		add_attack_logs(user, src, "has detonated", ATKLOG_MOST)
 	dump_contents()
@@ -149,7 +161,7 @@
 
 // MARK: Specific secure crates
 /obj/structure/closet/crate/secure/weapon
-	desc = "A secure weapons crate."
+	desc = "Запирающийся ящик для оружия."
 	name = "weapons crate"
 	icon_state = "weaponcrate"
 	overlay_locked = "heavycrate_locked"
@@ -158,6 +170,16 @@
 	overlay_broken = "heavycrate_hacking"
 	overlay_lightmask = "heavysecurecrate_lightmask"
 	req_access = list(ACCESS_SECURITY)
+
+/obj/structure/closet/crate/secure/weapon/get_ru_names()
+	return alist(
+		NOMINATIVE = "оружейный ящик",
+		GENITIVE = "оружейного ящика",
+		DATIVE = "оружейному ящику",
+		ACCUSATIVE = "оружейный ящик",
+		INSTRUMENTAL = "оружейным ящиком",
+		PREPOSITIONAL = "оружейном ящике",
+	)
 
 /obj/structure/closet/crate/secure/weapon/veihit
 	name = "highrisk crate"
@@ -168,8 +190,18 @@
 	overlay_broken = "mortar_hacking"
 	overlay_lightmask = "mortar_lightmask"
 
+/obj/structure/closet/crate/secure/weapon/veihit/get_ru_names()
+	return alist(
+		NOMINATIVE = "ящик для особо ценных предметов",
+		GENITIVE = "ящика для особо ценных предметов",
+		DATIVE = "ящику для особо ценных предметов",
+		ACCUSATIVE = "ящик для особо ценных предметов",
+		INSTRUMENTAL = "ящиком для особо ценных предметов",
+		PREPOSITIONAL = "ящике для особо ценных предметов",
+	)
+
 /obj/structure/closet/crate/secure/plasma
-	desc = "A secure plasma crate."
+	desc = "Запирающийся ящик для плазмы."
 	name = "plasma crate"
 	icon_state = "plasmacrate"
 	overlay_locked = "heavycrate_locked"
@@ -178,19 +210,49 @@
 	overlay_broken = "heavycrate_hacking"
 	overlay_lightmask = "heavysecurecrate_lightmask"
 
+/obj/structure/closet/crate/secure/plasma/get_ru_names()
+	return alist(
+		NOMINATIVE = "ящик для плазмы",
+		GENITIVE = "ящика для плазмы",
+		DATIVE = "ящику для плазмы",
+		ACCUSATIVE = "ящик для плазмы",
+		INSTRUMENTAL = "ящиком для плазмы",
+		PREPOSITIONAL = "ящике для плазмы",
+	)
+
 /obj/structure/closet/crate/secure/gear
-	desc = "A secure gear crate."
+	desc = "Запирающийся ящик для снаряжения."
 	name = "gear crate"
 	icon_state = "secgearcrate"
 
+/obj/structure/closet/crate/secure/gear/get_ru_names()
+	return alist(
+		NOMINATIVE = "ящик для снаряжения",
+		GENITIVE = "ящика для снаряжения",
+		DATIVE = "ящику для снаряжения",
+		ACCUSATIVE = "ящик для снаряжения",
+		INSTRUMENTAL = "ящиком для снаряжения",
+		PREPOSITIONAL = "ящике для снаряжения",
+	)
+
 /obj/structure/closet/crate/secure/hydrosec
-	desc = "A crate with a lock on it, painted in the scheme of the station's botanists."
+	desc = "Ящик с замком, окрашенный в цвета отдела ботаники."
 	name = "secure hydroponics crate"
 	icon_state = "hydrosecurecrate"
 	req_access = list(ACCESS_HYDROPONICS)
 
+/obj/structure/closet/crate/secure/hydrosec/get_ru_names()
+	return alist(
+		NOMINATIVE = "защищённый ящик гидропоники",
+		GENITIVE = "защищённого ящика гидропоники",
+		DATIVE = "защищённому ящику гидропоники",
+		ACCUSATIVE = "защищённый ящик гидропоники",
+		INSTRUMENTAL = "защищённым ящиком гидропоники",
+		PREPOSITIONAL = "защищённом ящике гидропоники",
+	)
+
 /obj/structure/closet/crate/secure/bin
-	desc = "A secure bin."
+	desc = "Контейнер с замком."
 	name = "secure bin"
 	icon_state = "largebins"
 	overlay_locked = "largebinr"
@@ -198,17 +260,37 @@
 	overlay_sparking = "largebinsparks"
 	overlay_broken = "largebinemag"
 
+/obj/structure/closet/crate/secure/bin/get_ru_names()
+	return alist(
+		NOMINATIVE = "запирающийся контейнер",
+		GENITIVE = "запирающегося контейнера",
+		DATIVE = "запирающемуся контейнеру",
+		ACCUSATIVE = "запирающийся контейнер",
+		INSTRUMENTAL = "запирающимся контейнером",
+		PREPOSITIONAL = "запирающемся контейнере",
+	)
+
 /obj/structure/closet/crate/secure/bin/anchored
 	anchored = TRUE
 
 /obj/structure/closet/crate/secure/large
 	name = "large crate"
-	desc = "A hefty metal crate with an electronic locking system."
+	desc = "Тяжёлый металлический ящик с электронным замком."
 	icon_state = "largemetal"
 	overlay_locked = "largemetalr"
 	overlay_unlocked = "largemetalg"
 	overlay_broken = ""
 	elevation = 22
+
+/obj/structure/closet/crate/secure/large/get_ru_names()
+	return alist(
+		NOMINATIVE = "большой ящик",
+		GENITIVE = "большого ящика",
+		DATIVE = "большому ящику",
+		ACCUSATIVE = "большой ящик",
+		INSTRUMENTAL = "большим ящиком",
+		PREPOSITIONAL = "большом ящике",
+	)
 
 /obj/structure/closet/crate/secure/large/close()
 	. = ..()
@@ -232,38 +314,88 @@
 		break
 
 /obj/structure/closet/crate/secure/large/reinforced
-	desc = "A hefty, reinforced metal crate with an electronic locking system."
+	desc = "Тяжёлый укреплённый ящик из металла с электронным замком."
 	icon_state = "largermetal"
 
 /obj/structure/closet/crate/secure/scisec
 	name = "secure science crate"
-	desc = "A crate with a lock on it, painted in the scheme of the station's scientists."
+	desc = "Ящик с замком, окрашенный в цвета научного отдела."
 	icon_state = "scisecurecrate"
 	req_access = list(ACCESS_RESEARCH)
 
+/obj/structure/closet/crate/secure/scisec/get_ru_names()
+	return alist(
+		NOMINATIVE = "защищённый научный ящик",
+		GENITIVE = "защищённого научного ящика",
+		DATIVE = "защищённому научному ящику",
+		ACCUSATIVE = "защищённый научный ящик",
+		INSTRUMENTAL = "защищённым научным ящиком",
+		PREPOSITIONAL = "защищённом научном ящике",
+	)
+
 /obj/structure/closet/crate/engineering
 	name = "engineering crate"
-	desc = "An engineering crate."
+	desc = "Ящик для поставок инженерному отделу."
 	icon_state = "engicrate"
+
+/obj/structure/closet/crate/engineering/get_ru_names()
+	return alist(
+		NOMINATIVE = "инженерный ящик",
+		GENITIVE = "инженерного ящика",
+		DATIVE = "инженерному ящику",
+		ACCUSATIVE = "инженерный ящик",
+		INSTRUMENTAL = "инженерным ящиком",
+		PREPOSITIONAL = "инженерном ящике",
+	)
 
 /obj/structure/closet/crate/secure/engineering
 	name = "secure engineering crate"
-	desc = "A crate with a lock on it, painted in the scheme of the station's engineers."
+	desc = "Ящик с замком, окрашенный в цвета инженерного отдела."
 	icon_state = "engisecurecrate"
 	req_access = list(ACCESS_ENGINE)
 
+/obj/structure/closet/crate/secure/engineering/get_ru_names()
+	return alist(
+		NOMINATIVE = "защищённый инженерный ящик",
+		GENITIVE = "защищённого инженерного ящика",
+		DATIVE = "защищённому инженерному ящику",
+		ACCUSATIVE = "защищённый инженерный ящик",
+		INSTRUMENTAL = "защищённым инженерным ящиком",
+		PREPOSITIONAL = "защищённом инженерном ящике",
+	)
+
 /obj/structure/closet/crate/secure/biohazard
 	name = "secure biohazard crate"
-	desc = "An protected biohazard crate."
+	desc = "Запирающийся ящик для биологически опасных материалов."
 	icon_state = "biohazard"
+
+/obj/structure/closet/crate/secure/biohazard/get_ru_names()
+	return alist(
+		NOMINATIVE = "защищённый ящик для биоматериалов",
+		GENITIVE = "защищённого ящика для биоматериалов",
+		DATIVE = "защищённому ящику для биоматериалов",
+		ACCUSATIVE = "защищённый ящик для биоматериалов",
+		INSTRUMENTAL = "защищённым ящиком для биоматериалов",
+		PREPOSITIONAL = "защищённом ящике для биоматериалов",
+	)
 
 /obj/structure/closet/crate/secure/syndicate
 	name = "secure suspicious crate"
-	desc = "Definitely a property of an evil corporation! And it has a hardened lock! And a microphone?"
+	desc = "Точно собственность зловещей корпорации! С усиленным замком. А это что, микрофон?"
 	icon_state = "syndiesecurecrate"
 	material_drop = /obj/item/stack/sheet/mineral/plastitanium
 	obj_flags = parent_type::obj_flags|NO_EMAG
 	req_access = list(ACCESS_SYNDICATE)
+
+/obj/structure/closet/crate/secure/syndicate/get_ru_names()
+	return alist(
+		NOMINATIVE = "подозрительный защищённый ящик",
+		GENITIVE = "подозрительного защищённого ящика",
+		DATIVE = "подозрительному защищённому ящику",
+		ACCUSATIVE = "подозрительный защищённый ящик",
+		INSTRUMENTAL = "подозрительным защищённым ящиком",
+		PREPOSITIONAL = "подозрительном защищённом ящике",
+	)
 
 // MARK: Blood crates
 /obj/structure/closet/crate/secure/blood
@@ -345,7 +477,17 @@
 
 /obj/structure/closet/crate/secure/engineering/teg
 	name = "thermoelectric generator crate"
-	desc = "Ящик, в котором находятся детали для термоэлектрического генератора"
+	desc = "Внутри лежат детали для сборки термоэлектрического генератора."
+
+/obj/structure/closet/crate/secure/engineering/teg/get_ru_names()
+	return alist(
+		NOMINATIVE = "ящик с деталями термоэлектрического генератора",
+		GENITIVE = "ящика с деталями термоэлектрического генератора",
+		DATIVE = "ящику с деталями термоэлектрического генератора",
+		ACCUSATIVE = "ящик с деталями термоэлектрического генератора",
+		INSTRUMENTAL = "ящиком с деталями термоэлектрического генератора",
+		PREPOSITIONAL = "ящике с деталями термоэлектрического генератора",
+	)
 
 /obj/structure/closet/crate/secure/engineering/teg/populate_contents()
 	new /obj/machinery/power/generator(src)

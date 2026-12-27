@@ -1,8 +1,18 @@
 /obj/structure/closet/secure_closet/medical1
 	name = "medicine closet"
-	desc = "Filled with medical junk."
+	desc = "Заполнен всевозможными медицинскими принадлежностями."
 	icon_state = "medical"
 	req_access = list(ACCESS_MEDICAL)
+
+/obj/structure/closet/secure_closet/medical1/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик с медикаментами",
+		GENITIVE = "шкафчика с медикаментами",
+		DATIVE = "шкафчику с медикаментами",
+		ACCUSATIVE = "шкафчик с медикаментами",
+		INSTRUMENTAL = "шкафчиком с медикаментами",
+		PREPOSITIONAL = "шкафчике с медикаментами",
+	)
 
 /obj/structure/closet/secure_closet/medical1/populate_contents()
 	new /obj/item/storage/box/autoinjectors(src)
@@ -21,9 +31,19 @@
 
 /obj/structure/closet/secure_closet/medical2
 	name = "anesthetic locker"
-	desc = "Used to knock people out."
+	desc = "Предназначен для хранения средств, усыпляющих пациентов."
 	icon_state = "medical"
 	req_access = list(ACCESS_SURGERY)
+
+/obj/structure/closet/secure_closet/medical2/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик с анестетиками",
+		GENITIVE = "шкафчика с анестетиками",
+		DATIVE = "шкафчику с анестетиками",
+		ACCUSATIVE = "шкафчик с анестетиками",
+		INSTRUMENTAL = "шкафчиком с анестетиками",
+		PREPOSITIONAL = "шкафчике с анестетиками",
+	)
 
 /obj/structure/closet/secure_closet/medical2/populate_contents()
 	new /obj/item/tank/internals/anesthetic(src)
@@ -37,6 +57,16 @@
 	name = "medical doctor's locker"
 	req_access = list(ACCESS_SURGERY)
 	icon_state = "med"
+
+/obj/structure/closet/secure_closet/medical3/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик врача",
+		GENITIVE = "шкафчика врача",
+		DATIVE = "шкафчику врача",
+		ACCUSATIVE = "шкафчик врача",
+		INSTRUMENTAL = "шкафчиком врача",
+		PREPOSITIONAL = "шкафчике врача",
+	)
 
 /obj/structure/closet/secure_closet/medical3/populate_contents()
 	if(prob(50))
@@ -58,6 +88,16 @@
 	req_access = list(ACCESS_SURGERY)
 	icon_state = "med"
 
+/obj/structure/closet/secure_closet/medical4/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик хирурга",
+		GENITIVE = "шкафчика хирурга",
+		DATIVE = "шкафчику хирурга",
+		ACCUSATIVE = "шкафчик хирурга",
+		INSTRUMENTAL = "шкафчиком хирурга",
+		PREPOSITIONAL = "шкафчике хирурга",
+	)
+
 /obj/structure/closet/secure_closet/medical4/populate_contents()
 	new /obj/item/storage/box/masks(src)
 	new /obj/item/storage/box/gloves(src)
@@ -71,9 +111,19 @@
 //Exam Room
 /obj/structure/closet/secure_closet/exam
 	name = "exam room closet"
-	desc = "Filled with exam room materials."
+	desc = "Заполнен принадлежностями для медицинского осмотра."
 	icon_state = "medical"
 	req_access = list(ACCESS_MEDICAL)
+
+/obj/structure/closet/secure_closet/exam/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик с принадлежностями смотровой",
+		GENITIVE = "шкафчика с принадлежностями смотровой",
+		DATIVE = "шкафчику с принадлежностями смотровой",
+		ACCUSATIVE = "шкафчик с принадлежностями смотровой",
+		INSTRUMENTAL = "шкафчиком с принадлежностями смотровой",
+		PREPOSITIONAL = "шкафчике с принадлежностями смотровой",
+	)
 
 /obj/structure/closet/secure_closet/exam/populate_contents()
 	new /obj/item/storage/box/syringes(src)
@@ -111,6 +161,16 @@
 	req_access = list(ACCESS_PSYCHIATRIST)
 	icon_state = "med"
 
+/obj/structure/closet/secure_closet/psychiatrist/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик психиатра",
+		GENITIVE = "шкафчика психиатра",
+		DATIVE = "шкафчику психиатра",
+		ACCUSATIVE = "шкафчик психиатра",
+		INSTRUMENTAL = "шкафчиком психиатра",
+		PREPOSITIONAL = "шкафчике психиатра",
+	)
+
 /obj/structure/closet/secure_closet/psychiatrist/populate_contents()
 	new /obj/item/clothing/suit/straight_jacket(src)
 	new /obj/item/reagent_containers/syringe(src)
@@ -128,6 +188,16 @@
 	name = "chief medical officer's locker"
 	req_access = list(ACCESS_CMO)
 	icon_state = "cmo"
+
+/obj/structure/closet/secure_closet/CMO/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик главного врача",
+		GENITIVE = "шкафчика главного врача",
+		DATIVE = "шкафчику главного врача",
+		ACCUSATIVE = "шкафчик главного врача",
+		INSTRUMENTAL = "шкафчиком главного врача",
+		PREPOSITIONAL = "шкафчике главного врача",
+	)
 
 /obj/structure/closet/secure_closet/CMO/populate_contents()
 	if(prob(50))
@@ -167,6 +237,16 @@
 	name = "animal control locker"
 	req_access = list(ACCESS_SURGERY)
 
+/obj/structure/closet/secure_closet/animal/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для отлова животных",
+		GENITIVE = "шкафчика для отлова животных",
+		DATIVE = "шкафчику для отлова животных",
+		ACCUSATIVE = "шкафчик для отлова животных",
+		INSTRUMENTAL = "шкафчиком для отлова животных",
+		PREPOSITIONAL = "шкафчике для отлова животных",
+	)
+
 /obj/structure/closet/secure_closet/animal/populate_contents()
 	new /obj/item/assembly/signaler(src)
 	new /obj/item/radio/electropack(src)
@@ -175,10 +255,20 @@
 
 /obj/structure/closet/secure_closet/chemical
 	name = "chemical closet"
-	desc = "Store dangerous chemicals in here."
+	desc = "Предназначен для хранения опасных химикатов."
 	icon_state = "medical"
 	custom_door_overlay = "chemical"
 	req_access = list(ACCESS_CHEMISTRY)
+
+/obj/structure/closet/secure_closet/chemical/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для химикатов",
+		GENITIVE = "шкафчика для химикатов",
+		DATIVE = "шкафчику для химикатов",
+		ACCUSATIVE = "шкафчик для химикатов",
+		INSTRUMENTAL = "шкафчиком для химикатов",
+		PREPOSITIONAL = "шкафчике для химикатов",
+	)
 
 /obj/structure/closet/secure_closet/chemical/populate_contents()
 	new /obj/item/storage/box/pillbottles(src)
@@ -188,7 +278,7 @@
 
 /obj/structure/closet/secure_closet/medical_wall
 	name = "first aid closet"
-	desc = "It's a secure wall-mounted storage unit for first aid supplies."
+	desc = "Защищённый настенный шкафчик для средств первой помощи."
 	icon_state = "medical_wall"
 	overlay_sparking = "m_sparking"
 	overlay_locked = "m_locked"
@@ -200,11 +290,31 @@
 	sparking_duration = 3 SECONDS
 	req_access = list(ACCESS_MEDICAL)
 
+/obj/structure/closet/secure_closet/medical_wall/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик первой помощи",
+		GENITIVE = "шкафчика первой помощи",
+		DATIVE = "шкафчику первой помощи",
+		ACCUSATIVE = "шкафчик первой помощи",
+		INSTRUMENTAL = "шкафчиком первой помощи",
+		PREPOSITIONAL = "шкафчике первой помощи",
+	)
+
 /obj/structure/closet/secure_closet/paramedic
 	name = "paramedic EVA gear"
-	desc = "A locker with a Paramedic EVA suit."
+	desc = "Шкафчик со скафандром парамедика для работы в открытом космосе."
 	icon_state = "paramedEVA"
 	req_access = list(ACCESS_PARAMEDIC)
+
+/obj/structure/closet/secure_closet/paramedic/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик со скафандром парамедика",
+		GENITIVE = "шкафчика со скафандром парамедика",
+		DATIVE = "шкафчику со скафандром парамедика",
+		ACCUSATIVE = "шкафчик со скафандром парамедика",
+		INSTRUMENTAL = "шкафчиком со скафандром парамедика",
+		PREPOSITIONAL = "шкафчике со скафандром парамедика",
+	)
 
 /obj/structure/closet/secure_closet/paramedic/populate_contents()
 	new /obj/item/mod/control/pre_equipped/rescue(src)
@@ -220,10 +330,20 @@
 
 /obj/structure/closet/secure_closet/reagents
 	name = "chemical storage closet"
-	desc = "Store dangerous chemicals in here."
+	desc = "Предназначен для хранения опасных химикатов."
 	icon_state = "medical"
 	custom_door_overlay = "chemical"
 	req_access = list(ACCESS_CHEMISTRY)
+
+/obj/structure/closet/secure_closet/reagents/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для хранения химикатов",
+		GENITIVE = "шкафчика для хранения химикатов",
+		DATIVE = "шкафчику для хранения химикатов",
+		ACCUSATIVE = "шкафчик для хранения химикатов",
+		INSTRUMENTAL = "шкафчиком для хранения химикатов",
+		PREPOSITIONAL = "шкафчике для хранения химикатов",
+	)
 
 /obj/structure/closet/secure_closet/reagents/populate_contents()
 	new /obj/item/reagent_containers/cup/bottle/reagent/phenol(src)

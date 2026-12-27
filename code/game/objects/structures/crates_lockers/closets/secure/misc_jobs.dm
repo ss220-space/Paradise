@@ -3,6 +3,16 @@
 	req_access = list(ACCESS_CLOWN)
 	icon_state = "clown"
 
+/obj/structure/closet/secure_closet/clown/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик клоуна",
+		GENITIVE = "шкафчика клоуна",
+		DATIVE = "шкафчику клоуна",
+		ACCUSATIVE = "шкафчик клоуна",
+		INSTRUMENTAL = "шкафчиком клоуна",
+		PREPOSITIONAL = "шкафчике клоуна",
+	)
+
 /obj/structure/closet/secure_closet/clown/populate_contents()
 	if(prob(50))
 		new /obj/item/storage/backpack/clown(src)
@@ -26,6 +36,16 @@
 	req_access = list(ACCESS_MIME)
 	icon_state = "mime"
 
+/obj/structure/closet/secure_closet/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик мима",
+		GENITIVE = "шкафчика мима",
+		DATIVE = "шкафчику мима",
+		ACCUSATIVE = "шкафчик мима",
+		INSTRUMENTAL = "шкафчиком мима",
+		PREPOSITIONAL = "шкафчике мима",
+	)
+
 /obj/structure/closet/secure_closet/mime/populate_contents()
 	if(prob(50))
 		new /obj/item/storage/backpack/mime(src)
@@ -48,6 +68,16 @@
 /obj/structure/closet/secure_closet/syndicate_officer
 	name = "officer's locker"
 	req_access = list(ACCESS_SYNDICATE_COMMAND)
+
+/obj/structure/closet/secure_closet/syndicate_officer/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик офицера",
+		GENITIVE = "шкафчика офицера",
+		DATIVE = "шкафчику офицера",
+		ACCUSATIVE = "шкафчик офицера",
+		INSTRUMENTAL = "шкафчиком офицера",
+		PREPOSITIONAL = "шкафчике офицера",
+	)
 
 /obj/structure/closet/secure_closet/syndicate_officer/populate_contents()
 	new /obj/item/clothing/suit/space/hardsuit/syndi/elite(src)

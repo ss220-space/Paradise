@@ -2,13 +2,25 @@
 
 /obj/structure/closet/secure_closet
 	name = "secure locker"
-	desc = "It's an immobile card-locked storage unit."
+	desc = "Стационарный шкафчик с замком, который открывается по ID-карте."
 	icon_state = "secure"
 	locked = TRUE
 	secure = TRUE
 	max_integrity = 250
 	armor = list(MELEE = 30, BULLET = 50, LASER = 50, ENERGY = 100, BOMB = 0, BIO = 0, FIRE = 80, ACID = 80)
 	damage_deflection = 20
+
+/obj/structure/closet/secure_closet/get_ru_names()
+	if(initial(name) != /obj/structure/closet/secure_closet::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "защищённый шкафчик",
+		GENITIVE = "защищённого шкафчика",
+		DATIVE = "защищённому шкафчику",
+		ACCUSATIVE = "защищённый шкафчик",
+		INSTRUMENTAL = "защищённым шкафчиком",
+		PREPOSITIONAL = "защищённом шкафчике",
+	)
 
 /obj/structure/closet/secure_closet/can_open()
 	if(locked)
@@ -51,7 +63,7 @@
 	flick_overlay_view(mutable_appearance(icon, overlay_sparking), sparking_duration)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, update_appearance), UPDATE_ICON|UPDATE_DESC), sparking_duration)
 	if(user)
-		to_chat(user, span_notice("You break the lock on [src]."))
+		to_chat(user, span_notice("Вы ломаете замок [declent_ru(GENITIVE)]."))
 	return TRUE
 
 /obj/structure/closet/secure_closet/click_alt(mob/user)
@@ -78,18 +90,18 @@
 /obj/structure/closet/secure_closet/update_desc(updates = ALL)
 	. = ..()
 	if(broken)
-		desc = "It appears to be broken."
+		desc = "Похоже, замок сломан."
 	else
 		desc = initial(desc)
 
 /obj/structure/closet/secure_closet/screwdriver_act(mob/living/user, obj/item/I)
 	. = ..()
 	if(locked && broken == 0 && user.a_intent != INTENT_HARM) // Stage one
-		to_chat(user, span_notice("Вы начинаете откручивать панель замка [src]..."))
+		to_chat(user, span_notice("Вы начинаете откручивать панель замка [declent_ru(GENITIVE)]..."))
 		CALCULATE_SKILL_MOD(user, LOCKPICK_SPEED_MOD, lockpick_mod)
 		if(I.use_tool(src, user, 16 SECONDS * lockpick_mod, volume = I.tool_volume))
 			if(prob(95)) // EZ
-				to_chat(user, span_notice("Вы успешно открутили и сняли панель с замка [src]!"))
+				to_chat(user, span_notice("Вы успешно открутили и сняли панель с замка [declent_ru(GENITIVE)]!"))
 				desc += " Панель управления снята."
 				broken = 3
 				update_icon()
@@ -104,12 +116,12 @@
 /obj/structure/closet/secure_closet/wirecutter_act(mob/living/user, obj/item/I)
 	. = ..()
 	if(locked && broken == 3 && user.a_intent != INTENT_HARM) // Stage two
-		to_chat(user, span_notice("Вы начинаете подготавливать провода панели [src]..."))
+		to_chat(user, span_notice("Вы начинаете подготавливать провода панели [declent_ru(GENITIVE)]..."))
 		CALCULATE_SKILL_MOD(user, LOCKPICK_SPEED_MOD, lockpick_mod)
 		if(I.use_tool(src, user, 16 SECONDS * lockpick_mod, volume = I.tool_volume))
 			CALCULATE_SKILL_MOD(user, LOCKPICK_POSITIVE_CHANCE_MOD, prob_mod)
 			if(prob(80 * prob_mod)) // Good hacker!
-				to_chat(user, span_notice("Вы успешно подготовили провода панели замка [src]!"))
+				to_chat(user, span_notice("Вы успешно подготовили провода панели замка [declent_ru(GENITIVE)]!"))
 				desc += " Провода отключены и торчат наружу."
 				broken = 2
 			else // woopsy
@@ -121,7 +133,7 @@
 /obj/structure/closet/secure_closet/multitool_act(mob/living/user, obj/item/I)
 	. = ..()
 	if(locked && broken == 2 && user.a_intent != INTENT_HARM) // Stage three
-		to_chat(user, span_notice("Вы начинаете подключать провода панели замка [src] к [I]..."))
+		to_chat(user, span_notice("Вы начинаете подключать провода панели замка [declent_ru(GENITIVE)] к [I.declent_ru(DATIVE)]..."))
 		CALCULATE_SKILL_MOD(user, LOCKPICK_SPEED_MOD, lockpick_mod)
 		if(I.use_tool(src, user, 16 SECONDS * lockpick_mod, volume = I.tool_volume))
 			CALCULATE_SKILL_MOD(user, LOCKPICK_POSITIVE_CHANCE_MOD, prob_mod)

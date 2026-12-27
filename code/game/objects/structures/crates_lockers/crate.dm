@@ -1,7 +1,7 @@
 // MARK: Basic Crate
 /obj/structure/closet/crate
 	name = "crate"
-	desc = "A rectangular steel crate."
+	desc = "Прямоугольный стальной ящик."
 	icon = 'icons/obj/crates.dmi'
 	icon_state = "crate"
 	open_sound = 'sound/machines/crate_open.ogg'
@@ -26,6 +26,16 @@
 	var/can_be_emissive = FALSE
 	/// Wired up and ready to be fitted with an electropack trap.
 	var/wired_for_trap = FALSE
+
+/obj/structure/closet/crate/get_ru_names()
+	return alist(
+		NOMINATIVE = "ящик",
+		GENITIVE = "ящика",
+		DATIVE = "ящику",
+		ACCUSATIVE = "ящик",
+		INSTRUMENTAL = "ящиком",
+		PREPOSITIONAL = "ящике",
+	)
 
 /obj/structure/closet/crate/ComponentInitialize()
 	AddElement(/datum/element/climbable, climb_time = crate_climb_time, climb_stun = 0) //add element in closed state before parent init opens it(if it does)
@@ -111,15 +121,15 @@
 		var/obj/item/stack/cable_coil/coil = used_item
 
 		if(wired_for_trap)
-			to_chat(user, span_notice("[src] is already wired!"))
+			to_chat(user, span_notice("Проводка уже установлена!"))
 			return TRUE
 
 		var/wires_amount = 15
 		if(!coil.use(wires_amount))
-			to_chat(user, span_warning("You need atleast [wires_amount] wires to rig [src]!"))
+			to_chat(user, span_warning("Для проводки нужно не меньше [wires_amount] отрезков кабеля!"))
 			return TRUE
 
-		to_chat(user, span_notice("You rig [src]."))
+		to_chat(user, span_notice("Вы устанавливаете проводку на [declent_ru(ACCUSATIVE)]."))
 		wired_for_trap = TRUE
 		return TRUE
 
@@ -128,10 +138,10 @@
 			return TRUE
 
 		if(!user.drop_transfer_item_to_loc(used_item, src))
-			to_chat(user, span_warning("[used_item] seems to be stuck to your hand!"))
+			to_chat(user, span_warning("Не получается выпустить [used_item.declent_ru(ACCUSATIVE)] из рук!"))
 			return TRUE
 
-		to_chat(user, span_notice("You attach [used_item] to [src]."))
+		to_chat(user, span_notice("Вы прикрепляете [used_item.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)]."))
 		return TRUE
 
 /obj/structure/closet/crate/wirecutter_act(mob/living/user, obj/item/item)
@@ -140,7 +150,7 @@
 	if(!wired_for_trap)
 		return
 	if(item.use_tool(src, user))
-		to_chat(user, span_notice("You cut away the wiring."))
+		to_chat(user, span_notice("Вы срезаете проводку."))
 		playsound(loc, item.usesound, 100, TRUE)
 		wired_for_trap = FALSE
 		return TRUE
@@ -155,7 +165,7 @@
 		manifest = null
 		return
 	if(user)
-		to_chat(user, span_notice("You tear the manifest off of [src]."))
+		to_chat(user, span_notice("Вы срываете накладную с [declent_ru(GENITIVE)]."))
 	playsound(src, 'sound/items/poster_ripped.ogg', 75, TRUE)
 
 	if(!ishuman(user))

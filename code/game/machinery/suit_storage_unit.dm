@@ -1,8 +1,7 @@
 // SUIT STORAGE UNIT /////////////////
 /obj/machinery/suit_storage_unit
 	name = "suit storage unit"
-	desc = "An industrial \"U-Stor-It Storage\" unit designed to accommodate all types of spacesuits.	\
-			Its onboard equipment also allows the user to decontaminate the contents through a UV-ray purging cycle."
+	desc = "Промышленный шкаф \"U-Stor-It Storage\" для хранения скафандров любых типов. Встроенное оборудование позволяет дезинфицировать содержимое ультрафиолетом."
 	icon = 'icons/obj/machines/suit_storage.dmi'
 	icon_state = "classic"
 	base_icon_state = "classic"
@@ -46,6 +45,23 @@
 	/// Power contributed by this machine to charge the mod suits cell
 	var/base_charge_rate = SUIT_STORAGE_CHARGE_MOD
 
+/obj/machinery/suit_storage_unit/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/machinery/suit_storage_unit/get_ru_names()
+	if(initial(name) != /obj/machinery/suit_storage_unit::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра",
+		GENITIVE = "шкафа для скафандра",
+		DATIVE = "шкафу для скафандра",
+		ACCUSATIVE = "шкаф для скафандра",
+		INSTRUMENTAL = "шкафом для скафандра",
+		PREPOSITIONAL = "шкафе для скафандра",
+	)
+
 /obj/machinery/suit_storage_unit/standard_unit
 	suit_type    = /obj/item/clothing/suit/space/eva
 	helmet_type  = /obj/item/clothing/head/helmet/space/eva
@@ -58,16 +74,34 @@
 	mask_type    = /obj/item/clothing/mask/gas/sechailer
 	storage_type = /obj/item/tank/internals/oxygen/red
 
+/obj/machinery/suit_storage_unit/standard_unit/ertamber/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра ОБР \"Янтарь\"",
+		GENITIVE = "шкафа для скафандра ОБР \"Янтарь\"",
+		DATIVE = "шкафу для скафандра ОБР \"Янтарь\"",
+		ACCUSATIVE = "шкаф для скафандра ОБР \"Янтарь\"",
+		INSTRUMENTAL = "шкафом для скафандра ОБР \"Янтарь\"",
+		PREPOSITIONAL = "шкафе для скафандра ОБР \"Янтарь\"",
+	)
+
 /obj/machinery/suit_storage_unit/captain
 	name = "captain's suit storage unit"
-	desc = "An industrial \"U-Stor-It Storage\" unit designed to accommodate all types of spacesuits.	\
-			Its onboard equipment also allows the user to decontaminate the contents through a UV-ray purging cycle.	\
-			This one looks kind of fancy."
+	desc = "Промышленный шкаф \"U-Stor-It Storage\" для хранения скафандров всех типов. Встроенное оборудование позволяет обеззараживать содержимое с помощью ультрафиолетового излучения. Этот шкаф выглядит довольно роскошно."
 	suit_type    = /obj/item/mod/control/pre_equipped/magnate
 	mask_type    = /obj/item/clothing/mask/gas
 	magboots_type = /obj/item/clothing/shoes/magboots/security/captain
 	storage_type = /obj/item/tank/internals/oxygen
 	req_access = list(ACCESS_CAPTAIN)
+
+/obj/machinery/suit_storage_unit/captain/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра капитана",
+		GENITIVE = "шкафа для скафандра капитана",
+		DATIVE = "шкафу для скафандра капитана",
+		ACCUSATIVE = "шкаф для скафандра капитана",
+		INSTRUMENTAL = "шкафом для скафандра капитана",
+		PREPOSITIONAL = "шкафе для скафандра капитана",
+	)
 
 /obj/machinery/suit_storage_unit/engine
 	name = "engineering suit storage unit"
@@ -76,6 +110,16 @@
 	mask_type    = /obj/item/clothing/mask/breath
 	magboots_type = /obj/item/clothing/shoes/magboots
 	req_access = list(ACCESS_ENGINE_EQUIP)
+
+/obj/machinery/suit_storage_unit/engine/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для инженерного скафандра",
+		GENITIVE = "шкафа для инженерного скафандра",
+		DATIVE = "шкафу для инженерного скафандра",
+		ACCUSATIVE = "шкаф для инженерного скафандра",
+		INSTRUMENTAL = "шкафом для инженерного скафандра",
+		PREPOSITIONAL = "шкафе для инженерного скафандра",
+	)
 
 /obj/machinery/suit_storage_unit/ce
 	name = "chief engineer's suit storage unit"
@@ -86,6 +130,16 @@
 	magboots_type = /obj/item/clothing/shoes/magboots/advance
 	req_access = list(ACCESS_CE)
 
+/obj/machinery/suit_storage_unit/ce/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра главного инженера",
+		GENITIVE = "шкафа для скафандра главного инженера",
+		DATIVE = "шкафу для скафандра главного инженера",
+		ACCUSATIVE = "шкаф для скафандра главного инженера",
+		INSTRUMENTAL = "шкафом для скафандра главного инженера",
+		PREPOSITIONAL = "шкафе для скафандра главного инженера",
+	)
+
 /obj/machinery/suit_storage_unit/security
 	name = "security suit storage unit"
 	suit_type    = /obj/item/mod/control/pre_equipped/security
@@ -95,11 +149,31 @@
 	magboots_type = /obj/item/clothing/shoes/magboots/security
 	req_access = list(ACCESS_SECURITY)
 
+/obj/machinery/suit_storage_unit/security/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра СБ",
+		GENITIVE = "шкафа для скафандра СБ",
+		DATIVE = "шкафу для скафандра СБ",
+		ACCUSATIVE = "шкаф для скафандра СБ",
+		INSTRUMENTAL = "шкафом для скафандра СБ",
+		PREPOSITIONAL = "шкафе для скафандра СБ",
+	)
+
 /obj/machinery/suit_storage_unit/security/hos
 	name = "head of security suit storage unit"
 	suit_type = /obj/item/mod/control/pre_equipped/safeguard_mk_two
 	hardsuit_type = /obj/item/clothing/suit/space/hardsuit/security/hos
 	req_access = list(ACCESS_HOS)
+
+/obj/machinery/suit_storage_unit/security/hos/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра главы службы безопасности",
+		GENITIVE = "шкафа для скафандра главы службы безопасности",
+		DATIVE = "шкафу для скафандра главы службы безопасности",
+		ACCUSATIVE = "шкаф для скафандра главы службы безопасности",
+		INSTRUMENTAL = "шкафом для скафандра главы службы безопасности",
+		PREPOSITIONAL = "шкафе для скафандра главы службы безопасности",
+	)
 
 /obj/machinery/suit_storage_unit/security/warden
 	name = "warden's suit storage unit"
@@ -107,10 +181,30 @@
 	hardsuit_type = /obj/item/clothing/suit/space/hardsuit/security/warden
 	req_access = list(ACCESS_ARMORY)
 
+/obj/machinery/suit_storage_unit/security/warden/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра смотрителя",
+		GENITIVE = "шкафа для скафандра смотрителя",
+		DATIVE = "шкафу для скафандра смотрителя",
+		ACCUSATIVE = "шкаф для скафандра смотрителя",
+		INSTRUMENTAL = "шкафом для скафандра смотрителя",
+		PREPOSITIONAL = "шкафе для скафандра смотрителя",
+	)
+
 /obj/machinery/suit_storage_unit/security/pod_pilot
 	name = "pilot's suit storage unit"
 	suit_type = /obj/item/mod/control/pre_equipped/brig_pilot
 	req_access = list(ACCESS_PILOT)
+
+/obj/machinery/suit_storage_unit/security/pod_pilot/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра пилота",
+		GENITIVE = "шкафа для скафандра пилота",
+		DATIVE = "шкафу для скафандра пилота",
+		ACCUSATIVE = "шкаф для скафандра пилота",
+		INSTRUMENTAL = "шкафом для скафандра пилота",
+		PREPOSITIONAL = "шкафе для скафандра пилота",
+	)
 
 /obj/machinery/suit_storage_unit/brigmed
 	name = "brig physician suit storage unit"
@@ -120,6 +214,16 @@
 	storage_type = /obj/item/tank/jetpack/oxygen
 	magboots_type = /obj/item/clothing/shoes/magboots/security
 
+/obj/machinery/suit_storage_unit/brigmed/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра бриг-медика",
+		GENITIVE = "шкафа для скафандра бриг-медика",
+		DATIVE = "шкафу для скафандра бриг-медика",
+		ACCUSATIVE = "шкаф для скафандра бриг-медика",
+		INSTRUMENTAL = "шкафом для скафандра бриг-медика",
+		PREPOSITIONAL = "шкафе для скафандра бриг-медика",
+	)
+
 /obj/machinery/suit_storage_unit/atmos
 	name = "atmospherics suit storage unit"
 	suit_type    = /obj/item/mod/control/pre_equipped/atmospheric
@@ -128,11 +232,31 @@
 	magboots_type = /obj/item/clothing/shoes/magboots/atmos
 	req_access = list(ACCESS_ATMOSPHERICS)
 
+/obj/machinery/suit_storage_unit/atmos/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра атмосферного техника",
+		GENITIVE = "шкафа для скафандра атмосферного техника",
+		DATIVE = "шкафу для скафандра атмосферного техника",
+		ACCUSATIVE = "шкаф для скафандра атмосферного техника",
+		INSTRUMENTAL = "шкафом для скафандра атмосферного техника",
+		PREPOSITIONAL = "шкафе для скафандра атмосферного техника",
+	)
+
 /obj/machinery/suit_storage_unit/mining
 	name = "mining suit storage unit"
 	suit_type    = /obj/item/mod/control/pre_equipped/mining/asteroid
 	mask_type    = /obj/item/clothing/mask/breath
 	req_access = list(ACCESS_MINING_STATION)
+
+/obj/machinery/suit_storage_unit/mining/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для шахтёрского скафандра",
+		GENITIVE = "шкафа для шахтёрского скафандра",
+		DATIVE = "шкафу для шахтёрского скафандра",
+		ACCUSATIVE = "шкаф для шахтёрского скафандра",
+		INSTRUMENTAL = "шкафом для шахтёрского скафандра",
+		PREPOSITIONAL = "шкафе для шахтёрского скафандра",
+	)
 
 /obj/machinery/suit_storage_unit/lavaland
 	name = "mining suit storage unit"
@@ -141,12 +265,32 @@
 	storage_type = /obj/item/gps/mining
 	req_access = list(ACCESS_MINING_STATION)
 
+/obj/machinery/suit_storage_unit/lavaland/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для шахтёрского скафандра",
+		GENITIVE = "шкафа для шахтёрского скафандра",
+		DATIVE = "шкафу для шахтёрского скафандра",
+		ACCUSATIVE = "шкаф для шахтёрского скафандра",
+		INSTRUMENTAL = "шкафом для шахтёрского скафандра",
+		PREPOSITIONAL = "шкафе для шахтёрского скафандра",
+	)
+
 /obj/machinery/suit_storage_unit/mining_medic
 	name = "mining medical suit storage unit"
 	suit_type = /obj/item/clothing/suit/hooded/explorer/mining
 	mask_type = /obj/item/clothing/mask/gas/mining_medic
 	storage_type = /obj/item/gps/mining
 	req_access = list(ACCESS_MEDICAL)
+
+/obj/machinery/suit_storage_unit/mining_medic/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра шахтёрского медика",
+		GENITIVE = "шкафа для скафандра шахтёрского медика",
+		DATIVE = "шкафу для скафандра шахтёрского медика",
+		ACCUSATIVE = "шкаф для скафандра шахтёрского медика",
+		INSTRUMENTAL = "шкафом для скафандра шахтёрского медика",
+		PREPOSITIONAL = "шкафе для скафандра шахтёрского медика",
+	)
 
 /obj/machinery/suit_storage_unit/cmo
 	name = "CMO suit storage unit"
@@ -156,11 +300,31 @@
 	mask_type = /obj/item/clothing/mask/breath
 	req_access = list(ACCESS_CMO)
 
+/obj/machinery/suit_storage_unit/cmo/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра главного врача",
+		GENITIVE = "шкафа для скафандра главного врача",
+		DATIVE = "шкафу для скафандра главного врача",
+		ACCUSATIVE = "шкаф для скафандра главного врача",
+		INSTRUMENTAL = "шкафом для скафандра главного врача",
+		PREPOSITIONAL = "шкафе для скафандра главного врача",
+	)
+
 /obj/machinery/suit_storage_unit/qm
 	name = "quartermaster suit storage unit"
 	suit_type = /obj/item/mod/control/pre_equipped/loader
 	mask_type    = /obj/item/clothing/mask/breath
 	req_access = list(ACCESS_QM)
+
+/obj/machinery/suit_storage_unit/qm/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра квартирмейстера",
+		GENITIVE = "шкафа для скафандра квартирмейстера",
+		DATIVE = "шкафу для скафандра квартирмейстера",
+		ACCUSATIVE = "шкаф для скафандра квартирмейстера",
+		INSTRUMENTAL = "шкафом для скафандра квартирмейстера",
+		PREPOSITIONAL = "шкафе для скафандра квартирмейстера",
+	)
 
 /obj/machinery/suit_storage_unit/medical
 	name = "medical suit storage unit"
@@ -169,10 +333,30 @@
 	mask_type = /obj/item/clothing/mask/breath
 	req_access = list(ACCESS_MEDICAL)
 
+/obj/machinery/suit_storage_unit/medical/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для медицинского скафандра",
+		GENITIVE = "шкафа для медицинского скафандра",
+		DATIVE = "шкафу для медицинского скафандра",
+		ACCUSATIVE = "шкаф для медицинского скафандра",
+		INSTRUMENTAL = "шкафом для медицинского скафандра",
+		PREPOSITIONAL = "шкафе для медицинского скафандра",
+	)
+
 /obj/machinery/suit_storage_unit/clown
 	name = "clown suit storage unit"
 	suit_type = /obj/item/mod/control/pre_equipped/cosmohonk
 	req_access = list(ACCESS_CLOWN)
+
+/obj/machinery/suit_storage_unit/clown/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра клоуна",
+		GENITIVE = "шкафа для скафандра клоуна",
+		DATIVE = "шкафу для скафандра клоуна",
+		ACCUSATIVE = "шкаф для скафандра клоуна",
+		INSTRUMENTAL = "шкафом для скафандра клоуна",
+		PREPOSITIONAL = "шкафе для скафандра клоуна",
+	)
 
 /obj/machinery/suit_storage_unit/blueshield
 	name = "blueshield suit storage unit"
@@ -182,6 +366,16 @@
 	storage_type = /obj/item/tank/internals/oxygen
 	req_access = list(ACCESS_BLUESHIELD)
 
+/obj/machinery/suit_storage_unit/blueshield/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра офицера \"Синий Щит\"",
+		GENITIVE = "шкафа для скафандра офицера \"Синий Щит\"",
+		DATIVE = "шкафу для скафандра офицера \"Синий Щит\"",
+		ACCUSATIVE = "шкаф для скафандра офицера \"Синий Щит\"",
+		INSTRUMENTAL = "шкафом для скафандра офицера \"Синий Щит\"",
+		PREPOSITIONAL = "шкафе для скафандра офицера \"Синий Щит\"",
+	)
+
 /obj/machinery/suit_storage_unit/rd
 	name = "research director's suit storage unit"
 	suit_type = /obj/item/mod/control/pre_equipped/research
@@ -190,11 +384,31 @@
 	magboots_type = /obj/item/clothing/shoes/magboots
 	req_access = list(ACCESS_RD)
 
+/obj/machinery/suit_storage_unit/rd/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра научного руководителя",
+		GENITIVE = "шкафа для скафандра научного руководителя",
+		DATIVE = "шкафу для скафандра научного руководителя",
+		ACCUSATIVE = "шкаф для скафандра научного руководителя",
+		INSTRUMENTAL = "шкафом для скафандра научного руководителя",
+		PREPOSITIONAL = "шкафе для скафандра научного руководителя",
+	)
+
 /obj/machinery/suit_storage_unit/mime
 	name = "mime suit storage unit"
 	suit_type = /obj/item/clothing/suit/space/eva/mime
 	helmet_type  = /obj/item/clothing/head/helmet/space/eva/mime
 	req_access = list(ACCESS_MIME)
+
+/obj/machinery/suit_storage_unit/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра мима",
+		GENITIVE = "шкафа для скафандра мима",
+		DATIVE = "шкафу для скафандра мима",
+		ACCUSATIVE = "шкаф для скафандра мима",
+		INSTRUMENTAL = "шкафом для скафандра мима",
+		PREPOSITIONAL = "шкафе для скафандра мима",
+	)
 
 /obj/machinery/suit_storage_unit/syndicate
 	name = "syndicate suit storage unit"
@@ -204,6 +418,16 @@
 	storage_type	= /obj/item/tank/jetpack/oxygen/harness
 	req_access = list(ACCESS_SYNDICATE)
 	safeties = FALSE	//in a syndicate base, everything can be used as a murder weapon at a moment's notice.
+
+/obj/machinery/suit_storage_unit/syndicate/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для скафандра Синдиката",
+		GENITIVE = "шкафа для скафандра Синдиката",
+		DATIVE = "шкафу для скафандра Синдиката",
+		ACCUSATIVE = "шкаф для скафандра Синдиката",
+		INSTRUMENTAL = "шкафом для скафандра Синдиката",
+		PREPOSITIONAL = "шкафе для скафандра Синдиката",
+	)
 
 /obj/machinery/suit_storage_unit/syndicate/comms
 	suit_type = /obj/item/mod/control/pre_equipped/elite
@@ -219,6 +443,16 @@
 	mask_type = /obj/item/clothing/mask/gas/sechailer/swat
 	req_access = list(ACCESS_SECURITY)
 
+/obj/machinery/suit_storage_unit/gamma/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для экранированного скафандра \"Гамма\"",
+		GENITIVE = "шкафа для экранированного скафандра \"Гамма\"",
+		DATIVE = "шкафу для экранированного скафандра \"Гамма\"",
+		ACCUSATIVE = "шкаф для экранированного скафандра \"Гамма\"",
+		INSTRUMENTAL = "шкафом для экранированного скафандра \"Гамма\"",
+		PREPOSITIONAL = "шкафе для экранированного скафандра \"Гамма\"",
+	)
+
 /obj/machinery/suit_storage_unit/ert/command
 	suit_type    = /obj/item/clothing/suit/space/hardsuit/ert/commander
 	mask_type    = /obj/item/clothing/mask/breath
@@ -231,6 +465,16 @@
 	storage_type = /obj/item/tank/internals/emergency_oxygen/double
 	magboots_type = /obj/item/clothing/shoes/magboots/syndie/advance
 	req_access = list(ACCESS_CENT_SPECOPS)
+
+/obj/machinery/suit_storage_unit/centcom/director/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для корпоративного скафандра",
+		GENITIVE = "шкафа для корпоративного скафандра",
+		DATIVE = "шкафу для корпоративного скафандра",
+		ACCUSATIVE = "шкаф для корпоративного скафандра",
+		INSTRUMENTAL = "шкафом для корпоративного скафандра",
+		PREPOSITIONAL = "шкафе для корпоративного скафандра",
+	)
 
 /obj/machinery/suit_storage_unit/ert/security
 	suit_type    = /obj/item/clothing/suit/space/hardsuit/ert/security
@@ -257,6 +501,16 @@
 	name = "radiation suit storage unit"
 	suit_type = /obj/item/clothing/suit/radiation
 	helmet_type = /obj/item/clothing/head/radiation
+
+/obj/machinery/suit_storage_unit/radsuit/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для противорадиационного костюма",
+		GENITIVE = "шкафа для противорадиационного костюма",
+		DATIVE = "шкафу для противорадиационного костюма",
+		ACCUSATIVE = "шкаф для противорадиационного костюма",
+		INSTRUMENTAL = "шкафом для противорадиационного костюма",
+		PREPOSITIONAL = "шкафе для противорадиационного костюма",
+	)
 
 //copied from /obj/effect/nasavoidsuitspawner
 /obj/machinery/suit_storage_unit/telecoms/Initialize(mapload)
@@ -309,7 +563,7 @@
 
 /obj/machinery/suit_storage_unit/examine(mob/user)
 	. = ..()
-	. += " There's a warning label dangling from the control pad that reads:<br>[span_danger("\"BIOLOGICAL SUBJECTS ARE STRICTLY PROHIBITED IN THE CONFINES OF THE UNIT.\"")]"
+	. += " На панели управления висит предупреждение:<br>[span_danger("\"ПОМЕЩЕНИЕ БИОЛОГИЧЕСКИХ ОБЪЕКТОВ ВНУТРЬ ШКАФА СТРОГО ЗАПРЕЩЕНО.\"")]"
 
 /obj/machinery/suit_storage_unit/update_overlays()
 	. = ..()
@@ -359,11 +613,11 @@
 			return ..()
 		add_fingerprint(user)
 		if(!store_item(I, user))
-			to_chat(user, span_warning("You can't fit [I] into [src]!"))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(I, NOMINATIVE)] не помещается в шкаф!"))
 			return ..()
 		update_icon(UPDATE_OVERLAYS)
 		SStgui.update_uis(src)
-		to_chat(user, span_notice("You load [I] into the storage compartment."))
+		to_chat(user, span_notice("Вы помещаете [I.declent_ru(ACCUSATIVE)] в отсек для хранения."))
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	return ..()
@@ -447,19 +701,19 @@
 		return
 	var/mob/living/target = A
 	if(!state_open)
-		to_chat(user, span_warning("The [src]'s doors are shut!"))
+		to_chat(user, span_warning("Дверцы шкафа закрыты!"))
 		return
 	if(!is_operational())
-		to_chat(user, span_warning("The [src] is not operational!"))
+		to_chat(user, span_warning("Шкаф не работает!"))
 		return
 	if(occupant || helmet || suit || storage)
-		to_chat(user, span_warning("It's too cluttered inside to fit in!"))
+		to_chat(user, span_warning("Внутри слишком мало места!"))
 		return
 
 	if(target == user)
-		user.visible_message(span_warning("[user] starts squeezing into [src]!"), span_notice("You start working your way into [src]..."))
+		user.visible_message(span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] протискиваться в шкаф!"), span_notice("Вы начинаете протискиваться в шкаф..."))
 	else
-		target.visible_message(span_warning("[user] starts shoving [target] into [src]!"), span_userdanger("[user] starts shoving you into [src]!"))
+		target.visible_message(span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] пыта[PLUR_ET_YUT(user)]ся затолкать [target.declent_ru(ACCUSATIVE)] в шкаф!"), span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] пыта[PLUR_ET_YUT(user)]ся затолкать Вас в шкаф!"))
 
 	if(!do_after(user, 3 SECONDS, target, NONE))
 		return
@@ -468,9 +722,9 @@
 		return
 
 	if(target == user)
-		user.visible_message(span_warning("[user] slips into [src] and closes the door behind [user.p_them()]!"), span_notice("You slip into [src]'s cramped space and shut its door."))
+		user.visible_message(span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] забира[PLUR_ET_YUT(user)]ся в шкаф и закрыва[PLUR_ET_YUT(user)] за собой дверь!"), span_notice("Вы забираетесь в тесный шкаф и закрываете дверь."))
 	else
-		target.visible_message(span_warning("[user] pushes [target] into [src] and shuts its door!"), span_userdanger("[user] shoves you into [src] and shuts the door!"))
+		target.visible_message(span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] заталкива[PLUR_ET_YUT(user)] [target.declent_ru(ACCUSATIVE)] в шкаф и закрыва[PLUR_ET_YUT(user)] дверь!"), span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] заталкива[PLUR_ET_YUT(user)] Вас в шкаф и закрыва[PLUR_ET_YUT(user)] дверь!"))
 	close_machine(target)
 	add_fingerprint(user)
 
@@ -502,7 +756,7 @@
 		uv = FALSE
 		locked = FALSE
 		if(uv_super)
-			visible_message(span_warning("[src]'s door creaks open with a loud whining noise. A cloud of foul black smoke escapes from its chamber."))
+			visible_message(span_warning("Дверь шкафа открывается с громким скрипом. Изнутри вырывается облако едкого чёрного дыма."))
 			playsound(src, 'sound/machines/airlock_alien_prying.ogg', 50, TRUE)
 			var/datum/effect_system/fluid_spread/smoke/bad/black/smoke = new
 			smoke.set_up(0, holder = src, location = src)
@@ -514,9 +768,9 @@
 			QDEL_NULL(suit)
 		else
 			if(!mob_occupant)
-				visible_message(span_notice("[src]'s door slides open. The glowing yellow lights dim to a gentle green."))
+				visible_message(span_notice("Дверь шкафа открывается. Жёлтые индикаторы сменяются мягким зелёным светом."))
 			else
-				visible_message(span_warning("[src]'s door slides open, barraging you with the nauseating smell of charred flesh."))
+				visible_message(span_warning("Дверь шкафа открывается, обдавая Вас тошнотворным запахом горелой плоти."))
 				qdel(mob_occupant.GetComponent(/datum/component/irradiated))
 			playsound(src, 'sound/machines/airlock_close.ogg', 25, TRUE)
 			var/list/things_to_clear = list() //Done this way since using GetAllContents on the SSU itself would include circuitry and such.
@@ -549,7 +803,7 @@
 	if(locked)
 		if(message_cooldown <= world.time)
 			message_cooldown = world.time + 50
-			to_chat(user, span_warning("[src]'s door won't budge!"))
+			to_chat(user, span_warning("Дверь шкафа не поддаётся!"))
 		return
 	open_machine()
 	dump_contents()
@@ -560,16 +814,16 @@
 		dump_contents()
 		return
 	user.visible_message(
-		span_notice("You see [user] kicking against the doors of [src]!"),
-		span_notice("You start kicking against the doors... (this will take about [DisplayTimeText(breakout_time)].)"),
-		span_hear("You hear a thump from [src]."),
+		span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] пыта[PLUR_ET_YUT(user)]ся выбить дверцы шкафа!"),
+		span_notice("Вы начинаете выбивать дверцы... (это займёт около [DisplayTimeText(breakout_time)].)"),
+		span_hear("Вы слышите глухой удар из шкафа."),
 	)
 	if(do_after(user, (breakout_time), target = src))
 		if(!user || user.stat != CONSCIOUS || user.loc != src)
 			return
 		user.visible_message(
-			span_warning("[user] successfully broke out of [src]!"),
-			span_notice("You successfully break out of [src]!"),
+			span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] выбира[PLUR_ET_YUT(user)]ся из шкафа!"),
+			span_notice("Вам удаётся выбраться из шкафа!"),
 		)
 		open_machine()
 		dump_contents()
@@ -577,8 +831,8 @@
 	add_fingerprint(user)
 	if(locked)
 		visible_message(
-			span_notice("You see [user] kicking against the doors of [src]!"),
-			span_notice("You start kicking against the doors..."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] пыта[PLUR_ET_YUT(user)]ся выбить дверцы шкафа!"),
+			span_notice("Вы начинаете выбивать дверцы..."),
 		)
 		addtimer(CALLBACK(src, PROC_REF(resist_open), user), 30 SECONDS)
 	else
@@ -587,8 +841,8 @@
 
 /obj/machinery/suit_storage_unit/proc/resist_open(mob/user)
 	if(!state_open && occupant && (user in src) && !user.stat) // Check they're still here.
-		visible_message(span_notice("You see [user] burst out of [src]!"), \
-			span_notice("You escape the cramped confines of [src]!"))
+		visible_message(span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] вырыва[PLUR_ET_YUT(user)]ся из шкафа!"), \
+			span_notice("Вы выбираетесь из тесного шкафа!"))
 		open_machine()
 
 //eventually move these onto the parent....
@@ -641,7 +895,7 @@
 /obj/machinery/suit_storage_unit/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "SuitStorage", name)
+		ui = new(user, src, "SuitStorage", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.set_autoupdate(FALSE)
 		ui.open()
 
@@ -650,11 +904,11 @@
 		"locked" = locked,
 		"open" = state_open,
 		"broken" = broken,
-		"helmet" = helmet ? helmet.name : null,
-		"suit" = suit ? suit.name : null,
-		"magboots" = magboots ? magboots.name : null,
-		"mask" = mask ? mask.name : null,
-		"storage" = storage ? storage.name : null,
+		"helmet" = helmet ? DECLENT_RU_CAP(helmet, NOMINATIVE) : null,
+		"suit" = suit ? DECLENT_RU_CAP(suit, NOMINATIVE) : null,
+		"magboots" = magboots ? DECLENT_RU_CAP(magboots, NOMINATIVE) : null,
+		"mask" = mask ? DECLENT_RU_CAP(mask, NOMINATIVE) : null,
+		"storage" = storage ? DECLENT_RU_CAP(storage, NOMINATIVE) : null,
 		"uv" = uv
 	)
 	return data
@@ -738,7 +992,7 @@
 
 /obj/machinery/suit_storage_unit/proc/toggle_open(mob/user)
 	if(locked || uv)
-		to_chat(user, span_danger("Unable to open unit."))
+		to_chat(user, span_danger("Не удаётся открыть шкаф."))
 		return
 	if(occupant)
 		eject_occupant(user)
@@ -747,15 +1001,15 @@
 
 /obj/machinery/suit_storage_unit/proc/toggle_lock(mob/user)
 	if(!allowed(user))
-		to_chat(user, span_warning("Access denied."))
+		to_chat(user, span_warning("Доступ запрещён."))
 		return
 	if(occupant && safeties)
-		to_chat(user, span_warning("The unit's safety protocols disallow locking when a biological form is detected inside its compartments."))
+		to_chat(user, span_warning("Система безопасности не позволяет запирать шкаф, пока внутри обнаружено живое существо."))
 		return
 	if(state_open)
 		return
 	if(obj_flags & EMAGGED)
-		to_chat(user, span_warning("Locking mechanism doesn't seem to work."))
+		to_chat(user, span_warning("Запорный механизм, похоже, не работает."))
 		return
 	locked = !locked
 
@@ -768,9 +1022,9 @@
 
 	if(user)
 		if(user != occupant)
-			to_chat(occupant, span_warning("The machine kicks you out!"))
+			to_chat(occupant, span_warning("Шкаф выталкивает Вас наружу!"))
 		if(user.loc != loc)
-			to_chat(occupant, span_warning("You leave the not-so-cozy confines of [src]."))
+			to_chat(occupant, span_warning("Вы покидаете тесный шкаф."))
 	occupant.forceMove(loc)
 	occupant = null
 	if(!state_open)
@@ -809,7 +1063,7 @@ GAME_VERB_SRC(/obj/machinery/suit_storage_unit, get_out, oview(1), "Извлеч
 	do_sparks(5, FALSE, loc)
 	playsound(loc, SFX_SPARKS, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	if(user)
-		to_chat(user, span_warning("You burn the locking mechanism, unlocking it forever."))
+		to_chat(user, span_warning("Вы выжигаете запорный механизм, навсегда разблокируя шкаф."))
 	return TRUE
 
 /obj/machinery/suit_storage_unit/shove_impact(mob/living/target, mob/living/attacker)
@@ -832,9 +1086,19 @@ GAME_VERB_SRC(/obj/machinery/suit_storage_unit, get_out, oview(1), "Извлеч
 //pirate ssu
 /obj/machinery/suit_storage_unit/industrial
 	name = "industrial suit storage unit"
-	desc = "An industrial unit made to hold and decontaminate irradiated equipment. It comes with a built-in UV cauterization mechanism. A small warning label advises that organic matter should not be placed into the unit."
+	desc = "Промышленный шкаф для хранения и обеззараживания облучённого снаряжения. Оснащён механизмом ультрафиолетовой обработки. Небольшая предупреждающая этикетка запрещает помещать внутрь органику."
 	icon_state = "industrial"
 	base_icon_state = "industrial"
+
+/obj/machinery/suit_storage_unit/industrial/get_ru_names()
+	return alist(
+		NOMINATIVE = "промышленный шкаф для снаряжения",
+		GENITIVE = "промышленного шкафа для снаряжения",
+		DATIVE = "промышленному шкафу для снаряжения",
+		ACCUSATIVE = "промышленный шкаф для снаряжения",
+		INSTRUMENTAL = "промышленным шкафом для снаряжения",
+		PREPOSITIONAL = "промышленном шкафе для снаряжения",
+	)
 
 /obj/machinery/suit_storage_unit/pirate
 	suit_type    = /obj/item/clothing/suit/space/eva/pirate

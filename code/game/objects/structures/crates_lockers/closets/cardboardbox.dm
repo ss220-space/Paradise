@@ -3,7 +3,8 @@
 
 /obj/structure/closet/cardboard
 	name = "large cardboard box"
-	desc = "Just a box..."
+	desc = "Просто коробка..."
+	gender = FEMALE
 	icon = 'icons/obj/cardboard_boxes.dmi'
 	icon_state = "cardboard"
 	anchorable = FALSE
@@ -23,6 +24,18 @@
 	COOLDOWN_DECLARE(recently_alerted_cd)
 	/// The cooldown timestamp used for movement.
 	COOLDOWN_DECLARE(recently_moved_cd)
+
+/obj/structure/closet/cardboard/get_ru_names()
+	if(initial(name) != /obj/structure/closet/cardboard::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "большая картонная коробка",
+		GENITIVE = "большой картонной коробки",
+		DATIVE = "большой картонной коробке",
+		ACCUSATIVE = "большую картонную коробку",
+		INSTRUMENTAL = "большой картонной коробкой",
+		PREPOSITIONAL = "большой картонной коробке",
+	)
 
 /obj/structure/closet/cardboard/relaymove(mob/living/user, direction)
 	if(!COOLDOWN_FINISHED(src, recently_moved_cd) || !istype(user) || opened || user.incapacitated || !isturf(loc) || no_gravity() || !relaymove_multiz_check(direction))
@@ -133,9 +146,9 @@
 		return .
 	new /obj/item/stack/sheet/cardboard(loc, 4)
 	user.visible_message(
-		span_notice("[src] has been cut apart by [user] with [I]"),
-		span_notice("You cut [src] apart."),
-		span_italics("You hear cutting."),
+		span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] разреза[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] при помощи [I.declent_ru(GENITIVE)]."),
+		span_notice("Вы разрезаете [declent_ru(ACCUSATIVE)]."),
+		span_italics("Слышно, как режут картон."),
 	)
 	qdel(src)
 
@@ -147,39 +160,39 @@
 	add_fingerprint(user)
 	var/obj/item/toy/crayon/spraycan/can = I
 	if(can.capped)
-		to_chat(user, span_warning("You need to toggle the cap off before repainting."))
+		to_chat(user, span_warning("Сначала снимите колпачок с баллончика."))
 		return .
 
 	var/static/list/decal_collection = list(
-		"Atmospherics", "Bartender", "Barber",
-		"Blueshield", "Brig Physician", "Captain",
-		"Cargo", "Chief Engineer",	"Chaplain",
-		"Chef", "Chemist", "Civilian",
-		"Clown", "CMO", "Coroner",
-		"Detective", "Engineering", "Genetics",
-		"HOP", "HOS", "Hydroponics",
-		"Lawyer", "Janitor", "Magistrate",
-		"Mechanic", "Medical", "Mime",
-		"Mining", "NT Representative", "Paramedic",
-		"Pod Pilot", "Prisoner", "Research Director",
-		"Security", "Syndicate", "Therapist",
-		"Virology", "Warden", "Xenobiology",
+		"Атмосферный отдел" = "atmospherics", "Бармен" = "bartender", "Парикмахер" = "barber",
+		"Синий Щит" = "blueshield", "Врач брига" = "brig_physician", "Капитан" = "captain",
+		"Снабжение" = "cargo", "Старший инженер" = "chief_engineer", "Священник" = "chaplain",
+		"Повар" = "chef", "Химик" = "chemist", "Гражданский" = "civilian",
+		"Клоун" = "clown", "Главный врач" = "cmo", "Коронер" = "coroner",
+		"Детектив" = "detective", "Инженерный отдел" = "engineering", "Генетика" = "genetics",
+		"Глава персонала" = "hop", "Глава службы безопасности" = "hos", "Гидропоника" = "hydroponics",
+		"Адвокат" = "lawyer", "Уборщик" = "janitor", "Магистрат" = "magistrate",
+		"Механик" = "mechanic", "Медицинский отдел" = "medical", "Мим" = "mime",
+		"Шахтёры" = "mining", "Представитель НТ" = "nt_representative", "Парамедик" = "paramedic",
+		"Пилот пода" = "pod_pilot", "Заключённый" = "prisoner", "Научный руководитель" = "research_director",
+		"Служба безопасности" = "security", "Синдикат" = "syndicate", "Психотерапевт" = "therapist",
+		"Вирусология" = "virology", "Смотритель" = "warden", "Ксенобиология" = "xenobiology",
 	)
-	var/new_decal = tgui_input_list(user, "Please select a decal", "Paint box", decal_collection)
+	var/new_decal = tgui_input_list(user, "Выберите рисунок", "Раскрасить коробку", decal_collection)
 	if(!new_decal)
 		return .
 	if(user.incapacitated)
-		to_chat(user, span_warning("You're in no condition to perform this action."))
+		to_chat(user, span_warning("Сейчас вы не в состоянии это сделать."))
 		return .
 	if(can != user.get_active_hand())
-		to_chat(user, span_warning("You must be holding [can] to perform this action."))
+		to_chat(user, span_warning("Возьмите [can.declent_ru(ACCUSATIVE)] в активную руку."))
 		return .
 	if(!Adjacent(user))
-		to_chat(user, span_warning("You have moved too far away from [src]."))
+		to_chat(user, span_warning("Вы слишком далеко от [declent_ru(GENITIVE)]."))
 		return .
-	new_decal = lowertext(replacetext(new_decal, " ", "_"))
+	new_decal = decal_collection[new_decal]
 	if(new_decal == current_decal)
-		to_chat(user, span_warning("It looks like [src] is already painted this way."))
+		to_chat(user, span_warning("На коробку уже нанесён этот рисунок."))
 		return .
 
 	. = ATTACK_CHAIN_PROCEED_SUCCESS
@@ -233,7 +246,6 @@
 /obj/structure/closet/cardboard/agent/nullspace
 	name = "блюспейс коробка"
 	desc = "Коробка пропитанная силой блюспейса, созданная лучшими учёными с планеты клоунов."
-	gender = FEMALE
 	default_alpha = LIGHTING_PLANE_ALPHA_VISIBLE
 
 /obj/structure/closet/cardboard/agent/nullspace/get_ru_names()

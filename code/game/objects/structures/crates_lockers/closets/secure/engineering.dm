@@ -3,6 +3,16 @@
 	req_access = list(ACCESS_CE)
 	icon_state = "ce"
 
+/obj/structure/closet/secure_closet/engineering_chief/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик главного инженера",
+		GENITIVE = "шкафчика главного инженера",
+		DATIVE = "шкафчику главного инженера",
+		ACCUSATIVE = "шкафчик главного инженера",
+		INSTRUMENTAL = "шкафчиком главного инженера",
+		PREPOSITIONAL = "шкафчике главного инженера",
+	)
+
 /obj/structure/closet/secure_closet/engineering_chief/populate_contents()
 	if(prob(50))
 		new /obj/item/storage/backpack/industrial(src)
@@ -40,6 +50,16 @@
 	icon_state = "toolcloset"
 	custom_door_overlay = "engelec"
 
+/obj/structure/closet/secure_closet/engineering_electrical/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик с электрооборудованием",
+		GENITIVE = "шкафчика с электрооборудованием",
+		DATIVE = "шкафчику с электрооборудованием",
+		ACCUSATIVE = "шкафчик с электрооборудованием",
+		INSTRUMENTAL = "шкафчиком с электрооборудованием",
+		PREPOSITIONAL = "шкафчике с электрооборудованием",
+	)
+
 /obj/structure/closet/secure_closet/engineering_electrical/populate_contents()
 	new /obj/item/storage/toolbox/electrical(src)
 	new /obj/item/storage/toolbox/electrical(src)
@@ -58,6 +78,16 @@
 	icon_state = "toolcloset"
 	custom_door_overlay = "engweld"
 
+/obj/structure/closet/secure_closet/engineering_welding/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик со сварочным оборудованием",
+		GENITIVE = "шкафчика со сварочным оборудованием",
+		DATIVE = "шкафчику со сварочным оборудованием",
+		ACCUSATIVE = "шкафчик со сварочным оборудованием",
+		INSTRUMENTAL = "шкафчиком со сварочным оборудованием",
+		PREPOSITIONAL = "шкафчике со сварочным оборудованием",
+	)
+
 /obj/structure/closet/secure_closet/engineering_welding/populate_contents()
 	new /obj/item/clothing/head/welding(src)
 	new /obj/item/clothing/head/welding(src)
@@ -70,6 +100,16 @@
 	name = "engineer's locker"
 	req_access = list(ACCESS_ENGINE_EQUIP)
 	icon_state = "toolcloset"
+
+/obj/structure/closet/secure_closet/engineering_personal/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик инженера",
+		GENITIVE = "шкафчика инженера",
+		DATIVE = "шкафчику инженера",
+		ACCUSATIVE = "шкафчик инженера",
+		INSTRUMENTAL = "шкафчиком инженера",
+		PREPOSITIONAL = "шкафчике инженера",
+	)
 
 /obj/structure/closet/secure_closet/engineering_personal/populate_contents()
 	if(prob(50))
@@ -94,6 +134,16 @@
 	name = "technician's locker"
 	req_access = list(ACCESS_ATMOSPHERICS)
 	icon_state = "atm"
+
+/obj/structure/closet/secure_closet/atmos_personal/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик атмосферного техника",
+		GENITIVE = "шкафчика атмосферного техника",
+		DATIVE = "шкафчику атмосферного техника",
+		ACCUSATIVE = "шкафчик атмосферного техника",
+		INSTRUMENTAL = "шкафчиком атмосферного техника",
+		PREPOSITIONAL = "шкафчике атмосферного техника",
+	)
 
 /obj/structure/closet/secure_closet/atmos_personal/populate_contents()
 	new /obj/item/radio/headset/headset_eng(src)
