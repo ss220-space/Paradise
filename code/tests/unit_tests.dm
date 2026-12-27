@@ -72,6 +72,7 @@
 #include "test_init_sanity.dm"
 #include "test_insurance_body_account.dm"
 #include "test_item_onmob_sheets.dm"
+#include "test_late_init_nested.dm"
 #include "test_leak_fixes.dm"
 #include "test_lighting_sheets.dm"
 #include "test_load_mode.dm"
