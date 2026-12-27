@@ -78,7 +78,7 @@
 
 - Описание PR пишется по [шаблону](PULL_REQUEST_TEMPLATE.md); что должно быть в названии и разделах, сказано в разделе «Pull requests and commits» [`AGENTS.md`](../AGENTS.md#pull-requests-and-commits). Комментарии шаблона бот удаляет при открытии PR, а метки ставит автоматически по изменённым файлам, словам в названии и тегам changelog'а ([`tools/pull_request_hooks/autoLabelConfig.js`](../tools/pull_request_hooks/autoLabelConfig.js)).
 
-- Как PR попадает на серверы до мерджа и что значат метки `Testmerge` и `Testmerge Candidate` — в [TESTMERGE.md](guides/TESTMERGE.md).
+- Как PR попадает на серверы до мерджа и что значат метки `Testmerge`, `Testmerge Experimental` и `Testmerge Candidate` — в [TESTMERGE.md](guides/TESTMERGE.md).
 
 #### Перед отправкой PR
 
