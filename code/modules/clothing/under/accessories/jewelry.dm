@@ -8,11 +8,13 @@
 	item_state = "gem_necklace"
 	slot_flags = ITEM_SLOT_NECK|ITEM_SLOT_ACCESSORY //trust me, I am 100% triplechecked this
 	allow_duplicates = FALSE
+	var/has_antimagic = FALSE
 	var/obj/item/gem/gem = null
 	onmob_sheets = list(
 		ITEM_SLOT_ACCESSORY_STRING = 'icons/mob/clothing/jewelry.dmi',
 	)
 	var/dragon_power = FALSE //user get additional bonuses for using draconic amber
+	var/can_be_enchanted = FALSE
 	light_on = FALSE
 	light_system = OVERLAY_LIGHT
 
@@ -26,6 +28,15 @@
 /obj/item/clothing/accessory/necklace/gem/attackby(obj/item/I, mob/user, params)
 	. = ..()
 
+	if(istype(I, /obj/item/melee/touch_attack/healtouch/shaman))
+		if(can_be_enchanted)
+			AddComponent(/datum/component/anti_magic, MAGIC_RESISTANCE_HOLY)
+			has_antimagic = TRUE
+			can_be_enchanted = FALSE
+			user.say("NWOC EGEVNER")
+			qdel(I)
+			update_appearance(UPDATE_NAME)
+	
 	if(ATTACK_CHAIN_CANCEL_CHECK(.) || !istype(I, /obj/item/gem))
 		return .
 
@@ -108,6 +119,8 @@
 			name = "draconic necklace"
 		else
 			name = initial(name)
+	if(has_antimagic)
+		name = "blessed draconic necklace"
 
 /obj/item/clothing/accessory/necklace/gem/proc/update_state()
 	if(!gem)
@@ -139,6 +152,7 @@
 			set_light_on(TRUE)
 		if(/obj/item/gem/amber)
 			dragon_power = TRUE
+			can_be_enchanted = TRUE
 			set_light_range_power_color(range = 3, power = 2, color = "#FFBF00")
 			set_light_on(TRUE)
 

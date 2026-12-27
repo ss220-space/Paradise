@@ -153,7 +153,7 @@
 	desc = "Примитивные перчатки, которые облегчают переноску."
 	icon_state = "goligloves"
 	item_state = "goligloves"
-	armor = list(MELEE = 20, BULLET = 10, LASER = 10, ENERGY = 5, BOMB = 0, BIO = 0, FIRE = 50, ACID = 50)
+	armor = list(MELEE = 30, BULLET = 10, LASER = 5, ENERGY = 5, BOMB = 30, BIO = 0, FIRE = 30, ACID = 30)
 	can_be_cut = FALSE
 
 /obj/item/clothing/gloves/color/black/goliath/get_ru_names()
