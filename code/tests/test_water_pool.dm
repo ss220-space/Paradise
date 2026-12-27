@@ -336,6 +336,11 @@
 	if(drowns(pool, swimmer))
 		TEST_FAIL("a swimmer who breathes from a tank drowns")
 	swimmer.internal = null
+	swimmer.external = allocate(/obj/item/tank/internals/oxygen)
+	if(drowns(pool, swimmer))
+		TEST_FAIL("a swimmer who breathes from an external tank drowns")
+	swimmer.external = null
+	check_above(pool, swimmer)
 	swimmer.player_logged = 0
 	if(drowns(pool, swimmer))
 		TEST_FAIL("a swimmer whose player is disconnected drowns")
@@ -370,6 +375,29 @@
 		swimming.tick(5)
 	if(dog.health != dog.maxHealth)
 		TEST_FAIL("deep water took a dog from [dog.maxHealth] to [dog.health] health")
+
+/// The water doesn't reach someone who lies on a bridge or a table over it
+/datum/unit_test/room_test/water_pool/depth/proc/check_above(datum/water_pool/pool, mob/living/carbon/human/swimmer)
+	var/water_temperature = pool.temperature
+	pool.temperature = T100C
+	for(var/path in list(/obj/structure/lattice/catwalk, /obj/structure/table))
+		var/obj/structure/bridge = allocate(path, swimmer.loc)
+		var/burn = swimmer.getFireLoss()
+		swimmer.on_fire = TRUE
+		if(drowns(pool, swimmer))
+			TEST_FAIL("a person on a [path] over the water drowns")
+		if(!swimmer.on_fire)
+			TEST_FAIL("the water put out a person on a [path] over it")
+		pool.affect_swimmers(2)
+		if(swimmer.getFireLoss() != burn)
+			TEST_FAIL("the water burned a person on a [path] over it")
+		qdel(bridge)
+	swimmer.on_fire = FALSE
+	ADD_TRAIT(swimmer, TRAIT_MOB_ELEVATED, "water_pool_test")
+	if(drowns(pool, swimmer))
+		TEST_FAIL("a person who lies on something in the water drowns")
+	REMOVE_TRAIT(swimmer, TRAIT_MOB_ELEVATED, "water_pool_test")
+	pool.temperature = water_temperature
 
 /// Whether one pass of the water takes the swimmer's breath
 /datum/unit_test/room_test/water_pool/depth/proc/drowns(datum/water_pool/pool, mob/living/carbon/human/swimmer)

@@ -97,6 +97,13 @@
 	animate(stain, alpha = 10, time = 2 SECONDS)
 	QDEL_IN(stain, 2.5 SECONDS)
 
+/// Whether the water touches someone on this turf. It doesn't on a bridge or a table over it, or in flight.
+/turf/simulated/floor/pool/proc/touches(mob/living/swimmer)
+	if(HAS_TRAIT(src, TRAIT_IMMERSE_STOPPED) || HAS_TRAIT(swimmer, TRAIT_MOB_ELEVATED))
+		return FALSE
+	var/atom/movable/carrier = swimmer.buckled || swimmer
+	return !(carrier.movement_type & MOVETYPES_NOT_TOUCHING_GROUND)
+
 /// Whether someone broke the ice here and it hasn't closed yet
 /turf/simulated/floor/pool/proc/has_hole()
 	return world.time < open_until
@@ -139,7 +146,7 @@
 /// Leaves everyone who lies in the water under the ice that closes over it
 /turf/simulated/floor/pool/proc/trap_swimmers()
 	for(var/mob/living/swimmer in src)
-		if(swimmer.stat == DEAD || swimmer.body_position != LYING_DOWN || swimmer.buckled || (swimmer.movement_type & MOVETYPES_NOT_TOUCHING_GROUND))
+		if(swimmer.stat == DEAD || swimmer.body_position != LYING_DOWN || swimmer.buckled || !touches(swimmer))
 			continue
 		swimmer.apply_status_effect(/datum/status_effect/under_ice)
 

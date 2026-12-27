@@ -517,6 +517,8 @@
 	corpse.death()
 	var/mob/living/carbon/human/seated = make_lying(tile)
 	seated.buckled = allocate(/obj/structure/chair, tile)
+	var/mob/living/carbon/human/elevated = make_lying(tile)
+	ADD_TRAIT(elevated, TRAIT_MOB_ELEVATED, "pool_ice_test")
 	set_ice(tile.pool, 0.2)
 	seated.buckled = null
 	TEST_ASSERT(is_trapped(lying), "a person who lay in deep water isn't under the ice")
@@ -524,6 +526,7 @@
 	expect_on_top(flier, "a person who flew")
 	expect_on_top(corpse, "a dead body")
 	expect_on_top(seated, "a person on a chair")
+	expect_on_top(elevated, "a person who lay on something in the water")
 
 	// Nobody gets under it later, lying or not.
 	var/mob/living/carbon/human/late = make_lying(tile)
@@ -605,6 +608,12 @@
 	tile.pool.affect_swimmers(2)
 	if(!person.AmountLoseBreath())
 		TEST_FAIL("a person under the ice doesn't drown")
+	var/obj/structure/lattice/catwalk/bridge = allocate(/obj/structure/lattice/catwalk, tile)
+	person.SetLoseBreath(0)
+	tile.pool.affect_swimmers(2)
+	if(!person.AmountLoseBreath())
+		TEST_FAIL("a person under the ice doesn't drown once there is a bridge over it")
+	qdel(bridge)
 	var/mob/living/carbon/human/helper = allocate(/mob/living/carbon/human, locate(tile.x, tile.y + 1, tile.z))
 	helper.start_pulling(person)
 	if(helper.pulling)

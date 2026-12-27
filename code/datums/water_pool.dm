@@ -554,7 +554,7 @@
 			swimmers -= swimmer
 			continue
 		// The sheet carries everyone but those it closed over.
-		if(tile.iced && !swimmer.has_status_effect(/datum/status_effect/under_ice))
+		if((tile.iced || !tile.touches(swimmer)) && !swimmer.has_status_effect(/datum/status_effect/under_ice))
 			continue
 		swimmer.ExtinguishMob()
 		if(issilicon(swimmer) || swimmer.stat == DEAD)
@@ -571,12 +571,9 @@
 		if(ishuman(swimmer))
 			drown(swimmer, tile)
 
-/// Burn damage `seconds` in the water do to a swimmer. None if they are above the water or stand the heat, less in clothes that keep it out.
+/// Burn damage `seconds` in the water do to a swimmer. None if they stand the heat, less in clothes that keep it out.
 /datum/water_pool/proc/scald_damage(mob/living/swimmer, seconds)
 	if(temperature <= POOL_SCALD_TEMPERATURE || HAS_TRAIT(swimmer, TRAIT_RESIST_HEAT))
-		return 0
-	var/atom/movable/carrier = swimmer.buckled || swimmer
-	if(carrier.movement_type & MOVETYPES_NOT_TOUCHING_GROUND)
 		return 0
 	. = (temperature - POOL_SCALD_TEMPERATURE) * POOL_SCALD_RATE * seconds
 	if(iscarbon(swimmer))
@@ -602,7 +599,7 @@
 /datum/water_pool/proc/drown(mob/living/carbon/human/drownee, turf/tile)
 	if(drownee.body_position != LYING_DOWN || !isnull(drownee.player_logged) || drownee.stat == DEAD)
 		return
-	if(drownee.internal || HAS_TRAIT(drownee, TRAIT_NO_BREATH) || HAS_TRAIT(drownee, TRAIT_WATERBREATH))
+	if(drownee.internal || drownee.external || HAS_TRAIT(drownee, TRAIT_NO_BREATH) || HAS_TRAIT(drownee, TRAIT_WATERBREATH))
 		return
 	if(drownee.AmountLoseBreath() > 40 SECONDS)
 		return
