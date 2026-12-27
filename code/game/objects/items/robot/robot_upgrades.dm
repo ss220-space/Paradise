@@ -40,7 +40,7 @@
 		return FALSE
 	if((locate(src) in robot.upgrades) && !multiple_use)
 		if(user)
-			to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] уже установлен[GEND_A_O_I(src)]!")]")
+			to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] уже установлен[GEND_A_O_Y(src)]!")]")
 		return FALSE
 	if(module_type && !istype(robot.module, module_type))
 		to_chat(robot, span_warning("Ошибка установки улучшения! Подходящее крепление не обнаружено!"))

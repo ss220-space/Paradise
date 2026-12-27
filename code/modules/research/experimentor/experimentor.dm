@@ -437,7 +437,7 @@
 	add_fingerprint(user)
 
 	if(!I.origin_tech)
-		to_chat(user, span_warning("[DECLENT_RU_CAP(I, NOMINATIVE)] не имеет технологического происхождения."))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(I, NOMINATIVE)] не име[PLUR_ET_YUT(I)] технологического происхождения."))
 		return ATTACK_CHAIN_PROCEED
 
 	if(clone_next)

@@ -433,7 +433,7 @@
 			return ATTACK_CHAIN_PROCEED
 		add_friend(user)
 		user.visible_message(
-			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] кормит [declent_ru(ACCUSATIVE)] плазмой. Слайм радостно пищит."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] корм[PLUR_IT_YAT(user)] [declent_ru(ACCUSATIVE)] плазмой. Слайм радостно пищит."),
 			span_notice("Вы кормите [declent_ru(ACCUSATIVE)] плазмой. Слайм радостно пищит."),
 		)
 		return ATTACK_CHAIN_PROCEED_SUCCESS

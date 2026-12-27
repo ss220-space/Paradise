@@ -353,7 +353,7 @@
 	if(istype(I, /obj/item/robot_parts/l_leg))
 		add_fingerprint(user)
 		if(l_leg)
-			to_chat(user, span_warning("[DECLENT_RU_CAP(l_leg, NOMINATIVE)] уже установлен[GEND_A_O_I(l_leg)]."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(l_leg, NOMINATIVE)] уже установлен[GEND_A_O_Y(l_leg)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
@@ -364,7 +364,7 @@
 	if(istype(I, /obj/item/robot_parts/r_leg))
 		add_fingerprint(user)
 		if(r_leg)
-			to_chat(user, span_warning("[DECLENT_RU_CAP(r_leg, NOMINATIVE)] уже установлен[GEND_A_O_I(r_leg)]."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(r_leg, NOMINATIVE)] уже установлен[GEND_A_O_Y(r_leg)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
@@ -375,7 +375,7 @@
 	if(istype(I, /obj/item/robot_parts/l_arm))
 		add_fingerprint(user)
 		if(l_arm)
-			to_chat(user, span_warning("[DECLENT_RU_CAP(l_arm, NOMINATIVE)] уже установлен[GEND_A_O_I(l_arm)]."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(l_arm, NOMINATIVE)] уже установлен[GEND_A_O_Y(l_arm)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
@@ -386,7 +386,7 @@
 	if(istype(I, /obj/item/robot_parts/r_arm))
 		add_fingerprint(user)
 		if(r_arm)
-			to_chat(user, span_warning("[DECLENT_RU_CAP(r_arm, NOMINATIVE)] уже установлен[GEND_A_O_I(r_arm)]."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(r_arm, NOMINATIVE)] уже установлен[GEND_A_O_Y(r_arm)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
@@ -397,7 +397,7 @@
 	if(istype(I, /obj/item/robot_parts/chest))
 		add_fingerprint(user)
 		if(chest)
-			to_chat(user, span_warning("[DECLENT_RU_CAP(chest, NOMINATIVE)] уже установлен[GEND_A_O_I(chest)]."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(chest, NOMINATIVE)] уже установлен[GEND_A_O_Y(chest)]."))
 			return ATTACK_CHAIN_PROCEED
 		var/obj/item/robot_parts/chest/new_chest = I
 		if(!new_chest.wired)
@@ -415,7 +415,7 @@
 	if(istype(I, /obj/item/robot_parts/head))
 		add_fingerprint(user)
 		if(head)
-			to_chat(user, span_warning("[DECLENT_RU_CAP(head, NOMINATIVE)] уже установлен[GEND_A_O_I(head)]."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(head, NOMINATIVE)] уже установлен[GEND_A_O_Y(head)]."))
 			return ATTACK_CHAIN_PROCEED
 		var/obj/item/robot_parts/head/new_head = I
 		if(!new_head.flash1 || !new_head.flash2)
@@ -663,7 +663,7 @@
 	. = ..()
 	if(obj_flags & EMAGGED)
 		if(user)
-			to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] уже взломан[GEND_A_O_I(src)]!"))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] уже взломан[GEND_A_O_Y(src)]!"))
 		return FALSE
 	obj_flags |= EMAGGED
 	if(user)

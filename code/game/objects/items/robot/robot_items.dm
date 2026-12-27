@@ -40,8 +40,8 @@
 	target.apply_damage(20, STAMINA)
 
 	target.visible_message(
-		span_danger("[user] бьёт [target.declent_ru(ACCUSATIVE)] [declent_ru(INSTRUMENTAL)]!"),
-		span_userdanger("[user] бьёт вас [declent_ru(INSTRUMENTAL)]!"),
+		span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] бь[PLUR_YOT_YUT(user)] [target.declent_ru(ACCUSATIVE)] [declent_ru(INSTRUMENTAL)]!"),
+		span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] бь[PLUR_YOT_YUT(user)] вас [declent_ru(INSTRUMENTAL)]!"),
 	)
 
 	playsound(loc, 'sound/weapons/egloves.ogg', 50, TRUE, -1)

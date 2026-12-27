@@ -107,7 +107,7 @@
 		add_fingerprint(user)
 		var/obj/item/organ/internal/brain/brain = I
 		if(brainmob)
-			to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] уже занят[GEND_A_O_I(src)]."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] уже занят[GEND_A_O_Y(src)]."))
 			return ATTACK_CHAIN_PROCEED
 
 		if(istype(brain, /obj/item/organ/internal/brain/crystal))

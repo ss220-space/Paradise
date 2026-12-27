@@ -27,9 +27,9 @@
 
 	if(ai_target.malf_picker)
 		ai_target.malf_picker.processing_time += 50
-		to_chat(ai_target, span_userdanger("[user] пытается установить уже имеющееся у вас боевое ПО. Вместо этого вы получаете 50 очков для покупки модулей сбоя."))
+		to_chat(ai_target, span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] пыта[PLUR_ET_YUT(user)]ся установить уже имеющееся у вас боевое ПО. Вместо этого вы получаете 50 очков для покупки модулей сбоя."))
 	else
-		to_chat(ai_target, span_userdanger("[user] устанавливает вам боевое ПО!"))
+		to_chat(ai_target, span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] устанавлива[PLUR_ET_YUT(user)] вам боевое ПО!"))
 		ai_target.add_malf_picker()
 	to_chat(user, span_notice("Вы обновляете ПО [ai_target.declent_ru(GENITIVE)]. Модуль при этом расходуется."))
 	qdel(src)
@@ -61,7 +61,7 @@
 
 	if(ai_target.eyeobj)
 		ai_target.eyeobj.relay_speech = 1
-		to_chat(ai_target, span_userdanger("[user] устанавливает вам ПО наблюдения!"))
+		to_chat(ai_target, span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] устанавлива[PLUR_ET_YUT(user)] вам ПО наблюдения!"))
 		to_chat(ai_target, "Благодаря скрытым микрофонам и программе чтения по губам вы можете подслушивать разговоры через камеры.")
 	to_chat(user, span_notice("Вы обновляете ПО [ai_target.declent_ru(GENITIVE)]. Модуль при этом расходуется."))
 	qdel(src)
