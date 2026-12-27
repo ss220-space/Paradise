@@ -163,6 +163,14 @@
 	)
 	gear_tweaks += new /datum/gear_tweak/path(bands, src)
 
+/datum/gear/fox_mask
+	index_name = "fox mask"
+	path = /obj/item/clothing/mask/fox_mask
+
+/datum/gear/rabbit_mask
+	index_name = "rabbit mask"
+	path = /obj/item/clothing/mask/rabbit_mask
+
 /datum/gear/piano_synth
 	index_name ="synthesizer"
 	path = /obj/item/instrument/piano_synth
