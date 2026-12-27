@@ -42,10 +42,15 @@ export const DresserPicker = () => {
   const [category, setCategory] = useState<Category>('underwear');
   const [selected, setSelected] = useState<string>(equipped?.underwear ?? '');
   const [search, setSearch] = useState('');
+  const searchTerm = search.trim().toLowerCase();
   const matchingOptions = options.filter(
     (option) =>
       option.category === category &&
-      option.name.toLowerCase().includes(search.toLowerCase()),
+      (option.name.toLowerCase().includes(searchTerm) ||
+        option.id
+          .slice(option.category.length + 1)
+          .toLowerCase()
+          .includes(searchTerm)),
   );
   const chosen = matchingOptions.find((option) => option.id === selected);
 
