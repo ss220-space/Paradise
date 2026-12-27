@@ -8511,9 +8511,6 @@
 /mob/living/simple_animal/hostile/asteroid/hivelord/legion/tendril,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"Xq" = (
-/turf/simulated/genturf,
-/area/lavaland/surface/outdoors)
 "Xu" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 1
@@ -66805,7 +66802,7 @@ aj
 aj
 ab
 ab
-Xq
+Vh
 ab
 Ej
 hC
@@ -67060,9 +67057,9 @@ aj
 aj
 aj
 ab
-Xq
-Xq
-Xq
+Vh
+Vh
+Vh
 ab
 Ej
 VP
@@ -67317,8 +67314,8 @@ aj
 aj
 aj
 ab
-Xq
-Xq
+Vh
+Vh
 ab
 ab
 Ej

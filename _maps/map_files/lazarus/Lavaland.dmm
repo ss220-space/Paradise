@@ -3664,9 +3664,6 @@
 	icon_state = "darkbrown"
 	},
 /area/mine/living_quarters)
-"vT" = (
-/turf/simulated/genturf,
-/area/lavaland/surface/outdoors)
 "vW" = (
 /obj/structure/plasticflaps,
 /obj/machinery/conveyor{
@@ -66866,8 +66863,8 @@ Ne
 Ne
 Cg
 Cg
-vT
-vT
+Or
+Or
 FF
 Rw
 yz
@@ -67121,10 +67118,10 @@ Ne
 Ne
 Ne
 Cg
-vT
-vT
-vT
-vT
+Or
+Or
+Or
+Or
 FF
 FD
 Rw
@@ -67378,8 +67375,8 @@ Ne
 Ne
 Ne
 Cg
-vT
-vT
+Or
+Or
 Cg
 Cg
 FF

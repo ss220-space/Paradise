@@ -4631,9 +4631,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/mine/eva)
-"QV" = (
-/turf/simulated/genturf,
-/area/lavaland/surface/outdoors)
 "Rm" = (
 /obj/structure/stone_tile/surrounding_tile,
 /obj/structure/stone_tile/surrounding_tile{
@@ -63330,8 +63327,8 @@ aj
 aj
 ab
 ab
-QV
-QV
+Vh
+Vh
 to
 uT
 yn
@@ -63585,10 +63582,10 @@ aj
 aj
 aj
 ab
-QV
-QV
-QV
-QV
+Vh
+Vh
+Vh
+Vh
 to
 eZ
 uT
@@ -63842,8 +63839,8 @@ aj
 aj
 aj
 ab
-QV
-QV
+Vh
+Vh
 ab
 ab
 to

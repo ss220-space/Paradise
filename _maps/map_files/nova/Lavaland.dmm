@@ -4079,9 +4079,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/mine/eva)
-"zl" = (
-/turf/simulated/genturf,
-/area/lavaland/surface/outdoors)
 "zm" = (
 /obj/machinery/cryopod,
 /obj/effect/decal/cleanable/dirt,
@@ -66604,8 +66601,8 @@ Ne
 Ne
 Cg
 Cg
-zl
-zl
+Or
+Or
 FF
 ZR
 mL
@@ -66859,10 +66856,10 @@ Ne
 Ne
 Ne
 Cg
-zl
-zl
-zl
-zl
+Or
+Or
+Or
+Or
 FF
 FD
 ZR
@@ -67116,8 +67113,8 @@ Ne
 Ne
 Ne
 Cg
-zl
-zl
+Or
+Or
 Cg
 Cg
 FF
