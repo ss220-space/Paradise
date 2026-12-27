@@ -3,7 +3,7 @@
 An approval is a commit status made by the worker's GitHub App, so it belongs to one commit, and nobody else can make one.
 Removing the label withdraws every approval made before that. Run by testmerge_approval.yml; see handle() for the events.
 
-Environment: GITHUB_REPOSITORY, GITHUB_EVENT_PATH, GH_TOKEN (a token of the app).
+Environment: GITHUB_REPOSITORY, GITHUB_EVENT_PATH, GH_TOKEN (a token of the app); GITHUB_OUTPUT is optional.
 """
 
 import json
@@ -91,6 +91,7 @@ def remove_label(repo, number, label):
 
 
 def handle(repo, event):
+    """Answers the event. Returns whether the set changes."""
     pr = event["pull_request"]
     number, sha = pr["number"], pr["head"]["sha"]
     labels = {label["name"] for label in pr["labels"]}
@@ -102,12 +103,15 @@ def handle(repo, event):
         if LABEL in labels and sha not in approved_commits(repo, number):
             add_label(repo, number, CANDIDATE_LABEL)
             print(f"#{number}: new commits wait for an approval")
-        return
+        return False
+    if action == "unlabeled" and label == LABEL:
+        print(f"#{number}: left the set")
+        return pr["state"] == "open"
 
     set_testmerge = action == "labeled" and label == LABEL and LABEL in labels
     removed_candidate = action == "unlabeled" and label == CANDIDATE_LABEL and LABEL in labels
     if not set_testmerge and not removed_candidate:
-        return
+        return False
 
     if is_maintainer(repo, login):
         # The commit of the event: a push that came right after it is not approved.
@@ -118,16 +122,21 @@ def handle(repo, event):
         if CANDIDATE_LABEL in labels and gh_api(f"repos/{repo}/pulls/{number}")["head"]["sha"] == sha:
             remove_label(repo, number, CANDIDATE_LABEL)
         print(f"#{number}: {sha[:7]} approved")
-        return
+        # Also when the approval was there: the run that stored it may have failed after that.
+        return pr["state"] == "open"
     if set_testmerge:
         remove_label(repo, number, LABEL)
     add_label(repo, number, CANDIDATE_LABEL)
     print(f"#{number}: only an admin or maintainer can approve")
+    return False
 
 
 def main():
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as file:
-        handle(os.environ["GITHUB_REPOSITORY"], json.load(file))
+        changed = handle(os.environ["GITHUB_REPOSITORY"], json.load(file))
+    if "GITHUB_OUTPUT" in os.environ:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as file:
+            file.write(f"changed={str(changed).lower()}\n")
 
 
 if __name__ == "__main__":

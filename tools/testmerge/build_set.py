@@ -9,6 +9,7 @@ from a pull request must not run here.
 Environment: GITHUB_REPOSITORY, GH_TOKEN, REQUIRED_LABEL, BASE_BRANCH; GITHUB_OUTPUT and GITHUB_STEP_SUMMARY are optional.
 """
 
+import hashlib
 import html
 import json
 import os
@@ -89,6 +90,13 @@ def collect_prs(repo, label):
             approved=bool(approved),
         ))
     return prs
+
+
+def set_key(base, prs):
+    """A key of what decides the code of the set. New titles and changelogs of its pull requests wait for the next build."""
+    # A push to a pull request that has no approval changes nothing.
+    parts = [[pr.number, pr.base, pr.sha, pr.ci_failed] if pr.approved else [pr.number, pr.base] for pr in prs]
+    return hashlib.sha256(json.dumps([base, parts]).encode()).hexdigest()
 
 
 def configure(tree):
@@ -210,6 +218,8 @@ def main():
     base = git(tree, "rev-parse", "HEAD").stdout.strip()
 
     prs = collect_prs(repo, os.environ["REQUIRED_LABEL"])
+    # Before the merges: a set that breaks them is recorded too, so the hourly run doesn't try it for ever.
+    append_to("GITHUB_OUTPUT", f"key={set_key(base, prs)}")
     merged, skipped = build_set(tree, prs, base_branch)
     add_changelogs(tree, merged)
 
