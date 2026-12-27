@@ -112,6 +112,8 @@ A hole found in code already on `master220` is reported through GitHub private v
 
 ## Production
 
+How to approve a PR, build the set and deploy it: [TESTMERGE.md](.github/guides/TESTMERGE.md) (Russian).
+
 - The servers are built from the `testmerge` branch, which the Testmerge Worker rebuilds from `master220` plus test-merged PRs. It adds `#define PARADISE_PRODUCTION_HARDWARE`, which makes the server load `librustlibs_prod.so` ([`code/__DEFINES/rust.dm`](code/__DEFINES/rust.dm)). That library is built for production CPUs and crashes with SIGILL elsewhere, so don't run a `testmerge` build on other hardware.
 - A PR with the `Testmerge` label is in the set at the last commit that an admin or maintainer approved, by setting `Testmerge` or removing `Testmerge Candidate`. Commits pushed later wait for a new approval. Removing `Testmerge` withdraws the approval ([`approval.py`](tools/testmerge/approval.py)).
 - Each set is an entry of the `testmerge` environment in the repository's Deployments. The entry links to the worker's run, whose summary lists the PRs that are in the set and those that were skipped, with the reason.

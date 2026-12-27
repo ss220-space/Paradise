@@ -146,7 +146,7 @@ jobs:
           deployment-id: ${{ steps.deployment.outputs.deployment_id }}
           state: "failure"
 
-  # deploy-main on the host also copies the build to Secondary, so this job only records the deployment.
+  # deploy-main on the host makes one release for both servers, so this job only records the deployment.
   secondary:
     name: Deploy Paradise (Secondary)
     runs-on: ubuntu-24.04
