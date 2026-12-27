@@ -145,6 +145,7 @@
 		error = "[e] on [e.file]:[e.line]"
 	done = TRUE
 
+/// Changes the turf at the given place and returns the new one.
 /proc/vertical_test_change_turf(x, y, z, path)
 	var/turf/T = locate(x, y, z)
 	return T.ChangeTurf(path)
@@ -156,6 +157,7 @@
 		read_vertical(locate(x, y, z_low)) & MILLA_OPEN_UP,
 		read_vertical(locate(x, y, z_low + 1)) & MILLA_OPEN_DOWN)
 
+/// Returns the directions MILLA holds as airtight for a tile, as bits; the vertical ones are among them.
 /datum/milla_safe_must_sleep/air_vertical_probe/proc/read_vertical(turf/tile)
 	var/list/milla_tile = new/list(MILLA_TILE_SIZE)
 	get_tile_atmos(tile, milla_tile)
@@ -251,6 +253,7 @@
 	UNTIL(read.moles || world.time > deadline)
 	return read.moles || list(0, 0)
 
+/// Puts back the turfs of a list of turf -> type before the test.
 /proc/vertical_flow_restore(list/saved)
 	for(var/turf/T as anything in saved)
 		if(T.type != saved[T])

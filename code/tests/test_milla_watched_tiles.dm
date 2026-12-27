@@ -208,6 +208,7 @@
 			SSair.waiting_for_sync -= callback
 			. = TRUE
 
+/// Checks which tiles give a watched value and what the first and later reads return.
 /datum/unit_test/room_test/milla_watched_tile_skips/proc/check_tile_value()
 	var/turf/T = run_loc_floor_bottom_left
 	var/turf/other = run_loc_floor_top_right
@@ -278,6 +279,7 @@
 	SSair.watched_tiles = milla_watched_test_list(new_offset, 55, 1)
 	TEST_ASSERT_EQUAL(vent.watched_tile_value(other, MILLA_WATCHED_PRESSURE), 55, "wrong pressure after the move")
 
+/// Checks when a vent reads the air of its tile and when the watched pressure is enough.
 /datum/unit_test/room_test/milla_watched_tile_skips/proc/check_vent_skip()
 	var/turf/T = run_loc_floor_bottom_left
 	var/obj/machinery/atmospherics/unary/vent_pump/vent = allocate(/obj/machinery/atmospherics/unary/vent_pump, T)
@@ -315,6 +317,7 @@
 	if(!.)
 		TEST_ASSERT_EQUAL(result, TRUE, "a vent that skipped did not return TRUE")
 
+/// Checks when a scrubber reads the air of its tile and when the watched gases are enough.
 /datum/unit_test/room_test/milla_watched_tile_skips/proc/check_scrubber_skip()
 	var/turf/T = run_loc_floor_bottom_left
 	var/obj/machinery/atmospherics/unary/vent_scrubber/scrubber = allocate(/obj/machinery/atmospherics/unary/vent_scrubber, T)
@@ -408,6 +411,7 @@
 	. = took_normal_path(T, scrubber, /datum/milla_safe/vent_scrubber_process)
 	SSair.watched_tiles = null
 
+/// Checks that a deleted machine stops watching its tile and drops the fetched list.
 /datum/unit_test/room_test/milla_watched_tile_skips/proc/check_unwatch_on_destroy()
 	var/turf/T = run_loc_floor_bottom_left
 	var/obj/machinery/atmospherics/unary/vent_scrubber/scrubber = allocate(/obj/machinery/atmospherics/unary/vent_scrubber, T)
@@ -684,6 +688,7 @@
 	/// The counted calls that found SSair.watched_tiles long enough to hold the slot at `offset`
 	var/fetched = 0
 
+/// Counts the call, and whether SSair's fetched list covers the probe's slot during it.
 /datum/milla_watched_tiles_probe/proc/process_atmos(seconds)
 	calls++
 	var/list/watched = SSair.watched_tiles

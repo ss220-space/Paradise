@@ -29,6 +29,7 @@
 	/// The `seconds` argument of the last process_atmos() call; null before the first
 	var/last_seconds
 
+/// Counts the call and keeps the time step it got.
 /datum/air_machinery_rate_counter/proc/process_atmos(seconds)
 	calls++
 	last_seconds = seconds

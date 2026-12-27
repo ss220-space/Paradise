@@ -12927,6 +12927,16 @@
 	icon_state = "white"
 	},
 /area/station/science/rnd)
+"bKp" = (
+/obj/machinery/atmospherics/pipe/simple/heat_exchanging{
+	dir = 4
+	},
+/obj/structure/lattice/catwalk,
+/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+	dir = 1
+	},
+/turf/space,
+/area/space)
 "bKq" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/firedoor,
@@ -21463,8 +21473,9 @@
 /obj/machinery/atmospherics/binary/pump/on{
 	desc = "Отправляет дыхательную смесь из трубы распространяться по станции через вентиляции";
 	dir = 8;
+	id_tag = "air_feed";
 	name = "Дыхательную смесь на станцию";
-	target_pressure = 500
+	target_pressure = 303.325
 	},
 /obj/machinery/light{
 	dir = 1
@@ -21765,12 +21776,16 @@
 	input_tag = "n2_in";
 	name = "Nitrogen Supply Control";
 	output_tag = "n2_out";
+	second_output_tag = "n2_out_2";
 	sensors = list("n2_sensor"="Tank")
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/green{
 	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
 	dir = 4;
 	name = "Труба фильтрации"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 1
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "red"
@@ -23554,6 +23569,7 @@
 /obj/machinery/light{
 	dir = 4
 	},
+/obj/effect/landmark/atmos_fault/wrong_filter,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "caution"
@@ -24091,9 +24107,9 @@
 	},
 /area/station/engineering/atmos)
 "deL" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+/obj/machinery/atmospherics/pipe/manifold/visible/cyan{
 	desc = "Труба содержит дыхательную смесь для подачи на станцию";
-	dir = 6;
+	dir = 8;
 	name = "Труба дыхательной смеси"
 	},
 /obj/effect/turf_decal/stripes/line,
@@ -24626,11 +24642,13 @@
 /area/station/engineering/atmos)
 "dgQ" = (
 /obj/machinery/computer/general_air_control/large_tank_control{
+	feed_pump_tag = "air_feed";
 	frequency = 1443;
 	input_tag = "air_in";
 	name = "Mixed Air Supply Control";
 	output_tag = "air_out";
 	pressure_setting = 2000;
+	second_output_tag = "air_out_2";
 	sensors = list("air_sensor"="Tank")
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/green{
@@ -24848,9 +24866,9 @@
 	id_tag = "atmos";
 	name = "Atmos Blast Door"
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+/obj/machinery/atmospherics/pipe/manifold/visible/cyan{
 	desc = "Труба содержит дыхательную смесь для подачи на станцию";
-	dir = 5;
+	dir = 8;
 	name = "Труба дыхательной смеси"
 	},
 /obj/effect/spawner/window/reinforced,
@@ -27981,6 +27999,14 @@
 	icon_state = "whitegreen"
 	},
 /area/station/medical/virology/lab)
+"dSx" = (
+/obj/machinery/atmospherics/pipe/simple/visible/yellow{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "dTc" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 4
@@ -36393,6 +36419,18 @@
 	icon_state = "whiteblue"
 	},
 /area/station/medical/sleeper)
+"gSq" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/obj/machinery/atmospherics/binary/pump/on/second_line{
+	dir = 1
+	},
+/obj/effect/landmark/atmos_fault/wrong_pressure,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "gSw" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -37945,8 +37983,9 @@
 	},
 /area/station/security/prison/perma)
 "hva" = (
-/obj/machinery/atmospherics/air_sensor/n2{
-	id_tag = "n2_sensor"
+/obj/machinery/atmospherics/unary/vent_pump/second_line{
+	dir = 1;
+	id_tag = "n2_out_2"
 	},
 /turf/simulated/floor/engine/n2,
 /area/station/engineering/atmos)
@@ -39385,6 +39424,13 @@
 	icon_state = "white"
 	},
 /area/station/science/chem_lab)
+"hVa" = (
+/obj/structure/lattice,
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 1
+	},
+/turf/space,
+/area/space)
 "hVd" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -40164,6 +40210,13 @@
 	icon_state = "darkred"
 	},
 /area/station/security/hallway/armory)
+"ila" = (
+/obj/machinery/atmospherics/pipe/simple/visible/universal{
+	dir = 1
+	},
+/obj/effect/landmark/atmos_fault/loose_pipe,
+/turf/simulated/floor/plasteel,
+/area/station/engineering/atmos)
 "ilk" = (
 /obj/effect/turf_decal/stripes/white/line,
 /obj/effect/decal/cleanable/dirt,
@@ -41544,6 +41597,17 @@
 	icon_state = "whiteblue"
 	},
 /area/station/medical/sleeper)
+"iJC" = (
+/obj/effect/spawner/window/reinforced,
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "atmos";
+	name = "Atmos Blast Door"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/station/engineering/atmos)
 "iJH" = (
 /obj/structure/sign/securearea{
 	desc = "A warning sign which reads 'KEEP CLEAR OF DOCKING AREA'.";
@@ -45326,9 +45390,9 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fpmaint)
 "khx" = (
-/obj/machinery/atmospherics/air_sensor/all{
-	frequency = 1443;
-	id_tag = "air_sensor"
+/obj/machinery/atmospherics/unary/vent_pump/high_volume/second_line{
+	dir = 1;
+	id_tag = "air_out_2"
 	},
 /turf/simulated/floor/engine/air,
 /area/station/engineering/atmos)
@@ -45942,6 +46006,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
+/obj/item/paper/atmos_handover,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
 "krL" = (
@@ -49163,6 +49228,9 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
+/obj/machinery/atmospherics/pipe/manifold/visible/yellow{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -51769,6 +51837,23 @@
 	icon_state = "dark"
 	},
 /area/station/engineering/gravity_generator)
+"mub" = (
+/obj/structure/grille,
+/obj/structure/window/plasmareinforced{
+	dir = 4
+	},
+/obj/structure/window/plasmareinforced{
+	dir = 8
+	},
+/obj/structure/window/plasmareinforced,
+/obj/structure/window/plasmareinforced{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/station/engineering/atmos)
 "mud" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/directional/east,
@@ -55566,6 +55651,9 @@
 	dir = 4
 	},
 /obj/effect/landmark/start/hangover,
+/obj/machinery/atmospherics/binary/valve/digital/second_line{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -58361,6 +58449,19 @@
 	icon_state = "escape"
 	},
 /area/station/security/customs/secondary)
+"oXU" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/cable,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/machinery/atmospherics/unary/tank/nitrogen,
+/obj/effect/landmark/atmos_fault/empty_tank,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "oYx" = (
 /obj/structure/table/reinforced,
 /obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
@@ -61928,6 +62029,23 @@
 	icon_state = "neutralcorner"
 	},
 /area/station/commons/dorms)
+"qmx" = (
+/obj/structure/grille,
+/obj/structure/window/plasmareinforced{
+	dir = 4
+	},
+/obj/structure/window/plasmareinforced{
+	dir = 8
+	},
+/obj/structure/window/plasmareinforced,
+/obj/structure/window/plasmareinforced{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/supply{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/station/engineering/atmos)
 "qmz" = (
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -62944,6 +63062,10 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
+/obj/machinery/atmospherics/binary/valve/open/second_line{
+	dir = 1
+	},
+/obj/effect/landmark/atmos_fault/closed_valve,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -63163,6 +63285,13 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/trading)
+"qNn" = (
+/obj/machinery/atmospherics/air_sensor/all{
+	frequency = 1443;
+	id_tag = "air_sensor"
+	},
+/turf/simulated/floor/engine/air,
+/area/station/engineering/atmos)
 "qNv" = (
 /obj/structure/window/reinforced,
 /obj/structure/window/reinforced{
@@ -67945,6 +68074,12 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/station/command/bridge)
+"sDA" = (
+/obj/machinery/atmospherics/air_sensor/n2{
+	id_tag = "n2_sensor"
+	},
+/turf/simulated/floor/engine/n2,
+/area/station/engineering/atmos)
 "sDJ" = (
 /obj/effect/landmark/start/hangover,
 /turf/simulated/floor/plasteel{
@@ -71786,7 +71921,7 @@
 	},
 /area/station/hallway/primary/port)
 "tXY" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume/tank_outlet{
+/obj/machinery/atmospherics/unary/vent_pump/high_volume{
 	dir = 1;
 	external_pressure_bound = 0;
 	frequency = 1443;
@@ -75335,7 +75470,7 @@
 	},
 /area/station/hallway/secondary/entry)
 "vnU" = (
-/obj/machinery/atmospherics/unary/vent_pump/tank_outlet{
+/obj/machinery/atmospherics/unary/vent_pump{
 	dir = 1;
 	external_pressure_bound = 0;
 	frequency = 1441;
@@ -115302,15 +115437,15 @@ jWA
 mdk
 jWA
 jWA
-jWA
+oXU
 lxU
 qJu
-xgs
-cSd
+gSq
+ila
 cQP
-dhA
-lTl
-dej
+iJC
+hVa
+qmx
 hva
 hgn
 jxi
@@ -115560,7 +115695,7 @@ mmr
 ykA
 ykA
 ykA
-ykA
+dSx
 nRF
 deL
 dgg
@@ -115569,7 +115704,7 @@ dhC
 dip
 diZ
 vnU
-jxi
+sDA
 jxi
 cQZ
 duS
@@ -117365,8 +117500,8 @@ dfB
 deQ
 dgQ
 dhD
-cWL
-dej
+bKp
+mub
 khx
 dkp
 dkT
@@ -117625,7 +117760,7 @@ dhE
 fay
 wSK
 tXY
-dkT
+qNn
 dkT
 cQZ
 doE

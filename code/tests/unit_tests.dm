@@ -47,7 +47,9 @@
 #include "test_area_keeps_heat.dm"
 #include "test_area_turf_removal.dm"
 #include "test_asset_smart_cache.dm"
+#include "test_atmos_handover.dm"
 #include "test_atmos_requirements_damage.dm"
+#include "test_atmos_supply_board.dm"
 #include "test_barsign_ai_click.dm"
 #include "test_blob_overmind_lists.dm"
 #include "test_blood_color.dm"
@@ -207,5 +209,6 @@
 #include "test_air_station_roof.dm"
 #include "test_atmos_plant_supply.dm"
 #include "test_atmos_setup_gate.dm"
+#include "test_server_room_cooling.dm"
 #include "test_water_pool_maps.dm"
 #endif

@@ -45,6 +45,7 @@
 	if(length(failures))
 		TEST_FAIL(jointext(failures, "\n"))
 
+/// Adds a line to `failures` when the value seen under `name` is not the expected one.
 /datum/unit_test/room_test/milla_mid_tick_read/proc/expect(list/failures, list/seen, name, expected, message)
 	if(seen[name] != expected)
 		failures += "[message]: [name] is [seen[name]], expected [expected]"
@@ -87,6 +88,7 @@
 	restored = SSair.milla_tick == saved_tick && SSair.milla_idle == saved_idle
 	done = TRUE
 
+/// Changes three tiles as if a tick were running and stores in `seen` the oxygen each way of reading them gives.
 /datum/milla_safe/milla_mid_tick_read/proc/measure(turf/refetched, turf/unbound, turf/safe, saved_tick)
 	var/list/tiles = list(refetched, unbound, safe)
 	for(var/turf/tile as anything in tiles)
@@ -127,6 +129,7 @@
 	set_tile_atmos(refetched, o2 = MID_TICK_O2_BEFORE)
 	seen["refetched again after"] = oxygen(refetched.get_air())
 
+/// Returns the oxygen of a mixture, in moles.
 /datum/milla_safe/milla_mid_tick_read/proc/oxygen(datum/gas_mixture/air)
 	return air.moles[/datum/gas/oxygen]
 

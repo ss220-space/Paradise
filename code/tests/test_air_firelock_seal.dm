@@ -77,6 +77,7 @@
 		error = "[caught] at [caught.file]:[caught.line]"
 	done = TRUE
 
+/// Closes an open door and stores the tile's airtight directions from the moment it is dense and from the end of the close, under `label`. Sets `error` if the door is not open and idle.
 /datum/milla_safe_must_sleep/air_firelock_seal_probe/proc/read_closing(obj/machinery/door/door, label)
 	if(door.density || door.operating)
 		error = "[label] is not open and idle before the close"
@@ -90,6 +91,7 @@
 	UNTIL(!door.operating || world.time > deadline)
 	airtight[FIRELOCK_SEAL_DONE(label)] = read_airtight(tile)
 
+/// Returns the directions MILLA holds as airtight for a tile, as bits.
 /datum/milla_safe_must_sleep/air_firelock_seal_probe/proc/read_airtight(turf/tile)
 	var/list/milla_tile = new/list(MILLA_TILE_SIZE)
 	get_tile_atmos(tile, milla_tile)

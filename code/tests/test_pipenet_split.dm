@@ -38,6 +38,7 @@
 	for(var/obj/machinery/atmospherics/A as anything in placed)
 		A.atmos_init()
 
+/// Builds the pipenets of everything placed.
 /datum/unit_test/room_test/pipenet_split/proc/build_placed()
 	for(var/obj/machinery/atmospherics/A as anything in placed)
 		A.build_network()
@@ -134,6 +135,7 @@
 /datum/unit_test/room_test/pipenet_split/proc/net(obj/machinery/atmospherics/pipe/P)
 	return P.parent
 
+/// Returns the moles in the given pipelines' own air.
 /datum/unit_test/room_test/pipenet_split/proc/total_moles(list/datum/pipeline/pipelines)
 	. = 0
 	for(var/datum/pipeline/L as anything in pipelines)
@@ -505,12 +507,14 @@
 	/// Redraws seen by count_redraw()
 	var/redraws = 0
 
+/// Puts the given moles of oxygen at 20 C into each mixture.
 /datum/unit_test/room_test/pipenet_split/reconcile/proc/fill(list/datum/gas_mixture/airs, list/moles)
 	for(var/i in 1 to length(airs))
 		var/datum/gas_mixture/air = airs[i]
 		air.set_gas(/datum/gas/oxygen, moles[i])
 		air.set_temperature(T20C)
 
+/// Returns the oxygen in a pipeline's own air, in moles.
 /datum/unit_test/room_test/pipenet_split/reconcile/proc/o2(datum/pipeline/P)
 	return P.air.get_gas(/datum/gas/oxygen)
 

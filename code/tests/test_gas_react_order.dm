@@ -50,6 +50,7 @@
 	TEST_ASSERT(bz_first.reaction_results[/datum/gas_reaction/standard/freonformation] && bz_first.reaction_results[/datum/gas_reaction/standard/nitrium_formation], "freon and nitrium formed in the same priority group")
 	TEST_ASSERT_NOTEQUAL(describe_gases(bz_first), describe_gases(tritium_first), "the order of the gases in the mix changes the result")
 
+/// Returns a gas mixture with the given temperature and gases, a list of gas -> moles.
 /datum/unit_test/gas_react_order/proc/make_mix(temperature, list/gases)
 	var/datum/gas_mixture/mix = new
 	for(var/gas_id, amount in gases)

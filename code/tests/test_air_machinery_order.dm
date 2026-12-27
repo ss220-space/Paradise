@@ -79,6 +79,7 @@
 	src.id = id
 	src.kill = kill
 
+/// Logs its id in the test's list of calls; asks to be removed when `kill` is set.
 /datum/air_machinery_order_logger/proc/process_atmos(seconds)
 	test.calls += id
 	if(kill)

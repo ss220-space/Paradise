@@ -10,6 +10,7 @@
 	/// Runtimes caught in the steps, as text
 	var/list/runtimes = list()
 
+/// Returns the test room's turf at this offset from its bottom left floor tile.
 /datum/unit_test/room_test/pipenet_build/proc/turf_at(dx, dy)
 	return locate(run_loc_floor_bottom_left.x + dx, run_loc_floor_bottom_left.y + dy, run_loc_floor_bottom_left.z)
 

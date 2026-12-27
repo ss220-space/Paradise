@@ -141,6 +141,7 @@
 		return
 	return reader
 
+/// Deletes the hotspots of every test room and takes its tiles off the lists of SSair.
 /datum/unit_test/room_test/air_room_fire/proc/clear_hotspots()
 	for(var/name in rooms)
 		for(var/turf/simulated/room_turf in rooms[name])
@@ -167,6 +168,7 @@
 		wall_turf.ChangeTurf(place[4])
 	walled.Cut()
 
+/// Adds a line to `failures` when `got` is further from `expected` than the tolerance; `what` and `quantity` name the value.
 /datum/unit_test/room_test/air_room_fire/proc/check(what, quantity, expected, got, list/failures)
 	var/tolerance = max(abs(expected) * ROOM_FIRE_TOLERANCE, ROOM_FIRE_FLOOR)
 	if(!(abs(got - expected) <= tolerance))

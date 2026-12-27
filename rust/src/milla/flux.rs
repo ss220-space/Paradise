@@ -981,6 +981,15 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
     stats
 }
 
+/// Whether a cell is solved from the start: one Jacobi step would change its pressure by more than
+/// its tolerance, or it gives more than that to space. In a room that sinks evenly the step is
+/// small everywhere, and a border between two cells left out carries nothing: without the second
+/// rule the room stops draining with its hole open.
+#[inline(always)]
+fn starts_in_solve(step: f64, outflow: f64, tolerance: f64) -> bool {
+    step.abs() > tolerance || outflow > tolerance
+}
+
 /// Step 2 of `flow_flux` for tile `i`: its open borders, their conductances and, for a cell
 /// whose pressure is off by more than its tolerance, its place in the solve.
 #[inline(always)]
@@ -997,6 +1006,7 @@ fn border_tile(s: &mut Scratch, i: usize, k: f64, ks: f64) {
     let mut den = 1.0f64;
     let mut neighbours = [NO_NEIGHBOUR; 4];
     let mut conductance = [0.0f64; 4];
+    let mut outflow = 0.0f64;
     for dir in 0..DIRECTIONS.len() {
         let Some(j) = neighbour(i, dir) else {
             continue;
@@ -1029,6 +1039,9 @@ fn border_tile(s: &mut Scratch, i: usize, k: f64, ks: f64) {
         conductance[dir] = g;
         den += g;
         num += g * (s.p[j] - s.p[i]);
+        if s.kind[j] == SPACE {
+            outflow += g * s.p[i];
+        }
     }
     s.open[i] = open;
     s.neighbours[i] = neighbours;
@@ -1036,8 +1049,7 @@ fn border_tile(s: &mut Scratch, i: usize, k: f64, ks: f64) {
     s.inv_diagonal[i] = 1.0 / den;
     // The tolerance in pressure: moles times the coldest temperature they can come at.
     s.tolerance[i] = tolerance(s.n_old[i] as f64) * coldest;
-    // One Jacobi step's change.
-    if kind == CELL && (num / den).abs() > s.tolerance[i] {
+    if kind == CELL && starts_in_solve(num / den, outflow, s.tolerance[i]) {
         s.flags[i] |= IN_SOLVE;
         s.solve[(i / MAP_SIZE + i % MAP_SIZE) % 2].push(i as u32);
     }
@@ -1559,6 +1571,7 @@ fn prepare_member<P: LevelTiles>(
         let mut den = 1.0f64;
         let mut neighbours = [NO_NEIGHBOUR; 4];
         let mut conductance = [0.0f64; 4];
+        let mut outflow = 0.0f64;
         for dir in 0..DIRECTIONS.len() {
             let Some(j) = neighbour(i, dir) else {
                 continue;
@@ -1588,13 +1601,16 @@ fn prepare_member<P: LevelTiles>(
             conductance[dir] = g;
             den += g;
             num += g * (s.p[j] - s.p[i]);
+            if s.kind[j] == SPACE {
+                outflow += g * s.p[i];
+            }
         }
         s.open[i] = open;
         s.neighbours[i] = neighbours;
         s.conductance[i] = conductance;
         s.inv_diagonal[i] = 1.0 / den;
         s.tolerance[i] = tolerance(s.n_old[i] as f64) * coldest;
-        if kind == CELL && (num / den).abs() > s.tolerance[i] {
+        if kind == CELL && starts_in_solve(num / den, outflow, s.tolerance[i]) {
             s.flags[i] |= IN_SOLVE;
             s.solve[colour_of(i, parity)].push(i as u32);
         }
@@ -1683,6 +1699,7 @@ fn flow_group_flux<P: LevelTiles>(
                 }
                 let mut coldest = s.temperature[i];
                 let mut num = 0.0f64;
+                let mut outflow = 0.0f64;
                 for dir in 0..DIRECTIONS.len() {
                     let g = s.conductance[i][dir];
                     num += g * (s.p[s.neighbours[i][dir] as usize] - s.p[i]);
@@ -1696,7 +1713,9 @@ fn flow_group_flux<P: LevelTiles>(
                     {
                         let other = others.get(q);
                         num += g * (other.p[i] - s.p[i]);
-                        if other.kind[i] != SPACE {
+                        if other.kind[i] == SPACE {
+                            outflow += g * s.p[i];
+                        } else {
                             coldest = coldest.min(other.temperature[i]);
                         }
                     }
@@ -1704,7 +1723,7 @@ fn flow_group_flux<P: LevelTiles>(
                 s.tolerance[i] = tolerance(s.n_old[i] as f64) * coldest;
                 if s.kind[i] == CELL
                     && s.flags[i] & IN_SOLVE == 0
-                    && (num * s.inv_diagonal[i]).abs() > s.tolerance[i]
+                    && starts_in_solve(num * s.inv_diagonal[i], outflow, s.tolerance[i])
                 {
                     s.flags[i] |= IN_SOLVE;
                     s.solve[colour_of(i, parity[m])].push(i as u32);
@@ -2740,8 +2759,8 @@ mod tests {
         }
     }
 
-    /// The solve needs the most passes late, in a big hall that is nearly empty at the top spread in
-    /// one long substep. A cap of 400 fell back here after 79 s.
+    /// A big hall takes few passes until it is empty, at the top spread in one long substep. Emptied
+    /// tiles that still count their last moles take several times as many.
     #[test]
     fn no_fallback_in_a_nearly_empty_hall() {
         let tick = FLUX_TUNING_TICK_SECONDS;
@@ -2754,10 +2773,41 @@ mod tests {
             passes = passes.max(stats.passes);
         }
         println!("HALL36\t{passes}");
-        assert!(
-            passes > 400 && passes < FLUX_MAX_PASSES * 3 / 4,
-            "{passes} passes"
-        );
+        assert!(passes < 200, "{passes} passes");
+    }
+
+    /// A breached room drains to nothing, about as fast beside another breach on the level as on its
+    /// own. The solve goes on until every room is done, so what it leaves undone in one room can't
+    /// be what keeps that room draining.
+    #[test]
+    fn breached_room_drains_beside_a_breached_hall() {
+        for (side, breach, tick_seconds) in [(10, 1.0, 0.25), (30, 0.5, 0.1)] {
+            let ticks_to_drain = |hall: bool| {
+                let settings = AirSettings::flux_for(scales(breach, 1.0, 1.0), tick_seconds);
+                let mut map = Map::new(settings);
+                if hall {
+                    map.room(20, 60, 80, 3, &air());
+                    map.set(19, 61, &Tile::new());
+                    map.cells.clear();
+                }
+                map.room(20, 20, side, side, &air());
+                map.set(19, 20 + side / 2, &Tile::new());
+                for tick in 1..=800 {
+                    map.tick();
+                    if map.pressures().iter().all(|&p| p == 0.0) {
+                        return tick;
+                    }
+                }
+                let left: f32 = map.moles_of(&map.cells).iter().sum();
+                panic!("{side}x{side} room, hall {hall}: {left} mol left");
+            };
+            let (alone, beside) = (ticks_to_drain(false), ticks_to_drain(true));
+            println!("DRAINED\t{side}\t{alone}\t{beside}");
+            assert!(
+                i32::abs(alone - beside) <= 5 + alone / 20,
+                "{side}x{side} room: {alone} ticks alone, {beside} beside the hall"
+            );
+        }
     }
 
     /// No tick length and no mixing scale puts the share of one border past 0.2 (0.150015 s still

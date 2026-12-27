@@ -333,7 +333,7 @@ pub(crate) const FLUX_TOLERANCE: f64 = 1e-3;
 pub(crate) const FLUX_TOLERANCE_RELATIVE: f64 = 1e-6;
 
 /// Pressure-flux model: most SOR passes per tick and level; beyond it the level falls back to the
-/// legacy solver for that tick. The most a venting hall needs, at the top AIR_SPREAD, is a bit over 400.
+/// legacy solver for that tick. A venting hall at the top AIR_SPREAD needs about 110.
 pub(crate) const FLUX_MAX_PASSES: usize = 600;
 
 /// Pressure-flux model: share of the smaller side's moles two open neighbours swap to mix their

@@ -163,6 +163,7 @@
 		error = "[caught] at [caught.file]:[caught.line]"
 	done = TRUE
 
+/// Returns the directions MILLA holds as airtight for a tile, as bits.
 /datum/milla_safe_must_sleep/air_blocker_seals_probe/proc/read_airtight(turf/tile)
 	var/list/milla_tile = new/list(MILLA_TILE_SIZE)
 	get_tile_atmos(tile, milla_tile)

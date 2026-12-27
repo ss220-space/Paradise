@@ -72,6 +72,7 @@
 	var/deadline = world.time + 30 SECONDS
 	UNTIL(writer.done || world.time > deadline)
 
+/// Changes a turf and remembers its first type, so the test can put it back. Returns the new turf.
 /datum/unit_test/room_test/air_alarm_refill/proc/replace_turf(turf/target, new_type)
 	if(!(target in replaced))
 		replaced[target] = target.type
@@ -82,6 +83,7 @@
 	RETURN_TYPE(/turf)
 	return locate(run_loc_floor_bottom_left.x - 2, run_loc_floor_bottom_left.y - 1, run_loc_floor_bottom_left.z)
 
+/// Returns all moles in the pipe network, its machines included.
 /datum/unit_test/room_test/air_alarm_refill/proc/net_moles()
 	. = net.air.total_moles()
 	for(var/datum/gas_mixture/other as anything in net.other_airs)
@@ -101,6 +103,7 @@
 	alarm.refill_highest_pressure = 1000
 	alarm.process_auto_refill()
 
+/// Fails unless the alarm is in the expected mode; `what` names the case.
 /datum/unit_test/room_test/air_alarm_refill/proc/check_mode(obj/machinery/alarm/alarm, expected, what)
 	if(alarm.mode != expected)
 		TEST_FAIL("[what]: the alarm is in mode [alarm.mode], not [expected]")
@@ -310,10 +313,12 @@
 	alarm.stop_refill_try(world.time + 2 MINUTES)
 	TEST_ASSERT_EQUAL(alarm.next_refill_try, alarm.refill_started + 10 SECONDS, "the next try after a change during the last one")
 
+/// Puts the alarm into the wait after a refill try, with no next try planned.
 /datum/unit_test/room_test/air_alarm_refill/connectivity/proc/set_waiting()
 	alarm.next_refill_try = INFINITY
 	alarm.refill_started = world.time - 1 MINUTES
 
+/// Fails unless the next refill try is due now; `what` names the change that should have caused it.
 /datum/unit_test/room_test/air_alarm_refill/connectivity/proc/check_brought_forward(what)
 	if(alarm.next_refill_try > world.time)
 		TEST_FAIL("[what] did not bring the next try forward")
@@ -363,6 +368,7 @@
 		check_ended(alarm, AALARM_MODE_PANIC, "the siphon wire cut [state]")
 		alarm.wires.cut(WIRE_SIPHON)
 
+/// Trips the alarm on low pressure. Leaves it in the middle of a refill try, or in the wait after one when `during_try` is FALSE.
 /datum/unit_test/room_test/air_alarm_refill/picked_mode/proc/trip(obj/machinery/alarm/alarm, during_try)
 	alarm.pressure_hazard()
 	if(!during_try)
@@ -370,6 +376,7 @@
 	if(!alarm.auto_refill)
 		TEST_FAIL("the trip did not start an automatic refill")
 
+/// Fails unless the alarm is in the expected mode and its automatic refill is over; `what` names the cause.
 /datum/unit_test/room_test/air_alarm_refill/picked_mode/proc/check_ended(obj/machinery/alarm/alarm, expected_mode, what)
 	check_mode(alarm, expected_mode, what)
 	if(alarm.auto_refill || (alarm in SSair.auto_refill_alarms))

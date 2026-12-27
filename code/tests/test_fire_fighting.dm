@@ -37,6 +37,7 @@
 	var/deadline = world.time + 30 SECONDS
 	UNTIL(writer.done || world.time > deadline)
 
+/// Waits until this much game time has passed.
 /datum/unit_test/room_test/air_alarm_refill/fire/proc/pause(time)
 	var/until = world.time + time
 	UNTIL(world.time >= until)

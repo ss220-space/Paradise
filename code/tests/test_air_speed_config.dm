@@ -17,6 +17,7 @@
 	apply()
 	return ..()
 
+/// Makes SSair read its speed and wind settings from the config again.
 /datum/air_config_hold/proc/apply()
 	SSair.load_air_speed_config()
 	SSair.load_air_push_config()

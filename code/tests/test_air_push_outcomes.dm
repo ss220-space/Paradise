@@ -10,6 +10,7 @@
 	check_rider(allocate(/obj/structure/bed/roller, run_loc_floor_bottom_left), "a roller bed")
 	check_rider(allocate(/obj/vehicle/ridden/wheelchair, run_loc_floor_bottom_left), "a wheelchair")
 
+/// Checks that wind only staggers a seat with somebody buckled to it, keeps the rider on it, and does more to the empty seat. `name` is used in the messages.
 /datum/unit_test/room_test/air_push_force/buckled_loose/proc/check_rider(atom/movable/seat, name)
 	var/mob/living/carbon/human/air_push_probe/rider = make_probe()
 	TEST_ASSERT(seat.buckle_mob(rider, force = TRUE), "the probe could not be buckled to [name]")
@@ -162,6 +163,7 @@
 	SSair.air_push_r_slip = AIR_PUSH_R_SLIP_DEFAULT
 	SSair.air_push_r_throw = AIR_PUSH_R_THROW_DEFAULT
 
+/// Pushes a human who pulls a paper at `r` times their mass and compares the throw with the expected range and speed. With `can_fall` FALSE the human can not be knocked down.
 /datum/unit_test/room_test/air_push_force/real_throw/proc/check_throw(r, range, speed, can_fall = TRUE)
 	var/name = "r = [r][can_fall ? "" : " that can't be knocked down"]"
 	var/mob/living/carbon/human/air_push_probe/thrown = make_probe()

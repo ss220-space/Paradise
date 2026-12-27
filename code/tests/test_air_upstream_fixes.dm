@@ -68,6 +68,7 @@
 	TEST_ASSERT_EQUAL(no_fuel_updates, 0, "a hot tile where nothing burnt got hotspot updates")
 	TEST_ASSERT(burning_updates >= 2, "a hot tile where fuel burnt got [burning_updates] hotspot updates in 4 machinery windows")
 
+/// Returns the entry MILLA would report for a hot tile that burnt this much fuel, with no hotspot and air at room temperature.
 /datum/unit_test/room_test/air_hotspot_needs_fuel/proc/hot_tile_entry(turf/tile, fuel_burnt)
 	var/list/entry = new /list(MILLA_INTERESTING_TILE_SIZE)
 	entry[MILLA_INDEX_TURF] = tile
