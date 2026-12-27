@@ -16,7 +16,6 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_set
-import changed
 import comment
 import gh
 import sets
@@ -261,7 +260,6 @@ class BuildSetTest(unittest.TestCase):
         lines, log = self.run_main("testmerge", [pr, red])
         self.assertEqual(lines["same_as_base"], "false")
         self.assertEqual(lines["sha"], self.git("rev-parse", "HEAD", cwd=self.tree))
-        self.assertEqual(lines["key"], build_set.set_key(self.git("rev-parse", "HEAD"), [pr, red]))
         self.assertEqual(json.loads(lines["result"]), {
             "merged": [1], "skipped": [{"number": 2, "sha": red.sha, "reason": mock.ANY}],
         })
@@ -289,25 +287,10 @@ class BuildSetTest(unittest.TestCase):
         second = self.pr(2, {"code/b.dm": "b2\n"}, login="author", body=":cl:\nadd: second\n/:cl:")
         base = self.run_main("testmerge", [first])[0]["sha"]
         lines, _ = self.run_main("testmerge-experimental", [second])
-        self.assertEqual(lines["key"], build_set.set_key(base, [second]))
         self.git("merge-base", "--is-ancestor", base, lines["sha"], cwd=self.tree)
         self.assertEqual([(self.tree / f"code/{name}.dm").read_text() for name in "ab"], ["a1\n", "b2\n"])
         entries = "".join(path.read_text() for path in (self.tree / "html/changelogs/archive").iterdir())
         self.assertEqual((entries.count("first"), entries.count("second")), (1, 1))
-
-    def test_main_reports_the_key_of_a_broken_set(self):
-        self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
-        output = self.origin.parent / "output"
-        env = {"GITHUB_REPOSITORY": "o/r", "SET": "testmerge", "GITHUB_OUTPUT": str(output)}
-        with (
-            mock.patch.dict(os.environ, env),
-            mock.patch.object(sys, "argv", ["build_set.py", str(self.tree)]),
-            mock.patch.object(build_set, "collect_prs", return_value=[]),
-            mock.patch.object(build_set, "build_set", side_effect=RuntimeError),
-            self.assertRaises(RuntimeError),
-        ):
-            build_set.main()
-        self.assertEqual(output.read_text(), f"key={build_set.set_key(self.git('rev-parse', 'HEAD'), [])}\n")
 
     def test_ignores_hooks(self):
         self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
@@ -442,63 +425,6 @@ class SetsTest(unittest.TestCase):
             self.assertIn(one.label, exempt)
             self.assertIn(f"github.event.label.name == '{one.label}' ||", approval)
             self.assertIn(f"contains(github.event.pull_request.labels.*.name, '{one.label}')", approval)
-
-
-class ChangedTest(unittest.TestCase):
-    PR = PullRequest(1, "Title", "a", "author", "", "master220", False, True)
-    WAITING = PullRequest(2, "Title", "b", "author", "", "master220", False, False)
-
-    def key(self, *prs, base="base"):
-        return build_set.set_key(base, prs)
-
-    def test_key_of_the_same_set(self):
-        same = self.PR._replace(title="New title", body="text")
-        self.assertEqual(self.key(self.PR), self.key(same))
-        pushed = self.WAITING._replace(sha="c", ci_failed=True)
-        self.assertEqual(self.key(self.PR, self.WAITING), self.key(self.PR, pushed))
-
-    def test_key_of_another_set(self):
-        keys = {
-            self.key(self.PR), self.key(self.PR, base="new"), self.key(), self.key(self.PR, self.WAITING),
-            self.key(self.PR._replace(sha="c")), self.key(self.PR._replace(ci_failed=True)),
-            self.key(self.PR._replace(approved=False)), self.key(self.PR._replace(base="dev")),
-            self.key(self.PR, self.WAITING._replace(base="dev")),
-        }
-        self.assertEqual(len(keys), 9)
-
-    def answer(self, entries):
-        """What the workflow gets when these are the payloads of the entries in Deployments, newest first."""
-        def gh_api(path, *args):
-            if path == "repos/o/r/deployments":
-                self.assertEqual(args[:2], ("--method", "GET"))
-                self.assertIn("environment=testmerge-experimental", args)
-                return [{"payload": payload} for payload in entries]
-            raise AssertionError(path)
-
-        env = {"GITHUB_REPOSITORY": "o/r", "SET": "testmerge-experimental"}
-        with (
-            mock.patch.dict(os.environ, env),
-            mock.patch.object(changed, "gh_api", gh_api),
-            mock.patch.object(changed, "find_base", lambda repo, branch: ("head", {"testmerge": "base"}[branch])),
-            mock.patch.object(changed, "collect_prs", lambda repo, one: [self.PR] if one == sets.SETS[1] else []),
-            mock.patch.object(changed, "append_to") as append_to,
-            redirect_stdout(io.StringIO()),
-        ):
-            changed.main()
-        self.assertEqual(append_to.call_args.args[0], "GITHUB_OUTPUT")
-        return append_to.call_args.args[1]
-
-    def test_only_a_change_starts_a_build(self):
-        done = {"key": self.key(self.PR), "published": True}
-        self.assertEqual(self.answer([done]), "changed=false")
-        for entries in ([], [{}], [""], [{"key": self.key(), "published": True}, done]):
-            self.assertEqual(self.answer(entries), "changed=true", entries)
-
-    def test_a_set_that_was_not_published_is_tried_twice(self):
-        red, other = {"key": self.key(self.PR), "published": False}, {"key": self.key(), "published": False}
-        for entries in ([red], [red, other], [red, {}]):
-            self.assertEqual(self.answer(entries), "changed=true", entries)
-        self.assertEqual(self.answer([red, red]), "changed=false")
 
 
 class CiFailedTest(unittest.TestCase):

@@ -9,7 +9,6 @@ from a pull request must not run here.
 Environment: GITHUB_REPOSITORY, GH_TOKEN, SET; GITHUB_OUTPUT and GITHUB_STEP_SUMMARY are optional.
 """
 
-import hashlib
 import html
 import json
 import os
@@ -96,13 +95,6 @@ def collect_prs(repo, testmerge_set):
     return prs
 
 
-def set_key(base, prs):
-    """A key of what decides the code of the set. New titles and changelogs of its pull requests wait for the next build."""
-    # A push to a pull request that has no approval changes nothing.
-    parts = [[pr.number, pr.base, pr.sha, pr.ci_failed] if pr.approved else [pr.number, pr.base] for pr in prs]
-    return hashlib.sha256(json.dumps([base, parts]).encode()).hexdigest()
-
-
 def configure(tree):
     """Points the merge drivers named in .gitattributes at this script's checkout."""
     git(tree, "config", "user.name", "Testmerge Worker")
@@ -166,7 +158,7 @@ def build_set(tree, prs, testmerge_set):
                 f"`Testmerge Candidate`, а если её нет, ставит `{testmerge_set.label}` заново."
             )
         elif pr.ci_failed:
-            reason = "CI этого ПР завершился с ошибкой. ПР войдёт в следующий набор, когда CI пройдёт."
+            reason = "CI этого ПР завершился с ошибкой. Когда CI пройдёт, ПР войдёт в следующую сборку набора. Её запускает одобрение или кнопка Testmerge Worker."
         else:
             reason = merge_pr(tree, base, pr, testmerge_set)
         if reason:
@@ -217,8 +209,6 @@ def main():
     base = git(tree, "rev-parse", "HEAD").stdout.strip()
 
     prs = collect_prs(repo, testmerge_set)
-    # Before the merges: a set that breaks them is recorded too, so the hourly run doesn't try it for ever.
-    append_to("GITHUB_OUTPUT", f"key={set_key(base, prs)}")
     merged, skipped = build_set(tree, prs, testmerge_set)
     if merged or testmerge_set.base == TARGET_BRANCH:
         add_changelogs(tree, merged)

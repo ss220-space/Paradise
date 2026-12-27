@@ -2,7 +2,7 @@
 
 A new set also needs:
 - its label in the repository, in the conditions of testmerge_approval.yml and in the exceptions of stale.yml;
-- in testmerge.yml: an option, a time in the schedule and in the expressions that turn it into the set, and the job `next`;
+- in testmerge.yml: an option and the job `next`;
 - a branch option in deploy.yml and its name in SET_BRANCHES of tools/deploy/plan.py.
 
 Run by testmerge.yml to find the commit a set is built on.
