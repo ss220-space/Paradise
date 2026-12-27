@@ -798,6 +798,7 @@ ENABLE_MULTI_INSTANCE
 ## Uncomment to turn on the live reference hunt (needs a build with LIVE_REFERENCE_HUNT in code/_compile_options.dm).
 ## Nothing is searched until an admin raises SSgarbage.max_hunted_types (or the gchunt world topic does) or SSgarbage.max_client_checks.
 ## Results go to gc_debug.log in the round's log folder.
+## With libdatum_refscanner.so (from release v2-ss1984.4 or newer of https://github.com/ss220-space/byond-runtime) in the server's folder, a search is one short freeze of the server instead of a slow walk through every object.
 ## Default: off
 #LIVE_REFERENCE_HUNT
 

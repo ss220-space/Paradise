@@ -85,6 +85,7 @@
 #include "test_mecha_equipment_detach.dm"
 #include "test_modsuit.dm"
 #include "test_missing_icons.dm"
+#include "test_native_reference_search.dm"
 #include "test_optable.dm"
 #include "test_orphaned_genturf.dm"
 #include "test_paintings.dm"

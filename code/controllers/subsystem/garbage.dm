@@ -75,6 +75,8 @@ SUBSYSTEM_DEF(garbage)
 	var/last_hunt_end = -1
 	/// Types that failed while a search ran, in order, each to the text_ref() of its latest failed object.
 	var/list/pending_hunts = list()
+	/// Why the native scanner did not load, "" once it has loaded, or null before the first try.
+	var/native_scanner_error
 	/// Types that had a client var check this round, each to how many checks it had.
 	var/list/client_checks = list()
 	/// How many client var checks each type gets per round. 0 turns the check off. Admins raise it through VV or the gchunt world topic's clientchecks parameter.
@@ -356,17 +358,19 @@ SUBSYSTEM_DEF(garbage)
 	hunt_started_at = REALTIMEOFDAY
 	INVOKE_ASYNC(src, PROC_REF(hunt_references), failed, refs_to_find)
 
-/// Logs what still holds `failed` to gc_debug.log, then lets the next search start.
+/// Logs what still holds `failed` to gc_debug.log, then lets the next search start. The slow DM search runs only if native_search() names no holder.
 /datum/controller/subsystem/garbage/proc/hunt_references(datum/failed, refs_to_find)
 	var/search_ref = text_ref(failed)
 	var/failed_type = failed.type
 	var/started_at = REALTIMEOFDAY
 	failed.references_to_clear = refs_to_find
-	failed._search_references()
+	var/found_natively = native_search(failed, refs_to_find)
+	if(!found_natively)
+		failed._search_references()
 	// Past the timeout the hard delete queue deletes the object, which ends its search and nulls `failed` here.
 	if(isnull(failed))
 		log_reftracker("Live search for [failed_type] [search_ref] ended after [DisplayTimeText(REALTIMEOFDAY - started_at)]: its object was hard deleted first.")
-	else
+	else if(!found_natively)
 		log_reftracker("Live search for [failed_type] [search_ref] took [DisplayTimeText(REALTIMEOFDAY - started_at)], [failed.references_to_clear] of [refs_to_find] references not found.")
 	last_hunt_end = world.time
 	if(hunted_ref && hunted_ref != search_ref)
