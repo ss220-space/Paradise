@@ -830,6 +830,28 @@
 								"dredd"			= "Я — ЗАКОН!"
 								)
 
+	/// Short action-button labels, separate from the phrase keys used as sound resource IDs.
+	var/static/list/phrase_display_names = list(
+		"halt" = "СТОЯТЬ",
+		"bobby" = "ИМЕНЕМ ЗАКОНА",
+		"compliance" = "ПОДЧИНИТЕСЬ",
+		"justice" = "ПРАВОСУДИЕ",
+		"running" = "НЕ БЕГИТЕ",
+		"dontmove" = "НЕ ДВИГАЙСЯ",
+		"floor" = "НА ПОЛ",
+		"robocop" = "ЖИВЫМ ИЛИ МЁРТВЫМ",
+		"god" = "БОГ И ЗАКОН",
+		"freeze" = "ЗАМРИ",
+		"imperial" = "СТОЯТЬ, ПРЕСТУПНИК",
+		"bash" = "СТОЙ",
+		"harry" = "СДЕЛАЙ МОЙ ДЕНЬ",
+		"asshole" = "НЕ НАРУШАЙ ЗАКОН",
+		"stfu" = "ПРАВО МОЛЧАТЬ",
+		"shutup" = "МОЛЧАТЬ",
+		"super" = "ГНЕВ МОЛНИИ",
+		"dredd" = "Я — ЗАКОН",
+	)
+
 /obj/item/clothing/mask/gas/sechailer/get_ru_names()
 	return alist(
 		NOMINATIVE = "противогаз службы безопасности",
@@ -1002,7 +1024,8 @@
 		var/key = switch_halt_phrase(user)
 		var/datum/action/item_action/halt/halt_action = locate() in actions
 		if(halt_action)
-			halt_action.name = "[uppertext(key)]!"
+			var/display_label = key ? phrase_display_names[key] : null
+			halt_action.name = "[display_label ? display_label : uppertext(key)]!"
 			halt_action.UpdateButtonIcon()
 	else
 		return ..()

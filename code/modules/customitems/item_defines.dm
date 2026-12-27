@@ -1063,6 +1063,12 @@ GAME_VERB_SRC(/obj/item/clothing/suit/fluff/kluys, toggle, usr, "Режим на
 	item_color = "elishirt"
 	displays_id = 0
 
+/// The SRT uniform uses this donor turtleneck type with a distinct mapped name.
+/obj/item/clothing/under/fluff/jay_turtleneck/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
 /obj/item/clothing/under/fluff/jay_turtleneck/get_ru_names()
 	return alist(
 		NOMINATIVE = "водолазка по выкройке Мар",
@@ -1343,11 +1349,22 @@ GAME_VERB_SRC(/obj/item/clothing/under/fluff/jane_sidsuit, toggle_zipper, usr, "
 
 /obj/item/clothing/head/wizard/fluff/dreamy //phantasmicdream : Dreamy Rockwall
 	name = "strange witch hat"
-	desc = "A shapeshifting witch hat. A strange aura comes from it..."
+	desc = "Шляпа ведьмы, меняющая облик. От неё исходит странная аура..."
 	icon = 'icons/obj/custom_items.dmi'
 	icon_state = "classic_witch"
 	item_state = "classic_witch"
 	var/current_state
+
+/// Six grammatical case forms shared by all appearances of this witch hat.
+/obj/item/clothing/head/wizard/fluff/dreamy/get_ru_names()
+	return alist(
+		NOMINATIVE = "странная ведьмина шляпа",
+		GENITIVE = "странной ведьминой шляпы",
+		DATIVE = "странной ведьминой шляпе",
+		ACCUSATIVE = "странную ведьмину шляпу",
+		INSTRUMENTAL = "странной ведьминой шляпой",
+		PREPOSITIONAL = "странной ведьминой шляпе",
+	)
 
 /obj/item/clothing/head/wizard/fluff/dreamy/update_icon_state()
 	icon_state = current_state ? current_state : initial(icon_state)

@@ -344,6 +344,12 @@
 	icon_state = "syndadmiral"
 	item_state = "syndadmiral"
 
+/// Preserves mapped officer cloak names instead of assigning the admiral designation.
+/obj/item/clothing/neck/cloak/syndieadm/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
 /obj/item/clothing/neck/cloak/syndieadm/get_ru_names()
 	if(initial(name) != /obj/item/clothing/neck/cloak/syndieadm::name)
 		return ..()

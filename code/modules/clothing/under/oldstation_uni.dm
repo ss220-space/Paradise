@@ -28,6 +28,12 @@
 	item_color = "retro_med"
 	displays_id = 0
 
+/// Preserves distinct mapped medical uniform names unless instance forms are supplied.
+/obj/item/clothing/under/retro/medical/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
 /obj/item/clothing/under/retro/medical/get_ru_names()
 	return alist(
 		NOMINATIVE = "ретро-униформа медика",
@@ -46,6 +52,12 @@
 	item_state = "retro_eng"
 	item_color = "retro_eng"
 	displays_id = 0
+
+/// Old station maps use this type for the miners’ uniform.
+/obj/item/clothing/under/retro/engineering/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
 
 /obj/item/clothing/under/retro/engineering/get_ru_names()
 	return alist(

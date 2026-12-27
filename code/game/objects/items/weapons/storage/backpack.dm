@@ -1168,7 +1168,7 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	)
 
 /obj/item/storage/backpack/duffel/syndie/ammo/shotgun
-	desc = "A large duffelbag, packed to the brim with auto shotguns ammo."
+	desc = "Большая спортивная сумка, доверху набитая боеприпасами для автоматических дробовиков."
 
 /obj/item/storage/backpack/duffel/syndie/ammo/shotgun/populate_contents()
 	for(var/i in 1 to 8)

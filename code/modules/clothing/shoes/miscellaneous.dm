@@ -80,6 +80,12 @@
 	armor = list(MELEE = 40, BULLET = 30, LASER = 25, ENERGY = 25, BOMB = 50, BIO = 30, FIRE = 90, ACID = 50)
 	clothing_traits = list(TRAIT_NO_SLIP_WATER, TRAIT_NO_SLIP_ICE)
 
+/// Special Reaction Team locker loadouts reuse this type under a mapped SRT name.
+/obj/item/clothing/shoes/combat/swat/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
 /obj/item/clothing/shoes/combat/swat/get_ru_names()
 	if(initial(name) != /obj/item/clothing/shoes/combat/swat::name)
 		return ..()
@@ -839,6 +845,12 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	desc = "Для хозяина ранчо в душе."
 	icon_state = "cowboy_white"
 	item_color = "cowboy_white"
+
+/// Returns null for custom boot names without explicit instance forms.
+/obj/item/clothing/shoes/cowboy/white/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
 
 /obj/item/clothing/shoes/cowboy/white/get_ru_names()
 	if(initial(name) != /obj/item/clothing/shoes/cowboy/white::name)
