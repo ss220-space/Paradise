@@ -1056,6 +1056,27 @@
 	update_flags |= M.adjustBrainLoss(3, FALSE)
 	return list(effect, update_flags)
 
+/datum/reagent/lube/conductive
+	name = "Электропроводная смазка"
+	id = "conductivelube"
+	description = "Специальная смазка, которая притягивается к паразитическому рою Пожирателя разума и возбуждает его, выдавая носителя улья. Не содержит охлаждающего агента, поэтому склонна перегревать корпус."
+	harmless = FALSE
+	color = "#163b39"
+	process_flags = SYNTHETIC
+	taste_description = "переполнения стека"
+
+/datum/reagent/lube/conductive/on_mob_life(mob/living/M)
+	var/datum/antagonist/mindflayer/flayer = M.mind?.has_antag_datum(/datum/antagonist/mindflayer)
+	if(flayer && flayer.total_swarms_gathered > 0)
+		M.Jitter(4.5 SECONDS)
+		if(prob(20))
+			do_sparks(5, FALSE, M)
+	M.adjust_bodytemperature(40)
+	if(ishuman(M))
+		var/mob/living/carbon/human/human = M
+		human.adjust_coretemperature(40)
+	return ..()
+
 /datum/reagent/crack
 	name = "Крэк"
 	id = "crack"

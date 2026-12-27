@@ -813,7 +813,11 @@
 	return !!apply_status_effect(STATUS_EFFECT_DROPNROLL)
 
 /mob/living/carbon/emp_act(severity)
-	..()
+	if(HAS_TRAIT(src, TRAIT_EMP_IMMUNE))
+		return
+	if(HAS_TRAIT(src, TRAIT_EMP_RESIST))
+		severity = clamp(severity, 2, 5)
+	. = ..()
 	for(var/obj/item/organ/internal/organ as anything in internal_organs)
 		organ.emp_act(severity)
 
