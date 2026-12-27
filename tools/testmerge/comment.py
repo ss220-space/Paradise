@@ -10,7 +10,7 @@ import os
 import subprocess
 import sys
 
-from build_set import gh_api
+from gh import gh_api
 
 MARKER = "<!-- ss1984-testmerge -->"
 # Anyone can copy the marker, so only comments of the workflow token's account count.

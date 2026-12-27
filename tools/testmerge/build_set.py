@@ -1,6 +1,6 @@
 """Builds the test-merge set: a base branch checkout plus every pull request with the set's label.
 
-Usage: python -P build_set.py <tree>
+Usage: python build_set.py <tree>
 
 <tree> is a checkout of the base branch, separate from the checkout this script runs from. Merging changes files in
 <tree>, so every tool the build runs (merge drivers, changelog scripts) comes from this script's own checkout: code
@@ -17,6 +17,9 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import NamedTuple
+
+from approval import approved_commits
+from gh import gh_api
 
 TOOLS = Path(__file__).resolve().parent.parent
 MERGE_DRIVERS = {"dmi": "dmi.merge_driver", "dmm": "mapmerge2.merge_driver"}
@@ -38,6 +41,7 @@ class PullRequest(NamedTuple):
     body: str = ""
     base: str = ""
     ci_failed: bool = False
+    approved: bool = True
 
 
 class Skipped(NamedTuple):
@@ -53,16 +57,6 @@ def git(tree, *args, check=True, **kwargs):
     )
 
 
-def gh_api(path, *args, data=None):
-    """Calls the GitHub API, with data as the JSON body. Returns the parsed answer, or None when it is empty."""
-    command = ["gh", "api", *args, path] + (["--input", "-"] if data is not None else [])
-    result = subprocess.run(
-        command, check=True, text=True, encoding="utf-8", stdout=subprocess.PIPE,
-        input=None if data is None else json.dumps(data),
-    )
-    return json.loads(result.stdout) if result.stdout.strip() else None
-
-
 def ci_failed(check_runs):
     """Whether the newest finished CI run failed. A missing or unfinished run doesn't count as a failure."""
     finished = [run for run in check_runs if run["status"] == "completed"]
@@ -72,7 +66,7 @@ def ci_failed(check_runs):
 
 
 def collect_prs(repo, label):
-    """Open pull requests with the label, in order of number."""
+    """Open pull requests with the label, in order of number, each at its newest approved commit."""
     pages = gh_api(
         f"repos/{repo}/issues", "--method", "GET", "--paginate", "--slurp",
         "-f", f"labels={label}", "-f", "state=open", "-F", "per_page=100",
@@ -81,7 +75,8 @@ def collect_prs(repo, label):
     prs = []
     for number in numbers:
         data = gh_api(f"repos/{repo}/pulls/{number}")
-        sha = data["head"]["sha"]
+        approved = approved_commits(repo, number)
+        sha = approved[-1] if approved else data["head"]["sha"]
         checks = gh_api(f"repos/{repo}/commits/{sha}/check-runs", "--method", "GET", "-f", f"check_name={CI_CHECK_NAME}")
         prs.append(PullRequest(
             number=number,
@@ -91,6 +86,7 @@ def collect_prs(repo, label):
             body=data["body"] or "",
             base=data["base"]["ref"],
             ci_failed=ci_failed(checks["check_runs"]),
+            approved=bool(approved),
         ))
     return prs
 
@@ -150,6 +146,11 @@ def build_set(tree, prs, base_branch):
     for pr in prs:
         if pr.base != base_branch:
             reason = f"ПР направлен не в `{base_branch}`."
+        elif not pr.approved:
+            reason = (
+                "Ждёт одобрения. Администратор или мейнтейнер одобряет последний коммит: снимает метку "
+                "`Testmerge Candidate`, а если её нет, ставит `Testmerge` заново."
+            )
         elif pr.ci_failed:
             reason = "CI этого ПР завершился с ошибкой. ПР войдёт в следующий набор, когда CI пройдёт."
         else:
