@@ -516,11 +516,14 @@ class CommentTest(unittest.TestCase):
     SKIPPED = {"number": 2, "sha": "0123456789", "reason": "why"}
     MARKER = comment.marker("testmerge")
 
-    def run_main(self, result, comments, branch="testmerge"):
+    def run_main(self, result, comments, branch="testmerge", labels=None):
         """Runs main with the given comments per pull request. Returns the write calls."""
         calls = []
+        labels = [sets.named(branch).label] if labels is None else labels
 
         def gh_api(path, *args, data=None):
+            if path.endswith("/labels?per_page=100"):
+                return [{"name": name} for name in ["Fix", *labels]]
             if "GET" in args:
                 self.assertIn("--paginate", args)
                 return [[], comments.get(int(path.split("/")[-2]), [])]
@@ -583,6 +586,12 @@ class CommentTest(unittest.TestCase):
             ("POST", "repos/o/r/issues/2/comments", comment.comment_body("testmerge-experimental", "0123456789", "why")),
         ])
 
+    def test_a_pull_request_that_left_the_set_is_not_touched(self):
+        comments = {number: [self.old(comment.comment_body("testmerge", "0123456789", "new"))] for number in (1, 2)}
+        for labels in (["Testmerge"], ["Testmerge", "Testmerge Experimental"], []):
+            result = {"merged": [1], "skipped": [self.SKIPPED]}
+            self.assertEqual(self.run_main(result, comments, "testmerge-experimental", labels), [], labels)
+
     def test_comment_of_the_second_set(self):
         self.assertEqual(
             self.run_main({"merged": [], "skipped": [self.SKIPPED]}, {}, "testmerge-experimental"),
@@ -593,7 +602,7 @@ class CommentTest(unittest.TestCase):
         comments = {1: [self.old(self.MARKER, number=404)]}
         calls = self.run_main({"merged": [1], "skipped": [self.SKIPPED]}, comments)
         self.assertEqual([call[0] for call in calls[:-1]], ["POST"])
-        self.assertIn("#1 (testmerge)", calls[-1])
+        self.assertIn("#1", calls[-1])
 
 
 class SummaryTest(unittest.TestCase):

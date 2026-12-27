@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 from gh import gh_api
-from sets import SETS
+from sets import SETS, set_of
 
 # Anyone can copy the marker, so only comments of the workflow token's account count.
 BOT = "github-actions[bot]"
@@ -48,20 +48,28 @@ def sync(repo, branch, number, body):
         gh_api(f"repos/{repo}/issues/comments/{comments[0]['id']}", "--method", "PATCH", data={"body": body})
 
 
+def is_in(repo, branch, number):
+    """Whether the pull request still belongs to the set. Its label can change while the set is built and tested."""
+    current = set_of({label["name"] for label in gh_api(f"repos/{repo}/issues/{number}/labels?per_page=100")})
+    return current is not None and current.branch == branch
+
+
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     branch = os.environ["SET"]
     result = json.loads(os.environ["RESULT"])
-    # A pull request that came from another set may still have that one's comment.
-    numbers = [*result["merged"], *(pr["number"] for pr in result["skipped"])]
-    bodies = {(one.branch, number): None for one in SETS for number in numbers}
-    bodies |= {(branch, pr["number"]): comment_body(branch, pr["sha"], pr["reason"]) for pr in result["skipped"]}
+    bodies = {number: None for number in result["merged"]}
+    bodies |= {pr["number"]: comment_body(branch, pr["sha"], pr["reason"]) for pr in result["skipped"]}
     failed = []
-    for (owner, number), body in bodies.items():
+    for number, body in bodies.items():
         try:
-            sync(repo, owner, number, body)
+            if not is_in(repo, branch, number):
+                continue
+            # A pull request that came from another set may still have that one's comment.
+            for one in SETS:
+                sync(repo, one.branch, number, body if one.branch == branch else None)
         except subprocess.CalledProcessError:
-            failed.append(f"#{number} ({owner})")
+            failed.append(f"#{number}")
     if failed:
         sys.exit(f"Could not update the comments of {', '.join(failed)}")
 
