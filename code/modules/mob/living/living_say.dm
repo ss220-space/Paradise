@@ -205,7 +205,7 @@ GLOBAL_LIST_EMPTY(channel_to_radio_key)
 	if(client)
 		client.check_say_flood(5)
 		if(check_mute(client.ckey, MUTE_IC))
-			to_chat(src, span_boldwarning("Вы не можете отправлять IC сообщения (мут)."))
+			to_chat(src, span_boldwarning("Вы не можете отправлять IC сообщения (мут)."), confidential = TRUE)
 			return FALSE
 
 	var/sigreturn = SEND_SIGNAL(src, COMSIG_MOB_TRY_SPEECH, message)
@@ -459,7 +459,7 @@ GLOBAL_LIST_EMPTY(channel_to_radio_key)
 
 /mob/living/proc/whisper_say(list/message_pieces, verb = "шепч%(ет,ут)%")
 	if(client && check_mute(client.ckey, MUTE_IC))
-		to_chat(src, span_boldwarning("Вы не можете отправлять IC сообщения (мут)."))
+		to_chat(src, span_boldwarning("Вы не можете отправлять IC сообщения (мут)."), confidential = TRUE)
 		return
 
 	if(stat)

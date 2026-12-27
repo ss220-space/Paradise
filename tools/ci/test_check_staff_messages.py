@@ -19,6 +19,44 @@ PRIVATE_IN_ANY_FILE = [
     'to_chat(src, span_warning("You can\'t spend karma on someone connected from the same IP."))',
     'to_chat(target, "Your address is [target.client.address]")',
     'to_chat(target, "[target.computer_id] is known")',
+    'to_chat(M, "You have been [muteunmute] from [mute_string].")',
+    'to_chat(user, span_warning("You cannot send emotes (muted)."))',
+    'to_chat(src, span_danger("You cannot speak in IC (Muted)."))',
+    'to_chat(src, span_boldwarning("Вы не можете отправлять IC сообщения (мут)."))',
+]
+NOT_AFTER_MUTE_CHECK = [
+    'if(!check_mute(ckey, MUTE_IC))\n\t\tto_chat(src, "Вы видите свет.")',
+    'if(check_mute(ckey, MUTE_IC)) return\n\tto_chat(src, "Вы видите свет.")',
+]
+AFTER_MUTE_CHECK = [
+    'if(check_mute(ckey, MUTE_INTERNET_REQUEST))\n\t\tto_chat(src, span_danger("Вы не можете заказывать музыку."))',
+    'if(GLOB.admin_mutes_assoc[ckey] & MUTE_IC)\n\t\tto_chat(src, "Нельзя")',
+]
+WITH_ADDRESS = [
+    'message_admins(span_adminnotice("IPIntel: [key_name_admin(src)] on IP [address] was rejected."))',
+    'message_admins("[C.address] is known")',
+    'to_chat(holder, "[M.lastKnownIP] is known")',
+    'message_admins("Matched: [found["ckey"]], [found["address"]]")',
+    'var/msg = "with IP: ([ip])"\tmessage_admins(msg)',
+    'var/msg = "Matched: [found["computer_id"]]"\tmessage_admins(span_boldannounceooc(msg))',
+    'message_admins("[C.address || "none"] is known")',
+    'message_admins("[html_encode(C.address)] is known")',
+    'message_admins("IP " + C.address)',
+    'to_chat(usr, C.address)',
+    'to_chat(usr, "[player_ip]", confidential = TRUE)',
+    'var/a = "[C.address]"\tvar/b = "from [a]"\tmessage_admins(b)',
+    'matches += "ID ([client.computer_id])"\tmessage_admins("has the same [matches] as")',
+]
+WITHOUT_ADDRESS = [
+    'log_admin("[client.address]")',
+    '// message_admins("[client.address]")',
+    'message_admins_unrecorded("[client.address]")',
+    'message_admins("the ip and the address of \\"[key]\\"")',
+    'message_admins("The recipe [recipe] and the ship [ship]")',
+    'var/msg = "[client.address]"\tmessage_admins("no address")',
+    '/proc/a()\n\tvar/msg = "[client.address]"\n/proc/b(msg)\n\tmessage_admins(msg)',
+    'var/token = md5("[rand(0,9)][address][rand(0,9)][computer_id]")\tto_chat(src, "[token]")',
+    'if(address == "[client.address]")\tmessage_admins("[key] is back")',
 ]
 PRIVATE_IN_ADMIN_FILES = [
     'to_chat(M, span_warning("You have been banned."))',
@@ -72,6 +110,35 @@ class CheckStaffMessagesTest(unittest.TestCase):
                 self.assertEqual(find("\n" + source), [2])
                 self.assertEqual(find(source[:-1] + ", confidential = TRUE)"), [])
 
+    def test_message_after_a_mute_check_is_found(self):
+        for source in AFTER_MUTE_CHECK:
+            with self.subTest(source):
+                self.assertEqual(find(source), [2])
+                self.assertEqual(find(source[:-1] + ", confidential = TRUE)"), [])
+
+        for source in NOT_AFTER_MUTE_CHECK:
+            with self.subTest(source):
+                self.assertEqual(find(source), [])
+
+    def test_text_on_a_screen_needs_a_mark_in_admin_files(self):
+        for mark, lines in (("null", [2]), ("is_from_staff = FALSE", [2]), ("is_from_staff = TRUE", [])):
+            with self.subTest(mark):
+                source = f"\nshow_blurb(target, 15, message, {mark})"
+                self.assertEqual(check_staff_messages.find_open_blurbs(source, ADMIN_FILE), lines)
+                self.assertEqual(check_staff_messages.find_open_blurbs(source, GAME_FILE), [])
+
+    def test_address_is_found(self):
+        for source in WITH_ADDRESS:
+            with self.subTest(source):
+                self.assertEqual(check_staff_messages.find_addresses("\n" + source), [2])
+                self.assertEqual(check_staff_messages.find_addresses("\n" + source[:-1] + ", confidential = CHAT_NOT_RECORDED)"), [])
+                self.assertNotEqual(check_staff_messages.find_addresses("\n" + source[:-1] + ", confidential = TRUE)"), [])
+
+    def test_no_address_is_fine(self):
+        for source in WITHOUT_ADDRESS:
+            with self.subTest(source):
+                self.assertEqual(check_staff_messages.find_addresses(source), [])
+
     def test_admins_words_are_found_in_admin_files(self):
         for source in PRIVATE_IN_ADMIN_FILES:
             with self.subTest(source):
@@ -85,7 +152,7 @@ class CheckStaffMessagesTest(unittest.TestCase):
                 self.assertEqual(find(source, ADMIN_FILE), [])
 
     def test_staff_file_needs_a_mark_the_recorder_knows(self):
-        for mark in ("MESSAGE_TYPE_ADMINPM", "confidential = TRUE", "confidential = confidential", "confidential = !!holder"):
+        for mark in ("MESSAGE_TYPE_ADMINPM", "confidential = TRUE", "confidential = CHAT_NOT_RECORDED", "confidential = confidential", "confidential = !!holder"):
             with self.subTest(mark):
                 self.assertEqual(find(f"to_chat(C, msg, {mark})", in_staff_file=True), [])
         for mark in ("null", "MESSAGE_TYPE_ADMINNOTE", "MESSAGE_TYPE_INFO", "confidential = FALSE", "confidential = is_secret"):

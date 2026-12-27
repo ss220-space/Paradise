@@ -7,7 +7,7 @@
 /mob/living/captive_brain/say(message, verb = "говор[PLUR_IT_YAT(src)]", sanitize = TRUE, ignore_speech_problems = FALSE, ignore_atmospherics = FALSE, ignore_languages = FALSE, ignore_emotes = FALSE)
 	if(client)
 		if(check_mute(client.ckey, MUTE_IC))
-			to_chat(src, span_warning("Вы не можете говорить в IC (muted)."))
+			to_chat(src, span_warning("Вы не можете говорить в IC (muted)."), confidential = TRUE)
 			return
 
 		if(client.handle_spam_prevention(message,MUTE_IC))

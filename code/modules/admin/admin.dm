@@ -2,12 +2,21 @@ GLOBAL_VAR_INIT(BSACooldown, 0)
 GLOBAL_VAR_INIT(nologevent, 0)
 
 ////////////////////////////////
+/// Sends a notice, as HTML, to the admins who read the admin log in their chat.
 /proc/message_admins(msg)
+	send_admin_notice(msg, TRUE)
+
+/// As `message_admins()`, for a notice that tells a player's address or computer id. The round recorder leaves it out, as staff who may not see these can read a recording.
+/proc/message_admins_unrecorded(msg)
+	send_admin_notice(msg, CHAT_NOT_RECORDED)
+
+/// Sends a notice to the admins who read the admin log in their chat. `confidential` is passed on to `to_chat()`.
+/proc/send_admin_notice(msg, confidential)
 	msg = "<span class=\"admin\"><span class=\"prefix\">ADMIN LOG:</span> <span class=\"message\">[msg]</span></span>"
 	for(var/client/C in GLOB.admins)
 		if(R_ADMIN & C.holder.rights)
 			if(C.prefs && !(C.prefs.toggles & PREFTOGGLE_CHAT_NO_ADMINLOGS))
-				to_chat(C, msg, MESSAGE_TYPE_ADMINLOG, confidential = TRUE)
+				to_chat(C, msg, MESSAGE_TYPE_ADMINLOG, confidential = confidential)
 
 /proc/msg_admin_attack(text, loglevel)
 	if(!GLOB.nologevent)

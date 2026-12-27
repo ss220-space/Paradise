@@ -2,6 +2,7 @@
 
 The recorder writes a chat message to the track players may see, unless its type is a staff channel or it says `confidential`.
 It writes who hears a sound too, unless the sound is listed in its `get_quiet_sounds()`.
+A message with a player's address or computer id has to stay out of it, as not all staff may see these.
 A lost mark changes nothing in the game, so nothing but this check shows it.
 """
 import glob
@@ -23,12 +24,30 @@ STAFF_FILES = [
     "code/modules/requests/request_manager.dm",
     "code/modules/world_topic/adminmsg.dm",
 ]
-# A message with one of these texts carries what staff typed, answers a message to staff, or tells of an address, in any file
+# A message with one of these texts carries what staff typed, answers a message to staff, or tells of an address or a mute, in any file
 STAFF_TEXT_RE = re.compile(
     r"message as follows|message ends|message transmitted|сообщение передано|\b(?:PM|message) from\b[^\"]*\badmin|\badmin\w* (?:PM|message)\b"
-    r"|\bISP\b|\bsame IP\b|\[[^\[\]]*(?:\.address|\bcomputer_id|\blastKnownIP|\bisp|\ba_?ckey)\b",
+    r"|\bISP\b|\bsame IP\b|\[[^\[\]]*(?:\.address|\bcomputer_id|\blastKnownIP|\bisp|\ba_?ckey)\b|\((?:muted|мут)\)|\[muteunmute\]",
     re.IGNORECASE,
 )
+# A line with one of these checks is followed by the message that tells a player of a mute, unless it returns by itself
+MUTE_RE = re.compile(r"(?:(?<!!)\bcheck_mute\(|(?<!!)\badmin_mutes_assoc\[)(?![^\n]*\breturn\b)[^\n]*\n\s*$")
+# A text that staff put on a player's screen
+BLURB_RE = re.compile(r"(?<![\w/])show_blurb\(")
+BLURB_MARK_RE = re.compile(r"\bis_from_staff\s*=\s*TRUE\b")
+# A message made of one of these values tells a player's address or computer id
+ADDRESS_RE = re.compile(r"(?<![\w/])(?:address|computer_id|lastKnownIP|(?:\w+_)?ip)\b(?!\()", re.IGNORECASE)
+ADDRESS_KEY_RE = re.compile(r"\[\"(?:address|computer_id|ip)\"\]", re.IGNORECASE)
+ADDRESS_CALL_RE = re.compile(r"(?<![\w/])(?:to_chat(?:_immediate|_safe)?|log_and_message_admins|message_admin(?!s_unrecorded\b)\w*|message_mentor\w+)\(")
+ADDRESS_MARK_RE = re.compile(r"\bconfidential\s*=\s*CHAT_NOT_RECORDED\b")
+VARIABLE_RE = re.compile(r"(?<![\w./])[a-z_]\w*\b(?!\()")
+# Where the procs are that keep a notice to the admins out of the recording
+NOTICE_FILE = "code/modules/admin/admin.dm"
+NOTICE_RES = [
+    re.compile(r"^/proc/message_admins\(msg\)\n\tsend_admin_notice\(msg, TRUE\)$", re.MULTILINE),
+    re.compile(r"^/proc/message_admins_unrecorded\(msg\)\n\tsend_admin_notice\(msg, CHAT_NOT_RECORDED\)$", re.MULTILINE),
+    re.compile(r"^/proc/send_admin_notice\(msg, confidential\)\n(?:\t[^\n]*\n)*\t+to_chat\([^\n]*\bconfidential = confidential\)$", re.MULTILINE),
+]
 # In these files a message with one of these words tells of a ban. Elsewhere it is a role that is closed to the player, or a word of the game
 ADMIN_FILES_RE = re.compile(r"code/modules/admin/|code/modules/client/")
 BAN_RE = re.compile(r"\bbanned\b|забанен", re.IGNORECASE)
@@ -63,7 +82,7 @@ QUIET_SOUNDS_RE = re.compile(r"\bquiet_sounds = list\((.*?)\n\t\)", re.DOTALL)
 COMMENT_RE = re.compile(r"^[ \t]*//[^\n]*", re.MULTILINE)
 CALL_RE = re.compile(r"(?<![\w/])to_chat(?:_immediate|_safe)?\(")
 # A mark from a variable can be FALSE when the game runs. Fine are the own argument a proc passes on, and whether the reader is staff
-MARK_RE = re.compile(r"\bconfidential\s*=\s*(?:TRUE\b|1\b|confidential\b|!!holder\b)")
+MARK_RE = re.compile(r"\bconfidential\s*=\s*(?:TRUE\b|1\b|CHAT_NOT_RECORDED\b|confidential\b|!!holder\b)")
 TYPE_RE = re.compile(r"\bMESSAGE_TYPE_\w+")
 
 # Where the recorder lists the types of staff channels
@@ -104,6 +123,50 @@ def split_call(source: str, start: int) -> tuple[str, str]:
     return source[start:position], "".join(own)
 
 
+def get_code(text: str) -> str:
+    """Return an expression without the plain text of its strings. The code in their brackets stays."""
+    code = []
+    closers = []
+    position = 0
+    while position < len(text):
+        character = text[position]
+        if closers and closers[-1] == '"':
+            if character == "\\":
+                position += 1
+            elif character in '["':
+                code.append(character)
+                if character == "[":
+                    closers.append("]")
+                else:
+                    closers.pop()
+        else:
+            code.append(character)
+            if closers and character == closers[-1]:
+                closers.pop()
+            elif character in '["':
+                closers.append("]" if character == "[" else '"')
+        position += 1
+    return "".join(code)
+
+
+def tells_address(text: str, before: str) -> bool:
+    """Return whether an expression is made of a player's address or computer id, given the code of the proc before it."""
+    texts = [text]
+    known = set()
+    while texts:
+        text = texts.pop()
+        # A hash tells nobody the address
+        while hashed := re.search(r"\bmd5\(", text):
+            text = text[:hashed.start()] + text[hashed.end() + len(split_call(text, hashed.end())[0]):]
+        code = get_code(text)
+        if ADDRESS_RE.search(code) or ADDRESS_KEY_RE.search(text):
+            return True
+        for name in set(VARIABLE_RE.findall(code)) - known:
+            known.add(name)
+            texts += re.findall(rf"(?<![\w.]){name}\s*\+?=(?!=)([^\n]*)", before)
+    return False
+
+
 def get_staff_types(source: str) -> set[str]:
     """Return the message types the recorder's source counts as staff channels."""
     match = STAFF_TYPES_RE.search(source)
@@ -113,7 +176,7 @@ def get_staff_types(source: str) -> set[str]:
 def find_unmarked(source: str, path: str, in_staff_file: bool, staff_types: set[str]) -> list[int]:
     """Return the line of each message that is between staff and players and isn't marked as such."""
     in_admin_file = ADMIN_FILES_RE.match(path.replace(os.sep, "/")) is not None
-    if not in_staff_file and not in_admin_file and not STAFF_TEXT_RE.search(source):
+    if not in_staff_file and not in_admin_file and not STAFF_TEXT_RE.search(source) and "mute" not in source:
         return []
     lines = []
     source = COMMENT_RE.sub("", source)
@@ -123,10 +186,35 @@ def find_unmarked(source: str, path: str, in_staff_file: bool, staff_types: set[
             continue
         # Everyone reads these anyway
         is_for_everyone = re.match(r"\s*world\s*,", text) is not None
-        is_private = STAFF_TEXT_RE.search(text) or (in_admin_file and (ADMIN_VALUE_RE.search(text) or BAN_RE.search(text)))
+        is_private = STAFF_TEXT_RE.search(text) or MUTE_RE.search(source[max(0, match.start() - 300):match.start()]) or (in_admin_file and (ADMIN_VALUE_RE.search(text) or BAN_RE.search(text)))
         if in_staff_file or (is_private and not is_for_everyone):
             lines.append(source.count("\n", 0, match.start()) + 1)
     return lines
+
+
+def find_addresses(source: str) -> list[int]:
+    """Return the line of each message that tells a player's address or computer id and isn't kept out of the recording."""
+    if not ADDRESS_RE.search(source) and not ADDRESS_KEY_RE.search(source):
+        return []
+    lines = []
+    source = COMMENT_RE.sub("", source)
+    for match in ADDRESS_CALL_RE.finditer(source):
+        text, own = split_call(source, match.end())
+        if ADDRESS_MARK_RE.search(own):
+            continue
+        # The proc up to this call, for the variables the message is made of
+        before = source[source.rfind("\n/", 0, match.start()) + 1:match.start()]
+        if tells_address(text, before):
+            lines.append(source.count("\n", 0, match.start()) + 1)
+    return lines
+
+
+def find_open_blurbs(source: str, path: str) -> list[int]:
+    """Return the line of each text that staff put on a player's screen and that isn't marked as such."""
+    if not path.replace(os.sep, "/").startswith("code/modules/admin/"):
+        return []
+    source = COMMENT_RE.sub("", source)
+    return [source.count("\n", 0, match.start()) + 1 for match in BLURB_RE.finditer(source) if not BLURB_MARK_RE.search(split_call(source, match.end())[1])]
 
 
 def split_arguments(text: str) -> list[str]:
@@ -197,6 +285,17 @@ def main():
         for line_number in find_unmarked(source, path, os.path.normpath(path) in staff_files, staff_types):
             failed = True
             print_error("a message between staff and players needs `confidential = TRUE` or the type of a staff channel. If this one is neither, make the patterns in tools/ci/check_staff_messages.py more exact", path, line_number)
+        for line_number in find_open_blurbs(source, path):
+            failed = True
+            print_error("a text that staff put on a player's screen needs `is_from_staff = TRUE` in show_blurb()", path, line_number)
+        for line_number in find_addresses(source):
+            failed = True
+            print_error("a message with a player's address or computer id needs message_admins_unrecorded(), or `confidential = CHAT_NOT_RECORDED` in to_chat()", path, line_number)
+    with open(NOTICE_FILE, encoding="utf-8-sig") as file:
+        notices = file.read()
+    if not all(pattern.search(notices) for pattern in NOTICE_RES):
+        failed = True
+        print_error("message_admins() has to pass TRUE on to to_chat(), and message_admins_unrecorded() CHAT_NOT_RECORDED. If they still do, update NOTICE_RES in tools/ci/check_staff_messages.py", NOTICE_FILE, 1)
     if not quiet_sounds:
         failed = True
         print_error("found no quiet sounds; did get_quiet_sounds() change?", RECORDER_FILE, 1)

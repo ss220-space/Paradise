@@ -568,7 +568,7 @@
 	if(QDELETED(user))
 		return FALSE
 	else if(user.client && check_mute(user.client.ckey, MUTE_IC))
-		to_chat(user, span_boldwarning("Вы не можете отправлять IC сообщения (мут)."))
+		to_chat(user, span_boldwarning("Вы не можете отправлять IC сообщения (мут)."), confidential = TRUE)
 		return FALSE
 	else if(!params)
 		custom_emote = tgui_input_text(user, "Выберите эмоцию для отображения", "Настройка эмоции")

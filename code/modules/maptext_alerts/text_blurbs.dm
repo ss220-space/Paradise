@@ -9,10 +9,11 @@
 	text_color = colour of the text.
 	blurb_key = a key used for specific blurb types so they are not shown repeatedly.
 	ignore_key = used to skip key checks.
+	is_from_staff = whether staff sent it to these players. The round recorder leaves it out then.
 	text_limit = limit in characters of the message.
 **/
 
-/proc/show_blurb(list/mob/targets, duration = 3 SECONDS, message, scroll_down, screen_position = "LEFT+0:16,BOTTOM+1:16", text_alignment = "left", text_color = "#FFFFFF", blurb_key, ignore_key = FALSE, speed = 1)
+/proc/show_blurb(list/mob/targets, duration = 3 SECONDS, message, scroll_down, screen_position = "LEFT+0:16,BOTTOM+1:16", text_alignment = "left", text_color = "#FFFFFF", blurb_key, ignore_key = FALSE, speed = 1, is_from_staff = FALSE)
 	set waitfor = 0
 	if(!islist(targets))
 		targets = list(targets)
@@ -45,6 +46,8 @@
 			html_tag = findtext(message, regex("</.>"), html_tag + 3)
 
 	var/atom/movable/screen/text/T = new()
+	if(is_from_staff && REPLAY_RECORDING)
+		SSreplays.hide_object(T)
 	T.screen_loc = screen_position
 	switch(text_alignment)
 		if("center")

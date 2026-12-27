@@ -6,7 +6,7 @@
 /**
  * Circumvents the message queue and sends the message to the recipient (target) as soon as possible.
  * trailing_newline and handle_whitespace currently have no effect, please fix this in the future or remove the arguments to lower cache!
- * confidential: the message is for staff or holds staff data. It changes nothing in the chat, only the track of the round recorder it goes to.
+ * confidential: the message is for staff or holds staff data. It changes nothing in the chat, only the track of the round recorder it goes to. With `CHAT_NOT_RECORDED` it goes to none.
  */
 /proc/to_chat_immediate(target, html, type, text, avoid_highlighting = FALSE, handle_whitespace = TRUE, trailing_newline = TRUE, confidential = FALSE, ticket_id = -1)
 	// Useful where the integer 0 is the entire message. Use case is enabling to_chat(target, some_boolean) while preventing to_chat(target, "")
@@ -50,7 +50,7 @@
  * TEXT: Unused
  * AVOID_HIGHLIGHTING: Unused
  * trailing_newline and handle_whitespace currently have no effect, please fix this in the future or remove the arguments to lower cache!
- * confidential: the message is for staff or holds staff data. It changes nothing in the chat, only the track of the round recorder it goes to.
+ * confidential: the message is for staff or holds staff data. It changes nothing in the chat, only the track of the round recorder it goes to. With `CHAT_NOT_RECORDED` it goes to none.
  */
 /proc/to_chat(target, html, type, text, avoid_highlighting, handle_whitespace = TRUE, trailing_newline = TRUE, confidential = FALSE, ticket_id = -1)
 	html = replacetext(html, "\n", "<br>")

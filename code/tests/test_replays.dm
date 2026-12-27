@@ -15,6 +15,10 @@
 	/// Whether the last start got an object whose icon is a file of the game
 	var/probe_has_icon = FALSE
 
+	/// What `add_note()` throws, if set
+	var/note_error
+	/// What `hide()` throws, if set
+	var/hide_error
 	/// What `stop()` returns
 	var/stop_answer = "{\"state\":\"ended\"}"
 
@@ -48,7 +52,14 @@
 	calls += list(list("input", "kind" = kind, "user" = user, "target" = target, "place" = place, "over" = over, "held" = held, "buttons" = buttons, "intent" = intent, "icon_x" = icon_x, "icon_y" = icon_y, "screen" = screen, "name" = name, "detail" = detail))
 
 /datum/replay_library/test/add_note(json, staff)
+	if(note_error)
+		throw EXCEPTION(note_error)
 	calls += list(list("note", "json" = json, "staff" = staff))
+
+/datum/replay_library/test/hide(atom/movable/hidden)
+	if(hide_error)
+		throw EXCEPTION(hide_error)
+	calls += list(list("hide", "target" = hidden, "text" = hidden.maptext))
 
 /datum/replay_library/test/add_flick(target, value)
 	calls += list(list("flick", "target" = target, "value" = value))
@@ -181,6 +192,14 @@
 		TEST_ASSERT_NOT(plain["staff"], "a plain message on the [path] path is staff")
 		TEST_ASSERT_EQUAL(marked["text"], plain["text"], "confidential changed the message on the [path] path")
 
+/// A message with an address or a computer id stays out of the recording on both paths
+/datum/unit_test/room_test/replays/confidential_chat/address/Run()
+	chat_was_initialized = SSchat.initialized
+	for(var/path in list("queued", "immediate"))
+		SSchat.initialized = path == "queued"
+		to_chat(world, "recorder [path]", MESSAGE_TYPE_ADMINLOG, confidential = CHAT_NOT_RECORDED)
+		TEST_ASSERT_NULL(take_chat("recorder [path]"), "a message with an address was recorded on the [path] path")
+
 /// Links carry admin tokens, so the recorder gets the message without them
 /datum/unit_test/room_test/replays/chat_links/Run()
 	to_chat(world, "recorder <a class='x' href='byond://?src=1;admin_token=secret1'>one</a> <a href=\"byond://?admin_token=secret2\">two</a> <a HREF = byond://secret3>three</a>")
@@ -241,6 +260,13 @@
 	TEST_ASSERT_EQUAL(click["icon_x"], 0, "a click at the icon's edge lost its x")
 	TEST_ASSERT_EQUAL(click["icon_y"], 17, "wrong y in the icon")
 	TEST_ASSERT_EQUAL(click["screen"], "8:3,9:17", "wrong place on the screen")
+
+	// A changed client can send this. The library refuses a click with a value of another type
+	SSreplays.record_pointer(REPLAY_INPUT_CLICK, client, target, place, null, params2list("icon-x=1;icon-x=2;icon-y=word;screen-loc=a;screen-loc=b"))
+	click = library.calls[2]
+	TEST_ASSERT(click["icon_x"] == -1 && click["icon_y"] == -1, "a click got a place in the icon that is no pixel: [click["icon_x"]], [click["icon_y"]]")
+	TEST_ASSERT_NULL(click["screen"], "a place on the screen that is no text reached the library")
+	library.calls.Cut(2, 3)
 
 	var/turf/drop_place = get_step(place, EAST)
 	target.forceMove(drop_place)
@@ -338,6 +364,8 @@
 	for(var/list/call_data as anything in library.calls)
 		stops += call_data[1] == "stop"
 	TEST_ASSERT_EQUAL(stops, 1, "the log is not closed once")
+	var/list/note = library.calls[1]
+	TEST_ASSERT(note[1] == "note" && note["staff"] && json_decode(note["json"])["kind"] == "stopped", "the log doesn't tell staff that an admin stopped it")
 	library.calls.Cut()
 	world.Tick()
 	to_chat(world, "recorder test")
@@ -347,9 +375,28 @@
 /datum/unit_test/room_test/replays/stopped_by_admin_unclosed/Run()
 	var/lines_before = length(GLOB.admin_log)
 	library.stop_answer = ""
+	library.note_error = "recorder test failure"
 	SSreplays.stop_by_admin()
 	TEST_ASSERT_NOT(SSreplays.recording, "the recorder goes on after an admin stopped it")
-	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 2, "the admin log doesn't say that the log stayed open")
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 3, "the admin log doesn't say that the log stayed open and has no note")
+
+/// A text on the screen that staff sent is hidden from the recorder before it says anything, and other ones are not
+/datum/unit_test/room_test/replays/staff_blurb/Run()
+	var/mob/target = allocate(/mob/living/carbon/human)
+	show_blurb(target, 0, "recorder test")
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "a text that is not from staff was hidden")
+	show_blurb(target, 0, "recorder test", is_from_staff = TRUE)
+	TEST_ASSERT_EQUAL(length(library.calls), 1, "a text from staff was not hidden once")
+	var/list/hide = library.calls[1]
+	TEST_ASSERT(hide[1] == "hide" && istype(hide["target"], /atom/movable/screen/text) && !hide["text"], "a text from staff was shown before it was hidden")
+
+/// A library that can't hide an object doesn't keep the game from showing it, and the admin log says so
+/datum/unit_test/room_test/replays/unhidden_object/Run()
+	var/lines_before = length(GLOB.admin_log)
+	library.hide_error = "recorder test failure"
+	SSreplays.hide_object(allocate(/atom/movable/screen/text))
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "the admin log doesn't say that a text is in the recording")
+	TEST_ASSERT(SSreplays.recording, "the recorder stopped because of one object")
 
 /// The admins hear once that the log ended early, with the library's reason
 /datum/unit_test/room_test/replays/early_end_report/Run()

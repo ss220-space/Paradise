@@ -50,7 +50,7 @@ GAME_VERB(/mob, me_verb, VERB_ME, VERB_CATEGORY_IC)
 			return
 
 		if(check_mute(client.ckey, MUTE_DEADCHAT))
-			to_chat(src, span_warning("You cannot talk in deadchat (muted)."))
+			to_chat(src, span_warning("You cannot talk in deadchat (muted)."), confidential = TRUE)
 			return
 
 		if(!(client.prefs.toggles & PREFTOGGLE_CHAT_DEAD))

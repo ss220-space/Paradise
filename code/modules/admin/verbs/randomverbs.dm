@@ -60,7 +60,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(cmd_admin_subtle_message, R_ADMIN, "Subtle Message"
 
 	msg = admin_pencode_to_html(msg)
 
-	target.balloon_alert(target, "вы слышите голос...")
+	target.balloon_alert(target, "вы слышите голос в голове...")
 	to_chat(target, span_italics("Вы слышите голос в своей голове... [span_bold(msg)]"), confidential = TRUE)
 
 	log_admin("SubtlePM: [key_name(user)] -> [key_name(target)] : [msg]")

@@ -172,7 +172,7 @@ GLOBAL_LIST_EMPTY(overminds)
 
 	if(client)
 		if(GLOB.admin_mutes_assoc[ckey] & MUTE_IC)
-			to_chat(src, span_boldwarning("Вы не можете писать IC сообщения (мут)."))
+			to_chat(src, span_boldwarning("Вы не можете писать IC сообщения (мут)."), confidential = TRUE)
 			return
 		if(client.handle_spam_prevention(message, MUTE_IC))
 			return

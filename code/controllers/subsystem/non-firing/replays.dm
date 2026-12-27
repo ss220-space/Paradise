@@ -68,6 +68,7 @@ SUBSYSTEM_DEF(replays)
 /datum/controller/subsystem/replays/Recover()
 	recording = SSreplays.recording
 	start_attempted = SSreplays.start_attempted
+	found_library = SSreplays.found_library
 	round_end_noted = SSreplays.round_end_noted
 	library = SSreplays.library
 	last_resource_file = SSreplays.last_resource_file
@@ -307,6 +308,10 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 	if(!recording)
 		return
 	log_admin("[key_name(user)] stopped the round recorder.")
+	try
+		library?.add_note(json_encode(list("kind" = "stopped", "by" = user?.ckey)), TRUE)
+	catch(var/exception/error)
+		log_admin("The round recorder's library didn't take the note about its stop: [error]")
 	var/status = Shutdown()
 	var/is_closed = safe_json_decode(status)?["state"] == "ended"
 	if(!is_closed)
@@ -327,15 +332,17 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 			fdel(file)
 
 /**
- * Records a chat message without its links, which can carry an admin's token. A message that reached no client is not recorded.
+ * Records a chat message without its links, which can carry an admin's token. A message that reached no client is not recorded, nor is one marked with `CHAT_NOT_RECORDED`.
  *
  * Arguments:
  * * target - what `to_chat()` was given: a client, a mob, a mind or a list of them
  * * list/client/audience - the clients found in `target`
  * * list/message_data - the message, as `to_chat()` builds it
- * * confidential - whether the sender marked the message as confidential
+ * * confidential - the sender's mark: `TRUE` for the staff track, or `CHAT_NOT_RECORDED`
  */
 /datum/controller/subsystem/replays/proc/record_chat(target, list/client/audience, list/message_data, confidential)
+	if(confidential == CHAT_NOT_RECORDED)
+		return
 	var/everyone = target == GLOB.clients
 	if(!everyone && !length(audience))
 		return
@@ -410,10 +417,16 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 		isturf(location) ? location : (isatom(ends_at) ? get_turf(ends_at) : null),
 		over,
 		buttons,
-		modifiers[ICON_X] ? text2num(modifiers[ICON_X]) : -1,
-		modifiers[ICON_Y] ? text2num(modifiers[ICON_Y]) : -1,
-		modifiers[SCREEN_LOC],
+		get_icon_place(modifiers[ICON_X]),
+		get_icon_place(modifiers[ICON_Y]),
+		istext(modifiers[SCREEN_LOC]) ? modifiers[SCREEN_LOC] : null,
 	)
+
+/// Returns the pixel in an icon that a click's parameter names, or -1. A changed client can send any text, and a parameter sent twice is a list. The library refuses a click with a value that is no number.
+/datum/controller/subsystem/replays/proc/get_icon_place(value)
+	PRIVATE_PROC(TRUE)
+	var/place = istext(value) ? text2num(value) : null
+	return isnull(place) ? -1 : place
 
 /// Records that `client/user` pressed (`REPLAY_INPUT_KEY_DOWN`) or released (`REPLAY_INPUT_KEY_UP`) the keys of a keybinding. `name` is the keybinding's name, never the keys.
 /datum/controller/subsystem/replays/proc/record_keybinding(kind, client/user, name)
@@ -427,6 +440,14 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 /// Records a game verb by its name. `target` is the object the verb belongs to. The verb's arguments stay out.
 /datum/controller/subsystem/replays/proc/record_verb(client/user, atom/target, name)
 	send_input(REPLAY_INPUT_VERB, user, target, isatom(target) ? get_turf(target) : null, name = name)
+
+/// Keeps a screen object out of the recording, for one that shows a player what only staff may know of. To be called in the tick that makes the object, before anybody sees it.
+/datum/controller/subsystem/replays/proc/hide_object(atom/movable/screen/hidden)
+	try
+		library?.hide(hidden)
+	catch(var/exception/error)
+		log_admin("The round recorder could not leave a text from staff out of the recording: [error]")
+		message_admins("Текст, выведенный на экран игрока, остался в записи раунда. Причина: [html_encode("[error]")]")
 
 /// Adds what the user's mob holds and its intent, and passes the input to the library. Inputs are only for staff, as they can tell who is staff or asked it for help.
 /datum/controller/subsystem/replays/proc/send_input(kind, client/user, atom/target, turf/place, atom/over, buttons = NONE, icon_x = -1, icon_y = -1, screen, name, detail)
@@ -572,6 +593,10 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 /// Records a round event, a JSON object with a text `kind`. One with `staff` stays out of what players may see.
 /datum/replay_library/proc/add_note(json, staff)
 	REPLAY_CALL(replay_note, json, staff)
+
+/// Keeps an object out of the log until it is deleted: its look, its animations and its place on screens.
+/datum/replay_library/proc/hide(atom/movable/hidden)
+	REPLAY_CALL(replay_hide, hidden)
 
 /// Records a flick of an icon state or an icon.
 /datum/replay_library/proc/add_flick(target, value)

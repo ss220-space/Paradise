@@ -493,7 +493,7 @@
 	if(intentional && only_unintentional)
 		return FALSE
 	if(user.client && check_mute(user.client.ckey, MUTE_EMOTE))
-		to_chat(user, span_warning("You cannot send emotes (muted)."))
+		to_chat(user, span_warning("You cannot send emotes (muted)."), confidential = TRUE)
 		return FALSE
 
 	if(status_check && !is_type_in_typecache(user, mob_type_ignore_stat_typecache))
@@ -522,7 +522,7 @@
 	else
 		// deadchat handling
 		if(user.client && check_mute(user.client.ckey, MUTE_DEADCHAT))
-			to_chat(user, span_warning("You cannot send deadchat emotes (muted)."))
+			to_chat(user, span_warning("You cannot send deadchat emotes (muted)."), confidential = TRUE)
 			return FALSE
 		if(!(user.client?.prefs.toggles & PREFTOGGLE_CHAT_DEAD))
 			to_chat(user, span_warning("You have deadchat muted."))

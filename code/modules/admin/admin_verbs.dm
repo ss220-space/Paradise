@@ -606,7 +606,7 @@ ADMIN_VERB(cmd_admin_alert_message, R_ADMIN, "Send Alert Message", ADMIN_VERB_NO
 		return
 
 	if(custom_message == default_message)
-		show_blurb(about_to_be_banned, 15, custom_message, null, "center", "center", COLOR_RED, null, null, 1)
+		show_blurb(about_to_be_banned, 15, custom_message, null, "center", "center", COLOR_RED, null, null, 1, is_from_staff = TRUE)
 		log_admin("[key_name(user)] sent a default admin alert to [key_name(about_to_be_banned)].")
 		message_admins("[key_name(user)] sent a default admin alert to [key_name(about_to_be_banned)].")
 		return
@@ -623,9 +623,9 @@ ADMIN_VERB(cmd_admin_alert_message, R_ADMIN, "Send Alert Message", ADMIN_VERB_NO
 		if(!speed_input)
 			return
 		var/speed_mult = text2num(speed_input)
-		show_blurb(about_to_be_banned, 15, custom_message, null, "center", "center", message_color, null, null, speed_mult)
+		show_blurb(about_to_be_banned, 15, custom_message, null, "center", "center", message_color, null, null, speed_mult, is_from_staff = TRUE)
 	else if(speed_choice == "Нет")
-		show_blurb(about_to_be_banned, 15, custom_message, null, "center", "center", message_color, null, null, 1)
+		show_blurb(about_to_be_banned, 15, custom_message, null, "center", "center", message_color, null, null, 1, is_from_staff = TRUE)
 	else
 		return
 
