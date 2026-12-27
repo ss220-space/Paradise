@@ -311,9 +311,9 @@
 	REMOVE_TRAIT(src, TRAIT_NODROP, type)
 	using = FALSE
 
-/// A possessed scythe moves under the spirit's control in space, while an unclaimed scythe drifts normally.
+/// A player-controlled scythe moves freely in space; one without a controlling client drifts normally.
 /obj/item/soulscythe/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
-	if(!QDELETED(soul) && soul.ckey)
+	if(!QDELETED(soul) && soul.client)
 		return TRUE
 	return ..()
 
