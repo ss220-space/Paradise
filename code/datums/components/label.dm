@@ -83,12 +83,13 @@
 /datum/component/label/proc/apply_label()
 	var/atom/owner = parent
 	var/alist/names = owner.ru_names || owner.get_ru_names_cached()
-	previous_ru_names = owner.ru_names
-	labeled_ru_names = null
 	owner.name += " ([label_name])"
 	if(!length(names))
+		previous_ru_names = null
+		labeled_ru_names = null
 		return
 
+	previous_ru_names = owner.ru_names
 	owner.ru_names = names.Copy()
 	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
 		if(owner.ru_names[case_id])
