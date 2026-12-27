@@ -52,7 +52,7 @@ def last_withdrawal(repo, testmerge_set, number):
 def set_by_maintainer(repo, testmerge_set, number):
     """Whether an admin or maintainer was the last to set the set's label."""
     events = label_events(repo, testmerge_set, number, "labeled")
-    actor = max(events, key=lambda event: event["created_at"])["actor"] if events else None
+    actor = max(events, key=lambda event: (event["created_at"], event["id"]))["actor"] if events else None
     return actor is not None and is_maintainer(repo, actor["login"])
 
 

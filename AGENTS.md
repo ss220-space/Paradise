@@ -112,7 +112,7 @@ A hole found in code already on `master220` is reported through GitHub private v
 
 ## Production
 
-- The servers are built from the `testmerge` branch, which the Testmerge Worker rebuilds from `master220` plus test-merged PRs. It adds `#define PARADISE_PRODUCTION_HARDWARE`, which makes the server load `librustlibs_prod.so` ([`code/__DEFINES/rust.dm`](code/__DEFINES/rust.dm)). That library is built for production CPUs and crashes with SIGILL elsewhere, so don't run a `testmerge` build on other hardware.
+- The servers are built from the `testmerge` branch, which the Testmerge Worker rebuilds from `master220` plus test-merged PRs. It adds `#define PARADISE_PRODUCTION_HARDWARE`, which makes the server load `librustlibs_prod.so` ([`code/__DEFINES/rust.dm`](code/__DEFINES/rust.dm)). That library is built for production CPUs and crashes with SIGILL elsewhere, so don't run a build of a test-merge set (`testmerge` or `testmerge-experimental`) on other hardware.
 - There are two sets, listed in [`sets.py`](tools/testmerge/sets.py): the label `Testmerge` puts a PR into `testmerge`, the label `Testmerge Experimental` into `testmerge-experimental`, which is built on top of `testmerge`. A PR with both labels is in `testmerge`.
 - A PR is in its set at the last commit that an admin or maintainer approved for that set, by setting its label or removing `Testmerge Candidate`. Commits pushed later wait for a new approval. Removing the label withdraws the approval ([`approval.py`](tools/testmerge/approval.py)).
 - Each build of a set is an entry of the set's environment in the repository's Deployments. The entry links to the worker's run, whose summary lists the PRs that are in the set and those that were skipped, with the reason.

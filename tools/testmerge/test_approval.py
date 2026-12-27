@@ -85,6 +85,7 @@ class Repo:
         if label:
             self.label_events.append(event | {
                 "event": action, "created_at": event["pull_request"]["updated_at"], "actor": event["sender"],
+                "id": len(self.label_events),
             })
         return event
 
@@ -336,6 +337,17 @@ class ExperimentalTest(unittest.TestCase):
         repo.event("labeled", "boss", "Testmerge")
         repo.unlabel("Testmerge Candidate", "boss")
         self.assertEqual((repo.approved(), repo.approved(EXPERIMENTAL), repo.changed), ([HEAD], [], MAIN))
+
+    def test_candidate_removed_after_two_labels_in_the_same_second(self):
+        for logins, expected in ((("boss", "someone"), ([], [HEAD])), (("someone", "boss"), ([HEAD], []))):
+            for order in (1, -1):
+                repo = Repo(["Testmerge", self.LABEL, "Testmerge Candidate"])
+                for login in logins:
+                    repo.event("labeled", login, "Testmerge")
+                repo.label_events[1]["created_at"] = repo.label_events[0]["created_at"]
+                repo.label_events = repo.label_events[::order]
+                repo.unlabel("Testmerge Candidate", "boss")
+                self.assertEqual((repo.approved(), repo.approved(EXPERIMENTAL)), expected, (logins, order))
 
     def test_candidate_removed_in_testmerge_after_its_maintainer_left(self):
         repo = Repo([self.LABEL])
