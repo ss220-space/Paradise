@@ -650,6 +650,35 @@ fn vertical_flow_is_reported_in_the_same_tick() {
     panic!("plasma never became visible upstairs");
 }
 
+// A room with a hole drains to nothing on a linked level too, while the solve goes on for a
+// breached hall below: a shaft elsewhere links the levels, so both are solved as one group.
+#[test]
+fn breached_room_drains_on_linked_levels() {
+    let breach = AirScales {
+        breach: 0.5,
+        ..AirScales::DEFAULT
+    };
+    let mut stack = Stack::new(2, AirSettings::flux_for(breach, 0.1));
+    stack.link(0);
+    stack.room((20, 60), (80, 3), 0, &air());
+    stack.set(19, 61, 0, &Tile::new());
+    for z in 0..2 {
+        stack.room((80, 80), (2, 2), z, &air());
+    }
+    stack.open(80, 80, 0);
+    let room = stack.room((20, 20), (20, 20), 1, &air());
+    stack.set(19, 30, 1, &Tile::new());
+
+    for tick in 1..=350 {
+        stack.tick();
+        if stack.moles(1, &room) == 0.0 {
+            println!("GROUPDRAINED\t{tick}");
+            return;
+        }
+    }
+    panic!("{} mol left", stack.moles(1, &room));
+}
+
 // Three levels stacked, two stairwells at different places: the air of the bottom room reaches
 // the top one through the middle, all three end within 10 % of each other, and nothing is lost.
 #[test]
