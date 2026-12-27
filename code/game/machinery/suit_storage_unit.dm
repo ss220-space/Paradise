@@ -613,7 +613,7 @@
 			return ..()
 		add_fingerprint(user)
 		if(!store_item(I, user))
-			to_chat(user, span_warning("[DECLENT_RU_CAP(I, NOMINATIVE)] не помещается в шкаф!"))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(I, NOMINATIVE)] не помеща[PLUR_ET_YUT(I)]ся в шкаф!"))
 			return ..()
 		update_icon(UPDATE_OVERLAYS)
 		SStgui.update_uis(src)
