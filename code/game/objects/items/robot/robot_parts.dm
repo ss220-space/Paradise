@@ -509,7 +509,7 @@
 			return .
 
 		if(new_mmi.brainmob.mind in SSticker.mode.head_revolutionaries)
-			to_chat(user, span_warning("Каркас издаёт пронзительный сигнал и выводит предупреждение «Аномальная энграмма памяти». Установка [new_mmi.declent_ru(GENITIVE)] отклонена."))
+			to_chat(user, span_warning("Каркас издаёт пронзительный сигнал и выводит предупреждение \"Аномальная энграмма памяти\". Установка [new_mmi.declent_ru(GENITIVE)] отклонена."))
 			return .
 
 		var/datum/ai_laws/laws_to_give

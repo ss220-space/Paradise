@@ -38,7 +38,7 @@
 /obj/item/surveillance_upgrade
 	name = "surveillance software upgrade"
 	gender = MALE
-	desc = "Пакет программ, позволяющий ИИ «слышать» через камеры, читая по губам."
+	desc = "Пакет программ, позволяющий ИИ \"слышать\" через камеры, читая по губам."
 	icon = 'icons/obj/module.dmi'
 	icon_state = "datadisk3"
 
