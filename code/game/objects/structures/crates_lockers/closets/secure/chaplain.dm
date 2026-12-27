@@ -1,6 +1,6 @@
 /obj/structure/closet/secure_closet/chaplain
 	name = "chapel wardrobe"
-	desc = "В запирающемся шкафчику хранится религиозное облачение, одобренное корпорацией \"Нанотрейзен\"."
+	desc = "В запирающемся шкафчике хранится религиозное облачение, одобренное корпорацией \"Нанотрейзен\"."
 	req_access = list(ACCESS_CHAPEL_OFFICE)
 	icon_state = "chaplain"
 

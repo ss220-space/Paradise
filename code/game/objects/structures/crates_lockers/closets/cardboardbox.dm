@@ -182,7 +182,7 @@
 	if(!new_decal)
 		return .
 	if(user.incapacitated)
-		to_chat(user, span_warning("Сейчас вы не в состоянии это сделать."))
+		to_chat(user, span_warning("Сейчас Вы не в состоянии это сделать."))
 		return .
 	if(can != user.get_active_hand())
 		to_chat(user, span_warning("Возьмите [can.declent_ru(ACCUSATIVE)] в активную руку."))
