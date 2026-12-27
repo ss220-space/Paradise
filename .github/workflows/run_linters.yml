@@ -107,6 +107,7 @@ jobs:
           bash tools/ci/test_wait_i386_deps.sh
           python tools/testmerge/test_build_set.py
           python tools/testmerge/test_approval.py
+          node --test tools/pull_request_hooks/applyLabels.test.js
 
       - name: Check Unescaped Brackets
         if: steps.linter-setup.conclusion == 'success' && !cancelled()

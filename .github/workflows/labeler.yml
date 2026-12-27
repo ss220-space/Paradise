@@ -7,6 +7,11 @@ jobs:
   labeler:
     runs-on: ubuntu-24.04
     if: github.event.action == 'opened' || github.event.action == 'synchronize'
+    # One run at a time for a pull request: each starts from the labels that the one before left.
+    concurrency:
+      group: labeler-${{ github.event.pull_request.number }}
+    # A run that hangs would hold back the next ones.
+    timeout-minutes: 5
     permissions:
       pull-requests: write # to apply labels
       issues: write # to apply labels
@@ -17,16 +22,6 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            const { get_updated_label_set } = await import('${{ github.workspace }}/tools/pull_request_hooks/autoLabel.js');
-            const new_labels = await get_updated_label_set({ github, context });
-            // Only the differences: setLabels would drop a label that somebody adds at the same moment.
-            const old_labels = context.payload.pull_request.labels.map((label) => label.name);
-            const issue = { issue_number: context.issue.number, owner: context.repo.owner, repo: context.repo.repo };
-            const labels = new_labels.filter((label) => !old_labels.includes(label));
-            if (labels.length) await github.rest.issues.addLabels({ ...issue, labels });
-            for (const name of old_labels.filter((label) => !new_labels.includes(label))) {
-              await github.rest.issues.removeLabel({ ...issue, name }).catch((error) => {
-                if (error.status !== 404) throw error;
-              });
-            }
+            const { apply_labels } = await import('${{ github.workspace }}/tools/pull_request_hooks/applyLabels.js');
+            const new_labels = await apply_labels({ github, context });
             console.log(`Labels updated: ${new_labels}`);
