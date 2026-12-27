@@ -129,7 +129,7 @@
 			to_chat(user, span_warning("Нужно не менее трёх единиц упаковочной бумаги."))
 			return ATTACK_CHAIN_PROCEED
 		user.visible_message(
-			span_notice("[user] оборачивает посылку в праздничную бумагу."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] оборачива[PLUR_ET_YUT(user)] посылку в праздничную бумагу."),
 			span_notice("Вы оборачиваете посылку в праздничную бумагу."),
 		)
 		giftwrapped = TRUE
@@ -258,7 +258,7 @@
 			to_chat(user, span_warning("Нужна хотя бы одна единица упаковочной бумаги."))
 			return ATTACK_CHAIN_PROCEED
 		user.visible_message(
-			span_notice("[user] оборачивает посылку в праздничную бумагу."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] оборачива[PLUR_ET_YUT(user)] посылку в праздничную бумагу."),
 			span_notice("Вы оборачиваете посылку в праздничную бумагу."),
 		)
 		giftwrapped = TRUE
@@ -326,7 +326,7 @@
 			to_chat(user, span_warning("Нужна хотя бы одна единица упаковочной бумаги."))
 			return
 		user.visible_message(
-			span_notice("[user] упаковывает [item.declent_ru(ACCUSATIVE)]."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] упаковыва[PLUR_ET_YUT(user)] [item.declent_ru(ACCUSATIVE)]."),
 			span_notice("Вы упаковываете [item.declent_ru(ACCUSATIVE)]."),
 		)
 		var/obj/item/smallDelivery/package = new(get_turf(target))	//Aaannd wrap it up!
@@ -348,13 +348,13 @@
 			to_chat(user, span_warning("Нужно не менее трёх единиц упаковочной бумаги."))
 			return
 		user.visible_message(
-			span_notice("[user] начинает упаковывать [container.declent_ru(ACCUSATIVE)]."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] упаковывать [container.declent_ru(ACCUSATIVE)]."),
 			span_notice("Вы начинаете упаковывать [container.declent_ru(ACCUSATIVE)]..."),
 		)
 		if(!do_after(user, 3 SECONDS, container, max_interact_count = 1) || container.opened || !isturf(target.loc) || QDELETED(src) || !use(3))
 			return
 		user.visible_message(
-			span_notice("[user] упаковывает [container.declent_ru(ACCUSATIVE)]."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] упаковыва[PLUR_ET_YUT(user)] [container.declent_ru(ACCUSATIVE)]."),
 			span_notice("Вы упаковываете [container.declent_ru(ACCUSATIVE)]."),
 		)
 		var/obj/structure/bigDelivery/package = new(get_turf(container))
@@ -372,7 +372,7 @@
 		return
 
 	user.visible_message(
-		span_notice("[user] упаковывает [target.declent_ru(ACCUSATIVE)]."),
+		span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] упаковыва[PLUR_ET_YUT(user)] [target.declent_ru(ACCUSATIVE)]."),
 		span_notice("Вы упаковываете [target.declent_ru(ACCUSATIVE)]."),
 	)
 	add_attack_logs(user, target, "used [name]", ATKLOG_ALL)
@@ -504,7 +504,7 @@
 			to_chat(user, span_warning("Некорректное имя."))
 			return ATTACK_CHAIN_PROCEED
 		user.visible_message(
-			span_notice("[user] указывает получателя посылки: [str]."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] указыва[PLUR_ET_YUT(user)] получателя посылки: [str]."),
 			span_notice("Вы указываете получателя посылки: [str]."),
 		)
 		name = "Shipping package (RE: [str])"
@@ -516,14 +516,14 @@
 		return ATTACK_CHAIN_PROCEED
 
 	if(isstorage(I) || istype(I, /obj/item/shippingPackage) || I.w_class > WEIGHT_CLASS_NORMAL)
-		to_chat(user, span_warning("[DECLENT_RU_CAP(I, NOMINATIVE)] не помещается."))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(I, NOMINATIVE)] не помеща[PLUR_ET_YUT(I)]ся."))
 		return ATTACK_CHAIN_PROCEED
 
 	if(!user.drop_transfer_item_to_loc(I, src))
 		return ATTACK_CHAIN_PROCEED
 
 	user.visible_message(
-		span_notice("[user] кладёт [I.declent_ru(ACCUSATIVE)] в почтовую упаковку."),
+		span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] клад[PLUR_YOT_UT(user)] [I.declent_ru(ACCUSATIVE)] в почтовую упаковку."),
 		span_notice("Вы кладёте [I.declent_ru(ACCUSATIVE)] в почтовую упаковку."),
 	)
 	wrapped = I
