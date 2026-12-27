@@ -82,11 +82,11 @@ class BuildSetTest(unittest.TestCase):
         self.git("commit", "--quiet", "-m", "change")
         return self.git("rev-parse", "HEAD")
 
-    def pr(self, number, files, title="Title", base="master220", **kwargs):
+    def pr(self, number, files, title="Title", base="master220", approved=True, **kwargs):
         self.git("switch", "--quiet", "--create", f"pr-{number}", "master220")
         sha = self.commit(files)
         self.git("switch", "--quiet", "master220")
-        return PullRequest(number, title, sha, base=base, **kwargs)
+        return PullRequest(number, title, sha, base=base, approved=approved, **kwargs)
 
     def build(self, *prs):
         self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
@@ -158,13 +158,13 @@ class BuildSetTest(unittest.TestCase):
         sha = self.commit({"code/a.dm": "other\n"})
         self.git("switch", "--quiet", "master220")
         good = self.pr(2, {"code/b.dm": "b2\n"})
-        self.assertEqual(self.build(PullRequest(1, "Title", sha, base="master220"), good), (
+        self.assertEqual(self.build(PullRequest(1, "Title", sha, base="master220", approved=True), good), (
             [2], {1: "У ветки нет общей истории с целевой веткой."},
         ))
 
     def test_unknown_git_errors_stop_the_run(self):
         with self.assertRaises(subprocess.CalledProcessError):
-            self.build(PullRequest(1, "Title", "0" * 40, base="master220"))
+            self.build(PullRequest(1, "Title", "0" * 40, base="master220", approved=True))
 
     def test_failed_merge_without_conflicts_stops_the_run(self):
         self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)

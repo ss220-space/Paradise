@@ -114,7 +114,8 @@ def handle(repo, event):
         # Without the check, a re-run would put its old time over a newer approval.
         if sha not in approved_commits(repo, number):
             approve(repo, number, sha, login, pr["updated_at"])
-        if CANDIDATE_LABEL in labels:
+        # After a push that came in between, the label stands for the new commits.
+        if CANDIDATE_LABEL in labels and gh_api(f"repos/{repo}/pulls/{number}")["head"]["sha"] == sha:
             remove_label(repo, number, CANDIDATE_LABEL)
         print(f"#{number}: {sha[:7]} approved")
         return

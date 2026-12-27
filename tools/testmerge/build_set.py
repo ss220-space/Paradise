@@ -41,7 +41,7 @@ class PullRequest(NamedTuple):
     body: str = ""
     base: str = ""
     ci_failed: bool = False
-    approved: bool = True
+    approved: bool = False
 
 
 class Skipped(NamedTuple):

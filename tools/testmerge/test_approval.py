@@ -40,6 +40,8 @@ class Repo:
         if path == "repos/o/r/issues/7/events":
             assert "--paginate" in args
             return [[{"event": "closed", "created_at": "2027"}]] + [[event] for event in self.label_events]
+        if path == "repos/o/r/pulls/7":
+            return {"head": {"sha": self.commits[-1]}}
         if path.startswith("repos/o/r/collaborators/"):
             return {"user": {"permissions": {"maintain": path.split("/")[4] == "boss"}}}
         if path.startswith("repos/o/r/statuses/"):
@@ -164,6 +166,13 @@ class HandleTest(unittest.TestCase):
         repo = Repo(["Testmerge", "Testmerge Candidate"], {OLD: status()})
         repo.unlabel("Testmerge Candidate", "boss")
         self.assertEqual((repo.approved(), repo.labels), ([OLD, HEAD], {"Testmerge"}))
+
+    def test_candidate_of_a_newer_push_stays(self):
+        repo = Repo(["Testmerge", "Testmerge Candidate"])
+        event = repo.event("labeled", "boss", "Testmerge")
+        repo.commits.append("c" * 40)
+        repo.run(event)
+        self.assertEqual((repo.approved(), repo.labels), ([HEAD], {"Testmerge", "Testmerge Candidate"}))
 
     def test_others_get_the_candidate_back(self):
         repo = Repo(["Testmerge", "Testmerge Candidate"], {OLD: status()})
