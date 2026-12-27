@@ -176,6 +176,11 @@ impl GasSet {
     pub(crate) fn set_dirty(&mut self) {
         self.dirty.store(true, Relaxed);
     }
+    /// Whether the totals are to be added up again at the next read.
+    #[cfg(test)]
+    pub(crate) fn is_dirty(&self) -> bool {
+        self.dirty.load(Relaxed)
+    }
     pub(crate) fn recalculate(&self) {
         let mut moles = 0.0;
         let mut heat_capacity = 0.0;
@@ -432,8 +437,8 @@ impl Tile {
     }
 
     /// Whether this tile matches `other` bit for bit on every field `copy_from` copies,
-    /// including the moles and heat capacity its gases report: some writers zero the gas values
-    /// without marking the cached totals dirty, and `copy_from` carries such a stale cache over.
+    /// including the moles and heat capacity its gases report: `copy_from` carries those cached
+    /// totals over, so a stale cache counts as a difference.
     pub(crate) fn same_copied_fields(&self, other: &Tile) -> bool {
         let same = |a: f32, b: f32| a.to_bits() == b.to_bits();
         let (sa, sb) = (&self.superconductivity, &other.superconductivity);

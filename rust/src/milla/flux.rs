@@ -2740,8 +2740,8 @@ mod tests {
         }
     }
 
-    /// The solve needs the most passes late, in a big hall that is nearly empty at the top spread in
-    /// one long substep. A cap of 400 fell back here after 79 s.
+    /// A big hall takes few passes until it is empty, at the top spread in one long substep. Emptied
+    /// tiles that still count their last moles take several times as many.
     #[test]
     fn no_fallback_in_a_nearly_empty_hall() {
         let tick = FLUX_TUNING_TICK_SECONDS;
@@ -2754,10 +2754,7 @@ mod tests {
             passes = passes.max(stats.passes);
         }
         println!("HALL36\t{passes}");
-        assert!(
-            passes > 400 && passes < FLUX_MAX_PASSES * 3 / 4,
-            "{passes} passes"
-        );
+        assert!(passes < 200, "{passes} passes");
     }
 
     /// No tick length and no mixing scale puts the share of one border past 0.2 (0.150015 s still

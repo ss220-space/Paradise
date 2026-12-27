@@ -916,9 +916,12 @@ pub(crate) fn sanitize(my_next_tile: &mut Tile, my_tile: &Tile) -> bool {
         my_next_tile.wind[1] = my_tile.wind[1];
         sanitized = true;
     }
-    if my_next_tile.gases.moles() < MINIMUM_NONZERO_MOLES {
-        for i in 0..GAS_COUNT {
-            my_next_tile.gases.values[i] = 0.0;
+    let moles = my_next_tile.gases.moles();
+    if moles < MINIMUM_NONZERO_MOLES {
+        // A tile that is empty already keeps its count of moles.
+        if moles != 0.0 {
+            my_next_tile.gases.values = [0.0; GAS_COUNT];
+            my_next_tile.gases.set_dirty();
         }
         my_next_tile.thermal_energy = 0.0;
         // We don't count this as sanitized because it's expected.
@@ -2930,6 +2933,27 @@ mod tests {
         let strong = 20.0 * MOLES_CELLSTANDARD;
         let (_, _, windy) = flux_wind_report([[strong, 0.0], [0.0, 0.0]], &full);
         assert!(windy, "a full tile at 20 tiles per second is not WIND");
+    }
+
+    /// A tile with next to nothing in it is emptied, and its counts of moles and heat with it.
+    #[test]
+    fn sanitizing_a_trace_empties_the_tile() {
+        let mut tile = Tile::new();
+        tile.gases.set_o2(0.5 * MINIMUM_NONZERO_MOLES);
+        tile.thermal_energy = tile.heat_capacity() * T20C;
+        assert!(tile.gases.moles() > 0.0);
+        let before = tile.clone();
+
+        assert!(!sanitize(&mut tile, &before));
+
+        assert_eq!(tile.gases.o2(), 0.0);
+        assert_eq!(tile.gases.moles(), 0.0);
+        assert_eq!(tile.gases.heat_capacity(), 0.0);
+        assert_eq!(tile.thermal_energy, 0.0);
+
+        // An empty tile's counts are not added up again.
+        assert!(!sanitize(&mut tile, &before));
+        assert!(!tile.gases.is_dirty());
     }
 
     #[test]
