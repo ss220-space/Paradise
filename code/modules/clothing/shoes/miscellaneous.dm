@@ -1052,7 +1052,7 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	if(user.throw_at(target, jumpdistance, jumpspeed, spin = FALSE, diagonals_first = TRUE, callback = after_jump_callback))
 		last_jump = after_jump_callback
 		playsound(src, 'sound/effects/stealthoff.ogg', 50, TRUE, 1)
-		user.visible_message(span_warning("[user] совершает прыжок вперёд!"))
+		user.visible_message(span_warning("[user] соверша[PLUR_ET_YUT(user)] прыжок вперёд!"))
 		recharging_time = world.time + recharging_rate
 	else
 		to_chat(user, span_warning("Что-то мешает прыгнуть вперёд!"))

@@ -70,7 +70,7 @@
 		return FALSE
 
 	if(!can_holster(I))
-		to_chat(user, span_warning("[DECLENT_RU_CAP(I, NOMINATIVE)] не помещается в кобуру!"))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(I, NOMINATIVE)] не помеща[PLUR_ET_YUT(I)]ся в кобуру!"))
 		return FALSE
 
 	if(I.loc == user && !user.can_unEquip(I))

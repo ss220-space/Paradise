@@ -519,7 +519,7 @@
 
 /obj/item/clothing/mask/horsehead/change_speech_verb()
 	if(voicechange)
-		return pick("ржёт", "фыркает", "говорит")
+		return pick("рж[PLUR_YOT_UT(loc)]", "фырка[PLUR_ET_YUT(loc)]", "говор[PLUR_IT_YAT(loc)]")
 
 /obj/item/clothing/mask/face
 	flags_inv = HIDENAME
@@ -1115,7 +1115,7 @@
 
 /obj/item/clothing/mask/gas/voice_modulator/change_speech_verb()
 	if(voice_modulator.active)
-		return pick("модулирует", "гудит", "мычит", "жужжит")
+		return pick("модулиру[PLUR_ET_YUT(loc)]", "гуд[PLUR_IT_YAT(loc)]", "мыч[PLUR_IT_AT(loc)]", "жужж[PLUR_IT_AT(loc)]")
 
 //sec scarf
 
