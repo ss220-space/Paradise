@@ -436,8 +436,8 @@
 /obj/effect/spawner/random_spawners/forty_pc_skull
 	name = "40pc scorched_skull"
 	result = list(
-		/datum/nothing = 60,
-		/obj/item/clothing/head/scorched_skull = 40,
+		/datum/nothing = 40,
+		/obj/item/clothing/head/scorched_skull = 60,
 	)
 
 /obj/effect/spawner/random_spawners/mod

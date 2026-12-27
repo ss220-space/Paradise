@@ -606,16 +606,19 @@
 	desc = "The skull of a long dead animal bolted to the front of a repurposed pan."
 	icon_state = "shamskull"
 	species_restricted = list(SPECIES_UNATHI, SPECIES_ASHWALKER_BASIC, SPECIES_ASHWALKER_SHAMAN, SPECIES_DRACONOID)
+	armor = list(MELEE = 40, BULLET = 10, LASER = 10, ENERGY = 10, BOMB = 40, BIO = 0, FIRE = 40, ACID = 40)
 
 /obj/item/clothing/head/scorched_skull
 	name = "scorched skull"
 	desc = "Голова мёртвого всадника, очищенная от чешуи, крови и внутренних органов во время разделки. Вселяет страх в ваших врагов."
 	icon_state = "scorched_skull"
 	item_state = "scorched_skull"
-	armor = list(MELEE = 50, BULLET = 10, LASER = 10, ENERGY = 10, BOMB = 10, BIO = 0, FIRE = 60, ACID = 60)
+	armor = list(MELEE = 60, BULLET = 30, LASER = 30, ENERGY = 20, BOMB = 60, BIO = 0, FIRE = 40, ACID = 40)
+	resistance_flags = FIRE_PROOF
 	w_class = WEIGHT_CLASS_TINY
 	flags_cover = HEADCOVERSEYES
-	flags_inv = HIDENAME|HIDEHAIR
+	max_heat_protection_temperature = FIRE_HELM_MAX_TEMP_PROTECT
+	flags_inv = HIDEHAIR
 	sprite_sheets = list(
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/helmet.dmi',
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/head.dmi',
