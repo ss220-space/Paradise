@@ -31,6 +31,7 @@
 	new_icon = "titan"
 	allowed_types = MECH_TYPE_RIPLEY
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/ripley_titansfist/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски АТМЕ «Кулак титана»",
@@ -52,6 +53,7 @@
 	new_icon = "earth"
 	allowed_types = MECH_TYPE_RIPLEY
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/ripley_mercenary/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски АТМЕ «Бей по земле!»",
@@ -73,6 +75,7 @@
 	new_icon = "gygax_black"
 	allowed_types = MECH_TYPE_GYGAX
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/gygax_syndie/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Тёмный Гигакс»",
@@ -94,6 +97,7 @@
 	new_icon = "gygax_alt"
 	allowed_types = MECH_TYPE_GYGAX
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/gygax_alt/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Старый Гигакс»",
@@ -115,6 +119,7 @@
 	new_icon = "ripley_flames_red"
 	allowed_types = MECH_TYPE_RIPLEY
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/ripley_red/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски АТМЕ «Поджигатель»",
@@ -136,6 +141,7 @@
 	new_icon = "hauler"
 	allowed_types = MECH_TYPE_RIPLEY
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/firefighter_Hauler/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски АТМЕ «Тягач»",
@@ -157,6 +163,7 @@
 	new_icon = "shire"
 	allowed_types = MECH_TYPE_DURAND
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/durand_shire/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Дюран: Шир»",
@@ -178,6 +185,7 @@
 	new_icon = "executor"
 	allowed_types = MECH_TYPE_DURAND
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/durand_executor/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Дюран: Палач»",
@@ -199,6 +207,7 @@
 	new_icon = "ripley_zairjah"
 	allowed_types = MECH_TYPE_RIPLEY
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/firefighter_zairjah/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски АТМЕ «Зайрджах»",
@@ -220,6 +229,7 @@
 	new_icon = "combatripley"
 	allowed_types = MECH_TYPE_RIPLEY
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/firefighter_combat/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски АТМЕ «Боевой Рипли»",
@@ -241,6 +251,7 @@
 	new_icon = "deathripley"
 	allowed_types = MECH_TYPE_RIPLEY
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/firefighter_Reaper/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски АТМЕ «Жнец»",
@@ -262,6 +273,7 @@
 	new_icon = "hermes"
 	allowed_types = MECH_TYPE_ODYSSEUS
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/odysseus_hermes/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Одиссей: Гермес»",
@@ -283,6 +295,7 @@
 	new_icon = "unathi"
 	allowed_types = MECH_TYPE_DURAND
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/durand_unathi/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Дюран: Кхарн, мод. IV»",
@@ -304,6 +317,7 @@
 	new_icon = "imperion"
 	allowed_types = MECH_TYPE_PHAZON
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/phazon_imperion/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Фазон: Империон»",
@@ -325,6 +339,7 @@
 	new_icon = "janus"
 	allowed_types = MECH_TYPE_PHAZON
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/phazon_janus/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Фазон: Янус»",
@@ -346,6 +361,7 @@
 	new_icon = "plazmus"
 	allowed_types = MECH_TYPE_PHAZON
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/phazon_plazmus/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Фазон: Плазмус»",
@@ -367,6 +383,7 @@
 	new_icon = "phazon_blanco"
 	allowed_types = MECH_TYPE_PHAZON
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/phazon_blanco/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Фазон: Бланко»",
@@ -387,6 +404,7 @@
 	new_icon = "aluminizer"
 	allowed_types = MECH_TYPE_RIPLEY
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/firefighter_aluminizer/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски АТМЕ «Алюминизатор»",
@@ -408,6 +426,7 @@
 	new_icon = "murdysseus"
 	allowed_types = MECH_TYPE_ODYSSEUS
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/odysseus_death/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Одиссей: Жнец»",
@@ -429,6 +448,7 @@
 	new_icon = "dollhouse"
 	allowed_types = MECH_TYPE_DURAND
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/durand_soviet/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Дюран: Кукольный домик»",
@@ -450,6 +470,7 @@
 	new_icon = "orangey"
 	allowed_types = MECH_TYPE_CLARKE
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/clarke_orangey/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Кларк: Оранжевый»",
@@ -471,6 +492,7 @@
 	new_icon = "spiderclarke"
 	allowed_types = MECH_TYPE_CLARKE
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/clarke_spiderclarke/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Кларк-паук»",
@@ -492,6 +514,7 @@
 	new_icon = "pobeda"
 	allowed_types = MECH_TYPE_GYGAX
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/gygax_pobeda/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Гигакс: Победа»",
@@ -513,6 +536,7 @@
 	new_icon = "medigax"
 	allowed_types = MECH_TYPE_GYGAX
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/gygax_white/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Белый Гигакс»",
@@ -534,6 +558,7 @@
 	new_icon = "medgax"
 	allowed_types = MECH_TYPE_GYGAX
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/gygax_medgax/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Гигакс: Медгакс»",
@@ -564,6 +589,7 @@
 	new_icon = "piratgygax"
 	allowed_types = MECH_TYPE_GYGAX
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/gygax_pirate/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Пиратский Гигакс»",
@@ -593,6 +619,7 @@
 	new_icon = "piratdurand"
 	allowed_types = MECH_TYPE_DURAND
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/durand_pirate/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Пиратский Дюран»",
@@ -631,6 +658,7 @@
 	new_icon = "ntdurand"
 	allowed_types = MECH_TYPE_DURAND
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/durand_nt/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Дюран НТ»",
@@ -651,6 +679,7 @@
 	new_icon = "ntripley"
 	allowed_types = MECH_TYPE_RIPLEY
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/ripley_nt/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски АТМЕ \"Нанотрейзен\"",
@@ -671,6 +700,7 @@
 	new_icon = "ntphazon"
 	allowed_types = MECH_TYPE_PHAZON
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/phazon_nt/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Фазон НТ»",
@@ -691,6 +721,7 @@
 	name_prefix = "Ashed"
 	allowed_types = MECH_TYPE_RIPLEY|MECH_TYPE_GYGAX|MECH_TYPE_DURAND|MECH_TYPE_PHAZON
 
+/// Returns the six default Russian case forms.
 /obj/item/paintkit/ashed/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор окраски «Пепельный»",

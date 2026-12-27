@@ -18,6 +18,7 @@
 
 	var/scanning = FALSE
 
+/// Returns the six default Russian case forms.
 /obj/item/geiger_counter/get_ru_names()
 	return alist(
 		NOMINATIVE = "счётчик Гейгера",

@@ -15,11 +15,13 @@
 	origin_tech = "biotech=3"
 	var/Uses = 1 // uses before it goes inert
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/slime_extract/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/slime_extract/get_ru_names()
 	if(initial(name) != /obj/item/slime_extract::name)
 		return ..()
@@ -54,6 +56,7 @@
 /obj/item/slime_extract/grey
 	name = "grey slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/grey/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт серого слайма",
@@ -68,6 +71,7 @@
 	name = "gold slime extract"
 	icon_state = "gold slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/gold/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт золотого слайма",
@@ -82,6 +86,7 @@
 	name = "silver slime extract"
 	icon_state = "silver slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/silver/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт серебряного слайма",
@@ -96,6 +101,7 @@
 	name = "metal slime extract"
 	icon_state = "metal slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/metal/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт металлического слайма",
@@ -110,6 +116,7 @@
 	name = "purple slime extract"
 	icon_state = "purple slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/purple/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт фиолетового слайма",
@@ -124,6 +131,7 @@
 	name = "dark purple slime extract"
 	icon_state = "dark purple slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/darkpurple/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт тёмно-фиолетового слайма",
@@ -138,6 +146,7 @@
 	name = "orange slime extract"
 	icon_state = "orange slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/orange/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт оранжевого слайма",
@@ -152,6 +161,7 @@
 	name = "yellow slime extract"
 	icon_state = "yellow slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/yellow/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт жёлтого слайма",
@@ -166,6 +176,7 @@
 	name = "red slime extract"
 	icon_state = "red slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/red/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт красного слайма",
@@ -180,6 +191,7 @@
 	name = "blue slime extract"
 	icon_state = "blue slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/blue/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт синего слайма",
@@ -194,6 +206,7 @@
 	name = "dark blue slime extract"
 	icon_state = "dark blue slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/darkblue/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт тёмно-синего слайма",
@@ -208,6 +221,7 @@
 	name = "pink slime extract"
 	icon_state = "pink slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/pink/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт розового слайма",
@@ -222,6 +236,7 @@
 	name = "green slime extract"
 	icon_state = "green slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/green/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт зелёного слайма",
@@ -236,6 +251,7 @@
 	name = "light pink slime extract"
 	icon_state = "light pink slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/lightpink/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт светло-розового слайма",
@@ -250,6 +266,7 @@
 	name = "black slime extract"
 	icon_state = "black slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/black/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт чёрного слайма",
@@ -264,6 +281,7 @@
 	name = "oil slime extract"
 	icon_state = "oil slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/oil/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт масляного слайма",
@@ -281,6 +299,7 @@
 	name = "adamantine slime extract"
 	icon_state = "adamantine slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/adamantine/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт адамантиевого слайма",
@@ -295,6 +314,7 @@
 	name = "bluespace slime extract"
 	icon_state = "bluespace slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/bluespace/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт блюспейс-слайма",
@@ -309,6 +329,7 @@
 	name = "pyrite slime extract"
 	icon_state = "pyrite slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/pyrite/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт пиритового слайма",
@@ -323,6 +344,7 @@
 	name = "cerulean slime extract"
 	icon_state = "cerulean slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/cerulean/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт лазурного слайма",
@@ -337,6 +359,7 @@
 	name = "sepia slime extract"
 	icon_state = "sepia slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/sepia/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт слайма цвета сепии",
@@ -351,6 +374,7 @@
 	name = "rainbow slime extract"
 	icon_state = "rainbow slime extract"
 
+/// Returns the six default Russian case forms.
 /obj/item/slime_extract/rainbow/get_ru_names()
 	return alist(
 		NOMINATIVE = "экстракт радужного слайма",
@@ -370,6 +394,7 @@
 	w_class = WEIGHT_CLASS_TINY
 	origin_tech = "biotech=4"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/slimepotion/get_ru_names()
 	if(initial(name) != /obj/item/slimepotion::name)
 		return ..()
@@ -396,6 +421,7 @@
 	icon_state = "bottle19"
 	var/being_used = FALSE
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/slime/docility/get_ru_names()
 	return alist(
 		NOMINATIVE = "зелье послушания",
@@ -430,9 +456,9 @@
 	to_chat(target, span_warning("Вы поглощаете зелье и чувствуете, как желание питаться исчезает."))
 	to_chat(user, span_notice("Вы даёте слайму зелье, утоляя его голод и успокаивая его."))
 	being_used = TRUE
-	var/newname = tgui_input_text(user, "Хотите дать слайму имя?", "Имя питомца", "pet slime", MAX_NAME_LEN, TRUE)
+	var/newname = tgui_input_text(user, "Хотите дать слайму имя?", "Имя питомца", "слайм-питомец", MAX_NAME_LEN, TRUE)
 	if(!newname)
-		newname = "pet slime"
+		newname = "слайм-питомец"
 	target.name = newname
 	target.real_name = newname
 	qdel(src)
@@ -449,6 +475,7 @@
 	var/being_used = FALSE
 	var/sentience_type = SENTIENCE_ORGANIC
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/sentience/get_ru_names()
 	return alist(
 		NOMINATIVE = "зелье разума",
@@ -709,6 +736,7 @@
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle16"
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/slime/steroid/get_ru_names()
 	return alist(
 		NOMINATIVE = "слаймовый стероид",
@@ -748,6 +776,7 @@
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle17"
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/enhancer/get_ru_names()
 	return alist(
 		NOMINATIVE = "усилитель экстракта",
@@ -766,6 +795,7 @@
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle15"
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/slime/stabilizer/get_ru_names()
 	return alist(
 		NOMINATIVE = "слаймовый стабилизатор",
@@ -802,6 +832,7 @@
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle3"
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/slime/mutator/get_ru_names()
 	return alist(
 		NOMINATIVE = "слаймовый мутатор",
@@ -842,6 +873,7 @@
 	icon_state = "bottle3"
 	origin_tech = "biotech=5"
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/speed/get_ru_names()
 	return alist(
 		NOMINATIVE = "зелье скорости",
@@ -973,6 +1005,7 @@
 	more_caption = ""
 	uses = 3
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/clothing/fireproof/get_ru_names()
 	return alist(
 		NOMINATIVE = "зелье охлаждения",
@@ -1010,6 +1043,7 @@
 	applied_color = "#022202"
 	color_name = "darkgreen"
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/clothing/acidproof/get_ru_names()
 	return alist(
 		NOMINATIVE = "зелье защиты от кислоты",
@@ -1045,6 +1079,7 @@
 	applied_color = "#91723a"
 	color_name = "beige"
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/clothing/laserresistance/get_ru_names()
 	return alist(
 		NOMINATIVE = "зелье защиты от лазеров",
@@ -1072,6 +1107,7 @@
 	applied_color = "#068a06"
 	color_name = "green"
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/clothing/bio/get_ru_names()
 	return alist(
 		NOMINATIVE = "зелье защиты от биоугроз",
@@ -1099,6 +1135,7 @@
 	applied_color = "#2b2b2a"
 	color_name = "darkgrey"
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/clothing/explosionresistencte/get_ru_names()
 	return alist(
 		NOMINATIVE = "зелье защиты от взрывов",
@@ -1126,6 +1163,7 @@
 	color_name = "white"
 	more_caption = ""
 
+/// Returns the six default Russian case forms.
 /obj/item/slimepotion/clothing/teleportation/get_ru_names()
 	return alist(
 		NOMINATIVE = "зелье телепортации",
@@ -1158,6 +1196,7 @@
 	throw_range = 7
 	turf_type = /turf/simulated/floor/bluespace
 
+/// Returns the six default Russian case forms.
 /obj/item/stack/tile/bluespace/get_ru_names()
 	return alist(
 		NOMINATIVE = "блюспейс-плитка",
@@ -1187,6 +1226,7 @@
 	throw_range = 7
 	turf_type = /turf/simulated/floor/sepia
 
+/// Returns the six default Russian case forms.
 /obj/item/stack/tile/sepia/get_ru_names()
 	return alist(
 		NOMINATIVE = "плитка цвета сепии",

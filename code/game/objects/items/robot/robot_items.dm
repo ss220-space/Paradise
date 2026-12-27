@@ -13,6 +13,7 @@
 	icon_state = "elecarm"
 	var/charge_cost = 30
 
+/// Returns the six default Russian case forms.
 /obj/item/borg/stun/get_ru_names()
 	return alist(
 		NOMINATIVE = "электрически заряженная рука",
@@ -52,6 +53,7 @@
 	icon = 'icons/obj/decals.dmi'
 	icon_state = "shock"
 
+/// Returns the six default Russian case forms.
 /obj/item/borg/overdrive/get_ru_names()
 	return alist(
 		NOMINATIVE = "форсаж",

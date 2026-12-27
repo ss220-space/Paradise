@@ -229,6 +229,7 @@
 	origin_tech = "materials=6;programming=5;biotech=5"
 	emp_proof = TRUE
 
+/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/brain/anti_stun/hardened/get_ru_names()
 	return alist(
 		NOMINATIVE = "усиленный имплант перезагрузки ЦНС",
@@ -315,6 +316,7 @@
 	origin_tech = "materials=6;programming=5;biotech=5"
 	emp_proof = TRUE
 
+/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/brain/anti_sleep/hardened/get_ru_names()
 	return alist(
 		NOMINATIVE = "усиленный имплант нейростимуляции",
@@ -336,6 +338,7 @@
 	slot = INTERNAL_ORGAN_BRAIN_CLOWNVOICE
 	origin_tech = "materials=2;biotech=2"
 
+/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/brain/clown_voice/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант комического голоса",
@@ -670,6 +673,7 @@
 	origin_tech = "materials=2;biotech=3"
 	augment_state = "breathing_tube"
 
+/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/mouth/breathing_tube/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант дыхательной трубки",
@@ -760,6 +764,7 @@
 	origin_tech = "materials=4;powerstorage=3;biotech=3"
 	augment_state = "nutripump_adv"
 
+/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/chest/nutriment/plus/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант питательного насоса ПЛЮС",
@@ -844,6 +849,7 @@
 	origin_tech = "materials=4;powerstorage=3;biotech=3"
 	augment_state = "nutripump_adv"
 
+/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/chest/nutriment_old/plus/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант питательного насоса ПЛЮС",
@@ -886,6 +892,7 @@
 	name = "Hardened reviver implant"
 	emp_proof = TRUE
 
+/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/chest/reviver/hardened/get_ru_names()
 	return alist(
 		NOMINATIVE = "усиленный имплант реанимации",

@@ -47,6 +47,7 @@
 	icon_state ="viable"
 	var/is_used = FALSE
 
+/// Returns the six default Russian case forms.
 /obj/item/ipc_combat_upgrade/get_ru_names()
 	return alist(
 		NOMINATIVE = "боевое обновление КПБ",

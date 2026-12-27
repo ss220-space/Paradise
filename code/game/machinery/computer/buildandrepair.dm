@@ -316,20 +316,6 @@
 	if(board_name == initial(board_name) && build_path == initial(build_path))
 		return suffix
 
-	if(istype(src, /obj/item/circuitboard/rdconsole))
-		var/static/list/research_modes = list(
-			"RD Console" = list(/obj/machinery/computer/rdconsole/core, "главной консоли НИО"),
-			"RD Console - Robotics" = list(/obj/machinery/computer/rdconsole/robotics, "робототехнической консоли НИО"),
-			"RD Console - E.X.P.E.R.I-MENTOR" = list(/obj/machinery/computer/rdconsole/experiment, "консоли НИО (Э.К.С.П.Е.Р.И-МЕНТОР)"),
-			"RD Console - Mechanics" = list(/obj/machinery/computer/rdconsole/mechanics, "консоли НИО мастерской челноков"),
-			"RD Console - Public" = list(/obj/machinery/computer/rdconsole/public, "публичной консоли НИО"),
-			"RD Console - Cargo" = list(/obj/machinery/computer/rdconsole/cargo, "консоли НИО отдела снабжения"),
-		)
-		var/list/mode = research_modes[board_name]
-		if(mode && build_path == mode[1])
-			return mode[2]
-		return null
-
 	if(type == /obj/item/circuitboard/smartfridge)
 		var/static/list/fridge_modes = list(
 			"SmartFridge" = list(/obj/machinery/smartfridge, "холодильника SmartFridge"),
@@ -354,6 +340,24 @@
 	if(has_syndicate_quantum_label())
 		return "квантовой платформы Синдиката"
 
+	return null
+
+/// Returns the genitive device name for the selected research console mode, or null for mismatched settings.
+/obj/item/circuitboard/rdconsole/get_ru_board_suffix()
+	var/suffix = ..()
+	if(suffix || !get_ru_board_default_suffix())
+		return suffix
+	var/static/list/research_modes = list(
+		"RD Console" = list(/obj/machinery/computer/rdconsole/core, "главной консоли НИО"),
+		"RD Console - Robotics" = list(/obj/machinery/computer/rdconsole/robotics, "робототехнической консоли НИО"),
+		"RD Console - E.X.P.E.R.I-MENTOR" = list(/obj/machinery/computer/rdconsole/experiment, "консоли НИО (Э.К.С.П.Е.Р.И-МЕНТОР)"),
+		"RD Console - Mechanics" = list(/obj/machinery/computer/rdconsole/mechanics, "консоли НИО мастерской челноков"),
+		"RD Console - Public" = list(/obj/machinery/computer/rdconsole/public, "публичной консоли НИО"),
+		"RD Console - Cargo" = list(/obj/machinery/computer/rdconsole/cargo, "консоли НИО отдела снабжения"),
+	)
+	var/list/mode = research_modes[board_name]
+	if(mode && build_path == mode[1])
+		return mode[2]
 	return null
 
 /// Keep custom instance names, and never cache a reconfigured board's declensions by type.

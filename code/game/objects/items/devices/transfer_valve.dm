@@ -13,6 +13,7 @@
 	var/toggle = 1
 	origin_tech = "materials=1;engineering=1"
 
+/// Returns the six default Russian case forms.
 /obj/item/transfer_valve/get_ru_names()
 	return alist(
 		NOMINATIVE = "перепускной клапан для баллонов",

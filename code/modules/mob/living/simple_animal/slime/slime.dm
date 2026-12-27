@@ -53,6 +53,7 @@
 	var/number = 0 // Used to understand when someone is talking to it
 	/// Cache of the generated Russian name, unique to this slime rather than its type.
 	var/cached_generated_ru_name
+	/// Six case forms for the current generated slime name, never shared between individuals.
 	var/alist/cached_generated_ru_names
 
 	var/mob/living/Target = null // AI variable - tells the slime to hunt this down

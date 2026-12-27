@@ -9,6 +9,7 @@
 	var/materials = list(MAT_METAL = 5000, MAT_PLASMA = 2500, MAT_TITANIUM = 500, MAT_BLUESPACE = 500)
 	var/transparent = FALSE
 
+/// Returns the six default Russian case forms.
 /obj/structure/closet/bluespace/get_ru_names()
 	return alist(
 		NOMINATIVE = "блюспейс-шкафчик",

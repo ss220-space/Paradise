@@ -239,6 +239,7 @@
 	gender = NEUTER
 	icon_state = "binary_translator"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/robot_component/binary_communication_device/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/robot_component/binary_communication_device::name)
 		return ..()
@@ -256,6 +257,7 @@
 	gender = MALE
 	icon_state = "actuator"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/robot_component/actuator/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/robot_component/actuator::name)
 		return ..()
@@ -273,6 +275,7 @@
 	gender = FEMALE
 	icon_state = "armor_plating"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/robot_component/armour/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/robot_component/armour::name)
 		return ..()
@@ -290,6 +293,7 @@
 	gender = FEMALE
 	icon_state = "camera"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/robot_component/camera/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/robot_component/camera::name)
 		return ..()
@@ -307,6 +311,7 @@
 	gender = MALE
 	icon_state = "diagnosis_unit"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/robot_component/diagnosis_unit/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/robot_component/diagnosis_unit::name)
 		return ..()
@@ -324,6 +329,7 @@
 	gender = NEUTER
 	icon_state = "radio"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/robot_component/radio/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/robot_component/radio::name)
 		return ..()
@@ -355,6 +361,7 @@
 	origin_tech = "magnets=1;biotech=1"
 	var/mode = 1
 
+/// Returns the six default Russian case forms.
 /obj/item/robotanalyzer/get_ru_names()
 	return alist(
 		NOMINATIVE = "анализатор киборгов",

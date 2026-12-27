@@ -9,11 +9,13 @@
 	var/list/located = list()
 	var/screen = 0
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/machinery/computer/mecha/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/machinery/computer/mecha/get_ru_names()
 	if(initial(name) != /obj/machinery/computer/mecha::name)
 		return ..()
@@ -87,11 +89,13 @@
 	origin_tech = "programming=2;magnets=2"
 	var/ai_beacon = FALSE //If this beacon allows for AI control. Exists to avoid using istype() on checking.
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_tracking/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_tracking/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_tracking::name)
 		return ..()
@@ -174,11 +178,13 @@
 	origin_tech = "programming=3;magnets=2;engineering=2"
 	ai_beacon = TRUE
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_tracking/ai_control/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_tracking/ai_control/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_tracking/ai_control::name)
 		return ..()
@@ -195,11 +201,13 @@
 	name = "Exosuit Tracking Beacons"
 	gender = FEMALE
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/storage/box/mechabeacons/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/storage/box/mechabeacons/get_ru_names()
 	if(initial(name) != /obj/item/storage/box/mechabeacons::name)
 		return ..()

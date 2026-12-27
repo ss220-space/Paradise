@@ -591,11 +591,13 @@
 	fire_sound = 'sound/weapons/kenetic_accel.ogg'
 	module_type = ALL
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser::name)
 		return ..()
@@ -608,11 +610,13 @@
 		PREPOSITIONAL = "лазере CH-PS \"Фаердарт\"",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/disabler/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/disabler/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/disabler::name)
 		return ..()
@@ -625,11 +629,13 @@
 		PREPOSITIONAL = "дизейблере CH-PD",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/heavy/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/heavy/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/heavy::name)
 		return ..()
@@ -642,11 +648,13 @@
 		PREPOSITIONAL = "лазерной пушке CH-LC \"Солярис\"",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/ion/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/ion/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/ion::name)
 		return ..()
@@ -659,11 +667,13 @@
 		PREPOSITIONAL = "тяжёлой ионной пушке mkIV",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/tesla/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/tesla/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/tesla::name)
 		return ..()
@@ -676,11 +686,13 @@
 		PREPOSITIONAL = "пушке Теслы P-X",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/xray/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/xray/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/xray::name)
 		return ..()
@@ -693,11 +705,13 @@
 		PREPOSITIONAL = "рентгеновском проекторе S-1",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/immolator/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/immolator/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/immolator::name)
 		return ..()
@@ -710,11 +724,13 @@
 		PREPOSITIONAL = "иммоляторе ZFI",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/taser/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/taser/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/taser::name)
 		return ..()
@@ -727,11 +743,13 @@
 		PREPOSITIONAL = "встроенном тазере PBT \"Усмиритель\"",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/honker/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/honker/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/honker::name)
 		return ..()
@@ -744,11 +762,13 @@
 		PREPOSITIONAL = "ХоНкЕР БаБаХ 5000",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine::name)
 		return ..()
@@ -761,11 +781,13 @@
 		PREPOSITIONAL = "карабине FNX-99 \"Аид\"",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine/silenced/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine/silenced/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine/silenced::name)
 		return ..()
@@ -778,11 +800,13 @@
 		PREPOSITIONAL = "карабине S.H.H. \"Квиетус\"",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot::name)
 		return ..()
@@ -795,11 +819,13 @@
 		PREPOSITIONAL = "LBX AC 10 \"Скаттершот\"",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot/riot/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot/riot/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot/riot::name)
 		return ..()
@@ -812,11 +838,13 @@
 		PREPOSITIONAL = "LBX AC 9 \"Райот Скаттершот\"",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack::name)
 		return ..()
@@ -829,11 +857,13 @@
 		PREPOSITIONAL = "лёгкой ракетной установке SRM-8",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang::name)
 		return ..()
@@ -846,11 +876,13 @@
 		PREPOSITIONAL = "пусковой установке светошумовых гранат SGL-6",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang/clusterbang/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang/clusterbang/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang/clusterbang::name)
 		return ..()
@@ -863,11 +895,13 @@
 		PREPOSITIONAL = "пусковой установке кассетных светошумовых гранат SOB-3",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/banana_mortar/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/banana_mortar/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/banana_mortar::name)
 		return ..()
@@ -880,11 +914,13 @@
 		PREPOSITIONAL = "банановой мортире",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/mousetrap_mortar/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/mousetrap_mortar/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/mousetrap_mortar::name)
 		return ..()
@@ -897,11 +933,13 @@
 		PREPOSITIONAL = "мортире мышеловок",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/bola/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/bola/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/bola::name)
 		return ..()
@@ -914,11 +952,13 @@
 		PREPOSITIONAL = "боломёте PCMK-6",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma::name)
 		return ..()
@@ -931,11 +971,13 @@
 		PREPOSITIONAL = "тяжёлом плазменном резаке 217-D",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/mecha_kineticgun/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/mecha_kineticgun/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/mecha_kineticgun::name)
 		return ..()

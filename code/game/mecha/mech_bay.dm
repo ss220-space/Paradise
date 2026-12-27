@@ -213,11 +213,13 @@
 	update_icon()
 	return ..()
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /turf/simulated/floor/mech_bay_recharge_floor/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /turf/simulated/floor/mech_bay_recharge_floor/get_ru_names()
 	if(initial(name) != /turf/simulated/floor/mech_bay_recharge_floor::name)
 		return ..()
@@ -230,11 +232,13 @@
 		PREPOSITIONAL = "зарядной площадке экзоскелетов",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/machinery/mech_bay_recharge_port/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/machinery/mech_bay_recharge_port/get_ru_names()
 	if(initial(name) != /obj/machinery/mech_bay_recharge_port::name)
 		return ..()
@@ -247,11 +251,13 @@
 		PREPOSITIONAL = "порте питания экзоскелетов",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/machinery/computer/mech_bay_power_console/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/machinery/computer/mech_bay_power_console/get_ru_names()
 	if(initial(name) != /obj/machinery/computer/mech_bay_power_console::name)
 		return ..()

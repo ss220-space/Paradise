@@ -9,6 +9,7 @@
 	icon_state = "core"
 	origin_tech = "programming=2;materials=2;biotech=2;engineering=2"
 
+/// Returns the six default Russian case forms.
 /obj/item/pod_parts/core/get_ru_names()
 	return alist(
 		NOMINATIVE = "ядро космического челнока",

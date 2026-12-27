@@ -196,6 +196,7 @@ effective or pretty fucking useless.
 	/// The range of devices to disable while active
 	var/range = 12
 
+/// Returns the six default Russian case forms.
 /obj/item/jammer/get_ru_names()
 	return alist(
 		NOMINATIVE = "источник радиопомех",

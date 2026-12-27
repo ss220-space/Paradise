@@ -57,11 +57,13 @@
 		names[case_id] = "[names[case_id]]: [name_suffix]"
 	return names
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mmi/get_ru_names()
 	if(initial(name) != /obj/item/mmi::name)
 		return ..()
 	return get_interface_ru_names()
 
+/// Returns a fresh set of six interface declensions for use with occupant names.
 /obj/item/mmi/proc/get_interface_ru_names()
 	return alist(
 		NOMINATIVE = "нейрокомпьютерный интерфейс (НКИ)",

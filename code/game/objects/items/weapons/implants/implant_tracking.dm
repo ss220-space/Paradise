@@ -52,6 +52,7 @@
 	desc = "Стеклянный контейнер с био-чипом для отслеживания местоположения."
 	imp = /obj/item/implant/tracking
 
+/// Returns the six default Russian case forms.
 /obj/item/implantcase/tracking/get_ru_names()
 	return alist(
 		NOMINATIVE = "контейнер для био-чипа — \"Отслеживание\"",

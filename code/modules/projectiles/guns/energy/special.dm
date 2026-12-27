@@ -13,11 +13,13 @@
 	ammo_x_offset = 1
 	accuracy = GUN_ACCURACY_MINIMAL
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/gun/energy/decloner/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/gun/energy/decloner/get_ru_names()
 	if(initial(name) != /obj/item/gun/energy/decloner::name)
 		return ..()
@@ -55,11 +57,13 @@
 	selfcharge = TRUE
 	accuracy = GUN_ACCURACY_SNIPER
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/gun/energy/floragun/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/gun/energy/floragun/get_ru_names()
 	if(initial(name) != /obj/item/gun/energy/floragun::name)
 		return ..()
@@ -147,11 +151,13 @@
 	var/obj/effect/portal/wormhole_projector/orange
 	accuracy = GUN_ACCURACY_DEFAULT
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/gun/energy/wormhole_projector/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/gun/energy/wormhole_projector/get_ru_names()
 	if(initial(name) != /obj/item/gun/energy/wormhole_projector::name)
 		return ..()
@@ -268,11 +274,13 @@
 	shaded_charge = TRUE
 	accuracy = GUN_ACCURACY_RIFLE
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/gun/energy/toxgun/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/gun/energy/toxgun/get_ru_names()
 	if(initial(name) != /obj/item/gun/energy/toxgun::name)
 		return ..()
@@ -365,11 +373,13 @@
 	var/charge_failure = FALSE
 	var/mob/living/carbon/holder = null
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/gun/energy/plasma_pistol/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/gun/energy/plasma_pistol/get_ru_names()
 	if(initial(name) != /obj/item/gun/energy/plasma_pistol::name)
 		return ..()

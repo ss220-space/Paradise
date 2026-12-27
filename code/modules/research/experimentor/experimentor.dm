@@ -35,6 +35,7 @@
 
 	COOLDOWN_DECLARE(run_experiment)
 
+/// Returns the six default Russian case forms.
 /obj/machinery/r_n_d/experimentor/get_ru_names()
 	return alist(
 		NOMINATIVE = "Э.К.С.П.Е.Р.И-МЕНТОР",

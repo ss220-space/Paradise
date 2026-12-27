@@ -56,6 +56,7 @@
 	desc = "Стеклянный контейнер с био-чипом для дистанционного введения химических веществ."
 	imp = /obj/item/implant/chem
 
+/// Returns the six default Russian case forms.
 /obj/item/implantcase/chem/get_ru_names()
 	return alist(
 		NOMINATIVE = "контейнер для био-чипа — \"Химический\"",

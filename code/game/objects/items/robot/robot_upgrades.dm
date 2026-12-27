@@ -20,6 +20,7 @@
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade::name)
 		return ..()
@@ -59,6 +60,7 @@
 	origin_tech = null
 	var/datum/action/cooldown/spell/leap/leap_action
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/jump/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/jump::name)
 		return ..()
@@ -103,6 +105,7 @@
 	require_module = TRUE
 	instant_use = TRUE
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/reset/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/reset::name)
 		return ..()
@@ -135,6 +138,7 @@
 	var/heldname = "Default Name"
 	instant_use = TRUE
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/rename/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/rename::name)
 		return ..()
@@ -193,6 +197,7 @@
 	icon_state = "cyborg_upgrade1"
 	instant_use = TRUE
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/restart/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/restart::name)
 		return ..()
@@ -232,6 +237,7 @@
 	require_module = TRUE
 	origin_tech = "engineering=4;materials=5;programming=4"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/vtec/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/vtec::name)
 		return ..()
@@ -264,6 +270,7 @@
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "engineering=4;materials=4powerstorage=4"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/magboots/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/magboots::name)
 		return ..()
@@ -301,6 +308,7 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/security
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/disablercooler/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/disablercooler::name)
 		return ..()
@@ -344,6 +352,7 @@
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "engineering=4;powerstorage=4"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/thrusters/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/thrusters::name)
 		return ..()
@@ -381,6 +390,7 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/miner
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/ddrill/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/ddrill::name)
 		return ..()
@@ -427,6 +437,7 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/miner
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/soh/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/soh::name)
 		return ..()
@@ -476,6 +487,7 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/miner
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/jaunter/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/jaunter::name)
 		return ..()
@@ -524,6 +536,7 @@
 	desc = "Улучшенный GPS для роботов."
 	icon_state = "cyborg_upgrade3"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/gps/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/gps::name)
 		return ..()
@@ -557,6 +570,7 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/engineering
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/abductor_engi/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/abductor_engi::name)
 		return ..()
@@ -630,6 +644,7 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/medical
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/abductor_medi/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/abductor_medi::name)
 		return ..()
@@ -713,6 +728,7 @@
 	origin_tech = "combat=6;materials=6"
 	require_module = TRUE
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/syndicate/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/syndicate::name)
 		return ..()
@@ -750,6 +766,7 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/miner
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/lavaproof/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/lavaproof::name)
 		return ..()
@@ -788,6 +805,7 @@
 	var/mob/living/silicon/robot/cyborg
 	var/datum/action/toggle_action
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/selfrepair/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/selfrepair::name)
 		return ..()
@@ -895,6 +913,7 @@
 	origin_tech = "bluespace=4;materials=5;engineering=3"
 	require_module = TRUE
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/storageincreaser/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/storageincreaser::name)
 		return ..()
@@ -963,6 +982,7 @@
 	origin_tech = "biotech=6;materials=5"
 	require_module = TRUE
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/hypospray/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/hypospray::name)
 		return ..()
@@ -1028,6 +1048,7 @@
 	origin_tech = "materials=4;biotech=5;engineering=5"
 	require_module = TRUE
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/hypospray_pierce/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/hypospray_pierce::name)
 		return ..()
@@ -1122,6 +1143,7 @@
 	icon_state = "syndicate_cyborg_upgrade"
 	origin_tech = "engineering=6;materials=6;syndicate=5"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/syndie_rcd/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/syndie_rcd::name)
 		return ..()
@@ -1174,6 +1196,7 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/butler
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/bs_beaker/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/bs_beaker::name)
 		return ..()
@@ -1290,6 +1313,7 @@
 	name = "VERY STRANGE robotic mounted seat module"
 	obj_flags = parent_type::obj_flags|EMAGGED
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/mounted_seat/pre_emaged/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade/mounted_seat/pre_emaged::name)
 		return ..()

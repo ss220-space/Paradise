@@ -528,11 +528,13 @@
 #undef CATS_BY_STAGE
 #undef ROBOQUEST_REMOVE_COOLDOWN
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/machinery/computer/roboquest/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/machinery/computer/roboquest/get_ru_names()
 	if(initial(name) != /obj/machinery/computer/roboquest::name)
 		return ..()
@@ -545,11 +547,13 @@
 		PREPOSITIONAL = "консоли заказов экзоскелетов",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/machinery/roboquest_pad/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/machinery/roboquest_pad/get_ru_names()
 	if(initial(name) != /obj/machinery/roboquest_pad::name)
 		return ..()
@@ -562,11 +566,13 @@
 		PREPOSITIONAL = "квантовой площадке робототехники",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/machinery/roboquest_pad/advanced/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/machinery/roboquest_pad/advanced/get_ru_names()
 	if(initial(name) != /obj/machinery/roboquest_pad/advanced::name)
 		return ..()
@@ -579,11 +585,13 @@
 		PREPOSITIONAL = "усовершенствованной квантовой площадке робототехники",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/structure/closet/crate/critter/mecha/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/structure/closet/crate/critter/mecha/get_ru_names()
 	if(initial(name) != /obj/structure/closet/crate/critter/mecha::name)
 		return ..()

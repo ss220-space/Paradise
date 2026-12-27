@@ -20,6 +20,7 @@
 	force = 10
 	dog_fashion = /datum/dog_fashion/back
 
+/// Returns the six default Russian case forms.
 /obj/item/tank/internals/oxygen/get_ru_names()
 	return alist(
 		NOMINATIVE = "баллон кислорода",
@@ -59,6 +60,7 @@
 	tank_holder_icon_state = "holder_anesthetic"
 	force = 10
 
+/// Returns the six default Russian case forms.
 /obj/item/tank/internals/anesthetic/get_ru_names()
 	return alist(
 		NOMINATIVE = "баллон для анестезии",
@@ -84,6 +86,7 @@
 	tank_holder_icon_state = null
 	slot_flags = NONE	//they have no straps!
 
+/// Returns the six default Russian case forms.
 /obj/item/tank/internals/plasma/get_ru_names()
 	return alist(
 		NOMINATIVE = "баллон плазмы",

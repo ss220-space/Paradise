@@ -98,6 +98,7 @@
 	reagent_id = /datum/reagent/oil
 	tank_volume = 3000
 
+/// Returns the six default Russian case forms.
 /obj/structure/reagent_dispensers/oil/get_ru_names()
 	return alist(
 		NOMINATIVE = "бак с маслом",

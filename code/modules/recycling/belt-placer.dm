@@ -28,6 +28,7 @@
 	max_combined_w_class = 200 //50 belts
 	origin_tech = "engineering=2;bluespace=1"
 
+/// Returns the six default Russian case forms.
 /obj/item/storage/conveyor/bluespace/get_ru_names()
 	return alist(
 		NOMINATIVE = "блюспейс-укладчик конвейерной ленты",

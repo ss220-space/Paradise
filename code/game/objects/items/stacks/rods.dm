@@ -98,6 +98,7 @@ GLOBAL_LIST_INIT(rod_recipes, list ( \
 	materials = list(MAT_METAL=800, MAT_PLASMA=200, MAT_TITANIUM=400)
 	matter_amount = 2
 
+/// Returns the six default Russian case forms.
 /obj/item/stack/rods/fireproof/get_ru_names()
 	return alist(
 		NOMINATIVE = "жаропрочный стержень",

@@ -469,6 +469,7 @@
 	var/extra_memory = 50
 	var/used = TRUE
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/paicard_upgrade/get_ru_names()
 	if(initial(name) != /obj/item/paicard_upgrade::name)
 		return ..()

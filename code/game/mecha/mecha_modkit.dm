@@ -79,11 +79,13 @@
 	lowpowersound = null
 	longactivationsound = null
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_modkit/voice/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_modkit/voice/get_ru_names()
 	if(initial(name) != /obj/item/mecha_modkit/voice::name)
 		return ..()
@@ -96,11 +98,13 @@
 		PREPOSITIONAL = "наборе настройки голоса экзоскелета: стандартный",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_modkit/voice/nanotrasen/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_modkit/voice/nanotrasen/get_ru_names()
 	if(initial(name) != /obj/item/mecha_modkit/voice/nanotrasen::name)
 		return ..()
@@ -113,11 +117,13 @@
 		PREPOSITIONAL = "наборе настройки голоса экзоскелета: \"Нанотрейзен\"",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_modkit/voice/syndicate/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_modkit/voice/syndicate/get_ru_names()
 	if(initial(name) != /obj/item/mecha_modkit/voice/syndicate::name)
 		return ..()
@@ -130,11 +136,13 @@
 		PREPOSITIONAL = "наборе настройки голоса экзоскелета: \"Синдикат\"",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_modkit/voice/honk/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_modkit/voice/honk/get_ru_names()
 	if(initial(name) != /obj/item/mecha_modkit/voice/honk::name)
 		return ..()
@@ -147,11 +155,13 @@
 		PREPOSITIONAL = "наборе настройки голоса экзоскелета: \"Х.О.Н.К.\"",
 	)
 
+/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
 /obj/item/mecha_modkit/voice/silent/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_modkit/voice/silent/get_ru_names()
 	if(initial(name) != /obj/item/mecha_modkit/voice/silent::name)
 		return ..()

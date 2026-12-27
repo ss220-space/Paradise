@@ -61,6 +61,7 @@
 	desc = "Стеклянный контейнер с био-чипом защиты разума."
 	imp = /obj/item/implant/mindshield
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/implantcase/mindshield/get_ru_names()
 	if(initial(name) != /obj/item/implantcase/mindshield::name)
 		return ..()

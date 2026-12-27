@@ -21,6 +21,7 @@
 	var/scan_time = 10 SECONDS //how long does it take to scan
 	var/scan_cd = 60 SECONDS //how long before we can scan again
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/bodyanalyzer/get_ru_names()
 	if(initial(name) != /obj/item/bodyanalyzer::name)
 		return ..()

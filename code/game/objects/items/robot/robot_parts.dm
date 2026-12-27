@@ -15,6 +15,7 @@
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts::name)
 		return ..()
@@ -59,6 +60,7 @@
 	icon_state = "l_arm"
 	part = list(BODY_ZONE_L_ARM, BODY_ZONE_PRECISE_L_HAND)
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/l_arm/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/l_arm::name)
 		return ..()
@@ -78,6 +80,7 @@
 	icon_state = "r_arm"
 	part = list(BODY_ZONE_R_ARM, BODY_ZONE_PRECISE_R_HAND)
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/r_arm/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/r_arm::name)
 		return ..()
@@ -97,6 +100,7 @@
 	icon_state = "l_leg"
 	part = list(BODY_ZONE_L_LEG, BODY_ZONE_PRECISE_L_FOOT)
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/l_leg/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/l_leg::name)
 		return ..()
@@ -116,6 +120,7 @@
 	icon_state = "r_leg"
 	part = list(BODY_ZONE_R_LEG, BODY_ZONE_PRECISE_R_FOOT)
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/r_leg/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/r_leg::name)
 		return ..()
@@ -137,6 +142,7 @@
 	var/wired = FALSE
 	var/obj/item/stock_parts/cell/cell = null
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/chest/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/chest::name)
 		return ..()
@@ -162,6 +168,7 @@
 	var/obj/item/flash/flash1 = null
 	var/obj/item/flash/flash2 = null
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/head/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/head::name)
 		return ..()
@@ -199,6 +206,7 @@
 	var/aisync = 1
 	var/panel_locked = 1
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/robot_parts/robot_suit/get_ru_names()
 	if(initial(name) != /obj/item/robot_parts/robot_suit::name)
 		return ..()

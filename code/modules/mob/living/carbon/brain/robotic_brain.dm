@@ -24,6 +24,7 @@
 
 	dead_icon = "boris_blank"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mmi/robotic_brain/get_ru_names()
 	if(initial(name) != /obj/item/mmi/robotic_brain::name)
 		return ..()
@@ -47,6 +48,7 @@
 	dead_icon = "sofia_blank"
 	origin_tech = "biotech=3;programming=3;plasmatech=2;syndicate=5"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mmi/robotic_brain/syndicate/get_ru_names()
 	if(initial(name) != /obj/item/mmi/robotic_brain/syndicate::name)
 		return ..()
@@ -68,6 +70,7 @@
 	occupied_icon = "wanter"
 	dead_icon = "wanter_blank"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mmi/robotic_brain/ninja/get_ru_names()
 	if(initial(name) != /obj/item/mmi/robotic_brain/ninja::name)
 		return ..()
@@ -91,10 +94,21 @@
 		return
 	icon_state = searching ? searching_icon : blank_icon
 
+/// Resolve generated occupant labels per instance without storing the occupant name in the type cache.
+/obj/item/mmi/robotic_brain/get_ru_names_cached()
+	if(!brainmob || length(ru_names) || name != "[initial(name)] ([brainmob.name])")
+		return ..()
+	var/alist/names = get_ru_names()
+	if(!length(names))
+		return null
+	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+		names[case_id] = "[names[case_id]] ([brainmob.name])"
+	return names
+
 /obj/item/mmi/robotic_brain/update_name(updates = ALL)
 	. = ..()
 	if(brainmob)
-		name = "[src] ([brainmob.name])"
+		name = "[initial(name)] ([brainmob.name])"
 	else
 		name = initial(name)
 
@@ -318,6 +332,7 @@
 	ejected_flavor_text = "metal cube"
 	dead_icon = "posibrain"
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mmi/robotic_brain/positronic/get_ru_names()
 	if(initial(name) != /obj/item/mmi/robotic_brain/positronic::name)
 		return ..()

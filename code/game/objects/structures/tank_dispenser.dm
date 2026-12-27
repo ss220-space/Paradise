@@ -13,6 +13,7 @@
 	var/list/stored_oxygen_tanks = list() // List of currently stored oxygen tanks
 	var/list/stored_plasma_tanks = list() // And plasma tanks
 
+/// Returns the six default Russian case forms.
 /obj/structure/dispenser/get_ru_names()
 	return alist(
 		NOMINATIVE = "хранилище баллонов",

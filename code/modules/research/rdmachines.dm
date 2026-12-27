@@ -19,6 +19,7 @@
 	var/datum/wires/r_n_d_machine_wires
 	var/datum/wires/wires_type = /datum/wires/rnd
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/machinery/r_n_d/get_ru_names()
 	if(initial(name) != /obj/machinery/r_n_d::name)
 		return ..()

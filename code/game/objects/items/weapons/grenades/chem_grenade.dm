@@ -24,6 +24,7 @@
 		return null
 	return ..()
 
+/// Returns the casing declensions for this exact type; other types use inherited localization.
 /obj/item/grenade/chem_grenade/get_ru_names()
 	if(type != /obj/item/grenade/chem_grenade)
 		return ..()
@@ -414,11 +415,13 @@
 	ignition_temp = 25 // Large grenades are slightly more effective at setting off heat-sensitive mixtures than smaller grenades.
 	threatscale = 1.1	// 10% more effective.
 
+/// Returns null for assembled, labeled or renamed grenades; only the default casing uses cached forms.
 /obj/item/grenade/chem_grenade/large/get_ru_names_cached()
 	if(nadeassembly || (stage != GRENADE_EMPTY && stage != GRENADE_WIRED) || label || (name != initial(name) && name != "grenade casing"))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/grenade/chem_grenade/large/get_ru_names()
 	if(initial(name) != /obj/item/grenade/chem_grenade/large::name)
 		return ..()
@@ -460,11 +463,13 @@
 	affected_area = 2
 	ignition_temp = -100
 
+/// Returns null for assembled, labeled or renamed grenades; only the default casing uses cached forms.
 /obj/item/grenade/chem_grenade/cryo/get_ru_names_cached()
 	if(nadeassembly || (stage != GRENADE_EMPTY && stage != GRENADE_WIRED) || label || (name != initial(name) && name != "grenade casing"))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/grenade/chem_grenade/cryo/get_ru_names()
 	if(initial(name) != /obj/item/grenade/chem_grenade/cryo::name)
 		return ..()
@@ -484,11 +489,13 @@
 	origin_tech = "combat=4;engineering=4"
 	ignition_temp = 500 // This is enough to expose a hotspot.
 
+/// Returns null for assembled, labeled or renamed grenades; only the default casing uses cached forms.
 /obj/item/grenade/chem_grenade/pyro/get_ru_names_cached()
 	if(nadeassembly || (stage != GRENADE_EMPTY && stage != GRENADE_WIRED) || label || (name != initial(name) && name != "grenade casing"))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/grenade/chem_grenade/pyro/get_ru_names()
 	if(initial(name) != /obj/item/grenade/chem_grenade/pyro::name)
 		return ..()
@@ -508,11 +515,13 @@
 	origin_tech = "combat=3;engineering=4"
 	var/unit_spread = 10 // Amount of units per repeat. Can be altered with a multitool.
 
+/// Returns null for assembled, labeled or renamed grenades; only the default casing uses cached forms.
 /obj/item/grenade/chem_grenade/adv_release/get_ru_names_cached()
 	if(nadeassembly || (stage != GRENADE_EMPTY && stage != GRENADE_WIRED) || label || (name != initial(name) && name != "grenade casing"))
 		return null
 	return ..()
 
+/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/grenade/chem_grenade/adv_release/get_ru_names()
 	if(initial(name) != /obj/item/grenade/chem_grenade/adv_release::name)
 		return ..()
