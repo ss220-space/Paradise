@@ -141,6 +141,54 @@
 	TEST_ASSERT(!(mind_spell in human.mind.spell_list), "The mind kept the deleted spell in spell_list")
 	TEST_ASSERT(!(mob_spell in human.mob_spell_list), "The mob kept the deleted spell in mob_spell_list")
 
+/// Checks that a touch spell forgets its hand when something other than the spell deletes it, and can be cast again.
+/datum/unit_test/room_test/touch_spell_forgets_deleted_hand
+
+/datum/unit_test/room_test/touch_spell_forgets_deleted_hand/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	var/datum/action/cooldown/spell/touch/healtouch/shaman/spell = new
+	caster.AddSpell(spell)
+	spell.cast(caster)
+	var/obj/item/melee/touch_attack/hand = spell.attached_hand
+	TEST_ASSERT_NOTNULL(hand, "The spell gave its caster no hand")
+	TEST_ASSERT(spell.is_action_active(), "The spell is not active while its hand is out")
+
+	// As the ash rune does once the shaman touches it.
+	qdel(hand)
+
+	TEST_ASSERT_NULL(spell.attached_hand, "The spell kept its deleted hand")
+	TEST_ASSERT(!spell.is_action_active(), "The spell stayed active without a hand")
+
+	spell.cast(caster)
+	TEST_ASSERT_NOTNULL(spell.attached_hand, "The spell gave no new hand after the old one was deleted")
+	TEST_ASSERT(spell.attached_hand != hand, "The spell gave its deleted hand again")
+
+	// A hand outside its caster is not dropped when it is deleted, so only the deletion itself can refund the cooldown.
+	hand = spell.attached_hand
+	hand.forceMove(run_loc_floor_bottom_left)
+	spell.next_use_time = world.time + spell.cooldown_time
+	qdel(hand)
+	TEST_ASSERT_NULL(spell.attached_hand, "The spell kept a hand deleted outside its caster")
+	TEST_ASSERT(spell.next_use_time <= world.time, "The spell stayed on cooldown although its hand was not used")
+
+/// Checks that a touch spell doesn't lose track of its new hand when an older one is deleted.
+/datum/unit_test/room_test/touch_spell_keeps_track_of_new_hand
+
+/datum/unit_test/room_test/touch_spell_keeps_track_of_new_hand/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	var/datum/action/cooldown/spell/touch/healtouch/shaman/spell = new
+	caster.AddSpell(spell)
+	spell.cast(caster)
+	var/obj/item/melee/touch_attack/old_hand = spell.attached_hand
+	old_hand.forceMove(run_loc_floor_bottom_left)
+	spell.cast(caster)
+	var/obj/item/melee/touch_attack/new_hand = spell.attached_hand
+	TEST_ASSERT(new_hand && new_hand != old_hand, "The spell gave no second hand")
+
+	qdel(old_hand)
+
+	TEST_ASSERT(QDELETED(new_hand) || spell.attached_hand == new_hand, "The spell lost track of its new hand")
+
 /// Checks that an aoe spell made without a target keeps its targeting only while it has an owner, and that the targeting always sees the current owner.
 /datum/unit_test/room_test/aoe_spell_targeting_follows_owner
 
