@@ -55,13 +55,20 @@
 /obj/item/circuitboard/examine(mob/user)
 	. = ..()
 	if(LAZYLEN(req_components))
+		var/localized_board = get_ru_board_default_suffix()
 		var/list/nice_list = list()
 		for(var/B in req_components)
 			var/atom/A = B
 			if(!ispath(A))
 				continue
-			nice_list += list("[req_components[A]] [initial(A.name)]\s")
-		. += span_notice("Required components: [english_list(nice_list)].")
+			if(localized_board)
+				nice_list += "[req_components[A]] × [get_crafting_ru_name(A)]"
+			else
+				nice_list += list("[req_components[A]] [initial(A.name)]\s")
+		if(localized_board)
+			. += span_notice("Необходимые компоненты: [russian_list(nice_list)].")
+		else
+			. += span_notice("Required components: [english_list(nice_list)].")
 
 /// Exact board types supported by the localized catalogue; unknown and foreign boards fall back unchanged.
 /obj/item/circuitboard/proc/get_ru_board_default_suffix()

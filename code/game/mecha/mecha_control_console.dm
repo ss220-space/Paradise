@@ -114,14 +114,17 @@
 	var/obj/mecha/M = loc
 	var/cell_charge = M.get_charge()
 	var/area/A = get_area(M)
+	var/area_name = (A && A.name == initial(A.name)) ? A.declent_ru(NOMINATIVE) : A?.name
+	var/obj/item/mecha_parts/mecha_equipment/left_equipment = M.selected_equipment_in_hands[MECH_HAND_LEFT]
+	var/obj/item/mecha_parts/mecha_equipment/right_equipment = M.selected_equipment_in_hands[MECH_HAND_RIGHT]
 	var/answer = {"<b>Название:</b> [M.name]
 						<b>Целостность:</b> [M.obj_integrity / M.max_integrity * 100]%
 						<b>Заряд батареи:</b> [isnull(cell_charge)?"Не обнаружена":"[M.cell.percent()]%"]
 						<b>Давление в баллоне:</b> [M.internal_tank.return_pressure()] кПа
 						<b>Пилот:</b> [M.occupant||"Нет"]
-						<b>Местоположение:</b> [sanitize(A.name)||UNKNOWN_STATUS_RUS]
-						<b>Левая рука:</b> [M.selected_equipment_in_hands[MECH_HAND_LEFT] || "Нет"]<br>
-						<b>Правая рука:</b> [M.selected_equipment_in_hands[MECH_HAND_RIGHT]|| "Нет"]<br>
+						<b>Местоположение:</b> [sanitize(area_name)||UNKNOWN_STATUS_RUS]
+						<b>Левая рука:</b> [left_equipment?.declent_ru(NOMINATIVE) || "Нет"]<br>
+						<b>Правая рука:</b> [right_equipment?.declent_ru(NOMINATIVE) || "Нет"]<br>
 						"}
 	if(istype(M, /obj/mecha/working))
 		var/obj/mecha/working/RM = M

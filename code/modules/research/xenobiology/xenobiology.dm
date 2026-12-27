@@ -934,11 +934,14 @@
 	afterattack(over_object, user, TRUE, params2list(params), drop = TRUE)
 
 /obj/item/slimepotion/clothing
-	var/inapplicable_caption
+	/// Reason why the coating cannot be applied, displayed after a colon.
+	var/inapplicable_caption = "покрытие не даст эффекта"
 	var/applied_caption
 	var/applied_color
+	/// Adjective in the accusative case describing the slime colour.
 	var/color_name
-	var/more_caption = "more "
+	/// Description of the effect conferred by the coating.
+	var/effect_caption
 	var/uses = 1
 
 /obj/item/slimepotion/clothing/examine(mob/user)
@@ -968,13 +971,13 @@
 		to_chat(user, span_warning("К этому предмету нельзя применить зелье!"))
 		return
 	if(!can_apply(target))
-		to_chat(user, span_warning("Это зелье уже не улучшит [target.declent_ru(ACCUSATIVE)]!"))
+		to_chat(user, span_warning("Не удаётся применить зелье к [target.declent_ru(DATIVE)]: [inapplicable_caption]!"))
 		return
 	if(target.applied_slime_potion)
 		target.applied_slime_potion.cancel_effect(target)
 		to_chat(user, span_warning("На [target.declent_ru(PREPOSITIONAL)] уже было нанесено другое зелье. Вы смываете предыдущее покрытие."))
 
-	to_chat(user, span_notice("Вы наносите [declent_ru(ACCUSATIVE)] на [target.declent_ru(ACCUSATIVE)] и улучшаете свойства предмета."))
+	to_chat(user, span_notice("Вы наносите [color_name] слизь на [target.declent_ru(ACCUSATIVE)]. [effect_caption]"))
 	target.applied_slime_potion = locate(src.type) in GLOB.slime_potions
 	target.name = "[applied_caption] [initial(target.name)]"
 	target.add_atom_colour(applied_color, WASHABLE_COLOUR_PRIORITY)
@@ -998,11 +1001,11 @@
 	icon_state = "bottle17"
 	origin_tech = "biotech=5"
 
-	inapplicable_caption = "fireproof"
+	inapplicable_caption = "предмет уже огнестоек"
 	applied_caption = "fireproof"
 	applied_color = "#000080"
-	color_name = "blue"
-	more_caption = ""
+	color_name = "синюю"
+	effect_caption = "Предмет становится огнестойким."
 	uses = 3
 
 /// Returns the six default Russian case forms.
@@ -1038,10 +1041,11 @@
 	icon_state = "bottle8"
 	origin_tech = "biotech=5"
 
-	inapplicable_caption = "acidproof"
+	inapplicable_caption = "устойчивость предмета к кислоте уже максимальна"
 	applied_caption = "acidproof"
 	applied_color = "#022202"
-	color_name = "darkgreen"
+	color_name = "тёмно-зелёную"
+	effect_caption = "Устойчивость предмета к кислоте повышается."
 
 /// Returns the six default Russian case forms.
 /obj/item/slimepotion/clothing/acidproof/get_ru_names()
@@ -1074,10 +1078,11 @@
 	icon_state = "bottle4"
 	origin_tech = "biotech=5"
 
-	inapplicable_caption = "laser proof"
+	inapplicable_caption = "защита предмета от лазеров уже максимальна"
 	applied_caption = "laserproof"
 	applied_color = "#91723a"
-	color_name = "beige"
+	color_name = "бежевую"
+	effect_caption = "Защита предмета от лазеров повышается."
 
 /// Returns the six default Russian case forms.
 /obj/item/slimepotion/clothing/laserresistance/get_ru_names()
@@ -1102,10 +1107,11 @@
 	icon_state = "bottle7"
 	origin_tech = "biotech=5"
 
-	inapplicable_caption = "bio proof"
+	inapplicable_caption = "биологическая защита предмета уже максимальна"
 	applied_caption = "bioproof"
 	applied_color = "#068a06"
-	color_name = "green"
+	color_name = "зелёную"
+	effect_caption = "Биологическая защита предмета повышается."
 
 /// Returns the six default Russian case forms.
 /obj/item/slimepotion/clothing/bio/get_ru_names()
@@ -1130,10 +1136,11 @@
 	icon_state = "bottle9"
 	origin_tech = "biotech=5"
 
-	inapplicable_caption = "explosion proof"
+	inapplicable_caption = "устойчивость предмета к взрывам уже максимальна"
 	applied_caption = "explosionproof"
 	applied_color = "#2b2b2a"
-	color_name = "darkgrey"
+	color_name = "тёмно-серую"
+	effect_caption = "Устойчивость предмета к взрывам повышается."
 
 /// Returns the six default Russian case forms.
 /obj/item/slimepotion/clothing/explosionresistencte/get_ru_names()
@@ -1157,11 +1164,11 @@
 	icon_state = "bottle5"
 	origin_tech = "biotech=5"
 
-	inapplicable_caption = "with teleportation slime potion on it"
+	inapplicable_caption = "на предмете уже есть эффект телепортации"
 	applied_caption = "teleportational"
 	applied_color = "#def1de"
-	color_name = "white"
-	more_caption = ""
+	color_name = "белую"
+	effect_caption = "Теперь при получении повреждений возможна телепортация носителя."
 
 /// Returns the six default Russian case forms.
 /obj/item/slimepotion/clothing/teleportation/get_ru_names()
