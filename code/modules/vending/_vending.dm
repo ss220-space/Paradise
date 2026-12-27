@@ -1073,6 +1073,7 @@
 	var/list/out_records = list()
 
 	for(var/datum/data/vending_product/product_record as anything in records)
+		var/obj/item/item_type = product_record.product_path
 		var/list/product_text = get_product_text(product_record.product_path)
 		var/list/static_record = list(
 			path = replacetext(replacetext("[product_record.product_path]", "/obj/item/", ""), "/", "-"),
@@ -1084,8 +1085,10 @@
 			ref = product_record.UID()
 		)
 
-		static_record["icon"] = product_text["icon"]
-		static_record["icon_state"] = product_text["icon_state"]
+		static_record["icon"] = initial(item_type.icon)
+		static_record["icon_state"] = initial(item_type.icon_state)
+		static_record["preview_icon"] = product_text["icon"]
+		static_record["preview_icon_state"] = product_text["icon_state"]
 		static_record["image"] = product_text["image"]
 
 		var/list/category = product_record.category || default_category

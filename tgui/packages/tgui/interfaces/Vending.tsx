@@ -44,8 +44,8 @@ type ProductRecord = {
   ref: string;
   category: string;
   colorable: boolean;
-  icon?: string;
-  icon_state?: string;
+  preview_icon?: string;
+  preview_icon_state?: string;
   image?: string;
 };
 
@@ -275,8 +275,8 @@ const Product = (props) => {
 
   const baseProps = {
     base64: product.image,
-    dmIcon: product.icon,
-    dmIconState: product.icon_state,
+    dmIcon: product.preview_icon,
+    dmIconState: product.preview_icon_state,
     fallbackIcon: 'box',
     disabled: disabled,
     tooltipPosition: 'bottom',
