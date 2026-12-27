@@ -10,7 +10,7 @@ on:
       main_branch:
         description: "Main: branch"
         type: choice
-        options: &branches [testmerge, stable, master220, no deploy]
+        options: &branches [testmerge, testmerge-experimental, stable, master220, no deploy]
         default: testmerge
       main_other_branch:
         description: "Main: another branch (replaces the choice above)"

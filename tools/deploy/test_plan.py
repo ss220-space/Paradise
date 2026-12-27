@@ -1,7 +1,9 @@
 """Self-tests of plan.py on a made-up repository."""
 
 import json
+import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,6 +11,11 @@ from unittest import mock
 from urllib.parse import unquote
 
 import plan
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.append(str(ROOT / "tools/testmerge"))
+
+import sets
 
 REPO = "org/repo"
 FORM = {
@@ -223,6 +230,14 @@ class PlanCase(unittest.TestCase):
         self.runs = {}
         self.assertEqual(self.only(MAIN_BRANCH="master220").ci_sha, MASTER)
 
+    def test_the_second_set_is_a_set_too(self):
+        self.branches["testmerge-experimental"] = SET
+        form = {"MAIN_BRANCH": "testmerge-experimental"}
+        self.assertEqual(self.only(**form).ci_sha, "")
+        self.assertEqual(self.only(**form, RUN_CI_AGAIN="true").ci_sha, SET_TESTED)
+        self.statuses = {}
+        self.refused("Run the Testmerge Worker first", **form)
+
     def test_several_changelog_commits_in_a_row(self):
         shas = [str(number) * 40 for number in range(1, 5)]
         for sha, below in zip([MASTER, *shas], [*shas, MASTER_BELOW]):
@@ -310,6 +325,17 @@ class PlanCase(unittest.TestCase):
                 plan.main()
         self.assertNotRegex(str(caught.exception), "[\\r\\n]")
         self.assertTrue(str(caught.exception).startswith("::error::"))
+
+
+class SetsCase(unittest.TestCase):
+    def test_the_form_and_the_plan_know_every_set(self):
+        branches = tuple(one.branch for one in sets.SETS)
+        self.assertEqual(plan.SET_BRANCHES, branches)
+        form = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
+        options = re.search(r"options: &branches \[(.+)\]", form)[1].split(", ")
+        self.assertEqual([name for name in options if name.startswith("testmerge")], list(branches))
+        self.assertIn(plan.NO_DEPLOY, options)
+        self.assertEqual(re.findall(r"options: (.+)\n +default: (.+)", form), [(f"&branches [{', '.join(options)}]", "testmerge"), ("*branches", "testmerge")])
 
 
 class GhApiCase(unittest.TestCase):
