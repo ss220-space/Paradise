@@ -122,10 +122,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
+      # The app has no key. It trusts this workflow file on the default branch.
+      id-token: write
       statuses: write
     env:
-      GH_TOKEN: ${{ github.token }}
       GIT_CONFIG_NOSYSTEM: 1
     outputs:
       sha: ${{ steps.push.outputs.sha }}
@@ -147,9 +148,18 @@ jobs:
           git config user.email "action@github.com"
           git commit --quiet -m "Add PARADISE_PRODUCTION_HARDWARE" -- paradise.dme
 
+      # Only the app may move the branch of a set.
+      - name: Get a token of the app
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: Iv23lii6pe7TkaQyqu1L
+          permission-contents: write
+
       - name: Push
         id: push
         env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
           OLD_SHA: ${{ needs.build.outputs.old_sha }}
         run: |
           gh auth setup-git
@@ -159,6 +169,8 @@ jobs:
       - name: Mark the commit as tested
         if: needs.build.outputs.same_as_base != 'true'
         env:
+          # Deploy accepts the mark only from the workflow token's account.
+          GH_TOKEN: ${{ github.token }}
           SET_SHA: ${{ needs.build.outputs.sha }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" --silent \

@@ -426,6 +426,19 @@ class SetsTest(unittest.TestCase):
             self.assertIn(f"github.event.label.name == '{one.label}' ||", approval)
             self.assertIn(f"contains(github.event.pull_request.labels.*.name, '{one.label}')", approval)
 
+    def test_who_moves_the_branches_and_who_marks_the_set(self):
+        folder = Path(__file__).resolve().parents[2] / ".github/workflows"
+        worker, stable = ((folder / name).read_text("utf-8") for name in ("testmerge.yml", "stable.yml"))
+
+        def step(text, name):
+            return re.search(rf"      - name: {name}\n(.*?)(?=\n      - |\n  \S|\Z)", text, re.DOTALL)[1]
+
+        # Only the app may change these branches, and Deploy accepts the mark only from the workflow token's account.
+        self.assertIn("GH_TOKEN: ${{ steps.app.outputs.token }}\n", step(worker, "Push"))
+        self.assertIn("GH_TOKEN: ${{ github.token }}\n", step(worker, "Mark the commit as tested"))
+        self.assertIn("APP_TOKEN: ${{ steps.app.outputs.token }}\n", step(stable, "Move stable"))
+        self.assertIn('GH_TOKEN=$APP_TOKEN gh api --silent -X PATCH "$repo/git/refs/heads/stable"', step(stable, "Move stable"))
+
 
 class CiFailedTest(unittest.TestCase):
     @staticmethod
