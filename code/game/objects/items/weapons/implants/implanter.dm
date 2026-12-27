@@ -1,6 +1,7 @@
 /obj/item/implanter
 	name = "bio-chip implanter"
-	desc = "A sterile automatic bio-chip injector."
+	gender = MALE
+	desc = "Стерильный автоматический инъектор био-чипов."
 	icon = 'icons/obj/implants.dmi'
 	icon_state = "implanter0"
 	item_state = "syringe_0"
@@ -11,6 +12,18 @@
 	materials = list(MAT_METAL = 600, MAT_GLASS = 200)
 	/// Path thats will be transformed into object on Initialize()
 	var/obj/item/implant/imp
+
+/obj/item/implanter/get_ru_names()
+	if(initial(name) != /obj/item/implanter::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплантер био-чипов",
+		GENITIVE = "имплантера био-чипов",
+		DATIVE = "имплантеру био-чипов",
+		ACCUSATIVE = "имплантер био-чипов",
+		INSTRUMENTAL = "имплантером био-чипов",
+		PREPOSITIONAL = "имплантере био-чипов",
+	)
 
 /obj/item/implanter/Initialize(mapload)
 	. = ..()

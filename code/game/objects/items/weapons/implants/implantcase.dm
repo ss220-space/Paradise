@@ -1,6 +1,7 @@
 /obj/item/implantcase
 	name = "bio-chip case"
-	desc = "A glass case containing a bio-chip."
+	gender = MALE
+	desc = "Стеклянный контейнер для хранения био-чипа."
 	icon = 'icons/obj/implants.dmi'
 	icon_state = "implantcase"
 	item_state = "implantcase"
@@ -11,6 +12,18 @@
 	materials = list(MAT_GLASS = 500)
 	/// Path thats will be transformed into object on Initialize()
 	var/obj/item/implant/imp
+
+/obj/item/implantcase/get_ru_names()
+	if(initial(name) != /obj/item/implantcase::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "контейнер для био-чипа",
+		GENITIVE = "контейнера для био-чипа",
+		DATIVE = "контейнеру для био-чипа",
+		ACCUSATIVE = "контейнер для био-чипа",
+		INSTRUMENTAL = "контейнером для био-чипа",
+		PREPOSITIONAL = "контейнере для био-чипа",
+	)
 
 /obj/item/implantcase/Initialize(mapload)
 	. = ..()

@@ -49,6 +49,15 @@
 
 /obj/item/implantcase/tracking
 	name = "bio-chip case - 'Tracking'"
-	desc = "A glass case containing a tracking bio-chip."
+	desc = "Стеклянный контейнер с био-чипом для отслеживания местоположения."
 	imp = /obj/item/implant/tracking
 
+/obj/item/implantcase/tracking/get_ru_names()
+	return alist(
+		NOMINATIVE = "контейнер для био-чипа — \"Отслеживание\"",
+		GENITIVE = "контейнера для био-чипа — \"Отслеживание\"",
+		DATIVE = "контейнеру для био-чипа — \"Отслеживание\"",
+		ACCUSATIVE = "контейнер для био-чипа — \"Отслеживание\"",
+		INSTRUMENTAL = "контейнером для био-чипа — \"Отслеживание\"",
+		PREPOSITIONAL = "контейнере для био-чипа — \"Отслеживание\"",
+	)

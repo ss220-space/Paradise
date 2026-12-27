@@ -13,7 +13,7 @@ export const LatheChemicalStorage = (_properties: unknown) => {
   const lathe = data.menu === 4;
 
   return (
-    <Section title="Буфер реагентов">
+    <Section title="Хранилище веществ">
       <Button
         icon="trash"
         onClick={() => {
@@ -26,16 +26,22 @@ export const LatheChemicalStorage = (_properties: unknown) => {
 
       <LabeledList>
         {loaded_chemicals.map(({ volume, name, id }) => (
-          <LabeledList.Item label={`* ${volume} of ${name}`} key={id}>
-            <Button
-              icon="trash"
-              onClick={() => {
-                const action = lathe ? 'disposeP' : 'disposeI';
-                act(action, { id });
-              }}
-            >
-              Удалить
-            </Button>
+          <LabeledList.Item
+            label={name}
+            key={id}
+            buttons={
+              <Button
+                icon="trash"
+                onClick={() => {
+                  const action = lathe ? 'disposeP' : 'disposeI';
+                  act(action, { id });
+                }}
+              >
+                Удалить
+              </Button>
+            }
+          >
+            {volume} ед.
           </LabeledList.Item>
         ))}
       </LabeledList>

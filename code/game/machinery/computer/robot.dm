@@ -1,6 +1,7 @@
 /obj/machinery/computer/robotics
 	name = "robotics control console"
-	desc = "Используется для дистанционной блокировки или подрыва привязанных киборгов."
+	gender = FEMALE
+	desc = "Используется для дистанционной блокировки или самоуничтожения подключённых роботов."
 	icon_keyboard = "tech_key"
 	icon_screen = "robot"
 	req_access = list(ACCESS_ROBOTICS)
@@ -10,6 +11,22 @@
 	light_color = LIGHT_COLOR_PURPLE
 
 	var/safety = 1
+
+/// Keep custom names assigned to individual control consoles.
+/obj/machinery/computer/robotics/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/machinery/computer/robotics/get_ru_names()
+	return alist(
+		NOMINATIVE = "консоль управления роботами",
+		GENITIVE = "консоли управления роботами",
+		DATIVE = "консоли управления роботами",
+		ACCUSATIVE = "консоль управления роботами",
+		INSTRUMENTAL = "консолью управления роботами",
+		PREPOSITIONAL = "консоли управления роботами",
+	)
 
 /obj/machinery/computer/robotics/attack_ai(mob/user as mob)
 	return attack_hand(user)
@@ -69,19 +86,19 @@
 	if(isAI(user))
 		if(R.connected_ai != user)
 			if(telluserwhy)
-				to_chat(user, span_warning("AIs can only control cyborgs which are linked to them."))
+				to_chat(user, span_warning("ИИ может управлять только подключёнными к нему роботами."))
 			return FALSE
 	if(isrobot(user))
 		if(R != user)
 			if(telluserwhy)
-				to_chat(user, span_warning("Cyborgs cannot control other cyborgs."))
+				to_chat(user, span_warning("Роботы не могут управлять другими роботами."))
 			return FALSE
 	return TRUE
 
 /obj/machinery/computer/robotics/proc/can_detonate_any(mob/user, telluserwhy = FALSE)
 	if(ispulsedemon(user))
 		if(telluserwhy)
-			to_chat(user, span_warning("The console's authentication circuits reject your control!"))
+			to_chat(user, span_warning("Система аутентификации консоли отклоняет ваш запрос!"))
 		return FALSE
 	return TRUE
 
@@ -133,7 +150,7 @@
 /obj/machinery/computer/robotics/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "RoboticsControlConsole", name)
+		ui = new(user, src, "RoboticsControlConsole", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/machinery/computer/robotics/ui_data(mob/user)
@@ -151,7 +168,7 @@
 			name = R.name,
 			uid = R.UID(),
 			locked_down = R.lockcharge,
-			locstring = "[A.name] ([T.x], [T.y])",
+			locstring = "[A.declent_ru(NOMINATIVE)] ([T.x], [T.y])",
 			status = R.stat,
 			health = round(R.health * 100 / R.maxHealth, 0.1),
 			charge = R.cell ? round(R.cell.percent()) : null,
@@ -161,7 +178,7 @@
 			is_hacked =  R.connected_ai && R.emagged,
 			hackable = can_hack(user, R),
 			is_shell = R.shell,
-			occupier = R.mainframe? R.mainframe.name : "None",
+			occupier = R.mainframe? R.mainframe.name : "Нет",
 		)
 		data["cyborgs"] += list(cyborg_data)
 	data["show_detonate_all"] = (data["auth"] && length(data["cyborgs"]) > 0 && ishuman(user))
@@ -172,27 +189,27 @@
 		return
 	. = FALSE
 	if(!is_authenticated(usr) || (GLOB.disable_robotics_consoles && iscarbon(usr)))
-		to_chat(usr, span_warning("Access denied."))
+		to_chat(usr, span_warning("Доступ запрещён."))
 		playsound(src, SFX_BUTTON_DENIED, 20)
 		return
 	switch(action)
 		if("arm") // Arms the emergency self-destruct system
 			if(issilicon(usr))
-				to_chat(usr, span_danger("Access Denied (silicon detected)"))
+				to_chat(usr, span_danger("Доступ запрещён (обнаружена кремниевая форма жизни)."))
 				playsound(src, SFX_BUTTON_DENIED, 20)
 				return
 			safety = !safety
-			to_chat(usr, span_notice("You [safety ? "disarm" : "arm"] the emergency self destruct."))
+			to_chat(usr, span_notice("Вы [safety ? "деактивируете" : "активируете"] систему аварийного самоуничтожения."))
 			. = TRUE
 		if("nuke") // Destroys all accessible cyborgs if safety is disabled
 			if(issilicon(usr))
-				to_chat(usr, span_danger("Access Denied (silicon detected)"))
+				to_chat(usr, span_danger("Доступ запрещён (обнаружена кремниевая форма жизни)."))
 				playsound(src, SFX_BUTTON_DENIED, 20)
 				return
 			if(!can_detonate_any(usr, TRUE))
 				return
 			if(safety)
-				to_chat(usr, span_danger("Self-destruct aborted - safety active"))
+				to_chat(usr, span_danger("Самоуничтожение отменено: защита активна."))
 				return
 			message_admins(span_notice("[ADMIN_LOOKUPFLW(usr)] self-destructed all cyborgs!"))
 			add_game_logs("self-destructed all cyborgs!", usr)
@@ -202,7 +219,7 @@
 				// Ignore antagonistic cyborgs
 				if(R.scrambledcodes)
 					continue
-				to_chat(R, span_danger("Self-destruct command received."))
+				to_chat(R, span_danger("Получена команда самоуничтожения."))
 				if(R.connected_ai)
 					to_chat(R.connected_ai, "<br><br>[span_alert("ТРЕВОГА — запущен процесс самоуничтожения [R.name]")]<br>")
 				R.self_destruct()
@@ -212,21 +229,21 @@
 			if(!can_detonate(usr, R, TRUE))
 				return
 			if(R.mind && R.mind.special_role && R.emagged)
-				to_chat(R, span_userdanger("Extreme danger!  Termination codes detected.  Scrambling security codes and automatic AI unlink triggered."))
+				to_chat(R, span_userdanger("Крайняя опасность! Обнаружены коды уничтожения. Запущено изменение кодов безопасности и автоматическое отключение от ИИ."))
 				R.ResetSecurityCodes()
 				. = TRUE
 				return
 			var/turf/T = get_turf(R)
 			message_admins(span_notice("[ADMIN_LOOKUPFLW(usr)] self-destructed [key_name_admin(R)] ([ADMIN_COORDJMP(T)])!"))
 			add_game_logs("self-destructed [key_name_log(R)]!", usr)
-			to_chat(R, span_danger("Self-destruct command received."))
+			to_chat(R, span_danger("Получена команда самоуничтожения."))
 			if(R.connected_ai)
 				to_chat(R.connected_ai, "<br><br>[span_alert("ТРЕВОГА — запущен процесс самоуничтожения единицы [R.name]")]<br>")
 			R.self_destruct()
 			. = TRUE
 		if("stopbot") // lock or unlock the borg
 			if(isrobot(usr))
-				to_chat(usr, span_danger("Access Denied."))
+				to_chat(usr, span_danger("Доступ запрещён."))
 				playsound(src, SFX_BUTTON_DENIED, 20)
 				return
 			var/mob/living/silicon/robot/R = locateUID(params["uid"])
@@ -235,9 +252,9 @@
 			message_admins(span_notice("[ADMIN_LOOKUPFLW(usr)] [!R.lockcharge ? "locked down" : "released"] [ADMIN_LOOKUPFLW(R)]!"))
 			add_game_logs("[!R.lockcharge ? "locked down" : "released"] [key_name_log(R)]!", usr)
 			R.SetLockdown(!R.lockcharge)
-			to_chat(R, "[!R.lockcharge ? span_notice("Your lockdown has been lifted!") : span_alert("You have been locked down!")]")
+			to_chat(R, "[!R.lockcharge ? span_notice("Блокировка снята!") : span_alert("Вы заблокированы!")]")
 			if(R.connected_ai)
-				to_chat(R.connected_ai, "[!R.lockcharge ? span_notice("ЗАПИСЬ — карантин единицы снят") : span_alert("ТРЕВОГА — карантин единицы опущен")]: <a href='byond://?src=[R.connected_ai.UID()];track=[html_encode(R.name)]'>[R.name]</a></span><br>")
+				to_chat(R.connected_ai, "[!R.lockcharge ? span_notice("ЗАПИСЬ — блокировка робота снята") : span_alert("ТРЕВОГА — робот заблокирован")]: <a href='byond://?src=[R.connected_ai.UID()];track=[html_encode(R.name)]'>[R.name]</a></span><br>")
 			. = TRUE
 		if("hackbot") // AIs hacking/emagging a borg
 			var/mob/living/silicon/robot/R = locateUID(params["uid"])
@@ -249,5 +266,5 @@
 			add_game_logs("emagged [key_name_log(R)] using robotic console!", usr)
 			message_admins(span_notice("[ADMIN_LOOKUPFLW(usr)] emagged [key_name_admin(R)] using robotic console!"))
 			R.emagged = TRUE
-			to_chat(R, span_notice("Failsafe protocols overriden. New tools available."))
+			to_chat(R, span_notice("Защитные протоколы отключены. Доступны новые инструменты."))
 			. = TRUE

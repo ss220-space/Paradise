@@ -1,7 +1,7 @@
 import { Box } from 'tgui-core/components';
 import { useBackend } from '../../backend';
-import { MENU, SUBMENU } from '../RndConsole';
 import { LogisticsButton } from '../common/LogisticsButton';
+import { MENU, SUBMENU } from '../RndConsole';
 import { RndNavButton, RndRoute } from './index';
 
 export const RndNavbar = () => {
@@ -71,7 +71,7 @@ export const RndNavbar = () => {
               Хранилище материалов
             </RndNavButton>
             <RndNavButton submenu={SUBMENU.LATHE_CHEM_STORAGE} icon="arrow-up">
-              Буфер химикатов
+              Хранилище веществ
             </RndNavButton>
           </Box>
         )}

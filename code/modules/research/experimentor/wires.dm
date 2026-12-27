@@ -1,6 +1,6 @@
 /datum/wires/experimentor
 	holder_type = /obj/machinery/r_n_d/experimentor
-	proper_name = "E.X.P.E.R.I-MENTOR"
+	proper_name = "Э.К.С.П.Е.Р.И-МЕНТОР"
 	randomize = TRUE
 
 /datum/wires/experimentor/New(atom/holder)

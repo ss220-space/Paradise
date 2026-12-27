@@ -3,7 +3,8 @@
 	name = "tank transfer valve"
 	icon_state = "valve_1"
 	item_state = "ttv"
-	desc = "Regulates the transfer of air between two tanks"
+	desc = "Перепускной клапан для газовых баллонов."
+	gender = MALE
 	var/obj/item/tank/tank_one = null
 	var/obj/item/tank/tank_two = null
 	var/obj/item/assembly/attached_device = null
@@ -11,6 +12,16 @@
 	var/valve_open = 0
 	var/toggle = 1
 	origin_tech = "materials=1;engineering=1"
+
+/obj/item/transfer_valve/get_ru_names()
+	return alist(
+		NOMINATIVE = "перепускной клапан для баллонов",
+		GENITIVE = "перепускного клапана для баллонов",
+		DATIVE = "перепускному клапану для баллонов",
+		ACCUSATIVE = "перепускной клапан для баллонов",
+		INSTRUMENTAL = "перепускным клапаном для баллонов",
+		PREPOSITIONAL = "перепускном клапане для баллонов",
+	)
 
 /obj/item/transfer_valve/Destroy()
 	QDEL_NULL(tank_one)

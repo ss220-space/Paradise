@@ -1,6 +1,6 @@
 /obj/item/grenade/chem_grenade
 	name = "grenade casing"
-	desc = "A do it yourself grenade casing!"
+	desc = "Заготовка для самодельной гранаты."
 	var/bomb_state = "chembomb"
 	var/payload_name = null // used for spawned grenades
 	force = 2
@@ -17,6 +17,24 @@
 	var/no_splash = FALSE //If the grenade deletes even if it has no reagents to splash with. Used for slime core reactions.
 	var/contained = "" // For logging
 	var/cores = "" // Also for logging
+
+/// Keep renamed casings and every subtype on their existing display-name path.
+/obj/item/grenade/chem_grenade/get_ru_names_cached()
+	if(type == /obj/item/grenade/chem_grenade && name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/grenade/chem_grenade/get_ru_names()
+	if(type != /obj/item/grenade/chem_grenade)
+		return ..()
+	return alist(
+		NOMINATIVE = "заготовка гранаты",
+		GENITIVE = "заготовки гранаты",
+		DATIVE = "заготовке гранаты",
+		ACCUSATIVE = "заготовку гранаты",
+		INSTRUMENTAL = "заготовкой гранаты",
+		PREPOSITIONAL = "заготовке гранаты",
+	)
 
 /obj/item/grenade/chem_grenade/Initialize(mapload)
 	. = ..()
@@ -382,7 +400,7 @@
 //Large chem grenades accept slime cores and use the appropriately.
 /obj/item/grenade/chem_grenade/large
 	name = "large grenade casing"
-	desc = "A custom made large grenade. It affects a larger area."
+	desc = "Самодельная граната увеличенного размера. Воздействует на большую область."
 	icon_state = "large_grenade"
 	bomb_state = "largebomb"
 	allowed_containers = list(
@@ -395,6 +413,23 @@
 	affected_area = 5
 	ignition_temp = 25 // Large grenades are slightly more effective at setting off heat-sensitive mixtures than smaller grenades.
 	threatscale = 1.1	// 10% more effective.
+
+/obj/item/grenade/chem_grenade/large/get_ru_names_cached()
+	if(nadeassembly || (stage != GRENADE_EMPTY && stage != GRENADE_WIRED) || label || (name != initial(name) && name != "grenade casing"))
+		return null
+	return ..()
+
+/obj/item/grenade/chem_grenade/large/get_ru_names()
+	if(initial(name) != /obj/item/grenade/chem_grenade/large::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "заготовка большой гранаты",
+		GENITIVE = "заготовки большой гранаты",
+		DATIVE = "заготовке большой гранаты",
+		ACCUSATIVE = "заготовку большой гранаты",
+		INSTRUMENTAL = "заготовкой большой гранаты",
+		PREPOSITIONAL = "заготовке большой гранаты",
+	)
 
 /obj/item/grenade/chem_grenade/large/prime(mob/user)
 	if(stage != GRENADE_READY)
@@ -420,24 +455,75 @@
 
 /obj/item/grenade/chem_grenade/cryo // Intended for rare cryogenic mixes. Cools the area moderately upon detonation.
 	name = "cryo grenade"
-	desc = "A custom made cryogenic grenade. It rapidly cools its contents upon detonation."
+	desc = "Самодельная криогенная граната. При срабатывании быстро охлаждает своё содержимое."
 	icon_state = "cryog"
 	affected_area = 2
 	ignition_temp = -100
 
+/obj/item/grenade/chem_grenade/cryo/get_ru_names_cached()
+	if(nadeassembly || (stage != GRENADE_EMPTY && stage != GRENADE_WIRED) || label || (name != initial(name) && name != "grenade casing"))
+		return null
+	return ..()
+
+/obj/item/grenade/chem_grenade/cryo/get_ru_names()
+	if(initial(name) != /obj/item/grenade/chem_grenade/cryo::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "заготовка криогенной гранаты",
+		GENITIVE = "заготовки криогенной гранаты",
+		DATIVE = "заготовке криогенной гранаты",
+		ACCUSATIVE = "заготовку криогенной гранаты",
+		INSTRUMENTAL = "заготовкой криогенной гранаты",
+		PREPOSITIONAL = "заготовке криогенной гранаты",
+	)
+
 /obj/item/grenade/chem_grenade/pyro // Intended for pyrotechnical mixes. Produces a small fire upon detonation, igniting potentially flammable mixtures.
 	name = "pyro grenade"
-	desc = "A custom made pyrotechnical grenade. It heats up and ignites its contents upon detonation."
+	desc = "Самодельная пиротехническая граната. При срабатывании нагревает и воспламеняет своё содержимое."
 	icon_state = "pyrog"
 	origin_tech = "combat=4;engineering=4"
 	ignition_temp = 500 // This is enough to expose a hotspot.
 
+/obj/item/grenade/chem_grenade/pyro/get_ru_names_cached()
+	if(nadeassembly || (stage != GRENADE_EMPTY && stage != GRENADE_WIRED) || label || (name != initial(name) && name != "grenade casing"))
+		return null
+	return ..()
+
+/obj/item/grenade/chem_grenade/pyro/get_ru_names()
+	if(initial(name) != /obj/item/grenade/chem_grenade/pyro::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "заготовка пиротехнической гранаты",
+		GENITIVE = "заготовки пиротехнической гранаты",
+		DATIVE = "заготовке пиротехнической гранаты",
+		ACCUSATIVE = "заготовку пиротехнической гранаты",
+		INSTRUMENTAL = "заготовкой пиротехнической гранаты",
+		PREPOSITIONAL = "заготовке пиротехнической гранаты",
+	)
+
 /obj/item/grenade/chem_grenade/adv_release // Intended for weaker, but longer lasting effects. Could have some interesting uses.
 	name = "advanced release grenade"
-	desc = "A custom made advanced release grenade. It is able to be detonated more than once. Can be configured using a multitool."
+	desc = "Самодельная граната усовершенствованной конструкции. Способна срабатывать несколько раз. Настраивается с помощью мультитула."
 	icon_state = "timeg"
 	origin_tech = "combat=3;engineering=4"
 	var/unit_spread = 10 // Amount of units per repeat. Can be altered with a multitool.
+
+/obj/item/grenade/chem_grenade/adv_release/get_ru_names_cached()
+	if(nadeassembly || (stage != GRENADE_EMPTY && stage != GRENADE_WIRED) || label || (name != initial(name) && name != "grenade casing"))
+		return null
+	return ..()
+
+/obj/item/grenade/chem_grenade/adv_release/get_ru_names()
+	if(initial(name) != /obj/item/grenade/chem_grenade/adv_release::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "заготовка гранаты многократного действия",
+		GENITIVE = "заготовки гранаты многократного действия",
+		DATIVE = "заготовке гранаты многократного действия",
+		ACCUSATIVE = "заготовку гранаты многократного действия",
+		INSTRUMENTAL = "заготовкой гранаты многократного действия",
+		PREPOSITIONAL = "заготовке гранаты многократного действия",
+	)
 
 /obj/item/grenade/chem_grenade/adv_release/multitool_act(mob/user, obj/item/I)
 	. = TRUE

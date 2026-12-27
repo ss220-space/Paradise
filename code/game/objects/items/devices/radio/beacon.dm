@@ -1,6 +1,7 @@
 /obj/item/beacon
 	name = "tracking beacon"
-	desc = "A beacon used by a teleporter."
+	gender = MALE
+	desc = "Маячок, используемый телепортером."
 	icon = 'icons/obj/radio.dmi'
 	icon_state = "beacon"
 	item_state = "signaler"
@@ -15,6 +16,18 @@
 	var/area_bypass = FALSE
 	/// Set if allowed to teleport to even if on zlevel2
 	var/cc_beacon = FALSE
+
+/obj/item/beacon/get_ru_names()
+	if(initial(name) != /obj/item/beacon::name || istype(src, /obj/item/beacon/engine))
+		return ..()
+	return alist(
+		NOMINATIVE = "маячок телепортации",
+		GENITIVE = "маячка телепортации",
+		DATIVE = "маячку телепортации",
+		ACCUSATIVE = "маячок телепортации",
+		INSTRUMENTAL = "маячком телепортации",
+		PREPOSITIONAL = "маячке телепортации",
+	)
 
 /obj/item/beacon/Initialize(mapload)
 	. = ..()

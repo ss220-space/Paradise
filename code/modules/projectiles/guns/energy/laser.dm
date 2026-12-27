@@ -113,7 +113,8 @@
 // MARK: Laser cannon
 /obj/item/gun/energy/lasercannon
 	name = "accelerator laser cannon"
-	desc = "An advanced laser cannon that does more damage the farther away the target is."
+	gender = FEMALE
+	desc = "Усовершенствованная лазерная пушка, наносящая тем больше урона, чем дальше находится цель."
 	icon_state = "lasercannon"
 	item_state = null
 	w_class = WEIGHT_CLASS_BULKY
@@ -131,6 +132,23 @@
 		ATTACHMENT_SLOT_UNDER = list(ATTACHMENT_OFFSET_X = 9, ATTACHMENT_OFFSET_Y = -7),
 	)
 
+/obj/item/gun/energy/lasercannon/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/gun/energy/lasercannon/get_ru_names()
+	if(initial(name) != /obj/item/gun/energy/lasercannon::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "ускорительная лазерная пушка",
+		GENITIVE = "ускорительной лазерной пушки",
+		DATIVE = "ускорительной лазерной пушке",
+		ACCUSATIVE = "ускорительную лазерную пушку",
+		INSTRUMENTAL = "ускорительной лазерной пушкой",
+		PREPOSITIONAL = "ускорительной лазерной пушке",
+	)
+
 /obj/item/gun/energy/lasercannon/cyborg
 	attachable_allowed = GUN_MODULE_CLASS_NONE
 
@@ -145,7 +163,8 @@
 // MARK: X-ray
 /obj/item/gun/energy/xray
 	name = "x-ray laser gun"
-	desc = "A high-power laser gun capable of expelling concentrated xray blasts. These blasts will penetrate solid objects, but will decrease in power the longer they have to travel."
+	gender = MALE
+	desc = "Мощный лазер, испускающий концентрированные рентгеновские лучи. Они проходят через твёрдые предметы, но ослабевают с расстоянием."
 	icon_state = "xray"
 	origin_tech = "combat=6;materials=4;magnets=4"
 	ammo_type = list(/obj/item/ammo_casing/energy/xray)
@@ -156,10 +175,28 @@
 		ATTACHMENT_SLOT_UNDER = list(ATTACHMENT_OFFSET_X = 10, ATTACHMENT_OFFSET_Y = -7),
 	)
 
+/obj/item/gun/energy/xray/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/gun/energy/xray/get_ru_names()
+	if(initial(name) != /obj/item/gun/energy/xray::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "рентгеновский лазер",
+		GENITIVE = "рентгеновского лазера",
+		DATIVE = "рентгеновскому лазеру",
+		ACCUSATIVE = "рентгеновский лазер",
+		INSTRUMENTAL = "рентгеновским лазером",
+		PREPOSITIONAL = "рентгеновском лазере",
+	)
+
 // MARK: Immolator
 /obj/item/gun/energy/immolator
 	name = "Immolator laser gun"
-	desc = "A modified laser gun, shooting highly concetrated beams with higher intensity that ignites the target, for the cost of draining more power per shot"
+	gender = MALE
+	desc = "Модифицированный лазер, испускающий концентрированные лучи повышенной интенсивности. Они воспламеняют цель, но требуют больше энергии на выстрел."
 	icon_state = "immolator"
 	item_state = "laser"
 	ammo_type = list(/obj/item/ammo_casing/energy/immolator)
@@ -170,6 +207,23 @@
 	attachable_offset = list(
 		ATTACHMENT_SLOT_RAIL = list(ATTACHMENT_OFFSET_X = 7, ATTACHMENT_OFFSET_Y = 7),
 		ATTACHMENT_SLOT_UNDER = list(ATTACHMENT_OFFSET_X = 10, ATTACHMENT_OFFSET_Y = -7),
+	)
+
+/obj/item/gun/energy/immolator/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/gun/energy/immolator/get_ru_names()
+	if(initial(name) != /obj/item/gun/energy/immolator::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "лазер \"Иммолятор\"",
+		GENITIVE = "лазера \"Иммолятор\"",
+		DATIVE = "лазеру \"Иммолятор\"",
+		ACCUSATIVE = "лазер \"Иммолятор\"",
+		INSTRUMENTAL = "лазером \"Иммолятор\"",
+		PREPOSITIONAL = "лазере \"Иммолятор\"",
 	)
 
 /obj/item/gun/energy/immolator/multi

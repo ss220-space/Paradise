@@ -6,7 +6,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/drill
 	name = "exosuit drill"
-	desc = "Equipment for engineering and combat exosuits. This is the drill that'll pierce the heavens!"
+	gender = MALE
+	desc = "Оборудование инженерных и боевых экзоскелетов. Этот бур пронзит небеса!"
 	icon_state = "mecha_drill"
 	equip_cooldown = 1.5 SECONDS
 	energy_drain = 10
@@ -139,7 +140,7 @@
 
 /obj/item/mecha_parts/mecha_equipment/drill/diamonddrill
 	name = "diamond-tipped exosuit drill"
-	desc = "Equipment for engineering and combat exosuits. This is an upgraded version of the drill that'll pierce the heavens!"
+	desc = "Оборудование инженерных и боевых экзоскелетов. Улучшенная версия бура, который пронзит небеса!"
 	icon_state = "mecha_diamond_drill"
 	origin_tech = "materials=4;engineering=4"
 	equip_cooldown = 1 SECONDS
@@ -157,7 +158,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/mining_scanner
 	name = "exosuit mining scanner"
-	desc = "Equipment for engineering and combat exosuits. It will automatically check surrounding rock for useful minerals."
+	gender = MALE
+	desc = "Оборудование инженерных и боевых экзоскелетов. Автоматически сканирует окружающую породу на наличие полезных ископаемых."
 	icon_state = "mecha_analyzer"
 	equip_cooldown = 1.5 SECONDS
 
@@ -191,3 +193,54 @@
 
 #undef DRILL_BASIC
 #undef DRILL_HARDENED
+
+/obj/item/mecha_parts/mecha_equipment/drill/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/drill/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/drill::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "бур экзоскелета",
+		GENITIVE = "бура экзоскелета",
+		DATIVE = "буру экзоскелета",
+		ACCUSATIVE = "бур экзоскелета",
+		INSTRUMENTAL = "буром экзоскелета",
+		PREPOSITIONAL = "буре экзоскелета",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/drill/diamonddrill/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/drill/diamonddrill/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/drill/diamonddrill::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "алмазный бур экзоскелета",
+		GENITIVE = "алмазного бура экзоскелета",
+		DATIVE = "алмазному буру экзоскелета",
+		ACCUSATIVE = "алмазный бур экзоскелета",
+		INSTRUMENTAL = "алмазным буром экзоскелета",
+		PREPOSITIONAL = "алмазном буре экзоскелета",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/mining_scanner/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/mining_scanner/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/mining_scanner::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "шахтёрский сканер экзоскелета",
+		GENITIVE = "шахтёрского сканера экзоскелета",
+		DATIVE = "шахтёрскому сканеру экзоскелета",
+		ACCUSATIVE = "шахтёрский сканер экзоскелета",
+		INSTRUMENTAL = "шахтёрским сканером экзоскелета",
+		PREPOSITIONAL = "шахтёрском сканере экзоскелета",
+	)

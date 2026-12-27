@@ -25,7 +25,7 @@ export const LatheMaterials = (properties) => {
           ) : null}
         </Table.Row>
         <Table.Row>
-          <Table.Cell bold>Объём реагентов:</Table.Cell>
+          <Table.Cell bold>Объём веществ:</Table.Cell>
           <Table.Cell>{total_chemicals}</Table.Cell>
           {max_chemicals ? (
             <Table.Cell>{` / ${max_chemicals}`}</Table.Cell>

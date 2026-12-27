@@ -3,9 +3,20 @@
 //Malf Picker
 /obj/item/malf_upgrade
 	name = "combat software upgrade"
-	desc = "A highly illegal, highly dangerous upgrade for artificial intelligence units, granting them a variety of powers as well as the ability to hack APCs."
+	gender = MALE
+	desc = "Строго запрещённое и крайне опасное программное обеспечение для ИИ, предоставляющее дополнительные возможности, в том числе взлом ЛКП."
 	icon = 'icons/obj/module.dmi'
 	icon_state = "datadisk3"
+
+/obj/item/malf_upgrade/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль боевого ПО",
+		GENITIVE = "модуля боевого ПО",
+		DATIVE = "модулю боевого ПО",
+		ACCUSATIVE = "модуль боевого ПО",
+		INSTRUMENTAL = "модулем боевого ПО",
+		PREPOSITIONAL = "модуле боевого ПО",
+	)
 
 /obj/item/malf_upgrade/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
 	var/mob/living/silicon/ai/ai_target = target
@@ -15,19 +26,30 @@
 
 	if(ai_target.malf_picker)
 		ai_target.malf_picker.processing_time += 50
-		to_chat(ai_target, span_userdanger("[user] has attempted to upgrade you with combat software that you already possess. You gain 50 points to spend on Malfunction Modules instead."))
+		to_chat(ai_target, span_userdanger("[user] пытается установить уже имеющееся у вас боевое ПО. Вместо этого вы получаете 50 очков для покупки модулей сбоя."))
 	else
-		to_chat(ai_target, span_userdanger("[user] has upgraded you with combat software!"))
+		to_chat(ai_target, span_userdanger("[user] устанавливает вам боевое ПО!"))
 		ai_target.add_malf_picker()
-	to_chat(user, span_notice("You upgrade [ai_target]. [src] is consumed in the process."))
+	to_chat(user, span_notice("Вы обновляете ПО [ai_target.declent_ru(GENITIVE)]. Модуль при этом расходуется."))
 	qdel(src)
 
 //Lipreading
 /obj/item/surveillance_upgrade
 	name = "surveillance software upgrade"
-	desc = "A software package that will allow an artificial intelligence to 'hear' from its cameras via lip reading."
+	gender = MALE
+	desc = "Пакет программ, позволяющий ИИ «слышать» через камеры, читая по губам."
 	icon = 'icons/obj/module.dmi'
 	icon_state = "datadisk3"
+
+/obj/item/surveillance_upgrade/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль ПО наблюдения",
+		GENITIVE = "модуля ПО наблюдения",
+		DATIVE = "модулю ПО наблюдения",
+		ACCUSATIVE = "модуль ПО наблюдения",
+		INSTRUMENTAL = "модулем ПО наблюдения",
+		PREPOSITIONAL = "модуле ПО наблюдения",
+	)
 
 /obj/item/surveillance_upgrade/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
 	var/mob/living/silicon/ai/ai_target = target
@@ -37,7 +59,7 @@
 
 	if(ai_target.eyeobj)
 		ai_target.eyeobj.relay_speech = 1
-		to_chat(ai_target, span_userdanger("[user] has upgraded you with surveillance software!"))
-		to_chat(ai_target, "Via a combination of hidden microphones and lip reading software, you are able to use your cameras to listen in on conversations.")
-	to_chat(user, span_notice("You upgrade [ai_target]. [src] is consumed in the process."))
+		to_chat(ai_target, span_userdanger("[user] устанавливает вам ПО наблюдения!"))
+		to_chat(ai_target, "Благодаря скрытым микрофонам и программе чтения по губам вы можете подслушивать разговоры через камеры.")
+	to_chat(user, span_notice("Вы обновляете ПО [ai_target.declent_ru(GENITIVE)]. Модуль при этом расходуется."))
 	qdel(src)

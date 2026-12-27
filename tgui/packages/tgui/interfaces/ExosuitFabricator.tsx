@@ -164,7 +164,9 @@ const Designs = (properties) => {
           <Stack.Item>
             <Button
               icon="plus"
-              tooltip={'Добавлеие всех шаблонов из категории в очередь печати.'}
+              tooltip={
+                'Добавление всех шаблонов из категории в очередь печати.'
+              }
               onClick={() => act('queueall')}
             >
               Добавить всё

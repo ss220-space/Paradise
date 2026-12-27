@@ -89,7 +89,7 @@
 			newmodule["id"] = modules_amount
 			newmodule["icon"] = module.icon
 			newmodule["icon_state"] = module.icon_state
-			newmodule["name"] = capitalize(module.name)
+			newmodule["name"] = DECLENT_RU_CAP(module, NOMINATIVE)
 			questinfo["modules"] += list(newmodule)
 			qdel(module)
 
@@ -167,75 +167,78 @@
 		name = path::name	// It is better to know exactly what we are buying.
 
 /datum/roboshop_item/bluespace_core
-	name = "bluespace anomaly core"
+	name = "Ядро блюспейс-аномалии"
 	desc = "Стабилизированное ядро ​большой ​блюспейс аномалии. Пространство вокруг него постоянно искривляется."
 	visual_item = /obj/item/assembly/signaler/core/bluespace/tier3
 	cost = list("working" = 0, "medical" = 0, "security" = 0, "robo" = 10)
 
 /datum/roboshop_item/energetic_core
-	name = "energetic anomaly core"
+	name = "Ядро энергетической аномалии"
 	desc = "Стабилизированное ядро большой ​​энергетической аномалии. Вокруг ядра периодически возникают электрические разряды. Окружающая электроника напряженно гудит."
 	visual_item = /obj/item/assembly/signaler/core/energetic/tier3
 	cost = list("working" = 0, "medical" = 0, "security" = 0, "robo" = 10)
 
 /datum/roboshop_item/vortex_core
-	name = "vortex anomaly core"
+	name = "Ядро вихревой аномалии"
 	desc = "Стабилизированное ядро большой ​​вихревой аномалии. Предметы вокруг ядра опасно подрагивают."
 	visual_item = /obj/item/assembly/signaler/core/vortex/tier3
 	cost = list("working" = 0, "medical" = 0, "security" = 0, "robo" = 10)
 
 /datum/roboshop_item/gravitational_core
-	name = "gravitational anomaly core"
+	name = "Ядро гравитационной аномалии"
 	desc = "Нейтрализованное ядро большой ​​гравитационной аномалии. Вы чувствуете сильное несоответствие веса многих окружающих предметов с их внешним видом."
 	visual_item = /obj/item/assembly/signaler/core/gravitational/tier3
 	cost = list("working" = 0, "medical" = 0, "security" = 0, "robo" = 10)
 
 /datum/roboshop_item/atmospheric_core
-	name = "atmospheric anomaly core"
+	name = "Ядро атмосферной аномалии"
 	desc = "Стабилизированное ядро большой атмосферной аномалии. От одного его вида вас бросает то в жар, то в холод, причём буквально."
 	visual_item = /obj/item/assembly/signaler/core/atmospheric/tier3
 	cost = list("working" = 0, "medical" = 0, "security" = 0, "robo" = 10)
 
 /datum/roboshop_item/advanced_roboquest_pad
-	name = "robotics request advanced quantum pad"
-	desc = "This quantum pad is capable of instant teleportation of mech without need of send them to the cargo."
+	name = "Усовершенствованная квантовая площадка робототехники"
+	desc = "Эта квантовая площадка позволяет мгновенно телепортировать экзоскелет без отправки в отдел снабжения."
 	visual_item = /obj/item/circuitboard/advanced_roboquest_pad
 	cost = list("working" = 0, "medical" = 0, "security" = 0, "robo" = 12)
 
 /datum/roboshop_item/universal_paintkit
-	name = "universal mech paintkit"
-	desc = "This device will allow the user to repaint the mech as many times as they wish."
+	name = "Универсальный набор окраски экзоскелетов"
+	desc = "Устройство позволяет перекрашивать экзоскелет неограниченное число раз."
 	visual_item = /obj/item/universal_paintkit
 	cost = list("working" = 0, "medical" = 0, "security" = 0, "robo" = 5)
 
 /datum/roboshop_item/mecha_drop
-	name = "mecha drop tool"
+	name = "Устройство доставки экзоскелетов"
 	visual_item = /obj/item/mecha_drop
 	cost = list("working" = 0, "medical" = 0, "security" = 0, "robo" = 20)
 	emag_only = TRUE
 
 /datum/roboshop_item/alien_prototype
-	name = "unknown alien prototype"
+	name = "Неизвестный инопланетный прототип"
 	visual_item = /obj/item/machineprototype/alien
 	cost = list("working" = 0, "medical" = 0, "security" = 0, "robo" = 10)
 
 /datum/roboshop_item/bbag
+	name = "Чертёж блюспейс-мешка для тел"
 	path = /obj/item/disk/design_disk/roboquest/bluespace_bag_disk
 	visual_item = /obj/item/bodybag/bluespace
 	cost = list("working" = 0, "medical" = 6, "security" = 0, "robo" = 0)
 
 /datum/roboshop_item/holotool
+	name = "Чертёж голоинструмента"
 	path = /obj/item/disk/design_disk/roboquest/holotool
 	visual_item = /obj/item/holotool
 	cost = list("working" = 6, "medical" = 0, "security" = 0, "robo" = 0)
 
 /datum/roboshop_item/shield_breacker
+	name = "Чертёж плазменного пистолета"
 	path = /obj/item/disk/design_disk/roboquest/shield_breaker
 	visual_item = /obj/item/gun/energy/plasma_pistol
 	cost = list("working" = 0, "medical" = 0, "security" = 6, "robo" = 0)
 
 /datum/roboshop_item/experimental_parts
-	name = "experimental parts"
+	name = "Экспериментальные компоненты"
 	path = /obj/item/storage/part_replacer/bluespace/experimental
 	visual_item = /obj/item/storage/box/stockparts/experimental_parts
 	cost = list("working" = 2, "medical" = 2, "security" = 2, "robo" = 0)
@@ -247,7 +250,7 @@
 	desc = "Вы этого не должны видеть. Напишите в баг-репорты."
 	icon_state = "holodisk"
 	///used in examine hints
-	var/hint_name = "items"
+	var/hint_name = "предметов"
 	var/design_type
 
 /obj/item/disk/design_disk/roboquest/Initialize(mapload)
@@ -259,25 +262,79 @@
 
 /obj/item/disk/design_disk/roboquest/examine(mob/user)
 	. = ..()
-	. += span_notice("Insert disk into R&D concole and download it for mass production of [hint_name].")
+	. += span_notice("Вставьте диск в консоль НИО и загрузите шаблон для серийного производства [hint_name].")
 
 /obj/item/disk/design_disk/roboquest/bluespace_bag_disk
 	name = "bluespace bag design"
-	desc = "This disk contains blueprints for production of bluespace bodybags."
+	gender = MALE
+	desc = "Этот диск содержит чертежи для производства блюспейс-мешков для тел."
 	design_type = /datum/design/bbag
-	hint_name = "bluespace bodybags"
+	hint_name = "блюспейс-мешков для тел"
+
+/obj/item/disk/design_disk/roboquest/bluespace_bag_disk/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/disk/design_disk/roboquest/bluespace_bag_disk/get_ru_names()
+	if(initial(name) != /obj/item/disk/design_disk/roboquest/bluespace_bag_disk::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "диск с чертежом блюспейс-мешка для тел",
+		GENITIVE = "диска с чертежом блюспейс-мешка для тел",
+		DATIVE = "диску с чертежом блюспейс-мешка для тел",
+		ACCUSATIVE = "диск с чертежом блюспейс-мешка для тел",
+		INSTRUMENTAL = "диском с чертежом блюспейс-мешка для тел",
+		PREPOSITIONAL = "диске с чертежом блюспейс-мешка для тел",
+	)
 
 /obj/item/disk/design_disk/roboquest/holotool
 	name = "holotool design"
-	desc = "This disk contains blueprints for production of holotools."
+	gender = MALE
+	desc = "Этот диск содержит чертежи для производства голоинструментов."
 	design_type = /datum/design/holotool
-	hint_name = "holotools"
+	hint_name = "голоинструментов"
+
+/obj/item/disk/design_disk/roboquest/holotool/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/disk/design_disk/roboquest/holotool/get_ru_names()
+	if(initial(name) != /obj/item/disk/design_disk/roboquest/holotool::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "диск с чертежом голоинструмента",
+		GENITIVE = "диска с чертежом голоинструмента",
+		DATIVE = "диску с чертежом голоинструмента",
+		ACCUSATIVE = "диск с чертежом голоинструмента",
+		INSTRUMENTAL = "диском с чертежом голоинструмента",
+		PREPOSITIONAL = "диске с чертежом голоинструмента",
+	)
 
 /obj/item/disk/design_disk/roboquest/shield_breaker
 	name = "plasma pistol design"
-	desc = "This disk contains blueprints for production of plasma pistols."
+	gender = MALE
+	desc = "Этот диск содержит чертежи для производства плазменных пистолетов."
 	design_type = /datum/design/real_plasma_pistol
-	hint_name = "plasma pistols"
+	hint_name = "плазменных пистолетов"
+
+/obj/item/disk/design_disk/roboquest/shield_breaker/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/disk/design_disk/roboquest/shield_breaker/get_ru_names()
+	if(initial(name) != /obj/item/disk/design_disk/roboquest/shield_breaker::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "диск с чертежом плазменного пистолета",
+		GENITIVE = "диска с чертежом плазменного пистолета",
+		DATIVE = "диску с чертежом плазменного пистолета",
+		ACCUSATIVE = "диск с чертежом плазменного пистолета",
+		INSTRUMENTAL = "диском с чертежом плазменного пистолета",
+		PREPOSITIONAL = "диске с чертежом плазменного пистолета",
+	)
 
 #undef WORKING_CLASS
 #undef MEDICAL_CLASS

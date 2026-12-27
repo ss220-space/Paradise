@@ -325,7 +325,8 @@
 
 /obj/machinery/computer/rdservercontrol
 	name = "R&D server controller"
-	desc = "Комьютер, предназначенный для администрирования системы серверов НИО."
+	gender = FEMALE
+	desc = "Компьютер, предназначенный для администрирования системы серверов НИО."
 	icon_screen = "rdcomp"
 	icon_keyboard = "rd_key"
 	light_color = LIGHT_COLOR_LAVENDER
@@ -425,6 +426,7 @@
 			var/display_name = D.build_object_name || D.name || "Неизвестный шаблон"
 			design_list += list(list(
 				"name" = display_name,
+				"search_name" = D.get_raw_search_name(),
 				"id" = D.id,
 				"blacklisted" = (D.id in temp_server.design_blacklist)
 			))

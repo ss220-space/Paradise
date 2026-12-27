@@ -130,7 +130,7 @@ GLOBAL_DATUM(basic_robolimb, /datum/robolimb)
 /datum/robolimb/morpheus
 	// This is the Default IPC loadout
 	company = "Morpheus Cyberkinetics"
-	desc = "This limb is simple and functional; no effort has been made to make it look human."
+	desc = "Этот протез прост и функционален. Его не пытались сделать похожим на человеческую часть тела."
 	icon = 'icons/mob/human_races/cyberlimbs/morpheus/morpheus_main.dmi'
 	has_subtypes = BRAND
 	is_monitor = TRUE

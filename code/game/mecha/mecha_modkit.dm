@@ -12,7 +12,8 @@
 
 /obj/item/mecha_modkit/voice
 	name = "mecha voice modification kit : Standard"
-	desc = "This modification kit updates a mech's onboard voice to Standard."
+	gender = MALE
+	desc = "Этот набор меняет голос бортовой системы экзоскелета на стандартный."
 	var/nominalsound = 'sound/mecha/nominal.ogg'
 	var/zoomsound = 'sound/mecha/imag_enh.ogg'
 	var/critdestrsound = 'sound/mecha/critdestr.ogg'
@@ -39,7 +40,7 @@
 
 /obj/item/mecha_modkit/voice/nanotrasen
 	name = "mecha voice modification kit : Nanotrasen"
-	desc = "This modification kit updates a mech's onboard voice to Nanotrasen."
+	desc = "Этот набор меняет голос бортовой системы экзоскелета на голос \"Нанотрейзен\"."
 	nominalsound = 'sound/mecha/nominalnano.ogg'
 	zoomsound = 'sound/mecha/imag_enhnano.ogg'
 	critdestrsound = 'sound/mecha/critdestrnano.ogg'
@@ -49,7 +50,7 @@
 
 /obj/item/mecha_modkit/voice/syndicate
 	name = "mecha voice modification kit : Syndicate"
-	desc = "This suspicious modification kit updates a mech's onboard voice to Syndicate."
+	desc = "Этот подозрительный набор меняет голос бортовой системы экзоскелета на голос \"Синдиката\"."
 	origin_tech = "syndicate=1"
 	nominalsound = 'sound/mecha/nominalsyndi.ogg'
 	zoomsound = 'sound/mecha/imag_enhsyndi.ogg'
@@ -60,7 +61,7 @@
 
 /obj/item/mecha_modkit/voice/honk
 	name = "mecha voice modification kit : Honk"
-	desc = "This modification kit updates a mech's onboard voice to Honk. Why?"
+	desc = "Этот набор меняет голос бортовой системы экзоскелета на голос \"Х.О.Н.К.\". Но зачем?"
 	nominalsound = 'sound/items/bikehorn.ogg'
 	zoomsound = 'sound/items/bikehorn.ogg'
 	critdestrsound = 'sound/items/Airhorn2.ogg'
@@ -70,10 +71,95 @@
 
 /obj/item/mecha_modkit/voice/silent
 	name = "mecha voice modification kit : Silent"
-	desc = "This modification kit silences a mech's onboard voice."
+	desc = "Этот набор отключает голос бортовой системы экзоскелета."
 	nominalsound = null
 	zoomsound = null
 	critdestrsound = null
 	weapdestrsound = null
 	lowpowersound = null
 	longactivationsound = null
+
+/obj/item/mecha_modkit/voice/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_modkit/voice/get_ru_names()
+	if(initial(name) != /obj/item/mecha_modkit/voice::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "набор настройки голоса экзоскелета: стандартный",
+		GENITIVE = "набора настройки голоса экзоскелета: стандартный",
+		DATIVE = "набору настройки голоса экзоскелета: стандартный",
+		ACCUSATIVE = "набор настройки голоса экзоскелета: стандартный",
+		INSTRUMENTAL = "набором настройки голоса экзоскелета: стандартный",
+		PREPOSITIONAL = "наборе настройки голоса экзоскелета: стандартный",
+	)
+
+/obj/item/mecha_modkit/voice/nanotrasen/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_modkit/voice/nanotrasen/get_ru_names()
+	if(initial(name) != /obj/item/mecha_modkit/voice/nanotrasen::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "набор настройки голоса экзоскелета: \"Нанотрейзен\"",
+		GENITIVE = "набора настройки голоса экзоскелета: \"Нанотрейзен\"",
+		DATIVE = "набору настройки голоса экзоскелета: \"Нанотрейзен\"",
+		ACCUSATIVE = "набор настройки голоса экзоскелета: \"Нанотрейзен\"",
+		INSTRUMENTAL = "набором настройки голоса экзоскелета: \"Нанотрейзен\"",
+		PREPOSITIONAL = "наборе настройки голоса экзоскелета: \"Нанотрейзен\"",
+	)
+
+/obj/item/mecha_modkit/voice/syndicate/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_modkit/voice/syndicate/get_ru_names()
+	if(initial(name) != /obj/item/mecha_modkit/voice/syndicate::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "набор настройки голоса экзоскелета: \"Синдикат\"",
+		GENITIVE = "набора настройки голоса экзоскелета: \"Синдикат\"",
+		DATIVE = "набору настройки голоса экзоскелета: \"Синдикат\"",
+		ACCUSATIVE = "набор настройки голоса экзоскелета: \"Синдикат\"",
+		INSTRUMENTAL = "набором настройки голоса экзоскелета: \"Синдикат\"",
+		PREPOSITIONAL = "наборе настройки голоса экзоскелета: \"Синдикат\"",
+	)
+
+/obj/item/mecha_modkit/voice/honk/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_modkit/voice/honk/get_ru_names()
+	if(initial(name) != /obj/item/mecha_modkit/voice/honk::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "набор настройки голоса экзоскелета: \"Х.О.Н.К.\"",
+		GENITIVE = "набора настройки голоса экзоскелета: \"Х.О.Н.К.\"",
+		DATIVE = "набору настройки голоса экзоскелета: \"Х.О.Н.К.\"",
+		ACCUSATIVE = "набор настройки голоса экзоскелета: \"Х.О.Н.К.\"",
+		INSTRUMENTAL = "набором настройки голоса экзоскелета: \"Х.О.Н.К.\"",
+		PREPOSITIONAL = "наборе настройки голоса экзоскелета: \"Х.О.Н.К.\"",
+	)
+
+/obj/item/mecha_modkit/voice/silent/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_modkit/voice/silent/get_ru_names()
+	if(initial(name) != /obj/item/mecha_modkit/voice/silent::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "набор настройки голоса экзоскелета: беззвучный",
+		GENITIVE = "набора настройки голоса экзоскелета: беззвучный",
+		DATIVE = "набору настройки голоса экзоскелета: беззвучный",
+		ACCUSATIVE = "набор настройки голоса экзоскелета: беззвучный",
+		INSTRUMENTAL = "набором настройки голоса экзоскелета: беззвучный",
+		PREPOSITIONAL = "наборе настройки голоса экзоскелета: беззвучный",
+	)

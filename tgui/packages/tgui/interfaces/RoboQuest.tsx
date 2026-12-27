@@ -99,11 +99,11 @@ export const RoboQuest = (_props: unknown) => {
                   <Button
                     icon="search"
                     tooltipPosition="bottom"
-                    tooltip="Проверка экзокостюма на наличие необходимых для заказа модулей."
+                    tooltip="Проверка экзоскелета на наличие необходимых для заказа модулей."
                     disabled={!hasID || !hasTask || !canCheck || !!cooldown}
                     onClick={() => act('Check')}
                   >
-                    Проверка меха
+                    Проверка экзоскелета
                   </Button>
                 }
               >
@@ -246,29 +246,29 @@ export const RoboQuest = (_props: unknown) => {
             >
               {!!name && (
                 <>
-                  Здраствуйте,
+                  Здравствуйте,
                   <br />
                   <b>{name}</b>
                   <br />
                 </>
               )}
               <br />
-              При получении заказа на экзкостюм, выбор подтипа меха определяет
-              тип специализированных очков, которые будут начислены за
-              выполнение заказа.
+              При получении заказа на экзоскелет выбор его типа определяет вид
+              специализированных очков, которые будут начислены за выполнение
+              заказа.
               <br />
               <br />
-              Рабочие экзокостюмы приносят{' '}
+              Рабочие экзоскелеты приносят{' '}
               <Box inline color={'brown'}>
                 {' '}
                 коричневые
               </Box>{' '}
-              очки. Медицинские экзокостюмы приносят{' '}
+              очки. Медицинские экзоскелеты приносят{' '}
               <Box inline color={'teal'}>
                 {' '}
                 голубые
               </Box>{' '}
-              очки. Боевые экзокостюмы приносят{' '}
+              очки. Боевые экзоскелеты приносят{' '}
               <Box inline color={'red'}>
                 {' '}
                 красные
@@ -276,7 +276,7 @@ export const RoboQuest = (_props: unknown) => {
               очки.
               <br />
               <br />
-              Каждый мех, вне зависимости от подтипа, приносит некоторое
+              Каждый экзоскелет, независимо от типа, приносит некоторое
               количество очков для магазина особых наград.
             </Section>
           </Stack.Item>
@@ -301,7 +301,7 @@ export const RoboQuest = (_props: unknown) => {
                         disabled={!hasID || !!cooldown}
                         onClick={() => act('GetTask')}
                       >
-                        Получить мех
+                        Получить заказ
                       </Button>
                     )}
                     {!!hasTask && (
@@ -333,7 +333,7 @@ export const RoboQuest = (_props: unknown) => {
                   <b>Описание: </b>
                   {questInfo.desc}
                 </Box>
-                <Section title="Требуемые Модули:">
+                <Section title="Требуемые модули:">
                   <Box mx="0.5rem" mb="0.5rem">
                     {!!hasTask &&
                       questInfo.modules.map((i) => (
@@ -351,11 +351,11 @@ export const RoboQuest = (_props: unknown) => {
                     bold
                     textAlign="center"
                     tooltipPosition="top"
-                    tooltip="Отправка меха на выбранный вами телепад."
+                    tooltip="Отправка экзоскелета на выбранную телепортационную площадку."
                     disabled={!hasID || !hasTask || !canSend || !!cooldown}
                     onClick={() => act('SendMech', { type: 'send' })}
                   >
-                    Отправить мех
+                    Отправить экзоскелет
                   </Button>
                   <Button
                     icon="arrow-up"
@@ -363,11 +363,11 @@ export const RoboQuest = (_props: unknown) => {
                     bold
                     textAlign="center"
                     tooltipPosition="top"
-                    tooltip="Упаковка меха для самостоятельной доставки в карго."
+                    tooltip="Упаковка экзоскелета для самостоятельной доставки в отдел снабжения."
                     disabled={!hasID || !hasTask || !canSend || !!cooldown}
                     onClick={() => act('SendMech', { type: 'only_packing' })}
                   >
-                    Упаковать мех
+                    Упаковать экзоскелет
                   </Button>
                 </Box>
                 <Box mb="1.5rem" textAlign="center">
@@ -377,7 +377,7 @@ export const RoboQuest = (_props: unknown) => {
                     bold
                     textAlign="center"
                     tooltipPosition="bottom"
-                    tooltip="Мгновенная телепортация меха заказчику."
+                    tooltip="Мгновенная телепортация экзоскелета заказчику."
                     disabled={
                       !hasID ||
                       !hasTask ||
@@ -387,7 +387,7 @@ export const RoboQuest = (_props: unknown) => {
                     }
                     onClick={() => act('SendMech', { type: 'instant' })}
                   >
-                    Телепортировать мех
+                    Телепортировать экзоскелет
                   </Button>
                 </Box>
               </Section>

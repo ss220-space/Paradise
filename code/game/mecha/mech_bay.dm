@@ -1,5 +1,6 @@
 /turf/simulated/floor/mech_bay_recharge_floor
 	name = "Mech Bay Recharge Station"
+	gender = FEMALE
 	icon = 'icons/obj/mecha/mech_bay.dmi'
 	icon_state = "recharge_floor"
 
@@ -129,6 +130,7 @@
 
 /obj/machinery/computer/mech_bay_power_console
 	name = "mech bay power control console"
+	gender = FEMALE
 	icon_keyboard = "tech_key"
 	icon_screen = "recharge_comp"
 	light_color = LIGHT_COLOR_LAVENDER
@@ -179,7 +181,7 @@
 /obj/machinery/computer/mech_bay_power_console/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "MechBayConsole", name)
+		ui = new(user, src, "MechBayConsole", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/machinery/computer/mech_bay_power_console/ui_act(action, params)
@@ -210,3 +212,54 @@
 	reconnect()
 	update_icon()
 	return ..()
+
+/turf/simulated/floor/mech_bay_recharge_floor/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/turf/simulated/floor/mech_bay_recharge_floor/get_ru_names()
+	if(initial(name) != /turf/simulated/floor/mech_bay_recharge_floor::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "зарядная площадка экзоскелетов",
+		GENITIVE = "зарядной площадки экзоскелетов",
+		DATIVE = "зарядной площадке экзоскелетов",
+		ACCUSATIVE = "зарядную площадку экзоскелетов",
+		INSTRUMENTAL = "зарядной площадкой экзоскелетов",
+		PREPOSITIONAL = "зарядной площадке экзоскелетов",
+	)
+
+/obj/machinery/mech_bay_recharge_port/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/machinery/mech_bay_recharge_port/get_ru_names()
+	if(initial(name) != /obj/machinery/mech_bay_recharge_port::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "порт питания экзоскелетов",
+		GENITIVE = "порта питания экзоскелетов",
+		DATIVE = "порту питания экзоскелетов",
+		ACCUSATIVE = "порт питания экзоскелетов",
+		INSTRUMENTAL = "портом питания экзоскелетов",
+		PREPOSITIONAL = "порте питания экзоскелетов",
+	)
+
+/obj/machinery/computer/mech_bay_power_console/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/machinery/computer/mech_bay_power_console/get_ru_names()
+	if(initial(name) != /obj/machinery/computer/mech_bay_power_console::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "консоль управления зарядкой экзоскелетов",
+		GENITIVE = "консоли управления зарядкой экзоскелетов",
+		DATIVE = "консоли управления зарядкой экзоскелетов",
+		ACCUSATIVE = "консоль управления зарядкой экзоскелетов",
+		INSTRUMENTAL = "консолью управления зарядкой экзоскелетов",
+		PREPOSITIONAL = "консоли управления зарядкой экзоскелетов",
+	)

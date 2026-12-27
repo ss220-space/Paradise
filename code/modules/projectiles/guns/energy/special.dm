@@ -5,12 +5,30 @@
 // MARK: Decloner
 /obj/item/gun/energy/decloner
 	name = "biological demolecularisor"
-	desc = "A gun that discharges high amounts of controlled radiation to slowly break a target into component elements."
+	gender = MALE
+	desc = "Оружие, испускающее мощное контролируемое излучение, постепенно разлагающее цель на составляющие элементы."
 	icon_state = "decloner"
 	origin_tech = "combat=4;materials=4;biotech=5;plasmatech=6"
 	ammo_type = list(/obj/item/ammo_casing/energy/declone)
 	ammo_x_offset = 1
 	accuracy = GUN_ACCURACY_MINIMAL
+
+/obj/item/gun/energy/decloner/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/gun/energy/decloner/get_ru_names()
+	if(initial(name) != /obj/item/gun/energy/decloner::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "биологический демолекуляризатор",
+		GENITIVE = "биологического демолекуляризатора",
+		DATIVE = "биологическому демолекуляризатору",
+		ACCUSATIVE = "биологический демолекуляризатор",
+		INSTRUMENTAL = "биологическим демолекуляризатором",
+		PREPOSITIONAL = "биологическом демолекуляризаторе",
+	)
 
 /obj/item/gun/energy/decloner/update_icon_state()
 	return
@@ -24,7 +42,8 @@
 // MARK: Flora Gun
 /obj/item/gun/energy/floragun
 	name = "floral somatoray"
-	desc = "A tool that discharges controlled radiation which induces mutation in plant cells."
+	gender = MALE
+	desc = "Инструмент, испускающий контролируемое излучение, вызывающее мутации в клетках растений."
 	icon_state = "flora"
 	fire_sound = 'sound/effects/stealthoff.ogg'
 	materials = list(MAT_GOLD = 2000, MAT_BLUESPACE = 1500, MAT_DIAMOND = 800, MAT_URANIUM = 500, MAT_GLASS = 500)
@@ -35,6 +54,23 @@
 	can_charge = FALSE
 	selfcharge = TRUE
 	accuracy = GUN_ACCURACY_SNIPER
+
+/obj/item/gun/energy/floragun/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/gun/energy/floragun/get_ru_names()
+	if(initial(name) != /obj/item/gun/energy/floragun::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "ботанический соматорей",
+		GENITIVE = "ботанического соматорея",
+		DATIVE = "ботаническому соматорею",
+		ACCUSATIVE = "ботанический соматорей",
+		INSTRUMENTAL = "ботаническим соматореем",
+		PREPOSITIONAL = "ботаническом соматорее",
+	)
 
 /obj/item/gun/energy/floragun/emag_act(mob/user, obj/item/card/emag/emag_card)
 	. = ..()
@@ -99,7 +135,8 @@
 // MARK: Wormhole Projectors
 /obj/item/gun/energy/wormhole_projector
 	name = "bluespace wormhole projector"
-	desc = "A projector that emits high density quantum-coupled bluespace beams."
+	gender = MALE
+	desc = "Проектор, испускающий квантово-связанные блюспейс-лучи высокой плотности."
 	ammo_type = list(/obj/item/ammo_casing/energy/wormhole, /obj/item/ammo_casing/energy/wormhole/orange)
 	item_state = "wormhole_projector1"
 	icon_state = "wormhole_projector1"
@@ -109,6 +146,23 @@
 	var/obj/effect/portal/wormhole_projector/blue
 	var/obj/effect/portal/wormhole_projector/orange
 	accuracy = GUN_ACCURACY_DEFAULT
+
+/obj/item/gun/energy/wormhole_projector/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/gun/energy/wormhole_projector/get_ru_names()
+	if(initial(name) != /obj/item/gun/energy/wormhole_projector::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "блюспейс-проектор червоточин",
+		GENITIVE = "блюспейс-проектора червоточин",
+		DATIVE = "блюспейс-проектору червоточин",
+		ACCUSATIVE = "блюспейс-проектор червоточин",
+		INSTRUMENTAL = "блюспейс-проектором червоточин",
+		PREPOSITIONAL = "блюспейс-проекторе червоточин",
+	)
 
 /obj/item/gun/energy/wormhole_projector/update_icon_state()
 	icon_state = "wormhole_projector[select]"
@@ -206,12 +260,30 @@
 // MARK: Toxin pistol
 /obj/item/gun/energy/toxgun
 	name = "toxin pistol"
-	desc = "A specialized firearm designed to fire lethal bolts of toxins."
+	gender = MALE
+	desc = "Специализированное оружие, стреляющее смертоносными сгустками токсинов."
 	icon_state = "toxgun"
 	origin_tech = "combat=4;magnets=4;powerstorage=3"
 	ammo_type = list(/obj/item/ammo_casing/energy/toxplasma)
 	shaded_charge = TRUE
 	accuracy = GUN_ACCURACY_RIFLE
+
+/obj/item/gun/energy/toxgun/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/gun/energy/toxgun/get_ru_names()
+	if(initial(name) != /obj/item/gun/energy/toxgun::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пистолет с токсинами",
+		GENITIVE = "пистолета с токсинами",
+		DATIVE = "пистолету с токсинами",
+		ACCUSATIVE = "пистолет с токсинами",
+		INSTRUMENTAL = "пистолетом с токсинами",
+		PREPOSITIONAL = "пистолете с токсинами",
+	)
 
 // MARK: Mimic Gun
 /obj/item/gun/energy/mimicgun
@@ -275,7 +347,8 @@
 // MARK: Plasma pistol
 /obj/item/gun/energy/plasma_pistol
 	name = "plasma pistol"
-	desc = "A specialized firearm designed to fire superheated bolts of plasma. Can be overloaded for a high damage, shield-breaking shot."
+	gender = MALE
+	desc = "Специализированное оружие, выпускающее сгустки перегретой плазмы. Его можно перегрузить для мощного выстрела, пробивающего щиты."
 	icon_state = "plasmagun"
 	item_state = "plasmagun"
 	origin_tech = "combat=6;magnets=5;powerstorage=3"
@@ -291,6 +364,23 @@
 	var/charging = FALSE
 	var/charge_failure = FALSE
 	var/mob/living/carbon/holder = null
+
+/obj/item/gun/energy/plasma_pistol/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/gun/energy/plasma_pistol/get_ru_names()
+	if(initial(name) != /obj/item/gun/energy/plasma_pistol::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "плазменный пистолет",
+		GENITIVE = "плазменного пистолета",
+		DATIVE = "плазменному пистолету",
+		ACCUSATIVE = "плазменный пистолет",
+		INSTRUMENTAL = "плазменным пистолетом",
+		PREPOSITIONAL = "плазменном пистолете",
+	)
 
 /obj/item/gun/energy/plasma_pistol/examine(mob/user)
 	. = ..()

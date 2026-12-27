@@ -1,6 +1,6 @@
 /obj/item/organ/internal/cyberimp
 	name = "cybernetic implant"
-	desc = "a state-of-the-art implant that improves a baseline's functionality."
+	desc = "Современный имплант, расширяющий возможности организма."
 	status = ORGAN_ROBOT
 	tough = TRUE // Immune to damage
 	pickup_sound = 'sound/items/handling/pickup/component_pickup.ogg'
@@ -11,6 +11,19 @@
 	augment_icon ='icons/mob/human_races/robotic.dmi'
 	var/implant_color = "#FFFFFF"
 	var/implant_overlay
+
+/// Do not apply these fixed case forms to a subtype with a different initial name.
+/obj/item/organ/internal/cyberimp/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "кибернетический имплант",
+		GENITIVE = "кибернетического импланта",
+		DATIVE = "кибернетическому импланту",
+		ACCUSATIVE = "кибернетический имплант",
+		INSTRUMENTAL = "кибернетическим имплантом",
+		PREPOSITIONAL = "кибернетическом импланте",
+	)
 
 /obj/item/organ/internal/cyberimp/Initialize(mapload, mob/M = null)
 	. = ..()
@@ -26,10 +39,23 @@
 
 /obj/item/organ/internal/cyberimp/brain
 	name = "cybernetic brain implant"
-	desc = "injectors of extra sub-routines for the brain."
+	desc = "Имплант, добавляющий мозгу дополнительные функции."
 	icon_state = "brain_implant"
 	implant_overlay = "brain_implant_overlay"
 	parent_organ_zone = BODY_ZONE_HEAD
+
+/// Do not apply these fixed case forms to a subtype with a different initial name.
+/obj/item/organ/internal/cyberimp/brain/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/brain::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "кибернетический имплант мозга",
+		GENITIVE = "кибернетического импланта мозга",
+		DATIVE = "кибернетическому импланту мозга",
+		ACCUSATIVE = "кибернетический имплант мозга",
+		INSTRUMENTAL = "кибернетическим имплантом мозга",
+		PREPOSITIONAL = "кибернетическом импланте мозга",
+	)
 
 /obj/item/organ/internal/cyberimp/brain/emp_act(severity)
 	. = ..()
@@ -44,7 +70,7 @@
 
 /obj/item/organ/internal/cyberimp/brain/anti_drop
 	name = "Anti-drop implant"
-	desc = "This cybernetic brain implant will allow you to force your hand muscles to contract, preventing item dropping. Twitch ear to toggle."
+	desc = "Этот кибернетический имплант позволяет принудительно сокращать мышцы кистей, не давая выронить предметы. Для переключения пошевелите ухом."
 	icon_state = "brain_implant_antidrop"
 	slot = INTERNAL_ORGAN_BRAIN_ANTIDROP
 	origin_tech = "materials=4;programming=5;biotech=4"
@@ -56,9 +82,22 @@
 	var/obj/item/l_hand_obj = null
 	var/obj/item/r_hand_obj = null
 
+/// Do not apply these fixed case forms to a subtype with a different initial name.
+/obj/item/organ/internal/cyberimp/brain/anti_drop/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/brain/anti_drop::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант удержания предметов",
+		GENITIVE = "импланта удержания предметов",
+		DATIVE = "импланту удержания предметов",
+		ACCUSATIVE = "имплант удержания предметов",
+		INSTRUMENTAL = "имплантом удержания предметов",
+		PREPOSITIONAL = "импланте удержания предметов",
+	)
+
 /obj/item/organ/internal/cyberimp/brain/anti_drop/hardened
 	name = "Hardened Anti-drop implant"
-	desc = "A military-grade version of the standard implant, for NT's more elite forces."
+	desc = "Военная версия стандартного импланта для элитных подразделений НТ."
 	origin_tech = "materials=6;programming=5;biotech=5"
 	emp_proof = TRUE
 
@@ -165,21 +204,44 @@
 
 /obj/item/organ/internal/cyberimp/brain/anti_stun
 	name = "CNS Rebooter implant"
-	desc = "This implant will automatically give you back control over your central nervous system, reducing downtime when stunned. Incompatible with the Neural Jumpstarter."
+	desc = "Автоматически восстанавливает контроль над центральной нервной системой, сокращая время оглушения. Несовместим с имплантом нейростимуляции."
 	icon_state = "brain_implant_rebooter"
 	implant_overlay = null
 	slot = INTERNAL_ORGAN_BRAIN_ANTISTUN
 	origin_tech = "materials=5;programming=4;biotech=5"
 
+/// Do not apply these fixed case forms to a subtype with a different initial name.
+/obj/item/organ/internal/cyberimp/brain/anti_stun/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/brain/anti_stun::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант перезагрузки ЦНС",
+		GENITIVE = "импланта перезагрузки ЦНС",
+		DATIVE = "импланту перезагрузки ЦНС",
+		ACCUSATIVE = "имплант перезагрузки ЦНС",
+		INSTRUMENTAL = "имплантом перезагрузки ЦНС",
+		PREPOSITIONAL = "импланте перезагрузки ЦНС",
+	)
+
 /obj/item/organ/internal/cyberimp/brain/anti_stun/hardened
 	name = "Hardened CNS Rebooter implant"
-	desc = "A military-grade version of the standard implant, for NT's more elite forces."
+	desc = "Военная версия стандартного импланта для элитных подразделений НТ."
 	origin_tech = "materials=6;programming=5;biotech=5"
 	emp_proof = TRUE
 
+/obj/item/organ/internal/cyberimp/brain/anti_stun/hardened/get_ru_names()
+	return alist(
+		NOMINATIVE = "усиленный имплант перезагрузки ЦНС",
+		GENITIVE = "усиленного импланта перезагрузки ЦНС",
+		DATIVE = "усиленному импланту перезагрузки ЦНС",
+		ACCUSATIVE = "усиленный имплант перезагрузки ЦНС",
+		INSTRUMENTAL = "усиленным имплантом перезагрузки ЦНС",
+		PREPOSITIONAL = "усиленном импланте перезагрузки ЦНС",
+	)
+
 /obj/item/organ/internal/cyberimp/brain/anti_stun/hardened/Initialize(mapload)
 	. = ..()
-	desc += " The implant has been hardened. It is invulnerable to EMPs."
+	desc += " Имплант усилен и невосприимчив к ЭМИ."
 
 /obj/item/organ/internal/cyberimp/brain/anti_stun/on_life()
 	..()
@@ -200,11 +262,24 @@
 
 /obj/item/organ/internal/cyberimp/brain/anti_sleep
 	name = "Neural Jumpstarter implant"
-	desc = "This implant will automatically attempt to jolt you awake when it detects you have fallen unconscious. Has a short cooldown, incompatible with the CNS Rebooter."
+	desc = "Автоматически пытается привести вас в сознание, когда вы его теряете. Имеет небольшое время перезарядки. Несовместим с имплантом перезагрузки ЦНС."
 	implant_color = "#0356fc"
 	slot = INTERNAL_ORGAN_BRAIN_ANTISTUN //one or the other not both.
 	origin_tech = "materials=5;programming=4;biotech=5"
 	var/cooldown = FALSE
+
+/// Do not apply these fixed case forms to a subtype with a different initial name.
+/obj/item/organ/internal/cyberimp/brain/anti_sleep/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/brain/anti_sleep::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант нейростимуляции",
+		GENITIVE = "импланта нейростимуляции",
+		DATIVE = "импланту нейростимуляции",
+		ACCUSATIVE = "имплант нейростимуляции",
+		INSTRUMENTAL = "имплантом нейростимуляции",
+		PREPOSITIONAL = "импланте нейростимуляции",
+	)
 
 /obj/item/organ/internal/cyberimp/brain/anti_sleep/on_life()
 	..()
@@ -236,20 +311,40 @@
 
 /obj/item/organ/internal/cyberimp/brain/anti_sleep/hardened
 	name = "Hardened Neural Jumpstarter implant"
-	desc = "A military-grade version of the standard implant, for NT's more elite forces."
+	desc = "Военная версия стандартного импланта для элитных подразделений НТ."
 	origin_tech = "materials=6;programming=5;biotech=5"
 	emp_proof = TRUE
 
+/obj/item/organ/internal/cyberimp/brain/anti_sleep/hardened/get_ru_names()
+	return alist(
+		NOMINATIVE = "усиленный имплант нейростимуляции",
+		GENITIVE = "усиленного импланта нейростимуляции",
+		DATIVE = "усиленному импланту нейростимуляции",
+		ACCUSATIVE = "усиленный имплант нейростимуляции",
+		INSTRUMENTAL = "усиленным имплантом нейростимуляции",
+		PREPOSITIONAL = "усиленном импланте нейростимуляции",
+	)
+
 /obj/item/organ/internal/cyberimp/brain/anti_sleep/hardened/compatible
-	desc = "A military-grade version of the standard implant, for NT's more elite forces. This one is compatible with the CNS Rebooter implant."
+	desc = "Военная версия стандартного импланта для элитных подразделений НТ. Совместима с имплантом перезагрузки ЦНС."
 	slot = INTERNAL_ORGAN_BRAIN_ANTISLEEP
 
 /obj/item/organ/internal/cyberimp/brain/clown_voice
 	name = "Comical implant"
-	desc = span_sans_alt("Uh oh.")
+	desc = span_sans_alt("Ой-ой.")
 	implant_color = "#DEDE00"
 	slot = INTERNAL_ORGAN_BRAIN_CLOWNVOICE
 	origin_tech = "materials=2;biotech=2"
+
+/obj/item/organ/internal/cyberimp/brain/clown_voice/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант комического голоса",
+		GENITIVE = "импланта комического голоса",
+		DATIVE = "импланту комического голоса",
+		ACCUSATIVE = "имплант комического голоса",
+		INSTRUMENTAL = "имплантом комического голоса",
+		PREPOSITIONAL = "импланте комического голоса",
+	)
 
 /obj/item/organ/internal/cyberimp/brain/wire_interface
 	name = "Wire interface implant"
@@ -568,12 +663,22 @@
 
 /obj/item/organ/internal/cyberimp/mouth/breathing_tube
 	name = "breathing tube implant"
-	desc = "This simple implant adds an internals connector to your back, allowing you to use internals without a mask and protecting you from being choked."
+	desc = "Простой имплант добавляет на спину разъём системы поддержания жизнедеятельности: она может работать без маски, а вас сложнее задушить."
 	icon_state = "implant_mask"
 	slot = INTERNAL_ORGAN_BREATHING_TUBE
 	w_class = WEIGHT_CLASS_TINY
 	origin_tech = "materials=2;biotech=3"
 	augment_state = "breathing_tube"
+
+/obj/item/organ/internal/cyberimp/mouth/breathing_tube/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант дыхательной трубки",
+		GENITIVE = "импланта дыхательной трубки",
+		DATIVE = "импланту дыхательной трубки",
+		ACCUSATIVE = "имплант дыхательной трубки",
+		INSTRUMENTAL = "имплантом дыхательной трубки",
+		PREPOSITIONAL = "импланте дыхательной трубки",
+	)
 
 /obj/item/organ/internal/cyberimp/mouth/breathing_tube/emp_act(severity)
 	. = ..()
@@ -586,14 +691,27 @@
 //[[[[CHEST]]]]
 /obj/item/organ/internal/cyberimp/chest
 	name = "cybernetic torso implant"
-	desc = "implants for the organs in your torso."
+	desc = "Имплант для внутренних органов туловища."
 	icon_state = "chest_implant"
 	implant_overlay = "chest_implant_overlay"
 	abstract_type = /obj/item/organ/internal/cyberimp/chest
 
+/// Do not apply these fixed case forms to a subtype with a different initial name.
+/obj/item/organ/internal/cyberimp/chest/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/chest::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "кибернетический имплант туловища",
+		GENITIVE = "кибернетического импланта туловища",
+		DATIVE = "кибернетическому импланту туловища",
+		ACCUSATIVE = "кибернетический имплант туловища",
+		INSTRUMENTAL = "кибернетическим имплантом туловища",
+		PREPOSITIONAL = "кибернетическом импланте туловища",
+	)
+
 /obj/item/organ/internal/cyberimp/chest/nutriment
 	name = "Nutriment pump implant"
-	desc = "This implant will synthesize a small amount of nutriment and pumps it directly into your bloodstream when you are starving."
+	desc = "Синтезирует небольшое количество питательных веществ и подаёт их прямо в кровь, когда вы голодаете."
 	icon_state = "nutriment_implant"
 	implant_overlay = null
 	slot = INTERNAL_ORGAN_STOMACH
@@ -601,6 +719,19 @@
 	augment_state = "nutripump"
 	var/hunger_modificator = 0.7
 	var/poison_amount = 5
+
+/// Do not apply these fixed case forms to a subtype with a different initial name.
+/obj/item/organ/internal/cyberimp/chest/nutriment/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/chest/nutriment::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант питательного насоса",
+		GENITIVE = "импланта питательного насоса",
+		DATIVE = "импланту питательного насоса",
+		ACCUSATIVE = "имплант питательного насоса",
+		INSTRUMENTAL = "имплантом питательного насоса",
+		PREPOSITIONAL = "импланте питательного насоса",
+	)
 
 /obj/item/organ/internal/cyberimp/chest/nutriment/insert(mob/living/carbon/human/target, special = ORGAN_MANIPULATION_DEFAULT)
 	. = ..()
@@ -621,13 +752,23 @@
 
 /obj/item/organ/internal/cyberimp/chest/nutriment/plus
 	name = "Nutriment pump implant PLUS"
-	desc = "This implant will synthesize a small amount of nutriment and pumps it directly into your bloodstream when you are hungry."
+	desc = "Синтезирует небольшое количество питательных веществ и подаёт их прямо в кровь, когда вы голодны."
 	icon_state = "adv_nutriment_implant"
 	implant_overlay = null
 	hunger_modificator = 0.5
 	poison_amount = 10
 	origin_tech = "materials=4;powerstorage=3;biotech=3"
 	augment_state = "nutripump_adv"
+
+/obj/item/organ/internal/cyberimp/chest/nutriment/plus/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант питательного насоса ПЛЮС",
+		GENITIVE = "импланта питательного насоса ПЛЮС",
+		DATIVE = "импланту питательного насоса ПЛЮС",
+		ACCUSATIVE = "имплант питательного насоса ПЛЮС",
+		INSTRUMENTAL = "имплантом питательного насоса ПЛЮС",
+		PREPOSITIONAL = "импланте питательного насоса ПЛЮС",
+	)
 
 /obj/item/organ/internal/cyberimp/chest/nutriment/plus/insert(mob/living/carbon/human/target, special = ORGAN_MANIPULATION_DEFAULT)
 	if(HAS_TRAIT(target, TRAIT_ADVANCED_CYBERIMPLANTS))
@@ -645,7 +786,7 @@
 
 /obj/item/organ/internal/cyberimp/chest/nutriment_old
 	name = "Nutriment pump implant"
-	desc = "This implant with synthesize and pump into your bloodstream a small amount of nutriment when you are starving."
+	desc = "Синтезирует и подаёт в кровь небольшое количество питательных веществ, когда вы голодаете."
 	implant_color = "#00AA00"
 	slot = INTERNAL_ORGAN_STOMACH
 	origin_tech = "materials=2;powerstorage=2;biotech=2"
@@ -653,6 +794,19 @@
 	var/hunger_threshold = NUTRITION_LEVEL_STARVING
 	var/synthesizing = 0
 	var/poison_amount = 5
+
+/// Do not apply these fixed case forms to a subtype with a different initial name.
+/obj/item/organ/internal/cyberimp/chest/nutriment_old/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/chest/nutriment_old::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант питательного насоса",
+		GENITIVE = "импланта питательного насоса",
+		DATIVE = "импланту питательного насоса",
+		ACCUSATIVE = "имплант питательного насоса",
+		INSTRUMENTAL = "имплантом питательного насоса",
+		PREPOSITIONAL = "импланте питательного насоса",
+	)
 
 /obj/item/organ/internal/cyberimp/chest/nutriment_old/on_life()
 	if(!owner)
@@ -683,19 +837,29 @@
 
 /obj/item/organ/internal/cyberimp/chest/nutriment_old/plus
 	name = "Nutriment pump implant PLUS"
-	desc = "This implant will synthesize and pump into your bloodstream a small amount of nutriment when you are hungry."
+	desc = "Синтезирует и подаёт в кровь небольшое количество питательных веществ, когда вы голодны."
 	implant_color = "#006607"
 	hunger_threshold = NUTRITION_LEVEL_HUNGRY
 	poison_amount = 10
 	origin_tech = "materials=4;powerstorage=3;biotech=3"
 	augment_state = "nutripump_adv"
 
+/obj/item/organ/internal/cyberimp/chest/nutriment_old/plus/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант питательного насоса ПЛЮС",
+		GENITIVE = "импланта питательного насоса ПЛЮС",
+		DATIVE = "импланту питательного насоса ПЛЮС",
+		ACCUSATIVE = "имплант питательного насоса ПЛЮС",
+		INSTRUMENTAL = "имплантом питательного насоса ПЛЮС",
+		PREPOSITIONAL = "импланте питательного насоса ПЛЮС",
+	)
+
 /obj/item/organ/internal/cyberimp/chest/nutriment_old/plus/hardened
 	emp_proof = TRUE
 
 /obj/item/organ/internal/cyberimp/chest/reviver
 	name = "Reviver implant"
-	desc = "This implant will attempt to revive you if you lose consciousness. For the faint of heart!"
+	desc = "Попытается привести вас в чувство, если вы потеряете сознание. Для слабонервных!"
 	icon_state = "reviver_implant"
 	implant_overlay = null
 	origin_tech = "materials=5;programming=4;biotech=4"
@@ -705,13 +869,36 @@
 	var/reviving = FALSE
 	var/cooldown = 0
 
+/// Do not apply these fixed case forms to a subtype with a different initial name.
+/obj/item/organ/internal/cyberimp/chest/reviver/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/chest/reviver::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант реанимации",
+		GENITIVE = "импланта реанимации",
+		DATIVE = "импланту реанимации",
+		ACCUSATIVE = "имплант реанимации",
+		INSTRUMENTAL = "имплантом реанимации",
+		PREPOSITIONAL = "импланте реанимации",
+	)
+
 /obj/item/organ/internal/cyberimp/chest/reviver/hardened
 	name = "Hardened reviver implant"
 	emp_proof = TRUE
 
+/obj/item/organ/internal/cyberimp/chest/reviver/hardened/get_ru_names()
+	return alist(
+		NOMINATIVE = "усиленный имплант реанимации",
+		GENITIVE = "усиленного импланта реанимации",
+		DATIVE = "усиленному импланту реанимации",
+		ACCUSATIVE = "усиленный имплант реанимации",
+		INSTRUMENTAL = "усиленным имплантом реанимации",
+		PREPOSITIONAL = "усиленном импланте реанимации",
+	)
+
 /obj/item/organ/internal/cyberimp/chest/reviver/hardened/Initialize(mapload)
 	. = ..()
-	desc += " The implant has been hardened. It is invulnerable to EMPs."
+	desc += " Имплант усилен и невосприимчив к ЭМИ."
 
 /obj/item/organ/internal/cyberimp/chest/reviver/on_life()
 	if(cooldown > world.time || owner.suiciding) // don't heal while you're in cooldown!

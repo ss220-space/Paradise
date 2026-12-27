@@ -263,7 +263,7 @@ GLOBAL_LIST_INIT(alglass_recipes, list (
 
 /obj/item/stack/sheet/abductorglass
 	name = "alien glass"
-	desc = "Alien glass which seems to vibrate every second."
+	desc = "Инопланетное стекло, которое, кажется, вибрирует каждую секунду."
 	singular_name = "alien plasma glass sheet"
 	icon_state = "sheet-alienglass"
 	item_state = "sheet-alienglass"
@@ -273,6 +273,16 @@ GLOBAL_LIST_INIT(alglass_recipes, list (
 	resistance_flags = ACID_PROOF
 	created_window = /obj/structure/window/abductor
 	full_window = /obj/structure/window/full/abductor
+
+/obj/item/stack/sheet/abductorglass/get_ru_names()
+	return alist(
+		NOMINATIVE = "инопланетное стекло",
+		GENITIVE = "инопланетного стекла",
+		DATIVE = "инопланетному стеклу",
+		ACCUSATIVE = "инопланетное стекло",
+		INSTRUMENTAL = "инопланетным стеклом",
+		PREPOSITIONAL = "инопланетном стекле",
+	)
 
 /obj/item/stack/sheet/abductorglass/Initialize(mapload, new_amount, merge = TRUE)
 	. = ..()

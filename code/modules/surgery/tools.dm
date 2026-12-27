@@ -353,17 +353,47 @@
 	desc = "Скальпель, дополненный направленным лазером. Может быть усовершенствован."
 	toolspeed = 0.8
 
+/obj/item/scalpel/laser/laser1/get_ru_names()
+	return alist(
+		NOMINATIVE = "базовый лазерный скальпель",
+		GENITIVE = "базового лазерного скальпеля",
+		DATIVE = "базовому лазерному скальпелю",
+		ACCUSATIVE = "базовый лазерный скальпель",
+		INSTRUMENTAL = "базовым лазерным скальпелем",
+		PREPOSITIONAL = "базовом лазерном скальпеле",
+	)
+
 /obj/item/scalpel/laser/laser2
 	name = "Improved Laser Scalpel"
 	desc = "Скальпель, дополненный направленным лазером. Усовершенствованная версия лазерного скальпеля."
 	icon_state = "scalpel_laser2_on"
 	toolspeed = 0.6
 
+/obj/item/scalpel/laser/laser2/get_ru_names()
+	return alist(
+		NOMINATIVE = "улучшенный лазерный скальпель",
+		GENITIVE = "улучшенного лазерного скальпеля",
+		DATIVE = "улучшенному лазерному скальпелю",
+		ACCUSATIVE = "улучшенный лазерный скальпель",
+		INSTRUMENTAL = "улучшенным лазерным скальпелем",
+		PREPOSITIONAL = "улучшенном лазерном скальпеле",
+	)
+
 /obj/item/scalpel/laser/laser3
 	name = "Advanced Laser Scalpel"
 	desc = "Скальпель, дополненный направленным лазером. Высокоточная, модернизированная версия лазерного скальпеля."
 	icon_state = "scalpel_laser3_on"
 	toolspeed = 0.4
+
+/obj/item/scalpel/laser/laser3/get_ru_names()
+	return alist(
+		NOMINATIVE = "усовершенствованный лазерный скальпель",
+		GENITIVE = "усовершенствованного лазерного скальпеля",
+		DATIVE = "усовершенствованному лазерному скальпелю",
+		ACCUSATIVE = "усовершенствованный лазерный скальпель",
+		INSTRUMENTAL = "усовершенствованным лазерным скальпелем",
+		PREPOSITIONAL = "усовершенствованном лазерном скальпеле",
+	)
 
 /obj/item/scalpel/laser/manager //super tool! Retractor/hemostat
 	name = "incision management system"

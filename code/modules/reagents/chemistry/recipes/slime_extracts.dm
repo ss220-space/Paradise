@@ -1,6 +1,7 @@
 
 /datum/chemical_reaction/slime
 	abstract_type = /datum/chemical_reaction/slime
+	mix_message = "Раствор начинает пузыриться."
 	/// amount of loot (count of call spawn_loot proc)
 	var/loot_amount = 1
 
@@ -35,7 +36,7 @@
 
 /datum/chemical_reaction/slime/slimespawn/spawn_loot(datum/reagents/holder, turf/spawn_point)
 	var/mob/living/simple_animal/slime/S = new(spawn_point, "grey")
-	S.visible_message(span_danger("Infused with plasma, the core begins to quiver and grow, and a new baby slime emerges from it!"))
+	S.visible_message(span_danger("Напитавшись плазмой, ядро начинает дрожать и расти, и из него появляется молодой слайм!"))
 
 /datum/chemical_reaction/slime/slimeinaprov
 	name = "Slime epinephrine"
@@ -124,12 +125,12 @@
 	summon_mobs(holder, spawn_point)
 
 /datum/chemical_reaction/slime/slimemobspawn/proc/summon_mobs(datum/reagents/holder, turf/T)
-	T.visible_message(span_danger("The slime extract begins to vibrate violently!"))
+	T.visible_message(span_danger("Экстракт слайма начинает яростно вибрировать!"))
 	if(SSmobs.xenobiology_mobs < MAX_GOLD_CORE_MOBS)
 		addtimer(CALLBACK(src, PROC_REF(chemical_mob_spawn), holder, 5, "Gold Slime", HOSTILE_SPAWN, "chemicalsummon", TRUE, TRUE), 50)
 		SSmobs.xenobiology_mobs += 5
 	else
-		T.visible_message(span_danger("The slime extract sputters out, there's too many mobs to make any more!"))
+		T.visible_message(span_danger("Экстракт слайма затихает: существ уже слишком много, чтобы создать ещё!"))
 
 /datum/chemical_reaction/slime/slimemobspawn/lesser
 	name = "Slime Crit Lesser"
@@ -137,12 +138,12 @@
 	required_reagents = list(/datum/reagent/blood = 1)
 
 /datum/chemical_reaction/slime/slimemobspawn/lesser/summon_mobs(datum/reagents/holder, turf/T)
-	T.visible_message(span_danger("The slime extract begins to vibrate violently!"))
+	T.visible_message(span_danger("Экстракт слайма начинает яростно вибрировать!"))
 	if(SSmobs.xenobiology_mobs < MAX_GOLD_CORE_MOBS)
 		addtimer(CALLBACK(src, PROC_REF(chemical_mob_spawn), holder, 3, "Lesser Gold Slime", HOSTILE_SPAWN, "neutral", TRUE, TRUE), 50)
 		SSmobs.xenobiology_mobs += 3
 	else
-		T.visible_message(span_danger("The slime extract sputters out, there's too many mobs to make any more!"))
+		T.visible_message(span_danger("Экстракт слайма затихает: существ уже слишком много, чтобы создать ещё!"))
 
 /datum/chemical_reaction/slime/slimemobspawn/friendly
 	name = "Slime Crit Friendly"
@@ -150,12 +151,12 @@
 	required_reagents = list(/datum/reagent/water = 1)
 
 /datum/chemical_reaction/slime/slimemobspawn/friendly/summon_mobs(datum/reagents/holder, turf/T)
-	T.visible_message(span_danger("The slime extract begins to vibrate adorably!"))
+	T.visible_message(span_danger("Экстракт слайма начинает забавно вибрировать!"))
 	if(SSmobs.xenobiology_mobs < MAX_GOLD_CORE_MOBS)
 		addtimer(CALLBACK(src, PROC_REF(chemical_mob_spawn), holder, 1, "Friendly Gold Slime", FRIENDLY_SPAWN, "neutral", TRUE, TRUE), 50)
 		SSmobs.xenobiology_mobs += 1
 	else
-		T.visible_message(span_danger("The slime extract sputters out, there's too many mobs to make any more!"))
+		T.visible_message(span_danger("Экстракт слайма затихает: существ уже слишком много, чтобы создать ещё!"))
 
 // MARK: Silver
 /datum/chemical_reaction/slime/slimebork
@@ -279,14 +280,14 @@
 
 /datum/chemical_reaction/slime/slimefreeze/spawn_loot(datum/reagents/holder, turf/spawn_point)
 	SSblackbox.record_feedback("tally", "slime_cores_used", 1, type)
-	spawn_point.visible_message(span_danger("The slime extract begins to vibrate adorably!"))
+	spawn_point.visible_message(span_danger("Экстракт слайма начинает забавно вибрировать!"))
 	addtimer(CALLBACK(src, PROC_REF(delayed_freeze), holder, spawn_point), 5 SECONDS)
 
 /datum/chemical_reaction/slime/slimefreeze/proc/delayed_freeze(datum/reagents/holder, turf/spawn_point)
 	playsound(spawn_point, 'sound/effects/phasein.ogg', 100, TRUE)
 	for(var/mob/living/victim in range(spawn_point, 7))
 		victim.adjust_bodytemperature(-240)
-		to_chat(victim, span_notice("You feel a chill!"))
+		to_chat(victim, span_notice("Вы чувствуете холод!"))
 
 /datum/chemical_reaction/slime/slimefireproof
 	name = "Slime Fireproof"
@@ -321,7 +322,7 @@
 	required_other = 1
 
 /datum/chemical_reaction/slime/slimefire/spawn_loot(datum/reagents/holder, turf/spawn_point)
-	spawn_point.visible_message(span_danger("The slime extract begins to vibrate adorably !"))
+	spawn_point.visible_message(span_danger("Экстракт слайма начинает забавно вибрировать!"))
 	addtimer(CALLBACK(src, PROC_REF(reaction_result), holder, spawn_point), 5 SECONDS)
 
 /datum/chemical_reaction/slime/slimefire/proc/reaction_result(datum/reagents/holder, turf/spawn_point)
@@ -373,7 +374,7 @@
 	required_other = 1
 
 /datum/chemical_reaction/slime/slimeglow/spawn_loot(datum/reagents/holder, turf/spawn_point)
-	spawn_point.visible_message(span_danger("The slime begins to emit a soft light. Squeezing it will cause it to grow brightly."))
+	spawn_point.visible_message(span_danger("Слизь начинает излучать мягкий свет. Если её сжать, она засветится ярче."))
 	var/obj/item/flashlight/slime/F = new
 	F.forceMove(spawn_point)
 
@@ -451,12 +452,12 @@
 /datum/chemical_reaction/slime/slimebloodlust/spawn_loot(datum/reagents/holder, turf/spawn_point)
 	for(var/mob/living/simple_animal/slime/slime in viewers(spawn_point, null))
 		if(slime.docile) //Undoes docility, but doesn't make rabid.
-			slime.visible_message(span_danger("[slime] forgets its training, becoming wild once again!"))
+			slime.visible_message(span_danger("[DECLENT_RU_CAP(slime, NOMINATIVE)] забывает дрессировку и снова становится диким!"))
 			slime.docile = FALSE
 			slime.update_appearance(UPDATE_NAME)
 			continue
 		slime.rabid = 1
-		slime.visible_message(span_danger("The [slime] is driven into a frenzy!"))
+		slime.visible_message(span_danger("[DECLENT_RU_CAP(slime, NOMINATIVE)] впадает в бешенство!"))
 
 /datum/chemical_reaction/slime/slimespeed
 	name = "Slime Speed"
@@ -521,7 +522,7 @@
 /datum/chemical_reaction/slime/slimeexplosion/spawn_loot(datum/reagents/holder, turf/spawn_point)
 	message_admins("[ADMIN_LOOKUPFLW(usr)] has primed a [name] for detonation at [ADMIN_VERBOSEJMP(spawn_point)]")
 	add_attack_logs(usr, src, "has primed for detonation", ATKLOG_MOST)
-	spawn_point.visible_message(span_danger("The slime extract begins to vibrate violently !"))
+	spawn_point.visible_message(span_danger("Экстракт слайма начинает яростно вибрировать!"))
 	spawn(50)
 		if(holder?.my_atom)
 			explosion(get_turf(holder.my_atom), devastation_range = 1, heavy_impact_range = 3, light_impact_range = 6, cause = src)
@@ -612,7 +613,7 @@
 
 /datum/chemical_reaction/slime/slimecrystal/spawn_loot(datum/reagents/holder, turf/spawn_point)
 	var/obj/item/stack/ore/bluespace_crystal/BC = new(spawn_point)
-	BC.visible_message(span_notice("The [BC.name] appears out of thin air!"))
+	BC.visible_message(span_notice("[DECLENT_RU_CAP(BC, NOMINATIVE)] появляется из ниоткуда!"))
 
 // MARK: Cerulean
 /datum/chemical_reaction/slime/slimepsteroid2
@@ -731,7 +732,7 @@
 
 /datum/chemical_reaction/slime/slimeRNG/spawn_loot(datum/reagents/holder, turf/spawn_point)
 	var/mob/living/simple_animal/slime/random/S = new (spawn_point)
-	S.visible_message(span_danger("Infused with plasma, the core begins to quiver and grow, and a new baby slime emerges from it!"))
+	S.visible_message(span_danger("Напитавшись плазмой, ядро начинает дрожать и расти, и из него появляется молодой слайм!"))
 
 /datum/chemical_reaction/slime/slime_transfer
 	name = "Transfer Potion"

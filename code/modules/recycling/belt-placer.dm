@@ -19,13 +19,24 @@
 
 /obj/item/storage/conveyor/bluespace
 	name = "bluespace conveyor belt placer"
-	desc = "This device facilitates the rapid deployment of conveyor belts. It utilises bluespace in order to hold many more belts than its regular counterpart."
+	gender = MALE
+	desc = "Устройство для быстрой укладки конвейерных лент. Благодаря блюспейс-технологии вмещает гораздо больше лент, чем обычная модель."
 	icon_state = "bluespace_belt_placer"
 	item_state = "bs_conv"
 	w_class = WEIGHT_CLASS_NORMAL
 	storage_slots = 50
 	max_combined_w_class = 200 //50 belts
 	origin_tech = "engineering=2;bluespace=1"
+
+/obj/item/storage/conveyor/bluespace/get_ru_names()
+	return alist(
+		NOMINATIVE = "блюспейс-укладчик конвейерной ленты",
+		GENITIVE = "блюспейс-укладчика конвейерной ленты",
+		DATIVE = "блюспейс-укладчику конвейерной ленты",
+		ACCUSATIVE = "блюспейс-укладчик конвейерной ленты",
+		INSTRUMENTAL = "блюспейс-укладчиком конвейерной ленты",
+		PREPOSITIONAL = "блюспейс-укладчике конвейерной ленты",
+	)
 
 /obj/item/storage/conveyor/attackby(obj/item/I, mob/user, params) //So we can link belts en masse
 	if(istype(I, /obj/item/conveyor_switch_construct))

@@ -5,7 +5,6 @@ import {
   ProgressBar,
   Section,
 } from 'tgui-core/components';
-import { toTitleCase } from 'tgui-core/string';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
@@ -48,20 +47,20 @@ export const MechaControlConsole = (props: unknown) => {
                     icon="comment"
                     onClick={() => act('send_message', { mt: beacon.uid })}
                   >
-                    Message
+                    Сообщение
                   </Button>
                   <Button.Confirm
                     color="red"
                     icon="bomb"
                     onClick={() => act('shock', { mt: beacon.uid })}
                   >
-                    EMP
+                    ЭМИ
                   </Button.Confirm>
                 </>
               }
             >
               <LabeledList>
-                <LabeledList.Item label="Health">
+                <LabeledList.Item label="Целостность">
                   <ProgressBar
                     ranges={{
                       good: [beacon.maxHealth * 0.75, Infinity],
@@ -75,7 +74,7 @@ export const MechaControlConsole = (props: unknown) => {
                     maxValue={beacon.maxHealth}
                   />
                 </LabeledList.Item>
-                <LabeledList.Item label="Cell Charge">
+                <LabeledList.Item label="Заряд батареи">
                   {(beacon.cell && (
                     <ProgressBar
                       ranges={{
@@ -89,24 +88,24 @@ export const MechaControlConsole = (props: unknown) => {
                       value={beacon.cellCharge}
                       maxValue={beacon.cellMaxCharge}
                     />
-                  )) || <NoticeBox>No Cell Installed</NoticeBox>}
+                  )) || <NoticeBox>Батарея не установлена</NoticeBox>}
                 </LabeledList.Item>
-                <LabeledList.Item label="Air Tank">
-                  {beacon.airtank}kPa
+                <LabeledList.Item label="Давление в баллоне">
+                  {beacon.airtank} кПа
                 </LabeledList.Item>
-                <LabeledList.Item label="Pilot">
-                  {beacon.pilot || 'Unoccupied'}
+                <LabeledList.Item label="Пилот">
+                  {beacon.pilot || 'Нет пилота'}
                 </LabeledList.Item>
-                <LabeledList.Item label="Location">
-                  {toTitleCase(beacon.location) || 'Unknown'}
+                <LabeledList.Item label="Местоположение">
+                  {beacon.location || 'Неизвестно'}
                 </LabeledList.Item>
-                <LabeledList.Item label="Active Equipment">
-                  Левая рука:{beacon.active_left || 'None'}
+                <LabeledList.Item label="Активное оборудование">
+                  Левая рука: {beacon.active_left || 'Нет'}
                   <br />
-                  Правая рука:{beacon.active_right || 'None'}
+                  Правая рука: {beacon.active_right || 'Нет'}
                 </LabeledList.Item>
                 {(beacon.cargoMax && (
-                  <LabeledList.Item label="Cargo Space">
+                  <LabeledList.Item label="Грузовой отсек">
                     <ProgressBar
                       ranges={{
                         bad: [beacon.cargoMax * 0.75, Infinity],
@@ -124,7 +123,7 @@ export const MechaControlConsole = (props: unknown) => {
                   null}
               </LabeledList>
             </Section>
-          ))) || <NoticeBox>No mecha beacons found.</NoticeBox>}
+          ))) || <NoticeBox>Маяки экзоскелетов не обнаружены.</NoticeBox>}
       </Window.Content>
     </Window>
   );

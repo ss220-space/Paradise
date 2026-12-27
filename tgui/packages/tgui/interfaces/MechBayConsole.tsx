@@ -39,20 +39,22 @@ export const MechBayConsole = (props: unknown) => {
     <Window width={400} height={150}>
       <Window.Content>
         <Section
-          title={!name ? 'Mech status' : `Mech status: ${name}`}
+          title={!name ? 'Состояние экзоскелета' : `Состояние: ${name}`}
           textAlign="center"
           buttons={
             <Button icon="sync" onClick={() => act('reconnect')}>
-              Sync
+              Связать
             </Button>
           }
         >
           <LabeledList>
-            <LabeledList.Item label="Integrity">
+            <LabeledList.Item label="Целостность">
               {(!recharge_port && (
-                <NoticeBox>No power port detected. Please re-sync.</NoticeBox>
+                <NoticeBox>
+                  Порт питания не обнаружен. Повторите подключение.
+                </NoticeBox>
               )) ||
-                (!mech && <NoticeBox>No mech detected.</NoticeBox>) || (
+                (!mech && <NoticeBox>Экзоскелет не обнаружен.</NoticeBox>) || (
                   <ProgressBar
                     value={mech.health / mech.maxhealth}
                     ranges={{
@@ -63,12 +65,14 @@ export const MechBayConsole = (props: unknown) => {
                   />
                 )}
             </LabeledList.Item>
-            <LabeledList.Item label="Power">
+            <LabeledList.Item label="Заряд">
               {(!recharge_port && (
-                <NoticeBox>No power port detected. Please re-sync.</NoticeBox>
+                <NoticeBox>
+                  Порт питания не обнаружен. Повторите подключение.
+                </NoticeBox>
               )) ||
-                (!mech && <NoticeBox>No mech detected.</NoticeBox>) ||
-                (!cell && <NoticeBox>No cell is installed.</NoticeBox>) || (
+                (!mech && <NoticeBox>Экзоскелет не обнаружен.</NoticeBox>) ||
+                (!cell && <NoticeBox>Батарея не установлена.</NoticeBox>) || (
                   <ProgressBar
                     value={cell.charge / cell.maxcharge}
                     ranges={{

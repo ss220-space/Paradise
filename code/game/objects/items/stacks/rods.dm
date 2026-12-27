@@ -89,6 +89,7 @@ GLOBAL_LIST_INIT(rod_recipes, list ( \
 
 /obj/item/stack/rods/fireproof
 	name = "fireproof rods"
+	gender = MALE
 	desc = "Жаропрочные стержни, способные выдержать жар в несколько тысяч градусов. Могут использоваться для строительства мостов над лавой."
 	singular_name = "fireproof rod"
 	icon_state = "f_rods"
@@ -96,6 +97,16 @@ GLOBAL_LIST_INIT(rod_recipes, list ( \
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | ACID_PROOF
 	materials = list(MAT_METAL=800, MAT_PLASMA=200, MAT_TITANIUM=400)
 	matter_amount = 2
+
+/obj/item/stack/rods/fireproof/get_ru_names()
+	return alist(
+		NOMINATIVE = "жаропрочный стержень",
+		GENITIVE = "жаропрочного стержня",
+		DATIVE = "жаропрочному стержню",
+		ACCUSATIVE = "жаропрочный стержень",
+		INSTRUMENTAL = "жаропрочным стержнем",
+		PREPOSITIONAL = "жаропрочном стержне",
+	)
 
 /obj/item/stack/rods/fireproof/twentyfive
 	amount = 25

@@ -19,7 +19,7 @@ export const TankDispenser = (_props: unknown) => {
             icon="arrow-circle-down"
             onClick={() => act('oxygen')}
           >
-            {`Dispense Oxygen Tank (${o_tanks})`}
+            {`Выдать баллон кислорода (${o_tanks})`}
           </Button>
         </Box>
         <Box m="5px">
@@ -28,7 +28,7 @@ export const TankDispenser = (_props: unknown) => {
             icon="arrow-circle-down"
             onClick={() => act('plasma')}
           >
-            {`Dispense Plasma Tank (${p_tanks})`}
+            {`Выдать баллон плазмы (${p_tanks})`}
           </Button>
         </Box>
       </Window.Content>

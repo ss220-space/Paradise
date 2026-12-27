@@ -410,7 +410,8 @@
 
 /obj/item/storage/box/monkeycubes
 	name = "monkey cube box"
-	desc = "Кубы шимпанзе фирмы \"Драймейт\". Коробка содержит высушенных и сжатых существ, удобных для транспортировки. Просто добавь воды!"
+	gender = FEMALE
+	desc = "Кубики обезьян фирмы \"Драймейт\". Коробка содержит высушенных и сжатых существ, удобных для транспортировки. Просто добавь воды!"
 	icon_state = "monkey_box"
 	item_state = "mcube"
 	can_hold = list(/obj/item/reagent_containers/food/snacks/monkeycube)
@@ -418,12 +419,12 @@
 
 /obj/item/storage/box/monkeycubes/get_ru_names()
 	return alist(
-		NOMINATIVE = "коробка кубов шимпанзе",
-		GENITIVE = "коробки кубов шимпанзе",
-		DATIVE = "коробке кубов шимпанзе",
-		ACCUSATIVE = "коробку кубов шимпанзе",
-		INSTRUMENTAL = "коробкой кубов шимпанзе",
-		PREPOSITIONAL = "коробке кубов шимпанзе"
+		NOMINATIVE = "коробка с кубиками обезьян",
+		GENITIVE = "коробки с кубиками обезьян",
+		DATIVE = "коробке с кубиками обезьян",
+		ACCUSATIVE = "коробку с кубиками обезьян",
+		INSTRUMENTAL = "коробкой с кубиками обезьян",
+		PREPOSITIONAL = "коробке с кубиками обезьян"
 	)
 
 /obj/item/storage/box/monkeycubes/populate_contents()
@@ -436,7 +437,7 @@
 	pixel_y = base_pixel_y + rand(-5,5)
 
 /obj/item/storage/box/monkeycubes/syndicate
-	desc = "Кубы шимпанзе фирмы \"Waffle Co.\". Коробка содержит высушенных и сжатых существ, удобных для транспортировки. Просто добавь воды и щепотку обмана!"
+	desc = "Кубики обезьян фирмы \"Waffle Co.\". Коробка содержит высушенных и сжатых существ, удобных для транспортировки. Просто добавь воды и щепотку обмана!"
 	monkey_cube_type = /obj/item/reagent_containers/food/snacks/monkeycube/syndicate
 
 /obj/item/storage/box/monkeycubes/farwacubes

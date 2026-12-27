@@ -1,5 +1,6 @@
 /obj/machinery/computer/mecha
 	name = "exosuit control console"
+	gender = FEMALE
 	icon_keyboard = "rd_key"
 	icon_screen = "mecha"
 	light_color = LIGHT_COLOR_LAVENDER
@@ -7,6 +8,23 @@
 	circuit = /obj/item/circuitboard/mecha_control
 	var/list/located = list()
 	var/screen = 0
+
+/obj/machinery/computer/mecha/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/machinery/computer/mecha/get_ru_names()
+	if(initial(name) != /obj/machinery/computer/mecha::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "консоль управления экзоскелетами",
+		GENITIVE = "консоли управления экзоскелетами",
+		DATIVE = "консоли управления экзоскелетами",
+		ACCUSATIVE = "консоль управления экзоскелетами",
+		INSTRUMENTAL = "консолью управления экзоскелетами",
+		PREPOSITIONAL = "консоли управления экзоскелетами",
+	)
 
 /obj/machinery/computer/mecha/attack_ai(mob/user)
 	return attack_hand(user)
@@ -21,7 +39,7 @@
 /obj/machinery/computer/mecha/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "MechaControlConsole", name)
+		ui = new(user, src, "MechaControlConsole", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/machinery/computer/mecha/ui_data(mob/user)
@@ -46,7 +64,7 @@
 		if("send_message")
 			var/obj/item/mecha_parts/mecha_tracking/MT = locateUID(params["mt"])
 			if(istype(MT))
-				var/message = strip_html_simple(tgui_input_text(usr, "Input message", "Transmit message"))
+				var/message = strip_html_simple(tgui_input_text(usr, "Введите сообщение", "Передать сообщение"))
 				if(!message || !trim(message) || ..())
 					return FALSE
 				var/obj/mecha/M = MT.in_mecha()
@@ -61,12 +79,30 @@
 
 /obj/item/mecha_parts/mecha_tracking
 	name = "Exosuit tracking beacon"
-	desc = "Device used to transmit exosuit data."
+	gender = MALE
+	desc = "Устройство для передачи данных экзоскелета."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "motion2"
 	w_class = WEIGHT_CLASS_SMALL
 	origin_tech = "programming=2;magnets=2"
 	var/ai_beacon = FALSE //If this beacon allows for AI control. Exists to avoid using istype() on checking.
+
+/obj/item/mecha_parts/mecha_tracking/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_tracking/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_tracking::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "маяк отслеживания экзоскелетов",
+		GENITIVE = "маяка отслеживания экзоскелетов",
+		DATIVE = "маяку отслеживания экзоскелетов",
+		ACCUSATIVE = "маяк отслеживания экзоскелетов",
+		INSTRUMENTAL = "маяком отслеживания экзоскелетов",
+		PREPOSITIONAL = "маяке отслеживания экзоскелетов",
+	)
 
 /obj/item/mecha_parts/mecha_tracking/proc/get_mecha_info_text()
 	if(!in_mecha())
@@ -74,18 +110,18 @@
 	var/obj/mecha/M = loc
 	var/cell_charge = M.get_charge()
 	var/area/A = get_area(M)
-	var/answer = {"<b>Name:</b> [M.name]
-						<b>Integrity:</b> [M.obj_integrity / M.max_integrity * 100]%
-						<b>Cell charge:</b> [isnull(cell_charge)?"Not found":"[M.cell.percent()]%"]
-						<b>Airtank:</b> [M.internal_tank.return_pressure()]kPa
-						<b>Pilot:</b> [M.occupant||"None"]
-						<b>Location:</b> [sanitize(A.name)||UNKNOWN_STATUS_RUS]
-						<b>Left Hand:</b> [M.selected_equipment_in_hands[MECH_HAND_LEFT] || "None"]<br>
-						<b>Right Hand:</b> [M.selected_equipment_in_hands[MECH_HAND_RIGHT]|| "None"]<br>
+	var/answer = {"<b>Название:</b> [M.name]
+						<b>Целостность:</b> [M.obj_integrity / M.max_integrity * 100]%
+						<b>Заряд батареи:</b> [isnull(cell_charge)?"Не обнаружена":"[M.cell.percent()]%"]
+						<b>Давление в баллоне:</b> [M.internal_tank.return_pressure()] кПа
+						<b>Пилот:</b> [M.occupant||"Нет"]
+						<b>Местоположение:</b> [sanitize(A.name)||UNKNOWN_STATUS_RUS]
+						<b>Левая рука:</b> [M.selected_equipment_in_hands[MECH_HAND_LEFT] || "Нет"]<br>
+						<b>Правая рука:</b> [M.selected_equipment_in_hands[MECH_HAND_RIGHT]|| "Нет"]<br>
 						"}
 	if(istype(M, /obj/mecha/working))
 		var/obj/mecha/working/RM = M
-		answer += "<b>Used cargo space:</b> [length(RM.cargo) / RM.cargo_capacity * 100]%<br>"
+		answer += "<b>Занято грузового пространства:</b> [length(RM.cargo) / RM.cargo_capacity * 100]%<br>"
 
 	return answer
 
@@ -105,9 +141,12 @@
 		data["cellMaxCharge"] = M.cell.charge
 	data["airtank"] = M.internal_tank.return_pressure()
 	data["pilot"] = M.occupant
-	data["location"] = get_area(M)
-	data["active_left"] = M.selected_equipment_in_hands[MECH_HAND_LEFT]
-	data["active_right"] = M.selected_equipment_in_hands[MECH_HAND_RIGHT]
+	var/area/mecha_area = get_area(M)
+	data["location"] = (mecha_area && mecha_area.name == initial(mecha_area.name)) ? mecha_area.declent_ru(NOMINATIVE) : mecha_area?.name
+	var/obj/item/mecha_parts/mecha_equipment/left_equipment = M.selected_equipment_in_hands[MECH_HAND_LEFT]
+	var/obj/item/mecha_parts/mecha_equipment/right_equipment = M.selected_equipment_in_hands[MECH_HAND_RIGHT]
+	data["active_left"] = left_equipment?.declent_ru(NOMINATIVE)
+	data["active_right"] = right_equipment?.declent_ru(NOMINATIVE)
 	if(istype(M, /obj/mecha/working/ripley))
 		var/obj/mecha/working/ripley/RM = M
 		data["cargoUsed"] = length(RM.cargo)
@@ -131,12 +170,47 @@
 
 /obj/item/mecha_parts/mecha_tracking/ai_control
 	name = "exosuit AI control beacon"
-	desc = "A device used to transmit exosuit data. Also allows active AI units to take control of said exosuit."
+	desc = "Устройство для передачи данных экзоскелета. Также позволяет активному ИИ управлять экзоскелетом."
 	origin_tech = "programming=3;magnets=2;engineering=2"
 	ai_beacon = TRUE
 
+/obj/item/mecha_parts/mecha_tracking/ai_control/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_tracking/ai_control/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_tracking/ai_control::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "маяк управления экзоскелетом через ИИ",
+		GENITIVE = "маяка управления экзоскелетом через ИИ",
+		DATIVE = "маяку управления экзоскелетом через ИИ",
+		ACCUSATIVE = "маяк управления экзоскелетом через ИИ",
+		INSTRUMENTAL = "маяком управления экзоскелетом через ИИ",
+		PREPOSITIONAL = "маяке управления экзоскелетом через ИИ",
+	)
+
 /obj/item/storage/box/mechabeacons
 	name = "Exosuit Tracking Beacons"
+	gender = FEMALE
+
+/obj/item/storage/box/mechabeacons/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/storage/box/mechabeacons/get_ru_names()
+	if(initial(name) != /obj/item/storage/box/mechabeacons::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "коробка маяков отслеживания экзоскелетов",
+		GENITIVE = "коробки маяков отслеживания экзоскелетов",
+		DATIVE = "коробке маяков отслеживания экзоскелетов",
+		ACCUSATIVE = "коробку маяков отслеживания экзоскелетов",
+		INSTRUMENTAL = "коробкой маяков отслеживания экзоскелетов",
+		PREPOSITIONAL = "коробке маяков отслеживания экзоскелетов",
+	)
 
 /obj/item/storage/box/mechabeacons/populate_contents()
 	for(var/I in 1 to 7)

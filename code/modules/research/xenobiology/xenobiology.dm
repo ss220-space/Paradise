@@ -3,7 +3,8 @@
 
 /obj/item/slime_extract
 	name = "slime extract"
-	desc = "Goo extracted from a slime. Legends claim these to have \"magical powers\"."
+	gender = MALE
+	desc = "Слизь, извлечённая из слайма. По легендам, она обладает \"магическими свойствами\"."
 	icon = 'icons/mob/slimes.dmi'
 	icon_state = "grey slime extract"
 	force = 1
@@ -14,15 +15,32 @@
 	origin_tech = "biotech=3"
 	var/Uses = 1 // uses before it goes inert
 
+/obj/item/slime_extract/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/slime_extract/get_ru_names()
+	if(initial(name) != /obj/item/slime_extract::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "экстракт слайма",
+		GENITIVE = "экстракта слайма",
+		DATIVE = "экстракту слайма",
+		ACCUSATIVE = "экстракт слайма",
+		INSTRUMENTAL = "экстрактом слайма",
+		PREPOSITIONAL = "экстракте слайма",
+	)
+
 /obj/item/slime_extract/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/slimepotion/enhancer))
 		add_fingerprint(user)
 		if(Uses >= 5)
-			to_chat(user, span_warning("You cannot enhance this extract any further."))
+			to_chat(user, span_warning("Этот экстракт больше нельзя усилить."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
-		to_chat(user, span_notice("You have applied the enhancer to the slime extract. It may now be reused one more time."))
+		to_chat(user, span_notice("Вы применяете усилитель к экстракту слайма. Теперь его можно использовать ещё один раз."))
 		Uses++
 		qdel(I)
 		return ATTACK_CHAIN_BLOCKED_ALL
@@ -36,65 +54,225 @@
 /obj/item/slime_extract/grey
 	name = "grey slime extract"
 
+/obj/item/slime_extract/grey/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт серого слайма",
+		GENITIVE = "экстракта серого слайма",
+		DATIVE = "экстракту серого слайма",
+		ACCUSATIVE = "экстракт серого слайма",
+		INSTRUMENTAL = "экстрактом серого слайма",
+		PREPOSITIONAL = "экстракте серого слайма",
+	)
+
 /obj/item/slime_extract/gold
 	name = "gold slime extract"
 	icon_state = "gold slime extract"
+
+/obj/item/slime_extract/gold/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт золотого слайма",
+		GENITIVE = "экстракта золотого слайма",
+		DATIVE = "экстракту золотого слайма",
+		ACCUSATIVE = "экстракт золотого слайма",
+		INSTRUMENTAL = "экстрактом золотого слайма",
+		PREPOSITIONAL = "экстракте золотого слайма",
+	)
 
 /obj/item/slime_extract/silver
 	name = "silver slime extract"
 	icon_state = "silver slime extract"
 
+/obj/item/slime_extract/silver/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт серебряного слайма",
+		GENITIVE = "экстракта серебряного слайма",
+		DATIVE = "экстракту серебряного слайма",
+		ACCUSATIVE = "экстракт серебряного слайма",
+		INSTRUMENTAL = "экстрактом серебряного слайма",
+		PREPOSITIONAL = "экстракте серебряного слайма",
+	)
+
 /obj/item/slime_extract/metal
 	name = "metal slime extract"
 	icon_state = "metal slime extract"
+
+/obj/item/slime_extract/metal/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт металлического слайма",
+		GENITIVE = "экстракта металлического слайма",
+		DATIVE = "экстракту металлического слайма",
+		ACCUSATIVE = "экстракт металлического слайма",
+		INSTRUMENTAL = "экстрактом металлического слайма",
+		PREPOSITIONAL = "экстракте металлического слайма",
+	)
 
 /obj/item/slime_extract/purple
 	name = "purple slime extract"
 	icon_state = "purple slime extract"
 
+/obj/item/slime_extract/purple/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт фиолетового слайма",
+		GENITIVE = "экстракта фиолетового слайма",
+		DATIVE = "экстракту фиолетового слайма",
+		ACCUSATIVE = "экстракт фиолетового слайма",
+		INSTRUMENTAL = "экстрактом фиолетового слайма",
+		PREPOSITIONAL = "экстракте фиолетового слайма",
+	)
+
 /obj/item/slime_extract/darkpurple
 	name = "dark purple slime extract"
 	icon_state = "dark purple slime extract"
+
+/obj/item/slime_extract/darkpurple/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт тёмно-фиолетового слайма",
+		GENITIVE = "экстракта тёмно-фиолетового слайма",
+		DATIVE = "экстракту тёмно-фиолетового слайма",
+		ACCUSATIVE = "экстракт тёмно-фиолетового слайма",
+		INSTRUMENTAL = "экстрактом тёмно-фиолетового слайма",
+		PREPOSITIONAL = "экстракте тёмно-фиолетового слайма",
+	)
 
 /obj/item/slime_extract/orange
 	name = "orange slime extract"
 	icon_state = "orange slime extract"
 
+/obj/item/slime_extract/orange/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт оранжевого слайма",
+		GENITIVE = "экстракта оранжевого слайма",
+		DATIVE = "экстракту оранжевого слайма",
+		ACCUSATIVE = "экстракт оранжевого слайма",
+		INSTRUMENTAL = "экстрактом оранжевого слайма",
+		PREPOSITIONAL = "экстракте оранжевого слайма",
+	)
+
 /obj/item/slime_extract/yellow
 	name = "yellow slime extract"
 	icon_state = "yellow slime extract"
+
+/obj/item/slime_extract/yellow/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт жёлтого слайма",
+		GENITIVE = "экстракта жёлтого слайма",
+		DATIVE = "экстракту жёлтого слайма",
+		ACCUSATIVE = "экстракт жёлтого слайма",
+		INSTRUMENTAL = "экстрактом жёлтого слайма",
+		PREPOSITIONAL = "экстракте жёлтого слайма",
+	)
 
 /obj/item/slime_extract/red
 	name = "red slime extract"
 	icon_state = "red slime extract"
 
+/obj/item/slime_extract/red/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт красного слайма",
+		GENITIVE = "экстракта красного слайма",
+		DATIVE = "экстракту красного слайма",
+		ACCUSATIVE = "экстракт красного слайма",
+		INSTRUMENTAL = "экстрактом красного слайма",
+		PREPOSITIONAL = "экстракте красного слайма",
+	)
+
 /obj/item/slime_extract/blue
 	name = "blue slime extract"
 	icon_state = "blue slime extract"
+
+/obj/item/slime_extract/blue/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт синего слайма",
+		GENITIVE = "экстракта синего слайма",
+		DATIVE = "экстракту синего слайма",
+		ACCUSATIVE = "экстракт синего слайма",
+		INSTRUMENTAL = "экстрактом синего слайма",
+		PREPOSITIONAL = "экстракте синего слайма",
+	)
 
 /obj/item/slime_extract/darkblue
 	name = "dark blue slime extract"
 	icon_state = "dark blue slime extract"
 
+/obj/item/slime_extract/darkblue/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт тёмно-синего слайма",
+		GENITIVE = "экстракта тёмно-синего слайма",
+		DATIVE = "экстракту тёмно-синего слайма",
+		ACCUSATIVE = "экстракт тёмно-синего слайма",
+		INSTRUMENTAL = "экстрактом тёмно-синего слайма",
+		PREPOSITIONAL = "экстракте тёмно-синего слайма",
+	)
+
 /obj/item/slime_extract/pink
 	name = "pink slime extract"
 	icon_state = "pink slime extract"
+
+/obj/item/slime_extract/pink/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт розового слайма",
+		GENITIVE = "экстракта розового слайма",
+		DATIVE = "экстракту розового слайма",
+		ACCUSATIVE = "экстракт розового слайма",
+		INSTRUMENTAL = "экстрактом розового слайма",
+		PREPOSITIONAL = "экстракте розового слайма",
+	)
 
 /obj/item/slime_extract/green
 	name = "green slime extract"
 	icon_state = "green slime extract"
 
+/obj/item/slime_extract/green/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт зелёного слайма",
+		GENITIVE = "экстракта зелёного слайма",
+		DATIVE = "экстракту зелёного слайма",
+		ACCUSATIVE = "экстракт зелёного слайма",
+		INSTRUMENTAL = "экстрактом зелёного слайма",
+		PREPOSITIONAL = "экстракте зелёного слайма",
+	)
+
 /obj/item/slime_extract/lightpink
 	name = "light pink slime extract"
 	icon_state = "light pink slime extract"
+
+/obj/item/slime_extract/lightpink/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт светло-розового слайма",
+		GENITIVE = "экстракта светло-розового слайма",
+		DATIVE = "экстракту светло-розового слайма",
+		ACCUSATIVE = "экстракт светло-розового слайма",
+		INSTRUMENTAL = "экстрактом светло-розового слайма",
+		PREPOSITIONAL = "экстракте светло-розового слайма",
+	)
 
 /obj/item/slime_extract/black
 	name = "black slime extract"
 	icon_state = "black slime extract"
 
+/obj/item/slime_extract/black/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт чёрного слайма",
+		GENITIVE = "экстракта чёрного слайма",
+		DATIVE = "экстракту чёрного слайма",
+		ACCUSATIVE = "экстракт чёрного слайма",
+		INSTRUMENTAL = "экстрактом чёрного слайма",
+		PREPOSITIONAL = "экстракте чёрного слайма",
+	)
+
 /obj/item/slime_extract/oil
 	name = "oil slime extract"
 	icon_state = "oil slime extract"
+
+/obj/item/slime_extract/oil/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт масляного слайма",
+		GENITIVE = "экстракта масляного слайма",
+		DATIVE = "экстракту масляного слайма",
+		ACCUSATIVE = "экстракт масляного слайма",
+		INSTRUMENTAL = "экстрактом масляного слайма",
+		PREPOSITIONAL = "экстракте масляного слайма",
+	)
 
 /obj/item/slime_extract/oil/blob_vore_act(obj/structure/blob/special/core/voring_core)
 	obj_destruction(MELEE)
@@ -103,74 +281,156 @@
 	name = "adamantine slime extract"
 	icon_state = "adamantine slime extract"
 
+/obj/item/slime_extract/adamantine/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт адамантиевого слайма",
+		GENITIVE = "экстракта адамантиевого слайма",
+		DATIVE = "экстракту адамантиевого слайма",
+		ACCUSATIVE = "экстракт адамантиевого слайма",
+		INSTRUMENTAL = "экстрактом адамантиевого слайма",
+		PREPOSITIONAL = "экстракте адамантиевого слайма",
+	)
+
 /obj/item/slime_extract/bluespace
 	name = "bluespace slime extract"
 	icon_state = "bluespace slime extract"
+
+/obj/item/slime_extract/bluespace/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт блюспейс-слайма",
+		GENITIVE = "экстракта блюспейс-слайма",
+		DATIVE = "экстракту блюспейс-слайма",
+		ACCUSATIVE = "экстракт блюспейс-слайма",
+		INSTRUMENTAL = "экстрактом блюспейс-слайма",
+		PREPOSITIONAL = "экстракте блюспейс-слайма",
+	)
 
 /obj/item/slime_extract/pyrite
 	name = "pyrite slime extract"
 	icon_state = "pyrite slime extract"
 
+/obj/item/slime_extract/pyrite/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт пиритового слайма",
+		GENITIVE = "экстракта пиритового слайма",
+		DATIVE = "экстракту пиритового слайма",
+		ACCUSATIVE = "экстракт пиритового слайма",
+		INSTRUMENTAL = "экстрактом пиритового слайма",
+		PREPOSITIONAL = "экстракте пиритового слайма",
+	)
+
 /obj/item/slime_extract/cerulean
 	name = "cerulean slime extract"
 	icon_state = "cerulean slime extract"
+
+/obj/item/slime_extract/cerulean/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт лазурного слайма",
+		GENITIVE = "экстракта лазурного слайма",
+		DATIVE = "экстракту лазурного слайма",
+		ACCUSATIVE = "экстракт лазурного слайма",
+		INSTRUMENTAL = "экстрактом лазурного слайма",
+		PREPOSITIONAL = "экстракте лазурного слайма",
+	)
 
 /obj/item/slime_extract/sepia
 	name = "sepia slime extract"
 	icon_state = "sepia slime extract"
 
+/obj/item/slime_extract/sepia/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт слайма цвета сепии",
+		GENITIVE = "экстракта слайма цвета сепии",
+		DATIVE = "экстракту слайма цвета сепии",
+		ACCUSATIVE = "экстракт слайма цвета сепии",
+		INSTRUMENTAL = "экстрактом слайма цвета сепии",
+		PREPOSITIONAL = "экстракте слайма цвета сепии",
+	)
+
 /obj/item/slime_extract/rainbow
 	name = "rainbow slime extract"
 	icon_state = "rainbow slime extract"
+
+/obj/item/slime_extract/rainbow/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстракт радужного слайма",
+		GENITIVE = "экстракта радужного слайма",
+		DATIVE = "экстракту радужного слайма",
+		ACCUSATIVE = "экстракт радужного слайма",
+		INSTRUMENTAL = "экстрактом радужного слайма",
+		PREPOSITIONAL = "экстракте радужного слайма",
+	)
 
 ////Slime-derived potions///
 
 /obj/item/slimepotion
 	name = "slime potion"
 	var/id
-	desc = "A hard yet gelatinous capsule excreted by a slime, containing mysterious substances."
+	desc = "Плотная желеобразная капсула, выделенная слаймом, с загадочными веществами внутри."
 	w_class = WEIGHT_CLASS_TINY
 	origin_tech = "biotech=4"
+
+/obj/item/slimepotion/get_ru_names()
+	if(initial(name) != /obj/item/slimepotion::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "слаймовое зелье",
+		GENITIVE = "слаймового зелья",
+		DATIVE = "слаймовому зелью",
+		ACCUSATIVE = "слаймовое зелье",
+		INSTRUMENTAL = "слаймовым зельем",
+		PREPOSITIONAL = "слаймовом зелье",
+	)
 
 /obj/item/slimepotion/afterattack(obj/item/reagent_containers/target, mob/user, proximity_flag, list/modifiers, status)
 	if(!proximity_flag || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 	if(istype(target))
-		to_chat(user, span_notice("You cannot transfer [src] to [target]! It appears the potion must be given directly to a slime to absorb.")) // le fluff faec
+		to_chat(user, span_notice("Нельзя перелить [declent_ru(ACCUSATIVE)] в [target.declent_ru(ACCUSATIVE)]! Похоже, зелье нужно дать непосредственно слайму.")) // le fluff faec
 		return
 
 /obj/item/slimepotion/slime/docility
 	name = "docility potion"
-	desc = "A potent chemical mix that nullifies a slime's hunger, causing it to become docile and tame."
+	desc = "Состав, подавляющий голод слайма и делающий его послушным."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle19"
 	var/being_used = FALSE
 
+/obj/item/slimepotion/slime/docility/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелье послушания",
+		GENITIVE = "зелья послушания",
+		DATIVE = "зелью послушания",
+		ACCUSATIVE = "зелье послушания",
+		INSTRUMENTAL = "зельем послушания",
+		PREPOSITIONAL = "зелье послушания",
+	)
+
 /obj/item/slimepotion/slime/docility/attack(mob/living/simple_animal/slime/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ATTACK_CHAIN_PROCEED
 	if(!isslime(target))
-		to_chat(user, span_warning("The potion only works on slimes!"))
+		to_chat(user, span_warning("Зелье действует только на слаймов!"))
 		return .
 	if(target.stat)
-		to_chat(user, span_warning("The slime is dead!"))
+		to_chat(user, span_warning("Слайм мёртв!"))
 		return .
 	if(being_used)
-		to_chat(user, span_warning("You're already using this on another slime!"))
+		to_chat(user, span_warning("Вы уже используете это зелье на другом слайме!"))
 		return .
 	if(!user.drop_transfer_item_to_loc(src, target))
 		return .
 	if(target.rabid) //Stops being rabid, but doesn't become truly docile.
-		to_chat(target, span_warning("You absorb the potion, and your rabid hunger finally settles to a normal desire to feed."))
-		to_chat(user, span_notice("You feed the slime the potion, calming its rabid rage."))
+		to_chat(target, span_warning("Вы поглощаете зелье, и бешеный голод сменяется обычным желанием поесть."))
+		to_chat(user, span_notice("Вы даёте слайму зелье, и его ярость стихает."))
 		target.rabid = FALSE
 		qdel(src)
 		return ATTACK_CHAIN_BLOCKED_ALL
 	target.docile = TRUE
 	target.set_nutrition(700)
-	to_chat(target, span_warning("You absorb the potion and feel your intense desire to feed melt away."))
-	to_chat(user, span_notice("You feed the slime the potion, removing its hunger and calming it."))
+	to_chat(target, span_warning("Вы поглощаете зелье и чувствуете, как желание питаться исчезает."))
+	to_chat(user, span_notice("Вы даёте слайму зелье, утоляя его голод и успокаивая его."))
 	being_used = TRUE
-	var/newname = tgui_input_text(user, "Would you like to give the slime a name?", "Name your new pet", "pet slime", MAX_NAME_LEN, TRUE)
+	var/newname = tgui_input_text(user, "Хотите дать слайму имя?", "Имя питомца", "pet slime", MAX_NAME_LEN, TRUE)
 	if(!newname)
 		newname = "pet slime"
 	target.name = newname
@@ -181,13 +441,23 @@
 /obj/item/slimepotion/sentience
 	name = "sentience potion"
 	id = "Sentience"
-	desc = "A miraculous chemical mix that can raise the intelligence of creatures to human levels."
+	desc = "Чудодейственный состав, повышающий интеллект существ до уровня человеческого."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle19"
 	origin_tech = "biotech=6"
 	var/list/not_interested = list()
 	var/being_used = FALSE
 	var/sentience_type = SENTIENCE_ORGANIC
+
+/obj/item/slimepotion/sentience/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелье разума",
+		GENITIVE = "зелья разума",
+		DATIVE = "зелью разума",
+		ACCUSATIVE = "зелье разума",
+		INSTRUMENTAL = "зельем разума",
+		PREPOSITIONAL = "зелье разума",
+	)
 
 /obj/item/slimepotion/sentience/afterattack(mob/living/target, mob/user, proximity_flag, list/modifiers, status)
 	if(!proximity_flag || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
@@ -197,11 +467,11 @@
 		return
 
 	if(!isanimal(target) && !is_monkeybasic(target))
-		to_chat(user, span_warning("[target] is not animal nor lesser life form!"))
+		to_chat(user, span_warning("Эта цель не является животным или примитивной формой жизни!"))
 		return ..()
 
 	if(istype(target, /mob/living/simple_animal/hostile/poison/giant_spider/nurse))
-		to_chat(user, span_warning("unknown power prevents you from using sentience potion on [target])"))
+		to_chat(user, span_warning("Неизвестная сила мешает вам применить зелье разума к [target.declent_ru(DATIVE)]!"))
 		return ..()
 
 	if(isairmob(target))
@@ -209,13 +479,13 @@
 		return ..()
 
 	if(target.stat)
-		to_chat(user, span_warning("[target] is dead!"))
+		to_chat(user, span_warning("Цель мертва!"))
 		return ..()
 
 	if(target.ckey && isanimal(target)) //giving sentience to simple mobs under player control
 		var/mob/living/simple_animal/SM = target
 		if(SM.sentience_type != sentience_type)
-			to_chat(user, span_warning("[src] won't work on [SM]."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] не подействует на [SM.declent_ru(ACCUSATIVE)]."))
 			return ..()
 
 		if(SM.master_commander)
@@ -238,11 +508,11 @@
 			SM.faction = user.faction
 			SM.master_commander = user
 			SM.set_can_collar(TRUE)
-			to_chat(SM, span_warning("All at once it makes sense: you know what you are and who you are! Self awareness is yours!"))
-			to_chat(SM, span_userdanger("You are grateful to be self aware and owe [user] a great debt. Serve [user], and assist [user.p_them()] in completing [user.p_their()] goals at any cost."))
+			to_chat(SM, span_warning("Внезапно всё обретает смысл: вы осознаёте себя и своё место в мире! Теперь вы обладаете самосознанием!"))
+			to_chat(SM, span_userdanger("Вы благодарны [user.declent_ru(DATIVE)] за обретённое самосознание. Служите [user.declent_ru(DATIVE)] и любой ценой помогайте в достижении целей!"))
 			if(SM.flags & HOLOGRAM) //Check to see if it's a holodeck creature
-				to_chat(SM, span_userdanger("You also become depressingly aware that you are not a real creature, but instead a holoform. Your existence is limited to the parameters of the holodeck."))
-			to_chat(user, span_notice("[target] accepts the potion and suddenly becomes attentive and aware. It worked!"))
+				to_chat(SM, span_userdanger("Вы с огорчением осознаёте, что не являетесь настоящим существом, а лишь голограммой. Ваше существование ограничено возможностями голодека."))
+			to_chat(user, span_notice("Цель принимает зелье и внезапно обретает разум. Сработало!"))
 			after_success(user, SM)
 			qdel(src)
 
@@ -264,17 +534,17 @@
 		var/mob/living/simple_animal/SM = target
 
 		if(SM.sentience_type != sentience_type)
-			to_chat(user, span_warning("[src] won't work on [SM]."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] не подействует на [SM.declent_ru(ACCUSATIVE)]."))
 			return ..()
 
-		var/reason_text = tgui_input_text(user, "Enter reason for giving sentience", "Reason for sentience potion")
+		var/reason_text = tgui_input_text(user, "Укажите причину дарования разума.", "Зелье разума")
 		if(!reason_text)
 			return
 
-		to_chat(user, span_notice("You offer [src.name] to [SM]..."))
+		to_chat(user, span_notice("Вы предлагаете [declent_ru(ACCUSATIVE)] [SM.declent_ru(DATIVE)]..."))
 		being_used = TRUE
 
-		var/ghostmsg = "Play as [SM.name], pet of [user.name]?[reason_text? "\nReason: [reason_text]\n":""]"
+		var/ghostmsg = "Сыграть за [SM.declent_ru(ACCUSATIVE)], питомца [user.declent_ru(GENITIVE)]?[reason_text? "\nПричина: [reason_text]\n":""]"
 		var/list/candidates = SSghost_spawns.poll_candidates(ghostmsg, ROLE_SENTIENT, FALSE, 10 SECONDS, source = target, reason = reason_text)
 
 		if(QDELETED(src) || QDELETED(SM))
@@ -289,11 +559,11 @@
 			SM.sentience_act()
 			SM.set_can_collar(TRUE)
 			SM.mind.madeby_sentience_potion = TRUE
-			to_chat(SM, span_warning("All at once it makes sense: you know what you are and who you are! Self awareness is yours!"))
-			to_chat(SM, span_userdanger("You are grateful to be self aware and owe [user] a great debt. Serve [user], and assist [user.p_them()] in completing [user.p_their()] goals at any cost."))
+			to_chat(SM, span_warning("Внезапно всё обретает смысл: вы осознаёте себя и своё место в мире! Теперь вы обладаете самосознанием!"))
+			to_chat(SM, span_userdanger("Вы благодарны [user.declent_ru(DATIVE)] за обретённое самосознание. Служите [user.declent_ru(DATIVE)] и любой ценой помогайте в достижении целей!"))
 			if(SM.flags & HOLOGRAM) //Check to see if it's a holodeck creature
-				to_chat(SM, span_userdanger("You also become depressingly aware that you are not a real creature, but instead a holoform. Your existence is limited to the parameters of the holodeck."))
-			to_chat(user, span_notice("[target] accepts [src] and suddenly becomes attentive and aware. It worked!"))
+				to_chat(SM, span_userdanger("Вы с огорчением осознаёте, что не являетесь настоящим существом, а лишь голограммой. Ваше существование ограничено возможностями голодека."))
+			to_chat(user, span_notice("Цель принимает [declent_ru(ACCUSATIVE)] и внезапно обретает разум. Сработало!"))
 			after_success(user, SM)
 			qdel(src)
 
@@ -310,7 +580,7 @@
 			SM.mind.store_memory("<b>Мой хозяин [user.name], выполню [GEND_HIS_HER(user)] цели любой ценой!</b>")
 			add_game_logs("стал питомцем игрока [key_name(user)]", SM)
 		else
-			to_chat(user, span_notice("[target] looks interested for a moment, but then looks back down. Maybe you should try again later."))
+			to_chat(user, span_notice("Цель на мгновение проявляет интерес, но затем отворачивается. Возможно, стоит попробовать позже."))
 			being_used = FALSE
 			..()
 
@@ -323,14 +593,14 @@
 			to_chat(user, span_warning("[LF] совершенно безразлично смотрит на [src.name] в ваших руках."))
 			return ..()
 
-		var/reason_text = tgui_input_text(user, "Enter reason for giving sentience", "Reason for sentience potion")
+		var/reason_text = tgui_input_text(user, "Укажите причину дарования разума.", "Зелье разума")
 		if(!reason_text)
 			return
 
 		to_chat(user, span_notice("Вы предлагаете [src] [LF]... Он[GEND_A_O_I(LF)] осторожно осматрива[PLUR_ET_YUT(LF)] его"))
 		being_used = TRUE
 
-		var/ghostmsg = "Play as [LF.name], pet of [user.name]?[reason_text? "\nReason: [reason_text]\n":""]"
+		var/ghostmsg = "Сыграть за [LF.declent_ru(ACCUSATIVE)], питомца [user.declent_ru(GENITIVE)]?[reason_text? "\nПричина: [reason_text]\n":""]"
 		var/list/candidates = SSghost_spawns.poll_candidates(ghostmsg, ROLE_SENTIENT, FALSE, 10 SECONDS, source = target, reason = reason_text)
 
 		if(QDELETED(src) || QDELETED(LF))
@@ -434,87 +704,131 @@
 
 /obj/item/slimepotion/slime/steroid
 	name = "slime steroid"
-	desc = "A potent chemical mix that will cause a baby slime to generate more extract."
+	gender = MALE
+	desc = "Состав, стимулирующий образование дополнительного ядра у молодого слайма."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle16"
+
+/obj/item/slimepotion/slime/steroid/get_ru_names()
+	return alist(
+		NOMINATIVE = "слаймовый стероид",
+		GENITIVE = "слаймового стероида",
+		DATIVE = "слаймовому стероиду",
+		ACCUSATIVE = "слаймовый стероид",
+		INSTRUMENTAL = "слаймовым стероидом",
+		PREPOSITIONAL = "слаймовом стероиде",
+	)
 
 /obj/item/slimepotion/slime/steroid/attack(mob/living/simple_animal/slime/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ATTACK_CHAIN_PROCEED
 	if(!isslime(target))//If target is not a slime.
-		to_chat(user, span_warning("The steroid only works on baby slimes!"))
+		to_chat(user, span_warning("Стероид действует только на молодых слаймов!"))
 		return .
 	if(target.age_state.age != SLIME_BABY) //Can't steroidify adults
-		to_chat(user, span_warning("Only baby slimes can use the steroid!"))
+		to_chat(user, span_warning("Стероид можно применить только к молодым слаймам!"))
 		return .
 	if(target.stat)
-		to_chat(user, span_warning("The slime is dead!"))
+		to_chat(user, span_warning("Слайм мёртв!"))
 		return .
 	if(target.cores >= 5)
-		to_chat(user, span_warning("The slime already has the maximum amount of extract!"))
+		to_chat(user, span_warning("В слайме уже содержится максимальное количество экстракта!"))
 		return .
 	if(!user.drop_transfer_item_to_loc(src, target))
 		return .
-	to_chat(user, span_notice("You feed the slime the steroid. It will now produce one more extract."))
+	to_chat(user, span_notice("Вы даёте слайму стероид. Теперь из него можно будет получить ещё один экстракт."))
 	target.cores++
 	qdel(src)
 	return ATTACK_CHAIN_BLOCKED_ALL
 
 /obj/item/slimepotion/enhancer
 	name = "extract enhancer"
+	gender = MALE
 	id = "Enhancer"
-	desc = "A potent chemical mix that will give a slime extract an additional use."
+	desc = "Состав, позволяющий использовать экстракт слайма ещё один раз."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle17"
 
+/obj/item/slimepotion/enhancer/get_ru_names()
+	return alist(
+		NOMINATIVE = "усилитель экстракта",
+		GENITIVE = "усилителя экстракта",
+		DATIVE = "усилителю экстракта",
+		ACCUSATIVE = "усилитель экстракта",
+		INSTRUMENTAL = "усилителем экстракта",
+		PREPOSITIONAL = "усилителе экстракта",
+	)
+
 /obj/item/slimepotion/slime/stabilizer
 	name = "slime stabilizer"
+	gender = MALE
 	id = "Stabilizer"
-	desc = "A potent chemical mix that will reduce the chance of a slime mutating."
+	desc = "Состав, уменьшающий вероятность мутации слайма."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle15"
+
+/obj/item/slimepotion/slime/stabilizer/get_ru_names()
+	return alist(
+		NOMINATIVE = "слаймовый стабилизатор",
+		GENITIVE = "слаймового стабилизатора",
+		DATIVE = "слаймовому стабилизатору",
+		ACCUSATIVE = "слаймовый стабилизатор",
+		INSTRUMENTAL = "слаймовым стабилизатором",
+		PREPOSITIONAL = "слаймовом стабилизаторе",
+	)
 
 /obj/item/slimepotion/slime/stabilizer/attack(mob/living/simple_animal/slime/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ATTACK_CHAIN_PROCEED
 	if(!isslime(target))
-		to_chat(user, span_warning("The stabilizer only works on slimes!"))
+		to_chat(user, span_warning("Стабилизатор действует только на слаймов!"))
 		return .
 	if(target.stat)
-		to_chat(user, span_warning("The slime is dead!"))
+		to_chat(user, span_warning("Слайм мёртв!"))
 		return .
 	if(target.mutation_chance == 0)
-		to_chat(user, span_warning("The slime already has no chance of mutating!"))
+		to_chat(user, span_warning("Вероятность мутации этого слайма уже равна нулю!"))
 		return .
 	if(!user.drop_transfer_item_to_loc(src, target))
 		return .
-	to_chat(user, span_notice("You feed the slime the stabilizer. It is now less likely to mutate."))
+	to_chat(user, span_notice("Вы даёте слайму стабилизатор. Теперь вероятность его мутации ниже."))
 	target.mutation_chance = clamp(target.mutation_chance-15,0,100)
 	qdel(src)
 	return ATTACK_CHAIN_BLOCKED_ALL
 
 /obj/item/slimepotion/slime/mutator
 	name = "slime mutator"
+	gender = MALE
 	id = "Mutator"
-	desc = "A potent chemical mix that will increase the chance of a slime mutating."
+	desc = "Состав, повышающий вероятность мутации слайма."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle3"
+
+/obj/item/slimepotion/slime/mutator/get_ru_names()
+	return alist(
+		NOMINATIVE = "слаймовый мутатор",
+		GENITIVE = "слаймового мутатора",
+		DATIVE = "слаймовому мутатору",
+		ACCUSATIVE = "слаймовый мутатор",
+		INSTRUMENTAL = "слаймовым мутатором",
+		PREPOSITIONAL = "слаймовом мутаторе",
+	)
 
 /obj/item/slimepotion/slime/mutator/attack(mob/living/simple_animal/slime/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ATTACK_CHAIN_PROCEED
 	if(!isslime(target))
-		to_chat(user, span_warning("The mutator only works on slimes!"))
+		to_chat(user, span_warning("Мутатор действует только на слаймов!"))
 		return .
 	if(target.stat)
-		to_chat(user, span_warning("The slime is dead!"))
+		to_chat(user, span_warning("Слайм мёртв!"))
 		return .
 	if(target.mutator_used)
-		to_chat(user, span_warning("This slime has already consumed a mutator, any more would be far too unstable!"))
+		to_chat(user, span_warning("Этот слайм уже принял мутатор. Повторное применение сделает его слишком нестабильным!"))
 		return .
 	if(target.mutation_chance >= 100)
-		to_chat(user, span_warning("The slime is already guaranteed to mutate!"))
+		to_chat(user, span_warning("Этот слайм уже гарантированно мутирует!"))
 		return .
 	if(!user.drop_transfer_item_to_loc(src, target))
 		return .
-	to_chat(user, span_notice("You feed the slime the mutator. It is now more likely to mutate."))
+	to_chat(user, span_notice("Вы даёте слайму мутатор. Теперь вероятность его мутации выше."))
 	target.mutation_chance = clamp(target.mutation_chance+12,0,100)
 	target.mutator_used = TRUE
 	qdel(src)
@@ -523,29 +837,39 @@
 /obj/item/slimepotion/speed
 	name = "slime speed potion"
 	id = "Speed"
-	desc = "A potent chemical mix that will remove the slowdown from any item."
+	desc = "Состав, уменьшающий замедление от предметов."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle3"
 	origin_tech = "biotech=5"
+
+/obj/item/slimepotion/speed/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелье скорости",
+		GENITIVE = "зелья скорости",
+		DATIVE = "зелью скорости",
+		ACCUSATIVE = "зелье скорости",
+		INSTRUMENTAL = "зельем скорости",
+		PREPOSITIONAL = "зелье скорости",
+	)
 
 /obj/item/slimepotion/speed/afterattack(obj/target, mob/user, proximity_flag, list/modifiers, status, drop = FALSE)
 	if(!proximity_flag || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 	..()
 	if(!istype(target))
-		to_chat(user, span_warning("The potion can only be used on items!"))
+		to_chat(user, span_warning("Это зелье можно применять только к предметам!"))
 		return
 	if(SEND_SIGNAL(target, COMSIG_SPEED_POTION_APPLIED, src, user) & SPEED_POTION_STOP)
 		return
 	if(isitem(target))
 		var/obj/item/I = target
 		if(I.slowdown <= 0 || (I.item_flags & IGNORE_SLOWDOWN) || (I.item_flags & SPEEDPOTION_APPLIED))
-			to_chat(user, span_warning("[I] can't be made any faster!"))
+			to_chat(user, span_warning("Нельзя сильнее ускорить [I.declent_ru(ACCUSATIVE)]!"))
 			return ..()
 		if(isclothing(target))
 			var/obj/item/clothing/cloth = target
 			if(cloth.clothing_flags & FIXED_SLOWDOWN)
-				to_chat(user, span_warning("[I] can't be made any faster!</span>"))
+				to_chat(user, span_warning("Нельзя сильнее ускорить [I.declent_ru(ACCUSATIVE)]!"))
 				return
 		if(ismodcontrol(target))
 			var/obj/item/mod/control/C = target
@@ -565,7 +889,7 @@
 
 	target.remove_atom_colour(WASHABLE_COLOUR_PRIORITY)
 	target.add_atom_colour(COLOR_RED, WASHABLE_COLOUR_PRIORITY)
-	to_chat(user, span_notice("You slather the red gunk over [target], making it faster.</span>"))
+	to_chat(user, span_notice("Вы покрываете [target.declent_ru(ACCUSATIVE)] красной слизью. Предмет становится быстрее."))
 	qdel(src)
 
 /obj/item/slimepotion/speed/mouse_drop_dragged(atom/over_object, mob/user, src_location, over_location, params)
@@ -588,7 +912,7 @@
 /obj/item/slimepotion/clothing/examine(mob/user)
 	. = ..()
 	if(uses > 1)
-		. += "Uses left: [uses]."
+		. += "Осталось применений: [uses]."
 
 /obj/item/slimepotion/clothing/proc/can_apply()
 	return FALSE
@@ -606,19 +930,19 @@
 		qdel(src)
 		return
 	if(!istype(target))
-		to_chat(user, span_warning("The potion can only be used on clothing!"))
+		to_chat(user, span_warning("Это зелье можно применять только к одежде!"))
 		return
 	if(istype(target, /obj/item/clothing/neck) || isaccessory(target))
-		to_chat(user, span_warning("The potion can not be used on that!'"))
+		to_chat(user, span_warning("К этому предмету нельзя применить зелье!"))
 		return
 	if(!can_apply(target))
-		to_chat(user, span_warning("[target] is already [inapplicable_caption]!"))
+		to_chat(user, span_warning("Это зелье уже не улучшит [target.declent_ru(ACCUSATIVE)]!"))
 		return
 	if(target.applied_slime_potion)
 		target.applied_slime_potion.cancel_effect(target)
-		to_chat(user, span_warning("[target] was already improved by some potion! You washed away previous potion"))
+		to_chat(user, span_warning("На [target.declent_ru(PREPOSITIONAL)] уже было нанесено другое зелье. Вы смываете предыдущее покрытие."))
 
-	to_chat(user, span_notice("You slather the [color_name] gunk over [target], making it [more_caption][applied_caption]."))
+	to_chat(user, span_notice("Вы наносите [declent_ru(ACCUSATIVE)] на [target.declent_ru(ACCUSATIVE)] и улучшаете свойства предмета."))
 	target.applied_slime_potion = locate(src.type) in GLOB.slime_potions
 	target.name = "[applied_caption] [initial(target.name)]"
 	target.add_atom_colour(applied_color, WASHABLE_COLOUR_PRIORITY)
@@ -637,7 +961,7 @@
 /obj/item/slimepotion/clothing/fireproof
 	name = "slime chill potion"
 	id = "Fire Resistance"
-	desc = "A potent chemical mix that will fireproof any article of clothing."
+	desc = "Состав, придающий одежде огнестойкость."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle17"
 	origin_tech = "biotech=5"
@@ -648,6 +972,16 @@
 	color_name = "blue"
 	more_caption = ""
 	uses = 3
+
+/obj/item/slimepotion/clothing/fireproof/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелье охлаждения",
+		GENITIVE = "зелья охлаждения",
+		DATIVE = "зелью охлаждения",
+		ACCUSATIVE = "зелье охлаждения",
+		INSTRUMENTAL = "зельем охлаждения",
+		PREPOSITIONAL = "зелье охлаждения",
+	)
 
 /obj/item/slimepotion/clothing/fireproof/can_apply(obj/item/clothing/C)
 	return C.max_heat_protection_temperature < FIRE_IMMUNITY_MAX_TEMP_PROTECT
@@ -665,7 +999,7 @@
 /obj/item/slimepotion/clothing/acidproof
 	name = "slime acidproof potion"
 	id = "Acid Proof"
-	desc = "A potent chemical mix that will increase acid resistance of any article of clothing"
+	desc = "Состав, повышающий устойчивость одежды к кислоте."
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0,ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 0, ACID = 25)
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle8"
@@ -675,6 +1009,16 @@
 	applied_caption = "acidproof"
 	applied_color = "#022202"
 	color_name = "darkgreen"
+
+/obj/item/slimepotion/clothing/acidproof/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелье защиты от кислоты",
+		GENITIVE = "зелья защиты от кислоты",
+		DATIVE = "зелью защиты от кислоты",
+		ACCUSATIVE = "зелье защиты от кислоты",
+		INSTRUMENTAL = "зельем защиты от кислоты",
+		PREPOSITIONAL = "зелье защиты от кислоты",
+	)
 
 /obj/item/slimepotion/clothing/acidproof/can_apply(obj/item/clothing/C)
 	return C.armor.acid < 100
@@ -691,7 +1035,7 @@
 	name = "laser resistance slime potion"
 	id = "Laser Resistance"
 	armor = list(MELEE = 0, BULLET = 0, LASER = 5,ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 0, ACID = 0)
-	desc = "A potent chemical mix that will increase laser resistance of any article of clothing."
+	desc = "Состав, повышающий устойчивость одежды к лазерному излучению."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle4"
 	origin_tech = "biotech=5"
@@ -701,6 +1045,16 @@
 	applied_color = "#91723a"
 	color_name = "beige"
 
+/obj/item/slimepotion/clothing/laserresistance/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелье защиты от лазеров",
+		GENITIVE = "зелья защиты от лазеров",
+		DATIVE = "зелью защиты от лазеров",
+		ACCUSATIVE = "зелье защиты от лазеров",
+		INSTRUMENTAL = "зельем защиты от лазеров",
+		PREPOSITIONAL = "зелье защиты от лазеров",
+	)
+
 /obj/item/slimepotion/clothing/laserresistance/can_apply(obj/item/clothing/C)
 	return C.armor.laser < 100
 
@@ -708,7 +1062,7 @@
 	name = "bio resistance slime potion"
 	id = "Bio Resistance"
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0,ENERGY = 0, BOMB = 0, BIO = 40, FIRE = 0, ACID = 0)
-	desc = "A potent chemical mix that will increase bio resistance of any article of clothing."
+	desc = "Состав, повышающий биологическую защиту одежды."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle7"
 	origin_tech = "biotech=5"
@@ -718,6 +1072,16 @@
 	applied_color = "#068a06"
 	color_name = "green"
 
+/obj/item/slimepotion/clothing/bio/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелье защиты от биоугроз",
+		GENITIVE = "зелья защиты от биоугроз",
+		DATIVE = "зелью защиты от биоугроз",
+		ACCUSATIVE = "зелье защиты от биоугроз",
+		INSTRUMENTAL = "зельем защиты от биоугроз",
+		PREPOSITIONAL = "зелье защиты от биоугроз",
+	)
+
 /obj/item/slimepotion/clothing/bio/can_apply(obj/item/clothing/C)
 	return C.armor.bio < 100
 
@@ -725,7 +1089,7 @@
 	name = "explosion resistance slime potion"
 	id = "Explosion Resistance"
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0,ENERGY = 0, BOMB = 15, BIO = 0, FIRE = 0, ACID = 0)
-	desc = "A potent chemical mix that will increase explosion resistance of any article of clothing."
+	desc = "Состав, повышающий устойчивость одежды к взрывам."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle9"
 	origin_tech = "biotech=5"
@@ -735,13 +1099,23 @@
 	applied_color = "#2b2b2a"
 	color_name = "darkgrey"
 
+/obj/item/slimepotion/clothing/explosionresistencte/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелье защиты от взрывов",
+		GENITIVE = "зелья защиты от взрывов",
+		DATIVE = "зелью защиты от взрывов",
+		ACCUSATIVE = "зелье защиты от взрывов",
+		INSTRUMENTAL = "зельем защиты от взрывов",
+		PREPOSITIONAL = "зелье защиты от взрывов",
+	)
+
 /obj/item/slimepotion/clothing/explosionresistencte/can_apply(obj/item/clothing/C)
 	return C.armor.bomb < 100
 
 /obj/item/slimepotion/clothing/teleportation
 	name = "teleportation slime potion"
 	id = "Teleportation Resistance"
-	desc = "A potent chemical mix that provides a small chance to teleport when taking damage."
+	desc = "Состав, дающий небольшой шанс телепортации при получении повреждений."
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bottle5"
 	origin_tech = "biotech=5"
@@ -751,6 +1125,16 @@
 	applied_color = "#def1de"
 	color_name = "white"
 	more_caption = ""
+
+/obj/item/slimepotion/clothing/teleportation/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелье телепортации",
+		GENITIVE = "зелья телепортации",
+		DATIVE = "зелью телепортации",
+		ACCUSATIVE = "зелье телепортации",
+		INSTRUMENTAL = "зельем телепортации",
+		PREPOSITIONAL = "зелье телепортации",
+	)
 
 /obj/item/slimepotion/clothing/teleportation/can_apply(obj/item/clothing/C)
 	return !C.teleportation
@@ -763,8 +1147,9 @@
 
 /obj/item/stack/tile/bluespace
 	name = "bluespace floor tile"
+	gender = FEMALE
 	singular_name = "floor tile"
-	desc = "Through a series of micro-teleports, these tiles let people move at incredible speeds."
+	desc = "Благодаря микротелепортациям на этих плитках можно двигаться с невероятной скоростью."
 	icon_state = "tile-bluespace"
 	force = 6
 	materials = list(MAT_METAL=500)
@@ -773,16 +1158,27 @@
 	throw_range = 7
 	turf_type = /turf/simulated/floor/bluespace
 
+/obj/item/stack/tile/bluespace/get_ru_names()
+	return alist(
+		NOMINATIVE = "блюспейс-плитка",
+		GENITIVE = "блюспейс-плитки",
+		DATIVE = "блюспейс-плитке",
+		ACCUSATIVE = "блюспейс-плитку",
+		INSTRUMENTAL = "блюспейс-плиткой",
+		PREPOSITIONAL = "блюспейс-плитке",
+	)
+
 /turf/simulated/floor/bluespace
 	slowdown = -1
 	icon_state = "bluespace"
-	desc = "Through a series of micro-teleports, these tiles let people move at incredible speeds."
+	desc = "Благодаря микротелепортациям на этих плитках можно двигаться с невероятной скоростью."
 	floor_tile = /obj/item/stack/tile/bluespace
 
 /obj/item/stack/tile/sepia
 	name = "sepia floor tile"
+	gender = FEMALE
 	singular_name = "floor tile"
-	desc = "Time seems to flow very slowly around these tiles."
+	desc = "Кажется, время рядом с этими плитками течёт очень медленно."
 	icon_state = "tile-sepia"
 	force = 6
 	materials = list(MAT_METAL=500)
@@ -791,8 +1187,18 @@
 	throw_range = 7
 	turf_type = /turf/simulated/floor/sepia
 
+/obj/item/stack/tile/sepia/get_ru_names()
+	return alist(
+		NOMINATIVE = "плитка цвета сепии",
+		GENITIVE = "плитки цвета сепии",
+		DATIVE = "плитке цвета сепии",
+		ACCUSATIVE = "плитку цвета сепии",
+		INSTRUMENTAL = "плиткой цвета сепии",
+		PREPOSITIONAL = "плитке цвета сепии",
+	)
+
 /turf/simulated/floor/sepia
 	slowdown = 2
 	icon_state = "sepia"
-	desc = "Time seems to flow very slowly around these tiles."
+	desc = "Кажется, время рядом с этими плитками течёт очень медленно."
 	floor_tile = /obj/item/stack/tile/sepia

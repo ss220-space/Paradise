@@ -1,10 +1,11 @@
 /obj/item/bodyanalyzer
 	name = "handheld body analyzer"
+	gender = MALE
 	icon = 'icons/obj/device.dmi'
 	icon_state = "bodyanalyzer_0"
 	base_icon_state = "bodyanalyzer"
 	item_state = "healthanalyser"
-	desc = "A handheld scanner capable of deep-scanning an entire body."
+	desc = "Ручной сканер, способный проводить углублённое обследование всего тела."
 	slot_flags = ITEM_SLOT_BELT
 	throwforce = 3
 	w_class = WEIGHT_CLASS_TINY
@@ -19,6 +20,18 @@
 	var/usecharge = 750
 	var/scan_time = 10 SECONDS //how long does it take to scan
 	var/scan_cd = 60 SECONDS //how long before we can scan again
+
+/obj/item/bodyanalyzer/get_ru_names()
+	if(initial(name) != /obj/item/bodyanalyzer::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "портативный анализатор тела",
+		GENITIVE = "портативного анализатора тела",
+		DATIVE = "портативному анализатору тела",
+		ACCUSATIVE = "портативный анализатор тела",
+		INSTRUMENTAL = "портативным анализатором тела",
+		PREPOSITIONAL = "портативном анализаторе тела",
+	)
 
 /obj/item/bodyanalyzer/rnd
 	icon_state = "bodyscan_0"

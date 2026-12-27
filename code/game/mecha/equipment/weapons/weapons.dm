@@ -71,6 +71,7 @@
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser
 	equip_cooldown = 0.4 SECONDS
 	name = "CH-PS \"Firedart\" Laser"
+	gender = MALE
 	icon_state = "mecha_firedart"
 	origin_tech = "magnets=3;combat=3;engineering=3"
 	energy_drain = 40
@@ -91,6 +92,7 @@
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/heavy
 	equip_cooldown = 1 SECONDS
 	name = "CH-LC \"Solaris\" Laser Cannon"
+	gender = FEMALE
 	icon_state = "mecha_solaris"
 	origin_tech = "magnets=4;combat=4;engineering=3"
 	energy_drain = 60
@@ -100,6 +102,7 @@
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/ion
 	equip_cooldown = 1.5  SECONDS
 	name = "mkIV Ion Heavy Cannon"
+	gender = FEMALE
 	icon_state = "mecha_ion"
 	origin_tech = "materials=4;combat=5;magnets=4"
 	energy_drain = 120
@@ -121,7 +124,8 @@
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/tesla
 	equip_cooldown = 3.5 SECONDS
 	name = "P-X Tesla Cannon"
-	desc = "A weapon for combat exosuits. Fires bolts of electricity similar to the experimental tesla engine"
+	gender = FEMALE
+	desc = "Оружие для боевых экзоскелетов. Выпускает электрические разряды, подобные разрядам экспериментального двигателя Теслы."
 	icon_state = "mecha_teslacannon"
 	origin_tech = "materials=4;engineering=4;combat=6;magnets=6"
 	energy_drain = 500
@@ -132,7 +136,8 @@
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/xray
 	equip_cooldown = 1 SECONDS
 	name = "S-1 X-Ray Projector"
-	desc = "A weapon for combat exosuits. Fires beams of X-Rays that pass through solid matter."
+	gender = MALE
+	desc = "Оружие для боевых экзоскелетов. Испускает рентгеновские лучи, проходящие через твёрдую материю."
 	icon_state = "mecha_xray"
 	origin_tech = "combat=6;materials=4;programming=6"
 	energy_drain = 120
@@ -148,7 +153,8 @@
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/immolator
 	equip_cooldown = 1.2 SECONDS
 	name = "ZFI Immolation Beam Gun"
-	desc = "A weapon for combat exosuits. Fires beams of extreme heat that set targets on fire."
+	gender = MALE
+	desc = "Оружие для боевых экзоскелетов. Испускает лучи сверхвысокой температуры, воспламеняющие цели."
 	icon_state = "mecha_immolator"
 	origin_tech = "materials=4;engineering=4;combat=6;magnets=6"
 	energy_drain = 80
@@ -170,6 +176,7 @@
 
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/taser
 	name = "PBT \"Pacifier\" Mounted Taser"
+	gender = MALE
 	icon_state = "mecha_taser"
 	origin_tech = "combat=3"
 	energy_drain = 20
@@ -264,6 +271,7 @@
 
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine
 	name = "FNX-99 \"Hades\" Carbine"
+	gender = MALE
 	icon_state = "mecha_carbine"
 	origin_tech = "materials=4;combat=4"
 	equip_cooldown = 0.8 SECONDS
@@ -357,6 +365,7 @@
 
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack
 	name = "SRM-8 Light Missile Rack"
+	gender = FEMALE
 	icon_state = "mecha_missilerack_six"
 	origin_tech = "combat=5;materials=4;engineering=4"
 	projectile = /obj/item/missile/light
@@ -385,7 +394,6 @@
 
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/heavy
 	name = "SRX-13 Heavy Missile Launcher"
-	gender = FEMALE
 	icon_state = "mecha_missilerack"
 	projectile = /obj/item/missile/heavy
 
@@ -401,7 +409,6 @@
 
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/medium
 	name = "SRM-8 Missile Rack"
-	gender = FEMALE
 	icon_state = "mecha_missilerack"
 	projectile = /obj/item/missile
 
@@ -464,7 +471,7 @@
 
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang/clusterbang//Because I am a heartless bastard -Sieve
 	name = "SOB-3 Clusterbang Launcher"
-	desc = "A weapon for combat exosuits. Launches primed clusterbangs. You monster."
+	desc = "Оружие для боевых экзоскелетов. Запускает активированные кассетные светошумовые гранаты. Ну и чудовище."
 	origin_tech = "combat=4;materials=4"
 	projectiles = 3
 	projectile = /obj/item/grenade/clusterbuster
@@ -534,6 +541,7 @@
 
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/bola
 	name = "PCMK-6 Bola Launcher"
+	gender = MALE
 	icon_state = "mecha_bola"
 	origin_tech = "combat=4;engineering=4"
 	projectile = /obj/item/restraints/legcuffs/bola
@@ -559,7 +567,8 @@
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma
 	equip_cooldown = 1 SECONDS
 	name = "217-D Heavy Plasma Cutter"
-	desc = "A device that shoots resonant plasma bursts at extreme velocity. The blasts are capable of crushing rock and demloishing solid obstacles."
+	gender = MALE
+	desc = "Устройство, выпускающее резонансные импульсы плазмы на чрезвычайно высокой скорости. Они способны дробить породу и разрушать твёрдые препятствия."
 	icon_state = "mecha_plasmacutter"
 	item_state = "plasmacutter"
 	lefthand_file = 'icons/mob/inhands/guns_lefthand.dmi'
@@ -574,9 +583,367 @@
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/mecha_kineticgun
 	equip_cooldown = 1 SECONDS
 	name = "Exosuit Proto-kinetic Accelerator"
-	desc = "An exosuit-mounted mining tool that does increased damage in low pressure. Drawing from an onboard power source allows it to project further than the handheld version."
+	gender = MALE
+	desc = "Шахтёрский инструмент экзоскелета, наносящий повышенный урон при низком давлении. Питание от бортового источника позволяет ему действовать на большей дистанции, чем ручной версии."
 	icon_state = "mecha_kineticgun"
 	energy_drain = 50
 	projectile = /obj/projectile/kinetic/mech
 	fire_sound = 'sound/weapons/kenetic_accel.ogg'
 	module_type = ALL
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "лазер CH-PS \"Фаердарт\"",
+		GENITIVE = "лазера CH-PS \"Фаердарт\"",
+		DATIVE = "лазеру CH-PS \"Фаердарт\"",
+		ACCUSATIVE = "лазер CH-PS \"Фаердарт\"",
+		INSTRUMENTAL = "лазером CH-PS \"Фаердарт\"",
+		PREPOSITIONAL = "лазере CH-PS \"Фаердарт\"",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/disabler/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/disabler/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/disabler::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "дизейблер CH-PD",
+		GENITIVE = "дизейблера CH-PD",
+		DATIVE = "дизейблеру CH-PD",
+		ACCUSATIVE = "дизейблер CH-PD",
+		INSTRUMENTAL = "дизейблером CH-PD",
+		PREPOSITIONAL = "дизейблере CH-PD",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/heavy/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/heavy/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/heavy::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "лазерная пушка CH-LC \"Солярис\"",
+		GENITIVE = "лазерной пушки CH-LC \"Солярис\"",
+		DATIVE = "лазерной пушке CH-LC \"Солярис\"",
+		ACCUSATIVE = "лазерную пушку CH-LC \"Солярис\"",
+		INSTRUMENTAL = "лазерной пушкой CH-LC \"Солярис\"",
+		PREPOSITIONAL = "лазерной пушке CH-LC \"Солярис\"",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/ion/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/ion/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/ion::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "тяжёлая ионная пушка mkIV",
+		GENITIVE = "тяжёлой ионной пушки mkIV",
+		DATIVE = "тяжёлой ионной пушке mkIV",
+		ACCUSATIVE = "тяжёлую ионную пушку mkIV",
+		INSTRUMENTAL = "тяжёлой ионной пушкой mkIV",
+		PREPOSITIONAL = "тяжёлой ионной пушке mkIV",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/tesla/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/tesla/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/tesla::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пушка Теслы P-X",
+		GENITIVE = "пушки Теслы P-X",
+		DATIVE = "пушке Теслы P-X",
+		ACCUSATIVE = "пушку Теслы P-X",
+		INSTRUMENTAL = "пушкой Теслы P-X",
+		PREPOSITIONAL = "пушке Теслы P-X",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/xray/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/xray/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/xray::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "рентгеновский проектор S-1",
+		GENITIVE = "рентгеновского проектора S-1",
+		DATIVE = "рентгеновскому проектору S-1",
+		ACCUSATIVE = "рентгеновский проектор S-1",
+		INSTRUMENTAL = "рентгеновским проектором S-1",
+		PREPOSITIONAL = "рентгеновском проекторе S-1",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/immolator/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/immolator/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/immolator::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "иммолятор ZFI",
+		GENITIVE = "иммолятора ZFI",
+		DATIVE = "иммолятору ZFI",
+		ACCUSATIVE = "иммолятор ZFI",
+		INSTRUMENTAL = "иммолятором ZFI",
+		PREPOSITIONAL = "иммоляторе ZFI",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/taser/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/taser/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/taser::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "встроенный тазер PBT \"Усмиритель\"",
+		GENITIVE = "встроенного тазера PBT \"Усмиритель\"",
+		DATIVE = "встроенному тазеру PBT \"Усмиритель\"",
+		ACCUSATIVE = "встроенный тазер PBT \"Усмиритель\"",
+		INSTRUMENTAL = "встроенным тазером PBT \"Усмиритель\"",
+		PREPOSITIONAL = "встроенном тазере PBT \"Усмиритель\"",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/honker/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/honker/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/honker::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "ХоНкЕР БаБаХ 5000",
+		GENITIVE = "ХоНкЕР БаБаХ 5000",
+		DATIVE = "ХоНкЕР БаБаХ 5000",
+		ACCUSATIVE = "ХоНкЕР БаБаХ 5000",
+		INSTRUMENTAL = "ХоНкЕР БаБаХ 5000",
+		PREPOSITIONAL = "ХоНкЕР БаБаХ 5000",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "карабин FNX-99 \"Аид\"",
+		GENITIVE = "карабина FNX-99 \"Аид\"",
+		DATIVE = "карабину FNX-99 \"Аид\"",
+		ACCUSATIVE = "карабин FNX-99 \"Аид\"",
+		INSTRUMENTAL = "карабином FNX-99 \"Аид\"",
+		PREPOSITIONAL = "карабине FNX-99 \"Аид\"",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine/silenced/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine/silenced/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine/silenced::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "карабин S.H.H. \"Квиетус\"",
+		GENITIVE = "карабина S.H.H. \"Квиетус\"",
+		DATIVE = "карабину S.H.H. \"Квиетус\"",
+		ACCUSATIVE = "карабин S.H.H. \"Квиетус\"",
+		INSTRUMENTAL = "карабином S.H.H. \"Квиетус\"",
+		PREPOSITIONAL = "карабине S.H.H. \"Квиетус\"",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "LBX AC 10 \"Скаттершот\"",
+		GENITIVE = "LBX AC 10 \"Скаттершот\"",
+		DATIVE = "LBX AC 10 \"Скаттершот\"",
+		ACCUSATIVE = "LBX AC 10 \"Скаттершот\"",
+		INSTRUMENTAL = "LBX AC 10 \"Скаттершот\"",
+		PREPOSITIONAL = "LBX AC 10 \"Скаттершот\"",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot/riot/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot/riot/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot/riot::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "LBX AC 9 \"Райот Скаттершот\"",
+		GENITIVE = "LBX AC 9 \"Райот Скаттершот\"",
+		DATIVE = "LBX AC 9 \"Райот Скаттершот\"",
+		ACCUSATIVE = "LBX AC 9 \"Райот Скаттершот\"",
+		INSTRUMENTAL = "LBX AC 9 \"Райот Скаттершот\"",
+		PREPOSITIONAL = "LBX AC 9 \"Райот Скаттершот\"",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "лёгкая ракетная установка SRM-8",
+		GENITIVE = "лёгкой ракетной установки SRM-8",
+		DATIVE = "лёгкой ракетной установке SRM-8",
+		ACCUSATIVE = "лёгкую ракетную установку SRM-8",
+		INSTRUMENTAL = "лёгкой ракетной установкой SRM-8",
+		PREPOSITIONAL = "лёгкой ракетной установке SRM-8",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пусковая установка светошумовых гранат SGL-6",
+		GENITIVE = "пусковой установки светошумовых гранат SGL-6",
+		DATIVE = "пусковой установке светошумовых гранат SGL-6",
+		ACCUSATIVE = "пусковую установку светошумовых гранат SGL-6",
+		INSTRUMENTAL = "пусковой установкой светошумовых гранат SGL-6",
+		PREPOSITIONAL = "пусковой установке светошумовых гранат SGL-6",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang/clusterbang/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang/clusterbang/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/flashbang/clusterbang::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "пусковая установка кассетных светошумовых гранат SOB-3",
+		GENITIVE = "пусковой установки кассетных светошумовых гранат SOB-3",
+		DATIVE = "пусковой установке кассетных светошумовых гранат SOB-3",
+		ACCUSATIVE = "пусковую установку кассетных светошумовых гранат SOB-3",
+		INSTRUMENTAL = "пусковой установкой кассетных светошумовых гранат SOB-3",
+		PREPOSITIONAL = "пусковой установке кассетных светошумовых гранат SOB-3",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/banana_mortar/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/banana_mortar/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/banana_mortar::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "банановая мортира",
+		GENITIVE = "банановой мортиры",
+		DATIVE = "банановой мортире",
+		ACCUSATIVE = "банановую мортиру",
+		INSTRUMENTAL = "банановой мортирой",
+		PREPOSITIONAL = "банановой мортире",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/mousetrap_mortar/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/mousetrap_mortar/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/mousetrap_mortar::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "мортира мышеловок",
+		GENITIVE = "мортиры мышеловок",
+		DATIVE = "мортире мышеловок",
+		ACCUSATIVE = "мортиру мышеловок",
+		INSTRUMENTAL = "мортирой мышеловок",
+		PREPOSITIONAL = "мортире мышеловок",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/bola/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/bola/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/bola::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "боломёт PCMK-6",
+		GENITIVE = "боломёта PCMK-6",
+		DATIVE = "боломёту PCMK-6",
+		ACCUSATIVE = "боломёт PCMK-6",
+		INSTRUMENTAL = "боломётом PCMK-6",
+		PREPOSITIONAL = "боломёте PCMK-6",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "тяжёлый плазменный резак 217-D",
+		GENITIVE = "тяжёлого плазменного резака 217-D",
+		DATIVE = "тяжёлому плазменному резаку 217-D",
+		ACCUSATIVE = "тяжёлый плазменный резак 217-D",
+		INSTRUMENTAL = "тяжёлым плазменным резаком 217-D",
+		PREPOSITIONAL = "тяжёлом плазменном резаке 217-D",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/mecha_kineticgun/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/weapon/energy/mecha_kineticgun/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/mecha_kineticgun::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "протокинетический акселератор экзоскелета",
+		GENITIVE = "протокинетического акселератора экзоскелета",
+		DATIVE = "протокинетическому акселератору экзоскелета",
+		ACCUSATIVE = "протокинетический акселератор экзоскелета",
+		INSTRUMENTAL = "протокинетическим акселератором экзоскелета",
+		PREPOSITIONAL = "протокинетическом акселераторе экзоскелета",
+	)

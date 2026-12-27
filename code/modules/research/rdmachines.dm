@@ -19,6 +19,18 @@
 	var/datum/wires/r_n_d_machine_wires
 	var/datum/wires/wires_type = /datum/wires/rnd
 
+/obj/machinery/r_n_d/get_ru_names()
+	if(initial(name) != /obj/machinery/r_n_d::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "аппарат НИО",
+		GENITIVE = "аппарата НИО",
+		DATIVE = "аппарату НИО",
+		ACCUSATIVE = "аппарат НИО",
+		INSTRUMENTAL = "аппаратом НИО",
+		PREPOSITIONAL = "аппарате НИО",
+	)
+
 /obj/machinery/r_n_d/Initialize(mapload)
 	. = ..()
 	materials = AddComponent(/datum/component/material_container, list(MAT_METAL, MAT_GLASS, MAT_SILVER, MAT_GOLD, MAT_DIAMOND, MAT_PLASMA, MAT_URANIUM, MAT_BANANIUM, MAT_TRANQUILLITE, MAT_TITANIUM, MAT_BLUESPACE, MAT_PLASTIC), 0, TRUE, /obj/item/stack, CALLBACK(src, PROC_REF(is_insertion_ready)), CALLBACK(src, PROC_REF(AfterMaterialInsert)))

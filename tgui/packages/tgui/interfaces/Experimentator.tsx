@@ -8,7 +8,6 @@ import {
   Stack,
 } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
-import { toTitleCase } from 'tgui-core/string';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
@@ -51,7 +50,7 @@ export const Experimentator = (_props: unknown) => {
   } = data;
 
   return (
-    <Window width={550} height={350} title="E.X.P.E.R.I-MENTOR">
+    <Window width={550} height={350} title="Э.К.С.П.Е.Р.И-МЕНТОР">
       <Window.Content>
         {isServerConnected ? (
           hasItem && loadedItem ? (
@@ -59,8 +58,8 @@ export const Experimentator = (_props: unknown) => {
               {!!isCloning && (
                 <Stack.Item grow>
                   <NoticeBox danger>
-                    Cloning mode activated! Experements blocked until cloning
-                    procces end/
+                    Включён режим копирования! Эксперименты недоступны до
+                    окончания копирования.
                   </NoticeBox>
                 </Stack.Item>
               )}
@@ -75,12 +74,12 @@ export const Experimentator = (_props: unknown) => {
             </>
           ) : (
             <NoticeBox danger textAlign="center">
-              No item present in experimentation chamber. Please insert one.
+              Камера экспериментов пуста. Поместите в неё предмет.
             </NoticeBox>
           )
         ) : (
           <NoticeBox danger textAlign="center">
-            Not connected to a server. RND console must be nearby.
+            Нет связи с сервером. Поблизости должна быть консоль НИО.
           </NoticeBox>
         )}
       </Window.Content>
@@ -145,7 +144,7 @@ const ItemPreview = (props: ItemPreviewProps) => {
               icon="eject"
               height="100%"
               fontSize={1.5}
-              tooltip="Eject"
+              tooltip="Извлечь предмет"
               textAlign="center"
               onClick={() => onEject()}
               verticalAlignContent="middle"
@@ -153,7 +152,7 @@ const ItemPreview = (props: ItemPreviewProps) => {
           </Stack.Item>
           <Stack.Item grow>
             <Section fill bold textAlign="center">
-              {toTitleCase(name)}
+              {name}
             </Section>
           </Stack.Item>
         </Stack>
@@ -181,7 +180,7 @@ const NodePreview = (props: NodePreviewProps) => {
   const { nodes } = props;
 
   return (
-    <Section fill title="Research Tech">
+    <Section fill title="Уровни технологий">
       {nodes.length > 0 ? (
         <LabeledList>
           {nodes.map((node, index) => (

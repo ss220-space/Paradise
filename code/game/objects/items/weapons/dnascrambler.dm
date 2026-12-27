@@ -1,6 +1,6 @@
 /obj/item/dnascrambler
 	name = "dna scrambler"
-	desc = "An illegal genetic serum designed to randomize the user's identity."
+	desc = "Нелегальная генетическая сыворотка, случайным образом изменяющая личность пользователя."
 	gender = MALE
 	icon = 'icons/obj/hypo.dmi'
 	item_state = "syringe_0"
@@ -26,6 +26,10 @@
 /obj/item/dnascrambler/update_name(updates = ALL)
 	. = ..()
 	name = used ? "used [initial(name)]" : initial(name)
+	if(used)
+		set_ru_names_suffix(" (использован)")
+	else
+		ru_names = null
 
 /obj/item/dnascrambler/attack(mob/living/carbon/human/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ATTACK_CHAIN_PROCEED

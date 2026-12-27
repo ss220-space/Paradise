@@ -829,7 +829,7 @@
 
 /obj/item/toner/large
 	name = "large toner cartridge"
-	desc = "A hefty cartridge of Nanotrasen ValueBrand toner. Fits photocopiers and autopainters alike."
+	desc = "Ёмкий картридж с тонером марки ValueBrand от \"Нанотрейзен\". Подходит для ксероксов и автоматических покрасочных устройств."
 	//custom_materials = list(/datum/material/iron = SMALL_MATERIAL_AMOUNT * 0.5, /datum/material/glass = SMALL_MATERIAL_AMOUNT * 0.5)
 	charges = 25
 	max_charges = 25

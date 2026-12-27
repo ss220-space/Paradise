@@ -17,7 +17,7 @@
 	var/cash_reward
 
 /datum/quest_mech/ripley
-	name = "APLU MK-II \"Ripley\""
+	name = "АТМЕ МК-II \"Рипли\""
 	mech_type = /obj/mecha/working/ripley
 	mech_class = WORKING_MECH
 	max_modules = 6
@@ -36,7 +36,7 @@
 	)
 
 /datum/quest_mech/firefighter
-	name = "APLU \"Firefighter\""
+	name = "АТМЕ \"Огнеборец\""
 	mech_type = /obj/mecha/working/ripley/firefighter
 	mech_class = WORKING_MECH
 	mech_icon = "firefighter-open"
@@ -55,7 +55,7 @@
 		/obj/item/mecha_parts/mecha_equipment/weapon/energy/mecha_kineticgun,
 	)
 /datum/quest_mech/clarke
-	name =  "APLU \"Clarke\""
+	name =  "АТМЕ \"Кларк\""
 	mech_type = /obj/mecha/working/clarke
 	mech_class = WORKING_MECH
 	mech_icon = "clarke"
@@ -75,7 +75,7 @@
 	)
 
 /datum/quest_mech/odysseus
-	name = "Odysseus"
+	name = "Одиссей"
 	mech_type = /obj/mecha/medical/odysseus
 	mech_class = MEDICAL_MECH
 	mech_icon = "odysseus"
@@ -93,7 +93,7 @@
 	)
 
 /datum/quest_mech/gygax
-	name = "Gygax"
+	name = "Гигакс"
 	mech_type = /obj/mecha/combat/gygax
 	mech_class = COMBAT_MECH
 	mech_icon = "gygax"
@@ -119,7 +119,7 @@
 	)
 
 /datum/quest_mech/durand
-	name = "Durand Mk. II"
+	name = "Дюран Mk. II"
 	mech_type = /obj/mecha/combat/durand
 	mech_class = COMBAT_MECH
 	mech_icon = "durand"

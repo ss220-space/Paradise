@@ -9,8 +9,19 @@
 
 /obj/item/borg/stun
 	name = "electrically-charged arm"
+	gender = FEMALE
 	icon_state = "elecarm"
 	var/charge_cost = 30
+
+/obj/item/borg/stun/get_ru_names()
+	return alist(
+		NOMINATIVE = "электрически заряженная рука",
+		GENITIVE = "электрически заряженной руки",
+		DATIVE = "электрически заряженной руке",
+		ACCUSATIVE = "электрически заряженную руку",
+		INSTRUMENTAL = "электрически заряженной рукой",
+		PREPOSITIONAL = "электрически заряженной руке",
+	)
 
 /obj/item/borg/stun/attack(mob/living/carbon/human/target, mob/living/silicon/robot/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ATTACK_CHAIN_PROCEED
@@ -28,8 +39,8 @@
 	target.apply_damage(20, STAMINA)
 
 	target.visible_message(
-		span_danger("[user] has prodded [target] with [src]!"),
-		span_userdanger("[user] has prodded you with [src]!"),
+		span_danger("[user] бьёт [target.declent_ru(ACCUSATIVE)] [declent_ru(INSTRUMENTAL)]!"),
+		span_userdanger("[user] бьёт вас [declent_ru(INSTRUMENTAL)]!"),
 	)
 
 	playsound(loc, 'sound/weapons/egloves.ogg', 50, TRUE, -1)
@@ -37,5 +48,16 @@
 
 /obj/item/borg/overdrive
 	name = "Overdrive"
+	gender = MALE
 	icon = 'icons/obj/decals.dmi'
 	icon_state = "shock"
+
+/obj/item/borg/overdrive/get_ru_names()
+	return alist(
+		NOMINATIVE = "форсаж",
+		GENITIVE = "форсажа",
+		DATIVE = "форсажу",
+		ACCUSATIVE = "форсаж",
+		INSTRUMENTAL = "форсажем",
+		PREPOSITIONAL = "форсаже",
+	)

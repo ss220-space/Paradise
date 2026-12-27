@@ -262,7 +262,7 @@
 /obj/item/flash/cameraflash // TODO: translate when `/obj/item/camera` is translated
 	name = "camera"
 	icon = 'icons/obj/items.dmi'
-	desc = "A polaroid camera. 10 photos left."
+	desc = "Фотоаппарат моментальной печати. Осталось 10 снимков."
 	icon_state = "camera"
 	item_state = "electropack"
 	belt_icon = null

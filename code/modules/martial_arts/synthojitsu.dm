@@ -42,10 +42,20 @@
 
 /obj/item/ipc_combat_upgrade
 	name = "IPC combat upgrade"
-	desc = "Advanced data storage designed to be compatible with positronic systems.This one include melee algorithms along with overwritten microbattery safety protocols."
+	desc = "Усовершенствованный носитель данных, совместимый с позитронными системами. Содержит алгоритмы ближнего боя и перезаписанные протоколы безопасности микробатареи."
 	icon = 'icons/obj/ipc_upgrade.dmi'
 	icon_state ="viable"
 	var/is_used = FALSE
+
+/obj/item/ipc_combat_upgrade/get_ru_names()
+	return alist(
+		NOMINATIVE = "боевое обновление КПБ",
+		GENITIVE = "боевого обновления КПБ",
+		DATIVE = "боевому обновлению КПБ",
+		ACCUSATIVE = "боевое обновление КПБ",
+		INSTRUMENTAL = "боевым обновлением КПБ",
+		PREPOSITIONAL = "боевом обновлении КПБ",
+	)
 
 /obj/item/ipc_combat_upgrade/update_icon_state()
 	icon_state = "[is_used ? "un" : ""]viable"
@@ -55,7 +65,7 @@
 	if(!is_used)
 		desc = initial(desc)
 		return
-	desc = "Advanced data storage designed to be compatible with positronic systems.This one include melee algorithms along with overwritten microbattery safety protocols.It's hardlocked"
+	desc = "[initial(desc)] Носитель заблокирован."
 
 /obj/item/ipc_combat_upgrade/attack_self(mob/user)
 	if(!ismachineperson(user) || is_used)

@@ -32,11 +32,9 @@ const TechSummary = (properties) => {
   return (
     <Box>
       <LabeledList>
-        <LabeledList.Item label="Name">{disk_data.name}</LabeledList.Item>
-        <LabeledList.Item label="Level">{disk_data.level}</LabeledList.Item>
-        <LabeledList.Item label="Description">
-          {disk_data.desc}
-        </LabeledList.Item>
+        <LabeledList.Item label="Название">{disk_data.name}</LabeledList.Item>
+        <LabeledList.Item label="Уровень">{disk_data.level}</LabeledList.Item>
+        <LabeledList.Item label="Описание">{disk_data.desc}</LabeledList.Item>
       </LabeledList>
       <Box mt="10px">
         <Button icon="arrow-up" onClick={() => act('updt_tech')}>

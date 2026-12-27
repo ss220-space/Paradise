@@ -1,6 +1,6 @@
 /obj/item/rcd/syndicate
 	name = "Syndicate rapid-construction-device (RCD)"
-	desc = "A device used to rapidly build and deconstruct walls, floors and airlocks. This one is made by syndicate"
+	desc = "Устройство для быстрого строительства и демонтажа стен, полов и шлюзов. Произведено \"Синдикатом\"."
 	icon_state = "syndi_rcd"
 	item_state = "syndi_rcd"
 	materials = list(MAT_PLASMA = 10000, MAT_TITANIUM = 10000, MAT_METAL = 20000)
@@ -26,6 +26,23 @@
 	wall_type = /turf/simulated/wall/mineral/plastitanium
 	matter_type = /obj/item/rcd_ammo/syndicate
 	matter_type_large = /obj/item/rcd_ammo/syndicate/large
+
+/obj/item/rcd/syndicate/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/rcd/syndicate/get_ru_names()
+	if(initial(name) != /obj/item/rcd/syndicate::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "УБС \"Синдиката\"",
+		GENITIVE = "УБС \"Синдиката\"",
+		DATIVE = "УБС \"Синдиката\"",
+		ACCUSATIVE = "УБС \"Синдиката\"",
+		INSTRUMENTAL = "УБС \"Синдиката\"",
+		PREPOSITIONAL = "УБС \"Синдиката\"",
+	)
 
 /obj/item/rcd/syndicate/Initialize(mapload)
 	. = ..()
@@ -128,10 +145,29 @@
 
 /obj/item/rcd_ammo/syndicate
 	name = "suspicious matter cartridge"
+	desc = "Сильно сжатая материя для УБС."
+	gender = MALE
 	icon_state = "syndie_rcd"
 	item_state = "syndie_rcdammo"
 	origin_tech = "materials=3,syndicate=2"
 	materials = list(MAT_METAL = 8000, MAT_GLASS = 4000, MAT_TITANIUM = 4000, MAT_PLASMA = 4000)
+
+/obj/item/rcd_ammo/syndicate/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/rcd_ammo/syndicate/get_ru_names()
+	if(initial(name) != /obj/item/rcd_ammo/syndicate::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "подозрительный картридж материи",
+		GENITIVE = "подозрительного картриджа материи",
+		DATIVE = "подозрительному картриджу материи",
+		ACCUSATIVE = "подозрительный картридж материи",
+		INSTRUMENTAL = "подозрительным картриджем материи",
+		PREPOSITIONAL = "подозрительном картридже материи",
+	)
 
 /obj/item/rcd_ammo/syndicate/large
 	ammoamt = 100

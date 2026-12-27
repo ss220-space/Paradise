@@ -307,10 +307,21 @@
  */
 /obj/item/camera/digital
 	name = "digital camera"
-	desc = "A digital camera. A small screen shows there is space for 10 photos left."
+	gender = MALE
+	desc = "Цифровой фотоаппарат. На экране указано, что в памяти есть место для 10 снимков."
 	var/list/datum/picture/saved_pictures = list()
 	pictures_left = 30
 	var/max_storage = 10
+
+/obj/item/camera/digital/get_ru_names()
+	return alist(
+		NOMINATIVE = "цифровой фотоаппарат",
+		GENITIVE = "цифрового фотоаппарата",
+		DATIVE = "цифровому фотоаппарату",
+		ACCUSATIVE = "цифровой фотоаппарат",
+		INSTRUMENTAL = "цифровым фотоаппаратом",
+		PREPOSITIONAL = "цифровом фотоаппарате",
+	)
 
 /obj/item/camera/digital/examine(mob/user)
 	. = ..()
@@ -324,7 +335,7 @@
 
 	playsound(loc, pick('sound/items/polaroid1.ogg', 'sound/items/polaroid2.ogg'), 75, 1, -3)
 
-	desc = "A digital camera. A small screen shows that there are currently [length(saved_pictures)] pictures stored."
+	desc = "Цифровой фотоаппарат. На экране указано количество сохранённых снимков: [length(saved_pictures)]."
 	on = FALSE
 	update_icon(UPDATE_ICON_STATE)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/obj/item/camera, delayed_turn_on)), 6.4 SECONDS)

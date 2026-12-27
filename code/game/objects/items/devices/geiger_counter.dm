@@ -1,7 +1,8 @@
 // DISCLAIMER: I know nothing about how real-life Geiger counters work. This will not be realistic. ~Xhuis
 /obj/item/geiger_counter
 	name = "geiger counter"
-	desc = "A handheld device used for detecting and measuring radiation pulses."
+	gender = MALE
+	desc = "Переносной прибор для обнаружения и измерения ионизирующего излучения."
 	icon = 'icons/obj/devices/scanner.dmi'
 	icon_state = "geiger_off"
 	item_state = "multitool"
@@ -16,6 +17,16 @@
 	var/last_perceived_radiation_danger = null
 
 	var/scanning = FALSE
+
+/obj/item/geiger_counter/get_ru_names()
+	return alist(
+		NOMINATIVE = "счётчик Гейгера",
+		GENITIVE = "счётчика Гейгера",
+		DATIVE = "счётчику Гейгера",
+		ACCUSATIVE = "счётчик Гейгера",
+		INSTRUMENTAL = "счётчиком Гейгера",
+		PREPOSITIONAL = "счётчике Гейгера",
+	)
 
 /obj/item/geiger_counter/Initialize(mapload)
 	. = ..()

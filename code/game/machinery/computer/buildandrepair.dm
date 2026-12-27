@@ -42,6 +42,11 @@
 	origin_tech = "[tech_to_give]=[rand(3, 6)]"
 
 /obj/item/circuitboard/proc/format_board_name()
+	// Keep the raw formatted name for IDs, construction and English search.
+	if(get_ru_board_default_suffix())
+		gender = FEMALE
+		localize_board_description()
+
 	if(board_name) // Should always have this, but just in case.
 		name = "[initial(name)] ([board_name])"
 	else
@@ -57,6 +62,345 @@
 				continue
 			nice_list += list("[req_components[A]] [initial(A.name)]\s")
 		. += span_notice("Required components: [english_list(nice_list)].")
+
+/// Exact board types supported by the localized catalogue; unknown and foreign boards fall back unchanged.
+/obj/item/circuitboard/proc/get_ru_board_default_suffix()
+	var/static/list/board_suffixes = list(
+		/obj/item/circuitboard/HONKputer = "компьютера HONKputer",
+		/obj/item/circuitboard/HolodeckControl = "компьютера управления голопалубой",
+		/obj/item/circuitboard/advanced_roboquest_pad = "улучшенной квантовой платформы запросов робототехники",
+		/obj/item/circuitboard/aicore = "ядра ИИ",
+		/obj/item/circuitboard/aifixer = "восстановителя целостности ИИ",
+		/obj/item/circuitboard/air_management = "атмосферного монитора",
+		/obj/item/circuitboard/aiupload = "консоли загрузки законов ИИ",
+		/obj/item/circuitboard/anomaly_generator = "генератора аномалий",
+		/obj/item/circuitboard/arcade/battle = "боевого игрового автомата",
+		/obj/item/circuitboard/arcade/orion_trail = "игрового автомата The Orion Trail",
+		/obj/item/circuitboard/arcade/slotmachine = "игрового автомата",
+		/obj/item/circuitboard/atmos_alert = "консоли атмосферных тревог",
+		/obj/item/circuitboard/atmoscontrol = "центрального атмосферного компьютера",
+		/obj/item/circuitboard/bci_implanter = "камеры манипуляций НКИ",
+		/obj/item/circuitboard/biogenerator = "биогенератора",
+		/obj/item/circuitboard/bodyscanner = "медицинского сканера",
+		/obj/item/circuitboard/borgupload = "консоли загрузки законов роботов",
+		/obj/item/circuitboard/brigcells = "консоли управления камерами брига",
+		/obj/item/circuitboard/brs_portable_scanner = "портативного сканера разлома",
+		/obj/item/circuitboard/brs_server = "сервера сканирования разлома",
+		/obj/item/circuitboard/brs_stationary_scanner = "стационарного сканера разлома",
+		/obj/item/circuitboard/camera = "консоли камер наблюдения",
+		/obj/item/circuitboard/camera/engineering = "инженерного монитора камер",
+		/obj/item/circuitboard/camera/mining = "монитора камер аванпоста",
+		/obj/item/circuitboard/camera/telescreen = "телеэкрана",
+		/obj/item/circuitboard/camera/telescreen/entertainment = "развлекательного монитора",
+		/obj/item/circuitboard/camera/telescreen/nfr = "телеэкрана реактора NFR",
+		/obj/item/circuitboard/camera/telescreen/prison = "монитора тюрьмы",
+		/obj/item/circuitboard/camera/telescreen/research = "монитора НИО",
+		/obj/item/circuitboard/camera/telescreen/singularity = "телеэкрана двигателя сингулярности",
+		/obj/item/circuitboard/camera/telescreen/test_chamber = "телеэкрана испытательной камеры",
+		/obj/item/circuitboard/camera/telescreen/toxin_chamber = "телеэкрана отдела токсинов",
+		/obj/item/circuitboard/camera/wooden_tv = "деревянного телевизора",
+		/obj/item/circuitboard/candy_maker = "конфетного автомата",
+		/obj/item/circuitboard/card = "консоли кадрового управления",
+		/obj/item/circuitboard/card/centcom = "консоли кадрового управления ЦК",
+		/obj/item/circuitboard/card/minor = "консоли кадрового управления отдела",
+		/obj/item/circuitboard/card/minor/ce = "консоли кадрового управления инженерного отдела",
+		/obj/item/circuitboard/card/minor/cmo = "консоли кадрового управления медицинского отдела",
+		/obj/item/circuitboard/card/minor/hos = "консоли кадрового управления СБ",
+		/obj/item/circuitboard/card/minor/qm = "консоли кадрового управления отдела снабжения",
+		/obj/item/circuitboard/card/minor/rd = "консоли кадрового управления НИО",
+		/obj/item/circuitboard/cell_charger = "зарядного устройства для батарей",
+		/obj/item/circuitboard/chem_dispenser = "химического раздатчика",
+		/obj/item/circuitboard/chem_dispenser/beer = "раздатчика алкоголя",
+		/obj/item/circuitboard/chem_dispenser/botanical = "ботанического раздатчика",
+		/obj/item/circuitboard/chem_dispenser/soda = "раздатчика напитков",
+		/obj/item/circuitboard/chem_heater = "химического нагревателя",
+		/obj/item/circuitboard/chem_master = "ХимМастера 3000",
+		/obj/item/circuitboard/chem_master/condi_master = "КондиМастера 3000",
+		/obj/item/circuitboard/circuit_imprinter = "принтера плат",
+		/obj/item/circuitboard/clawgame = "игрового автомата с клешнёй",
+		/obj/item/circuitboard/clonepod = "капсулы клонирования",
+		/obj/item/circuitboard/clonescanner = "ДНК-модификатора",
+		/obj/item/circuitboard/cloning = "консоли капсулы клонирования",
+		/obj/item/circuitboard/coffeemaker/impressa = "кофемашины \"Импресса Моделло 5\"",
+		/obj/item/circuitboard/coffeemaker/standard = "кофемашины \"Моделло 3\"",
+		/obj/item/circuitboard/communications = "консоли связи",
+		/obj/item/circuitboard/computer/addition_goals = "консоли управления дополнительными целями смены",
+		/obj/item/circuitboard/computer/bsa_control = "консоли управления БСА",
+		/obj/item/circuitboard/computer/sat_control = "контроллера сети спутников",
+		/obj/item/circuitboard/computer/skill_manuals = "консоли магазина руководств",
+		/obj/item/circuitboard/crew = "консоли наблюдения за экипажем",
+		/obj/item/circuitboard/cryo_tube = "криогенной капсулы",
+		/obj/item/circuitboard/cryopodcontrol = "консоли управления криохранилищем",
+		/obj/item/circuitboard/cyborgrecharger = "станции зарядки роботов",
+		/obj/item/circuitboard/deepfryer = "фритюрницы",
+		/obj/item/circuitboard/destructive_analyzer = "деструктивного анализатора",
+		/obj/item/circuitboard/dnaforensics = "анализатора ДНК",
+		/obj/item/circuitboard/drone_control = "консоли управления дронами",
+		/obj/item/circuitboard/electrolyzer = "газового электролизёра",
+		/obj/item/circuitboard/emitter = "эмиттера",
+		/obj/item/circuitboard/experimentor = "установки \"Э.К.С.П.Е.Р.И-МЕНТОР\"",
+		/obj/item/circuitboard/explorer_shuttle = "консоли управления шаттлом исследователей",
+		/obj/item/circuitboard/ferry = "консоли управления транспортным паромом",
+		/obj/item/circuitboard/ferry/request = "консоли вызова транспортного парома",
+		/obj/item/circuitboard/fission_monitor = "консоли мониторинга NGCR",
+		/obj/item/circuitboard/gameboard = "виртуальной игровой доски",
+		/obj/item/circuitboard/gibber = "мясорубки",
+		/obj/item/circuitboard/grill = "гриля",
+		/obj/item/circuitboard/grounding_rod = "заземляющего стержня",
+		/obj/item/circuitboard/holopad = "голопада ИИ",
+		/obj/item/circuitboard/hydroponics = "гидропонного лотка",
+		/obj/item/circuitboard/injector_control = "консоли управления инжектором",
+		/obj/item/circuitboard/labor_shuttle = "консоли управления шаттлом каторги",
+		/obj/item/circuitboard/labor_shuttle/one_way = "консоли управления шаттлом заключённых",
+		/obj/item/circuitboard/large_tank_control = "консоли управления газовым резервуаром",
+		/obj/item/circuitboard/logistics_core = "консоли ядра логистики",
+		/obj/item/circuitboard/machine/HFR_core = "ядра HFR",
+		/obj/item/circuitboard/machine/HFR_corner = "углового блока HFR",
+		/obj/item/circuitboard/machine/HFR_fuel_input = "впуска топлива HFR",
+		/obj/item/circuitboard/machine/HFR_interface = "интерфейса HFR",
+		/obj/item/circuitboard/machine/HFR_moderator_input = "впуска замедлителя HFR",
+		/obj/item/circuitboard/machine/HFR_waste_output = "вывода отходов HFR",
+		/obj/item/circuitboard/machine/bfl_emitter = "излучателя ОБЛ",
+		/obj/item/circuitboard/machine/bfl_receiver = "приёмника ОБЛ",
+		/obj/item/circuitboard/machine/bluespace_tap = "блюспейс-сборщика",
+		/obj/item/circuitboard/machine/bsa/back = "генератора блюспейс-артиллерии",
+		/obj/item/circuitboard/machine/bsa/front = "ускорителя блюспейс-артиллерии",
+		/obj/item/circuitboard/machine/bsa/middle = "фузора блюспейс-артиллерии",
+		/obj/item/circuitboard/machine/crematorium = "крематория",
+		/obj/item/circuitboard/machine/crystallizer = "кристаллизатора",
+		/obj/item/circuitboard/machine/dna_vault = "ДНК-хранилища",
+		/obj/item/circuitboard/machine/reactor_chamber = "камеры размещения стержней",
+		/obj/item/circuitboard/machine/reactor_gas_node = "впуска газа реактора",
+		/obj/item/circuitboard/machine/reactor_moderator_gas_node = "газового модератора реактора",
+		/obj/item/circuitboard/machine/station_map = "голокарты станции",
+		/obj/item/circuitboard/machine/station_map/engineering = "инженерной голокарты станции",
+		/obj/item/circuitboard/machine/station_map/security = "голокарты станции СБ",
+		/obj/item/circuitboard/mech_bay_power_console = "консоли управления питанием отсека экзоскелетов",
+		/obj/item/circuitboard/mech_recharger = "зарядной станции экзоскелетов",
+		/obj/item/circuitboard/mecha/clarke/main = "центрального модуля управления экзоскелетом \"Кларк\"",
+		/obj/item/circuitboard/mecha/clarke/peripherals = "модуля управления периферией экзоскелета \"Кларк\"",
+		/obj/item/circuitboard/mecha/durand/main = "центрального модуля управления экзоскелетом \"Дюран\"",
+		/obj/item/circuitboard/mecha/durand/peripherals = "модуля управления периферией экзоскелета \"Дюран\"",
+		/obj/item/circuitboard/mecha/durand/targeting = "модуля управления вооружением и прицеливанием экзоскелета \"Дюран\"",
+		/obj/item/circuitboard/mecha/gygax/main = "центрального модуля управления экзоскелетом \"Гигакс\"",
+		/obj/item/circuitboard/mecha/gygax/peripherals = "модуля управления периферией экзоскелета \"Гигакс\"",
+		/obj/item/circuitboard/mecha/gygax/targeting = "модуля управления вооружением и прицеливанием экзоскелета \"Гигакс\"",
+		/obj/item/circuitboard/mecha/honker/main = "центрального модуля управления экзоскелетом \"Х.О.Н.К.\"",
+		/obj/item/circuitboard/mecha/honker/peripherals = "модуля управления периферией экзоскелета \"Х.О.Н.К.\"",
+		/obj/item/circuitboard/mecha/honker/targeting = "модуля управления вооружением и прицеливанием экзоскелета \"Х.О.Н.К.\"",
+		/obj/item/circuitboard/mecha/odysseus/main = "центрального модуля управления экзоскелетом \"Одиссей\"",
+		/obj/item/circuitboard/mecha/odysseus/peripherals = "модуля управления периферией экзоскелета \"Одиссей\"",
+		/obj/item/circuitboard/mecha/phazon/main = "центрального модуля управления экзоскелетом \"Фазон\"",
+		/obj/item/circuitboard/mecha/phazon/peripherals = "модуля управления периферией экзоскелета \"Фазон\"",
+		/obj/item/circuitboard/mecha/phazon/targeting = "модуля управления вооружением и прицеливанием экзоскелета \"Фазон\"",
+		/obj/item/circuitboard/mecha/reticence/main = "центрального модуля управления экзоскелетом \"Молчун\"",
+		/obj/item/circuitboard/mecha/reticence/peripherals = "модуля управления периферией экзоскелета \"Молчун\"",
+		/obj/item/circuitboard/mecha/reticence/targeting = "модуля управления вооружением и прицеливанием экзоскелета \"Молчун\"",
+		/obj/item/circuitboard/mecha/ripley/main = "центрального модуля управления экзоскелетом \"Рипли\"",
+		/obj/item/circuitboard/mecha/ripley/peripherals = "модуля управления периферией экзоскелета \"Рипли\"",
+		/obj/item/circuitboard/mecha_control = "консоли управления экзоскелетами",
+		/obj/item/circuitboard/mechfab = "фабрикатора экзоскелетов",
+		/obj/item/circuitboard/med_data = "консоли медицинских записей",
+		/obj/item/circuitboard/merch = "торгового компьютера",
+		/obj/item/circuitboard/message_monitor = "консоли мониторинга сообщений",
+		/obj/item/circuitboard/microscope = "электронного микроскопа",
+		/obj/item/circuitboard/microwave = "микроволновки",
+		/obj/item/circuitboard/minesweeper = "игрового автомата \"Сапёр\"",
+		/obj/item/circuitboard/mining_equipment_vendor = "раздатчика шахтёрского снаряжения",
+		/obj/item/circuitboard/mining_equipment_vendor/golem = "раздатчика снаряжения големов",
+		/obj/item/circuitboard/mining_equipment_vendor/labor = "раздатчика снаряжения каторги",
+		/obj/item/circuitboard/mining_shuttle = "консоли управления шахтёрским шаттлом",
+		/obj/item/circuitboard/monkey_recycler = "утилизатора обезьян",
+		/obj/item/circuitboard/nuclear_centrifuge = "центрифуги обогащения топлива",
+		/obj/item/circuitboard/nuclear_rod_fabricator = "фабрикатора ядерных стержней",
+		/obj/item/circuitboard/olddoor = "компьютера управления DoorMex",
+		/obj/item/circuitboard/operating = "операционного компьютера",
+		/obj/item/circuitboard/ordercomp = "публичной консоли оформления заказов",
+		/obj/item/circuitboard/ore_redemption = "печи для руды",
+		/obj/item/circuitboard/ore_redemption/golem = "печи для руды големов",
+		/obj/item/circuitboard/ore_redemption/labor = "печи для руды трудового лагеря",
+		/obj/item/circuitboard/oven = "духовки",
+		/obj/item/circuitboard/pacman = "портативного генератора \"Пакман\"",
+		/obj/item/circuitboard/pacman/mrs = "портативного генератора \"Миссис Пакман\"",
+		/obj/item/circuitboard/pacman/super = "портативного генератора \"Суперпакман\"",
+		/obj/item/circuitboard/pandemic = "аппарата \"ПАНДЕМИК 2200\"",
+		/obj/item/circuitboard/plantgenes = "манипулятора ДНК растений",
+		/obj/item/circuitboard/plantgenes/vault = "манипулятора ДНК растений",
+		/obj/item/circuitboard/pod = "консоли управления масс-драйвером",
+		/obj/item/circuitboard/pod/deathsquad = "консоли управления масс-драйвером эскадрона смерти",
+		/obj/item/circuitboard/pod_locater = "консоли отслеживания челноков",
+		/obj/item/circuitboard/podfab = "фабрикатора челноков",
+		/obj/item/circuitboard/portagrav = "портативного гравигенератора",
+		/obj/item/circuitboard/portrait_printer = "принтера портретов",
+		/obj/item/circuitboard/power_compressor = "компрессора",
+		/obj/item/circuitboard/power_turbine = "генератора газовой турбины",
+		/obj/item/circuitboard/powermonitor = "консоли мониторинга электросети",
+		/obj/item/circuitboard/powermonitor/secret = "устаревшей консоли мониторинга электросети",
+		/obj/item/circuitboard/prisoner = "консоли управления заключёнными каторги",
+		/obj/item/circuitboard/prize_counter = "автомата выдачи призов",
+		/obj/item/circuitboard/processor = "кухонного комбайна",
+		/obj/item/circuitboard/protolathe = "протолата",
+		/obj/item/circuitboard/quantumpad = "квантовой платформы",
+		/obj/item/circuitboard/quantumpad/syndiepad = "квантовой платформы Синдиката",
+		/obj/item/circuitboard/questcons = "монитора запросов на поставку",
+		/obj/item/circuitboard/rdconsole = "главной консоли НИО",
+		/obj/item/circuitboard/rdconsole/cargo = "консоли НИО отдела снабжения",
+		/obj/item/circuitboard/rdconsole/experiment = "консоли НИО (Э.К.С.П.Е.Р.И-МЕНТОР)",
+		/obj/item/circuitboard/rdconsole/mechanics = "консоли НИО мастерской челноков",
+		/obj/item/circuitboard/rdconsole/public = "публичной консоли НИО",
+		/obj/item/circuitboard/rdconsole/robotics = "робототехнической консоли НИО",
+		/obj/item/circuitboard/rdserver = "сервера НИО",
+		/obj/item/circuitboard/rdservercontrol = "консоли управления серверами НИО",
+		/obj/item/circuitboard/reagentgrinder = "универсального блендера",
+		/obj/item/circuitboard/recharger = "зарядного устройства",
+		/obj/item/circuitboard/recycler = "переработчика",
+		/obj/item/circuitboard/roboquest = "консоли запросов робототехники",
+		/obj/item/circuitboard/roboquest_pad = "квантовой платформы запросов робототехники",
+		/obj/item/circuitboard/robotics = "консоли управления робототехникой",
+		/obj/item/circuitboard/robotstoragecontrol = "консоли хранения роботов",
+		/obj/item/circuitboard/ruins_civil_shuttle = "консоли управления гражданским шаттлом",
+		/obj/item/circuitboard/ruins_transport_shuttle = "консоли управления транспортным шаттлом",
+		/obj/item/circuitboard/scan_consolenew = "консоли управления ДНК-модификатором",
+		/obj/item/circuitboard/secure_data = "консоли записей СБ",
+		/obj/item/circuitboard/seed_extractor = "извлекателя семян",
+		/obj/item/circuitboard/shuttle = "консоли управления шаттлом",
+		/obj/item/circuitboard/shuttle/golem_ship = "консоли управления кораблём големов",
+		/obj/item/circuitboard/shuttle/nt/drop_pod = "консоли управления аварийной капсулой \"Нанотрейзен\"",
+		/obj/item/circuitboard/shuttle/syndicate = "консоли управления шаттлом Синдиката",
+		/obj/item/circuitboard/shuttle/syndicate/drop_pod = "консоли управления десантной капсулой Синдиката",
+		/obj/item/circuitboard/shuttle/syndicate/recall = "терминала отзыва шаттла Синдиката",
+		/obj/item/circuitboard/sleeper = "слипера",
+		/obj/item/circuitboard/sleeper/survival = "слипера спасательной капсулы",
+		/obj/item/circuitboard/sleeper/syndicate = "слипера Синдиката",
+		/obj/item/circuitboard/sm_monitor = "консоли мониторинга суперматерии",
+		/obj/item/circuitboard/smart_container = "умного контейнера",
+		/obj/item/circuitboard/smartfridge = "холодильника SmartFridge",
+		/obj/item/circuitboard/smes = "СКАН",
+		/obj/item/circuitboard/smes/vintage = "СКАН",
+		/obj/item/circuitboard/snow_machine = "снегогенератора",
+		/obj/item/circuitboard/solar_control = "консоли управления солнечными панелями",
+		/obj/item/circuitboard/stationalert = "консоли станционных тревог",
+		/obj/item/circuitboard/stationalert_engineering = "инженерной консоли станционных тревог",
+		/obj/item/circuitboard/supplycomp = "консоли оформления заказов",
+		/obj/item/circuitboard/supplyquest = "консоли запросов на поставку",
+		/obj/item/circuitboard/swfdoor = "компьютера управления Magix",
+		/obj/item/circuitboard/syndicate_teleporter = "консоли редспейс-телепорта Синдиката",
+		/obj/item/circuitboard/syndicatedoor = "компьютера управления ProComp Executive",
+		/obj/item/circuitboard/syndicatesupplycomp = "консоли платформы снабжения Синдиката",
+		/obj/item/circuitboard/syndicatesupplycomp/public = "публичной консоли снабжения Синдиката",
+		/obj/item/circuitboard/tcomms/core = "ядра телекоммуникаций",
+		/obj/item/circuitboard/tcomms/relay = "реле телекоммуникаций",
+		/obj/item/circuitboard/teleporter = "консоли управления телепортацией",
+		/obj/item/circuitboard/teleporter_hub = "узла телепортации",
+		/obj/item/circuitboard/teleporter_perma = "постоянного телепортера",
+		/obj/item/circuitboard/teleporter_station = "станции телепортации",
+		/obj/item/circuitboard/telesci_console = "консоли управления телепадом",
+		/obj/item/circuitboard/telesci_pad = "телепада",
+		/obj/item/circuitboard/tesla_coil = "катушки Теслы",
+		/obj/item/circuitboard/thermomachine = "охладителя",
+		/obj/item/circuitboard/turbine_computer = "консоли управления газовой турбиной",
+		/obj/item/circuitboard/white_ship = "консоли управления Белым кораблём",
+		/obj/item/circuitboard/xenobiology = "консоли управления слаймами",
+	)
+	return board_suffixes[type]
+
+/// True for the existing quantum pad conversion, which changes name and build_path but not board_name.
+/obj/item/circuitboard/proc/has_syndicate_quantum_label()
+	return type == /obj/item/circuitboard/quantumpad && (obj_flags & EMAGGED) && build_path == /obj/machinery/syndiepad && name == "circuit board (Syndicate Quantum Pad)"
+
+/// Resolve the device in the genitive case, including the supported boards with switchable settings.
+/obj/item/circuitboard/proc/get_ru_board_suffix()
+	var/suffix = get_ru_board_default_suffix()
+	if(!suffix)
+		return null
+	if(board_name == initial(board_name) && build_path == initial(build_path))
+		return suffix
+
+	if(istype(src, /obj/item/circuitboard/rdconsole))
+		var/static/list/research_modes = list(
+			"RD Console" = list(/obj/machinery/computer/rdconsole/core, "главной консоли НИО"),
+			"RD Console - Robotics" = list(/obj/machinery/computer/rdconsole/robotics, "робототехнической консоли НИО"),
+			"RD Console - E.X.P.E.R.I-MENTOR" = list(/obj/machinery/computer/rdconsole/experiment, "консоли НИО (Э.К.С.П.Е.Р.И-МЕНТОР)"),
+			"RD Console - Mechanics" = list(/obj/machinery/computer/rdconsole/mechanics, "консоли НИО мастерской челноков"),
+			"RD Console - Public" = list(/obj/machinery/computer/rdconsole/public, "публичной консоли НИО"),
+			"RD Console - Cargo" = list(/obj/machinery/computer/rdconsole/cargo, "консоли НИО отдела снабжения"),
+		)
+		var/list/mode = research_modes[board_name]
+		if(mode && build_path == mode[1])
+			return mode[2]
+		return null
+
+	if(type == /obj/item/circuitboard/smartfridge)
+		var/static/list/fridge_modes = list(
+			"SmartFridge" = list(/obj/machinery/smartfridge, "холодильника SmartFridge"),
+			"Seed Storage" = list(/obj/machinery/smartfridge/seeds, "хранилища семян"),
+			"Refrigerated Medicine Storage" = list(/obj/machinery/smartfridge/medbay, "холодильника для медикаментов"),
+			"Slime Extract Storage" = list(/obj/machinery/smartfridge/secure/extract, "хранилища экстрактов слаймов"),
+			"Secure Refrigerated Medicine Storage" = list(/obj/machinery/smartfridge/secure/medbay/organ, "защищённого медицинского холодильника"),
+			"Smart Chemical Storage" = list(/obj/machinery/smartfridge/secure/chemistry, "умного хранилища химических веществ"),
+			"Smart Virus Storage" = list(/obj/machinery/smartfridge/secure/chemistry/virology, "умного хранилища вирусов"),
+			"Drink Showcase" = list(/obj/machinery/smartfridge/drinks, "витрины напитков"),
+			"Disk Storage" = list(/obj/machinery/smartfridge/disks, "хранилища дискет"),
+			"Dish Showcase" = list(/obj/machinery/smartfridge/dish, "витрины блюд"),
+		)
+		var/list/mode = fridge_modes[board_name]
+		if(mode && build_path == mode[1])
+			return mode[2]
+		return null
+
+	if(type == /obj/item/circuitboard/thermomachine && board_name == "Heater" && build_path != initial(build_path))
+		return "нагревателя"
+
+	if(has_syndicate_quantum_label())
+		return "квантовой платформы Синдиката"
+
+	return null
+
+/// Keep custom instance names, and never cache a reconfigured board's declensions by type.
+/obj/item/circuitboard/get_ru_names_cached()
+	if(!get_ru_board_default_suffix())
+		return ..()
+
+	var/formatted_name = board_name ? "[initial(name)] ([board_name])" : initial(name)
+	if(!length(ru_names) && name != formatted_name)
+		// The thermomachine retains its original raw name when switched to heating.
+		var/heater_kept_name = type == /obj/item/circuitboard/thermomachine && board_name == "Heater" && build_path != initial(build_path) && name == "[initial(name)] ([initial(board_name)])"
+		if(!heater_kept_name && !has_syndicate_quantum_label())
+			return null
+
+	if(board_name != initial(board_name) || build_path != initial(build_path))
+		return get_ru_names()
+
+	return ..()
+
+/// Build the six shared declensions for the current supported board setting.
+/obj/item/circuitboard/get_ru_names()
+	var/suffix = get_ru_board_suffix()
+	if(!suffix)
+		return ..()
+	return alist(
+		NOMINATIVE = "печатная плата [suffix]",
+		GENITIVE = "печатной платы [suffix]",
+		DATIVE = "печатной плате [suffix]",
+		ACCUSATIVE = "печатную плату [suffix]",
+		INSTRUMENTAL = "печатной платой [suffix]",
+		PREPOSITIONAL = "печатной плате [suffix]",
+	)
+
+/// Provide the board description without replacing existing custom or already translated descriptions.
+/obj/item/circuitboard/proc/localize_board_description()
+	if(!desc)
+		desc = "Печатная плата для сборки указанного устройства."
+		return
+	var/static/list/description_ru = list(
+		"Use screwdriver to switch between heating and cooling modes." = "Отвёрткой можно переключить режим нагрева и охлаждения.",
+		"Swipe a Scientist level ID or higher to reconfigure." = "Для перенастройки приложите ID-карту учёного или сотрудника с более высоким доступом.",
+		"A virtual map of the surrounding station. Also shows any active fire and atmos alarms." = "Виртуальная карта станции. Также показывает действующие пожарные и атмосферные тревоги.",
+		"Be cautious, when emitter will be done it move up by one step" = "Будьте осторожны: после сборки излучатель сместится на одну клетку вверх.",
+		"Must be built in the middle of the deposit" = "Приёмник должен быть установлен посреди месторождения.",
+	)
+	if(description_ru[desc])
+		desc = description_ru[desc]
 
 /obj/item/circuitboard/drone/motherboard
 	name = "Drone CPU motherboard"

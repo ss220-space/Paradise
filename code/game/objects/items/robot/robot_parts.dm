@@ -1,5 +1,6 @@
 /obj/item/robot_parts
 	name = "robot parts"
+	gender = PLURAL
 	icon = 'icons/obj/robot_parts.dmi'
 	item_state = "buildpipe"
 	icon_state = "blank"
@@ -8,12 +9,32 @@
 	var/list/part = null
 	var/model_info = "Unbranded"
 
+/// Preserve custom part names while allowing the standard generated robot-part label.
+/obj/item/robot_parts/get_ru_names_cached()
+	if(name != initial(name) && name != "robot [initial(name)]" && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/robot_parts/get_ru_names()
+	if(initial(name) != /obj/item/robot_parts::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "детали робота",
+		GENITIVE = "деталей робота",
+		DATIVE = "деталям робота",
+		ACCUSATIVE = "детали робота",
+		INSTRUMENTAL = "деталями робота",
+		PREPOSITIONAL = "деталях робота",
+	)
+
 /obj/item/robot_parts/Initialize(mapload, model)
 	. = ..()
 	if(model_info && model)
 		model_info = model
 		var/datum/robolimb/R = GLOB.all_robolimbs[model]
 		if(R)
+			if(length(get_ru_names_cached()))
+				set_ru_names_suffix(" ([R.company])")
 			name = "[R.company] [initial(name)]"
 			desc = "[R.desc]"
 			if(icon_exists(R.icon, icon_state))
@@ -23,45 +44,110 @@
 	AddComponent(/datum/component/surgery_initiator/limb, forced_surgery = /datum/surgery/attach_robotic_limb)
 
 /obj/item/robot_parts/attack_self(mob/user)
-	var/choice = tgui_input_list(user, "Select the company appearance for this limb", "Limb Company Selection", GLOB.selectable_robolimbs)
+	var/choice = tgui_input_list(user, "Выберите производителя конечности", "Выбор производителя конечности", GLOB.selectable_robolimbs)
 	if(!choice)
 		return
 	if(loc != user)
 		return
 	model_info = choice
-	to_chat(usr, span_notice("You change the company limb model to [choice]."))
+	to_chat(usr, span_notice("Вы выбираете модель конечности от [choice]."))
 
 /obj/item/robot_parts/l_arm
 	name = "left arm"
-	desc = "A skeletal limb wrapped in pseudomuscles, with a low-conductivity case."
+	gender = FEMALE
+	desc = "Каркас конечности, покрытый псевдомышцами и оболочкой с низкой электропроводностью."
 	icon_state = "l_arm"
 	part = list(BODY_ZONE_L_ARM, BODY_ZONE_PRECISE_L_HAND)
 
+/obj/item/robot_parts/l_arm/get_ru_names()
+	if(initial(name) != /obj/item/robot_parts/l_arm::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "левая рука робота",
+		GENITIVE = "левой руки робота",
+		DATIVE = "левой руке робота",
+		ACCUSATIVE = "левую руку робота",
+		INSTRUMENTAL = "левой рукой робота",
+		PREPOSITIONAL = "левой руке робота",
+	)
+
 /obj/item/robot_parts/r_arm
 	name = "right arm"
-	desc = "A skeletal limb wrapped in pseudomuscles, with a low-conductivity case."
+	gender = FEMALE
+	desc = "Каркас конечности, покрытый псевдомышцами и оболочкой с низкой электропроводностью."
 	icon_state = "r_arm"
 	part = list(BODY_ZONE_R_ARM, BODY_ZONE_PRECISE_R_HAND)
 
+/obj/item/robot_parts/r_arm/get_ru_names()
+	if(initial(name) != /obj/item/robot_parts/r_arm::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "правая рука робота",
+		GENITIVE = "правой руки робота",
+		DATIVE = "правой руке робота",
+		ACCUSATIVE = "правую руку робота",
+		INSTRUMENTAL = "правой рукой робота",
+		PREPOSITIONAL = "правой руке робота",
+	)
+
 /obj/item/robot_parts/l_leg
 	name = "left leg"
-	desc = "A skeletal limb wrapped in pseudomuscles, with a low-conductivity case."
+	gender = FEMALE
+	desc = "Каркас конечности, покрытый псевдомышцами и оболочкой с низкой электропроводностью."
 	icon_state = "l_leg"
 	part = list(BODY_ZONE_L_LEG, BODY_ZONE_PRECISE_L_FOOT)
 
+/obj/item/robot_parts/l_leg/get_ru_names()
+	if(initial(name) != /obj/item/robot_parts/l_leg::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "левая нога робота",
+		GENITIVE = "левой ноги робота",
+		DATIVE = "левой ноге робота",
+		ACCUSATIVE = "левую ногу робота",
+		INSTRUMENTAL = "левой ногой робота",
+		PREPOSITIONAL = "левой ноге робота",
+	)
+
 /obj/item/robot_parts/r_leg
 	name = "right leg"
-	desc = "A skeletal limb wrapped in pseudomuscles, with a low-conductivity case."
+	gender = FEMALE
+	desc = "Каркас конечности, покрытый псевдомышцами и оболочкой с низкой электропроводностью."
 	icon_state = "r_leg"
 	part = list(BODY_ZONE_R_LEG, BODY_ZONE_PRECISE_R_FOOT)
 
+/obj/item/robot_parts/r_leg/get_ru_names()
+	if(initial(name) != /obj/item/robot_parts/r_leg::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "правая нога робота",
+		GENITIVE = "правой ноги робота",
+		DATIVE = "правой ноге робота",
+		ACCUSATIVE = "правую ногу робота",
+		INSTRUMENTAL = "правой ногой робота",
+		PREPOSITIONAL = "правой ноге робота",
+	)
+
 /obj/item/robot_parts/chest
 	name = "torso"
-	desc = "A heavily reinforced case containing cyborg logic boards, with space for a standard power cell."
+	gender = MALE
+	desc = "Усиленный корпус с логическими платами робота и отсеком для стандартной батареи."
 	icon_state = "chest"
 	part = list(BODY_ZONE_PRECISE_GROIN, BODY_ZONE_CHEST)
 	var/wired = FALSE
 	var/obj/item/stock_parts/cell/cell = null
+
+/obj/item/robot_parts/chest/get_ru_names()
+	if(initial(name) != /obj/item/robot_parts/chest::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "торс робота",
+		GENITIVE = "торса робота",
+		DATIVE = "торсу робота",
+		ACCUSATIVE = "торс робота",
+		INSTRUMENTAL = "торсом робота",
+		PREPOSITIONAL = "торсе робота",
+	)
 
 /obj/item/robot_parts/chest/Destroy()
 	QDEL_NULL(cell)
@@ -69,11 +155,24 @@
 
 /obj/item/robot_parts/head
 	name = "head"
-	desc = "A standard reinforced braincase, with spine-plugged neural socket and sensor gimbals."
+	gender = FEMALE
+	desc = "Стандартный усиленный корпус для мозга с нейронным разъёмом для подключения к позвоночнику и шарнирными креплениями датчиков."
 	icon_state = "head"
 	part = list(BODY_ZONE_HEAD)
 	var/obj/item/flash/flash1 = null
 	var/obj/item/flash/flash2 = null
+
+/obj/item/robot_parts/head/get_ru_names()
+	if(initial(name) != /obj/item/robot_parts/head::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "голова робота",
+		GENITIVE = "головы робота",
+		DATIVE = "голове робота",
+		ACCUSATIVE = "голову робота",
+		INSTRUMENTAL = "головой робота",
+		PREPOSITIONAL = "голове робота",
+	)
 
 /obj/item/robot_parts/head/Destroy()
 	QDEL_NULL(flash1)
@@ -82,7 +181,8 @@
 
 /obj/item/robot_parts/robot_suit
 	name = "endoskeleton"
-	desc = "A complex metal backbone with standard limb sockets and pseudomuscle anchors."
+	gender = MALE
+	desc = "Сложный металлический каркас со стандартными разъёмами для конечностей и креплениями псевдомышц."
 	icon_state = "robo_suit"
 	model_info = null
 	var/obj/item/robot_parts/l_arm/l_arm = null
@@ -98,6 +198,18 @@
 	var/lawsync = 1
 	var/aisync = 1
 	var/panel_locked = 1
+
+/obj/item/robot_parts/robot_suit/get_ru_names()
+	if(initial(name) != /obj/item/robot_parts/robot_suit::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "эндоскелет робота",
+		GENITIVE = "эндоскелета робота",
+		DATIVE = "эндоскелету робота",
+		ACCUSATIVE = "эндоскелет робота",
+		INSTRUMENTAL = "эндоскелетом робота",
+		PREPOSITIONAL = "эндоскелете робота",
+	)
 
 /obj/item/robot_parts/robot_suit/Initialize(mapload)
 	. = ..()
@@ -148,7 +260,7 @@
 	if(locomotion)
 		return
 	target.set_lockcharge(TRUE)
-	to_chat(target, span_warning("Error: Servo motors unresponsive."))
+	to_chat(target, span_warning("Ошибка: сервоприводы не отвечают."))
 
 /obj/item/robot_parts/robot_suit/proc/check_lawsync()
 	if(!aisync)
@@ -188,9 +300,9 @@
 /obj/item/robot_parts/robot_suit/proc/check_special_role(obj/item/mmi/mmi, mob/living/silicon/robot/target, mob/living/user)
 	if(mmi.greet(target) && !target.mind.special_role)
 		return
-	target.mind.store_memory("As a cyborg, you must obey your silicon laws and master AI above all else. Your objectives will consider you to be dead.")
-	to_chat(target, span_userdanger("You have been robotized!"))
-	to_chat(target, span_danger("You must obey your silicon laws and master AI above all else. Your objectives will consider you to be dead."))
+	target.mind.store_memory("Как робот, вы обязаны прежде всего подчиняться своим кремниевым законам и управляющему ИИ. Для ваших целей вы будете считаться погибшим.")
+	to_chat(target, span_userdanger("Вы стали роботом!"))
+	to_chat(target, span_danger("Вы обязаны прежде всего подчиняться своим кремниевым законам и управляющему ИИ. Для ваших целей вы будете считаться погибшим."))
 
 /obj/item/robot_parts/robot_suit/proc/process_clocker_cyborg(mob/living/silicon/robot/target)
 	if(!target.mmi.clock) // so robots created from vessel have magic
@@ -207,13 +319,13 @@
 /obj/item/robot_parts/robot_suit/multitool_act(mob/living/user, obj/item/I)
 	. = TRUE
 	if(!check_completion())
-		to_chat(user, span_warning("The endoskeleton must be assembled before debugging can begin!"))
+		to_chat(user, span_warning("Перед отладкой необходимо собрать эндоскелет!"))
 		return .
 	Interact(user)
 
 /obj/item/robot_parts/robot_suit/attackby(obj/item/I, mob/living/user, params)
 	if(is_pen(I))
-		to_chat(user, span_warning("You need to use a multitool to rename [src]!"))
+		to_chat(user, span_warning("Для переименования [declent_ru(GENITIVE)] необходим мультитул!"))
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	if(istype(I, /obj/item/stack/sheet/metal) && !l_arm && !r_arm && !l_leg && !r_leg && !chest && !head)
@@ -222,18 +334,18 @@
 		if(loc == user && !user.can_unEquip(src))
 			return ATTACK_CHAIN_PROCEED
 		if(!metal.use(1))
-			to_chat(user, span_warning("You need one sheet of metal to continue construction."))
+			to_chat(user, span_warning("Для продолжения сборки нужен один лист металла."))
 			return ATTACK_CHAIN_PROCEED
 		var/obj/item/bot_assembly/ed209_assembly/ed209_assembly = new(drop_location())
 		qdel(src)
-		to_chat(user, span_notice("You armed the robot frame"))
+		to_chat(user, span_notice("Вы подготавливаете каркас боевого робота."))
 		user.put_in_hands(ed209_assembly, ignore_anim = FALSE)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	if(istype(I, /obj/item/robot_parts/l_leg))
 		add_fingerprint(user)
 		if(l_leg)
-			to_chat(user, span_warning("The [l_leg.name] is already installed."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(l_leg, NOMINATIVE)] уже установлен[GEND_A_O_I(l_leg)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
@@ -244,7 +356,7 @@
 	if(istype(I, /obj/item/robot_parts/r_leg))
 		add_fingerprint(user)
 		if(r_leg)
-			to_chat(user, span_warning("The [r_leg.name] is already installed."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(r_leg, NOMINATIVE)] уже установлен[GEND_A_O_I(r_leg)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
@@ -255,7 +367,7 @@
 	if(istype(I, /obj/item/robot_parts/l_arm))
 		add_fingerprint(user)
 		if(l_arm)
-			to_chat(user, span_warning("The [l_arm.name] is already installed."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(l_arm, NOMINATIVE)] уже установлен[GEND_A_O_I(l_arm)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
@@ -266,7 +378,7 @@
 	if(istype(I, /obj/item/robot_parts/r_arm))
 		add_fingerprint(user)
 		if(r_arm)
-			to_chat(user, span_warning("The [r_arm.name] is already installed."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(r_arm, NOMINATIVE)] уже установлен[GEND_A_O_I(r_arm)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
@@ -277,14 +389,14 @@
 	if(istype(I, /obj/item/robot_parts/chest))
 		add_fingerprint(user)
 		if(chest)
-			to_chat(user, span_warning("The [chest.name] is already installed."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(chest, NOMINATIVE)] уже установлен[GEND_A_O_I(chest)]."))
 			return ATTACK_CHAIN_PROCEED
 		var/obj/item/robot_parts/chest/new_chest = I
 		if(!new_chest.wired)
-			to_chat(user, span_warning("You need to attach wires to the [new_chest.name] first."))
+			to_chat(user, span_warning("Сначала необходимо подключить проводку к [new_chest.declent_ru(DATIVE)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!new_chest.cell)
-			to_chat(user, span_warning("You need to attach a cell to the [new_chest.name] first."))
+			to_chat(user, span_warning("Сначала необходимо установить батарею в [new_chest.declent_ru(ACCUSATIVE)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(new_chest, src))
 			return ..()
@@ -295,11 +407,11 @@
 	if(istype(I, /obj/item/robot_parts/head))
 		add_fingerprint(user)
 		if(head)
-			to_chat(user, span_warning("The [head.name] is already installed."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(head, NOMINATIVE)] уже установлен[GEND_A_O_I(head)]."))
 			return ATTACK_CHAIN_PROCEED
 		var/obj/item/robot_parts/head/new_head = I
 		if(!new_head.flash1 || !new_head.flash2)
-			to_chat(user, span_warning("You need to attach two flashes to the [new_head.name] first."))
+			to_chat(user, span_warning("Сначала необходимо установить два флешера в [new_head.declent_ru(ACCUSATIVE)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(new_head, src))
 			return ..()
@@ -313,11 +425,11 @@
 		add_fingerprint(user)
 		var/obj/item/borg/upgrade/ai/module = I
 		if(!check_completion())
-			to_chat(user, span_warning("The B.O.R.I.S. module must go in after everything else!"))
+			to_chat(user, span_warning("Модуль Б.О.Р.И.С. необходимо устанавливать в последнюю очередь!"))
 			return .
 
 		if(!isturf(loc))
-			to_chat(user, span_warning("You can't put [module] in, the frame has to be standing on the ground to be perfectly precise."))
+			to_chat(user, span_warning("Для точной установки [module.declent_ru(GENITIVE)] каркас должен стоять на полу."))
 			return .
 
 		check_lawsync()
@@ -347,21 +459,21 @@
 		add_fingerprint(user)
 		var/obj/item/mmi/new_mmi = I
 		if(!check_completion())
-			to_chat(user, span_warning("The MMI must go in after everything else!"))
+			to_chat(user, span_warning("НКИ необходимо устанавливать в последнюю очередь!"))
 			return .
 
 		if(new_mmi.clock && !isclocker(user))
-			to_chat(user, span_danger("An overwhelming feeling of dread comes over you as you attempt to put the soul vessel into the frame."))
+			to_chat(user, span_danger("Вас охватывает непреодолимый ужас при попытке поместить сосуд души в каркас."))
 			user.Confused(20 SECONDS)
 			user.Jitter(12 SECONDS)
 			return ATTACK_CHAIN_BLOCKED_ALL
 
 		if(!isturf(loc))
-			to_chat(user, span_warning("You can't put [new_mmi] in, the frame has to be standing on the ground to be perfectly precise."))
+			to_chat(user, span_warning("Для точной установки [new_mmi.declent_ru(GENITIVE)] каркас должен стоять на полу."))
 			return .
 
 		if(!new_mmi.brainmob)
-			to_chat(user, span_warning("Sticking an empty [new_mmi.name] into the frame would sort of defeat the purpose."))
+			to_chat(user, span_warning("Нет смысла устанавливать пустой НКИ в каркас."))
 			return .
 
 		if(!new_mmi.brainmob.key)
@@ -371,25 +483,25 @@
 					if(observer.can_reenter_corpse && observer.mind == new_mmi.brainmob.mind)
 						ghost_can_reenter = TRUE
 						if(new_mmi.next_possible_ghost_ping < world.time)
-							observer.notify_cloning("Somebody is trying to borg you! Re-enter your corpse if you want to be borged!", 'sound/voice/liveagain.ogg', src)
+							observer.notify_cloning("Кто-то пытается превратить вас в робота! Вернитесь в своё тело, если хотите стать роботом!", 'sound/voice/liveagain.ogg', src)
 							new_mmi.next_possible_ghost_ping = world.time + 30 SECONDS // Avoid spam
 						break
 			if(ghost_can_reenter)
-				to_chat(user, span_warning("The [new_mmi.name] is currently inactive. Try again later."))
+				to_chat(user, span_warning("[DECLENT_RU_CAP(new_mmi, NOMINATIVE)] неактивен. Попробуйте позже."))
 			else
-				to_chat(user, span_warning("The [new_mmi.name] is completely unresponsive; there's no point to use it."))
+				to_chat(user, span_warning("[DECLENT_RU_CAP(new_mmi, NOMINATIVE)] совсем не реагирует, использовать его бессмысленно."))
 			return .
 
 		if(jobban_isbanned(new_mmi.brainmob, JOB_TITLE_CYBORG) || jobban_isbanned(new_mmi.brainmob, "nonhumandept"))
-			to_chat(user, span_warning("This [new_mmi.name] is not fit to serve as a cyborg!"))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(new_mmi, NOMINATIVE)] не подходит для управления роботом!"))
 			return .
 
 		if(new_mmi.brainmob.stat == DEAD)
-			to_chat(user, span_warning("Sticking a dead [new_mmi.name] into the frame would sort of defeat the purpose."))
+			to_chat(user, span_warning("Нет смысла устанавливать в каркас НКИ с погибшим оператором."))
 			return .
 
 		if(new_mmi.brainmob.mind in SSticker.mode.head_revolutionaries)
-			to_chat(user, span_warning("The frame's firmware lets out a shrill sound, and flashes 'Abnormal Memory Engram'. It refuses to accept [new_mmi]."))
+			to_chat(user, span_warning("Каркас издаёт пронзительный сигнал и выводит предупреждение «Аномальная энграмма памяти». Установка [new_mmi.declent_ru(GENITIVE)] отклонена."))
 			return .
 
 		var/datum/ai_laws/laws_to_give
@@ -450,11 +562,11 @@
 		return
 	var/obj/item/item_in_hand = living_user.get_active_hand()
 	if(item_in_hand.tool_behaviour != TOOL_MULTITOOL)
-		to_chat(living_user, span_warning("You need a multitool!"))
+		to_chat(living_user, span_warning("Вам нужен мультитул!"))
 		return
 
 	if(href_list["Name"])
-		var/new_name = reject_bad_name(tgui_input_text(usr, "Enter new designation. Set to blank to reset to default.", "Cyborg Debug", created_name), 1)
+		var/new_name = reject_bad_name(tgui_input_text(usr, "Введите новое обозначение. Для сброса оставьте поле пустым.", "Отладка робота", created_name), 1)
 		if(!in_range(src, usr) && loc != usr)
 			return
 		if(new_name)
@@ -466,7 +578,7 @@
 		if(!(obj_flags & EMAGGED))
 			forced_ai = select_active_ai(usr)
 		if(!forced_ai)
-			to_chat(usr, span_error("No active AIs detected."))
+			to_chat(usr, span_error("Активные ИИ не обнаружены."))
 
 	else if(href_list["Law"])
 		lawsync = !lawsync
@@ -485,24 +597,24 @@
 	if(iscell(I))
 		add_fingerprint(user)
 		if(cell)
-			to_chat(user, span_warning("The [cell.name] is already installed."))
+			to_chat(user, span_warning("Батарея уже установлена."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
 		cell = I
-		to_chat(user, span_notice("You insert the cell."))
+		to_chat(user, span_notice("Вы устанавливаете батарею."))
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	if(iscoil(I))
 		add_fingerprint(user)
 		var/obj/item/stack/cable_coil/coil = I
 		if(wired)
-			to_chat(user, span_warning("You have already wired [src]."))
+			to_chat(user, span_warning("Проводка уже подключена к [declent_ru(DATIVE)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!coil.use(1))
-			to_chat(user, span_warning("You need more cable for this."))
+			to_chat(user, span_warning("Для этого нужно больше кабеля."))
 			return ATTACK_CHAIN_PROCEED
-		to_chat(user, span_notice("You wired [src]."))
+		to_chat(user, span_notice("Вы подключаете проводку к [declent_ru(DATIVE)]."))
 		wired = TRUE
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
@@ -512,10 +624,10 @@
 	if(istype(I, /obj/item/flash))
 		add_fingerprint(user)
 		if(isrobot(user))
-			to_chat(user, span_warning("How do you propose to do that?"))
+			to_chat(user, span_warning("И как вы собираетесь это сделать?"))
 			return ATTACK_CHAIN_PROCEED
 		if(flash1 && flash2)
-			to_chat(user, span_warning("Both flashes are already installed."))
+			to_chat(user, span_warning("Оба флешера уже установлены."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
@@ -523,7 +635,7 @@
 			flash2 = I
 		else
 			flash1 = I
-		to_chat(user, span_notice("You insert the flash into the eye socket."))
+		to_chat(user, span_notice("Вы устанавливаете флешер в глазницу."))
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	if(istype(I, /obj/item/stock_parts/manipulator))
@@ -543,9 +655,9 @@
 	. = ..()
 	if(obj_flags & EMAGGED)
 		if(user)
-			to_chat(user, span_warning("[src] is already sabotaged!"))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] уже взломан[GEND_A_O_I(src)]!"))
 		return FALSE
 	obj_flags |= EMAGGED
 	if(user)
-		to_chat(user, span_warning("You slide the emag into the dataport on [src] and short out the safeties."))
+		to_chat(user, span_warning("Вы вставляете считыватель в порт [declent_ru(GENITIVE)] и отключаете защиту."))
 	return TRUE

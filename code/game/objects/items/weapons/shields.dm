@@ -185,7 +185,8 @@
 
 /obj/item/shield/riot/tele
 	name = "telescopic shield"
-	desc = "An advanced riot shield made of lightweight materials that collapses for easy storage."
+	gender = MALE
+	desc = "Усовершенствованный противоударный щит из лёгких материалов, складывающийся для удобства хранения."
 	icon_state = "teleriot0"
 	origin_tech = "materials=3;combat=4;engineering=4"
 	slot_flags = null
@@ -196,6 +197,23 @@
 	w_class = WEIGHT_CLASS_NORMAL
 	obj_integrity = 360
 	max_integrity = 360
+
+/obj/item/shield/riot/tele/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/shield/riot/tele/get_ru_names()
+	if(initial(name) != /obj/item/shield/riot/tele::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "телескопический щит",
+		GENITIVE = "телескопического щита",
+		DATIVE = "телескопическому щиту",
+		ACCUSATIVE = "телескопический щит",
+		INSTRUMENTAL = "телескопическим щитом",
+		PREPOSITIONAL = "телескопическом щите",
+	)
 
 /obj/item/shield/riot/tele/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", final_block_chance = 0, damage = 0, attack_type = ITEM_ATTACK)
 	if(HAS_TRAIT(src, TRAIT_ITEM_ACTIVE))

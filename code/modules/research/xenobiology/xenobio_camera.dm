@@ -35,6 +35,7 @@
 
 /obj/machinery/computer/camera_advanced/xenobio
 	name = "slime management console"
+	gender = FEMALE
 	desc = "Компьютер, используемый для удаленного взаимодействия со слаймами."
 	networks = list("SS13")
 	circuit = /obj/item/circuitboard/xenobiology
@@ -173,13 +174,13 @@
 	current_potion = null
 
 /obj/machinery/computer/camera_advanced/xenobio/proc/capture_slime(mob/living/simple_animal/slime/slime)
-	slime.visible_message(span_notice("[slime] vanishes in a flash of light!"))
+	slime.visible_message(span_notice("[DECLENT_RU_CAP(slime, NOMINATIVE)] исчезает во вспышке света!"))
 	slime.forceMove(src)
 	stored_slimes += slime
 	RegisterSignal(slime, COMSIG_QDELETING, PROC_REF(clear_slime))
 
 /obj/machinery/computer/camera_advanced/xenobio/proc/release_slime(mob/living/simple_animal/slime/slime, release_spot)
-	slime.visible_message(span_notice("[slime] warps in!"))
+	slime.visible_message(span_notice("[DECLENT_RU_CAP(slime, NOMINATIVE)] появляется во вспышке!"))
 	clear_slime(slime)
 	slime.forceMove(release_spot)
 
@@ -201,7 +202,7 @@
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
 		monkeys++
-		to_chat(user, span_notice("You have loaded [I] into the food compartment. It now contains <b>[monkeys]</b> monkey cubes stored."))
+		to_chat(user, span_notice("Вы загружаете [I.declent_ru(ACCUSATIVE)] в отсек для корма. Кубиков обезьян в отсеке: <b>[monkeys]</b>."))
 		qdel(I)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
@@ -209,7 +210,7 @@
 		add_fingerprint(user)
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
-		to_chat(user, span_notice("You have loaded [I] into the potion slot[current_potion ? ", replacing the one that was there before" : ""]."))
+		to_chat(user, span_notice("Вы загружаете [I.declent_ru(ACCUSATIVE)] в слот для зелий[current_potion ? ", заменяя ранее установленное зелье" : ""]."))
 		insert_potion(I, user)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
@@ -223,9 +224,9 @@
 			storage.remove_from_storage(monkeycube)
 			qdel(monkeycube)
 		if(!loaded)
-			to_chat(user, span_warning("The [storage.name] has no monkey cubes stored."))
+			to_chat(user, span_warning("В [storage.declent_ru(PREPOSITIONAL)] нет кубиков обезьян."))
 			return ATTACK_CHAIN_PROCEED
-		to_chat(user, span_notice("You have loaded <b>[loaded]</b> monkey cubes into the food compartment. It now contains <b>[monkeys]</b> monkey cubes stored."))
+		to_chat(user, span_notice("Вы загружаете кубики обезьян (<b>[loaded]</b> шт.) в отсек для корма. Кубиков в отсеке: <b>[monkeys]</b>."))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	return ..()
@@ -240,7 +241,7 @@
 	if(istype(M.buffer, /obj/machinery/monkey_recycler))
 		connected_recycler = M.buffer
 		connected_recycler.connected += src
-		to_chat(user, span_notice("You link [src] to the recycler stored in the [M]'s buffer."))
+		to_chat(user, span_notice("Вы привязываете [declent_ru(ACCUSATIVE)] к утилизатору, сохранённому в буфере [M.declent_ru(GENITIVE)]."))
 
 // === SLIME ACTION DATUMS ====
 /datum/action/innate/slime_place

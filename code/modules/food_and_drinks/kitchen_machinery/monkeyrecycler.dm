@@ -15,7 +15,7 @@ GLOBAL_LIST_EMPTY(monkey_recyclers)
 	var/cube_production = 1
 	var/cycle_through = 0
 	var/obj/item/reagent_containers/food/snacks/monkeycube/cube_type = /obj/item/reagent_containers/food/snacks/monkeycube
-	var/cubename = "шимпанзе"
+	var/cubename = "обезьяна"
 	var/list/connected = list()
 
 /obj/machinery/monkey_recycler/get_ru_names()
@@ -114,7 +114,7 @@ GLOBAL_LIST_EMPTY(monkey_recyclers)
 			cubename = "неара"
 		if(5)
 			cube_type = /obj/item/reagent_containers/food/snacks/monkeycube
-			cubename = "шимпанзе"
+			cubename = "обезьяна"
 			cycle_through = 0
 	balloon_alert(user, "тип кубика: <b>[cubename]</b>")
 
