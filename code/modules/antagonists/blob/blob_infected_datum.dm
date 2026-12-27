@@ -214,14 +214,18 @@
 	hud.show_hud(hud.hud_version)
 
 /datum/antagonist/blob_infected/proc/add_atmos_immunity(mob/living/affected)
-	if(is_type_suitable(affected))
-		return TRUE
-	return FALSE
+	if(!is_type_suitable(affected))
+		return FALSE
+	ADD_TRAIT(affected, TRAIT_NO_BREATH, BLOB_INFECTED_TRAIT)
+	ADD_TRAIT(affected, TRAIT_RESIST_COLD, BLOB_INFECTED_TRAIT)
+	return TRUE
 
 /datum/antagonist/blob_infected/proc/remove_atmos_immunity(mob/living/affected)
-	if(is_type_suitable(affected))
-		return TRUE
-	return FALSE
+	if(!is_type_suitable(affected))
+		return FALSE
+	REMOVE_TRAIT(affected, TRAIT_NO_BREATH, BLOB_INFECTED_TRAIT)
+	REMOVE_TRAIT(affected, TRAIT_RESIST_COLD, BLOB_INFECTED_TRAIT)
+	return TRUE
 
 /datum/antagonist/blob_infected/proc/burst_blob_in_space(warned = FALSE)
 	if(!owner || !owner.current)
@@ -307,64 +311,8 @@
 /datum/antagonist/blob_infected/human
 	mob_type = /mob/living/carbon/human
 
-/datum/antagonist/blob_infected/human/add_atmos_immunity(mob/living/carbon/human/affected)
-	if(..())
-		var/datum/species/affected_species = affected.dna.species
-		if(!HAS_TRAIT_FROM(affected, TRAIT_NO_BREATH, BLOB_INFECTED_TRAIT))
-			ADD_TRAIT(affected, TRAIT_NO_BREATH, BLOB_INFECTED_TRAIT)
-		affected_species.cold_level_1 = BLOB_INFECTED_MIN_BODY_TEMP
-		affected_species.cold_level_2 = BLOB_INFECTED_MIN_BODY_TEMP
-		affected_species.cold_level_3 = BLOB_INFECTED_MIN_BODY_TEMP
-		affected_species.warning_low_pressure = BLOB_INFECTED_MIN_PRESSURE
-		affected_species.hazard_low_pressure =  BLOB_INFECTED_MIN_PRESSURE
-		return TRUE
-	return FALSE
-
-/datum/antagonist/blob_infected/human/remove_atmos_immunity(mob/living/carbon/human/affected)
-	if(..())
-		var/datum/species/affected_species = affected.dna.species
-		if(HAS_TRAIT_FROM(affected, TRAIT_NO_BREATH, BLOB_INFECTED_TRAIT))
-			REMOVE_TRAIT(affected, TRAIT_NO_BREATH, BLOB_INFECTED_TRAIT)
-		affected_species.cold_level_1 = initial(affected_species.cold_level_1)
-		affected_species.cold_level_2 = initial(affected_species.cold_level_2)
-		affected_species.cold_level_3 = initial(affected_species.cold_level_3)
-		affected_species.warning_low_pressure = initial(affected_species.warning_low_pressure)
-		affected_species.hazard_low_pressure = initial(affected_species.hazard_low_pressure)
-		return TRUE
-	return FALSE
-
 /datum/antagonist/blob_infected/simple_animal
 	mob_type = /mob/living/simple_animal
-	/// Contains mob atmos that existed before the change
-	var/list/old_atmos_requirements
-
-/datum/antagonist/blob_infected/simple_animal/add_atmos_immunity(mob/living/simple_animal/affected)
-	if(..())
-		if(HAS_TRAIT_FROM(affected, TRAIT_RESIST_COLD, BLOB_INFECTED_TRAIT))
-			return TRUE
-		old_atmos_requirements = affected.atmos_requirements
-		if(old_atmos_requirements && affected.unsuitable_atmos_damage)
-			affected.RemoveElement(/datum/element/atmos_requirements, old_atmos_requirements, affected.unsuitable_atmos_damage)
-			affected.clear_alert(ALERT_NOT_ENOUGH_OXYGEN)
-		affected.atmos_requirements = BLOB_INFECTED_ATMOS_REC
-		ADD_TRAIT(affected, TRAIT_RESIST_COLD, BLOB_INFECTED_TRAIT)
-
-		return TRUE
-
-	return FALSE
-
-/datum/antagonist/blob_infected/simple_animal/remove_atmos_immunity(mob/living/simple_animal/affected)
-	if(..())
-		if(!HAS_TRAIT_FROM(affected, TRAIT_RESIST_COLD, BLOB_INFECTED_TRAIT))
-			return TRUE
-		affected.atmos_requirements = old_atmos_requirements
-		old_atmos_requirements = null
-		if(!QDELETED(affected) && affected.atmos_requirements && affected.unsuitable_atmos_damage)
-			affected.AddElement(/datum/element/atmos_requirements, affected.atmos_requirements, affected.unsuitable_atmos_damage)
-		REMOVE_TRAIT(affected, TRAIT_RESIST_COLD, BLOB_INFECTED_TRAIT)
-		return TRUE
-
-	return FALSE
 
 /**
  * Takes any datum `source` and checks it for blob_infected datum.
