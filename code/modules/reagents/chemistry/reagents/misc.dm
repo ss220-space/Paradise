@@ -243,7 +243,7 @@
 /datum/reagent/carpet/reaction_turf(turf/simulated/target_turf, volume)
 	if(istype(target_turf, /turf/simulated/floor/plating) || isplasteelfloor(target_turf))
 		var/turf/simulated/floor/target_floor = target_turf
-		// What is on the floor soaks the carpet.
+		// ChangeTurf() takes the wet floor away with its water.
 		var/datum/component/wet_floor/wet_floor = target_floor.GetComponent(/datum/component/wet_floor)
 		var/water = wet_floor?.water
 		var/ice = wet_floor?.ice

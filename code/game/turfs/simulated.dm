@@ -93,8 +93,9 @@
 /turf/simulated/proc/MakeDry(wet_setting = TURF_WET_WATER, immediate = FALSE, amount = INFINITY)
 	SEND_SIGNAL(src, COMSIG_TURF_MAKE_DRY, wet_setting, immediate, amount)
 
-/// Pours water of `temperature` kelvin on the floor, as much as fits. Returns the litres that did. Floors that can't get wet override it, and the water is lost.
+/// Pours water on the floor, as much as fits. Returns the litres that did. Floors that can't get wet override it, and the water is lost.
 /// So is a trace of water on a dry floor.
+/// Only a pool keeps the `temperature` of the water, in kelvin. A floor has none for its water, which freezes by the air above it.
 /turf/simulated/proc/add_floor_water(litres, temperature = T20C)
 	if(litres <= 0)
 		return 0
