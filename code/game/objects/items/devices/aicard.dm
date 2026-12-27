@@ -12,10 +12,8 @@
 /// Returns the AI physically contained in this card, if it has not been deleted.
 /obj/item/aicard/proc/get_stored_ai()
 	RETURN_TYPE(/mob/living/silicon/ai)
-	for(var/mob/living/silicon/ai/stored_ai in src)
-		if(!QDELETED(stored_ai))
-			return stored_ai
-	return null
+	var/mob/living/silicon/ai/stored_ai = locate() in src
+	return QDELETED(stored_ai) ? null : stored_ai
 
 /obj/item/aicard/Destroy(force)
 	var/mob/living/silicon/ai/AI = get_stored_ai()
