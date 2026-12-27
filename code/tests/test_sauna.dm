@@ -637,8 +637,13 @@
 /datum/unit_test/room_test/sauna/people
 
 /datum/unit_test/room_test/sauna/people/Run()
+	// The room itself is too large for a sauna.
+	var/list/turf/sauna_turfs = room_turfs & range(2, run_loc_floor_bottom_left)
+	var/area/old_area = run_loc_floor_bottom_left.loc
+	set_turfs_to_area(sauna_turfs, new /area/sauna_test(null))
 	..()
 	check_tick()
+	set_turfs_to_area(sauna_turfs, old_area)
 
 /datum/unit_test/room_test/sauna/people/checks()
 	stove.stones_heat = SAUNA_STONES_CAPACITY * 200
@@ -652,6 +657,30 @@
 	check_strain()
 	check_mild()
 	check_body_heat()
+	check_large_area()
+
+/// An area that is too large to keep its heat is no sauna
+/datum/unit_test/room_test/sauna/people/proc/check_large_area()
+	fill_room(T0C + 70, 5)
+	stove.stones_heat = SAUNA_STONES_CAPACITY * 200
+	var/mob/living/carbon/human/person = make_person()
+	var/area/small_area = stove.loc.loc
+	var/turf/far = room_turfs[length(room_turfs)]
+	var/area/old_area = far.loc
+	var/list/turf/rest = list()
+	for(var/turf/tile as anything in room_turfs)
+		if(tile.loc == old_area)
+			rest += tile
+	set_turfs_to_area(rest, small_area)
+	TEST_ASSERT_NOT(small_area.has_at_most_turfs(SAUNA_MAX_TURFS), "the test area is still small")
+	stove.process()
+	if(get_effect(person))
+		TEST_FAIL("a person in a large area is in a sauna")
+	set_turfs_to_area(rest, old_area)
+	stove.process()
+	if(!get_effect(person))
+		TEST_FAIL("a person isn't in the sauna once the area is small again")
+	qdel(person)
 
 /datum/unit_test/room_test/sauna/people/proc/make_person()
 	RETURN_TYPE(/mob/living/carbon/human)
@@ -836,8 +865,10 @@
 /datum/unit_test/room_test/sauna/people/proc/check_two_stoves()
 	fill_room(SAUNA_STRAIN_TEMPERATURE, SAUNA_STRAIN_VAPOR)
 	var/mob/living/carbon/human/person = make_person()
-	var/obj/structure/sauna_stove/second = make_stove(run_loc_floor_top_right)
+	var/obj/structure/sauna_stove/second = make_stove(get_step(stove, NORTH))
 	second.stones_heat = stove.stones_heat
+	second.process()
+	TEST_ASSERT(get_effect(person), "the second stove doesn't warm a person")
 	stove.process()
 	var/datum/status_effect/sauna/effect = get_effect(person)
 	for(var/i in 1 to 10)

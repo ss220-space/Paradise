@@ -398,14 +398,16 @@
 	SIGNAL_HANDLER
 	update_heated_area()
 
-/// Tells everyone in the sauna of this stove that they still are
+/// Tells everyone in the sauna of this stove that they still are. An area too large to keep its heat is no sauna.
 /obj/structure/sauna_stove/proc/warm_people()
-	for(var/mob/living/carbon/person as anything in GLOB.carbon_list)
-		var/strain = get_strain(person)
-		if(!strain)
-			continue
-		var/datum/status_effect/sauna/effect = person.has_status_effect(/datum/status_effect/sauna) || person.apply_status_effect(/datum/status_effect/sauna)
-		effect?.stay(strain)
+	for(var/list/zlevel_turfs as anything in heated_area?.get_zlevel_turf_lists())
+		for(var/turf/place as anything in zlevel_turfs)
+			for(var/mob/living/carbon/person in place)
+				var/strain = get_strain(person)
+				if(!strain)
+					continue
+				var/datum/status_effect/sauna/effect = person.has_status_effect(/datum/status_effect/sauna) || person.apply_status_effect(/datum/status_effect/sauna)
+				effect?.stay(strain)
 
 /**
  * How much the sauna of this stove strains a person, 0 for someone who doesn't feel it.
