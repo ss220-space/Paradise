@@ -693,7 +693,7 @@
 
 /obj/item/reagent_containers/food/snacks/sugarcookie
 	name = "sugar cookie"
-	desc = "Точно такое пекла ваша младшая сестра."
+	desc = "Точно такое пекла Ваша младшая сестра."
 	icon_state = "sugarcookie"
 	list_reagents = list(/datum/reagent/consumable/nutriment = 1, /datum/reagent/consumable/sugar = 3)
 	tastes = list("сладости" = 1)
@@ -947,7 +947,7 @@
 	if(prob(10))
 		name = "exceptional plump pie"
 		set_ru_names_suffix(" высшего качества")
-		desc = "На микроволновку нашло вдохновение! Такого пирога с толстошлемником вы ещё не пробовали." // What
+		desc = "На микроволновку нашло вдохновение! Такого пирога с толстошлемником Вы ещё не пробовали." // What
 		reagents.add_reagent(/datum/reagent/medicine/omnizine, 5)
 
 /obj/item/reagent_containers/food/snacks/xemeatpie

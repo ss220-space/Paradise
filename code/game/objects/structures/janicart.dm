@@ -217,7 +217,7 @@
 /obj/structure/janitorialcart/wrench_act(mob/living/user, obj/item/I)
 	. = TRUE
 	if(isinspace())
-		to_chat(user, span_warning("Зря вы это сделали."))
+		to_chat(user, span_warning("Зря Вы это сделали."))
 		return .
 	if(!I.use_tool(src, user, volume = I.tool_volume))
 		return .

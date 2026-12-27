@@ -74,7 +74,7 @@
 /obj/item/reagent_containers/food/snacks/tatortot
 	name = "tator tot"
 	gender = MALE
-	desc = "Большой румяный крокет. Уж не ищет ли он повод к вам придраться?"
+	desc = "Большой румяный крокет. Уж не ищет ли он повод к Вам придраться?"
 	icon_state = "tatortot"
 	list_reagents = list(/datum/reagent/consumable/nutriment = 4)
 	filling_color = "FFD700"

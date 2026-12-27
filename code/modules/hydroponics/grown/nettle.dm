@@ -73,7 +73,7 @@
 	if(HAS_TRAIT(H, TRAIT_PIERCEIMMUNE))
 		return TRUE
 	H.apply_damage(force, BURN, def_zone = H.hand ? BODY_ZONE_PRECISE_L_HAND : BODY_ZONE_PRECISE_R_HAND)
-	to_chat(H, span_userdanger("Крапива обожгла вам голую руку!"))
+	to_chat(H, span_userdanger("Крапива обожгла Вам голую руку!"))
 	return TRUE
 
 /obj/item/grown/nettle/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
@@ -96,7 +96,7 @@
 /obj/item/grown/nettle/death
 	seed = /obj/item/seeds/nettle/death
 	name = "deathnettle"
-	desc = "От одного взгляда на <span class='danger'>светящуюся</span> крапиву вас охватывает <span class='boldannounceic'>ярость</span>!"
+	desc = "От одного взгляда на <span class='danger'>светящуюся</span> крапиву Вас охватывает <span class='boldannounceic'>ярость</span>!"
 	icon_state = "deathnettle"
 	force = 30
 	throwforce = 15
@@ -124,7 +124,7 @@
 		var/obj/item/clothing/gloves = H.gloves
 		if((!isclothing(gloves) || !(gloves.clothing_flags & FINGERS_COVERED)) && prob(50))
 			user.Paralyse(4 SECONDS)
-			to_chat(user, span_userdanger("При попытке поднять смертокрапиву вас оглушает жалящий ожог!"))
+			to_chat(user, span_userdanger("При попытке поднять смертокрапиву Вас оглушает жалящий ожог!"))
 			return FALSE
 	return ..()
 
@@ -133,7 +133,7 @@
 	if(!ATTACK_CHAIN_SUCCESS_CHECK(.))
 		return .
 
-	to_chat(target, span_danger("Едкая кислота смертокрапивы оглушает вас!"))
+	to_chat(target, span_danger("Едкая кислота смертокрапивы оглушает Вас!"))
 	add_attack_logs(user, target, "Hit with [src]")
 	target.AdjustEyeBlurry((force / 7) STATUS_EFFECT_CONSTANT)
 	target.drop_from_active_hand()

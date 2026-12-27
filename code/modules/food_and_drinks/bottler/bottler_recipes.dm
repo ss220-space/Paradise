@@ -88,7 +88,7 @@ There is no excuse to do this wrong now that there is an example for you. --Fals
 /datum/bottler_recipe/Meteor_Malt
 	name = "Meteor Malt"
 	ru_name = "Метеорный солод"
-	description = "Внимание: солодовый напиток на встречном курсе с вашими вкусовыми рецепторами."
+	description = "Внимание: солодовый напиток на встречном курсе с Вашими вкусовыми рецепторами."
 	ingredients = list(
 		/obj/item/stack/ore,
 		/obj/item/reagent_containers/food/snacks/grown/wheat,

@@ -52,7 +52,7 @@
 
 /obj/item/seeds/kudzu/attack_self(mob/user)
 	if(plant(user))
-		to_chat(user, span_notice("Вы посадили кудзу. Ну вы и чудовище."))
+		to_chat(user, span_notice("Вы посадили кудзу. Ну Вы и чудовище."))
 
 /obj/item/seeds/kudzu/get_analyzer_text()
 	var/text = ..()

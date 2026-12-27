@@ -136,13 +136,13 @@
 
 	var/mob/living/carbon/human/H = user
 	var/static/list/options = list("Имя" = "Name", "Внешность" = "Body", "Голос" = "Voice")
-	var/choice = tgui_input_list(user, "Что вы хотите изменить?", "Волшебное преображение", options)
+	var/choice = tgui_input_list(user, "Что Вы хотите изменить?", "Волшебное преображение", options)
 
 	add_fingerprint(user)
 
 	switch(options[choice])
 		if("Name")
-			var/newname = tgui_input_text(H, "Как вас теперь зовут?", "Смена имени", H.name, max_length = MAX_NAME_LEN)
+			var/newname = tgui_input_text(H, "Как Вас теперь зовут?", "Смена имени", H.name, max_length = MAX_NAME_LEN)
 
 			if(!newname)
 				return

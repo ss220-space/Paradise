@@ -677,7 +677,7 @@
 
 /obj/item/reagent_containers/food/snacks/meat/meatwheat
 	name = "meatwheat clump"
-	desc = "На мясо не похоже. Но вы ведь не слишком привередливы?"
+	desc = "На мясо не похоже. Но Вы ведь не слишком привередливы?"
 	list_reagents = list(/datum/reagent/consumable/nutriment = 3, /datum/reagent/consumable/nutriment/vitamin = 2, /datum/reagent/blood = 5)
 	filling_color = rgb(150, 0, 0)
 	icon_state = "meatwheat_clump"
@@ -897,7 +897,7 @@
 /obj/item/reagent_containers/food/snacks/monstermeat/spidereggs
 	name = "spider eggs"
 	gender = PLURAL
-	desc = "Гроздь сочных паучьих яиц. Отличный гарнир, если вам наплевать на здоровье."
+	desc = "Гроздь сочных паучьих яиц. Отличный гарнир, если Вам наплевать на здоровье."
 	icon_state = "spidereggs"
 	list_reagents = list(/datum/reagent/consumable/nutriment/protein = 2, /datum/reagent/toxin = 2)
 	tastes = list("паутины" = 1, "паучьего сока" = 1)
@@ -1896,7 +1896,7 @@
 /obj/item/reagent_containers/food/snacks/omelette
 	name = "omelette du fromage"
 	gender = MALE
-	desc = "Кажется, весь ваш французский этим и ограничивается."
+	desc = "Кажется, весь Ваш французский этим и ограничивается."
 	w_class = WEIGHT_CLASS_SMALL
 	icon_state = "omelette"
 	trash = /obj/item/trash/plate

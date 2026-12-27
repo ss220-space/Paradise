@@ -673,7 +673,7 @@
 	E.forceMove(src)
 	time_till_despawn = initial(time_till_despawn) / willing_factor
 	to_chat(E, span_notice("[on_enter_occupant_message]"))
-	to_chat(E, span_boldnotice("Если вы сейчас станете призраком, выйдете из игры или закроете клиент, ваш персонаж вскоре будет окончательно удалён из текущего раунда."))
+	to_chat(E, span_boldnotice("Если Вы сейчас станете призраком, выйдете из игры или закроете клиент, Ваш персонаж вскоре будет окончательно удалён из текущего раунда."))
 	occupant = E
 	update_icon(UPDATE_ICON_STATE)
 	var/datum/component/label/tag = GetComponent(/datum/component/label)
@@ -777,7 +777,7 @@
 	occupied_icon_state = "pod_1"
 	on_store_message = "помещён в робохранилище."
 	on_store_name = "Система робохранилища"
-	on_enter_occupant_message = "Хранилище передаёт вам сигнал перехода в спящий режим. Ваши системы отключаются, и вы переходите в режим низкого энергопотребления."
+	on_enter_occupant_message = "Хранилище передаёт Вам сигнал перехода в спящий режим. Ваши системы отключаются, и Вы переходите в режим низкого энергопотребления."
 	allow_occupant_types = list(/mob/living/silicon/robot)
 
 /obj/machinery/cryopod/robot/get_ru_names()

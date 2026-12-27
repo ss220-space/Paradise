@@ -121,7 +121,7 @@
 
 /obj/item/reagent_containers/food/snacks/soup/nettlesoup
 	name = "nettle soup"
-	desc = "А ведь ботаник мог забить вас насмерть этой самой крапивой."
+	desc = "А ведь ботаник мог забить Вас насмерть этой самой крапивой."
 	icon_state = "nettlesoup"
 	filling_color = "#AFC4B5"
 	list_reagents = list(/datum/reagent/consumable/nutriment = 8, /datum/reagent/water = 5, /datum/reagent/consumable/nutriment/vitamin = 4)
@@ -140,7 +140,7 @@
 
 /obj/item/reagent_containers/food/snacks/soup/mysterysoup
 	name = "mystery soup"
-	desc = "Главная загадка: почему вы его ещё не едите?"
+	desc = "Главная загадка: почему Вы его ещё не едите?"
 	icon_state = "mysterysoup"
 	var/extra_reagent = null
 	list_reagents = list(/datum/reagent/consumable/nutriment = 6)

@@ -55,7 +55,7 @@
 /datum/novelty_mug/best
 	name = "best mug"
 	ru_label = "Лучший"
-	description = "Согласно надписи на кружке, именно вы — лучший!"
+	description = "Согласно надписи на кружке, именно Вы — лучший!"
 	state = "mug_best"
 
 /// Builds the Russian inscription from the same random choices that determine the English item name.
@@ -102,7 +102,7 @@
 /datum/novelty_mug/worst
 	name = "worst mug"
 	ru_label = "Худший"
-	description = "Согласно надписи на кружке, именно вы — худший!"
+	description = "Согласно надписи на кружке, именно Вы — худший!"
 	state = "mug_worst"
 
 /datum/novelty_mug/worst/New()
@@ -173,7 +173,7 @@
 
 /obj/item/reagent_containers/cup/glass/mug/eng
 	name = "engineer's mug"
-	desc = "Кружка, спроектированная для ваших напитков... В КОСМОСЕ!"
+	desc = "Кружка, спроектированная для Ваших напитков... В КОСМОСЕ!"
 	icon_state = "mug_eng"
 	preset = TRUE
 
@@ -189,7 +189,7 @@
 
 /obj/item/reagent_containers/cup/glass/mug/med
 	name = "doctor's mug"
-	desc = "В эту кружку можно налить лекарство от всех ваших недугов."
+	desc = "В эту кружку можно налить лекарство от всех Ваших недугов."
 	icon_state = "mug_med"
 	preset = TRUE
 
@@ -269,7 +269,7 @@
 
 /obj/item/reagent_containers/cup/glass/mug/hos
 	name = "head of security's mug"
-	desc = "Вот бы ваши офицеры были такими же крепкими, как кофе из этой кружки."
+	desc = "Вот бы Ваши офицеры были такими же крепкими, как кофе из этой кружки."
 	icon_state = "mug_hos"
 	preset = TRUE
 

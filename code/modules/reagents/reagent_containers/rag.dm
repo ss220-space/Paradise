@@ -101,7 +101,7 @@
 	var/log_object = "containing [reagentlist]"
 	if(!carbon_target.is_mouth_covered())
 		reagents.reaction(carbon_target, REAGENT_INGEST)
-		carbon_target.visible_message(span_danger("[user] прижима[PLUR_ET_YUT(user)] тряпку к лицу [carbon_target.declent_ru(GENITIVE)]!"), span_userdanger("[user] прижима[PLUR_ET_YUT(user)] тряпку к вашему лицу!"), span_hear("Вы слышите звуки борьбы и сдавленные крики."))
+		carbon_target.visible_message(span_danger("[user] прижима[PLUR_ET_YUT(user)] тряпку к лицу [carbon_target.declent_ru(GENITIVE)]!"), span_userdanger("[user] прижима[PLUR_ET_YUT(user)] тряпку к Вашему лицу!"), span_hear("Вы слышите звуки борьбы и сдавленные крики."))
 		add_attack_logs(user, carbon_target, "smothered [log_object]")
 	else
 		reagents.reaction(carbon_target, REAGENT_TOUCH)

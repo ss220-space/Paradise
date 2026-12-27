@@ -119,7 +119,7 @@
 	seed = /obj/item/seeds/wheat/rice
 	name = "rice"
 	gender = MALE
-	desc = "Рад с вами порисоваться."
+	desc = "Рад с Вами порисоваться."
 	icon_state = "rice"
 	filling_color = "#FAFAD2"
 	bitesize_mod = 2
@@ -140,7 +140,7 @@
 /obj/item/seeds/wheat/meat
 	name = "pack of meatwheat seeds"
 	packet_contents = "семян мясопшеницы"
-	desc = "Если вы хотели свести вегетарианца с ума, вот ваш шанс."
+	desc = "Если Вы хотели свести вегетарианца с ума, вот Ваш шанс."
 	icon_state = "seed-meatwheat"
 	species = "meatwheat"
 	plantname = "Meatwheat"

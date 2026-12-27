@@ -232,7 +232,7 @@
 			if(bees)
 				visible_message(span_danger("[user] беспоко[PLUR_IT_YAT(user)] пчёл!"))
 		else
-			var/option = tgui_input_list(user, "Что вы хотите сделать?", "Улей", list("Извлечь рамку","Извлечь матку"))
+			var/option = tgui_input_list(user, "Что Вы хотите сделать?", "Улей", list("Извлечь рамку","Извлечь матку"))
 			if(!Adjacent(user) || !option)
 				return
 			switch(option)

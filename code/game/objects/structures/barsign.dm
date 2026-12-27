@@ -329,7 +329,7 @@
 	name = "Mead Bay"
 	ru_name = "Медовушечный отсек"
 	icon = "meadbay"
-	desc = "Пожалуй, здесь вас подлечат лучше, чем в настоящем медотсеке."
+	desc = "Пожалуй, здесь Вас подлечат лучше, чем в настоящем медотсеке."
 
 /datum/barsign/whiskeyimplant
 	name = "Whiskey Implant"

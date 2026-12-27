@@ -98,7 +98,7 @@
 /obj/item/reagent_containers/food/snacks/customizable/pizza
 	name = "personal pizza"
 	gender = FEMALE
-	desc = "Небольшая пицца на одного, с начинкой на ваш вкус."
+	desc = "Небольшая пицца на одного, с начинкой на Ваш вкус."
 	icon_state = "personal_pizza"
 	baseicon = "personal_pizza"
 	basename = "personal pizza"
@@ -297,7 +297,7 @@
 /obj/item/reagent_containers/food/snacks/customizable/candy/cotton
 	name = "flavored cotton candy"
 	gender = FEMALE
-	desc = "Пышное облако сладкой ваты с добавками на ваш вкус."
+	desc = "Пышное облако сладкой ваты с добавками на Ваш вкус."
 	icon_state = "cottoncandycustom"
 	baseicon = "cottoncandycustom"
 	basename = "flavored cotton candy"
@@ -434,7 +434,7 @@
 
 /obj/item/reagent_containers/food/snacks/customizable/candy/bar
 	name = "flavored chocolate bar"
-	desc = "Как на кондитерской фабрике, только начинку выбираете вы."
+	desc = "Как на кондитерской фабрике, только начинку выбираете Вы."
 	icon_state = "barcustom_filling"
 	baseicon = "barcustom"
 	basename = "flavored chocolate bar"
@@ -573,7 +573,7 @@
 
 /obj/item/reagent_containers/food/snacks/customizable/attackby(obj/item/I, mob/user, params)
 	if(!istype(I, /obj/item/reagent_containers/food/snacks))
-		to_chat(user, span_warning("Вряд ли вам захочется съесть [I.declent_ru(ACCUSATIVE)]."))
+		to_chat(user, span_warning("Вряд ли Вам захочется съесть [I.declent_ru(ACCUSATIVE)]."))
 		return ..()
 
 	if(!user.can_unEquip(I))

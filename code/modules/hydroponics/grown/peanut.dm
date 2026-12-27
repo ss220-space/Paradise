@@ -23,7 +23,7 @@
 	seed = /obj/item/seeds/peanuts
 	name = "patch of peanuts"
 	gender = FEMALE
-	desc = "Если у вас космическая аллергия, лучше пройти мимо."
+	desc = "Если у Вас космическая аллергия, лучше пройти мимо."
 	icon_state = "peanuts"
 	tastes = list("peanut" = 1, "nuttiness" = 1)
 

@@ -833,7 +833,7 @@
 /obj/item/reagent_containers/food/snacks/sugar_coal
 	name = "Sugar coal"
 	gender = MALE
-	desc = "Это не настоящий уголь, так что вас не записали в непослушные дети. Праздничная шутка волхвов!"
+	desc = "Это не настоящий уголь, так что Вас не записали в непослушные дети. Праздничная шутка волхвов!"
 	icon = 'icons/obj/items.dmi'
 	icon_state = "sugar_coal"
 	tastes = list("сахара" = 2, "древесного угля" = 1)

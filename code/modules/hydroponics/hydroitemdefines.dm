@@ -243,7 +243,7 @@
 /obj/item/scythe/tele/attack_self(mob/user)
 	extend = !extend
 	if(extend)
-		to_chat(user, span_warning("Одним движением кисти вы раскладываете косу. Пора на жатву!"))
+		to_chat(user, span_warning("Одним движением кисти Вы раскладываете косу. Пора на жатву!"))
 		slot_flags = ITEM_SLOT_BACK	//won't fit on belt, but can be worn on belt when extended
 		w_class = WEIGHT_CLASS_BULKY		//won't fit in backpacks while extended
 		force = 15		//slightly better than normal scythe damage

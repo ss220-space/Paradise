@@ -250,7 +250,7 @@
 /obj/item/reagent_containers/food/snacks/weirdoliviersalad
 	name = "weird olivier salad"
 	gender = MALE
-	desc = "Что вы сделали с салатом, чудовище?"
+	desc = "Что Вы сделали с салатом, чудовище?"
 	w_class = WEIGHT_CLASS_SMALL
 	icon_state = "oliviersalad"
 	trash = /obj/item/trash/snack_bowl
@@ -437,7 +437,7 @@
 /obj/item/reagent_containers/food/snacks/boiledbuckwheat
 	name = "boiled buckwheat"
 	gender = FEMALE
-	desc = "Варёная гречка. Родина гордилась бы вами."
+	desc = "Варёная гречка. Родина гордилась бы Вами."
 	w_class = WEIGHT_CLASS_SMALL
 	icon_state = "boiledbuckwheat"
 	trash = /obj/item/trash/plate

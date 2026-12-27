@@ -294,7 +294,7 @@
 /obj/item/reagent_containers/food/snacks/fish_skewer
 	name = "fish skewer"
 	gender = FEMALE
-	desc = "Целая рыба в кляре, обжаренная на шпажке. Надеемся, вы голодны!"
+	desc = "Целая рыба в кляре, обжаренная на шпажке. Надеемся, Вы голодны!"
 	trash = /obj/item/stack/rods
 	icon = 'icons/obj/food/seafood.dmi'
 	icon_state = "fishskewer"
@@ -809,7 +809,7 @@
 /obj/item/reagent_containers/food/snacks/crayfish_raw
 	name = "raw crayfish"
 	gender = MALE
-	desc = "Рак грозно щёлкает клешнями, не сводя с вас глаз."
+	desc = "Рак грозно щёлкает клешнями, не сводя с Вас глаз."
 	icon = 'icons/obj/food/seafood.dmi'
 	icon_state = "crayfish_raw"
 	item_state = "crayfish_raw"
@@ -842,7 +842,7 @@
 
 	target.visible_message(
 		span_warning("Рак яростно хватает клешнями [target.declent_ru(ACCUSATIVE)] в ответ на попытку его съесть!"),
-		span_warning("Рак хватает вас клешнями и не даёт откусить от него!"),
+		span_warning("Рак хватает Вас клешнями и не даёт откусить от него!"),
 	)
 
 	playsound(target, 'sound/items/wirecutter.ogg', 100, TRUE)

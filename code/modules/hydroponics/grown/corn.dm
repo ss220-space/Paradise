@@ -62,7 +62,7 @@
 
 /obj/item/grown/corncob/attackby(obj/item/I, mob/user, params)
 	if(I.sharp)
-		to_chat(user, span_notice("С помощью [I.declent_ru(GENITIVE)] вы вырезали из кочерыжки трубку."))
+		to_chat(user, span_notice("С помощью [I.declent_ru(GENITIVE)] Вы вырезали из кочерыжки трубку."))
 		var/obj/item/clothing/mask/cigarette/pipe/cobpipe/pipe = new(drop_location())
 		transfer_fingerprints_to(pipe)
 		pipe.add_fingerprint(user)

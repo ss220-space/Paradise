@@ -99,7 +99,7 @@
 	name = "Space Twinkie"
 	gender = MALE
 	icon_state = "space_twinkie"
-	desc = "Гарантированно переживёт вас."
+	desc = "Гарантированно переживёт Вас."
 	trash = /obj/item/trash/spacetwinkie
 	filling_color = "#FFE591"
 	junkiness = 25

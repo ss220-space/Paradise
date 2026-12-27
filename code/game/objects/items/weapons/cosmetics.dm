@@ -182,7 +182,7 @@
 			return .
 		//If the target is of a species that can have prosthetic heads, but the head doesn't support human hair 'wigs'...
 		if((head.dna.species.bodyflags & ALL_RPARTS) && robohead?.is_monitor)
-			to_chat(user, span_warning("К вашему разочарованию, на лице нет волос."))
+			to_chat(user, span_warning("К Вашему разочарованию, на лице нет волос."))
 			return .
 		if(head.f_style == "Shaved")
 			to_chat(user, span_notice("Лицо уже гладко выбрито."))
@@ -223,7 +223,7 @@
 		return .
 
 	if((head.dna.species.bodyflags & ALL_RPARTS) && robohead?.is_monitor)
-		to_chat(user, span_warning("К вашему разочарованию, на голове нет волос."))
+		to_chat(user, span_warning("К Вашему разочарованию, на голове нет волос."))
 		return .
 	if(head.h_style == "Bald" || head.h_style == "Balding Hair" || head.h_style == "Skinhead")
 		to_chat(user, span_notice("На голове слишком мало волос для бритья..."))

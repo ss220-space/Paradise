@@ -281,7 +281,7 @@
 	)
 
 /obj/item/grown/sunflower/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
-	to_chat(target, "[span_notice("[user] ударя[PLUR_ET_YUT(user)] вас подсолнухом!")] [span_boldnotice("СИЛА ЦВЕТОВ!")]")
+	to_chat(target, "[span_notice("[user] ударя[PLUR_ET_YUT(user)] Вас подсолнухом!")] [span_boldnotice("СИЛА ЦВЕТОВ!")]")
 	to_chat(user, "Вы бьёте [target.declent_ru(ACCUSATIVE)] подсолнухом. [span_boldnotice("СИЛА ЦВЕТОВ!")]")
 	return ATTACK_CHAIN_PROCEED_SUCCESS
 

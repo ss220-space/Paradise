@@ -111,7 +111,7 @@
 /obj/item/reagent_containers/food/snacks/spidermeatbreadslice
 	name = "spider meat bread slice"
 	gender = MALE
-	desc = "Ломтик хлеба с мясом твари, которая, вероятно, и сейчас желает вам смерти."
+	desc = "Ломтик хлеба с мясом твари, которая, вероятно, и сейчас желает Вам смерти."
 	w_class = WEIGHT_CLASS_SMALL
 	icon_state = "xenobreadslice"
 	trash = /obj/item/trash/plate

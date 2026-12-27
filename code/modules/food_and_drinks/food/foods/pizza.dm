@@ -115,7 +115,7 @@
 /obj/item/reagent_containers/food/snacks/mushroompizzaslice
 	name = "mushroom pizza slice"
 	gender = MALE
-	desc = "Возможно, последняя пицца в вашей жизни."
+	desc = "Возможно, последняя пицца в Вашей жизни."
 	w_class = WEIGHT_CLASS_SMALL
 	icon = 'icons/obj/food/pizza.dmi'
 	icon_state = "mushroompizzaslice"

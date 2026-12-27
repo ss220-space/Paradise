@@ -398,7 +398,7 @@ MAPPING_DIRECTIONAL_HELPERS_CUSTOM(/obj/structure/toilet/captain_toilet, SHIFTIN
 	playsound(loc, 'sound/effects/bang.ogg', 25, TRUE)
 	victim.visible_message(
 		span_danger("[grabber] бь[PLUR_ET_YUT(grabber)] [victim.declent_ru(ACCUSATIVE)] о писсуар!"),
-		span_userdanger("[grabber] бь[PLUR_ET_YUT(grabber)] вас о писсуар!"),
+		span_userdanger("[grabber] бь[PLUR_ET_YUT(grabber)] Вас о писсуар!"),
 	)
 	victim.adjustBruteLoss(8)
 	return TRUE
@@ -964,7 +964,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK
 		if(user.hand)
 			temp = H.bodyparts_by_name[BODY_ZONE_PRECISE_L_HAND]
 		if(temp && !temp.is_usable())
-			to_chat(user, span_notice("Вы пытаетесь пошевелить рукой, но она вас не слушается!"))
+			to_chat(user, span_notice("Вы пытаетесь пошевелить рукой, но она Вас не слушается!"))
 			return
 
 	if(busy)
@@ -1000,7 +1000,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK
 	else if(ishuman(user))
 		var/mob/living/carbon/human/human_user = user
 		if(!human_user.wash_hands(CLEAN_WASH))
-			to_chat(user, span_warning("У вас чем-то закрыты руки!"))
+			to_chat(user, span_warning("У Вас чем-то закрыты руки!"))
 			return
 	else
 		user.wash_tg(CLEAN_WASH)
@@ -1081,7 +1081,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK
 		if(can_rotate)
 			choices += ROTATE_CHOICE
 
-	var/response = tgui_input_list(user, "Что вы хотите сделать?", "[declent_ru(NOMINATIVE)]", choices)
+	var/response = tgui_input_list(user, "Что Вы хотите сделать?", "[declent_ru(NOMINATIVE)]", choices)
 	if(!Adjacent(user) || !response)	//moved away or cancelled
 		return
 	switch(response)

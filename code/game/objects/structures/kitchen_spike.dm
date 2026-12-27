@@ -88,7 +88,7 @@
 	add_fingerprint(grabber)
 	grabbed_thing.visible_message(
 		span_danger("[grabber] насажива[PLUR_ET_YUT(grabber)] [grabbed_thing.declent_ru(ACCUSATIVE)] на мясной крюк!"),
-		span_userdanger("[grabber] насажива[PLUR_ET_YUT(grabber)] вас на мясной крюк!"),
+		span_userdanger("[grabber] насажива[PLUR_ET_YUT(grabber)] Вас на мясной крюк!"),
 		span_italics("Слышно влажное хлюпанье."),
 	)
 	return TRUE
@@ -120,14 +120,14 @@
 	if(target != user)
 		target.visible_message(
 			span_notice("[user] пыта[PLUR_ET_YUT(user)]ся снять [target.declent_ru(ACCUSATIVE)] с крюка!"),
-			span_notice("[user] пыта[PLUR_ET_YUT(user)]ся снять вас с крюка, растравляя раны!"),
+			span_notice("[user] пыта[PLUR_ET_YUT(user)]ся снять Вас с крюка, растравляя раны!"),
 			span_italics("Слышно влажное хлюпанье."),
 		)
 		if(!do_after(user, 30 SECONDS, src))
 			if(target?.buckled)
 				target.visible_message(
 					span_notice("[DECLENT_RU_CAP(user, DATIVE)] не удаётся освободить [target.declent_ru(ACCUSATIVE)]!"),
-					span_notice("[DECLENT_RU_CAP(user, DATIVE)] не удаётся снять вас с крюка.")
+					span_notice("[DECLENT_RU_CAP(user, DATIVE)] не удаётся снять Вас с крюка.")
 				)
 			return
 	else

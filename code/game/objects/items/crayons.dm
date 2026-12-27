@@ -166,7 +166,7 @@
 	. = ATTACK_CHAIN_PROCEED
 
 	if(ishuman(user) && !user.check_has_mouth())
-		to_chat(user, span_warning("У вас нет рта!"))
+		to_chat(user, span_warning("У Вас нет рта!"))
 		return .
 
 	var/huffable = istype(src, /obj/item/toy/crayon/spraycan)

@@ -39,7 +39,7 @@
 
 /obj/item/bikehorn/airhorn
 	name = "air horn"
-	desc = "Ну и где вы такое раздобыли?"
+	desc = "Ну и где Вы такое раздобыли?"
 	icon_state = "air_horn"
 	origin_tech = "materials=4;engineering=4"
 	honk_sounds = list('sound/items/airhorn2.ogg')

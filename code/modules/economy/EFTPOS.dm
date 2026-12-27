@@ -318,7 +318,7 @@
 				to_chat(user, "[get_examine_icon(usr)][span_notice(" Код доступа сброшен до 0.")]")
 				playsound(src, 'sound/machines/terminal_prompt_confirm.ogg', 30, FALSE)
 			else
-				to_chat(user, "[get_examine_icon(usr)][span_warning(" У вашей ID-карты нет необходимого доступа.")]")
+				to_chat(user, "[get_examine_icon(usr)][span_warning(" У Вашей ID-карты нет необходимого доступа.")]")
 				playsound(src, 'sound/machines/terminal_prompt_deny.ogg', 30, TRUE)
 
 /obj/item/eftpos/proc/scan_card(obj/item/card/id/id_card, mob/user)

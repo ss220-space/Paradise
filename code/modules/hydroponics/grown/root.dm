@@ -55,7 +55,7 @@
 
 /obj/item/reagent_containers/food/snacks/grown/carrot/attackby(obj/item/I, mob/user, params)
 	if(I.sharp)
-		to_chat(user, span_notice("С помощью [I.declent_ru(GENITIVE)] вы сделали заточку из [declent_ru(GENITIVE)]."))
+		to_chat(user, span_notice("С помощью [I.declent_ru(GENITIVE)] Вы сделали заточку из [declent_ru(GENITIVE)]."))
 		var/obj/item/kitchen/knife/carrotshiv/shiv = new(drop_location())
 		transfer_fingerprints_to(shiv)
 		shiv.add_fingerprint(user)

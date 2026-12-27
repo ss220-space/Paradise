@@ -114,7 +114,7 @@
 			ru_names = get_bottle_names(originalname == initial(originalname) ? " со смесью приправ" : " ([originalname])")
 			main_reagent = reagents.get_master_reagent_name()
 			if(reagents.reagent_list.len==1)
-				desc = "Похоже, внутри [lowertext(main_reagent)], но вы не уверены."
+				desc = "Похоже, внутри [lowertext(main_reagent)], но Вы не уверены."
 			else
 				desc = "Смесь разных приправ. Среди них — [lowertext(main_reagent)]."
 			icon_state = "mixedcondiments"
@@ -382,7 +382,7 @@
 /obj/item/reagent_containers/condiment/garlicsauce
 	name = "garlic sauce"
 	gender = MALE
-	desc = "Резкий запах чеснока пробивает нос. Некоторые коллеги при виде вас зашипят и уйдут."
+	desc = "Резкий запах чеснока пробивает нос. Некоторые коллеги при виде Вас зашипят и уйдут."
 	icon_state = "garlicsauce"
 	list_reagents = list(/datum/reagent/consumable/garlicsauce = 50)
 	possible_states = list()

@@ -115,7 +115,7 @@
 /obj/item/reagent_containers/food/snacks/grown/citrus/lemon
 	seed = /obj/item/seeds/lemon
 	name = "lemon"
-	desc = "Если жизнь подсовывает вам лимоны, сделайте лимонад."
+	desc = "Если жизнь подсовывает Вам лимоны, сделайте лимонад."
 	icon_state = "lemon"
 	tastes = list("lemonade" = 1)
 	filling_color = "#FFD700"
@@ -134,7 +134,7 @@
 /obj/item/seeds/firelemon //combustible lemon is too long so firelemon
 	name = "pack of combustible lemon seeds"
 	packet_contents = "семян горючего лимона"
-	desc = "Если жизнь подсовывает вам лимоны, не делайте лимонад. Пусть забирает их обратно! Разозлитесь! Не нужны мне ваши чёртовы лимоны!"
+	desc = "Если жизнь подсовывает Вам лимоны, не делайте лимонад. Пусть забирает их обратно! Разозлитесь! Не нужны мне Ваши чёртовы лимоны!"
 	icon_state = "seed-firelemon"
 	species = "firelemon"
 	plantname = "Combustible Lemon Tree"
