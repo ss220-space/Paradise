@@ -1,6 +1,6 @@
 /obj/item/assembly/timer
 	name = "timer"
-	desc = "Used to time things. Works well with contraptions which has to count down. Tick tock."
+	desc = "Используется для отсчёта времени. Хорошо работает с устройствами, которым нужно вести обратный отсчёт. Тик-так."
 	icon_state = "timer"
 	materials = list(MAT_METAL=500, MAT_GLASS=50)
 
@@ -13,6 +13,16 @@
 	var/repeat = FALSE
 	var/set_time = 10
 	var/mob/user // for logging
+
+/obj/item/assembly/timer/get_ru_names()
+	 return alist(
+		NOMINATIVE = "таймер",
+		GENITIVE = "таймера",
+		DATIVE = "таймеру",
+		ACCUSATIVE = "таймер",
+		INSTRUMENTAL = "таймером",
+		PREPOSITIONAL = "таймере",
+	)
 
 /obj/item/assembly/timer/Destroy()
 	user = null

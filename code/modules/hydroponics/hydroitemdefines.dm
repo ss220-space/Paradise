@@ -1,7 +1,7 @@
 // Plant analyzer
 /obj/item/plant_analyzer
 	name = "plant analyzer"
-	desc = "A scanner used to evaluate a plant's various areas of growth."
+	desc = "Сканер, оценивающий различные показатели роста растений."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "hydro"
 	item_state = "analyzer"
@@ -10,6 +10,16 @@
 	slot_flags = ITEM_SLOT_BELT
 	origin_tech = "magnets=2;biotech=2"
 	materials = list(MAT_METAL=30, MAT_GLASS=20)
+
+/obj/item/plant_analyzer/get_ru_names()
+	 return alist(
+		NOMINATIVE = "анализатор растений",
+		GENITIVE = "анализатора растений",
+		DATIVE = "анализатору растений",
+		ACCUSATIVE = "анализатор растений",
+		INSTRUMENTAL = "анализатором растений",
+		PREPOSITIONAL = "анализаторе растений",
+	)
 
 // *************************************
 // Hydroponics Tools
@@ -65,7 +75,7 @@
 
 /obj/item/cultivator
 	name = "cultivator"
-	desc = "It's used for removing weeds or scratching your back."
+	desc = "Используется для удаления сорняков или чтобы почесать спину."
 	icon_state = "cultivator"
 	item_state = "cultivator"
 	belt_icon = "cultivator"
@@ -78,6 +88,16 @@
 	materials = list(MAT_METAL=50)
 	attack_verb = list("полоснул", "порезал", "поцарапал")
 	hitsound = 'sound/weapons/bladeslice.ogg'
+
+/obj/item/cultivator/get_ru_names()
+	 return alist(
+		NOMINATIVE = "грабли",
+		GENITIVE = "граблей",
+		DATIVE = "граблям",
+		ACCUSATIVE = "грабли",
+		INSTRUMENTAL = "граблями",
+		PREPOSITIONAL = "граблях",
+	)
 
 /obj/item/cultivator/rake
 	name = "rake"
@@ -92,16 +112,6 @@
 	flags = NONE
 	resistance_flags = FLAMMABLE
 
-/obj/item/cultivator/rake/get_ru_names()
-	return alist(
-		NOMINATIVE = "грабли",
-		GENITIVE = "граблей",
-		DATIVE = "граблям",
-		ACCUSATIVE = "грабли",
-		INSTRUMENTAL = "граблями",
-		PREPOSITIONAL = "граблях",
-	)
-
 /obj/item/cultivator/wooden
 	icon_state = "cultivator_wooden"
 	hitsound = null
@@ -112,7 +122,7 @@
 
 /obj/item/hatchet
 	name = "hatchet"
-	desc = "A very sharp axe blade upon a short fibremetal handle. It has a long history of chopping things, but now it is used for chopping wood."
+	desc = "Острое лезвие топора на короткой фиброметаллической ручке. Немало повидало на своём веку, но ныне рубит лишь дрова."
 	icon_state = "hatchet"
 	item_state = "hatchet"
 	belt_icon = "hatchet"
@@ -129,6 +139,16 @@
 	sharp = 1
 	embed_chance = 70
 	embedded_ignore_throwspeed_threshold = TRUE
+
+/obj/item/hatchet/get_ru_names()
+	 return alist(
+		NOMINATIVE = "топорик",
+		GENITIVE = "топорика",
+		DATIVE = "топорику",
+		ACCUSATIVE = "топорик",
+		INSTRUMENTAL = "топориком",
+		PREPOSITIONAL = "топорике",
+	)
 
 /obj/item/hatchet/ComponentInitialize()
 	. = ..()

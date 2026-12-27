@@ -1,10 +1,20 @@
 /obj/item/assembly/mousetrap
 	name = "mousetrap"
-	desc = "A handy little spring-loaded trap for catching pesty rodents."
+	desc = "Удобная небольшая ловушка с пружиной для поимки надоедливых грызунов."
 	icon_state = "mousetrap"
 	materials = list(MAT_METAL=100)
 	origin_tech = "combat=1;materials=2;engineering=1"
 	var/armed = FALSE
+
+/obj/item/assembly/mousetrap/get_ru_names()
+	 return alist(
+		NOMINATIVE = "мышеловка",
+		GENITIVE = "мышеловки",
+		DATIVE = "мышеловке",
+		ACCUSATIVE = "мышеловку",
+		INSTRUMENTAL = "мышеловкой",
+		PREPOSITIONAL = "мышеловке",
+	)
 
 /obj/item/assembly/mousetrap/Initialize(mapload)
 	. = ..()

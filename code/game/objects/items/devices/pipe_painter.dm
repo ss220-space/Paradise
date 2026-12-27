@@ -10,6 +10,16 @@
 	var/list/modes
 	var/mode
 
+/obj/item/pipe_painter/get_ru_names()
+	 return alist(
+		NOMINATIVE = "покрасчик труб",
+		GENITIVE = "покрасчика труб",
+		DATIVE = "покрасчику труб",
+		ACCUSATIVE = "покрасчик труб",
+		INSTRUMENTAL = "покрасчиком труб",
+		PREPOSITIONAL = "покрасчике труб",
+	)
+
 /obj/item/pipe_painter/Initialize(mapload)
 	. = ..()
 	modes = new()

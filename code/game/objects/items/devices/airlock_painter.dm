@@ -2,7 +2,7 @@
 
 /obj/item/airlock_painter
 	name = "airlock painter"
-	desc = "An advanced autopainter preprogrammed with several paintjobs for airlocks. Use it on a completed airlock to change its paintjob."
+	desc = "Усовершенствованный автопокрасчик с предварительно запрограммированными несколькими видами покраски для воздушных шлюзов. Используйте его на готовом шлюзе, чтобы изменить его окраску."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "airlock_painter"
 	righthand_file = 'icons/mob/inhands/tools_righthand.dmi'
@@ -38,6 +38,16 @@
 		"Science" = /obj/machinery/door/airlock/science,
 		"Security" = /obj/machinery/door/airlock/security,
 		"Standard" = /obj/machinery/door/airlock,
+	)
+
+/obj/item/airlock_painter/get_ru_names()
+	 return alist(
+		NOMINATIVE = "покрасчик шлюзов",
+		GENITIVE = "покрасчика шлюзов",
+		DATIVE = "покрасчику шлюзов",
+		ACCUSATIVE = "покрасчик шлюзов",
+		INSTRUMENTAL = "покрасчиком шлюзов",
+		PREPOSITIONAL = "покрасчике шлюзов",
 	)
 
 /obj/item/airlock_painter/Initialize(mapload)

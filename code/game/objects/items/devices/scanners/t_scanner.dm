@@ -1,6 +1,6 @@
 /obj/item/t_scanner
 	name = "T-ray scanner"
-	desc = "A terahertz-ray emitter and scanner used to detect underfloor objects such as cables and pipes."
+	desc = "Излучатель и сканер терагерцового диапазона для обнаружения объектов под полом, таких как кабели и трубы."
 	gender = MALE
 	icon = 'icons/obj/device.dmi'
 	icon_state = "t-ray0"

@@ -1,6 +1,6 @@
 /obj/item/assembly/prox_sensor
 	name = "proximity sensor"
-	desc = "Used for scanning and alerting when someone enters a certain proximity."
+	desc = "Сканирует пространство и подаёт сигнал, когда кто-то приближается."
 	icon_state = "prox"
 	materials = list(MAT_METAL = 800, MAT_GLASS = 200)
 	/// Is it currently scanning in proximity
@@ -9,6 +9,16 @@
 	var/timing = FALSE
 	/// Time before armed
 	var/time = 10
+
+/obj/item/assembly/prox_sensor/get_ru_names()
+	 return alist(
+		NOMINATIVE = "датчик движения",
+		GENITIVE = "датчика движения",
+		DATIVE = "датчику движения",
+		ACCUSATIVE = "датчик движения",
+		INSTRUMENTAL = "датчиком движения",
+		PREPOSITIONAL = "датчике движения",
+	)
 
 /obj/item/assembly/prox_sensor/Initialize(mapload)
 	. = ..()

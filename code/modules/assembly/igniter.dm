@@ -1,10 +1,20 @@
 /obj/item/assembly/igniter
 	name = "igniter"
-	desc = "A small electronic device able to ignite combustable substances."
+	desc = "Маленькое электронное устройство для поджигания горючих веществ."
 	icon_state = "igniter"
 	materials = list(MAT_METAL=500, MAT_GLASS=50)
 	origin_tech = "magnets=1"
 	var/datum/effect_system/spark_spread/sparks
+
+/obj/item/assembly/igniter/get_ru_names()
+	 return alist(
+		NOMINATIVE = "воспламенитель",
+		GENITIVE = "воспламенителя",
+		DATIVE = "воспламенителю",
+		ACCUSATIVE = "воспламенитель",
+		INSTRUMENTAL = "воспламенителем",
+		PREPOSITIONAL = "воспламенителе",
+	)
 
 /obj/item/assembly/igniter/Initialize(mapload)
 	. = ..()
