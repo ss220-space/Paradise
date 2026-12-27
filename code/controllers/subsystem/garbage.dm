@@ -285,6 +285,19 @@ SUBSYSTEM_DEF(garbage)
 	var/list/queue = queues[level]
 	queue[++queue.len] = list(queue_time, D, D.gc_destroyed) // not += for byond reasons
 
+/**
+ * Takes `thing` off every screen it is still on. `del` would do that too, but with no list change that DM code can see.
+ *
+ * Returns how many of `clients` had it on their screen.
+ */
+/datum/controller/subsystem/garbage/proc/remove_from_screens(atom/movable/thing, list/clients = GLOB.clients)
+	. = 0
+	for(var/client/player as anything in clients)
+		if(!(thing in player?.screen))
+			continue
+		player.screen -= thing
+		.++
+
 //this is mainly to separate things profile wise.
 /datum/controller/subsystem/garbage/proc/HardDelete(datum/D, log_harddel = TRUE)
 	++delslasttick
@@ -296,9 +309,14 @@ SUBSYSTEM_DEF(garbage)
 	if(detail)
 		LAZYADD(type_info.extra_details, detail)
 
+	var/screens_left = ismovable(D) ? remove_from_screens(D) : 0
+
 	var/tick_usage = TICK_USAGE
 	del(D)
 	tick_usage = TICK_USAGE_TO_MS(tick_usage)
+
+	if(screens_left)
+		LAZYOR(type_info.extra_details, "Was still on the screen of [screens_left] client\s")
 
 	type_info.hard_deletes++
 	type_info.hard_delete_time += tick_usage
