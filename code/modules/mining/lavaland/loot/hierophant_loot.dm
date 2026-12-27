@@ -364,7 +364,6 @@
 	to_chat(user, span_hierophant("Вы пытаетесь пробудить мою сущность..."))
 
 	polling = TRUE
-	var/initiator_ckey = user.ckey
 
 	var/list/mob/dead/observer/candidates = SSghost_spawns.poll_candidates("Хотите стать духом талисмана защиты [user.real_name]?", ROLE_PAI, FALSE, 15 SECONDS, source = src)
 	var/mob/dead/observer/theghost = null
@@ -373,7 +372,7 @@
 
 	if(QDELETED(src))
 		return
-	if(!can_bind_master(user, binding_mind, allow_worn = TRUE) || user.ckey != initiator_ckey)
+	if(!can_bind_master(user, binding_mind, allow_worn = TRUE))
 		if(!QDELETED(user))
 			to_chat(user, span_hierophant("Привязка талисмана прервана."))
 		return
