@@ -39,6 +39,7 @@
 #include "test_config_reload.dm"
 #include "test_config_secrets_hidden.dm"
 #include "test_config_value_parity.dm"
+#include "test_conveyor_neighbors.dm"
 #include "test_copy_from_milla.dm"
 #include "test_create_and_destroy.dm"
 #include "test_cult_demon_poll.dm"
