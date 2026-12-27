@@ -373,7 +373,7 @@
 					COOLDOWN_START(src, bibledelay, BIBLE_COOLDOWN)
 					return
 
-				visible_message("Экран [declent_ru(GENITIVE)] мигает: \"Принтер библии сейчас недоступен. Немного подождите.\"")
+				visible_message("Экран [declent_ru(GENITIVE)] мигает: \"Принтер библии сейчас недоступен. Подождите немного.\"")
 
 			if("7")
 				screenstate = 7
