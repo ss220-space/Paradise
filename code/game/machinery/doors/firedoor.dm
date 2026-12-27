@@ -406,7 +406,7 @@
 	name = "firelock electronics"
 	icon = 'icons/obj/doors/door_assembly.dmi'
 	icon_state = "door_electronics"
-	desc = "A circuit board used in construction of firelocks."
+	desc = "Плата, используемая при сборке пожарных шлюзов."
 	w_class = WEIGHT_CLASS_SMALL
 	materials = list(MAT_METAL=50, MAT_GLASS=50)
 	origin_tech = "engineering=2;programming=1"
