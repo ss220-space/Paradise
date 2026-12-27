@@ -10,6 +10,11 @@ on:
         required: false
         type: boolean
         default: true
+      # The commit to check out. Empty means the commit of the event.
+      ref:
+        required: false
+        type: string
+        default: ''
 
 jobs:
   run_station_test:
@@ -34,6 +39,8 @@ jobs:
           echo "I386_DEPS_PID=$!" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Restore BYOND from Cache
         uses: ./.github/actions/restore_or_install_byond
