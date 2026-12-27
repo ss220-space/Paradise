@@ -113,17 +113,18 @@ def configure(tree):
         git(tree, "config", f"merge.{name}.driver", command)
 
 
-def conflict_reason(files):
+def conflict_reason(files, testmerge_set):
     listed = ", ".join("`" + name[:MAX_NAME_LENGTH].replace("`", "'") + "`" for name in files[:MAX_LISTED_CONFLICTS])
     more = len(files) - MAX_LISTED_CONFLICTS
     listed += f" и ещё {more}" if more > 0 else ""
+    base_set = "" if testmerge_set.base == TARGET_BRANCH else f" или из `{testmerge_set.base}`"
     return (
         f"Конфликт: {listed}. Обновите ветку от целевой. Если с ней конфликтов нет, "
-        "ПР конфликтует с другим ПР из набора."
+        f"ПР конфликтует с другим ПР из `{testmerge_set.branch}`{base_set}."
     )
 
 
-def merge_pr(tree, base, pr):
+def merge_pr(tree, base, pr, testmerge_set):
     """Adds the pull request to the tree as one commit. Returns why it was skipped, or None."""
     git(tree, "fetch", "--quiet", "--no-tags", "origin", pr.sha)
     if git(tree, "merge-base", "HEAD", pr.sha, check=False).returncode == 1:
@@ -134,12 +135,13 @@ def merge_pr(tree, base, pr):
         git(tree, "reset", "--quiet", "--hard")
         if not conflicts:
             raise RuntimeError(f"git could not merge #{pr.number}:\n{merge.stdout}")
-        return conflict_reason(conflicts)
+        return conflict_reason(conflicts, testmerge_set)
 
     git(tree, "restore", f"--source={base}", "--staged", "--worktree", "--", *BASE_ONLY)
     if git(tree, "diff", "--cached", "--quiet", check=False).returncode == 0:
         git(tree, "reset", "--quiet", "--hard")
-        return "ПР не меняет игру: его изменения уже есть в целевой ветке или касаются только CI."
+        base_set = "" if testmerge_set.base == TARGET_BRANCH else f" или в `{testmerge_set.base}`"
+        return f"ПР не меняет игру: его изменения уже есть в целевой ветке{base_set} либо касаются только CI."
     # The scripts that run after the merges could follow a link out of the tree.
     if any(line.split()[1] == SYMLINK_MODE for line in git(tree, "diff", "--cached", "--raw").stdout.splitlines()):
         git(tree, "reset", "--quiet", "--hard")
@@ -149,7 +151,7 @@ def merge_pr(tree, base, pr):
     return None
 
 
-def build_set(tree, prs, label):
+def build_set(tree, prs, testmerge_set):
     """Merges the pull requests into the tree one by one. Returns the merged and the skipped ones."""
     configure(tree)
     base = git(tree, "rev-parse", "HEAD").stdout.strip()
@@ -161,12 +163,12 @@ def build_set(tree, prs, label):
         elif not pr.approved:
             reason = (
                 "Ждёт одобрения. Администратор или мейнтейнер одобряет последний коммит: снимает метку "
-                f"`Testmerge Candidate`, а если её нет, ставит `{label}` заново."
+                f"`Testmerge Candidate`, а если её нет, ставит `{testmerge_set.label}` заново."
             )
         elif pr.ci_failed:
             reason = "CI этого ПР завершился с ошибкой. ПР войдёт в следующий набор, когда CI пройдёт."
         else:
-            reason = merge_pr(tree, base, pr)
+            reason = merge_pr(tree, base, pr, testmerge_set)
         if reason:
             print(f"#{pr.number} skipped")
             skipped.append(Skipped(pr, reason))
@@ -217,7 +219,7 @@ def main():
     prs = collect_prs(repo, testmerge_set)
     # Before the merges: a set that breaks them is recorded too, so the hourly run doesn't try it for ever.
     append_to("GITHUB_OUTPUT", f"key={set_key(base, prs)}")
-    merged, skipped = build_set(tree, prs, testmerge_set.label)
+    merged, skipped = build_set(tree, prs, testmerge_set)
     if merged or testmerge_set.base == TARGET_BRANCH:
         add_changelogs(tree, merged)
 

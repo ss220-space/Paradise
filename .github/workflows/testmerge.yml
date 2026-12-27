@@ -239,7 +239,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --silent \
             -f state="$state" -f description="$text" -f log_url="$run_url" -f environment_url="$run_url"
 
-  # The other set is built on this one.
+  # Without this, the other set would stay on the old base until its own time in the schedule.
   next:
     name: Start the next set
     needs: publish

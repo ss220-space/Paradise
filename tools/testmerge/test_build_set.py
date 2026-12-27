@@ -4,6 +4,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -90,10 +91,10 @@ class BuildSetTest(unittest.TestCase):
         self.git("switch", "--quiet", "master220")
         return PullRequest(number, title, sha, base=base, approved=approved, **kwargs)
 
-    def build(self, *prs):
+    def build(self, *prs, testmerge_set=sets.SETS[0]):
         self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
         with redirect_stdout(io.StringIO()):
-            merged, skipped = build_set.build_set(self.tree, prs, "Label")
+            merged, skipped = build_set.build_set(self.tree, prs, testmerge_set)
         return [pr.number for pr in merged], {pr.number: reason for pr, reason in skipped}
 
     def subjects(self):
@@ -130,10 +131,27 @@ class BuildSetTest(unittest.TestCase):
             self.pr(2, {"code/a.dm": "a2\n", "code/new.dm": "new\n"}),
             self.pr(3, {"code/b.dm": "b3\n"}),
         ]
-        self.assertEqual(self.build(*prs), ([1, 3], {2: build_set.conflict_reason(["code/a.dm"])}))
+        self.assertEqual(self.build(*prs), ([1, 3], {2: build_set.conflict_reason(["code/a.dm"], sets.SETS[0])}))
         self.assertEqual((self.tree / "code/a.dm").read_text(), "a1\n")
         self.assertFalse((self.tree / "code/new.dm").exists())
         self.assertEqual(self.git("status", "--porcelain", cwd=self.tree), "")
+
+    def test_reasons_name_the_set_below(self):
+        first, second = (self.pr(number, {"code/a.dm": f"a{number}\n"}) for number in (1, 2))
+        empty = self.pr(3, {".github/workflows/x.yml": "x\n"})
+        for testmerge_set, conflict, no_change in (
+            (sets.SETS[0], "другим ПР из `testmerge`.", "в целевой ветке либо касаются"),
+            (sets.SETS[1], "другим ПР из `testmerge-experimental` или из `testmerge`.", "в целевой ветке или в `testmerge` либо касаются"),
+        ):
+            _, skipped = self.build(first, second, empty, testmerge_set=testmerge_set)
+            self.assertTrue(skipped[2].endswith(conflict), skipped[2])
+            self.assertIn(no_change, skipped[3])
+            shutil.rmtree(self.tree)
+
+    def test_waiting_reason_names_the_label_of_the_set(self):
+        waiting = self.pr(1, {"code/a.dm": "a1\n"}, approved=False)
+        _, skipped = self.build(waiting, testmerge_set=sets.SETS[1])
+        self.assertIn("`Testmerge Experimental`", skipped[1])
 
     def test_skips_red_ci_and_other_base(self):
         red = self.pr(1, {"code/a.dm": "a1\n"}, ci_failed=True)
@@ -153,7 +171,7 @@ class BuildSetTest(unittest.TestCase):
         names = [f"code/f{index}.dm" for index in range(7)]
         first, second = (self.pr(number, {name: f"{number}\n" for name in names}) for number in (1, 2))
         _, skipped = self.build(first, second)
-        self.assertEqual(skipped, {2: build_set.conflict_reason(names)})
+        self.assertEqual(skipped, {2: build_set.conflict_reason(names, sets.SETS[0])})
 
     def test_skips_unrelated_history(self):
         self.git("switch", "--quiet", "--orphan", "other")
@@ -173,7 +191,7 @@ class BuildSetTest(unittest.TestCase):
         (self.tree / "code/new.dm").write_text("in the way\n")
         pr = self.pr(1, {"code/new.dm": "new\n"})
         with self.assertRaises(RuntimeError), redirect_stdout(io.StringIO()):
-            build_set.build_set(self.tree, [pr], "Label")
+            build_set.build_set(self.tree, [pr], sets.SETS[0])
 
     def test_leaves_changelogs_alone(self):
         pr = self.pr(1, {"html/changelogs/bad.yml": "a: [", "code/a.dm": "a1\n"})
@@ -299,7 +317,7 @@ class BuildSetTest(unittest.TestCase):
         hook.chmod(0o755)
         pr = self.pr(1, {"code/a.dm": "a1\n"})
         with redirect_stdout(io.StringIO()):
-            merged, _ = build_set.build_set(self.tree, [pr], "Label")
+            merged, _ = build_set.build_set(self.tree, [pr], sets.SETS[0])
         self.assertEqual(merged, [pr])
 
     def test_changelogs(self):
@@ -504,12 +522,12 @@ class CiFailedTest(unittest.TestCase):
 
 class ConflictReasonTest(unittest.TestCase):
     def test_lists_five_files(self):
-        reason = build_set.conflict_reason([f"f{index}`" for index in range(7)])
+        reason = build_set.conflict_reason([f"f{index}`" for index in range(7)], sets.SETS[0])
         self.assertIn("`f0'`, `f1'`, `f2'`, `f3'`, `f4'` и ещё 2.", reason)
-        self.assertNotIn("ещё", build_set.conflict_reason(["f0"]))
+        self.assertNotIn("ещё", build_set.conflict_reason(["f0"], sets.SETS[0]))
 
     def test_cuts_long_names(self):
-        self.assertLess(len(build_set.conflict_reason(["f" * 4000] * 5)), 1200)
+        self.assertLess(len(build_set.conflict_reason(["f" * 4000] * 5, sets.SETS[1])), 1200)
 
 
 class CommentTest(unittest.TestCase):
