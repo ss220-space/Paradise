@@ -17,6 +17,9 @@ env:
   REQUIRED_LABEL: Testmerge
   # Outside refs/heads, so an untested set is not a branch that somebody could deploy.
   CANDIDATE_REF: refs/testmerge/candidate
+  # A download from GitHub that hangs ends after a minute, and actions/checkout tries it again. Without this it hangs until the job's limit.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 60
 
 jobs:
   # This job can write to the repository, so it runs no code from pull requests.
@@ -63,6 +66,7 @@ jobs:
       - name: Remember where the branch is
         id: old
         run: |
+          set -o pipefail
           sha=$(git -C tree ls-remote origin "refs/heads/$TESTMERGE_BRANCH" | cut -f1)
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
