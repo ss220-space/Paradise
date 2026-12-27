@@ -58,7 +58,7 @@
 			options += list(entry)
 
 	if(!length(valid_entries))
-		to_chat(H, span_notice("Для вас нет подходящего белья."))
+		to_chat(H, span_notice("Для Вас нет подходящего белья."))
 		return
 
 	var/choice

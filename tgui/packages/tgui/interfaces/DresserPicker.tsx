@@ -98,7 +98,7 @@ export const DresserPicker = () => {
                   onClick={() => setSelected(option.id)}
                   tooltip={
                     option.species_preview_missing
-                      ? `${option.name}. Образец: для вашей расы спрайт отсутствует.`
+                      ? `${option.name}. Образец: для Вашей расы спрайт отсутствует.`
                       : option.name
                   }
                   imageSize={64}
@@ -122,7 +122,7 @@ export const DresserPicker = () => {
                 )}
                 {chosen?.species_preview_missing && (
                   <Box color="average">
-                    У выбранного варианта нет спрайта для вашей расы.
+                    У выбранного варианта нет спрайта для Вашей расы.
                   </Box>
                 )}
               </Stack.Item>

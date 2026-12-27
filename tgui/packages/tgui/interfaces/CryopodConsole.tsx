@@ -34,7 +34,7 @@ export const CryopodConsole = (props: unknown) => {
     <Window width={400} height={480}>
       <Window.Content>
         <Section title={`Здравствуйте, ${account_name || '[СКРЫТО]'}!`}>
-          Автоматизированная система криогенного хранения сохранит ваше тело до
+          Автоматизированная система криогенного хранения сохранит Ваше тело до
           следующего назначения.
         </Section>
         <CrewList />
