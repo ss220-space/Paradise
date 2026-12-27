@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_set
 import comment
+import gh
 from build_set import PullRequest
 
 from PIL import Image, PngImagePlugin
@@ -80,11 +82,11 @@ class BuildSetTest(unittest.TestCase):
         self.git("commit", "--quiet", "-m", "change")
         return self.git("rev-parse", "HEAD")
 
-    def pr(self, number, files, title="Title", base="master220", **kwargs):
+    def pr(self, number, files, title="Title", base="master220", approved=True, **kwargs):
         self.git("switch", "--quiet", "--create", f"pr-{number}", "master220")
         sha = self.commit(files)
         self.git("switch", "--quiet", "master220")
-        return PullRequest(number, title, sha, base=base, **kwargs)
+        return PullRequest(number, title, sha, base=base, approved=approved, **kwargs)
 
     def build(self, *prs):
         self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
@@ -138,6 +140,13 @@ class BuildSetTest(unittest.TestCase):
             [], {1: mock.ANY, 2: "ПР направлен не в `master220`."},
         ))
 
+    def test_skips_a_pull_request_without_approval(self):
+        waiting = self.pr(1, {"code/a.dm": "a1\n"}, approved=False, ci_failed=True)
+        ready = self.pr(2, {"code/b.dm": "b2\n"})
+        included, skipped = self.build(waiting, ready)
+        self.assertEqual((included, list(skipped)), ([2], [1]))
+        self.assertIn("Ждёт одобрения", skipped[1])
+
     def test_lists_the_first_conflicts(self):
         names = [f"code/f{index}.dm" for index in range(7)]
         first, second = (self.pr(number, {name: f"{number}\n" for name in names}) for number in (1, 2))
@@ -149,13 +158,13 @@ class BuildSetTest(unittest.TestCase):
         sha = self.commit({"code/a.dm": "other\n"})
         self.git("switch", "--quiet", "master220")
         good = self.pr(2, {"code/b.dm": "b2\n"})
-        self.assertEqual(self.build(PullRequest(1, "Title", sha, base="master220"), good), (
+        self.assertEqual(self.build(PullRequest(1, "Title", sha, base="master220", approved=True), good), (
             [2], {1: "У ветки нет общей истории с целевой веткой."},
         ))
 
     def test_unknown_git_errors_stop_the_run(self):
         with self.assertRaises(subprocess.CalledProcessError):
-            self.build(PullRequest(1, "Title", "0" * 40, base="master220"))
+            self.build(PullRequest(1, "Title", "0" * 40, base="master220", approved=True))
 
     def test_failed_merge_without_conflicts_stops_the_run(self):
         self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
@@ -257,11 +266,23 @@ class BuildSetTest(unittest.TestCase):
         self.assertEqual(list((self.tree / "html/changelogs").glob("AutoChangeLog*")), [])
 
 
+class StartTest(unittest.TestCase):
+    def test_starts_with_the_command_of_the_workflow(self):
+        root = Path(__file__).resolve().parents[2]
+        command = re.search(r"run: python (.*)worker/(tools/testmerge/build_set\.py) tree\n", (root / ".github/workflows/testmerge.yml").read_text("utf-8"))
+        run = subprocess.run(
+            [sys.executable, *command[1].split(), str(root / command[2]), "tree"],
+            env={"PATH": os.environ["PATH"]}, capture_output=True, text=True, encoding="utf-8",
+        )
+        # It stops at the first missing variable, after its imports.
+        self.assertIn("KeyError: 'GITHUB_REPOSITORY'", run.stderr)
+
+
 class GhApiTest(unittest.TestCase):
     def call(self, answer, **kwargs):
-        with mock.patch.object(build_set.subprocess, "run") as run:
+        with mock.patch.object(gh.subprocess, "run") as run:
             run.return_value.stdout = answer
-            return build_set.gh_api("path", "--method", "POST", **kwargs), run.call_args
+            return gh.gh_api("path", "--method", "POST", **kwargs), run.call_args
 
     def test_sends_data_on_stdin(self):
         answer, call = self.call('{"id": 1}', data={"body": "@text"})
@@ -291,14 +312,18 @@ class CollectPrsTest(unittest.TestCase):
                 return [[{"number": 9, "pull_request": {}}, {"number": 5}], [{"number": 3, "pull_request": {}}]]
             if path.startswith("repos/o/r/pulls/"):
                 return pull(int(path.rsplit("/", 1)[1]))
-            failed = path == "repos/o/r/commits/sha9/check-runs"
+            failed = path == "repos/o/r/commits/approved9/check-runs"
             return {"check_runs": [CiFailedTest.run_of("failure" if failed else "success")]}
 
-        with mock.patch.object(build_set, "gh_api", gh_api):
+        approved = {3: [], 9: ["older9", "approved9"]}
+        with (
+            mock.patch.object(build_set, "gh_api", gh_api),
+            mock.patch.object(build_set, "approved_commits", lambda repo, number: approved[number]),
+        ):
             prs = build_set.collect_prs("o/r", "Label")
         self.assertEqual(prs, [
-            PullRequest(3, "Title 3", "sha3", "author", "", "master220", False),
-            PullRequest(9, "Title 9", "sha9", "author", "", "master220", True),
+            PullRequest(3, "Title 3", "sha3", "author", "", "master220", False, False),
+            PullRequest(9, "Title 9", "approved9", "author", "", "master220", True, True),
         ])
 
 
