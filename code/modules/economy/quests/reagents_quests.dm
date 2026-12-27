@@ -2,7 +2,7 @@
 
 //When changing reagents, remember about the horror hidden under the hood
 /datum/cargo_quest/reagents
-	quest_type_name = "Chemical"
+	quest_type_name = "Вещества"
 	req_items = list(/obj/item/reagent_containers)
 	bounty_jobs = (JOB_TITLE_CHEMIST)
 	linked_departament = "Medical"
@@ -76,7 +76,7 @@
 	return length(required_reagents)
 
 /datum/cargo_quest/reagents/drinks
-	quest_type_name = "Drink"
+	quest_type_name = "Напитки"
 	bounty_jobs = list(JOB_TITLE_BARTENDER)
 	linked_departament = "Support"
 

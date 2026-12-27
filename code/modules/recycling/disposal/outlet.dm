@@ -2,7 +2,7 @@
 
 /obj/structure/disposaloutlet
 	name = "disposal outlet"
-	desc = "An outlet for the pneumatic disposal system."
+	desc = "Выпускное отверстие пневматической системы мусоропровода."
 	icon = 'icons/obj/pipes_and_stuff/not_atmos/disposal.dmi'
 	icon_state = "outlet"
 	density = TRUE
@@ -18,6 +18,21 @@
 	/// How fast we're spitting fir- atoms
 	var/eject_speed = 1
 	COOLDOWN_DECLARE(eject_effects_cd)
+
+/obj/structure/disposaloutlet/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/structure/disposaloutlet/get_ru_names()
+	return alist(
+		NOMINATIVE = "выпуск мусоропровода",
+		GENITIVE = "выпуска мусоропровода",
+		DATIVE = "выпуску мусоропровода",
+		ACCUSATIVE = "выпуск мусоропровода",
+		INSTRUMENTAL = "выпуском мусоропровода",
+		PREPOSITIONAL = "выпуске мусоропровода",
+	)
 
 /obj/structure/disposaloutlet/Initialize(mapload, obj/structure/disposalconstruct/made_from)
 	. = ..()
@@ -74,7 +89,7 @@
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return .
 	add_fingerprint(user)
-	to_chat(user, span_notice("You [mode == FALSE ? "remove" : "attach"] the screws around the power connection."))
+	to_chat(user, span_notice("Вы [mode == FALSE ? "откручиваете" : "закручиваете"] винты крепления питания."))
 	mode = !mode
 
 /obj/structure/disposaloutlet/welder_act(mob/living/user, obj/item/I)
@@ -103,8 +118,8 @@
 	if(isfloorturf(floor) && floor.underfloor_accessibility != UNDERFLOOR_INTERACTABLE)
 		floor.remove_tile(null, TRUE, TRUE)
 		floor.visible_message(
-			span_warning("The floortile is ripped from the floor!"),
-			span_warning("You hear a loud bang!"),
+			span_warning("Плитку срывает с пола!"),
+			span_warning("Вы слышите громкий удар!"),
 		)
 	broken()
 

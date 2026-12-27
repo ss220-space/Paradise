@@ -179,7 +179,7 @@
 
 		if("buy_tech")
 			if(hightech_recovery)
-				to_chat(user, span_warning("Институт ЦК не может поделиться с вами данной технологий в данный момент."))
+				to_chat(user, span_warning("Институт ЦК пока не может предоставить технологию."))
 				playsound(src, SFX_BUTTON_DENIED, 20)
 				return FALSE
 			var/datum/money_account/cargo_money_account = GLOB.department_accounts[STATION_DEPARTMENT_SUPPLY]
@@ -209,7 +209,7 @@
 		var/datum/supply_packs/misc/htdisk/htcrate = SSshuttle.supply_packs["[path]"]
 		if("[tech_name] Disk Crate" != initial(htcrate.name))
 			continue
-		var/datum/supply_order/order = SSshuttle.generateSupplyOrder(htcrate.UID(), idname, idrank, "Запрос диске технологий", 1)
+		var/datum/supply_order/order = SSshuttle.generateSupplyOrder(htcrate.UID(), idname, idrank, "Заказ дискеты с технологией", 1)
 		order?.generateRequisition(loc)
 		return
 
@@ -218,7 +218,7 @@
 	var/obj/item/paper/paper = new(get_turf(src))
 	paper.info = "<div id=\"output\"><center> <h3> Форма запроса на поставку </h3> </center><br><hr><br>"
 	paper.info += "Заказчик: [quest.customer.departament_name]<br>"
-	paper.info += "Запрос одобрил: [quest.idname] – [quest.idrank]<br>"
+	paper.info += "Запрос одобрил: [quest.idname] — [quest.idrank]<br>"
 	paper.info += "Время приёма запроса: [quest.order_date] [quest.order_time]<br>"
 	paper.info += "<ul> <h3> Позиции запроса:</h3>"
 	for(var/datum/cargo_quest/cargo_quest in quest.current_quests)
@@ -277,7 +277,7 @@
 
 	paper.info = "<div id=\"output\"><center> <h3> Отчёт о поставке </h3> </center><br><hr><br>"
 	paper.info += "Заказчик: [quest.customer.departament_name]<br>"
-	paper.info += "Запрос одобрил: [quest.idname] – [quest.idrank]<br>"
+	paper.info += "Запрос одобрил: [quest.idname] — [quest.idrank]<br>"
 	paper.info += "Время приёма запроса: [GLOB.current_date_string]  [station_time_timestamp()]<br>"
 	paper.info += "<ul> <h3> Позиции запроса:</h3>"
 	for(var/datum/cargo_quest/cargo_quest in quest.current_quests)
@@ -304,7 +304,7 @@
 		paper.info += "- отсутствует <br>"
 	paper.info += "</i><br>Бонус:<br><i>"
 	if(modificators["quick_shipment"])
-		paper.info += "Быстрая отправка(+40%)<br>"
+		paper.info += "Быстрая отправка (+40%)<br>"
 		phrases += pick_list(QUEST_NOTES_STRINGS, "fast_complete_phrases")
 	else
 		paper.info += "- отсутствует <br>"

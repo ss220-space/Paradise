@@ -1,11 +1,23 @@
 /obj/item/stack/sheet/hot_ice
 	name = "hot ice"
+	desc = "Необычный лёд, выделяющий плазму при нагревании."
+	gender = MALE
 	icon_state = "hot-ice"
 	item_state = "hot-ice"
 	materials = list(MAT_PLASMA = 200)
 
+/obj/item/stack/sheet/hot_ice/get_ru_names()
+	return alist(
+		NOMINATIVE = "горячий лёд",
+		GENITIVE = "горячего льда",
+		DATIVE = "горячему льду",
+		ACCUSATIVE = "горячий лёд",
+		INSTRUMENTAL = "горячим льдом",
+		PREPOSITIONAL = "горячем льде",
+	)
+
 /obj/item/stack/sheet/hot_ice/suicide_act(mob/living/carbon/user)
-	user.visible_message(span_suicide("[user] begins licking \the [src]! It looks like [user.p_theyre()] trying to commit suicide!"))
+	user.visible_message(span_suicide("[user] начина[PLUR_ET_YUT(user)] лизать [declent_ru(ACCUSATIVE)]! Похоже на попытку самоубийства!"))
 	return FIRELOSS//dont you kids know that stuff is toxic?
 
 /obj/item/stack/sheet/hot_ice/fire_act(exposed_temperature, exposed_volume)

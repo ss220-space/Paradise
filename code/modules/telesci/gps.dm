@@ -9,6 +9,7 @@ GLOBAL_LIST_EMPTY(GPS_list)
  */
 /obj/item/gps
 	name = "default gps"
+	gender = MALE
 	desc = "Помогает потерявшимся космонавтам не заблудиться на просторах планет с 2016 года."
 	icon = 'icons/obj/telescience.dmi'
 	icon_state = "gps-c"
@@ -32,6 +33,25 @@ GLOBAL_LIST_EMPTY(GPS_list)
 	var/upgraded = 0
 	/// For GPS in pAI
 	var/atom/movable/parent
+
+/obj/item/gps/get_ru_names()
+	return alist(
+		NOMINATIVE = "GPS-навигатор",
+		GENITIVE = "GPS-навигатора",
+		DATIVE = "GPS-навигатору",
+		ACCUSATIVE = "GPS-навигатор",
+		INSTRUMENTAL = "GPS-навигатором",
+		PREPOSITIONAL = "GPS-навигаторе",
+	)
+
+/obj/item/gps/get_ru_names_cached()
+	if(name != initial(name) && findtext(name, "global positioning system (") != 1)
+		return null
+	var/alist/base_names = ..()
+	var/alist/tagged_names = alist()
+	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+		tagged_names[case_id] = "[base_names[case_id]] ([gpstag])"
+	return tagged_names
 
 /obj/item/gps/Initialize(mapload)
 	. = ..()
@@ -67,15 +87,15 @@ GLOBAL_LIST_EMPTY(GPS_list)
 
 /obj/item/gps/proc/toggle_gps(mob/living/user)
 	if(emped)
-		to_chat(user, span_warning("Оно сломано!"))
+		to_chat(user, span_warning("Навигатор не работает!"))
 		return
 
 	tracking = !tracking
 	update_icon(UPDATE_OVERLAYS)
 	if(tracking)
-		to_chat(user, "[DECLENT_RU_CAP(src, NOMINATIVE)] теперь отслеживается и виден другим GPS устройствам.")
+		to_chat(user, "[DECLENT_RU_CAP(src, NOMINATIVE)] теперь отслеживается и виден другим GPS-устройствам.")
 	else
-		to_chat(user, "[DECLENT_RU_CAP(src, NOMINATIVE)] больше не отслеживается и не виден другим GPS устройствам.")
+		to_chat(user, "[DECLENT_RU_CAP(src, NOMINATIVE)] больше не отслеживается и не виден другим GPS-устройствам.")
 	SStgui.update_uis(src)
 
 /obj/item/gps/ui_data(mob/user)
@@ -154,6 +174,7 @@ GLOBAL_LIST_EMPTY(GPS_list)
 				return
 			gpstag = newtag
 			name = "global positioning system ([gpstag])"
+			ru_names = null
 		if("toggle")
 			toggle_gps(usr)
 			return FALSE

@@ -83,7 +83,7 @@ SUBSYSTEM_DEF(shuttle)
 
 	RegisterSignal(src, COMSIG_CRYOPOD_DESPAWN, PROC_REF(on_cryopod_despawn))
 
-	centcom_message = "<center>---[station_time_timestamp()]---</center><br>Remember to stamp and send back the supply manifests.<hr>"
+	centcom_message = "<center>---[station_time_timestamp()]---</center><br>Не забудьте поставить печать на манифестах и вернуть их на Центральное командование.<hr>"
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/shuttle/Destroy()

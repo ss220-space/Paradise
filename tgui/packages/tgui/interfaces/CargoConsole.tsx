@@ -27,6 +27,7 @@ export type CargoPackContent = {
 };
 
 type CargoSupplyPack = SupplyPack & {
+  search_name?: string | null;
   contents: CargoPackContent[];
   cost: number;
   creditsCost: number;
@@ -259,6 +260,7 @@ const CataloguePane = (properties: CataloguePaneProps<CargoPackContent>) => {
   const packSearch = createSearch<CargoSupplyPack>(searchText, (crate) =>
     [
       crate.name,
+      crate.search_name ?? '',
       ...crate.contents.flatMap((content) => [
         content.name,
         content.name_en ?? '',

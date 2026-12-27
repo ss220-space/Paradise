@@ -73,7 +73,7 @@
 			playsound(src, 'sound/machines/terminal_on.ogg', 25, FALSE)
 			use_power(active_power_usage)
 		// Open UI
-		ui = new(user, src, "CameraConsole", name)
+		ui = new(user, src, "CameraConsole", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 		// Register map objects
 		cam_screen.display_to(user, ui.window)
@@ -410,6 +410,21 @@
 	light_color = "#F9BBFC"
 	network = list("Mining Outpost")
 	circuit = /obj/item/circuitboard/camera/mining
+
+/obj/machinery/computer/security/mining/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/machinery/computer/security/mining/get_ru_names()
+	return alist(
+		NOMINATIVE = "монитор камер аванпоста",
+		GENITIVE = "монитора камер аванпоста",
+		DATIVE = "монитору камер аванпоста",
+		ACCUSATIVE = "монитор камер аванпоста",
+		INSTRUMENTAL = "монитором камер аванпоста",
+		PREPOSITIONAL = "мониторе камер аванпоста",
+	)
 
 /obj/machinery/computer/security/engineering
 	name = "engineering camera monitor"

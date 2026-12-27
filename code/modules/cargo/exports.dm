@@ -95,6 +95,8 @@ Then the player gets the profit from selling his own wasted time.
 /datum/export
 	abstract_type = /datum/export
 
+	/// Commodity and unit shown beside the quantity on a station export receipt.
+	var/receipt_label
 	/// Unit name. Only used in "Received [total_amount] [name]s [message]."
 	var/unit_name = ""
 	/// Message appended to the sale report
@@ -236,6 +238,9 @@ Then the player gets the profit from selling his own wasted time.
 
 	var/total_value = ex.total_value[src]
 	var/total_amount = ex.total_amount[src]
+	if(receipt_label)
+		var/credits = "[total_value] кредит[DECL_0_A_OV(total_value)]"
+		return "[total_value > 0 ? span_good("+[credits]") : credits]: [receipt_label] — [total_amount]."
 
 	var/msg = "[(total_value > 0)? "[span_good("+ [total_value] [MONEY_NAME]")]" : "[total_value] [MONEY_NAME]" ]: Received [total_amount] "
 
