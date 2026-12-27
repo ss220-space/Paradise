@@ -474,7 +474,7 @@
 
 /obj/item/toy/crayon/spraycan/paintkit/bigbrother/get_ru_names()
 	return alist(
-		NOMINATIVE = "баллончик краски \"Большой брат\"",
+		NOMINATIVE = "баллончик краски \"Большой Брат\"",
 		GENITIVE = "баллончика краски \"Большой брат\"",
 		DATIVE = "баллончику краски \"Большой брат\"",
 		ACCUSATIVE = "баллончик краски \"Большой брат\"",
