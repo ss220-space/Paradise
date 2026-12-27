@@ -64,7 +64,7 @@
 		START_PROCESSING(SSobj, src)
 	if(immerse_added || is_type_in_typecache(movable, GLOB.immerse_ignored_movable))
 		return
-	AddElement(/datum/element/immerse, "immerse", 215)
+	AddElement(/datum/element/immerse, "immerse", 215, respect_rider_immersion_protection = TRUE)
 	immerse_added = TRUE
 
 /turf/simulated/floor/lava/update_overlays()
@@ -149,7 +149,7 @@
 /turf/simulated/floor/lava/Entered(atom/movable/arrived, atom/old_loc, list/atom/old_locs)
 	. = ..()
 	if(!immerse_added && !is_type_in_typecache(arrived, GLOB.immerse_ignored_movable))
-		AddElement(/datum/element/immerse, "immerse", 215)
+		AddElement(/datum/element/immerse, "immerse", 215, respect_rider_immersion_protection = TRUE)
 		immerse_added = TRUE
 	if(burn_stuff(arrived))
 		START_PROCESSING(SSprocessing, src)

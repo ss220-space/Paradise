@@ -293,6 +293,7 @@
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/Initialize(mapload)
 	. = ..()
+	ADD_TRAIT(src, TRAIT_RIDER_IMMERSION_PROTECTION, INNATE_TRAIT)
 	add_atom_colour(pick("#E39FBB", "#D97D64", "#CF8C4A"), FIXED_COLOUR_PRIORITY)
 	update_transform(GUTLUNCH_GUBBUCK_SCALE)
 	AddElement(/datum/element/ridable, /datum/component/riding/creature/gutlunch)

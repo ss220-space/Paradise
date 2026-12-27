@@ -23,6 +23,8 @@
 // MARK: atom/movable traits
 /// Buckling yourself to objects with this trait won't immobilize you
 #define TRAIT_NO_IMMOBILIZE "no_immobilize"
+/// Prevents a carrier's buckled riders from being visually immersed when the liquid honors this trait.
+#define TRAIT_RIDER_IMMERSION_PROTECTION "rider_immersion_protection"
 ///Chasms will be safe to cross if there is something with this trait on it
 #define TRAIT_CHASM_STOPPER "chasm_stopper"
 /// `do_teleport` will not allow this atom to teleport
