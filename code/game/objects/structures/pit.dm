@@ -227,7 +227,7 @@
 	else
 		nam = pick(GLOB.first_names_male)
 		nam += " " + pick(GLOB.last_names_male)
-	var/cur_year = GLOB.game_year
+	var/cur_year = CURRENT_STATION_YEAR
 	var/born = cur_year - rand(5,150)
 	var/died = max(cur_year - rand(0,70),born)
 

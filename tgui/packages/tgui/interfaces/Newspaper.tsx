@@ -70,10 +70,7 @@ export const Newspaper = (_props: unknown) => {
               ', ' +
               date.getDate() +
               ' ' +
-              monthNames[date.getMonth()] +
-              ', ' +
-              (date.getFullYear() + 544) +
-              ' год'}
+              monthNames[date.getMonth()]}
           </Flex.Item>
         </Flex>
 
