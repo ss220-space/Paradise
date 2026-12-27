@@ -1,0 +1,4 @@
+author: "saizenlow"
+delete-after: True
+changes:
+  - tweak: "Хардмод Бубльгума временно отключён. (PR #10406)"

@@ -1,0 +1,7 @@
+disallowed-methods = [
+	{ path = "std::io::Write::write", reason = "it can write only a part of the data: use `write_all`" },
+	{ path = "std::thread::spawn", reason = "every thread takes 2 MiB of a 32-bit address space and must not outlive the library: use an existing pool" },
+	{ path = "std::env::current_dir", reason = "BYOND changes the working directory for moments: use `iconforge::image_cache::resolve_path`" },
+	{ path = "std::env::set_var", reason = "other threads may be reading the environment" },
+	{ path = "std::panic::set_hook", reason = "the hook is shared by the whole library" },
+]

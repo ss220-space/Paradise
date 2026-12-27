@@ -12,6 +12,11 @@ on:
       all_levels_station:
         required: true
         type: string
+      # The commit to check out. Empty means the commit of the event.
+      ref:
+        required: false
+        type: string
+        default: ''
 
 jobs:
   # Without a match no job loads Taipan or the away mission, and every job still passes.
@@ -33,3 +38,4 @@ jobs:
     with:
       station: ${{ matrix.station }}
       all_levels: ${{ matrix.station == inputs.all_levels_station }}
+      ref: ${{ inputs.ref }}
