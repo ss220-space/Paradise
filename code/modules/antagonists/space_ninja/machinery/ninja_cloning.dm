@@ -156,9 +156,9 @@
 	ninja_dna_record.ckey = subject.ckey
 	var/obj/item/organ/ninja_brain = subject.get_int_organ(/obj/item/organ/internal/brain)
 	ninja_brain.dna.check_integrity()
-	ninja_dna_record.dna = ninja_brain.dna.Clone()
+	ninja_dna_record.dna = ninja_brain.dna.Clone(share_species = TRUE)
 	if(HAS_TRAIT(ninja_brain, TRAIT_NO_SCAN))
-		ninja_dna_record.dna.species = new subject.dna.species.type
+		ninja_dna_record.dna.species = get_species_prototype(subject.dna.species.type)
 	ninja_dna_record.id = copytext(md5(ninja_brain.dna.real_name), 2, 6)
 	ninja_dna_record.name = ninja_brain.dna.real_name
 	ninja_dna_record.types = DNA2_BUF_UI|DNA2_BUF_UE|DNA2_BUF_SE

@@ -45,6 +45,8 @@
  */
 /datum/unit_test/room_test/species_dna_swap/proc/check_grey_then_human(mob/living/carbon/human/target, source)
 	TEST_ASSERT_EQUAL(target.dna.species.type, /datum/species/grey, "[source] did not make the mob grey")
+	TEST_ASSERT_NOTNULL(GLOB.species_prototypes[/datum/species/grey], "No prototype for /datum/species/grey")
+	TEST_ASSERT_NOTEQUAL(target.dna.species, GLOB.species_prototypes[/datum/species/grey], "[source] gave the mob the shared prototype")
 	var/list/foreign = foreign_species_listeners(target)
 	TEST_ASSERT_EQUAL(length(foreign), 0, "[source] left [length(foreign)] species instances other than the mob's own registered on it")
 	var/list/listeners = species_listeners(target, COMSIG_SINK_ACT)
@@ -64,7 +66,7 @@
 	var/old_disable_robotics_consoles = GLOB.disable_robotics_consoles
 	var/obj/machinery/transformer/gene_applier/applier = new(null)
 	GLOB.disable_robotics_consoles = old_disable_robotics_consoles
-	applier.template = grey_donor.dna.Clone()
+	applier.template = grey_donor.dna.Clone(share_species = TRUE)
 	applier.do_transform(clone)
 	QDEL_NULL(applier.template)
 	qdel(applier)
@@ -80,7 +82,7 @@
 	var/mob/living/carbon/human/grey_donor = make_human(/datum/species/grey)
 	var/obj/machinery/clonepod/pod = allocate(/obj/machinery/clonepod)
 	var/datum/dna2/record/record = new
-	record.dna = grey_donor.dna.Clone()
+	record.dna = grey_donor.dna.Clone(share_species = TRUE)
 	record.dna.real_name = "r72d clone"
 
 	var/mob/living/carbon/human/clone = pod.create_clone_body(record)

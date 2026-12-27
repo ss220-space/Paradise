@@ -156,7 +156,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 
 /obj/item/disk/data/proc/initialize_data()
 	buf = new
-	buf.dna = new
+	buf.dna = new(get_species_prototype(/datum/dna::species))
 
 /obj/item/disk/data/Destroy()
 	QDEL_NULL(buf)
@@ -307,7 +307,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 	countdown.start()
 
 	if(!R.dna)
-		R.dna = new /datum/dna()
+		R.dna = new /datum/dna(get_species_prototype(/datum/dna::species))
 
 	var/mob/living/carbon/human/H = create_clone_body(R)
 	occupant = H

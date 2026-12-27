@@ -48,7 +48,7 @@
 		var/obj/item/organ/internal/brain/cluwne/idiot_brain = new
 		internal_organs |= idiot_brain	//Well, everything's for recursion prevention.
 		idiot_brain.insert(src, special = ORGAN_MANIPULATION_NOEFFECT, make_cluwne = FALSE)
-		idiot_brain.dna = dna.Clone()
+		idiot_brain.dna = dna.Clone(share_species = TRUE)
 	else
 		return
 	to_chat(src, span_danger("You feel funny."))
