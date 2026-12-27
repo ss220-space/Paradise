@@ -333,8 +333,7 @@ class SetsCase(unittest.TestCase):
         self.assertEqual(plan.SET_BRANCHES, branches)
         form = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
         options = re.search(r"options: &branches \[(.+)\]", form)[1].split(", ")
-        self.assertEqual([name for name in options if name.startswith("testmerge")], list(branches))
-        self.assertIn(plan.NO_DEPLOY, options)
+        self.assertEqual(options, [*branches, "stable", "master220", plan.NO_DEPLOY])
         self.assertEqual(re.findall(r"options: (.+)\n +default: (.+)", form), [(f"&branches [{', '.join(options)}]", "testmerge"), ("*branches", "testmerge")])
 
 
