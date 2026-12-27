@@ -611,7 +611,7 @@ const Story = (properties: StoryProps) => {
           {wanted && <Icon name="exclamation-circle" mr="0.5rem" />}
           {(story.censor_flags & 2 && '[ОТРЕДАКТИРОВАНО]') ||
             story.title ||
-            `Новости от ${story.author}`}
+            `Автор: ${story.author}`}
         </>
       }
       buttons={
