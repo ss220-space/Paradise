@@ -48,7 +48,6 @@ jobs:
           ref: ${{ inputs.ref }}
 
       - name: Restore BYOND from Cache
-        timeout-minutes: 8
         uses: ./.github/actions/restore_or_install_byond
         with:
           release: ${{ matrix.byondtype }}
