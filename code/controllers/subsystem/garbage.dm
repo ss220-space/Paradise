@@ -309,9 +309,8 @@ SUBSYSTEM_DEF(garbage)
 	if(detail)
 		LAZYADD(type_info.extra_details, detail)
 
-	var/screens_left = ismovable(D) ? remove_from_screens(D) : 0
-
 	var/tick_usage = TICK_USAGE
+	var/screens_left = ismovable(D) ? remove_from_screens(D) : 0
 	del(D)
 	tick_usage = TICK_USAGE_TO_MS(tick_usage)
 
