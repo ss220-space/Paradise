@@ -119,7 +119,7 @@
 
 /obj/machinery/computer/portrait_printer/proc/print_painting(selected_painting)
 	if(stored_paper < CANVAS_PAPER_COST)
-		to_chat(usr, span_notice("Ошибка печати: требуется не менее [CANVAS_PAPER_COST] листов бумаги."))
+		to_chat(usr, span_notice("Ошибка печати: требуется не менее [CANVAS_PAPER_COST] лист[DECL_A_OV_OV(CANVAS_PAPER_COST)] бумаги."))
 		return
 
 	//canvas printing!
