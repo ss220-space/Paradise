@@ -218,12 +218,13 @@ def main():
     base = git(tree, "rev-parse", "HEAD").stdout.strip()
 
     prs = collect_prs(repo, os.environ["REQUIRED_LABEL"])
+    # Before the merges: a set that breaks them is recorded too, so the hourly run doesn't try it for ever.
+    append_to("GITHUB_OUTPUT", f"key={set_key(base, prs)}")
     merged, skipped = build_set(tree, prs, base_branch)
     add_changelogs(tree, merged)
 
     sha = git(tree, "rev-parse", "HEAD").stdout.strip()
     append_to("GITHUB_OUTPUT", f"sha={sha}")
-    append_to("GITHUB_OUTPUT", f"key={set_key(base, prs)}")
     result = {
         "merged": [pr.number for pr in merged],
         "skipped": [{"number": pr.number, "sha": pr.sha, "reason": reason} for pr, reason in skipped],

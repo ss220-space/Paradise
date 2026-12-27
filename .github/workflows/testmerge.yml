@@ -30,7 +30,7 @@ jobs:
   check:
     name: Look for changes
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read
       deployments: read
@@ -186,7 +186,7 @@ jobs:
   # Each set is an entry in the repository's Deployments, beside the servers. It links to this run, whose summary lists the pull requests.
   record:
     name: Record the set in Deployments
-    if: ${{ !cancelled() && github.ref == 'refs/heads/master220' && needs.build.result == 'success' && needs.build.outputs.sha != '' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/master220' && needs.build.outputs.key != '' }}
     needs: [build, ci, publish]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -199,14 +199,20 @@ jobs:
           RESULT: ${{ needs.build.outputs.result }}
           # The hourly run compares it with the set it would build.
           KEY: ${{ needs.build.outputs.key }}
-          TESTED_SHA: ${{ needs.build.outputs.sha }}
+          # A broken build may not have pushed its commit.
+          TESTED_SHA: ${{ needs.build.result == 'success' && needs.build.outputs.sha || github.sha }}
           PUBLISHED_SHA: ${{ needs.publish.outputs.sha }}
+          PUBLISH_RESULT: ${{ needs.publish.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
         run: |
-          counts=$(jq -r '"вошло \(.merged | length), пропущено \(.skipped | length)"' <<< "$RESULT")
-          if [ -n "$PUBLISHED_SHA" ]; then
-            state=success published=true text="Набор тестмерджей: $counts"
+          counts=$(jq -r '": вошло \(.merged | length), пропущено \(.skipped | length)"' <<< "$RESULT")
+          # The branch can move without the mark that Deploy looks for. Then the set is not ready.
+          if [ "$PUBLISH_RESULT" = success ]; then
+            state=success published=true text="Набор тестмерджей$counts"
+          elif [ "$BUILD_RESULT" = success ]; then
+            state=failure published=false text="Набор не опубликован$counts"
           else
-            state=failure published=false text="Набор не опубликован: $counts"
+            state=failure published=false text="Набор не собрался"
           fi
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           id=$(jq -n --arg ref "${PUBLISHED_SHA:-$TESTED_SHA}" --arg env "$TESTMERGE_BRANCH" --arg text "$text" --arg key "$KEY" --argjson published "$published" \

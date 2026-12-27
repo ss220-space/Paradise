@@ -242,6 +242,20 @@ class BuildSetTest(unittest.TestCase):
         self.assertEqual(len(self.subjects()), 2)
         self.assertNotIn(pr.title, log.getvalue())
 
+    def test_main_reports_the_key_of_a_broken_set(self):
+        self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
+        output = self.origin.parent / "output"
+        env = {"GITHUB_REPOSITORY": "o/r", "BASE_BRANCH": "master220", "REQUIRED_LABEL": "Label", "GITHUB_OUTPUT": str(output)}
+        with (
+            mock.patch.dict(os.environ, env),
+            mock.patch.object(sys, "argv", ["build_set.py", str(self.tree)]),
+            mock.patch.object(build_set, "collect_prs", return_value=[]),
+            mock.patch.object(build_set, "build_set", side_effect=RuntimeError),
+            self.assertRaises(RuntimeError),
+        ):
+            build_set.main()
+        self.assertEqual(output.read_text(), f"key={build_set.set_key(self.git('rev-parse', 'HEAD'), [])}\n")
+
     def test_ignores_hooks(self):
         self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
         hook = self.tree / ".git/hooks/pre-commit"
