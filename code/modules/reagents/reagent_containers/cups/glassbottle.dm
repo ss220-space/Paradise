@@ -472,7 +472,7 @@
 
 /obj/item/reagent_containers/cup/glass/bottle/jagermeister
 	name = "Infused Space Jaegermeister"
-	desc = "Das ist des Jägers Ehrenschild, daß er beschützt und hegt sein Wild, weidmännisch jagt, wie sich gehört, den Schöpfer im Geschöpfe ehrt."
+	desc = "Честь охотника — беречь и охранять дичь, охотиться по совести и чтить Творца в его творениях."
 	icon_state = "jagermeisterbottle"
 	list_reagents = list(/datum/reagent/consumable/ethanol/jagermeister = 100)
 

@@ -53,12 +53,36 @@
 
 /obj/item/trash/plate
 	name = "Plate"
+	gender = FEMALE
+	desc = "Пустая тарелка."
 	icon_state = "plate"
 	resistance_flags = NONE
 
+/obj/item/trash/plate/get_ru_names()
+	return alist(
+		NOMINATIVE = "тарелка",
+		GENITIVE = "тарелки",
+		DATIVE = "тарелке",
+		ACCUSATIVE = "тарелку",
+		INSTRUMENTAL = "тарелкой",
+		PREPOSITIONAL = "тарелке",
+	)
+
 /obj/item/trash/snack_bowl
 	name = "Snack bowl"
+	gender = FEMALE
+	desc = "Пустая порционная миска."
 	icon_state	= "snack_bowl"
+
+/obj/item/trash/snack_bowl/get_ru_names()
+	return alist(
+		NOMINATIVE = "миска для закусок",
+		GENITIVE = "миски для закусок",
+		DATIVE = "миске для закусок",
+		ACCUSATIVE = "миску для закусок",
+		INSTRUMENTAL = "миской для закусок",
+		PREPOSITIONAL = "миске для закусок",
+	)
 
 /obj/item/trash/choco_dead_moroz
 	name = "Chocolate bar wrapper"
@@ -101,13 +125,37 @@
 
 /obj/item/trash/tray
 	name = "Tray"
+	gender = MALE
+	desc = "На подносе больше ничего не осталось."
 	icon_state = "tray"
 	resistance_flags = NONE
 
+/obj/item/trash/tray/get_ru_names()
+	return alist(
+		NOMINATIVE = "поднос",
+		GENITIVE = "подноса",
+		DATIVE = "подносу",
+		ACCUSATIVE = "поднос",
+		INSTRUMENTAL = "подносом",
+		PREPOSITIONAL = "подносе",
+	)
+
 /obj/item/trash/candle
 	name = "candle"
+	gender = MALE
+	desc = "Почти догоревшая свеча."
 	icon = 'icons/obj/candle.dmi'
 	icon_state = "candle4"
+
+/obj/item/trash/candle/get_ru_names()
+	return alist(
+		NOMINATIVE = "огарок свечи",
+		GENITIVE = "огарка свечи",
+		DATIVE = "огарку свечи",
+		ACCUSATIVE = "огарок свечи",
+		INSTRUMENTAL = "огарком свечи",
+		PREPOSITIONAL = "огарке свечи",
+	)
 
 /obj/item/trash/liquidfood
 	name = "\"LiquidFood\" ration"

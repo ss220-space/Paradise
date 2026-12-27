@@ -32,7 +32,8 @@
 // MARK: Trophy
 /obj/item/reagent_containers/cup/glass/trophy
 	name = "pewter cup"
-	desc = "Everyone gets a trophy."
+	gender = MALE
+	desc = "Кубок найдётся для каждого."
 	icon_state = "pewter_cup"
 	force = 1
 	throwforce = 1
@@ -43,9 +44,26 @@
 	resistance_flags = FIRE_PROOF
 	is_glass = FALSE
 
+/obj/item/reagent_containers/cup/glass/trophy/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/reagent_containers/cup/glass/trophy/get_ru_names()
+	if(initial(name) != /obj/item/reagent_containers/cup/glass/trophy::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "оловянный кубок",
+		GENITIVE = "оловянного кубка",
+		DATIVE = "оловянному кубку",
+		ACCUSATIVE = "оловянный кубок",
+		INSTRUMENTAL = "оловянным кубком",
+		PREPOSITIONAL = "оловянном кубке",
+	)
+
 /obj/item/reagent_containers/cup/glass/trophy/gold_cup
 	name = "gold cup"
-	desc = "You're winner!"
+	desc = "Вы победитель!"
 	icon_state = "golden_cup"
 	w_class = WEIGHT_CLASS_BULKY
 	force = 14
@@ -54,9 +72,19 @@
 	materials = list(MAT_GOLD=1000)
 	volume = 150
 
+/obj/item/reagent_containers/cup/glass/trophy/gold_cup/get_ru_names()
+	return alist(
+		NOMINATIVE = "золотой кубок",
+		GENITIVE = "золотого кубка",
+		DATIVE = "золотому кубку",
+		ACCUSATIVE = "золотой кубок",
+		INSTRUMENTAL = "золотым кубком",
+		PREPOSITIONAL = "золотом кубке",
+	)
+
 /obj/item/reagent_containers/cup/glass/trophy/silver_cup
 	name = "silver cup"
-	desc = "Best loser!"
+	desc = "Лучший из проигравших!"
 	icon_state = "silver_cup"
 	w_class = WEIGHT_CLASS_NORMAL
 	force = 10
@@ -65,15 +93,35 @@
 	materials = list(MAT_SILVER=800)
 	volume = 100
 
+/obj/item/reagent_containers/cup/glass/trophy/silver_cup/get_ru_names()
+	return alist(
+		NOMINATIVE = "серебряный кубок",
+		GENITIVE = "серебряного кубка",
+		DATIVE = "серебряному кубку",
+		ACCUSATIVE = "серебряный кубок",
+		INSTRUMENTAL = "серебряным кубком",
+		PREPOSITIONAL = "серебряном кубке",
+	)
+
 /obj/item/reagent_containers/cup/glass/trophy/bronze_cup
 	name = "bronze cup"
-	desc = "At least you ranked!"
+	desc = "Хотя бы заняли призовое место!"
 	icon_state = "bronze_cup"
 	w_class = WEIGHT_CLASS_SMALL
 	force = 5
 	throwforce = 4
 	materials = list(MAT_METAL=400)
 	volume = 25
+
+/obj/item/reagent_containers/cup/glass/trophy/bronze_cup/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронзовый кубок",
+		GENITIVE = "бронзового кубка",
+		DATIVE = "бронзовому кубку",
+		ACCUSATIVE = "бронзовый кубок",
+		INSTRUMENTAL = "бронзовым кубком",
+		PREPOSITIONAL = "бронзовом кубке",
+	)
 
 // MARK: Ice Cup
 /obj/item/reagent_containers/cup/glass/ice
@@ -96,10 +144,26 @@
 // MARK: Hot Drinks
 /obj/item/reagent_containers/cup/glass/tea
 	name = "Duke Purple tea"
-	desc = "An insult to Duke Purple is an insult to the Space Queen! Any proper gentleman will fight you, if you sully this tea."
+	desc = "Оскорбить этот чай — значит оскорбить саму Космическую Королеву. Любой джентльмен за такое вызовет на дуэль."
+	gender = MALE
 	icon_state = "teacup"
 	item_state = "coffee"
 	list_reagents = list(/datum/reagent/consumable/drink/tea = 30)
+
+/obj/item/reagent_containers/cup/glass/tea/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/reagent_containers/cup/glass/tea/get_ru_names()
+	return alist(
+		NOMINATIVE = "чай \"Пурпурный герцог\"",
+		GENITIVE = "чая \"Пурпурный герцог\"",
+		DATIVE = "чаю \"Пурпурный герцог\"",
+		ACCUSATIVE = "чай \"Пурпурный герцог\"",
+		INSTRUMENTAL = "чаем \"Пурпурный герцог\"",
+		PREPOSITIONAL = "чае \"Пурпурный герцог\"",
+	)
 
 /obj/item/reagent_containers/cup/glass/tea/Initialize(mapload)
 	. = ..()
@@ -108,44 +172,98 @@
 
 /obj/item/reagent_containers/cup/glass/mugwort
 	name = "mugwort tea"
-	desc = "A bitter herbal tea."
+	desc = "Горький травяной чай."
+	gender = MALE
 	icon_state = "manlydorfglass"
 	item_state = "coffee"
 	list_reagents = list(/datum/reagent/consumable/mugwort = 30)
 
+/obj/item/reagent_containers/cup/glass/mugwort/get_ru_names()
+	return alist(
+		NOMINATIVE = "чай с полынью",
+		GENITIVE = "чая с полынью",
+		DATIVE = "чаю с полынью",
+		ACCUSATIVE = "чай с полынью",
+		INSTRUMENTAL = "чаем с полынью",
+		PREPOSITIONAL = "чае с полынью",
+	)
+
 /obj/item/reagent_containers/cup/glass/h_chocolate
 	name = "Dutch hot coco"
-	desc = "Made in Space South America."
+	desc = "Приготовлено в Космической Южной Америке."
 	icon_state = "hot_coco"
 	item_state = "coffee"
 	list_reagents = list(/datum/reagent/consumable/drink/hot_coco = 30, /datum/reagent/consumable/sugar = 5)
 	resistance_flags = FREEZE_PROOF
 
+/obj/item/reagent_containers/cup/glass/h_chocolate/get_ru_names()
+	return alist(
+		NOMINATIVE = "голландское какао",
+		GENITIVE = "голландского какао",
+		DATIVE = "голландскому какао",
+		ACCUSATIVE = "голландское какао",
+		INSTRUMENTAL = "голландским какао",
+		PREPOSITIONAL = "голландском какао",
+	)
+
 /obj/item/reagent_containers/cup/glass/chocolate
 	name = "hot chocolate"
-	desc = "Made in Space Switzerland."
+	desc = "Сварен в Космической Швейцарии."
+	gender = MALE
 	icon_state = "hot_coco"
 	item_state = "coffee"
 	list_reagents = list(/datum/reagent/consumable/drink/hot_coco = 15, /datum/reagent/consumable/chocolate = 6, /datum/reagent/water = 9)
 	resistance_flags = FREEZE_PROOF
 
+/obj/item/reagent_containers/cup/glass/chocolate/get_ru_names()
+	return alist(
+		NOMINATIVE = "горячий шоколад",
+		GENITIVE = "горячего шоколада",
+		DATIVE = "горячему шоколаду",
+		ACCUSATIVE = "горячий шоколад",
+		INSTRUMENTAL = "горячим шоколадом",
+		PREPOSITIONAL = "горячем шоколаде",
+	)
+
 // MARK: Weight-loss Shake
 /obj/item/reagent_containers/cup/glass/weightloss
 	name = "weight-loss shake"
-	desc = "A shake designed to cause weight loss.  The package proudly proclaims that it is 'tapeworm free.'"
+	desc = "На упаковке с гордостью сообщают: \"Не содержит ленточных червей!\""
+	gender = MALE
 	icon_state = "weightshake"
 	list_reagents = list(/datum/reagent/lipolicide = 30, /datum/reagent/consumable/chocolate = 5)
 	drink_type = GROSS
 	is_glass = FALSE
 
+/obj/item/reagent_containers/cup/glass/weightloss/get_ru_names()
+	return alist(
+		NOMINATIVE = "коктейль для похудения",
+		GENITIVE = "коктейля для похудения",
+		DATIVE = "коктейлю для похудения",
+		ACCUSATIVE = "коктейль для похудения",
+		INSTRUMENTAL = "коктейлем для похудения",
+		PREPOSITIONAL = "коктейле для похудения",
+	)
+
 // MARK: Liguid Food
 /obj/item/reagent_containers/cup/glass/dry_ramen
 	name = "cup ramen"
-	desc = "Just add 10ml of water, self heats! A taste that reminds you of your school years."
+	gender = MALE
+	desc = "Просто добавьте 10 ед. воды — лапша сама разогреется! Вкус, напоминающий школьные годы."
 	icon_state = "ramen"
 	item_state = "ramen"
 	list_reagents = list(/datum/reagent/consumable/dry_ramen = 30)
 	is_glass = FALSE
+
+/obj/item/reagent_containers/cup/glass/dry_ramen/get_ru_names()
+	return alist(
+		NOMINATIVE = "стаканчик рамена",
+		GENITIVE = "стаканчика рамена",
+		DATIVE = "стаканчику рамена",
+		ACCUSATIVE = "стаканчик рамена",
+		INSTRUMENTAL = "стаканчиком рамена",
+		PREPOSITIONAL = "стаканчике рамена",
+	)
 
 /obj/item/reagent_containers/cup/glass/dry_ramen/Initialize(mapload)
 	. = ..()
@@ -154,21 +272,43 @@
 
 /obj/item/reagent_containers/cup/glass/chicken_soup
 	name = "canned chicken soup"
-	desc = "A delicious and soothing can of chicken noodle soup; just like spessmom used to microwave it."
+	gender = FEMALE
+	desc = "Вкусный куриный суп с лапшой. Как когда-то разогревала космомама."
 	icon_state = "soupcan"
 	item_state = "soupcan"
 	list_reagents = list(/datum/reagent/consumable/chicken_soup = 30)
 	drink_type = JUNKFOOD
 	is_glass = FALSE
 
+/obj/item/reagent_containers/cup/glass/chicken_soup/get_ru_names()
+	return alist(
+		NOMINATIVE = "банка куриного супа",
+		GENITIVE = "банки куриного супа",
+		DATIVE = "банке куриного супа",
+		ACCUSATIVE = "банку куриного супа",
+		INSTRUMENTAL = "банкой куриного супа",
+		PREPOSITIONAL = "банке куриного супа",
+	)
+
 /obj/item/reagent_containers/cup/glass/sillycup
 	name = "paper cup"
-	desc = "A paper water cup."
+	desc = "Одноразовый бумажный стаканчик для воды."
+	gender = MALE
 	icon_state = "water_cup_e"
 	item_state = "coffee"
 	has_variable_transfer_amount = FALSE
 	volume = 10
 	is_glass = FALSE
+
+/obj/item/reagent_containers/cup/glass/sillycup/get_ru_names()
+	return alist(
+		NOMINATIVE = "бумажный стаканчик",
+		GENITIVE = "бумажного стаканчика",
+		DATIVE = "бумажному стаканчику",
+		ACCUSATIVE = "бумажный стаканчик",
+		INSTRUMENTAL = "бумажным стаканчиком",
+		PREPOSITIONAL = "бумажном стаканчике",
+	)
 
 /obj/item/reagent_containers/cup/glass/sillycup/update_icon_state()
 	icon_state = "water_cup[reagents.total_volume ? "" : "_e"]"
@@ -185,74 +325,181 @@
 // MARK: Flasks
 /obj/item/reagent_containers/cup/glass/flask
 	name = "flask"
-	desc = "Every good spaceman knows it's a good idea to bring along a couple of pints of whiskey wherever they go."
+	desc = "Пара глотков виски в дороге ещё ни одному космонавту не помешала."
+	gender = FEMALE
 	icon_state = "flask"
 	materials = list(MAT_METAL=250)
 	volume = 60
 	is_glass = FALSE
 
+/obj/item/reagent_containers/cup/glass/flask/get_ru_names()
+	return alist(
+		NOMINATIVE = "фляжка",
+		GENITIVE = "фляжки",
+		DATIVE = "фляжке",
+		ACCUSATIVE = "фляжку",
+		INSTRUMENTAL = "фляжкой",
+		PREPOSITIONAL = "фляжке",
+	)
+
 /obj/item/reagent_containers/cup/glass/flask/barflask
-	desc = "For those who can't be bothered to hang out at the bar to drink."
+	desc = "Для тех, кому некогда засиживаться в баре."
 	icon_state = "barflask"
 
 /obj/item/reagent_containers/cup/glass/flask/gold
 	name = "captain's flask"
-	desc = "A gold flask belonging to the captain."
+	desc = "Золотая фляжка капитана."
 	icon_state = "flask_gold"
 	materials = list(MAT_GOLD=500)
 
+/obj/item/reagent_containers/cup/glass/flask/gold/get_ru_names()
+	return alist(
+		NOMINATIVE = "фляжка капитана",
+		GENITIVE = "фляжки капитана",
+		DATIVE = "фляжке капитана",
+		ACCUSATIVE = "фляжку капитана",
+		INSTRUMENTAL = "фляжкой капитана",
+		PREPOSITIONAL = "фляжке капитана",
+	)
+
 /obj/item/reagent_containers/cup/glass/flask/detflask
 	name = "detective's flask"
-	desc = "The detective's only true friend."
+	desc = "Единственный верный друг детектива."
 	icon_state = "detflask"
 	list_reagents = list(/datum/reagent/consumable/ethanol/whiskey = 30)
 
+/obj/item/reagent_containers/cup/glass/flask/detflask/get_ru_names()
+	return alist(
+		NOMINATIVE = "фляжка детектива",
+		GENITIVE = "фляжки детектива",
+		DATIVE = "фляжке детектива",
+		ACCUSATIVE = "фляжку детектива",
+		INSTRUMENTAL = "фляжкой детектива",
+		PREPOSITIONAL = "фляжке детектива",
+	)
+
 /obj/item/reagent_containers/cup/glass/flask/hand_made
 	name = "handmade flask"
-	desc = "A wooden flask with a silver lid and bottom. It has a matte, dark blue paint on it with the initials \"W.H.\" etched in black."
+	desc = "Деревянная фляжка с серебряными крышкой и донышком. На матовом тёмно-синем боку выведены чёрные инициалы \"W.H.\"."
 	icon = 'icons/obj/custom_items.dmi'
 	icon_state = "williamhackett"
 	materials = list()
 
+/obj/item/reagent_containers/cup/glass/flask/hand_made/get_ru_names()
+	return alist(
+		NOMINATIVE = "фляжка ручной работы",
+		GENITIVE = "фляжки ручной работы",
+		DATIVE = "фляжке ручной работы",
+		ACCUSATIVE = "фляжку ручной работы",
+		INSTRUMENTAL = "фляжкой ручной работы",
+		PREPOSITIONAL = "фляжке ручной работы",
+	)
+
 /obj/item/reagent_containers/cup/glass/flask/thermos
 	name = "vintage thermos"
-	desc = "An older thermos with a faint shine."
+	desc = "Старый термос с потускневшими боками."
+	gender = MALE
 	icon_state = "thermos"
 	volume = 50
 
+/obj/item/reagent_containers/cup/glass/flask/thermos/get_ru_names()
+	return alist(
+		NOMINATIVE = "винтажный термос",
+		GENITIVE = "винтажного термоса",
+		DATIVE = "винтажному термосу",
+		ACCUSATIVE = "винтажный термос",
+		INSTRUMENTAL = "винтажным термосом",
+		PREPOSITIONAL = "винтажном термосе",
+	)
+
 /obj/item/reagent_containers/cup/glass/flask/shiny
 	name = "shiny flask"
-	desc = "A shiny metal flask. It appears to have a Greek symbol inscribed on it."
+	desc = "Блестящая металлическая фляжка. На боку выгравировано что-то похожее на греческую букву."
 	icon_state = "shinyflask"
 	volume = 50
 
+/obj/item/reagent_containers/cup/glass/flask/shiny/get_ru_names()
+	return alist(
+		NOMINATIVE = "блестящая фляжка",
+		GENITIVE = "блестящей фляжки",
+		DATIVE = "блестящей фляжке",
+		ACCUSATIVE = "блестящую фляжку",
+		INSTRUMENTAL = "блестящей фляжкой",
+		PREPOSITIONAL = "блестящей фляжке",
+	)
+
 /obj/item/reagent_containers/cup/glass/flask/lithium
 	name = "lithium flask"
-	desc = "A flask with a Lithium Atom symbol on it."
+	desc = "На боку изображён атом лития."
 	icon = 'icons/obj/custom_items.dmi'
 	icon_state = "lithiumflask"
 	volume = 50
 
+/obj/item/reagent_containers/cup/glass/flask/lithium/get_ru_names()
+	return alist(
+		NOMINATIVE = "фляжка с символом лития",
+		GENITIVE = "фляжки с символом лития",
+		DATIVE = "фляжке с символом лития",
+		ACCUSATIVE = "фляжку с символом лития",
+		INSTRUMENTAL = "фляжкой с символом лития",
+		PREPOSITIONAL = "фляжке с символом лития",
+	)
+
 // MARK: Misc
 /obj/item/reagent_containers/cup/glass/britcup
 	name = "cup"
-	desc = "A cup with the british flag emblazoned on it."
+	gender = FEMALE
+	desc = "Чашка с изображением британского флага."
 	icon_state = "britcup"
 	volume = 30
 
+/obj/item/reagent_containers/cup/glass/britcup/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/reagent_containers/cup/glass/britcup/get_ru_names()
+	return alist(
+		NOMINATIVE = "чашка с британским флагом",
+		GENITIVE = "чашки с британским флагом",
+		DATIVE = "чашке с британским флагом",
+		ACCUSATIVE = "чашку с британским флагом",
+		INSTRUMENTAL = "чашкой с британским флагом",
+		PREPOSITIONAL = "чашке с британским флагом",
+	)
+
 /obj/item/reagent_containers/cup/glass/oilcan
 	name = "oil can"
-	desc = "Contains oil intended for use on cyborgs, robots, and other synthetics."
+	gender = FEMALE
+	desc = "Содержит масло для роботов и других синтетических существ."
 	icon = 'icons/goonstation/objects/oil.dmi'
 	icon_state = "oilcan"
 	volume = 100
+
+/obj/item/reagent_containers/cup/glass/oilcan/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/reagent_containers/cup/glass/oilcan/get_ru_names()
+	if(initial(name) != /obj/item/reagent_containers/cup/glass/oilcan::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "маслёнка",
+		GENITIVE = "маслёнки",
+		DATIVE = "маслёнке",
+		ACCUSATIVE = "маслёнку",
+		INSTRUMENTAL = "маслёнкой",
+		PREPOSITIONAL = "маслёнке",
+	)
 
 /obj/item/reagent_containers/cup/glass/oilcan/full
 	list_reagents = list(/datum/reagent/oil = 100)
 
 /obj/item/reagent_containers/cup/glass/zaza
 	name = "Cherry Zaza"
-	desc = "I possess Zaza!"
+	gender = FEMALE
+	desc = "У меня есть Заза!"
 	icon_state = "zaza_can"
 	item_state = "zaza_can"
 	volume = 80
@@ -262,6 +509,16 @@
 	can_lid = TRUE
 	fill_icon_thresholds = list(50, 60, 65, 70, 75, 80)
 	is_glass = FALSE
+
+/obj/item/reagent_containers/cup/glass/zaza/get_ru_names()
+	return alist(
+		NOMINATIVE = "банка вишнёвой \"Зазы\"",
+		GENITIVE = "банки вишнёвой \"Зазы\"",
+		DATIVE = "банке вишнёвой \"Зазы\"",
+		ACCUSATIVE = "банку вишнёвой \"Зазы\"",
+		INSTRUMENTAL = "банкой вишнёвой \"Зазы\"",
+		PREPOSITIONAL = "банке вишнёвой \"Зазы\"",
+	)
 
 // MARK: Sport Food
 /obj/item/reagent_containers/cup/glass/protein

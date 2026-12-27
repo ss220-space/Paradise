@@ -1,7 +1,7 @@
 /obj/item/gun/magic/wand
 	name = "wand of nothing"
 	belt_icon = "wand of nothing"
-	desc = "It's not just a stick, it's a MAGIC stick!"
+	desc = "Это не просто палочка, это ВОЛШЕБНАЯ палочка!"
 	ammo_type = /obj/item/ammo_casing/magic
 	icon_state = "nothingwand"
 	item_state = "wand"
@@ -10,6 +10,18 @@
 	max_charges = 100 //100, 50, 50, 34 (max charge distribution by 25%ths)
 	var/variable_charges = 1
 	accuracy = GUN_ACCURACY_SNIPER
+
+/obj/item/gun/magic/wand/get_ru_names()
+	if(initial(name) != /obj/item/gun/magic/wand::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "волшебная палочка-пустышка",
+		GENITIVE = "волшебной палочки-пустышки",
+		DATIVE = "волшебной палочке-пустышке",
+		ACCUSATIVE = "волшебную палочку-пустышку",
+		INSTRUMENTAL = "волшебной палочкой-пустышкой",
+		PREPOSITIONAL = "волшебной палочке-пустышке",
+	)
 
 /obj/item/gun/magic/wand/Initialize(mapload)
 	if(prob(75) && variable_charges) //25% chance of listed max charges, 50% chance of 1/2 max charges, 25% chance of 1/3 max charges

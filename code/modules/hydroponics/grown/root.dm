@@ -1,10 +1,12 @@
 // Carrot
 /obj/item/seeds/carrot
 	name = "pack of carrot seeds"
-	desc = "These seeds grow into carrots."
+	packet_contents = "семян моркови"
+	desc = "Из этих семян вырастает морковь."
 	icon_state = "seed-carrot"
 	species = "carrot"
 	plantname = "Carrots"
+	plant_name_ru = "морковь"
 	product = /obj/item/reagent_containers/food/snacks/grown/carrot
 	maturation = 10
 	production = 1
@@ -17,21 +19,43 @@
 /obj/item/reagent_containers/food/snacks/grown/carrot
 	seed = /obj/item/seeds/carrot
 	name = "carrot"
-	desc = "It's good for the eyes!"
+	gender = FEMALE
+	desc = "Говорят, полезна для глаз."
 	icon_state = "carrot"
 	filling_color = "#FFA500"
 	bitesize_mod = 2
 	tastes = list("carrot" = 1)
 	wine_power = 0.3
 
+/obj/item/reagent_containers/food/snacks/grown/carrot/get_ru_names()
+	return alist(
+		NOMINATIVE = "морковь",
+		GENITIVE = "моркови",
+		DATIVE = "моркови",
+		ACCUSATIVE = "морковь",
+		INSTRUMENTAL = "морковью",
+		PREPOSITIONAL = "моркови",
+	)
+
 /obj/item/reagent_containers/food/snacks/grown/carrot/wedges
 	name = "carrot wedges"
-	desc = "Slices of neatly cut carrot."
+	gender = PLURAL
+	desc = "Морковь, аккуратно нарезанная дольками."
 	icon_state = "carrot_wedges"
+
+/obj/item/reagent_containers/food/snacks/grown/carrot/wedges/get_ru_names()
+	return alist(
+		NOMINATIVE = "дольки моркови",
+		GENITIVE = "долек моркови",
+		DATIVE = "долькам моркови",
+		ACCUSATIVE = "дольки моркови",
+		INSTRUMENTAL = "дольками моркови",
+		PREPOSITIONAL = "дольках моркови",
+	)
 
 /obj/item/reagent_containers/food/snacks/grown/carrot/attackby(obj/item/I, mob/user, params)
 	if(I.sharp)
-		to_chat(user, span_notice("You have sharpen [src] into a shiv with [I]."))
+		to_chat(user, span_notice("С помощью [I.declent_ru(GENITIVE)] вы сделали заточку из [declent_ru(GENITIVE)]."))
 		var/obj/item/kitchen/knife/carrotshiv/shiv = new(drop_location())
 		transfer_fingerprints_to(shiv)
 		shiv.add_fingerprint(user)
@@ -45,10 +69,12 @@
 // Parsnip
 /obj/item/seeds/carrot/parsnip
 	name = "pack of parsnip seeds"
-	desc = "These seeds grow into parsnips."
+	packet_contents = "семян пастернака"
+	desc = "Из этих семян вырастает пастернак."
 	icon_state = "seed-parsnip"
 	species = "parsnip"
 	plantname = "Parsnip"
+	plant_name_ru = "пастернак"
 	product = /obj/item/reagent_containers/food/snacks/grown/parsnip
 	icon_dead = "carrot-dead"
 	mutatelist = list()
@@ -57,19 +83,32 @@
 /obj/item/reagent_containers/food/snacks/grown/parsnip
 	seed = /obj/item/seeds/carrot/parsnip
 	name = "parsnip"
-	desc = "Closely related to carrots."
+	gender = MALE
+	desc = "Близкий родственник моркови."
 	icon_state = "parsnip"
 	bitesize_mod = 2
 	tastes = list("parsnip" = 1)
 	wine_power = 0.35
 
+/obj/item/reagent_containers/food/snacks/grown/parsnip/get_ru_names()
+	return alist(
+		NOMINATIVE = "пастернак",
+		GENITIVE = "пастернака",
+		DATIVE = "пастернаку",
+		ACCUSATIVE = "пастернак",
+		INSTRUMENTAL = "пастернаком",
+		PREPOSITIONAL = "пастернаке",
+	)
+
 // White-Beet
 /obj/item/seeds/whitebeet
 	name = "pack of white beet seeds"
-	desc = "These seeds grow into sugary beet producing plants."
+	packet_contents = "семян белой свёклы"
+	desc = "Из этих семян вырастает сладкая белая свёкла."
 	icon_state = "seed-whitebeet"
 	species = "whitebeet"
 	plantname = "White Beet Plants"
+	plant_name_ru = "белая свёкла"
 	product = /obj/item/reagent_containers/food/snacks/grown/whitebeet
 	lifespan = 60
 	endurance = 50
@@ -82,20 +121,33 @@
 /obj/item/reagent_containers/food/snacks/grown/whitebeet
 	seed = /obj/item/seeds/whitebeet
 	name = "white beet"
-	desc = "You can't beat white beet."
+	gender = FEMALE
+	desc = "Хороша и в поле, и на кухне."
 	icon_state = "whitebeet"
 	filling_color = "#F4A460"
 	bitesize_mod = 2
 	tastes = list("white beet" = 1)
 	wine_power = 0.4
 
+/obj/item/reagent_containers/food/snacks/grown/whitebeet/get_ru_names()
+	return alist(
+		NOMINATIVE = "белая свёкла",
+		GENITIVE = "белой свёклы",
+		DATIVE = "белой свёкле",
+		ACCUSATIVE = "белую свёклу",
+		INSTRUMENTAL = "белой свёклой",
+		PREPOSITIONAL = "белой свёкле",
+	)
+
 // Red Beet
 /obj/item/seeds/redbeet
 	name = "pack of redbeet seeds"
-	desc = "These seeds grow into red beet producing plants."
+	packet_contents = "семян красной свёклы"
+	desc = "Из этих семян вырастает красная свёкла."
 	icon_state = "seed-redbeet"
 	species = "redbeet"
 	plantname = "Red Beet Plants"
+	plant_name_ru = "красная свёкла"
 	product = /obj/item/reagent_containers/food/snacks/grown/redbeet
 	lifespan = 60
 	endurance = 50
@@ -108,8 +160,19 @@
 /obj/item/reagent_containers/food/snacks/grown/redbeet
 	seed = /obj/item/seeds/redbeet
 	name = "red beet"
-	desc = "You can't beat red beet."
+	gender = FEMALE
+	desc = "Свёкла с насыщенно-красной мякотью."
 	icon_state = "redbeet"
 	tastes = list("red beet" = 1)
 	bitesize_mod = 2
 	wine_power = 0.6
+
+/obj/item/reagent_containers/food/snacks/grown/redbeet/get_ru_names()
+	return alist(
+		NOMINATIVE = "красная свёкла",
+		GENITIVE = "красной свёклы",
+		DATIVE = "красной свёкле",
+		ACCUSATIVE = "красную свёклу",
+		INSTRUMENTAL = "красной свёклой",
+		PREPOSITIONAL = "красной свёкле",
+	)

@@ -163,7 +163,7 @@ GLOBAL_LIST_INIT(slotmachine_reel_symbols, list(
 
 /obj/machinery/computer/slot_machine
 	name = "slot machine"
-	desc = "Gambling for the antisocial."
+	desc = "Азартные игры для тех, кто предпочитает одиночество."
 	icon = 'icons/obj/economy.dmi'
 	icon_state = "slots-off"
 	circuit = /obj/item/circuitboard/arcade/slotmachine
@@ -181,6 +181,21 @@ GLOBAL_LIST_INIT(slotmachine_reel_symbols, list(
 	/// Last prize identifier
 	var/prize_id = null
 
+/obj/machinery/computer/slot_machine/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/machinery/computer/slot_machine/get_ru_names()
+	return alist(
+		NOMINATIVE = "игровой автомат",
+		GENITIVE = "игрового автомата",
+		DATIVE = "игровому автомату",
+		ACCUSATIVE = "игровой автомат",
+		INSTRUMENTAL = "игровым автоматом",
+		PREPOSITIONAL = "игровом автомате",
+	)
+
 /obj/machinery/computer/slot_machine/attack_hand(mob/user as mob)
 	add_fingerprint(user)
 	ui_interact(user)
@@ -191,7 +206,7 @@ GLOBAL_LIST_INIT(slotmachine_reel_symbols, list(
 		return FALSE
 	obj_flags |= EMAGGED
 	do_sparks(3, TRUE, src)
-	to_chat(user, span_warning("Smells like something burnt"))
+	to_chat(user, span_warning("Пахнет чем-то горелым."))
 	circuit = /obj/item/circuitboard/broken
 	frame.circuit = new circuit(frame)
 	return TRUE
@@ -202,7 +217,7 @@ GLOBAL_LIST_INIT(slotmachine_reel_symbols, list(
 /obj/machinery/computer/slot_machine/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "SlotMachine", name)
+		ui = new(user, src, "SlotMachine", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/machinery/computer/slot_machine/ui_data(mob/user)
@@ -254,7 +269,7 @@ GLOBAL_LIST_INIT(slotmachine_reel_symbols, list(
 		return FALSE
 	if(!account || account.money < 50)
 		return FALSE
-	if(!pay_with_card(usr, 50, "Slot Machine"))
+	if(!pay_with_card(usr, 50, "Игровой автомат"))
 		return FALSE
 	plays++
 	working = TRUE
@@ -352,7 +367,7 @@ GLOBAL_LIST_INIT(slotmachine_reel_symbols, list(
 		playsound(loc, sound, 55, TRUE)
 	if(!account)
 		return
-	account.credit(amt, "Slot Winnings", "Slot Machine", account.owner_name)
+	account.credit(amt, "Выигрыш в игровом автомате", "Игровой автомат", account.owner_name)
 
 /obj/machinery/computer/slot_machine/proc/give_custom_prize(mob/user, obj/item/prize)
 	var/item = new prize(get_turf(src)) // Create item on slot machine turf

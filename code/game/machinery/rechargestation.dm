@@ -1,5 +1,7 @@
 /obj/machinery/recharge_station
+	desc = "Станция для зарядки и обслуживания синтетиков."
 	name = "cyborg recharging station"
+	gender = FEMALE
 	icon = 'icons/obj/objects.dmi'
 	icon_state = "borgcharger0"
 	density = TRUE
@@ -11,6 +13,16 @@
 	var/recharge_speed
 	var/recharge_speed_nutrition
 	var/repairs
+
+/obj/machinery/recharge_station/get_ru_names()
+	return alist(
+		NOMINATIVE = "станция зарядки роботов",
+		GENITIVE = "станции зарядки роботов",
+		DATIVE = "станции зарядки роботов",
+		ACCUSATIVE = "станцию зарядки роботов",
+		INSTRUMENTAL = "станцией зарядки роботов",
+		PREPOSITIONAL = "станции зарядки роботов",
+	)
 
 /obj/machinery/recharge_station/Destroy()
 	go_out()
@@ -147,7 +159,7 @@
 
 /obj/machinery/recharge_station/screwdriver_act(mob/user, obj/item/I)
 	if(occupant)
-		to_chat(user, span_notice("The maintenance panel is locked."))
+		to_chat(user, span_notice("Техпанель заблокирована."))
 		return TRUE
 	if(default_deconstruction_screwdriver(user, "borgdecon2", "borgcharger0", I))
 		return TRUE
@@ -277,11 +289,11 @@ GAME_VERB_SRC(/obj/machinery/recharge_station, move_eject, oview(1), "Вылез
 		return
 
 	if(get_dist(src, user) > 2)
-		to_chat(user, "They are too far away to put inside")
+		to_chat(user, "Слишком далеко от станции.")
 		return
 
 	if(occupant)
-		to_chat(user, span_warning("The cell is already occupied!"))
+		to_chat(user, span_warning("Станция уже занята!"))
 		return
 
 	var/can_accept_user
@@ -289,7 +301,7 @@ GAME_VERB_SRC(/obj/machinery/recharge_station, move_eject, oview(1), "Вылез
 		var/mob/living/silicon/robot/robot = user
 
 		if(!robot.cell)
-			to_chat(robot, span_warning("Without a power cell, you can't be recharged."))
+			to_chat(robot, span_warning("Для зарядки необходима энергоячейка."))
 			//Make sure they actually HAVE a cell, now that they can get in while powerless. --NEO
 			return
 		can_accept_user = TRUE
@@ -306,7 +318,7 @@ GAME_VERB_SRC(/obj/machinery/recharge_station, move_eject, oview(1), "Вылез
 		can_accept_user = TRUE
 
 	if(!can_accept_user)
-		to_chat(user, span_notice("Only non-organics may enter the recharger!"))
+		to_chat(user, span_notice("В станцию зарядки могут входить только подходящие синтетические организмы!"))
 		return
 
 	user.forceMove(src)

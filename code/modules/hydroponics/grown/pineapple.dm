@@ -1,10 +1,12 @@
 // Pineapple!
 /obj/item/seeds/pineapple
 	name = "pack of pineapple seeds"
-	desc = "Oooooooooooooh!"
+	packet_contents = "семян ананаса"
+	desc = "О-о-о-о-о!"
 	icon_state = "seed-pineapple"
 	species = "pineapple"
 	plantname = "Pineapple Plant"
+	plant_name_ru = "ананас"
 	product = /obj/item/reagent_containers/food/snacks/grown/pineapple
 	lifespan = 40
 	endurance = 30
@@ -17,7 +19,8 @@
 /obj/item/reagent_containers/food/snacks/grown/pineapple
 	seed = /obj/item/seeds/pineapple
 	name = "pineapple"
-	desc = "A soft sweet interior surrounded by a spiky skin."
+	gender = MALE
+	desc = "Под колючей кожурой скрывается сочная сладкая мякоть."
 	icon_state = "pineapple"
 	force = 4
 	throwforce = 8
@@ -31,3 +34,13 @@
 	w_class = WEIGHT_CLASS_NORMAL
 	tastes = list("pineapple" = 1)
 	wine_power = 0.4
+
+/obj/item/reagent_containers/food/snacks/grown/pineapple/get_ru_names()
+	return alist(
+		NOMINATIVE = "ананас",
+		GENITIVE = "ананаса",
+		DATIVE = "ананасу",
+		ACCUSATIVE = "ананас",
+		INSTRUMENTAL = "ананасом",
+		PREPOSITIONAL = "ананасе",
+	)

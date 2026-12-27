@@ -140,7 +140,8 @@ GLOBAL_LIST_INIT(dye_registry, list(
 
 /obj/machinery/washing_machine
 	name = "washing machine"
-	desc = "Gets rid of those pesky bloodstains, or your money back!"
+	gender = FEMALE
+	desc = "Избавит вас от надоедливых пятен крови, или мы вернём деньги!"
 	icon = 'icons/obj/machines/washing_machine.dmi'
 	icon_state = "machine"
 	density = TRUE
@@ -152,6 +153,21 @@ GLOBAL_LIST_INIT(dye_registry, list(
 	var/obj/item/color_source
 	/// Our sweet wires
 	var/datum/wires/washing_machine/wires
+
+/obj/machinery/washing_machine/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/machinery/washing_machine/get_ru_names()
+	return alist(
+		NOMINATIVE = "стиральная машина",
+		GENITIVE = "стиральной машины",
+		DATIVE = "стиральной машине",
+		ACCUSATIVE = "стиральную машину",
+		INSTRUMENTAL = "стиральной машиной",
+		PREPOSITIONAL = "стиральной машине",
+	)
 
 /obj/machinery/washing_machine/Initialize(mapload)
 	. = ..()
@@ -187,13 +203,13 @@ GLOBAL_LIST_INIT(dye_registry, list(
 /obj/machinery/washing_machine/examine(mob/user)
 	. = ..()
 	if(state & STATE_PANEL)
-		. += span_notice("Its wires are exposed.")
+		. += span_notice("Провода оголены.")
 	if(state & STATE_BLOODY)
-		. += span_notice("Cleaning is highly advised.")
+		. += span_notice("Настоятельно рекомендуется очистить машину.")
 	if(state & (STATE_DISABLED|STATE_HACKED))
-		. += span_warning("The red light on the panel is blinking...")
+		. += span_warning("На панели мигает красный индикатор...")
 	if(!(state & (STATE_OPENED|STATE_WORKING)) && (state & STATE_FULL))
-		. += span_notice("<b>Alt-click</b> to start the washing cycle.")
+		. += span_notice("Нажмите <b>ALT+ЛКМ</b>, чтобы начать стирку.")
 
 /obj/machinery/washing_machine/process(seconds_per_tick)
 	if(!(state & STATE_WORKING))
@@ -298,35 +314,35 @@ GLOBAL_LIST_INIT(dye_registry, list(
 /obj/machinery/washing_machine/screwdriver_act(mob/living/user, obj/item/I)
 	. = TRUE
 	if(state & STATE_WORKING)
-		to_chat(user, span_warning("[src] is working!"))
+		to_chat(user, span_warning("Стиральная машина работает!"))
 		return .
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return .
 	toggle_state(STATE_PANEL)
 	if(state & STATE_PANEL)
 		panel_open = TRUE
-		to_chat(user, span_notice("You open the maintenance panel of [src]."))
+		to_chat(user, span_notice("Вы открываете техническую панель машины."))
 	else
 		panel_open = FALSE
-		to_chat(user, span_notice("You close the maintenance panel of [src]."))
+		to_chat(user, span_notice("Вы закрываете техническую панель машины."))
 
 /obj/machinery/washing_machine/wrench_act(mob/living/user, obj/item/I)
 	. = TRUE
 	if(state & STATE_WORKING)
-		to_chat(user, span_warning("[src] is working!"))
+		to_chat(user, span_warning("Стиральная машина работает!"))
 		return .
 	if(state & STATE_PANEL)
-		to_chat(user, span_warning("Close the maintenance panel first!"))
+		to_chat(user, span_warning("Сначала закройте техническую панель!"))
 		return .
 	default_unfasten_wrench(user, I, 5 SECONDS)
 
 /obj/machinery/washing_machine/wirecutter_act(mob/user, obj/item/I)
 	. = TRUE
 	if(state & STATE_WORKING)
-		to_chat(user, span_warning("[src] is working!"))
+		to_chat(user, span_warning("Стиральная машина работает!"))
 		return .
 	if(!(state & STATE_PANEL))
-		to_chat(user, span_warning("Open the maintenance panel first!"))
+		to_chat(user, span_warning("Сначала откройте техническую панель!"))
 		return .
 	if(!I.use_tool(src, user, 0, volume = 0))
 		return .
@@ -335,10 +351,10 @@ GLOBAL_LIST_INIT(dye_registry, list(
 /obj/machinery/washing_machine/multitool_act(mob/user, obj/item/I)
 	. = TRUE
 	if(state & STATE_WORKING)
-		to_chat(user, span_warning("[src] is working!"))
+		to_chat(user, span_warning("Стиральная машина работает!"))
 		return .
 	if(!(state & STATE_PANEL))
-		to_chat(user, span_warning("Open the maintenance panel first!"))
+		to_chat(user, span_warning("Сначала откройте техническую панель!"))
 		return .
 	if(!I.use_tool(src, user, 0, volume = 0))
 		return .
@@ -370,7 +386,7 @@ GLOBAL_LIST_INIT(dye_registry, list(
 
 	if(state & STATE_OPENED)
 		if(state & STATE_BLOODY)
-			to_chat(user, span_warning("[src] needs to be cleaned first!"))
+			to_chat(user, span_warning("Сначала необходимо очистить машину!"))
 			return .
 		toggle_state(STATE_OPENED)
 		return .
@@ -384,12 +400,12 @@ GLOBAL_LIST_INIT(dye_registry, list(
 
 	add_fingerprint(user)
 	if(state & STATE_BLOODY)
-		to_chat(user, span_warning("[src] needs to be cleaned first!"))
+		to_chat(user, span_warning("Сначала необходимо очистить машину!"))
 		return ATTACK_CHAIN_PROCEED
 
 	var/contents_len = length(contents)
 	if((contents_len + (is_mob_holder ? length(I.contents) : 0)) >= MAX_WASH_CAPACITY)
-		to_chat(user, span_warning("[src] is full!"))
+		to_chat(user, span_warning("В машине больше нет места!"))
 		return ATTACK_CHAIN_PROCEED
 
 	if(!user.drop_transfer_item_to_loc(I, src))
@@ -422,25 +438,25 @@ GLOBAL_LIST_INIT(dye_registry, list(
 /// All generic checks with feedback for the user
 /obj/machinery/washing_machine/proc/generic_check(mob/living/user, states_to_ignore)
 	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		to_chat(user, span_warning("You cannot do that right now!"))
+		to_chat(user, span_warning("Вы не можете сделать это сейчас!"))
 		return FALSE
 	if(!(states_to_ignore & STATE_WORKING) && (state & STATE_WORKING))
-		to_chat(user, span_warning("[src] is working!"))
+		to_chat(user, span_warning("Стиральная машина работает!"))
 		return FALSE
 	if(!(states_to_ignore & STATE_OPENED) && (state & STATE_OPENED))
-		to_chat(user, span_warning("Close the hatch first!"))
+		to_chat(user, span_warning("Сначала закройте люк!"))
 		return FALSE
 	if(!(states_to_ignore & STATE_FULL) && !(state & STATE_FULL))
-		to_chat(user, span_warning("[src] has no items to wash!"))
+		to_chat(user, span_warning("В машине нет вещей для стирки!"))
 		return FALSE
 	if(!(states_to_ignore & STATE_PANEL) && (state & STATE_PANEL))
-		to_chat(user, span_warning("Close the maintenance panel first!"))
+		to_chat(user, span_warning("Сначала закройте техническую панель!"))
 		return FALSE
 	if(!(states_to_ignore & STATE_BLOODY) && (state & STATE_BLOODY))
-		to_chat(user, span_warning("[src] needs to be cleaned first!"))
+		to_chat(user, span_warning("Сначала необходимо очистить машину!"))
 		return FALSE
 	if(!(states_to_ignore & STATE_DISABLED) && (state & STATE_DISABLED))
-		to_chat(user, span_warning("[src] is malfunctioning!"))
+		to_chat(user, span_warning("Стиральная машина неисправна!"))
 		return FALSE
 	return TRUE
 

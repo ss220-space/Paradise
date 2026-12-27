@@ -1,11 +1,22 @@
 /obj/structure/foodcart
 	name = "food cart"
-	desc = "A cart for transporting food and drinks."
+	gender = FEMALE
+	desc = "Тележка для перевозки еды и напитков."
 	icon = 'icons/obj/foodcart.dmi'
 	icon_state = "cart"
 	density = TRUE
 	pull_push_slowdown = 1
 	var/obj/item/storage/inventory
+
+/obj/structure/foodcart/get_ru_names()
+	return alist(
+		NOMINATIVE = "сервировочная тележка",
+		GENITIVE = "сервировочной тележки",
+		DATIVE = "сервировочной тележке",
+		ACCUSATIVE = "сервировочную тележку",
+		INSTRUMENTAL = "сервировочной тележкой",
+		PREPOSITIONAL = "сервировочной тележке",
+	)
 
 /obj/structure/foodcart/Initialize(mapload)
 	. = ..()

@@ -95,12 +95,12 @@
 
 /obj/machinery/vending/boozeomat/get_ru_names()
 	return alist(
-		NOMINATIVE = "торговый автомат Booze-O-Mat",
-		GENITIVE = "торгового автомата Booze-O-Mat",
-		DATIVE = "торговому автомату Booze-O-Mat",
-		ACCUSATIVE = "торговый автомат Booze-O-Mat",
-		INSTRUMENTAL = "торговым автоматом Booze-O-Mat",
-		PREPOSITIONAL = "торговом автомате Booze-O-Mat",
+		NOMINATIVE = "автомат барных напитков Booze-O-Mat",
+		GENITIVE = "автомата барных напитков Booze-O-Mat",
+		DATIVE = "автомату барных напитков Booze-O-Mat",
+		ACCUSATIVE = "автомат барных напитков Booze-O-Mat",
+		INSTRUMENTAL = "автоматом барных напитков Booze-O-Mat",
+		PREPOSITIONAL = "автомате барных напитков Booze-O-Mat",
 	)
 
 /obj/machinery/vending/boozeomat/syndicate_access

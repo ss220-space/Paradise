@@ -5,9 +5,29 @@
 	item_color = "punpun"
 	species_restricted = list(SPECIES_MONKEY)
 
+/mob/living/carbon/human/lesser/monkey/punpun
+	name = "Pun Pun"
+	flavor_text = "Мохнатый помощник бармена."
+
+/mob/living/carbon/human/lesser/monkey/punpun/get_ru_names()
+	return alist(
+		NOMINATIVE = "Пун Пун",
+		GENITIVE = "Пун Пуна",
+		DATIVE = "Пун Пуну",
+		ACCUSATIVE = "Пун Пуна",
+		INSTRUMENTAL = "Пун Пуном",
+		PREPOSITIONAL = "Пун Пуне",
+	)
+
+/mob/living/carbon/human/lesser/monkey/punpun/get_ru_names_cached()
+	var/alist/names = ..()
+	if(name == names[NOMINATIVE] && real_name == name)
+		return names
+
 /mob/living/carbon/human/lesser/monkey/punpun/Initialize(mapload)
 	. = ..()
-	name = "Pun Pun"
+	var/alist/names = get_ru_names()
+	name = names[NOMINATIVE]
 	real_name = name
 
 	var/obj/item/clothing/under/punpun/prom = new(src)

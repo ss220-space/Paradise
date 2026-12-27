@@ -32,7 +32,8 @@
 
 /obj/structure/beebox
 	name = "apiary"
-	desc = "Dr. Miles Manners is just your average wasp-themed super hero by day, but by night he becomes DR. BEES!"
+	gender = MALE
+	desc = "Днём доктор Майлз Мэннерс — обыкновенный супергерой в костюме осы. Но ночью он превращается в Доктора Пчелу!"
 	icon = 'icons/obj/hydroponics/equipment.dmi'
 	icon_state = "beebox"
 	anchored = TRUE
@@ -42,6 +43,16 @@
 	var/list/honeycombs = list()
 	var/list/honey_frames = list()
 	var/bee_resources = 0
+
+/obj/structure/beebox/get_ru_names()
+	return alist(
+		NOMINATIVE = "улей",
+		GENITIVE = "улья",
+		DATIVE = "улью",
+		ACCUSATIVE = "улей",
+		INSTRUMENTAL = "ульем",
+		PREPOSITIONAL = "улье",
+	)
 
 /obj/structure/beebox/Initialize(mapload)
 	. = ..()
@@ -121,22 +132,21 @@
 	. = ..()
 
 	if(!queen_bee)
-		. += span_warning("There is no queen bee! There won't bee any honeycomb without a queen!")
+		. += span_warning("В улье нет матки! Без неё не будет и сот.")
 
 	var/half_bee = get_max_bees()*0.5
 	if(half_bee && (length(bees) >= half_bee))
-		. += span_notice("This place is a BUZZ with activity... there are lots of bees!")
+		. += span_notice("Улей гудит: здесь полным-полно пчёл!")
 
-	. += span_notice("[bee_resources]/100 resource supply.")
-	. += span_notice("[bee_resources]% towards a new honeycomb.")
-	. += span_notice("[bee_resources*2]% towards a new bee.")
+	. += span_notice("Запас ресурсов: [bee_resources]/100.")
+	. += span_notice("Новые соты готовы на [bee_resources]%.")
+	. += span_notice("До появления новой пчелы: [bee_resources*2]% прогресса.")
 
 	if(length(honeycombs))
-		var/plural = length(honeycombs) > 1
-		. += span_notice("There [plural? "are" : "is"] [length(honeycombs)] uncollected honeycomb[plural ? "s":""] in the apiary.")
+		. += span_notice("Сот для сбора: [length(honeycombs)].")
 
 	if(length(honeycombs) >= get_max_honeycomb())
-		. += span_warning("there's no room for more honeycomb!")
+		. += span_warning("Для новых сот не осталось места!")
 
 /obj/structure/beebox/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)
@@ -146,13 +156,13 @@
 		add_fingerprint(user)
 		var/obj/item/honey_frame/frame = I
 		if(length(honey_frames) >= BEEBOX_MAX_FRAMES)
-			to_chat(user, span_warning("There's no room for more frames in [src]."))
+			to_chat(user, span_warning("В [declent_ru(PREPOSITIONAL)] нет места для новых рамок."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(frame, src))
 			return ..()
 		user.visible_message(
-			span_notice("[user] adds [frame] to [src]."),
-			span_notice("You have added [frame] to [src]."),
+			span_notice("[user] устанавлива[PLUR_ET_YUT(user)] [frame.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
+			span_notice("Вы установили [frame.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
 		)
 		honey_frames += frame
 		return ATTACK_CHAIN_BLOCKED_ALL
@@ -161,10 +171,10 @@
 		add_fingerprint(user)
 		var/obj/item/queen_bee/dancing_queen = I	// ooh, see that girl, watch that scene...
 		if(queen_bee)
-			to_chat(user, span_warning("This hive already has a queen."))
+			to_chat(user, span_warning("В этом улье уже есть матка."))
 			return ATTACK_CHAIN_PROCEED
 		if(!dancing_queen.queen.beegent || !dancing_queen.queen.beegent.can_synth)
-			to_chat(user, span_warning("The [dancing_queen.name] refuses to settle down. Maybe it's something to do with its reagent?"))
+			to_chat(user, span_warning("Матка отказывается заселяться. Может, дело в веществе, которое она вырабатывает?"))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(dancing_queen, src))
 			return ..()
@@ -173,8 +183,8 @@
 		queen_bee = dancing_queen.queen
 		dancing_queen.queen = null
 		user.visible_message(
-			span_notice("[user] has set [dancing_queen] down inside [src], making it their new home."),
-			span_notice("You have set [dancing_queen] down inside [src], making it their new home."),
+			span_notice("[user] переселя[PLUR_ET_YUT(user)] матку в [declent_ru(ACCUSATIVE)]."),
+			span_notice("Вы переселили матку в [declent_ru(ACCUSATIVE)]."),
 		)
 		var/relocated = 0
 		var/atom/drop_loc = drop_location()
@@ -186,7 +196,7 @@
 					bee.forceMove(drop_loc)
 				relocated++
 		if(relocated)
-			to_chat(user, span_warning("This queen has a different reagent to some of the bees who live here, those bees will not return to this apiary."))
+			to_chat(user, span_warning("Некоторые пчёлы вырабатывают другое вещество, чем новая матка. Такие пчёлы в улей не вернутся."))
 		qdel(dancing_queen)	// having the time of your life...
 		return ATTACK_CHAIN_BLOCKED_ALL
 
@@ -220,15 +230,15 @@
 				B.GiveTarget(user)
 				bees = TRUE
 			if(bees)
-				visible_message(span_danger("[user] disturbs the bees!"))
+				visible_message(span_danger("[user] беспоко[PLUR_IT_YAT(user)] пчёл!"))
 		else
-			var/option = tgui_input_list(user, "What Action do you wish to perform?", "Apiary", list("Remove a Honey Frame","Remove the Queen Bee"))
+			var/option = tgui_input_list(user, "Что вы хотите сделать?", "Улей", list("Извлечь рамку","Извлечь матку"))
 			if(!Adjacent(user) || !option)
 				return
 			switch(option)
-				if("Remove a Honey Frame")
+				if("Извлечь рамку")
 					if(!length(honey_frames))
-						to_chat(user, span_warning("There are no honey frames to remove!"))
+						to_chat(user, span_warning("В улье нет рамок!"))
 						return
 
 					var/obj/item/honey_frame/HF = pick_n_take(honey_frames)
@@ -237,7 +247,7 @@
 						HF.forceMove_turf()
 						user.put_in_active_hand(HF, ignore_anim = FALSE)
 
-						visible_message(span_notice("[user] removes a frame from the apiary."))
+						visible_message(span_notice("[user] вынима[PLUR_ET_YUT(user)] рамку из улья."))
 
 						var/amtH = HF.honeycomb_capacity
 						var/fallen = 0
@@ -249,12 +259,11 @@
 								amtH--
 								fallen++
 						if(fallen)
-							var/multiple = fallen > 1
-							visible_message(span_notice("[user] scrapes [multiple ? "[fallen]" : "a"] honeycomb[multiple ? "s" : ""] off of the frame."))
+							visible_message(span_notice("[user] снима[PLUR_ET_YUT(user)] соты с рамки. Собрано: [fallen]."))
 
-				if("Remove the Queen Bee")
+				if("Извлечь матку")
 					if(!queen_bee || queen_bee.loc != src)
-						to_chat(user, span_warning("There is no queen bee to remove!"))
+						to_chat(user, span_warning("В улье нет матки!"))
 						return
 					add_fingerprint(user)
 					var/obj/item/queen_bee/QB = new()
@@ -265,7 +274,7 @@
 					QB.name = queen_bee.name
 					QB.forceMove_turf()
 					user.put_in_active_hand(QB)
-					visible_message(span_notice("[user] removes the queen from the apiary."))
+					visible_message(span_notice("[user] вынима[PLUR_ET_YUT(user)] матку из улья."))
 					queen_bee = null
 
 /obj/structure/beebox/deconstruct(disassembled = FALSE)

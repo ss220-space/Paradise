@@ -1,10 +1,12 @@
 // Finally, peas. Base plant.
 /obj/item/seeds/peas
 	name = "pack of pea pods"
-	desc = "These seeds grows into vitamin rich peas!"
+	packet_contents = "стручков гороха"
+	desc = "Из этих семян вырастает горох, богатый витаминами!"
 	icon_state = "seed-peas"
 	species = "peas"
 	plantname = "Pea Vines"
+	plant_name_ru = "горох"
 	product = /obj/item/reagent_containers/food/snacks/grown/peas
 	maturation = 3
 	potency = 25
@@ -21,19 +23,32 @@
 /obj/item/reagent_containers/food/snacks/grown/peas
 	seed = /obj/item/seeds/peas
 	name = "peapod"
-	desc = "Finally... peas."
+	gender = MALE
+	desc = "Наконец-то... горох."
 	icon_state = "peas"
 	tastes = list ("peas" = 1, "chalky saltiness" = 1)
 	wine_power = 0.5
 	wine_flavor = "what is, distressingly, fermented peas."
 
+/obj/item/reagent_containers/food/snacks/grown/peas/get_ru_names()
+	return alist(
+		NOMINATIVE = "стручок гороха",
+		GENITIVE = "стручка гороха",
+		DATIVE = "стручку гороха",
+		ACCUSATIVE = "стручок гороха",
+		INSTRUMENTAL = "стручком гороха",
+		PREPOSITIONAL = "стручке гороха",
+	)
+
 // Laughin' Peas
 /obj/item/seeds/peas/laugh
 	name = "pack of laughin' peas"
-	desc = "These seeds give off a very soft purple glow.. they should grow into Laughin' Peas."
+	packet_contents = "семян смешливого гороха"
+	desc = "Семена слабо светятся фиолетовым. Из них должен вырасти смешливый горох."
 	icon_state = "seed-laughpeas"
 	species = "laughpeas"
 	plantname = "Laughin' Peas"
+	plant_name_ru = "смешливый горох"
 	product = /obj/item/reagent_containers/food/snacks/grown/peaslaugh
 	maturation = 7
 	potency = 10
@@ -50,19 +65,32 @@
 /obj/item/reagent_containers/food/snacks/grown/peaslaugh
 	seed = /obj/item/seeds/peas/laugh
 	name = "pod of laughin' peas"
-	desc = "Ridens Cicer, guaranteed to improve your mood dramatically upon consumption!"
+	gender = MALE
+	desc = "<i>Ridens Cicer</i>. Такой горох гарантированно поднимет настроение!"
 	icon_state = "laughpeas"
 	tastes = list ("a prancing rabbit" = 1) //Vib Ribbon sends her regards.. wherever she is.
 	wine_power = 0.9
 	wine_flavor = "a vector-graphic rabbit dancing on your tongue"
 
+/obj/item/reagent_containers/food/snacks/grown/peaslaugh/get_ru_names()
+	return alist(
+		NOMINATIVE = "стручок смешливого гороха",
+		GENITIVE = "стручка смешливого гороха",
+		DATIVE = "стручку смешливого гороха",
+		ACCUSATIVE = "стручок смешливого гороха",
+		INSTRUMENTAL = "стручком смешливого гороха",
+		PREPOSITIONAL = "стручке смешливого гороха",
+	)
+
 // World Peas - Peace at last, peace at last...
 /obj/item/seeds/peas/laugh/peace
 	name = "pack of world peas"
-	desc = "These rather large seeds give off a soothing blue glow..."
+	packet_contents = "семян мирного гороха"
+	desc = "Эти крупные горошины излучают успокаивающий голубой свет..."
 	icon_state = "seed-worldpeas"
 	species = "worldpeas"
 	plantname = "World Peas"
+	plant_name_ru = "мирный горох"
 	product = /obj/item/reagent_containers/food/snacks/grown/peaspeace
 	maturation = 15
 	potency = 75
@@ -79,9 +107,20 @@
 /obj/item/reagent_containers/food/snacks/grown/peaspeace
 	seed = /obj/item/seeds/peas/laugh/peace
 	name = "cluster of world peas"
-	desc = "A plant discovered through extensive genetic engineering, and iterative graft work. It's rumored to bring peace to any who consume it. In the wider AgSci community, it's attained the nickname of 'Pax Mundi'." //at last... world peas. I'm not sorry.
+	gender = FEMALE
+	desc = "Плод долгой работы генетиков и селекционеров. Говорят, он умиротворяет каждого, кто его съест. Ботаники прозвали его \"Pax Mundi\"." //at last... world peas. I'm not sorry.
 	icon_state = "worldpeas"
 	bitesize = 100
 	tastes = list ("numbing tranquility" = 2, "warmth" = 1)
 	wine_power = 1
 	wine_flavor = "mind-numbing peace and warmth"
+
+/obj/item/reagent_containers/food/snacks/grown/peaspeace/get_ru_names()
+	return alist(
+		NOMINATIVE = "кисть мирного гороха",
+		GENITIVE = "кисти мирного гороха",
+		DATIVE = "кисти мирного гороха",
+		ACCUSATIVE = "кисть мирного гороха",
+		INSTRUMENTAL = "кистью мирного гороха",
+		PREPOSITIONAL = "кисти мирного гороха",
+	)

@@ -1,6 +1,6 @@
 /obj/machinery/computer/HolodeckControl
 	name = "holodeck control computer"
-	desc = "Компьютер, используемый для управления ближайшим голодеком."
+	desc = "Компьютер, используемый для управления ближайшей голопалубой."
 	icon_keyboard = "tech_key"
 	icon_screen = "holocontrol"
 	var/area/linkedholodeck = null
@@ -11,6 +11,21 @@
 	var/last_change = 0
 
 	light_color = LIGHT_COLOR_CYAN
+
+/obj/machinery/computer/HolodeckControl/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/machinery/computer/HolodeckControl/get_ru_names()
+	return alist(
+		NOMINATIVE = "компьютер управления голопалубой",
+		GENITIVE = "компьютера управления голопалубой",
+		DATIVE = "компьютеру управления голопалубой",
+		ACCUSATIVE = "компьютер управления голопалубой",
+		INSTRUMENTAL = "компьютером управления голопалубой",
+		PREPOSITIONAL = "компьютере управления голопалубой",
+	)
 
 /obj/machinery/computer/HolodeckControl/attack_ai(mob/user as mob)
 	return attack_hand(user)
@@ -170,7 +185,7 @@
 	playsound(get_turf(src), SFX_SPARKS, 75, TRUE)
 	updateUsrDialog()
 	if(user)
-		to_chat(user, span_warning("Вы многократно увеличиваете мощность проекторов с помощью секвенсора и перезаписываете протоколы безопасности."))
+		to_chat(user, span_warning("Вы многократно увеличиваете мощность проекторов с помощью считывателя и перезаписываете протоколы безопасности."))
 		to_chat(user, span_danger("Внимание. Протоколы автоматического отключения и дематериализации повреждены. Пожалуйста, свяжитесь с инженерным отделом \"Нанотрейзен\" и воздержитесь от использования симулятора."))
 	return TRUE
 
@@ -215,7 +230,7 @@
 				loadProgram(target)
 			active = 0
 			for(var/mob/M in range(10,src))
-				M.show_message("The holodeck overloads!")
+				M.show_message("Перегрузка голопалубы!")
 
 			for(var/turf/T in linkedholodeck)
 				if(prob(30))
@@ -236,7 +251,7 @@
 
 	if(!silent)
 		var/obj/oldobj = obj
-		visible_message("The [oldobj.name] fades away!")
+		visible_message("[DECLENT_RU_CAP(oldobj, NOMINATIVE)] исчеза[PLUR_ET_YUT(oldobj)]!")
 	qdel(obj)
 
 /obj/machinery/computer/HolodeckControl/proc/checkInteg(area/A)
@@ -264,7 +279,7 @@
 		if(world.time < (last_change + 15))//To prevent super-spam clicking, reduced process size and annoyance -Sieve
 			return
 		for(var/mob/M in range(3,src))
-			M.show_message("<b>ERROR. Recalibrating projection apparatus.</b>")
+			M.show_message("<b>ОШИБКА. Повторная калибровка проекционной аппаратуры.</b>")
 			last_change = world.time
 			return
 
@@ -472,24 +487,67 @@
 	icon_state = "basketball"
 	name = "basketball"
 	item_state = "basketball"
-	desc = "Here's your chance, do your dance at the Space Jam."
+	gender = MALE
+	desc = "Ваш шанс блистать на космической баскетбольной площадке."
 	w_class = WEIGHT_CLASS_BULKY //Stops people from hiding it in their bags/pockets
+
+/obj/item/beach_ball/holoball/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/beach_ball/holoball/get_ru_names()
+	if(initial(name) != /obj/item/beach_ball/holoball::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "баскетбольный мяч",
+		GENITIVE = "баскетбольного мяча",
+		DATIVE = "баскетбольному мячу",
+		ACCUSATIVE = "баскетбольный мяч",
+		INSTRUMENTAL = "баскетбольным мячом",
+		PREPOSITIONAL = "баскетбольном мяче",
+	)
 
 /obj/item/beach_ball/holoball/baseball
 	icon_state = "baseball"
 	name = "baseball"
 	item_state = "baseball"
-	desc = "Take me out to the ball game."
+	desc = "Пора на бейсбол!"
+
+/obj/item/beach_ball/holoball/baseball/get_ru_names()
+	return alist(
+		NOMINATIVE = "бейсбольный мяч",
+		GENITIVE = "бейсбольного мяча",
+		DATIVE = "бейсбольному мячу",
+		ACCUSATIVE = "бейсбольный мяч",
+		INSTRUMENTAL = "бейсбольным мячом",
+		PREPOSITIONAL = "бейсбольном мяче",
+	)
 
 /obj/structure/holohoop
 	name = "basketball hoop"
-	desc = "Boom, Shakalaka!"
+	desc = "Бум-шакалака!"
 	icon = 'icons/obj/basketball.dmi'
 	icon_state = "hoop"
 	anchored = TRUE
 	density = TRUE
 	pass_flags_self = LETPASSTHROW
 	damage_deflection = 7	// You can't just break it with da foking glass ashtray.
+
+/obj/structure/holohoop/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/structure/holohoop/get_ru_names()
+	return alist(
+		NOMINATIVE = "баскетбольное кольцо",
+		GENITIVE = "баскетбольного кольца",
+		DATIVE = "баскетбольному кольцу",
+		ACCUSATIVE = "баскетбольное кольцо",
+		INSTRUMENTAL = "баскетбольным кольцом",
+		PREPOSITIONAL = "баскетбольном кольце",
+	)
 
 /obj/structure/holohoop/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
 	. = ..()
@@ -498,12 +556,12 @@
 		return FALSE
 
 	if(grabber.grab_state < GRAB_NECK)
-		to_chat(grabber, span_warning("You need a better grip to do that!"))
+		to_chat(grabber, span_warning("Для этого нужно покрепче схватить цель!"))
 		return FALSE
 
 	var/mob/living/target = grabbed_thing
 
-	visible_message(span_warning("[grabber] dunks [target] into [src]!"))
+	visible_message(span_warning("[DECLENT_RU_CAP(grabber, NOMINATIVE)] забрасыва[PLUR_ET_YUT(grabber)] [target.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]!"))
 	target.forceMove(get_turf(src))
 	target.Weaken(10 SECONDS)
 	return TRUE
@@ -513,7 +571,7 @@
 		return ..()
 
 	if(user.drop_transfer_item_to_loc(I, get_turf(src)))
-		visible_message(span_notice("[user] dunks [I] into [src]!"))
+		visible_message(span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] забрасыва[PLUR_ET_YUT(user)] [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]!"))
 
 	return ATTACK_CHAIN_BLOCKED
 

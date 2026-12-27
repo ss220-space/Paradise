@@ -1,5 +1,5 @@
 /datum/crafting_recipe/sandwich
-	name = "Sandwich"
+	name = "Сэндвич"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/meatsteak = 1,
 		/obj/item/reagent_containers/food/snacks/breadslice = 2,
@@ -10,7 +10,7 @@
 	subcategory = CAT_SANDWICH
 
 /datum/crafting_recipe/slimesandwich
-	name = "Slime Jelly Sandwich"
+	name = "Сэндвич со слизневым желе"
 	reqs = list(
 		/datum/reagent/slimejelly = 5,
 		/obj/item/reagent_containers/food/snacks/breadslice = 2,
@@ -20,7 +20,7 @@
 	subcategory = CAT_SANDWICH
 
 /datum/crafting_recipe/cherrysandwich
-	name = "Cherry Jelly Sandwich"
+	name = "Сэндвич с вишнёвым джемом"
 	reqs = list(
 		/datum/reagent/consumable/cherryjelly = 5,
 		/obj/item/reagent_containers/food/snacks/breadslice = 2,
@@ -30,7 +30,7 @@
 	subcategory = CAT_SANDWICH
 
 /datum/crafting_recipe/slimeburger
-	name = "Slime Jelly Burger"
+	name = "Бургер со слизневым желе"
 	reqs = list(
 		/datum/reagent/slimejelly = 5,
 		/obj/item/reagent_containers/food/snacks/bun = 1,
@@ -40,7 +40,7 @@
 	subcategory = CAT_SANDWICH
 
 /datum/crafting_recipe/jellyburger
-	name = "Cherry Jelly Burger"
+	name = "Бургер с вишнёвым джемом"
 	reqs = list(
 		/datum/reagent/consumable/cherryjelly = 5,
 		/obj/item/reagent_containers/food/snacks/bun = 1,
@@ -50,7 +50,7 @@
 	subcategory = CAT_SANDWICH
 
 /datum/crafting_recipe/baseballburger
-	name = "Home run baseball burger"
+	name = "Бейсбольный бургер"
 	reqs = list(
 		/obj/item/melee/baseball_bat = 1,
 		/obj/item/reagent_containers/food/snacks/bun = 1,
@@ -60,7 +60,7 @@
 	subcategory = CAT_SANDWICH
 
 /datum/crafting_recipe/notasandwich
-	name = "not-a-sandwich"
+	name = "Лжесэндвич"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/breadslice = 2,
 		/obj/item/clothing/mask/fakemoustache = 1,
@@ -70,7 +70,7 @@
 	subcategory = CAT_SANDWICH
 
 /datum/crafting_recipe/pickles
-	name = "Pickles"
+	name = "Солёные огурцы"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/grown/cucumber = 3,
 		/datum/reagent/water = 10,
@@ -81,7 +81,7 @@
 	subcategory = CAT_MISCFOOD
 
 /datum/crafting_recipe/sushi_Ebi
-	name = "Ebi Sushi"
+	name = "Суши эби"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/reagent_containers/food/snacks/boiled_shrimp = 1,
@@ -91,7 +91,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/Ebi_maki
-	name = "Ebi Maki Roll"
+	name = "Ролл эби-маки"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/reagent_containers/food/snacks/boiled_shrimp = 4,
@@ -102,7 +102,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/sushi_Ikura
-	name = "Ikura Sushi"
+	name = "Суши икура"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/fish_eggs/salmon = 1,
@@ -112,7 +112,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/Ikura_maki
-	name = "Ikura Maki Roll"
+	name = "Ролл икура-маки"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/fish_eggs/salmon = 4,
@@ -123,7 +123,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/sushi_Inari
-	name = "Inari Sushi"
+	name = "Суши инари"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/reagent_containers/food/snacks/fried_tofu = 1,
@@ -133,7 +133,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/Inari_maki
-	name = "Inari Maki Roll"
+	name = "Ролл инари-маки"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/reagent_containers/food/snacks/fried_tofu = 4,
@@ -144,7 +144,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/sushi_Sake
-	name = "Sake Sushi"
+	name = "Суши сякэ"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/reagent_containers/food/snacks/salmonmeat = 1,
@@ -154,7 +154,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/Sake_maki
-	name = "Sake Maki Roll"
+	name = "Ролл сякэ-маки"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/reagent_containers/food/snacks/salmonmeat = 4,
@@ -165,7 +165,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/sushi_SmokedSalmon
-	name = "Smoked Salmon Sushi"
+	name = "Суши с копчёным лососем"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/reagent_containers/food/snacks/salmonsteak = 1,
@@ -175,7 +175,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/SmokedSalmon_maki
-	name = "Smoked Salmon Maki Roll"
+	name = "Ролл с копчёным лососем"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/reagent_containers/food/snacks/salmonsteak = 4,
@@ -186,7 +186,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/sushi_Masago
-	name = "Masago Sushi"
+	name = "Суши масаго"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/fish_eggs/goldfish = 1,
@@ -196,7 +196,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/Masago_maki
-	name = "Masago Maki Roll"
+	name = "Ролл масаго-маки"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/fish_eggs/goldfish = 4,
@@ -207,7 +207,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/sushi_Tobiko
-	name = "Tobiko Sushi"
+	name = "Суши тобико"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/fish_eggs/shark = 1,
@@ -217,7 +217,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/Tobiko_maki
-	name = "Tobiko Maki Roll"
+	name = "Ролл тобико-маки"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/fish_eggs/shark = 4,
@@ -228,7 +228,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/sushi_TobikoEgg
-	name = "Tobiko and Egg Sushi"
+	name = "Суши тобико с яйцом"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/sushi_Tobiko = 1,
 		/obj/item/reagent_containers/food/snacks/egg = 1,
@@ -238,7 +238,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/TobikoEgg_maki
-	name = "Tobiko and Egg Maki Roll"
+	name = "Ролл тобико-маки с яйцом"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/sushi_Tobiko = 4,
 		/obj/item/reagent_containers/food/snacks/egg = 4,
@@ -249,7 +249,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/sushi_Tai
-	name = "Tai Sushi"
+	name = "Суши тай"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/reagent_containers/food/snacks/catfishmeat = 1,
@@ -259,7 +259,7 @@
 	subcategory = CAT_SUSHI
 
 /datum/crafting_recipe/Tai_maki
-	name = "Tai Maki Roll"
+	name = "Ролл тай-маки"
 	reqs = list(
 		/obj/item/reagent_containers/food/snacks/boiledrice = 1,
 		/obj/item/reagent_containers/food/snacks/catfishmeat = 4,
@@ -275,7 +275,7 @@
 	parts |= reqs
 
 /datum/crafting_recipe/food/cak
-	name = "Living cat/cake hybrid"
+	name = "Живой кот-торт"
 	reqs = list(
 		/obj/item/organ/internal/brain = 1,
 		/obj/item/organ/internal/heart = 1,

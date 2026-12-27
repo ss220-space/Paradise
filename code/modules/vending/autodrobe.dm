@@ -237,12 +237,12 @@
 
 /obj/machinery/vending/autodrobe/get_ru_names()
 	return alist(
-		NOMINATIVE = "торговый автомат AutoDrobe",
-		GENITIVE = "торгового автомата AutoDrobe",
-		DATIVE = "торговому автомату AutoDrobe",
-		ACCUSATIVE = "торговый автомат AutoDrobe",
-		INSTRUMENTAL = "торговым автоматом AutoDrobe",
-		PREPOSITIONAL = "торговом автомате AutoDrobe",
+		NOMINATIVE = "автомат костюмов AutoDrobe",
+		GENITIVE = "автомата костюмов AutoDrobe",
+		DATIVE = "автомату костюмов AutoDrobe",
+		ACCUSATIVE = "автомат костюмов AutoDrobe",
+		INSTRUMENTAL = "автоматом костюмов AutoDrobe",
+		PREPOSITIONAL = "автомате костюмов AutoDrobe",
 	)
 
 /obj/machinery/vending/autodrobe/free

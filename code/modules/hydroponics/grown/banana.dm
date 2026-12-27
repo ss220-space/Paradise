@@ -1,10 +1,12 @@
 // Banana
 /obj/item/seeds/banana
 	name = "pack of banana seeds"
-	desc = "They're seeds that grow into banana trees. When grown, keep away from clown."
+	packet_contents = "семян банана"
+	desc = "Из этих семян вырастает банановое дерево. Держите урожай подальше от клоуна."
 	icon_state = "seed-banana"
 	species = "banana"
 	plantname = "Banana Tree"
+	plant_name_ru = "банановое дерево"
 	product = /obj/item/reagent_containers/food/snacks/grown/banana
 	lifespan = 50
 	endurance = 30
@@ -17,13 +19,24 @@
 /obj/item/reagent_containers/food/snacks/grown/banana
 	seed = /obj/item/seeds/banana
 	name = "banana"
-	desc = "It's an excellent prop for a clown."
+	gender = MALE
+	desc = "Лучший реквизит для клоуна."
 	icon_state = "banana"
 	trash = /obj/item/grown/bananapeel
 	filling_color = "#FFFF00"
 	bitesize = 5
 	distill_reagent = /datum/reagent/consumable/drink/bananahonk
 	tastes = list("banana" = 1)
+
+/obj/item/reagent_containers/food/snacks/grown/banana/get_ru_names()
+	return alist(
+		NOMINATIVE = "банан",
+		GENITIVE = "банана",
+		DATIVE = "банану",
+		ACCUSATIVE = "банан",
+		INSTRUMENTAL = "бананом",
+		PREPOSITIONAL = "банане",
+	)
 
 /obj/item/reagent_containers/food/snacks/grown/banana/throw_impact(mob/living/simple_animal/hostile/gorilla/hit_gorilla, datum/thrownthing/throwingdatum)
 	if(istype(hit_gorilla))
@@ -43,7 +56,7 @@
 		return ..()
 
 /obj/item/reagent_containers/food/snacks/grown/banana/suicide_act(mob/user)
-	user.visible_message(span_suicide("[user] is aiming the [name] at [user.p_them()]self! It looks like [user.p_theyre()] trying to commit suicide."))
+	user.visible_message(span_suicide("[user] направля[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] на себя! Похоже на попытку самоубийства."))
 	playsound(loc, 'sound/items/bikehorn.ogg', 50, TRUE, -1)
 	sleep(25)
 	if(!user)
@@ -52,7 +65,7 @@
 	sleep(25)
 	if(!user)
 		return OXYLOSS
-	user.visible_message("<b>[user]</b> laughs so hard [user.p_they()] begin[user.p_s()] to suffocate!")
+	user.visible_message("<b>[user]</b> задыха[PLUR_ET_YUT(user)]ся от смеха!")
 	return OXYLOSS
 
 /obj/item/grown/bananapeel
@@ -65,17 +78,19 @@
 	throw_speed = 3
 
 /obj/item/grown/bananapeel/suicide_act(mob/user)
-	user.visible_message(span_suicide("[user] is deliberately slipping on the [src.name]! It looks like [user.p_theyre()] trying to commit suicide."))
+	user.visible_message(span_suicide("[user] намеренно поскальзыва[PLUR_ET_YUT(user)]ся на [declent_ru(PREPOSITIONAL)]! Похоже на попытку самоубийства."))
 	playsound(loc, 'sound/misc/slip.ogg', 50, TRUE, -1)
 	return BRUTELOSS
 
 // Mimana - invisible sprites are totally a feature!
 /obj/item/seeds/banana/mime
 	name = "pack of mimana seeds"
-	desc = "They're seeds that grow into mimana trees. When grown, keep away from mime."
+	packet_contents = "семян мимана"
+	desc = "Из этих семян вырастает мимановое дерево. Держите урожай подальше от мима."
 	icon_state = "seed-mimana"
 	species = "mimana"
 	plantname = "Mimana Tree"
+	plant_name_ru = "мимановое дерево"
 	product = /obj/item/reagent_containers/food/snacks/grown/banana/mime
 	growthstages = 4
 	mutatelist = list()
@@ -85,11 +100,21 @@
 /obj/item/reagent_containers/food/snacks/grown/banana/mime
 	seed = /obj/item/seeds/banana/mime
 	name = "mimana"
-	desc = "It's an excellent prop for a mime."
+	desc = "Лучший реквизит для мима."
 	icon_state = "mimana"
 	trash = /obj/item/grown/bananapeel/mimanapeel
 	filling_color = "#FFFFEE"
 	distill_reagent = /datum/reagent/consumable/drink/silencer
+
+/obj/item/reagent_containers/food/snacks/grown/banana/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "миман",
+		GENITIVE = "мимана",
+		DATIVE = "миману",
+		ACCUSATIVE = "миман",
+		INSTRUMENTAL = "миманом",
+		PREPOSITIONAL = "мимане",
+	)
 
 /obj/item/grown/bananapeel/mimanapeel
 	seed = /obj/item/seeds/banana/mime
@@ -100,11 +125,13 @@
 // Bluespace Banana
 /obj/item/seeds/banana/bluespace
 	name = "pack of bluespace banana seeds"
-	desc = "They're seeds that grow into bluespace banana trees. When grown, keep away from bluespace clown."
+	packet_contents = "семян блюспейс-банана"
+	desc = "Из этих семян вырастает блюспейс-банановое дерево. Держите урожай подальше от блюспейс-клоуна."
 	icon_state = "seed-banana-blue"
 	species = "bluespacebanana"
 	icon_grow = "banana-grow"
 	plantname = "Bluespace Banana Tree"
+	plant_name_ru = "блюспейс-банановое дерево"
 	product = /obj/item/reagent_containers/food/snacks/grown/banana/bluespace
 	mutatelist = list()
 	genes = list(/datum/plant_gene/trait/slip, /datum/plant_gene/trait/teleport, /datum/plant_gene/trait/repeated_harvest)
@@ -120,6 +147,16 @@
 	origin_tech = "biotech=3;bluespace=5"
 	wine_power = 0.6
 	wine_flavor = "slippery hypercubes"
+
+/obj/item/reagent_containers/food/snacks/grown/banana/bluespace/get_ru_names()
+	return alist(
+		NOMINATIVE = "блюспейс-банан",
+		GENITIVE = "блюспейс-банана",
+		DATIVE = "блюспейс-банану",
+		ACCUSATIVE = "блюспейс-банан",
+		INSTRUMENTAL = "блюспейс-бананом",
+		PREPOSITIONAL = "блюспейс-банане",
+	)
 
 /obj/item/grown/bananapeel/bluespace
 	seed = /obj/item/seeds/banana/bluespace

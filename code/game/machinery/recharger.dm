@@ -3,9 +3,10 @@
 
 /obj/machinery/recharger
 	name = "recharger"
+	gender = NEUTER
 	icon_state = "recharger0"
 	base_icon_state = "recharger"
-	desc = "A charging dock for energy based weaponry."
+	desc = "Устройство для зарядки оружия и приборов, работающих от энергоячеек."
 	anchored = TRUE
 	idle_power_usage = 4
 	active_power_usage = 200
@@ -28,6 +29,16 @@
 	var/using_power = FALSE
 	pixel_y = 3
 
+/obj/machinery/recharger/get_ru_names()
+	return alist(
+		NOMINATIVE = "зарядное устройство",
+		GENITIVE = "зарядного устройства",
+		DATIVE = "зарядному устройству",
+		ACCUSATIVE = "зарядное устройство",
+		INSTRUMENTAL = "зарядным устройством",
+		PREPOSITIONAL = "зарядном устройстве",
+	)
+
 /obj/machinery/recharger/Initialize(mapload)
 	. = ..()
 	component_parts = list()
@@ -48,25 +59,25 @@
 	. = ATTACK_CHAIN_PROCEED
 
 	if(!anchored)
-		to_chat(user, span_warning("The [name] isn't connected to anything!"))
+		to_chat(user, span_warning("Устройство ни к чему не подключено!"))
 		return .
 	if(panel_open)
-		to_chat(user, span_warning("Close the maintenance panel first!"))
+		to_chat(user, span_warning("Сначала закройте техпанель!"))
 		return .
 	if(charging)
-		to_chat(user, span_warning("There is already [charging.name] inserted in [src]!"))
+		to_chat(user, span_warning("В зарядном устройстве уже есть [charging.declent_ru(NOMINATIVE)]!"))
 		return .
 
 	//Checks to make sure he's not in space doing it, and that the area got proper power.
 	var/area/our_area = get_area(src)
 	if(!istype(our_area) || !our_area.power_equip)
-		to_chat(user, span_warning("[src] blinks red as you try to insert [I]."))
+		to_chat(user, span_warning("При попытке вставить [I.declent_ru(ACCUSATIVE)] зарядное устройство мигает красным."))
 		return .
 
 	if(isenergygun(I))
 		var/obj/item/gun/energy/e_gun = I
 		if(!e_gun.can_charge)
-			to_chat(user, span_warning("Your gun has no external power connector."))
+			to_chat(user, span_warning("У оружия нет разъёма для внешнего питания."))
 			return .
 
 	if(!user.drop_transfer_item_to_loc(I, src))
@@ -87,10 +98,10 @@
 /obj/machinery/recharger/screwdriver_act(mob/user, obj/item/I)
 	. = TRUE
 	if(!anchored)
-		to_chat(user, span_warning("[src] needs to be secured down first!"))
+		to_chat(user, span_warning("Сначала закрепите зарядное устройство!"))
 		return
 	if(charging)
-		to_chat(user, span_warning("Remove the charging item first!"))
+		to_chat(user, span_warning("Сначала извлеките заряжаемый предмет!"))
 		return
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
@@ -104,10 +115,10 @@
 /obj/machinery/recharger/wrench_act(mob/user, obj/item/I)
 	. = TRUE
 	if(panel_open)
-		to_chat(user, span_warning("Close the maintenance panel first!"))
+		to_chat(user, span_warning("Сначала закройте техпанель!"))
 		return
 	if(charging)
-		to_chat(user, span_warning("Remove the charging item first!"))
+		to_chat(user, span_warning("Сначала извлеките заряжаемый предмет!"))
 		return
 	default_unfasten_wrench(user, I, 0)
 
@@ -215,19 +226,19 @@
 /obj/machinery/recharger/examine(mob/user)
 	. = ..()
 	if(charging && (!in_range(user, src) && !issilicon(user) && !isobserver(user)))
-		. += span_warning("You're too far away to examine [src]'s contents and display!")
+		. += span_warning("Вы слишком далеко, чтобы осмотреть содержимое устройства и дисплей!")
 		return
 
 	if(charging)
-		. += span_notice("\The [src] contains:")
-		. += span_notice("- \A [charging].")
+		. += span_notice("Внутри зарядного устройства:")
+		. += span_notice("- [DECLENT_RU_CAP(charging, NOMINATIVE)].")
 		if(!(stat & (NOPOWER|BROKEN)))
 			var/obj/item/stock_parts/cell/C = charging.get_cell()
-			. += span_notice("The status display reads:")
+			. += span_notice("На дисплее:")
 			if(using_power)
-				. += span_notice("- Recharging <b>[round(((C.chargerate * recharge_coeff)/C.maxcharge)*100)]%</b> cell charge per cycle.")
+				. += span_notice("- Зарядка: <b>[round(((C.chargerate * recharge_coeff)/C.maxcharge)*100)]%</b> за цикл.")
 			if(charging)
-				. += span_notice("- \The [charging]'s cell is at <b>[C.percent()]%</b>.")
+				. += span_notice("- Заряд энергоячейки: <b>[C.percent()]%</b>.")
 
 // Atlantis: No need for that copy-pasta code, just use var to store icon_states instead.
 /obj/machinery/recharger/wallcharger
@@ -237,3 +248,13 @@
 
 #undef RECHARGER_POWER_USAGE_GUN
 #undef RECHARGER_POWER_USAGE_MISC
+
+/obj/machinery/recharger/wallcharger/get_ru_names()
+	return alist(
+		NOMINATIVE = "настенное зарядное устройство",
+		GENITIVE = "настенного зарядного устройства",
+		DATIVE = "настенному зарядному устройству",
+		ACCUSATIVE = "настенное зарядное устройство",
+		INSTRUMENTAL = "настенным зарядным устройством",
+		PREPOSITIONAL = "настенном зарядном устройстве",
+	)

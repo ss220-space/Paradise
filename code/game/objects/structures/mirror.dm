@@ -1,7 +1,7 @@
 //wip wip wup
 /obj/structure/mirror
 	name = "mirror"
-	desc = "Mirror mirror on the wall, who's the most robust of them all?"
+	desc = "Свет мой, зеркальце, скажи: кто на станции всех робастнее?"
 	icon = 'icons/obj/watercloset.dmi'
 	icon_state = "mirror"
 	anchored = TRUE
@@ -9,6 +9,16 @@
 	integrity_failure = 100
 	flags_ricochet = RICOCHET_SHINY | RICOCHET_HARD | RICOCHET_SPECIAL
 	var/list/ui_users = list()
+
+/obj/structure/mirror/get_ru_names()
+	return alist(
+		NOMINATIVE = "зеркало",
+		GENITIVE = "зеркала",
+		DATIVE = "зеркалу",
+		ACCUSATIVE = "зеркало",
+		INSTRUMENTAL = "зеркалом",
+		PREPOSITIONAL = "зеркале",
+	)
 
 /obj/structure/mirror/Initialize(mapload, newdir = SOUTH, building = FALSE)
 	. = ..()
@@ -37,7 +47,7 @@
 		var/datum/ui_module/appearance_changer/AC = ui_users[user]
 		if(!AC)
 			AC = new(src, user)
-			AC.name = "SalonPro Nano-Mirror"
+			AC.name = "Нанозеркало SalonPro"
 			AC.flags = APPEARANCE_ALL_BODY
 			if(iswryn(user))
 				AC.flags -= APPEARANCE_HAIR
@@ -51,7 +61,7 @@
 		if(!mapload)
 			playsound(src, SFX_SHATTER, 70, TRUE)
 		if(desc == initial(desc))
-			desc = "Oh no, seven years of bad luck!"
+			desc = "Семь лет несчастий!"
 		broken = TRUE
 		GLOB.mirrors -= src
 
@@ -59,14 +69,14 @@
 	. = TRUE
 	if(!I.tool_use_check(user, 0))
 		return
-	user.visible_message(span_notice("[user] begins to unfasten [src]."), span_notice("You begin to unfasten [src]."))
+	user.visible_message(span_notice("[user] начина[PLUR_ET_YUT(user)] откручивать зеркало."), span_notice("Вы начинаете откручивать зеркало."))
 	if(!I.use_tool(src, user, 30, volume = I.tool_volume))
 		return
 	if(broken)
-		user.visible_message(span_notice("[user] drops the broken shards to the floor."), span_notice("You drop the broken shards on the floor."))
+		user.visible_message(span_notice("[user] сбрасыва[PLUR_ET_YUT(user)] осколки на пол."), span_notice("Вы сбрасываете осколки на пол."))
 		new /obj/item/shard(get_turf(user))
 	else
-		user.visible_message(span_notice("[user] carefully places [src] on the floor."), span_notice("You carefully place [src] on the floor."))
+		user.visible_message(span_notice("[user] осторожно став[PLUR_IT_YAT(user)] зеркало на пол."), span_notice("Вы осторожно ставите зеркало на пол."))
 		new /obj/item/mounted/mirror(get_turf(user))
 	qdel(src)
 
@@ -110,18 +120,29 @@
 	name = "magic mirror"
 	icon_state = "magic_mirror"
 
+/obj/structure/mirror/magic/get_ru_names()
+	return alist(
+		NOMINATIVE = "волшебное зеркало",
+		GENITIVE = "волшебного зеркала",
+		DATIVE = "волшебному зеркалу",
+		ACCUSATIVE = "волшебное зеркало",
+		INSTRUMENTAL = "волшебным зеркалом",
+		PREPOSITIONAL = "волшебном зеркале",
+	)
+
 /obj/structure/mirror/magic/attack_hand(mob/user)
 	if(!ishuman(user) || broken)
 		return
 
 	var/mob/living/carbon/human/H = user
-	var/choice = tgui_input_list(user, "Something to change?", "Magical Grooming", list("Name", "Body", "Voice"))
+	var/static/list/options = list("Имя" = "Name", "Внешность" = "Body", "Голос" = "Voice")
+	var/choice = tgui_input_list(user, "Что вы хотите изменить?", "Волшебное преображение", options)
 
 	add_fingerprint(user)
 
-	switch(choice)
+	switch(options[choice])
 		if("Name")
-			var/newname = tgui_input_text(H, "Who are we again?", "Name change", H.name, max_length = MAX_NAME_LEN)
+			var/newname = tgui_input_text(H, "Как вас теперь зовут?", "Смена имени", H.name, max_length = MAX_NAME_LEN)
 
 			if(!newname)
 				return
@@ -142,7 +163,7 @@
 			var/datum/ui_module/appearance_changer/AC = ui_users[user]
 			if(!AC)
 				AC = new(src, user)
-				AC.name = "Magic Mirror"
+				AC.name = "Волшебное зеркало"
 				AC.flags = APPEARANCE_ALL
 				AC.whitelist = race_list
 				AC.wizard_mirror = TRUE
@@ -150,9 +171,10 @@
 			AC.ui_interact(user)
 
 		if("Voice")
-			var/voice_choice = tgui_input_list(user, "Perhaps...", "Voice effects", list("Comic Sans", "Wingdings", "Swedish", "Староимперский", "Mute"))
+			var/static/list/voice_options = list("Comic Sans" = "Comic Sans", "Wingdings" = "Wingdings", "Шведский" = "Swedish", "Староимперский" = "Староимперский", "Немота" = "Mute")
+			var/voice_choice = tgui_input_list(user, "Как изменить голос?", "Голосовые эффекты", voice_options)
 			var/voice_mutation
-			switch(voice_choice)
+			switch(voice_options[voice_choice])
 				if("Comic Sans")
 					voice_mutation = GLOB.comicblock
 				if("Wingdings")

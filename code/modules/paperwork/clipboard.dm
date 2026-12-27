@@ -3,7 +3,8 @@
 
 /obj/item/clipboard
 	name = "clipboard"
-	desc = "It looks like you're writing a letter. Want some help?"
+	gender = MALE
+	desc = "Планшет с зажимом, который позволяет держать бумаги и ручку под рукой."
 	icon = 'icons/obj/bureaucracy.dmi'
 	icon_state = "clipboard"
 	item_state = "clipboard"
@@ -13,6 +14,16 @@
 	var/obj/item/toppaper
 	slot_flags = ITEM_SLOT_BELT
 	resistance_flags = FLAMMABLE
+
+/obj/item/clipboard/get_ru_names()
+	return alist(
+		NOMINATIVE = "планшет для бумаг",
+		GENITIVE = "планшета для бумаг",
+		DATIVE = "планшету для бумаг",
+		ACCUSATIVE = "планшет для бумаг",
+		INSTRUMENTAL = "планшетом для бумаг",
+		PREPOSITIONAL = "планшете для бумаг",
+	)
 
 /obj/item/clipboard/Initialize(mapload)
 	. = ..()
@@ -44,7 +55,7 @@ GAME_VERB_SRC(/obj/item/clipboard, removePen, usr, "Открепить ручк�
 
 /obj/item/clipboard/examine(mob/user)
 	. = ..()
-	. += span_notice("<b>Alt-Click</b> to remove its pen.")
+	. += span_notice("<b>Alt+ЛКМ</b>, чтобы снять или закрепить ручку.")
 	if(in_range(user, src) && toppaper)
 		. += toppaper.examine(user)
 
@@ -53,18 +64,18 @@ GAME_VERB_SRC(/obj/item/clipboard, removePen, usr, "Открепить ручк�
 		if(!is_pen(pen))
 			return FALSE
 		if(containedpen)
-			to_chat(user, span_warning("There's already a pen in [src]!"))
+			to_chat(user, span_warning("На планшете уже закреплена ручка!"))
 			return FALSE
 		if(!user.drop_transfer_item_to_loc(pen, src))
 			return FALSE
-		to_chat(user, span_notice("You have slided [pen] into [src]."))
+		to_chat(user, span_notice("Вы закрепляете [pen.declent_ru(ACCUSATIVE)] на планшете."))
 		containedpen = pen
 		update_icon(UPDATE_OVERLAYS)
 		return TRUE
 	if(!containedpen)
-		to_chat(user, span_warning("There is no pen in [src] for you to remove!"))
+		to_chat(user, span_warning("На планшете нет ручки!"))
 		return FALSE
-	to_chat(user, span_notice("You have removed [containedpen] from [src]."))
+	to_chat(user, span_notice("Вы снимаете [containedpen.declent_ru(ACCUSATIVE)] с планшета."))
 	containedpen.forceMove_turf()
 	user.put_in_hands(containedpen, ignore_anim = FALSE)
 	containedpen = null
@@ -72,16 +83,16 @@ GAME_VERB_SRC(/obj/item/clipboard, removePen, usr, "Открепить ручк�
 	return TRUE
 
 /obj/item/clipboard/proc/showClipboard(mob/user) //Show them what's on the clipboard
-	var/dat = {"<meta charset="UTF-8"><title>[src]</title>"}
-	dat += "<a href='byond://?src=[UID()];doPenThings=[containedpen ? "Remove" : "Add"]'>[containedpen ? "Remove pen" : "Add pen"]</a><br><hr>"
+	var/dat = {"<meta charset="UTF-8"><title>[DECLENT_RU_CAP(src, NOMINATIVE)]</title>"}
+	dat += "<a href='byond://?src=[UID()];doPenThings=[containedpen ? "Remove" : "Add"]'>[containedpen ? "Снять ручку" : "Закрепить ручку"]</a><br><hr>"
 	if(toppaper)
-		dat += "<a href='byond://?src=[UID()];remove=[toppaper.UID()]'>Remove</a><a href='byond://?src=[UID()];viewOrWrite=[toppaper.UID()]'>[toppaper.name]</a><br><hr>"
+		dat += "<a href='byond://?src=[UID()];remove=[toppaper.UID()]'>Снять</a> <a href='byond://?src=[UID()];viewOrWrite=[toppaper.UID()]'>[toppaper.name]</a><br><hr>"
 	for(var/obj/item/P in src)
 		if(isPaperwork(P) == PAPERWORK && P != toppaper)
-			dat += "<a href='byond://?src=[UID()];remove=[P.UID()]'>Remove</a><a href='byond://?src=[UID()];topPaper=[P.UID()]'>Put on top</a><a href='byond://?src=[UID()];viewOrWrite=[P.UID()]'>[P.name]</a><br>"
+			dat += "<a href='byond://?src=[UID()];remove=[P.UID()]'>Снять</a> <a href='byond://?src=[UID()];topPaper=[P.UID()]'>Наверх</a> <a href='byond://?src=[UID()];viewOrWrite=[P.UID()]'>[P.name]</a><br>"
 		if(isPaperwork(P) == PHOTO)
-			dat += "<a href='byond://?src=[UID()];remove=[P.UID()]'>Remove</a><a href='byond://?src=[UID()];viewOrWrite=[P.UID()]'>[P.name]</a><br>"
-	var/datum/browser/popup = new(user, "clipboard", "[src]", 400, 400)
+			dat += "<a href='byond://?src=[UID()];remove=[P.UID()]'>Снять</a> <a href='byond://?src=[UID()];viewOrWrite=[P.UID()]'>[P.name]</a><br>"
+	var/datum/browser/popup = new(user, "clipboard", DECLENT_RU_CAP(src, NOMINATIVE), 400, 400)
 	popup.set_content(dat)
 	popup.open()
 
@@ -101,13 +112,16 @@ GAME_VERB_SRC(/obj/item/clipboard, removePen, usr, "Открепить ручк�
 			break
 	. += "clipboard_over"
 
+#define CLIPBOARD_WRITE "Писать"
+#define CLIPBOARD_PLACE_PEN "Закрепить ручку"
+
 /obj/item/clipboard/attackby(obj/item/I, mob/user, params)
 	var/paperwork = isPaperwork(I)
 	if(paperwork) //If it's a photo, paper bundle, or piece of paper, place it on the clipboard.
 		add_fingerprint(user)
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
-		to_chat(user, span_notice("You have clipped [I] onto [src]."))
+		to_chat(user, span_notice("Вы закрепляете на планшете: [I.name]."))
 		playsound(loc, SFX_PAGE_TURN, 50, TRUE)
 		if(paperwork == PAPERWORK)
 			toppaper = I
@@ -123,27 +137,30 @@ GAME_VERB_SRC(/obj/item/clipboard, removePen, usr, "Открепить ручк�
 		if(containedpen) //If there's a pen in the clipboard, let's just let them write and not bother asking about the pen
 			toppaper.attackby(I, user, params)
 			return ATTACK_CHAIN_BLOCKED_ALL
-		var/writeonwhat = tgui_alert(user, "Write on [toppaper.name], or place your pen in [src]?", "Pick one!", list("Write", "Place pen"))
+		var/writeonwhat = tgui_alert(user, "Начать писать на документе \"[toppaper.name]\" или закрепить ручку на планшете?", "Выберите действие", list(CLIPBOARD_WRITE, CLIPBOARD_PLACE_PEN))
 		if(!writeonwhat || !Adjacent(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 			return ATTACK_CHAIN_PROCEED
 		switch(writeonwhat)
-			if("Write")
+			if(CLIPBOARD_WRITE)
 				toppaper.attackby(I, user, params)
 				return ATTACK_CHAIN_BLOCKED_ALL
-			if("Place pen")
+			if(CLIPBOARD_PLACE_PEN)
 				if(penPlacement(user, I, TRUE))
 					return ATTACK_CHAIN_BLOCKED_ALL
 				return ATTACK_CHAIN_PROCEED
 
 	if(istype(I, /obj/item/stamp)) //We can stamp the topmost piece of paper
 		if(!toppaper)
-			to_chat(user, span_warning("The [name] has no paperwork."))
+			to_chat(user, span_warning("На планшете нет документов."))
 			return ATTACK_CHAIN_PROCEED
 		toppaper.attackby(I, user, params)
 		update_icon(UPDATE_OVERLAYS)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	return ..()
+
+#undef CLIPBOARD_WRITE
+#undef CLIPBOARD_PLACE_PEN
 
 /obj/item/clipboard/attack_self(mob/user)
 	showClipboard(user)
@@ -163,7 +180,7 @@ GAME_VERB_SRC(/obj/item/clipboard, removePen, usr, "Открепить ручк�
 		if(isPaperwork(P))
 			P.forceMove_turf()
 			usr.put_in_hands(P, ignore_anim = FALSE)
-			to_chat(usr, span_notice("You remove [P] from [src]."))
+			to_chat(usr, span_notice("Вы снимаете с планшета: [P.name]."))
 			checkTopPaper() //So we don't accidentally make the top sheet not be on the clipboard
 	else if(href_list["viewOrWrite"])
 		var/obj/item/P = locateUID(href_list["viewOrWrite"])
@@ -180,7 +197,7 @@ GAME_VERB_SRC(/obj/item/clipboard, removePen, usr, "Открепить ручк�
 		var/obj/item/P = locateUID(href_list["topPaper"])
 		if(P == toppaper)
 			return
-		to_chat(usr, span_notice("You flick the pages so that [P] is on top."))
+		to_chat(usr, span_notice("Вы перелистываете бумаги. Теперь сверху: [P.name]."))
 		playsound(loc, SFX_PAGE_TURN, 50, TRUE)
 		toppaper = P
 	update_icon(UPDATE_OVERLAYS)

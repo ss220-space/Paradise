@@ -1,10 +1,12 @@
 // cucumber
 /obj/item/seeds/cucumber
 	name = "pack of cucumber seeds"
-	desc = "These seeds grow into cucumber plants."
+	packet_contents = "семян огурца"
+	desc = "Из этих семян вырастает огурец."
 	icon_state = "seed-cucumber"
 	species = "cucumber"
 	plantname = "cucumber Plants"
+	plant_name_ru = "огурец"
 	product = /obj/item/reagent_containers/food/snacks/grown/cucumber
 	lifespan = 40
 	endurance = 70
@@ -21,7 +23,8 @@
 /obj/item/reagent_containers/food/snacks/grown/cucumber
 	seed = /obj/item/seeds/cucumber
 	name = "cucumber"
-	desc = "The power of Earth itself!"
+	gender = MALE
+	desc = "Сила самой земли!"
 	icon_state = "cucumber"
 	slice_path = /obj/item/reagent_containers/food/snacks/cucumberslice
 	slices_num = 5
@@ -29,3 +32,13 @@
 	tastes = list("cucumber" = 1)
 	bitesize_mod = 2
 	distill_reagent = /datum/reagent/consumable/enzyme
+
+/obj/item/reagent_containers/food/snacks/grown/cucumber/get_ru_names()
+	return alist(
+		NOMINATIVE = "огурец",
+		GENITIVE = "огурца",
+		DATIVE = "огурцу",
+		ACCUSATIVE = "огурец",
+		INSTRUMENTAL = "огурцом",
+		PREPOSITIONAL = "огурце",
+	)

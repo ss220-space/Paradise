@@ -2,7 +2,8 @@ GLOBAL_VAR(claw_game_html)
 
 /obj/machinery/arcade/claw
 	name = "Claw Game"
-	desc = "One of the most infuriating ways to win a toy."
+	gender = FEMALE
+	desc = "Один из самых нервных способов выиграть игрушку."
 	token_price = 5
 	window_name = "Claw Game"
 	var/machine_image = "_1"
@@ -14,6 +15,21 @@ GLOBAL_VAR(claw_game_html)
 								'icons/obj/arcade_images/crane_top.png',
 								'icons/obj/arcade_images/prize_inside.png',
 								'icons/obj/arcade_images/prizeorbs.png')
+
+/obj/machinery/arcade/claw/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/machinery/arcade/claw/get_ru_names()
+	return alist(
+		NOMINATIVE = "хватайка",
+		GENITIVE = "хватайки",
+		DATIVE = "хватайке",
+		ACCUSATIVE = "хватайку",
+		INSTRUMENTAL = "хватайкой",
+		PREPOSITIONAL = "хватайке",
+	)
 
 /obj/machinery/arcade/claw/Initialize(mapload)
 	. = ..()
@@ -64,7 +80,7 @@ GLOBAL_VAR(claw_game_html)
 	for(var/i in 1 to length(img_resources))
 		user << browse_rsc(img_resources[i])
 	var/my_game_html = replacetext(GLOB.claw_game_html, "/* ref src */", UID())
-	var/datum/browser/popup = new(user, window_name, name, 915, 700, src)
+	var/datum/browser/popup = new(user, window_name, DECLENT_RU_CAP(src, NOMINATIVE), 915, 700, src)
 	popup.set_content(my_game_html)
 	popup.add_stylesheet("page.css", 'code/modules/arcade/page.css')
 	popup.add_script("jquery-1.8.2.min.js", 'html/browser/jquery-1.8.2.min.js')

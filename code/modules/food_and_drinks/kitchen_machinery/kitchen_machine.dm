@@ -152,7 +152,7 @@
 		SStgui.update_uis(src)
 		return ATTACK_CHAIN_PROCEED_SUCCESS|ATTACK_CHAIN_NO_AFTERATTACK
 
-	to_chat(user, span_warning("Вы не представляете, как готовить [I.declent_ru(GENITIVE)]..."))
+	to_chat(user, span_warning("Вы не представляете, как приготовить [I.declent_ru(ACCUSATIVE)]..."))
 	return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 
 /obj/machinery/kitchen_machine/examine(mob/user)
@@ -325,9 +325,9 @@
 	for(var/datum/reagent/R in reagents.reagent_list)
 		var/display_name = R.name
 		if(R.type == /datum/reagent/consumable/capsaicin)
-			display_name = "Hotsauce"
+			display_name = "Острый соус"
 		else if(R.type == /datum/reagent/consumable/frostoil)
-			display_name = "Coldsauce"
+			display_name = "Ледяной соус"
 
 		data["reagents"] += list(list(
 			"name" = display_name,

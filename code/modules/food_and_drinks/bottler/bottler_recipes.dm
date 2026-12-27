@@ -1,6 +1,8 @@
 
 /datum/bottler_recipe
 	var/name = ""
+	/// Localized label printed on the finished bottle or can.
+	var/ru_name
 	var/description = ""
 	var/list/ingredients[3]
 	var/datum/reagent/result = null
@@ -19,7 +21,8 @@ There is no excuse to do this wrong now that there is an example for you. --Fals
 
 /datum/bottler_recipe/Paradise_Punch
 	name = "Paradise Punch"
-	description = "Tastes just how you'd think Paradise would if you could bottle it."
+	ru_name = "Райский удар"
+	description = "Каков рай на вкус? Попробуйте и узнаете."
 	ingredients = list(
 		/obj/item/reagent_containers/food/snacks/grown/grapes,
 		/obj/item/reagent_containers/food/snacks/grown/banana,
@@ -29,7 +32,8 @@ There is no excuse to do this wrong now that there is an example for you. --Fals
 
 /datum/bottler_recipe/Applepocalypse
 	name = "Apple-pocalypse"
-	description = "If doomsday came in fruit form, it'd probably be apples."
+	ru_name = "Яблокопокалипсис"
+	description = "Если бы судный день был фруктом, то наверняка яблоком."
 	ingredients = list(
 		/obj/item/reagent_containers/food/snacks/grown/apple,
 		/obj/item/reagent_containers/food/snacks/grown/apple,
@@ -39,7 +43,8 @@ There is no excuse to do this wrong now that there is an example for you. --Fals
 
 /datum/bottler_recipe/Berry_Banned2 // Berry_Banned2 must be first in recipes list, before Berry_Banned, since we are using poison berries specifically
 	name = "Berry Banned"
-	description = "Reason for ban: Excessive Flavor."
+	ru_name = "Забаненный плод"
+	description = "Причина бана: исключительный вкус."
 	ingredients = list(
 		/obj/item/reagent_containers/food/snacks/grown/berries/poison,
 		/obj/item/reagent_containers/food/snacks/grown/berries/poison,
@@ -49,7 +54,8 @@ There is no excuse to do this wrong now that there is an example for you. --Fals
 
 /datum/bottler_recipe/Berry_Banned
 	name = "Berry Banned"
-	description = "Reason for ban: Excessive Flavor."
+	ru_name = "Забаненный плод"
+	description = "Причина бана: исключительный вкус."
 	ingredients = list(
 		/obj/item/reagent_containers/food/snacks/grown/berries,
 		/obj/item/reagent_containers/food/snacks/grown/berries,
@@ -59,7 +65,8 @@ There is no excuse to do this wrong now that there is an example for you. --Fals
 
 /datum/bottler_recipe/Blackeye_Brew
 	name = "Blackeye Brew"
-	description = "Creamy, smooth flavor, just like the bald heads of the masses. Supposedly aged for 30 years."
+	ru_name = "Черноглазое варево"
+	description = "Мягкое и нежное, словно лысина ассистента. Говорят, его выдерживали тридцать лет."
 	ingredients = list(
 		/obj/item/reagent_containers/cup/soda_cans/cola,
 		/obj/item/reagent_containers/food/snacks/grown/sugarcane,
@@ -69,7 +76,8 @@ There is no excuse to do this wrong now that there is an example for you. --Fals
 
 /datum/bottler_recipe/Grape_Granade
 	name = "Grape Granade"
-	description = "Exploding with grape flavor and a favorite among ERT members system-wide."
+	ru_name = "Гранатовый взрыв"
+	description = "Взрывной вкус винограда. Любимый напиток бойцов ОБР по всей системе."
 	ingredients = list(
 		/obj/item/reagent_containers/cup/soda_cans/grape_juice,
 		/obj/item/reagent_containers/food/snacks/grown/grapes,
@@ -79,7 +87,8 @@ There is no excuse to do this wrong now that there is an example for you. --Fals
 
 /datum/bottler_recipe/Meteor_Malt
 	name = "Meteor Malt"
-	description = "Soft drinks have been detected on collision course with your tastebuds."
+	ru_name = "Метеорный солод"
+	description = "Внимание: солодовый напиток на встречном курсе с вашими вкусовыми рецепторами."
 	ingredients = list(
 		/obj/item/stack/ore,
 		/obj/item/reagent_containers/food/snacks/grown/wheat,
@@ -89,7 +98,8 @@ There is no excuse to do this wrong now that there is an example for you. --Fals
 
 /datum/bottler_recipe/moonlight_skuma
 	name = "Moon'drin"
-	description = "Double distilled Moon'lin. Soft mint taste which is loved by all tajarans."
+	ru_name = "Мун'дрин"
+	description = "Мун'лин двойной перегонки. Таяры любят его за мягкий мятный вкус."
 	ingredients = list(
 		/obj/item/reagent_containers/food/snacks/grown/moonlight,
 		/obj/item/reagent_containers/food/snacks/grown/moonlight,

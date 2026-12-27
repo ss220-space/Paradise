@@ -26,6 +26,10 @@
 
 /obj/machinery/cooker/cerealmaker/changename(obj/item/name, obj/item/setme)
 	setme.name = "коробка хлопьев из [name.declent_ru(GENITIVE)]"
+	var/alist/base_names = setme.get_ru_names_cached()
+	setme.ru_names = base_names.Copy()
+	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+		setme.ru_names[case_id] = "[base_names[case_id]] из [name.declent_ru(GENITIVE)]"
 	setme.desc = "[name.desc] Оно было переработано в [thiscooktype]."
 
 /obj/machinery/cooker/cerealmaker/gettype()

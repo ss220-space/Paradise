@@ -27,6 +27,16 @@ GLOBAL_LIST_INIT(chem_t4_reagents, list(
 	yield = -1
 	var/sample_color = "#FFFFFF"
 
+/obj/item/seeds/sample/get_ru_names()
+	return alist(
+		NOMINATIVE = "образец растения",
+		GENITIVE = "образца растения",
+		DATIVE = "образцу растения",
+		ACCUSATIVE = "образец растения",
+		INSTRUMENTAL = "образцом растения",
+		PREPOSITIONAL = "образце растения",
+	)
+
 /obj/item/seeds/sample/Initialize(mapload)
 	. = ..()
 	if(sample_color)
@@ -35,8 +45,18 @@ GLOBAL_LIST_INIT(chem_t4_reagents, list(
 		add_overlay(I)
 
 /obj/item/seeds/sample/get_analyzer_text()
-	return " The DNA of this sample is damaged beyond recovery, it can't support life on it's own."
+	return " ДНК образца необратимо повреждена. Самостоятельно он не выживет."
 /obj/item/seeds/sample/alienweed
 	name = "alien weed sample"
 	icon_state = "alienweed"
 	sample_color = null
+
+/obj/item/seeds/sample/alienweed/get_ru_names()
+	return alist(
+		NOMINATIVE = "образец инопланетного сорняка",
+		GENITIVE = "образца инопланетного сорняка",
+		DATIVE = "образцу инопланетного сорняка",
+		ACCUSATIVE = "образец инопланетного сорняка",
+		INSTRUMENTAL = "образцом инопланетного сорняка",
+		PREPOSITIONAL = "образце инопланетного сорняка",
+	)

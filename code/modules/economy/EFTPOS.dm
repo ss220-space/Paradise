@@ -1,6 +1,7 @@
 /obj/item/eftpos
 	name = "EFTPOS"
-	desc = "Swipe your ID card to make purchases electronically."
+	gender = MALE
+	desc = "Проведите ID-картой по терминалу, чтобы оплатить покупку."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "eftpos"
 	w_class = WEIGHT_CLASS_SMALL
@@ -8,7 +9,7 @@
 	var/transaction_locked = 0
 	var/transaction_paid = 0
 	var/transaction_amount = 0
-	var/transaction_purpose = "Default charge"
+	var/transaction_purpose = "Оплата"
 	var/access_code = 0
 	var/obj/machinery/computer/account_database/linked_db
 	var/datum/money_account/linked_account
@@ -18,21 +19,51 @@
 	var/duty_mode = FALSE
 	var/during_paid = FALSE
 
+/obj/item/eftpos/get_ru_names()
+	return alist(
+		NOMINATIVE = "платёжный терминал",
+		GENITIVE = "платёжного терминала",
+		DATIVE = "платёжному терминалу",
+		ACCUSATIVE = "платёжный терминал",
+		INSTRUMENTAL = "платёжным терминалом",
+		PREPOSITIONAL = "платёжном терминале",
+	)
+
 /obj/item/eftpos/sec
 	name = "Security EFTPOS"
-	desc = "Swipe your ID card to pay taxes."
+	desc = "Проведите ID-картой по терминалу, чтобы оплатить штраф."
 	icon_state = "eftpos_sec"
-	transaction_purpose = "Payment of the fine (fee)"
+	transaction_purpose = "Оплата штрафа (сбора)"
 	transaction_amount = 500
 	duty_mode = TRUE
 
+/obj/item/eftpos/sec/get_ru_names()
+	return alist(
+		NOMINATIVE = "платёжный терминал службы безопасности",
+		GENITIVE = "платёжного терминала службы безопасности",
+		DATIVE = "платёжному терминалу службы безопасности",
+		ACCUSATIVE = "платёжный терминал службы безопасности",
+		INSTRUMENTAL = "платёжным терминалом службы безопасности",
+		PREPOSITIONAL = "платёжном терминале службы безопасности",
+	)
+
 /obj/item/eftpos/cyborg
 	name = "Service EFTPOS"
-	desc = "Swipe a crew ID card to pay taxes."
-	transaction_purpose = "Payment for the glory of Nanotrasen!"
+	desc = "Используется для приёма платежей с ID-карт членов экипажа."
+	transaction_purpose = "Платёж во славу \"Нанотрейзен\"!"
+
+/obj/item/eftpos/cyborg/get_ru_names()
+	return alist(
+		NOMINATIVE = "платёжный терминал робота",
+		GENITIVE = "платёжного терминала робота",
+		DATIVE = "платёжному терминалу робота",
+		ACCUSATIVE = "платёжный терминал робота",
+		INSTRUMENTAL = "платёжным терминалом робота",
+		PREPOSITIONAL = "платёжном терминале робота",
+	)
 
 /obj/item/paper/check
-	desc = "Printed by the financial terminal."
+	desc = "Документ, напечатанный платёжным терминалом."
 	icon_state = "paper_eftpos"
 
 /obj/item/paper/check/update_icon_state()
@@ -40,7 +71,7 @@
 
 /obj/item/paper/check/click_alt(mob/living/carbon/human/user)
 	if(ishuman(user) && user.is_in_hands(src))
-		to_chat(user, span_warning("Paper is too small! You fail to fold [src] into the shape of a plane!"))
+		to_chat(user, span_warning("Листок слишком маленький! Из него не получится сложить самолётик."))
 		return CLICK_ACTION_BLOCKING
 
 /obj/item/eftpos/Initialize(mapload)
@@ -58,27 +89,44 @@
 	playsound(src, 'sound/goonstation/machines/printer_thermal.ogg', 50, TRUE)
 	num_check++
 	var/obj/item/paper/check/ch = new(drop_location())
-	ch.name = "Receipt: [machine_name]"
-	ch.info = {"<tt><b><big>Receipt No.[num_check]</big></b> <br>
+	ch.name = "Чек: [machine_name]"
+	ch.gender = MALE
+	ch.ru_names = alist(
+		NOMINATIVE = "чек: [machine_name]",
+		GENITIVE = "чека: [machine_name]",
+		DATIVE = "чеку: [machine_name]",
+		ACCUSATIVE = "чек: [machine_name]",
+		INSTRUMENTAL = "чеком: [machine_name]",
+		PREPOSITIONAL = "чеке: [machine_name]",
+	)
+	ch.info = {"<tt><b><big>Чек №[num_check]</big></b> <br>
 		-------------------------------------- <br>
-		<b>Transaction purpose:</b> [transaction_purpose] <br>
-		<b>Transaction amount:</b> [transaction_amount] <br>
-		<b>Recipient account:</b> [linked_account.owner_name] <br>
-		<b>Station time:</b> [station_time_timestamp()] <br>
+		<b>Назначение платежа:</b> [transaction_purpose] <br>
+		<b>Сумма платежа:</b> [transaction_amount] <br>
+		<b>Счёт получателя:</b> [linked_account.owner_name] <br>
+		<b>Станционное время:</b> [station_time_timestamp()] <br>
 		-------------------------------------- <br>
-		This notice does not require a signature.</tt>"}
-	ch.stamp(/obj/item/stamp, TRUE, "<i>This paper has been stamped by the [machine_name].</i>")
+		Подпись не требуется.</tt>"}
+	ch.stamp(/obj/item/stamp, TRUE, "<i>Документ заверен терминалом [machine_name].</i>")
 	user.put_in_hands(ch, ignore_anim = FALSE)
 
 /obj/item/eftpos/proc/print_reference(mob/user)
 	playsound(src, 'sound/goonstation/machines/printer_thermal.ogg', 50, TRUE)
 	var/obj/item/paper/check/ref = new(drop_location())
-	ref.name = "Reference: [machine_name]"
-	ref.info = {"<tt><b><big>EFTPOS Reference</big></b> <br>
+	ref.name = "Памятка: [machine_name]"
+	ref.ru_names = alist(
+		NOMINATIVE = "памятка: [machine_name]",
+		GENITIVE = "памятки: [machine_name]",
+		DATIVE = "памятке: [machine_name]",
+		ACCUSATIVE = "памятку: [machine_name]",
+		INSTRUMENTAL = "памяткой: [machine_name]",
+		PREPOSITIONAL = "памятке: [machine_name]",
+	)
+	ref.info = {"<tt><b><big>Памятка по платёжному терминалу</big></b> <br>
 		-------------------------------------- <br>
-		<b>Access code:</b> [access_code] <br>
-		Do not lose or misplace this note.</tt>"}
-	ref.stamp(/obj/item/stamp, TRUE, "<i>This paper has been stamped by the [machine_name].</i>")
+		<b>Код доступа:</b> [access_code] <br>
+		Не теряйте эту памятку.</tt>"}
+	ref.stamp(/obj/item/stamp, TRUE, "<i>Документ заверен терминалом [machine_name].</i>")
 	user.put_in_hands(ref, ignore_anim = FALSE)
 
 /obj/item/eftpos/proc/reconnect_database()
@@ -121,15 +169,15 @@
 	if(obj_flags & EMAGGED)
 		return FALSE
 	obj_flags |= EMAGGED
-	visible_message(span_warning("[user] swipes a card through [src] and sparks fly out of it!"))
+	visible_message(span_warning("[user] провод[PLUR_IT_YAT(user)] картой по [declent_ru(DATIVE)], и из терминала летят искры!"))
 	do_sparks(1, TRUE, src)
 	get_sfx(SFX_SPARKS)
 	access_code = rand(1111,9999)
 	transaction_purpose = pick(list(
-		"WetSkrell.nt subscription activation","Consturction a mausoleum for George Trasen Jr",
-		"Purchase of a genital prosthesis made by Xion MFG","Mr.Chang's noodles financial support",
-		"For spaaAA@@Aaaace drugs","Membership fee to the trade union of the Syndicate employees",
-		"For a brand new speedbike"))
+		"Активация подписки WetSkrell.nt","Возведение мавзолея Джорджа Трейзена-младшего",
+		"Покупка интимного протеза от Xion MFG","Финансовая поддержка лапши мистера Чанга",
+		"На космооо@@оонаркотики","Взнос в профсоюз работников Синдиката",
+		"На новенький спидбайк"))
 	transaction_amount = pick(list(
 		"[rand(0,99999)]",". = ..() RETURN FUCK_NT","IT'S OVER 9000!","three hundred bucks",
 		"Nineteen Eighty-Four","alla money frum ur bank acc"))
@@ -146,7 +194,7 @@
 /obj/item/eftpos/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "EFTPOS", name)
+		ui = new(user, src, "EFTPOS", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/item/eftpos/ui_data(mob/user)
@@ -170,19 +218,19 @@
 	switch(action)
 		if("change_code")
 			if(world.timeofday < last_change + change_delay)
-				to_chat(user, "[get_examine_icon(usr)][span_notice(" Wait before next access code change.")]")
+				to_chat(user, "[get_examine_icon(usr)][span_notice(" Немного подождите перед следующей сменой кода доступа.")]")
 				playsound(src, 'sound/machines/terminal_prompt_deny.ogg', 30, TRUE)
 				return
 			last_change = world.timeofday
 			if(access_code)
-				var/attempt_code = tgui_input_number(user, "Re-enter the current EFTPOS access code:", "Confirm old EFTPOS code", max_value = 999999, min_value = 1000)
+				var/attempt_code = tgui_input_number(user, "Введите текущий код доступа к терминалу:", "Подтверждение текущего кода", max_value = 999999, min_value = 1000)
 				if(!Adjacent(user))
 					return
 				if(attempt_code != access_code)
-					to_chat(user, "[get_examine_icon(usr)][span_notice(" Incorrect code entered.")]")
+					to_chat(user, "[get_examine_icon(usr)][span_notice(" Введён неверный код.")]")
 					playsound(src, 'sound/machines/terminal_prompt_deny.ogg', 30, FALSE)
 					return
-			var/trycode = tgui_input_number(user, "Enter a new access code for this device:", "Enter new EFTPOS code", max_value = 9999, min_value = 1000)
+			var/trycode = tgui_input_number(user, "Введите новый код доступа к терминалу:", "Новый код доступа", max_value = 9999, min_value = 1000)
 			if(!Adjacent(user) || isnull(trycode))
 				return
 			access_code = trycode
@@ -190,35 +238,35 @@
 		if("link_account")
 			if(duty_mode)
 				//prevents editing of this field on the service device
-				to_chat(user, "[get_examine_icon(usr)][span_notice(" Feature not available on this device.")]")
+				to_chat(user, "[get_examine_icon(usr)][span_notice(" Функция недоступна на этом терминале.")]")
 				playsound(src, 'sound/machines/terminal_prompt_deny.ogg', 30, TRUE)
 				return
 			if(!linked_db)
 				reconnect_database()
 			if(linked_db)
-				var/attempt_account_num = tgui_input_number(user, "Enter account number to pay EFTPOS charges into:", "New account number", max_value = 999999, min_value = 100000)
+				var/attempt_account_num = tgui_input_number(user, "Введите номер счёта, на который будут поступать платежи:", "Новый номер счёта", max_value = 999999, min_value = 100000)
 				if(!attempt_account_num)
 					return
-				var/attempt_pin = tgui_input_number(user, "Enter pin code", "Account pin", max_value = 999999, min_value = 100000)
+				var/attempt_pin = tgui_input_number(user, "Введите ПИН-код", "ПИН-код счёта", max_value = 999999, min_value = 100000)
 				if(!Adjacent(user) || !attempt_pin)
 					return
 				linked_account = attempt_account_access(attempt_account_num, attempt_pin, 2)
 				playsound(src, 'sound/machines/terminal_prompt_confirm.ogg', 30, FALSE)
 			else
-				to_chat(user, "[get_examine_icon(usr)][span_warning(" Server Error #523 Accounts Database Is Unreachable. Please retry and if the issue persists contact Nanotrasen IT support.")]")
+				to_chat(user, "[get_examine_icon(usr)][span_warning(" Ошибка сервера №523: база данных счетов недоступна. Повторите попытку, а если проблема останется — обратитесь в техподдержку \"Нанотрейзен\".")]")
 				playsound(src, 'sound/machines/terminal_alert.ogg', 30, FALSE)
 		if("trans_purpose")
 			if(duty_mode)
-				to_chat(user, "[get_examine_icon(usr)][span_notice(" Feature not available on this device.")]")
+				to_chat(user, "[get_examine_icon(usr)][span_notice(" Функция недоступна на этом терминале.")]")
 				playsound(src, 'sound/machines/terminal_prompt_deny.ogg', 30, TRUE)
 				return
-			var/purpose = tgui_input_text(user, "Enter reason for EFTPOS transaction", "Transaction purpose", transaction_purpose)
+			var/purpose = tgui_input_text(user, "Введите назначение платежа", "Назначение платежа", transaction_purpose)
 			if(!Adjacent(user) || isnull(purpose))
 				return
 			transaction_purpose = purpose
 			playsound(src, 'sound/machines/terminal_prompt_confirm.ogg', 30, FALSE)
 		if("trans_value")
-			var/try_num = tgui_input_number(user, "Enter amount for EFTPOS transaction", "Transaction amount", transaction_amount)
+			var/try_num = tgui_input_number(user, "Введите сумму платежа", "Сумма платежа", transaction_amount)
 			if(!Adjacent(user) || isnull(try_num))
 				return
 			transaction_amount = try_num
@@ -232,11 +280,11 @@
 					playsound(src, 'sound/machines/terminal_prompt.ogg', 30, FALSE)
 					return
 				//exit with access code verification
-				var/attempt_code = tgui_input_number(user, "Enter EFTPOS access code", "Reset Transaction", max_value = 9999, min_value = 1000)
+				var/attempt_code = tgui_input_number(user, "Введите код доступа к терминалу", "Сброс операции", max_value = 9999, min_value = 1000)
 				if(!Adjacent(user))
 					return
 				if(attempt_code != access_code)
-					to_chat(user, "[get_examine_icon(usr)][span_notice(" That is not a valid code!")]")
+					to_chat(user, "[get_examine_icon(usr)][span_notice(" Неверный код!")]")
 					playsound(src, 'sound/machines/terminal_prompt_deny.ogg', 30, FALSE)
 					return
 				transaction_locked = 0
@@ -254,7 +302,7 @@
 				transaction_locked = 1
 				playsound(src, 'sound/machines/terminal_prompt.ogg', 30, FALSE)
 			else
-				to_chat(user, "[get_examine_icon(usr)][span_warning(" Client Error #401 No Account Linked To Device.")]")
+				to_chat(user, "[get_examine_icon(usr)][span_warning(" Ошибка клиента №401: к терминалу не привязан счёт.")]")
 				playsound(src, 'sound/machines/terminal_alert.ogg', 30, FALSE)
 		if("scan_card")
 			var/obj/item/active_hand = user.get_active_hand()
@@ -267,17 +315,17 @@
 			var/list/access = user.get_access()
 			if((ACCESS_CENT_COMMANDER in access)  || (ACCESS_CAPTAIN in access) || (ACCESS_HOP in access))
 				access_code = 0
-				to_chat(user, "[get_examine_icon(usr)][span_notice(" Access code reset to 0.")]")
+				to_chat(user, "[get_examine_icon(usr)][span_notice(" Код доступа сброшен до 0.")]")
 				playsound(src, 'sound/machines/terminal_prompt_confirm.ogg', 30, FALSE)
 			else
-				to_chat(user, "[get_examine_icon(usr)][span_warning(" Not allowed ID access.")]")
+				to_chat(user, "[get_examine_icon(usr)][span_warning(" У вашей ID-карты нет необходимого доступа.")]")
 				playsound(src, 'sound/machines/terminal_prompt_deny.ogg', 30, TRUE)
 
 /obj/item/eftpos/proc/scan_card(obj/item/card/id/id_card, mob/user)
-	visible_message(span_notice("[user] swipes a card through [src]."))
+	visible_message(span_notice("[user] провод[PLUR_IT_YAT(user)] картой по [declent_ru(DATIVE)]."))
 
 	if(obj_flags & EMAGGED)
-		to_chat(user, "[get_examine_icon(usr)][span_warning("  Client Error #423 Device Locked. Contact Nanotrasen IT support.")]")
+		to_chat(user, "[get_examine_icon(usr)][span_warning(" Ошибка клиента №423: терминал заблокирован. Обратитесь в техподдержку \"Нанотрейзен\".")]")
 		playsound(src, 'sound/machines/terminal_alert.ogg', 50, TRUE)
 		return
 
@@ -286,7 +334,7 @@
 	if(linked_db)
 		if(during_paid)
 			//This check is necessary to prevent multiple payment transactions when clicking
-			to_chat(user, "[get_examine_icon(usr)][span_notice(" End the current operation first.")]")
+			to_chat(user, "[get_examine_icon(usr)][span_notice(" Сначала завершите текущую операцию.")]")
 			playsound(src, 'sound/machines/terminal_prompt_deny.ogg', 30, TRUE)
 			return
 
@@ -295,24 +343,24 @@
 			return
 
 		during_paid = TRUE
-		if(tgui_alert(user, "Are you sure you want to pay $[transaction_amount] to: [linked_account.owner_name]", "Confirm transaction", list("Yes", "No")) != "Yes")
+		if(tgui_alert(user, "Вы хотите перевести [transaction_amount] кредитов на счёт: [linked_account.owner_name]?", "Подтверждение платежа", list("Да", "Нет")) != "Да")
 			return during_paid = FALSE
 
 		var/datum/money_account/card_account
 		if(isrobot(user))
 			card_account = attempt_account_access(id_card.associated_account_number, pin_needed = FALSE)
 		else
-			var/attempt_pin = tgui_input_number(user, "Enter pin code", "EFTPOS transaction", max_value = 999999, min_value = 100000)
+			var/attempt_pin = tgui_input_number(user, "Введите ПИН-код", "Оплата через терминал", max_value = 999999, min_value = 100000)
 			if(!attempt_pin || !Adjacent(user))
 				return during_paid = FALSE
 			card_account = attempt_account_access(id_card.associated_account_number, attempt_pin, 2)
 		if(!card_account || card_account.suspended)
-			to_chat(user, "[get_examine_icon(usr)][span_warning(" Server Error #403 Unable To Access Account. Check security settings and try again.")]")
+			to_chat(user, "[get_examine_icon(usr)][span_warning(" Ошибка сервера №403: нет доступа к счёту. Проверьте настройки безопасности и повторите попытку.")]")
 			playsound(src, 'sound/machines/terminal_alert.ogg', 50, FALSE)
 			return during_paid = FALSE
 
 		if(transaction_amount > card_account.money)
-			to_chat(user, "[get_examine_icon(usr)][span_warning(" Client Error #402 Payment Was Declined. You don't have that much money.")]")
+			to_chat(user, "[get_examine_icon(usr)][span_warning(" Ошибка клиента №402: платёж отклонён. На счёте недостаточно средств.")]")
 			playsound(src, 'sound/machines/terminal_alert.ogg', 50, FALSE)
 			return during_paid = FALSE
 
@@ -320,8 +368,8 @@
 		if(transSuccess == TRUE)
 			transaction_paid = 1
 			during_paid = FALSE
-			visible_message("[get_examine_icon(viewers(loc))] The [src] chimes.")
+			visible_message("[get_examine_icon(viewers(loc))] [DECLENT_RU_CAP(src, NOMINATIVE)] издаёт звуковой сигнал.")
 			playsound(src, 'sound/machines/chime.ogg', 50, FALSE)
 	else
-		to_chat(user, "[get_examine_icon(usr)][span_warning(" Server Error #523 Accounts Database Is Unreachable. Please retry and if the issue persists contact Nanotrasen IT support.")]")
+		to_chat(user, "[get_examine_icon(usr)][span_warning(" Ошибка сервера №523: база данных счетов недоступна. Повторите попытку, а если проблема останется — обратитесь в техподдержку \"Нанотрейзен\".")]")
 		playsound(src, 'sound/machines/terminal_alert.ogg', 50, FALSE)

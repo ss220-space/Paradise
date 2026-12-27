@@ -42,6 +42,7 @@
 		add_juice()
 		if(seed.variant)
 			name += " \[[seed.variant]\]"
+			set_ru_names_suffix(" \[[seed.variant]\]")
 
 /obj/item/reagent_containers/food/snacks/grown/Destroy()
 	QDEL_NULL(seed)
@@ -70,7 +71,7 @@
 	if(I.sharp && slices_num && slice_path)
 		add_fingerprint(user)
 		if(!isturf(loc))
-			to_chat(user, span_warning("You cannot slice [src] [ismob(loc) ? "in inventory" : "in [loc]"]."))
+			to_chat(user, span_warning("Чтобы нарезать [declent_ru(ACCUSATIVE)], положите продукт на рабочую поверхность."))
 			return .
 
 		var/static/list/acceptable_surfaces = typecacheof(list(
@@ -84,20 +85,20 @@
 				acceptable = TRUE
 				break
 		if(!acceptable)
-			to_chat(user, span_warning("You cannot slice [src] here! You need a table or at least a tray to do it."))
+			to_chat(user, span_warning("Здесь резать нельзя. Положите [declent_ru(ACCUSATIVE)] на стол или хотя бы на поднос."))
 			return .
 
 		var/slices_lost = 0
 		if(istype(I, /obj/item/kitchen/knife) || istype(I, /obj/item/scalpel))
 			user.visible_message(
-				span_notice("[user] slices [src] with [I]."),
-				span_notice("You have sliced [src]."),
+				span_notice("[user] нареза[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] с помощью [I.declent_ru(GENITIVE)]."),
+				span_notice("Вы нарезали [declent_ru(ACCUSATIVE)]."),
 			)
 		else
 			slices_lost = rand(1, min(1, round(slices_num / 2)))
 			user.visible_message(
-				span_notice("[user] crudely slices [src] with [I]."),
-				span_notice("You have crudely sliced [src]."),
+				span_notice("[user] грубо руб[PLUR_IT_YAT(user)] [declent_ru(ACCUSATIVE)] с помощью [I.declent_ru(GENITIVE)]."),
+				span_notice("Вы кое-как нарезали [declent_ru(ACCUSATIVE)]."),
 			)
 
 		var/reagents_per_slice = reagents.total_volume / slices_num
@@ -148,7 +149,7 @@
 	if(trash)
 		generate_trash(T)
 
-	visible_message(span_warning("[src] has been squashed."),span_italics("You hear a smack."))
+	visible_message(span_warning("От [declent_ru(GENITIVE)] осталось мокрое пятно."),span_italics("Слышен сочный шлепок."))
 	if(seed)
 		for(var/datum/plant_gene/trait/trait in seed.genes)
 			trait.on_squash(src, target, thrower)
@@ -186,7 +187,7 @@
 	if(trash)
 		var/obj/item/T = generate_trash()
 		user.put_in_hands(T)
-		to_chat(user, span_notice("You open [src]\'s shell, revealing \a [T]."))
+		to_chat(user, span_notice("Вы вскрываете оболочку [declent_ru(GENITIVE)]. Внутри — [T.declent_ru(NOMINATIVE)]."))
 	qdel(src)
 
 // Diona Nymphs can eat these as well as weeds to gain nutrition.
@@ -218,7 +219,7 @@
 	set_light_on(FALSE)
 
 /obj/item/reagent_containers/food/snacks/grown/proc/send_plant_details(mob/user)
-	var/msg = span_notice("This is \a [span_name(declent_ru(NOMINATIVE))].\n")
+	var/msg = span_notice("Образец: [span_name(declent_ru(NOMINATIVE))].\n")
 	if(seed)
 		msg += seed.get_analyzer_text()
 		for(var/reagent_id in seed.reagents_add)

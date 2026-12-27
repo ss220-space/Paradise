@@ -15,8 +15,19 @@
 	icon_state = "keydoc"
 
 /obj/item/key/janitor
-	desc = "A keyring with a small steel key, and a pink fob reading \"Pussy Wagon\"."
+	gender = MALE
+	desc = "Маленький стальной ключ на кольце. На розовом брелоке надпись: \"Кискомобиль\"."
 	icon_state = "keyjanitor"
+
+/obj/item/key/janitor/get_ru_names()
+	return alist(
+		NOMINATIVE = "ключ от уборочной машины",
+		GENITIVE = "ключа от уборочной машины",
+		DATIVE = "ключу от уборочной машины",
+		ACCUSATIVE = "ключ от уборочной машины",
+		INSTRUMENTAL = "ключом от уборочной машины",
+		PREPOSITIONAL = "ключе от уборочной машины",
+	)
 
 /obj/item/key/janitor/Initialize(mapload)
 	. = ..()

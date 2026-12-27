@@ -47,7 +47,8 @@
 
 /obj/item/storage/bag/trash
 	name = "trash bag"
-	desc = "It's the heavy-duty black polymer kind. Time to take out the trash!"
+	gender = MALE
+	desc = "Прочный чёрный мешок из полимера. Пора выносить мусор!"
 	icon = 'icons/obj/janitor.dmi'
 	icon_state = "trashbag"
 	item_state = "trashbag"
@@ -56,8 +57,18 @@
 	max_combined_w_class = 30
 	cant_hold = list(/obj/item/disk/nuclear)
 
+/obj/item/storage/bag/trash/get_ru_names()
+	return alist(
+		NOMINATIVE = "мешок для мусора",
+		GENITIVE = "мешка для мусора",
+		DATIVE = "мешку для мусора",
+		ACCUSATIVE = "мешок для мусора",
+		INSTRUMENTAL = "мешком для мусора",
+		PREPOSITIONAL = "мешке для мусора",
+	)
+
 /obj/item/storage/bag/trash/suicide_act(mob/user)
-	user.visible_message(span_suicide("[user] puts the [name] over [user.p_their()] head and starts chomping at the insides! Disgusting!"))
+	user.visible_message(span_suicide("[user] надева[PLUR_ET_YUT(user)] на голову [declent_ru(ACCUSATIVE)] и начина[PLUR_ET_YUT(user)] жевать содержимое. Какая гадость!"))
 	playsound(loc, 'sound/items/eatfood.ogg', 50, TRUE, -1)
 	return TOXLOSS
 
@@ -77,12 +88,22 @@
 
 /obj/item/storage/bag/trash/bluespace
 	name = "trash bag of holding"
-	desc = "The latest and greatest in custodial convenience, a trashbag that is capable of holding vast quantities of garbage."
+	desc = "Блюспейс-мешок вмещает столько мусора, что даже опытный уборщик удивится."
 	icon_state = "bluetrashbag"
 	origin_tech = "materials=4;bluespace=4;engineering=4;plasmatech=3"
 	max_combined_w_class = 60
 	storage_slots = 60
 	item_flags = NO_MAT_REDEMPTION
+
+/obj/item/storage/bag/trash/bluespace/get_ru_names()
+	return alist(
+		NOMINATIVE = "блюспейс-мешок для мусора",
+		GENITIVE = "блюспейс-мешка для мусора",
+		DATIVE = "блюспейс-мешку для мусора",
+		ACCUSATIVE = "блюспейс-мешок для мусора",
+		INSTRUMENTAL = "блюспейс-мешком для мусора",
+		PREPOSITIONAL = "блюспейс-мешке для мусора",
+	)
 
 /obj/item/storage/bag/trash/bluespace/cyborg
 
@@ -469,6 +490,8 @@
 
 /obj/item/storage/bag/plants
 	name = "plant bag"
+	gender = FEMALE
+	desc = "Вместительная сумка для семян и урожая."
 	icon = 'icons/obj/hydroponics/equipment.dmi'
 	icon_state = "plantbag"
 	storage_slots = 100 //the number of plant pieces it can carry.
@@ -480,11 +503,32 @@
 	)
 	resistance_flags = FLAMMABLE
 
+/obj/item/storage/bag/plants/get_ru_names()
+	return alist(
+		NOMINATIVE = "сумка для растений",
+		GENITIVE = "сумки для растений",
+		DATIVE = "сумке для растений",
+		ACCUSATIVE = "сумку для растений",
+		INSTRUMENTAL = "сумкой для растений",
+		PREPOSITIONAL = "сумке для растений",
+	)
+
 /obj/item/storage/bag/plants/portaseeder
 	name = "portable seed extractor"
-	desc = "For the enterprising botanist on the go. Less efficient than the stationary model, it creates one seed per plant."
+	gender = MALE
+	desc = "Для ботаника, который не сидит на месте. Уступает стационарной модели: из каждого растения получается только один пакет семян."
 	icon_state = "portaseeder"
 	origin_tech = "biotech=3;engineering=2"
+
+/obj/item/storage/bag/plants/portaseeder/get_ru_names()
+	return alist(
+		NOMINATIVE = "переносной экстрактор семян",
+		GENITIVE = "переносного экстрактора семян",
+		DATIVE = "переносному экстрактору семян",
+		ACCUSATIVE = "переносной экстрактор семян",
+		INSTRUMENTAL = "переносным экстрактором семян",
+		PREPOSITIONAL = "переносном экстракторе семян",
+	)
 
 GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, "Конвертация в семена", VERB_CATEGORY_HIDDEN)
 

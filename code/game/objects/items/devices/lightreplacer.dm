@@ -35,7 +35,8 @@
 /obj/item/lightreplacer
 
 	name = "light replacer"
-	desc = "A device to automatically replace lights. Refill with broken or working light bulbs, or sheets of glass."
+	gender = MALE
+	desc = "Автоматически меняет лампы в светильниках. Для пополнения запаса подойдут целые и разбитые лампы, осколки и листы стекла."
 
 	icon = 'icons/obj/janitor.dmi'
 	icon_state = "lightreplacer0"
@@ -64,6 +65,16 @@
 	// It can replace lights at a distance?
 	var/bluespace_toggle = FALSE
 
+/obj/item/lightreplacer/get_ru_names()
+	return alist(
+		NOMINATIVE = "заменитель ламп",
+		GENITIVE = "заменителя ламп",
+		DATIVE = "заменителю ламп",
+		ACCUSATIVE = "заменитель ламп",
+		INSTRUMENTAL = "заменителем ламп",
+		PREPOSITIONAL = "заменителе ламп",
+	)
+
 /obj/item/lightreplacer/examine(mob/user)
 	. = ..()
 	. += span_notice("[status_string()]")
@@ -73,24 +84,24 @@
 		add_fingerprint(user)
 		var/obj/item/stack/sheet/glass/glass = I
 		if(uses >= max_uses)
-			to_chat(user, span_warning("[src] is full."))
+			to_chat(user, span_warning("Устройство уже заполнено."))
 			return ATTACK_CHAIN_PROCEED
 		if(!glass.use(decrement))
-			to_chat(user, span_warning("You need [decrement] sheet\s of glass to replace lights!"))
+			to_chat(user, span_warning("Для пополнения не хватает листового стекла. Требуется: [decrement]."))
 			return ATTACK_CHAIN_PROCEED
 		AddUses(increment)
-		to_chat(user, span_notice("You insert a piece of glass into [src]. You have [uses] light\s remaining."))
+		to_chat(user, span_notice("Вы вставляете листовое стекло в устройство. Запас ламп: [uses]."))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	if(istype(I, /obj/item/shard))
 		add_fingerprint(user)
 		if(uses >= max_uses)
-			to_chat(user, span_warning("[src] is full."))
+			to_chat(user, span_warning("Устройство уже заполнено."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
 		AddUses(round(increment * 0.75))
-		to_chat(user, span_notice("You insert a shard of glass into [src]. You have [uses] light\s remaining."))
+		to_chat(user, span_notice("Вы вставляете осколок в устройство. Запас ламп: [uses]."))
 		qdel(I)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
@@ -98,11 +109,11 @@
 		add_fingerprint(user)
 		var/obj/item/light/light = I
 		if(uses >= max_uses)
-			to_chat(user, span_warning("[src] is full."))
+			to_chat(user, span_warning("Устройство уже заполнено."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(light, src))
 			return ..()
-		to_chat(user, span_notice("You insert [light] into [src]."))
+		to_chat(user, span_notice("Вы вставляете [light.declent_ru(ACCUSATIVE)] в устройство."))
 		if(light.status == LIGHT_OK)
 			AddUses(1)
 		else
@@ -136,14 +147,14 @@
 				qdel(light)
 
 		if(!found_lightbulbs)
-			to_chat(user, span_warning("The [storage.name] contains no bulbs."))
+			to_chat(user, span_warning("Внутри нет ламп."))
 			return ATTACK_CHAIN_PROCEED
 
 		if(!replaced_something && uses == max_uses)
-			to_chat(user, span_warning("The [name] is full!"))
+			to_chat(user, span_warning("Устройство уже заполнено."))
 			return ATTACK_CHAIN_PROCEED
 
-		to_chat(user, span_notice("You fill [src] with lights from [storage]. [status_string()]"))
+		to_chat(user, span_notice("Вы перекладываете лампы из [storage.declent_ru(GENITIVE)] в устройство. [status_string()]"))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	return ..()
@@ -161,8 +172,10 @@
 	. = ..()
 	if(obj_flags & EMAGGED)
 		name = "shortcircuited [initial(name)]"
+		set_ru_names_suffix(" (короткое замыкание)")
 	else
 		name = initial(name)
+		ru_names = null
 
 /obj/item/lightreplacer/update_icon_state()
 	icon_state = "lightreplacer[obj_flags & EMAGGED]"
@@ -173,7 +186,7 @@
 	to_chat(user, status_string())
 
 /obj/item/lightreplacer/proc/status_string()
-	return "It has [uses] light\s remaining (plus [bulb_shards] fragment\s)."
+	return "Запас ламп: [uses]. Осколков стекла: [bulb_shards]."
 
 /obj/item/lightreplacer/proc/Use(mob/user)
 	playsound(loc, 'sound/machines/click.ogg', 50, TRUE)
@@ -191,7 +204,7 @@
 		AddUses(new_bulbs)
 	bulb_shards = bulb_shards % shards_required
 	if(new_bulbs != 0)
-		to_chat(user, span_notice("[src] has fabricated a new bulb from the broken glass it has stored. It now has [uses] uses."))
+		to_chat(user, span_notice("Устройство собирает из осколков новую лампу. Запас ламп: [uses]."))
 		playsound(loc, 'sound/machines/ding.ogg', 50, TRUE)
 	return new_bulbs
 
@@ -206,7 +219,7 @@
 		if(CanUse(U))
 			if(!Use(U))
 				return
-			to_chat(U, span_notice("You replace the light [target.fitting] with [src]."))
+			to_chat(U, span_notice("Вы заменяете лампу с помощью [declent_ru(GENITIVE)]."))
 
 			if(target.status != LIGHT_EMPTY)
 				AddShards(1, U)
@@ -230,10 +243,10 @@
 			return
 
 		else
-			to_chat(U, "[src]'s refill light blinks red.")
+			to_chat(U, "Индикатор запаса ламп мигает красным.")
 			return
 	else
-		to_chat(U, span_warning("There is a working [target.fitting] already inserted!"))
+		to_chat(U, span_warning("В светильнике уже стоит исправная лампа!"))
 		return
 
 /obj/item/lightreplacer/proc/CanUse(mob/living/user)
@@ -264,16 +277,26 @@
 			ReplaceLight(A, user)
 
 	if(!used)
-		to_chat(user, "[src]'s refill light blinks red.")
+		to_chat(user, "Индикатор запаса ламп мигает красным.")
 
 /obj/item/lightreplacer/cyborg
 
 /obj/item/lightreplacer/bluespace
 	name = "bluespace light replacer"
-	desc = "A modified light replacer that zaps lights into place. Refill with broken or working light bulbs, or sheets of glass."
+	desc = "Модифицированный заменитель устанавливает лампы на расстоянии. Для пополнения запаса подойдут целые и разбитые лампы, осколки и листы стекла."
 	icon_state = "lightreplacer_blue0"
 	bluespace_toggle = TRUE
 	obj_flags = parent_type::obj_flags|NO_EMAG
+
+/obj/item/lightreplacer/bluespace/get_ru_names()
+	return alist(
+		NOMINATIVE = "блюспейс-заменитель ламп",
+		GENITIVE = "блюспейс-заменителя ламп",
+		DATIVE = "блюспейс-заменителю ламп",
+		ACCUSATIVE = "блюспейс-заменитель ламп",
+		INSTRUMENTAL = "блюспейс-заменителем ламп",
+		PREPOSITIONAL = "блюспейс-заменителе ламп",
+	)
 
 /obj/item/lightreplacer/bluespace/update_icon_state()
 	return

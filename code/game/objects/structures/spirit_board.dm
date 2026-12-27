@@ -1,6 +1,7 @@
 /obj/structure/spirit_board
 	name = "spirit board"
-	desc = "A wooden board with letters etched into it, used in seances."
+	gender = FEMALE
+	desc = "Деревянная доска с вырезанными буквами для спиритических сеансов."
 	icon = 'icons/obj/objects.dmi'
 	icon_state = "spirit_board"
 	density = TRUE
@@ -10,9 +11,24 @@
 	var/planchette = "А"
 	var/lastuser = null
 
+/obj/structure/spirit_board/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/structure/spirit_board/get_ru_names()
+	return alist(
+		NOMINATIVE = "спиритическая доска",
+		GENITIVE = "спиритической доски",
+		DATIVE = "спиритической доске",
+		ACCUSATIVE = "спиритическую доску",
+		INSTRUMENTAL = "спиритической доской",
+		PREPOSITIONAL = "спиритической доске",
+	)
+
 /obj/structure/spirit_board/examine(mob/user)
 	. = ..()
-	. += span_notice("The planchette is sitting at \"[planchette]\".")
+	. += span_notice("Указатель остановился на букве \"[planchette]\".")
 
 /obj/structure/spirit_board/attack_hand(mob/user as mob)
 	if(..())
@@ -28,9 +44,9 @@
 
 	if(!used)
 		used = TRUE
-		notify_ghosts("Someone has begun playing with a [src.name] in [get_area(src)]!", source = src)
+		notify_ghosts("Кто-то начинает спиритический сеанс: [get_area(src)]!", source = src)
 
-	planchette = tgui_input_list(usr, "Choose the letter.", "Seance!", list("А", "Б", "В", "Г", "Д", "Е", "Ё", "Ж", "З", "И", "Й", "К", "Л", "М", "Н", "О", "П", "Р", "С", "T", "У", "Ф", "Х", "Ц", "Ч", "Ш", "Щ", "Ъ", "Ы", "Ь", "Э", "Ю", "Я"))
+	planchette = tgui_input_list(usr, "Выберите букву.", "Спиритический сеанс!", list("А", "Б", "В", "Г", "Д", "Е", "Ё", "Ж", "З", "И", "Й", "К", "Л", "М", "Н", "О", "П", "Р", "С", "Т", "У", "Ф", "Х", "Ц", "Ч", "Ш", "Щ", "Ъ", "Ы", "Ь", "Э", "Ю", "Я"))
 	add_attack_logs(M, src, "Picked a letter on [src] which was \"[planchette]\".")
 	cooldown = world.time
 	lastuser = M.ckey
@@ -38,7 +54,7 @@
 	var/turf/T = loc
 	sleep(rand(20,30))
 	if(T == loc)
-		visible_message(span_notice("The planchette slowly moves... and stops at the letter \"[planchette]\"."))
+		visible_message(span_notice("Указатель медленно движется... и останавливается на букве \"[planchette]\"."))
 
 /obj/structure/spirit_board/proc/spirit_board_checks(mob/M)
 	//cooldown
@@ -58,7 +74,7 @@
 		light_amount = 10
 
 	if(light_amount > 2)
-		to_chat(M, span_warning("It's too bright here to use [src.name]!"))
+		to_chat(M, span_warning("Здесь слишком светло для спиритического сеанса!"))
 		return 0
 
 	//mobs in range check
@@ -66,12 +82,12 @@
 	for(var/mob/living/L in orange(1,src))
 		if(L.ckey && L.client)
 			if((world.time - L.client.inactivity) < (world.time - 300) || L.incapacitated || HAS_TRAIT(L, TRAIT_HANDS_BLOCKED))//no playing with braindeads or corpses or handcuffed dudes.
-				to_chat(M, span_warning("[L] doesn't seem to be paying attention..."))
+				to_chat(M, span_warning("Похоже, [L.declent_ru(NOMINATIVE)] не обращает внимания..."))
 			else
 				users_in_range++
 
 	if(users_in_range < 2)
-		to_chat(M, span_warning("There aren't enough people to use the [src.name]!"))
+		to_chat(M, span_warning("Для спиритического сеанса недостаточно людей!"))
 		return 0
 
 	return 1

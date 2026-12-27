@@ -339,6 +339,7 @@
 
 /obj/item/twohanded/required/kirbyplants
 	name = "potted plant"
+	desc = "Декоративное растение в горшке."
 	icon = 'icons/obj/flora/plants.dmi'
 	icon_state = "plant-1"
 	item_flags = NO_PIXEL_RANDOM_DROP
@@ -355,6 +356,16 @@
 	var/l_power_init
 	light_on = FALSE
 	light_system = OVERLAY_LIGHT
+
+/obj/item/twohanded/required/kirbyplants/get_ru_names()
+	return alist(
+		NOMINATIVE = "растение в горшке",
+		GENITIVE = "растения в горшке",
+		DATIVE = "растению в горшке",
+		ACCUSATIVE = "растение в горшке",
+		INSTRUMENTAL = "растением в горшке",
+		PREPOSITIONAL = "растении в горшке",
+	)
 
 /obj/item/twohanded/required/kirbyplants/Initialize(mapload)
 	. = ..()
@@ -383,7 +394,8 @@
 	if(light_on)
 		set_light_on(FALSE)
 		name = "dimmed [name]"
-		desc = "Something shadowy moves to cover the plant. Perhaps shining a light will force it to clear?"
+		set_ru_names_suffix(" (погасло)")
+		desc = "Растение окутывает тень. Может, свет её разгонит?"
 		START_PROCESSING(SSobj, src)
 
 /obj/item/twohanded/required/kirbyplants/process()
@@ -399,6 +411,7 @@
 	light_process = 0
 	set_light_on(TRUE)
 	name = initial(name)
+	ru_names = null
 	desc = initial(desc)
 	STOP_PROCESSING(SSobj, src)
 
@@ -416,8 +429,18 @@
 
 /obj/item/twohanded/required/kirbyplants/dead
 	name = "RD's potted plant"
-	desc = "A gift from the botanical staff, presented after the RD's reassignment. There's a tag on it that says \"Y'all come back now, y'hear?\"\nIt doesn't look very healthy..."
+	desc = "Ботаники подарили это растение научному руководителю при переводе. На бирке написано: \"Вы уж возвращайтесь, слышите?\"\nНа вид растение нездорово..."
 	icon_state = "plant-dead"
+
+/obj/item/twohanded/required/kirbyplants/dead/get_ru_names()
+	return alist(
+		NOMINATIVE = "растение научного руководителя в горшке",
+		GENITIVE = "растения научного руководителя в горшке",
+		DATIVE = "растению научного руководителя в горшке",
+		ACCUSATIVE = "растение научного руководителя в горшке",
+		INSTRUMENTAL = "растением научного руководителя в горшке",
+		PREPOSITIONAL = "растении научного руководителя в горшке",
+	)
 
 //a rock is flora according to where the icon file is
 //and now these defines

@@ -126,11 +126,23 @@
 	icon_type = "egg"
 	item_state = "eggbox"
 	name = "egg box"
+	gender = FEMALE
+	desc = "Картонная упаковка на дюжину яиц."
 	storage_slots = 12
 	can_hold = list(/obj/item/reagent_containers/food/snacks/egg)
 	drop_sound = 'sound/items/handling/drop/cardboardbox_drop.ogg'
 	pickup_sound =  'sound/items/handling/pickup/cardboardbox_pickup.ogg'
 	use_sound = 'sound/items/handling/cardboard_box_rustle_light.ogg'
+
+/obj/item/storage/fancy/egg_box/get_ru_names()
+	return alist(
+		NOMINATIVE = "упаковка яиц",
+		GENITIVE = "упаковки яиц",
+		DATIVE = "упаковке яиц",
+		ACCUSATIVE = "упаковку яиц",
+		INSTRUMENTAL = "упаковкой яиц",
+		PREPOSITIONAL = "упаковке яиц",
+	)
 
 /obj/item/storage/fancy/egg_box/populate_contents()
 	for(var/I = 1 to storage_slots)
@@ -142,7 +154,8 @@
 
 /obj/item/storage/fancy/candle_box
 	name = "Candle pack"
-	desc = "A pack of red candles."
+	gender = FEMALE
+	desc = "Упаковка красных свечей."
 	icon = 'icons/obj/candle.dmi'
 	icon_state = "candlebox5"
 	icon_type = "candle"
@@ -152,13 +165,40 @@
 	slot_flags = ITEM_SLOT_BELT
 	use_sound = SFX_PATCHPACK
 
+/obj/item/storage/fancy/candle_box/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/storage/fancy/candle_box/get_ru_names()
+	if(initial(name) != /obj/item/storage/fancy/candle_box::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "упаковка свечей",
+		GENITIVE = "упаковки свечей",
+		DATIVE = "упаковке свечей",
+		ACCUSATIVE = "упаковку свечей",
+		INSTRUMENTAL = "упаковкой свечей",
+		PREPOSITIONAL = "упаковке свечей",
+	)
+
 /obj/item/storage/fancy/candle_box/full/populate_contents()
 	for(var/I = 1 to storage_slots)
 		new /obj/item/candle(src)
 
 /obj/item/storage/fancy/candle_box/eternal
 	name = "Eternal Candle pack"
-	desc = "A pack of red candles made with a special wax."
+	desc = "Упаковка красных свечей из особого воска."
+
+/obj/item/storage/fancy/candle_box/eternal/get_ru_names()
+	return alist(
+		NOMINATIVE = "упаковка вечных свечей",
+		GENITIVE = "упаковки вечных свечей",
+		DATIVE = "упаковке вечных свечей",
+		ACCUSATIVE = "упаковку вечных свечей",
+		INSTRUMENTAL = "упаковкой вечных свечей",
+		PREPOSITIONAL = "упаковке вечных свечей",
+	)
 
 /obj/item/storage/fancy/candle_box/eternal/populate_contents()
 	for(var/I = 1 to storage_slots)
@@ -170,7 +210,8 @@
 
 /obj/item/storage/fancy/crayons
 	name = "box of crayons"
-	desc = "A box of crayons for all your rune drawing needs."
+	gender = FEMALE
+	desc = "Набор разноцветных мелков. Хватит на целую стену рун."
 	icon = 'icons/obj/crayons.dmi'
 	icon_state = "crayonbox"
 	w_class = WEIGHT_CLASS_SMALL
@@ -178,6 +219,21 @@
 	icon_type = "crayon"
 	can_hold = list(/obj/item/toy/crayon)
 	use_sound = SFX_PATCHPACK
+
+/obj/item/storage/fancy/crayons/get_ru_names()
+	return alist(
+		NOMINATIVE = "коробка мелков",
+		GENITIVE = "коробки мелков",
+		DATIVE = "коробке мелков",
+		ACCUSATIVE = "коробку мелков",
+		INSTRUMENTAL = "коробкой мелков",
+		PREPOSITIONAL = "коробке мелков",
+	)
+
+/obj/item/storage/fancy/crayons/fancy_storage_examine(mob/user)
+	. = list()
+	if(in_range(user, src))
+		. += length(contents) ? "Мелков в коробке: [length(contents)]." : "Коробка пуста."
 
 /obj/item/storage/fancy/crayons/populate_contents()
 	new /obj/item/toy/crayon/white(src)
@@ -204,11 +260,11 @@
 		switch(crayon.colourName)
 			if("mime")
 				add_fingerprint(user)
-				to_chat(user, span_notice("This crayon is too sad to be contained in this box."))
+				to_chat(user, span_notice("Этот мелок слишком печален для такой коробки."))
 				return ATTACK_CHAIN_PROCEED
 			if("rainbow")
 				add_fingerprint(user)
-				to_chat(user, span_notice("This crayon is too powerful to be contained in this box."))
+				to_chat(user, span_notice("Этот мелок слишком могущественен для такой коробки."))
 				return ATTACK_CHAIN_PROCEED
 	return ..()
 

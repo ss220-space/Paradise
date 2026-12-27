@@ -2,7 +2,8 @@
 
 /obj/item/mop
 	name = "mop"
-	desc = "The world of janitalia wouldn't be complete without a mop."
+	gender = FEMALE
+	desc = "Без неё арсенал уборщика был бы неполным."
 	icon = 'icons/obj/janitor.dmi'
 	icon_state = "mop"
 	force = 3
@@ -24,6 +25,16 @@
 		/obj/structure/janitorialcart,
 	))
 
+/obj/item/mop/get_ru_names()
+	return alist(
+		NOMINATIVE = "швабра",
+		GENITIVE = "швабры",
+		DATIVE = "швабре",
+		ACCUSATIVE = "швабру",
+		INSTRUMENTAL = "шваброй",
+		PREPOSITIONAL = "швабре",
+	)
+
 /obj/item/mop/Initialize(mapload)
 	. = ..()
 	create_reagents(mopcap)
@@ -39,7 +50,7 @@
 	if(clean_blacklist[atom_to_clean.type])
 		return CLEAN_BLOCKED|CLEAN_DONT_BLOCK_INTERACTION
 	if(reagents.total_volume < 0.1)
-		cleaner.balloon_alert(cleaner, "mop is dry!")
+		cleaner.balloon_alert(cleaner, "швабра сухая!")
 		return CLEAN_BLOCKED
 	/*
 	if(reagents.has_reagent(amount = 1/*, chemical_flags = REAGENT_CLEANS*/))
@@ -68,7 +79,7 @@
 	reagents.remove_all(val2remove) //reaction() doesn't use up the reagents
 
 /obj/item/mop/advanced
-	desc = "The most advanced tool in a custodian's arsenal. Just think of all the viscera you will clean up with this!"
+	desc = "Швабра со встроенным конденсатором. Только представьте, сколько кровавых следов можно ею отмыть!"
 	name = "advanced mop"
 	mopcap = 10
 	icon_state = "advmop"
@@ -83,6 +94,16 @@
 	var/refill_rate = 1 //Rate per process() tick mop refills itself
 	var/refill_reagent = /datum/reagent/water //Determins what reagent to use for refilling, just in case someone wanted to make a HOLY MOP OF PURGING
 
+/obj/item/mop/advanced/get_ru_names()
+	return alist(
+		NOMINATIVE = "усовершенствованная швабра",
+		GENITIVE = "усовершенствованной швабры",
+		DATIVE = "усовершенствованной швабре",
+		ACCUSATIVE = "усовершенствованную швабру",
+		INSTRUMENTAL = "усовершенствованной шваброй",
+		PREPOSITIONAL = "усовершенствованной швабре",
+	)
+
 /obj/item/mop/advanced/Initialize(mapload)
 	. = ..()
 	START_PROCESSING(SSobj, src)
@@ -93,7 +114,7 @@
 		START_PROCESSING(SSobj, src)
 	else
 		STOP_PROCESSING(SSobj, src)
-	to_chat(user, span_notice("You set the condenser switch to the '[refill_enabled ? "ON" : "OFF"]' position."))
+	to_chat(user, span_notice("Вы [refill_enabled ? "включаете" : "выключаете"] конденсатор."))
 	playsound(user, 'sound/machines/click.ogg', 30, TRUE)
 
 /obj/item/mop/advanced/process()
@@ -103,7 +124,7 @@
 
 /obj/item/mop/advanced/examine(mob/user)
 	. = ..()
-	. += span_notice("The condenser switch is set to <b>[refill_enabled ? "ON" : "OFF"]</b>.")
+	. += span_notice("Конденсатор <b>[refill_enabled ? "включён" : "выключен"]</b>.")
 
 /obj/item/mop/advanced/Destroy()
 	if(refill_enabled)

@@ -3,7 +3,7 @@
 
 /obj/machinery/biogenerator
 	name = "biogenerator"
-	desc = "Converts plants into biomass, which can be used to construct useful items."
+	desc = "Перерабатывает растения в биомассу, из которой можно изготовить полезные вещи."
 	icon = 'icons/obj/machines/biogenerator.dmi'
 	icon_state = "biogen-empty"
 	density = TRUE
@@ -29,6 +29,16 @@
 	var/list/product_list = list()
 	/// The [/datum/design]'s categories which can be produced by this machine and can be uploaded via a disk.
 	var/static/list/categories = list(BIOGEN_CHEMICALS, BIOGEN_ORGANIC, BIOGEN_LEATHER_CLOTH, BIOGEN_CUBES, BIOGEN_FOOD)
+
+/obj/machinery/biogenerator/get_ru_names()
+	return alist(
+		NOMINATIVE = "биогенератор",
+		GENITIVE = "биогенератора",
+		DATIVE = "биогенератору",
+		ACCUSATIVE = "биогенератор",
+		INSTRUMENTAL = "биогенератором",
+		PREPOSITIONAL = "биогенераторе",
+	)
 
 /obj/machinery/biogenerator/Initialize(mapload)
 	. = ..()
@@ -100,7 +110,7 @@
 		return ..()
 
 	if(processing)
-		to_chat(user, span_warning("The [name] is currently processing."))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] занят переработкой."))
 		return ATTACK_CHAIN_PROCEED
 
 	if(exchange_parts(user, I))
@@ -109,15 +119,15 @@
 	add_fingerprint(user)
 	if(iscup(I))
 		if(panel_open)
-			to_chat(user, span_warning("Close the maintenance panel first."))
+			to_chat(user, span_warning("Сначала закройте сервисную панель."))
 			return ATTACK_CHAIN_PROCEED
 		if(container)
-			to_chat(user, span_warning("The [name] already has [container] inserted."))
+			to_chat(user, span_warning("Внутри уже есть ёмкость: [container.declent_ru(NOMINATIVE)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
 		container = I
-		to_chat(user, span_notice("You have inserted [I] into [src]."))
+		to_chat(user, span_notice("Вы вставили [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
 		update_icon(UPDATE_ICON_STATE)
 		SStgui.update_uis(src)
 		return ATTACK_CHAIN_BLOCKED_ALL
@@ -125,7 +135,7 @@
 	if(istype(I, /obj/item/storage/bag/plants))
 		var/obj/item/storage/bag/plants/bag = I
 		if(length(stored_plants) >= max_storable_plants)
-			to_chat(user, span_warning("The [name] cannot hold any more plants."))
+			to_chat(user, span_warning("В [declent_ru(PREPOSITIONAL)] больше нет места для растений."))
 			return ATTACK_CHAIN_PROCEED
 		for(var/obj/item/reagent_containers/food/snacks/grown/grown in bag.contents)
 			if(length(stored_plants) >= max_storable_plants)
@@ -134,29 +144,29 @@
 			grown.add_fingerprint(user)
 			stored_plants += grown
 		if(length(stored_plants) < max_storable_plants)
-			to_chat(user, span_notice("You have emptied [bag] into [src]."))
+			to_chat(user, span_notice("Вы пересыпали растения из [bag.declent_ru(GENITIVE)] в [declent_ru(ACCUSATIVE)]."))
 		else
-			to_chat(user, span_notice("You have filled [src] to its capacity."))
+			to_chat(user, span_notice("Вы заполнили [declent_ru(ACCUSATIVE)] доверху."))
 		SStgui.update_uis(src)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	if(istype(I, /obj/item/reagent_containers/food/snacks/grown))
 		if(length(stored_plants) >= max_storable_plants)
-			to_chat(user, span_warning("The [name] cannot hold any more plants."))
+			to_chat(user, span_warning("В [declent_ru(PREPOSITIONAL)] больше нет места для растений."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
 		stored_plants += I
-		to_chat(user, span_notice("You have added [I] into [src]."))
+		to_chat(user, span_notice("Вы загрузили [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
 		SStgui.update_uis(src)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	if(istype(I, /obj/item/disk/design_disk))
 		var/obj/item/disk/design_disk/disk = I
 		user.visible_message(
-			span_notice("[user] starts to load the data from [disk] into [src]."),
-			span_notice("You start to load the data from [disk] into [src]..."),
-			span_italics("You hear the chatter of a floppy drive."),
+			span_notice("[user] начина[PLUR_ET_YUT(user)] загружать данные с [disk.declent_ru(GENITIVE)] в [declent_ru(ACCUSATIVE)]."),
+			span_notice("Вы начинаете загружать данные с [disk.declent_ru(GENITIVE)] в [declent_ru(ACCUSATIVE)]..."),
+			span_italics("Слышно стрекотание дисковода."),
 		)
 		processing = TRUE
 		SStgui.update_uis(src)
@@ -166,14 +176,14 @@
 			return ATTACK_CHAIN_PROCEED
 		processing = FALSE
 		if(files.AddDesign2Known(disk.blueprint))
-			to_chat(user, span_notice("You have added new data to [src]'s schematics."))
+			to_chat(user, span_notice("Вы добавили новые чертежи в память [declent_ru(GENITIVE)]."))
 			update_ui_product_list()
 		else
-			to_chat(user, span_warning("The data from [disk] is already known by [src]."))
+			to_chat(user, span_warning("Данные с [disk.declent_ru(GENITIVE)] уже есть в памяти [declent_ru(GENITIVE)]."))
 			SStgui.update_uis(src)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
-	to_chat(user, span_warning("You cannot put [I] into [src]."))
+	to_chat(user, span_warning("В [declent_ru(ACCUSATIVE)] нельзя поместить [I.declent_ru(ACCUSATIVE)]."))
 	return ATTACK_CHAIN_PROCEED
 
 /**
@@ -209,7 +219,7 @@
 /obj/machinery/biogenerator/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "Biogenerator", "Biogenerator")
+		ui = new(user, src, "Biogenerator", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.set_autoupdate(FALSE)
 		ui.open()
 
@@ -260,7 +270,7 @@
 	if(stat & (NOPOWER | BROKEN))
 		return
 	if(processing)
-		to_chat(user, span_warning("[src] is currently processing!"))
+		to_chat(user, span_warning("Дождитесь окончания переработки!"))
 		return
 
 	processing = TRUE

@@ -1,6 +1,7 @@
 /obj/structure/sign/barsign // All Signs are 64 by 32 pixels, they take two tiles
 	name = "Bar Sign"
-	desc = "A bar sign with no writing on it"
+	desc = "Барная вывеска без надписи."
+	gender = FEMALE
 	icon = 'icons/obj/barsigns.dmi'
 	icon_state = "empty"
 	req_access = list(ACCESS_BAR)
@@ -10,6 +11,16 @@
 	var/list/barsigns=list()
 	var/list/hiddensigns
 	var/panel_open = FALSE
+
+/obj/structure/sign/barsign/get_ru_names()
+	return alist(
+		NOMINATIVE = "вывеска бара",
+		GENITIVE = "вывески бара",
+		DATIVE = "вывеске бара",
+		ACCUSATIVE = "вывеску бара",
+		INSTRUMENTAL = "вывеской бара",
+		PREPOSITIONAL = "вывеске бара",
+	)
 
 /obj/structure/sign/barsign/Initialize(mapload)
 	. = ..()
@@ -28,10 +39,14 @@
 		return
 	icon_state = sign.icon
 	name = sign.name
+	if(sign.ru_name)
+		set_ru_names_suffix(" \"[sign.ru_name]\"")
+	else
+		ru_names = null
 	if(sign.desc)
 		desc = sign.desc
 	else
-		desc = "It displays \"[name]\"."
+		desc = "На ней горит надпись \"[sign.ru_name || name]\"."
 
 /obj/structure/sign/barsign/obj_break(damage_flag)
 	if(!broken && !(obj_flags & NODECONSTRUCT))
@@ -54,10 +69,10 @@
 
 /obj/structure/sign/barsign/attack_hand(mob/user as mob)
 	if(!src.allowed(user))
-		to_chat(user, "<span class = 'info'>Access denied.</span>")
+		to_chat(user, span_notice("Доступ запрещён."))
 		return
 	if(broken || panel_open)
-		to_chat(user, "<span class ='danger'>The controls seem unresponsive.</span>")
+		to_chat(user, span_danger("Панель управления не отвечает."))
 		return
 
 	add_fingerprint(user)
@@ -65,12 +80,12 @@
 
 /obj/structure/sign/barsign/screwdriver_act(mob/user, obj/item/I)
 	if(!panel_open)
-		to_chat(user, span_notice("You open the maintenance panel."))
+		to_chat(user, span_notice("Вы открываете сервисную панель."))
 		set_sign(new /datum/barsign/hiddensigns/signoff)
 		panel_open = TRUE
 
 	else
-		to_chat(user, span_notice("You close the maintenance panel."))
+		to_chat(user, span_notice("Вы закрываете сервисную панель."))
 		if(!broken && !(obj_flags & EMAGGED))
 			set_sign(pick(barsigns))
 		else if(obj_flags & EMAGGED)
@@ -89,19 +104,19 @@
 	if(iscoil(I))
 		add_fingerprint(user)
 		if(!panel_open)
-			to_chat(user, span_warning("You should open the service panel first!"))
+			to_chat(user, span_warning("Сначала откройте сервисную панель!"))
 			return ATTACK_CHAIN_PROCEED
 		if(obj_flags & EMAGGED) //Emagged, not broken by EMP
-			to_chat(user, span_warning("Sign has been damaged beyond repair!"))
+			to_chat(user, span_warning("Вывеска не подлежит ремонту!"))
 			return ATTACK_CHAIN_PROCEED
 		if(!broken)
-			to_chat(user, span_warning("This sign is functioning properly!"))
+			to_chat(user, span_warning("Вывеска исправна!"))
 			return ATTACK_CHAIN_PROCEED
 		var/obj/item/stack/cable_coil/coil = I
 		if(!coil.use(2))
-			to_chat(user, span_warning("You need at least two lengths of cable!"))
+			to_chat(user, span_warning("Нужно не меньше двух отрезков кабеля!"))
 			return ATTACK_CHAIN_PROCEED
-		to_chat(user, span_notice("You replace the burnt wiring."))
+		to_chat(user, span_notice("Вы заменяете сгоревшую проводку."))
 		broken = FALSE
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
@@ -116,11 +131,11 @@
 	. = ..()
 	if(broken || (obj_flags & EMAGGED))
 		if(user)
-			to_chat(user, span_warning("Nothing interesting happens!"))
+			to_chat(user, span_warning("Ничего не происходит!"))
 		return FALSE
 	addtimer(CALLBACK(src, PROC_REF(post_emag)), 10 SECONDS)
 	if(user)
-		to_chat(user, span_notice("You emag the barsign. Takeover in progress..."))
+		to_chat(user, span_notice("Вы проводите емагом по считывателю вывески. Идёт перехват управления..."))
 	return TRUE
 
 /obj/structure/sign/barsign/proc/post_emag()
@@ -132,16 +147,21 @@
 
 /// Asks `user` which sign to show and sets it. Does nothing when `user` has no client to answer, such as a mob driven by AI.
 /obj/structure/sign/barsign/proc/pick_sign(mob/user)
-	var/picked_name = tgui_input_list(user, "Available Signage", "Bar Sign", barsigns)
-	if(!picked_name)
+	var/list/choices = list()
+	for(var/datum/barsign/sign as anything in barsigns)
+		choices[sign.ru_name || sign.name] = sign
+	var/choice = tgui_input_list(user, "Выберите надпись.", "Вывеска бара", choices)
+	if(!choice)
 		return
-	set_sign(picked_name)
+	set_sign(choices[choice])
 
 /////////////////////////////////////////////////////////////////////////////////
 //Code below is to define useless variables for datums. It errors without these//
 /////////////////////////////////////////////////////////////////////////////////
 /datum/barsign
 	var/name = "Name"
+	/// Localized lettering used when choosing and examining a design.
+	var/ru_name
 	var/icon = "Icon"
 	var/desc = "desc"
 	var/hidden = 0
@@ -151,231 +171,277 @@
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /datum/barsign/maltesefalcon
 	name = "Maltese Falcon"
+	ru_name = "Мальтийский сокол"
 	icon = "maltesefalcon"
-	desc = "The Maltese Falcon, Space Bar and Grill."
+	desc = "Космический бар и гриль \"Мальтийский сокол\"."
 
 /datum/barsign/thebark
 	name = "The Bark"
+	ru_name = "Гав"
 	icon = "thebark"
-	desc = "Ian's bar of choice."
+	desc = "Любимый бар Иана."
 
 /datum/barsign/harmbaton
 	name = "The Harmbaton"
+	ru_name = "Красный дубинатор"
 	icon = "theharmbaton"
-	desc = "A great dining experience for both security members and assistants."
+	desc = "Здесь и офицеры, и ассистенты могут как следует закусить."
 
 /datum/barsign/thesingulo
 	name = "The Singulo"
+	ru_name = "Сингулярность"
 	icon = "thesingulo"
-	desc = "Where people go that'd rather not be called by their name."
+	desc = "Сюда ходят те, кому не хочется, чтобы их узнали."
 
 /datum/barsign/thedrunkcarp
 	name = "The Drunk Carp"
+	ru_name = "Пьяный карп"
 	icon = "thedrunkcarp"
-	desc = "Don't drink and swim."
+	desc = "Выпили? Не лезьте в воду."
 
 /datum/barsign/scotchservinwill
 	name = "Scotch Servin Willy's"
+	ru_name = "У Вилли со скотчем"
 	icon = "scotchservinwill"
-	desc = "Willy sure moved up in the world from clown to bartender."
+	desc = "Вилли пошёл на повышение: был клоуном, стал барменом."
 
 /datum/barsign/officerbeersky
 	name = "Officer Beersky's"
+	ru_name = "У офицера Пивски"
 	icon = "officerbeersky"
-	desc = "Man eat a dong, these drinks are great."
+	desc = "Чёрт побери, да здесь отличная выпивка!"
 
 /datum/barsign/thecavern
 	name = "The Cavern"
+	ru_name = "Пещера"
 	icon = "thecavern"
-	desc = "Fine drinks while listening to some fine tunes."
+	desc = "Хорошая выпивка под хорошую музыку."
 
 /datum/barsign/theouterspess
 	name = "The Outer Spess"
+	ru_name = "Открытый космос"
 	icon = "theouterspess"
-	desc = "This bar isn't actually located in outer space."
+	desc = "Сам бар, к счастью, не в открытом космосе."
 
 /datum/barsign/slipperyshots
 	name = "Slippery Shots"
+	ru_name = "Скользкие шоты"
 	icon = "slipperyshots"
-	desc = "Slippery slope to drunkeness with our shots!"
+	desc = "С этими шотами прямая дорожка под стол!"
 
 /datum/barsign/thegreytide
 	name = "The Grey Tide"
+	ru_name = "Серый прилив"
 	icon = "thegreytide"
-	desc = "Abandon your toolboxing ways and enjoy a lazy beer!"
+	desc = "Отложите ящик для инструментов и спокойно выпейте пива!"
 
 /datum/barsign/honkednloaded
 	name = "Honked 'n' Loaded"
+	ru_name = "Хонк на взводе"
 	icon = "honkednloaded"
-	desc = "Honk."
+	desc = "Хонк."
 
 /datum/barsign/thenest
 	name = "The Nest"
+	ru_name = "Гнездо"
 	icon = "thenest"
-	desc = "A good place to retire for a drink after a long night of crime fighting."
+	desc = "После долгой ночи борьбы с преступностью здесь приятно пропустить стаканчик."
 
 /datum/barsign/thecoderbus
 	name = "The Coderbus"
+	ru_name = "Кодобус"
 	icon = "thecoderbus"
-	desc = "A very controversial bar known for its wide variety of constantly-changing drinks."
+	desc = "Бар со спорной репутацией: рецепты напитков тут меняются без конца."
 
 /datum/barsign/theadminbus
 	name = "The Adminbus"
+	ru_name = "Админбус"
 	icon = "theadminbus"
-	desc = "An establishment visited mainly by space-judges. It isn't bombed nearly as much as court hearings."
+	desc = "Заведение космических судей. Взрывают его всё же реже, чем зал суда."
 
 /datum/barsign/oldcockinn
 	name = "The Old Cock Inn"
+	ru_name = "Старый петух"
 	icon = "oldcockinn"
-	desc = "Something about this sign fills you with despair."
+	desc = "От одного вида этой вывески становится тоскливо."
 
 /datum/barsign/thewretchedhive
 	name = "The Wretched Hive"
+	ru_name = "Гнусный притон"
 	icon = "thewretchedhive"
-	desc = "Legally obligated to instruct you to check your drinks for acid before consumption."
+	desc = "По закону мы обязаны напомнить: прежде чем пить, проверьте, нет ли в бокале кислоты."
 
 /datum/barsign/robustacafe
 	name = "The Robusta Cafe"
+	ru_name = "Кафе Робуста"
 	icon = "robustacafe"
-	desc = "Holder of the 'Most Lethal Barfights' record 5 years uncontested."
+	desc = "Пять лет подряд здесь проходят самые смертоносные барные драки."
 
 /datum/barsign/emergencyrumparty
 	name = "The Emergency Rum Party"
+	ru_name = "Аварийный запас рома"
 	icon = "emergencyrumparty"
-	desc = "Still serving drinks that were banned years ago."
+	desc = "Здесь всё ещё разливают напитки, которые запретили много лет назад."
 
 /datum/barsign/combocafe
 	name = "The Combo Cafe"
+	ru_name = "Комбо-кафе"
 	icon = "combocafe"
-	desc = "Renowned system-wide for their utterly uncreative drink combinations."
+	desc = "На всю систему славится на редкость банальными сочетаниями напитков."
 
 /datum/barsign/vladssaladbar
 	name = "Vlad's Salad Bar"
+	ru_name = "Салат-бар Влада"
 	icon = "vladssaladbar"
-	desc = "Under new management. Vlad was always a bit too trigger happy with that shotgun."
+	desc = "Владелец сменился. Уж больно часто Влад хватался за дробовик."
 
 /datum/barsign/theshaken
 	name = "The Shaken"
+	ru_name = "Встряска"
 	icon = "theshaken"
-	desc = "This establishment does not serve stirred drinks."
+	desc = "Здесь коктейли взбалтывают, но не перемешивают."
 
 /datum/barsign/thealenath
 	name = "The Ale' Nath"
+	ru_name = "Эль Нат"
 	icon = "thealenath"
-	desc = "All right, buddy. I think you've had EI NATH. Time to get a cab."
+	desc = "Всё, приятель, хватит тебе \"Эй Нат\". Пора вызвать такси."
 
 /datum/barsign/thealohasnackbar
 	name = "The Aloha Snackbar"
+	ru_name = "Алоха, закусочная"
 	icon = "alohasnackbar"
-	desc = "A tasteful, inoffensive tiki bar sign."
+	desc = "Безобидная вывеска тики-бара, сделанная со вкусом."
 
 /datum/barsign/thenet
 	name = "The Net"
+	ru_name = "Сеть"
 	icon = "thenet"
-	desc = "The sea of drinkformation." //you couldn't come up with something better?
+	desc = "Целое море информации о выпивке." //you couldn't come up with something better?
 
 /datum/barsign/armok
 	name = "Armok's Bar and Grill"
+	ru_name = "Бар и гриль Армока"
 	icon = "armokbar"
-	desc = "Dorfs need not apply."
+	desc = "Дворфам просьба не беспокоиться."
 
 /datum/barsign/meadbay
 	name = "Mead Bay"
+	ru_name = "Медовушечный отсек"
 	icon = "meadbay"
-	desc = "Still probably a better place to get treated than the real one."
+	desc = "Пожалуй, здесь вас подлечат лучше, чем в настоящем медотсеке."
 
 /datum/barsign/whiskeyimplant
 	name = "Whiskey Implant"
+	ru_name = "Виски-имплант"
 	icon = "whiskeyimplant"
-	desc = "A bar known for its unconventional means of serving you drinks,whether you want them or not."
+	desc = "Бар известен необычной подачей напитков. Вашего согласия не спрашивают."
 
 /datum/barsign/redshirt
 	name = "The Red Shirt"
+	ru_name = "Красная рубашка"
 	icon = "theredshirt"
-	desc = "A number of famous patrons have attended this bar, including:..."
+	desc = "Среди знаменитых посетителей бара числятся: ..."
 
 /datum/barsign/lv426
 	name = "LV-426"
+	ru_name = "LV-426"
 	icon = "lv426"
-	desc = "Drinking with fancy facemasks is clearly more important than going to medbay."
+	desc = "Выпить в модной лицевой маске явно важнее, чем сходить в медотсек."
 
 /datum/barsign/zocalo
 	name = "Zocalo"
+	ru_name = "Сокало"
 	icon = "zocalo"
-	desc = "Anteriormente ubicado en Spessmerica."
+	desc = "Раньше находился в Космоамерике."
 
 /datum/barsign/fourtheemprah
 	name = "4 The Emprah"
+	ru_name = "За Импиратера"
 	icon = "4theemprah"
-	desc = "Enjoyed by fanatics, heretics, and brain-damaged patrons alike."
+	desc = "Здесь одинаково рады фанатикам, еретикам и посетителям с черепно-мозговыми травмами."
 
 /datum/barsign/ishimura
 	name = "Ishimura"
+	ru_name = "Ишимура"
 	icon = "ishimura"
-	desc = "Well known for their quality brownstar and delicious crackers."
+	desc = "Славится отменным \"Браун Старом\" и вкусными крекерами."
 
 /datum/barsign/tardis
 	name = "Tardis"
+	ru_name = "ТАРДИС"
 	icon = "tardis"
-	desc = "This establishment has been through at least 5,343 iterations."
+	desc = "У этого заведения было как минимум 5343 воплощения."
 
 /datum/barsign/quarks
 	name = "Quark's"
+	ru_name = "У Кварка"
 	icon = "quarks"
-	desc = "Frequenters of this establishment are often seen wearing meson scanners; how quaint."
+	desc = "Завсегдатаи почему-то носят мезонные сканеры. Как старомодно."
 
 /datum/barsign/tenforward
 	name = "Ten Forward"
+	ru_name = "Десятая палуба"
 	icon = "tenforward"
-	desc = "Totally not a rip-off of an established bar or anything like that."
+	desc = "Вовсе не копия одного известного бара. И вообще, что за намёки?"
 
 /datum/barsign/thepranicngpony
 	name = "The Prancing Pony"
+	ru_name = "Гарцующий пони"
 	icon = "thepranicngpony"
-	desc = "Ok, we don't take to kindly to you short folk pokin' round looking for some ranger scum."
+	desc = "Слышь, коротышка, не любят тут тех, кто вынюхивает что-то про следопытов."
 
 /datum/barsign/vault13
 	name = "Vault 13"
+	ru_name = "Убежище 13"
 	icon = "vault13"
-	desc = "Coincidence is intentional."
+	desc = "Любые совпадения намеренны."
 
 /datum/barsign/solaris
 	name = "Solaris"
+	ru_name = "Солярис"
 	icon = "solaris"
-	desc = "When is a plasma giant not a plasma giant? When it's a bar serving plasma from a plasma giant."
+	desc = "Когда плазменный гигант — не плазменный гигант? Когда это бар, где разливают плазму с плазменного гиганта."
 
 /datum/barsign/thehive
 	name = "The Hive"
+	ru_name = "Улей"
 	icon = "thehive"
-	desc = "Dedicated to and founded in memory of those who died aboard the NT Class 4407 Research Stations."
+	desc = "Заведение открыто в память о погибших на исследовательских станциях \"Нанотрейзен\" класса 4407."
 
 /datum/barsign/cantina
 	name = "Chalmun's Cantina"
+	ru_name = "Кантина Чалмуна"
 	icon = "cantina"
-	desc = "The bar was founded on the principles of originality; they have the same music playing 24/7."
+	desc = "Бар задумывался как нечто оригинальное. Одну и ту же мелодию здесь играют круглые сутки."
 
 /datum/barsign/milliways42
 	name = "Milliways 42"
+	ru_name = "Миллиуэйз 42"
 	icon = "milliways42"
-	desc = "It's not really the end; it's the beginning, meaning, and answer for all your beverage needs."
+	desc = "Это ещё не конец. Это начало, смысл и ответ на главный вопрос о том, что бы выпить."
 
 /datum/barsign/timeofeve
 	name = "The Time of Eve"
+	ru_name = "Время Евы"
 	icon = "thetimeofeve"
-	desc = "Vintage drinks from 2453!."
+	desc = "Винтажные напитки 2453 года!"
 
 /datum/barsign/spaceasshole
 	name = "Space Asshole"
+	ru_name = "Космический засранец"
 	icon = "spaceasshole"
-	desc = "Open since 2125, Not much has changed since then; the engineers still release the singulo and the damn miners still are more likely to cave your face in that deliver ores."
+	desc = "С 2125 года ничего особо не изменилось: инженеры всё так же выпускают сингулярность, а от шахтёров скорее получишь по физиономии, чем дождёшься руды."
 
 /datum/barsign/shitcur
 	name = "SS1984 Shitcur"
+	ru_name = "Щиткур SS1984"
 	icon = "shitcur"
-	desc = "Innocence proves nothing."
+	desc = "Невиновность ничего не доказывает."
 
 /datum/barsign/vacation
 	name = "Digital Vacation"
+	ru_name = "Цифровой отпуск"
 	icon = "vacation"
 	desc = "Отдохните от мира информации, преисполнившись свободой не выбирать!"
 
@@ -388,14 +454,15 @@
 /datum/barsign/hiddensigns/empbarsign
 	name = "Haywire Barsign"
 	icon = "empbarsign"
-	desc = "Something has gone very wrong."
+	desc = "Что-то пошло совсем не так."
 
 /datum/barsign/hiddensigns/syndibarsign
 	name = "Syndi Cat Takeover"
+	ru_name = "Кот Синдиката"
 	icon = "syndibarsign"
-	desc = "Syndicate or die."
+	desc = "Синдикат или смерть."
 
 /datum/barsign/hiddensigns/signoff
 	name = "Bar Sign"
 	icon = "empty"
-	desc = "This sign doesn't seem to be on."
+	desc = "Похоже, вывеска выключена."

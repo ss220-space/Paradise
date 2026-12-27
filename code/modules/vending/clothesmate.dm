@@ -158,12 +158,12 @@
 
 /obj/machinery/vending/clothesmate/get_ru_names()
 	return alist(
-		NOMINATIVE = "торговый автомат ClothesMate",
-		GENITIVE = "торгового автомата ClothesMate",
-		DATIVE = "торговому автомату ClothesMate",
-		ACCUSATIVE = "торговый автомат ClothesMate",
-		INSTRUMENTAL = "торговым автоматом ClothesMate",
-		PREPOSITIONAL = "торговом автомате ClothesMate",
+		NOMINATIVE = "автомат одежды ClothesMate",
+		GENITIVE = "автомата одежды ClothesMate",
+		DATIVE = "автомату одежды ClothesMate",
+		ACCUSATIVE = "автомат одежды ClothesMate",
+		INSTRUMENTAL = "автоматом одежды ClothesMate",
+		PREPOSITIONAL = "автомате одежды ClothesMate",
 	)
 
 /obj/machinery/vending/clothesmate/free

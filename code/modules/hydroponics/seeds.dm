@@ -15,6 +15,11 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 	w_class = WEIGHT_CLASS_TINY
 	resistance_flags = FLAMMABLE
 	abstract_type = /obj/item/seeds
+	gender = MALE
+	/// Localized contents in the genitive, shared by all six case forms of a packet.
+	var/packet_contents
+	/// Display name of the crop; plantname remains the seed extractor grouping key.
+	var/plant_name_ru
 	var/plantname = "Plants"		// Name of plant when planted.
 	var/product						// A type path. The thing that is created when the plant is harvested.
 	var/species = ""				// Used to update icons. Should match the name in the sprites unless all icon_* are overriden.
@@ -45,8 +50,26 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 	var/weed_chance = 5 //Percentage chance per tray update to grow weeds
 	var/nogenes = FALSE
 
+/obj/item/seeds/get_ru_names()
+	if(!packet_contents)
+		return ..()
+	return get_packet_ru_names(packet_contents)
+
+/// Builds the six case forms for the current packet label, including a disguised packet.
+/obj/item/seeds/proc/get_packet_ru_names(contents_label)
+	return alist(
+		NOMINATIVE = "пакет [contents_label]",
+		GENITIVE = "пакета [contents_label]",
+		DATIVE = "пакету [contents_label]",
+		ACCUSATIVE = "пакет [contents_label]",
+		INSTRUMENTAL = "пакетом [contents_label]",
+		PREPOSITIONAL = "пакете [contents_label]",
+	)
+
 /obj/item/seeds/get_short_name()
-	if(!plantname)
+	if(plant_name_ru)
+		return plant_name_ru
+	if(!plantname || plantname == "Plants")
 		return declent_ru(NOMINATIVE)
 	return plantname
 
@@ -319,30 +342,30 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 /obj/item/seeds/proc/get_analyzer_text()  //in case seeds have something special to tell to the analyzer
 	var/text = ""
 	if(!get_gene(/datum/plant_gene/trait/plant_type/weed_hardy) && !get_gene(/datum/plant_gene/trait/plant_type/fungal_metabolism) && !get_gene(/datum/plant_gene/trait/plant_type/alien_properties))
-		text += "- Plant type: Normal plant\n"
+		text += "- Вид: обычное растение\n"
 	if(get_gene(/datum/plant_gene/trait/plant_type/weed_hardy))
-		text += "- Plant type: Weed. Can grow in nutrient-poor soil.\n"
+		text += "- Вид: сорняк. Растёт даже на бедной почве.\n"
 	if(get_gene(/datum/plant_gene/trait/plant_type/fungal_metabolism))
-		text += "- Plant type: Mushroom. Can grow in dry soil.\n"
+		text += "- Вид: гриб. Растёт даже в сухой почве.\n"
 	if(get_gene(/datum/plant_gene/trait/plant_type/alien_properties))
-		text += "- Plant type: [span_warning("UNKNOWN")] \n"
+		text += "- Вид: [span_warning("НЕИЗВЕСТЕН")] \n"
 	if(potency != -1)
-		text += "- Potency: [potency]\n"
+		text += "- Эффективность: [potency]\n"
 	if(yield != -1)
-		text += "- Yield: [yield]\n"
-	text += "- Maturation speed: [maturation]\n"
+		text += "- Урожайность: [yield]\n"
+	text += "- Скорость созревания: [maturation]\n"
 	if(yield != -1)
-		text += "- Production speed: [production]\n"
-	text += "- Endurance: [endurance]\n"
-	text += "- Lifespan: [lifespan]\n"
-	text += "- Weed Growth Rate: [weed_rate]\n"
-	text += "- Weed Vulnerability: [weed_chance]\n"
+		text += "- Скорость плодоношения: [production]\n"
+	text += "- Выносливость: [endurance]\n"
+	text += "- Срок жизни: [lifespan]\n"
+	text += "- Скорость роста сорняков: [weed_rate]\n"
+	text += "- Уязвимость к сорнякам: [weed_chance]\n"
 	var/all_traits = ""
 	for(var/datum/plant_gene/trait/traits in genes)
 		if(istype(traits, /datum/plant_gene/trait/plant_type))
 			continue
 		all_traits += " [traits.get_name()]"
-	text += "- Plant Traits:[all_traits]\n"
+	text += "- Свойства растения:[all_traits]\n"
 
 	return text
 
@@ -363,7 +386,7 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 
 	if(istype(I, /obj/item/plant_analyzer))
 		add_fingerprint(user)
-		to_chat(user, "[span_notice("This is the ")][span_name("[name]")]")
+		to_chat(user, "[span_notice("Образец: ")][span_name("[declent_ru(NOMINATIVE)]")]")
 		var/advanced_info = get_analyzer_text()
 		if(advanced_info)
 			to_chat(user, span_notice("[advanced_info]"))
@@ -373,7 +396,7 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 
 /obj/item/seeds/proc/variant_prompt(mob/user, obj/item/container = null)
 	var/prev = variant
-	var/V = tgui_input_text(user, "Choose variant name:", "Plant Variant Naming", variant)
+	var/V = tgui_input_text(user, "Введите название сорта:", "Название сорта", variant)
 	if(isnull(V)) // Did the user cancel?
 		return
 	if(container && (loc != container)) // Was the seed removed from the container, if there is a container?
@@ -384,15 +407,21 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 	if(variant == "")
 		variant = null
 	if(prev != variant)
-		to_chat(user, span_notice("You [variant ? "change" : "remove"] the [plantname]'s variant designation."))
+		to_chat(user, span_notice("Вы [variant ? "изменили" : "удалили"] название сорта. Культура: [get_short_name()]."))
 	apply_variant_name()
 
 /obj/item/seeds/proc/apply_variant_name()
 	var/V = variant ? " \[[variant]]" : "" // If we have a non-empty variant add it to the name
 	var/N = initial(name)
+	var/ru_suffix = V
 	if(copytext(name, 1, 13) == "experimental") // Don't delete 'experimental'
 		N = "experimental " + N
+		ru_suffix = " (экспериментальный образец)[V]"
 	name = N + V
+	if(ru_suffix && length(get_ru_names_cached()))
+		set_ru_names_suffix(ru_suffix)
+	else
+		ru_names = null
 	if(GetComponent(/datum/component/label))
 		GetComponent(/datum/component/label).apply_label() // Don't delete labels
 
@@ -463,7 +492,8 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 
 /obj/item/seeds/proc/transform_into_random()
 	name = "pack of strange seeds"
-	desc = "Mysterious seeds as strange as their name implies. Spooky"
+	ru_names = get_packet_ru_names("странных семян")
+	desc = "Таинственные семена. От одного их вида становится не по себе."
 	icon_state = "seed-x"
 	randomize_stats()
 	add_random_reagents(1,2)

@@ -21,9 +21,9 @@
 /datum/wires/washing_machine/get_status()
 	. = ..()
 	var/obj/machinery/washing_machine/washer = holder
-	. += "The red light is [(washer.state & STATE_DISABLED) ? "off" : "on"]."
-	. += "The green light is [(washer.state & STATE_SHOCKED) ? "off" : "on"]."
-	. += "The blue light is [(washer.state & STATE_HACKED) ? "off" : "on"]."
+	. += "Красный индикатор [(washer.state & STATE_DISABLED) ? "не горит" : "горит"]."
+	. += "Зелёный индикатор [(washer.state & STATE_SHOCKED) ? "не горит" : "горит"]."
+	. += "Синий индикатор [(washer.state & STATE_HACKED) ? "не горит" : "горит"]."
 
 /datum/wires/washing_machine/interactable(mob/user)
 	var/obj/machinery/washing_machine/washer = holder

@@ -1,13 +1,28 @@
 
 /obj/machinery/prize_counter
 	name = "Prize Counter"
-	desc = "A machine which exchanges tickets for a variety of fabulous prizes!"
+	desc = "Автомат для обмена игровых билетов на разнообразные замечательные призы!"
 	icon = 'icons/obj/machines/arcade.dmi'
 	icon_state = "prize_counter-on"
 	density = TRUE
 	anchored = TRUE
 	idle_power_usage = 40
 	var/tickets = 0
+
+/obj/machinery/prize_counter/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/machinery/prize_counter/get_ru_names()
+	return alist(
+		NOMINATIVE = "автомат выдачи призов",
+		GENITIVE = "автомата выдачи призов",
+		DATIVE = "автомату выдачи призов",
+		ACCUSATIVE = "автомат выдачи призов",
+		INSTRUMENTAL = "автоматом выдачи призов",
+		PREPOSITIONAL = "автомате выдачи призов",
+	)
 
 /obj/machinery/prize_counter/Initialize(mapload)
 	. = ..()
@@ -47,13 +62,13 @@
 /obj/machinery/prize_counter/crowbar_act(mob/living/user, obj/item/I)
 	. = TRUE
 	if(!panel_open)
-		to_chat(user, span_warning("Open the service panel first."))
+		to_chat(user, span_warning("Сначала откройте сервисную панель."))
 		return .
 	if(!I.use_tool(src, user, 3 SECONDS, volume = I.tool_volume) || !panel_open)
 		return .
 	if(tickets)		//save the tickets!
 		print_tickets()
-	to_chat(user, span_notice("You disassemble [src]."))
+	to_chat(user, span_notice("Вы разбираете автомат."))
 	deconstruct(TRUE)
 
 /obj/machinery/prize_counter/screwdriver_act(mob/living/user, obj/item/I)
@@ -82,18 +97,18 @@
 		return
 
 	var/dat = {"
-	<p style="float:right"><b>Tickets: [tickets]</b> | <a href='byond://?src=[UID()];eject=1'>Eject Tickets</a></p>
-	<h1>Arcade Ticket Exchange</h1>
+	<p style="float:right"><b>Билеты: [tickets]</b> | <a href='byond://?src=[UID()];eject=1'>Вернуть билеты</a></p>
+	<h1>Обмен игровых билетов</h1>
 	<p>
-		<b>Exchange that pile of tickets for a pile of cool prizes!</b>
+		<b>Обменяйте стопку билетов на кучу классных призов!</b>
 	</p>
 	<br>
 	<table cellspacing="0" cellpadding="0">
-		<caption><b>Available Prizes:</b></caption>
+		<caption><b>Доступные призы:</b></caption>
 		<thead>
 			<th>#</th>
-			<th>Name/Description</th>
-			<th>Tickets</th>
+			<th>Приз и описание</th>
+			<th>Билеты</th>
 		</thead>
 		<tbody>
 	"}
@@ -126,7 +141,7 @@
 	dat += {"
 		</tbody>
 	</table>"}
-	var/datum/browser/popup = new(user, "prize_counter", "Arcade Ticket Exchange", 440, 600)
+	var/datum/browser/popup = new(user, "prize_counter", "Обмен игровых билетов", 440, 600)
 	popup.set_content(dat)
 	popup.set_window_options("can_resize=0;")
 	popup.add_stylesheet("prize_counter", 'html/css/prize_counter.css')
@@ -146,14 +161,14 @@
 	if(href_list["buy"])
 		var/itemID = text2num(href_list["buy"])
 		var/datum/prize_item/item = GLOB.global_prizes.prizes[itemID]
-		var/sure = tgui_alert(usr,"Are you sure you wish to purchase [item.name] for [item.cost] tickets?", "You sure?", list("Yes","No"))
-		if(sure != "Yes")
+		var/sure = tgui_alert(usr,"Обменять [item.cost] билет[DECL_0_A_OV(item.cost)] на приз \"[item.name]\"?", "Подтверждение", list("Да","Нет"))
+		if(sure != "Да")
 			updateUsrDialog()
 			return
 		if(!GLOB.global_prizes.PlaceOrder(src, itemID))
-			to_chat(usr, span_warning("Unable to complete the exchange."))
+			to_chat(usr, span_warning("Не удалось выполнить обмен."))
 		else
-			to_chat(usr, span_notice("You've successfully purchased the item."))
+			to_chat(usr, span_notice("Приз получен."))
 
 	interact(usr)
 	return

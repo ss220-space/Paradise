@@ -6,7 +6,7 @@
 #define SINGLEUSE_CRAYONS_USES 1
 /obj/item/toy/crayon
 	name = "crayon"
-	desc = "A colourful crayon. Looks tasty. Mmmm..."
+	desc = "Цветной мелок. Выглядит съедобным. М-м-м..."
 	icon = 'icons/obj/crayons.dmi'
 	icon_state = "crayonred"
 	w_class = WEIGHT_CLASS_TINY
@@ -166,12 +166,12 @@
 	. = ATTACK_CHAIN_PROCEED
 
 	if(ishuman(user) && !user.check_has_mouth())
-		to_chat(user, span_warning("You do not have a mouth!"))
+		to_chat(user, span_warning("У вас нет рта!"))
 		return .
 
 	var/huffable = istype(src, /obj/item/toy/crayon/spraycan)
 	playsound(loc, 'sound/items/eatfood.ogg', 50, FALSE)
-	to_chat(user, span_notice("You take a [huffable ? "huff" : "bite"] of the [name]. Delicious!"))
+	to_chat(user, span_notice("Вы [huffable ? "вдыхаете краску" : "откусываете кусочек мелка"]. Вкусно!"))
 	if(!isvampire(user))
 		user.adjust_nutrition(5)
 
@@ -183,51 +183,100 @@
 	uses -= 5
 	if(uses <= 0)
 		. = ATTACK_CHAIN_BLOCKED_ALL
-		to_chat(user, span_warning("There is no more of [huffable ? "paint in " : ""][name] left!"))
+		to_chat(user, span_warning("[huffable ? "В баллончике больше нет краски" : "От мелка ничего не осталось"]!"))
 		qdel(src)
 
 /obj/item/paint_palette/set_painting_tool_color(chosen_color)
 	. = ..()
 	current_color = chosen_color
 
+/// Builds the six Russian case forms for the current shade.
+/obj/item/toy/crayon/proc/get_shade_ru_names(shade)
+	var/static/alist/shades = alist(
+		"black" = "чёрного",
+		"white" = "белого",
+		"red" = "красного",
+		"green" = "зелёного",
+		"blue" = "синего",
+		"purple" = "фиолетового",
+		"orange" = "оранжевого",
+		"yellow" = "жёлтого",
+	)
+	var/suffix = shades[shade] ? " [shades[shade]] цвета" : ""
+	return alist(
+		NOMINATIVE = "мелок[suffix]",
+		GENITIVE = "мелка[suffix]",
+		DATIVE = "мелку[suffix]",
+		ACCUSATIVE = "мелок[suffix]",
+		INSTRUMENTAL = "мелком[suffix]",
+		PREPOSITIONAL = "мелке[suffix]",
+	)
+
 /obj/item/toy/crayon/red
+	gender = MALE
 	name = "red crayon"
 	dye_color = DYE_RED
 
+/obj/item/toy/crayon/red/get_ru_names()
+	return get_shade_ru_names(initial(colourName))
+
 /obj/item/toy/crayon/orange
+	gender = MALE
 	name = "orange crayon"
 	icon_state = "crayonorange"
 	colour = COLOR_ORANGE
 	colourName = "orange"
 	dye_color = DYE_ORANGE
 
+/obj/item/toy/crayon/orange/get_ru_names()
+	return get_shade_ru_names(initial(colourName))
+
 /obj/item/toy/crayon/yellow
+	gender = MALE
 	name = "yellow crayon"
 	icon_state = "crayonyellow"
 	colour = COLOR_YELLOW
 	colourName = "yellow"
 	dye_color = DYE_YELLOW
 
+/obj/item/toy/crayon/yellow/get_ru_names()
+	return get_shade_ru_names(initial(colourName))
+
 /obj/item/toy/crayon/green
+	gender = MALE
 	name = "green crayon"
 	icon_state = "crayongreen"
 	colour = COLOR_GREEN
 	colourName = "green"
 	dye_color = DYE_GREEN
 
+/obj/item/toy/crayon/green/get_ru_names()
+	return get_shade_ru_names(initial(colourName))
+
 /obj/item/toy/crayon/blue
+	gender = MALE
 	name = "blue crayon"
 	icon_state = "crayonblue"
 	colour = COLOR_BLUE
 	colourName = "blue"
 	dye_color = DYE_BLUE
 
+/obj/item/toy/crayon/blue/get_ru_names()
+	return get_shade_ru_names(initial(colourName))
+
 /obj/item/toy/crayon/purple
+	gender = MALE
 	name = "purple crayon"
 	icon_state = "crayonpurple"
 	colour = COLOR_PURPLE
 	colourName = "purple"
 	dye_color = DYE_PURPLE
+
+/obj/item/toy/crayon/purple/get_ru_names()
+	return get_shade_ru_names(initial(colourName))
+
+/obj/item/toy/crayon/random
+	gender = MALE
 
 /obj/item/toy/crayon/random/Initialize(mapload)
 	. = ..()
@@ -263,35 +312,55 @@
 			colour = COLOR_PURPLE
 			colourName = "purple"
 			dye_color = DYE_PURPLE
+	ru_names = get_shade_ru_names(colourName)
 
 /obj/item/toy/crayon/black
+	gender = MALE
 	name = "black crayon"
 	icon_state = "crayonblack"
 	colour = "#000000"
 	colourName = "black"
 	dye_color = DYE_BLACK
 
+/obj/item/toy/crayon/black/get_ru_names()
+	return get_shade_ru_names(initial(colourName))
+
 /obj/item/toy/crayon/white
+	gender = MALE
 	name = "white crayon"
 	icon_state = "crayonwhite"
 	colour = "#FFFFFF"
 	colourName = "white"
 	dye_color = DYE_WHITE
 
+/obj/item/toy/crayon/white/get_ru_names()
+	return get_shade_ru_names(initial(colourName))
+
 /obj/item/toy/crayon/mime
 	name = "mime crayon"
-	desc = "A very sad-looking crayon."
+	gender = MALE
+	desc = "На редкость печальный мелок. Рисует чёрным или белым."
 	icon_state = "crayonmime"
 	colour = "#FFFFFF"
 	colourName = "mime"
 	uses = BETTER_CRAYONS_USES
 	dye_color = DYE_MIME
 
+/obj/item/toy/crayon/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "мелок мима",
+		GENITIVE = "мелка мима",
+		DATIVE = "мелку мима",
+		ACCUSATIVE = "мелок мима",
+		INSTRUMENTAL = "мелком мима",
+		PREPOSITIONAL = "мелке мима",
+	)
+
 /obj/item/toy/crayon/mime/attack_self(mob/living/user as mob)
 	update_window(user)
 
 /obj/item/toy/crayon/mime/update_window(mob/living/user as mob)
-	dat += "<center><span style='border:1px solid #161616; background-color: [colour];'>&nbsp;&nbsp;&nbsp;</span><a href='byond://?src=[UID()];color=1'>Change color</a></center>"
+	dat += "<center><span style='border:1px solid #161616; background-color: [colour];'>&nbsp;&nbsp;&nbsp;</span><a href='byond://?src=[UID()];color=1'>Сменить цвет</a></center>"
 	..()
 
 /obj/item/toy/crayon/mime/Topic(href,href_list)
@@ -308,6 +377,8 @@
 
 /obj/item/toy/crayon/rainbow
 	name = "rainbow crayon"
+	gender = MALE
+	desc = "Мелок, которым можно рисовать любым цветом радуги."
 	icon_state = "crayonrainbow"
 	colour = "#FFF000"
 	colourName = "rainbow"
@@ -315,18 +386,28 @@
 	dye_color = DYE_RAINBOW
 	can_change_colour = TRUE
 
+/obj/item/toy/crayon/rainbow/get_ru_names()
+	return alist(
+		NOMINATIVE = "радужный мелок",
+		GENITIVE = "радужного мелка",
+		DATIVE = "радужному мелку",
+		ACCUSATIVE = "радужный мелок",
+		INSTRUMENTAL = "радужным мелком",
+		PREPOSITIONAL = "радужном мелке",
+	)
+
 /obj/item/toy/crayon/rainbow/attack_self(mob/living/user as mob)
 	update_window(user)
 
 /obj/item/toy/crayon/rainbow/update_window(mob/living/user as mob)
-	dat += "<center><span style='border:1px solid #161616; background-color: [colour];'>&nbsp;&nbsp;&nbsp;</span><a href='byond://?src=[UID()];color=1'>Change color</a></center>"
+	dat += "<center><span style='border:1px solid #161616; background-color: [colour];'>&nbsp;&nbsp;&nbsp;</span><a href='byond://?src=[UID()];color=1'>Сменить цвет</a></center>"
 	..()
 
 /obj/item/toy/crayon/rainbow/Topic(href,href_list[])
 	if(!Adjacent(usr) || usr.incapacitated)
 		return
 	if(href_list["color"])
-		var/temp = tgui_input_color(usr, "Please select colour.", "Crayon colour")
+		var/temp = tgui_input_color(usr, "Выберите цвет.", "Цвет мелка")
 		if(isnull(temp))
 			return
 		colour = temp

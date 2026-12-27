@@ -2,7 +2,8 @@
 
 /obj/structure/janitorialcart
 	name = "janitorial cart"
-	desc = "This is the alpha and omega of sanitation."
+	gender = FEMALE
+	desc = "Всё хозяйство уборщика на колёсах."
 	icon = 'icons/obj/janitor.dmi'
 	icon_state = "cart"
 	density = TRUE
@@ -15,6 +16,16 @@
 	var/obj/item/lightreplacer/myreplacer = null
 	var/signs = 0
 	var/const/max_signs = 4
+
+/obj/structure/janitorialcart/get_ru_names()
+	return alist(
+		NOMINATIVE = "тележка уборщика",
+		GENITIVE = "тележки уборщика",
+		DATIVE = "тележке уборщика",
+		ACCUSATIVE = "тележку уборщика",
+		INSTRUMENTAL = "тележкой уборщика",
+		PREPOSITIONAL = "тележке уборщика",
+	)
 
 /obj/structure/janitorialcart/Initialize(mapload)
 	. = ..()
@@ -35,43 +46,43 @@
 
 	if(istype(held_item, /obj/item/mop))
 		if(!mymop)
-			context[SCREENTIP_CONTEXT_LMB] = "Put [held_item]"
-		context[SCREENTIP_CONTEXT_RMB] = "Wet [held_item]"
+			context[SCREENTIP_CONTEXT_LMB] = "Положить [held_item.declent_ru(ACCUSATIVE)]"
+		context[SCREENTIP_CONTEXT_RMB] = "Намочить [held_item.declent_ru(ACCUSATIVE)]"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(istype(held_item, /obj/item/storage/bag/trash) && !mybag)
-		context[SCREENTIP_CONTEXT_LMB] = "Put [held_item]"
+		context[SCREENTIP_CONTEXT_LMB] = "Положить [held_item.declent_ru(ACCUSATIVE)]"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(istype(held_item, /obj/item/lightreplacer) && !myreplacer)
-		context[SCREENTIP_CONTEXT_LMB] = "Put [held_item]"
+		context[SCREENTIP_CONTEXT_LMB] = "Положить [held_item.declent_ru(ACCUSATIVE)]"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(istype(held_item, /obj/item/reagent_containers/spray/cleaner) && !myspray)
-		context[SCREENTIP_CONTEXT_LMB] = "Put [held_item]"
+		context[SCREENTIP_CONTEXT_LMB] = "Положить [held_item.declent_ru(ACCUSATIVE)]"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(istype(held_item, /obj/item/caution) && signs < max_signs)
-		context[SCREENTIP_CONTEXT_LMB] = "Put [held_item]"
+		context[SCREENTIP_CONTEXT_LMB] = "Положить [held_item.declent_ru(ACCUSATIVE)]"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(is_reagent_container(held_item))
-		context[SCREENTIP_CONTEXT_LMB] = "Fill cart bucket"
+		context[SCREENTIP_CONTEXT_LMB] = "Наполнить ведро"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(!held_item)
-		context[SCREENTIP_CONTEXT_LMB] = "Take equipment"
+		context[SCREENTIP_CONTEXT_LMB] = "Достать инвентарь"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(held_item?.tool_behaviour == TOOL_CROWBAR)
-		context[SCREENTIP_CONTEXT_LMB] = "Empty cart bucket"
+		context[SCREENTIP_CONTEXT_LMB] = "Опорожнить ведро"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(held_item?.tool_behaviour == TOOL_WRENCH)
 		if(anchored)
-			context[SCREENTIP_CONTEXT_LMB] = "Unanchore"
+			context[SCREENTIP_CONTEXT_LMB] = "Открепить"
 		else
-			context[SCREENTIP_CONTEXT_LMB] = "Anchore"
+			context[SCREENTIP_CONTEXT_LMB] = "Закрепить"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	return .
@@ -79,7 +90,7 @@
 /obj/structure/janitorialcart/proc/put_in_cart(obj/item/I, mob/user)
 	. = user.drop_transfer_item_to_loc(I, src)
 	if(.)
-		to_chat(user, span_notice("You put [I] into [src]."))
+		to_chat(user, span_notice("Вы кладёте [I.declent_ru(ACCUSATIVE)] в тележку."))
 
 /obj/structure/janitorialcart/on_reagent_change()
 	update_icon(UPDATE_OVERLAYS)
@@ -87,10 +98,10 @@
 /obj/structure/janitorialcart/item_interaction_secondary(mob/living/user, obj/item/tool, list/modifiers)
 	if(istype(tool, /obj/item/mop))
 		if(tool.reagents.total_volume >= tool.reagents.maximum_volume)
-			balloon_alert(user, "already soaked!")
+			balloon_alert(user, "швабра уже мокрая!")
 			return ITEM_INTERACT_FAILURE
 		reagents.trans_to(tool, tool.reagents.maximum_volume)
-		balloon_alert(user, "doused mop")
+		balloon_alert(user, "швабра намочена")
 		playsound(src, 'sound/effects/slosh.ogg', 25, vary = TRUE)
 		return ITEM_INTERACT_SUCCESS
 	return ..()
@@ -99,7 +110,7 @@
 	if(user.a_intent == INTENT_HARM || tool.is_robot_module())
 		return ..()
 
-	var/fail_msg = span_notice("There is already one of those in [src].")
+	var/fail_msg = span_notice("В тележке уже есть такой предмет.")
 
 
 	if(istype(tool, /obj/item/mop))
@@ -153,7 +164,7 @@
 	if(istype(tool, /obj/item/caution))
 		add_fingerprint(user)
 		if(signs >= max_signs)
-			to_chat(user, span_notice("The [name] cannot hold any more signs."))
+			to_chat(user, span_notice("На тележке больше нет места для табличек."))
 			return ATTACK_CHAIN_PROCEED
 		if(!put_in_cart(tool, user))
 			return ..()
@@ -187,17 +198,17 @@
 /obj/structure/janitorialcart/crowbar_act(mob/living/user, obj/item/I)
 	. = TRUE
 	if(!reagents || !reagents.total_volume)
-		to_chat(user, span_warning("The [name]'s bucket is empty."))
+		to_chat(user, span_warning("Ведро тележки пусто."))
 		return .
 	user.visible_message(
-		span_notice("[user] starts to empty the contents of [src]'s bucket."),
-		span_notice("You start to empty the contents of [src]'s bucket..."),
+		span_notice("[user] начина[PLUR_ET_YUT(user)] опорожнять ведро тележки."),
+		span_notice("Вы начинаете опорожнять ведро тележки..."),
 	)
 	if(!I.use_tool(src, user, 3 SECONDS, volume = I.tool_volume) || !reagents || !reagents.total_volume)
 		return .
 	user.visible_message(
-		span_notice("[user] empties the contents of [src]'s bucket onto the floor."),
-		span_notice("You have emptied the contents of [src]'s bucket onto the floor."),
+		span_notice("[user] вылива[PLUR_ET_YUT(user)] содержимое ведра на пол."),
+		span_notice("Вы выливаете содержимое ведра на пол."),
 	)
 	reagents.reaction(loc)
 	reagents.clear_reagents()
@@ -206,22 +217,22 @@
 /obj/structure/janitorialcart/wrench_act(mob/living/user, obj/item/I)
 	. = TRUE
 	if(isinspace())
-		to_chat(user, span_warning("That was a dumb idea."))
+		to_chat(user, span_warning("Зря вы это сделали."))
 		return .
 	if(!I.use_tool(src, user, volume = I.tool_volume))
 		return .
 	set_anchored(!anchored)
 	if(anchored)
 		user.visible_message(
-			span_notice("[user] tightens [name]'s casters."),
-			span_notice("You have tightened [name]'s casters."),
-			span_italics("You hear ratchet."),
+			span_notice("[user] затягива[PLUR_ET_YUT(user)] крепления колёс тележки."),
+			span_notice("Вы затягиваете крепления колёс тележки."),
+			span_italics("Вы слышите треск трещотки."),
 		)
 	else
 		user.visible_message(
-			span_notice("[user] loosens [name]'s casters."),
-			span_notice("You have loosened [name]'s casters."),
-			span_italics("You hear ratchet."),
+			span_notice("[user] ослабля[PLUR_ET_YUT(user)] крепления колёс тележки."),
+			span_notice("Вы ослабляете крепления колёс тележки."),
+			span_italics("Вы слышите треск трещотки."),
 		)
 	return ITEM_INTERACT_SUCCESS
 
@@ -255,7 +266,7 @@
 				return
 			mybag.forceMove_turf()
 			user.put_in_hands(mybag, ignore_anim = FALSE)
-			to_chat(user, span_notice("You take [mybag] from [src]."))
+			to_chat(user, span_notice("Вы берёте [mybag.declent_ru(ACCUSATIVE)] с тележки."))
 			mybag = null
 			. = TRUE
 
@@ -264,7 +275,7 @@
 				return
 			mymop.forceMove_turf()
 			user.put_in_hands(mymop, ignore_anim = FALSE)
-			to_chat(user, span_notice("You take [mymop] from [src]."))
+			to_chat(user, span_notice("Вы берёте [mymop.declent_ru(ACCUSATIVE)] с тележки."))
 			mymop = null
 			. = TRUE
 
@@ -273,7 +284,7 @@
 				return
 			myspray.forceMove_turf()
 			user.put_in_hands(myspray, ignore_anim = FALSE)
-			to_chat(user, span_notice("You take [myspray] from [src]."))
+			to_chat(user, span_notice("Вы берёте [myspray.declent_ru(ACCUSATIVE)] с тележки."))
 			myspray = null
 			. = TRUE
 
@@ -282,7 +293,7 @@
 				return
 			myreplacer.forceMove_turf()
 			user.put_in_hands(myreplacer, ignore_anim = FALSE)
-			to_chat(user, span_notice("You take [myreplacer] from [src]."))
+			to_chat(user, span_notice("Вы берёте [myreplacer.declent_ru(ACCUSATIVE)] с тележки."))
 			myreplacer = null
 			. = TRUE
 
@@ -296,7 +307,7 @@
 				return
 			sign.forceMove_turf()
 			user.put_in_hands(sign, ignore_anim = FALSE)
-			to_chat(user, span_notice("You take \a [sign] from [src]."))
+			to_chat(user, span_notice("Вы берёте [sign.declent_ru(ACCUSATIVE)] с тележки."))
 			signs--
 			. = TRUE
 

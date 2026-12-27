@@ -144,6 +144,16 @@
 		list("orange", "purple") = /obj/item/toy/balloon_animal/plasmaman,
 	)
 
+/obj/item/toy/balloon/long/get_ru_names()
+	return alist(
+		NOMINATIVE = "длинный воздушный шарик",
+		GENITIVE = "длинного воздушного шарика",
+		DATIVE = "длинному воздушному шарику",
+		ACCUSATIVE = "длинный воздушный шарик",
+		INSTRUMENTAL = "длинным воздушным шариком",
+		PREPOSITIONAL = "длинном воздушном шарике",
+	)
+
 /obj/item/toy/balloon/long/attackby(obj/item/attacking_item, mob/living/user, list/modifiers, list/attack_modifiers)
 	if(!istype(attacking_item, /obj/item/toy/balloon/long))
 		return ..()

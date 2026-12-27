@@ -1,6 +1,6 @@
 /obj/item/twohanded/staff
 	name = "wizards staff"
-	desc = "Apparently a staff used by the wizard."
+	desc = "Судя по всему, посох волшебника."
 	icon = 'icons/obj/wizard.dmi'
 	icon_state = "staff"
 	force = 3.0
@@ -12,11 +12,41 @@
 	attack_verb = list("огрел", "проучил")
 	resistance_flags = FLAMMABLE
 
+/obj/item/twohanded/staff/get_ru_names_cached()
+	var/alist/names = ..()
+	if(name != initial(name) && (!length(names) || name != names[NOMINATIVE]))
+		return null
+	return names
+
+/obj/item/twohanded/staff/get_ru_names()
+	if(initial(name) != /obj/item/twohanded/staff::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "посох волшебника",
+		GENITIVE = "посоха волшебника",
+		DATIVE = "посоху волшебника",
+		ACCUSATIVE = "посох волшебника",
+		INSTRUMENTAL = "посохом волшебника",
+		PREPOSITIONAL = "посохе волшебника",
+	)
+
 /obj/item/twohanded/staff/broom
 	name = "broom"
-	desc = "Used for sweeping, and flying into the night while cackling. Black cat not included."
+	desc = "Подходит и для уборки, и для полётов в ночи со зловещим хохотом. Чёрная кошка в комплект не входит."
 	icon_state = "broom"
 	item_state = "broom0"
+
+/obj/item/twohanded/staff/broom/get_ru_names()
+	if(initial(name) != /obj/item/twohanded/staff/broom::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "ведьмино помело",
+		GENITIVE = "ведьминого помела",
+		DATIVE = "ведьминому помелу",
+		ACCUSATIVE = "ведьмино помело",
+		INSTRUMENTAL = "ведьминым помелом",
+		PREPOSITIONAL = "ведьмином помеле",
+	)
 
 /obj/item/twohanded/staff/broom/update_icon_state()
 	item_state = "[initial(icon_state)][HAS_TRAIT(src, TRAIT_WIELDED)]"
@@ -33,7 +63,7 @@
 		ADD_TRAIT(user, TRAIT_MOVE_FLYING, ITEM_BROOM_TRAIT)
 		user.say("QUID 'ITCH")
 
-	to_chat(user, span_notice("You hold [src] between your legs."))
+	to_chat(user, span_notice("Вы зажимаете [declent_ru(ACCUSATIVE)] между ног."))
 
 /obj/item/twohanded/staff/broom/unwield(obj/item/source, mob/living/carbon/user)
 	force = 3

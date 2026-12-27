@@ -1,9 +1,11 @@
 /obj/item/seeds/garlic
 	name = "pack of garlic seeds"
-	desc = "A packet of extremely pungent seeds."
+	packet_contents = "семян чеснока"
+	desc = "Даже через упаковку чувствуется резкий запах."
 	icon_state = "seed-garlic"
 	species = "garlic"
 	plantname = "Garlic Sprouts"
+	plant_name_ru = "чеснок"
 	product = /obj/item/reagent_containers/food/snacks/grown/garlic
 	yield = 6
 	potency = 25
@@ -14,8 +16,19 @@
 /obj/item/reagent_containers/food/snacks/grown/garlic
 	seed = /obj/item/seeds/garlic
 	name = "garlic"
-	desc = "Delicious, but with a potentially overwhelming odor."
+	gender = MALE
+	desc = "Вкусный, но запах сшибает с ног."
 	icon_state = "garlic"
 	filling_color = "#C0C9A0"
 	bitesize_mod = 2
 	tastes = list("garlic" = 1)
+
+/obj/item/reagent_containers/food/snacks/grown/garlic/get_ru_names()
+	return alist(
+		NOMINATIVE = "чеснок",
+		GENITIVE = "чеснока",
+		DATIVE = "чесноку",
+		ACCUSATIVE = "чеснок",
+		INSTRUMENTAL = "чесноком",
+		PREPOSITIONAL = "чесноке",
+	)

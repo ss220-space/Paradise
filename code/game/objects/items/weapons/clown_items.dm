@@ -11,7 +11,8 @@
 
 /obj/item/bikehorn
 	name = "bike horn"
-	desc = "A horn off of a bicycle."
+	gender = MALE
+	desc = "Клаксон, снятый с велосипеда."
 	icon_state = "bike_horn"
 	item_state = "bike_horn"
 	hitsound = null
@@ -22,22 +23,52 @@
 	throw_range = 15
 	attack_verb = list("хонкнул")
 
+/obj/item/bikehorn/get_ru_names()
+	return alist(
+		NOMINATIVE = "велосипедный клаксон",
+		GENITIVE = "велосипедного клаксона",
+		DATIVE = "велосипедному клаксону",
+		ACCUSATIVE = "велосипедный клаксон",
+		INSTRUMENTAL = "велосипедным клаксоном",
+		PREPOSITIONAL = "велосипедном клаксоне",
+	)
+
 /obj/item/bikehorn/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/squeak, honk_sounds, 50, falloff_exponent = 20) //die off quick please
 
 /obj/item/bikehorn/airhorn
 	name = "air horn"
-	desc = "Damn son, where'd you find this?"
+	desc = "Ну и где вы такое раздобыли?"
 	icon_state = "air_horn"
 	origin_tech = "materials=4;engineering=4"
 	honk_sounds = list('sound/items/airhorn2.ogg')
 
+/obj/item/bikehorn/airhorn/get_ru_names()
+	return alist(
+		NOMINATIVE = "пневматический гудок",
+		GENITIVE = "пневматического гудка",
+		DATIVE = "пневматическому гудку",
+		ACCUSATIVE = "пневматический гудок",
+		INSTRUMENTAL = "пневматическим гудком",
+		PREPOSITIONAL = "пневматическом гудке",
+	)
+
 /obj/item/bikehorn/golden
 	name = "golden bike horn"
-	desc = "Golden? Clearly, its made with bananium! Honk!"
+	desc = "Думаете, золото? Да он же явно из бананиума! Хонк!"
 	icon_state = "gold_horn"
 	item_state = "gold_horn"
+
+/obj/item/bikehorn/golden/get_ru_names()
+	return alist(
+		NOMINATIVE = "золотой велосипедный клаксон",
+		GENITIVE = "золотого велосипедного клаксона",
+		DATIVE = "золотому велосипедному клаксону",
+		ACCUSATIVE = "золотой велосипедный клаксон",
+		INSTRUMENTAL = "золотым велосипедным клаксоном",
+		PREPOSITIONAL = "золотом велосипедном клаксоне",
+	)
 
 /obj/item/bikehorn/golden/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ..()
@@ -62,7 +93,8 @@
 
 /obj/item/clown_recorder
 	name = "clown recorder"
-	desc = "When you just can't get those laughs coming the natural way!"
+	gender = MALE
+	desc = "Если публика не смеётся, просто включите запись."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "clown_recorder"
 	item_state = "analyzer"
@@ -73,9 +105,19 @@
 	actions_types = list(/datum/action/item_action/laugh_track)
 	var/cooldown = 0
 
+/obj/item/clown_recorder/get_ru_names()
+	return alist(
+		NOMINATIVE = "клоунский магнитофон",
+		GENITIVE = "клоунского магнитофона",
+		DATIVE = "клоунскому магнитофону",
+		ACCUSATIVE = "клоунский магнитофон",
+		INSTRUMENTAL = "клоунским магнитофоном",
+		PREPOSITIONAL = "клоунском магнитофоне",
+	)
+
 /obj/item/clown_recorder/attack_self(mob/user)
 	if(cooldown > world.time)
-		to_chat(user, span_notice("The tape is still winding back."))
+		to_chat(user, span_notice("Плёнка ещё перематывается."))
 		return
 	playsound(src, pick('sound/voice/sitcom_laugh1.ogg', 'sound/voice/sitcom_laugh2.ogg', 'sound/voice/sitcom_laugh3.ogg', 'sound/voice/sitcom_laugh4.ogg', 'sound/voice/sitcom_laugh5.ogg'), 50, FALSE)
 

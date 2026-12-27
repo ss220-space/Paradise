@@ -1,9 +1,11 @@
 /obj/item/seeds/nettle
 	name = "pack of nettle seeds"
-	desc = "These seeds grow into nettles."
+	packet_contents = "семян крапивы"
+	desc = "Из этих семян вырастает крапива."
 	icon_state = "seed-nettle"
 	species = "nettle"
 	plantname = "Nettles"
+	plant_name_ru = "крапива"
 	product = /obj/item/grown/nettle/basic
 	lifespan = 30
 	endurance = 40 // tuff like a toiger
@@ -15,10 +17,12 @@
 
 /obj/item/seeds/nettle/death
 	name = "pack of death-nettle seeds"
-	desc = "These seeds grow into death-nettles."
+	packet_contents = "семян смертокрапивы"
+	desc = "Из этих семян вырастает смертокрапива."
 	icon_state = "seed-deathnettle"
 	species = "deathnettle"
 	plantname = "Death Nettles"
+	plant_name_ru = "смертокрапива"
 	product = /obj/item/grown/nettle/death
 	endurance = 25
 	maturation = 8
@@ -30,7 +34,8 @@
 
 /obj/item/grown/nettle //abstract type
 	name = "nettle"
-	desc = "It's probably <b>not</b> wise to touch it with bare hands..."
+	gender = FEMALE
+	desc = "Браться за неё голыми руками, пожалуй, <b>не стоит</b>."
 	icon = 'icons/obj/items.dmi'
 	icon_state = "nettle"
 	damtype = "fire"
@@ -43,8 +48,18 @@
 	origin_tech = "combat=3"
 	attack_verb = list("ужалил")
 
+/obj/item/grown/nettle/get_ru_names()
+	return alist(
+		NOMINATIVE = "крапива",
+		GENITIVE = "крапивы",
+		DATIVE = "крапиве",
+		ACCUSATIVE = "крапиву",
+		INSTRUMENTAL = "крапивой",
+		PREPOSITIONAL = "крапиве",
+	)
+
 /obj/item/grown/nettle/suicide_act(mob/user)
-	user.visible_message(span_suicide("[user] is eating some of the [src.name]! It looks like [user.p_theyre()] trying to commit suicide."))
+	user.visible_message(span_suicide("[user] поеда[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]! Похоже на попытку самоубийства."))
 	return BRUTELOSS|TOXLOSS
 
 /obj/item/grown/nettle/pickup(mob/living/user)
@@ -58,7 +73,7 @@
 	if(HAS_TRAIT(H, TRAIT_PIERCEIMMUNE))
 		return TRUE
 	H.apply_damage(force, BURN, def_zone = H.hand ? BODY_ZONE_PRECISE_L_HAND : BODY_ZONE_PRECISE_R_HAND)
-	to_chat(H, span_userdanger("The nettle burns your bare hand!"))
+	to_chat(H, span_userdanger("Крапива обожгла вам голую руку!"))
 	return TRUE
 
 /obj/item/grown/nettle/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
@@ -67,7 +82,7 @@
 	if(force > 0)
 		force -= rand(1, (force / 3) + 1) // When you whack someone with it, leaves fall off
 	else
-		to_chat(usr, "All the leaves have fallen off the nettle from violent whacking.")
+		to_chat(usr, "От ударов с крапивы осыпались все листья.")
 		usr.temporarily_remove_item_from_inventory(src)
 		qdel(src)
 
@@ -81,11 +96,21 @@
 /obj/item/grown/nettle/death
 	seed = /obj/item/seeds/nettle/death
 	name = "deathnettle"
-	desc = "The <span class='danger'>glowing</span> nettle incites <span class='boldannounceic'>rage</span> in you just from looking at it!"
+	desc = "От одного взгляда на <span class='danger'>светящуюся</span> крапиву вас охватывает <span class='boldannounceic'>ярость</span>!"
 	icon_state = "deathnettle"
 	force = 30
 	throwforce = 15
 	origin_tech = "combat=5"
+
+/obj/item/grown/nettle/death/get_ru_names()
+	return alist(
+		NOMINATIVE = "смертокрапива",
+		GENITIVE = "смертокрапивы",
+		DATIVE = "смертокрапиве",
+		ACCUSATIVE = "смертокрапиву",
+		INSTRUMENTAL = "смертокрапивой",
+		PREPOSITIONAL = "смертокрапиве",
+	)
 
 /obj/item/grown/nettle/death/add_juice()
 	..()
@@ -99,7 +124,7 @@
 		var/obj/item/clothing/gloves = H.gloves
 		if((!isclothing(gloves) || !(gloves.clothing_flags & FINGERS_COVERED)) && prob(50))
 			user.Paralyse(4 SECONDS)
-			to_chat(user, span_userdanger("You are stunned by the Deathnettle when you try picking it up!"))
+			to_chat(user, span_userdanger("При попытке поднять смертокрапиву вас оглушает жалящий ожог!"))
 			return FALSE
 	return ..()
 
@@ -108,7 +133,7 @@
 	if(!ATTACK_CHAIN_SUCCESS_CHECK(.))
 		return .
 
-	to_chat(target, span_danger("You are stunned by the powerful acid of the Deathnettle!"))
+	to_chat(target, span_danger("Едкая кислота смертокрапивы оглушает вас!"))
 	add_attack_logs(user, target, "Hit with [src]")
 	target.AdjustEyeBlurry((force / 7) STATUS_EFFECT_CONSTANT)
 	target.drop_from_active_hand()
