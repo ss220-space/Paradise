@@ -117,6 +117,7 @@
 
 /datum/status_effect/fang_exhaust/on_apply()
 	var/mob/living/simple_animal/new_owner = owner
+	new_owner.damage_coeff = new_owner.damage_coeff.Copy()
 
 	for(var/thing in new_owner.damage_coeff)
 		if(!new_owner.damage_coeff[thing])
