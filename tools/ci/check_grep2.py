@@ -625,6 +625,7 @@ DIRECT_DEL_ALLOWED = {
     "code/modules/tgs/v4/api.dm": 5,
     "code/modules/tgs/v5/api.dm": 1,
     "code/tests/test_runner.dm": 1,
+    "code/tests/test_world_topic_listcensus.dm": 1,
 }
 def check_direct_del(lines, filename):
     if not any(DIRECT_DEL.search(line) for line in lines):
