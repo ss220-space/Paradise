@@ -87,6 +87,7 @@ GLOBAL_REAL(Failsafe, /datum/controller/failsafe)
 
 						if(3)
 							message_admins(span_adminnotice("Notice: DEFCON [defcon_pretty()]. The Master Controller has not fired in the last [(5 - defcon) * processing_interval] ticks."))
+							input_watch_report("FailSafe: the MC has not fired in [(5 - defcon) * processing_interval] ticks")
 							--defcon
 
 						if(2)
@@ -95,6 +96,7 @@ GLOBAL_REAL(Failsafe, /datum/controller/failsafe)
 
 						if(1)
 							to_chat(GLOB.admins, span_boldannounceooc("Warning: DEFCON [defcon_pretty()]. The Master Controller has still not fired within the last [(5 - defcon) * processing_interval] ticks. Killing and restarting..."))
+							input_watch_report("FailSafe: restarting the MC")
 							--defcon
 							var/rtn = Recreate_MC()
 							if(rtn > 0)
