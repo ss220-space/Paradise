@@ -86,7 +86,7 @@
 			possible_targets += thing
 		var/atom/target = pick(possible_targets)
 		if(target)
-			controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET] = target
+			controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, target)
 			controller.queue_behavior(/datum/ai_behavior/use_on_object, BB_MONKEY_CURRENT_PRESS_TARGET)
 			return
 
@@ -96,7 +96,7 @@
 			possible_receivers += candidate
 
 		if(length(possible_receivers))
-			controller.blackboard[BB_MONKEY_CURRENT_GIVE_TARGET] = pick(possible_receivers)
+			controller.set_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET, pick(possible_receivers))
 			controller.queue_behavior(/datum/ai_behavior/give, BB_MONKEY_CURRENT_GIVE_TARGET)
 			return
 

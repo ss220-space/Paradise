@@ -150,13 +150,25 @@
 	for(var/client/remove_from in hide_from)
 		remove_from.images -= image_to_remove
 
-/// Add an image to a list of clients and calls a proc to remove it after a duration
+/// Removes an image from every client in a list of client weakrefs. Clients deleted meanwhile are skipped.
+/proc/remove_image_from_client_refs(image/image_to_remove, list/viewer_refs)
+	for(var/datum/weakref/viewer_ref as anything in viewer_refs)
+		var/client/viewer = viewer_ref.resolve()
+		viewer?.images -= image_to_remove
+
+/// Add an image to a list of clients and calls a proc to remove it after a duration. The removal timer keeps client weakrefs.
 /proc/flick_overlay(image/image_to_show, list/show_to, duration)
 	if(!show_to || !length(show_to) || !image_to_show)
 		return
+	var/list/viewer_refs = list()
 	for(var/client/add_to in show_to)
 		add_to.images += image_to_show
-	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(remove_image_from_clients), image_to_show, show_to), duration, TIMER_CLIENT_TIME)
+		var/datum/weakref/viewer_ref = WEAKREF(add_to)
+		if(viewer_ref)
+			viewer_refs += viewer_ref
+	if(!length(viewer_refs))
+		return
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(remove_image_from_client_refs), image_to_show, viewer_refs), duration, TIMER_CLIENT_TIME)
 
 /**
  * Helper atom that copies an appearance and exists for a period
@@ -271,7 +283,7 @@
 	. = FALSE
 	if(!istype(target_turf))
 		return
-	var/datum/gas_mixture/environment = target_turf.get_readonly_air()
+	var/datum/gas_mixture/environment = target_turf.get_air()
 	if(!istype(environment))
 		return
 	var/pressure = environment.return_pressure()

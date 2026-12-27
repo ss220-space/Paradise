@@ -122,7 +122,7 @@
 	///a list of objectives that a player with this job could complete for space credit rewards
 	var/list/job_objectives = list()
 
-	/// Flag for skills initialization
+	/// Body currently registered for this mind's skill signals.
 	var/datum/weakref/skills_initialized
 	/// List of skill levels (associative map of type to level (number))
 	var/list/skills = list()
@@ -167,7 +167,7 @@
 
 		qdel(antag)
 
-	unregister_skill_signals_for_user(current)
+	unregister_skill_signals_for_user(skills_initialized?.resolve())
 	current = null
 	soulOwner = null
 	return ..()
@@ -211,6 +211,7 @@
 		SStgui.on_transfer(current, new_character)
 
 	if(new_character.mind) // remove any mind currently in our new body's mind variable
+		new_character.mind.unregister_skill_signals_for_user(new_character)
 		new_character.mind.current = null
 
 	current = new_character // link ourself to our new body
@@ -1667,13 +1668,9 @@
 
 			if("initialdna")
 				var/datum/antagonist/changeling/cling = has_antag_datum(/datum/antagonist/changeling)
-				if(!cling || !length(cling.absorbed_dna))
+				if(!cling?.reset_to_first_dna())
 					to_chat(usr, span_warning("Resetting DNA failed!"))
 				else
-					current.dna = cling.absorbed_dna[1]
-					current.real_name = current.dna.real_name
-					current.UpdateAppearance()
-					current.check_genes()
 					log_admin("[key_name(usr)] has reset [key_name(current)]'s DNA")
 					message_admins("[key_name_admin(usr)] has reset [key_name_admin(current)]'s DNA")
 

@@ -2,8 +2,6 @@
 	name = "station"
 	flags = NO_SCREENTIPS
 	rad_insulation = RAD_MEDIUM_INSULATION
-	oxygen = MOLES_O2STANDARD
-	nitrogen = MOLES_N2STANDARD
 	abstract_type = /turf/simulated
 
 	var/mutable_appearance/melting_olay
@@ -35,6 +33,8 @@
 /turf/simulated/Destroy(force)
 	if(is_station_level(z))
 		GLOB.station_turfs -= src
+	QDEL_NULL(active_hotspot)
+	QDEL_NULL(wind_effect)
 	return ..()
 
 /turf/simulated/add_debris_element()
@@ -95,7 +95,7 @@
 	if(istype(arrived, /mob/living/simple_animal/hostile/shitcur_goblin))
 		playsound(src, SFX_CLOWN_STEP, CHANNEL_BUZZ)
 
-/turf/simulated/copyTurf(turf/simulated/copy_to_turf, copy_air = FALSE)
+/turf/simulated/copyTurf(turf/simulated/copy_to_turf, after_flags = NONE)
 	. = ..()
 	ASSERT(issimulatedturf(copy_to_turf))
 	var/datum/component/wet_floor/slip = GetComponent(/datum/component/wet_floor)
@@ -136,27 +136,7 @@
 
 	if(turf_count > 0)
 		// Average the contents of the turfs.
-		merged.set_oxygen(merged.oxygen() / turf_count)
-		merged.set_nitrogen(merged.nitrogen() / turf_count)
-		merged.set_carbon_dioxide(merged.carbon_dioxide() / turf_count)
-		merged.set_toxins(merged.toxins() / turf_count)
-		merged.set_sleeping_agent(merged.sleeping_agent() / turf_count)
-		merged.set_agent_b(merged.agent_b() / turf_count)
-		merged.set_hydrogen(merged.hydrogen() / turf_count)
-		merged.set_water_vapor(merged.water_vapor() / turf_count)
-		merged.set_hypernoblium(merged.hypernoblium() / turf_count)
-		merged.set_nitrium(merged.nitrium() / turf_count)
-		merged.set_tritium(merged.tritium() / turf_count)
-		merged.set_bz(merged.bz() / turf_count)
-		merged.set_pluoxium(merged.pluoxium() / turf_count)
-		merged.set_miasma(merged.miasma() / turf_count)
-		merged.set_freon(merged.freon() / turf_count)
-		merged.set_healium(merged.healium() / turf_count)
-		merged.set_proto_nitrate(merged.proto_nitrate() / turf_count)
-		merged.set_zauker(merged.zauker() / turf_count)
-		merged.set_halon(merged.halon() / turf_count)
-		merged.set_helium(merged.helium() / turf_count)
-		merged.set_antinoblium(merged.antinoblium() / turf_count)
+		merged.copy_from(merged.remove_ratio(1 / turf_count))
 	get_turf_air(self).copy_from(merged)
 
 /turf/simulated/proc/is_shielded()

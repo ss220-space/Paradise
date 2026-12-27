@@ -17,13 +17,15 @@
 /datum/action/cooldown/spell/aoe/is_valid_target(atom/cast_on)
 	return isturf(cast_on.loc)
 
-/datum/action/cooldown/spell/aoe/New(Target, original)
-	. = ..()
-	targeting = new targeting_type(owner, src)
+/datum/action/cooldown/spell/aoe/Destroy()
+	QDEL_NULL(targeting)
+	return ..()
 
-/datum/action/cooldown/spell/aoe/Grant(mob/grant_to)
+/datum/action/cooldown/spell/aoe/Remove(mob/living/remove_from)
 	. = ..()
-	targeting.owner = grant_to
+	// Nothing deletes a spell made without a target, so it must not keep a cycle with its targeting.
+	// The next cast makes a new one for the current owner.
+	QDEL_NULL(targeting)
 
 // At this point, cast_on == owner. Either works.
 // Don't extend this for your spell! Look at cast_on_thing_in_aoe.
@@ -58,6 +60,8 @@
  * Returns a list of atoms.
  */
 /datum/action/cooldown/spell/aoe/proc/get_things_to_cast_on(atom/center)
+	if(isnull(targeting))
+		targeting = new targeting_type(owner, src)
 	return targeting.get_targets(center, aoe_radius)
 
 /**

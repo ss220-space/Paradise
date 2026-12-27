@@ -146,6 +146,7 @@ GLOBAL_LIST_INIT(pglass_recipes, list (
 	origin_tech = "plasmatech=2;materials=2"
 	created_window = /obj/structure/window/plasmabasic
 	full_window = /obj/structure/window/full/plasmabasic
+	can_craft_in_gripper = TRUE
 	point_value = 19
 
 /obj/item/stack/sheet/plasmaglass/fifty
@@ -194,6 +195,7 @@ GLOBAL_LIST_INIT(prglass_recipes, list (
 	origin_tech = "plasmatech=2;materials=2"
 	created_window = /obj/structure/window/plasmareinforced
 	full_window = /obj/structure/window/full/plasmareinforced
+	can_craft_in_gripper = TRUE
 	point_value = 23
 
 /obj/item/stack/sheet/plasmarglass/fifty

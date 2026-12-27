@@ -132,7 +132,7 @@
 	var/DX = (32*target.x+target_px)-(32*origin.x+origin_px)
 	var/DY = (32*target.y+target_py)-(32*origin.y+origin_py)
 	var/N = 0
-	var/length = round(sqrt((DX)**2+(DY)**2)) //hypotenuse of the triangle formed by target and origin's displacement
+	var/length = round(sqrt(POW2(DX)+POW2(DY))) //hypotenuse of the triangle formed by target and origin's displacement
 
 	for(N in 0 to length-1 step 32)//-1 as we want < not <=, but we want the speed of X in Y to Z and step X
 		if(QDELETED(src))

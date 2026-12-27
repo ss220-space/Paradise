@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/touch/cluwne
-	name = "Curse of the Cluwne"
-	desc = "Turns the target into a fat and cursed monstrosity of a clown."
+	name = "Проклятие клувни"
+	english_name = "Curse of the Cluwne"
+	desc = "Превращает цель в толстую проклятую карикатуру клоуна."
 	hand_path = /obj/item/melee/touch_attack/cluwne
 	invocation = "NWOLC EGNEVER"
 	school = SCHOOL_TRANSMUTATION
@@ -47,7 +48,7 @@
 		var/obj/item/organ/internal/brain/cluwne/idiot_brain = new
 		internal_organs |= idiot_brain	//Well, everything's for recursion prevention.
 		idiot_brain.insert(src, special = ORGAN_MANIPULATION_NOEFFECT, make_cluwne = FALSE)
-		idiot_brain.dna = dna.Clone()
+		idiot_brain.dna = dna.Clone(share_species = TRUE)
 	else
 		return
 	to_chat(src, span_danger("You feel funny."))

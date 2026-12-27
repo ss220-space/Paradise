@@ -30,6 +30,7 @@
 
 /mob/living/silicon/robot/syndicate/Initialize(mapload)
 	. = ..()
+	QDEL_NULL(mmi)
 	mmi = new /obj/item/mmi/robotic_brain/syndicate(src)
 	mmi.icon_state = "sofia"
 

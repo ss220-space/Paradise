@@ -7,11 +7,11 @@
 	var/list/gas_ratio = list()
 
 /datum/buildmode_mode/atmos/New(datum/click_intercept/buildmode/newBM)
-	for(var/gas_key in GLOB.gas_meta)
-		gas_ratio[gas_key] = 0
-	gas_ratio[TLV_O2] = O2STANDARD
-	gas_ratio[TLV_N2] = N2STANDARD
-	. = ..()
+	for(var/gas_type, gas_id in GLOB.meta_gas_info[META_GAS_ID])
+		gas_ratio[gas_id] = 0
+	gas_ratio[GAS_O2] = O2STANDARD
+	gas_ratio[GAS_N2] = N2STANDARD
+	return ..()
 
 /datum/buildmode_mode/atmos/ui_data(mob/user)
 	var/list/data = ..()
@@ -67,52 +67,13 @@
 	var/list/modifiers = params2list(params)
 
 	var/ctrl_click = LAZYACCESS(modifiers, CTRL_CLICK)
-
+	var/list/gas_ids = GAS_META[META_GAS_ID]
 	if(LAZYACCESS(modifiers, LEFT_CLICK))
 		var/datum/gas_mixture/air = new()
 		air.set_temperature(temperature)
-		if(gas_ratio[TLV_O2] > 0)
-			air.set_oxygen(ppratio_to_moles(gas_ratio[TLV_O2]))
-		if(gas_ratio[TLV_N2] > 0)
-			air.set_nitrogen(ppratio_to_moles(gas_ratio[TLV_N2]))
-		if(gas_ratio[TLV_PL] > 0)
-			air.set_toxins(ppratio_to_moles(gas_ratio[TLV_PL]))
-		if(gas_ratio[TLV_CO2] > 0)
-			air.set_carbon_dioxide(ppratio_to_moles(gas_ratio[TLV_CO2]))
-		if(gas_ratio[TLV_N2O] > 0)
-			air.set_sleeping_agent(ppratio_to_moles(gas_ratio[TLV_N2O]))
-		if(gas_ratio[TLV_AGENT_B] > 0)
-			air.set_agent_b(ppratio_to_moles(gas_ratio[TLV_AGENT_B]))
-		if(gas_ratio[TLV_H2] > 0)
-			air.set_hydrogen(ppratio_to_moles(gas_ratio[TLV_H2]))
-		if(gas_ratio[TLV_H2O] > 0)
-			air.set_water_vapor(ppratio_to_moles(gas_ratio[TLV_H2O]))
-		if(gas_ratio[TLV_TRITIUM] > 0)
-			air.set_tritium(ppratio_to_moles(gas_ratio[TLV_TRITIUM]))
-		if(gas_ratio[TLV_BZ] > 0)
-			air.set_bz(ppratio_to_moles(gas_ratio[TLV_BZ]))
-		if(gas_ratio[TLV_PLUOXIUM] > 0)
-			air.set_pluoxium(ppratio_to_moles(gas_ratio[TLV_PLUOXIUM]))
-		if(gas_ratio[TLV_MIASMA] > 0)
-			air.set_miasma(ppratio_to_moles(gas_ratio[TLV_MIASMA]))
-		if(gas_ratio[TLV_FREON] > 0)
-			air.set_freon(ppratio_to_moles(gas_ratio[TLV_FREON]))
-		if(gas_ratio[TLV_NITRIUM] > 0)
-			air.set_nitrium(ppratio_to_moles(gas_ratio[TLV_NITRIUM]))
-		if(gas_ratio[TLV_HEALIUM] > 0)
-			air.set_healium(ppratio_to_moles(gas_ratio[TLV_HEALIUM]))
-		if(gas_ratio[TLV_PROTO_NITRATE] > 0)
-			air.set_proto_nitrate(ppratio_to_moles(gas_ratio[TLV_PROTO_NITRATE]))
-		if(gas_ratio[TLV_ZAUKER] > 0)
-			air.set_zauker(ppratio_to_moles(gas_ratio[TLV_ZAUKER]))
-		if(gas_ratio[TLV_HALON] > 0)
-			air.set_halon(ppratio_to_moles(gas_ratio[TLV_HALON]))
-		if(gas_ratio[TLV_HELIUM] > 0)
-			air.set_helium(ppratio_to_moles(gas_ratio[TLV_HELIUM]))
-		if(gas_ratio[TLV_ANTINOBLIUM] > 0)
-			air.set_antinoblium(ppratio_to_moles(gas_ratio[TLV_ANTINOBLIUM]))
-		if(gas_ratio[TLV_HYPERNOBLIUM] > 0)
-			air.set_hypernoblium(ppratio_to_moles(gas_ratio[TLV_HYPERNOBLIUM]))
+		for(var/gas_type, gas_id in gas_ids)
+			if(gas_ratio[gas_id] > 0)
+				air.set_gas(gas_type, ppratio_to_moles(gas_ratio[gas_id]))
 
 		for(var/turf/turf in block(cornerA, cornerB))
 			if(issimulatedturf(turf))

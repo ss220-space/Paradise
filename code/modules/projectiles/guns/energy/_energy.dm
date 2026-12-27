@@ -140,6 +140,13 @@ GAME_PROC_SRC(/obj/item/gun/energy, toggle_voice, usr, "Сменить голо�
 /obj/item/gun/energy/get_cell()
 	return cell
 
+/// Charges the cell the gun fires from. The cell can belong to a detachable magazine, so it is not
+/// necessarily inside the gun's own contents, where the default contents search would look for it.
+/obj/item/gun/energy/magic_charge_act(mob/user)
+	if(!cell)
+		return NONE
+	return cell.magic_charge_act(user)
+
 /obj/item/gun/energy/Initialize(mapload)
 	. = ..()
 	if(cell_type)

@@ -479,7 +479,7 @@ ADMIN_VERB(start_singulo, R_DEBUG, "Start Singularity", "Sets up the singularity
 			continue
 		if(!collector.loaded_tank)
 			var/obj/item/tank/internals/plasma/plasma_tank = new(collector)
-			plasma_tank.air_contents.set_toxins(70)
+			plasma_tank.air_contents.set_gas(/datum/gas/plasma, 70)
 			collector.loaded_tank = plasma_tank
 		if(!collector.active)
 			collector.toggle_power()

@@ -318,7 +318,7 @@
 /datum/action/item_action/chameleon/change/proc/add_chameleon_items(type_to_add)
 	chameleon_typecache |= typecacheof(type_to_add)
 	for(var/obj/item/item_type as anything in chameleon_typecache)
-		if(chameleon_blacklist[item_type] || (item_type::item_flags & ABSTRACT) || !item_type::icon_state)
+		if(chameleon_blacklist[item_type] || (item_type::item_flags & ABSTRACT) || !item_type::icon_state || item_type::chameleon_forbidden)
 			continue
 		var/chameleon_item_name = "[replacetext(item_type::name, "\improper","")]_[item_type::icon_state]"
 		var/item_exist = FALSE
@@ -370,10 +370,10 @@
 		var/list/worn_configs = fake_item.greyscale_config_worn
 		if(worn_configs)
 			for(var/slot in worn_configs)
-				item_target.onmob_sheets[slot] = SSgreyscale.get_colored_icon_by_type(
+				item_target.set_onmob_sheet(slot, SSgreyscale.get_colored_icon_by_type(
 				worn_configs[slot],
 				fake_item.greyscale_colors,
-			)
+			))
 		var/list/species_configs = fake_item.greyscale_config_worn_species
 		if(species_configs)
 			for(var/slot in species_configs)

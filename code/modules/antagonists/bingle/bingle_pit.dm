@@ -597,6 +597,9 @@
 			thing.SpinAnimation(5, 1) // So that people emerging from the hole still have a chance at living
 			CHECK_TICK
 
+	if(pit_reservation)
+		var/datum/lazy_template/bingle_template = GLOB.lazy_templates[LAZY_TEMPLATE_KEY_BINGLE_PIT]
+		bingle_template?.reservations -= pit_reservation
 	qdel(pit_reservation)
 
 /**

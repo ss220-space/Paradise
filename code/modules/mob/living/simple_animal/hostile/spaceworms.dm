@@ -18,13 +18,14 @@
 
 	harm_intent_damage = 2
 
+	minbodytemp = 0
 	maxHealth = 50
 	health = 50
 
 	stop_automated_movement = 1
 	animate_movement = SYNC_STEPS
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	speed = -1
 
@@ -71,13 +72,6 @@
 
 	contents.Cut()
 	return ..()
-
-/mob/living/simple_animal/hostile/space_worm/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 350, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/space_worm/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
 	return TRUE //space worms can flyyyyyy

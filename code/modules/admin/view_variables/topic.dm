@@ -1,10 +1,81 @@
 /**
- * `UID_of()` returns a `UID()` for datums and `\ref` for lists,
- * so we choose the locate() method based on the string format, instead of locateUID().
- * -- LittleBoobs
+ * Finds what a VV link points at: a datum by its UID, a non-datum such as a client by its `\ref`,
+ * or a list by its VV list address (see [/proc/vv_locate_list]).
+ * A list is never found by its `\ref`: lists have no VV checks of their own, so only their owner can let VV in.
  */
 /proc/locate_vv_href(value)
-	return (copytext(value, 1, 2) == "\[") ? locate(value) : locateUID(value)
+	var/first_char = copytext(value, 1, 2)
+	if(first_char == VV_LIST_ADDRESS_PREFIX)
+		return vv_locate_list(value)
+	if(first_char == "\[")
+		var/found = locate(value)
+		return islist(found) ? null : found
+	return locateUID(value)
+
+/**
+ * Returns the list at a VV list address, or null when the owner is gone, its `can_vv_get` hides the var,
+ * or the path no longer leads to a list.
+ *
+ * An address is `~<owner>~<var name>`, then one `~<step>` per nested list. A step is a position in the list:
+ * `3` is the 3rd item (the key, in an associative list), `a3` is the value associated with the 3rd key.
+ */
+/proc/vv_locate_list(address)
+	var/list/parts = splittext(copytext(address, length(VV_LIST_ADDRESS_PREFIX) + 1), VV_LIST_ADDRESS_SEP)
+	if(length(parts) < 2)
+		return
+	var/datum/owner = locate_vv_href(parts[1])
+	var/var_name = parts[2]
+	// `vars` holds every other var's value, so it would show what `can_vv_get` hides for each of them.
+	if(var_name == "vars")
+		return
+	// Exact matches only: the address goes back into the VV window's links, so it must hold nothing but what it names.
+	if(isnull(owner) || UID_of(owner) != parts[1] || !hascall(owner, "can_vv_get") || !(var_name in owner.vars) || !owner.can_vv_get(var_name))
+		return
+	var/list/current = owner.vars[var_name]
+	for(var/step_index in 3 to length(parts))
+		if(!vv_is_list(current))
+			return
+		var/step = parts[step_index]
+		var/assoc = findtext(step, VV_LIST_STEP_ASSOC) == 1
+		var/position_text = assoc ? copytext(step, length(VV_LIST_STEP_ASSOC) + 1) : step
+		var/position = text2num(position_text)
+		if(!isnum(position) || num2text(position) != position_text || position < 1 || position > length(current))
+			return
+		var/key
+		var/value
+		if(isalist(current))
+			var/alist/alist_current = current
+			var/seen = 0
+			for(var/alist_key, alist_value in alist_current)
+				if(++seen == position)
+					key = alist_key
+					value = alist_value
+					break
+		else
+			key = current[position]
+			if(assoc && IS_NORMAL_LIST(current) && IS_VALID_ASSOC_KEY(key))
+				value = current[key]
+		current = assoc ? value : key
+	if(vv_is_list(current))
+		return current
+
+/// Whether a VV list address points at a var itself, not into a list nested in it.
+/proc/vv_list_address_is_var(address)
+	return length(splittext(address, VV_LIST_ADDRESS_SEP)) == 3 // An empty part before the leading separator, the owner, the var.
+
+/// Returns `list(owner, var name)` for a VV list address that points at a var itself, or null.
+/proc/vv_list_address_var(address)
+	if(!vv_list_address_is_var(address))
+		return
+	var/list/parts = splittext(address, VV_LIST_ADDRESS_SEP)
+	var/owner = locate_vv_href(parts[2])
+	if(isnull(owner))
+		return
+	return list(owner, parts[3])
+
+/// Whether VV shows `thing` as a list. Some special lists aren't `islist()`, but have list procs.
+/proc/vv_is_list(thing)
+	return islist(thing) || (!isnull(thing) && !isdatum(thing) && hascall(thing, "Cut"))
 
 /**
  * DO NOT add new branches to view_var_Topic() — this is a legacy dispatcher, kept only for existing handlers.
@@ -23,14 +94,11 @@
 		var/datum/datum = target
 		datum.vv_do_topic(href_list)
 	else if(islist(target))
-		vv_do_list(target, href_list)
+		vv_do_list(target, href_list, href_list[VV_HK_TARGET])
 
 	if(href_list["Vars"])
 		var/vars_target = locate_vv_href(href_list["Vars"])
-		if(href_list["special_varname"]) // Some special vars can't be located even if you have their ref, you have to use this instead
-			var/datum/datum_vars_target = vars_target
-			vars_target = datum_vars_target.vars[href_list["special_varname"]]
-		debug_variables(vars_target)
+		debug_variables(vars_target, vv_is_list(vars_target) ? href_list["Vars"] : null)
 
 	// MARK: rename
 	if(href_list["rename"])
@@ -168,6 +236,6 @@
 	// MARK: datumrefresh
 	if(href_list["datumrefresh"])
 		var/datum = locate_vv_href(href_list["datumrefresh"])
-		if(!isdatum(datum) && !isclient(datum) && !islist(datum))
+		if(!isdatum(datum) && !isclient(datum) && !vv_is_list(datum))
 			return
-		debug_variables(datum)
+		debug_variables(datum, vv_is_list(datum) ? href_list["datumrefresh"] : null)

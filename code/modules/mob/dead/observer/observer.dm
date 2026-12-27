@@ -49,6 +49,9 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	///does the ghost have plant scanner mode on? by default it should be off
 	var/plant_analyzer = FALSE
 	var/datum/orbit_menu/orbit_menu
+	var/datum/spawners_menu/spawners_menu
+	/// The mini-games window, created on first open; deletes itself with the ghost
+	var/datum/minigames_explorer/minigames_explorer
 	var/mob/living/do_observe_target = null
 
 /mob/dead/observer/Initialize(mapload, flags = 1)
@@ -106,15 +109,14 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	real_name = name
 
 	//starts ghosts off with all HUDs.
-	show_me_the_hud(THOUGHTS_HUD)
-	if(ismob(body))
-		toggle_all_huds_on(body)
+	toggle_all_huds_on(ismob(body) ? body : usr)
 	RegisterSignal(src, COMSIG_MOB_HUD_CREATED, PROC_REF(set_ghost_darkness_level)) //something something don't call this until we have a HUD
 	ADD_TRAIT(src, TRAIT_HEAR_THROUGH_DARKNESS, UNIQUE_TRAIT_SOURCE(src))
 
 	for(var/datum/atom_hud/alternate_appearance/alt_hud as anything in GLOB.active_alternate_appearances)
 		alt_hud.apply_to_new_mob(src)
 
+	loc = location
 	. = ..()
 	abstract_move(location) //let ghost initialize properly, then off to spawn point
 
@@ -411,7 +413,9 @@ GAME_VERB(/mob/dead/observer, open_hud_panel, "HUD призраков", VERB_CAT
 	GLOB.ghost_hud_panel.ui_interact(src)
 
 /mob/dead/observer/proc/toggle_all_huds_on(mob/user)
+	show_me_the_hud(THOUGHTS_HUD)
 	show_me_the_hud(DATA_HUD_DIAGNOSTIC)
+	show_me_the_hud(DATA_HUD_DIAGNOSTIC_ADVANCED)
 	show_me_the_hud(DATA_HUD_SECURITY_ADVANCED)
 	show_me_the_hud(DATA_HUD_MEDICAL_ADVANCED)
 	if(!check_rights((R_ADMIN | R_MOD), FALSE, user))
@@ -424,6 +428,7 @@ GAME_VERB(/mob/dead/observer, open_hud_panel, "HUD призраков", VERB_CAT
  * Toggles off all HUDs for the ghost player.
  */
 /mob/dead/observer/proc/toggle_all_huds_off()
+	remove_the_hud(THOUGHTS_HUD)
 	remove_the_hud(DATA_HUD_DIAGNOSTIC)
 	remove_the_hud(DATA_HUD_DIAGNOSTIC_ADVANCED)
 	remove_the_hud(DATA_HUD_SECURITY_ADVANCED)
@@ -910,12 +915,14 @@ GAME_VERB_DESC(/mob/dead/observer, pick_darkness, "Освещённость", "C
 
 GAME_VERB_PROC_DESC(/mob/dead/observer, open_spawners_menu, "Роли призраков", "See all currently available ghost spawners", VERB_CATEGORY_GHOST)
 
-	var/datum/spawners_menu/menu = new /datum/spawners_menu(src)
-	menu.ui_interact(src)
+	if(!spawners_menu)
+		spawners_menu = new(src)
+	spawners_menu.ui_interact(src)
 
 GAME_VERB_PROC_DESC(/mob/dead/observer, open_minigames_menu, "Мини-игры", "See all currently available mini games", VERB_CATEGORY_GHOST)
 
-	var/datum/minigames_explorer = new /datum/minigames_explorer(src)
+	if(!minigames_explorer)
+		minigames_explorer = new(src)
 	minigames_explorer.ui_interact(src)
 
 /mob/dead/observer/AltClickSecondaryOn(atom/target)
@@ -942,3 +949,6 @@ GAME_VERB_HIDDEN(/mob/dead/observer, add_view_range, "Add View Range")
 	var/max_view = client.prefs.unlock_content ? GHOST_MAX_VIEW_RANGE_MEMBER : GHOST_MAX_VIEW_RANGE_DEFAULT
 	if(input)
 		client.rescale_view(input, 0, ((max_view * 2) + 1) - 15)
+
+/mob/dead/observer/can_read(atom/viewed_atom, reading_check_flags, silent)
+	return TRUE // we want to bypass all the checks

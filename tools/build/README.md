@@ -6,7 +6,7 @@ This build script is the recommended way to compile the game, including not only
   a) Press `Ctrl+Shift+B` to build.
   b) Press `F5` to build and run with debugger attached.
 - Windows:
-  a) Double-click `BUILD.bat` in the repository root to build (will wait for a key press before it closes).
+  a) Double-click `BUILD.cmd` in the repository root to build (will wait for a key press before it closes).
   b) Double-click `tools/build/build.bat` to build (will exit as soon as it finishes building).
 - Linux:
   a) Run `tools/build/build.sh` from the repository root.
@@ -23,9 +23,8 @@ tools/build/build.sh --help
 
 ## Dependencies
 
-- On Windows, `build.bat` will automatically install a private (vendored) copy of Node.
-- On Linux, install Node using your package manager or from <https://nodejs.org/en/download/>.
-- On Linux, unless using tgs4 or later you will need to compile rust-g on the server and obtain a .so file, for instructions see https://github.com/tgstation/rust-g
+- The build runs on Bun. On Windows, `build.bat` installs a private (vendored) copy; on Linux, `tools/bootstrap/javascript.sh` uses `bun` from `PATH` or installs the version pinned in `_build_dependencies.sh`.
+- On Linux you need `librust_g.so` from the [ss220-space/rust-g-tg releases](https://github.com/ss220-space/rust-g-tg/releases), at the `RUSTG_VERSION` in `_build_dependencies.sh`; `tools/ci/install_rustg.sh` downloads it.
 
 ## Why?
 

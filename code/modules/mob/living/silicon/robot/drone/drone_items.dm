@@ -16,6 +16,7 @@
 		/obj/item/apc_electronics,
 		/obj/item/access_control,
 		/obj/item/tracker_electronics,
+		/obj/item/logistics_interface,
 		/obj/item/stock_parts,
 		/obj/item/vending_refill,
 		/obj/item/mounted/frame/light_fixture,
@@ -36,11 +37,15 @@
 		/obj/item/stack/tile/light,
 		/obj/item/stack/ore/bluespace_crystal,
 		/obj/item/stack/sheet/plasteel,
+		/obj/item/stack/sheet/plasmaglass,
+		/obj/item/stack/sheet/plasmarglass,
 		/obj/item/stack/tile/wood,
 	)
 
 	//Item currently being held.
 	var/obj/item/gripped_item = null
+	/// Whether this gripper can craft recipes from held sheets.
+	var/can_craft_sheets = TRUE
 
 /obj/item/gripper/get_ru_names()
 	return alist(
@@ -55,6 +60,7 @@
 /obj/item/gripper/medical
 	name = "medical gripper"
 	desc = "Захватывающий инструмент, используемый для удержания органов и помощи пациентам после завершения операции."
+	can_craft_sheets = FALSE
 	can_hold = list(
 		/obj/item/organ,
 		/obj/item/reagent_containers/iv_bag,
@@ -107,6 +113,7 @@
 /obj/item/gripper/service
 	name = "Card gripper"
 	desc = "Захватывающий инструмент, используемый для изъятия ID-карт, для уплаты налогов, и пробуждения пьяных членов экипажа."
+	can_craft_sheets = FALSE
 	can_hold = list(
 		/obj/item/card,
 		/obj/item/camera_film,
@@ -135,6 +142,7 @@
 /obj/item/gripper/cogscarab
 	name = "ancient gripper"
 	desc = "Латунный захватывающий инструмент для поддержки коллег."
+	can_craft_sheets = FALSE
 	icon_state = "clock_gripper"
 
 /obj/item/gripper/cogscarab/get_ru_names()
@@ -160,6 +168,7 @@
 /obj/item/gripper/universal
 	name = "Universal gripper"
 	desc = "Универсальный захватывающий инструмент, используемый для выполнения сверх секретных заданий клана паука."
+	can_craft_sheets = FALSE
 	icon_state = "diskgripper"
 	can_hold = list(
 		/obj/item/firealarm_electronics,
@@ -170,6 +179,7 @@
 		/obj/item/apc_electronics,
 		/obj/item/access_control,
 		/obj/item/tracker_electronics,
+		/obj/item/logistics_interface,
 		/obj/item/stock_parts,
 		/obj/item/vending_refill,
 		/obj/item/mounted/frame/light_fixture,
@@ -221,6 +231,7 @@
 /obj/item/gripper/nuclear
 	name = "Nuclear gripper"
 	desc = "Создан для всех ваших ядерных нужд."
+	can_craft_sheets = FALSE
 	icon_state = "diskgripper"
 	can_hold = list(/obj/item/disk/nuclear)
 
@@ -233,6 +244,22 @@
 		INSTRUMENTAL = "ядерным захватом",
 		PREPOSITIONAL = "ядерном захвате",
 	)
+
+/obj/item/gripper/proc/can_use_recipes(mob/user, obj/item/stack/material)
+	if(!can_craft_sheets || !material.can_craft_in_gripper)
+		return FALSE
+	if(!isrobot(user) || QDELETED(src) || QDELETED(material))
+		return FALSE
+	var/mob/living/silicon/robot/robot = user
+	if(gripped_item != material || loc != robot)
+		return FALSE
+	return robot.module_active == src
+
+/obj/item/stack/sheet/ui_host(mob/user)
+	var/obj/item/gripper/gripper = loc
+	if(!istype(gripper) || !gripper.can_use_recipes(user, src))
+		return ..()
+	return gripper
 
 /obj/item/gripper/Initialize(mapload)
 	. = ..()
@@ -488,3 +515,4 @@
 
 			stack.add(1)
 			decompiler.stored_comms[type]--
+

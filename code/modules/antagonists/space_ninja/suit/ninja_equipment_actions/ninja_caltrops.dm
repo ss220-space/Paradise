@@ -83,7 +83,7 @@
 		if(other_caltrop!=src)
 			qdel(other_caltrop)	//Не больше одной кучки калтропов на тайле!
 	if(self_destroy)
-		addtimer(CALLBACK(GLOBAL_PROC, /proc/qdel, src), destroy_after)
+		QDEL_IN(src, destroy_after)
 
 /obj/structure/energy_caltrops/has_prints()
 	return FALSE

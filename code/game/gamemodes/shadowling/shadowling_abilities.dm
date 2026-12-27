@@ -70,7 +70,7 @@
 	cooldown_time = 15 SECONDS //Short cooldown because people can just turn the lights back on
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
 	school = SCHOOL_FORBIDDEN
-	var/blacklisted_lights = list(/obj/item/flashlight/flare, /obj/item/flashlight/slime, /obj/structure/glowshroom/shadowshroom)
+	var/blacklisted_lights = list(/obj/item/flashlight/flare, /obj/item/flashlight/slime, /obj/structure/glowshroom/shadowshroom, /obj/machinery/floodlight/colony)
 	button_icon_state = "veil"
 	background_icon_state = "bg_shadowling"
 	aoe_radius = 5
@@ -815,7 +815,7 @@
 	. = ..()
 	var/mob/living/carbon/human/target = cast_on
 
-	target.vomit(0, VOMIT_BLOOD, distance = 2, message = FALSE)
+	target.vomit(lost_nutrition = 0, vomit_flags = VOMIT_CATEGORY_BLOOD & ~MOB_VOMIT_MESSAGE, distance = 2)
 	playsound(owner.loc, 'sound/hallucinations/veryfar_noise.ogg', 50, TRUE)
 	to_chat(owner, span_shadowling("Вы мгновенно изменяете воспоминания <b>[target]</b>, превращая [GEND_HIS_HER(target)] в раба"))
 	to_chat(target, span_userdanger(span_fontsize3("Волна мучительной боли проникает в ваше сознание, и...")))

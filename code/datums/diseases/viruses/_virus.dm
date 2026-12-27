@@ -22,7 +22,7 @@
  * * TRUE - if process finished the work properlly
  * * FALSE - if don't need to call a child proc
  */
-/datum/disease/virus/stage_act()
+/datum/disease/virus/stage_act(srconds_per_tick)
 	if(!affected_mob)
 		return FALSE
 

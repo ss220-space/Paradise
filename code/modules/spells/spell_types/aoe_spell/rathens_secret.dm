@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/aoe/rathens_secret
-	name = "Rathen's Secret"
-	desc = "Summons a powerful shockwave around you that tears the appendix out of enemies, and occasionally removes their limbs."
+	name = "Секрет Ратена"
+	english_name = "Rathen's Secret"
+	desc = "Призывает мощную ударную волну вокруг вас, вырывающую аппендикс у врагов и иногда отрывающую им конечности."
 	cooldown_time = 50 SECONDS
 	cooldown_reduction_per_rank = 7.5 SECONDS
 	invocation = "APPEN NATH!"

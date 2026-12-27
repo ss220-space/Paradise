@@ -55,7 +55,6 @@
 			selected_mob = get_mob_in_atom_with_warning(A)
 			if(!selected_mob)
 				return
-			usr.client.VUAP_selected_mob = selected_mob
 			usr.client.selectedPlayerCkey = selected_mob.ckey
 			SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/vuap_personal, selected_mob)
 			return
@@ -96,7 +95,7 @@
 		if(issilicon(src) || ismachineperson(src))
 			robot_healthscan(user, src)
 		else if(ishuman(src))
-			healthscan(user, src, 1, TRUE)
+			healthscan(user, src, mode = 1, advanced = TRUE, tochat = TRUE)
 	return ..()
 
 // ---------------------------------------

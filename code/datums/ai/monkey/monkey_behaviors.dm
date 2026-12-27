@@ -8,12 +8,7 @@
 	. = ..()
 
 	if(!success) //Don't try again on this item if we failed
-		var/list/item_blacklist = controller.blackboard[BB_MONKEY_BLACKLISTITEMS]
-		var/obj/item/target = controller.blackboard[BB_MONKEY_PICKUPTARGET]
-
-		item_blacklist[target] = TRUE
-		if(istype(controller, /datum/ai_controller/monkey)) //What the fuck
-			controller.RegisterSignal(target, COMSIG_QDELETING, /datum/ai_controller/monkey/proc/target_del)
+		controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, controller.blackboard[BB_MONKEY_PICKUPTARGET], TRUE)
 
 	controller.blackboard[BB_MONKEY_PICKUPTARGET] = null
 

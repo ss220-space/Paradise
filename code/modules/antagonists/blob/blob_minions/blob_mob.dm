@@ -4,6 +4,8 @@
 	desc = "Нефункциональное грибковое существо, созданное плохим кодом или небесной ошибкой. Показывайте и смейтесь."
 	icon = 'icons/mob/blob.dmi'
 	icon_state = "blob_head"
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	unique_name = TRUE
 	pass_flags = PASSBLOB
 	status_flags = NONE // No throwing blobspores into deep space to despawn, or throwing blobbernaughts, which are bigger than you.
@@ -11,7 +13,7 @@
 	bubble_icon = "blob"
 	speak_emote = null
 	stat_attack = UNCONSCIOUS
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	sight = SEE_TURFS|SEE_MOBS|SEE_OBJS
 	nightvision = 8
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
@@ -26,11 +28,6 @@
 	var/factory_linked = FALSE
 
 /mob/living/simple_animal/hostile/blob_minion/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-		maxbodytemp = INFINITY, \
-	)
 	AddComponent(/datum/component/blob_minion, on_strain_changed = CALLBACK(src, PROC_REF(on_strain_updated)))
 
 /mob/living/simple_animal/hostile/blob_minion/Initialize(mapload)

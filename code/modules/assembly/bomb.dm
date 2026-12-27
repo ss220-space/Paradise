@@ -152,7 +152,7 @@
 	onetankbomb.update_icon()
 
 /obj/item/tank/proc/detonate() //This happens when a bomb is told to explode
-	var/fuel_moles = air_contents.toxins() + air_contents.oxygen() / 6
+	var/fuel_moles = air_contents.moles[/datum/gas/plasma] + air_contents.moles[/datum/gas/oxygen] / 6
 	var/strength = 1
 
 	var/turf/ground_zero = get_turf(loc)

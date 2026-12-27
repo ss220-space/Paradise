@@ -97,7 +97,7 @@
 	. = ..()
 	icon_state = "shuttle"
 
-/turf/simulated/wall/shuttle/copyTurf(turf/T)
+/turf/simulated/wall/shuttle/copyTurf(turf/T, after_flags = NONE)
 	. = ..()
 	T.transform = transform
 
@@ -124,9 +124,9 @@
 		underlays.Cut()
 		underlays.Add(floor_underlay)
 
-/turf/simulated/wall/shuttle/nosmooth/interior/copyTurf(turf/T)
+/turf/simulated/wall/shuttle/nosmooth/interior/copyTurf(turf/T, after_flags = NONE)
 	if(T.type != type)
-		T.ChangeTurf(type)
+		T.ChangeTurf(type, after_flags = after_flags)
 		if(length(underlays))
 			T.underlays = underlays
 	if(T.icon_state != icon_state)
@@ -169,8 +169,7 @@
 	footstep = FOOTSTEP_PLATING
 
 /turf/simulated/floor/shuttle/plating/vox	//Vox skipjack plating
-	oxygen = 0
-	nitrogen = MOLES_N2STANDARD + MOLES_O2STANDARD
+	initial_gas_mix = NITROGEN_ATMOS
 
 /turf/simulated/floor/shuttle/transparent_floor
 	icon_state = "transparent"
@@ -185,7 +184,7 @@
 	underlays = O.underlays
 	qdel(O)
 
-/turf/simulated/floor/shuttle/transparent_floor/copyTurf(turf/T)
+/turf/simulated/floor/shuttle/transparent_floor/copyTurf(turf/T, after_flags = NONE)
 	. = ..()
 	T.transform = transform
 
@@ -196,15 +195,10 @@
 
 /turf/simulated/floor/shuttle/objective_check/vox	//Vox skipjack floors
 	name = "skipjack floor"
-	oxygen = 0
-	nitrogen = MOLES_N2STANDARD + MOLES_O2STANDARD
+	initial_gas_mix = NITROGEN_ATMOS
 
 /turf/simulated/floor/shuttle/airless
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/shuttle/almost_airless
-	oxygen = 0.01
-	nitrogen = 0.01
-	temperature = TCMB
+	initial_gas_mix = ALMOST_AIRLESS_ATMOS

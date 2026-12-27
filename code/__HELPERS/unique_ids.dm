@@ -2,10 +2,10 @@
  * # Unique Datum Identifiers
  *
  * A replacement for plain \refs. Ensures the reference still points to the exact same datum/client,
- * but doesn't prevent GC like tags do.
+ * but doesn't prevent GC like tags do: the Rust map behind it holds no reference to the datum.
  *
- * An unintended side effect of how UIDs are formatted: locate() ignores the number and attempts
- * to locate the reference. This is considered a feature — backwards compatibility.
+ * A UID is a base64 key into a Rust slotmap, not a \ref: locate() can't resolve it (it does a tag
+ * lookup and returns null). Always resolve UIDs with locateUID().
  *
  * Before:
  * ```
@@ -64,7 +64,26 @@ GLOBAL_LIST_EMPTY(uid_log)
 	if(!uid)
 		return
 
-	return RUSTLIB_CALL(get_by_uuid, uid)
+	var/datum/found = RUSTLIB_CALL(get_by_uuid, uid)
+	if(isnull(found))
+		return
+
+	// The map holds no reference: the datum may have been garbage-collected and its reference id given to another one.
+	if(found.unique_datum_id != uid)
+		RUSTLIB_CALL(untick_by_uuid, uid)
+		return
+
+	return found
+
+/**
+ * Resolves the `src` of a Topic link: a UID, or a legacy \ref ("[0x...]").
+ *
+ * Any other string resolves to null: locate() on it would do a tag lookup and hand the link to the datum with that tag.
+ */
+/proc/locate_topic_src(src_text)
+	if(findtext(src_text, "\[0x", 1, 4))
+		return locate(src_text)
+	return locateUID(src_text)
 
 /**
  * If the list `UID_list` contains a datum UID who's type matches `thing`'s type, returns the UID of that datum in the list. Otherwise returns null.

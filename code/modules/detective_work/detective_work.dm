@@ -1,5 +1,28 @@
 //CONTAINS: Suit fibers and Detective's Scanning Computer
 
+#define MAX_TOUCH_RECORDS 20
+
+/**
+ * Records a touch in a list of touch pairs (`fingerprints_time`, `time_of_touch`): the station time as a number, then the print or fibre text.
+ * Keeps the last MAX_TOUCH_RECORDS touches, oldest first.
+ */
+/proc/add_touch_record(list/touches, touch_text)
+	touches += station_time(world.time, TRUE)
+	touches += touch_text
+	trim_touch_records(touches)
+
+/// Drops the oldest touches from a list of touch pairs until at most MAX_TOUCH_RECORDS remain.
+/proc/trim_touch_records(list/touches)
+	var/excess = length(touches) - MAX_TOUCH_RECORDS * 2
+	if(excess > 0)
+		touches.Cut(1, excess + 1)
+
+/// Turns a list of touch pairs into "hh:mm:ss — text" lines, oldest first.
+/proc/touch_records_to_text(list/touches)
+	. = list()
+	for(var/i in 1 to length(touches) step 2)
+		. += "[time2text(touches[i], "hh:mm:ss")] — [touches[i + 1]]"
+
 /atom/proc/add_fibers(mob/living/carbon/human/M)
 	if(M.gloves && isclothing(M.gloves))
 		var/obj/item/clothing/gloves/G = M.gloves
@@ -19,9 +42,7 @@
 			//log_world("Added fibertext: [fibertext]")
 			if(!(fibertext in suit_fibers))
 				suit_fibers += fibertext
-			time_of_touch.Add("[station_time_timestamp()] — [fibertext]")
-			if(length(time_of_touch) > 20)
-				time_of_touch -= time_of_touch[1]
+			add_touch_record(time_of_touch, fibertext)
 		if(!(M.wear_suit.body_parts_covered & UPPER_TORSO))
 			if(M.w_uniform)
 				fibertext = "Fibers from \a [M.w_uniform]."
@@ -29,9 +50,7 @@
 					//log_world("Added fibertext: [fibertext]")
 					if(!(fibertext in suit_fibers))
 						suit_fibers += fibertext
-					time_of_touch.Add("[station_time_timestamp()] — [fibertext]")
-					if(length(time_of_touch) > 20)
-						time_of_touch -= time_of_touch[1]
+					add_touch_record(time_of_touch, fibertext)
 		if(!(M.wear_suit.body_parts_covered & HANDS))
 			if(M.gloves)
 				fibertext = "Material from a pair of [M.gloves.name]."
@@ -39,33 +58,27 @@
 					//log_world("Added fibertext: [fibertext]")
 					if(!(fibertext in suit_fibers))
 						suit_fibers += fibertext
-					time_of_touch.Add("[station_time_timestamp()] — [fibertext]")
-					if(length(time_of_touch) > 20)
-						time_of_touch -= time_of_touch[1]
+					add_touch_record(time_of_touch, fibertext)
 	else if(M.w_uniform)
 		fibertext = "Fibers from \a [M.w_uniform]."
 		if(prob(15*item_multiplier) && M.w_uniform.can_leave_fibers)
 			// "Added fibertext: [fibertext]"
 			if(!(fibertext in suit_fibers))
 				suit_fibers += fibertext
-			time_of_touch.Add("[station_time_timestamp()] — [fibertext]")
-			if(length(time_of_touch) > 20)
-				time_of_touch -= time_of_touch[1]
+			add_touch_record(time_of_touch, fibertext)
 		if(M.gloves)
 			fibertext = "Material from a pair of [M.gloves.name]."
 			if(prob(20*item_multiplier) && M.gloves.can_leave_fibers)
 				//log_world("Added fibertext: [fibertext]")
 				if(!(fibertext in suit_fibers))
 					suit_fibers += fibertext
-				time_of_touch.Add("[station_time_timestamp()] — [fibertext]")
-				if(length(time_of_touch) > 20)
-					time_of_touch -= time_of_touch[1]
+				add_touch_record(time_of_touch, fibertext)
 	else if(M.gloves)
 		fibertext = "Material from a pair of [M.gloves.name]."
 		if(prob(20*item_multiplier) && M.gloves.can_leave_fibers)
 			//log_world("Added fibertext: [fibertext]")
 			if(!(fibertext in suit_fibers))
 				suit_fibers += fibertext
-			time_of_touch.Add("[station_time_timestamp()] — [fibertext]")
-			if(length(time_of_touch) > 20)
-				time_of_touch -= time_of_touch[1]
+			add_touch_record(time_of_touch, fibertext)
+
+#undef MAX_TOUCH_RECORDS

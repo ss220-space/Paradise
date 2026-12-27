@@ -30,9 +30,9 @@
 	. = ..()
 	. += /obj/item/organ/internal/xenos/plasmavessel/hunter
 
-/mob/living/carbon/alien/humanoid/hunter/handle_environment()
+/mob/living/carbon/alien/humanoid/hunter/handle_environment(datum/gas_mixture/readonly_environment, seconds_per_tick)
 	if(m_intent == MOVE_INTENT_RUN || resting)
-		..()
+		return ..()
 	else
 		adjust_alien_plasma(-invisibility_cost)
 

@@ -262,12 +262,6 @@
 "auB" = (
 /turf/simulated/mineral/diamond,
 /area/ruin/unpowered)
-"auQ" = (
-/mob/living/simple_animal/mouse/brown{
-	faction = list("neutral","syndicate")
-	},
-/turf/simulated/floor/plating/asteroid/airless,
-/area/ruin/unpowered)
 "avh" = (
 /obj/effect/spawner/random_spawners/syndicate/turret/external{
 	pixel_y = -32;
@@ -2348,7 +2342,7 @@
 /area/syndicate/unpowered/syndicate_space_base/kitchen/freezer)
 "cCS" = (
 /obj/item/key/snowmobile,
-/turf/simulated/floor/plating/ice,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
 /area/ruin/unpowered)
 "cDJ" = (
 /obj/machinery/portable_atmospherics/canister/air{
@@ -15005,7 +14999,7 @@
 "phu" = (
 /obj/item/dnascrambler,
 /mob/living/simple_animal/hostile/winter/snowman/ranged,
-/turf/simulated/floor/plating/ice,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
 /area/ruin/unpowered)
 "phR" = (
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
@@ -16703,7 +16697,7 @@
 /area/syndicate/unpowered/syndicate_space_base/torture_room)
 "qCT" = (
 /mob/living/simple_animal/hostile/skeleton/eskimo,
-/turf/simulated/floor/plating/ice,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
 /area/ruin/unpowered)
 "qDt" = (
 /obj/effect/turf_decal/tile/red,
@@ -20078,7 +20072,7 @@
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
 "tOd" = (
 /obj/vehicle/ridden/snowmobile/blue,
-/turf/simulated/floor/plating/ice,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
 /area/ruin/unpowered)
 "tON" = (
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
@@ -24309,7 +24303,7 @@
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
 "xbI" = (
-/turf/simulated/floor/plating/ice,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
 /area/ruin/unpowered)
 "xds" = (
 /obj/effect/turf_decal/delivery/hollow,
@@ -53196,7 +53190,7 @@ pdd
 pdd
 jbN
 jbN
-auQ
+jbN
 jbN
 jbN
 aTW

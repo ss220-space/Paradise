@@ -72,9 +72,10 @@ const prevNextCamera = (
 /**
  * Camera selector.
  *
- * Filters cameras, applies search terms and sorts the alphabetically.
+ * Filters cameras, applies search terms and sorts them by name, ignoring case.
+ * Upper case, as BYOND's sorttext() compares, so `_` and `[` still sort after letters.
  */
-const selectCameras = (cameras: Camera[], searchText = ''): Camera[] => {
+export const selectCameras = (cameras: Camera[], searchText = ''): Camera[] => {
   let queriedCameras = cameras.filter((camera: Camera) => !!camera.name);
   if (searchText) {
     const testSearch = createSearch(
@@ -83,9 +84,11 @@ const selectCameras = (cameras: Camera[], searchText = ''): Camera[] => {
     );
     queriedCameras = queriedCameras.filter(testSearch);
   }
-  queriedCameras = queriedCameras.sort();
-
-  return queriedCameras;
+  return queriedCameras.sort((a, b) => {
+    const nameA = a.name.toUpperCase();
+    const nameB = b.name.toUpperCase();
+    return nameA < nameB ? -1 : nameA > nameB ? 1 : 0;
+  });
 };
 
 export const CameraConsole = (props) => {

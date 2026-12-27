@@ -7,6 +7,8 @@
 	icon_dead = "spiderbot-smashed"
 	wander = 0
 	universal_speak = 1
+	maxbodytemp = 500
+	minbodytemp = 0
 	health = 40
 	maxHealth = 40
 	pass_flags = PASSTABLE
@@ -25,7 +27,7 @@
 	speak_emote = list("пикает", "пощёлкивает", "гудит")
 	tts_seed = "Antimage"
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	can_hide = TRUE
 	ventcrawler_trait = TRAIT_VENTCRAWLER_ALWAYS
@@ -38,13 +40,6 @@
 	var/obj/item/mmi/mmi = null
 	/// Who emagged the spiderbot
 	var/mob/emagged_master = null
-
-/mob/living/simple_animal/spiderbot/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 500, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/spiderbot/Destroy()
 	if(emagged)

@@ -112,7 +112,8 @@
 	icon_state = "necro1"
 	baseturf = /turf/simulated/floor/indestructible/necropolis
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	footstep = FOOTSTEP_LAVA
 	barefootstep = FOOTSTEP_LAVA
 	clawfootstep = FOOTSTEP_LAVA
@@ -124,7 +125,7 @@
 		icon_state = "necro[rand(2,3)]"
 
 /turf/simulated/floor/indestructible/necropolis/air
-	atmos_environment = ENVIRONMENT_TEMPERATE
+	atmos_environment = TEMPERATE_DEFAULT_ATMOS
 
 /turf/simulated/floor/indestructible/boss //you put stone tiles on this and use it as a base
 	name = "necropolis floor"
@@ -133,20 +134,22 @@
 	smooth = SMOOTH_FALSE
 	baseturf = /turf/simulated/floor/indestructible/boss
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/indestructible/boss/indoors //used for ashwalkers village
-	atmos_environment = ENVIRONMENT_TEMPERATE
+	atmos_environment = TEMPERATE_DEFAULT_ATMOS
 
 /turf/simulated/floor/indestructible/boss/air
-	atmos_environment = ENVIRONMENT_TEMPERATE
+	atmos_environment = TEMPERATE_DEFAULT_ATMOS
 
 /turf/simulated/floor/indestructible/hierophant
 	icon = 'icons/turf/floors/hierophant_floor.dmi'
 	icon_state = "floor"
 	base_icon_state = "hierophant_floor"
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	smooth = SMOOTH_BITMASK
 	canSmoothWith = SMOOTH_GROUP_HIERO_FLOOR
 	smoothing_groups = SMOOTH_GROUP_HIERO_FLOOR
@@ -157,8 +160,7 @@
 /turf/simulated/floor/indestructible/hierophant/two
 
 /turf/simulated/floor/indestructible/vox
-	oxygen = 0 // I hate this
-	nitrogen = 100
+	initial_gas_mix = NITROGEN_ATMOS
 
 /turf/simulated/floor/indestructible/carpet
 	name = "Carpet"

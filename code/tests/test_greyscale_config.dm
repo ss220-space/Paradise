@@ -17,3 +17,16 @@
 		var/belt_icon = initial(item_path.belt_icon) || initial(item_path.icon_state)
 		if(belt && !belt.icon_states[belt_icon])
 			TEST_FAIL("[belt.debug_name()] is missing a sprite for the belt overlay for [item_path]. Expected icon state: '[belt_icon]'")
+
+/// Makes sure every cached GAGS icon still has its file in tmp/, which icon_metadata() reads from disk
+/datum/unit_test/greyscale_cached_icon_files
+
+/datum/unit_test/greyscale_cached_icon_files/Run()
+	TEST_ASSERT(length(SSgreyscale.gags_cache), "the GAGS cache is empty; greyscale previews should have filled it during init")
+	var/list/missing = list()
+	for(var/uid in SSgreyscale.gags_cache)
+		var/file_path = "[SSgreyscale.gags_cache[uid]]"
+		if(!fexists(file_path))
+			missing += file_path
+	if(length(missing))
+		TEST_FAIL("[length(missing)] of [length(SSgreyscale.gags_cache)] cached GAGS icons have no file on disk, e.g. [jointext(missing.Copy(1, min(length(missing), 5) + 1), ", ")]")

@@ -12,8 +12,9 @@
 /datum/tts_provider/proc/request(text, datum/tts_seed/seed, datum/callback/proc_callback)
 	return TRUE
 
-/datum/tts_provider/proc/process_response(datum/http_response/response)
-	return null
+/// Saves the audio of a successful `response` to `file_path`. Returns TRUE only if the file was written.
+/datum/tts_provider/proc/process_response(datum/http_response/response, file_path)
+	return FALSE
 
 /datum/tts_provider/proc/throttle_check()
 	if(is_throttled && throttled_until < world.time)

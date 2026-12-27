@@ -648,7 +648,7 @@
 			var/water_value = 0
 			water_value += I.reagents.get_reagent_amount(/datum/reagent/water)				//Water is full value
 			water_value += I.reagents.get_reagent_amount(/datum/reagent/holywater) * 1.1		//Holywater is (somehow) better. Who said religion had to make sense?
-			water_value += I.reagents.get_reagent_amount(/datum/reagent/consumable/drink/cold) * 0.25		//Tonic water is 25% value
+			water_value += I.reagents.get_reagent_amount(/datum/reagent/consumable/drink/cold/tonic) * 0.25		//Tonic water is 25% value
 			water_value += I.reagents.get_reagent_amount(/datum/reagent/consumable/drink/cold/sodawater) * 0.50	//Sodawater is 50% value
 			water_value += I.reagents.get_reagent_amount(/datum/reagent/fishwater) * 0.75	//Fishwater is 75% value, to account for the fish poo
 			water_value += I.reagents.get_reagent_amount(/datum/reagent/consumable/drink/cold/ice) * 0.80			//Ice is 80% value

@@ -4,7 +4,7 @@
 
 /datum/ui_module/permissions_edit/New(datum/_host)
 	. = ..()
-	var/datum/db_query/query = SSdbcore.NewQuery("SELECT ckey, rank, level, flags FROM [format_table_name("admin")]")
+	var/datum/db_query/query = SSdbcore.NewQuery("SELECT ckey, `rank`, level, flags FROM [format_table_name("admin")]")
 	if(!query.warn_execute(async=FALSE))
 		qdel(query)
 		return
@@ -205,7 +205,7 @@
 		return
 
 	var/datum/db_query/admin_read = SSdbcore.NewQuery(
-		"SELECT ckey, rank, flags FROM [format_table_name("admin")] WHERE ckey=:ckey",
+		"SELECT ckey, `rank`, flags FROM [format_table_name("admin")] WHERE ckey=:ckey",
 		list("ckey" = ckey)
 	)
 

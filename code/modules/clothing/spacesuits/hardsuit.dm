@@ -10,6 +10,7 @@
 	allowed = list(/obj/item/flashlight)
 	light_range = 4
 	light_on = FALSE
+	chameleon_forbidden = TRUE
 	light_system = OVERLAY_LIGHT_DIRECTIONAL
 	actions_types = list(/datum/action/item_action/toggle_helmet_light)
 

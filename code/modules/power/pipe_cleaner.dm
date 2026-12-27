@@ -29,7 +29,6 @@ By design, d1 is the smallest direction and d2 is the highest
 	icon = 'icons/obj/engines_and_power/pipe_cleaner.dmi'
 	icon_state = "0-1"
 	layer = WIRE_LAYER //Above hidden pipes, GAS_PIPE_HIDDEN_LAYER
-	plane = FLOOR_PLANE
 	anchored = TRUE
 	color = CABLE_HEX_COLOR_RED
 	///For updating inhand icons.
@@ -200,10 +199,12 @@ By design, d1 is the smallest direction and d2 is the highest
 	singular_name = "pipe cleaner piece"
 	full_w_class = WEIGHT_CLASS_SMALL
 	usesound = 'sound/items/deconstruct.ogg'
-	source = /datum/robot_energy_storage/wire
 	color = CABLE_HEX_COLOR_RED
 	///For updating inhand icons.
 	var/pipecleaner_color = CABLE_COLOR_RED
+
+/obj/item/stack/pipe_cleaner_coil/cyborg
+	energy_type = /datum/robot_energy_storage/wire
 
 /obj/item/stack/pipe_cleaner_coil/cyborg/attack_self(mob/user)
 	var/list/pipe_cleaner_colors = GLOB.cable_colors

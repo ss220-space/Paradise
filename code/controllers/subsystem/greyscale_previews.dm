@@ -9,6 +9,7 @@ SUBSYSTEM_DEF(greyscale_previews)
 	init_stage = INITSTAGE_EARLY
 	dependencies = list(
 		/datum/controller/subsystem/processing/greyscale,
+		/datum/controller/subsystem/server_maint,
 	)
 
 /datum/controller/subsystem/greyscale_previews/Initialize()
@@ -119,7 +120,7 @@ SUBSYSTEM_DEF(greyscale_previews)
 #ifdef TEST_RUNNER
 	var/new_md5 = rustlib_hash_file(RUSTLIB_HASH_MD5, filepath)
 	if(old_md5 != new_md5)
-		stack_trace("Generated map icons were different than what is currently saved. If you see this in a CI run it means you need to run the game once through initialization and commit the resulting files in 'icons/map_icons/'")
+		stack_trace("Generated map icons were different than what is currently saved. If you see this in a CI run it means you need to run the game once through initialization locally, with GENERATE_ASSETS_IN_INIT set in your own config/overrides.txt or as a unit-test build, and commit the resulting files in 'icons/map_icons/'")
 #endif
 	return handled_types
 

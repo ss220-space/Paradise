@@ -221,6 +221,38 @@
 
 	return ..()
 
+/// Decorative steps drawn in perspective. Holomap stair markers and mob navigation find stairs by their type, so steps that lead to no other z-level must not be `/obj/structure/stairs`.
+/obj/structure/perspective_stairs
+	name = "stairs"
+	icon = 'icons/obj/perspective_stairs.dmi'
+	icon_state = "np_stair"
+	anchored = TRUE
+	move_resist = INFINITY
+
+/obj/structure/perspective_stairs/full
+	icon_state = "p_stair_full"
+
+/obj/structure/perspective_stairs/nf
+	icon_state = "p_stair_NF"
+
+/obj/structure/perspective_stairs/ew_full_cap
+	icon_state = "p_stair_ew_full_cap"
+
+/obj/structure/perspective_stairs/ew_half_cap
+	icon_state = "p_stair_ew_half_cap"
+
+/obj/structure/perspective_stairs/ew_solo_cap
+	icon_state = "p_stair_ew_solo_cap"
+
+/obj/structure/perspective_stairs/sn_full_cap
+	icon_state = "p_stair_sn_full_cap"
+
+/obj/structure/perspective_stairs/sn_half_cap
+	icon_state = "p_stair_sn_half_cap"
+
+/obj/structure/perspective_stairs/sn_solo_cap
+	icon_state = "p_stair_sn_solo_cap"
+
 #undef STAIR_TERMINATOR_AUTOMATIC
 #undef STAIR_TERMINATOR_NO
 #undef STAIR_TERMINATOR_YES

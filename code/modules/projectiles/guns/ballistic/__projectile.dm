@@ -29,6 +29,12 @@
 		base_icon_state = initial(icon_state)
 	update_appearance(UPDATE_ICON_STATE|UPDATE_OVERLAYS)
 
+/obj/item/gun/projectile/get_magazine()
+	return magazine
+
+/obj/item/gun/projectile/can_accept_magazine(obj/item/check_magazine)
+	return istype(check_magazine, mag_type)
+
 /obj/item/gun/projectile/add_context(atom/source, list/context, obj/item/held_item, mob/user)
 	. = ..()
 	if(held_item == src && get_ammo())

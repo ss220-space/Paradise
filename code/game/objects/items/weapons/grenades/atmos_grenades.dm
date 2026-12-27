@@ -5,6 +5,9 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/grenade/gas_crystal/arm_grenade(mob/user, delayoverride, msg = TRUE, volume = 60)
+	if(!can_arm_grenade())
+		return
+
 	var/turf/bombturf = get_turf(src)
 	message_admins("[key_name_admin(usr)] has primed a [name] for detonation at [ADMIN_COORDJMP(bombturf)]")
 	investigate_log("[key_name_log(usr)] has primed a [name] for detonation", INVESTIGATE_BOMB)
@@ -45,8 +48,8 @@
 	playsound(src, 'sound/effects/spray2.ogg', 100, TRUE)
 	var/list/turf_list = RANGE_TURFS(fix_range, src)
 	var/datum/gas_mixture/base_mix = new()
-	base_mix.set_oxygen(22)
-	base_mix.set_nitrogen(82)
+	base_mix.set_gas(/datum/gas/oxygen, 22)
+	base_mix.set_gas(/datum/gas/nitrogen, 82)
 	base_mix.set_temperature(T20C)
 	for(var/turf/simulated/turf_fix in turf_list)
 		if(turf_fix.blocks_air)
@@ -78,8 +81,8 @@
 		var/distance_from_center = max(get_dist(turf_loc, loc), 1)
 		var/turf/simulated/floor_loc = turf_loc
 		var/datum/gas_mixture/base_mix = new()
-		base_mix.set_oxygen(o2_gas_amount / distance_from_center)
-		base_mix.set_nitrogen(n2_gas_amount / distance_from_center)
+		base_mix.set_gas(/datum/gas/oxygen, o2_gas_amount / distance_from_center)
+		base_mix.set_gas(/datum/gas/nitrogen, n2_gas_amount / distance_from_center)
 		base_mix.set_temperature(T20C)
 		floor_loc.blind_release_air(base_mix)
 	qdel(src)
@@ -106,7 +109,7 @@
 		var/distance_from_center = max(get_dist(turf_loc, loc), 1)
 		var/turf/simulated/floor_loc = turf_loc
 		var/datum/gas_mixture/base_mix = new()
-		base_mix.set_sleeping_agent(n2o_gas_amount / distance_from_center)
+		base_mix.set_gas(/datum/gas/nitrous_oxide, n2o_gas_amount / distance_from_center)
 		base_mix.set_temperature(T20C)
 		floor_loc.blind_release_air(base_mix)
 	qdel(src)

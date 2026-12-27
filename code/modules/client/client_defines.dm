@@ -288,8 +288,8 @@
 	// This is needed to hold the selected player ckey for moving to and from pp/vuap
 	/// This is used to hold the ckey of the selected player for moving to and from the player panel and vuap
 	var/selectedPlayerCkey = ""
-	/// This is used to hold the mob of the selected player in case the ckey can't be found (this enables pp'ing soulless mobs)
-	var/VUAP_selected_mob = null
+	/// Weak reference to the mob the admin last opened the player panel for, used when its ckey can't be found (mobs without a soul). Set by vuap_select_mob(), read by vuap_selected_mob().
+	var/datum/weakref/vuap_selected_mob_ref
 
 	///Which ambient sound this client is currently being provided.
 	var/current_ambient_sound
@@ -304,6 +304,9 @@
 
 	/// If this client has been fully initialized or not
 	var/fully_created = FALSE
+
+	/// TRUE while SStitle shows the title screen to this client
+	var/title_screen_shown = FALSE
 
 	var/datum/admin_verb_panel/admin_verb_panel
 

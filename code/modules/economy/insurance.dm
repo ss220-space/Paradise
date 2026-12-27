@@ -4,22 +4,33 @@
 	if(message_server)
 		message_server.send_pda_message(acc.owner_name, "Insurance NT Department", "Медицинской страховки недостаточно на покрытие расходов на лечение. С вашего счета списанно [amount_spent] кредитов.")
 
-// if have id -> acc from id
-// else -> dna acc
-
 /proc/get_insurance_account(mob/living/carbon/human/user)
 	var/obj/item/card/id/user_id = user.get_id_card()
 	if(istype(user_id) && user_id.associated_account_number)
 		return get_money_account(user_id.associated_account_number)
-	if(user.dna in GLOB.dna2account)
-		return GLOB.dna2account[user.dna]
-	else
-		return null
+	return get_insurance_account_DNA(user)
 
+/**
+ * Returns the money account linked to the body of `user` by `set_insurance_account_DNA()`, or null.
+ *
+ * Arguments:
+ * * user - the mob whose body account to return
+ */
 /proc/get_insurance_account_DNA(mob/living/carbon/human/user)
-	if(user.dna in GLOB.dna2account)
-		return GLOB.dna2account[user.dna]
-	return null
+	if(!ishuman(user))
+		return null
+	return user.body_account
+
+/**
+ * Links `account` to the body of `user`, so insurance charges it when `user` carries no ID with an account.
+ * The link stays with the mob when its DNA datum is replaced and goes away with the mob.
+ *
+ * Arguments:
+ * * user - the human the account was made for
+ * * account - the account to charge
+ */
+/proc/set_insurance_account_DNA(mob/living/carbon/human/user, datum/money_account/account)
+	user.body_account = account
 
 /proc/do_insurance_collection(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/money_account/connected_acc)
 	if(!istype(target))

@@ -166,6 +166,8 @@
 #define DF_UID_INVALID (1<<3)
 /// Set on datums that should be tracked by the event logger.
 #define DF_EVLOGGING (1<<4)
+/// Set on an instance that a global cache shares between every owner, such as a cached modifier, armor or element. View Variables refuses to edit or delete it; edit its owner instead.
+#define DF_SHARED_INSTANCE (1<<5)
 
 //TURF FLAGS
 /// If a turf cant be jaunted through.
@@ -178,6 +180,8 @@
 #define NO_LAVA_GEN (1<<3)
 /// Blocks ruins spawning on the turf.
 #define NO_RUINS (1<<4)
+/// A spot left for players to finish the atmos piping: the pipe and unary device connection map tests skip it.
+#define ATMOS_BUILD_SPOT (1<<5)
 
 //AREA FLAGS
 /// If false, loading multiple maps with this area type will create multiple instances.
@@ -194,6 +198,8 @@
 #define BLOBS_ALLOWED (1<<5)
 /// If blobs can spawn there and if it counts towards their score.
 #define MORTAR_ALLOWED (1<<6)
+// Is the zone suitable for an objective? Take a look at /datum/objective/proc/select_area_for_spawn()
+#define OBJECTIVE_SPAWN_ALLOWED (1<<7)
 
 //ORGAN TYPE FLAGS
 #define AFFECT_ROBOTIC_ORGAN (1<<0)

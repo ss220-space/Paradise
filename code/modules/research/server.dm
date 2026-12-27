@@ -93,7 +93,7 @@
 		playsound(loc, SFX_COMPUTER_AMBIENCE, 50, TRUE)
 
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/environment = location.get_readonly_air()
+	var/datum/gas_mixture/environment = location.get_air()
 	switch(environment.temperature())
 		if(0 to T0C)
 			health = min(100, health + 1)

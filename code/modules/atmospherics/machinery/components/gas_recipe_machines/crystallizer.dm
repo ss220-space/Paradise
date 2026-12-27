@@ -100,25 +100,22 @@
 ///Injects the gases from the input inside the internal gasmix, the amount is dependent on the gas_input var
 /obj/machinery/atmospherics/binary/crystallizer/proc/inject_gases()
 	var/datum/gas_mixture/contents = air2
-	var/list/recipe_requirements = selected_recipe.requirements
-	var/list/internal_gasses = internal.get_interesting()
-	for(var/gas_id, amount in contents.get_interesting())
-		if(!(gas_id in recipe_requirements))
+	for(var/gas_type in selected_recipe.requirements)
+		if(!contents.moles[gas_type])
 			continue
-		if(internal_gasses[gas_id] >= selected_recipe.requirements[gas_id] * 2)
+		if(internal.moles[gas_type] >= selected_recipe.requirements[gas_type] * 2)
 			continue
-		internal.merge(contents.remove_specific(gas_id, amount * gas_input))
+		internal.merge(contents.remove_specific(gas_type, contents.moles[gas_type] * gas_input))
 
 ///Checks if the gases required are all inside
 /obj/machinery/atmospherics/binary/crystallizer/proc/internal_check()
 	var/gas_check = 0
-	var/list/recipe_requirements = selected_recipe.requirements
-	for(var/gas_id, amount in internal.get_interesting())
-		if(!(gas_id in recipe_requirements))
-			continue
-		if(amount >= selected_recipe.requirements[gas_id])
+	for(var/gas_type, required_gas_moles in selected_recipe.requirements)
+		if(!internal.moles[gas_type])
+			return FALSE
+		if(internal.moles[gas_type] >= required_gas_moles)
 			gas_check++
-	if(gas_check == selected_recipe.requirements.len)
+	if(gas_check == length(selected_recipe.requirements))
 		return TRUE
 	return FALSE
 
@@ -187,15 +184,11 @@
 		parent2?.update = TRUE
 		return
 	progress_bar = 0
-	var/list/recipe_requirements = selected_recipe.requirements
-	for(var/gas_id, amount in internal.get_interesting())
-		if(!(gas_id in recipe_requirements))
-			continue
-		var/required_gas_moles = recipe_requirements[gas_id]
+	for(var/gas_type, required_gas_moles in selected_recipe.requirements)
 		var/amount_consumed = required_gas_moles + (required_gas_moles * (quality_loss * 0.01))
-		if(amount < amount_consumed)
+		if(internal.moles[gas_type] < amount_consumed)
 			quality_loss = min(quality_loss + 10, 100)
-		internal.remove_specific(gas_id, amount_consumed)
+		internal.remove_specific(gas_type, amount_consumed)
 
 	var/total_quality = clamp(50 - quality_loss, 0, 100)
 	var/quality_control
@@ -268,15 +261,22 @@
 		data["selected"] = ""
 
 	var/list/internal_gas_data = list()
-	var/list/gas_meta = GLOB.gas_meta
-	var/list/internal_gas_list = internal.get_interesting()
-	for(var/datum/gas/gas_path as anything in subtypesof(/datum/gas))
-		var/gas_id = gas_path.id
-		internal_gas_data.Add(list(list(
-			"name"= gas_meta[gas_id][META_GAS_NAME],
-			"id" = gas_id,
-			"amount" = internal_gas_list[gas_id] || 0,
-		)))
+	var/list/cached_gas_name = GAS_META[META_GAS_NAME]
+	var/list/cached_gas_id = GAS_META[META_GAS_ID]
+	if(internal.total_moles())
+		for(var/gasid, amount in internal.moles)
+			internal_gas_data.Add(list(list(
+				"name"= cached_gas_name[gasid],
+				"id" = cached_gas_id[gasid],
+				"amount" = round(amount, 0.01),
+			)))
+	else
+		for(var/gasid in internal.moles)
+			internal_gas_data.Add(list(list(
+				"name"= cached_gas_name[gasid],
+				"id" = cached_gas_id[gasid],
+				"amount" = 0,
+			)))
 	data["internal_gas_data"] = internal_gas_data
 
 	var/list/requirements
@@ -284,9 +284,9 @@
 		requirements = list("Select a recipe to see the requirements")
 	else
 		requirements = list("To create [selected_recipe.name] you will need:")
-		for(var/gas_type, amount in selected_recipe.requirements)
-			var/amount_consumed = amount
-			requirements += "-[amount_consumed] moles of [gas_meta[gas_type][META_GAS_NAME]]"
+		for(var/gas_type, amount_consumed in selected_recipe.requirements)
+			var/datum/gas/gas_required = gas_type
+			requirements += "-[amount_consumed] moles of [gas_required.name]"
 		requirements += "In a temperature range between [selected_recipe.min_temp] K and [selected_recipe.max_temp] K"
 		requirements += "The crystallization reaction will be [selected_recipe.energy_release ? (selected_recipe.energy_release > 0 ? "exothermic" : "endothermic") : "thermally neutral"]"
 	data["requirements"] = requirements.Join("\n")

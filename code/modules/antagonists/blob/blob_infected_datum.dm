@@ -342,9 +342,7 @@
 	if(..())
 		old_atmos_requirements = affected.atmos_requirements
 		affected.atmos_requirements = BLOB_INFECTED_ATMOS_REC
-
-		var/datum/component/animal_temperature/temp = affected.GetComponent(/datum/component/animal_temperature)
-		temp?.minbodytemp = BLOB_INFECTED_MIN_BODY_TEMP
+		ADD_TRAIT(affected, TRAIT_RESIST_COLD, BLOB_INFECTED_TRAIT)
 
 		return TRUE
 
@@ -353,8 +351,7 @@
 /datum/antagonist/blob_infected/simple_animal/remove_atmos_immunity(mob/living/simple_animal/affected)
 	if(..())
 		affected.atmos_requirements = old_atmos_requirements
-		var/datum/component/animal_temperature/temp = affected.GetComponent(/datum/component/animal_temperature)
-		temp?.minbodytemp = initial(temp?.minbodytemp)
+		REMOVE_TRAIT(affected, TRAIT_RESIST_COLD, BLOB_INFECTED_TRAIT)
 		return TRUE
 
 	return FALSE

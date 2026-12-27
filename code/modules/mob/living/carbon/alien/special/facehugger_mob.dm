@@ -13,6 +13,8 @@
 	base_pixel_y = -8
 	pixel_x = -8
 	pixel_y = -8
+	maxbodytemp = 330
+	minbodytemp = 0
 	health = 30
 	maxHealth = 30
 	throwforce = 0
@@ -21,7 +23,7 @@
 	ranged = 1
 	ranged_message = "прыгает"
 	can_hide = TRUE
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	AI_delay_max = 0.5 SECONDS
 	mob_size = MOB_SIZE_SMALL
 	pass_flags = PASSTABLE | PASSMOB | PASSFENCE | PASSVEHICLE | PASSDOOR
@@ -64,13 +66,6 @@
 		ACCUSATIVE = "лицехвата",
 		INSTRUMENTAL = "лицехватом",
 		PREPOSITIONAL = "лицехвате",
-	)
-
-/mob/living/simple_animal/hostile/facehugger/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-		maxbodytemp = 330, \
 	)
 
 /mob/living/simple_animal/hostile/facehugger/Initialize(mapload)

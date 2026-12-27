@@ -775,22 +775,22 @@
 	if(istype(helmet))
 		former_helmet_flags = helmet.flags_cover
 		former_visor_helmet_flags = helmet.visor_flags_cover
-		helmet.flags_cover &= ~(HEADCOVERSMOUTH)
-		helmet.visor_flags_cover &= ~(HEADCOVERSMOUTH)
+		helmet.flags_cover &= ~(HEADCOVERSMOUTH|PEPPERPROOF)
+		helmet.visor_flags_cover &= ~(HEADCOVERSMOUTH|PEPPERPROOF)
 	var/obj/item/clothing/mask = mod.get_part_from_slot(ITEM_SLOT_MASK)
 	if(!istype(mask))
 		return
 	former_mask_flags = mask.flags_cover
 	former_visor_mask_flags = mask.visor_flags_cover
-	mask.flags_cover &= ~(MASKCOVERSMOUTH)
-	mask.visor_flags_cover &= ~(MASKCOVERSMOUTH)
+	mask.flags_cover &= ~(MASKCOVERSMOUTH |PEPPERPROOF)
+	mask.visor_flags_cover &= ~(MASKCOVERSMOUTH |PEPPERPROOF)
 
 /obj/item/mod/module/mouthhole/can_install(obj/item/mod/control/mod)
 	var/obj/item/clothing/helmet = mod.get_part_from_slot(ITEM_SLOT_HEAD)
 	var/obj/item/clothing/mask = mod.get_part_from_slot(ITEM_SLOT_MASK)
-	if(istype(helmet) && ((helmet.flags_cover|helmet.visor_flags_cover) & (HEADCOVERSMOUTH)))
+	if(istype(helmet) && ((helmet.flags_cover|helmet.visor_flags_cover) & (HEADCOVERSMOUTH|PEPPERPROOF)))
 		return ..()
-	if(istype(mask) && ((mask.flags_cover|mask.visor_flags_cover) & (MASKCOVERSMOUTH)))
+	if(istype(mask) && ((mask.flags_cover|mask.visor_flags_cover) & (MASKCOVERSMOUTH|PEPPERPROOF)))
 		return ..()
 	return FALSE
 

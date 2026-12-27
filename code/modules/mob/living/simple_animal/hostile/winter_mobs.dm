@@ -5,6 +5,7 @@
 /mob/living/simple_animal/hostile/winter
 	faction = list("hostile", "syndicate", "winter")
 	turns_per_move = 5
+	minbodytemp = 0
 	maxHealth = 50
 	health = 50
 	icon = 'icons/mob/winter_mob.dmi'
@@ -12,18 +13,12 @@
 	icon_living = "placeholder"
 	icon_dead = "placeholder"
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	melee_damage_lower = 3
 	melee_damage_upper = 7
 	weather_immunities = list(TRAIT_SNOWSTORM_IMMUNE)
 	AI_delay_max = 0 SECONDS
-
-/mob/living/simple_animal/hostile/winter/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/winter/snowman
 	name = "snowman"
@@ -34,16 +29,10 @@
 	icon_living = "snowman"
 	icon_dead = "snowman-dead"
 
+	maxbodytemp = T0C + 1
+	unsuitable_heat_damage = 5
 	bodytemperature = 73.0		//it's made of snow and hatred, so it's pretty cold.
 	gold_core_spawnable = HOSTILE_SPAWN
-
-/mob/living/simple_animal/hostile/winter/snowman/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 280, \
-		minbodytemp = 0, \
-		heat_damage = 10, \
-	)
 
 /mob/living/simple_animal/hostile/winter/snowman/death(gibbed)
 	if(can_die())

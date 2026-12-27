@@ -15,6 +15,8 @@
 	status_info["roundtime"] = ROUND_TIME_TEXT()
 	status_info["stationtime"] = station_time_timestamp()
 	status_info["oldstationtime"] = classic_worldtime2text() // more "consistent" indication of the round's running time
+	status_info["memory"] = SSserver_maint?.memory
+	status_info["virtual_memory"] = SSserver_maint?.virtual_memory
 	status_info["listed"] = "Public"
 	if(!world.hub_password)
 		status_info["listed"] = "Invisible"

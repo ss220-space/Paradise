@@ -30,6 +30,7 @@
 	response_help  = "shoos"
 	response_disarm = "swats away"
 	response_harm   = "squashes"
+	minbodytemp = 0
 	maxHealth = 10
 	health = 10
 	faction = list("hostile")
@@ -45,7 +46,7 @@
 	search_objects = TRUE //have to find those plant trays!
 
 	//Spaceborn beings don't get hurt by space
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	del_on_death = TRUE
 
 	var/datum/reagent/beegent = null //hehe, beegent
@@ -69,12 +70,6 @@
 		/datum/element/reagent_attack/bee, \
 		reagent_id = /datum/reagent/bee_venom, \
 		reagent_amount = 5, \
-	)
-
-/mob/living/simple_animal/hostile/poison/bees/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
 	)
 
 /mob/living/simple_animal/hostile/poison/bees/Destroy()

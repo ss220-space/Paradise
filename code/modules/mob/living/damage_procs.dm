@@ -516,6 +516,19 @@
 		if(old_toxloss != 0)
 			updatehealth("adjustToxLoss")
 		return STATUS_UPDATE_NONE
+
+	if(!forced && HAS_TRAIT(src, TRAIT_TOXINLOVER)) //damage becomes healing and healing becomes damage
+		amount = -amount
+		if(HAS_TRAIT(src, TRAIT_TOXIMMUNE)) //Prevents toxin damage, but not healing
+			amount = min(amount, 0)
+		if(amount > 0)
+			AdjustBlood(-5 * amount)
+		else
+			AdjustBlood(-amount)
+
+	else if(!forced && HAS_TRAIT(src, TRAIT_TOXIMMUNE)) //Prevents toxin damage, but not healing
+		amount = min(amount, 0)
+
 	if(!forced && amount > 0)
 		amount *= ((100 - clamp(blocked + get_blocking_resistance(amount, TOX, used_weapon = used_weapon), 0, 100)) / 100)
 		amount *= get_incoming_damage_modifier(amount, TOX, used_weapon = used_weapon)

@@ -99,8 +99,8 @@
 	cabin_air = new
 	cabin_air.set_temperature(T20C)
 	cabin_air.volume = 200
-	cabin_air.set_oxygen(O2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
-	cabin_air.set_nitrogen(N2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
+	cabin_air.set_gas(/datum/gas/oxygen, O2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
+	cabin_air.set_gas(/datum/gas/nitrogen, N2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
 	return cabin_air
 
 /obj/spacepod/proc/add_airtank()
@@ -269,7 +269,10 @@
 				span_notice("[user] частично отремонтировал[GEND_A_O_I(user)] [name]."),
 				span_notice("Вы частично отремонтировали [name].")
 			)
+			var/integrity_before = obj_integrity
 			repair_damage(min(10, max_integrity - obj_integrity))
+			if(obj_integrity <= integrity_before)
+				break
 
 	if(obj_integrity >= max_integrity)
 		balloon_alert(user, "челнок полностью отремонтирован!")
@@ -444,7 +447,7 @@
 
 	//cabin pressure higher than release pressure
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/t_air = location.get_readonly_air()
+	var/datum/gas_mixture/t_air = location.get_air()
 	pressure_delta = cabin_pressure - release_pressure
 
 	if(t_air)

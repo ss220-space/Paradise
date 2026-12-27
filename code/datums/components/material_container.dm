@@ -54,6 +54,8 @@
 
 /datum/component/material_container/Destroy(force)
 	QDEL_LIST_ASSOC_VAL(materials)
+	precondition = null
+	after_insert = null
 	return ..()
 
 /// / Signal handler for stack insertion, returns container insertion flags.

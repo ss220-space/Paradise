@@ -185,7 +185,7 @@
 	ignite(2500)
 
 /obj/structure/statue/plasma/proc/PlasmaBurn()
-	atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS, 160)
+	atmos_spawn_air(ATMOS_GAS_SPAWN(GAS_PLASMA, 160, PLASMA_HEAT_TEMP))
 	deconstruct(FALSE)
 
 /obj/structure/statue/plasma/proc/ignite(exposed_temperature)
@@ -664,3 +664,18 @@
 	anchored = TRUE
 	obj_flags = NODECONSTRUCT
 
+/obj/structure/statue/trava
+	name = "trava"
+	desc = "Серебряная статуя женщины в деловом костюме ТСФ. Орнаменты позолочены.\nНадпись на табличке:\nВ благодарность от руководителей Транс-Солнечной Федерации руководителю колонии по прозвищу \"Трава\" за помощь в основании колонии \"Лазарь\""
+	icon_state = "trava"
+	anchored = TRUE
+
+/obj/structure/statue/get_ru_names()
+	return alist(
+		NOMINATIVE = "серебряная статуя",
+		GENITIVE = "серебряной статуи",
+		DATIVE = "серебряной статуе",
+		ACCUSATIVE = "серебряную статую",
+		INSTRUMENTAL = "серебряной статуей",
+		PREPOSITIONAL = "серебряной статуе",
+	)

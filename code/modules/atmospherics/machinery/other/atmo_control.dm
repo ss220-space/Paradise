@@ -12,11 +12,14 @@
 	var/list/sensor_data = list()
 
 	var/output = SENSOR_SCAN_PRESSURE|SENSOR_SCAN_TEMPERATURE
+	var/list/output_gasses = list()
 
 /obj/machinery/atmospherics/air_sensor/Initialize(mapload)
 	. = ..()
 	GLOB.gas_sensors += src
 	SSair.atmos_machinery += src
+	if(output_gasses)
+		output_gasses = string_assoc_list(output_gasses)
 	if(id_tag)
 		register_id(id_tag, src, GLOB.sensors_by_tag)
 
@@ -71,8 +74,7 @@
 		return
 
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/air_sample = location.get_readonly_air()
-	var/list/gas_data = air_sample.get_interesting()
+	var/datum/gas_mixture/air_sample = location.get_air()
 
 	if(output & SENSOR_SCAN_PRESSURE)
 		sensor_data[TLV_PRESSURE] = round(air_sample.return_pressure(), 0.1)
@@ -80,7 +82,7 @@
 	if(output & SENSOR_SCAN_TEMPERATURE)
 		sensor_data[TLV_TEMPERATURE] = round(air_sample.temperature(), 0.1)
 
-	if(output <= (SENSOR_SCAN_PRESSURE|SENSOR_SCAN_TEMPERATURE))
+	if(!length(output_gasses))
 		return
 
 	var/total_moles = air_sample.total_moles()
@@ -89,31 +91,31 @@
 	if(total_moles <= 0)
 		return
 
-	var/list/gas_meta = GLOB.gas_meta
-
-	for(var/gas_key, moles in gas_data)
-		var/list/gas_meta_list = gas_meta[gas_key]
-		if(output & gas_meta_list[META_GAS_SENSOR_FLAG])
-			sensor_data[gas_key] = round(100 * moles / total_moles, 0.1)
+	var/list/cached_moles = air_sample.moles
+	for(var/gas_key in output_gasses & cached_moles)
+		sensor_data[gas_key] = round(100 * cached_moles[gas_key] / total_moles, 0.1)
 
 /obj/machinery/atmospherics/air_sensor/o2
-	output = parent_type::output|SENSOR_COMPOSITION_OXYGEN
+	output_gasses = list(/datum/gas/oxygen = TRUE)
 
 /obj/machinery/atmospherics/air_sensor/n2
-	output = parent_type::output|SENSOR_COMPOSITION_NITROGEN
+	output_gasses = list(/datum/gas/nitrogen = TRUE)
 
 /obj/machinery/atmospherics/air_sensor/pl
-	output = parent_type::output|SENSOR_COMPOSITION_TOXINS
+	output_gasses = list(/datum/gas/plasma = TRUE)
 
 /obj/machinery/atmospherics/air_sensor/n2o
-	output = parent_type::output|SENSOR_COMPOSITION_N2O
+	output_gasses = list(/datum/gas/nitrous_oxide = TRUE)
 
 /obj/machinery/atmospherics/air_sensor/co2
-	output = parent_type::output|SENSOR_COMPOSITION_CO2
+	output_gasses = list(/datum/gas/carbon_dioxide = TRUE)
 
 /obj/machinery/atmospherics/air_sensor/all
 	output = ALL
 
+/obj/machinery/atmospherics/air_sensor/all/Initialize(mapload)
+	output_gasses = typecacheof(/datum/gas, TRUE)
+	return ..()
 
 /obj/machinery/computer/general_air_control
 	name = "Computer"
@@ -137,7 +139,7 @@
 
 /obj/machinery/computer/general_air_control/LateInitialize()
 	initial_linkage()
-	. = ..()
+	return ..()
 
 /obj/machinery/computer/general_air_control/proc/initial_linkage()
 	var/list/cached_sensors = GLOB.sensors_by_tag
@@ -184,6 +186,9 @@
 		sensors += list(sensor.get_data())
 	data["sensors"] = sensors
 	return data
+
+/obj/machinery/computer/general_air_control/ui_static_data(mob/user)
+	return return_atmos_handbooks()
 
 /obj/machinery/computer/general_air_control/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())

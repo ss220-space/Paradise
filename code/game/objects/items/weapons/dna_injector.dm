@@ -24,7 +24,7 @@
 	. = ..()
 	if(datatype && block)
 		buf = new
-		buf.dna = new
+		buf.dna = new(get_species_prototype(/datum/dna::species))
 		buf.types = datatype
 		buf.dna.ResetSE()
 		SetValue(value)

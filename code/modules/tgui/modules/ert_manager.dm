@@ -107,7 +107,6 @@
 
 		if("view_player_panel")
 			var/mob/selected_mob = locateUID(params["uid"])
-			usr.client.VUAP_selected_mob = selected_mob
 			usr.client.selectedPlayerCkey = selected_mob.ckey
 			SSadmin_verbs.dynamic_invoke_verb(ui.user, /datum/admin_verb/vuap_personal, selected_mob)
 

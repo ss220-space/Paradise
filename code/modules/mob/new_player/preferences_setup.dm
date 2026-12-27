@@ -226,7 +226,7 @@
 			if(!H.dna)
 				H.dna = new
 
-			H.dna.species = current_species
+			H.dna.species = new current_species.type
 			H.s_tone = s_tone
 			H.dna.species.updatespeciescolor(H, 0) //The mob's species wasn't set, so it's almost certainly different than the character's species at the moment. Thus, we need to be owner-insensitive.
 

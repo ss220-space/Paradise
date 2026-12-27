@@ -20,13 +20,22 @@ GAME_VERB(/client, fix_tgui_panel, "Починить чат", VERB_CATEGORY_SPEC
 		winset(src, OUTPUT_SELECTOR_LEGACY_OUTPUT_SELECTOR, "left=output_legacy")
 		log_tgui(src, "Failed to fix.")
 
-/client/proc/nuke_chat()
+/**
+ * Restarts the chat panel from scratch, with the old chat shown until the panel starts.
+ *
+ * optional show_panel bool - TRUE to show the panel after 3 seconds even if it hasn't started, so its errors can be seen.
+ * The panel shows itself once it starts, so a reload while the client is still downloading resources passes FALSE
+ * and keeps the old chat, with the load messages, in view.
+ */
+/client/proc/nuke_chat(show_panel = TRUE)
 	// Catch all solution (kick the whole thing in the pants)
 	winset(src, OUTPUT_SELECTOR_LEGACY_OUTPUT_SELECTOR, "left=output_legacy")
 	if(!tgui_panel || !istype(tgui_panel))
 		log_tgui(src, "tgui_panel datum is missing")
 		tgui_panel = new(src, "browseroutput")
 	tgui_panel.initialize(force = TRUE)
+	if(!show_panel)
+		return
 	sleep(3 SECONDS)
 	// Force show the panel to see if there are any errors
 	winset(src, OUTPUT_SELECTOR_LEGACY_OUTPUT_SELECTOR, "left=output_browser")

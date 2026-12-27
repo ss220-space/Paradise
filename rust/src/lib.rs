@@ -12,4 +12,5 @@ mod memory;
 mod milla;
 mod rand_replace;
 mod sound_len;
+mod tts;
 mod uuid;

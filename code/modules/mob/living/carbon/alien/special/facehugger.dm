@@ -19,7 +19,7 @@
 	w_class = WEIGHT_CLASS_TINY //note: can be picked up by aliens unlike most other items of w_class below 4
 	throw_range = 5
 	tint = 3
-	clothing_flags = AIRTIGHT
+	clothing_flags = MASKINTERNALS
 	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
 	layer = MOB_LAYER
 	max_integrity = 100
@@ -384,6 +384,7 @@
 	desc = "В худшем случае она попытается... спариться с вашей головой." //hope we don't get sued over a harmless reference, rite?
 	sterile = 1
 	holder_flags = ALIEN_HOLDER | HUMAN_HOLDER
+	chameleon_forbidden = TRUE
 
 /obj/item/clothing/mask/facehugger/lamarr/get_ru_names()
 	return alist(

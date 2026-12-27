@@ -315,6 +315,7 @@
 	build_type = PROTOLATHE | MECHFAB
 	materials = list(MAT_GOLD = 5000, MAT_METAL = 10000, MAT_TITANIUM = 3000, MAT_BLUESPACE = 2000)
 	construction_time = 200
+	locked = TRUE
 	build_path = /obj/item/organ/internal/cyberimp/arm/muscle
 	category = list(PROTOLATHE_CATEGORY_MEDICAL, PROTOLATHE_CATEGORY_WEAPON)
 
@@ -389,6 +390,16 @@
 	build_type = PROTOLATHE
 	materials = list(MAT_METAL = 4500, MAT_SILVER = 1500, MAT_TITANIUM = 5000)
 	build_path = /obj/item/gun/projectile/automatic/pistol/stechkin
+	locked = TRUE
+	category = list(PROTOLATHE_CATEGORY_ILLEGAL)
+
+/datum/design/shmel
+	id = "shmel"
+	req_tech = list(RESEARCH_TREE_COMBAT = 6, RESEARCH_TREE_ENGINEERING = 6, RESEARCH_TREE_ILLEGAL = 4)
+	build_type = PROTOLATHE
+	materials = list(MAT_METAL = 6000, MAT_TITANIUM = 2000)
+	reagents_list = list(/datum/reagent/napalm = 50)
+	build_path = /obj/item/gun/projectile/revolver/rocketlauncher/shmel
 	locked = TRUE
 	category = list(PROTOLATHE_CATEGORY_ILLEGAL)
 

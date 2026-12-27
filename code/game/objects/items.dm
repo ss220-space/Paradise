@@ -1,4 +1,6 @@
 GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/goonstation/effects/fire.dmi', "fire"))
+/// Item type -> the `onmob_sheets` list every item of that type starts with, shared (see `/obj/item/proc/set_onmob_sheet()`).
+GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 
 /// Anything you can pick up and hold.
 /obj/item
@@ -42,6 +44,8 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 	var/dye_color
 	/// Whether the item is unaffected by standard dying.
 	var/undyeable = FALSE
+	/// Chameleon items never take this item's look, for items that cannot be built on their own
+	var/chameleon_forbidden = FALSE
 	/// What dye registry should be looked at when dying this item; see washing_machine.dm
 	var/dying_key
 
@@ -200,7 +204,8 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 	/// Used to override inhand items. Use a single .dmi and suffix the icon states inside with _l and _r for each hand.
 	var/list/sprite_sheets_inhand = null
 
-	/// Sprite sheets used to render clothing, if none of sprite_sheets are used
+	/// Sprite sheets used to render clothing, if none of sprite_sheets are used. Shared by the items of a type from `Initialize()`:
+	/// change it only through `set_onmob_sheet()`.
 	var/list/onmob_sheets = list(
 		ITEM_SLOT_EAR_LEFT_STRING = DEFAULT_ICON_LEFT_EAR,
 		ITEM_SLOT_EAR_RIGHT_STRING = DEFAULT_ICON_RIGHT_EAR,
@@ -221,6 +226,8 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 		ITEM_SLOT_ACCESSORY_STRING = DEFAULT_ICON_ACCESSORY,
 		ITEM_SLOT_COLLAR_STRING = DEFAULT_ICON_COLLAR
 	)
+	/// The `onmob_sheets` list this item owns and may change; any other list there is shared.
+	var/list/owned_onmob_sheets
 	var/belt_icon = null
 	var/item_state = null
 	///Dimensions of the icon file used when this item is worn, eg: hats.dmi (32x32 sprite, 64x64 sprite, etc.). Allows inhands/worn sprites to be of any size, but still centered on a mob properly
@@ -289,20 +296,17 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 
 	/// Special flags applied to clothing items only
 	var/clothing_flags = NONE
-	var/visor_flags = NONE
-	/// Same as visor_flags, but for flags_inv
-	var/visor_flags_inv = NONE
-	/// Same as visor_flags_inv, but for flags_inv_transparent
-	var/visor_flags_inv_transparent = NONE
-	/// Same as visor_flags_inv_transparent, but for flags_cover
-	var/visor_flags_cover = NONE
-	/// What to toggle when toggled with weldingvisortoggle()
-	var/visor_vars_to_toggle = VISOR_FLASHPROTECT|VISOR_TINT|VISOR_VISIONFLAGS|VISOR_DARKNESSVIEW|VISOR_INVISVIEW|VISOR_FULL_HUD
-
 	/// In tiles, how far this weapon can reach; 1 for adjacent, which is default
 	var/reach = 1
 
 /obj/item/Initialize(mapload)
+	// Before the parent call: `update_greyscale()` writes worn sheets from `/atom/Initialize()`.
+	var/list/type_sheets = GLOB.onmob_sheets_by_type[type]
+	if(!type_sheets && islist(onmob_sheets))
+		type_sheets = string_assoc_list(onmob_sheets)
+		GLOB.onmob_sheets_by_type[type] = type_sheets
+	if(type_sheets)
+		onmob_sheets = type_sheets
 	. = ..()
 
 	/// marks all items in storage as being such
@@ -1315,6 +1319,14 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 	. = ..()
 	update_equipped_item()
 
+/// Sets the worn sprite sheet for one slot. `onmob_sheets` starts as the list shared by every item of the type, so it is
+/// copied before this item's first change.
+/obj/item/proc/set_onmob_sheet(slot, sheet)
+	if(!owned_onmob_sheets || onmob_sheets != owned_onmob_sheets)
+		owned_onmob_sheets = LAZYCOPY(onmob_sheets)
+		onmob_sheets = owned_onmob_sheets
+	owned_onmob_sheets[slot] = sheet
+
 /// Checks if this atom uses the GAS system and if so updates the worn and inhand icons
 /obj/item/update_greyscale()
 	. = ..()
@@ -1322,7 +1334,7 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 		return
 	if(greyscale_config_worn)
 		for(var/config in greyscale_config_worn)
-			onmob_sheets[config] = SSgreyscale.get_colored_icon_by_type(greyscale_config_worn[config], greyscale_colors)
+			set_onmob_sheet(config, SSgreyscale.get_colored_icon_by_type(greyscale_config_worn[config], greyscale_colors))
 	if(greyscale_config_worn_species)
 		for(var/config in greyscale_config_worn_species)
 			sprite_sheets[config] = SSgreyscale.get_colored_icon_by_type(greyscale_config_worn_species[config], greyscale_colors)

@@ -23,6 +23,7 @@
 	icon_state = "ghost2"
 	icon_living = "ghost2"
 	icon_dead = "ghost"
+	minbodytemp = 0
 	density = FALSE // ghost
 	invisibility = 60 // no seriously ghost
 
@@ -41,17 +42,11 @@
 	attacktext = "сжимает"
 	attack_sound = 'sound/hallucinations/growl1.ogg'
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	pressure_resistance = 300
 	faction = list("undead") // did I mention ghost
 	loot = list(/obj/item/reagent_containers/food/snacks/ectoplasm)
 	del_on_death = 1
-
-/mob/living/simple_animal/hostile/ghost/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/ghost/Initialize(mapload)
 	. = ..()
@@ -78,6 +73,8 @@
 	response_harm = "бьёт"
 	speak_emote = list("бряцает", "трещит")
 	emote_see = list("бряцает", "трещит")
+	maxbodytemp = 1500
+	minbodytemp = 0
 	maxHealth = 40
 	health = 40
 	harm_intent_damage = 5
@@ -86,8 +83,8 @@
 	healable = FALSE //they're skeletons how would bruise packs help them??
 	attacktext = "бьёт"
 	attack_sound = 'sound/hallucinations/growl1.ogg'
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
-	unsuitable_atmos_damage = 10
+	atmos_requirements = null
+	unsuitable_atmos_damage = 5
 	robust_searching = TRUE
 	stat_attack = UNCONSCIOUS
 	gold_core_spawnable = HOSTILE_SPAWN
@@ -106,13 +103,6 @@
 		ACCUSATIVE = "ожившего скелета",
 		INSTRUMENTAL = "ожившим скелетом",
 		PREPOSITIONAL = "ожившем скелете",
-	)
-
-/mob/living/simple_animal/hostile/skeleton/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 1500, \
-		minbodytemp = 0, \
 	)
 
 /mob/living/simple_animal/hostile/skeleton/eskimo
@@ -142,6 +132,7 @@
 	icon_state = "zombie_s"
 	icon_living = "zombie_s"
 	icon_dead = "zombie_l"
+	minbodytemp = 0
 	turns_per_move = 10
 	response_help = "gently prods"
 	response_disarm = "shoves"
@@ -154,17 +145,11 @@
 	attacktext = "терзает"
 	attack_sound = 'sound/hallucinations/growl1.ogg'
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	faction = list("undead")
 	loot = list(/obj/effect/decal/cleanable/blood/gibs)
-	del_on_death = 1
-
-/mob/living/simple_animal/hostile/zombie/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
+	del_on_death = TRUE
 
 /mob/living/simple_animal/hostile/zombie/whiteship
 	speak = list("RAWR!","Rawr!","GRR!","Growl!")

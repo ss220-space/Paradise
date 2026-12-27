@@ -319,18 +319,26 @@
 			ui_modal_boolean(src, action, "Are you sure you want to remove [target.get_name()] gene from the [seed]" , yes_text = "Remove", no_text = "Cancel", delegate = PROC_REF(gene_remove))
 
 		if("insert")
-			if(!istype(disk.gene, /datum/plant_gene/core) && disk.gene.can_add(seed))
-				seed.genes += disk.gene.Copy()
-				if(istype(disk.gene, /datum/plant_gene/reagent))
-					seed.reagents_from_genes()
-				update_genes()
-				repaint_seed()
-				// this doesnt need a modal, its easy enough to just remove the inserted gene
+			// this doesnt need a modal, its easy enough to just remove the inserted gene
+			gene_insert()
+
+/// Adds a copy of the disk's gene to the seed. The copy in the seed's gene list is the one hooked to the seed.
+/obj/machinery/plantgenes/proc/gene_insert()
+	if(!seed || !disk?.gene || istype(disk.gene, /datum/plant_gene/core) || !disk.gene.can_add(seed))
+		return
+	var/datum/plant_gene/copy_gen = disk.gene.Copy()
+	seed.genes += copy_gen
+	copy_gen.on_new_seed(seed)
+	if(istype(disk.gene, /datum/plant_gene/reagent))
+		seed.reagents_from_genes()
+	update_genes()
+	repaint_seed()
 
 /obj/machinery/plantgenes/proc/gene_remove()
 	if(istype(target, /datum/plant_gene/core))
 		return
 	seed.genes -= target
+	target.on_removed(seed)
 	if(istype(target, /datum/plant_gene/reagent))
 		seed.reagents_from_genes()
 	repaint_seed()
@@ -363,8 +371,10 @@
 	if(!istype(disk.gene, target.type))
 		return // you can't replace a endurance gene with a weed chance gene, etc
 	seed.genes -= target
+	target.on_removed(seed)
 	var/datum/plant_gene/core/C = disk.gene.Copy()
 	seed.genes += C
+	C.on_new_seed(seed)
 	C.apply_stat(seed)
 	repaint_seed()
 	update_genes()

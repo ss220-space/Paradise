@@ -3,7 +3,7 @@
 	desc = "Полностью закрывающая лицо маска, которую можно подключить к системе подачи воздуха."
 	gender = MALE
 	icon_state = "gas_alt"
-	clothing_flags = BLOCK_GAS_SMOKE_EFFECT|AIRTIGHT
+	clothing_flags = BLOCK_GAS_SMOKE_EFFECT|MASKINTERNALS
 	flags_inv = HIDEGLASSES|HIDENAME
 	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
 	w_class = WEIGHT_CLASS_NORMAL
@@ -30,6 +30,14 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/mask.dmi',
 		SPECIES_WRYN = 'icons/mob/clothing/species/wryn/mask.dmi',
 	)
+	/// Max numbers of installable filters
+	var/max_filters = 1
+	/// List to keep track of each filter
+	var/list/gas_filters
+	/// Type of filter that spawns on roundstart
+	var/starting_filter_type = /obj/item/gas_filter
+	/// Cigarette in the mask
+	var/obj/item/clothing/mask/cigarette/cig
 
 /obj/item/clothing/mask/gas/get_ru_names()
 	return alist(
@@ -41,6 +49,139 @@
 		PREPOSITIONAL = "противогазе",
 	)
 
+/obj/item/clothing/mask/gas/Initialize(mapload)
+	. = ..()
+	if(!max_filters || !starting_filter_type)
+		return
+
+	for(var/i in 1 to max_filters)
+		var/obj/item/gas_filter/inserted_filter = new starting_filter_type(src)
+		LAZYADD(gas_filters, inserted_filter)
+	has_filter = TRUE
+
+/obj/item/clothing/mask/gas/separate_worn_overlays(mutable_appearance/standing, mutable_appearance/draw_target)
+	. = ..()
+	if(cig)
+		. += cig.build_worn_icon(default_layer = FACEMASK_LAYER, default_icon_file = 'icons/mob/clothing/mask.dmi')
+
+/obj/item/clothing/mask/gas/Destroy()
+	QDEL_LAZYLIST(gas_filters)
+	return..()
+
+/obj/item/clothing/mask/gas/equipped(mob/equipee, slot)
+	cig?.equipped(equipee, slot)
+	return ..()
+
+/obj/item/clothing/mask/gas/adjust_visor(mob/living/user)
+	if(!isnull(cig))
+		balloon_alert(user, "сигарета мешает!")
+		return FALSE
+	return ..()
+
+/obj/item/clothing/mask/gas/examine(mob/user)
+	. = ..()
+	if(cig)
+		. += span_notice("В слоте для фильтров застря[GEND_LA_LO_LI(cig)] [cig.declent_ru(NOMINATIVE)].")
+	if(max_filters > 0 && !cig)
+		. += span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] имеет [max_filters] слот[DECL_0_A_OV(max_filters)] для фильтров.")
+	var/filters_count = LAZYLEN(gas_filters)
+	if(LAZYLEN(gas_filters) > 0)
+		. += span_notice("Сейчас установлено [filters_count] фильтр[DECL_0_A_OV(filters_count)] с прочностью [get_filter_durability()]%.")
+		. += span_notice("Фильтры можно извлечь, щёлкнув правой кнопкой мыши пустой рукой по [declent_ru(DATIVE)].")
+
+/obj/item/clothing/mask/gas/Exited(atom/movable/gone)
+	. = ..()
+	if(gone != cig)
+		return
+	cig = null
+	if(ismob(loc))
+		var/mob/wearer = loc
+		wearer.update_worn_mask()
+
+/obj/item/clothing/mask/gas/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	var/valid_wearer = ismob(loc)
+	var/mob/wearer = loc
+	if(istype(tool, /obj/item/clothing/mask/cigarette))
+		if(max_filters <= 0 || cig)
+			balloon_alert(user, "нельзя вставить!")
+			return ..()
+
+		if(has_filter)
+			balloon_alert(user, "уже есть фильтр!")
+			return ..()
+
+		cig = tool
+		if(valid_wearer)
+			cig.equipped(loc, wearer.get_slot_by_item(cig))
+
+		cig.forceMove(src)
+		if(valid_wearer)
+			wearer.update_worn_mask()
+		return ITEM_INTERACT_SUCCESS
+
+	if(cig)
+		var/cig_interaction = cig.item_interaction(user, tool)
+		if(valid_wearer)
+			wearer.update_worn_mask()
+		return cig_interaction
+
+	if(!istype(tool, /obj/item/gas_filter))
+		return ..()
+
+	if(LAZYLEN(gas_filters) >= max_filters)
+		return ..()
+
+	if(!user.transfer_item_to_loc(tool, src))
+		return ..()
+
+	LAZYADD(gas_filters, tool)
+	has_filter = TRUE
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/clothing/mask/gas/attack_hand_secondary(mob/user, list/modifiers)
+	if(cig)
+		user.put_in_hands(cig)
+		cig = null
+		if(ismob(loc))
+			var/mob/wearer = loc
+			wearer.update_worn_mask()
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	if(!has_filter || !max_filters)
+		return SECONDARY_ATTACK_CONTINUE_CHAIN
+	for(var/i in 1 to max_filters)
+		var/obj/item/gas_filter/filter = locate() in src
+		if(!filter)
+			continue
+		user.put_in_hands(filter)
+		LAZYREMOVE(gas_filters, filter)
+	if(LAZYLEN(gas_filters) <= 0)
+		has_filter = FALSE
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+///Check _masks.dm for this one
+/obj/item/clothing/mask/gas/consume_filter(datum/gas_mixture/breath)
+	if(LAZYLEN(gas_filters) <= 0 || max_filters == 0)
+		return breath
+	var/obj/item/gas_filter/gas_filter = pick(gas_filters)
+	var/datum/gas_mixture/filtered_breath = gas_filter.reduce_filter_status(breath)
+	if(gas_filter.filter_status <= 0)
+		LAZYREMOVE(gas_filters, gas_filter)
+		qdel(gas_filter)
+	if(LAZYLEN(gas_filters) <= 0)
+		has_filter = FALSE
+	return filtered_breath
+
+/**
+ * Getter for overall filter durability, takes into consideration all filters filter_status
+ */
+/obj/item/clothing/mask/gas/proc/get_filter_durability()
+	var/max_filters_durability = LAZYLEN(gas_filters) * 100
+	var/current_filters_durability
+	for(var/obj/item/gas_filter/gas_filter as anything in gas_filters)
+		current_filters_durability += gas_filter.filter_status
+	var/durability = (current_filters_durability / max_filters_durability) * 100
+	return durability
+
 // MARK: Welding gas mask
 /obj/item/clothing/mask/gas/welding
 	name = "welding gas mask"
@@ -50,6 +191,8 @@
 	materials = list(MAT_METAL=4000, MAT_GLASS=2000)
 	flash_protect = FLASH_PROTECTION_WELDER
 	tint = 2
+	toggle_message = "You pull the visor down."
+	alt_toggle_message = "You push the visor up."
 	can_toggle = TRUE
 	armor = list(MELEE = 10, BULLET = 0, LASER = 0,ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 100, ACID = 55)
 	origin_tech = "materials=2;engineering=3"
@@ -57,6 +200,9 @@
 	visor_flags_cover = MASKCOVERSEYES
 	visor_flags_inv = HIDEGLASSES
 	resistance_flags = FIRE_PROOF
+	clothing_flags = parent_type::clothing_flags | INTERNALS_ADJUST_EXEMPT
+	visor_toggle_up_sound = SFX_VISOR_UP
+	visor_toggle_down_sound = SFX_VISOR_DOWN
 
 /obj/item/clothing/mask/gas/welding/get_ru_names()
 	return alist(
@@ -73,10 +219,7 @@
 	AddElement(/datum/element/right_click_mapper/attack_self, "Переключить [declent_ru(ACCUSATIVE)]")
 
 /obj/item/clothing/mask/gas/welding/attack_self(mob/user)
-	weldingvisortoggle(user)
-
-/obj/item/clothing/mask/gas/welding/adjustmask(mob/living/carbon/human/user)
-	return
+	adjust_visor(user)
 
 //marK: Explorer gas mask
 /obj/item/clothing/mask/gas/explorer
@@ -86,6 +229,9 @@
 	armor = list(MELEE = 10, BULLET = 5, LASER = 5, ENERGY = 5, BOMB = 0, BIO = 50, FIRE = 20, ACID = 40)
 	resistance_flags = FIRE_PROOF
 	can_toggle = TRUE
+	visor_flags = BLOCK_GAS_SMOKE_EFFECT | MASKINTERNALS
+	visor_flags_inv = HIDEFACIALHAIR
+	visor_flags_cover = MASKCOVERSMOUTH
 	actions_types = list(/datum/action/item_action/adjust)
 
 	sprite_sheets = list(
@@ -121,27 +267,26 @@
 	AddElement(/datum/element/right_click_mapper/attack_self, "Поднять/Опустить [declent_ru(ACCUSATIVE)]")
 
 /obj/item/clothing/mask/gas/explorer/attack_self(mob/user)
-	adjustmask(user)
+	adjust_visor(user)
 
-/obj/item/clothing/mask/gas/explorer/adjustmask(mob/living/carbon/human/user)
+/obj/item/clothing/mask/gas/explorer/visor_toggling()
 	. = ..()
-	if(.)
-		w_class = up ? WEIGHT_CLASS_SMALL : WEIGHT_CLASS_NORMAL
+	// adjusted = out of the way = smaller = can fit in boxes
+	w_class = up ? WEIGHT_CLASS_SMALL : WEIGHT_CLASS_NORMAL
 
-/obj/item/clothing/mask/gas/explorer/force_adjust_mask()
-	. = ..()
+/obj/item/clothing/mask/gas/explorer/folded
 	w_class = WEIGHT_CLASS_SMALL
 
 /obj/item/clothing/mask/gas/explorer/folded/Initialize(mapload)
 	. = ..()
-	force_adjust_mask()
+	visor_toggling()
 
 //Bane gas mask
 /obj/item/clothing/mask/banemask
 	name = "bane mask"
 	desc = "Никому не было до меня дела, пока я не надел маску."
 	icon_state = "bane_mask"
-	clothing_flags = BLOCK_GAS_SMOKE_EFFECT|AIRTIGHT
+	clothing_flags = BLOCK_GAS_SMOKE_EFFECT|MASKINTERNALS
 	flags_inv = HIDEHEADSETS|HIDEGLASSES|HIDENAME
 	flags_cover = MASKCOVERSMOUTH | MASKCOVERSEYES
 	w_class = WEIGHT_CLASS_NORMAL
@@ -229,7 +374,11 @@
 	icon_state = "clown"
 	item_state = "clown_hat"
 	flags_inv = parent_type::flags_inv|HIDEHAIR
-
+	clothing_flags = MASKINTERNALS
+	flags_cover = MASKCOVERSEYES
+	resistance_flags = FLAMMABLE
+	dog_fashion = /datum/dog_fashion/head/clown
+	starting_filter_type = null
 	var/static/list/mask_type = list("Истинная форма" = /obj/item/clothing/mask/gas/clown_hat,
 							"Женственная форма" = /obj/item/clothing/mask/gas/clown_hat/sexy,
 							"Безумная форма" = /obj/item/clothing/mask/gas/clown_hat/joker,
@@ -239,9 +388,6 @@
 							"Безумная форма" = image(icon = 'icons/obj/clothing/masks.dmi', icon_state = "joker"),
 							"Радужная форма" = image(icon = 'icons/obj/clothing/masks.dmi', icon_state = "rainbow"))
 
-	flags_cover = MASKCOVERSEYES
-	resistance_flags = FLAMMABLE
-	dog_fashion = /datum/dog_fashion/head/clown
 
 /obj/item/clothing/mask/gas/clown_hat/get_ru_names()
 	return alist(
@@ -361,7 +507,10 @@
 	gender = FEMALE
 	icon_state = "happymask"
 	item_state = "mime"
-
+	clothing_flags = MASKINTERNALS
+	flags_cover = MASKCOVERSEYES
+	resistance_flags = FLAMMABLE
+	starting_filter_type = null
 	var/static/list/mask_type = list("Счастливая маска" = /obj/item/clothing/mask/gas/mime,
 							"Печальная маска" = /obj/item/clothing/mask/gas/mime/sad,
 							"Злобная маска" = /obj/item/clothing/mask/gas/mime/angry,
@@ -374,9 +523,6 @@
 							"Равнодушная маска" = image(icon = 'icons/obj/clothing/masks.dmi', icon_state = "cluelessmask"),
 							"Маска Трагика" = image(icon = 'icons/obj/clothing/masks.dmi', icon_state = "morutopia"),
 							"Сексуальная маска" = image(icon = 'icons/obj/clothing/masks.dmi', icon_state = "sexymime"))
-
-	flags_cover = MASKCOVERSEYES
-	resistance_flags = FLAMMABLE
 
 /obj/item/clothing/mask/gas/mime/get_ru_names()
 	return alist(
@@ -536,6 +682,7 @@
 	icon_state = "monkeymask"
 	item_state = "monkeymask"
 	resistance_flags = FLAMMABLE
+	clothing_flags = MASKINTERNALS
 
 /obj/item/clothing/mask/gas/monkeymask/get_ru_names()
 	return alist(
@@ -604,6 +751,7 @@
 	icon_state = "owl"
 	resistance_flags = FLAMMABLE
 	actions_types = list(/datum/action/item_action/hoot)
+	clothing_flags = MASKINTERNALS
 
 /obj/item/clothing/mask/gas/owl_mask/get_ru_names()
 	return alist(
@@ -647,15 +795,19 @@
 	icon_state = "sechailer"
 	item_state = "sechailer"
 	armor = list(MELEE = 5, BULLET = 5, LASER = 5, ENERGY = 5, BOMB = 0, BIO = 10, FIRE = 10, ACID = 10)
-	flags_inv = HIDENAME
-	flags_cover = MASKCOVERSMOUTH
-	adjusted_flags_inv = HIDENAME
+	flags_inv = HIDEFACIALHAIR|HIDENAME
+	flags_cover = MASKCOVERSMOUTH | PEPPERPROOF
+	visor_flags = BLOCK_GAS_SMOKE_EFFECT | MASKINTERNALS
+	visor_vars_to_toggle = VISOR_TINT
+	visor_flags_inv = HIDENAME
+	visor_flags_cover = MASKCOVERSMOUTH | PEPPERPROOF
 	clothing_traits = list(TRAIT_SECDEATH)
-	var/phrase = 1
-	var/aggressiveness = AGGRESSIVENESS_FIRST_POSITION
 	can_toggle = TRUE
 	actions_types = list(/datum/action/item_action/halt, /datum/action/item_action/adjust)
 	custom_price = PAYCHECK_CREW
+	var/phrase = 1
+	var/aggressiveness = AGGRESSIVENESS_FIRST_POSITION
+	var/safety = 1
 	var/static/list/phrase_list = list(
 
 								"halt"			= "HALT! HALT! HALT! HALT!",
@@ -696,27 +848,22 @@
 	. = ..()
 	AddElement(/datum/element/right_click_mapper/attack_self, "Поднять/Опустить [declent_ru(ACCUSATIVE)]")
 
-/obj/item/clothing/mask/gas/sechailer/adjustmask(user)
-	. = ..()
-	if(.)
-		w_class = up ? WEIGHT_CLASS_SMALL : WEIGHT_CLASS_NORMAL
-		if(user)
-			SEND_SIGNAL(src, COMSIG_MASKFILTER_UPDATE_STATE, user)
-
-/obj/item/clothing/mask/gas/sechailer/force_adjust_mask()
-	. = ..()
+/obj/item/clothing/mask/gas/sechailer/folded
 	w_class = WEIGHT_CLASS_SMALL
 
 /obj/item/clothing/mask/gas/sechailer/folded/Initialize(mapload)
 	. = ..()
-	force_adjust_mask()
+	visor_toggling()
 
 /obj/item/clothing/mask/gas/sechailer/tactical
 	name = "Security gas mask FCO-26"
 	desc = "Тактический противогаз чёрного цвета с красными обзорными стёклами. Разработан компанией \"Стальная Гвардия\" специально для сотрудников станционной службы безопасности \"Нанотрейзен\". Обеспечивает защиту лица, глаз и органов дыхания от неблагоприятных условий внешней среды."
 	icon_state = "tactical_mask"
 	armor = list(MELEE = 10, BULLET = 5, LASER = 5, ENERGY = 5, BOMB = 0, BIO = 50, FIRE = 10, ACID = 30)
-	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
+	flags_inv = HIDEFACIALHAIR | HIDENAME | HIDEGLASSES | HIDEHEADSETS | HIDEHAIR
+	visor_flags_inv = NONE
+	flags_cover = MASKCOVERSMOUTH | MASKCOVERSEYES | PEPPERPROOF
+	visor_flags_cover = MASKCOVERSMOUTH | MASKCOVERSEYES | PEPPERPROOF
 	aggressiveness = AGGRESSIVENESS_THIRD_POSITION
 	phrase = 12
 	can_toggle = FALSE
@@ -738,7 +885,10 @@
 	desc = "Тактический противогаз чёрного цвета с более агрессивным Подчи-о-натором 3000."
 	icon_state = "hosmask"
 	armor = list(MELEE = 10, BULLET = 10, LASER = 10, ENERGY = 10, BOMB = 10, BIO = 50, FIRE = 100, ACID = 50)
-	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
+	flags_inv = HIDEFACIALHAIR | HIDENAME | HIDEGLASSES | HIDEHEADSETS | HIDEHAIR
+	visor_flags_inv = NONE
+	flags_cover = MASKCOVERSMOUTH | MASKCOVERSEYES | PEPPERPROOF
+	visor_flags_cover = MASKCOVERSMOUTH | MASKCOVERSEYES | PEPPERPROOF
 	aggressiveness = AGGRESSIVENESS_THIRD_POSITION
 	phrase = 12
 	can_toggle = FALSE
@@ -759,7 +909,10 @@
 	desc = "Тактический противогаз синего цвета с более агрессивным Подчи-о-натором 3000."
 	icon_state = "wardenmask"
 	armor = list(MELEE = 10, BULLET = 10, LASER = 10, ENERGY = 10, BOMB = 10, BIO = 50, FIRE = 100, ACID = 50)
-	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
+	flags_inv = HIDEFACIALHAIR | HIDENAME | HIDEGLASSES | HIDEHEADSETS | HIDEHAIR
+	visor_flags_inv = NONE
+	flags_cover = MASKCOVERSMOUTH | MASKCOVERSEYES | PEPPERPROOF
+	visor_flags_cover = MASKCOVERSMOUTH | MASKCOVERSEYES | PEPPERPROOF
 	aggressiveness = AGGRESSIVENESS_THIRD_POSITION
 	phrase = 12
 	can_toggle = FALSE
@@ -780,7 +933,10 @@
 	desc = "Тактический противогаз с более агрессивным Подчи-о-натором 3000."
 	icon_state = "officermask"
 	armor = list(MELEE = 10, BULLET = 10, LASER = 10, ENERGY = 10, BOMB = 10, BIO = 50, FIRE = 100, ACID = 50)
-	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
+	flags_inv = HIDEFACIALHAIR | HIDENAME | HIDEGLASSES | HIDEHEADSETS | HIDEHAIR
+	visor_flags_inv = NONE
+	flags_cover = MASKCOVERSMOUTH | MASKCOVERSEYES | PEPPERPROOF
+	visor_flags_cover = MASKCOVERSMOUTH | MASKCOVERSEYES | PEPPERPROOF
 	aggressiveness = AGGRESSIVENESS_THIRD_POSITION
 	phrase = 12
 	can_toggle = FALSE
@@ -802,7 +958,10 @@
 	icon_state = "blue_sechailer"
 	item_state = "blue_sechailer"
 	armor = list(MELEE = 10, BULLET = 10, LASER = 10, ENERGY = 10, BOMB = 10, BIO = 50, FIRE = 100, ACID = 50)
-	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
+	flags_inv = HIDEFACIALHAIR | HIDENAME | HIDEGLASSES | HIDEHEADSETS | HIDEHAIR
+	visor_flags_inv = NONE
+	flags_cover = MASKCOVERSMOUTH | MASKCOVERSEYES | PEPPERPROOF
+	visor_flags_cover = MASKCOVERSMOUTH | MASKCOVERSEYES | PEPPERPROOF
 	aggressiveness = AGGRESSIVENESS_THIRD_POSITION
 	phrase = 12
 	can_toggle = FALSE
@@ -920,7 +1079,7 @@
 	to_chat(user, span_warning("You have cut off the voice modulator, the mask is broken now."))
 
 /obj/item/clothing/mask/gas/sechailer/attack_self(mob/user)
-	adjustmask(user)
+	adjust_visor(user)
 
 /obj/item/clothing/mask/gas/sechailer/emag_act(mob/user, obj/item/card/emag/emag_card)
 	. = ..()
