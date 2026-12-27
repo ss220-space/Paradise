@@ -724,14 +724,13 @@
 /turf/simulated/floor/plating,
 /area/mine/living_quarters)
 "fu" = (
-/obj/machinery/door/airlock/external{
-	glass = 1;
-	id_tag = "mining_away";
+/obj/machinery/door/airlock/external/glass{
+	req_access = list(48);
 	name = "Mining Shuttle Airlock";
-	opacity = 0;
-	req_access = list(48)
+	id_tag = "mining_away"
 	},
 /obj/effect/turf_decal/delivery/hollow,
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/mine/lobby)
 "fw" = (
@@ -1379,6 +1378,15 @@
 	icon_state = "brown"
 	},
 /area/mine/laborcamp)
+"iL" = (
+/obj/machinery/door/airlock/external/glass{
+	req_access = list(48);
+	name = "Mining Shuttle Airlock";
+	id_tag = "mining_away"
+	},
+/obj/effect/turf_decal/delivery/hollow,
+/turf/simulated/floor/plasteel,
+/area/mine/lobby)
 "iM" = (
 /turf/simulated/wall,
 /area/mine/lobby)
@@ -1598,13 +1606,10 @@
 	name = "exterior access button";
 	pixel_y = -25
 	},
-/obj/machinery/door/airlock/external{
+/obj/machinery/door/airlock/external/glass{
 	frequency = 1379;
-	glass = 1;
 	id_tag = "mining_outer";
-	locked = 1;
 	name = "Mining External Airlock";
-	opacity = 0;
 	req_access = list(54)
 	},
 /turf/simulated/floor/plating,
@@ -4119,7 +4124,6 @@
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
 "zJ" = (
-/obj/structure/fans/tiny,
 /obj/machinery/door/airlock/external{
 	id_tag = "laborcamp_away2";
 	name = "Labor Camp Airlock"
@@ -6589,6 +6593,14 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/mine/storage)
+"NB" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "laborcamp_away";
+	name = "Labor Camp Airlock";
+	req_access = list(2)
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "NC" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 8
@@ -6719,7 +6731,6 @@
 /area/mine/laborcamp)
 "Oi" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/structure/fans/tiny,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/access_button{
 	command = "cycle_interior";
@@ -6728,13 +6739,10 @@
 	name = "interior access button";
 	pixel_y = 25
 	},
-/obj/machinery/door/airlock/external{
+/obj/machinery/door/airlock/external/glass{
 	frequency = 1379;
-	glass = 1;
 	id_tag = "mining_inner";
-	locked = 1;
 	name = "Mining External Airlock";
-	opacity = 0;
 	req_access = list(54)
 	},
 /turf/simulated/floor/plasteel/dark,
@@ -13079,7 +13087,7 @@ iu
 kn
 iu
 XT
-CF
+Kg
 Kg
 iu
 bB
@@ -13590,11 +13598,11 @@ iu
 uN
 GY
 iu
-kn
+NB
 iu
 XT
 CF
-Kg
+CF
 iu
 dI
 OZ
@@ -26943,7 +26951,7 @@ VD
 VD
 VD
 zt
-fu
+iL
 zt
 VD
 Ne
