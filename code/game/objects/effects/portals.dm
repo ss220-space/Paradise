@@ -117,6 +117,7 @@
 /obj/effect/portal/attack_ghost(mob/user)
 	if(!target)
 		return
+	// Revenants also call attack_ghost().
 	if(!isobserver(user))
 		teleport(user)
 		return
