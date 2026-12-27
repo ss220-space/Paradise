@@ -418,7 +418,7 @@
 		if(uses-10 > 0)
 			uses = uses - 10
 			var/mob/living/carbon/human/C = target
-			user.visible_message(span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] распыляет краску из [declent_ru(GENITIVE)] прямо в лицо [target.declent_ru(GENITIVE)]!"))
+			user.visible_message(span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] распыля[PLUR_ET_YUT(user)] краску из [declent_ru(GENITIVE)] прямо в лицо [target.declent_ru(GENITIVE)]!"))
 			if(C.client)
 				C.EyeBlurry(6 SECONDS)
 				C.EyeBlind(2 SECONDS)
