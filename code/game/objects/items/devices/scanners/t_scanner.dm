@@ -15,6 +15,16 @@
 	var/scan_range = 1
 	var/pulse_duration = 1 SECONDS
 
+/obj/item/t_scanner/get_ru_names()
+	 return alist(
+		NOMINATIVE = "T-Ray сканер",
+		GENITIVE = "T-Ray сканера",
+		DATIVE = "T-Ray сканеру",
+		ACCUSATIVE = "T-Ray сканер",
+		INSTRUMENTAL = "T-Ray сканером",
+		PREPOSITIONAL = "T-Ray сканере",
+	)
+
 /obj/item/t_scanner/extended_range
 	name = "T-ray сканер расширенной дальности"
 	desc = "Излучатель и сканер терагерцевого излучения, используемый для обнаружения скрытых объектов и объектов под полом, таких как кабели и трубы. \
