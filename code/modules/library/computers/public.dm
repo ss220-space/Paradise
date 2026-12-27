@@ -45,7 +45,7 @@
 						<th>Автор</th>
 						<th>Название</th>
 						<th>Категория</th>
-						<th>SS<sup>13</sup>BN</th>
+						<th>Номер книги</th>
 						<th>Действия</th>
 					</tr>"}
 				for(var/datum/cachedbook/CB in get_page(page_num))

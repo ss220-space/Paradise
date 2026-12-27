@@ -302,6 +302,11 @@
 /// Returns the displayed title without changing the name used by circulation records.
 /obj/item/book/proc/library_display_name()
 	if(title)
+		var/datum/component/label/book_label = GetComponent(/datum/component/label)
+		if(book_label)
+			var/suffix = " ([book_label.label_name])"
+			if(endswith(name, suffix))
+				return "[title][suffix]"
 		return title
 	if(ru_names || name == initial(name))
 		return declent_ru(NOMINATIVE)

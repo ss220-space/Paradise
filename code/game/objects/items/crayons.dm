@@ -475,11 +475,11 @@
 /obj/item/toy/crayon/spraycan/paintkit/bigbrother/get_ru_names()
 	return alist(
 		NOMINATIVE = "баллончик краски \"Большой Брат\"",
-		GENITIVE = "баллончика краски \"Большой брат\"",
-		DATIVE = "баллончику краски \"Большой брат\"",
-		ACCUSATIVE = "баллончик краски \"Большой брат\"",
-		INSTRUMENTAL = "баллончиком краски \"Большой брат\"",
-		PREPOSITIONAL = "баллончике краски \"Большой брат\"",
+		GENITIVE = "баллончика краски \"Большой Брат\"",
+		DATIVE = "баллончику краски \"Большой Брат\"",
+		ACCUSATIVE = "баллончик краски \"Большой Брат\"",
+		INSTRUMENTAL = "баллончиком краски \"Большой Брат\"",
+		PREPOSITIONAL = "баллончике краски \"Большой Брат\"",
 	)
 
 /obj/item/toy/crayon/spraycan/paintkit/slavic

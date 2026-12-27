@@ -134,7 +134,7 @@
 					</table>
 					<div class='library-actions'>
 						<a class='library-primary' href='byond://?src=[UID()];search=1'>Начать поиск</a>
-						<a href='byond://?src=[UID()];id=-1'>Заказать по SS<sup>13</sup>BN</a>
+						<a href='byond://?src=[UID()];id=-1'>Заказать по номеру</a>
 					</div>
 				</div>"}
 				dat += pagelist
@@ -442,7 +442,7 @@
 
 	if(href_list["id"])
 		if(href_list["id"]=="-1")
-			href_list["id"] = tgui_input_number(usr, "Введите номер книги SS13BN:", "Заказ книги")
+			href_list["id"] = tgui_input_number(usr, "Введите номер книги в архиве:", "Заказ книги")
 			if(!href_list["id"])
 				return
 
