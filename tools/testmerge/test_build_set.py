@@ -219,8 +219,9 @@ class BuildSetTest(unittest.TestCase):
         self.assertIn("/turf/changed_right", text)
 
     def run_main(self, testmerge_set, prs):
-        """Runs main on a clone. Returns its outputs, its log and the call that collects the pull requests."""
-        self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
+        """Runs main on a clone, or on the set that the run before left there. Returns its outputs and its log."""
+        if not self.tree.exists():
+            self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
         output = self.origin.parent / "output"
         env = {"GITHUB_REPOSITORY": "o/r", "SET": testmerge_set}
         env |= {"GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(output.with_name("summary"))}
@@ -264,6 +265,17 @@ class BuildSetTest(unittest.TestCase):
     def test_a_set_on_another_set_with_a_pull_request_is_tested(self):
         lines, _ = self.run_main("testmerge-experimental", [self.pr(1, {"code/b.dm": "b2\n"})])
         self.assertEqual(lines["same_as_base"], "false")
+
+    def test_a_set_on_another_set_keeps_what_that_one_has(self):
+        first = self.pr(1, {"code/a.dm": "a1\n"}, login="author", body=":cl:\nadd: first\n/:cl:")
+        second = self.pr(2, {"code/b.dm": "b2\n"}, login="author", body=":cl:\nadd: second\n/:cl:")
+        base = self.run_main("testmerge", [first])[0]["sha"]
+        lines, _ = self.run_main("testmerge-experimental", [second])
+        self.assertEqual(lines["key"], build_set.set_key(base, [second]))
+        self.git("merge-base", "--is-ancestor", base, lines["sha"], cwd=self.tree)
+        self.assertEqual([(self.tree / f"code/{name}.dm").read_text() for name in "ab"], ["a1\n", "b2\n"])
+        entries = "".join(path.read_text() for path in (self.tree / "html/changelogs/archive").iterdir())
+        self.assertEqual((entries.count("first"), entries.count("second")), (1, 1))
 
     def test_main_reports_the_key_of_a_broken_set(self):
         self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
@@ -534,7 +546,6 @@ class CommentTest(unittest.TestCase):
         self.assertIn("why", body)
         deleted_user = {"id": 9, "body": self.MARKER, "user": None}
         others = [self.old(self.MARKER, login="someone"), self.old("other text"), deleted_user]
-        others.append(self.old(comment.comment_body("testmerge-experimental", "0123456789", "why")))
         self.assertEqual(
             self.run_main({"merged": [1], "skipped": [self.SKIPPED]}, {2: others}),
             [("POST", "repos/o/r/issues/2/comments", body)],
@@ -564,6 +575,13 @@ class CommentTest(unittest.TestCase):
             self.run_main({"merged": [2], "skipped": []}, {2: comments}),
             [("DELETE", "repos/o/r/issues/comments/7", None)],
         )
+
+    def test_skipped_loses_the_comment_of_another_set(self):
+        old = [self.old(comment.comment_body("testmerge", "0123456789", "why"))]
+        self.assertEqual(self.run_main({"merged": [], "skipped": [self.SKIPPED]}, {2: old}, "testmerge-experimental"), [
+            ("DELETE", "repos/o/r/issues/comments/7", None),
+            ("POST", "repos/o/r/issues/2/comments", comment.comment_body("testmerge-experimental", "0123456789", "why")),
+        ])
 
     def test_comment_of_the_second_set(self):
         self.assertEqual(

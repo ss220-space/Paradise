@@ -1,6 +1,10 @@
 """The test-merge sets: which label puts a pull request into which branch.
 
-Each set needs its label in the repository, an option in testmerge.yml and in deploy.yml.
+A new set also needs:
+- its label in the repository, in the conditions of testmerge_approval.yml and in the exceptions of stale.yml;
+- in testmerge.yml: an option, a time in the schedule and in the expressions that turn it into the set, and the job `next`;
+- a branch option in deploy.yml.
+
 Run by testmerge.yml to find the commit a set is built on.
 
 Environment: GITHUB_REPOSITORY, GH_TOKEN, SET; GITHUB_OUTPUT is optional.

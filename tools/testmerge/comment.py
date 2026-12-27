@@ -53,7 +53,8 @@ def main():
     branch = os.environ["SET"]
     result = json.loads(os.environ["RESULT"])
     # A pull request that came from another set may still have that one's comment.
-    bodies = {(one.branch, number): None for one in SETS for number in result["merged"]}
+    numbers = [*result["merged"], *(pr["number"] for pr in result["skipped"])]
+    bodies = {(one.branch, number): None for one in SETS for number in numbers}
     bodies |= {(branch, pr["number"]): comment_body(branch, pr["sha"], pr["reason"]) for pr in result["skipped"]}
     failed = []
     for (owner, number), body in bodies.items():
