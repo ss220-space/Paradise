@@ -2,6 +2,12 @@ name: Run Linters
 
 on:
   workflow_call:
+    inputs:
+      # The commit to check out. Empty means the commit of the event.
+      ref:
+        required: false
+        type: string
+        default: ''
 
 jobs:
   linters:
@@ -11,6 +17,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-python@v7
         id: setup-python
@@ -90,7 +98,9 @@ jobs:
 
       - name: Run CI Script Self-Tests
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
-        run: bash tools/ci/test_wait_i386_deps.sh
+        run: |
+          bash tools/ci/test_wait_i386_deps.sh
+          python tools/testmerge/test_build_set.py
 
       - name: Check Unescaped Brackets
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
@@ -168,7 +178,7 @@ jobs:
               - 'tools/mapmerge2/**'
 
       - name: Run Map Checks
-        if: steps.linter-setup.conclusion == 'success' && !cancelled() && steps.map-filter.outputs.run_maps == 'true'
+        if: steps.linter-setup.conclusion == 'success' && !cancelled() && (inputs.ref || steps.map-filter.outputs.run_maps == 'true')
         run: |
           tools/bootstrap/python -m mapmerge2.dmm_test
           tools/bootstrap/python -m tools.maplint.source --github
