@@ -158,6 +158,7 @@
 	for(var/tile in tiles)
 		unseen[tile] = TRUE
 	var/first = TRUE
+	var/parted = FALSE
 	while(length(unseen))
 		var/list/group = list(unseen[1])
 		unseen -= group[1]
@@ -170,6 +171,7 @@
 		if(first)
 			first = FALSE
 			continue
+		parted = TRUE
 		var/datum/water_pool/part = new()
 		var/list/share = take_share(length(group) / length(tiles))
 		part.tiles += group
@@ -185,6 +187,13 @@
 		part.change_water(share[1], share[2])
 		part.update_depth()
 	update_depth()
+	if(!parted)
+		return
+	// Any of the parts can be the one next to a panel now.
+	for(var/obj/machinery/pool_panel/panel as anything in panels.Copy())
+		panels -= panel
+		panel.pool = null
+		panel.find_pool()
 
 /// The POOL_LOOK_ step for an amount of water per tile. The one the pool has stays until the water is POOL_LOOK_MARGIN below its line, but nobody looks up to the neck in water too shallow to swim in.
 /datum/water_pool/proc/find_look(litres_per_tile)

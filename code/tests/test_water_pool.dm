@@ -499,6 +499,8 @@
 	right.pool.add_water(300, T0C + 40)
 	var/obj/machinery/pool_panel/panel = allocate(/obj/machinery/pool_panel, locate(right.x, right.y + 1, right.z))
 	panel.find_pool()
+	var/obj/machinery/pool_panel/left_panel = allocate(/obj/machinery/pool_panel, locate(left.x, left.y + 1, left.z))
+	left_panel.find_pool()
 	var/mob/living/carbon/human/swimmer = allocate(/mob/living/carbon/human, right)
 	var/mob/living/carbon/human/other_swimmer = allocate(/mob/living/carbon/human, left)
 
@@ -522,8 +524,17 @@
 	if(abs(right.pool.temperature - T0C - 20) > 0.01)
 		TEST_FAIL("the smaller part of a split pool is at [right.pool.temperature - T0C] C")
 	TEST_ASSERT_EQUAL(right.depth, POOL_DEPTH_DEEP, "depth of a full split pool")
+	TEST_ASSERT(panel.pool == right.pool && left_panel.pool == left.pool, "a panel controls the part of a split pool that is farther away")
+	TEST_ASSERT(length(right.pool.panels) == 1 && length(left.pool.panels) == 1, "the parts of a split pool have [length(right.pool.panels)] and [length(left.pool.panels)] panels, expected 1 each")
 	TEST_ASSERT(swimmer in right.pool.swimmers, "a swimmer isn't in the part of the pool they swim in")
 	TEST_ASSERT_NOT(swimmer in left.pool.swimmers, "a swimmer is still in the part of the pool they don't swim in")
+
+	// A pool that stays whole keeps its panels, even one that has another pool next to it.
+	left_panel.pool.panels -= left_panel
+	left_panel.pool = right.pool
+	right.pool.panels += left_panel
+	right.pool.split()
+	TEST_ASSERT(left_panel.pool == right.pool, "a pool that stayed whole lost its panel to a nearer pool")
 
 	// A deleted pool is held by nothing that an unused one isn't.
 	var/datum/water_pool/unused = new()
