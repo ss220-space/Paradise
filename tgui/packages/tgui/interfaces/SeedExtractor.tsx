@@ -18,7 +18,7 @@ export const SeedExtractor = (_properties) => {
   const [searchText, setSearchText] = useState('');
   const [vendAmount, setVendAmount] = useState(1);
   return (
-    <Window theme="hydroponics" width={800} height={400}>
+    <Window theme="hydroponics" width={1000} height={400}>
       <ComplexModal />
       <Window.Content>
         <Stack fill vertical>
@@ -75,34 +75,41 @@ const seedFilter = (searchText: string) => {
     switch (parts[0].toLocaleLowerCase()) {
       case 'l':
       case 'life':
+      case 'жизнь':
       case 'lifespan':
         filters.push((seed: Seed) => cmp(seed.lifespan, searchVal));
         break;
       case 'e':
       case 'end':
+      case 'выносливость':
       case 'endurance':
         filters.push((seed: Seed) => cmp(seed.endurance, searchVal));
         break;
       case 'm':
       case 'mat':
+      case 'созревание':
       case 'maturation':
         filters.push((seed: Seed) => cmp(seed.maturation, searchVal));
         break;
       case 'pr':
       case 'prod':
+      case 'плодоношение':
       case 'production':
         filters.push((seed: Seed) => cmp(seed.production, searchVal));
         break;
       case 'y':
+      case 'урожайность':
       case 'yield':
         filters.push((seed: Seed) => cmp(seed.yield, searchVal));
         break;
       case 'po':
       case 'pot':
+      case 'эффективность':
       case 'potency':
         filters.push((seed: Seed) => cmp(seed.potency, searchVal));
         break;
       case 's':
+      case 'запас':
       case 'stock':
       case 'c':
       case 'count':
@@ -161,7 +168,7 @@ const SeedList = (properties: VendAmountProps & SearchTextProps) => {
               sortOrder={sortOrder}
               setSortOrder={setSortOrder}
             >
-              Name
+              Название
             </SortButton>
             <SortButton
               id="lifespan"
@@ -170,7 +177,7 @@ const SeedList = (properties: VendAmountProps & SearchTextProps) => {
               sortOrder={sortOrder}
               setSortOrder={setSortOrder}
             >
-              Lifespan
+              Срок жизни
             </SortButton>
             <SortButton
               id="endurance"
@@ -179,7 +186,7 @@ const SeedList = (properties: VendAmountProps & SearchTextProps) => {
               sortOrder={sortOrder}
               setSortOrder={setSortOrder}
             >
-              Endurance
+              Выносливость
             </SortButton>
             <SortButton
               id="maturation"
@@ -188,7 +195,7 @@ const SeedList = (properties: VendAmountProps & SearchTextProps) => {
               sortOrder={sortOrder}
               setSortOrder={setSortOrder}
             >
-              Maturation
+              Созревание
             </SortButton>
             <SortButton
               id="production"
@@ -197,7 +204,7 @@ const SeedList = (properties: VendAmountProps & SearchTextProps) => {
               sortOrder={sortOrder}
               setSortOrder={setSortOrder}
             >
-              Production
+              Плодоношение
             </SortButton>
             <SortButton
               id="yield"
@@ -206,7 +213,7 @@ const SeedList = (properties: VendAmountProps & SearchTextProps) => {
               sortOrder={sortOrder}
               setSortOrder={setSortOrder}
             >
-              Yield
+              Урожайность
             </SortButton>
             <SortButton
               id="potency"
@@ -215,7 +222,7 @@ const SeedList = (properties: VendAmountProps & SearchTextProps) => {
               sortOrder={sortOrder}
               setSortOrder={setSortOrder}
             >
-              Potency
+              Эффективность
             </SortButton>
             <SortButton
               id="amount"
@@ -224,11 +231,11 @@ const SeedList = (properties: VendAmountProps & SearchTextProps) => {
               sortOrder={sortOrder}
               setSortOrder={setSortOrder}
             >
-              Stock
+              Запас
             </SortButton>
           </Table.Row>
           {!seeds
-            ? 'No seeds present.'
+            ? 'Семян нет.'
             : seeds
                 .filter(seedFilter(searchText || ''))
                 .sort((a, b) => {
@@ -249,7 +256,10 @@ const SeedList = (properties: VendAmountProps & SearchTextProps) => {
                       })
                     }
                   >
-                    <Table.Cell>
+                    <Table.Cell
+                      minWidth="180px"
+                      style={{ overflowWrap: 'anywhere' }}
+                    >
                       <Image
                         className={classes(['seeds32x32', seed.image])}
                         style={{
@@ -260,6 +270,7 @@ const SeedList = (properties: VendAmountProps & SearchTextProps) => {
                         }}
                       />
                       {seed.name}
+                      {seed.variant && ` (${seed.variant})`}
                     </Table.Cell>
                     <Table.Cell>{seed.lifespan}</Table.Cell>
                     <Table.Cell>{seed.endurance}</Table.Cell>
@@ -321,14 +332,14 @@ const SeedExtractorActions = (
     <Stack fill>
       <Stack.Item grow>
         <Input
-          placeholder="Search by name, variant, potency:70+, production:3-, ..."
+          placeholder="Название, сорт или фильтр: эффективность:70+, плодоношение:3-"
           fluid
           expensive
           onChange={setSearchText}
         />
       </Stack.Item>
       <Stack.Item>
-        Vend amount:
+        Выдать:
         <Input
           placeholder="1"
           onChange={(value) =>

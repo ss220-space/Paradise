@@ -7,68 +7,255 @@
 	anchored = TRUE
 
 /obj/structure/dresser/attack_hand(mob/user as mob)
-	if(!Adjacent(user))//no tele-grooming
+	if(!ishuman(user) || !can_change_clothes(user))
 		return
-	if(ishuman(user) && anchored)
-		var/mob/living/carbon/human/H = user
+	var/mob/living/carbon/human/H = user
+	if(!H.client)
+		return
 
-		var/choice = tgui_input_list(user, "Underwear, Undershirt, or Socks?", "Changing", list("Underwear","Undershirt","Socks"))
+	var/species = H.dna.species.name
+	var/list/categories = list(
+		"underwear" = SSaccessories.underwear_list,
+		"undershirt" = SSaccessories.undershirt_list,
+		"socks" = SSaccessories.socks_list,
+	)
+	var/list/valid_entries = list()
+	var/list/options = list()
+	for(var/category in categories)
+		var/list/styles = categories[category]
+		for(var/style_name in styles)
+			var/datum/sprite_accessory/accessory = styles[style_name]
+			if(!(species in accessory.species_allowed))
+				continue
 
-		if(!Adjacent(user))
+			var/id = "[category]:[style_name]"
+			valid_entries[id] = list("category" = category, "style" = style_name)
+			var/list/entry = list(
+				"id" = id,
+				"name" = get_style_name(style_name, category),
+				"category" = category,
+				"colorable" = can_color_style(accessory),
+				"nude" = isnull(accessory.icon_state),
+			)
+			if(accessory.icon_state)
+				var/icon_file = accessory.sprite_sheets?[species] || accessory.icon
+				var/prefix
+				switch(category)
+					if("underwear")
+						prefix = "uw"
+					if("undershirt")
+						prefix = "us"
+					if("socks")
+						prefix = "sk"
+				var/state = "[prefix]_[accessory.icon_state]_s"
+				if(icon_exists(icon_file, state))
+					entry["icon"] = "[icon_file]"
+					entry["icon_state"] = state
+				else if(icon_exists(accessory.icon, state))
+					entry["icon"] = "[accessory.icon]"
+					entry["icon_state"] = state
+					entry["species_preview_missing"] = TRUE
+			options += list(entry)
+
+	if(!length(valid_entries))
+		to_chat(H, span_notice("Для вас нет подходящего белья."))
+		return
+
+	var/choice
+	if(H.client.prefs.toggles2 & PREFTOGGLE_2_DISABLE_TGUI_INPUT)
+		choice = pick_native_style(H, options, species)
+	else
+		var/datum/tgui_list_input/dresser/input = new(H, "Выберите бельё", "Комод", valid_entries, null, 0, GLOB.always_state)
+		input.options = options
+		input.equipped = list(
+			"underwear" = "underwear:[H.underwear]",
+			"undershirt" = "undershirt:[H.undershirt]",
+			"socks" = "socks:[H.socks]",
+		)
+		input.ui_interact(H)
+		input.wait()
+		if(!QDELETED(input))
+			choice = input.choice
+			qdel(input)
+
+	if(!choice || !can_change_clothes(H, species))
+		return
+	var/list/chosen = valid_entries[choice]
+	if(!chosen)
+		return
+	var/list/styles = categories[chosen["category"]]
+	var/style_name = chosen["style"]
+	var/datum/sprite_accessory/accessory = styles[style_name]
+	if(!accessory || !(species in accessory.species_allowed))
+		return
+
+	var/chosen_color
+	if(can_color_style(accessory))
+		chosen_color = tgui_input_color(H, "Выберите цвет. При отмене будет выбран белый.", "Цвет белья", "#ffffff")
+		if(!can_change_clothes(H, species))
 			return
-		switch(choice)
-			if("Underwear")
-				var/list/valid_underwear = list()
-				for(var/underwear, underwear_object in SSaccessories.underwear_list)
-					var/datum/sprite_accessory/S = underwear_object
-					if(!(H.dna.species.name in S.species_allowed))
-						continue
-					valid_underwear[underwear] = S
-				if(!LAZYLEN(valid_underwear))
-					to_chat(user, "There are no underwear for [H.dna.species.name].")
-					return
-				var/new_underwear = tgui_input_list(user, "Choose your underwear:", "Changing", valid_underwear)
-				if(new_underwear)
-					var/datum/sprite_accessory/underwear/uwear = SSaccessories.underwear_list[new_underwear]
-					if(uwear.allow_change_color)
-						var/new_underwear_color = tgui_input_color(user, "Choose your underwear color, else color will be white:", "Changing", "#ffffff")
-						H.color_underwear = isnull(new_underwear_color) ? "#ffffff" : new_underwear_color
-					H.underwear = new_underwear
+		chosen_color = isnull(chosen_color) ? "#ffffff" : chosen_color
 
-			if("Undershirt")
-				var/list/valid_undershirts = list()
-				for(var/undershirt, undershirt_object in SSaccessories.undershirt_list)
-					var/datum/sprite_accessory/S = undershirt_object
-					if(!(H.dna.species.name in S.species_allowed))
-						continue
-					valid_undershirts[undershirt] = S
-				if(!LAZYLEN(valid_undershirts))
-					to_chat(user, "There are no undershirts for [H.dna.species.name].")
-					return
-				var/new_undershirt = tgui_input_list(user, "Choose your undershirt:", "Changing", valid_undershirts)
-				if(new_undershirt)
-					var/datum/sprite_accessory/undershirt/ushirt = SSaccessories.undershirt_list[new_undershirt]
-					if(ushirt.allow_change_color)
-						var/new_undershirt_color = tgui_input_color(user, "Choose your undershirt color, else color will be white:", "Changing", "#ffffff")
-						H.color_undershirt = isnull(new_undershirt_color) ? "#ffffff" : new_undershirt_color
-					H.undershirt = new_undershirt
+	switch(chosen["category"])
+		if("underwear")
+			if(chosen_color)
+				H.color_underwear = chosen_color
+			H.underwear = style_name
+		if("undershirt")
+			if(chosen_color)
+				H.color_undershirt = chosen_color
+			H.undershirt = style_name
+		if("socks")
+			H.socks = style_name
 
-			if("Socks")
-				var/list/valid_sockstyles = list()
-				for(var/sockstyle, sockstyle_object in SSaccessories.socks_list)
-					var/datum/sprite_accessory/S = sockstyle_object
-					if(!(H.dna.species.name in S.species_allowed))
-						continue
-					valid_sockstyles[sockstyle] = S
-				if(!LAZYLEN(valid_sockstyles))
-					to_chat(user, "There are no socks for [H.dna.species.name].")
-					return
-				var/new_socks = tgui_input_list(user, "Choose your socks:", "Changing", valid_sockstyles)
-				if(new_socks)
-					H.socks = new_socks
+	add_fingerprint(H)
+	H.update_body()
 
-		add_fingerprint(H)
-		H.update_body()
+/// Keep the same adjacency and anchoring requirements through both input dialogs.
+/obj/structure/dresser/proc/can_change_clothes(mob/living/carbon/human/user, species)
+	return !QDELETED(src) && !QDELETED(user) && Adjacent(user) && anchored && (!species || user.dna.species.name == species)
+
+/// Whether the accessory uses the existing color selection prompt.
+/obj/structure/dresser/proc/can_color_style(datum/sprite_accessory/accessory)
+	if(istype(accessory, /datum/sprite_accessory/underwear))
+		var/datum/sprite_accessory/underwear/underwear = accessory
+		return underwear.allow_change_color
+	if(istype(accessory, /datum/sprite_accessory/undershirt))
+		var/datum/sprite_accessory/undershirt/undershirt = accessory
+		return undershirt.allow_change_color
+	return FALSE
+
+/// Preserve the classic text input for players who disable TGUI inputs.
+/obj/structure/dresser/proc/pick_native_style(mob/living/carbon/human/user, list/options, species)
+	var/list/category_names = list(
+		"Нижнее бельё" = "underwear",
+		"Нательные майки" = "undershirt",
+		"Носки и чулки" = "socks",
+	)
+	var/category_name = tgui_input_list(user, "Выберите категорию", "Комод", category_names)
+	if(!category_name || !can_change_clothes(user, species))
+		return
+	var/category = category_names[category_name]
+	var/list/choices = list()
+	for(var/list/option as anything in options)
+		if(option["category"] == category)
+			choices[option["name"]] = option["id"]
+	if(!length(choices))
+		to_chat(user, span_notice("В этой категории нет подходящей одежды."))
+		return
+	var/selection = tgui_input_list(user, "Выберите бельё", "Комод", choices)
+	return selection ? choices[selection] : null
+
+/// Translate the displayed style without changing its key in SSaccessories.
+/obj/structure/dresser/proc/get_style_name(style_name, category)
+	if(style_name == "Nude")
+		switch(category)
+			if("underwear")
+				return "Без нижнего белья"
+			if("undershirt")
+				return "Без нательной майки"
+			if("socks")
+				return "Без носков"
+	var/static/list/style_names = list(
+		"Mens Striped Alt" = "Мужские полосатые трусы (вариант)",
+		"Mens Hearts" = "Мужские трусы с сердечками",
+		"Mens Highrise Boxers" = "Мужские боксёры с высокой посадкой",
+		"Mankini" = "Мужской манкини",
+		"Mens Briefs" = "Мужские плавки",
+		"Mens Boxers" = "Мужские боксёры",
+		"Mens Stripe" = "Мужские трусы в полоску",
+		"Mens Midway" = "Удлинённые мужские боксёры",
+		"Mens Kinky" = "Экстравагантные мужские трусы",
+		"Ladies Red Alt" = "Красное женское бельё",
+		"Ladies Full Grey" = "Серый комплект женского белья",
+		"Ladies Kinky Alt" = "Экстравагантное женское бельё",
+		"Ladies Kinky Full Black" = "Чёрный комплект экстравагантного белья",
+		"Ladies Neko Black" = "Чёрное бельё неко",
+		"Ladies Neko" = "Бельё неко",
+		"Ladies Swimhalter" = "Женский купальник с бретелью на шее",
+		"Ladies Stripless" = "Женский комплект без бретелей",
+		"Ladies Sport" = "Спортивное женское бельё",
+		"Ladies Bralette" = "Бралетт",
+		"Ladies Bikini" = "Бикини",
+		"Ladies Thong" = "Стринги",
+		"Ladies Lingerie" = "Женское нижнее бельё",
+		"Colorized Shirt" = "Футболка",
+		"Turtleneck" = "Водолазка",
+		"Sweater" = "Свитер",
+		"Female Colorized Shirt" = "Женская футболка",
+		"Female Colorized Cutted Shirt" = "Укороченная женская футболка",
+		"Female Colorized Long Sleeve Shirt" = "Женская футболка с длинным рукавом",
+		"Female Colorized Crop Hoodie" = "Укороченное женское худи",
+		"Heart Shirt" = "Футболка с сердцем",
+		"Corgi Shirt" = "Футболка с корги",
+		"Clown Shirt" = "Футболка с клоуном",
+		"Alien Shirt" = "Футболка с пришельцем",
+		"Union Jack Shirt" = "Футболка с флагом Великобритании",
+		"I Love NT Shirt" = "Футболка \"Я люблю NT\"",
+		"Peace Shirt" = "Футболка со знаком мира",
+		"Band Shirt" = "Футболка музыкальной группы",
+		"Pogoman Shirt" = "Футболка с Pogoman",
+		"SS13 Shirt" = "Футболка SS13",
+		"Question Mark Shirt" = "Футболка со знаком вопроса",
+		"Skull Shirt" = "Футболка с черепом",
+		"Communist Shirt" = "Футболка с коммунистической символикой",
+		"Nanotrasen Shirt" = "Футболка Nanotrasen",
+		"Meat Shirt" = "Футболка с мясным принтом",
+		"Tiedie Shirt" = "Футболка тай-дай",
+		"Striped Blue Shirt" = "Футболка в синюю полоску",
+		"Striped Bright Blue Shirt" = "Футболка в ярко-синюю полоску",
+		"Short-sleeved Shirt" = "Рубашка с коротким рукавом",
+		"Blue Polo Shirt" = "Синяя рубашка поло",
+		"Red Polo Shirt" = "Красная рубашка поло",
+		"Grey-Yellow Polo Shirt" = "Серо-жёлтая рубашка поло",
+		"Green Sports Shirt" = "Зелёная спортивная футболка",
+		"Red Sports Shirt" = "Красная спортивная футболка",
+		"Blue Sports Shirt" = "Синяя спортивная футболка",
+		"Red Jersey" = "Красное спортивное джерси",
+		"Blue Jersey" = "Синее спортивное джерси",
+		"Female Crop-Top" = "Женский кроп-топ",
+		"White Crop-Top" = "Белый кроп-топ",
+		"Mid Tank-Top" = "Укороченная майка",
+		"Colorized Tank-Top" = "Майка",
+		"Full Black Tank-Top" = "Чёрная майка",
+		"Fire Tank-Top" = "Майка с пламенем",
+		"Striped Tank-Top" = "Полосатая майка",
+		"Normal White" = "Обычные белые носки",
+		"Normal Black" = "Обычные чёрные носки",
+		"Short White" = "Короткие белые носки",
+		"Short Black" = "Короткие чёрные носки",
+		"Knee-high White" = "Белые гольфы",
+		"Knee-high Black" = "Чёрные гольфы",
+		"Knee-high Thin" = "Тонкие гольфы",
+		"Normal Striped" = "Полосатые носки",
+		"Knee-high Striped" = "Полосатые гольфы",
+		"Knee-high Rainbow" = "Радужные гольфы",
+		"Thigh-high White" = "Белые чулки",
+		"Thigh-high Black" = "Чёрные чулки",
+		"Thigh-high Thin" = "Тонкие чулки",
+		"Thigh-high Striped" = "Полосатые чулки",
+		"Thigh-high Rainbow" = "Радужные чулки",
+		"Pantyhose" = "Колготки",
+		"Black Fishnet" = "Чёрные колготки в сеточку",
+	)
+	return style_names[style_name] || style_name
+
+/datum/tgui_list_input/dresser
+	modal_type = "DresserPicker"
+	/// Display-only options. The parent items_map retains the validated style IDs.
+	var/list/options
+	/// Current style IDs per category.
+	var/list/equipped
+
+/datum/tgui_list_input/dresser/Destroy(force)
+	options = null
+	equipped = null
+	return ..()
+
+/datum/tgui_list_input/dresser/ui_static_data(mob/user)
+	. = ..()
+	.["options"] = options
+	.["equipped"] = equipped
 
 /obj/structure/dresser/crowbar_act(mob/user, obj/item/I)
 	. = TRUE

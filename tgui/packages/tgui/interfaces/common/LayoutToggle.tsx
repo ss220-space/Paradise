@@ -4,9 +4,9 @@ import { useBackend } from '../../backend';
 
 type Props = {
   /** Current layout state, which will be passed. */
-  state: string;
+  state: LAYOUT;
   /** useState function that must be passed in order to make a toggle functional. */
-  setState: (newState: string) => void;
+  setState: (newState: LAYOUT) => void;
 };
 
 export enum LAYOUT {
@@ -14,9 +14,12 @@ export enum LAYOUT {
   List = 'list',
 }
 
-export function getLayoutState(defaultState?: LAYOUT) {
+export function getLayoutState(defaultState?: LAYOUT): LAYOUT {
   const { config } = useBackend();
-  return config.interface.layout;
+  const savedLayout = config.interface.layout;
+  return savedLayout === LAYOUT.Grid || savedLayout === LAYOUT.List
+    ? savedLayout
+    : (defaultState ?? LAYOUT.Grid);
 }
 
 /**
@@ -39,7 +42,7 @@ export function LayoutToggle(props: Props) {
     <Stack.Item>
       <Button
         icon={state === LAYOUT.Grid ? 'list' : 'border-all'}
-        tooltip={state === LAYOUT.Grid ? 'View as List' : 'View as Grid'}
+        tooltip={state === LAYOUT.Grid ? 'Показать списком' : 'Показать сеткой'}
         tooltipPosition={'bottom-end'}
         onClick={handleClick}
       />

@@ -25,10 +25,10 @@ export const ConveyorSwitch = (props: unknown) => {
       <Window.Content>
         <Section>
           <LabeledList>
-            <LabeledList.Item label="Lever position">
-              {position > 0 ? 'forward' : position < 0 ? 'reverse' : 'neutral'}
+            <LabeledList.Item label="Положение рычага">
+              {position > 0 ? 'вперёд' : position < 0 ? 'назад' : 'нейтральное'}
             </LabeledList.Item>
-            <LabeledList.Item label="Allow reverse">
+            <LabeledList.Item label="Разрешить реверс">
               <Button.Checkbox
                 // content="allow reverse"
                 checked={!oneWay}
@@ -36,7 +36,7 @@ export const ConveyorSwitch = (props: unknown) => {
               />
             </LabeledList.Item>
 
-            <LabeledList.Item label="Slowdown factor">
+            <LabeledList.Item label="Задержка шага">
               <Flex>
                 <Flex.Item mx="1px">
                   {' '}
@@ -66,7 +66,7 @@ export const ConveyorSwitch = (props: unknown) => {
                     maxValue={maxSpeed}
                     step={0.1}
                     stepPixelSize={2}
-                    format={(value) => `${value}s.`}
+                    format={(value) => `${value} с`}
                     onChange={(e, value) => act('slowFactor', { value: value })}
                   />
                 </Flex.Item>

@@ -37,7 +37,11 @@ export const Biogenerator = (props: unknown) => {
     <Window width={390} height={595}>
       <Window.Content>
         <Stack fill vertical>
-          <Operating operating={processing} name={title} />
+          <Operating
+            operating={processing}
+            name={title}
+            message="Переработка растений..."
+          />
           <Storage />
           <Controls />
           <Products />

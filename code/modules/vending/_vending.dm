@@ -215,7 +215,7 @@
 	var/self_knockover_factor = 1.5
 	/// All possible crits that could be applied. We only need to build this up once
 	var/static/list/all_possible_crits = list()
-	/// Record text of each product type, shared by all machines: typepath => list("name", "short_name", "desc", "colorable"). See get_product_text().
+	/// Cached display data of each product type, shared by all vending machines. See get_product_text().
 	var/static/list/product_text_cache = list()
 	/// Possible crit effects from this vending machine tipping.
 	var/list/possible_crits = list(
@@ -556,10 +556,10 @@
 		recordlist += new_record
 
 /**
- * Returns the record text of a product type: `list("name", "short_name", "desc", "colorable")`.
+ * Returns the cached display name, description, colorability and preview icon of a product type.
  *
- * The first call for a type makes one instance of it inside src, reads the text and deletes it.
- * Later calls for that type, from any machine, return the cached text.
+ * The first call for a type creates one instance inside src, reads its display data and deletes it.
+ * Later calls for that type, from any machine, return the cached data.
  * A type that picks its text at random in Initialize() shows one variant for the whole round.
  * Arguments:
  * * typepath - the product type
@@ -577,6 +577,14 @@
 		"desc" = item.desc,
 		"colorable" = !!(item.greyscale_config && item.greyscale_colors),
 	)
+	var/icon_path = isfile(item.icon) ? get_icon_dmi_path(item.icon) : null
+	var/has_state = item.icon && icon_exists(item.icon, item.icon_state)
+	var/has_layers = length(item.overlays) || length(item.underlays)
+	if(icon_path && item.icon_state && has_state && !item.color && item.alpha == 255 && !has_layers)
+		product_text["icon"] = icon_path
+		product_text["icon_state"] = item.icon_state
+	else if(has_state || has_layers || (item.icon && icon_exists(item.icon, "")))
+		product_text["image"] = icon2base64(getFlatIcon(item, defdir = SOUTH))
 	qdel(item)
 	product_text_cache[typepath] = product_text
 	return product_text
@@ -1065,7 +1073,7 @@
 	var/list/out_records = list()
 
 	for(var/datum/data/vending_product/product_record as anything in records)
-		var/obj/item/item_type = product_record.product_path
+		var/list/product_text = get_product_text(product_record.product_path)
 		var/list/static_record = list(
 			path = replacetext(replacetext("[product_record.product_path]", "/obj/item/", ""), "/", "-"),
 			name = product_record.name,
@@ -1076,8 +1084,9 @@
 			ref = product_record.UID()
 		)
 
-		static_record["icon"] = initial(item_type.icon)
-		static_record["icon_state"] = initial(item_type.icon_state)
+		static_record["icon"] = product_text["icon"]
+		static_record["icon_state"] = product_text["icon_state"]
+		static_record["image"] = product_text["image"]
 
 		var/list/category = product_record.category || default_category
 		if(!isnull(category))
@@ -1112,7 +1121,7 @@
 			data["user"]["job"] = (istype(id_card) && id_card.rank) ? id_card.rank : "Должность не определена"
 	data["stock"] = list()
 	for(var/datum/data/vending_product/product_record in product_records + premium_records + hidden_records)
-		data["stock"][product_record.name] = product_record.amount
+		data["stock"][product_record.UID()] = product_record.amount
 	data["extended_inventory"] = extended_inventory
 	data["vend_ready"] = vend_ready
 	data["panel_open"] = panel_open ? TRUE : FALSE

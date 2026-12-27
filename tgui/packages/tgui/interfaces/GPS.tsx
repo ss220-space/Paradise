@@ -14,7 +14,7 @@ import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
 const vectorText = (vector: number[]) =>
-  vector ? `(${vector.join(', ')})` : 'ERROR';
+  vector ? `(${vector.join(', ')})` : 'Нет данных';
 
 const distanceToPoint = (from: number[], to: number[], upgr: boolean) => {
   if (!from || !to) {
@@ -62,7 +62,10 @@ export const GPS = (properties) => {
                   </Flex.Item>
                   {saved && (
                     <Flex.Item mt="0.5rem">
-                      <Position title="Saved Position" position={saved} />
+                      <Position
+                        title="Сохранённые координаты"
+                        position={saved}
+                      />
                     </Flex.Item>
                   )}
                   <Flex.Item mt="0.5rem" grow="1" basis="0">
@@ -93,8 +96,8 @@ const TurnedOff = ({ emp }: TurnedOffProps) => {
             <Icon name={emp ? 'ban' : 'power-off'} mb="0.5rem" size={5} />
             <br />
             {emp
-              ? 'ERROR: Device temporarily lost signal.'
-              : 'Device is disabled.'}
+              ? 'Ошибка: устройство временно потеряло сигнал.'
+              : 'Навигатор выключен.'}
           </Flex.Item>
         </Flex>
       </Box>
@@ -114,19 +117,19 @@ const Settings = (properties) => {
   const [newTag, setNewTag] = useState(tag);
   return (
     <Section
-      title="Settings"
+      title="Настройки"
       buttons={
         <Button
           selected={active}
           icon={active ? 'toggle-on' : 'toggle-off'}
           onClick={() => act('toggle')}
         >
-          {active ? 'On' : 'Off'}
+          {active ? 'Вкл.' : 'Выкл.'}
         </Button>
       }
     >
       <LabeledList>
-        <LabeledList.Item label="Tag">
+        <LabeledList.Item label="Метка">
           <Input
             width="5rem"
             value={tag}
@@ -144,13 +147,13 @@ const Settings = (properties) => {
             <Icon name="pen" />
           </Button>
         </LabeledList.Item>
-        <LabeledList.Item label="Range">
+        <LabeledList.Item label="Дальность">
           <Button
             selected={!same_z}
             icon={same_z ? 'compress' : 'expand'}
             onClick={() => act('same_z')}
           >
-            {same_z ? 'Local Sector' : 'Global'}
+            {same_z ? 'Текущий сектор' : 'Все сектора'}
           </Button>
         </LabeledList.Item>
       </LabeledList>
@@ -166,7 +169,7 @@ type PositionProps = {
 
 const Position = ({ title, area, position }: PositionProps) => {
   return (
-    <Section title={title || 'Position'}>
+    <Section title={title || 'Местоположение'}>
       <Box fontSize="1.5rem">
         {area && (
           <>
@@ -198,7 +201,7 @@ const Signals = (properties: SectionProps) => {
   const { data } = useBackend<SignalsData>();
   const { position, signals, upgraded } = data;
   return (
-    <Section title="Signals" {...properties} overflow="auto">
+    <Section title="Обнаруженные сигналы" {...properties} overflow="auto">
       <Table>
         {signals
           .map((signal) => ({
@@ -235,7 +238,7 @@ const Signals = (properties: SectionProps) => {
                       rotation={-(signal.angle || 0)}
                     />
                     &nbsp;
-                    {`${Math.floor(signal.distance)}m`}
+                    {`${Math.floor(signal.distance)} м`}
                   </Box>
                 )}
               </Table.Cell>

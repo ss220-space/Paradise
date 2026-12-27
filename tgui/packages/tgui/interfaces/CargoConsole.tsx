@@ -15,7 +15,7 @@ import {
   Table,
 } from 'tgui-core/components';
 import { flow } from 'tgui-core/fp';
-import { capitalize, createSearch } from 'tgui-core/string';
+import { createSearch } from 'tgui-core/string';
 import { useBackend, useSharedState } from '../backend';
 import { Window } from '../layouts';
 
@@ -159,7 +159,8 @@ const ContentsModal = (properties: ContentsModalProps<CargoPackContent>) => {
                       )}
                     </Table.Cell>
                     <Table.Cell verticalAlign="middle" style={dividerStyle}>
-                      {capitalize(content.name)}
+                      {content.name.charAt(0).toUpperCase() +
+                        content.name.slice(1)}
                     </Table.Cell>
                     <Table.Cell
                       collapsing
@@ -190,7 +191,7 @@ type StatusPaneData = {
   is_public: boolean;
   points: number;
   credits: number;
-  timeleft: number;
+  timeleft: string;
   moving: boolean;
   at_station: boolean;
 };
@@ -203,14 +204,14 @@ const StatusPane = (_properties) => {
   let statusText: string = '';
   let shuttleButtonText: string = '';
   if (!moving && !at_station) {
-    statusText = 'Не на объекте';
+    statusText = 'В доке ЦК';
     shuttleButtonText = 'Вызвать шаттл';
   } else if (!moving && at_station) {
-    statusText = 'Пристыкован к объекту';
-    shuttleButtonText = 'Вернуть шаттл';
+    statusText = 'На станции';
+    shuttleButtonText = 'Отправить шаттл на ЦК';
   } else if (moving) {
     shuttleButtonText = 'В пути';
-    statusText = `В пути к объекту (прилетит через: ${timeleft})`;
+    statusText = `В пути (до прибытия: ${timeleft})`;
   }
 
   return (
@@ -321,7 +322,7 @@ const CataloguePane = (properties: CataloguePaneProps<CargoPackContent>) => {
                   ? { borderBottom: 'var(--divider-border)' }
                   : undefined;
               return (
-                <Table.Row key={c.name}>
+                <Table.Row key={c.ref}>
                   <Table.Cell
                     collapsing
                     width="42px"
@@ -357,7 +358,7 @@ const CataloguePane = (properties: CataloguePaneProps<CargoPackContent>) => {
                       {c.creditsCost && c.cost ? ' ' : ''}
                       {c.creditsCost
                         ? c.creditsCost +
-                          ' Кредит' +
+                          ' кредит' +
                           declension_ru(c.creditsCost, '', 'а', 'ов')
                         : ''}
                       )
@@ -415,17 +416,19 @@ const DetailsPane = (_properties) => {
   const { act, data } = useBackend<DetailsPaneData>();
   const { requests, canapprove, orders } = data;
   return (
-    <Section fill scrollable title="Details">
-      <Box bold>Запросы</Box>
+    <Section fill scrollable title="Заявки и заказы">
+      <Box bold>Заявки на рассмотрении</Box>
       <Table m="0.5rem">
         {requests.map((r) => (
           <Table.Row key={r.ordernum}>
             <Table.Cell>
               <Box>
-                - №{r.ordernum}: {r.supply_type} для <b>{r.orderedby}</b>
+                №{r.ordernum}: {r.supply_type}. Заказчик: <b>{r.orderedby}</b>
               </Box>
               <Box italic>Причина: {r.comment}</Box>
-              <Box italic>Требуемые тех. уровни: {r.pack_techs}</Box>
+              {r.pack_techs && (
+                <Box italic>Требуемые уровни технологий: {r.pack_techs}</Box>
+              )}
             </Table.Cell>
             <Stack.Item textAlign="right">
               <Button
@@ -459,7 +462,7 @@ const DetailsPane = (_properties) => {
           <Table.Row key={r.ordernum}>
             <Table.Cell>
               <Box>
-                - №{r.ordernum}: {r.supply_type} для <b>{r.orderedby}</b>
+                №{r.ordernum}: {r.supply_type}. Заказчик: <b>{r.orderedby}</b>
               </Box>
               <Box italic>Причина: {r.comment}</Box>
             </Table.Cell>

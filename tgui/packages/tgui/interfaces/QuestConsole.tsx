@@ -44,7 +44,7 @@ const mapTwoByTwo = <T1, T2>(a: T1[], c: (b: T1, c: T1, i: number) => T2) => {
 
 type QuestConsoleData = {
   points: number;
-  timeleft: number;
+  timeleft: string;
   moving: boolean;
   at_station: boolean;
   techs: Tech[];
@@ -108,7 +108,7 @@ export const QuestConsole = (_properties) => {
               selected={tabName === 'management'}
               onClick={() => setTab('management')}
             >
-              Менеджмент
+              Управление
             </Tabs.Tab>
           </Tabs>
           {tabName === 'management' ? (
@@ -137,11 +137,11 @@ const StatusPane = (_properties) => {
   // Shuttle status text
   let statusText: string;
   if (moving) {
-    statusText = `В пути к объекту (прилетит через: ${timeleft})`;
+    statusText = `В пути (до прибытия: ${timeleft})`;
   } else if (at_station) {
-    statusText = 'Пристыкован к объекту';
+    statusText = 'На станции';
   } else {
-    statusText = 'Не на объекте';
+    statusText = 'В доке ЦК';
   }
 
   return (
@@ -191,7 +191,9 @@ const StatusPane = (_properties) => {
             ))}
           </LabeledList>
         ) : (
-          <Box>Девять технологий седьмого уровня еще не были отправлены</Box>
+          <Box>
+            Сначала отправьте девять технологий седьмого уровня или выше.
+          </Box>
         )}
       </Section>
     </Box>
@@ -231,8 +233,9 @@ type QuestFastTimeBonusProps = {
 
 const QuestFastTimeBonus = (properties: QuestFastTimeBonusProps) => (
   <Box position="absolute" right={0.7} top={0.6}>
-    <Tooltip content="Fast time bonus active" position="left" />
-    <Icon name="fire" size={1.3} color={properties.color || 'average'} />
+    <Tooltip content="Действует бонус за быструю доставку" position="left">
+      <Icon name="fire" size={1.3} color={properties.color || 'average'} />
+    </Tooltip>
   </Box>
 );
 
@@ -285,7 +288,9 @@ const QuestItem = (properties: QuestItemProps) => {
               <Table.Cell>
                 <Box fontSize={1.15}>
                   <b>Награда:</b> +{quest.reward}{' '}
-                  {isCorp ? 'credits' : 'points'}
+                  {isCorp
+                    ? `кредит${declension_ru(quest.reward, '', 'а', 'ов')}`
+                    : `очк${declension_ru(quest.reward, 'о', 'а', 'ов')} снабжения`}
                 </Box>
               </Table.Cell>
               <Table.Cell>
@@ -394,15 +399,19 @@ const QuestItemTask = (properties: QuestItemTaskProps) => {
     <Stack align="center" position="relative">
       <Stack.Item width={'42px'} mr={1}>
         <Box position="relative">
-          <Tooltip position="right" content={`Send ${task?.quest_type_name}`} />
-          <Image
-            className={classes(['cargo_quest42x42', task?.image])}
-            style={{
-              verticalAlign: 'middle',
-              width: '42px',
-              margin: '0px',
-            }}
-          />
+          <Tooltip
+            position="right"
+            content={`Тип груза: ${task.quest_type_name}`}
+          >
+            <Image
+              className={classes(['cargo_quest42x42', task?.image])}
+              style={{
+                verticalAlign: 'middle',
+                width: '42px',
+                margin: '0px',
+              }}
+            />
+          </Tooltip>
         </Box>
       </Stack.Item>
       <Stack.Item style={{ maxWidth: '180px', whiteSpace: 'pre' }}>

@@ -33,9 +33,9 @@ export const CryopodConsole = (props: unknown) => {
   return (
     <Window width={400} height={480}>
       <Window.Content>
-        <Section title={`Hello, ${account_name || '[REDACTED]'}!`}>
-          This automated cryogenic freezing unit will safely store your
-          corporeal form until your next assignment.
+        <Section title={`Здравствуйте, ${account_name || '[СКРЫТО]'}!`}>
+          Автоматизированная система криогенного хранения сохранит ваше тело до
+          следующего назначения.
         </Section>
         <CrewList />
         {!!allow_items && <ItemList />}
@@ -49,15 +49,15 @@ const CrewList = (props: unknown) => {
   const { frozen_crew } = data;
 
   return (
-    <Collapsible title="Stored Crew">
+    <Collapsible title="Члены экипажа в хранилище">
       {!frozen_crew.length ? (
-        <NoticeBox>No stored crew!</NoticeBox>
+        <NoticeBox>В хранилище нет членов экипажа!</NoticeBox>
       ) : (
         <Section scrollable>
           <LabeledList>
             {frozen_crew.map((person, index) => (
               <LabeledList.Item key={index} label={person.name}>
-                {person.rank}
+                {person.rank === 'N/A' ? 'Не указано' : person.rank}
               </LabeledList.Item>
             ))}
           </LabeledList>
@@ -80,9 +80,9 @@ const ItemList = (props: unknown) => {
   };
 
   return (
-    <Collapsible title="Stored Items">
+    <Collapsible title="Предметы в хранилище">
       {!frozen_items.length ? (
-        <NoticeBox>No stored items!</NoticeBox>
+        <NoticeBox>В хранилище нет предметов!</NoticeBox>
       ) : (
         <>
           <Section scrollable>
@@ -97,7 +97,7 @@ const ItemList = (props: unknown) => {
                       mr={1}
                       onClick={() => act('one_item', { item: item.uid })}
                     >
-                      Drop
+                      Выдать
                     </Button>
                   }
                 />
@@ -105,7 +105,7 @@ const ItemList = (props: unknown) => {
             </LabeledList>
           </Section>
           <Button color="red" onClick={() => act('all_items')}>
-            Drop All Items
+            Выдать все предметы
           </Button>
         </>
       )}
