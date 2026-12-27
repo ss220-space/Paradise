@@ -23,82 +23,108 @@ jobs:
     name: Check User Permission
     runs-on: ubuntu-24.04
     steps:
-      - uses: skjnldsv/check-actor-permission@69e92a3c4711150929bca9fcf34448c5bf5526e7 # v3.0
-        with:
-          require: "admin"
+      - &admins_only
+        name: Only repository admins
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          for user in "$ACTOR" "$TRIGGERING_ACTOR"; do
+            permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$user/permission" --jq .permission)
+            if [ "$permission" != admin ]; then
+              echo "::error::Only repository admins can deploy, and $user is not one."
+              exit 1
+            fi
+          done
 
   CI:
     needs: [check]
     uses: ./.github/workflows/ci_suite.yml # use the callable tests job to run tests
     if: ${{ inputs.ci_required }}
 
-  update-isp-lists:
-    name: Update ISP Lists
+  main:
+    name: Deploy Paradise (Main)
     runs-on: ubuntu-24.04
-    needs: [check]
-
-    steps:
-      - name: Update ISP Lists
-        uses: appleboy/ssh-action@c4f70287fc37c43b14b30b407224bbbc8e8c6327 # master, 2026-08-16
-        with:
-          host: ${{ secrets.PRODUCTION_HOST }}
-          username: ${{ secrets.PRODUCTION_USERNAME }}
-          key: ${{ secrets.PRODUCTION_SSH_KEY }}
-          passphrase: ${{ secrets.PRODUCTION_SSH_KEY_PASS }}
-          script: /var/lib/byond/update_isp_lists.sh
-
-  deploy:
-    name: Deploy Paradise
-    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     permissions:
       deployments: write
-    strategy:
-      fail-fast: false
-      matrix:
-        environment: [Main, Secondary]
-    environment: ${{ matrix.environment }}
-    needs: [check, update-isp-lists, CI]
+    environment: Main
+    env:
+      ENVIRONMENT: Main
+    needs: [check, CI]
     if: always() && !cancelled() && !failure() && inputs.perform_deploy_main
 
     steps:
-      - uses: chrnorm/deployment-action@500aa6a23c81ffa1acf71072aee3cfa2cc2e556a # v2.0.8
+      # A re-run of selected jobs keeps the old result of the check job.
+      - *admins_only
+
+      - &create_deployment
+        uses: chrnorm/deployment-action@500aa6a23c81ffa1acf71072aee3cfa2cc2e556a # v2.0.8
         name: Create GitHub deployment
         id: deployment
         with:
           token: "${{ github.token }}"
-          environment: ${{ matrix.environment }}
+          environment: ${{ env.ENVIRONMENT }}
           environment-url: ${{ vars.ENVIRONMENT_URL }}
           log-url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           ref: ${{ vars.BRANCH }}
           production-environment: true
           initial-status: "in_progress"
 
-      - name: Update and Build Paradise Main
-        if: matrix.environment == 'Main'
-        uses: appleboy/ssh-action@c4f70287fc37c43b14b30b407224bbbc8e8c6327 # master, 2026-08-16
-        with:
-          host: ${{ secrets.PRODUCTION_HOST }}
-          username: ${{ secrets.PRODUCTION_USERNAME }}
-          key: ${{ secrets.PRODUCTION_SSH_KEY }}
-          passphrase: ${{ secrets.PRODUCTION_SSH_KEY_PASS }}
-          script: |
-            TIME=$(date +'%Y-%m-%d%T')
-            sudo systemctl --wait start deploy-main
-            journalctl --since $TIME -u deploy-main --no-pager --all
-            systemctl is-failed deploy-main | grep -q "failed" && echo "Deployment Failed!" && exit 1 || exit 0
+      - name: Update and Build Paradise
+        env:
+          SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$dir/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$dir/known_hosts"
+          cat > "$dir/config" <<EOF
+          Host production
+            HostName $SSH_HOST
+            User $SSH_USER
+            IdentityFile $dir/key
+            IdentitiesOnly yes
+            BatchMode yes
+            UserKnownHostsFile $dir/known_hosts
+            GlobalKnownHostsFile none
+            StrictHostKeyChecking yes
+            ConnectTimeout 30
+            ServerAliveInterval 30
+            ServerAliveCountMax 10
+          EOF
 
-      - name: Update and Build Paradise Secondary
-        if: matrix.environment == 'Secondary'
-        uses: appleboy/ssh-action@c4f70287fc37c43b14b30b407224bbbc8e8c6327 # master, 2026-08-16
-        with:
-          host: ${{ secrets.PRODUCTION_HOST }}
-          username: ${{ secrets.PRODUCTION_USERNAME }}
-          key: ${{ secrets.PRODUCTION_SSH_KEY }}
-          passphrase: ${{ secrets.PRODUCTION_SSH_KEY_PASS }}
-          script: |
-            systemctl is-failed deploy-main | grep -q "failed" && echo "Deployment Failed!" && exit 1 || exit 0
+          # The key can only run the commands that ss1984-deploy-ssh on the host knows by name.
+          on_host() {
+            env -u SSH_KEY timeout "$1" ssh -F "$dir/config" production "$2" < /dev/null 2>&1
+          }
 
-      - name: Update deployment status (success)
+          # The build's log holds text from pull requests, which must not run as workflow commands.
+          marker=$(openssl rand -hex 16)
+          echo "::stop-commands::$marker"
+          isp_lists=0
+          on_host 5m isp-lists || isp_lists=$?
+          build=0
+          on_host 30m deploy-main || build=$?
+          printf '\n::%s::\n' "$marker"
+
+          if [ "$isp_lists" != 0 ]; then
+            echo "::warning::The ISP lists were not refreshed (exit code $isp_lists)."
+          fi
+          case $build in
+            0) ;;
+            124) echo "::error::The build on the host took longer than 30 minutes. It may still be running there."; exit 1 ;;
+            255) echo "::error::The connection to the host failed. If the build had started, it may still be running there."; exit 1 ;;
+            *) echo "::error::The build on the host failed (exit code $build)."; exit 1 ;;
+          esac
+
+      - &deployment_succeeded
+        name: Update deployment status (success)
         if: |
           success()
         uses: chrnorm/deployment-status@6df8d036fd2fee9eb82936733953da1f8382b41e # v2.0.4
@@ -109,9 +135,9 @@ jobs:
           deployment-id: ${{ steps.deployment.outputs.deployment_id }}
           state: "success"
 
-      - name: Update deployment status (failure)
-        if: |
-          failure()
+      - &deployment_failed
+        name: Update deployment status (failure)
+        if: failure() && steps.deployment.outputs.deployment_id
         uses: chrnorm/deployment-status@6df8d036fd2fee9eb82936733953da1f8382b41e # v2.0.4
         with:
           token: "${{ github.token }}"
@@ -120,10 +146,29 @@ jobs:
           deployment-id: ${{ steps.deployment.outputs.deployment_id }}
           state: "failure"
 
+  # deploy-main on the host also copies the build to Secondary, so this job only records the deployment.
+  secondary:
+    name: Deploy Paradise (Secondary)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      deployments: write
+    environment: Secondary
+    env:
+      ENVIRONMENT: Secondary
+    needs: [main]
+    if: ${{ !cancelled() && needs.main.result == 'success' }}
+
+    steps:
+      - *admins_only
+      - *create_deployment
+      - *deployment_succeeded
+      - *deployment_failed
+
   delete-automatic-deployments:
     name: Delete Automatic Deployments
     runs-on: ubuntu-24.04
-    needs: [deploy]
+    needs: [main, secondary]
     if: always()
 
     steps:
