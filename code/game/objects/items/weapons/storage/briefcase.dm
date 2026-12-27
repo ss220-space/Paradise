@@ -63,6 +63,7 @@
 			return ..()
 		stored_item = I
 		max_w_class = WEIGHT_CLASS_NORMAL - stored_item.w_class
+		sync_storage_settings()
 		I.move_to_null_space() //null space here we go - to stop it showing up in the briefcase
 		to_chat(user, span_notice("Вы помещаете [I.declent_ru(ACCUSATIVE)] в потайное отделение кейса."))
 		return ATTACK_CHAIN_BLOCKED_ALL
@@ -92,6 +93,7 @@
 		to_chat(user, "Вы достаёте [stored_item.declent_ru(NOMINATIVE)] из потайного отделения [declent_ru(GENITIVE)].")
 		stored_item = null
 		max_w_class = initial(max_w_class)
+		sync_storage_settings()
 	else
 		return ..()
 

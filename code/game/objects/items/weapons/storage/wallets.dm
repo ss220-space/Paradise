@@ -42,25 +42,12 @@
 /obj/item/storage/wallet/Initialize(mapload)
 	. = ..()
 	RegisterSignal(src, COMSIG_CARD_DECAL_APPLIED, PROC_REF(refresh_id_on_signal))
-
-/obj/item/storage/wallet/remove_from_storage(obj/item/I, atom/new_location)
-	. = ..()
-	if(. && is_id_card(I))
-		refresh_ID()
-
-/obj/item/storage/wallet/handle_item_insertion(obj/item/I, prevent_warning = FALSE)
-	. = ..()
-	if(. && is_id_card(I))
-		refresh_ID()
+	RegisterSignals(src, list(COMSIG_ITEM_INSERTED_INTO_STORAGE, COMSIG_ITEM_REMOVED_FROM_STORAGE), PROC_REF(refresh_id_on_signal))
 
 /obj/item/storage/wallet/swap_items(obj/item/item_1, obj/item/item_2, mob/user)
 	. = ..()
 	if(.)
 		refresh_ID()
-
-/obj/item/storage/wallet/orient2hud(mob/user)
-	. = ..()
-	refresh_ID()
 
 /obj/item/storage/wallet/proc/refresh_id_on_signal(datum/source)
 	SIGNAL_HANDLER

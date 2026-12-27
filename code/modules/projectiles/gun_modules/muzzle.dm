@@ -36,13 +36,13 @@
 	initial_w_class = target_gun.w_class
 	target_gun.fire_sound = 'sound/weapons/gunshots/1suppres.ogg'
 	if(target_gun.w_class < WEIGHT_CLASS_NORMAL)
-		target_gun.w_class = WEIGHT_CLASS_NORMAL
+		target_gun.update_weight_class(WEIGHT_CLASS_NORMAL)
 
 /obj/item/gun_module/muzzle/suppressor/on_detach(obj/item/gun/target_gun, mob/user)
 	target_gun.suppressed = FALSE
 	target_gun.suppress_muzzle_flash = FALSE
 	target_gun.fire_sound = oldsound
-	target_gun.w_class = initial_w_class
+	target_gun.update_weight_class(initial_w_class)
 
 /obj/item/gun_module/muzzle/suppressor/shotgun
 	name = "shotgun suppressor"
@@ -162,7 +162,7 @@
 	target_gun.suppress_muzzle_flash = TRUE
 	initial_w_class = target_gun.w_class
 	if(target_gun.w_class < WEIGHT_CLASS_NORMAL)
-		target_gun.w_class = WEIGHT_CLASS_NORMAL
+		target_gun.update_weight_class(WEIGHT_CLASS_NORMAL)
 	target_gun.accuracy.add_accuracy(bonus_accuracy)
 	if(!target_gun.accuracy.max_spread)
 		return
@@ -173,7 +173,7 @@
 
 /obj/item/gun_module/muzzle/compensator/on_detach(obj/item/gun/target_gun, mob/user)
 	target_gun.suppress_muzzle_flash = FALSE
-	target_gun.w_class = initial_w_class
+	target_gun.update_weight_class(initial_w_class)
 	target_gun.accuracy.add_accuracy(-bonus_accuracy)
 	target_gun.accuracy.max_spread += spread_decrease
 	spread_decrease = 0

@@ -178,7 +178,7 @@
 	src.forceMove(H)
 	H.name = name
 	H.icon = icon
-	H.w_class = WEIGHT_CLASS_TINY
+	H.update_weight_class(WEIGHT_CLASS_TINY)
 	H.attack_hand(grabber)
 
 	to_chat(grabber, span_notice("Вы подняли [src.name]."))

@@ -59,7 +59,7 @@
 		return
 	unfolded = TRUE
 	gun_w_class = gun.w_class
-	gun.w_class = WEIGHT_CLASS_BULKY
+	gun.update_weight_class(WEIGHT_CLASS_BULKY)
 	gun.accuracy.min_spread -= initial(gun.accuracy.min_spread) * spread_compensation_mod
 	gun.accuracy.max_spread -= initial(gun.accuracy.max_spread) * spread_compensation_mod
 	gun.recoil.strength -= initial(gun.recoil.strength) * recoil_compensation_mod
@@ -69,7 +69,7 @@
 	if(!unfolded)
 		return
 	unfolded = FALSE
-	gun.w_class = gun_w_class
+	gun.update_weight_class(gun_w_class)
 	gun.accuracy.min_spread += initial(gun.accuracy.min_spread) * spread_compensation_mod
 	gun.accuracy.max_spread += initial(gun.accuracy.max_spread) * spread_compensation_mod
 	gun.recoil.strength += initial(gun.recoil.strength) * recoil_compensation_mod

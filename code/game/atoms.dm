@@ -150,6 +150,9 @@
 	// Can it be drained of energy by ninja?
 	var/drain_act_protected = FALSE
 
+	/// the datum handler for our contents - see create_storage() for creation method
+	var/datum/storage/atom_storage
+
 	// Use SET_BASE_PIXEL(x, y) to set these in typepath definitions, it'll handle pixel_x and y for you
 	/// Default pixel x shifting for the atom's icon.
 	var/base_pixel_x = 0
@@ -278,6 +281,7 @@
 			selected_alternate_appearance.remove_atom_from_hud(src)
 
 	QDEL_NULL(reagents)
+	QDEL_NULL(atom_storage)
 
 	// Checking length(overlays) before cutting has significant speed benefits
 	if(length(overlays))
@@ -700,7 +704,7 @@
 	// return
 	if(COOLDOWN_FINISHED(src, buckle_message_cd))
 		COOLDOWN_START(src, buckle_message_cd, 2.5 SECONDS)
-		balloon_alert(user, "can't move while buckled!")
+		balloon_alert(user, "нельзя двигаться, пока вы пристёгнуты!")
 	return
 
 /atom/proc/ex_act(severity, target)

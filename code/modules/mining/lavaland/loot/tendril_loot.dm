@@ -17,13 +17,13 @@
 		PREPOSITIONAL = "парадоксальной сумке",
 	)
 
-/obj/item/storage/backpack/shared/can_be_inserted(obj/item/shared_storage/I, stop_messages = FALSE)
+/obj/item/storage/backpack/shared/can_insert_into_storage(datum/storage/storage, obj/item/shared_storage/I, mob/user, messages = TRUE)
 	// basically we cannot put one bag in the storage if another one is already there
 	if(istype(I) && I.bag && I.bag == src && I.twin_storage && I.twin_storage.loc == src)
-		if(!stop_messages)
-			balloon_alert(usr, "невозможно!")
+		if(messages && user)
+			user.balloon_alert(user, "невозможно!")
 		return FALSE
-	return ..()
+	return TRUE
 
 //External
 /obj/item/shared_storage
@@ -71,8 +71,8 @@
 	if(!bag)
 		return ATTACK_CHAIN_PROCEED
 	if(loc != user)
-		if(user.s_active == bag)
-			user.s_active.close(user)
+		if(bag.atom_storage && user.active_storage == bag.atom_storage)
+			bag.atom_storage.hide_contents(user)
 		return ATTACK_CHAIN_PROCEED
 	if(bag.loc != user)
 		bag.forceMove(user)
@@ -81,16 +81,16 @@
 
 /obj/item/shared_storage/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
-	if(user.s_active == bag)
-		user.s_active.close(user)
+	if(bag?.atom_storage && user.active_storage == bag.atom_storage)
+		bag.atom_storage.hide_contents(user)
 
 /obj/item/shared_storage/proc/open_bag(mob/user)
 	add_fingerprint(user)
 	if(!bag)
 		return
 	if(loc != user || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		if(user.s_active == bag)
-			user.s_active.close(user)
+		if(bag.atom_storage && user.active_storage == bag.atom_storage)
+			bag.atom_storage.hide_contents(user)
 		return
 	if(bag.loc != user)
 		bag.forceMove(user)

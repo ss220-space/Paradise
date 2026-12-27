@@ -718,13 +718,12 @@ GAME_VERB_DESC(/client, silence_current_midi, "Заглушить MIDI", "Заг
 
 /datum/preference_toggle/storage/set_toggles(client/user)
 	. = ..()
-	if(!istype(user) || !user.mob || !user.mob.s_active)
+	if(!istype(user) || !user.mob || !user.mob.active_storage)
 		return
 
-	var/obj/item/storage/storage = user.mob.s_active
-
-	storage.hide_from(user.mob)
-	storage.show_to(user.mob)
+	var/datum/storage/storage = user.mob.active_storage
+	storage.hide_contents(user.mob)
+	storage.show_contents(user.mob)
 
 /datum/preference_toggle/storage/storage_neutral
 	name = "Переключить тематическое/нейтральное хранилище"

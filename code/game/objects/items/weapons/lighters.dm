@@ -69,7 +69,7 @@
 
 /obj/item/lighter/proc/turn_on_lighter(mob/living/user)
 	lit = TRUE
-	w_class = WEIGHT_CLASS_BULKY
+	update_weight_class(WEIGHT_CLASS_BULKY)
 	icon_state = icon_on
 	force = 5
 	damtype = BURN
@@ -102,7 +102,7 @@
 
 /obj/item/lighter/proc/turn_off_lighter(mob/living/user)
 	lit = FALSE
-	w_class = WEIGHT_CLASS_TINY
+	update_weight_class(WEIGHT_CLASS_TINY)
 	icon_state = icon_off
 	damtype = BRUTE
 	hitsound = SFX_SWING_HIT
@@ -189,7 +189,7 @@
 	. = ..()
 	AddElement(/datum/element/item_emote_observer, emote_key = "twirl")
 
-/obj/item/lighter/can_enter_storage(obj/item/storage/S, mob/user)
+/obj/item/lighter/can_enter_storage(storage_item, mob/user)
 	if(lit)
 		user.balloon_alert(user, "потушите зажигалку!")
 		return FALSE

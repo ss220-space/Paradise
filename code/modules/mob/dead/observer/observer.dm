@@ -718,6 +718,9 @@ GAME_VERB(/mob/dead/observer, view_manifest, "Манифест экипажа", 
 	reset_perspective()
 	cleanup_observe()
 
+	if(active_storage && LAZYIN(active_storage.inventory_observer_viewers, src))
+		active_storage.hide_contents(src, TRUE)
+
 	hud_used?.plane_master_controllers[PLANE_MASTERS_GAME].remove_filter("eye_blur")
 	lighting_alpha = client?.prefs.ghost_darkness_level
 	update_sight()

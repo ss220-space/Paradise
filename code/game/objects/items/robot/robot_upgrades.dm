@@ -671,6 +671,7 @@
 	if(istype(robot.module, /obj/item/robot_module/miner))
 		var/obj/item/storage/bag/kaboom/cyborg/satchel = robot.module.emag
 		satchel.storage_slots = 15
+		satchel.sync_storage_settings()
 		satchel.upgraded = TRUE
 		robot.module.emag = satchel
 		robot.module.emag.update_icon(UPDATE_ICON_STATE)
@@ -695,6 +696,7 @@
 	if(istype(robot.module, /obj/item/robot_module/miner))
 		var/obj/item/storage/bag/kaboom/cyborg/satchel = robot.module.emag
 		satchel.storage_slots = 5
+		satchel.sync_storage_settings()
 		satchel.upgraded = FALSE
 		robot.module.emag = satchel
 		robot.module.emag.update_icon(UPDATE_ICON_STATE)

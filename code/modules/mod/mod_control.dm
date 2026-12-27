@@ -112,6 +112,7 @@
 	new_core?.install(src)
 	update_speed()
 	RegisterSignal(src, COMSIG_ATOM_EXITED, PROC_REF(on_exit))
+	RegisterSignal(src, COMSIG_MOUSEDROP_ONTO, PROC_REF(on_mousedrop_onto))
 	for(var/obj/item/mod/module/module as anything in theme.inbuilt_modules)
 		module = new module(src)
 		install(module)
@@ -193,6 +194,13 @@
 		return
 	clean_up()
 
+/obj/item/mod/control/proc/on_mousedrop_onto(datum/source, atom/over_object, mob/user)
+	SIGNAL_HANDLER
+
+	if(istype(over_object, /atom/movable/screen/inventory/hand) && !can_mob_unequip(user))
+		return COMPONENT_CANCEL_MOUSEDROP_ONTO
+	return NONE
+
 /obj/item/mod/control/mouse_drop_dragged(atom/over_object, mob/user, src_location, over_location, params)
 	if(!iscarbon(user) || !over_object || ismecha(user.loc))
 		return
@@ -201,11 +209,8 @@
 	playsound(loc, SFX_RUSTLE, 50, TRUE, -5)
 
 	if(istype(over_object, /atom/movable/screen/inventory/hand))
-		for(var/obj/item/part as anything in get_parts())
-			if(part.loc != src)
-				balloon_alert(wearer, "сверните костюм!")
-				playsound(src, 'sound/machines/scanbuzz.ogg', 25, FALSE, SILENCED_SOUND_EXTRARANGE)
-				return
+		if(!can_mob_unequip(user))
+			return
 
 		if(carbon_mob.temporarily_remove_item_from_inventory(src, silent = TRUE))
 			carbon_mob.put_in_any_hand_if_possible(src, TRUE)
@@ -213,7 +218,7 @@
 
 	if(bag)
 		bag.forceMove(user)
-		bag.show_to(user)
+		bag.atom_storage?.show_contents(user)
 
 	add_fingerprint(carbon_mob)
 
@@ -223,6 +228,23 @@
 		return ..()
 	var/datum/action/item_action/mod/pinnable/pinned = action
 	give_item_action(action, pinned.pinner, slot_flags)
+
+/obj/item/mod/control/can_mob_unequip(mob/user)
+	if(user != wearer)
+		return ..()
+
+	if(active)
+		balloon_alert(wearer, "костюм активен!")
+		playsound(src, 'sound/machines/scanbuzz.ogg', 25, FALSE, SILENCED_SOUND_EXTRARANGE)
+		return FALSE
+
+	for(var/obj/item/part as anything in get_parts())
+		if(part.loc != src)
+			balloon_alert(user, "детали развёрнуты!")
+			playsound(src, 'sound/machines/scanbuzz.ogg', 25, FALSE, SILENCED_SOUND_EXTRARANGE)
+			return FALSE
+
+	return ..()
 
 /obj/item/mod/control/wrench_act(mob/living/user, obj/item/wrench)
 	if(..())
@@ -347,7 +369,9 @@
 		return ..()
 	if(bag && istype(attacking_item))
 		bag.forceMove(user)
-		bag.attackby(attacking_item, user, params)
+		var/bag_result = bag.attackby(attacking_item, user, params)
+		if(ATTACK_CHAIN_CANCEL_CHECK(bag_result) || (bag_result & ATTACK_CHAIN_NO_AFTERATTACK))
+			return bag_result
 
 	return ..()
 
@@ -358,7 +382,7 @@
 		if(!bag)
 			return
 		bag.forceMove(user)
-		bag.show_to(user)
+		bag.atom_storage?.show_contents(user)
 	else
 		..()
 
@@ -368,14 +392,14 @@
 	if(!ishuman(user) || !Adjacent(user) || user.incapacitated || !bag)
 		return
 	bag.forceMove(user)
-	bag.show_to(user)
+	bag.atom_storage?.show_contents(user)
 	playsound(loc, SFX_RUSTLE, 50, TRUE, -5)
 	add_fingerprint(user)
 	return CLICK_ACTION_SUCCESS
 
 /obj/item/mod/control/attack_ghost(mob/user)
 	if(isobserver(user) && bag)
-		bag.show_to(user)
+		bag.atom_storage?.show_contents(user)
 		return
 	return ..()
 
@@ -429,7 +453,7 @@
 	if(bag)
 		bag.emp_act(severity)
 
-/obj/item/mod/control/dropped(mob/user)
+/obj/item/mod/control/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
 	if(!wearer)
 		return
