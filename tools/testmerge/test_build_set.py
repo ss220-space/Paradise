@@ -443,6 +443,16 @@ class SetsTest(unittest.TestCase):
             self.assertIn(f"github.event.label.name == '{one.label}' ||", approval)
             self.assertIn(f"contains(github.event.pull_request.labels.*.name, '{one.label}')", approval)
 
+    def test_a_merge_starts_the_first_set(self):
+        folder = Path(__file__).resolve().parents[2] / ".github/workflows"
+        starter = (folder / "testmerge_on_merge.yml").read_text("utf-8")
+        self.assertIn(f"    branches:\n      - {sets.TARGET_BRANCH}\n", starter)
+        self.assertIn("    if: ${{ !github.event.repository.fork }}\n", starter)
+        worker = re.search(r"gh workflow run (\S+) ", starter)[1]
+        self.assertTrue((folder / worker).is_file())
+        # The later sets follow from the worker's job `next`.
+        self.assertIn(f" -f set={sets.SETS[0].branch}\n", starter)
+
 
 class ChangedTest(unittest.TestCase):
     PR = PullRequest(1, "Title", "a", "author", "", "master220", False, True)

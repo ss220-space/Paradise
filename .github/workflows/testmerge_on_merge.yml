@@ -1,0 +1,27 @@
+name: 'Testmerge on merge'
+
+# A new commit in master220 gives the test-merge sets a new base. The changelog bot's commits have [ci skip] and start nothing.
+on:
+  push:
+    branches:
+      - master220
+
+permissions: {}
+
+jobs:
+  rebuild:
+    name: Start the Testmerge Worker
+    # A fork that updates its master220 has no sets.
+    if: ${{ !github.event.repository.fork }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      # Not a push trigger in testmerge.yml: the CI that it calls would get the push event too, and steps that look at the event
+      # would see the pushed commits, not the set.
+      # Several merges in a row give one run now and one after it. The worker itself starts the set that is built on this one.
+      - name: Start the worker
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run testmerge.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f set=testmerge

@@ -4,7 +4,7 @@ concurrency:
   group: ${{ inputs.set || github.event.schedule == '53 * * * *' && 'testmerge-experimental' || 'testmerge' }}
 
 on:
-  # The button, and testmerge_approval.yml when an approval changes the set.
+  # The button, testmerge_approval.yml when an approval changes the set, and testmerge_on_merge.yml.
   workflow_dispatch:
     inputs:
       set:
