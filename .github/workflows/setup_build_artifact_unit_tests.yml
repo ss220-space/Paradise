@@ -1,5 +1,11 @@
 on:
   workflow_call:
+    inputs:
+      # The commit to check out. Empty means the commit of the event.
+      ref:
+        required: false
+        type: string
+        default: ''
 
 jobs:
   setup_build_artifact_unit_tests:
@@ -23,6 +29,8 @@ jobs:
           echo "I386_DEPS_PID=$!" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Setup Bun
         uses: ./.github/actions/setup_bun

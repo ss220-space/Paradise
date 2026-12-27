@@ -2,6 +2,12 @@ name: Run Rust Checks
 
 on:
   workflow_call:
+    inputs:
+      # The commit to check out. Empty means the commit of the event.
+      ref:
+        required: false
+        type: string
+        default: ''
 
 env:
   RUST_TARGET: i686-unknown-linux-gnu
@@ -17,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 2
           persist-credentials: false
 
