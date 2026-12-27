@@ -178,8 +178,8 @@ fn sound_len_list(list: ByondValue) -> ByondResult<ByondValue> {
 }
 
 fn get_sound_length_list(list: &[ByondValue]) -> ByondResult<ByondValue> {
-    let mut successes = ByondValue::new_list()?;
-    let mut errors = ByondValue::new_list()?;
+    let successes = ByondValue::new_list()?;
+    let errors = ByondValue::new_list()?;
 
     for path_value in list.iter() {
         let path_string = match path_value.get_string() {
@@ -200,7 +200,7 @@ fn get_sound_length_list(list: &[ByondValue]) -> ByondResult<ByondValue> {
         };
     }
 
-    let mut out = ByondValue::new_list()?;
+    let out = ByondValue::new_list()?;
     out.write_list_index(ByondValue::new_string("successes"), successes)?;
     out.write_list_index(ByondValue::new_string("errors"), errors)?;
 

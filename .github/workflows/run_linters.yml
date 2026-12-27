@@ -2,6 +2,17 @@ name: Run Linters
 
 on:
   workflow_call:
+    inputs:
+      # The commit to check out. Empty means the commit of the event.
+      ref:
+        required: false
+        type: string
+        default: ''
+
+env:
+  # A download from GitHub that hangs ends after a minute, and actions/checkout tries it again. Without this it hangs until the job's limit.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 60
 
 jobs:
   linters:
@@ -11,6 +22,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-python@v7
         id: setup-python
@@ -90,7 +103,15 @@ jobs:
 
       - name: Run CI Script Self-Tests
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
-        run: bash tools/ci/test_wait_i386_deps.sh
+        run: |
+          bash tools/ci/test_wait_i386_deps.sh
+          # Deploy can test a commit from before some of these files.
+          for test in tools/testmerge/test_*.py tools/deploy/test_*.py; do
+            [ ! -f "$test" ] || python "$test"
+          done
+          for test in tools/pull_request_hooks/applyLabels.test.js; do
+            [ ! -f "$test" ] || node --test "$test"
+          done
 
       - name: Check Unescaped Brackets
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
@@ -168,7 +189,7 @@ jobs:
               - 'tools/mapmerge2/**'
 
       - name: Run Map Checks
-        if: steps.linter-setup.conclusion == 'success' && !cancelled() && steps.map-filter.outputs.run_maps == 'true'
+        if: steps.linter-setup.conclusion == 'success' && !cancelled() && (inputs.ref || steps.map-filter.outputs.run_maps == 'true')
         run: |
           tools/bootstrap/python -m mapmerge2.dmm_test
           tools/bootstrap/python -m tools.maplint.source --github

@@ -507,24 +507,38 @@ def load_raw_blackboard_write_allowlist():
     return allowed
 
 # What ends or opens something in each lexer state of strip_comments().
-DM_CODE_TOKEN = re.compile(r'//|/\*|\{"|["\'\[\]]')
+DM_CODE_TOKEN = re.compile(r'//|/\*|@?\{"|@?"|[\'\[\]]')
 DM_BLOCK_COMMENT_TOKEN = re.compile(r"/\*|\*/")
 DM_STRING_TOKEN = re.compile(r'\\.|"|\[', re.DOTALL)
 DM_LONG_STRING_TOKEN = re.compile(r'\\.|"\}|\[', re.DOTALL)
 DM_FILE_STRING_TOKEN = re.compile(r"\\.|'", re.DOTALL)
-DM_STATE_TOKENS = {None: DM_CODE_TOKEN, "[": DM_CODE_TOKEN, '"': DM_STRING_TOKEN, '{"': DM_LONG_STRING_TOKEN, "'": DM_FILE_STRING_TOKEN}
+DM_RAW_STRING_TOKEN = re.compile(r'"')
+DM_RAW_LONG_STRING_TOKEN = re.compile(r'"\}')
+DM_STATE_TOKENS = {
+    None: DM_CODE_TOKEN,
+    "[": DM_CODE_TOKEN,
+    '"': DM_STRING_TOKEN,
+    '{"': DM_LONG_STRING_TOKEN,
+    "'": DM_FILE_STRING_TOKEN,
+    '@"': DM_RAW_STRING_TOKEN,
+    '@{"': DM_RAW_LONG_STRING_TOKEN,
+}
+DM_LONG_STRINGS = ('{"', '@{"')
 
-def strip_comments(lines):
-    """Yields each line without its comments.
+def strip_comments(lines, strip_strings=False):
+    """Yields each line without its comments, and with strip_strings without the text of its strings.
 
     /* */ comments span lines and nest, as in DM. Comment markers inside a "...", '...' or {"..."} string,
-    or inside a string of an embedded [expression], are text. Only {"..."} strings continue on the next line.
+    or inside a string of an embedded [expression], are text. An embedded [expression] is code and stays.
+    A {"..."} string continues on the next line, a "..." string only after a \\ at the end of the line.
+    A raw @"..." or @{"..."} string has no escapes and no embedded expressions.
     """
     depth = 0
     contexts = []
     for line in lines:
         kept = []
-        keep_from = None if depth else 0
+        in_text = strip_strings and contexts and contexts[-1] != "["
+        keep_from = None if depth or in_text else 0
         pos = 0
         while True:
             if depth:
@@ -559,15 +573,23 @@ def strip_comments(lines):
                         contexts.append("[")
                 else:
                     contexts.append(token)
+                if strip_strings and contexts and contexts[-1] != "[" and keep_from is not None:
+                    kept.append(line[keep_from:pos])
+                    keep_from = None
             elif token in ('"', '"}', "'"):
                 contexts.pop()
+                if strip_strings:
+                    keep_from = match.start()
             elif token == "[":
                 contexts.append("[")
+                if strip_strings:
+                    keep_from = match.start()
         if keep_from is not None:
             kept.append(line[keep_from:])
-        if '{"' in contexts:
-            del contexts[contexts.index('{"') + 1:]
-        else:
+        long_string = next((idx for idx, context in enumerate(contexts) if context in DM_LONG_STRINGS), None)
+        if long_string is not None:
+            del contexts[long_string + 1:]
+        elif not (contexts and contexts[0] == '"' and line.rstrip("\r\n").endswith("\\")):
             contexts.clear()
         yield "".join(kept)
 
@@ -593,9 +615,35 @@ def check_raw_blackboard_writes(lines, filename):
         failures.append(Failure(filename, idx + 1, "Raw write to an AI blackboard. Use set_blackboard_key(), clear_blackboard_key() or another blackboard helper of /datum/ai_controller, so deleted datums leave the blackboard."))
     return failures
 
+DIRECT_DEL = re.compile(r"\bdel\b")
+# How many direct del statements each file may have: the garbage collector itself, and code that must not wait for it.
+DIRECT_DEL_ALLOWED = {
+    "code/__DEFINES/_protection.dm": 1,
+    "code/controllers/failsafe.dm": 4,
+    "code/controllers/subsystem/garbage.dm": 2,
+    "code/game/world.dm": 2,
+    "code/modules/tgs/v4/api.dm": 5,
+    "code/modules/tgs/v5/api.dm": 1,
+    "code/tests/test_runner.dm": 1,
+}
+def check_direct_del(lines, filename):
+    if not any(DIRECT_DEL.search(line) for line in lines):
+        return []
+    found = []
+    for idx, code in enumerate(strip_comments(lines, strip_strings=True)):
+        found += [idx + 1] * len(DIRECT_DEL.findall(code))
+    allowed = DIRECT_DEL_ALLOWED.get(os.path.normpath(filename).replace(os.path.sep, "/"), 0)
+    if len(found) <= allowed:
+        return []
+    message = "Direct del() skips Destroy() and searches the whole world for references. Use qdel() instead."
+    if allowed:
+        message += f" This file may have {allowed} of them (DIRECT_DEL_ALLOWED in tools/ci/check_grep2.py) and has {len(found)}."
+    return [Failure(filename, lineno, message) for lineno in found]
+
 FILE_CHECKS = [
 #    check_new_definitions_count,
     check_raw_blackboard_writes,
+    check_direct_del,
 ]
 
 def check_updatepaths_validity():

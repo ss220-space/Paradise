@@ -1,3 +1,6 @@
+/// Written by the deploy tool into every release; a server started from a git checkout doesn't have it
+#define RELEASE_FILE "release.json"
+
 GLOBAL_DATUM_INIT(revision_info, /datum/code_revision, new)
 GLOBAL_PROTECT(revision_info) // Dont mess with this
 
@@ -16,11 +19,34 @@ GLOBAL_PROTECT(revision_info) // Dont mess with this
 	// repo name
 	var/repo = "ss220-space/Paradise"
 
-/datum/code_revision/New()
+/datum/code_revision/New(release_file = RELEASE_FILE)
+	if(load_release(release_file))
+		return
 	commit_hash = rustg_git_revparse("HEAD")
 	if(commit_hash)
 		commit_date = rustg_git_commit_date(commit_hash)
 	originmastercommit = rustg_git_revparse("origin/master220")
+
+/**
+ * Takes the revision from a release's manifest, because a release has no git data
+ *
+ * Changes nothing and returns FALSE when the file is missing or doesn't name a commit and its date.
+ *
+ * Arguments:
+ * * path - the manifest's path
+ */
+/datum/code_revision/proc/load_release(path)
+	if(!fexists(path))
+		return FALSE
+	var/list/release = safe_json_decode(file2text(path))
+	if(!islist(release) || !istext(release["sha"]) || !istext(release["commit_date"]))
+		return FALSE
+	if(!length(release["sha"]) || !length(release["commit_date"]))
+		return FALSE
+	commit_hash = release["sha"]
+	commit_date = copytext(release["commit_date"], 1, length("YYYY-MM-DD") + 1)
+	originmastercommit = istext(release["base_sha"]) ? release["base_sha"] : null
+	return TRUE
 
 /**
  * Code Revision Logging Helper
@@ -58,3 +84,5 @@ GAME_VERB_DESC(/client, get_revision_info, "Show Server Revision", "Retrieve tec
 	msg += "<b>Client (your) BYOND Version:</b> [byond_version].[byond_build]"
 
 	to_chat(usr, fieldset_block(span_notice("Server Revision Info"), msg.Join("<br>"), "boxed_message"))
+
+#undef RELEASE_FILE
