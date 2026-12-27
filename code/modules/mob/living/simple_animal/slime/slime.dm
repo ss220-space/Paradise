@@ -147,21 +147,25 @@
 		number = rand(1, 1000)
 		name = "[colour] [age_state.age] slime ([number])"
 		real_name = name
+		cached_generated_ru_name = name
+		cached_generated_ru_names = get_generated_ru_names()
 
-/// Cache the generated color, age and number separately for each slime.
+/// Returns the cached case forms for the current generated name, or null for a custom name.
 /mob/living/simple_animal/slime/get_ru_names_cached()
 	if(is_renamed || !age_state || name != "[colour] [age_state.age] slime ([number])")
 		return null
 	if(cached_generated_ru_name == name && length(cached_generated_ru_names))
 		return cached_generated_ru_names
+	return get_generated_ru_names()
+
+/// Returns the current six generated case forms without modifying the slime or its cache.
+/mob/living/simple_animal/slime/proc/get_generated_ru_names()
 	var/alist/names = alist()
 	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
 		var/localized = slime_type_name_ru(colour, age_state.age, case_id)
 		if(!localized)
 			return null
 		names[case_id] = "[localized] ([number])"
-	cached_generated_ru_name = name
-	cached_generated_ru_names = names
 	return names
 
 /mob/living/simple_animal/slime/proc/random_colour()
