@@ -1,4 +1,0 @@
-author: "saizenlow"
-delete-after: True
-changes:
-  - bugfix: "Навыки корректно работают после обмена телами. (PR #10395)"
