@@ -25650,7 +25650,9 @@
 /area/station/service/library)
 "dlH" = (
 /obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/waterbottle,
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = 5
+	},
 /obj/item/reagent_containers/cup/glass/drinkingglass{
 	pixel_x = -5
 	},
@@ -47749,7 +47751,9 @@
 /obj/item/reagent_containers/cup/glass/drinkingglass{
 	pixel_x = -5
 	},
-/obj/item/reagent_containers/cup/glass/waterbottle,
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = 5
+	},
 /turf/simulated/floor/carpet,
 /area/station/legal/courtroom)
 "kZb" = (
@@ -68770,7 +68774,9 @@
 	pixel_x = -8;
 	pixel_y = 11
 	},
-/obj/item/reagent_containers/cup/glass/waterbottle/large,
+/obj/item/reagent_containers/cup/glass/waterbottle/large{
+	pixel_x = 7
+	},
 /obj/machinery/door/window/brigdoor/eastright{
 	name = "Isolation Desk"
 	},
@@ -68861,6 +68867,7 @@
 /area/station/security/prison/perma)
 "sTD" = (
 /obj/structure/table/wood,
+/obj/machinery/bottler,
 /obj/machinery/requests_console{
 	department = "Bar";
 	departmentType = 2;
@@ -74553,7 +74560,9 @@
 /area/station/maintenance/port)
 "vag" = (
 /obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/waterbottle,
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = 5
+	},
 /obj/item/reagent_containers/cup/glass/drinkingglass{
 	pixel_x = -5
 	},

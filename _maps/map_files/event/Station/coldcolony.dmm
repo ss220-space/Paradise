@@ -13114,6 +13114,7 @@
 /area/ruin/unpowered/coldcolony_outside)
 "fif" = (
 /obj/structure/table/wood,
+/obj/machinery/bottler,
 /obj/machinery/light{
 	active_power_usage = 0;
 	dir = 1;
@@ -33292,6 +33293,13 @@
 	icon_state = "freezerfloor"
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/locker_toilet)
+"npL" = (
+/obj/structure/table/wood,
+/obj/machinery/bottler,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/coldcolony/malta/resid_serv/bar)
 "nqd" = (
 /obj/structure/table,
 /obj/machinery/power/apc/directional/east,
@@ -89078,7 +89086,7 @@ xrx
 dgw
 pHU
 efO
-uaO
+npL
 xrx
 weS
 hfA

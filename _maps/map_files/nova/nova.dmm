@@ -119614,6 +119614,7 @@
 /area/station/security/courtroom)
 "utU" = (
 /obj/structure/table/wood,
+/obj/machinery/bottler,
 /obj/machinery/light,
 /turf/simulated/floor/plasteel/grimy,
 /area/station/service/bar)

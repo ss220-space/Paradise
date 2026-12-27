@@ -76271,6 +76271,7 @@
 /area/planetoid/jungle/temple_outer)
 "sZE" = (
 /obj/structure/table/wood,
+/obj/machinery/bottler,
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
 	},
@@ -77631,7 +77632,9 @@
 /obj/item/folder/red{
 	layer = 3.1
 	},
-/obj/item/reagent_containers/cup/glass/waterbottle,
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = 8
+	},
 /obj/item/book/manual/security_space_law,
 /turf/simulated/floor/carpet/red,
 /area/planetoid/lazarus/security/courtroom)
@@ -77953,7 +77956,9 @@
 /obj/item/folder/blue{
 	layer = 3.1
 	},
-/obj/item/reagent_containers/cup/glass/waterbottle,
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = -8
+	},
 /obj/structure/table/wood,
 /obj/item/book/manual/security_space_law,
 /turf/simulated/floor/carpet/blue,

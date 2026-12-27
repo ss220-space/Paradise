@@ -1815,6 +1815,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/spacehotelv1/engi1)
 "qq" = (
+/obj/machinery/bottler,
 /obj/structure/table,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"

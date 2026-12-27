@@ -117,6 +117,8 @@
 	name = "crushed can"
 	icon_state = "cola"
 	resistance_flags = NONE
+	/// Material this crushed container is made of (MAT_METAL, MAT_GLASS, MAT_PLASTIC), used for bottler recycling.
+	var/container_material = MAT_METAL
 
 /obj/item/trash/gum
 	name = "chewed gum"

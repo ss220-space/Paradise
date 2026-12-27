@@ -41681,6 +41681,7 @@
 /area/station/command/bridge)
 "iYi" = (
 /obj/structure/table/wood,
+/obj/machinery/bottler,
 /obj/machinery/camera{
 	c_tag = "Bar Backroom"
 	},

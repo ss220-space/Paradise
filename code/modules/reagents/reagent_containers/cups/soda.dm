@@ -28,6 +28,8 @@
 	var/crushed_icon = 'icons/obj/trash.dmi'
 	/// Icon state the crushed can we leave behind uses. Set from our own icon_state when left null.
 	var/crushed_icon_state
+	/// Material this container is made of (MAT_METAL, MAT_GLASS, MAT_PLASTIC), used for crushing and bottler recycling.
+	var/container_material = MAT_METAL
 
 /obj/item/reagent_containers/cup/soda_cans/Initialize(mapload, vol)
 	. = ..()
@@ -91,7 +93,12 @@
 	var/obj/item/trash/can/crushed_can = new /obj/item/trash/can(drop_loc)
 	crushed_can.icon = crushed_icon
 	crushed_can.icon_state = crushed_icon_state
-	playsound(drop_loc, 'sound/weapons/pierce.ogg', rand(10, 50), TRUE)
+	crushed_can.container_material = container_material
+	if(container_material == MAT_GLASS)
+		crushed_can.name = "broken bottle"
+		playsound(drop_loc, 'sound/effects/glassbr3.ogg', rand(10, 50), TRUE)
+	else
+		playsound(drop_loc, 'sound/weapons/pierce.ogg', rand(10, 50), TRUE)
 	return crushed_can
 
 /obj/item/reagent_containers/cup/soda_cans/interact_with_atom(atom/target, mob/living/user, list/modifiers)
@@ -431,7 +438,7 @@
 	name = "space beer"
 	desc = "Вода, солод и хмель — а больше и не требуется."
 	icon_state = "beer"
-	is_glass = 1
+	container_material = MAT_GLASS
 	list_reagents = list(/datum/reagent/consumable/ethanol/beer = 30)
 
 /obj/item/reagent_containers/cup/soda_cans/beer/almost_empty
@@ -468,7 +475,7 @@
 	desc = "Бутылированные слёзы Гриффона. Пить со всей осторожностью."
 	icon_state = "adminbooze"
 	volume = 50
-	is_glass = 1
+	container_material = MAT_GLASS
 	list_reagents = list(
 		/datum/reagent/medicine/adminordrazine = 5,
 		/datum/reagent/consumable/capsaicin = 5,
@@ -491,7 +498,7 @@
 	desc = "Бутылированная эссенция ярости администрации. Пить с <i>ПРЕДЕЛЬНОЙ</i> осторожностью."
 	icon_state = "madminmalt"
 	volume = 50
-	is_glass = 1
+	container_material = MAT_GLASS
 	list_reagents = list(
 		/datum/reagent/hellwater = 20,
 		/datum/reagent/consumable/ethanol/neurotoxin = 15,
@@ -513,7 +520,7 @@
 	desc = "Бутылированная эссенция со вкусом щитспавна и ужасных ивентов. Наверное, это вам пить не стоит."
 	icon_state = "badminbrew"
 	volume = 50
-	is_glass = 1
+	container_material = MAT_GLASS
 	list_reagents = list(
 		/datum/reagent/mutagen = 25,
 		/datum/reagent/medicine/charcoal = 10,
@@ -535,7 +542,7 @@
 	desc = "К этикетке прикреплён хвостик, который тянется по всей длине банки. Если вы его оторвете, то сможете прочитать короткую легенду на его обратной стороне."
 	icon_state = "alebottle"
 	item_state = "beer"
-	is_glass = 1
+	container_material = MAT_GLASS
 	list_reagents = list(/datum/reagent/consumable/ethanol/ale = 30)
 
 /obj/item/reagent_containers/cup/soda_cans/ale/get_ru_names()
@@ -725,4 +732,61 @@
 		ACCUSATIVE = "банку синтанола \"Биб Классический\"",
 		INSTRUMENTAL = "банкой синтанола \"Биб Классический\"",
 		PREPOSITIONAL = "банке синтанола \"Биб Классический\"",
+	)
+
+// MARK: Bottler Stuff
+/obj/item/reagent_containers/cup/soda_cans/bottler
+	abstract_type = /obj/item/reagent_containers/cup/soda_cans/bottler
+	name = "generic beverage container"
+	desc = "Это даже не должно быть заспавненным. Позор тебе, педаль."
+	icon_state = "glass_bottle"
+	volume = 50
+	possible_transfer_amounts = list(5, 10, 15, 20, 25, 30, 50)
+	fill_icon_thresholds = list(1, 10, 20, 30, 40, 50)
+
+/obj/item/reagent_containers/cup/soda_cans/bottler/glass_bottle
+	name = "glass bottle"
+	desc = "Стеклянная бутылка, подходящая для напитков."
+	container_material = MAT_GLASS
+
+/obj/item/reagent_containers/cup/soda_cans/bottler/glass_bottle/get_ru_names()
+	return alist(
+		NOMINATIVE = "стеклянная бутылка",
+		GENITIVE = "стеклянной бутылки",
+		DATIVE = "стеклянной бутылке",
+		ACCUSATIVE = "стеклянную бутылку",
+		INSTRUMENTAL = "стеклянной бутылкой",
+		PREPOSITIONAL = "стеклянной бутылке",
+	)
+
+/obj/item/reagent_containers/cup/soda_cans/bottler/plastic_bottle
+	name = "plastic bottle"
+	desc = "Пластиковая бутылка, подходящая для напитков."
+	icon_state = "plastic_bottle"
+	container_material = MAT_PLASTIC
+
+/obj/item/reagent_containers/cup/soda_cans/bottler/plastic_bottle/get_ru_names()
+	return alist(
+		NOMINATIVE = "пластиковая бутылка",
+		GENITIVE = "пластиковой бутылки",
+		DATIVE = "пластиковой бутылке",
+		ACCUSATIVE = "пластиковую бутылку",
+		INSTRUMENTAL = "пластиковой бутылкой",
+		PREPOSITIONAL = "пластиковой бутылке",
+	)
+
+/obj/item/reagent_containers/cup/soda_cans/bottler/metal_can
+	name = "metal can"
+	desc = "Металлическая банка, подходящая для напитков."
+	icon_state = "metal_can"
+	fill_icon_thresholds = null
+
+/obj/item/reagent_containers/cup/soda_cans/bottler/metal_can/get_ru_names()
+	return alist(
+		NOMINATIVE = "металлическая банка",
+		GENITIVE = "металлической банки",
+		DATIVE = "металлической банке",
+		ACCUSATIVE = "металлическую банку",
+		INSTRUMENTAL = "металлической банкой",
+		PREPOSITIONAL = "металлической банке",
 	)

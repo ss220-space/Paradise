@@ -3006,6 +3006,7 @@
 /turf/space,
 /area/ruin/space/spacebotany/Chem)
 "QJ" = (
+/obj/machinery/bottler,
 /turf/simulated/floor/plating,
 /area/ruin/space/spacebotany/WestGarden)
 "QK" = (
