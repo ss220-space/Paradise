@@ -10,11 +10,13 @@
 #define REPLAY_WINDOW_TEXT_PER_TICK (64 * 1024)
 /// The most HTML windows kept for one client: a viewer can close one in a way the game never hears of
 #define REPLAY_BROWSERS_KEPT 32
+/// The key of the whole data in a window's kept texts of data, where a partial update has its joined keys
+#define REPLAY_WHOLE_DATA "whole data"
 /// The pattern of a tag after its name, with any `>` in its quoted values and any `<` that opens no tag. It takes a tag that never closes too: a pattern that can't fail never searches a text twice
 #define REPLAY_REST_OF_TAG @{"[^<>=]*(?:(?:=[ \t\r\n]*(?:"[^"]*"|'[^']*')?|<(?![a-z/!]))[^<>=]*)*>?"}
 
 /**
- * Returns whether a window may be recorded.
+ * Returns whether a window may be recorded. Recorded windows are only for staff, so the rules keep out what not even all staff may see.
  *
  * `tools/ci/check_recorded_windows.py` fails when a window of an admin tool has no rule here.
  *
@@ -227,7 +229,6 @@
 		"timer" = REPLAY_WINDOWS_ALWAYS,
 		"warning_popup" = REPLAY_WINDOWS_ALWAYS,
 	)
-	// HTML windows whose id begins with one of these
 	var/static/list/prefix_rules = list(
 		ADMINHELP_SYSTEM_NAME = REPLAY_WINDOWS_NEVER,
 		MENTORHELP_SYSTEM_NAME = REPLAY_WINDOWS_NEVER,
@@ -288,8 +289,9 @@
  * Arguments:
  * * window - the window
  * * list/payload - what `/datum/tgui/proc/get_payload()` returned
+ * * is_partial - whether the data has only some keys, which the client lays over the data it has
  */
-/datum/controller/subsystem/replays/proc/record_tgui_update(datum/tgui_window/window, list/payload)
+/datum/controller/subsystem/replays/proc/record_tgui_update(datum/tgui_window/window, list/payload, is_partial = FALSE)
 	if(window.recorded_for_players_only && window.client.holder)
 		record_tgui_end(window, REPLAY_WINDOW_CLOSED)
 		return
@@ -316,9 +318,23 @@
 				var/kept = cut_typed_texts(value)
 				if(kept != value)
 					text = json_encode(kept)
-		if(!part || window.recorded_parts[part] == text)
+		if(!part)
 			continue
-		window.recorded_parts[part] = text
+		if(part == "data")
+			// The client lays whole data over what it has too, so a key that only a partial update sent stays
+			var/list/data_texts = window.recorded_parts[part]
+			if(!data_texts)
+				data_texts = list()
+				window.recorded_parts[part] = data_texts
+			var/keys = is_partial ? jointext(value, ",") : REPLAY_WHOLE_DATA
+			if(data_texts[keys] == text && data_texts[length(data_texts)] == keys)
+				continue
+			data_texts -= keys
+			data_texts[keys] = text
+		else if(window.recorded_parts[part] == text)
+			continue
+		else
+			window.recorded_parts[part] = text
 		library?.add_window(window.client, window.id, REPLAY_WINDOW_DATA, part, text, null)
 	pieces += "}"
 	return TGUI_CREATE_MESSAGE_FROM_JSON("update", pieces.Join())
@@ -520,9 +536,14 @@
 	send_tgui_open(window, window.locked_by)
 	for(var/asset in window.sent_assets)
 		record_tgui_asset(window, asset)
-	for(var/part, text in window.recorded_parts)
-		library?.add_window(viewer, window_id, REPLAY_WINDOW_DATA, part, text, null)
-		. += length(text)
+	for(var/part, value in window.recorded_parts)
+		if(!islist(value))
+			library?.add_window(viewer, window_id, REPLAY_WINDOW_DATA, part, value, null)
+			. += length(value)
+			continue
+		for(var/keys, text in value)
+			library?.add_window(viewer, window_id, REPLAY_WINDOW_DATA, part, text, null)
+			. += length(text)
 
 /// Drops the texts kept of open windows, when the recording is over.
 /datum/controller/subsystem/replays/proc/forget_windows()
@@ -541,3 +562,4 @@
 #undef REPLAY_WINDOW_TEXT_PER_TICK
 #undef REPLAY_BROWSERS_KEPT
 #undef REPLAY_REST_OF_TAG
+#undef REPLAY_WHOLE_DATA

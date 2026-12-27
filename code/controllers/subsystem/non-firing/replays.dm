@@ -20,6 +20,12 @@
 #define REPLAY_BUTTON_CTRL (1<<3)
 #define REPLAY_BUTTON_ALT (1<<4)
 
+// Intents, numbered as the log format has them. 0 is none
+#define REPLAY_INTENT_HELP 1
+#define REPLAY_INTENT_DISARM 2
+#define REPLAY_INTENT_GRAB 3
+#define REPLAY_INTENT_HARM 4
+
 #define REPLAY_CALL(func, args...) call_ext(file_path, "byond:[#func]")(##args)
 
 /**
@@ -44,7 +50,7 @@ SUBSYSTEM_DEF(replays)
 	var/datum/replay_library/library
 	/// Number of the last resource file made in `REPLAY_TEMP_DIRECTORY`
 	var/last_resource_file = 0
-	/// Plane masters of the default screens, one group for each number of levels below the viewed one. They live as long as the round
+	/// Plane masters of the default screens, one group for each number of levels below the viewed one. They live as long as the recording
 	var/list/datum/plane_master_group/hudless/default_screen/default_screens = list()
 	/// Open windows that wait to be sent whole again, each as a list of the viewer's ckey and the window's id
 	var/list/windows_to_resend
@@ -85,7 +91,8 @@ SUBSYSTEM_DEF(replays)
 	try
 		status = stopped_library.stop()
 	catch(var/exception/error)
-		status = "[error]"
+		status = json_encode(list("reason" = "[error]"))
+	QDEL_LIST(default_screens)
 	fdel(REPLAY_TEMP_DIRECTORY)
 	log_world("Round recorder stopped: [status]")
 	return status
@@ -242,13 +249,18 @@ SUBSYSTEM_DEF(replays)
 		),
 	)
 
-/// Lets the library take one tick. Only for `/world/Tick()`.
+/// Lets the library take one tick, and closes the log when the library ended it or fails. Only for `/world/Tick()`.
 /datum/controller/subsystem/replays/proc/record_tick()
-	var/answer = library?.tick(world.time, world.tick_usage)
+	var/answer = NONE
+	var/failure
+	try
+		answer = library?.tick(world.time, world.tick_usage)
+	catch(var/exception/error)
+		failure = json_encode(list("reason" = "[error]"))
 	if(!(answer & REPLAY_TICK_RECORDING))
 		recording = FALSE
-		forget_windows()
-		report_early_end(library?.status())
+		var/status = Shutdown()
+		report_early_end(failure || status)
 		return
 	if(answer & REPLAY_TICK_RESOURCES_WAITING)
 		embed_resources()
@@ -416,7 +428,7 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 /datum/controller/subsystem/replays/proc/record_verb(client/user, atom/target, name)
 	send_input(REPLAY_INPUT_VERB, user, target, isatom(target) ? get_turf(target) : null, name = name)
 
-/// Adds what the user's mob holds and its intent, and passes the input to the library.
+/// Adds what the user's mob holds and its intent, and passes the input to the library. Inputs are only for staff, as they can tell who is staff or asked it for help.
 /datum/controller/subsystem/replays/proc/send_input(kind, client/user, atom/target, turf/place, atom/over, buttons = NONE, icon_x = -1, icon_y = -1, screen, name, detail)
 	PRIVATE_PROC(TRUE)
 	if(!user)
@@ -428,13 +440,13 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 		held = user_mob.get_active_hand()
 		switch(user_mob.a_intent)
 			if(INTENT_HELP)
-				intent = 1
+				intent = REPLAY_INTENT_HELP
 			if(INTENT_DISARM)
-				intent = 2
+				intent = REPLAY_INTENT_DISARM
 			if(INTENT_GRAB)
-				intent = 3
+				intent = REPLAY_INTENT_GRAB
 			if(INTENT_HARM)
-				intent = 4
+				intent = REPLAY_INTENT_HARM
 	library?.add_input(
 		kind,
 		user,
@@ -553,7 +565,7 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 /datum/replay_library/proc/add_chat(audience, kind, text, is_html, staff)
 	REPLAY_CALL(replay_chat, audience, kind, text, is_html, staff)
 
-/// Records an input. `kind` is one of `REPLAY_INPUT_*`.
+/// Records an input. `kind` is one of `REPLAY_INPUT_*`. The log format keeps every input on the staff track.
 /datum/replay_library/proc/add_input(kind, client/user, atom/target, turf/place, atom/over, obj/item/held, buttons, intent, icon_x, icon_y, screen, name, detail)
 	REPLAY_CALL(replay_input, kind, user, target, place, over, held, buttons, intent, icon_x, icon_y, screen, name, detail)
 
@@ -570,6 +582,7 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 	REPLAY_CALL(replay_default_screen, depth, atoms)
 
 /// Records a change of a window. `what` is one of `REPLAY_WINDOW_*` and decides what the last three arguments are.
+/// The log format keeps every window on the staff track.
 /datum/replay_library/proc/add_window(client/viewer, window_id, what, name, text, extra)
 	REPLAY_CALL(replay_window, viewer, window_id, what, name, text, extra)
 
@@ -608,4 +621,8 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 #undef REPLAY_BUTTON_SHIFT
 #undef REPLAY_BUTTON_CTRL
 #undef REPLAY_BUTTON_ALT
+#undef REPLAY_INTENT_HELP
+#undef REPLAY_INTENT_DISARM
+#undef REPLAY_INTENT_GRAB
+#undef REPLAY_INTENT_HARM
 #undef REPLAY_CALL

@@ -6,6 +6,8 @@
 	var/ticks = 0
 	/// What `tick()` returns: recording by default, as `/world/Tick()` runs while a test sleeps
 	var/tick_answer = 1
+	/// What `tick()` throws, if set
+	var/tick_error
 	/// What `unresolved()` returns
 	var/list/waiting_resources = list()
 	/// The copies `embed()` was given that existed at that moment
@@ -13,8 +15,6 @@
 	/// Whether the last start got an object whose icon is a file of the game
 	var/probe_has_icon = FALSE
 
-	/// What `status()` returns
-	var/status_answer = "{}"
 	/// What `stop()` returns
 	var/stop_answer = "{\"state\":\"ended\"}"
 
@@ -25,6 +25,8 @@
 
 /datum/replay_library/test/tick(time, tick_usage)
 	ticks++
+	if(tick_error)
+		throw EXCEPTION(tick_error)
 	return tick_answer
 
 /datum/replay_library/test/unresolved()
@@ -62,7 +64,7 @@
 
 /datum/replay_library/test/status()
 	calls += list(list("status"))
-	return status_answer
+	return "{}"
 
 /datum/replay_library/test/stop()
 	calls += list(list("stop"))
@@ -296,19 +298,31 @@
 	SSreplays.on_game_state_changed(SSticker, GAME_STATE_FINISHED)
 	TEST_ASSERT_EQUAL(length(library.calls), 0, "a round note was written while the recorder is off")
 
-/// When the library ends the log by itself, the recorder stops calling it until Shutdown() closes it
+/// When the library ends the log by itself, the recorder closes it at once, lets everything go and never calls it again
 /datum/unit_test/room_test/replays/early_end/Run()
+	SSreplays.on_plane_offset_increase(SSmapping, -1, 0)
+	var/datum/screen = SSreplays.default_screens[1]
+	library.calls.Cut()
 	library.tick_answer = 0
 	SSreplays.record_tick()
 	TEST_ASSERT_NOT(SSreplays.recording, "the recorder goes on after its library stopped")
-	library.calls.Cut()
+	TEST_ASSERT(length(library.calls) == 1 && library.calls[1][1] == "stop", "the early end didn't close the library once")
+	TEST_ASSERT_NULL(SSreplays.library, "the early end kept the library")
+	TEST_ASSERT(QDELETED(screen) && !length(SSreplays.default_screens), "the early end kept the default screens")
 	to_chat(world, "recorder test")
-	TEST_ASSERT_EQUAL(length(library.calls), 0, "a stopped library was called")
 	SSreplays.Shutdown()
-	TEST_ASSERT_EQUAL(library.calls[1][1], "stop", "Shutdown() didn't close the library")
-	TEST_ASSERT_NULL(SSreplays.library, "Shutdown() kept the library")
-	SSreplays.Shutdown()
-	TEST_ASSERT_EQUAL(length(library.calls), 1, "a second Shutdown() called the library again")
+	TEST_ASSERT_EQUAL(length(library.calls), 1, "a stopped library was called")
+
+/// A library that fails in a tick is called no more, and the admins hear why the log ended
+/datum/unit_test/room_test/replays/failed_tick/Run()
+	var/lines_before = length(GLOB.admin_log)
+	library.tick_error = "recorder test failure"
+	SSreplays.record_tick()
+	world.Tick()
+	TEST_ASSERT_EQUAL(library.ticks, 1, "a library that failed got another tick")
+	TEST_ASSERT_NULL(SSreplays.library, "the recorder kept a library that failed")
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "the failure is not in the admin log once")
+	TEST_ASSERT(findtext(GLOB.admin_log[lines_before + 1], "recorder test failure"), "the admin log doesn't tell the failure")
 
 /// An admin with the server right can end the recording while the round goes on, once
 /datum/unit_test/room_test/replays/stopped_by_admin/Run()
@@ -343,7 +357,7 @@
 	SSreplays.record_tick()
 	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before, "a tick that records is reported to the admins")
 	library.tick_answer = 0
-	library.status_answer = json_encode(list("reason" = "recorder test reason"))
+	library.stop_answer = json_encode(list("state" = "ended", "reason" = "recorder test reason"))
 	SSreplays.record_tick()
 	world.Tick()
 	SSreplays.Shutdown()
@@ -1038,6 +1052,43 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 	TEST_ASSERT_NULL(viewer.recorded_browsers, "HTML is kept after the recording ended")
 	TEST_ASSERT_NULL(ui.window.recorded_parts, "data of a window is kept after the recording ended")
 	close_tgui(ui)
+
+/// Each data is laid over the data before it, so whole and partial data are sent again after a loss, in their order
+/datum/unit_test/room_test/replays/windows/partial_update/Run()
+	GLOB.clients += viewer
+	GLOB.directory[viewer.ckey] = viewer
+	var/datum/tgui/ui = open_tgui()
+	var/datum/replay_test_window/recorded/host = ui.src_object
+	ui.initialized = TRUE
+	ui.window.send_message("update", ui.get_payload(with_data = TRUE))
+	var/whole = json_encode(host.shown)
+	for(var/number in list(2, 3))
+		ui.send_update(list("number" = number))
+	ui.send_update(list("text" = "partial"))
+	library.calls.Cut()
+
+	TEST_ASSERT_EQUAL(json_encode(resent_data()), json_encode(list(whole, "{\"number\":3}", "{\"text\":\"partial\"}")), "the data before or in a partial update is lost")
+	ui.window.send_message("update", ui.get_payload(with_data = TRUE))
+	TEST_ASSERT_EQUAL(length(take_windows()), 1, "whole data after a partial update is not recorded")
+	TEST_ASSERT_EQUAL(json_encode(resent_data()), json_encode(list("{\"number\":3}", "{\"text\":\"partial\"}", whole)), "whole data drops partial data or is not laid over it")
+	ui.window.send_message("update", ui.get_payload(with_data = TRUE))
+	TEST_ASSERT_EQUAL(length(take_windows()), 0, "whole data that changes nothing is recorded again")
+
+	ui.send_update(list("number" = 4, "text" = "both"))
+	ui.send_update(list("number" = 5))
+	var/list/texts = resent_data()
+	TEST_ASSERT_EQUAL(texts[length(texts)], "{\"number\":5}", "the newest partial data is not laid over the others")
+	close_tgui(ui)
+
+/// Lets the log lose its windows and returns the texts of the data that is sent again.
+/datum/unit_test/room_test/replays/windows/partial_update/proc/resent_data()
+	. = list()
+	library.tick_answer = 1 | 4
+	SSreplays.record_tick()
+	library.tick_answer = 1
+	for(var/list/call_data as anything in take_windows())
+		if(call_data["name"] == "data")
+			. += call_data["text"]
 
 /// The map control is recorded at login, before the client has its view data, and at each change of the zoom or its mode
 /datum/unit_test/room_test/replays/windows/map_control/Run()

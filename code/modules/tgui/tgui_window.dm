@@ -27,7 +27,7 @@
 
 	var/list/oversized_payloads = list()
 
-	/// The parts of the window's data the round recorder has, as JSON text by part. Null unless the window is open in the recording
+	/// The parts of the window's data the round recorder has, as JSON text by part. The part "data" is a list of its whole and partial texts by their keys, the newest last. Null unless the window is open in the recording
 	var/list/recorded_parts
 	/// Whether the round recorder has to stop when the window's viewer becomes staff
 	var/recorded_for_players_only = FALSE
@@ -257,13 +257,14 @@
  * required type string Message type
  * required payload list Message payload
  * optional force bool Send regardless of the ready status.
+ * optional is_partial bool Whether the data of an update has only some of its keys.
  */
-/datum/tgui_window/proc/send_message(type, payload, force)
+/datum/tgui_window/proc/send_message(type, payload, force, is_partial = FALSE)
 	if(!client)
 		return
 	var/message
 	if(recorded_parts && type == "update" && REPLAY_RECORDING)
-		message = SSreplays.record_tgui_update(src, payload)
+		message = SSreplays.record_tgui_update(src, payload, is_partial)
 	message ||= TGUI_CREATE_MESSAGE(type, payload)
 	// Place into queue if window is still loading
 	if(!force && status != TGUI_WINDOW_READY)

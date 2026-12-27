@@ -7,7 +7,7 @@
 #define REPLAY_INPUT_UI_ACTION 6
 #define REPLAY_INPUT_VERB 7
 
-/// Whether the round is being recorded. The only check code outside the recorder makes before it calls a `record_*` proc
+/// Whether the round is being recorded. Code outside the recorder checks this before it calls a `record_*` proc, or `recorded_parts` when a window ends
 #define REPLAY_RECORDING (SSreplays?.recording)
 
 // What the round recorder is told about a window, numbered as its log format has them

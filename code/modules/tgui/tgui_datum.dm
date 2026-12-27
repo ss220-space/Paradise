@@ -227,7 +227,7 @@
 	var/should_update_data = force || status >= UI_UPDATE
 	window.send_message("update", get_payload(
 		custom_data,
-		with_data = should_update_data))
+		with_data = should_update_data), is_partial = !!custom_data)
 
 /**
  * private
