@@ -371,7 +371,7 @@
 	. = ..()
 	update_icon()
 
-#define SPRAYCAN_OPTION_CAP "Снять или надеть крышку"
+#define SPRAYCAN_OPTION_CAP "Снять/Надеть крышку"
 #define SPRAYCAN_OPTION_DRAWING "Изменить рисунок"
 #define SPRAYCAN_OPTION_COLOR "Изменить цвет"
 
