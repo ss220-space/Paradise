@@ -17,7 +17,7 @@ from urllib.parse import quote
 SERVERS = ("main", "secondary")
 NO_DEPLOY = "no deploy"
 # Only the Testmerge Worker fills these branches, and it tests a set before the branch moves.
-SET_BRANCHES = ("testmerge",)
+SET_BRANCHES = ("testmerge", "testmerge-experimental")
 # The worker puts this commit on top of a tested set. With it the server loads a library that crashes on GitHub's runners.
 PRODUCTION_COMMIT = "Add PARADISE_PRODUCTION_HARDWARE"
 PRODUCTION_LINE = "+#define PARADISE_PRODUCTION_HARDWARE"
