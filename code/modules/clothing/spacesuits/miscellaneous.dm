@@ -255,6 +255,7 @@
 	)
 	clothing_flags = STOPSPRESSUREDAMAGE
 	flags_cover = HEADCOVERSEYES
+	flags_inv = HIDEHEADSETS|HIDEGLASSES
 	dog_fashion = /datum/dog_fashion/head/santa
 	species_restricted = null
 
