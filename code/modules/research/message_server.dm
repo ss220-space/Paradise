@@ -131,10 +131,11 @@ GLOBAL_LIST_EMPTY(message_servers)
 	else
 		icon_state = "server_on"
 
-/proc/find_pda_server()
+/// Finds an active PDA message server, optionally requiring it to be powered and intact.
+/proc/find_pda_server(require_power = FALSE)
 	if(GLOB.message_servers)
 		for(var/obj/machinery/message_server/check in GLOB.message_servers)
-			if(check.active)
+			if(check.active && (!require_power || !(check.stat & (BROKEN|NOPOWER))))
 				return check
 
 /obj/machinery/blackbox_recorder
