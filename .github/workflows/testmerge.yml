@@ -110,6 +110,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GIT_CONFIG_NOSYSTEM: 1
+    outputs:
+      sha: ${{ steps.push.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -127,11 +129,13 @@ jobs:
           git commit --quiet -m "Add PARADISE_PRODUCTION_HARDWARE" -- paradise.dme
 
       - name: Push
+        id: push
         env:
           OLD_SHA: ${{ needs.build.outputs.old_sha }}
         run: |
           gh auth setup-git
           git push "--force-with-lease=refs/heads/$TESTMERGE_BRANCH:$OLD_SHA" origin "HEAD:refs/heads/$TESTMERGE_BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Mark the commit as tested
         env:
@@ -140,6 +144,36 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" --silent \
             -f state=success -f context=ss1984/testmerge-ci -f description="CI passed on ${SET_SHA:0:11}, the production define is on top" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  # Each set is an entry in the repository's Deployments, beside the servers. It links to this run, whose summary lists the pull requests.
+  record:
+    name: Record the set in Deployments
+    if: ${{ !cancelled() && github.ref == 'refs/heads/master220' && needs.build.result == 'success' && needs.build.outputs.sha != '' }}
+    needs: [build, ci, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      deployments: write
+    steps:
+      - name: Create the deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.build.outputs.result }}
+          TESTED_SHA: ${{ needs.build.outputs.sha }}
+          PUBLISHED_SHA: ${{ needs.publish.outputs.sha }}
+        run: |
+          counts=$(jq -r '"вошло \(.merged | length), пропущено \(.skipped | length)"' <<< "$RESULT")
+          if [ -n "$PUBLISHED_SHA" ]; then
+            state=success text="Набор тестмерджей: $counts"
+          else
+            state=failure text="Набор не опубликован: $counts"
+          fi
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          id=$(jq -n --arg ref "${PUBLISHED_SHA:-$TESTED_SHA}" --arg env "$TESTMERGE_BRANCH" --arg text "$text" \
+            '{ref: $ref, environment: $env, description: $text, auto_merge: false, required_contexts: [], production_environment: false}' |
+            gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --silent \
+            -f state="$state" -f description="$text" -f log_url="$run_url" -f environment_url="$run_url"
 
   comment:
     name: Comment on skipped pull requests

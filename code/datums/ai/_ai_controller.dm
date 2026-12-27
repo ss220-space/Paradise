@@ -376,6 +376,23 @@ multiple modular subtrees with behaviors
 		CLEAR_AI_DATUM_TARGET(old_value, key)
 
 /**
+ * Removes a thing from a list key, together with its associated value
+ *
+ * * key - A blackboard key, with its value set to a list
+ * * thing - the inner list's key to remove
+ */
+/datum/ai_controller/proc/remove_thing_from_blackboard_key(key, thing)
+	if(!islist(blackboard[key]))
+		CRASH("remove_thing_from_blackboard_key called on non-list key [key]!")
+	var/list/inner_list = blackboard[key]
+	var/old_value = inner_list[thing]
+	inner_list -= thing
+	if(isdatum(thing) && !list_holds(inner_list, thing))
+		CLEAR_AI_DATUM_TARGET(thing, key)
+	if(isdatum(old_value) && !list_holds(inner_list, old_value))
+		CLEAR_AI_DATUM_TARGET(old_value, key)
+
+/**
  * Returns TRUE if the list holds the value as a key or as an associated value.
  *
  * * checked - the list to search
