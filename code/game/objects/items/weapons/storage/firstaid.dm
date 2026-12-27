@@ -687,6 +687,7 @@
 
 	get_use_start_message(user)
 	INVOKE_ASYNC(src, PROC_REF(use_pills), over_object, user)
+	return COMPONENT_CANCEL_MOUSEDROP_ONTO
 
 /obj/item/storage/pill_bottle/proc/use_pills(atom/over_object, mob/user)
 	for(var/obj/item/reagent_containers/food/pill/pill in src)

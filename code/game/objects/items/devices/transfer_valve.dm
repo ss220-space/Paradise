@@ -33,7 +33,7 @@
 		else
 			tank_one = I
 		if(I.w_class > w_class)
-			w_class = I.w_class
+			update_weight_class(I.w_class)
 		update_icon()
 		SStgui.update_uis(src)
 		return ATTACK_CHAIN_BLOCKED_ALL
@@ -112,7 +112,7 @@
 				tank_one = null
 				update_icon()
 				if((!tank_two || tank_two.w_class < WEIGHT_CLASS_BULKY) && (w_class > WEIGHT_CLASS_NORMAL))
-					w_class = WEIGHT_CLASS_NORMAL
+					update_weight_class(WEIGHT_CLASS_NORMAL)
 		if("tanktwo")
 			if(tank_two)
 				split_gases()
@@ -122,7 +122,7 @@
 				tank_two = null
 				update_icon()
 				if((!tank_one || tank_one.w_class < WEIGHT_CLASS_BULKY) && (w_class > WEIGHT_CLASS_NORMAL))
-					w_class = WEIGHT_CLASS_NORMAL
+					update_weight_class(WEIGHT_CLASS_NORMAL)
 		if("toggle")
 			toggle_valve(usr)
 		if("device")

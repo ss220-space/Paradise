@@ -334,11 +334,11 @@
 //Specific wield () hulk checks due to reflection chance for balance
 /obj/item/twohanded/dualsaber/wield(obj/item/source, mob/living/carbon/user)
 	hitsound = 'sound/weapons/blade1.ogg'
-	w_class = w_class_on
+	update_weight_class(w_class_on)
 
 /obj/item/twohanded/dualsaber/unwield(obj/item/source, mob/living/carbon/user)
 	hitsound = SFX_SWING_HIT
-	w_class = initial(w_class)
+	update_weight_class(initial(w_class))
 
 /obj/item/twohanded/dualsaber/IsReflect()
 	if(HAS_TRAIT(src, TRAIT_WIELDED))

@@ -107,11 +107,10 @@
 	master_ref = WEAKREF(new_master)
 
 /atom/movable/screen/close/Click()
-	var/obj/item/storage/storage = master_ref?.resolve()
-	if(!istype(storage))
-		return
-	storage.close(usr)
-	return TRUE
+	var/datum/storage/datum_storage = master_ref?.resolve()
+	if(istype(datum_storage))
+		datum_storage.hide_contents(usr)
+		return TRUE
 
 /atom/movable/screen/drop
 	name = "accurate drop"
@@ -234,10 +233,6 @@
 	master_ref = WEAKREF(new_master)
 
 /atom/movable/screen/storage/Click(location, control, params)
-	var/obj/item/storage/storage_master = master_ref?.resolve()
-	if(!istype(storage_master))
-		return FALSE
-
 	if(world.time <= usr.next_move)
 		return TRUE
 
@@ -251,49 +246,49 @@
 		return TRUE
 
 	var/obj/item/inserted = usr.get_active_hand()
+
+	var/datum/storage/datum_storage = master_ref?.resolve()
+	if(!istype(datum_storage))
+		return FALSE
 	if(inserted)
-		storage_master.attempt_insert(inserted)
+		datum_storage.attempt_insert(inserted, usr)
 
 	return TRUE
 
 /atom/movable/screen/storage/mouse_drop_receive(obj/item/dropped, mob/user, params)
-	var/obj/item/storage/storage = master_ref?.resolve()
-	if(!istype(storage))
-		return
-
-	if(!user || !storage || !istype(dropped) || INCAPACITATED_IGNORING(user, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB) || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || ismecha(user.loc))
+	var/datum/resolved = master_ref?.resolve()
+	if(!user || !resolved || !istype(dropped) || INCAPACITATED_IGNORING(user, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB) || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || ismecha(user.loc))
 		return
 
 	if(is_ventcrawling(user))
 		return
 
-	if(dropped in storage.contents) // If the item is already in the storage, move them to the end of the list
-		if(storage.contents[length(storage.contents)] == dropped) // No point moving them at the end if they're already there!
-			return
+	if(istype(resolved, /datum/storage))
+		var/datum/storage/datum_storage = resolved
+		var/atom/real_location = datum_storage.real_location
+		if(dropped.loc == real_location) // If the item is already in the storage, move it to the end of the list
+			if(real_location.contents[length(real_location.contents)] == dropped)
+				return
 
-		var/list/new_contents = storage.contents.Copy()
-		if(storage.display_contents_with_number)
-			// Basically move all occurences of dropped to the end of the list.
-			var/list/obj/item/to_append = list()
-			for(var/obj/item/stored_item in storage.contents)
-				if(storage.can_items_stack(stored_item, dropped))
-					new_contents -= stored_item
-					to_append += stored_item
+			var/list/new_contents = real_location.contents.Copy()
+			if(datum_storage.numerical_stacking)
+				var/list/obj/item/to_append = list()
+				for(var/obj/item/stored_item in real_location.contents)
+					if(stored_item.type == dropped.type && stored_item.name == dropped.name)
+						new_contents -= stored_item
+						to_append += stored_item
+				new_contents.Add(to_append)
+			else
+				new_contents -= dropped
+				new_contents += dropped
+			real_location.contents = new_contents
 
-			new_contents.Add(to_append)
-		else
-			new_contents -= dropped
-			new_contents += dropped // oof
-		storage.contents = new_contents
+			if(user.active_storage == datum_storage)
+				datum_storage.refresh_views()
+		else // If it's not in the storage, try putting it inside
+			datum_storage.attempt_insert(dropped, user)
+		return
 
-		if(user.s_active == storage)
-			storage.orient2hud(user)
-			storage.show_to(user)
-	else // If it's not in the storage, try putting it inside
-		storage.attempt_insert(dropped)
-
-/atom/movable/screen/storage/space_box
-	screen_loc = "7,7 to 10,8"
 
 /atom/movable/screen/zone_sel
 	name = "damage zone"

@@ -272,7 +272,7 @@
 /obj/item/clothing/mask/gas/explorer/visor_toggling()
 	. = ..()
 	// adjusted = out of the way = smaller = can fit in boxes
-	w_class = up ? WEIGHT_CLASS_SMALL : WEIGHT_CLASS_NORMAL
+	update_weight_class(up ? WEIGHT_CLASS_SMALL : WEIGHT_CLASS_NORMAL)
 
 /obj/item/clothing/mask/gas/explorer/folded
 	w_class = WEIGHT_CLASS_SMALL
