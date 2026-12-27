@@ -587,27 +587,41 @@
 /obj/effect/abstract/replay_test_viewer
 	/// Itself, as the game looks for a client in a user
 	var/client
+	/// A ckey no player has
 	var/ckey = "recordertestckey"
+	/// An address to look for in what is recorded
 	var/address = "203.0.113.77"
+	/// A computer id to look for in what is recorded
 	var/computer_id = "4085551234"
 	/// The client's admin datum
 	var/datum/replay_test_holder/holder
+	/// The settings of the player: how windows open and which zoom mode is set
 	var/datum/replay_test_settings/prefs
+	/// The view, which has the zoom. The tests use one datum for both
 	var/datum/replay_test_settings/view_size
+	/// The scale of the screen the client told
 	var/window_scaling = 0
+	/// The TGUI windows by their id
 	var/list/tgui_windows = list()
+	/// The open UIs, as a mob has them
 	var/list/tgui_open_uis = list()
+	/// The last recorded page of each browser window by its id
 	var/list/recorded_browsers
 
 /// Stands in for an admin datum
 /datum/replay_test_holder
+	/// A token to look for in what is recorded
 	var/href_token = "recordertestadmintoken"
 
 /// Stands in for a client's preferences and its view data
 /datum/replay_test_settings
+	/// The zoom of the map
 	var/zoom = 2
+	/// How the map is scaled
 	var/zoom_mode = "blur"
+	/// Preferences the opening of a window reads
 	var/toggles2 = NONE
+	/// More preferences the opening of a window reads
 	var/toggles3 = NONE
 
 /// The object behind the TGUI window of the tests below
