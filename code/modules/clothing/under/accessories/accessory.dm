@@ -189,7 +189,7 @@
 
 /obj/item/clothing/accessory/stethoscope
 	name = "stethoscope"
-	desc = "Устаревший медицинский прибор для выслушивания тела. Зато с ним ты выглядишь как профессионал."
+	desc = "Устаревший медицинский прибор для прослушивания тела. Зато с ним ты выглядишь как профессионал."
 	icon_state = "stethoscope"
 
 /obj/item/clothing/accessory/stethoscope/get_ru_names()
