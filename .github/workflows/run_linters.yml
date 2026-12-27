@@ -109,6 +109,9 @@ jobs:
           for test in tools/testmerge/test_*.py tools/deploy/test_*.py; do
             [ ! -f "$test" ] || python "$test"
           done
+          for test in tools/pull_request_hooks/applyLabels.test.js; do
+            [ ! -f "$test" ] || node --test "$test"
+          done
 
       - name: Check Unescaped Brackets
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
