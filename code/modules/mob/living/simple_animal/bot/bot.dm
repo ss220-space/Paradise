@@ -357,8 +357,7 @@
 		ignorelistcleanuptimer++
 	else
 		for(var/uid in ignore_list)
-			var/atom/referredatom = locateUID(uid)
-			if(QDELETED(referredatom))
+			if(!stays_ignored(locateUID(uid)))
 				ignore_list -= uid
 		ignorelistcleanuptimer = 1
 
@@ -626,6 +625,10 @@ Pass the desired type path itself, declaring a temporary var beforehand is not r
  */
 /mob/living/simple_animal/bot/proc/process_scan(atom/scan_target)
 	return scan_target
+
+/// Whether something in the ignore list still has to be there. Null if it was deleted.
+/mob/living/simple_animal/bot/proc/stays_ignored(atom/subject)
+	return !QDELETED(subject)
 
 /mob/living/simple_animal/bot/proc/add_to_ignore(atom/subject)
 	if(length(ignore_list) < 50) //This will help keep track of them, so the bot is always trying to reach a blocked spot.

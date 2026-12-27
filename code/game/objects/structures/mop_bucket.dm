@@ -1,4 +1,3 @@
-#define CART_HAS_MINIMUM_REAGENT_VOLUME !(reagents.total_volume < 1)
 /obj/structure/mopbucket
 	desc = "Fill it with water, but don't forget a mop!"
 	name = "mop bucket"
@@ -32,7 +31,7 @@
 	if(istype(held_item, /obj/item/mop))
 		if(!mymop)
 			context[SCREENTIP_CONTEXT_LMB] = "Put [held_item]"
-		context[SCREENTIP_CONTEXT_RMB] = "Wet [held_item]"
+		context[SCREENTIP_CONTEXT_RMB] = held_item.reagents.is_brimful() ? "Выжать швабру" : "Намочить швабру"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(is_reagent_container(held_item))
@@ -75,23 +74,12 @@
 
 	return ..()
 
-/obj/structure/mop_bucket/attackby_secondary(obj/item/weapon, mob/user, list/modifiers, list/attack_modifiers)
-	if(istype(weapon, /obj/item/mop))
-		if(weapon.reagents.total_volume >= weapon.reagents.maximum_volume)
-			balloon_alert(user, "already soaked!")
-			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
-		if(!CART_HAS_MINIMUM_REAGENT_VOLUME)
-			balloon_alert(user, "empty!")
-			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
-		reagents.trans_to(weapon, weapon.reagents.maximum_volume)
-		balloon_alert(user, "doused mop")
-		playsound(src, 'sound/effects/slosh.ogg', 25, vary = TRUE)
-
-	if(is_reagent_container(weapon) || istype(weapon, /obj/item/mop))
-		update_appearance(UPDATE_OVERLAYS)
-		return SECONDARY_ATTACK_CONTINUE_CHAIN // skip attack animations when refilling cart
-
-	return SECONDARY_ATTACK_CONTINUE_CHAIN
+/obj/structure/mopbucket/attackby_secondary(obj/item/weapon, mob/user, list/modifiers, list/attack_modifiers)
+	if(!istype(weapon, /obj/item/mop))
+		return ..()
+	var/obj/item/mop/mop = weapon
+	mop.dip(src, user)
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /obj/structure/mopbucket/crowbar_act(mob/living/user, obj/item/I)
 	. = TRUE
@@ -108,7 +96,7 @@
 		span_notice("[user] empties the contents of [src] onto the floor."),
 		span_notice("You have emptied the contents of [src] onto the floor."),
 	)
-	reagents.reaction(loc)
+	reagents.pour_on(loc)
 	reagents.clear_reagents()
 
 /obj/structure/mopbucket/proc/put_in_cart(obj/item/I, mob/user)
@@ -146,5 +134,3 @@
 		to_chat(user, span_notice("You take [mymop] from [src]."))
 		mymop = null
 		update_icon(UPDATE_OVERLAYS)
-
-#undef CART_HAS_MINIMUM_REAGENT_VOLUME

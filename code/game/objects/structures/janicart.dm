@@ -36,7 +36,7 @@
 	if(istype(held_item, /obj/item/mop))
 		if(!mymop)
 			context[SCREENTIP_CONTEXT_LMB] = "Put [held_item]"
-		context[SCREENTIP_CONTEXT_RMB] = "Wet [held_item]"
+		context[SCREENTIP_CONTEXT_RMB] = held_item.reagents.is_brimful() ? "Выжать швабру" : "Намочить швабру"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(istype(held_item, /obj/item/storage/bag/trash) && !mybag)
@@ -86,13 +86,8 @@
 
 /obj/structure/janitorialcart/item_interaction_secondary(mob/living/user, obj/item/tool, list/modifiers)
 	if(istype(tool, /obj/item/mop))
-		if(tool.reagents.total_volume >= tool.reagents.maximum_volume)
-			balloon_alert(user, "already soaked!")
-			return ITEM_INTERACT_FAILURE
-		reagents.trans_to(tool, tool.reagents.maximum_volume)
-		balloon_alert(user, "doused mop")
-		playsound(src, 'sound/effects/slosh.ogg', 25, vary = TRUE)
-		return ITEM_INTERACT_SUCCESS
+		var/obj/item/mop/mop = tool
+		return mop.dip(src, user) ? ITEM_INTERACT_SUCCESS : ITEM_INTERACT_FAILURE
 	return ..()
 
 /obj/structure/janitorialcart/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
@@ -199,7 +194,7 @@
 		span_notice("[user] empties the contents of [src]'s bucket onto the floor."),
 		span_notice("You have emptied the contents of [src]'s bucket onto the floor."),
 	)
-	reagents.reaction(loc)
+	reagents.pour_on(loc)
 	reagents.clear_reagents()
 	return ITEM_INTERACT_SUCCESS
 

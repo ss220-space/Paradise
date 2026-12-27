@@ -106,6 +106,20 @@
 	var/datum/component/wet_floor/wet_floor = GetComponent(/datum/component/wet_floor)
 	return wet_floor ? wet_floor.take_litres(litres) : 0
 
+/// Litres of water on the floor that aren't frozen
+/turf/simulated/proc/get_floor_water()
+	var/datum/component/wet_floor/wet_floor = GetComponent(/datum/component/wet_floor)
+	return wet_floor ? wet_floor.water : 0
+
+/turf/simulated/examine(mob/user)
+	. = ..()
+	if(density)
+		return
+	var/datum/component/wet_floor/wet_floor = GetComponent(/datum/component/wet_floor)
+	var/wet_text = wet_floor?.examine_text()
+	if(wet_text)
+		. += wet_text
+
 /turf/simulated/proc/is_wet()
 	return SEND_SIGNAL(src, COMSIG_TURF_IS_WET)
 

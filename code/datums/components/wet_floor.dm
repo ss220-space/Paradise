@@ -12,6 +12,8 @@
 	var/permafrost_iced = FALSE
 	/// The TURF_WET_ flags of the water, the ice and the iced permafrost as of the last check()
 	var/water_flags = NONE
+	/// Whether there was a puddle here as of the last check()
+	var/puddle = FALSE
 	/// Whether the next pass has to check() what is on the floor
 	var/stale = FALSE
 	/// world.time up to which the exchange with the air is done
@@ -23,6 +25,7 @@
 	var/static/mutable_appearance/permafrost_overlay = mutable_appearance('icons/effects/water.dmi', "ice_floor")
 	var/static/mutable_appearance/ice_overlay = mutable_appearance('icons/effects/water.dmi', "ice_floor")
 	var/static/mutable_appearance/water_overlay = mutable_appearance('icons/effects/water.dmi', "wet_floor_static")
+	var/static/mutable_appearance/puddle_overlay
 	var/static/mutable_appearance/generic_turf_overlay = mutable_appearance('icons/effects/water.dmi', "wet_static")
 	var/current_overlay
 	var/permanent = FALSE
@@ -99,12 +102,32 @@
 			if(TURF_WET_ICE)
 				intended = ice_overlay
 			else
-				intended = water_overlay
+				if(puddle && !puddle_overlay)
+					puddle_overlay = make_puddle_overlay()
+				intended = puddle ? puddle_overlay : water_overlay
 	if(current_overlay != intended)
 		var/turf/parent_turf = parent
 		parent_turf.cut_overlay(current_overlay)
 		parent_turf.add_overlay(intended)
 		current_overlay = intended
+
+/// The shine of a damp floor under a sheet of water
+/datum/component/wet_floor/proc/make_puddle_overlay()
+	var/mutable_appearance/look = mutable_appearance('icons/effects/water.dmi', "wet_floor_static")
+	var/mutable_appearance/sheet = mutable_appearance('icons/misc/beach.dmi', "water_shallow")
+	sheet.alpha = 170
+	look.overlays += sheet
+	return look
+
+/// What someone who examines the floor learns about it. Null if there is nothing to see.
+/datum/component/wet_floor/proc/examine_text()
+	if(!should_display_overlay || (!water && !ice && !length(time_left_list)))
+		return null
+	if(highest_strength == TURF_WET_ICE || highest_strength == TURF_WET_PERMAFROST)
+		return span_notice("Пол покрыт льдом.")
+	if(water >= WET_FLOOR_PUDDLE_LITRES)
+		return span_notice("На полу лужа, в ней около [round(water, 1)] л воды.")
+	return span_notice("Пол влажный.")
 
 /datum/component/wet_floor/proc/AfterSlip(mob/living/slipped)
 	if(highest_strength != TURF_WET_LUBE)
@@ -276,10 +299,14 @@
 	if(ice <= WET_FLOOR_TRACE_LITRES)
 		ice = 0
 	var/old_strength = highest_strength
+	var/was_puddle = puddle
 	update_strength()
+	puddle = water >= WET_FLOOR_PUDDLE_LITRES
 	if(highest_strength != old_strength || force_update)
 		update_overlay()
 		update_flags()
+	else if(puddle != was_puddle)
+		update_overlay()
 	gc()
 
 // MARK: Water and ice
@@ -368,7 +395,7 @@
 		if(water <= WET_FLOOR_TRACE_LITRES)
 			water = 0
 			stale = TRUE
-		else if((ice >= water) != (highest_strength == TURF_WET_ICE))
+		else if((ice >= water) != (highest_strength == TURF_WET_ICE) || puddle != (water >= WET_FLOOR_PUDDLE_LITRES))
 			stale = TRUE
 		. = TRUE
 	if(.)

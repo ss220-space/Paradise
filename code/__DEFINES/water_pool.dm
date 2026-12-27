@@ -80,6 +80,14 @@
 #define WET_FLOOR_VAPOR_TIME 35
 /// A floor with less water and ice than this is only damp, in litres
 #define WET_FLOOR_DAMP_LITRES 0.1
+/// A floor with at least this much liquid water has a puddle, in litres
+#define WET_FLOOR_PUDDLE_LITRES 1
+/// Water that a stroke of a mop leaves on the floor, in litres
+#define WET_FLOOR_FILM_LITRES 0.005
+/// The most water a stroke of a mop moves into a bucket, in litres
+#define WET_FLOOR_MOP_LITRES 2
+/// The most water a step of drying boots or an action of a cleanbot takes off a tile, in litres
+#define WET_FLOOR_STEP_LITRES 1
 /// Vapor a damp floor aims at, as a share of what the air can hold. One with more on it aims at POOL_VAPOR_SHARE.
 #define WET_FLOOR_DAMP_VAPOR_SHARE 0.8
 /// The most by which the vapor that air can hold falls per kelvin of cooling, from 0 C up, as a share of it
@@ -93,6 +101,8 @@
 
 /// Litres in a unit of a reagent container
 #define POOL_LITRES_PER_UNIT 0.1
+/// A reagent container drops a reagent it has less of than this, in units, so one with no more room than this is full
+#define POOL_LEAST_UNITS 0.1
 
 /// Litres per second a pool panel lets in or out
 #define POOL_FLOW_RATE 50

@@ -38,7 +38,16 @@
 /obj/item/mop/proc/should_clean(datum/cleaning_source, atom/atom_to_clean, mob/living/cleaner)
 	if(clean_blacklist[atom_to_clean.type])
 		return CLEAN_BLOCKED|CLEAN_DONT_BLOCK_INTERACTION
-	if(reagents.total_volume < 0.1)
+	// A stroke over dirt in a puddle is a stroke over the puddle.
+	if(istype(atom_to_clean, /obj/effect/decal/cleanable) && is_flooded(atom_to_clean.loc))
+		var/datum/component/cleaner/cleaner_component = GetComponent(/datum/component/cleaner)
+		cleaner_component.on_interaction(src, cleaner, atom_to_clean.loc)
+		return CLEAN_BLOCKED
+	if(is_flooded(atom_to_clean))
+		if(reagents.is_brimful() && !find_bucket(cleaner))
+			cleaner.balloon_alert(cleaner, "некуда собрать воду!")
+			return CLEAN_BLOCKED
+	else if(reagents.total_volume < 0.1)
 		cleaner.balloon_alert(cleaner, "mop is dry!")
 		return CLEAN_BLOCKED
 	/*
@@ -61,11 +70,56 @@
 /obj/item/mop/proc/apply_reagents(datum/cleaning_source, turf/cleaned_turf, mob/living/cleaner, clean_succeeded)
 	if(!clean_succeeded)
 		return
+	if(is_flooded(cleaned_turf))
+		soak_up(cleaned_turf, cleaner)
+		return
 	reagents.reaction(cleaned_turf, REAGENT_TOUCH, 10) //Needed for proper floor wetting.
 	var/val2remove = 1
 	CALCULATE_SKILL_MOD(cleaner, CLEANING_SPEED_MOD, cleaning_skill_mod)
 	val2remove = round(cleaning_skill_mod, 0.1)
 	reagents.remove_all(val2remove) //reaction() doesn't use up the reagents
+
+/// Whether there is so much water on a floor that the mop takes it up instead of wetting the floor
+/obj/item/mop/proc/is_flooded(turf/simulated/floor)
+	return istype(floor) && floor.get_floor_water() > WET_FLOOR_DAMP_LITRES
+
+/// The mop bucket or the janitorial cart next to a mob that has room for water
+/obj/item/mop/proc/find_bucket(mob/living/cleaner)
+	RETURN_TYPE(/obj/structure)
+	for(var/obj/structure/bucket in range(1, cleaner))
+		if(!istype(bucket, /obj/structure/mopbucket) && !istype(bucket, /obj/structure/janitorialcart))
+			continue
+		if(!bucket.reagents.is_brimful())
+			return bucket
+
+/// Takes the water of a floor up into the mop, and what doesn't fit there into a bucket next to the cleaner. Leaves a film.
+/obj/item/mop/proc/soak_up(turf/simulated/floor, mob/living/cleaner)
+	var/spare = floor.get_floor_water() - WET_FLOOR_FILM_LITRES
+	var/taken = reagents.is_brimful() ? 0 : reagents.add_water(spare)
+	var/obj/structure/bucket = find_bucket(cleaner)
+	if(bucket && taken < spare)
+		taken += bucket.reagents.add_water(min(spare - taken, WET_FLOOR_MOP_LITRES))
+	if(!taken)
+		cleaner.balloon_alert(cleaner, "некуда собрать воду!")
+		return
+	floor.take_floor_water(taken)
+
+/// Wrings the mop out into a bucket if it is full, and soaks it there otherwise. Returns whether anything moved.
+/obj/item/mop/proc/dip(obj/structure/bucket, mob/user)
+	if(reagents.is_brimful())
+		if(bucket.reagents.is_brimful())
+			bucket.balloon_alert(user, "нет места!")
+			return FALSE
+		reagents.trans_to(bucket, reagents.total_volume)
+		bucket.balloon_alert(user, "швабра выжата")
+	else
+		if(bucket.reagents.total_volume < 1)
+			bucket.balloon_alert(user, "пусто!")
+			return FALSE
+		bucket.reagents.trans_to(src, reagents.maximum_volume)
+		bucket.balloon_alert(user, "швабра смочена")
+	playsound(bucket, 'sound/effects/slosh.ogg', 25, vary = TRUE)
+	return TRUE
 
 /obj/item/mop/advanced
 	desc = "The most advanced tool in a custodian's arsenal. Just think of all the viscera you will clean up with this!"

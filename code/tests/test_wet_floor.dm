@@ -305,7 +305,7 @@ GLOBAL_VAR_INIT(wet_floor_test_tasks, 0)
 
 /// The floor is icy while at least half of what is on it is ice
 /datum/unit_test/room_test/wet_floor/exchange/proc/check_look(turf/simulated/floor/tile)
-	for(var/list/mix in list(list(1, 0, TURF_WET_WATER), list(0.51, 0.49, TURF_WET_WATER), list(0.5, 0.5, TURF_WET_ICE), list(0, 0.001, TURF_WET_ICE)))
+	for(var/list/mix in list(list(0.9, 0, TURF_WET_WATER), list(0.51, 0.49, TURF_WET_WATER), list(0.5, 0.5, TURF_WET_ICE), list(0, 0.001, TURF_WET_ICE)))
 		var/datum/component/wet_floor/wet_floor = make_wet(tile, mix[1], mix[2])
 		expect_slippery(tile, mix[3], "[mix[1]] l of water and [mix[2]] l of ice")
 		if(tile.is_wet() != ((mix[1] ? TURF_WET_WATER : 0) | (mix[2] ? TURF_WET_ICE : 0)))

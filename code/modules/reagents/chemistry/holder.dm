@@ -765,6 +765,40 @@
 			if("OBJ")
 				R.reaction_obj(A, R.volume * volume_modifier)
 
+/// Pours `share` of the holder on a turf: its water joins the water on the floor, and all of it reacts with the turf. Uses nothing up.
+/datum/reagents/proc/pour_on(turf/target, share = 1)
+	var/poured = pour_water(target, share)
+	var/turf/simulated/floor = target
+	var/held = poured ? floor.get_floor_water() : 0
+	reaction(target, REAGENT_TOUCH, share)
+	if(poured && issimulatedturf(target))
+		// The film that the reaction of water leaves is a part of what was poured.
+		floor.take_floor_water(floor.get_floor_water() - held)
+
+/// Adds `share` of the water in the holder to the water on the floor, as much as fits. Uses nothing up. Returns the litres that did: none on a turf that is dense or can't get wet.
+/datum/reagents/proc/pour_water(turf/simulated/floor, share = 1)
+	if(!istype(floor) || floor.density)
+		return 0
+	return floor.add_floor_water(get_water_units() * share * POOL_LITRES_PER_UNIT, chem_temp)
+
+/// Units of water of any kind in the holder
+/datum/reagents/proc/get_water_units()
+	. = 0
+	for(var/datum/reagent/water/water in reagent_list)
+		. += water.volume
+
+/// Fills the holder with water, as far as there is room. Returns the litres it keeps.
+/datum/reagents/proc/add_water(litres)
+	var/before = total_volume
+	add_reagent(/datum/reagent/water, litres / POOL_LITRES_PER_UNIT, no_react = TRUE)
+	. = max(total_volume - before, 0) * POOL_LITRES_PER_UNIT
+	temperature_react()
+	handle_reactions()
+
+/// Whether there is no room for more than the holder would drop
+/datum/reagents/proc/is_brimful()
+	return maximum_volume - total_volume < POOL_LEAST_UNITS
+
 /datum/reagents/proc/add_reagent_list(list/list_reagents, list/data = null) // Like add_reagent but you can enter a list. Format it like this: list(/datum/reagent/toxin = 10, /datum/reagent/consumable/ethanol/beer = 15)
 	for(var/r_id in list_reagents)
 		var/amt = list_reagents[r_id]

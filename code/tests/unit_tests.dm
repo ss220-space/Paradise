@@ -116,6 +116,7 @@
 #include "test_milla_watched_tiles.dm"
 #include "test_modsuit.dm"
 #include "test_missing_icons.dm"
+#include "test_moving_water.dm"
 #include "test_optable.dm"
 #include "test_orphaned_genturf.dm"
 #include "test_outlet_injector_bound.dm"

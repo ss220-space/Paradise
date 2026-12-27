@@ -34,6 +34,10 @@
 ///Extinguisher snowflake
 /obj/effect/particle_effect/water/extinguisher
 
+/obj/effect/particle_effect/water/extinguisher/Destroy()
+	reagents?.pour_water(loc)
+	return ..()
+
 /obj/effect/particle_effect/water/extinguisher/reagents_effect(turf/turf)
 	if(!reagents)
 		return

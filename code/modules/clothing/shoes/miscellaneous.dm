@@ -97,7 +97,7 @@
 /obj/item/clothing/shoes/galoshes/dry/proc/on_step()
 	SIGNAL_HANDLER
 	var/turf/simulated/t_loc = get_turf(src)
-	SEND_SIGNAL(t_loc, COMSIG_TURF_MAKE_DRY, TURF_WET_WATER, TRUE, INFINITY)
+	SEND_SIGNAL(t_loc, COMSIG_TURF_MAKE_DRY, TURF_WET_WATER, TRUE, WET_FLOOR_STEP_LITRES / WET_FLOOR_LITRES_PER_TIME)
 
 /obj/item/clothing/shoes/galoshes/dry/lightweight /// for red janitor ert.
 	slowdown = 0
