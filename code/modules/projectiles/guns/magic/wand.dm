@@ -11,6 +11,7 @@
 	var/variable_charges = 1
 	accuracy = GUN_ACCURACY_SNIPER
 
+/// Only use generic declensions for types keeping this initial name; named variants keep their own names.
 /obj/item/gun/magic/wand/get_ru_names()
 	if(initial(name) != /obj/item/gun/magic/wand::name)
 		return alist()

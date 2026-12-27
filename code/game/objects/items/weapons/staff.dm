@@ -12,12 +12,14 @@
 	attack_verb = list("огрел", "проучил")
 	resistance_flags = FLAMMABLE
 
+/// Accept the initial or canonical localized name, but keep unrelated custom names intact.
 /obj/item/twohanded/staff/get_ru_names_cached()
 	var/alist/names = ..()
 	if(name != initial(name) && (!length(names) || name != names[NOMINATIVE]))
 		return null
 	return names
 
+/// Only use generic declensions for types keeping this initial name; named variants keep their own names.
 /obj/item/twohanded/staff/get_ru_names()
 	if(initial(name) != /obj/item/twohanded/staff::name)
 		return alist()
@@ -36,6 +38,7 @@
 	icon_state = "broom"
 	item_state = "broom0"
 
+/// Only use generic declensions for types keeping this initial name; named variants keep their own names.
 /obj/item/twohanded/staff/broom/get_ru_names()
 	if(initial(name) != /obj/item/twohanded/staff/broom::name)
 		return alist()

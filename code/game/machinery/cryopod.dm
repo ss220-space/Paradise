@@ -41,11 +41,13 @@
 	var/storage_name = "Cryogenic Oversight Control"
 	var/allow_items = 1
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/machinery/computer/cryopod/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
 /obj/machinery/computer/cryopod/get_ru_names()
 	if(initial(name) != /obj/machinery/computer/cryopod::name)
 		return ..()
@@ -202,11 +204,13 @@
 	anchored = TRUE
 	var/orient_right = FALSE // Flips the sprite.
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/structure/cryofeed/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
 /obj/structure/cryofeed/get_ru_names()
 	if(initial(name) != /obj/structure/cryofeed::name)
 		return ..()
@@ -295,6 +299,7 @@
 		/obj/item/mmi/robotic_brain
 	)
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/machinery/cryopod/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

@@ -853,6 +853,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/shower, (16), (16))
 	honk_sounds = list('sound/items/squeaktoy.ogg' = 1)
 	attack_verb = list("квакнул", "пискнул")
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/item/bikehorn/rubberducky/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

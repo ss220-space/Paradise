@@ -574,11 +574,13 @@
 		PREPOSITIONAL = "гранате с космочистом",
 	)
 
+/// Only use the cleaner declensions while the grenade has its payload and remains ready.
 /obj/item/grenade/chem_grenade/cleaner/get_ru_names_cached()
 	if(!payload_name || nadeassembly || stage != GRENADE_READY)
 		return null
 	return ..()
 
+/// Rebuild custom label declensions after the parent updates the grenade name.
 /obj/item/grenade/chem_grenade/cleaner/update_name(updates)
 	. = ..()
 	ru_names = null

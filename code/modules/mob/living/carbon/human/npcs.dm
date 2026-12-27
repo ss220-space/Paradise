@@ -19,6 +19,7 @@
 		PREPOSITIONAL = "Пун Пуне",
 	)
 
+/// Use Pun Pun declensions only while both his display name and real name still match.
 /mob/living/carbon/human/lesser/monkey/punpun/get_ru_names_cached()
 	var/alist/names = ..()
 	if(name == names[NOMINATIVE] && real_name == name)

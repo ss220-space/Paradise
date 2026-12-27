@@ -67,11 +67,13 @@
 	name = "water tank"
 	desc = "Бак для хранения воды."
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/structure/reagent_dispensers/watertank/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Only use generic declensions for types keeping this initial name; named variants keep their own names.
 /obj/structure/reagent_dispensers/watertank/get_ru_names()
 	if(initial(name) != /obj/structure/reagent_dispensers/watertank::name)
 		return alist()
@@ -383,6 +385,7 @@
 	icon = 'icons/obj/stationobjs.dmi'
 	icon_state = "nuclearbomb0"
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/structure/reagent_dispensers/beerkeg/nuke/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
@@ -416,6 +419,7 @@
 	tank_volume = 5000
 	reagent_id = /datum/reagent/space_cleaner
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/structure/reagent_dispensers/spacecleanertank/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

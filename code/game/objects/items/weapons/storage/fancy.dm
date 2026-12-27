@@ -165,11 +165,13 @@
 	slot_flags = ITEM_SLOT_BELT
 	use_sound = SFX_PATCHPACK
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/item/storage/fancy/candle_box/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
 /obj/item/storage/fancy/candle_box/get_ru_names()
 	if(initial(name) != /obj/item/storage/fancy/candle_box::name)
 		return ..()
@@ -230,6 +232,7 @@
 		PREPOSITIONAL = "коробке мелков",
 	)
 
+/// Report the remaining crayons only when examined within reach.
 /obj/item/storage/fancy/crayons/fancy_storage_examine(mob/user)
 	. = list()
 	if(in_range(user, src))

@@ -157,6 +157,7 @@
 	distribute_pressure = TANK_DEFAULT_RELEASE_PRESSURE
 	volume = 3 //Tiny. Real life equivalents only have 21 breaths of oxygen in them. They're EMERGENCY tanks anyway -errorage (dangercon 2011)
 
+/// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
 /obj/item/tank/internals/emergency_oxygen/get_ru_names()
 	if(initial(name) != /obj/item/tank/internals/emergency_oxygen::name)
 		return ..()
@@ -182,6 +183,7 @@
 	tank_holder_icon_state = "holder_emergency_engi"
 	volume = 6 // should last 24 minutes if full
 
+/// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
 /obj/item/tank/internals/emergency_oxygen/engi/get_ru_names()
 	if(initial(name) != /obj/item/tank/internals/emergency_oxygen/engi::name)
 		return ..()

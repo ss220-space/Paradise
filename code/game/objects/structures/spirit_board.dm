@@ -11,6 +11,7 @@
 	var/planchette = "А"
 	var/lastuser = null
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/structure/spirit_board/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

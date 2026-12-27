@@ -44,11 +44,13 @@
 	resistance_flags = FIRE_PROOF
 	is_glass = FALSE
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/item/reagent_containers/cup/glass/trophy/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
 /obj/item/reagent_containers/cup/glass/trophy/get_ru_names()
 	if(initial(name) != /obj/item/reagent_containers/cup/glass/trophy::name)
 		return ..()
@@ -150,6 +152,7 @@
 	item_state = "coffee"
 	list_reagents = list(/datum/reagent/consumable/drink/tea = 30)
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/item/reagent_containers/cup/glass/tea/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
@@ -453,6 +456,7 @@
 	icon_state = "britcup"
 	volume = 30
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/item/reagent_containers/cup/glass/britcup/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
@@ -476,11 +480,13 @@
 	icon_state = "oilcan"
 	volume = 100
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/item/reagent_containers/cup/glass/oilcan/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
 	return ..()
 
+/// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
 /obj/item/reagent_containers/cup/glass/oilcan/get_ru_names()
 	if(initial(name) != /obj/item/reagent_containers/cup/glass/oilcan::name)
 		return ..()

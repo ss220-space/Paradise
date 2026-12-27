@@ -181,6 +181,7 @@ GLOBAL_LIST_INIT(slotmachine_reel_symbols, list(
 	/// Last prize identifier
 	var/prize_id = null
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/machinery/computer/slot_machine/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

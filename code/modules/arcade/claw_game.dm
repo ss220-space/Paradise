@@ -16,6 +16,7 @@ GLOBAL_VAR(claw_game_html)
 								'icons/obj/arcade_images/prize_inside.png',
 								'icons/obj/arcade_images/prizeorbs.png')
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/machinery/arcade/claw/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

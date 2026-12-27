@@ -74,6 +74,7 @@
 	obj_integrity = 380
 	max_integrity = 380
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/item/shield/riot/roman/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

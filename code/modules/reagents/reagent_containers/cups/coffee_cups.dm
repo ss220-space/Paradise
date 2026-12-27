@@ -65,6 +65,7 @@
 	desc = "На боковой стороне крупными, едва заметными, чернилами напечатан символ химической опасности."
 	var/selected_reagent
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/item/reagent_containers/cup/glass/coffee_cup/small/coffee/experimentor/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null

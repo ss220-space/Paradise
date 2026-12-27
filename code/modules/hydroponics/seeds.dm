@@ -50,6 +50,7 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 	var/weed_chance = 5 //Percentage chance per tray update to grow weeds
 	var/nogenes = FALSE
 
+/// Derive the packet declensions from its configured contents, or fall back to the inherited name.
 /obj/item/seeds/get_ru_names()
 	if(!packet_contents)
 		return ..()

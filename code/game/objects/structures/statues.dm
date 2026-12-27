@@ -724,6 +724,7 @@
 	icon_state = "trava"
 	anchored = TRUE
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
 /obj/structure/statue/get_ru_names_cached()
 	if(name != initial(name) && !length(ru_names))
 		return null
