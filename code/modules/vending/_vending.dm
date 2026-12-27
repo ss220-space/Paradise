@@ -556,7 +556,7 @@
 		recordlist += new_record
 
 /**
- * Returns the cached display name, description, colorability and preview icon of a product type.
+ * Returns cached display text, colorability and preview source for a product type.
  *
  * The first call for a type creates one instance inside src, reads its display data and deletes it.
  * Later calls for that type, from any machine, return the cached data.
@@ -584,9 +584,18 @@
 		product_text["icon"] = icon_path
 		product_text["icon_state"] = item.icon_state
 	else if(has_state || has_layers || (item.icon && icon_exists(item.icon, "")))
-		product_text["image"] = icon2base64(getFlatIcon(item, defdir = SOUTH))
+		product_text["preview_appearance"] = new /mutable_appearance(item.appearance)
 	qdel(item)
 	product_text_cache[typepath] = product_text
+	return product_text
+
+/// Returns cached product display data, rendering complex previews only when requested by the UI.
+/obj/machinery/vending/proc/get_product_preview(typepath)
+	var/list/product_text = get_product_text(typepath)
+	var/mutable_appearance/preview_appearance = product_text["preview_appearance"]
+	if(preview_appearance)
+		product_text["image"] = icon2base64(getFlatIcon(preview_appearance, defdir = SOUTH))
+		product_text -= "preview_appearance"
 	return product_text
 
 /**
@@ -1074,7 +1083,7 @@
 
 	for(var/datum/data/vending_product/product_record as anything in records)
 		var/obj/item/item_type = product_record.product_path
-		var/list/product_text = get_product_text(product_record.product_path)
+		var/list/product_text = get_product_preview(product_record.product_path)
 		var/list/static_record = list(
 			path = replacetext(replacetext("[product_record.product_path]", "/obj/item/", ""), "/", "-"),
 			name = product_record.name,

@@ -125,7 +125,7 @@
 		return undershirt.allow_change_color
 	return FALSE
 
-/// Preserve the classic text input for players who disable TGUI inputs.
+/// Returns the selected accessory ID, or null if the selection is cancelled.
 /obj/structure/dresser/proc/pick_native_style(mob/living/carbon/human/user, list/options, species)
 	var/list/category_names = list(
 		"Нижнее бельё" = "underwear",
@@ -146,7 +146,7 @@
 	var/selection = tgui_input_list(user, "Выберите бельё", "Комод", choices)
 	return selection ? choices[selection] : null
 
-/// Translate the displayed style without changing its key in SSaccessories.
+/// Returns the localized label for an accessory key and category, falling back to the original key.
 /obj/structure/dresser/proc/get_style_name(style_name, category)
 	if(style_name == "Nude")
 		switch(category)
