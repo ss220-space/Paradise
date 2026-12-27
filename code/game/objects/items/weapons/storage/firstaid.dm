@@ -637,7 +637,6 @@
 /obj/item/storage/pill_bottle/proc/apply_wrap()
 	update_icon(UPDATE_OVERLAYS)
 
-/// Include the selected wrapper without replacing the other managed overlays.
 /obj/item/storage/pill_bottle/update_overlays()
 	. = ..()
 	if(!wrapper_color)
