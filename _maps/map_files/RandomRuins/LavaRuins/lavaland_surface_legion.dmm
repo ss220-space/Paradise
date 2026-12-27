@@ -94,7 +94,7 @@
 	},
 /obj/item/melee/claymore{
 	desc = "A cracked and blunted sword, clearly weathered over the ages.";
-	force = 30;
+	force = 24;
 	name = "ancient sword"
 	},
 /turf/simulated/floor/pod/dark/lavaland_air,

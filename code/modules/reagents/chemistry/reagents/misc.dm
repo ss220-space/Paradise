@@ -764,3 +764,22 @@
 	description = "An agent that yields metallic foam which conforms to area boundaries when mixed with light metal and a strong acid."
 	color = "#664B63" // rgb: 102, 75, 99
 	taste_description = "metal"
+
+/datum/reagent/liquid_magmite
+	name = "Жидкий магмит"
+	id = "magmite"
+	description = "Огонь в жидком виде."
+	reagent_state = LIQUID
+	color = "#ff8a05"
+	process_flags = ORGANIC | SYNTHETIC
+	taste_description = span_warning_alt("ОГНЯ")
+
+/datum/reagent/liquid_magmite/on_mob_life(mob/living/M)
+	if(prob(10))
+		M.adjust_fire_stacks(6)
+		M.IgniteMob()
+		M.emote("scream")
+
+	M.adjust_bodytemperature(25)
+	
+	return ..()
