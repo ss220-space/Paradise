@@ -2,6 +2,7 @@
 
 /obj/structure/disposaloutlet
 	name = "disposal outlet"
+	gender = MALE
 	desc = "Выпускное отверстие пневматической системы мусоропровода."
 	icon = 'icons/obj/pipes_and_stuff/not_atmos/disposal.dmi'
 	icon_state = "outlet"

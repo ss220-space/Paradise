@@ -316,7 +316,7 @@
 	var/obj/item/paper/reqform = new /obj/item/paper(_loc)
 	playsound(_loc, 'sound/goonstation/machines/printer_thermal.ogg', 50, TRUE)
 	var/request_desc = "на поставку — [crates] \"[object.get_display_name()]\" для [orderedby]"
-	reqform.name = "запрос [request_desc]"
+	reqform.name = "запрос на поставку — [crates] \"[object.name]\" для [orderedby]"
 	reqform.ru_names = alist(
 		NOMINATIVE = "запрос [request_desc]",
 		GENITIVE = "запроса [request_desc]",
@@ -362,7 +362,7 @@
 	var/packagesAmt = length(SSshuttle.shoppinglist) + ((errors & MANIFEST_ERROR_COUNT) ? rand(1,2) : 0)
 
 	var/order_desc = "поставки — \"[object.get_display_name()]\" для [orderedby]"
-	slip.name = "Манифест [order_desc]"
+	slip.name = "Манифест поставки — \"[object.name]\" для [orderedby]"
 	slip.ru_names = alist(
 		NOMINATIVE = "манифест [order_desc]",
 		GENITIVE = "манифеста [order_desc]",
