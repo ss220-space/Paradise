@@ -49,7 +49,8 @@ GLOBAL_VAR_INIT(total_runtimes_skipped, 0)
 		log_world("BYOND out of memory. Restarting ([E?.file]:[E?.line])")
 		TgsEndProcess()
 		. = ..()
-		Reboot(reason = 1)
+		// Every path of the hard reboot that sleeps also ends the world, so no caller is left waiting.
+		UNLINT(Reboot(reason = 1))
 		return
 
 	var/static/regex/stack_workaround
