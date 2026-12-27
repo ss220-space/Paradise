@@ -25,6 +25,8 @@ CI_CHECK_NAME = "Completion Gate"
 # written only by bots, and a broken one would stop the changelog script for the whole set.
 BASE_ONLY = (".github/workflows", "html/changelogs")
 MAX_LISTED_CONFLICTS = 5
+# The reasons travel in an environment variable, which Linux limits to 128 KiB.
+MAX_NAME_LENGTH = 200
 SYMLINK_MODE = "120000"
 
 
@@ -51,9 +53,14 @@ def git(tree, *args, check=True, **kwargs):
     )
 
 
-def gh_api(path, *args):
-    result = subprocess.run(["gh", "api", *args, path], check=True, text=True, encoding="utf-8", stdout=subprocess.PIPE)
-    return json.loads(result.stdout)
+def gh_api(path, *args, data=None):
+    """Calls the GitHub API, with data as the JSON body. Returns the parsed answer, or None when it is empty."""
+    command = ["gh", "api", *args, path] + (["--input", "-"] if data is not None else [])
+    result = subprocess.run(
+        command, check=True, text=True, encoding="utf-8", stdout=subprocess.PIPE,
+        input=None if data is None else json.dumps(data),
+    )
+    return json.loads(result.stdout) if result.stdout.strip() else None
 
 
 def ci_failed(check_runs):
@@ -98,29 +105,37 @@ def configure(tree):
         git(tree, "config", f"merge.{name}.driver", command)
 
 
+def conflict_reason(files):
+    listed = ", ".join("`" + name[:MAX_NAME_LENGTH].replace("`", "'") + "`" for name in files[:MAX_LISTED_CONFLICTS])
+    more = len(files) - MAX_LISTED_CONFLICTS
+    listed += f" и ещё {more}" if more > 0 else ""
+    return (
+        f"Конфликт: {listed}. Обновите ветку от целевой. Если с ней конфликтов нет, "
+        "ПР конфликтует с другим ПР из набора."
+    )
+
+
 def merge_pr(tree, base, pr):
     """Adds the pull request to the tree as one commit. Returns why it was skipped, or None."""
     git(tree, "fetch", "--quiet", "--no-tags", "origin", pr.sha)
     if git(tree, "merge-base", "HEAD", pr.sha, check=False).returncode == 1:
-        return "shares no history with the base branch"
+        return "У ветки нет общей истории с целевой веткой."
     merge = git(tree, "merge", "--squash", pr.sha, check=False)
     if merge.returncode:
         conflicts = git(tree, "-c", "core.quotePath=false", "diff", "--name-only", "--diff-filter=U").stdout.splitlines()
         git(tree, "reset", "--quiet", "--hard")
         if not conflicts:
             raise RuntimeError(f"git could not merge #{pr.number}:\n{merge.stdout}")
-        listed = ", ".join(conflicts[:MAX_LISTED_CONFLICTS])
-        more = len(conflicts) - MAX_LISTED_CONFLICTS
-        return f"conflict in {listed}" + (f" and {more} more" if more > 0 else "")
+        return conflict_reason(conflicts)
 
     git(tree, "restore", f"--source={base}", "--staged", "--worktree", "--", *BASE_ONLY)
     if git(tree, "diff", "--cached", "--quiet", check=False).returncode == 0:
         git(tree, "reset", "--quiet", "--hard")
-        return "changes nothing in the game"
+        return "ПР не меняет игру: его изменения уже есть в целевой ветке или касаются только CI."
     # The scripts that run after the merges could follow a link out of the tree.
     if any(line.split()[1] == SYMLINK_MODE for line in git(tree, "diff", "--cached", "--raw").stdout.splitlines()):
         git(tree, "reset", "--quiet", "--hard")
-        return "adds a symbolic link"
+        return "ПР добавляет символическую ссылку."
     message = f"{pr.title} (#{pr.number}) [testmerge][{pr.sha[:7]}]\n"
     git(tree, "commit", "--quiet", "--no-gpg-sign", "-F", "-", input=message)
     return None
@@ -134,9 +149,9 @@ def build_set(tree, prs, base_branch):
     # The log gets no titles or file names: the runner would run a workflow command inside them.
     for pr in prs:
         if pr.base != base_branch:
-            reason = f"targets {pr.base}, not {base_branch}"
+            reason = f"ПР направлен не в `{base_branch}`."
         elif pr.ci_failed:
-            reason = "its own CI failed"
+            reason = "CI этого ПР завершился с ошибкой. ПР войдёт в следующий набор, когда CI пройдёт."
         else:
             reason = merge_pr(tree, base, pr)
         if reason:
@@ -168,12 +183,14 @@ def summary(repo, base_branch, base, sha, merged, skipped):
     def link(pr):
         return f'<a href="https://github.com/{repo}/pull/{pr.number}">#{pr.number}</a> {cell(pr.title)}'
 
-    lines = [f"Set `{sha[:11]}` on `{base_branch}` `{base[:11]}`: {len(merged)} merged, {len(skipped)} skipped.", ""]
+    lines = [
+        f"Набор `{sha[:11]}` на `{base_branch}` `{base[:11]}`: вошло {len(merged)}, пропущено {len(skipped)}.", "",
+    ]
     if skipped:
-        lines += ["| Skipped | Why |", "|---|---|"]
+        lines += ["| Пропущен | Причина |", "|---|---|"]
         lines += [f"| {link(pr)} | {cell(reason)} |" for pr, reason in skipped] + [""]
     if merged:
-        lines += ["| Merged | Commit | Author |", "|---|---|---|"]
+        lines += ["| Вошёл | Коммит | Автор |", "|---|---|---|"]
         lines += [f"| {link(pr)} | `{pr.sha[:7]}` | {cell(pr.login)} |" for pr in merged] + [""]
     return "\n".join(lines)
 
@@ -197,6 +214,11 @@ def main():
 
     sha = git(tree, "rev-parse", "HEAD").stdout.strip()
     append_to("GITHUB_OUTPUT", f"sha={sha}")
+    result = {
+        "merged": [pr.number for pr in merged],
+        "skipped": [{"number": pr.number, "sha": pr.sha, "reason": reason} for pr, reason in skipped],
+    }
+    append_to("GITHUB_OUTPUT", f"result={json.dumps(result)}")
     append_to("GITHUB_STEP_SUMMARY", summary(repo, base_branch, base, sha, merged, skipped))
 
 

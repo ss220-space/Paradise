@@ -5,12 +5,6 @@ concurrency:
 
 on:
   workflow_dispatch:
-    inputs:
-      apply_to_stable:
-        description: 'Apply testmerge to stable branch'
-        type: boolean
-        required: true
-        default: false
 
 permissions:
   contents: read
@@ -20,7 +14,6 @@ cache-mode: none
 env:
   BASE_BRANCH: master220
   TESTMERGE_BRANCH: testmerge
-  STABLE_BRANCH: stable
   REQUIRED_LABEL: Testmerge
   # Outside refs/heads, so an untested set is not a branch that somebody could deploy.
   CANDIDATE_REF: refs/testmerge/candidate
@@ -41,8 +34,8 @@ jobs:
       GIT_CONFIG_NOSYSTEM: 1
     outputs:
       sha: ${{ steps.build.outputs.sha }}
-      old_testmerge: ${{ steps.old.outputs.testmerge }}
-      old_stable: ${{ steps.old.outputs.stable }}
+      result: ${{ steps.build.outputs.result }}
+      old_sha: ${{ steps.old.outputs.sha }}
     steps:
       - name: Check out the worker's tools
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -66,14 +59,12 @@ jobs:
       - name: Install Python packages
         run: pip install -r worker/tools/requirements.txt
 
-      # The branches move only if nobody else has moved them since this point.
-      - name: Remember where the branches are
+      # The branch moves only if nobody else has moved it since this point.
+      - name: Remember where the branch is
         id: old
         run: |
-          for name in "$TESTMERGE_BRANCH" "$STABLE_BRANCH"; do
-            sha=$(git -C tree ls-remote origin "refs/heads/$name" | cut -f1)
-            echo "$name=$sha" >> "$GITHUB_OUTPUT"
-          done
+          sha=$(git -C tree ls-remote origin "refs/heads/$TESTMERGE_BRANCH" | cut -f1)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - name: Merge the pull requests
         id: build
@@ -102,9 +93,9 @@ jobs:
     with:
       ref: ${{ needs.build.outputs.sha }}
 
-  # Runs started from another branch build and test the set, but leave the branches alone.
+  # Runs started from another branch build and test the set, but leave the branch alone.
   publish:
-    name: Update the branches
+    name: Update the branch
     if: github.ref == 'refs/heads/master220'
     needs: [build, ci]
     runs-on: ubuntu-24.04
@@ -133,16 +124,10 @@ jobs:
 
       - name: Push
         env:
-          OLD_TESTMERGE: ${{ needs.build.outputs.old_testmerge }}
-          OLD_STABLE: ${{ needs.build.outputs.old_stable }}
-          APPLY_TO_STABLE: ${{ inputs.apply_to_stable }}
+          OLD_SHA: ${{ needs.build.outputs.old_sha }}
         run: |
-          refs=("--force-with-lease=refs/heads/$TESTMERGE_BRANCH:$OLD_TESTMERGE" "HEAD:refs/heads/$TESTMERGE_BRANCH")
-          if [ "$APPLY_TO_STABLE" = true ]; then
-            refs+=("--force-with-lease=refs/heads/$STABLE_BRANCH:$OLD_STABLE" "HEAD:refs/heads/$STABLE_BRANCH")
-          fi
           gh auth setup-git
-          git push --atomic origin "${refs[@]}"
+          git push "--force-with-lease=refs/heads/$TESTMERGE_BRANCH:$OLD_SHA" origin "HEAD:refs/heads/$TESTMERGE_BRANCH"
 
       - name: Mark the commit as tested
         env:
@@ -151,3 +136,23 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" --silent \
             -f state=success -f context=ss1984/testmerge-ci -f description="CI passed on ${SET_SHA:0:11}, the production define is on top" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  comment:
+    name: Comment on skipped pull requests
+    needs: [build, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: tools/testmerge
+          persist-credentials: false
+
+      - name: Update the comments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.build.outputs.result }}
+        run: python3 tools/testmerge/comment.py

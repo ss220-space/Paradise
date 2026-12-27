@@ -1,6 +1,7 @@
 """Self-tests of build_set.py. Run from any directory: python tools/testmerge/test_build_set.py"""
 
 import io
+import json
 import os
 import subprocess
 import sys
@@ -13,6 +14,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_set
+import comment
 from build_set import PullRequest
 
 from PIL import Image, PngImagePlugin
@@ -124,7 +126,7 @@ class BuildSetTest(unittest.TestCase):
             self.pr(2, {"code/a.dm": "a2\n", "code/new.dm": "new\n"}),
             self.pr(3, {"code/b.dm": "b3\n"}),
         ]
-        self.assertEqual(self.build(*prs), ([1, 3], {2: "conflict in code/a.dm"}))
+        self.assertEqual(self.build(*prs), ([1, 3], {2: build_set.conflict_reason(["code/a.dm"])}))
         self.assertEqual((self.tree / "code/a.dm").read_text(), "a1\n")
         self.assertFalse((self.tree / "code/new.dm").exists())
         self.assertEqual(self.git("status", "--porcelain", cwd=self.tree), "")
@@ -133,14 +135,14 @@ class BuildSetTest(unittest.TestCase):
         red = self.pr(1, {"code/a.dm": "a1\n"}, ci_failed=True)
         other = self.pr(2, {"code/b.dm": "b2\n"}, base="tutorial")
         self.assertEqual(self.build(red, other), (
-            [], {1: "its own CI failed", 2: "targets tutorial, not master220"},
+            [], {1: mock.ANY, 2: "ПР направлен не в `master220`."},
         ))
 
     def test_lists_the_first_conflicts(self):
         names = [f"code/f{index}.dm" for index in range(7)]
         first, second = (self.pr(number, {name: f"{number}\n" for name in names}) for number in (1, 2))
         _, skipped = self.build(first, second)
-        self.assertEqual(skipped, {2: f"conflict in {', '.join(names[:5])} and 2 more"})
+        self.assertEqual(skipped, {2: build_set.conflict_reason(names)})
 
     def test_skips_unrelated_history(self):
         self.git("switch", "--quiet", "--orphan", "other")
@@ -148,7 +150,7 @@ class BuildSetTest(unittest.TestCase):
         self.git("switch", "--quiet", "master220")
         good = self.pr(2, {"code/b.dm": "b2\n"})
         self.assertEqual(self.build(PullRequest(1, "Title", sha, base="master220"), good), (
-            [2], {1: "shares no history with the base branch"},
+            [2], {1: "У ветки нет общей истории с целевой веткой."},
         ))
 
     def test_unknown_git_errors_stop_the_run(self):
@@ -172,14 +174,14 @@ class BuildSetTest(unittest.TestCase):
             ".github/workflows/ci.yml": "changed\n", ".github/workflows/new.yml": "new\n", "code/a.dm": "a1\n",
         })
         only = self.pr(2, {".github/workflows/ci.yml": "changed\n"})
-        self.assertEqual(self.build(both, only), ([1], {2: "changes nothing in the game"}))
+        self.assertEqual(self.build(both, only), ([1], {2: mock.ANY}))
         self.assertEqual(self.git("diff", "--name-only", "origin/master220", cwd=self.tree), "code/a.dm")
 
     def test_skips_symbolic_links(self):
         link = self.origin / "code/link.dm"
         link.symlink_to("/etc/passwd")
         pr = self.pr(1, {"code/a.dm": "a1\n"})
-        self.assertEqual(self.build(pr), ([], {1: "adds a symbolic link"}))
+        self.assertEqual(self.build(pr), ([], {1: "ПР добавляет символическую ссылку."}))
         self.assertEqual((self.tree / "code/a.dm").read_text(), "a\n")
 
     def test_merges_icons_with_own_driver(self):
@@ -207,6 +209,7 @@ class BuildSetTest(unittest.TestCase):
 
     def test_main_reports_the_finished_set(self):
         pr = self.pr(1, {"code/a.dm": "a1\n"}, body=":cl:\nadd: text\n/:cl:")
+        red = self.pr(2, {"code/b.dm": "b2\n"}, ci_failed=True)
         self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
         output = self.origin.parent / "output"
         env = {"GITHUB_REPOSITORY": "o/r", "BASE_BRANCH": "master220", "REQUIRED_LABEL": "Label"}
@@ -215,12 +218,16 @@ class BuildSetTest(unittest.TestCase):
         with (
             mock.patch.dict(os.environ, env),
             mock.patch.object(sys, "argv", ["build_set.py", str(self.tree)]),
-            mock.patch.object(build_set, "collect_prs", return_value=[pr]) as collect,
+            mock.patch.object(build_set, "collect_prs", return_value=[pr, red]) as collect,
             redirect_stdout(log),
         ):
             build_set.main()
         collect.assert_called_once_with("o/r", "Label")
-        self.assertEqual(output.read_text(), f"sha={self.git('rev-parse', 'HEAD', cwd=self.tree)}\n")
+        lines = dict(line.split("=", 1) for line in output.read_text().splitlines())
+        self.assertEqual(lines["sha"], self.git("rev-parse", "HEAD", cwd=self.tree))
+        self.assertEqual(json.loads(lines["result"]), {
+            "merged": [1], "skipped": [{"number": 2, "sha": red.sha, "reason": mock.ANY}],
+        })
         self.assertEqual(len(self.subjects()), 2)
         self.assertNotIn(pr.title, log.getvalue())
 
@@ -248,6 +255,24 @@ class BuildSetTest(unittest.TestCase):
         archive = "".join(path.read_text("utf-8") for path in (self.tree / "html/changelogs/archive").glob("*.yml"))
         self.assertIn('Добавлена "вещь" (PR #1)', archive)
         self.assertEqual(list((self.tree / "html/changelogs").glob("AutoChangeLog*")), [])
+
+
+class GhApiTest(unittest.TestCase):
+    def call(self, answer, **kwargs):
+        with mock.patch.object(build_set.subprocess, "run") as run:
+            run.return_value.stdout = answer
+            return build_set.gh_api("path", "--method", "POST", **kwargs), run.call_args
+
+    def test_sends_data_on_stdin(self):
+        answer, call = self.call('{"id": 1}', data={"body": "@text"})
+        self.assertEqual(answer, {"id": 1})
+        self.assertEqual(call.args[0], ["gh", "api", "--method", "POST", "path", "--input", "-"])
+        self.assertEqual(json.loads(call.kwargs["input"]), {"body": "@text"})
+
+    def test_empty_answer_without_data(self):
+        answer, call = self.call("")
+        self.assertIsNone(answer)
+        self.assertNotIn("--input", call.args[0])
 
 
 class CollectPrsTest(unittest.TestCase):
@@ -294,6 +319,79 @@ class CiFailedTest(unittest.TestCase):
         old, new = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
         self.assertFalse(build_set.ci_failed([self.run_of("success", new), self.run_of("failure", old)]))
         self.assertTrue(build_set.ci_failed([self.run_of("success", old), self.run_of("failure", new)]))
+
+
+class ConflictReasonTest(unittest.TestCase):
+    def test_lists_five_files(self):
+        reason = build_set.conflict_reason([f"f{index}`" for index in range(7)])
+        self.assertIn("`f0'`, `f1'`, `f2'`, `f3'`, `f4'` и ещё 2.", reason)
+        self.assertNotIn("ещё", build_set.conflict_reason(["f0"]))
+
+    def test_cuts_long_names(self):
+        self.assertLess(len(build_set.conflict_reason(["f" * 4000] * 5)), 1200)
+
+
+class CommentTest(unittest.TestCase):
+    SKIPPED = {"number": 2, "sha": "0123456789", "reason": "why"}
+
+    def run_main(self, result, comments):
+        """Runs main with the given comments per pull request. Returns the write calls."""
+        calls = []
+
+        def gh_api(path, *args, data=None):
+            if "GET" in args:
+                self.assertIn("--paginate", args)
+                return [[], comments.get(int(path.split("/")[-2]), [])]
+            if path.endswith("/404"):
+                raise subprocess.CalledProcessError(1, "gh")
+            calls.append((args[1], path, data and data["body"]))
+
+        env = {"GITHUB_REPOSITORY": "o/r", "RESULT": json.dumps(result)}
+        with mock.patch.dict(os.environ, env), mock.patch.object(comment, "gh_api", gh_api):
+            try:
+                comment.main()
+            except SystemExit as error:
+                calls.append(str(error))
+        return calls
+
+    @staticmethod
+    def old(body, login="github-actions[bot]", number=7):
+        return {"id": number, "body": body, "user": {"login": login}}
+
+    def test_new_skip_gets_a_comment(self):
+        body = comment.comment_body("0123456789", "why")
+        self.assertIn("`0123456`", body)
+        self.assertIn("why", body)
+        deleted_user = {"id": 9, "body": comment.MARKER, "user": None}
+        others = [self.old(comment.MARKER, login="someone"), self.old("other text"), deleted_user]
+        self.assertEqual(
+            self.run_main({"merged": [1], "skipped": [self.SKIPPED]}, {2: others}),
+            [("POST", "repos/o/r/issues/2/comments", body)],
+        )
+
+    def test_same_reason_changes_nothing(self):
+        same = self.old(comment.comment_body("0123456789", "why"))
+        self.assertEqual(self.run_main({"merged": [], "skipped": [self.SKIPPED]}, {2: [same]}), [])
+
+    def test_new_reason_edits_the_comment(self):
+        other = self.old(comment.comment_body("0123456789", "another"))
+        self.assertEqual(
+            self.run_main({"merged": [], "skipped": [self.SKIPPED]}, {2: [other]}),
+            [("PATCH", "repos/o/r/issues/comments/7", comment.comment_body("0123456789", "why"))],
+        )
+
+    def test_merged_loses_only_its_own_comment(self):
+        comments = [self.old(comment.MARKER), self.old(comment.MARKER, login="someone", number=8)]
+        self.assertEqual(
+            self.run_main({"merged": [2], "skipped": []}, {2: comments}),
+            [("DELETE", "repos/o/r/issues/comments/7", None)],
+        )
+
+    def test_one_failure_does_not_stop_the_rest(self):
+        comments = {1: [self.old(comment.MARKER, number=404)]}
+        calls = self.run_main({"merged": [1], "skipped": [self.SKIPPED]}, comments)
+        self.assertEqual([call[0] for call in calls[:-1]], ["POST"])
+        self.assertIn("#1", calls[-1])
 
 
 class SummaryTest(unittest.TestCase):
