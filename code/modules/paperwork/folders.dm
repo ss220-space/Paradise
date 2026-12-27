@@ -81,13 +81,13 @@
 	var/dat = ""
 
 	for(var/obj/item/paper/P in src)
-		dat += "<a href='byond://?src=[UID()];remove=[P.UID()]'>Извлечь</a> — <a href='byond://?src=[UID()];read=[P.UID()]'>[P.name]</a><br>"
+		dat += "<a href='byond://?src=[UID()];remove=[P.UID()]'>Извлечь</a> — <a href='byond://?src=[UID()];read=[P.UID()]'>[P.get_paperwork_display_name()]</a><br>"
 	for(var/obj/item/photo/Ph in src)
-		dat += "<a href='byond://?src=[UID()];remove=[Ph.UID()]'>Извлечь</a> — <a href='byond://?src=[UID()];look=[Ph.UID()]'>[Ph.name]</a><br>"
+		dat += "<a href='byond://?src=[UID()];remove=[Ph.UID()]'>Извлечь</a> — <a href='byond://?src=[UID()];look=[Ph.UID()]'>[Ph.get_paperwork_display_name()]</a><br>"
 	for(var/obj/item/paper_bundle/Pa in src)
-		dat += "<a href='byond://?src=[UID()];remove=[Pa.UID()]'>Извлечь</a> — <a href='byond://?src=[UID()];look=[Pa.UID()]'>[Pa.name]</a><br>"
+		dat += "<a href='byond://?src=[UID()];remove=[Pa.UID()]'>Извлечь</a> — <a href='byond://?src=[UID()];look=[Pa.UID()]'>[Pa.get_paperwork_display_name()]</a><br>"
 	for(var/obj/item/documents/doc in src)
-		dat += "<a href='byond://?src=[UID()];remove=[doc.UID()]'>Извлечь</a> — <a href='byond://?src=[UID()];look=[doc.UID()]'>[doc.name]</a><br>"
+		dat += "<a href='byond://?src=[UID()];remove=[doc.UID()]'>Извлечь</a> — <a href='byond://?src=[UID()];look=[doc.UID()]'>[doc.get_paperwork_display_name()]</a><br>"
 	var/datum/browser/popup = new(user, "folder", DECLENT_RU_CAP(src, NOMINATIVE))
 	popup.set_content(dat)
 	popup.open(TRUE)

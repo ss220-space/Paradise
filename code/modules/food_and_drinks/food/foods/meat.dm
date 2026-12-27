@@ -2079,6 +2079,12 @@
 	list_reagents = list(/datum/reagent/consumable/nutriment/protein = 4, /datum/reagent/consumable/nutriment/vitamin = 4, /datum/reagent/consumable/nutriment = 5)
 	foodtype = MEAT | GROSS
 
+/// Keep the specific organ name when prepare_eat() creates a snack from it.
+/obj/item/reagent_containers/food/snacks/organ/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
 /obj/item/reagent_containers/food/snacks/organ/get_ru_names()
 	return alist(
 		NOMINATIVE = "орган",

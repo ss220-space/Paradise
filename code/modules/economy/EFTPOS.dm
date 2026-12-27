@@ -343,7 +343,7 @@
 			return
 
 		during_paid = TRUE
-		if(tgui_alert(user, "Вы хотите перевести [transaction_amount] кредитов на счёт: [linked_account.owner_name]?", "Подтверждение платежа", list("Да", "Нет")) != "Да")
+		if(tgui_alert(user, "Вы хотите перевести [transaction_amount] кредит[DECL_0_A_OV(transaction_amount)] на счёт: [linked_account.owner_name]?", "Подтверждение платежа", list("Да", "Нет")) != "Да")
 			return during_paid = FALSE
 
 		var/datum/money_account/card_account

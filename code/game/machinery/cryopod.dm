@@ -252,6 +252,10 @@
 	var/allow_occupant_types = list(/mob/living/carbon/human)
 
 	var/mob/living/occupant = null       // Person waiting to be despawned.
+	/// Suffix added when the current occupant enters.
+	var/occupant_name_suffix
+	/// Original instance forms, before adding the occupant.
+	var/alist/unoccupied_ru_names
 	/// Localized name generated for the current occupant, separate from explicit renames.
 	var/alist/occupied_ru_names
 	// 15 minutes-ish safe period before being despawned.
@@ -540,10 +544,7 @@
 
 	QDEL_NULL(occupant)
 	update_icon(UPDATE_ICON_STATE)
-	name = initial(name)
-	if(ru_names == occupied_ru_names)
-		ru_names = null
-	occupied_ru_names = null
+	clear_occupant_name()
 
 /obj/machinery/cryopod/proc/discard_occupant()
 	playsound(src, 'sound/machines/buzz-sigh.ogg', HALFWAY_SOUND_VOLUME, use_reverb = TRUE)
@@ -675,10 +676,21 @@
 	to_chat(E, span_boldnotice("Если вы сейчас станете призраком, выйдете из игры или закроете клиент, ваш персонаж вскоре будет окончательно удалён из текущего раунда."))
 	occupant = E
 	update_icon(UPDATE_ICON_STATE)
-	if(name == initial(name) && !length(ru_names))
-		set_ru_names_suffix(" ([occupant.name])")
+	var/datum/component/label/tag = GetComponent(/datum/component/label)
+	if(tag)
+		tag.remove_label()
+	occupant_name_suffix = " ([occupant.name])"
+	var/alist/names = ru_names || get_ru_names_cached()
+	unoccupied_ru_names = ru_names
+	if(length(names))
+		ru_names = names.Copy()
+		for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+			if(ru_names[case_id])
+				ru_names[case_id] += occupant_name_suffix
 		occupied_ru_names = ru_names
-	name = "[name] ([occupant.name])"
+	name += occupant_name_suffix
+	if(tag)
+		tag.apply_label()
 	time_entered = world.time
 	if(findtext("[E.key]","@",1,2))
 		var/FT = replacetext(E.key, "@", "")
@@ -697,10 +709,38 @@
 	occupant.forceMove(get_turf(src))
 	occupant = null
 	update_icon(UPDATE_ICON_STATE)
-	name = initial(name)
-	if(ru_names == occupied_ru_names)
-		ru_names = null
+	clear_occupant_name()
+
+/// Remove the label first so changing the occupant cannot affect its text or cached original forms.
+/obj/machinery/cryopod/proc/clear_occupant_name()
+	var/datum/component/label/tag = GetComponent(/datum/component/label)
+	if(tag)
+		tag.remove_label()
+
+	if(occupant_name_suffix)
+		name = strip_occupant_suffix(name)
+		if(ru_names == occupied_ru_names)
+			ru_names = unoccupied_ru_names
+		else if(length(ru_names))
+			ru_names = ru_names.Copy()
+			for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+				if(ru_names[case_id])
+					ru_names[case_id] = strip_occupant_suffix(ru_names[case_id])
+	else
+		name = initial(name)
+
+	occupant_name_suffix = null
+	unoccupied_ru_names = null
 	occupied_ru_names = null
+	if(tag)
+		tag.apply_label()
+
+/// Only remove our trailing suffix, never a matching substring inside another name.
+/obj/machinery/cryopod/proc/strip_occupant_suffix(current_name)
+	var/suffix_start = length(current_name) - length(occupant_name_suffix) + 1
+	if(suffix_start > 0 && copytext(current_name, suffix_start) == occupant_name_suffix)
+		return copytext(current_name, 1, suffix_start)
+	return current_name
 
 //Attacks/effects.
 /obj/machinery/cryopod/blob_act()

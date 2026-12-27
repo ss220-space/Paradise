@@ -67,6 +67,7 @@
 
 /obj/item/shield/riot/roman
 	name = "roman shield"
+	gender = MALE
 	desc = "На внутренней стороне надпись: <i>\"Romanes venio domus\"</i>."
 	icon_state = "roman_shield"
 	item_state = "roman_shield"

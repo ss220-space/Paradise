@@ -53,7 +53,7 @@
 	dat += "<b>Доска объявлений</b><br>"
 	var/uid = UID()
 	for(var/obj/item/paper/P in src)
-		dat += "<a href='byond://?src=[uid];read=[P.UID()]'>[P.name]</a> <a href='byond://?src=[uid];write=[P.UID()]'>Написать</a> <a href='byond://?src=[uid];remove=[P.UID()]'>Снять</a><br>"
+		dat += "<a href='byond://?src=[uid];read=[P.UID()]'>[P.get_paperwork_display_name()]</a> <a href='byond://?src=[uid];write=[P.UID()]'>Написать</a> <a href='byond://?src=[uid];remove=[P.UID()]'>Снять</a><br>"
 	var/datum/browser/popup = new(user, "noticeboard", "Объявления")
 	popup.set_content(dat.Join(""))
 	popup.open(TRUE)

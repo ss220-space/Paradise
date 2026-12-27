@@ -82,16 +82,22 @@ GAME_VERB_SRC(/obj/item/clipboard, removePen, usr, "Открепить ручк�
 	update_icon(UPDATE_OVERLAYS)
 	return TRUE
 
+/// Show localized paperwork names without replacing map-defined or custom document titles.
+/obj/item/proc/get_paperwork_display_name()
+	if(name == initial(name) || length(ru_names))
+		return declent_ru(NOMINATIVE)
+	return name
+
 /obj/item/clipboard/proc/showClipboard(mob/user) //Show them what's on the clipboard
 	var/dat = {"<meta charset="UTF-8"><title>[DECLENT_RU_CAP(src, NOMINATIVE)]</title>"}
 	dat += "<a href='byond://?src=[UID()];doPenThings=[containedpen ? "Remove" : "Add"]'>[containedpen ? "Снять ручку" : "Закрепить ручку"]</a><br><hr>"
 	if(toppaper)
-		dat += "<a href='byond://?src=[UID()];remove=[toppaper.UID()]'>Снять</a> <a href='byond://?src=[UID()];viewOrWrite=[toppaper.UID()]'>[toppaper.name]</a><br><hr>"
+		dat += "<a href='byond://?src=[UID()];remove=[toppaper.UID()]'>Снять</a> <a href='byond://?src=[UID()];viewOrWrite=[toppaper.UID()]'>[toppaper.get_paperwork_display_name()]</a><br><hr>"
 	for(var/obj/item/P in src)
 		if(isPaperwork(P) == PAPERWORK && P != toppaper)
-			dat += "<a href='byond://?src=[UID()];remove=[P.UID()]'>Снять</a> <a href='byond://?src=[UID()];topPaper=[P.UID()]'>Наверх</a> <a href='byond://?src=[UID()];viewOrWrite=[P.UID()]'>[P.name]</a><br>"
+			dat += "<a href='byond://?src=[UID()];remove=[P.UID()]'>Снять</a> <a href='byond://?src=[UID()];topPaper=[P.UID()]'>Наверх</a> <a href='byond://?src=[UID()];viewOrWrite=[P.UID()]'>[P.get_paperwork_display_name()]</a><br>"
 		if(isPaperwork(P) == PHOTO)
-			dat += "<a href='byond://?src=[UID()];remove=[P.UID()]'>Снять</a> <a href='byond://?src=[UID()];viewOrWrite=[P.UID()]'>[P.name]</a><br>"
+			dat += "<a href='byond://?src=[UID()];remove=[P.UID()]'>Снять</a> <a href='byond://?src=[UID()];viewOrWrite=[P.UID()]'>[P.get_paperwork_display_name()]</a><br>"
 	var/datum/browser/popup = new(user, "clipboard", DECLENT_RU_CAP(src, NOMINATIVE), 400, 400)
 	popup.set_content(dat)
 	popup.open()
@@ -121,7 +127,7 @@ GAME_VERB_SRC(/obj/item/clipboard, removePen, usr, "Открепить ручк�
 		add_fingerprint(user)
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
-		to_chat(user, span_notice("Вы закрепляете на планшете: [I.name]."))
+		to_chat(user, span_notice("Вы закрепляете на планшете: [I.get_paperwork_display_name()]."))
 		playsound(loc, SFX_PAGE_TURN, 50, TRUE)
 		if(paperwork == PAPERWORK)
 			toppaper = I
@@ -137,7 +143,7 @@ GAME_VERB_SRC(/obj/item/clipboard, removePen, usr, "Открепить ручк�
 		if(containedpen) //If there's a pen in the clipboard, let's just let them write and not bother asking about the pen
 			toppaper.attackby(I, user, params)
 			return ATTACK_CHAIN_BLOCKED_ALL
-		var/writeonwhat = tgui_alert(user, "Начать писать на документе \"[toppaper.name]\" или закрепить ручку на планшете?", "Выберите действие", list(CLIPBOARD_WRITE, CLIPBOARD_PLACE_PEN))
+		var/writeonwhat = tgui_alert(user, "Начать писать на документе \"[toppaper.get_paperwork_display_name()]\" или закрепить ручку на планшете?", "Выберите действие", list(CLIPBOARD_WRITE, CLIPBOARD_PLACE_PEN))
 		if(!writeonwhat || !Adjacent(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 			return ATTACK_CHAIN_PROCEED
 		switch(writeonwhat)
@@ -180,7 +186,7 @@ GAME_VERB_SRC(/obj/item/clipboard, removePen, usr, "Открепить ручк�
 		if(isPaperwork(P))
 			P.forceMove_turf()
 			usr.put_in_hands(P, ignore_anim = FALSE)
-			to_chat(usr, span_notice("Вы снимаете с планшета: [P.name]."))
+			to_chat(usr, span_notice("Вы снимаете с планшета: [P.get_paperwork_display_name()]."))
 			checkTopPaper() //So we don't accidentally make the top sheet not be on the clipboard
 	else if(href_list["viewOrWrite"])
 		var/obj/item/P = locateUID(href_list["viewOrWrite"])
@@ -197,7 +203,7 @@ GAME_VERB_SRC(/obj/item/clipboard, removePen, usr, "Открепить ручк�
 		var/obj/item/P = locateUID(href_list["topPaper"])
 		if(P == toppaper)
 			return
-		to_chat(usr, span_notice("Вы перелистываете бумаги. Теперь сверху: [P.name]."))
+		to_chat(usr, span_notice("Вы перелистываете бумаги. Теперь сверху: [P.get_paperwork_display_name()]."))
 		playsound(loc, SFX_PAGE_TURN, 50, TRUE)
 		toppaper = P
 	update_icon(UPDATE_OVERLAYS)

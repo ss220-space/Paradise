@@ -129,6 +129,7 @@
 		var/obj/item/reagent_containers/food/snacks/collected = new type(utensil)
 		collected.name = name
 		collected.ru_names = ru_names?.Copy()
+		collected.gender = gender
 		collected.reagents.remove_any(collected.reagents.total_volume)
 		collected.trash = null
 		utensil.update_icon(UPDATE_OVERLAYS)

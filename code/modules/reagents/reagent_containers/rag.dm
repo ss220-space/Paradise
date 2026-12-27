@@ -48,7 +48,7 @@
 	if(loc != user || blood_level <= 4)
 		return
 
-	balloon_alert(user, "отжимаете тряпку...")
+	balloon_alert(user, "отжимаете тряпку")
 	if(!do_after(user, (wrings + 2) * 1 SECONDS, src))
 		return
 

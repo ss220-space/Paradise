@@ -1,5 +1,6 @@
 /obj/item/gun/magic/wand
 	name = "wand of nothing"
+	gender = FEMALE
 	belt_icon = "wand of nothing"
 	desc = "Это не просто палочка, это ВОЛШЕБНАЯ палочка!"
 	ammo_type = /obj/item/ammo_casing/magic

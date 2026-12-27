@@ -122,6 +122,7 @@
 
 /obj/item/toy/balloon/long
 	name = "long balloon"
+	gender = MALE
 	desc = "Воздушный шарик, идеальный для скручивания в различные формы. Использованные блюспейс технологии позволили ему парить при любых условиях."
 	icon_state = "balloon_long"
 	w_class = WEIGHT_CLASS_NORMAL

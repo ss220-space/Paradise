@@ -106,6 +106,7 @@
 #include "test_rust_panic_hook.dm"
 #include "test_sdql_delete_guard.dm"
 #include "test_security_levels.dm"
+#include "test_service_names.dm"
 #include "test_shared_instance_guard.dm"
 #include "test_shuttle_dock_air.dm"
 #include "test_shuttle_dock_light.dm"

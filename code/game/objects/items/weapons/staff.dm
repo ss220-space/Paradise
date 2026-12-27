@@ -1,5 +1,6 @@
 /obj/item/twohanded/staff
 	name = "wizards staff"
+	gender = MALE
 	desc = "Судя по всему, посох волшебника."
 	icon = 'icons/obj/wizard.dmi'
 	icon_state = "staff"
@@ -34,6 +35,7 @@
 
 /obj/item/twohanded/staff/broom
 	name = "broom"
+	gender = NEUTER
 	desc = "Подходит и для уборки, и для полётов в ночи со зловещим хохотом. Чёрная кошка в комплект не входит."
 	icon_state = "broom"
 	item_state = "broom0"

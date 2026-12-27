@@ -247,6 +247,7 @@
 			"image" = path2assetID(O.path),
 			"id" = O.id,
 			"name" = O.display_name,
+			"raw_name" = O.name,
 			"variant" = O.variant,
 			"lifespan" = O.lifespan,
 			"endurance" = O.endurance,
