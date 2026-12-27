@@ -19,6 +19,8 @@
 	var/datum/milla_safe/sauna_test/milla
 	/// Every floor turf of the room, the rows along its walls included
 	var/list/turf/room_turfs = list()
+	/// The areas make_area() made
+	var/list/area/test_areas = list()
 	/// Heat the stones lost by themselves since the stove was reset, in joules
 	var/lost_heat = 0
 	/// Set once checks() has finished
@@ -35,7 +37,17 @@
 	stove = null
 	room_turfs = null
 	milla = null
-	return ..()
+	. = ..()
+	for(var/area/made as anything in test_areas)
+		for(var/list/zlevel_turfs as anything in made.get_zlevel_turf_lists())
+			set_turfs_to_area(zlevel_turfs.Copy(), GLOB.areas_by_type[world.area])
+	QDEL_LIST(test_areas)
+
+/// A new area without turfs, deleted with the test
+/datum/unit_test/room_test/sauna/proc/make_area()
+	RETURN_TYPE(/area)
+	. = new /area/sauna_test(null)
+	test_areas += .
 
 /datum/unit_test/room_test/sauna/Run()
 	if(QDELETED(stove))
@@ -335,7 +347,7 @@
 		TEST_FAIL("a stove amid the room warms [length(warmed)] turfs")
 	var/turf/east = get_step(center, EAST)
 	var/area/room = center.loc
-	var/area/other = new /area/sauna_test(null)
+	var/area/other = make_area()
 	set_turfs_to_area(list(east), other)
 	warmed = stove.warmed_turfs()
 	if(length(warmed) != 4 || (east in warmed))
@@ -504,8 +516,8 @@
 		TEST_FAIL("[label]: the area [place.keeps_heat ? "keeps" : "loses"] its heat")
 
 /datum/unit_test/room_test/sauna/area_heat/checks()
-	var/area/sauna_test/small = new(null)
-	var/area/sauna_test/other = new(null)
+	var/area/small = make_area()
+	var/area/other = make_area()
 	var/list/small_tiles = tiles(1, 10)
 	var/list/other_tiles = tiles(12, 21)
 	set_turfs_to_area(small_tiles, small)
@@ -600,7 +612,7 @@
 
 /// 50 turfs are the most, each counted once
 /datum/unit_test/room_test/sauna/area_heat/proc/check_size()
-	var/area/sauna_test/big = new(null)
+	var/area/big = make_area()
 	var/list/big_tiles = tiles(1, 51)
 	var/turf/last = big_tiles[51]
 	var/turf/first = big_tiles[1]
@@ -621,7 +633,7 @@
 
 /// While nothing changes, a pass leaves the area's turfs alone
 /datum/unit_test/room_test/sauna/area_heat/proc/check_untouched(area/small, list/small_tiles)
-	set_turfs_to_area(tiles(12, 51), new /area/sauna_test(null))
+	set_turfs_to_area(tiles(12, 51), make_area())
 	set_stones(20)
 	expect_kept(small, FALSE, "a cold stove in the small area")
 	var/turf/tile = small_tiles[8]
@@ -640,7 +652,7 @@
 	// The room itself is too large for a sauna.
 	var/list/turf/sauna_turfs = room_turfs & range(2, run_loc_floor_bottom_left)
 	var/area/old_area = run_loc_floor_bottom_left.loc
-	set_turfs_to_area(sauna_turfs, new /area/sauna_test(null))
+	set_turfs_to_area(sauna_turfs, make_area())
 	..()
 	check_tick()
 	set_turfs_to_area(sauna_turfs, old_area)
@@ -752,7 +764,7 @@
 	var/mob/living/carbon/human/person = make_person()
 	var/turf/place = person.loc
 	var/area/room = place.loc
-	var/area/sauna_test/other = new(null)
+	var/area/other = make_area()
 	set_turfs_to_area(list(place), other)
 	stove.process()
 	if(get_effect(person))
