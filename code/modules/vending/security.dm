@@ -167,6 +167,13 @@ GLOBAL_LIST_INIT(security_voucher_kits, list(
 /obj/machinery/vending/security/proc/vend_kit(mob/user, choice)
 	playsound(loc, 'sound/machines/machine_vend.ogg', 50, TRUE)
 	var/obj/item/box = new choice(loc)
+
+	var/static/list/list_of_thievery = GLOB.potential_theft_objectives + GLOB.potential_theft_objectives_hard + GLOB.potential_theft_objectives_medium
+	for(var/obj/item/potential_good as anything in box.contents)
+		for(var/datum/theft_objective/potential_robbery as anything in list_of_thievery)
+			if(istype(potential_good, potential_robbery.typepath))
+				ADD_TRAIT(potential_good, TRAIT_OFFICER_EQUIPMENT, OBJECTIVE_TRAIT)
+
 	if(Adjacent(user))
 		user.put_in_hands(box, ignore_anim = FALSE)
 
@@ -281,6 +288,6 @@ GLOBAL_LIST_INIT(security_voucher_kits, list(
 	icon_state = "detective"
 
 #undef OFFICER_EQUIPMENT
-#undef OFFICER_VOUCHER "Officer voucher"
+#undef OFFICER_VOUCHER
 #undef DETECTIVE_EQUIPMENT
-#undef DETECTIVE_VOUCHER "Detective voucher"
+#undef DETECTIVE_VOUCHER
