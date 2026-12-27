@@ -40,8 +40,10 @@ def status(context="ss1984/testmerge-ci", state="success", creator=plan.ACTIONS_
     return {"context": context, "state": state, "creator": {"id": creator}, "created_at": at(minute)}
 
 
-def run(conclusion="success", event="push", minute=1):
-    return {"event": event, "conclusion": conclusion, "run_started_at": at(minute), "updated_at": "2027"}
+def run(conclusion="success", event="push", minute=1, end=None):
+    """A run that takes no time, unless it has an end. GitHub's later change of updated_at must not renew a success."""
+    end = "2027" if conclusion == "success" else at(end or minute)
+    return {"event": event, "conclusion": conclusion, "run_started_at": at(minute), "updated_at": end}
 
 
 class PlanCase(unittest.TestCase):
@@ -168,6 +170,16 @@ class PlanCase(unittest.TestCase):
                     self.assertEqual(self.only(MAIN_OTHER_BRANCH="my/fix").ci_sha, "")
                 else:
                     self.refused("failed CI", MAIN_OTHER_BRANCH="my/fix")
+
+    def test_a_failure_that_ends_after_a_green_status_counts(self):
+        self.statuses = {FEATURE: [status("ss1984/deploy-ci", minute=2)]}
+        self.runs = {FEATURE: [run("failure", minute=1, end=3)]}
+        self.refused("failed CI", MAIN_OTHER_BRANCH="my/fix")
+
+    def test_a_run_that_was_green_before_a_red_status_ended_does_not_count(self):
+        self.statuses = {FEATURE: [status("ss1984/deploy-ci", "failure", minute=2)]}
+        self.runs = {FEATURE: [run("success", minute=1)]}
+        self.refused("failed CI", MAIN_OTHER_BRANCH="my/fix")
 
     def test_status_of_a_deleted_account_does_not_count(self):
         self.statuses = {SET: [status() | {"creator": None}]}

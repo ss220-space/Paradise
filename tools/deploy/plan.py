@@ -73,8 +73,9 @@ def ci_result(repo, sha):
         if status["context"] in CI_STATUSES and status["creator"] and status["creator"]["id"] == ACTIONS_BOT_ID
     ]
     results += [
-        # Not updated_at: GitHub changes that again about three months after the run.
-        (run["run_started_at"], run["conclusion"] == "success")
+        # A run has no time of its end: GitHub changes updated_at again about three months later. So a success counts
+        # from the start and a failure from updated_at: when it is not clear which came last, the failure wins.
+        (run["run_started_at"], True) if run["conclusion"] == "success" else (run["updated_at"], False)
         for run in gh_api(f"repos/{repo}/actions/workflows/ci_suite.yml/runs?head_sha={sha}&per_page=100")["workflow_runs"]
         # A pull request's run tests a merge with the base branch, not the commit itself.
         if run["event"] in ("push", "merge_group") and run["conclusion"] in ("success", "failure", "timed_out")
