@@ -429,7 +429,7 @@
 			to_chat(user, span_warning("У [declent_ru(GENITIVE)] проблемы со здоровьем."))
 			return ATTACK_CHAIN_PROCEED
 		if(!plasma.use(1))
-			to_chat(user, span_warning("У вас не хватает плазмы, чтобы накормить [declent_ru(ACCUSATIVE)]!"))
+			to_chat(user, span_warning("У Вас не хватает плазмы, чтобы накормить [declent_ru(ACCUSATIVE)]!"))
 			return ATTACK_CHAIN_PROCEED
 		add_friend(user)
 		user.visible_message(

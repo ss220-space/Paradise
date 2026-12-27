@@ -364,12 +364,12 @@
 /// Returns the six default Russian case forms.
 /obj/item/robotanalyzer/get_ru_names()
 	return alist(
-		NOMINATIVE = "анализатор киборгов",
-		GENITIVE = "анализатора киборгов",
-		DATIVE = "анализатору киборгов",
-		ACCUSATIVE = "анализатор киборгов",
-		INSTRUMENTAL = "анализатором киборгов",
-		PREPOSITIONAL = "анализаторе киборгов",
+		NOMINATIVE = "анализатор роботов",
+		GENITIVE = "анализатора роботов",
+		DATIVE = "анализатору роботов",
+		ACCUSATIVE = "анализатор роботов",
+		INSTRUMENTAL = "анализатором роботов",
+		PREPOSITIONAL = "анализаторе роботов",
 	)
 
 /obj/item/robotanalyzer/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)

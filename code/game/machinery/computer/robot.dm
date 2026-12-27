@@ -99,7 +99,7 @@
 /obj/machinery/computer/robotics/proc/can_detonate_any(mob/user, telluserwhy = FALSE)
 	if(ispulsedemon(user))
 		if(telluserwhy)
-			to_chat(user, span_warning("Система аутентификации консоли отклоняет ваш запрос!"))
+			to_chat(user, span_warning("Система аутентификации консоли отклоняет Ваш запрос!"))
 		return FALSE
 	return TRUE
 

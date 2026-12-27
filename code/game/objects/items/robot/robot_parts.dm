@@ -308,9 +308,9 @@
 /obj/item/robot_parts/robot_suit/proc/check_special_role(obj/item/mmi/mmi, mob/living/silicon/robot/target, mob/living/user)
 	if(mmi.greet(target) && !target.mind.special_role)
 		return
-	target.mind.store_memory("Как робот, вы обязаны прежде всего подчиняться своим кремниевым законам и управляющему ИИ. Для ваших целей вы будете считаться погибшим.")
+	target.mind.store_memory("Как робот, Вы обязаны прежде всего подчиняться своим кремниевым законам и управляющему ИИ. Для Ваших целей Вы будете считаться погибшим.")
 	to_chat(target, span_userdanger("Вы стали роботом!"))
-	to_chat(target, span_danger("Вы обязаны прежде всего подчиняться своим кремниевым законам и управляющему ИИ. Для ваших целей вы будете считаться погибшим."))
+	to_chat(target, span_danger("Вы обязаны прежде всего подчиняться своим кремниевым законам и управляющему ИИ. Для Ваших целей Вы будете считаться погибшим."))
 
 /obj/item/robot_parts/robot_suit/proc/process_clocker_cyborg(mob/living/silicon/robot/target)
 	if(!target.mmi.clock) // so robots created from vessel have magic
@@ -491,7 +491,7 @@
 					if(observer.can_reenter_corpse && observer.mind == new_mmi.brainmob.mind)
 						ghost_can_reenter = TRUE
 						if(new_mmi.next_possible_ghost_ping < world.time)
-							observer.notify_cloning("Кто-то пытается превратить вас в робота! Вернитесь в своё тело, если хотите стать роботом!", 'sound/voice/liveagain.ogg', src)
+							observer.notify_cloning("Кто-то пытается превратить Вас в робота! Вернитесь в своё тело, если хотите стать роботом!", 'sound/voice/liveagain.ogg', src)
 							new_mmi.next_possible_ghost_ping = world.time + 30 SECONDS // Avoid spam
 						break
 			if(ghost_can_reenter)
@@ -632,7 +632,7 @@
 	if(istype(I, /obj/item/flash))
 		add_fingerprint(user)
 		if(isrobot(user))
-			to_chat(user, span_warning("И как вы собираетесь это сделать?"))
+			to_chat(user, span_warning("И как Вы собираетесь это сделать?"))
 			return ATTACK_CHAIN_PROCEED
 		if(flash1 && flash2)
 			to_chat(user, span_warning("Оба флешера уже установлены."))

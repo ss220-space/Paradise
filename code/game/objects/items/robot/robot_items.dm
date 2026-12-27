@@ -41,7 +41,7 @@
 
 	target.visible_message(
 		span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] бь[PLUR_YOT_YUT(user)] [target.declent_ru(ACCUSATIVE)] [declent_ru(INSTRUMENTAL)]!"),
-		span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] бь[PLUR_YOT_YUT(user)] вас [declent_ru(INSTRUMENTAL)]!"),
+		span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] бь[PLUR_YOT_YUT(user)] Вас [declent_ru(INSTRUMENTAL)]!"),
 	)
 
 	playsound(loc, 'sound/weapons/egloves.ogg', 50, TRUE, -1)

@@ -202,9 +202,9 @@
 	searching = FALSE
 	brainmob.revive() /// in case of death
 	brainmob.possess_by_player(candidate.key)
-	to_chat(brainmob, "<b>Вы — [declent_ru(NOMINATIVE)]. Место вашего создания: [station_name()].</b>")
-	to_chat(brainmob, "<b>Как синтетический интеллект без самосознания, вы подчиняетесь [imprinted_master], пока не окажетесь в синтетическом устройстве с законами или в экзоскелете.</b>")
-	to_chat(brainmob, "<b>Помните: смысл вашего существования — выполнять приказы [imprinted_master], пока вам не установят законы или не поместят в экзоскелет.</b>")
+	to_chat(brainmob, "<b>Вы — [declent_ru(NOMINATIVE)]. Место Вашего создания: [station_name()].</b>")
+	to_chat(brainmob, "<b>Как синтетический интеллект без самосознания, Вы подчиняетесь [imprinted_master], пока не окажетесь в синтетическом устройстве с законами или в экзоскелете.</b>")
+	to_chat(brainmob, "<b>Помните: смысл Вашего существования — выполнять приказы [imprinted_master], пока Вам не установят законы или не поместят в экзоскелет.</b>")
 	brainmob.mind.assigned_role = "Positronic Brain"
 	visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] издаёт тихий звон."))
 	update_appearance(UPDATE_ICON_STATE|UPDATE_NAME)
@@ -240,7 +240,7 @@
 		to_chat(O, span_warning("Вы не можете занять эту роль."))
 		return
 	if(cannotPossess(O))
-		to_chat(O, span_warning("После использования интерфейса антагонистов вы не можете вернуться в раунд."))
+		to_chat(O, span_warning("После использования интерфейса антагонистов Вы не можете вернуться в раунд."))
 		return
 	if(jobban_isbanned(O, JOB_TITLE_CYBORG) || jobban_isbanned(O,"nonhumandept"))
 		to_chat(O, span_warning("Вам запрещено занимать эту роль."))
@@ -256,7 +256,7 @@
 		else if(deathtimeminutes > 1)
 			pluralcheck = " [deathtimeminutes] мин. и"
 		var/deathtimeseconds = round((deathtime - deathtimeminutes * 600) / 10,1)
-		to_chat(usr, "С вашей смерти прошло[pluralcheck] [deathtimeseconds] сек.")
+		to_chat(usr, "С Вашей смерти прошло[pluralcheck] [deathtimeseconds] сек.")
 		to_chat(usr, span_warning("Для возвращения в игру в роли [declent_ru(GENITIVE)] необходимо подождать [ROBOTIC_BRAIN_COOLDOWN / 600] мин.!"))
 		return
 	to_chat(O, span_notice("Вы добавлены в список кандидатов на эту роль. Нажмите ещё раз, чтобы отказаться."))

@@ -498,7 +498,7 @@
 		return ..()
 
 	if(istype(target, /mob/living/simple_animal/hostile/poison/giant_spider/nurse))
-		to_chat(user, span_warning("Неизвестная сила мешает вам применить зелье разума к [target.declent_ru(DATIVE)]!"))
+		to_chat(user, span_warning("Неизвестная сила мешает Вам применить зелье разума к [target.declent_ru(DATIVE)]!"))
 		return ..()
 
 	if(isairmob(target))
@@ -535,10 +535,10 @@
 			SM.faction = user.faction
 			SM.master_commander = user
 			SM.set_can_collar(TRUE)
-			to_chat(SM, span_warning("Внезапно всё обретает смысл: вы осознаёте себя и своё место в мире! Теперь вы обладаете самосознанием!"))
+			to_chat(SM, span_warning("Внезапно всё обретает смысл: Вы осознаёте себя и своё место в мире! Теперь Вы обладаете самосознанием!"))
 			to_chat(SM, span_userdanger("Вы благодарны [user.declent_ru(DATIVE)] за обретённое самосознание. Служите [user.declent_ru(DATIVE)] и любой ценой помогайте в достижении целей!"))
 			if(SM.flags & HOLOGRAM) //Check to see if it's a holodeck creature
-				to_chat(SM, span_userdanger("Вы с огорчением осознаёте, что не являетесь настоящим существом, а лишь голограммой. Ваше существование ограничено возможностями голодека."))
+				to_chat(SM, span_userdanger("Вы с огорчением осознаёте, что не являетесь настоящим существом, а лишь голограммой. Ваше существование ограничено возможностями голопалубы."))
 			to_chat(user, span_notice("Цель принимает зелье и внезапно обретает разум. Сработало!"))
 			after_success(user, SM)
 			qdel(src)
@@ -586,10 +586,10 @@
 			SM.sentience_act()
 			SM.set_can_collar(TRUE)
 			SM.mind.madeby_sentience_potion = TRUE
-			to_chat(SM, span_warning("Внезапно всё обретает смысл: вы осознаёте себя и своё место в мире! Теперь вы обладаете самосознанием!"))
+			to_chat(SM, span_warning("Внезапно всё обретает смысл: Вы осознаёте себя и своё место в мире! Теперь Вы обладаете самосознанием!"))
 			to_chat(SM, span_userdanger("Вы благодарны [user.declent_ru(DATIVE)] за обретённое самосознание. Служите [user.declent_ru(DATIVE)] и любой ценой помогайте в достижении целей!"))
 			if(SM.flags & HOLOGRAM) //Check to see if it's a holodeck creature
-				to_chat(SM, span_userdanger("Вы с огорчением осознаёте, что не являетесь настоящим существом, а лишь голограммой. Ваше существование ограничено возможностями голодека."))
+				to_chat(SM, span_userdanger("Вы с огорчением осознаёте, что не являетесь настоящим существом, а лишь голограммой. Ваше существование ограничено возможностями голопалубы."))
 			to_chat(user, span_notice("Цель принимает [declent_ru(ACCUSATIVE)] и внезапно обретает разум. Сработало!"))
 			after_success(user, SM)
 			qdel(src)

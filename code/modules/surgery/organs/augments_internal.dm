@@ -263,7 +263,7 @@
 
 /obj/item/organ/internal/cyberimp/brain/anti_sleep
 	name = "Neural Jumpstarter implant"
-	desc = "Автоматически пытается привести вас в сознание, когда вы его теряете. Имеет небольшое время перезарядки. Несовместим с имплантом перезагрузки ЦНС."
+	desc = "Автоматически пытается привести Вас в сознание, когда Вы его теряете. Имеет небольшое время перезарядки. Несовместим с имплантом перезагрузки ЦНС."
 	implant_color = "#0356fc"
 	slot = INTERNAL_ORGAN_BRAIN_ANTISTUN //one or the other not both.
 	origin_tech = "materials=5;programming=4;biotech=5"
@@ -666,7 +666,7 @@
 
 /obj/item/organ/internal/cyberimp/mouth/breathing_tube
 	name = "breathing tube implant"
-	desc = "Простой имплант добавляет на спину разъём системы поддержания жизнедеятельности: она может работать без маски, а вас сложнее задушить."
+	desc = "Простой имплант добавляет на спину разъём системы поддержания жизнедеятельности: она может работать без маски, а Вас сложнее задушить."
 	icon_state = "implant_mask"
 	slot = INTERNAL_ORGAN_BREATHING_TUBE
 	w_class = WEIGHT_CLASS_TINY
@@ -715,7 +715,7 @@
 
 /obj/item/organ/internal/cyberimp/chest/nutriment
 	name = "Nutriment pump implant"
-	desc = "Синтезирует небольшое количество питательных веществ и подаёт их прямо в кровь, когда вы голодаете."
+	desc = "Синтезирует небольшое количество питательных веществ и подаёт их прямо в кровь, когда Вы голодаете."
 	icon_state = "nutriment_implant"
 	implant_overlay = null
 	slot = INTERNAL_ORGAN_STOMACH
@@ -756,7 +756,7 @@
 
 /obj/item/organ/internal/cyberimp/chest/nutriment/plus
 	name = "Nutriment pump implant PLUS"
-	desc = "Синтезирует небольшое количество питательных веществ и подаёт их прямо в кровь, когда вы голодны."
+	desc = "Синтезирует небольшое количество питательных веществ и подаёт их прямо в кровь, когда Вы голодны."
 	icon_state = "adv_nutriment_implant"
 	implant_overlay = null
 	hunger_modificator = 0.5
@@ -791,7 +791,7 @@
 
 /obj/item/organ/internal/cyberimp/chest/nutriment_old
 	name = "Nutriment pump implant"
-	desc = "Синтезирует и подаёт в кровь небольшое количество питательных веществ, когда вы голодаете."
+	desc = "Синтезирует и подаёт в кровь небольшое количество питательных веществ, когда Вы голодаете."
 	implant_color = "#00AA00"
 	slot = INTERNAL_ORGAN_STOMACH
 	origin_tech = "materials=2;powerstorage=2;biotech=2"
@@ -842,7 +842,7 @@
 
 /obj/item/organ/internal/cyberimp/chest/nutriment_old/plus
 	name = "Nutriment pump implant PLUS"
-	desc = "Синтезирует и подаёт в кровь небольшое количество питательных веществ, когда вы голодны."
+	desc = "Синтезирует и подаёт в кровь небольшое количество питательных веществ, когда Вы голодны."
 	implant_color = "#006607"
 	hunger_threshold = NUTRITION_LEVEL_HUNGRY
 	poison_amount = 10
@@ -865,7 +865,7 @@
 
 /obj/item/organ/internal/cyberimp/chest/reviver
 	name = "Reviver implant"
-	desc = "Попытается привести вас в чувство, если вы потеряете сознание. Для слабонервных!"
+	desc = "Попытается привести Вас в чувство, если Вы потеряете сознание. Для слабонервных!"
 	icon_state = "reviver_implant"
 	implant_overlay = null
 	origin_tech = "materials=5;programming=4;biotech=4"

@@ -51,7 +51,7 @@
 
 /obj/item/relict_production/strange_teleporter
 	name = "strange teleporter"
-	desc = "Странное устройство, телепортирующее вас при активации."
+	desc = "Странное устройство, телепортирующее Вас при активации."
 	gender = MALE
 	icon_state = "prox-multitool2"
 	origin_tech = "materials=4;bluespace=4"

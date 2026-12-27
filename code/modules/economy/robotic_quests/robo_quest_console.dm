@@ -506,7 +506,7 @@
 
 /obj/structure/closet/crate/critter/mecha/toggle(mob/user)
 	if(!allowed(user))
-		to_chat(user, span_notice("У вас нет необходимого доступа."))
+		to_chat(user, span_notice("У Вас нет необходимого доступа."))
 		playsound(src, SFX_BUTTON_DENIED, 20)
 		return FALSE
 	var/response = alert(user, "This crate has been packed with bluespace compression, opening will destroy container. Are you sure you want to open it?","Bluespace Compression Warning", "Yes", "No")

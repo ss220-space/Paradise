@@ -90,7 +90,7 @@
 	name = "Old gygax customisation kit"
 	gender = MALE
 	icon_state = "paintkit_alt"
-	desc = "Набор для придания \"Гигаксу\" облика устаревшей модели. Зачем вам это?"
+	desc = "Набор для придания \"Гигаксу\" облика устаревшей модели. Зачем Вам это?"
 
 	new_name = "Old Gygax"
 	new_desc = "An outdated security exosuit. It is a real achievement to find a preserved exosuit of this model."

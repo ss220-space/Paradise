@@ -266,7 +266,7 @@
 /obj/item/mmi/proc/dropbrain(turf/dropspot)
 	if(isnull(held_brain))
 		stack_trace("[src] at [loc] attempted to drop brain without a contained brain in [get_area(src)].")
-		to_chat(brainmob, span_userdanger("В вашем НКИ не оказалось мозга! Для вас будет создан новый, но лучше сообщите об этом в баг-трекере!"))
+		to_chat(brainmob, span_userdanger("В Вашем НКИ не оказалось мозга! Для Вас будет создан новый, но лучше сообщите об этом в баг-трекере!"))
 		held_brain = new(dropspot) // Let's not ruin someone's round because of something dumb -- Crazylemon
 		held_brain.dna = brainmob.dna.Clone(share_species = TRUE)
 		held_brain.name = "[brainmob.name]’s [initial(held_brain.name)]"
@@ -399,7 +399,7 @@
 
 /datum/action/configure_mmi_radio
 	name = "Настроить радио НКИ"
-	desc = "Настроить радио, установленное в вашем НКИ."
+	desc = "Настроить радио, установленное в Вашем НКИ."
 	check_flags = AB_CHECK_CONSCIOUS
 	var/obj/item/mmi = null
 

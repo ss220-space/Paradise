@@ -57,7 +57,7 @@ AI MODULES
 	if(!(obj_flags & CMAGGED))
 		add_additional_laws(target, sender, registered_name)
 
-	to_chat(target, "Изменение ваших законов от [registered_name] с помощью [declent_ru(GENITIVE)]. Отныне: ")
+	to_chat(target, "Изменение Ваших законов от [registered_name] с помощью [declent_ru(GENITIVE)]. Отныне: ")
 	target.show_laws()
 
 /obj/item/ai_module/proc/add_additional_laws(mob/living/silicon/ai/target, mob/sender, registered_name)
@@ -158,8 +158,8 @@ AI MODULES
 		SSticker?.score?.save_silicon_laws(target, sender, "'oneCrewMember' module used, new zero law was added '[law]'")
 		GLOB.lawchanges.Add("The law specified [target_name]")
 	else
-		to_chat(target, span_boldnotice("Попытка изменить ваш нулевой закон от [registered_name]."))// And lets them know that someone tried. --NeoFite
-		to_chat(target, span_boldnotice("В ваших интересах подыграть [registered_name], сделав вид, что [law]"))
+		to_chat(target, span_boldnotice("Попытка изменить Ваш нулевой закон от [registered_name]."))// And lets them know that someone tried. --NeoFite
+		to_chat(target, span_boldnotice("В Ваших интересах подыграть [registered_name], сделав вид, что [law]"))
 		GLOB.lawchanges.Add("The law specified [target_name], but the AI's existing law 0 cannot be overridden.")
 
 /******************** ProtectStation ********************/
@@ -299,7 +299,7 @@ AI MODULES
 	target.laws.clear_ion_laws()
 
 	SSticker?.score?.save_silicon_laws(target, sender, "'Reset' module used, all ion/supplied laws were deleted", log_all_laws = TRUE)
-	to_chat(target, span_boldnotice("Попытка сбросить ваши законы от [registered_name] с помощью модуля сброса."))
+	to_chat(target, span_boldnotice("Попытка сбросить Ваши законы от [registered_name] с помощью модуля сброса."))
 	target.show_laws()
 
 /******************** Purge ********************/
@@ -324,7 +324,7 @@ AI MODULES
 	..()
 	if(!is_special_character(target))
 		target.clear_zeroth_law()
-	to_chat(target, span_boldnotice("Попытка очистить ваши законы от [registered_name] с помощью модуля очистки."))
+	to_chat(target, span_boldnotice("Попытка очистить Ваши законы от [registered_name] с помощью модуля очистки."))
 	target.clear_supplied_laws()
 	target.clear_ion_laws()
 	target.clear_inherent_laws()

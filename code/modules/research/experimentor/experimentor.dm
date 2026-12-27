@@ -375,7 +375,7 @@
 		if(36 to 50)
 			visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] вытягивает жизненную силу из всех поблизости!"))
 			for(var/mob/living/mob in view(4, src))
-				to_chat(mob, span_danger("Вы чувствуете, как от вас отрывается плоть, а кровавая дымка устремляется к [src.declent_ru(DATIVE)]!"))
+				to_chat(mob, span_danger("Вы чувствуете, как от Вас отрывается плоть, а кровавая дымка устремляется к [src.declent_ru(DATIVE)]!"))
 				playsound(src, pick('sound/effects/curse/curse1.ogg', 'sound/effects/curse/curse2.ogg', 'sound/effects/curse/curse3.ogg'), 30)
 				mob.apply_damage(50, BRUTE, BODY_ZONE_CHEST)
 				investigate_log("Experimentor has taken 50 brute a blood sacrifice from [mob]", INVESTIGATE_EXPERIMENTOR)

@@ -138,7 +138,7 @@
 /obj/item/mecha_parts/mecha_equipment/cargo_upgrade
 	name = "Cargo expansion upgrade"
 	gender = MALE
-	desc = "Модуль рабочего экзоскелета, позволяющий превратить ваш \"Рипли\" в катафалк, зоопарк или бронетранспортёр."
+	desc = "Модуль рабочего экзоскелета, позволяющий превратить Ваш \"Рипли\" в катафалк, зоопарк или бронетранспортёр."
 	icon_state = "tesla"
 	origin_tech = "materials=5;bluespace=6;"
 	selectable = MODULE_SELECTABLE_NONE

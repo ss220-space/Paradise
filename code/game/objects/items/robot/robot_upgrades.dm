@@ -1299,7 +1299,7 @@
 
 /datum/action/innate/launch_riders
 	name = "Выкинуть всех пассажиров"
-	desc = "Скидывает пассажиров, сидящих на вашем сиденье."
+	desc = "Скидывает пассажиров, сидящих на Вашем сиденье."
 	button_icon_state = "launch_riders"
 
 /datum/action/innate/launch_riders/Activate()
