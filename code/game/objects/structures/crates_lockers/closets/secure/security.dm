@@ -151,6 +151,7 @@
 	req_access = list(ACCESS_PILOT)
 	icon_state = "sniper"
 
+/// Returns the six Russian case forms for the default storage name.
 /obj/structure/closet/secure_closet/pilot_sniper/get_ru_names()
 	return alist(
 		NOMINATIVE = "шкаф для снайперской винтовки",
@@ -866,6 +867,7 @@
 	name = "lethal injections locker"
 	req_access = list(ACCESS_SECURITY)
 
+/// Returns the six Russian case forms for the default storage name.
 /obj/structure/closet/secure_closet/injection/get_ru_names()
 	return alist(
 		NOMINATIVE = "шкафчик для летальных инъекций",

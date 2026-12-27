@@ -154,6 +154,7 @@
 	icon_state = "toolcloset"
 	custom_door_overlay = "radsuit"
 
+/// Returns the six Russian case forms for the default storage name.
 /obj/structure/closet/radiation/get_ru_names()
 	return alist(
 		NOMINATIVE = "шкафчик для противорадиационных костюмов",
@@ -177,6 +178,7 @@
 	desc = "Шкафчик для хранения взрывозащитных костюмов."
 	icon_state = "bombsuit"
 
+/// Returns the six Russian case forms for the default storage name.
 /obj/structure/closet/bombcloset/get_ru_names()
 	return alist(
 		NOMINATIVE = "шкафчик для взрывозащитных костюмов",
@@ -198,6 +200,7 @@
 	desc = "Шкафчик для хранения взрывозащитных костюмов."
 	icon_state = "bombsuitsec"
 
+/// Returns the six Russian case forms for the default storage name.
 /obj/structure/closet/bombclosetsecurity/get_ru_names()
 	return alist(
 		NOMINATIVE = "шкафчик для взрывозащитных костюмов",
