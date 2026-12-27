@@ -155,7 +155,7 @@
 			unique_label = "[label] ([suffix])"
 		labels += unique_label
 		books_by_label[unique_label] = item
-	var/selected = tgui_input_list(user, "Какую книгу вы хотели бы достать из книжного шкафа?", "Книжный шкаф", labels)
+	var/selected = tgui_input_list(user, "Какую книгу Вы хотели бы достать из книжного шкафа?", "Книжный шкаф", labels)
 	if(!selected)
 		return
 	var/obj/item/book/choice = books_by_label[selected]
