@@ -149,6 +149,9 @@
 	/// datum wrapper for client view
 	var/datum/view_data/view_size
 
+	/// The HTML windows the round recorder has open for this client, by window id: title, HTML and the UID the window reports its closing to
+	var/list/recorded_browsers
+
 	/// our current tab
 	var/stat_tab
 

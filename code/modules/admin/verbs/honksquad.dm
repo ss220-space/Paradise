@@ -57,7 +57,7 @@ GLOBAL_VAR_INIT(sent_clownsequritysquad, 0)
 			//So they don't forget their code or mission.
 			new_honksquad.mind.store_memory("<b>Миссия:</b> [span_warning("[input].")]")
 
-			to_chat(new_honksquad, span_notice("Вы [!honk_leader_selected ? "член" : "<b>ЛИДЕР</b>"] ХОНКсквада в подчинении Планеты Клоунов. Вас вызывают в случае крайне низкого уровня ХОНКа на объекте. Вы НЕ имеете права убивать.\nВаша текущая миссия: [span_danger("[input]")]"))
+			to_chat(new_honksquad, span_notice("Вы [!honk_leader_selected ? "член" : "<b>ЛИДЕР</b>"] ХОНКсквада в подчинении Планеты Клоунов. Вас вызывают в случае крайне низкого уровня ХОНКа на объекте. Вы НЕ имеете права убивать.\nВаша текущая миссия: [span_danger("[input]")]"), confidential = TRUE)
 
 			honksquad_number--
 

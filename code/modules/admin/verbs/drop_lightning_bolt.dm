@@ -434,7 +434,7 @@ ADMIN_VERB(drop_lightning_bolt, R_EVENT, "Drop lightning bolt", "Вызвать 
 
 	// Show reason message to specific victim
 	if(reason && specific_victim)
-		to_chat(specific_victim, span_userdanger("Молния бьёт вас из пустоты! Боги наказали вас за [reason]!"))
+		to_chat(specific_victim, span_userdanger("Молния бьёт вас из пустоты! Боги наказали вас за [reason]!"), confidential = TRUE)
 
 	if(admin_user)
 		log_admin("[key_name(admin_user)] dropped lightning bolt at [target_turf] with damage=[damage], radius=[radius]")

@@ -112,6 +112,8 @@
 			))
 	else
 		window.send_message("ping")
+	if(REPLAY_RECORDING)
+		SSreplays.record_tgui_open(src)
 	send_assets()
 	window.send_message("update", get_payload(
 		with_data = TRUE,
@@ -332,8 +334,11 @@
 		if(payload["_secret_code"] != secret)
 			message_admins("[ADMIN_LOOKUPFLW(usr)] tried use act/ without secret, possible href exploit attempt.")
 			return
+		var/action = copytext(type, 5)
+		if(REPLAY_RECORDING)
+			SSreplays.record_ui_action(user, src, action)
 		process_status()
-		if(src_object.ui_act(copytext(type, 5), payload, src, state) && src_object)
+		if(src_object.ui_act(action, payload, src, state) && src_object)
 			SStgui.update_uis(src_object)
 		return FALSE
 	switch(type)

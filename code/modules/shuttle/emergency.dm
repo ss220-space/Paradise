@@ -135,6 +135,9 @@
 		else
 			return
 
+	if(REPLAY_RECORDING)
+		SSreplays.record_shuttle("call", src)
+
 	if(prob(70))
 		SSshuttle.emergencyLastCallLoc = signalOrigin
 	else
@@ -163,6 +166,9 @@
 
 	invertTimer()
 	mode = SHUTTLE_RECALL
+
+	if(REPLAY_RECORDING)
+		SSreplays.record_shuttle("recall", src)
 
 	if(prob(70))
 		SSshuttle.emergencyLastCallLoc = signalOrigin

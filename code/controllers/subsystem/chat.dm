@@ -67,22 +67,30 @@ SUBSYSTEM_DEF(chat)
 			return
 
 /datum/controller/subsystem/chat/proc/queue(queue_target, list/message_data, confidential = FALSE)
-	//if(!confidential)
-	//	SSdemo.write_chat(queue_target, message_data)
+	var/list/client/recorded_audience = REPLAY_RECORDING ? list() : null
 	var/list/targets = islist(queue_target) ? queue_target : list(queue_target)
 	for(var/target in targets)
 		var/client/client = CLIENT_FROM_VAR(target)
 		if(isnull(client))
 			continue
 		LAZYADDASSOCLIST(client_to_payloads, client.ckey, generate_payload(client, message_data))
+		if(recorded_audience)
+			recorded_audience += client
+	if(recorded_audience)
+		SSreplays.record_chat(queue_target, recorded_audience, message_data, confidential)
 
-/datum/controller/subsystem/chat/proc/send_immediate(send_target, list/message_data)
+/datum/controller/subsystem/chat/proc/send_immediate(send_target, list/message_data, confidential = FALSE)
+	var/list/client/recorded_audience = REPLAY_RECORDING ? list() : null
 	var/list/targets = islist(send_target) ? send_target : list(send_target)
 	for(var/target in targets)
 		var/client/client = CLIENT_FROM_VAR(target)
 		if(isnull(client))
 			continue
 		send_payload_to_client(client, generate_payload(client, message_data))
+		if(recorded_audience)
+			recorded_audience += client
+	if(recorded_audience)
+		SSreplays.record_chat(send_target, recorded_audience, message_data, confidential)
 
 /datum/controller/subsystem/chat/proc/handle_resend(client/client, sequence)
 	var/list/client_history = client_to_reliability_history[client.ckey]

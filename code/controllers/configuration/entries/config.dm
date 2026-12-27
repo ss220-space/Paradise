@@ -718,8 +718,15 @@
 
 /datum/config_entry/flag/config_errors_runtime
 
-/// Whether demos are written, if not set demo SS never initializes
-/datum/config_entry/flag/demos_enabled
+/// Whether the round recorder starts at the end of init. It needs the `roundtape` library next to the server binary and stays off without it
+/datum/config_entry/flag/replays_enabled
+	protection = CONFIG_ENTRY_LOCKED
+
+/// Size in MiB at which the round recorder ends its log
+/datum/config_entry/number/replays_max_mb
+	default = 4096
+	min_val = 1
+	protection = CONFIG_ENTRY_LOCKED
 
 /// The game mode a round starts with when no admin saved one in-game (`SAVED_GAME_MODE_FILE`): a mode's config tag, `secret` or `random`. An unknown value starts `extended`
 /datum/config_entry/string/default_game_mode

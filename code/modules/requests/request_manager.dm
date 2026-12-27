@@ -220,7 +220,7 @@ GLOBAL_DATUM_INIT(requests, /datum/request_manager, new)
 			return TRUE
 		if("rply")
 			if(request.req_type == REQUEST_PRAYER)
-				to_chat(usr, "Cannot reply to a prayer")
+				to_chat(usr, "Cannot reply to a prayer", confidential = TRUE)
 				return TRUE
 			var/mob/selected_mob = request.owner?.mob
 			usr.client.admin_headset_message(selected_mob, request.req_type == REQUEST_SYNDICATE ? "Syndicate" : "Centcomm")

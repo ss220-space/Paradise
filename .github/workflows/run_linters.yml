@@ -159,6 +159,18 @@ jobs:
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: python tools/ci/check_signal_strings.py
 
+      - name: Check Staff Messages
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: |
+          python tools/ci/check_staff_messages.py
+          python tools/ci/test_check_staff_messages.py
+
+      - name: Check Recorded Windows
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: |
+          python tools/ci/check_recorded_windows.py
+          python tools/ci/test_check_recorded_windows.py
+
       - name: Check Client Atom Vars
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: python tools/ci/check_client_atom_vars.py

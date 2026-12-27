@@ -82,7 +82,7 @@ ADMIN_VERB(gimmick_team, R_EVENT, "Отправить \"Гиммик комма�
 		if(dresscode != "Naked")
 			H.equipOutfit(dresscode, FALSE)
 
-		to_chat(H, "<br>[span_danger("<b>[themission]</b>")]")
+		to_chat(H, "<br>[span_danger("<b>[themission]</b>")]", confidential = TRUE)
 		H.mind.store_memory("<b>[themission]</b><br><br>")
 
 		if(is_syndicate)

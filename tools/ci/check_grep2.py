@@ -624,6 +624,7 @@ DIRECT_DEL_ALLOWED = {
     "code/game/world.dm": 2,
     "code/modules/tgs/v4/api.dm": 5,
     "code/modules/tgs/v5/api.dm": 1,
+    "code/tests/test_replays.dm": 2,
     "code/tests/test_runner.dm": 1,
 }
 def check_direct_del(lines, filename):

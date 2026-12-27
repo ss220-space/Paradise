@@ -173,7 +173,7 @@ SUBSYSTEM_DEF(tickets)
 	var/datum/ticket/T = allTickets[N]
 	if(T.ticketState != TICKET_OPEN)
 		message_staff("<span class='[span_class]'>[usr.client] / ([usr]) снова открыл [ticket_name] номер #[N]</span>")
-		to_chat_safe(returnClient(N), "<span class='[span_class]'>Your [ticket_name] has been re-opened.</span>")
+		to_chat_safe(returnClient(N), "<span class='[span_class]'>Your [ticket_name] has been re-opened.</span>", confidential = TRUE)
 		T.ticketState = TICKET_OPEN
 		open_ticket_count_updated()
 		return TRUE
@@ -226,7 +226,7 @@ SUBSYSTEM_DEF(tickets)
 	var/client/C = usr.client
 	var/client/owner = get_client_by_ckey(T.client_ckey)
 	if(!owner)
-		to_chat(C, span_notice("Can't convert the ticket of a disconnected user."))
+		to_chat(C, span_notice("Can't convert the ticket of a disconnected user."), confidential = TRUE)
 		return
 	T.ticketState = TICKET_CLOSED
 	T.ticket_converted = TRUE
@@ -274,7 +274,7 @@ SUBSYSTEM_DEF(tickets)
 	var/message_key = tgui_input_list(usr, "Выберите авто-ответ. Это заменит тикет на решённый.", "Autoresponse", sortTim(sorted_responses, GLOBAL_PROC_REF(cmp_text_asc)))//use sortTim and cmp_text_asc to sort alphabetically
 	var/client/ticket_owner = get_client_by_ckey(T.client_ckey)
 	if(!ticket_owner)
-		to_chat(C, span_notice("Can't respond to the ticket of a disconnected user."))
+		to_chat(C, span_notice("Can't respond to the ticket of a disconnected user."), confidential = TRUE)
 		return
 	switch(message_key)
 		if(null) //they cancelled

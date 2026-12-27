@@ -160,9 +160,9 @@ GAME_VERB_DESC(/mob, displayjobbans, "Текущие джоббаны", "Display
 			var/ackey = select_query.item[7]
 
 			if(bantype == "JOB_PERMABAN")
-				to_chat(src, span_warning("[bantype]: [job] - REASON: [reason], by [ackey]; [bantime]"))
+				to_chat(src, span_warning("[bantype]: [job] - REASON: [reason], by [ackey]; [bantime]"), confidential = TRUE)
 			else if(bantype == "JOB_TEMPBAN")
-				to_chat(src, span_warning("[bantype]: [job] - REASON: [reason], by [ackey]; [bantime]; [duration]; expires [expiration]"))
+				to_chat(src, span_warning("[bantype]: [job] - REASON: [reason], by [ackey]; [bantime]; [duration]; expires [expiration]"), confidential = TRUE)
 
 			is_actually_banned = TRUE
 
@@ -170,6 +170,6 @@ GAME_VERB_DESC(/mob, displayjobbans, "Текущие джоббаны", "Display
 
 		if(is_actually_banned)
 			if(CONFIG_GET(string/banappeals))
-				to_chat(src, span_warning("You can appeal the bans at: [CONFIG_GET(string/banappeals)]"))
+				to_chat(src, span_warning("You can appeal the bans at: [CONFIG_GET(string/banappeals)]"), confidential = TRUE)
 		else
-			to_chat(src, span_warning("You have no active jobbans!"))
+			to_chat(src, span_warning("You have no active jobbans!"), confidential = TRUE)

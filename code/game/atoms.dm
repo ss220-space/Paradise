@@ -203,9 +203,6 @@
 	/// Sources that 100% won't changes gravity of object. Treated as lazy list.
 	var/list/ignored_gravity_sources
 
-	/// Last appearance of the atom for demo saving purposes
-	var/image/demo_last_appearance
-
 	/// This var isn't actually used for anything, but is present so that
 	/// DM's map reader doesn't forfeit on reading a JSON-serialized map
 	var/map_json_data
