@@ -9,6 +9,7 @@
 	// The lava listens to itself from the first item on: blood that burns after that loses its handlers, but stays in the old list.
 	burn_blood(pen, pen_first = TRUE)
 
+/// Turns the test turf into lava with blood and `pen` on it, and back. Fails if the burnt blood is still a listener. `pen_first`: the pen is on the turf before the blood.
 /datum/unit_test/room_test/change_turf_drops_deleted_listeners/proc/burn_blood(obj/item/pen/pen, pen_first)
 	var/turf/turf = run_loc_floor_bottom_left
 	var/old_type = turf.type
@@ -35,6 +36,7 @@
 	TEST_ASSERT(burnt, "the lava didn't burn the blood")
 	TEST_ASSERT(!length(deleted), "deleted listeners stay on the turf, pen first: [pen_first]: [deleted.Join(", ")]")
 
+/// Returns the listeners of `turf` for `signal_type`, always as a list.
 /datum/unit_test/room_test/change_turf_drops_deleted_listeners/proc/listeners(turf/turf, signal_type)
 	var/list/listeners = turf._listen_lookup?[signal_type]
 	return islist(listeners) ? listeners : list(listeners)
@@ -141,22 +143,32 @@
 	TEST_ASSERT_EQUAL(first.entered, 1, "the first listener heard the pen enter a wrong number of times")
 	TEST_ASSERT_EQUAL(second.entered, 1, "the second listener heard the pen enter a wrong number of times")
 
+/// Counts the signals that it hears from a turf.
 /datum/change_turf_listener
+	/// How many times something entered the turf.
 	var/entered = 0
+	/// Whether stop_listening() ran, so whether the lava burnt the blood.
 	var/stopped = FALSE
+	/// Whether stop_listening() registers the exit signal again at once.
 	var/listens_again = FALSE
+	/// How many times something left the turf.
 	var/exited = 0
+	/// The value of `entered` while the turf was lava.
 	var/entered_lava
+	/// The value of `exited` while the turf was lava.
 	var/exited_lava
 
+/// Handles both enter signals of the turf: adds one to `entered`.
 /datum/change_turf_listener/proc/on_entered(datum/source, atom/movable/arrived, atom/old_loc, list/atom/old_locs)
 	SIGNAL_HANDLER
 	entered++
 
+/// Handles the exit signal of the turf: adds one to `exited`.
 /datum/change_turf_listener/proc/on_exited(datum/source, atom/movable/departed, direction)
 	SIGNAL_HANDLER
 	exited++
 
+/// Handles the deletion of `source`: unregisters the exit signal of the turf under it, and registers it again if `listens_again` is set.
 /datum/change_turf_listener/proc/stop_listening(atom/source, force)
 	SIGNAL_HANDLER
 	UnregisterSignal(source.loc, COMSIG_ATOM_EXITED)
