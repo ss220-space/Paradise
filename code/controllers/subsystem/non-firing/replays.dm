@@ -1,13 +1,7 @@
 /// `replay_tick` answer: the recorder still records
 #define REPLAY_TICK_RECORDING (1<<0)
-/// `replay_tick` answer: icons or sounds with no file name wait for `embed_resources()`
-#define REPLAY_TICK_RESOURCES_WAITING (1<<1)
 /// `replay_tick` answer: the log lost all open windows, each one has to be sent whole again
 #define REPLAY_TICK_WINDOWS_LOST (1<<2)
-/// The most resources copied to disk in one tick
-#define REPLAY_RESOURCES_PER_TICK 4
-/// Where resources wait for the library to read them. Emptied at the start and at the end of a recording
-#define REPLAY_TEMP_DIRECTORY "tmp/replays/"
 /// The answer of `replay_start` when the recording runs
 #define REPLAY_START_OK "ok"
 /// The audience of a chat message that every client gets
@@ -48,8 +42,6 @@ SUBSYSTEM_DEF(replays)
 	var/round_end_noted = FALSE
 	/// The library that records, from a successful start until `Shutdown()`
 	var/datum/replay_library/library
-	/// Number of the last resource file made in `REPLAY_TEMP_DIRECTORY`
-	var/last_resource_file = 0
 	/// Plane masters of the default screens, one group for each number of levels below the viewed one. They live as long as the recording
 	var/list/datum/plane_master_group/hudless/default_screen/default_screens = list()
 	/// Open windows that wait to be sent whole again, each as a list of the viewer's ckey and the window's id
@@ -71,7 +63,6 @@ SUBSYSTEM_DEF(replays)
 	found_library = SSreplays.found_library
 	round_end_noted = SSreplays.round_end_noted
 	library = SSreplays.library
-	last_resource_file = SSreplays.last_resource_file
 	default_screens = SSreplays.default_screens
 	windows_to_resend = SSreplays.windows_to_resend
 	if(library)
@@ -94,7 +85,6 @@ SUBSYSTEM_DEF(replays)
 	catch(var/exception/error)
 		status = json_encode(list("reason" = "[error]"))
 	QDEL_LIST(default_screens)
-	fdel(REPLAY_TEMP_DIRECTORY)
 	log_world("Round recorder stopped: [status]")
 	return status
 
@@ -130,7 +120,6 @@ SUBSYSTEM_DEF(replays)
 	var/datum/replay_library/new_library = found_library
 	found_library = null
 
-	fdel(REPLAY_TEMP_DIRECTORY)
 	var/obj/effect/abstract/replay_probe/probe_obj
 	var/mob/replay_probe/probe_mob
 	var/answer
@@ -198,7 +187,7 @@ SUBSYSTEM_DEF(replays)
 			record_open_tgui(ui)
 
 /**
- * Returns the note about the map control: the style and the fonts that decide how map text looks.
+ * Returns the note about the map control: its style and font, and the files of all fonts that map text may name.
  *
  * Arguments:
  * * skin - the text of the interface file
@@ -218,9 +207,8 @@ SUBSYSTEM_DEF(replays)
 		.[parameter.group[1]] = replacetext(replacetext(value, "\\t", "\t"), "\\\"", "\"")
 	var/list/fonts = list()
 	for(var/datum/font/font as anything in subtypesof(/datum/font))
-		var/family = initial(font.name)
-		if(findtext(.["style"], "'[family]'") || .["font-family"] == family)
-			fonts += list(list("name" = family, "file" = "[initial(font.font_family)]"))
+		if(type2parent(font) == /datum/font) // The types below are sizes of the same font
+			fonts += list(list("name" = initial(font.name), "file" = "[initial(font.font_family)]"))
 	.["fonts"] = fonts
 
 /// Returns a path in the round's log folder that no file has yet: without a round id, all rounds of a day share one folder.
@@ -263,8 +251,6 @@ SUBSYSTEM_DEF(replays)
 		var/status = Shutdown()
 		report_early_end(failure || status)
 		return
-	if(answer & REPLAY_TICK_RESOURCES_WAITING)
-		embed_resources()
 	if(answer & REPLAY_TICK_WINDOWS_LOST)
 		queue_open_windows()
 	if(windows_to_resend)
@@ -317,19 +303,6 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 	if(!is_closed)
 		log_admin("The round recorder's library didn't close the log: [status]")
 	message_admins("[key_name_admin(user)] остановил(а) запись раунда.[is_closed ? "" : " Библиотека записи не закрыла лог, он может быть неполным."]")
-
-/// Copies waiting icons and sounds that have no file name to files, for the library to read and delete.
-/datum/controller/subsystem/replays/proc/embed_resources()
-	PRIVATE_PROC(TRUE)
-	var/copied = 0
-	for(var/resource in library?.unresolved())
-		if(++copied > REPLAY_RESOURCES_PER_TICK)
-			return
-		var/file = "[REPLAY_TEMP_DIRECTORY][++last_resource_file]"
-		if(fcopy(resource, file))
-			library?.embed(resource, file)
-		else
-			fdel(file)
 
 /**
  * Records a chat message without its links, which can carry an admin's token. A message that reached no client is not recorded, nor is one marked with `CHAT_NOT_RECORDED`.
@@ -574,14 +547,6 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 /datum/replay_library/proc/tick(time, tick_usage)
 	return REPLAY_CALL(replay_tick, time, tick_usage)
 
-/// Returns a list of icons and sounds with no file name that wait to be embedded.
-/datum/replay_library/proc/unresolved()
-	return REPLAY_CALL(replay_unresolved)
-
-/// Embeds a resource from a copy of it. The library deletes the copy.
-/datum/replay_library/proc/embed(resource, copy_path)
-	REPLAY_CALL(replay_embed, resource, copy_path)
-
 /// Records a chat message for a list of clients, or for everyone when `audience` is `REPLAY_EVERYONE`.
 /datum/replay_library/proc/add_chat(audience, kind, text, is_html, staff)
 	REPLAY_CALL(replay_chat, audience, kind, text, is_html, staff)
@@ -634,10 +599,7 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 	name = "recorder probe"
 
 #undef REPLAY_TICK_RECORDING
-#undef REPLAY_TICK_RESOURCES_WAITING
 #undef REPLAY_TICK_WINDOWS_LOST
-#undef REPLAY_RESOURCES_PER_TICK
-#undef REPLAY_TEMP_DIRECTORY
 #undef REPLAY_START_OK
 #undef REPLAY_EVERYONE
 #undef REPLAY_BUTTON_LEFT

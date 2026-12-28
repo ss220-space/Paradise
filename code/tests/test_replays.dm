@@ -1,6 +1,6 @@
 /// Stands in for the recorder's library, which unit tests can't load: it keeps every call as a list with the proc's name and its arguments.
 /datum/replay_library/test
-	/// The calls so far, except `tick()` and `unresolved()`
+	/// The calls so far, except `tick()`
 	var/list/calls = list()
 	/// How many times `tick()` was called
 	var/ticks = 0
@@ -8,10 +8,6 @@
 	var/tick_answer = 1
 	/// What `tick()` throws, if set
 	var/tick_error
-	/// What `unresolved()` returns
-	var/list/waiting_resources = list()
-	/// The copies `embed()` was given that existed at that moment
-	var/list/copies_seen = list()
 	/// Whether the last start got an object whose icon is a file of the game
 	var/probe_has_icon = FALSE
 
@@ -32,16 +28,6 @@
 	if(tick_error)
 		throw EXCEPTION(tick_error)
 	return tick_answer
-
-/datum/replay_library/test/unresolved()
-	. = waiting_resources
-	waiting_resources = list()
-
-/datum/replay_library/test/embed(resource, copy_path)
-	calls += list(list("embed") + args)
-	if(fexists(copy_path))
-		copies_seen += copy_path
-	fdel(copy_path)
 
 /datum/replay_library/test/add_chat(audience, kind, text, is_html, staff)
 	if(audience != 1 && !length(audience))
@@ -293,16 +279,6 @@
 	TEST_ASSERT_EQUAL(refcount(held), held_references, "the recorder kept the held item")
 	TEST_ASSERT_EQUAL(refcount(target), target_references, "the recorder kept the target")
 	client.mob = null
-
-/// Resources with no file name are copied to files a few per tick, and a failed copy leaves no file
-/datum/unit_test/room_test/replays/resources/Run()
-	library.tick_answer = 3
-	library.waiting_resources = list("no such file", icon('icons/effects/effects.dmi', "nothing"), icon('icons/effects/effects.dmi', "nothing"), icon('icons/effects/effects.dmi', "nothing"), icon('icons/effects/effects.dmi', "nothing"))
-	SSreplays.record_tick()
-	library.tick_answer = 1
-	TEST_ASSERT_EQUAL(length(library.calls), 3, "wrong number of resources in one tick")
-	TEST_ASSERT_EQUAL(length(library.copies_seen), 3, "the library got a path with no file")
-	TEST_ASSERT_EQUAL(length(flist("tmp/replays/")), 0, "copies were left behind")
 
 /// The round's start and end are written once, and the game mode only at the end
 /datum/unit_test/room_test/replays/round_notes/Run()
@@ -1211,7 +1187,7 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 	SSreplays.on_plane_offset_increase(SSmapping, -1, 0)
 	TEST_ASSERT_EQUAL(length(library.calls), 1, "a depth is named twice")
 
-/// The note about the map control has its style and the fonts the style names
+/// The note about the map control has its style and each font of the game once
 /datum/unit_test/room_test/replays/skin_note/Run()
 	var/list/note = SSreplays.get_skin_note(file2text('interface/skin.dmf'))
 	TEST_ASSERT_EQUAL(note["kind"], "skin", "wrong kind")
@@ -1222,7 +1198,7 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 	for(var/list/font as anything in note["fonts"])
 		names += font["name"]
 		TEST_ASSERT(findtext(font["file"], ".ttf"), "[font["name"]] has no file")
-	TEST_ASSERT_EQUAL(json_encode(sort_list(names)), json_encode(list("Grand9K Pixel", "Pixellari", "TinyUnicode")), "wrong fonts")
+	TEST_ASSERT_EQUAL(json_encode(sort_list(names)), json_encode(list("Grand9K Pixel", "Pixellari", "Spess Font", "TinyUnicode", "VCR OSD Mono")), "wrong fonts")
 
 	note = SSreplays.get_skin_note({"
 	elem "other"
@@ -1236,4 +1212,3 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 "})
 	TEST_ASSERT_EQUAL(note["style"], ".a { content: \"x\";\tcolor: red }", "the style isn't the map control's, unescaped")
 	TEST_ASSERT_NULL(note["font-size"], "the note has a value of another control")
-	TEST_ASSERT_EQUAL(length(note["fonts"]), 1, "a font named only by the control is missing")
