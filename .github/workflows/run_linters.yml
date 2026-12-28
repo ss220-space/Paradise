@@ -145,6 +145,12 @@ jobs:
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: python tools/ci/illegal_dme_files.py ${GITHUB_WORKSPACE}
 
+      - name: Check DME Include Order
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: |
+          # Deploy can test a commit from before this file.
+          [ ! -f tools/ci/check_dme_order.py ] || python tools/ci/check_dme_order.py
+
       - name: Check Define Sanity
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: python tools/ci/define_sanity.py
