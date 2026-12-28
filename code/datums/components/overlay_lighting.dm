@@ -305,8 +305,7 @@
 		set_holder(null)
 		return
 	if(isturf(inside.loc))
-		// storage items block light, also don't be moving into a qdeleted item
-		if(QDELETED(inside) || isstorage(inside))
+		if(QDELETED(inside) || (inside.flags & BLOCKS_LIGHT) || isstorage(inside))
 			set_holder(null)
 		else
 			set_holder(inside)

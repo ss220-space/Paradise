@@ -10,6 +10,8 @@
 */
 
 /datum/dna/gene
+	species = null
+
 	/// Display name
 	var/name = "BASE GENE"
 

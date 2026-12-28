@@ -103,13 +103,13 @@
  * * on_behalf_of - The new object to set as a parent.
  */
 /datum/looping_sound/proc/start(on_behalf_of)
-	GLOB.looping_sounds += src
-
 	if(on_behalf_of)
 		set_parent(on_behalf_of)
 
 	if(timer_id)
 		return
+
+	GLOB.looping_sounds += src
 
 	if(!use_sound_tokens && !sound_channel && reserve_random_channel)
 		sound_channel = SSsounds.reserve_sound_channel()

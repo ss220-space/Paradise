@@ -422,6 +422,7 @@ export const TgFontTarget = new Juke.Target({
   inputs: [
     'tgui/packages/tgfont/**/*.+(js|ts|svg)',
     'tgui/packages/tgfont/package.json',
+    'tgui/bun.lock',
   ],
   outputs: [
     'tgui/packages/tgfont/dist/tgfont.css',
@@ -434,6 +435,7 @@ export const TguiTarget = new Juke.Target({
   dependsOn: [BunTarget, BiomeInstallTarget],
   inputs: [
     'tgui/rspack.config.ts',
+    'tgui/bun.lock',
     'tgui/**/package.json',
     'tgui/packages/**/*.+(js|cjs|ts|tsx|jsx|scss)',
   ],
@@ -556,6 +558,9 @@ export const TgsTarget = new Juke.Target({
     prependDefines('TGS');
   },
 });
+
+// Bun exits with this code when a target never settles and nothing else is left to run.
+process.exitCode = 1;
 
 Juke.setup({ file: import.meta.url }).then((code) => {
   // We're using the currently available quirk in Juke Build, which

@@ -253,8 +253,7 @@
 	brainmob.forceMove(src)
 	brainmob.set_stat(CONSCIOUS)
 	brainmob.SetSilence(0)
-	brainmob.dna = new(brainmob)
-	brainmob.dna.species = new /datum/species/machine() // Else it will default to human. And we don't want to clone IRC humans now do we?
+	brainmob.dna = new /datum/dna(/datum/species/machine) // Else it will default to human. And we don't want to clone IRC humans now do we?
 	brainmob.dna.ResetSE()
 	brainmob.dna.ResetUI()
 	brainmob.remove_from_dead_mob_list()

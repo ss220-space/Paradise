@@ -184,7 +184,7 @@
 		if(!ispath(brain_path, /obj/item/organ/internal/brain))
 			brain_path = /obj/item/organ/internal/brain
 		held_brain = new brain_path(src) // Slime people will keep their slimy brains this way
-	held_brain.dna = brainmob.dna.Clone()
+	held_brain.dna = brainmob.dna.Clone(share_species = TRUE)
 	held_brain.name = "[brainmob.name]’s [initial(held_brain.name)]"
 	brainmob.update_sight()
 	update_appearance(UPDATE_ICON_STATE|UPDATE_NAME)
@@ -220,7 +220,7 @@
 		stack_trace("[src] at [loc] attempted to drop brain without a contained brain in [get_area(src)].")
 		to_chat(brainmob, span_userdanger("Your MMI did not contain a brain! We'll make a new one for you, but you'd best report this to the bugtracker!"))
 		held_brain = new(dropspot) // Let's not ruin someone's round because of something dumb -- Crazylemon
-		held_brain.dna = brainmob.dna.Clone()
+		held_brain.dna = brainmob.dna.Clone(share_species = TRUE)
 		held_brain.name = "[brainmob.name]’s [initial(held_brain.name)]"
 
 	brainmob.container = null//Reset brainmob mmi var.

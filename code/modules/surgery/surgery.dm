@@ -340,7 +340,7 @@
 	INVOKE_ASYNC(src, PROC_REF(play_begin_sound), user, target, tool)
 
 	if(tool)
-		speed_mod = tool.toolspeed * user.get_actionspeed_by_category(DA_CAT_SURGERY)
+		speed_mod = tool.toolspeed * user.get_actionspeed_by_category(DA_CAT_SURGERY, tool)
 
 	// Using an unoptimal tool slows down your surgery
 	var/implement_speed_mod = 1

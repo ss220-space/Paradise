@@ -6,7 +6,7 @@
 /datum/unit_test/room_test/species_dna_swap/changeling_reset_first_dna/Run()
 	var/mob/living/carbon/human/ling = allocate(/mob/living/carbon/human)
 	ling.mind_initialize()
-	var/datum/dna/record = ling.dna.Clone()
+	var/datum/dna/record = ling.dna.Clone(share_species = TRUE)
 	LAZYADD(allocated, record)
 	var/datum/species/record_species = record.species
 	var/datum/antagonist/changeling/cling = new
