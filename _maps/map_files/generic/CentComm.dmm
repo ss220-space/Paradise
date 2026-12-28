@@ -902,8 +902,8 @@
 	id_tag = "synd_inner_bottom";
 	name = "Ship External Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/shuttle/syndicate)
@@ -20732,8 +20732,8 @@
 	id_tag = "synd_inner_bottom";
 	name = "Ship External Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/structure/fans/tiny,
 /obj/machinery/atmospherics/pipe/simple/visible,
 /turf/simulated/floor/plating,
@@ -25176,7 +25176,7 @@
 	},
 /area/centcom/syndicate_base/outside)
 "lPj" = (
-/obj/machinery/door/airlock/survival_pod/glass/secure
+/obj/machinery/door/airlock/survival_pod/glass/secure,
 /obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/pink,
 /area/centcom/vox_station)
@@ -26053,7 +26053,7 @@
 /area/centcom/central_command_areas/zone/three)
 "mjD" = (
 /obj/structure/fans/tiny,
-/obj/machinery/door/airlock/hatch/secure
+/obj/machinery/door/airlock/hatch/secure,
 /obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/machinery/access_button/directional/east{
 	command = "cycle_exterior";
@@ -32954,7 +32954,7 @@
 	},
 /area/shuttle/ninja)
 "pjL" = (
-/obj/machinery/door/airlock/hatch/secure
+/obj/machinery/door/airlock/hatch/secure,
 /obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -33040,7 +33040,7 @@
 /turf/simulated/floor/indestructible/snow,
 /area/centcom/ninja/outside)
 "pmA" = (
-/obj/machinery/door/airlock/hatch/secure
+/obj/machinery/door/airlock/hatch/secure,
 /obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -33582,7 +33582,7 @@
 /turf/simulated/floor/plasteel,
 /area/centcom/central_command_areas/evacuation)
 "pyE" = (
-/obj/machinery/door/airlock/hatch/secure
+/obj/machinery/door/airlock/hatch/secure,
 /obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/plasteel/dark/nitrogen,
 /area/centcom/vox_station)
@@ -36641,7 +36641,7 @@
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/three)
 "qRb" = (
-/obj/machinery/door/airlock/hatch/secure
+/obj/machinery/door/airlock/hatch/secure,
 /obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating/nitrogen,
@@ -37748,7 +37748,7 @@
 	},
 /area/centcom/central_command_areas/zone/two)
 "rnS" = (
-/obj/machinery/door/airlock/hatch/secure
+/obj/machinery/door/airlock/hatch/secure,
 /obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -38119,7 +38119,7 @@
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/three)
 "ruU" = (
-/obj/machinery/door/airlock/hatch/secure
+/obj/machinery/door/airlock/hatch/secure,
 /obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
 /area/centcom/vox_station)
@@ -40887,7 +40887,7 @@
 /turf/simulated/floor/glass/reinforced,
 /area/centcom/central_command_areas/evacuation)
 "sGn" = (
-/obj/machinery/door/airlock/hatch/secure
+/obj/machinery/door/airlock/hatch/secure,
 /obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 1;
@@ -43804,7 +43804,7 @@
 	},
 /area/centcom/central_command_areas/special_operations)
 "tNE" = (
-/obj/machinery/door/airlock/hatch/secure
+/obj/machinery/door/airlock/hatch/secure,
 /obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/plating/nitrogen,
 /area/centcom/vox_station)
@@ -48000,7 +48000,7 @@
 /turf/simulated/floor/carpet/red,
 /area/centcom/central_command_areas/bridge)
 "vJk" = (
-/obj/machinery/door/airlock/hatch/secure
+/obj/machinery/door/airlock/hatch/secure,
 /obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/mineral/plastitanium/nitrogen,
 /area/centcom/vox_station)

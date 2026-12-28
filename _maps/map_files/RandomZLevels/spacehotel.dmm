@@ -2043,8 +2043,8 @@
 	icon_state = "door_locked";
 	name = "Employees Only"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/indestructible{
 	dir = 8;
 	icon_state = "whitered"
