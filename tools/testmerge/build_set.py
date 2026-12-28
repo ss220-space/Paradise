@@ -24,7 +24,7 @@ from gh import gh_api
 from sets import TARGET_BRANCH, append_to, named
 
 TOOLS = Path(__file__).resolve().parent.parent
-MERGE_DRIVERS = {"dmi": "dmi.merge_driver", "dmm": "mapmerge2.merge_driver"}
+MERGE_DRIVERS = {"dme": "dme.merge_driver", "dmi": "dmi.merge_driver", "dmm": "mapmerge2.merge_driver"}
 CI_CHECK_NAME = "Completion Gate"
 # Kept as they are on the base branch. The workflow token can't push commits that change workflows. Changelog files are
 # written only by bots, and a broken one would stop the changelog script for the whole set.

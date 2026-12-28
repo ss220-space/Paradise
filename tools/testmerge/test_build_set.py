@@ -24,7 +24,7 @@ from build_set import PullRequest
 
 from PIL import Image, PngImagePlugin
 
-ATTRIBUTES = "*.dmi binary merge=dmi\n*.dmm text eol=lf merge=dmm\n"
+ATTRIBUTES = "*.dme text eol=lf merge=dme\n*.dmi binary merge=dmi\n*.dmm text eol=lf merge=dmm\n"
 
 
 def dmi(colors):
@@ -68,6 +68,7 @@ class BuildSetTest(unittest.TestCase):
             "code/b.dm": "b\n",
             "icons/i.dmi": dmi({"one": RED}),
             "_maps/m.dmm": dmm("one", "two"),
+            "paradise.dme": '#include "a.dm"\n#include "d.dm"\n',
             "html/changelogs/example.yml": "author: x\n",
             "html/changelogs/archive/2000-01.yml": "{}\n",
         })
@@ -236,6 +237,15 @@ class BuildSetTest(unittest.TestCase):
         self.assertIn("/turf/changed_left", text)
         self.assertIn("/turf/changed_right", text)
 
+    def test_merges_includes_with_own_driver(self):
+        evil = "raise SystemExit('code from a pull request ran')\n"
+        first = self.pr(1, {
+            "paradise.dme": '#include "a.dm"\n#include "b.dm"\n#include "d.dm"\n', "dme.py": evil, "tools/dme/merge_driver.py": evil,
+        })
+        second = self.pr(2, {"paradise.dme": '#include "a.dm"\n#include "c.dm"\n#include "d.dm"\n'})
+        self.assertEqual(self.build(first, second), ([1, 2], {}))
+        self.assertEqual(re.findall(r'"(.)\.dm"', (self.tree / "paradise.dme").read_text()), ["a", "b", "c", "d"])
+
     def run_main(self, testmerge_set, prs, base_approvals="{}"):
         """Runs main on a clone, or on the set that the run before left there. Returns its outputs and its log."""
         if not self.tree.exists():
@@ -327,6 +337,13 @@ class BuildSetTest(unittest.TestCase):
         archive = "".join(path.read_text("utf-8") for path in (self.tree / "html/changelogs/archive").glob("*.yml"))
         self.assertIn('Добавлена "вещь" (PR #1)', archive)
         self.assertEqual(list((self.tree / "html/changelogs").glob("AutoChangeLog*")), [])
+
+
+class AttributesTest(unittest.TestCase):
+    def test_every_driver_is_in_use(self):
+        lines = (build_set.TOOLS.parent / ".gitattributes").read_text("utf-8").splitlines()
+        used = {line.partition(" merge=")[2] for line in lines}
+        self.assertLessEqual(set(build_set.MERGE_DRIVERS), used)
 
 
 class StartTest(unittest.TestCase):
