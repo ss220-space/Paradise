@@ -1,4 +1,0 @@
-author: "saizenlow"
-delete-after: True
-changes:
-  - bugfix: "Опущенный противогаз службы безопасности больше не скрывает бороду. (PR #10410)"

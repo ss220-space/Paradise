@@ -1,4 +1,0 @@
-author: "saizenlow"
-delete-after: True
-changes:
-  - bugfix: "Исправлено перекрытие рук причёской Bedhead Long Alt. (PR #10396)"

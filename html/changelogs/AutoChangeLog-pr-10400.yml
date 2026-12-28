@@ -1,4 +1,0 @@
-author: "saizenlow"
-delete-after: True
-changes:
-  - bugfix: "Драски больше не замедляются при низкой температуре тела. (PR #10400)"
