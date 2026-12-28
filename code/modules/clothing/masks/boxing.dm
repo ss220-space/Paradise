@@ -87,8 +87,6 @@
 	item_state = "luchador"
 
 /obj/item/clothing/mask/luchador/tecnicos/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/luchador/tecnicos::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "маска текнико",
 		GENITIVE = "маски текнико",
@@ -105,8 +103,6 @@
 	item_state = "luchar"
 
 /obj/item/clothing/mask/luchador/rudos/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/luchador/rudos::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "маска рудо",
 		GENITIVE = "маски рудо",

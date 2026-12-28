@@ -38,8 +38,6 @@
 	item_state = "earring_NT"
 
 /obj/item/clothing/ears/earrings/Nt/get_ru_names()
-	if(initial(name) != /obj/item/clothing/ears/earrings/Nt::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "серьги \"Нанотрейзен\"",
 		GENITIVE = "серёг \"Нанотрейзен\"",
@@ -56,8 +54,6 @@
 	item_state = "earring_silver"
 
 /obj/item/clothing/ears/earrings/silver/get_ru_names()
-	if(initial(name) != /obj/item/clothing/ears/earrings/silver::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "серебряные серьги",
 		GENITIVE = "серебряных серёг",

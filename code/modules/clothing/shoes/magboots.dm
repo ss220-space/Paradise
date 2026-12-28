@@ -46,8 +46,6 @@
 	active_traits = list(TRAIT_NEGATES_GRAVITY, TRAIT_NO_SLIP_WATER, TRAIT_NO_SLIP_SLIDE, TRAIT_GUSTPROTECTION)
 
 /obj/item/clothing/shoes/magboots/atmos/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/magboots/atmos::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "магбутсы атмосферного техника",
 		GENITIVE = "магбутсов атмосферного техника",
@@ -86,8 +84,6 @@
 	slowdown_active = 2
 
 /obj/item/clothing/shoes/magboots/security/captain/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/magboots/security/captain::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "поножи капитана",
 		GENITIVE = "поножей капитана",
@@ -143,8 +139,6 @@
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | ACID_PROOF
 
 /obj/item/clothing/shoes/magboots/advance/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/magboots/advance::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "улучшенные магбутсы",
 		GENITIVE = "улучшенных магбутсов",
@@ -187,8 +181,6 @@
 	active_traits = list(TRAIT_NEGATES_GRAVITY, TRAIT_NO_SLIP_ALL, TRAIT_NO_SLIP_SLIDE, TRAIT_GUSTPROTECTION)
 
 /obj/item/clothing/shoes/magboots/syndie/advance/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/magboots/syndie/advance::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "улучшенные кроваво-красные магбутсы",
 		GENITIVE = "улучшенных кроваво-красных магбутсов",
@@ -265,8 +257,6 @@
 	clothing_flags = CASTING_CLOTHES
 
 /obj/item/clothing/shoes/magboots/wizard/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/magboots/wizard::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "ботинки сцепления",
 		GENITIVE = "ботинок сцепления",

@@ -75,8 +75,6 @@
 	)
 
 /obj/item/clothing/head/helmet/detective/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/detective::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "оливковый шлем",
 		GENITIVE = "оливкового шлема",
@@ -92,8 +90,6 @@
 	icon_state = "helmetgoggles"
 
 /obj/item/clothing/head/helmet/visor/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/visor::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем с визором",
 		GENITIVE = "шлема с визором",
@@ -111,8 +107,6 @@
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE
 
 /obj/item/clothing/head/helmet/thermal/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/thermal::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем с тепловизионным визором",
 		GENITIVE = "шлема с тепловизионным визором",
@@ -128,8 +122,6 @@
 	icon_state = "helmetmesons"
 
 /obj/item/clothing/head/helmet/meson/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/meson::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем с мезонным визором",
 		GENITIVE = "шлема с мезонным визором",
@@ -157,8 +149,6 @@
 	vision_flags = SEE_OBJS
 
 /obj/item/clothing/head/helmet/material/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/material::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем с визором анализа материалов",
 		GENITIVE = "шлема с визором анализа материалов",
@@ -176,8 +166,6 @@
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE //don't render darkness while wearing these
 
 /obj/item/clothing/head/helmet/night/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/night::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем ночного видения",
 		GENITIVE = "шлема ночного видения",
@@ -215,8 +203,6 @@
 	)
 
 /obj/item/clothing/head/helmet/alt/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/alt::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "пулестойкий шлем",
 		GENITIVE = "пулестойкого шлема",
@@ -314,8 +300,6 @@
 	toggle_off_message = "You turn on the light on"
 
 /obj/item/clothing/head/helmet/justice/escape/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/justice/escape::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем с сиреной",
 		GENITIVE = "шлема с сиреной",
@@ -365,8 +349,6 @@
 	item_state = "helmet"
 
 /obj/item/clothing/head/helmet/swat/syndicate/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/swat/syndicate::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "кроваво-красный шлем",
 		GENITIVE = "кроваво-красного шлема",
@@ -389,8 +371,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/helmet/thunderdome/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/thunderdome::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем Тандердома",
 		GENITIVE = "шлема Тандердома",
@@ -439,8 +419,6 @@
 	item_state = "roman_c"
 
 /obj/item/clothing/head/helmet/roman/legionaire/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/roman/legionaire::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шлем легионера",
 		GENITIVE = "шлема легионера",
@@ -493,8 +471,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/helmet/redtaghelm/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/redtaghelm::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "красный шлем для лазертага",
 		GENITIVE = "красного шлема для лазертага",
@@ -515,8 +491,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/helmet/bluetaghelm/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/bluetaghelm::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "синий шлем для лазертага",
 		GENITIVE = "синего шлема для лазертага",
@@ -545,8 +519,6 @@
 	)
 
 /obj/item/clothing/head/blob/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/blob::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шапка блоба",
 		GENITIVE = "шапки блоба",
@@ -592,8 +564,6 @@
 	)
 
 /obj/item/clothing/head/helmet/riot/knight/templar/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/riot/knight/templar::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем крестоносца",
 		GENITIVE = "шлема крестоносца",
@@ -635,8 +605,6 @@
 	)
 
 /obj/item/clothing/head/helmet/skull/Yorick/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/skull/Yorick::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "Йорик",
 		GENITIVE = "Йорика",
@@ -654,8 +622,6 @@
 	armor = list(MELEE = 20, BULLET = 10, LASER = 30, ENERGY = 5, BOMB = 15, BIO = 0, FIRE = 40, ACID = 50)
 
 /obj/item/clothing/head/helmet/durathread/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/durathread::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем из дюраткани",
 		GENITIVE = "шлема из дюраткани",
@@ -679,8 +645,6 @@
 	)
 
 /obj/item/clothing/head/helmet/ert/command/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/ert/command::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем командира ОБР",
 		GENITIVE = "шлема командира ОБР",
@@ -721,8 +685,6 @@
 	)
 
 /obj/item/clothing/head/helmet/ert/security/paranormal/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/ert/security/paranormal::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем бойца паранормального ОБР",
 		GENITIVE = "шлема бойца паранормального ОБР",
@@ -742,8 +704,6 @@
 	)
 
 /obj/item/clothing/head/helmet/ert/engineer/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/ert/engineer::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем инженера ОБР",
 		GENITIVE = "шлема инженера ОБР",
@@ -763,8 +723,6 @@
 	)
 
 /obj/item/clothing/head/helmet/ert/medical/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/ert/medical::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем медика ОБР",
 		GENITIVE = "шлема медика ОБР",
@@ -784,8 +742,6 @@
 	)
 
 /obj/item/clothing/head/helmet/ert/janitor/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/ert/janitor::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем уборщика ОБР",
 		GENITIVE = "шлема уборщика ОБР",
@@ -826,8 +782,6 @@
 	)
 
 /obj/item/clothing/head/helmet/buckhelm/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/buckhelm::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем из ведра",
 		GENITIVE = "шлема из ведра",
@@ -856,8 +810,6 @@
 	)
 
 /obj/item/clothing/head/helmet/street_judge/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/street_judge::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем судьи",
 		GENITIVE = "шлема судьи",
@@ -887,8 +839,6 @@
 	)
 
 /obj/item/clothing/head/helmet/lightweighthelmet/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/helmet/lightweighthelmet::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "облегчённый шлем",
 		GENITIVE = "облегчённого шлема",

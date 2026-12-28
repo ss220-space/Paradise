@@ -120,8 +120,6 @@
 	icon_state = "voxmask2"
 
 /obj/item/clothing/mask/breath/vox/respirator/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/breath/vox/respirator::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "респиратор воксов",
 		GENITIVE = "респиратора воксов",

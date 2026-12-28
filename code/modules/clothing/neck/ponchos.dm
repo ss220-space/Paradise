@@ -84,8 +84,6 @@
 	item_color = "red"
 
 /obj/item/clothing/neck/poncho/red/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/red::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "красное пончо",
 		GENITIVE = "красного пончо",
@@ -102,8 +100,6 @@
 	item_color = "orange"
 
 /obj/item/clothing/neck/poncho/orange/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/orange::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "оранжевое пончо",
 		GENITIVE = "оранжевого пончо",
@@ -120,8 +116,6 @@
 	item_color = "yellow"
 
 /obj/item/clothing/neck/poncho/yellow/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/yellow::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "жёлтое пончо",
 		GENITIVE = "жёлтого пончо",
@@ -138,8 +132,6 @@
 	item_color = "green"
 
 /obj/item/clothing/neck/poncho/green/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/green::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "зелёное пончо",
 		GENITIVE = "зелёного пончо",
@@ -156,8 +148,6 @@
 	item_color = "blue"
 
 /obj/item/clothing/neck/poncho/blue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/blue::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "синее пончо",
 		GENITIVE = "синего пончо",
@@ -174,8 +164,6 @@
 	item_color = "purple"
 
 /obj/item/clothing/neck/poncho/purple/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/purple::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "фиолетовое пончо",
 		GENITIVE = "фиолетового пончо",
@@ -192,8 +180,6 @@
 	item_color = "white"
 
 /obj/item/clothing/neck/poncho/white/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/white::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "белое пончо",
 		GENITIVE = "белого пончо",
@@ -210,8 +196,6 @@
 	item_color = "black"
 
 /obj/item/clothing/neck/poncho/black/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/black::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "чёрное пончо",
 		GENITIVE = "чёрного пончо",
@@ -229,8 +213,6 @@
 	undyeable = TRUE
 
 /obj/item/clothing/neck/poncho/ponchoshame/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/ponchoshame::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "пончо позора",
 		GENITIVE = "пончо позора",
@@ -251,8 +233,6 @@
 	item_color = "sec"
 
 /obj/item/clothing/neck/poncho/security/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/security::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "корпоративное пончо",
 		GENITIVE = "корпоративного пончо",
@@ -269,8 +249,6 @@
 	item_color = "mime"
 
 /obj/item/clothing/neck/poncho/mime/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/mime::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "чёрно-белое пончо",
 		GENITIVE = "чёрно-белого пончо",
@@ -287,8 +265,6 @@
 	item_color = "rainbow"
 
 /obj/item/clothing/neck/poncho/rainbow/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/rainbow::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "разноцветное пончо",
 		GENITIVE = "разноцветного пончо",
@@ -307,8 +283,6 @@
 	undyeable = TRUE
 
 /obj/item/clothing/neck/poncho/tactical/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/poncho/tactical::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "тактическое пончо",
 		GENITIVE = "тактического пончо",

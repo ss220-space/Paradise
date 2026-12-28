@@ -109,8 +109,6 @@
 	dying_key = DYE_REGISTRY_SHOES
 
 /obj/item/clothing/shoes/color/blue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/color/blue::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "синие туфли",
 		GENITIVE = "синих туфель",
@@ -129,8 +127,6 @@
 	dying_key = DYE_REGISTRY_SHOES
 
 /obj/item/clothing/shoes/color/green/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/color/green::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "зелёные туфли",
 		GENITIVE = "зелёных туфель",
@@ -149,8 +145,6 @@
 	dying_key = DYE_REGISTRY_SHOES
 
 /obj/item/clothing/shoes/color/yellow/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/color/yellow::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "жёлтые туфли",
 		GENITIVE = "жёлтых туфель",
@@ -169,8 +163,6 @@
 	dying_key = DYE_REGISTRY_SHOES
 
 /obj/item/clothing/shoes/color/purple/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/color/purple::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "фиолетовые туфли",
 		GENITIVE = "фиолетовых туфель",
@@ -189,8 +181,6 @@
 	dying_key = DYE_REGISTRY_SHOES
 
 /obj/item/clothing/shoes/color/red/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/color/red::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "красные туфли",
 		GENITIVE = "красных туфель",
@@ -231,8 +221,6 @@
 	greyscale_config_worn_species = null
 
 /obj/item/clothing/shoes/color/white/secshoes/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/color/white/secshoes::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "туфли",
 		GENITIVE = "туфель",
@@ -266,8 +254,6 @@
 	dying_key = DYE_REGISTRY_SHOES
 
 /obj/item/clothing/shoes/rainbow/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/rainbow::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "радужные туфли",
 		GENITIVE = "радужных туфель",
@@ -286,8 +272,6 @@
 	dying_key = DYE_REGISTRY_SHOES
 
 /obj/item/clothing/shoes/color/orange/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/color/orange::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "оранжевые туфли",
 		GENITIVE = "оранжевых туфель",

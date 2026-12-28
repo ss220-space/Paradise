@@ -215,8 +215,6 @@
 	icon_state = "cultpack"
 
 /obj/item/storage/backpack/cultpack/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/cultpack::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "стойка трофеев",
 		GENITIVE = "стойки трофеев",
@@ -284,8 +282,6 @@
 	item_state = "medicalpack"
 
 /obj/item/storage/backpack/medic/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/medic::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "медицинский рюкзак",
 		GENITIVE = "медицинского рюкзака",
@@ -302,8 +298,6 @@
 	item_state = "securitypack"
 
 /obj/item/storage/backpack/security/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/security::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак службы безопасности",
 		GENITIVE = "рюкзака службы безопасности",
@@ -321,8 +315,6 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/storage/backpack/captain/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/captain::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак капитана",
 		GENITIVE = "рюкзака капитана",
@@ -340,8 +332,6 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/storage/backpack/industrial/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/industrial::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "промышленный рюкзак",
 		GENITIVE = "промышленного рюкзака",
@@ -406,8 +396,6 @@
 	item_state = "lizardpack"
 
 /obj/item/storage/backpack/lizard/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/lizard::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак из кожи унатха",
 		GENITIVE = "рюкзака из кожи унатха",
@@ -424,8 +412,6 @@
 	item_state = "chempack"
 
 /obj/item/storage/backpack/chemistry/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/chemistry::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак химика",
 		GENITIVE = "рюкзака химика",
@@ -442,8 +428,6 @@
 	item_state = "genepack"
 
 /obj/item/storage/backpack/genetics/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/genetics::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак генетика",
 		GENITIVE = "рюкзака генетика",
@@ -461,8 +445,6 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/storage/backpack/science/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/science::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак учёного",
 		GENITIVE = "рюкзака учёного",
@@ -479,8 +461,6 @@
 	item_state = "viropack"
 
 /obj/item/storage/backpack/virology/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/virology::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак вирусолога",
 		GENITIVE = "рюкзака вирусолога",
@@ -497,8 +477,6 @@
 	item_state = "blueshieldpack"
 
 /obj/item/storage/backpack/blueshield/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/blueshield::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак офицера \"Синий Щит\"",
 		GENITIVE = "рюкзака офицера \"Синий Щит\"",
@@ -518,8 +496,6 @@
 	var/datum/looping_sound/ambulance_alarm/justice/soundloop
 
 /obj/item/storage/backpack/justice/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/justice::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак правосудия",
 		GENITIVE = "рюкзака правосудия",
@@ -589,8 +565,6 @@
 	item_state = "syndi_sci_backpack"
 
 /obj/item/storage/backpack/syndicate/science/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/syndicate/science::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак учёных \"Синдиката\"",
 		GENITIVE = "рюкзака учёных \"Синдиката\"",
@@ -606,8 +580,6 @@
 	item_state = "syndi_eng_backpack"
 
 /obj/item/storage/backpack/syndicate/engineer/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/syndicate/engineer::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак инженеров \"Синдиката\"",
 		GENITIVE = "рюкзака инженеров \"Синдиката\"",
@@ -624,8 +596,6 @@
 	item_state = "syndi_cargo_backpack"
 
 /obj/item/storage/backpack/syndicate/cargo/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/syndicate/cargo::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак грузчиков \"Синдиката\"",
 		GENITIVE = "рюкзака грузчиков \"Синдиката\"",
@@ -642,8 +612,6 @@
 	item_state = "syndi_med_backpack"
 
 /obj/item/storage/backpack/syndicate/med/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/syndicate/med::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак медиков \"Синдиката\"",
 		GENITIVE = "рюкзака медиков \"Синдиката\"",
@@ -660,8 +628,6 @@
 	item_state = "syndi_com_backpack"
 
 /obj/item/storage/backpack/syndicate/command/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/syndicate/command::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак командования \"Синдиката\"",
 		GENITIVE = "рюкзака командования \"Синдиката\"",
@@ -682,8 +648,6 @@
 	icon_state = "satchel-norm"
 
 /obj/item/storage/backpack/satchel_norm/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel_norm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "наплечная сумка",
 		GENITIVE = "наплечной сумки",
@@ -701,8 +665,6 @@
 	item_state = "nt_deluxe"
 
 /obj/item/storage/backpack/satcheldeluxe/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satcheldeluxe::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "кожаная наплечная сумка",
 		GENITIVE = "кожаной наплечной сумки",
@@ -719,8 +681,6 @@
 	icon_state = "satchel-lizard"
 
 /obj/item/storage/backpack/satchel_lizard/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel_lizard::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "наплечная сумка из кожи унатха",
 		GENITIVE = "наплечной сумки из кожи унатха",
@@ -770,8 +730,6 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/storage/backpack/satchel_eng/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel_eng::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "промышленная наплечная сумка",
 		GENITIVE = "промышленной наплечной сумки",
@@ -806,8 +764,6 @@
 	item_state = "satchel-med"
 
 /obj/item/storage/backpack/satchel_med/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel_med::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "медицинская наплечная сумка",
 		GENITIVE = "медицинской наплечной сумки",
@@ -825,8 +781,6 @@
 	item_state = "satchel-vir"
 
 /obj/item/storage/backpack/satchel_vir/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel_vir::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "наплечная сумка вирусолога",
 		GENITIVE = "наплечной сумки вирусолога",
@@ -844,8 +798,6 @@
 	item_state = "satchel-chem"
 
 /obj/item/storage/backpack/satchel_chem/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel_chem::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "наплечная сумка химика",
 		GENITIVE = "наплечной сумки химика",
@@ -863,8 +815,6 @@
 	item_state = "satchel-gen"
 
 /obj/item/storage/backpack/satchel_gen/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel_gen::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "наплечная сумка генетика",
 		GENITIVE = "наплечной сумки генетика",
@@ -883,8 +833,6 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/storage/backpack/satchel_tox/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel_tox::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "наплечная сумка учёного",
 		GENITIVE = "наплечной сумки учёного",
@@ -901,8 +849,6 @@
 	icon_state = "satchel-sec"
 
 /obj/item/storage/backpack/satchel_sec/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel_sec::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "наплечная сумка службы безопасности",
 		GENITIVE = "наплечной сумки службы безопасности",
@@ -919,8 +865,6 @@
 	icon_state = "satchel-detective"
 
 /obj/item/storage/backpack/satchel_detective/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel_detective::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "наплечная сумка детектива",
 		GENITIVE = "наплечной сумки детектива",
@@ -954,8 +898,6 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/storage/backpack/satchel_cap/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel_cap::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "наплечная сумка капитана",
 		GENITIVE = "наплечной сумки капитана",
@@ -989,8 +931,6 @@
 	max_combined_w_class = 30
 
 /obj/item/storage/backpack/satchel_blueshield/srt/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel_blueshield/srt::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "наплечная сумка ОСН",
 		GENITIVE = "наплечной сумки ОСН",
@@ -1011,8 +951,6 @@
 	var/strap_side_straight = FALSE
 
 /obj/item/storage/backpack/satchel/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/satchel::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "кожаная сумка",
 		GENITIVE = "кожаной сумки",
@@ -1098,8 +1036,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	slowdown = 0
 
 /obj/item/storage/backpack/duffel/durathread/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/durathread::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "спортивная сумка из дюраткани",
 		GENITIVE = "спортивной сумки из дюраткани",
@@ -1138,8 +1074,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	item_state = "duffel-syndimed"
 
 /obj/item/storage/backpack/duffel/syndie/med/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/syndie/med::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "подозрительная спортивная сумка",
 		GENITIVE = "подозрительной спортивной сумки",
@@ -1242,8 +1176,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	desc = "Набор всего необходимого для сборки Вашего нового шахтёрского помощника."
 
 /obj/item/storage/backpack/duffel/minebot_kit/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/minebot_kit::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор шахтёрского робота",
 		GENITIVE = "набора шахтёрского робота",
@@ -1342,8 +1274,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	item_state = "duffel-syndimed"
 
 /obj/item/storage/backpack/duffel/syndie/surgery/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/syndie/surgery::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "спортивная сумка для хирургических инструментов",
 		GENITIVE = "спортивной сумки для хирургических инструментов",
@@ -1376,8 +1306,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	item_state = "duffel-syndimed"
 
 /obj/item/storage/backpack/duffel/syndie/surgery_fake/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/syndie/surgery_fake::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "спортивная сумка для хирургических инструментов",
 		GENITIVE = "спортивной сумки для хирургических инструментов",
@@ -1412,8 +1340,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	resistance_flags = FIRE_PROOF
 
 /obj/item/storage/backpack/duffel/captain/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/captain::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "спортивная сумка капитана",
 		GENITIVE = "спортивной сумки капитана",
@@ -1446,8 +1372,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	gender = MALE
 
 /obj/item/storage/backpack/duffel/security/blob/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/security/blob::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор биологической защиты пятого уровня",
 		GENITIVE = "набора биологической защиты пятого уровня",
@@ -1469,8 +1393,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	gender = MALE
 
 /obj/item/storage/backpack/duffel/security/spiders/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/security/spiders::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор биологической защиты третьего уровня",
 		GENITIVE = "набора биологической защиты третьего уровня",
@@ -1497,8 +1419,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	gender = MALE
 
 /obj/item/storage/backpack/duffel/security/riot/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/security/riot::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор снаряжения против беспорядков",
 		GENITIVE = "набора снаряжения против беспорядков",
@@ -1526,8 +1446,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	gender = MALE
 
 /obj/item/storage/backpack/duffel/security/riot_armory/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/security/riot_armory::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор защитной экипировки против беспорядков",
 		GENITIVE = "набора защитной экипировки против беспорядков",
@@ -1548,8 +1466,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	gender = MALE
 
 /obj/item/storage/backpack/duffel/security/bulletproof_armory/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/security/bulletproof_armory::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор пулестойкой экипировки",
 		GENITIVE = "набора пулестойкой экипировки",
@@ -1570,8 +1486,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	gender = MALE
 
 /obj/item/storage/backpack/duffel/security/war/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/security/war::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор военного времени",
 		GENITIVE = "набора военного времени",
@@ -1598,8 +1512,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	item_state = "duffel-viro"
 
 /obj/item/storage/backpack/duffel/virology/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/virology::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "спортивная сумка вирусолога",
 		GENITIVE = "спортивной сумки вирусолога",
@@ -1616,8 +1528,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	item_state = "duffel-toxins"
 
 /obj/item/storage/backpack/duffel/science/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/science::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "спортивная сумка учёного",
 		GENITIVE = "спортивной сумки учёного",
@@ -1634,8 +1544,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	item_state = "duffel-gene"
 
 /obj/item/storage/backpack/duffel/genetics/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/genetics::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "спортивная сумка генетика",
 		GENITIVE = "спортивной сумки генетика",
@@ -1652,8 +1560,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	item_state = "duffel-chemistry"
 
 /obj/item/storage/backpack/duffel/chemistry/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/chemistry::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "спортивная сумка химика",
 		GENITIVE = "спортивной сумки химика",
@@ -1670,8 +1576,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	item_state = "duffel-med"
 
 /obj/item/storage/backpack/duffel/medical/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/medical::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "медицинская спортивная сумка",
 		GENITIVE = "медицинской спортивной сумки",
@@ -1705,8 +1609,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	gender = MALE
 
 /obj/item/storage/backpack/duffel/engineering/building_event/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/engineering/building_event::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор для строительства на мероприятиях",
 		GENITIVE = "набора для строительства на мероприятиях",
@@ -1732,8 +1634,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	resistance_flags = FIRE_PROOF
 
 /obj/item/storage/backpack/duffel/atmos/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/atmos::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "спортивная сумка атмосферного техника",
 		GENITIVE = "спортивной сумки атмосферного техника",
@@ -1766,8 +1666,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	gender = MALE
 
 /obj/item/storage/backpack/duffel/hydro/weed/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/hydro/weed::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор на случай космической конопли",
 		GENITIVE = "набора на случай космической конопли",
@@ -1807,8 +1705,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	item_state = "duffel-blueshield"
 
 /obj/item/storage/backpack/duffel/blueshield/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/blueshield::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "спортивная сумка офицера \"Синий Щит\"",
 		GENITIVE = "спортивной сумки офицера \"Синий Щит\"",
@@ -1844,8 +1740,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	desc = "Вместительный рюкзак с множеством карманов, предназначенный для командира ОБР."
 
 /obj/item/storage/backpack/ert/commander/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/ert/commander::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак командира ОБР",
 		GENITIVE = "рюкзака командира ОБР",
@@ -1862,8 +1756,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	icon_state = "ert_security"
 
 /obj/item/storage/backpack/ert/security/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/ert/security::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак офицера ОБР",
 		GENITIVE = "рюкзака офицера ОБР",
@@ -1880,8 +1772,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	icon_state = "ert_engineering"
 
 /obj/item/storage/backpack/ert/engineer/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/ert/engineer::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак инженера ОБР",
 		GENITIVE = "рюкзака инженера ОБР",
@@ -1898,8 +1788,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	icon_state = "ert_medical"
 
 /obj/item/storage/backpack/ert/medical/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/ert/medical::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак медика ОБР",
 		GENITIVE = "рюкзака медика ОБР",
@@ -1932,8 +1820,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	icon_state = "ert_solgov"
 
 /obj/item/storage/backpack/ert/solgov/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/ert/solgov::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак морпеха ТСФ",
 		GENITIVE = "рюкзака морпеха ТСФ",
@@ -1968,8 +1854,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	cant_hold = list(/obj/item/instrument/accordion, /obj/item/instrument/harmonica)
 
 /obj/item/storage/backpack/guitarbag/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/guitarbag::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "сумка для гитары",
 		GENITIVE = "сумки для гитары",
@@ -1999,8 +1883,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	item_state = "backpack_detective"
 
 /obj/item/storage/backpack/detective/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/detective::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рюкзак детектива",
 		GENITIVE = "рюкзака детектива",
@@ -2017,8 +1899,6 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	item_state = "duffel_detective"
 
 /obj/item/storage/backpack/duffel/detective/get_ru_names()
-	if(initial(name) != /obj/item/storage/backpack/duffel/detective::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "спортивная сумка детектива",
 		GENITIVE = "спортивной сумки детектива",

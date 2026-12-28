@@ -79,8 +79,6 @@
 	icon_state = "welding_blueflame"
 
 /obj/item/clothing/head/welding/flamedecal/blue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/welding/flamedecal/blue::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "сварочный шлем с синим пламенем",
 		GENITIVE = "сварочного шлема с синим пламенем",
@@ -96,8 +94,6 @@
 	icon_state = "welding_white"
 
 /obj/item/clothing/head/welding/flamedecal/white/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/welding/flamedecal/white::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "белый сварочный шлем",
 		GENITIVE = "белого сварочного шлема",
@@ -113,8 +109,6 @@
 	icon_state = "welding_bigbrother"
 
 /obj/item/clothing/head/welding/bigbrother/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/welding/bigbrother::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "сварочный шлем Большого Брата",
 		GENITIVE = "сварочного шлема Большого Брата",
@@ -130,8 +124,6 @@
 	icon_state = "welding_slavic"
 
 /obj/item/clothing/head/welding/slavic/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/welding/slavic::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "славянский сварочный шлем",
 		GENITIVE = "славянского сварочного шлема",
@@ -299,8 +291,6 @@
 	item_state = "sovietsidecap"
 
 /obj/item/clothing/head/sovietsidecap/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/sovietsidecap::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "советская пилотка",
 		GENITIVE = "советской пилотки",
@@ -318,8 +308,6 @@
 	item_state = "sovietofficerhat"
 
 /obj/item/clothing/head/sovietofficerhat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/sovietofficerhat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "советская офицерская фуражка",
 		GENITIVE = "советской офицерской фуражки",
@@ -337,8 +325,6 @@
 	item_state = "sovietadmiralhat"
 
 /obj/item/clothing/head/sovietadmiralhat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/sovietadmiralhat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "советская адмиральская фуражка",
 		GENITIVE = "советской адмиральской фуражки",
@@ -358,8 +344,6 @@
 	materials = list(MAT_METAL=2500)
 
 /obj/item/clothing/head/soviethelmet/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soviethelmet::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем СШ-68",
 		GENITIVE = "шлема СШ-68",
@@ -395,8 +379,6 @@
 	light_range = 2 //luminosity when on
 
 /obj/item/clothing/head/hardhat/pumpkinhead/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/hardhat/pumpkinhead::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "резная тыква",
 		GENITIVE = "резной тыквы",
@@ -417,8 +399,6 @@
 	dog_fashion = /datum/dog_fashion/head/reindeer
 
 /obj/item/clothing/head/hardhat/reindeer/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/hardhat/reindeer::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шапка с оленьими рогами",
 		GENITIVE = "шапки с оленьими рогами",
@@ -461,8 +441,6 @@
 	inner_state = "mouseyinner"
 
 /obj/item/clothing/head/kitty/mouse/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/kitty/mouse::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "мышиные ушки",
 		GENITIVE = "мышиных ушек",
@@ -512,8 +490,6 @@
 	)
 
 /obj/item/clothing/head/cardborg/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/cardborg::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "картонный шлем",
 		GENITIVE = "картонного шлема",
@@ -554,8 +530,6 @@
 	)
 
 /obj/item/clothing/head/headmirror/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/headmirror::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "налобный рефлектор",
 		GENITIVE = "налобного рефлектора",

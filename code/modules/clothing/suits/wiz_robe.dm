@@ -569,8 +569,6 @@
 	magical = FALSE
 
 /obj/item/clothing/head/wizard/marisa/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/wizard/marisa::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шляпа ведьмы",
 		GENITIVE = "шляпы ведьмы",
@@ -593,8 +591,6 @@
 	item_state = "marisa_alt"
 
 /obj/item/clothing/suit/wizrobe/marisa/get_ru_names()
-	if(initial(name) != /obj/item/clothing/suit/wizrobe/marisa::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "мантия ведьмы",
 		GENITIVE = "мантии ведьмы",

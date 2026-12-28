@@ -62,8 +62,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/soft/red/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soft/red::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "красная кепка",
 		GENITIVE = "красной кепки",
@@ -81,8 +79,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/soft/blue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soft/blue::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "синяя кепка",
 		GENITIVE = "синей кепки",
@@ -100,8 +96,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/soft/green/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soft/green::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "зелёная кепка",
 		GENITIVE = "зелёной кепки",
@@ -118,8 +112,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/soft/yellow/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soft/yellow::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "жёлтая кепка",
 		GENITIVE = "жёлтой кепки",
@@ -137,8 +129,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/soft/grey/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soft/grey::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "серая кепка",
 		GENITIVE = "серой кепки",
@@ -155,8 +145,6 @@
 	item_color = "orange"
 
 /obj/item/clothing/head/soft/orange/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soft/orange::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "оранжевая кепка",
 		GENITIVE = "оранжевой кепки",
@@ -225,8 +213,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/soft/rainbow/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soft/rainbow::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "радужная кепка",
 		GENITIVE = "радужной кепки",
@@ -245,8 +231,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/soft/paramedic/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soft/paramedic::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "кепка парамедика",
 		GENITIVE = "кепки парамедика",
@@ -265,8 +249,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/soft/brigphys/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soft/brigphys::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "кепка бригмедика",
 		GENITIVE = "кепки бригмедика",
@@ -307,8 +289,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/soft/sec/corp/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soft/sec/corp::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "корпоративная кепка службы безопасности",
 		GENITIVE = "корпоративной кепки службы безопасности",
@@ -345,8 +325,6 @@
 	item_color = "solgovelite"
 
 /obj/item/clothing/head/soft/solgov/elite/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soft/solgov/elite::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "кепка морского спецназа Солнечной Федерации",
 		GENITIVE = "кепки морского спецназа Солнечной Федерации",
@@ -383,8 +361,6 @@
 	item_color = "solgovcelite"
 
 /obj/item/clothing/head/soft/solgov/command/elite/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/soft/solgov/command/elite::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "кепка лейтенанта спецназа Солнечной Федерации",
 		GENITIVE = "кепки лейтенанта спецназа Солнечной Федерации",

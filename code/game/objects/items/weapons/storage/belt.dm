@@ -196,8 +196,6 @@
 	dynamic_storage_size = FALSE
 
 /obj/item/storage/belt/utility/chief/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/utility/chief::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "продвинутый пояс для инструментов",
 		GENITIVE = "продвинутого пояса для инструментов",
@@ -405,8 +403,6 @@
 	)
 
 /obj/item/storage/belt/botany/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/botany::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "пояс ботаника",
 		GENITIVE = "пояса ботаника",
@@ -477,8 +473,6 @@
 	item_state = "detective_belt"
 
 /obj/item/storage/belt/security/detective/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/security/detective::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "пояс детектива",
 		GENITIVE = "пояса детектива",
@@ -766,8 +760,6 @@
 	item_state = "security"
 
 /obj/item/storage/belt/military/traitor/sec/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/military/traitor/sec::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "пояс службы безопасности",
 		GENITIVE = "пояса службы безопасности",
@@ -866,8 +858,6 @@
 	item_state = "security"
 
 /obj/item/storage/belt/military/abductor/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/military/abductor::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "пояс агента",
 		GENITIVE = "пояса агента",
@@ -894,8 +884,6 @@
 	storage_slots = 6
 
 /obj/item/storage/belt/military/assault/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/military/assault::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "тактический пояс",
 		GENITIVE = "тактического пояса",
@@ -1140,8 +1128,6 @@
 	item_state = "fannypack_black"
 
 /obj/item/storage/belt/fannypack/black/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/fannypack/black::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "чёрная поясная сумка",
 		GENITIVE = "чёрной поясной сумки",
@@ -1157,8 +1143,6 @@
 	item_state = "fannypack_red"
 
 /obj/item/storage/belt/fannypack/red/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/fannypack/red::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "красная поясная сумка",
 		GENITIVE = "красной поясной сумки",
@@ -1174,8 +1158,6 @@
 	item_state = "fannypack_purple"
 
 /obj/item/storage/belt/fannypack/purple/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/fannypack/purple::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "фиолетовая поясная сумка",
 		GENITIVE = "фиолетовой поясной сумки",
@@ -1191,8 +1173,6 @@
 	item_state = "fannypack_blue"
 
 /obj/item/storage/belt/fannypack/blue/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/fannypack/blue::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "синяя поясная сумка",
 		GENITIVE = "синей поясной сумки",
@@ -1208,8 +1188,6 @@
 	item_state = "fannypack_orange"
 
 /obj/item/storage/belt/fannypack/orange/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/fannypack/orange::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "оранжевая поясная сумка",
 		GENITIVE = "оранжевой поясной сумки",
@@ -1225,8 +1203,6 @@
 	item_state = "fannypack_white"
 
 /obj/item/storage/belt/fannypack/white/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/fannypack/white::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "белая поясная сумка",
 		GENITIVE = "белой поясной сумки",
@@ -1242,8 +1218,6 @@
 	item_state = "fannypack_green"
 
 /obj/item/storage/belt/fannypack/green/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/fannypack/green::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "зелёная поясная сумка",
 		GENITIVE = "зелёной поясной сумки",
@@ -1259,8 +1233,6 @@
 	item_state = "fannypack_pink"
 
 /obj/item/storage/belt/fannypack/pink/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/fannypack/pink::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "розовая поясная сумка",
 		GENITIVE = "розовой поясной сумки",
@@ -1276,8 +1248,6 @@
 	item_state = "fannypack_cyan"
 
 /obj/item/storage/belt/fannypack/cyan/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/fannypack/cyan::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "голубая поясная сумка",
 		GENITIVE = "голубой поясной сумки",
@@ -1293,8 +1263,6 @@
 	item_state = "fannypack_yellow"
 
 /obj/item/storage/belt/fannypack/yellow/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/fannypack/yellow::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "жёлтая поясная сумка",
 		GENITIVE = "жёлтой поясной сумки",
@@ -1442,8 +1410,6 @@
 	var/cooldown = 0
 
 /obj/item/storage/belt/bluespace/owlman/get_ru_names()
-	if(initial(name) != /obj/item/storage/belt/bluespace/owlman::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "пояс Человека-Совы",
 		GENITIVE = "пояса Человека-Совы",

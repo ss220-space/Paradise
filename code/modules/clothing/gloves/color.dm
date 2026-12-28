@@ -67,8 +67,6 @@
 	unlimited_power = TRUE
 
 /obj/item/clothing/gloves/color/yellow/power/unlimited/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/color/yellow/power/unlimited::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "перчатки БЕЗГРАНИЧНОЙ МОЩИ",
 		GENITIVE = "перчаток БЕЗГРАНИЧНОЙ МОЩИ",
@@ -116,8 +114,6 @@
 	name = "worn out insulated gloves"
 
 /obj/item/clothing/gloves/color/fyellow/old/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/color/fyellow/old::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "изношенные перчатки с изоляцией",
 		GENITIVE = "изношенных перчаток с изоляцией",
@@ -220,8 +216,6 @@
 	)
 
 /obj/item/clothing/gloves/color/black/ballistic/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/color/black/ballistic::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "бронированные перчатки",
 		GENITIVE = "бронированных перчаток",
@@ -239,8 +233,6 @@
 	item_color = "orange"
 
 /obj/item/clothing/gloves/color/orange/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/color/orange::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "оранжевые перчатки",
 		GENITIVE = "оранжевых перчаток",
@@ -277,8 +269,6 @@
 	resistance_flags = NONE
 
 /obj/item/clothing/gloves/color/red/insulated/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/color/red/insulated::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "изоляционные перчатки",
 		GENITIVE = "изоляционных перчаток",
@@ -296,8 +286,6 @@
 	item_color = "rainbow"
 
 /obj/item/clothing/gloves/color/rainbow/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/color/rainbow::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "радужные перчатки",
 		GENITIVE = "радужных перчаток",
@@ -318,8 +306,6 @@
 	item_color = "blue"
 
 /obj/item/clothing/gloves/color/blue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/color/blue::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "синие перчатки",
 		GENITIVE = "синих перчаток",
@@ -337,8 +323,6 @@
 	item_color = "purple"
 
 /obj/item/clothing/gloves/color/purple/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/color/purple::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "фиолетовые перчатки",
 		GENITIVE = "фиолетовых перчаток",
@@ -356,8 +340,6 @@
 	item_color = "green"
 
 /obj/item/clothing/gloves/color/green/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/color/green::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "зелёные перчатки",
 		GENITIVE = "зелёных перчаток",
@@ -375,8 +357,6 @@
 	item_color = "grey"
 
 /obj/item/clothing/gloves/color/grey/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/color/grey::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "серые перчатки",
 		GENITIVE = "серых перчаток",
@@ -607,8 +587,6 @@
 	armor = list(MELEE = 15, BULLET = 15, LASER = 15, ENERGY = 30, BOMB = 30, BIO = 30, FIRE = 75, ACID = 75)
 
 /obj/item/clothing/gloves/color/captain/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/color/captain::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "перчатки капитана",
 		GENITIVE = "перчаток капитана",

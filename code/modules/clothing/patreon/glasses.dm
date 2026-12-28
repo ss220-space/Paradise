@@ -37,8 +37,6 @@
 	item_state = "garm"
 
 /obj/item/clothing/glasses/fluff/kamina/green/get_ru_names()
-	if(initial(name) != /obj/item/clothing/glasses/fluff/kamina/green::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "очки с заострёнными зелёными стёклами",
 		GENITIVE = "очков с заострёнными зелёными стёклами",

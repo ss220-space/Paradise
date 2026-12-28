@@ -91,8 +91,6 @@
 	name = "blessed silver ring"
 
 /obj/item/clothing/gloves/ring/silver/blessed/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/ring/silver/blessed::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "освящённое серебряное кольцо",
 		GENITIVE = "освящённого серебряного кольца",
@@ -124,8 +122,6 @@
 	name = "wedding band"
 
 /obj/item/clothing/gloves/ring/gold/blessed/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/ring/gold/blessed::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "обручальное кольцо",
 		GENITIVE = "обручального кольца",
@@ -174,8 +170,6 @@
 	ring_color = "blue"
 
 /obj/item/clothing/gloves/ring/plastic/blue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/ring/plastic/blue::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "синее пластиковое кольцо",
 		GENITIVE = "синего пластикового кольца",
@@ -191,8 +185,6 @@
 	ring_color = "red"
 
 /obj/item/clothing/gloves/ring/plastic/red/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/ring/plastic/red::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "красное пластиковое кольцо",
 		GENITIVE = "красного пластикового кольца",
@@ -221,8 +213,6 @@
 	ring_color = "white"
 
 /obj/item/clothing/gloves/ring/glass/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/ring/glass::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "стеклянное кольцо",
 		GENITIVE = "стеклянного кольца",
@@ -239,8 +229,6 @@
 	ring_color = "plasma"
 
 /obj/item/clothing/gloves/ring/plasma/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/ring/plasma::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плазменное кольцо",
 		GENITIVE = "плазменного кольца",
@@ -257,8 +245,6 @@
 	ring_color = "uranium"
 
 /obj/item/clothing/gloves/ring/uranium/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/ring/uranium::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "урановое кольцо",
 		GENITIVE = "уранового кольца",
@@ -276,8 +262,6 @@
 	ring_color = "shadow"
 
 /obj/item/clothing/gloves/ring/shadow/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/ring/shadow::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "теневое кольцо",
 		GENITIVE = "теневого кольца",

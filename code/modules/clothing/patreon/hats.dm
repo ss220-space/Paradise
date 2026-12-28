@@ -21,8 +21,6 @@
 	)
 
 /obj/item/clothing/head/fluff/mushhat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/fluff/mushhat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "грибная шляпа",
 		GENITIVE = "грибной шляпы",
@@ -67,8 +65,6 @@
 	item_state = "goldtophatblue"
 
 /obj/item/clothing/head/fluff/goldtophat/blue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/fluff/goldtophat/blue::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "синий цилиндр с золотой отделкой",
 		GENITIVE = "синего цилиндра с золотой отделкой",
@@ -85,8 +81,6 @@
 	item_state = "goldtophatred"
 
 /obj/item/clothing/head/fluff/goldtophat/red/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/fluff/goldtophat/red::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "красный цилиндр с золотой отделкой",
 		GENITIVE = "красного цилиндра с золотой отделкой",
@@ -113,8 +107,6 @@
 	)
 
 /obj/item/clothing/head/fluff/guardhelm/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/fluff/guardhelm::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "пластиковый шлем стражника",
 		GENITIVE = "пластикового шлема стражника",
@@ -143,8 +135,6 @@
 	)
 
 /obj/item/clothing/head/fluff/blacksombrero/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/fluff/blacksombrero::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "чёрное сомбреро",
 		GENITIVE = "чёрного сомбреро",

@@ -5,8 +5,6 @@
 	item_color = "mime"
 
 /obj/item/clothing/shoes/mime/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/mime::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "туфли мима",
 		GENITIVE = "туфель мима",
@@ -62,8 +60,6 @@
 	)
 
 /obj/item/clothing/shoes/combat/riot/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/combat/riot::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "противоударные ботинки",
 		GENITIVE = "противоударных ботинок",
@@ -128,8 +124,6 @@
 	resistance_flags = FIRE_PROOF |  ACID_PROOF
 
 /obj/item/clothing/shoes/sandal/marisa/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/sandal/marisa::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "волшебные чёрные туфли",
 		GENITIVE = "волшебных чёрных туфель",
@@ -153,8 +147,6 @@
 	resistance_flags = FIRE_PROOF |  ACID_PROOF
 
 /obj/item/clothing/shoes/sandal/magic/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/sandal/magic::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "волшебные сандалии",
 		GENITIVE = "волшебных сандалий",
@@ -194,8 +186,6 @@
 	icon_state = "galoshes_dry"
 
 /obj/item/clothing/shoes/galoshes/dry/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/galoshes/dry::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "впитывающие галоши",
 		GENITIVE = "впитывающих галош",
@@ -277,8 +267,6 @@
 	magical = TRUE
 
 /obj/item/clothing/shoes/clown_shoes/magical/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/clown_shoes/magical::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "волшебные клоунские башмаки",
 		GENITIVE = "волшебных клоунских башмаков",
@@ -358,8 +346,6 @@
 	can_cut_open = FALSE
 
 /obj/item/clothing/shoes/jackboots/cross/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/jackboots/cross::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "боевые кроссовки",
 		GENITIVE = "боевых кроссовок",
@@ -391,8 +377,6 @@
 	)
 
 /obj/item/clothing/shoes/jackboots/armored/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/jackboots/armored::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "бронированные туфли",
 		GENITIVE = "бронированных туфель",
@@ -484,8 +468,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	max_heat_protection_temperature = SHOES_MAX_TEMP_PROTECT
 
 /obj/item/clothing/shoes/winterboots/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/winterboots::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "зимние сапоги",
 		GENITIVE = "зимних сапог",
@@ -509,8 +491,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	magical = TRUE
 
 /obj/item/clothing/shoes/cult/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/cult::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "ботинки культиста",
 		GENITIVE = "ботинок культиста",
@@ -526,8 +506,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	icon_state = "boots"
 
 /obj/item/clothing/shoes/cyborg/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/cyborg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "ботинки робота",
 		GENITIVE = "ботинок робота",
@@ -544,8 +522,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_state = "slippers"
 
 /obj/item/clothing/shoes/slippers/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/slippers::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "тапочки с зайчиками",
 		GENITIVE = "тапочек с зайчиками",
@@ -562,8 +538,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_state = "slippers_worn"
 
 /obj/item/clothing/shoes/slippers_worn/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/slippers_worn::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "потёртые тапочки с зайчиками",
 		GENITIVE = "потёртых тапочек с зайчиками",
@@ -597,8 +571,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_state = "cap_laceups"
 
 /obj/item/clothing/shoes/laceup/cap/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/laceup/cap::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "туфли капитана на шнуровке",
 		GENITIVE = "туфель капитана на шнуровке",
@@ -669,8 +641,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_state = "noble_boot"
 
 /obj/item/clothing/shoes/fluff/noble_boot/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/fluff/noble_boot::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "дворянские сапоги",
 		GENITIVE = "дворянских сапог",
@@ -687,8 +657,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_state = "medsandal"
 
 /obj/item/clothing/shoes/sandal/white/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/sandal/white::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "белые сандалии",
 		GENITIVE = "белых сандалий",
@@ -705,8 +673,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_color = "fancysandal"
 
 /obj/item/clothing/shoes/sandal/fancy/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/sandal/fancy::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "нарядные сандалии",
 		GENITIVE = "нарядных сандалий",
@@ -730,8 +696,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | ACID_PROOF
 
 /obj/item/clothing/shoes/cursedclown/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/cursedclown::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "проклятые клоунские башмаки",
 		GENITIVE = "проклятых клоунских башмаков",
@@ -759,8 +723,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	righthand_file = 'icons/goonstation/mob/inhands/clothing_righthand.dmi'
 
 /obj/item/clothing/shoes/clown_shoes/false_cluwne_shoes/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/clown_shoes/false_cluwne_shoes::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "проклятые клоунские башмаки",
 		GENITIVE = "проклятых клоунских башмаков",
@@ -829,8 +791,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_color = "cowboy_black"
 
 /obj/item/clothing/shoes/cowboy/black/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/cowboy/black::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "чёрные ковбойские сапоги",
 		GENITIVE = "чёрных ковбойских сапог",
@@ -871,8 +831,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_color = "cowboy_fancy"
 
 /obj/item/clothing/shoes/cowboy/fancy/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/cowboy/fancy::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "сапоги \"Билтон Рэнглер\"",
 		GENITIVE = "сапог \"Билтон Рэнглер\"",
@@ -889,8 +847,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_color = "cowboyboots_pink"
 
 /obj/item/clothing/shoes/cowboy/pink/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/cowboy/pink::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "розовые ковбойские сапоги",
 		GENITIVE = "розовых ковбойских сапог",
@@ -907,8 +863,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 40, ACID = 0) //lizards like to stay warm
 
 /obj/item/clothing/shoes/cowboy/lizard/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/cowboy/lizard::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "сапоги из кожи ящера",
 		GENITIVE = "сапог из кожи ящера",
@@ -924,8 +878,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	icon_state = "lizardboots_blue"
 
 /obj/item/clothing/shoes/cowboy/lizardmasterwork/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/cowboy/lizardmasterwork::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "сапоги \"Обнимает-Ступни\"",
 		GENITIVE = "сапог \"Обнимает-Ступни\"",
@@ -1136,8 +1088,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_state = "ducky"
 
 /obj/item/clothing/shoes/ducky/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/ducky::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "тапочки с уточками",
 		GENITIVE = "тапочек с уточками",
@@ -1164,8 +1114,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	min_cold_protection_temperature = FIRE_SUIT_MIN_TEMP_PROTECT
 
 /obj/item/clothing/shoes/pathtreads/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/pathtreads::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "ботинки следопыта",
 		GENITIVE = "ботинок следопыта",
@@ -1182,8 +1130,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_state = "mr_chang_sandals"
 
 /obj/item/clothing/shoes/mr_chang_sandals/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/mr_chang_sandals::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "броские тапочки",
 		GENITIVE = "броских тапочек",
@@ -1201,8 +1147,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	item_state = "commandos_boots"
 
 /obj/item/clothing/shoes/combat/commando/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/combat/commando::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "чёрные военные ботинки",
 		GENITIVE = "чёрных военных ботинок",
@@ -1232,8 +1176,6 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	)
 
 /obj/item/clothing/shoes/leather_boots/get_ru_names()
-	if(initial(name) != /obj/item/clothing/shoes/leather_boots::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "высокие кожаные сапоги",
 		GENITIVE = "высоких кожаных сапог",

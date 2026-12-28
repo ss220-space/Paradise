@@ -10,8 +10,6 @@
 	strip_delay = 80
 
 /obj/item/clothing/head/centhat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/centhat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "фуражка Центрального командования",
 		GENITIVE = "фуражки Центрального командования",
@@ -67,8 +65,6 @@
 	item_state = "jwig"
 
 /obj/item/clothing/head/justice_wig/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/justice_wig::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "судейский парик",
 		GENITIVE = "судейского парика",
@@ -111,8 +107,6 @@
 	desc = "<i>Похоже, он красноголовый.</i>"
 
 /obj/item/clothing/head/redcoat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/redcoat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шляпа красномундирника",
 		GENITIVE = "шляпы красномундирника",
@@ -129,8 +123,6 @@
 	desc = "Головной убор почтовой службы \"Точно в срок\"."
 
 /obj/item/clothing/head/mailman/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/mailman::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "фуражка почтальона",
 		GENITIVE = "фуражки почтальона",
@@ -165,8 +157,6 @@
 	flags_cover = HEADCOVERSEYES
 
 /obj/item/clothing/head/hasturhood/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/hasturhood::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "капюшон Хастура",
 		GENITIVE = "капюшона Хастура",
@@ -183,8 +173,6 @@
 	dog_fashion = /datum/dog_fashion/head/nurse
 
 /obj/item/clothing/head/nursehat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/nursehat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "чепчик медсестры",
 		GENITIVE = "чепчика медсестры",
@@ -213,8 +201,6 @@
 	)
 
 /obj/item/clothing/head/syndicatefake/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/syndicatefake::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "копия чёрно-красного космического шлема",
 		GENITIVE = "копии чёрно-красного космического шлема",
@@ -288,8 +274,6 @@
 	item_state = "greenbandana"
 
 /obj/item/clothing/head/greenbandana/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/greenbandana::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "зелёная бандана",
 		GENITIVE = "зелёной банданы",
@@ -309,8 +293,6 @@
 	flags_cover = HEADCOVERSEYES|HEADCOVERSMOUTH
 
 /obj/item/clothing/head/justice/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/justice::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шляпа правосудия",
 		GENITIVE = "шляпы правосудия",
@@ -439,8 +421,6 @@
 	desc = "Как цилиндр, но из бобровой шерсти."
 
 /obj/item/clothing/head/beaverhat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beaverhat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "бобровая шляпа",
 		GENITIVE = "бобровой шляпы",
@@ -458,8 +438,6 @@
 	desc = "Хорошо сочетается с сельдереем."
 
 /obj/item/clothing/head/boaterhat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/boaterhat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "канотье",
 		GENITIVE = "канотье",
@@ -495,8 +473,6 @@
 	desc = "В городе новый шериф. Передавайте виски."
 
 /obj/item/clothing/head/cowboyhat/tan/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/cowboyhat/tan::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "бежевая ковбойская шляпа",
 		GENITIVE = "бежевой ковбойской шляпы",
@@ -513,8 +489,6 @@
 	desc = "Эта станция слишком мала для нас двоих."
 
 /obj/item/clothing/head/cowboyhat/black/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/cowboyhat/black::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "чёрная ковбойская шляпа",
 		GENITIVE = "чёрной ковбойской шляпы",
@@ -531,8 +505,6 @@
 	desc = "Настоящая шляпа маршала для защиты своего ранчо. Револьвер Navy в комплект не входит."
 
 /obj/item/clothing/head/cowboyhat/white/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/cowboyhat/white::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "белая ковбойская шляпа",
 		GENITIVE = "белой ковбойской шляпы",
@@ -549,8 +521,6 @@
 	desc = "Для любительниц родео, которые хотят стать настоящими ковбоями."
 
 /obj/item/clothing/head/cowboyhat/pink/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/cowboyhat/pink::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "розовая ковбойская шляпа",
 		GENITIVE = "розовой ковбойской шляпы",
@@ -610,8 +580,6 @@
 	desc = "Наденьте на обезьянку и заработайте кучу денег."
 
 /obj/item/clothing/head/fez/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/fez::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "феска",
 		GENITIVE = "фески",
@@ -715,8 +683,6 @@
 	icon_state = "enhead"
 
 /obj/item/clothing/head/corgi/super_hero/en/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/corgi/super_hero/en::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "голова костюма E-N",
 		GENITIVE = "головы костюма E-N",
@@ -755,8 +721,6 @@
 	flags_inv = HIDEHAIR
 
 /obj/item/clothing/head/corgipelt/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/corgipelt::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шапка из шкуры корги",
 		GENITIVE = "шапки из шкуры корги",
@@ -775,8 +739,6 @@
 	flags_cover = HEADCOVERSMOUTH|HEADCOVERSEYES
 
 /obj/item/clothing/head/xenos/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/xenos::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем ксеноморфа",
 		GENITIVE = "шлема ксеноморфа",
@@ -800,8 +762,6 @@
 	)
 
 /obj/item/clothing/head/fedora/whitefedora/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/fedora/whitefedora::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "белая федора",
 		GENITIVE = "белой федоры",
@@ -825,8 +785,6 @@
 	)
 
 /obj/item/clothing/head/fedora/brownfedora/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/fedora/brownfedora::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коричневая федора",
 		GENITIVE = "коричневой федоры",
@@ -844,8 +802,6 @@
 	flags_inv = HIDEHEADSETS|HIDEHAIR
 
 /obj/item/clothing/head/stalhelm/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/stalhelm::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "клоунский шлем",
 		GENITIVE = "клоунского шлема",
@@ -864,8 +820,6 @@
 	flags_inv = HIDEHAIR
 
 /obj/item/clothing/head/panzer/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/panzer::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "пилотка пилота HONK",
 		GENITIVE = "пилотки пилота HONK",
@@ -1030,8 +984,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/sombrero/green/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/sombrero/green::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "зелёное сомбреро",
 		GENITIVE = "зелёного сомбреро",
@@ -1049,8 +1001,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/sombrero/shamebrero/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/sombrero/shamebrero::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "сомбреро позора",
 		GENITIVE = "сомбреро позора",
@@ -1142,8 +1092,6 @@
 	icon_state = "rice_hat"
 
 /obj/item/clothing/head/rice_hat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/rice_hat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шляпа из рисовой соломы",
 		GENITIVE = "шляпы из рисовой соломы",
@@ -1237,8 +1185,6 @@
 	flags_cover = MASKCOVERSEYES|MASKCOVERSMOUTH
 
 /obj/item/clothing/head/human_head/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/human_head::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "вздутая человеческая голова",
 		GENITIVE = "вздутой человеческой головы",
@@ -1283,8 +1229,6 @@
 	)
 
 /obj/item/clothing/head/papersack/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/papersack::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "бумажный пакет",
 		GENITIVE = "бумажного пакета",
@@ -1334,8 +1278,6 @@
 	icon_state = "fancycrown"
 
 /obj/item/clothing/head/crown/fancy/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/crown/fancy::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "роскошная корона",
 		GENITIVE = "роскошной короны",
@@ -1386,8 +1328,6 @@
 	species_restricted = list(SPECIES_UNATHI, SPECIES_ASHWALKER_BASIC, SPECIES_ASHWALKER_SHAMAN, SPECIES_DRACONOID)
 
 /obj/item/clothing/head/shamanash/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/shamanash::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "череп шамана",
 		GENITIVE = "черепа шамана",
@@ -1465,8 +1405,6 @@
 	item_state = "mr_chang_band"
 
 /obj/item/clothing/head/mr_chang_band/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/mr_chang_band::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "тугая повязка на голову",
 		GENITIVE = "тугой повязки на голову",
@@ -1485,8 +1423,6 @@
 	item_state = "commandos_band"
 
 /obj/item/clothing/head/commando/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/commando::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "красная повязка на голову",
 		GENITIVE = "красной повязки на голову",
@@ -1508,8 +1444,6 @@
 	)
 
 /obj/item/clothing/head/flower_crown/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/flower_crown::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "цветочный венок",
 		GENITIVE = "цветочного венка",
@@ -1531,8 +1465,6 @@
 	)
 
 /obj/item/clothing/head/sunflower_crown/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/sunflower_crown::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "венок из подсолнухов",
 		GENITIVE = "венка из подсолнухов",
@@ -1554,8 +1486,6 @@
 	)
 
 /obj/item/clothing/head/poppy_crown/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/poppy_crown::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "венок из маков",
 		GENITIVE = "венка из маков",
@@ -1577,8 +1507,6 @@
 	)
 
 /obj/item/clothing/head/lily_crown/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/lily_crown::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "венок из лилий",
 		GENITIVE = "венка из лилий",
@@ -1600,8 +1528,6 @@
 	)
 
 /obj/item/clothing/head/geranium_crown/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/geranium_crown::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "венок из гераней",
 		GENITIVE = "венка из гераней",

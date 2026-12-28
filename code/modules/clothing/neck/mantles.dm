@@ -27,8 +27,6 @@
 	icon_state = "regal_mantle"
 
 /obj/item/clothing/neck/mantle/regal/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/regal::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "царственная накидка",
 		GENITIVE = "царственной накидки",
@@ -45,8 +43,6 @@
 	icon_state = "old_mantle"
 
 /obj/item/clothing/neck/mantle/old/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/old::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "старый шарф",
 		GENITIVE = "старого шарфа",
@@ -63,8 +59,6 @@
 	icon_state = "cowboy_mantle"
 
 /obj/item/clothing/neck/mantle/cowboy/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/cowboy::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "старые обмотки",
 		GENITIVE = "старых обмоток",
@@ -98,8 +92,6 @@
 	icon_state = "bluescarf"
 
 /obj/item/clothing/neck/mantle/scarf/blue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/scarf/blue::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "синий шарф",
 		GENITIVE = "синего шарфа",
@@ -115,8 +107,6 @@
 	icon_state = "redscarf"
 
 /obj/item/clothing/neck/mantle/scarf/red/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/scarf/red::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "красный шарф",
 		GENITIVE = "красного шарфа",
@@ -132,8 +122,6 @@
 	icon_state = "yellowscarf"
 
 /obj/item/clothing/neck/mantle/scarf/yellow/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/scarf/yellow::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "жёлтый шарф",
 		GENITIVE = "жёлтого шарфа",
@@ -150,8 +138,6 @@
 	icon_state = "ninja_scarf"
 
 /obj/item/clothing/neck/mantle/scarf/style/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/scarf/style::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "стильный шарф",
 		GENITIVE = "стильного шарфа",
@@ -169,8 +155,6 @@
 	icon_state = "capmantle"
 
 /obj/item/clothing/neck/mantle/captain/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/captain::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "мантия капитана",
 		GENITIVE = "мантии капитана",
@@ -186,8 +170,6 @@
 	icon_state = "cemantle"
 
 /obj/item/clothing/neck/mantle/chief_engineer/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/chief_engineer::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "мантия главного инженера",
 		GENITIVE = "мантии главного инженера",
@@ -203,8 +185,6 @@
 	icon_state = "cmomantle"
 
 /obj/item/clothing/neck/mantle/chief_medical_officer/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/chief_medical_officer::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "мантия главного врача",
 		GENITIVE = "мантии главного врача",
@@ -220,8 +200,6 @@
 	icon_state = "hosmantle"
 
 /obj/item/clothing/neck/mantle/head_of_security/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/head_of_security::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "мантия главы службы безопасности",
 		GENITIVE = "мантии главы службы безопасности",
@@ -237,8 +215,6 @@
 	icon_state = "hopmantle"
 
 /obj/item/clothing/neck/mantle/head_of_personnel/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/head_of_personnel::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "мантия главы персонала",
 		GENITIVE = "мантии главы персонала",
@@ -255,8 +231,6 @@
 	icon_state = "rdmantle"
 
 /obj/item/clothing/neck/mantle/research_director/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/mantle/research_director::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "мантия директора исследований",
 		GENITIVE = "мантии директора исследований",

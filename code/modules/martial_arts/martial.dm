@@ -366,8 +366,6 @@ GAME_VERB_PROC_DESC(/mob/living/carbon/human, dirslash_enabling, "Атака п�
 	var/datum/martial_art/boxing/style
 
 /obj/item/clothing/gloves/boxing/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/boxing::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "боксёрские перчатки",
 		GENITIVE = "боксёрских перчаток",

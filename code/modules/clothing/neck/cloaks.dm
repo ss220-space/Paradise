@@ -35,8 +35,6 @@
 	icon_state = "hoscloak"
 
 /obj/item/clothing/neck/cloak/head_of_security/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/head_of_security::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плащ главы службы безопасности",
 		GENITIVE = "плаща главы службы безопасности",
@@ -52,8 +50,6 @@
 	icon_state = "seccloak"
 
 /obj/item/clothing/neck/cloak/security/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/security::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плащ офицера СБ",
 		GENITIVE = "плаща офицера СБ",
@@ -84,8 +80,6 @@
 	icon_state = "cmocloak"
 
 /obj/item/clothing/neck/cloak/chief_medical_officer/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/chief_medical_officer::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плащ главного врача",
 		GENITIVE = "плаща главного врача",
@@ -101,8 +95,6 @@
 	icon_state = "cecloak"
 
 /obj/item/clothing/neck/cloak/chief_engineer/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/chief_engineer::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плащ главного инженера",
 		GENITIVE = "плаща главного инженера",
@@ -117,8 +109,6 @@
 	icon_state = "cecloak_white"
 
 /obj/item/clothing/neck/cloak/chief_engineer/white/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/chief_engineer/white::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "белый плащ главного инженера",
 		GENITIVE = "белого плаща главного инженера",
@@ -134,8 +124,6 @@
 	icon_state = "rdcloak"
 
 /obj/item/clothing/neck/cloak/research_director/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/research_director::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плащ директора исследований",
 		GENITIVE = "плаща директора исследований",
@@ -151,8 +139,6 @@
 	icon_state = "capcloak"
 
 /obj/item/clothing/neck/cloak/captain/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/captain::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плащ капитана",
 		GENITIVE = "плаща капитана",
@@ -172,8 +158,6 @@
 	icon_state = "hopcloak"
 
 /obj/item/clothing/neck/cloak/head_of_personnel/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/head_of_personnel::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плащ главы персонала",
 		GENITIVE = "плаща главы персонала",
@@ -189,8 +173,6 @@
 	icon_state = "ntrcloak"
 
 /obj/item/clothing/neck/cloak/nanotrasen_representative/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/nanotrasen_representative::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плащ представителя \"Нанотрейзен\"",
 		GENITIVE = "плаща представителя \"Нанотрейзен\"",
@@ -206,8 +188,6 @@
 	icon_state = "blueshieldcloak"
 
 /obj/item/clothing/neck/cloak/blueshield/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/blueshield::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плащ офицера \"Синий Щит\"",
 		GENITIVE = "плаща офицера \"Синий Щит\"",
@@ -223,8 +203,6 @@
 	icon_state = "healercloak"
 
 /obj/item/clothing/neck/cloak/healer/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/healer::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плащ целителя",
 		GENITIVE = "плаща целителя",
@@ -276,8 +254,6 @@
 	item_state = "bishopcloak"
 
 /obj/item/clothing/neck/cloak/bishop/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/bishop::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плащ епископа",
 		GENITIVE = "плаща епископа",
@@ -294,8 +270,6 @@
 	item_state = "blackbishopcloak"
 
 /obj/item/clothing/neck/cloak/bishopblack/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/bishopblack::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "чёрный плащ епископа",
 		GENITIVE = "чёрного плаща епископа",
@@ -327,8 +301,6 @@
 	desc = "Плащ прославленных офицеров Синдиката. Вызывает страх у сотрудников \"Нанотрейзен\"."
 
 /obj/item/clothing/neck/cloak/syndiecap/comms/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/syndiecap/comms::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плащ офицера Синдиката",
 		GENITIVE = "плаща офицера Синдиката",
@@ -369,8 +341,6 @@
 	item_state = "spacecloak"
 
 /obj/item/clothing/neck/cloak/spacecloak/get_ru_names()
-	if(initial(name) != /obj/item/clothing/neck/cloak/spacecloak::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "космический плащ",
 		GENITIVE = "космического плаща",

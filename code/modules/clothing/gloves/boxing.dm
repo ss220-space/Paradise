@@ -3,8 +3,6 @@
 	item_state = "boxinggreen"
 
 /obj/item/clothing/gloves/boxing/green/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/boxing/green::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "зелёные боксёрские перчатки",
 		GENITIVE = "зелёных боксёрских перчаток",
@@ -19,8 +17,6 @@
 	item_state = "boxingblue"
 
 /obj/item/clothing/gloves/boxing/blue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/boxing/blue::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "синие боксёрские перчатки",
 		GENITIVE = "синих боксёрских перчаток",
@@ -35,8 +31,6 @@
 	item_state = "boxingyellow"
 
 /obj/item/clothing/gloves/boxing/yellow/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/boxing/yellow::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "жёлтые боксёрские перчатки",
 		GENITIVE = "жёлтых боксёрских перчаток",

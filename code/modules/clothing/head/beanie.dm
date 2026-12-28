@@ -35,8 +35,6 @@
 	color = "#4A4A4B" //Grey but it looks black
 
 /obj/item/clothing/head/beanie/black/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/black::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "чёрная шапка",
 		GENITIVE = "чёрной шапки",
@@ -51,8 +49,6 @@
 	color = "#D91414" //Red
 
 /obj/item/clothing/head/beanie/red/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/red::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "красная шапка",
 		GENITIVE = "красной шапки",
@@ -67,8 +63,6 @@
 	color = "#5C9E54" //Green
 
 /obj/item/clothing/head/beanie/green/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/green::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "зелёная шапка",
 		GENITIVE = "зелёной шапки",
@@ -83,8 +77,6 @@
 	color = "#1E85BC" //Blue
 
 /obj/item/clothing/head/beanie/darkblue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/darkblue::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "тёмно-синяя шапка",
 		GENITIVE = "тёмно-синей шапки",
@@ -99,8 +91,6 @@
 	color = "#9557C5" //purple
 
 /obj/item/clothing/head/beanie/purple/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/purple::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "фиолетовая шапка",
 		GENITIVE = "фиолетовой шапки",
@@ -115,8 +105,6 @@
 	color = "#E0C14F" //Yellow
 
 /obj/item/clothing/head/beanie/yellow/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/yellow::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "жёлтая шапка",
 		GENITIVE = "жёлтой шапки",
@@ -131,8 +119,6 @@
 	color = "#C67A4B" //orange
 
 /obj/item/clothing/head/beanie/orange/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/orange::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "оранжевая шапка",
 		GENITIVE = "оранжевой шапки",
@@ -147,8 +133,6 @@
 	color = "#54A3CE" //Cyan (Or close to it)
 
 /obj/item/clothing/head/beanie/cyan/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/cyan::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "голубая шапка",
 		GENITIVE = "голубой шапки",
@@ -166,8 +150,6 @@
 	item_color = "beaniechristmas"
 
 /obj/item/clothing/head/beanie/christmas/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/christmas::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "рождественская шапка",
 		GENITIVE = "рождественской шапки",
@@ -183,8 +165,6 @@
 	item_color = "beaniestriped"
 
 /obj/item/clothing/head/beanie/striped/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/striped::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "полосатая шапка",
 		GENITIVE = "полосатой шапки",
@@ -200,8 +180,6 @@
 	item_color = "beaniestripedred"
 
 /obj/item/clothing/head/beanie/stripedred/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/stripedred::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "красная полосатая шапка",
 		GENITIVE = "красной полосатой шапки",
@@ -217,8 +195,6 @@
 	item_color = "beaniestripedblue"
 
 /obj/item/clothing/head/beanie/stripedblue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/stripedblue::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "синяя полосатая шапка",
 		GENITIVE = "синей полосатой шапки",
@@ -234,8 +210,6 @@
 	item_color = "beaniestripedgreen"
 
 /obj/item/clothing/head/beanie/stripedgreen/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/stripedgreen::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "зелёная полосатая шапка",
 		GENITIVE = "зелёной полосатой шапки",
@@ -253,8 +227,6 @@
 	armor = list(MELEE = 15, BULLET = 5, LASER = 15, ENERGY = 5, BOMB = 10, BIO = 0, FIRE = 30, ACID = 5)
 
 /obj/item/clothing/head/beanie/durathread/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/durathread::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шапка из дюраткани",
 		GENITIVE = "шапки из дюраткани",
@@ -271,8 +243,6 @@
 	item_color = "waldo_hat"
 
 /obj/item/clothing/head/beanie/waldo/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/waldo::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "красная полосатая шапка с помпоном",
 		GENITIVE = "красной полосатой шапки с помпоном",
@@ -290,8 +260,6 @@
 	item_color = "beanierasta"
 
 /obj/item/clothing/head/beanie/rasta/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/beanie/rasta::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "растаманский берет",
 		GENITIVE = "растаманского берета",

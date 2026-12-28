@@ -24,8 +24,6 @@
 	icon_state = "petehat"
 
 /obj/item/clothing/head/collectable/petehat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/petehat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "сверхредкая шляпа Пита",
 		GENITIVE = "сверхредкой шляпы Пита",
@@ -42,8 +40,6 @@
 	item_state = "headslime"
 
 /obj/item/clothing/head/collectable/slime/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/slime::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционная шапка в виде слайма",
 		GENITIVE = "коллекционной шапки в виде слайма",
@@ -61,8 +57,6 @@
 	flags_cover = HEADCOVERSMOUTH|HEADCOVERSEYES
 
 /obj/item/clothing/head/collectable/xenom/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/xenom::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционный шлем ксеноморфа",
 		GENITIVE = "коллекционного шлема ксеноморфа",
@@ -80,8 +74,6 @@
 	dog_fashion = /datum/dog_fashion/head/chef
 
 /obj/item/clothing/head/collectable/chef/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/chef::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционная шапка повара",
 		GENITIVE = "коллекционной шапки повара",
@@ -98,8 +90,6 @@
 	dog_fashion = /datum/dog_fashion/head
 
 /obj/item/clothing/head/collectable/paper/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/paper::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционная бумажная шляпа",
 		GENITIVE = "коллекционной бумажной шляпы",
@@ -118,8 +108,6 @@
 	dog_fashion = /datum/dog_fashion/head
 
 /obj/item/clothing/head/collectable/tophat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/tophat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционный цилиндр",
 		GENITIVE = "коллекционного цилиндра",
@@ -137,8 +125,6 @@
 	dog_fashion = /datum/dog_fashion/head/captain
 
 /obj/item/clothing/head/collectable/captain/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/captain::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционная фуражка капитана",
 		GENITIVE = "коллекционной фуражки капитана",
@@ -155,8 +141,6 @@
 	dog_fashion = /datum/dog_fashion/head/warden
 
 /obj/item/clothing/head/collectable/police/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/police::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционная фуражка полицейского",
 		GENITIVE = "коллекционной фуражки полицейского",
@@ -174,8 +158,6 @@
 	dog_fashion = /datum/dog_fashion/head/beret
 
 /obj/item/clothing/head/collectable/beret/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/beret::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционный красный берет",
 		GENITIVE = "коллекционного красного берета",
@@ -208,8 +190,6 @@
 	)
 
 /obj/item/clothing/head/collectable/welding/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/welding::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционный сварочный шлем",
 		GENITIVE = "коллекционного сварочного шлема",
@@ -226,8 +206,6 @@
 	item_state = "detective"
 
 /obj/item/clothing/head/collectable/flatcap/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/flatcap::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционная кепка фермера",
 		GENITIVE = "коллекционной кепки фермера",
@@ -245,8 +223,6 @@
 	dog_fashion = /datum/dog_fashion/head/pirate
 
 /obj/item/clothing/head/collectable/pirate/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/pirate::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционная пиратская шляпа",
 		GENITIVE = "коллекционной пиратской шляпы",
@@ -265,8 +241,6 @@
 	dog_fashion = /datum/dog_fashion/head/kitty
 
 /obj/item/clothing/head/collectable/kitty/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/kitty::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционные кошачьи ушки",
 		GENITIVE = "коллекционных кошачьих ушек",
@@ -285,8 +259,6 @@
 	dog_fashion = /datum/dog_fashion/head/rabbit
 
 /obj/item/clothing/head/collectable/rabbitears/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/rabbitears::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционные кроличьи ушки",
 		GENITIVE = "коллекционных кроличьих ушек",
@@ -303,8 +275,6 @@
 	dog_fashion = /datum/dog_fashion/head/blue_wizard
 
 /obj/item/clothing/head/collectable/wizard/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/wizard::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционная шляпа волшебника",
 		GENITIVE = "коллекционной шляпы волшебника",
@@ -322,8 +292,6 @@
 	dog_fashion = /datum/dog_fashion/head
 
 /obj/item/clothing/head/collectable/hardhat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/hardhat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционная каска",
 		GENITIVE = "коллекционной каски",
@@ -339,8 +307,6 @@
 	icon_state = "hoscap"
 
 /obj/item/clothing/head/collectable/HoS/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/HoS::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционная фуражка главы службы безопасности",
 		GENITIVE = "коллекционной фуражки главы службы безопасности",
@@ -357,8 +323,6 @@
 	dog_fashion = /datum/dog_fashion/head/hop
 
 /obj/item/clothing/head/collectable/HoP/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/HoP::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционная фуражка главы персонала",
 		GENITIVE = "коллекционной фуражки главы персонала",
@@ -376,8 +340,6 @@
 	item_state = "thunderdome"
 
 /obj/item/clothing/head/collectable/thunderdome/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/thunderdome::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционный шлем Тандердома",
 		GENITIVE = "коллекционного шлема Тандердома",
@@ -404,8 +366,6 @@
 	)
 
 /obj/item/clothing/head/collectable/swat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/collectable/swat::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "коллекционный шлем SWAT",
 		GENITIVE = "коллекционного шлема SWAT",

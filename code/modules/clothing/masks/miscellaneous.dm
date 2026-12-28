@@ -136,8 +136,6 @@
 	trashtype = /obj/item/trash/tapetrash/thick
 
 /obj/item/clothing/mask/muzzle/tapegag/thick/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/muzzle/tapegag/thick::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "толстый кляп из клейкой ленты",
 		GENITIVE = "толстого кляпа из клейкой ленты",
@@ -193,8 +191,6 @@
 	materials = list(MAT_METAL=500, MAT_GLASS=50)
 
 /obj/item/clothing/mask/muzzle/safety/shock/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/muzzle/safety/shock::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "электрошоковый намордник",
 		GENITIVE = "электрошокового намордника",
@@ -388,8 +384,6 @@
 	gas_transfer_coefficient = 0.90
 
 /obj/item/clothing/mask/bluescarf/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/bluescarf::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "синий шарф",
 		GENITIVE = "синего шарфа",
@@ -409,8 +403,6 @@
 	gas_transfer_coefficient = 0.90
 
 /obj/item/clothing/mask/redscarf/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/redscarf::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "красно-белый клетчатый шарф",
 		GENITIVE = "красно-белого клетчатого шарфа",
@@ -430,8 +422,6 @@
 	gas_transfer_coefficient = 0.90
 
 /obj/item/clothing/mask/greenscarf/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/greenscarf::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "зелёный шарф",
 		GENITIVE = "зелёного шарфа",
@@ -450,8 +440,6 @@
 	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
 
 /obj/item/clothing/mask/pig/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/pig::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "маска свиньи",
 		GENITIVE = "маски свиньи",
@@ -687,8 +675,6 @@
 	)
 
 /obj/item/clothing/mask/face/fawkes/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/face/fawkes::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "маска Гая Фокса",
 		GENITIVE = "маски Гая Фокса",
@@ -710,8 +696,6 @@
 	)
 
 /obj/item/clothing/mask/gas/clown_hat/pennywise/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/gas/clown_hat/pennywise::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "маска Пеннивайза",
 		GENITIVE = "маски Пеннивайза",
@@ -767,8 +751,6 @@
 	)
 
 /obj/item/clothing/mask/gas/clown_hat/rockso/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/gas/clown_hat/rockso::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "маска Роксо",
 		GENITIVE = "маски Роксо",
@@ -846,8 +828,6 @@
 	desc = "Красная бандана."
 
 /obj/item/clothing/mask/bandana/red/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/bandana/red::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "красная бандана",
 		GENITIVE = "красной банданы",
@@ -864,8 +844,6 @@
 	desc = "Синяя бандана."
 
 /obj/item/clothing/mask/bandana/blue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/bandana/blue::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "синяя бандана",
 		GENITIVE = "синей банданы",
@@ -882,8 +860,6 @@
 	desc = "Золотистая бандана."
 
 /obj/item/clothing/mask/bandana/gold/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/bandana/gold::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "золотистая бандана",
 		GENITIVE = "золотистой банданы",
@@ -900,8 +876,6 @@
 	desc = "Зелёная бандана."
 
 /obj/item/clothing/mask/bandana/green/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/bandana/green::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "зелёная бандана",
 		GENITIVE = "зелёной банданы",
@@ -934,8 +908,6 @@
 	desc = "Фиолетовая бандана."
 
 /obj/item/clothing/mask/bandana/purple/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/bandana/purple::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "фиолетовая бандана",
 		GENITIVE = "фиолетовой банданы",
@@ -965,8 +937,6 @@
 	icon_state = "bandskull"
 
 /obj/item/clothing/mask/bandana/skull/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/bandana/skull::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "чёрная бандана с черепом",
 		GENITIVE = "чёрной банданы с черепом",
@@ -998,8 +968,6 @@
 	icon_state = "banddurathread"
 
 /obj/item/clothing/mask/bandana/durathread/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/bandana/durathread::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "бандана из дюраткани",
 		GENITIVE = "банданы из дюраткани",
@@ -1024,8 +992,6 @@
 	flags_cover = MASKCOVERSMOUTH
 
 /obj/item/clothing/mask/false_cluwne_mask/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/false_cluwne_mask::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "проклятая клоунская маска",
 		GENITIVE = "проклятой клоунской маски",
@@ -1051,8 +1017,6 @@
 	flags_cover = MASKCOVERSMOUTH
 
 /obj/item/clothing/mask/cursedclown/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/cursedclown::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "проклятая клоунская маска",
 		GENITIVE = "проклятой клоунской маски",
@@ -1093,8 +1057,6 @@
 	var/obj/item/voice_changer/voice_modulator/voice_modulator
 
 /obj/item/clothing/mask/gas/voice_modulator/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/gas/voice_modulator::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "модифицированный противогаз",
 		GENITIVE = "модифицированного противогаза",
@@ -1150,8 +1112,6 @@
 	)
 
 /obj/item/clothing/mask/secscarf/get_ru_names()
-	if(initial(name) != /obj/item/clothing/mask/secscarf::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шарф службы безопасности",
 		GENITIVE = "шарфа службы безопасности",

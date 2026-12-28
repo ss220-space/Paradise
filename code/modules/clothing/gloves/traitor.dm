@@ -126,8 +126,6 @@
 	siemens_coefficient = 0
 
 /obj/item/clothing/gloves/fingerless/rapid/admin/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/fingerless/rapid/admin::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "продвинутые интерактивные перчатки",
 		GENITIVE = "продвинутых интерактивных перчаток",
@@ -143,8 +141,6 @@
 	accepted_intents = list(INTENT_HELP)
 
 /obj/item/clothing/gloves/fingerless/rapid/headpat/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/fingerless/rapid/headpat::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "перчатки поглаживаний",
 		GENITIVE = "перчаток поглаживаний",

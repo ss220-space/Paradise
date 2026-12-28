@@ -32,8 +32,6 @@
 	item_state = "r_hands"
 
 /obj/item/clothing/gloves/cyborg/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/cyborg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "перчатки робота",
 		GENITIVE = "перчаток робота",
@@ -50,8 +48,6 @@
 	can_leave_fibers = FALSE
 
 /obj/item/clothing/gloves/color/black/forensics/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/color/black/forensics::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "криминалистические перчатки",
 		GENITIVE = "криминалистических перчаток",
@@ -91,8 +87,6 @@
 	item_state = "lgloves"
 
 /obj/item/clothing/gloves/cursedclown/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/cursedclown::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "проклятые белые перчатки",
 		GENITIVE = "проклятых белых перчаток",
@@ -123,8 +117,6 @@
 	)
 
 /obj/item/clothing/gloves/brown_short_gloves/get_ru_names()
-	if(initial(name) != /obj/item/clothing/gloves/brown_short_gloves::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "короткие кожаные перчатки",
 		GENITIVE = "коротких кожаных перчаток",

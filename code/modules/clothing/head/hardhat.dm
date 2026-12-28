@@ -80,8 +80,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/hardhat/orange/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/hardhat/orange::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "оранжевая каска",
 		GENITIVE = "оранжевой каски",
@@ -128,8 +126,6 @@
 	min_cold_protection_temperature = FIRE_HELM_MIN_TEMP_PROTECT
 
 /obj/item/clothing/head/hardhat/white/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/hardhat/white::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "белая каска",
 		GENITIVE = "белой каски",
@@ -147,8 +143,6 @@
 	dog_fashion = null
 
 /obj/item/clothing/head/hardhat/dblue/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/hardhat/dblue::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "тёмно-синяя каска",
 		GENITIVE = "тёмно-синей каски",
@@ -184,8 +178,6 @@
 	)
 
 /obj/item/clothing/head/hardhat/atmos/get_ru_names()
-	if(initial(name) != /obj/item/clothing/head/hardhat/atmos::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шлем атмосферного техника",
 		GENITIVE = "шлема атмосферного техника",
