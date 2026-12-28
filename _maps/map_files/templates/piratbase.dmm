@@ -1589,13 +1589,7 @@
 /obj/item/gps{
 	tracking = 0
 	},
-/obj/item/card/id{
-	access = list(160,26);
-	assignment = "Pirate";
-	desc = "A card used to determine access across.";
-	name = "Pirate ID";
-	registered_name = "Pirate"
-	},
+/obj/item/card/id/pirate,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkblue"
@@ -1978,12 +1972,7 @@
 	},
 /mob/living/simple_animal/hostile/zombie/whiteship/fast,
 /obj/effect/decal/cleanable/dirt,
-/obj/item/card/id/warden{
-	access = list(161);
-	desc = "ID Card.";
-	name = "Laboratory ID";
-	registered_name = "Access Card"
-	},
+/obj/item/card/id/warden/pirate,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "cafeteria"
@@ -8791,12 +8780,7 @@
 "DA" = (
 /obj/structure/table,
 /obj/item/folder/yellow,
-/obj/item/card/id/warden{
-	access = list(161);
-	desc = "ID Card.";
-	name = "Laboratory ID";
-	registered_name = "Access Card"
-	},
+/obj/item/card/id/warden/pirate,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -9862,13 +9846,7 @@
 /area/ruin/space/pirate_base/lab_maint)
 "Hb" = (
 /obj/structure/table/wood/fancy,
-/obj/item/card/id{
-	access = list(160,161,162,26);
-	assignment = "Pirate";
-	desc = "A card used to determine access across.";
-	name = "Pirate ID";
-	registered_name = "Pirate"
-	},
+/obj/item/card/id/pirate,
 /obj/structure/cable,
 /obj/item/pen,
 /turf/simulated/floor/wood,
@@ -9973,12 +9951,7 @@
 	},
 /area/ruin/space/pirate_base/arrivals)
 "Hu" = (
-/obj/item/card/id/warden{
-	access = list(161);
-	desc = "ID Card.";
-	name = "Laboratory ID";
-	registered_name = "Access Card"
-	},
+/obj/item/card/id/warden/pirate,
 /obj/effect/decal/remains/human,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/ruin/unpowered)

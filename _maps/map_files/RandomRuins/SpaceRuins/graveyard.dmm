@@ -503,9 +503,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
-/obj/item/card/id/gorky17{
-	name = "Key card";
-	access = list(666);
+/obj/item/card/id/gorky17/graveyard{
 	layer = 2.7
 	},
 /turf/simulated/floor/carpet/black,
@@ -974,9 +972,7 @@
 	icon_state = "revive";
 	color = "red"
 	},
-/obj/item/card/id/gorky17{
-	name = "Key card";
-	access = list(666);
+/obj/item/card/id/gorky17/graveyard{
 	layer = 2.7
 	},
 /obj/item/clothing/suit/hooded/chaplain_hoodie/no_name,

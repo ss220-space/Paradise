@@ -124,7 +124,7 @@
 			. += span_notice("[get_access_desc(A)].")
 		. += span_notice("Причина выдачи: [guest_pass.reason].")
 	if(mining_points)
-		. += span_notice("Шахтёрских очков на аккаунте: <b>[mining_points]</b>. Всего заработано за смену: <b>[total_mining_points]</b>смену.")
+		. += span_notice("Шахтёрских очков на аккаунте: <b>[mining_points]</b>. Всего заработано за смену: <b>[total_mining_points]</b>.")
 
 /obj/item/card/id/proc/show(mob/user as mob)
 	var/datum/asset/assets = get_asset_datum(/datum/asset/simple/paper)

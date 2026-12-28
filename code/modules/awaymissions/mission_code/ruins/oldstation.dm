@@ -44,7 +44,17 @@
 /obj/item/card/id/away/old/mechatron
 	name = "Mechatronic Access ID"
 	desc = "An old special ID card in retro style that allows access to Cyborg and Mech panels."
-	access = list(ACCESS_ROBOTICS)
+	access = list(ACCESS_ROBOTICS, ACCESS_MECHANIC)
+
+/obj/item/card/id/captain
+	name = "Captain ID"
+	registered_name = "Captain"
+	icon_state = "retro_nanotrasen"
+	access = list(
+		ACCESS_ROBOTICS, ACCESS_TOX, ACCESS_TOX_STORAGE, ACCESS_RESEARCH, 
+		ACCESS_XENOBIOLOGY, ACCESS_XENOARCH, ACCESS_MINERAL_STOREROOM, ACCESS_AWAY01,
+		ACCESS_MECHANIC,
+		)
 
 /obj/item/storage/backpack/old
 	max_combined_w_class = 12
