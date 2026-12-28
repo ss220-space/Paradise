@@ -1,0 +1,2 @@
+# /obj/effect/mapping_helpers/airlock/access/
+/obj/structure/door/@SUBTYPES {req_access=list(1)} : /obj/structure/door/@SUBTYPES{@OLD, req_access=null}, /obj/effect/mapping_helpers/airlock/access/security
