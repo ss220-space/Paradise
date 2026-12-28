@@ -1099,6 +1099,7 @@ GLOBAL_LIST_INIT(canvas_dimensions, init_canvas_dimensions())
 /// Simple painting utility.
 /obj/item/paint_palette
 	name = "paint palette"
+	gender = FEMALE
 	desc = "Палитра для рисования. Кисть в комплекте."
 	icon = 'icons/obj/art/artstuff.dmi'
 	icon_state = "palette"

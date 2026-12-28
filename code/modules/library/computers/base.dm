@@ -60,13 +60,11 @@
 
 /// Prompts for a Russian label and returns the original archive category key.
 /obj/machinery/computer/library/proc/choose_category(mob/user, list/categories, message)
-	var/list/labels = list()
 	var/list/keys = list()
 	for(var/category in categories)
 		var/label = category_label(category)
-		labels |= label
 		keys[label] = category
-	var/selected = tgui_input_list(user, message, "Выбор категории", labels)
+	var/selected = tgui_input_list(user, message, "Выбор категории", keys)
 	if(selected)
 		return keys[selected]
 

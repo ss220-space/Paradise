@@ -32,7 +32,7 @@ export const NtosPortraitPrinter = (_props) => {
   const current_portrait_ratio = got_paintings && paintings[listIndex].ratio;
 
   return (
-    <Window title="Art Galaxy" width={400} height={460}>
+    <Window title="Галактика искусств" width={400} height={460}>
       <Window.Content>
         <Stack vertical fill>
           <Stack.Item>
