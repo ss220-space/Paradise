@@ -66,8 +66,11 @@ def merge_includes(left, base, right):
             merged.append(line)
 
     # A line that a side moved far away can be in two places or in none.
-    expected = three_way(*(includes(to_lines(content)) for content in (left, base, right)))
-    if Counter(includes(merged)) != Counter(expected) or find_double(includes(merged)):
+    versions = [includes(to_lines(content)) for content in (left, base, right)]
+    if Counter(includes(merged)) != Counter(three_way(*versions)):
+        return None
+    # A file spelled in two ways looks like two files, so a removed one could come back.
+    if find_double(set().union(*versions)):
         return None
     return "".join(line + "\n" for line in merged).encode("utf-8", "surrogateescape")
 

@@ -69,6 +69,8 @@ class MergeTest(unittest.TestCase):
 
     def test_the_same_file_in_two_spellings_stays_a_conflict(self):
         self.assertFalse(merge(dme("a d"), dme("a B d"), dme("a b d"))[0])
+        # One side only changes the case, the other removes the file.
+        self.assertFalse(merge(dme("a b d"), dme("a B d"), dme("a d"))[0])
 
     def test_bytes_that_are_not_utf_8_survive(self):
         base, left, right = (dme(names).encode() + b"// \xff\n" for names in ("a d", "a b d", "a c d"))
