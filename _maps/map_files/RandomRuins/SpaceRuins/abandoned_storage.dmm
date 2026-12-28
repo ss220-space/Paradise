@@ -724,9 +724,9 @@
 "me" = (
 /obj/structure/barricade/wooden,
 /obj/machinery/door/airlock/mining{
-	name = "Quartermaster";
-	req_access = list(128)
+	name = "Quartermaster"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/security,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plating,
@@ -2320,9 +2320,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/engineering{
-	name = "Engineering storage room";
-	req_access = list(128)
+	name = "Engineering storage room"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/security,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "Mu" = (
@@ -2789,9 +2789,8 @@
 "TQ" = (
 /obj/effect/mine/sound/bwoink,
 /obj/structure/barricade/wooden,
-/obj/machinery/door/airlock/vault{
-	req_access = list(128)
-	},
+/obj/machinery/door/airlock/vault,
+/obj/effect/mapping_helpers/airlock/access/ussp/security,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plating,

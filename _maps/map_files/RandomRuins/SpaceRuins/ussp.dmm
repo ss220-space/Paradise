@@ -1012,9 +1012,9 @@
 	dir = 1
 	},
 /obj/machinery/door/window{
-	name = "electrically operated shower door";
-	req_access = list(300)
+	name = "electrically operated shower door"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/golems,
 /obj/effect/decal/remains/human{
 	desc = "This guy seemed to have died in terrible way! Half his remains are dust.";
 	name = "Human remains"
@@ -1118,9 +1118,8 @@
 	},
 /area/derelict/security)
 "df" = (
-/obj/machinery/door/window/westleft{
-	req_access = list(128)
-	},
+/obj/machinery/door/window/westleft,
+/obj/effect/mapping_helpers/airlock/access/ussp/security,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "darkred"
@@ -2232,9 +2231,9 @@
 /area/derelict/rnd)
 "gb" = (
 /obj/machinery/door/window/eastleft{
-	locked = 1;
-	req_access = list(131)
+	locked = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/scientist,
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -7416,9 +7415,9 @@
 "Fj" = (
 /obj/machinery/door/airlock/hatch{
 	desc = "A sturdy armoury door. If you listen closely, you can barely make out a soviet marching tune coming from the other side of the door.";
-	name = "Armoury";
-	req_access = list(128)
+	name = "Armoury"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/security,
 /obj/effect/decal/cleanable/blood/tracks,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -7612,9 +7611,9 @@
 "Jd" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/command/glass{
-	name = "Command Wing";
-	req_access = list(128)
+	name = "Command Wing"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7970,9 +7969,9 @@
 /area/derelict/security)
 "OP" = (
 /obj/machinery/door/airlock/command/glass{
-	name = "Command Wing";
-	req_access = list(128)
+	name = "Command Wing"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "wood"
 	},

@@ -55,9 +55,9 @@
 /area/deathmatch)
 "bn" = (
 /obj/machinery/door/airlock/maintenance{
-	name = "Bridge Maintenance";
-	req_access = list(17)
+	name = "Bridge Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/command/teleporter,
 /turf/simulated/floor/plating,
 /area/deathmatch)
 "bt" = (
@@ -126,9 +126,9 @@
 /area/deathmatch)
 "cr" = (
 /obj/machinery/door/window{
-	dir = 2;
-	req_access = list(73)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/command/ntrep,
 /turf/simulated/floor/carpet/royalblack,
 /area/deathmatch)
 "ct" = (
@@ -918,9 +918,9 @@
 /obj/structure/table/wood,
 /obj/effect/spawner/lootdrop/officetoys,
 /obj/machinery/door/window{
-	dir = 2;
-	req_access = list(73)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/command/ntrep,
 /turf/simulated/floor/carpet/royalblack,
 /area/deathmatch)
 "Fr" = (

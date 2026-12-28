@@ -201,9 +201,9 @@
 /area/shuttle/escape)
 "aF" = (
 /obj/machinery/door/airlock/command/glass{
-	name = "Escape Shuttle Cockpit";
-	req_access = list(19)
+	name = "Escape Shuttle Cockpit"
 	},
+/obj/effect/mapping_helpers/airlock/access/command/heads,
 /turf/simulated/floor/plasteel,
 /area/shuttle/escape)
 "aG" = (
@@ -396,9 +396,9 @@
 /area/shuttle/escape)
 "bj" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Escape Shuttle Cell";
-	req_access = list(63)
+	name = "Escape Shuttle Cell"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check,
 /area/shuttle/escape)
 "bk" = (
@@ -944,9 +944,9 @@
 /area/shuttle/escape)
 "gS" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Escape Shuttle Cell";
-	req_access = list(63)
+	name = "Escape Shuttle Cell"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "darkreddarkfull"

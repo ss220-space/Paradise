@@ -376,9 +376,8 @@
 /turf/simulated/floor/plating,
 /area/template_noop)
 "ZS" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/template_noop)
 

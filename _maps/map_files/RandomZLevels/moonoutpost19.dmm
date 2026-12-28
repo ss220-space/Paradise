@@ -2448,9 +2448,8 @@
 	icon = 'icons/effects/blood.dmi';
 	icon_state = "tracks"
 	},
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "fu" = (
@@ -3242,9 +3241,9 @@
 /area/moonoutpost19/mo19research)
 "gU" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Security Post";
-	req_access = list(271)
+	name = "Security Post"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4651,9 +4650,9 @@
 /area/moonoutpost19/mo19research)
 "ka" = (
 /obj/machinery/door/airlock/research/glass{
-	name = "Research Storage";
-	req_access = list(271)
+	name = "Research Storage"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4703,9 +4702,9 @@
 "ki" = (
 /obj/machinery/door/airlock/research{
 	id_tag = "";
-	name = "Research Division";
-	req_access = list(271)
+	name = ";Research Division"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -6397,9 +6396,9 @@
 /area/moonoutpost19/mo19arrivals)
 "oE" = (
 /obj/machinery/door/airlock{
-	name = "Kitchen Cold Room";
-	req_access = list(271)
+	name = "Kitchen Cold Room"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -6428,9 +6427,9 @@
 "oH" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock{
-	name = "Kitchen";
-	req_access = list(271)
+	name = "Kitchen"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6565,9 +6564,8 @@
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "pe" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "pg" = (

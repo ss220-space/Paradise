@@ -193,9 +193,8 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/space/gasthelizards/viewzone)
 "gy" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/maintenance_hatch,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/ruin/space/gasthelizards/viewzone)
@@ -570,9 +569,9 @@
 /obj/structure/table/reinforced,
 /obj/item/storage/fancy/donut_box,
 /obj/machinery/door/window/brigdoor/northleft{
-	dir = 2;
-	req_access = list(271)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 2;
 	id_tag = "gtl_control"
@@ -629,9 +628,8 @@
 /obj/effect/decal/cleanable/blood{
 	pixel_y = 13
 	},
-/obj/machinery/door/window/brigdoor/northleft{
-	req_access = list(271)
-	},
+/obj/machinery/door/window/brigdoor/northleft,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -850,9 +848,9 @@
 /area/ruin/space/gasthelizards/jail)
 "Kx" = (
 /obj/machinery/door/window/brigdoor/northleft{
-	dir = 4;
-	req_access = list(271)
+	dir = 4
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/flasher_button{
 	id = "gtl_c1";
 	name = "Flasher Control";
@@ -871,9 +869,9 @@
 /area/ruin/space/gasthelizards/jail)
 "KL" = (
 /obj/machinery/door/window/brigdoor/northleft{
-	dir = 4;
-	req_access = list(271)
+	dir = 4
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -916,9 +914,8 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/gasthelizards/engineering)
 "LJ" = (
-/obj/machinery/door/airlock/hatch{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/hatch,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1252,9 +1249,9 @@
 /area/ruin/space/gasthelizards/engineering)
 "XR" = (
 /obj/machinery/door/airlock/public{
-	id_tag = "gtl_control_airlock";
-	req_access = list(271)
+	id_tag = "gtl_control_airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

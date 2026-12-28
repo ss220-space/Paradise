@@ -3646,9 +3646,9 @@
 "vi" = (
 /obj/machinery/door/airlock/vault{
 	hackProof = 1;
-	locked = 1;
-	req_access = list(111)
+	locked = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/blackops,
 /obj/effect/mine/stun{
 	faction = list("alien");
 	layer = 2.6
@@ -4724,9 +4724,9 @@
 "EY" = (
 /obj/machinery/door/airlock/vault{
 	hackProof = 1;
-	locked = 1;
-	req_access = list(111)
+	locked = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/blackops,
 /obj/effect/mine/stun{
 	faction = list("alien");
 	layer = 2.6

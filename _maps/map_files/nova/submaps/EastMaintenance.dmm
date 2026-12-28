@@ -26,9 +26,8 @@
 /turf/simulated/floor/carpet/black,
 /area/station/maintenance/abandonedoffices)
 "an" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkredcornersalt"
@@ -167,9 +166,8 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkredcornersalt"
@@ -729,9 +727,8 @@
 	},
 /area/station/maintenance/fore2)
 "ip" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(22)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -800,9 +797,8 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/abandonedoffices)
 "jq" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkredcornersalt"
@@ -1007,9 +1003,8 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fore2)
 "mF" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -1057,9 +1052,8 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/backstage)
 "op" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -1195,9 +1189,8 @@
 	},
 /area/station/maintenance/starboard)
 "pF" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(22)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -1573,9 +1566,8 @@
 	},
 /area/station/commons/trading)
 "uB" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkredcornersalt"
@@ -2007,9 +1999,8 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/backstage)
 "zy" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -2038,9 +2029,8 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkredcornersalt"
@@ -2105,9 +2095,8 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "darkredcornersalt"
@@ -2881,9 +2870,8 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkredcornersalt"
@@ -3162,9 +3150,8 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/abandonedoffices)
 "Mp" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
@@ -3795,9 +3782,8 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fore2)
 "UH" = (
@@ -3994,9 +3980,8 @@
 /turf/simulated/wall,
 /area/station/maintenance/starboard)
 "WD" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "darkredcornersalt"

@@ -654,9 +654,9 @@
 "cn" = (
 /obj/machinery/door/window/brigdoor{
 	id = "Ruin Cell 1";
-	name = "Cell 1";
-	req_access = list(2)
+	name = "Cell 1"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/brig,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plating,
 /area/ruin/space_prison)
@@ -699,9 +699,9 @@
 "cu" = (
 /obj/machinery/door/airlock/security/glass{
 	id_tag = "spaceprisonnot";
-	name = "Space Prison";
-	req_access = list(63)
+	name = "Space Prison"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -749,9 +749,9 @@
 /obj/machinery/door/window/brigdoor{
 	dir = 8;
 	id = "Ruin Cell 6";
-	name = "Cell 6";
-	req_access = list(2)
+	name = "Cell 6"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/brig,
 /obj/structure/wryn/floor,
 /turf/simulated/floor/plating,
 /area/ruin/space_prison)
@@ -924,16 +924,16 @@
 "ft" = (
 /obj/machinery/door/airlock/security/glass{
 	name = "Space Prison Armory";
-	req_access = list(63);
 	security_level = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/plating,
 /area/ruin/space_prison)
 "fv" = (
 /obj/machinery/door/airlock/glass{
-	name = "Space Prison Dorm";
-	req_access = list(1)
+	name = "Space Prison Dorm"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/security,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
@@ -1255,9 +1255,9 @@
 /area/ruin/space_prison)
 "op" = (
 /obj/machinery/door/airlock/glass{
-	name = "Space Prison Dorm";
-	req_access = list(1)
+	name = "Space Prison Dorm"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -1432,9 +1432,9 @@
 /obj/machinery/door/window/brigdoor{
 	dir = 8;
 	id = "Ruin Cell 4";
-	name = "Cell 4";
-	req_access = list(2)
+	name = "Cell 4"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/brig,
 /turf/simulated/floor/plating,
 /area/ruin/space_prison)
 "uL" = (
@@ -1474,9 +1474,9 @@
 /area/ruin/space_prison)
 "vs" = (
 /obj/machinery/door/airlock/security{
-	name = "Security Checkpoint";
-	req_access = list(1)
+	name = "Security Checkpoint"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/security,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -1490,9 +1490,9 @@
 /obj/machinery/door/window/brigdoor{
 	dir = 8;
 	id = "Ruin Cell 5";
-	name = "Cell 5";
-	req_access = list(2)
+	name = "Cell 5"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/brig,
 /obj/item/shard{
 	icon_state = "medium"
 	},
@@ -1552,9 +1552,9 @@
 /area/ruin/space_prison)
 "xB" = (
 /obj/machinery/door/window/brigdoor{
-	name = "Prison Med Door";
-	req_access = list(63)
+	name = "Prison Med Door"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "whiteblue"
@@ -1627,9 +1627,9 @@
 "zr" = (
 /obj/machinery/door/window/brigdoor{
 	id = "Ruin Cell 3";
-	name = "Cell 3";
-	req_access = list(2)
+	name = "Cell 3"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/brig,
 /turf/simulated/floor/plating,
 /area/ruin/space_prison)
 "zt" = (
@@ -2148,9 +2148,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/security/glass{
 	name = "Space Prison Armory";
-	req_access = list(63);
 	security_level = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/plating,
 /area/ruin/space_prison)
 "Pd" = (
@@ -2244,9 +2244,9 @@
 "QX" = (
 /obj/machinery/door/airlock/security/glass{
 	id_tag = "spaceprisonsot";
-	name = "Space Prison";
-	req_access = list(63)
+	name = "Space Prison"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -2340,9 +2340,9 @@
 "TI" = (
 /obj/machinery/door/window/brigdoor{
 	id = "Ruin Cell 2";
-	name = "Cell 2";
-	req_access = list(2)
+	name = "Cell 2"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/brig,
 /turf/simulated/floor/plating,
 /area/ruin/space_prison)
 "TK" = (
@@ -2516,9 +2516,9 @@
 "Zz" = (
 /obj/machinery/door/airlock/security/glass{
 	name = "Space Prison Armory";
-	req_access = list(1);
 	security_level = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/security/security,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkredfull"

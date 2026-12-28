@@ -438,9 +438,9 @@
 /area/shuttle/administration)
 "Hi" = (
 /obj/machinery/door/airlock/shuttle{
-	name = "Bar";
-	req_access = list(101)
+	name = "Bar"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -621,9 +621,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_outer";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id_tag = "adminshuttleshutters";
 	name = "Blast Shutters"
@@ -682,9 +682,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_outer";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	frequency = 1331;
@@ -748,9 +748,9 @@
 /obj/machinery/door/airlock/centcom{
 	id_tag = "adminshuttle";
 	name = "Bridge";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /obj/effect/turf_decal/stripes/black{
 	dir = 8
 	},
@@ -782,9 +782,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_inner";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -812,9 +812,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_inner";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1331;

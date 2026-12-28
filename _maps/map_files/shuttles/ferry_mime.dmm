@@ -54,9 +54,9 @@
 	},
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/tranquillite{
-	glass = 1;
-	req_access = list(46)
+	glass = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/service/theatre,
 /turf/simulated/floor/shuttle,
 /area/shuttle/transport)
 "u" = (

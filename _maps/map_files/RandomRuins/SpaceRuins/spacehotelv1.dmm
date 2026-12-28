@@ -3031,9 +3031,9 @@
 /area/ruin/space/spacehotelv1/forehallway)
 "AR" = (
 /obj/machinery/door/morgue{
-	name = "Private Study";
-	req_access = list(37)
+	name = "Private Study"
 	},
+/obj/effect/mapping_helpers/airlock/access/service/library,
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/spacehotelv1/centralhallway)
 "AV" = (

@@ -64,9 +64,9 @@
 /area/ruin/powered/space_bar)
 "aA" = (
 /obj/machinery/door/airlock{
-	name = "Bar Storage";
-	req_access = list(25)
+	name = "Bar Storage"
 	},
+/obj/effect/mapping_helpers/airlock/access/service/bar,
 /turf/simulated/floor/wood,
 /area/ruin/powered/space_bar)
 "aB" = (
@@ -154,9 +154,9 @@
 /area/ruin/powered/space_bar)
 "aX" = (
 /obj/machinery/door/airlock{
-	name = "Bar Storage";
-	req_access = list(25)
+	name = "Bar Storage"
 	},
+/obj/effect/mapping_helpers/airlock/access/service/bar,
 /turf/simulated/floor/plasteel{
 	icon_state = "wood"
 	},

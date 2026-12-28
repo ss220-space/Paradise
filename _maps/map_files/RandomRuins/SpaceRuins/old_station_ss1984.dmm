@@ -291,9 +291,9 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/window{
 	color = "red";
-	dir = 2;
-	req_access = list(271)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plasteel,
 /area/ruin/space/ancientstation/charlie_armory)
 "aZ" = (
@@ -321,9 +321,8 @@
 	id_tag = "ancient";
 	use_power = 0
 	},
-/obj/machinery/door/airlock/external{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/external,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 4
 	},
@@ -414,9 +413,9 @@
 	use_power = 0
 	},
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/cable,
 /turf/simulated/floor/plating/airless,
 /area/ruin/space/ancientstation/charlie_recycler)
@@ -667,9 +666,9 @@
 "cA" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/medical{
-	name = "Medical Storage";
-	req_access = list(271)
+	name = "Medical Storage"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/curtain/medical,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -912,9 +911,9 @@
 "dt" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -2020,9 +2019,9 @@
 /area/ruin/space/ancientstation/charlie_sec)
 "hJ" = (
 /obj/machinery/door/airlock/medical{
-	name = "Operating room";
-	req_access = list(271)
+	name = "Operating room"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/curtain/medical,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -2593,9 +2592,8 @@
 /obj/structure/cable,
 /obj/machinery/light_switch/directional/north,
 /obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/vault{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/vault,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plasteel,
 /area/ruin/space/ancientstation/charlie_armory)
 "kg" = (
@@ -2800,9 +2798,8 @@
 	id_tag = "ancient";
 	use_power = 0
 	},
-/obj/machinery/door/airlock/vault{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/vault,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
@@ -3147,9 +3144,9 @@
 "mc" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/medical{
-	name = "Operating room";
-	req_access = list(271)
+	name = "Operating room"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/curtain/medical,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -5196,9 +5193,9 @@
 "uc" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/highsecurity{
-	name = "Prototype Laboratory";
-	req_access = list(271)
+	name = "Prototype Laboratory"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/door/firedoor/heavy,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -5656,9 +5653,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/cable,
 /turf/simulated/floor/plating/airless,
 /area/ruin/space/ancientstation/charlie_recycler)
@@ -5827,9 +5824,9 @@
 "ww" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/medical{
-	name = "Medical Storage";
-	req_access = list(271)
+	name = "Medical Storage"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/curtain/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -6109,9 +6106,9 @@
 "xA" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/theta_solar)
@@ -7047,9 +7044,9 @@
 	use_power = 0
 	},
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/theta_solar)
@@ -7266,9 +7263,8 @@
 	id_tag = "ancient";
 	use_power = 0
 	},
-/obj/machinery/door/airlock/external{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/external,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/theta_docks)
 "BW" = (
@@ -8125,9 +8121,9 @@
 "Fv" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/door/firedoor/heavy,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/theta_corridor)
@@ -8616,9 +8612,9 @@
 	use_power = 0
 	},
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/theta_exit)
@@ -9236,9 +9232,8 @@
 	id_tag = "ancient";
 	use_power = 0
 	},
-/obj/machinery/door/airlock/vault{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/vault,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -9612,9 +9607,9 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/airlock/security{
-	name = "punishment cell";
-	req_access = list(271)
+	name = "punishment cell"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/charlie_punishmentcell)
@@ -10119,9 +10114,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/theta_exit)
@@ -10161,9 +10156,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/door/poddoor{
 	id_tag = "ancient";
 	use_power = 0
@@ -10596,9 +10591,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/beta_north)
@@ -10981,9 +10976,9 @@
 	use_power = 0
 	},
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/door/firedoor/heavy,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/theta_corridor)
@@ -11160,9 +11155,9 @@
 	use_power = 0
 	},
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/door/firedoor/heavy,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 6
@@ -11655,9 +11650,9 @@
 "TK" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/highsecurity{
-	name = "Prototype Laboratory";
-	req_access = list(271)
+	name = "Prototype Laboratory"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/door/firedoor/heavy,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
@@ -12567,9 +12562,8 @@
 "XJ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/vault{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/vault,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/machinery/door/poddoor{
 	id_tag = "ancient";
 	use_power = 0
@@ -12906,9 +12900,9 @@
 	use_power = 0
 	},
 /obj/machinery/door/airlock/external{
-	name = "Engineering External Access";
-	req_access = list(271)
+	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/charlie_engi)

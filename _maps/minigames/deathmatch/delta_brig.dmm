@@ -289,9 +289,9 @@
 /area/deathmatch)
 "ka" = (
 /obj/machinery/door/window/brigdoor/southleft{
-	dir = 1;
-	req_access = list(63)
+	dir = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

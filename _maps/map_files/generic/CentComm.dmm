@@ -114,9 +114,9 @@
 	frequency = 1441;
 	id_tag = "syndicate_jail_airlock_external";
 	locked = 1;
-	name = "Syndicate Jail External Airlock";
-	req_access = list(153)
+	name = "Syndicate Jail External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	frequency = 1441;
@@ -574,9 +574,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/syndicate/command{
-	name = "Bridge";
-	req_access = list(153)
+	name = "Bridge"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/door/poddoor/impassable{
 	id_tag = "syndFB_base"
 	},
@@ -1186,9 +1186,9 @@
 	frequency = 1331;
 	id_tag = "syndie_cargo_right_shuttle_airlock_exterior";
 	locked = 1;
-	name = "Ship External Access";
-	req_access = list(153)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -1474,9 +1474,9 @@
 "aLg" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "s_docking_airlock";
-	name = "Shuttle Hatch";
-	req_access = list(109)
+	name = "Shuttle Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /obj/structure/fans/tiny,
 /obj/structure/extinguisher_cabinet/directional/north,
 /turf/simulated/floor/shuttle/plating,
@@ -1892,9 +1892,9 @@
 /obj/machinery/door/airlock/centcom{
 	damage_deflection = 999;
 	name = "Prison";
-	opacity = 1;
-	req_access = list(104)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/security,
 /obj/effect/turf_decal/delivery/red/hollow,
 /turf/simulated/floor/plasteel{
 	dir = 6;
@@ -2069,9 +2069,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_inner";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1331;
@@ -2639,9 +2639,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/syndicate/command{
-	name = "Bridge";
-	req_access = list(153)
+	name = "Bridge"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/door/poddoor/impassable/preopen{
 	id_tag = "syndFB_lockdown"
 	},
@@ -2844,9 +2844,9 @@
 "bAw" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Bridge 1-1";
-	opacity = 1;
-	req_access = list(113)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/bridge,
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/two)
 "bAT" = (
@@ -3615,9 +3615,9 @@
 	dir = 8
 	},
 /obj/machinery/door/airlock/syndicate/security{
-	name = "Тюрьма";
-	req_access = list(153)
+	name = "Тюрьма"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/door/poddoor/impassable{
 	id_tag = "SyndFB_prison_outside"
 	},
@@ -3957,9 +3957,9 @@
 /area/shuttle/addition_goals)
 "ceD" = (
 /obj/machinery/door/airlock/syndicate/command{
-	name = "Teleporter";
-	req_access = list(153)
+	name = "Teleporter"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
 	},
@@ -4090,9 +4090,9 @@
 	},
 /obj/machinery/door/airlock/centcom{
 	name = "Medical Block";
-	opacity = 1;
-	req_access = list(109)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4898,9 +4898,9 @@
 "cAC" = (
 /obj/machinery/door/airlock/centcom{
 	name = "CentCom SOO";
-	opacity = 1;
-	req_access = list(114)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /obj/machinery/door/poddoor/shutters/invincible{
 	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
 	dir = 2;
@@ -5247,9 +5247,9 @@
 "cKt" = (
 /obj/machinery/door/airlock/syndicate/security{
 	id_tag = "SyndFB_prison_stroll";
-	name = "Тюрьма";
-	req_access = list(153)
+	name = "Тюрьма"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/door/poddoor/impassable{
 	id_tag = "SyndFB_prison_stroll_blast"
 	},
@@ -5722,9 +5722,9 @@
 "cWC" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Prison";
-	opacity = 1;
-	req_access = list(104)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/security,
 /obj/effect/turf_decal/delivery/red,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -5734,9 +5734,9 @@
 /obj/effect/turf_decal/delivery/blue,
 /obj/machinery/door/airlock/centcom{
 	name = "Artillery Control";
-	opacity = 1;
-	req_access = list(114)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /obj/machinery/door/poddoor/shutters/invincible{
 	dir = 2;
 	id_tag = "CC_BSA"
@@ -7080,9 +7080,9 @@
 	aiControlDisabled = 1;
 	hackProof = 1;
 	name = "Special ReactionTeam";
-	opacity = 1;
-	req_access = list(114)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7095,9 +7095,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "supply_away";
-	name = "Central Command Supply";
-	req_access = list(31)
+	name = "Central Command Supply"
 	},
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
 /obj/machinery/door/poddoor{
 	id_tag = "CC_supply_space";
 	locked = 2;
@@ -7466,9 +7466,9 @@
 	frequency = 1441;
 	id_tag = "syndicate_jail_airlock_internal";
 	locked = 1;
-	name = "Syndicate Jail Internal Airlock";
-	req_access = list(153)
+	name = "Syndicate Jail Internal Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkredaltstrip"
@@ -7694,9 +7694,9 @@
 	aiControlDisabled = 1;
 	hackProof = 1;
 	name = "Black Ops";
-	opacity = 1;
-	req_access = list(111)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/blackops,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -8448,9 +8448,9 @@
 "enh" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "s_docking_airlock";
-	name = "Shuttle Hatch";
-	req_access = list(109)
+	name = "Shuttle Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /obj/structure/fans/tiny,
 /obj/docking_port/stationary{
 	dir = 2;
@@ -10105,9 +10105,9 @@
 /area/shuttle/gamma)
 "eWH" = (
 /obj/machinery/door/window/brigdoor{
-	dir = 8;
-	req_access = list(106)
+	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/shuttles,
 /obj/structure/chair/comfy/lime{
 	dir = 4
 	},
@@ -10330,9 +10330,9 @@
 /obj/machinery/door/airlock/centcom{
 	id_tag = "adminshuttle";
 	name = "Bridge";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /obj/effect/turf_decal/stripes/black{
 	dir = 8
 	},
@@ -10628,9 +10628,9 @@
 /obj/machinery/door/airlock/centcom{
 	damage_deflection = 999;
 	name = "Prison";
-	opacity = 1;
-	req_access = list(104)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/security,
 /obj/machinery/door/poddoor/shutters/invincible{
 	density = 0;
 	dir = 2;
@@ -10973,9 +10973,9 @@
 /area/centcom/syndicate_base/prison)
 "ftK" = (
 /obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(48)
+	id_tag = "s_docking_airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/supply/mining,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/shuttle,
 /area/shuttle/mining)
@@ -11437,9 +11437,9 @@
 "fDS" = (
 /obj/machinery/door/window{
 	dir = 2;
-	panel_open = 1;
-	req_access = list(101)
+	panel_open = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/grass,
 /area/centcom/central_command_areas/evacuation)
 "fDV" = (
@@ -12320,9 +12320,9 @@
 "fYP" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Outpost 2";
-	opacity = 1;
-	req_access = list(109)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /obj/effect/turf_decal/delivery/blue,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -13113,9 +13113,8 @@
 	},
 /area/centcom/central_command_areas/evacuation)
 "gpH" = (
-/obj/machinery/door/airlock/hatch{
-	req_access = list(70)
-	},
+/obj/machinery/door/airlock/hatch,
+/obj/effect/mapping_helpers/airlock/access/engineer/mechanic,
 /turf/simulated/floor/pod/light,
 /area/shuttle/explorer_ship)
 "gpK" = (
@@ -13511,9 +13510,9 @@
 /obj/machinery/door/window/brigdoor{
 	color = "#d70000";
 	dir = 2;
-	name = "Riot Control";
-	req_access = list(156)
+	name = "Riot Control"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -13613,9 +13612,9 @@
 "gFS" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Outpost 1";
-	opacity = 1;
-	req_access = list(109)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /obj/effect/turf_decal/delivery/blue,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -13947,9 +13946,9 @@
 /obj/machinery/door/airlock/centcom{
 	damage_deflection = 999;
 	name = "Prison";
-	opacity = 1;
-	req_access = list(104)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/security,
 /obj/effect/turf_decal/delivery/red,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -14730,9 +14729,9 @@
 /area/centcom/central_command_areas/evacuation)
 "hhY" = (
 /obj/machinery/door/airlock/syndicate/cargo{
-	name = "Cargo Receive";
-	req_access = list(153)
+	name = "Cargo Receive"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkyellowcornersalt"
@@ -14778,9 +14777,9 @@
 "hiY" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "specops_away";
-	name = "Shuttle Hatch";
-	req_access = list(109)
+	name = "Shuttle Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /obj/machinery/shower/directional/south,
 /obj/structure/fans/tiny,
 /obj/machinery/door/poddoor/impassable/preopen{
@@ -15659,9 +15658,9 @@
 /obj/effect/turf_decal/siding/wood,
 /obj/machinery/door/airlock/shuttle/glass{
 	name = "trader shuttle airlock";
-	req_access = list(160);
 	security_level = 6
 	},
+/obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /turf/simulated/floor/carpet/orange,
 /area/shuttle/trade/sol)
 "hIf" = (
@@ -15704,9 +15703,9 @@
 /obj/machinery/door/airlock/shuttle/glass{
 	id_tag = "soltradeship_north";
 	name = "trader shuttle airlock";
-	req_access = list(160);
 	security_level = 6
 	},
+/obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /turf/simulated/floor/carpet/orange,
 /area/shuttle/trade/sol)
 "hIB" = (
@@ -17118,9 +17117,9 @@
 /area/centcom/syndicate_base/outside)
 "ivz" = (
 /obj/machinery/door/airlock/syndicate/security{
-	name = "Тюрьма";
-	req_access = list(153)
+	name = "Тюрьма"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/effect/turf_decal/siding/thinplating/dark{
 	dir = 4
 	},
@@ -17216,9 +17215,9 @@
 "ixP" = (
 /obj/machinery/door/window/brigdoor{
 	base_state = "rightsecure";
-	icon_state = "rightsecure";
-	req_access = list(101)
+	icon_state = "rightsecure"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/special_operations)
 "ixR" = (
@@ -17305,9 +17304,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_outer";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -18187,9 +18186,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "syndie_cargo_right_shuttle_airlock_interior";
-	name = "Ship External Access";
-	req_access = list(153)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -19299,9 +19298,9 @@
 	},
 /obj/machinery/door/airlock/shuttle/glass{
 	name = "trader shuttle airlock";
-	req_access = list(160);
 	security_level = 6
 	},
+/obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /turf/simulated/floor/carpet/orange,
 /area/shuttle/trade/sol)
 "jqu" = (
@@ -19379,9 +19378,9 @@
 "jsg" = (
 /obj/machinery/door/window{
 	dir = 1;
-	panel_open = 1;
-	req_access = list(101)
+	panel_open = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/grass,
 /area/centcom/central_command_areas/evacuation)
 "jsG" = (
@@ -19430,9 +19429,9 @@
 /obj/machinery/door/window/brigdoor{
 	base_state = "rightsecure";
 	dir = 1;
-	icon_state = "rightsecure";
-	req_access = list(101)
+	icon_state = "rightsecure"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/carpet,
 /area/centcom/central_command_areas/zone/two)
 "jtn" = (
@@ -20234,9 +20233,9 @@
 "jJr" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Outpost 3";
-	opacity = 1;
-	req_access = list(109)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /obj/effect/turf_decal/delivery/blue,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -20553,9 +20552,9 @@
 	},
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(48)
+	id_tag = "s_docking_airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/supply/mining,
 /turf/simulated/floor/shuttle,
 /area/shuttle/mining)
 "jOk" = (
@@ -20594,9 +20593,9 @@
 "jOC" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "specops_away";
-	name = "Shuttle Hatch";
-	req_access = list(109)
+	name = "Shuttle Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /obj/machinery/shower/directional/north,
 /obj/structure/fans/tiny,
 /obj/machinery/door/poddoor/impassable/preopen{
@@ -21219,9 +21218,9 @@
 /area/centcom/central_command_areas/special_operations)
 "kfv" = (
 /obj/machinery/door/airlock/syndicate/security{
-	name = "Тюрьма";
-	req_access = list(153)
+	name = "Тюрьма"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/effect/turf_decal/siding/thinplating/dark{
 	dir = 4
 	},
@@ -21743,9 +21742,9 @@
 /area/centcom/central_command_areas/supply)
 "kph" = (
 /obj/machinery/door/airlock/medical/glass{
-	name = "Escape Shuttle Infirmary";
-	req_access = list(19)
+	name = "Escape Shuttle Infirmary"
 	},
+/obj/effect/mapping_helpers/airlock/access/command/heads,
 /turf/simulated/floor/plasteel{
 	icon_state = "cmo"
 	},
@@ -21777,9 +21776,9 @@
 	frequency = 1441;
 	id_tag = "syndicate_jail_airlock_internal";
 	locked = 1;
-	name = "Syndicate Jail Internal Airlock";
-	req_access = list(153)
+	name = "Syndicate Jail Internal Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1441;
@@ -22253,9 +22252,9 @@
 /obj/machinery/door/window/brigdoor{
 	base_state = "rightsecure";
 	dir = 8;
-	icon_state = "rightsecure";
-	req_access = list(114)
+	icon_state = "rightsecure"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "rampbottom"
@@ -22368,9 +22367,9 @@
 "kBd" = (
 /obj/machinery/door/airlock/syndicate/security{
 	id_tag = "SyndFB_prison_stroll";
-	name = "Тюрьма";
-	req_access = list(153)
+	name = "Тюрьма"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/door/poddoor/impassable{
 	id_tag = "SyndFB_prison_stroll_blast"
 	},
@@ -22452,9 +22451,9 @@
 /obj/effect/turf_decal/delivery/blue,
 /obj/machinery/door/airlock/centcom{
 	name = "CentCom DoES";
-	opacity = 1;
-	req_access = list(114)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -22669,9 +22668,9 @@
 /obj/machinery/door/window/brigdoor{
 	base_state = "rightsecure";
 	dir = 1;
-	icon_state = "rightsecure";
-	req_access = list(101)
+	icon_state = "rightsecure"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -23515,9 +23514,9 @@
 /obj/machinery/door/airlock/centcom{
 	id_tag = "adminshuttle";
 	name = "Workshop";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -23775,9 +23774,9 @@
 "liX" = (
 /obj/machinery/door/airlock/centcom{
 	name = "CentCom SOO";
-	opacity = 1;
-	req_access = list(114)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /obj/machinery/door/poddoor/shutters/invincible{
 	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
 	dir = 1;
@@ -24691,9 +24690,9 @@
 /area/centcom/syndicate_base/control)
 "lDl" = (
 /obj/machinery/door/airlock/centcom{
-	name = "Supply Pods Load 2";
-	req_access = list(114)
+	name = "Supply Pods Load 2"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /obj/machinery/door/poddoor/shutters/invincible{
 	dir = 2;
 	id_tag = "CC_Supply_Pods"
@@ -24739,9 +24738,9 @@
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock";
-	name = "Labor Shuttle Airlock";
-	req_access = list(2)
+	name = "Labor Shuttle Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/brig,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -25349,9 +25348,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_inner";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -25864,9 +25863,9 @@
 /area/centcom/central_command_areas/special_operations)
 "mdY" = (
 /obj/machinery/door/airlock/command/glass{
-	name = "Escape Shuttle Cockpit";
-	req_access = list(19)
+	name = "Escape Shuttle Cockpit"
 	},
+/obj/effect/mapping_helpers/airlock/access/command/heads,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -26270,9 +26269,9 @@
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/centcom{
 	name = "Gamma Armory";
-	opacity = 1;
-	req_access = list(114)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /obj/structure/fans/tiny,
 /obj/machinery/door/poddoor/shutters/invincible{
 	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
@@ -27206,9 +27205,9 @@
 /obj/machinery/door/airlock/shuttle/glass{
 	id_tag = "soltradeship_south";
 	name = "trader shuttle airlock";
-	req_access = list(160);
 	security_level = 6
 	},
+/obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /turf/simulated/floor/carpet/orange,
 /area/shuttle/trade/sol)
 "mHr" = (
@@ -27252,9 +27251,9 @@
 /area/centcom/ninja/outpost)
 "mHZ" = (
 /obj/machinery/door/airlock/syndicate/command{
-	name = "Officer room";
-	req_access = list(153)
+	name = "Officer room"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
@@ -27611,9 +27610,9 @@
 /obj/machinery/door/window/brigdoor{
 	base_state = "rightsecure";
 	dir = 2;
-	icon_state = "rightsecure";
-	req_access = list(101)
+	icon_state = "rightsecure"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "redfull"
 	},
@@ -28144,9 +28143,9 @@
 	aiControlDisabled = 1;
 	hackProof = 1;
 	name = "Special ReactionTeam";
-	opacity = 1;
-	req_access = list(114)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /obj/effect/turf_decal/delivery/white,
 /obj/machinery/door/poddoor/shutters/invincible{
 	dir = 1;
@@ -28620,9 +28619,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/hatch/syndicate{
-	name = "Vault";
-	req_access = list(153)
+	name = "Vault"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/wood{
 	icon_state = "light-fancy-wood"
 	},
@@ -28811,9 +28810,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/syndicate/command{
-	name = "Officer room";
-	req_access = list(153)
+	name = "Officer room"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/wood{
 	icon_state = "light-fancy-wood"
 	},
@@ -28821,9 +28820,9 @@
 "nrV" = (
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/hatch{
-	name = "NVT Argos";
-	req_access = list(101)
+	name = "NVT Argos"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -28971,9 +28970,9 @@
 	},
 /obj/machinery/door/airlock/syndicate/security{
 	id_tag = "SyndFB_prison_stroll";
-	name = "Тюрьма";
-	req_access = list(153)
+	name = "Тюрьма"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/door/poddoor/impassable{
 	id_tag = "SyndFB_prison_stroll_blast"
 	},
@@ -29328,9 +29327,9 @@
 /obj/machinery/door/airlock/centcom{
 	damage_deflection = 999;
 	name = "Prison";
-	opacity = 1;
-	req_access = list(104)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/security,
 /obj/machinery/door/poddoor/shutters/invincible{
 	density = 0;
 	dir = 2;
@@ -29616,9 +29615,9 @@
 	aiControlDisabled = 1;
 	hackProof = 1;
 	name = "Special ReactionTeam";
-	opacity = 1;
-	req_access = list(114)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -30246,9 +30245,9 @@
 	},
 /obj/machinery/door/airlock/centcom{
 	name = "Emergency Response Team";
-	opacity = 1;
-	req_access = list(109)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -30353,9 +30352,9 @@
 "nZM" = (
 /obj/machinery/door/airlock/centcom{
 	name = "ERT Service Room";
-	opacity = 1;
-	req_access = list(109)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -30678,9 +30677,9 @@
 "ohG" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Medical Block";
-	opacity = 1;
-	req_access = list(109)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel{
@@ -30777,9 +30776,9 @@
 "okx" = (
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock";
-	name = "Labor Shuttle Airlock";
-	req_access = list(2)
+	name = "Labor Shuttle Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/brig,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
@@ -31844,9 +31843,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_outer";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	frequency = 1331;
@@ -32276,9 +32275,9 @@
 /area/shuttle/mining)
 "oRh" = (
 /obj/machinery/door/airlock/syndicate/cargo/glass{
-	name = "Cargo shuttle control room";
-	req_access = list(153)
+	name = "Cargo shuttle control room"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "rampbottom"
@@ -32559,9 +32558,9 @@
 /obj/machinery/door/window/brigdoor{
 	base_state = "rightsecure";
 	dir = 1;
-	icon_state = "rightsecure";
-	req_access = list(101)
+	icon_state = "rightsecure"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -33345,9 +33344,9 @@
 /obj/effect/turf_decal/siding/thinplating/dark,
 /obj/machinery/door/airlock/syndicate/security{
 	id_tag = "SyndFB_prison_stroll";
-	name = "Тюрьма";
-	req_access = list(153)
+	name = "Тюрьма"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/door/poddoor/impassable{
 	id_tag = "SyndFB_prison_stroll_blast"
 	},
@@ -34799,9 +34798,9 @@
 /area/centcom/central_command_areas/prison)
 "qcB" = (
 /obj/machinery/door/window/brigdoor{
-	dir = 8;
-	req_access = list(104)
+	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/security,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkredaltstrip"
@@ -34879,9 +34878,9 @@
 "qfJ" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Prison";
-	opacity = 1;
-	req_access = list(104)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/security,
 /obj/effect/turf_decal/delivery/red,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -35310,9 +35309,9 @@
 "qoH" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Archive";
-	opacity = 1;
-	req_access = list(113)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/bridge,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -36141,9 +36140,9 @@
 "qDT" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "ferry_away";
-	name = "Ferry Airlock";
-	req_access = list(106)
+	name = "Ferry Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/shuttles,
 /obj/structure/fans/tiny,
 /obj/effect/turf_decal/delivery/white,
 /turf/simulated/floor/plasteel{
@@ -36303,9 +36302,9 @@
 	frequency = 1331;
 	id_tag = "syndie_cargo_left_shuttle_airlock_exterior";
 	locked = 1;
-	name = "Ship External Access";
-	req_access = list(153)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	frequency = 1331;
@@ -39175,9 +39174,9 @@
 /area/centcom/central_command_areas/special_operations)
 "rRm" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Escape Shuttle Cell";
-	req_access = list(19)
+	name = "Escape Shuttle Cell"
 	},
+/obj/effect/mapping_helpers/airlock/access/command/heads,
 /turf/simulated/floor/shuttle/objective_check{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "darkreddarkfull"
@@ -39344,9 +39343,9 @@
 	frequency = 1441;
 	id_tag = "syndicate_jail_airlock_external";
 	locked = 1;
-	name = "Syndicate Jail External Airlock";
-	req_access = list(153)
+	name = "Syndicate Jail External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/plasteel{
 	icon_state = "brownoldfull"
 	},
@@ -39626,9 +39625,9 @@
 /area/shuttle/vox)
 "saq" = (
 /obj/machinery/door/airlock/centcom{
-	name = "Supply Pods Load 1";
-	req_access = list(114)
+	name = "Supply Pods Load 1"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /obj/machinery/door/poddoor/shutters/invincible{
 	dir = 2;
 	id_tag = "CC_Supply_Pods"
@@ -40392,9 +40391,9 @@
 "stP" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "s_docking_airlock";
-	name = "Shuttle Hatch";
-	req_access = list(31)
+	name = "Shuttle Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/shuttle,
 /area/shuttle/supply)
@@ -40476,9 +40475,9 @@
 /area/centcom/central_command_areas/evacuation)
 "svC" = (
 /obj/machinery/door/airlock/external{
-	name = "Labor Shuttle Airlock";
-	req_access = list(2)
+	name = "Labor Shuttle Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/brig,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "dark"
@@ -40587,9 +40586,9 @@
 /area/shuttle/syndicate_elite)
 "syr" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Escape Shuttle Cell";
-	req_access = list(63)
+	name = "Escape Shuttle Cell"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "darkreddarkfull"
@@ -40782,9 +40781,9 @@
 /area/centcom/syndicate_base)
 "sCS" = (
 /obj/machinery/door/airlock/command/glass{
-	name = "Escape Shuttle Cockpit";
-	req_access = list(19)
+	name = "Escape Shuttle Cockpit"
 	},
+/obj/effect/mapping_helpers/airlock/access/command/heads,
 /turf/simulated/floor/plasteel,
 /area/shuttle/escape)
 "sDa" = (
@@ -40841,9 +40840,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "supply_away";
-	name = "Central Command Supply";
-	req_access = list(31)
+	name = "Central Command Supply"
 	},
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -41249,9 +41248,9 @@
 	},
 /obj/machinery/door/window/westright{
 	name = "Mechanic's Desk";
-	req_access = list(70);
 	dir = 4
 	},
+/obj/effect/mapping_helpers/airlock/access/engineer/mechanic,
 /turf/simulated/floor/plasteel{
 	icon_state = "warning";
 	dir = 9
@@ -41358,9 +41357,9 @@
 /obj/machinery/door/airlock/centcom{
 	id_tag = "adminshuttle";
 	name = "Medbay";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /obj/effect/turf_decal/stripes/black{
 	dir = 8
 	},
@@ -41425,9 +41424,9 @@
 "sSU" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
-	dir = 8;
-	req_access = list(104)
+	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/security,
 /obj/machinery/door/poddoor/shutters/invincible{
 	density = 0;
 	dir = 8;
@@ -41515,9 +41514,9 @@
 /area/centcom/central_command_areas/special_operations)
 "sVB" = (
 /obj/machinery/door/airlock/centcom{
-	name = "Supply Pods Load 4";
-	req_access = list(114)
+	name = "Supply Pods Load 4"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /obj/machinery/door/poddoor/shutters/invincible{
 	dir = 2;
 	id_tag = "CC_Supply_Pods"
@@ -41768,9 +41767,9 @@
 "sZA" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "s_docking_airlock";
-	name = "Shuttle Hatch";
-	req_access = list(109)
+	name = "Shuttle Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/shuttle/plating,
 /area/shuttle/specops)
@@ -42008,9 +42007,9 @@
 "tek" = (
 /obj/machinery/door/airlock/syndicate/security{
 	id_tag = "SyndFB_prison_stroll";
-	name = "Тюрьма";
-	req_access = list(153)
+	name = "Тюрьма"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/door/poddoor/impassable{
 	id_tag = "SyndFB_prison_stroll_blast"
 	},
@@ -42784,9 +42783,9 @@
 /obj/machinery/door/airlock/shuttle{
 	aiControlDisabled = 1;
 	id_tag = "s_docking_airlock";
-	name = "Emergency Droppod";
-	req_access = list(109)
+	name = "Emergency Droppod"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /turf/simulated/floor/shuttle,
 /area/shuttle/nt_droppod)
 "tto" = (
@@ -43273,9 +43272,9 @@
 "tDo" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
-	dir = 1;
-	req_access = list(104)
+	dir = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/security,
 /obj/machinery/door/poddoor/shutters/invincible{
 	density = 0;
 	dir = 1;
@@ -43466,9 +43465,9 @@
 /area/centcom/central_command_areas/evacuation)
 "tGm" = (
 /obj/machinery/door/airlock/syndicate/cargo{
-	name = "Cargo Load";
-	req_access = list(153)
+	name = "Cargo Load"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkyellowcornersalt"
 	},
@@ -43540,9 +43539,9 @@
 /obj/machinery/door/airlock/centcom{
 	damage_deflection = 999;
 	name = "Prison Customs";
-	opacity = 1;
-	req_access = list(104)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -43553,9 +43552,9 @@
 	id_tag = "ERT_Supply_Pod"
 	},
 /obj/machinery/door/airlock/centcom{
-	name = "ERT Supply Pod Loading Zone";
-	req_access = list(114)
+	name = "ERT Supply Pod Loading Zone"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /turf/simulated/floor/plating,
 /area/centcom/central_command_areas/special_operations)
 "tIn" = (
@@ -43735,9 +43734,9 @@
 	color = "#d70000";
 	dir = 2;
 	icon_state = "rightsecure";
-	name = "Riot Control";
-	req_access = list(156)
+	name = "Riot Control"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -43833,9 +43832,9 @@
 "tOu" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
-	dir = 2;
-	req_access = list(114)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -44230,9 +44229,9 @@
 	dir = 8
 	},
 /obj/machinery/door/airlock/syndicate/security{
-	name = "Тюрьма";
-	req_access = list(153)
+	name = "Тюрьма"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/plasteel{
 	icon_state = "brownoldfull"
 	},
@@ -44575,9 +44574,9 @@
 /obj/effect/turf_decal/delivery/white,
 /obj/machinery/door/airlock/centcom{
 	name = "Bridge 1-1";
-	opacity = 1;
-	req_access = list(113)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/bridge,
 /obj/machinery/door/poddoor/shutters/invincible{
 	id_tag = "CC_Main_Office_1_1"
 	},
@@ -45459,9 +45458,9 @@
 /obj/machinery/door/window/brigdoor{
 	color = "#d70000";
 	dir = 2;
-	name = "Riot Control";
-	req_access = list(156)
+	name = "Riot Control"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
 /obj/structure/curtain/black{
 	pixel_y = 32
 	},
@@ -45654,9 +45653,9 @@
 "uFO" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Bridge 1-2";
-	opacity = 1;
-	req_access = list(113)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/bridge,
 /obj/effect/turf_decal/delivery/blue,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -46411,9 +46410,8 @@
 /area/centcom/central_command_areas/zone/three)
 "uWy" = (
 /obj/structure/table/reinforced,
-/obj/machinery/door/window/brigdoor{
-	req_access = list(114)
-	},
+/obj/machinery/door/window/brigdoor,
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -46625,9 +46623,9 @@
 /obj/machinery/door/window/brigdoor{
 	color = "#22aab7";
 	dir = 8;
-	icon_state = "rightsecure";
-	req_access = list(101)
+	icon_state = "rightsecure"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/carpet/black,
 /area/shuttle/administration)
 "vbO" = (
@@ -46635,9 +46633,9 @@
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/external{
 	id_tag = "shit_rain_home";
-	name = "Shuttle Hatch";
-	req_access = list(109)
+	name = "Shuttle Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -46823,9 +46821,9 @@
 	base_state = "leftsecure";
 	dir = 4;
 	icon_state = "leftsecure";
-	name = "Customs Desk";
-	req_access = list(160)
+	name = "Customs Desk"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /obj/structure/table/wood/fancy/orange,
 /turf/simulated/floor/wood{
 	icon_state = "fancy-wood-cherry"
@@ -46879,9 +46877,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "syndie_cargo_left_shuttle_airlock_interior";
-	name = "Ship External Access";
-	req_access = list(153)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1331;
@@ -47059,9 +47057,9 @@
 /obj/machinery/door/airlock/shuttle{
 	aiControlDisabled = 1;
 	id_tag = "s_docking_airlock";
-	name = "Emergency Droppod";
-	req_access = list(109)
+	name = "Emergency Droppod"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /obj/docking_port/mobile/assault_pod/nt{
 	port_direction = 2
 	},
@@ -47288,9 +47286,9 @@
 	dir = 8
 	},
 /obj/machinery/door/airlock/hatch/syndicate{
-	name = "Vault";
-	req_access = list(153)
+	name = "Vault"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/wood{
 	icon_state = "light-fancy-wood"
 	},
@@ -47343,9 +47341,9 @@
 /area/centcom/central_command_areas/prison)
 "vrt" = (
 /obj/machinery/door/airlock/syndicate/cargo/glass{
-	name = "Cargo shuttle";
-	req_access = list(153)
+	name = "Cargo shuttle"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkyellowfull"
 	},
@@ -47518,9 +47516,9 @@
 /area/centcom/syndicate_base)
 "vwe" = (
 /obj/machinery/door/window/brigdoor{
-	dir = 8;
-	req_access = list(106)
+	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/shuttles,
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/one)
 "vwh" = (
@@ -48368,9 +48366,9 @@
 "vPy" = (
 /obj/machinery/door/airlock/multi_tile/glass{
 	damage_deflection = 1000;
-	dir = 2;
-	req_access = list(114)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /obj/machinery/door/poddoor/shutters/invincible{
 	id_tag = "CC_ERT2"
 	},
@@ -48732,9 +48730,9 @@
 	color = "#d70000";
 	dir = 2;
 	icon_state = "rightsecure";
-	name = "Riot Control";
-	req_access = list(156)
+	name = "Riot Control"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
 /obj/structure/curtain/black{
 	pixel_y = 32
 	},
@@ -50293,9 +50291,9 @@
 /area/centcom/central_command_areas/special_operations)
 "wTC" = (
 /obj/machinery/door/airlock/centcom{
-	name = "Supply Pods Load 3";
-	req_access = list(114)
+	name = "Supply Pods Load 3"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
 /obj/machinery/door/poddoor/shutters/invincible{
 	dir = 2;
 	id_tag = "CC_Supply_Pods"
@@ -50359,9 +50357,9 @@
 "wUJ" = (
 /obj/machinery/door/airlock/syndicate/security{
 	id_tag = "SyndFB_prison_stroll";
-	name = "Тюрьма";
-	req_access = list(153)
+	name = "Тюрьма"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/door/poddoor/impassable{
 	id_tag = "SyndFB_prison_stroll_blast"
 	},
@@ -50406,9 +50404,9 @@
 /area/centcom/central_command_areas/zone/two)
 "wVt" = (
 /obj/machinery/door/airlock/syndicate/security{
-	name = "Тюрьма";
-	req_access = list(153)
+	name = "Тюрьма"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -50833,9 +50831,9 @@
 	},
 /obj/machinery/door/window/brigdoor/southright{
 	dir = 4;
-	name = "Customs Desk";
-	req_access = list(160)
+	name = "Customs Desk"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /obj/structure/table/wood/fancy/orange,
 /turf/simulated/floor/wood{
 	icon_state = "fancy-wood-cherry"
@@ -50916,9 +50914,9 @@
 "xeR" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Emergency Response Team";
-	opacity = 1;
-	req_access = list(109)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/specops,
 /obj/effect/turf_decal/delivery/white,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -51870,9 +51868,9 @@
 /obj/machinery/door/airlock/centcom{
 	id_tag = "adminshuttle";
 	name = "Bridge";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/two)
 "xwz" = (
@@ -53054,9 +53052,9 @@
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
 	color = "#d70000";
-	name = "Arrivals Post";
-	req_access = list(154)
+	name = "Arrivals Post"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/prison)
 "ybz" = (
@@ -53191,9 +53189,9 @@
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
 	base_state = "rightsecure";
-	icon_state = "rightsecure";
-	req_access = list(101)
+	icon_state = "rightsecure"
 	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/general,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "warnwhite"

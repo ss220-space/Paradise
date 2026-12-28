@@ -199,9 +199,9 @@
 	},
 /obj/machinery/door/window/westright{
 	name = "Mechanic's Desk";
-	req_access = list(70);
 	dir = 4
 	},
+/obj/effect/mapping_helpers/airlock/access/engineer/mechanic,
 /turf/simulated/floor/plasteel{
 	icon_state = "warning";
 	dir = 9
@@ -313,9 +313,8 @@
 /turf/simulated/floor/plasteel/dark,
 /area/shuttle/explorer_ship)
 "Q" = (
-/obj/machinery/door/airlock/hatch{
-	req_access = list(70)
-	},
+/obj/machinery/door/airlock/hatch,
+/obj/effect/mapping_helpers/airlock/access/engineer/mechanic,
 /turf/simulated/floor/pod/light,
 /area/shuttle/explorer_ship)
 "R" = (

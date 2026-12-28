@@ -122,9 +122,9 @@
 "aE" = (
 /obj/machinery/door/airlock/command/glass{
 	name = "Escape Shuttle Cockpit";
-	normalspeed = 0;
-	req_access = list(19)
+	normalspeed = 0
 	},
+/obj/effect/mapping_helpers/airlock/access/command/heads,
 /turf/simulated/floor/carpet/royalblack,
 /area/shuttle/escape)
 "aF" = (
@@ -163,9 +163,9 @@
 "aL" = (
 /obj/machinery/door/airlock/medical/glass{
 	name = "Escape Shuttle Infirmary";
-	normalspeed = 0;
-	req_access = list(5)
+	normalspeed = 0
 	},
+/obj/effect/mapping_helpers/airlock/access/medical/medical,
 /turf/simulated/floor/carpet/cyan,
 /area/shuttle/escape)
 "aM" = (
@@ -213,9 +213,9 @@
 "aW" = (
 /obj/machinery/door/airlock/security/glass{
 	name = "Escape Shuttle Brig";
-	normalspeed = 0;
-	req_access = list(63)
+	normalspeed = 0
 	},
+/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "darkreddarkfull"
@@ -296,9 +296,9 @@
 "bj" = (
 /obj/machinery/door/airlock/security/glass{
 	name = "Escape Shuttle Cell";
-	normalspeed = 0;
-	req_access = list(63)
+	normalspeed = 0
 	},
+/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "darkreddarkfull"
@@ -307,9 +307,9 @@
 "bk" = (
 /obj/machinery/door/airlock/mining/glass{
 	name = "Escape Shuttle Cargo";
-	normalspeed = 0;
-	req_access = list(50)
+	normalspeed = 0
 	},
+/obj/effect/mapping_helpers/airlock/access/supply/mailsorting,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -557,17 +557,17 @@
 "cb" = (
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Escape Shuttle Engineering";
-	normalspeed = 0;
-	req_access = list(32)
+	normalspeed = 0
 	},
+/obj/effect/mapping_helpers/airlock/access/engineer/construction,
 /turf/simulated/floor/carpet/orange,
 /area/shuttle/escape)
 "cd" = (
 /obj/machinery/door/airlock/research/glass{
 	name = "Escape Shuttle Research";
-	normalspeed = 0;
-	req_access = list(47)
+	normalspeed = 0
 	},
+/obj/effect/mapping_helpers/airlock/access/science/research,
 /turf/simulated/floor/carpet/purple,
 /area/shuttle/escape)
 "ck" = (
@@ -656,9 +656,9 @@
 "sc" = (
 /obj/machinery/door/airlock/medical/glass{
 	name = "Escape Shuttle Medical Seating";
-	normalspeed = 0;
-	req_access = list(5)
+	normalspeed = 0
 	},
+/obj/effect/mapping_helpers/airlock/access/medical/medical,
 /turf/simulated/floor/carpet/cyan,
 /area/shuttle/escape)
 "un" = (

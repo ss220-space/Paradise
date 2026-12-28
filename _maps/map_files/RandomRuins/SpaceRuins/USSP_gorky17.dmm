@@ -765,9 +765,9 @@
 /area/ruin/space/USSP_gorky17/kitchen)
 "dL" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Gorky17 Secure monitor airlock";
-	req_access = list(123)
+	name = "Gorky17 Secure monitor airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/officer,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -983,9 +983,9 @@
 	},
 /obj/structure/cable,
 /obj/machinery/door/airlock/command/glass{
-	name = "Gorky17 bridge";
-	req_access = list(123)
+	name = "Gorky17 bridge"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/officer,
 /turf/simulated/floor/plasteel,
 /area/ruin/space/USSP_gorky17/bridge)
 "eC" = (
@@ -1880,9 +1880,9 @@
 "im" = (
 /obj/machinery/door/airlock/multi_tile/glass{
 	dir = 1;
-	name = "Gorky17 utility";
-	req_access = list(121)
+	name = "Gorky17 utility"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/conscript,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -1976,9 +1976,9 @@
 	id = "g17vaultdoor";
 	id_tag = "g17vaultdoor";
 	locked = 1;
-	name = "Gorky17 vault door";
-	req_access = list(125)
+	name = "Gorky17 vault door"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/marine_captain,
 /turf/simulated/floor/vault,
 /area/ruin/space/USSP_gorky17/vault)
 "iT" = (
@@ -2488,9 +2488,9 @@
 	},
 /obj/machinery/door/window/eastright{
 	dir = 2;
-	name = "Hardsuit storage";
-	req_access = list(125)
+	name = "Hardsuit storage"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/marine_captain,
 /obj/machinery/suit_storage_unit/medical{
 	name = "Gorky17 medical suit storage unit";
 	req_access = list(122,123,124,125,126)
@@ -3275,9 +3275,9 @@
 	},
 /obj/machinery/door/window/brigdoor{
 	dir = 8;
-	name = "Gorky17 rank console bridge";
-	req_access = list(125)
+	name = "Gorky17 rank console bridge"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/marine_captain,
 /obj/machinery/camera/autoname{
 	dir = 8;
 	name = "Gorky17 security camera";
@@ -4817,9 +4817,9 @@
 	},
 /obj/structure/cable,
 /obj/machinery/door/airlock/science/glass{
-	name = "Gorky17 RnD";
-	req_access = list(122)
+	name = "Gorky17 RnD"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/soldier,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -5232,9 +5232,9 @@
 	frequency = 1512;
 	id_tag = "g17mining_inner";
 	locked = 1;
-	name = "Gorky17 Engineering External Access";
-	req_access = list(121)
+	name = "Gorky17 Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/conscript,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/solmaintnorth)
 "xd" = (
@@ -7059,9 +7059,9 @@
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
 	dir = 8;
-	name = "Security Reception";
-	req_access = list(1)
+	name = "Security Reception"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/security,
 /obj/machinery/door/window/brigdoor,
 /obj/structure/cable,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -7810,9 +7810,9 @@
 /area/ruin/space/USSP_gorky17/arrival)
 "Is" = (
 /obj/machinery/door/poddoor/multi_tile/two_tile_ver{
-	id_tag = "secpilot";
-	req_access = list(71)
+	id_tag = "secpilot"
 	},
+/obj/effect/mapping_helpers/airlock/access/security/pilot,
 /obj/structure/spacepoddoor{
 	luminosity = 3
 	},
@@ -8019,9 +8019,9 @@
 	frequency = 1512;
 	id_tag = "g17mining_outer";
 	locked = 1;
-	name = "Gorky17 Engineering External Access";
-	req_access = list(121)
+	name = "Gorky17 Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/conscript,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/solmaintnorth)
 "Jt" = (
@@ -10063,9 +10063,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/security{
-	name = "Gorky17 Secure monitor airlock";
-	req_access = list(123)
+	name = "Gorky17 Secure monitor airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/officer,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -10410,13 +10410,13 @@
 	},
 /obj/machinery/door/window/brigdoor{
 	dir = 8;
-	name = "Gorky17 rank console";
-	req_access = list(123)
+	name = "Gorky17 rank console"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/officer,
 /obj/machinery/door/window/brigdoor{
-	name = "Gorky17 rank console";
-	req_access = list(123)
+	name = "Gorky17 rank console"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/officer,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -10466,9 +10466,9 @@
 	},
 /obj/machinery/door/window/brigdoor{
 	dir = 2;
-	name = "Gorky17 rank console";
-	req_access = list(123)
+	name = "Gorky17 rank console"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/officer,
 /obj/machinery/computer/id_upgrader/ussp/conscript{
 	name = "ID Upgrade Machine (Conscript)"
 	},
@@ -10969,9 +10969,9 @@
 /area/ruin/space/USSP_gorky17/solars)
 "Xj" = (
 /obj/machinery/door/airlock/public/glass{
-	name = "Gorky17 kitchen airlock";
-	req_access = list(121)
+	name = "Gorky17 kitchen airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/ussp/conscript,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},

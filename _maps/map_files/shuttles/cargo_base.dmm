@@ -19,9 +19,9 @@
 "h" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "s_docking_airlock";
-	name = "Shuttle Hatch";
-	req_access = list(31)
+	name = "Shuttle Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
 /turf/simulated/floor/shuttle,
 /area/shuttle/supply)
 "i" = (
@@ -53,9 +53,9 @@
 "k" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "s_docking_airlock";
-	name = "Shuttle Hatch";
-	req_access = list(31)
+	name = "Shuttle Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
 /obj/docking_port/mobile/supply{
 	timid = 1;
 	port_direction = 4
