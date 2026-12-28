@@ -1915,9 +1915,9 @@
 /area/awaymission/spacehotel)
 "ht" = (
 /obj/machinery/door/airlock{
-	name = "Kitchen";
-	req_access = list(150)
+	name = "Kitchen"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/decal/cleanable/blood/old,
 /turf/simulated/floor/indestructible{
 	icon_state = "white"
@@ -1925,9 +1925,9 @@
 /area/awaymission/spacehotel)
 "hu" = (
 /obj/machinery/door/airlock{
-	name = "Kitchen";
-	req_access = list(150)
+	name = "Kitchen"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/decal/cleanable/blood/old,
 /turf/simulated/floor/indestructible{
 	icon_state = "whiteyellowfull"
@@ -2018,9 +2018,9 @@
 /area/space)
 "hR" = (
 /obj/machinery/door/airlock/public/glass{
-	name = "Employees Only";
-	req_access = list(150)
+	name = "Employees Only"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/indestructible{
 	dir = 8;
 	icon_state = "whitered"
@@ -2041,9 +2041,9 @@
 "hV" = (
 /obj/machinery/door/airlock/public/glass{
 	icon_state = "door_locked";
-	name = "Employees Only";
-	req_access = list(150)
+	name = "Employees Only"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/indestructible{
 	dir = 8;
@@ -2086,9 +2086,9 @@
 /area/awaymission/spacehotel)
 "ii" = (
 /obj/machinery/door/airlock{
-	name = "Supply";
-	req_access = list(150)
+	name = "Supply"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/indestructible{
 	icon_state = "floor"
 	},
@@ -2101,24 +2101,24 @@
 /area/awaymission/spacehotel)
 "ik" = (
 /obj/machinery/door/airlock{
-	name = "Security";
-	req_access = list(150)
+	name = "Security"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/indestructible/carpet,
 /area/awaymission/spacehotel)
 "il" = (
 /obj/machinery/door/airlock{
-	name = "Electrical Room";
-	req_access = list(150)
+	name = "Electrical Room"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/structure/cable,
 /turf/simulated/floor/indestructible/plating,
 /area/awaymission/spacehotel)
 "im" = (
 /obj/machinery/door/airlock{
-	name = "Employees Only";
-	req_access = list(150)
+	name = "Employees Only"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/indestructible/carpet,
 /area/awaymission/spacehotel)
 "in" = (

@@ -1409,9 +1409,9 @@
 /area/awaymission/spacebattle/syndicate4)
 "er" = (
 /obj/machinery/door/airlock/highsecurity/red{
-	id = "GATE";
-	req_access = list(150)
+	id = "GATE"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/machinery/door/poddoor/impassable{
 	id_tag = "GATE";
 	layer = 2.8
@@ -11598,9 +11598,9 @@
 /obj/structure/fans/tiny,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "syndicate_elite";
-	name = "Front Hull Door";
-	req_access = list(150)
+	name = "Front Hull Door"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/shuttle/plating,
 /area/awaymission/spacebattle/turret1)
 "LX" = (

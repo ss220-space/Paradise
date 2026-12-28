@@ -900,9 +900,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "synd_inner_bottom";
-	name = "Ship External Access";
-	req_access = list(150)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
@@ -1915,9 +1915,9 @@
 "aWY" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "s_docking_airlock";
-	name = "Shuttle Airlock";
-	req_access = list(150)
+	name = "Shuttle Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
@@ -3099,9 +3099,9 @@
 /area/centcom/central_command_areas/evacuation)
 "bGz" = (
 /obj/machinery/door/airlock/syndicate/public{
-	name = "Скромный зал славы";
-	req_access = list(150)
+	name = "Скромный зал славы"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/wood{
 	icon_state = "fancy-wood-oak"
 	},
@@ -4635,9 +4635,9 @@
 "cuc" = (
 /obj/machinery/door/airlock/hatch/secure{
 	frequency = 1331;
-	id_tag = "vox_southwest_lock";
-	req_access = list(152)
+	id_tag = "vox_southwest_lock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 1;
@@ -6265,9 +6265,9 @@
 	},
 /obj/machinery/door/airlock/hatch/secure{
 	frequency = 1331;
-	id_tag = "vox_northwest_lock";
-	req_access = list(152)
+	id_tag = "vox_northwest_lock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
 /area/shuttle/vox)
 "dlk" = (
@@ -7309,9 +7309,9 @@
 /area/centcom/ninja/outside)
 "dLf" = (
 /obj/machinery/door/airlock/survival_pod/glass/secure{
-	dir = 8;
-	req_access = list(152)
+	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/mineral/plastitanium/nitrogen,
 /area/centcom/vox_station)
 "dLC" = (
@@ -9454,9 +9454,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "synd_outer_bottom";
-	name = "Ship External Access";
-	req_access = list(150)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "smindicate_bottom";
 	layer = 5;
@@ -12174,9 +12174,9 @@
 /area/centcom/syndicate_base)
 "fUZ" = (
 /obj/machinery/door/airlock/survival_pod/glass/secure{
-	dir = 4;
-	req_access = list(152)
+	dir = 4
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/mineral/plastitanium/nitrogen,
 /area/centcom/vox_station)
 "fVl" = (
@@ -12197,9 +12197,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "synd_outer_bottom";
-	name = "Ship External Access";
-	req_access = list(150)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "smindicate_bottom";
 	layer = 5;
@@ -12578,9 +12578,9 @@
 /area/space)
 "gex" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "syndicate_away";
-	req_access = list(150)
+	id_tag = "syndicate_away"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/structure/fans/tiny/invisible,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkfull"
@@ -12971,9 +12971,9 @@
 "gmU" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "s_docking_airlock";
-	name = "Shuttle Airlock";
-	req_access = list(150)
+	name = "Shuttle Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/structure/fans/tiny,
 /obj/docking_port/mobile{
 	alone_shuttle = 1;
@@ -14980,9 +14980,9 @@
 /area/centcom/central_command_areas/special_operations)
 "hox" = (
 /obj/machinery/door/airlock/survival_pod/glass/secure{
-	dir = 4;
-	req_access = list(152)
+	dir = 4
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
@@ -15483,9 +15483,9 @@
 /area/shuttle/ussp)
 "hCt" = (
 /obj/machinery/door/window/brigdoor/reversed{
-	dir = 1;
-	req_access = list(152)
+	dir = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
 /area/shuttle/vox)
@@ -17357,9 +17357,9 @@
 /area/centcom/central_command_areas/prison)
 "izw" = (
 /obj/machinery/door/window/brigdoor/normal{
-	dir = 4;
-	req_access = list(152)
+	dir = 4
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/blue,
 /area/shuttle/vox)
@@ -17382,9 +17382,8 @@
 	},
 /area/shuttle/escape)
 "iAk" = (
-/obj/machinery/door/airlock/hatch/secure{
-	req_access = list(152)
-	},
+/obj/machinery/door/airlock/hatch/secure
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/mineral/plastitanium/nitrogen,
 /area/centcom/vox_station)
@@ -20731,9 +20730,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "synd_inner_bottom";
-	name = "Ship External Access";
-	req_access = list(150)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /obj/machinery/atmospherics/pipe/simple/visible,
@@ -25076,9 +25075,9 @@
 /obj/structure/table,
 /obj/machinery/door/window/brigdoor{
 	color = "red";
-	dir = 2;
-	req_access = list(150)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkfull"
 	},
@@ -25177,9 +25176,8 @@
 	},
 /area/centcom/syndicate_base/outside)
 "lPj" = (
-/obj/machinery/door/airlock/survival_pod/glass/secure{
-	req_access = list(152)
-	},
+/obj/machinery/door/airlock/survival_pod/glass/secure
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/pink,
 /area/centcom/vox_station)
 "lPn" = (
@@ -25443,9 +25441,9 @@
 /area/centcom/central_command_areas/special_operations)
 "lWx" = (
 /obj/machinery/door/airlock/syndicate/medical{
-	name = "Медзона";
-	req_access = list(150)
+	name = "Медзона"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
@@ -26055,9 +26053,8 @@
 /area/centcom/central_command_areas/zone/three)
 "mjD" = (
 /obj/structure/fans/tiny,
-/obj/machinery/door/airlock/hatch/secure{
-	req_access = list(152)
-	},
+/obj/machinery/door/airlock/hatch/secure
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/machinery/access_button/directional/east{
 	command = "cycle_exterior";
 	frequency = 1331;
@@ -28097,9 +28094,9 @@
 "nbV" = (
 /obj/machinery/door/window/brigdoor{
 	color = "red";
-	dir = 8;
-	req_access = list(150)
+	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/plating{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "elevatorshaft";
@@ -28363,9 +28360,9 @@
 /area/shuttle/funeral)
 "nhY" = (
 /obj/machinery/door/airlock/syndicate/public{
-	name = "Cryo";
-	req_access = list(150)
+	name = "Cryo"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/infiltrators)
 "nia" = (
@@ -28761,9 +28758,9 @@
 	dir = 1
 	},
 /obj/machinery/door/airlock/syndicate/public{
-	name = "Скромный зал славы";
-	req_access = list(150)
+	name = "Скромный зал славы"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/wood{
 	icon_state = "fancy-wood-oak"
 	},
@@ -29588,9 +29585,9 @@
 /obj/machinery/door/airlock/centcom{
 	aiControlDisabled = 1;
 	name = "Assault Pod";
-	opacity = 1;
-	req_access = list(150)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/docking_port/mobile/assault_pod{
 	port_direction = 2
 	},
@@ -29824,9 +29821,9 @@
 /obj/machinery/door/airlock/syndicate/security/glass{
 	id = "SSTprivateroom";
 	id_tag = "SSTprivateroom";
-	name = "SST Private Room";
-	req_access = list(150)
+	name = "SST Private Room"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/plating{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "elevatorshaft";
@@ -31678,9 +31675,9 @@
 "oEE" = (
 /obj/machinery/door/window/brigdoor/normal{
 	color = null;
-	dir = 1;
-	req_access = list(152)
+	dir = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
 /area/shuttle/vox)
@@ -32957,9 +32954,8 @@
 	},
 /area/shuttle/ninja)
 "pjL" = (
-/obj/machinery/door/airlock/hatch/secure{
-	req_access = list(152)
-	},
+/obj/machinery/door/airlock/hatch/secure
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id_tag = "voxshutters"
@@ -33044,9 +33040,8 @@
 /turf/simulated/floor/indestructible/snow,
 /area/centcom/ninja/outside)
 "pmA" = (
-/obj/machinery/door/airlock/hatch/secure{
-	req_access = list(152)
-	},
+/obj/machinery/door/airlock/hatch/secure
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 1;
@@ -33587,9 +33582,8 @@
 /turf/simulated/floor/plasteel,
 /area/centcom/central_command_areas/evacuation)
 "pyE" = (
-/obj/machinery/door/airlock/hatch/secure{
-	req_access = list(152)
-	},
+/obj/machinery/door/airlock/hatch/secure
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/plasteel/dark/nitrogen,
 /area/centcom/vox_station)
 "pzh" = (
@@ -34444,9 +34438,9 @@
 /area/centcom/central_command_areas/special_operations)
 "pUO" = (
 /obj/machinery/door/airlock/syndicate/public{
-	name = "Bar";
-	req_access = list(150)
+	name = "Bar"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/plating{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "elevatorshaft";
@@ -34769,9 +34763,9 @@
 /area/centcom/syndicate_base/infiltrators)
 "qcl" = (
 /obj/machinery/door/airlock/syndicate/security{
-	name = "Ангар";
-	req_access = list(150)
+	name = "Ангар"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/machinery/door/poddoor{
 	id_tag = "SIT_ready";
 	name = "Shuttle Dock Door"
@@ -34863,9 +34857,9 @@
 /area/shuttle/escape)
 "qfD" = (
 /obj/machinery/door/airlock/syndicate/security{
-	name = "Ангар";
-	req_access = list(150)
+	name = "Ангар"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/machinery/door/poddoor{
 	id_tag = "SST_ready";
 	name = "Shuttle Dock Door"
@@ -35985,9 +35979,9 @@
 /obj/effect/landmark/spawner/nuclear_bomb,
 /obj/machinery/door/window/brigdoor/westleft{
 	color = "#d70000";
-	dir = 2;
-	req_access = list(150)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "plastitanium"
@@ -36647,9 +36641,8 @@
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/three)
 "qRb" = (
-/obj/machinery/door/airlock/hatch/secure{
-	req_access = list(152)
-	},
+/obj/machinery/door/airlock/hatch/secure
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating/nitrogen,
 /area/centcom/vox_station)
@@ -37755,9 +37748,8 @@
 	},
 /area/centcom/central_command_areas/zone/two)
 "rnS" = (
-/obj/machinery/door/airlock/hatch/secure{
-	req_access = list(152)
-	},
+/obj/machinery/door/airlock/hatch/secure
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 2;
@@ -37809,9 +37801,9 @@
 "roL" = (
 /obj/machinery/door/window/brigdoor{
 	color = "red";
-	dir = 2;
-	req_access = list(150)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkfull"
 	},
@@ -37973,9 +37965,9 @@
 "rrC" = (
 /obj/machinery/door/airlock/hatch/secure{
 	frequency = 1331;
-	id_tag = "vox_southeast_lock";
-	req_access = list(152)
+	id_tag = "vox_southeast_lock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 1;
@@ -38127,9 +38119,8 @@
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/three)
 "ruU" = (
-/obj/machinery/door/airlock/hatch/secure{
-	req_access = list(152)
-	},
+/obj/machinery/door/airlock/hatch/secure
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
 /area/centcom/vox_station)
 "rvc" = (
@@ -39412,9 +39403,9 @@
 /area/centcom/central_command_areas/zone/two)
 "rVN" = (
 /obj/machinery/door/airlock/syndicate/engineering{
-	name = "Оборудование";
-	req_access = list(150)
+	name = "Оборудование"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
@@ -39451,14 +39442,14 @@
 "rWH" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "s_docking_airlock";
-	name = "Shuttle Airlock";
-	req_access = list(150)
+	name = "Shuttle Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "syndicate_sit_1";
-	name = "Side Hull Door";
-	req_access = list(150)
+	name = "Side Hull Door"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/structure/fans/tiny,
 /obj/machinery/door_control/secure{
 	id = "syndicate_sit_1";
@@ -39770,9 +39761,9 @@
 /area/centcom/central_command_areas/prison)
 "seA" = (
 /obj/machinery/door/airlock/syndicate/public{
-	name = "Bar";
-	req_access = list(150)
+	name = "Bar"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/infiltrators)
 "seE" = (
@@ -40896,9 +40887,8 @@
 /turf/simulated/floor/glass/reinforced,
 /area/centcom/central_command_areas/evacuation)
 "sGn" = (
-/obj/machinery/door/airlock/hatch/secure{
-	req_access = list(152)
-	},
+/obj/machinery/door/airlock/hatch/secure
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 1;
 	id_tag = "voxshutters"
@@ -43374,9 +43364,9 @@
 /area/centcom/central_command_areas/prison)
 "tFh" = (
 /obj/machinery/door/window/brigdoor/reversed{
-	dir = 4;
-	req_access = list(152)
+	dir = 4
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/blue,
 /area/shuttle/vox)
@@ -43814,9 +43804,8 @@
 	},
 /area/centcom/central_command_areas/special_operations)
 "tNE" = (
-/obj/machinery/door/airlock/hatch/secure{
-	req_access = list(152)
-	},
+/obj/machinery/door/airlock/hatch/secure
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/plating/nitrogen,
 /area/centcom/vox_station)
 "tOk" = (
@@ -43926,9 +43915,9 @@
 "tQQ" = (
 /obj/machinery/door/window/brigdoor{
 	color = "red";
-	dir = 8;
-	req_access = list(150)
+	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/plating{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "elevatorshaft";
@@ -45393,9 +45382,9 @@
 /obj/machinery/door/window/brigdoor{
 	color = "red";
 	dir = 2;
-	name = "Cell Door";
-	req_access = list(150)
+	name = "Cell Door"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -45604,14 +45593,14 @@
 "uEU" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "s_docking_airlock";
-	name = "Shuttle Airlock";
-	req_access = list(150)
+	name = "Shuttle Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "syndicate_elite";
-	name = "Front Hull Door";
-	req_access = list(150)
+	name = "Front Hull Door"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating/airless,
 /area/shuttle/syndicate_elite)
@@ -47719,9 +47708,9 @@
 "vBz" = (
 /obj/machinery/door/airlock/hatch/secure{
 	frequency = 1331;
-	id_tag = "vox_northeast_lock";
-	req_access = list(152)
+	id_tag = "vox_northeast_lock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/structure/fans/tiny,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 1;
@@ -48011,9 +48000,8 @@
 /turf/simulated/floor/carpet/red,
 /area/centcom/central_command_areas/bridge)
 "vJk" = (
-/obj/machinery/door/airlock/hatch/secure{
-	req_access = list(152)
-	},
+/obj/machinery/door/airlock/hatch/secure
+/obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /turf/simulated/floor/mineral/plastitanium/nitrogen,
 /area/centcom/vox_station)
 "vJp" = (
@@ -48099,9 +48087,9 @@
 /obj/machinery/door/airlock/centcom{
 	aiControlDisabled = 1;
 	name = "Assault Pod";
-	opacity = 1;
-	req_access = list(150)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -48296,9 +48284,9 @@
 /area/centcom/central_command_areas/zone/one)
 "vOQ" = (
 /obj/machinery/door/airlock/syndicate/security/glass{
-	name = "Security Airlock";
-	req_access = list(150)
+	name = "Security Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -49268,9 +49256,9 @@
 /area/shuttle/assault_pod)
 "wrf" = (
 /obj/machinery/door/airlock/syndicate/security{
-	name = "Погрузка";
-	req_access = list(150)
+	name = "Погрузка"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/machinery/door/poddoor{
 	id_tag = "nukeop_ready";
 	layer = 2.71;
@@ -49318,9 +49306,9 @@
 	icon_state = "siding8"
 	},
 /obj/machinery/door/airlock/syndicate/security{
-	name = "Ангар";
-	req_access = list(150)
+	name = "Ангар"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/machinery/door/poddoor{
 	id_tag = "nukeop_ready";
 	layer = 2.71;
@@ -49726,9 +49714,9 @@
 /area/shuttle/transport)
 "wDB" = (
 /obj/machinery/door/airlock/syndicate/security/glass{
-	name = "Security Airlock";
-	req_access = list(150)
+	name = "Security Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -49759,9 +49747,9 @@
 	dir = 1
 	},
 /obj/machinery/door/airlock/syndicate/security/glass{
-	name = "Security Airlock";
-	req_access = list(150)
+	name = "Security Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -50173,14 +50161,14 @@
 "wSv" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "s_docking_airlock";
-	name = "Shuttle Airlock";
-	req_access = list(150)
+	name = "Shuttle Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "syndicate_elite";
-	name = "Side Hull Door";
-	req_access = list(150)
+	name = "Side Hull Door"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/structure/fans/tiny,
 /obj/docking_port/stationary{
 	dir = 8;
@@ -50453,9 +50441,9 @@
 "wWa" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "s_docking_airlock";
-	name = "Shuttle Airlock";
-	req_access = list(150)
+	name = "Shuttle Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/machinery/door_control{
 	id = "syndicate_sit_1";
 	name = "Blast Doors";
@@ -50465,9 +50453,9 @@
 /obj/structure/fans/tiny,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "syndicate_sit_1";
-	name = "Front Hull Door";
-	req_access = list(150)
+	name = "Front Hull Door"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/shuttle/plating,
 /area/shuttle/syndicate_sit)
 "wWe" = (
@@ -52501,9 +52489,9 @@
 	base_state = "rightsecure";
 	color = "#d70000";
 	dir = 2;
-	icon_state = "rightsecure";
-	req_access = list(150)
+	icon_state = "rightsecure"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/turf_decal/box,
 /obj/structure/table,
 /obj/item/book/manual/nuclear{
@@ -53198,9 +53186,9 @@
 /area/centcom/central_command_areas/zone/three)
 "ygg" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "syndicate_away";
-	req_access = list(150)
+	id_tag = "syndicate_away"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkfull"
 	},

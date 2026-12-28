@@ -550,9 +550,9 @@
 "bs" = (
 /obj/machinery/door/window{
 	dir = 1;
-	name = "Gateway Access";
-	req_access = list(150)
+	name = "Gateway Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/structure/cable,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -728,9 +728,9 @@
 "bQ" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/highsecurity{
-	name = "Gateway";
-	req_access = list(150)
+	name = "Gateway"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/syndicateoutpost)
@@ -1067,9 +1067,9 @@
 "cx" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/engineering{
-	name = "Power Maintenance";
-	req_access = list(150)
+	name = "Power Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/general,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cy" = (
