@@ -21,6 +21,7 @@ import {
 } from 'tgui-core/components';
 import { type BooleanLike, classes } from 'tgui-core/react';
 import { useBackend } from '../backend';
+import { timeAgo } from '../constants';
 import { Window } from '../layouts';
 import {
   ComplexModal,
@@ -33,40 +34,6 @@ import {
 import { TemporaryNotice } from './common/TemporaryNotice';
 
 const HEADLINE_MAX_LENGTH = 128;
-
-const relativeTimeText = (amount: number, forms: [string, string, string]) => {
-  const count = Math.round(amount);
-  const lastDigit = count % 10;
-  const lastTwoDigits = count % 100;
-  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
-    return `${count} ${forms[2]} назад`;
-  }
-  if (lastDigit === 1) {
-    return `${count} ${forms[0]} назад`;
-  }
-  if (lastDigit >= 2 && lastDigit <= 4) {
-    return `${count} ${forms[1]} назад`;
-  }
-  return `${count} ${forms[2]} назад`;
-};
-
-const timeAgoRu = (refTime: number, nowTime: number) => {
-  // BYOND world time is in deciseconds.
-  const diff = (nowTime - refTime) / 10;
-  if (diff < 0) {
-    return 'в будущем';
-  }
-  if (diff >= 86400) {
-    return relativeTimeText(diff / 86400, ['день', 'дня', 'дней']);
-  }
-  if (diff >= 3600) {
-    return relativeTimeText(diff / 3600, ['час', 'часа', 'часов']);
-  }
-  if (diff >= 60) {
-    return relativeTimeText(diff / 60, ['минуту', 'минуты', 'минут']);
-  }
-  return relativeTimeText(diff, ['секунду', 'секунды', 'секунд']);
-};
 
 const jobOpeningCategoriesOrder = [
   'security',
@@ -642,7 +609,7 @@ const Story = (properties: StoryProps) => {
                 </>
               )}
               <Icon name="clock" />{' '}
-              {timeAgoRu(story.publish_time, data.world_time)}
+              {timeAgo(story.publish_time, data.world_time)}
             </Box>
           </Box>
         </Box>
@@ -806,12 +773,7 @@ const manageChannelModalBodyOverride = (
                   mr="0.5rem"
                   onChange={setIcon}
                 />
-                <Icon
-                  name={icon}
-                  size={2}
-                  verticalAlign="middle"
-                  mr="0.5rem"
-                />
+                <Icon name={icon} size={2} verticalAlign="middle" mr="0.5rem" />
               </>
             ) : (
               <>
