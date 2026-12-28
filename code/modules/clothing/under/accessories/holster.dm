@@ -15,12 +15,6 @@
 	var/sound_holster = 'sound/weapons/gun_interactions/1holster.ogg'
 	var/sound_unholster = 'sound/weapons/gun_interactions/1unholster.ogg'
 
-/// Keeps map-specific holster names instead of substituting type-cached case forms.
-/obj/item/clothing/accessory/holster/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
 /obj/item/clothing/accessory/holster/get_ru_names()
 	if(initial(name) != /obj/item/clothing/accessory/holster::name)
 		return ..()

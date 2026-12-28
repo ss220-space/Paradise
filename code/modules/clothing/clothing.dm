@@ -504,13 +504,17 @@
 		span_warning("You snip the fingertips off [src]."),
 	)
 	clipped = TRUE
+	set_cut_name_suffix(" с обрезанными пальцами")
 	update_appearance()
 
-/// Keeps the changed name of clipped gloves visible unless instance-specific case forms are supplied.
-/obj/item/clothing/gloves/get_ru_names_cached()
-	if(clipped && name != initial(name) && !length(ru_names))
-		return null
-	return ..()
+/// Adds the cut-state suffix to default localized names without replacing existing instance forms.
+/obj/item/clothing/proc/set_cut_name_suffix(suffix)
+	if(ru_names)
+		return
+	if(name == initial(name) && length(get_ru_names_cached()))
+		set_ru_names_suffix(suffix)
+	else
+		ru_names = alist()
 
 /obj/item/clothing/gloves/update_name(updates = ALL)
 	. = ..()
@@ -799,6 +803,7 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 		span_warning("You cut open the toes of [src]."),
 	)
 	cut_open = TRUE
+	set_cut_name_suffix(" с вырезами спереди")
 	update_appearance(UPDATE_NAME|UPDATE_DESC|UPDATE_ICON_STATE)
 
 /obj/item/clothing/shoes/attackby(obj/item/I, mob/user, params)
@@ -830,12 +835,6 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 		user.drop_item_ground(match, force = TRUE)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
-	return ..()
-
-/// Keeps the changed name of cut-open shoes visible unless instance-specific case forms are supplied.
-/obj/item/clothing/shoes/get_ru_names_cached()
-	if(cut_open && name != initial(name) && !length(ru_names))
-		return null
 	return ..()
 
 /obj/item/clothing/shoes/update_name()
