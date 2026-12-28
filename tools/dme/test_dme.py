@@ -72,10 +72,25 @@ class MergeTest(unittest.TestCase):
         # One side only changes the case, the other removes the file.
         self.assertFalse(merge(dme("a b d"), dme("a B d"), dme("a d"))[0])
 
-    def test_bytes_that_are_not_utf_8_survive(self):
-        base, left, right = (dme(names).encode() + b"// \xff\n" for names in ("a d", "a b d", "a c d"))
-        success, text = DmeDriver().merge(io.BytesIO(base), io.BytesIO(left), io.BytesIO(right))
-        self.assertEqual((success, text), (True, dme("a b c d").encode() + b"// \xff\n"))
+    def test_the_rest_of_the_file_keeps_its_bytes(self):
+        def windows(text):
+            return text.replace(b"\n", b"\r\n")
+
+        for name, change in {
+            "not UTF-8": lambda text: text + b"// \xff\n",
+            "other line separators": lambda text: text + "// \x0c \u2028 x\n".encode(),
+            "no final newline": lambda text: text + b"// end",
+            "Windows line endings": windows,
+        }.items():
+            with self.subTest(name):
+                versions = (io.BytesIO(change(dme(names).encode())) for names in ("a d", "a b d", "a c d"))
+                self.assertEqual(DmeDriver().merge(*versions), (True, change(dme("a b c d").encode())))
+
+    def test_a_file_with_marker_lines_stays_a_conflict(self):
+        for marker in ("<<<<<<< ours", "||||||| base", "=======", ">>>>>>> theirs"):
+            with self.subTest(marker):
+                versions = (dme(names) + f"{marker}\n// text\n" for names in ("a d", "a b d", "a c d"))
+                self.assertFalse(merge(*versions)[0])
 
     def test_a_clean_merge_is_the_one_of_git(self):
         # Lines that moved: the default algorithm of git merge-file conflicts here, git merge doesn't.

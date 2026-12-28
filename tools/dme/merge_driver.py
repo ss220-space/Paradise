@@ -11,6 +11,7 @@ from hooks.merge_frontend import MergeDriver
 # git merge-file exits with the number of conflicts, at most 127. Anything above is an error, this one a wrong option.
 MAX_CONFLICTS = 127
 USAGE_ERROR = 129
+LEFT, BASE, RIGHT, END = MARKERS = "<<<<<<< ours", "||||||| base", "=======", ">>>>>>> theirs"
 
 
 def merge_file(left, base, right, *options):
@@ -33,8 +34,8 @@ def merge_file(left, base, right, *options):
 
 
 def to_lines(content):
-    # Bytes that are not UTF-8 come out as they went in.
-    return content.decode("utf-8", "surrogateescape").splitlines()
+    # Joined with \n again, the lines give the same bytes, whatever the encoding and the line endings are.
+    return content.decode("utf-8", "surrogateescape").split("\n")
 
 
 def three_way(left, base, right):
@@ -45,17 +46,21 @@ def three_way(left, base, right):
 
 def merge_includes(left, base, right):
     """Resolves conflicts between #include lines, whose order carries no edits. Returns None when that is not enough."""
+    versions = [to_lines(content) for content in (left, base, right)]
+    if any(line.rstrip("\r") in MARKERS for lines in versions for line in lines):
+        return None
     _, text = merge_file(left, base, right, "--diff3")
     merged, sides, side = [], {}, None
     for line in to_lines(text):
-        if line == "<<<<<<< ours":
+        marker = line.rstrip("\r")
+        if marker == LEFT:
             side = "left"
             sides = {"left": [], "base": [], "right": []}
-        elif line == "||||||| base":
+        elif marker == BASE:
             side = "base"
-        elif line == "=======":
+        elif marker == RIGHT:
             side = "right"
-        elif line == ">>>>>>> theirs":
+        elif marker == END:
             side = None
             if any(not line.startswith(INCLUDE) for lines in sides.values() for line in lines):
                 return None
@@ -66,13 +71,13 @@ def merge_includes(left, base, right):
             merged.append(line)
 
     # A line that a side moved far away can be in two places or in none.
-    versions = [includes(to_lines(content)) for content in (left, base, right)]
+    versions = [includes(lines) for lines in versions]
     if Counter(includes(merged)) != Counter(three_way(*versions)):
         return None
     # A file spelled in two ways looks like two files, so a removed one could come back.
     if find_double(set().union(*versions)):
         return None
-    return "".join(line + "\n" for line in merged).encode("utf-8", "surrogateescape")
+    return "\n".join(merged).encode("utf-8", "surrogateescape")
 
 
 class DmeDriver(MergeDriver):
