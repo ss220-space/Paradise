@@ -27,8 +27,6 @@ jobs:
       contents: read
       # The app has no key. It trusts this workflow file on the default branch.
       id-token: write
-    outputs:
-      changed: ${{ steps.approval.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -46,24 +44,6 @@ jobs:
           permission-pull-requests: write
 
       - name: Update the approval
-        id: approval
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: python3 tools/testmerge/approval.py
-
-  # Several approvals in a row give one run now and one after it: a waiting run is replaced by a newer one.
-  rebuild:
-    name: Start the Testmerge Worker
-    needs: approval
-    if: needs.approval.outputs.changed != ''
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      - name: Start the worker
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.event.repository.default_branch }}
-          SET: ${{ needs.approval.outputs.changed }}
-        run: gh workflow run testmerge.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" -f set="$SET"

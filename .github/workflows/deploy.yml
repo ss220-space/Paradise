@@ -43,7 +43,12 @@ jobs:
       contents: read
       actions: read
       statuses: read
+      # For the approvals of a set.
+      deployments: read
+      issues: read
+      pull-requests: read
     outputs:
+      attempt: ${{ github.run_attempt }}
       main_sha: ${{ steps.plan.outputs.main_sha }}
       main_ci_sha: ${{ steps.plan.outputs.main_ci_sha }}
       main_description: ${{ steps.plan.outputs.main_description }}
@@ -70,7 +75,9 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          sparse-checkout: tools/deploy
+          sparse-checkout: |
+            tools/deploy
+            tools/testmerge
           persist-credentials: false
 
       - name: Choose the commits
@@ -172,6 +179,12 @@ jobs:
     steps: &deploy_steps
       # A re-run of selected jobs keeps the old result of the plan job.
       - *admins_only
+
+      - name: Only right after the form was checked
+        if: needs.plan.outputs.attempt != github.run_attempt
+        run: |
+          echo "::error::A re-run of this job alone skips the checks of the form. Start a new Deploy."
+          exit 1
 
       # On the commit that the server gets, where the next Deploy looks. For a set, CI tested the commit below it.
       - name: Mark the commit as tested

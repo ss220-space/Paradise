@@ -6,7 +6,8 @@ Usage: python build_set.py <tree>
 <tree>, so every tool the build runs (merge drivers, changelog scripts) comes from this script's own checkout: code
 from a pull request must not run here.
 
-Environment: GITHUB_REPOSITORY, GH_TOKEN, SET; GITHUB_OUTPUT and GITHUB_STEP_SUMMARY are optional.
+Environment: GITHUB_REPOSITORY, GH_TOKEN, SET, BASE_APPROVALS (the approvals output of the set below);
+GITHUB_OUTPUT and GITHUB_STEP_SUMMARY are optional.
 """
 
 import html
@@ -18,9 +19,9 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-from approval import approved_commits
+from approval import approved_commits, labelled_prs
 from gh import gh_api
-from sets import TARGET_BRANCH, append_to, named, set_of
+from sets import TARGET_BRANCH, append_to, named
 
 TOOLS = Path(__file__).resolve().parent.parent
 MERGE_DRIVERS = {"dmi": "dmi.merge_driver", "dmm": "mapmerge2.merge_driver"}
@@ -68,16 +69,8 @@ def ci_failed(check_runs):
 
 def collect_prs(repo, testmerge_set):
     """Open pull requests of the set, in order of number, each at its newest approved commit."""
-    pages = gh_api(
-        f"repos/{repo}/issues", "--method", "GET", "--paginate", "--slurp",
-        "-f", f"labels={testmerge_set.label}", "-f", "state=open", "-F", "per_page=100",
-    )
-    numbers = sorted(
-        issue["number"] for page in pages for issue in page
-        if "pull_request" in issue and set_of({label["name"] for label in issue["labels"]}) == testmerge_set
-    )
     prs = []
-    for number in numbers:
+    for number in labelled_prs(repo, testmerge_set):
         data = gh_api(f"repos/{repo}/pulls/{number}")
         approved = approved_commits(repo, testmerge_set, number)
         sha = approved[-1] if approved else data["head"]["sha"]
@@ -158,7 +151,7 @@ def build_set(tree, prs, testmerge_set):
                 f"`Testmerge Candidate`, а если её нет, ставит `{testmerge_set.label}` заново."
             )
         elif pr.ci_failed:
-            reason = "CI этого ПР завершился с ошибкой. Когда CI пройдёт, ПР войдёт в следующую сборку набора. Её запускает одобрение или кнопка Testmerge Worker."
+            reason = "CI этого ПР завершился с ошибкой. Когда CI пройдёт, ПР войдёт в следующую сборку набора. Её запускает кнопка Testmerge Worker."
         else:
             reason = merge_pr(tree, base, pr, testmerge_set)
         if reason:
@@ -222,6 +215,9 @@ def main():
         "skipped": [{"number": pr.number, "sha": pr.sha, "reason": reason} for pr, reason in skipped],
     }
     append_to("GITHUB_OUTPUT", f"result={json.dumps(result)}")
+    # Of this set and the sets below it. A skipped pull request counts too: this build has seen its approval.
+    approvals = json.loads(os.environ["BASE_APPROVALS"]) | {testmerge_set.branch: {pr.number: pr.sha for pr in prs if pr.approved}}
+    append_to("GITHUB_OUTPUT", f"approvals={json.dumps(approvals)}")
     append_to("GITHUB_STEP_SUMMARY", summary(repo, testmerge_set, base, sha, merged, skipped))
 
 

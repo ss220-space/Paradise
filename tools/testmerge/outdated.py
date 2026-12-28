@@ -1,0 +1,46 @@
+"""Finds approvals that a published set doesn't have. Used by tools/deploy/plan.py."""
+
+from functools import cache
+
+from approval import approved_commits, is_withdrawn, labelled_prs
+from gh import gh_api
+from sets import named
+
+ACTIONS_BOT_ID = 41898282
+
+
+def recorded_approvals(repo, branch, sha):
+    """The approvals a set was built with, by set and pull request, or None. testmerge_set.yml records them in Deployments."""
+    for entry in gh_api(f"repos/{repo}/deployments", "--method", "GET", "-f", f"environment={branch}", "-f", f"sha={sha}"):
+        # Any account with write access can create an entry.
+        if entry["creator"] and entry["creator"]["id"] == ACTIONS_BOT_ID and entry["payload"]:
+            return entry["payload"].get("approvals")
+    return None
+
+
+def changes(repo, testmerge_set, recorded):
+    """What was approved or withdrawn in the set since the build with the recorded approvals."""
+    labelled = labelled_prs(repo, testmerge_set)
+    found = []
+    for number in labelled:
+        approved = approved_commits(repo, testmerge_set, number)
+        built = recorded.get(str(number))
+        if approved and approved[-1] != built:
+            found.append(f"#{number} was approved at {approved[-1][:7]}")
+        # The label can be back without an approval. When it never left, the author pushed the approved commit away.
+        elif not approved and built and is_withdrawn(repo, testmerge_set, number, built):
+            found.append(f"#{number} was taken out")
+    for number in sorted(set(map(int, recorded)) - set(labelled)):
+        # A merge leaves the set's code as good as it was.
+        if not gh_api(f"repos/{repo}/pulls/{number}")["merged"]:
+            found.append(f"#{number} was taken out")
+    return found
+
+
+@cache
+def outdated(repo, branch, sha):
+    """Why the published set must be built again, or an empty string."""
+    recorded = recorded_approvals(repo, branch, sha)
+    if recorded is None:
+        return "its approvals are not recorded"
+    return ", ".join(change for name, approvals in recorded.items() for change in changes(repo, named(name), approvals))
