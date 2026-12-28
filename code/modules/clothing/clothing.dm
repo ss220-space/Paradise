@@ -810,7 +810,7 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 			return ATTACK_CHAIN_PROCEED
 		silence_steps = TRUE
 		GetComponent(/datum/component/jackboots)?.ClearFromParent()
-		to_chat(user, span_notice("You tape the soles of [src] to silence your footsteps."))
+		to_chat(user, span_notice("Вы обматываете подошвы [declent_ru(GENITIVE)] изолентой, чтобы приглушить шаги."))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	if(istype(I, /obj/item/match) && loc == user)

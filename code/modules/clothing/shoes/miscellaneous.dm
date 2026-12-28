@@ -65,12 +65,12 @@
 	if(initial(name) != /obj/item/clothing/shoes/combat/riot::name)
 		return ..()
 	return alist(
-		NOMINATIVE = "противобунтовые ботинки",
-		GENITIVE = "противобунтовых ботинок",
-		DATIVE = "противобунтовым ботинкам",
-		ACCUSATIVE = "противобунтовые ботинки",
-		INSTRUMENTAL = "противобунтовыми ботинками",
-		PREPOSITIONAL = "противобунтовых ботинках",
+		NOMINATIVE = "противоударные ботинки",
+		GENITIVE = "противоударных ботинок",
+		DATIVE = "противоударным ботинкам",
+		ACCUSATIVE = "противоударные ботинки",
+		INSTRUMENTAL = "противоударными ботинками",
+		PREPOSITIONAL = "противоударных ботинках",
 	)
 
 /obj/item/clothing/shoes/combat/swat //overpowered boots for death squads
@@ -322,7 +322,7 @@
 /obj/item/clothing/shoes/jackboots/high/get_ru_names()
 	return alist(
 		NOMINATIVE = "высокие берцы",
-		GENITIVE = "высоких берцов",
+		GENITIVE = "высоких берцев",
 		DATIVE = "высоким берцам",
 		ACCUSATIVE = "высокие берцы",
 		INSTRUMENTAL = "высокими берцами",
