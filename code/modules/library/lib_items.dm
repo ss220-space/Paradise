@@ -141,8 +141,25 @@
 	if(!length(contents))
 		return
 
-	var/obj/item/book/choice = tgui_input_list(user, "Какую книгу вы хотели бы достать из книжного шкафа?", "Книжный шкаф", contents)
-	if(!choice || user.incapacitated || !Adjacent(user))
+	var/list/books_by_label = list()
+	for(var/obj/item/item as anything in contents)
+		var/label = item.name
+		if(istype(item, /obj/item/book))
+			var/obj/item/book/book = item
+			label = book.library_display_name()
+		else if(item.ru_names || item.name == initial(item.name))
+			label = item.declent_ru(NOMINATIVE)
+		var/unique_label = label
+		var/suffix = 1
+		while(books_by_label[unique_label])
+			suffix++
+			unique_label = "[label] ([suffix])"
+		books_by_label[unique_label] = item
+	var/selected = tgui_input_list(user, "Какую книгу Вы хотели бы достать из книжного шкафа?", "Книжный шкаф", books_by_label)
+	if(!selected)
+		return
+	var/obj/item/choice = books_by_label[selected]
+	if(QDELETED(choice) || choice.loc != src || user.incapacitated || !Adjacent(user))
 		return
 	add_fingerprint(user)
 	choice.forceMove_turf()
@@ -173,13 +190,7 @@
 /obj/structure/bookcase/manuals/Initialize(mapload)
 	. = ..()
 	name = manual_name + name
-	if(ru_names)
-		ru_names[NOMINATIVE] += manual_name_ru
-		ru_names[GENITIVE] += manual_name_ru
-		ru_names[DATIVE] += manual_name_ru
-		ru_names[ACCUSATIVE] += manual_name_ru
-		ru_names[INSTRUMENTAL] += manual_name_ru
-		ru_names[PREPOSITIONAL] += manual_name_ru
+	set_ru_names_suffix(manual_name_ru)
 
 /obj/structure/bookcase/manuals/medical
 	manual_name = "Medical Manuals "
@@ -279,6 +290,19 @@
 		INSTRUMENTAL = "книгой",
 		PREPOSITIONAL = "книге",
 	)
+
+/// Returns the displayed title without changing the name used by circulation records.
+/obj/item/book/proc/library_display_name()
+	if(title)
+		var/datum/component/label/book_label = GetComponent(/datum/component/label)
+		if(book_label)
+			var/suffix = " ([book_label.label_name])"
+			if(endswith(name, suffix))
+				return "[title][suffix]"
+		return title
+	if(ru_names || name == initial(name))
+		return declent_ru(NOMINATIVE)
+	return name
 
 /obj/item/book/Initialize(mapload)
 	. = ..()
