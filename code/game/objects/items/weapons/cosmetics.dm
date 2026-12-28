@@ -150,12 +150,6 @@
 	w_class = WEIGHT_CLASS_TINY
 	usesound = 'sound/items/welder2.ogg'
 
-/// A renamed instance without explicit declensions must use its current name instead of cached type names.
-/obj/item/razor/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
 /obj/item/razor/get_ru_names()
 	return alist(
 		NOMINATIVE = "электробритва",

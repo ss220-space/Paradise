@@ -468,12 +468,6 @@
 		PREPOSITIONAL = "пакетике приправы",
 	)
 
-/// Keep the generated names of condiment packets made by the ChemMaster.
-/obj/item/reagent_containers/condiment/pack/get_ru_names_cached()
-	if(chem_master_made)
-		return null
-	return ..()
-
 /obj/item/reagent_containers/condiment/pack/try_eat(atom/target, mob/living/user)
 	return NONE
 

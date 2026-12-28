@@ -12,12 +12,6 @@
 
 	light_color = LIGHT_COLOR_CYAN
 
-/// A renamed instance without explicit declensions must use its current name instead of cached type names.
-/obj/machinery/computer/HolodeckControl/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
 /obj/machinery/computer/HolodeckControl/get_ru_names()
 	return alist(
 		NOMINATIVE = "компьютер управления голопалубой",
@@ -500,8 +494,6 @@
 
 /// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
 /obj/item/beach_ball/holoball/get_ru_names()
-	if(initial(name) != /obj/item/beach_ball/holoball::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "баскетбольный мяч",
 		GENITIVE = "баскетбольного мяча",
@@ -536,12 +528,6 @@
 	density = TRUE
 	pass_flags_self = LETPASSTHROW
 	damage_deflection = 7	// You can't just break it with da foking glass ashtray.
-
-/// A renamed instance without explicit declensions must use its current name instead of cached type names.
-/obj/structure/holohoop/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
 
 /obj/structure/holohoop/get_ru_names()
 	return alist(

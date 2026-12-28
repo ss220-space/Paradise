@@ -59,7 +59,7 @@
 	state = "mug_best"
 
 /// Builds the Russian inscription from the same random choices that determine the English item name.
-/datum/novelty_mug/proc/rank_label(locale, what, masculine, feminine)
+/datum/novelty_mug/proc/generate_ranked_name(rank_en, masculine, feminine)
 	var/static/list/locale_names = list(
 		"Room's" = "в комнате",
 		"Department's" = "в отделе",
@@ -90,14 +90,14 @@
 		"Captain" = "капитан",
 		"Agent" = "агент",
 	)
+	var/locale = pick(locale_names)
+	var/what = pick(role_names)
 	var/rank = (what == "Personality" || what == "Lifeform") ? feminine : masculine
-	return "[rank] [role_names[what]] [locale_names[locale]]"
+	name = "\"[locale] [rank_en] [what]\" mug"
+	ru_label = "[rank] [role_names[what]] [locale_names[locale]]"
 
 /datum/novelty_mug/best/New()
-	var/locale = pick("Room's", "Department's", "Station's", "World's", "Sector's", "System's", "Galaxy's", "Universe's", "Multi-verse's", "Nanotrasen's", "Syndicate's")
-	var/what = pick("Crewmember", "Spessman", "Employee", "Coffee", "Coffee-drinker", "Survivor", "Personality", "Lifeform", "Doctor", "Scientist", "Engineer", "Officer", "Civillian", "Captain", "Agent")
-	name = "\"[locale] Best [what]\" mug"
-	ru_label = rank_label(locale, what, "Лучший", "Лучшая")
+	generate_ranked_name("Best", "Лучший", "Лучшая")
 
 /datum/novelty_mug/worst
 	name = "worst mug"
@@ -106,10 +106,7 @@
 	state = "mug_worst"
 
 /datum/novelty_mug/worst/New()
-	var/locale = pick("Room's", "Department's", "Station's", "World's", "Sector's", "System's", "Galaxy's", "Universe's", "Multi-verse's", "Nanotrasen's", "Syndicate's")
-	var/what = pick("Crewmember", "Spessman", "Employee", "Coffee", "Coffee-drinker", "Survivor", "Personality", "Lifeform", "Doctor", "Scientist", "Engineer", "Officer", "Civillian", "Captain", "Agent")
-	name = "\"[locale] Worst [what]\" mug"
-	ru_label = rank_label(locale, what, "Худший", "Худшая")
+	generate_ranked_name("Worst", "Худший", "Худшая")
 
 /datum/novelty_mug/insult
 	name = "insulting coffee mug"

@@ -49,8 +49,6 @@
 
 /// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
 /obj/machinery/computer/cryopod/get_ru_names()
-	if(initial(name) != /obj/machinery/computer/cryopod::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "консоль управления криохранилищем",
 		GENITIVE = "консоли управления криохранилищем",
@@ -204,16 +202,8 @@
 	anchored = TRUE
 	var/orient_right = FALSE // Flips the sprite.
 
-/// A renamed instance without explicit declensions must use its current name instead of cached type names.
-/obj/structure/cryofeed/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
 /// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
 /obj/structure/cryofeed/get_ru_names()
-	if(initial(name) != /obj/structure/cryofeed::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "блок криогенной системы",
 		GENITIVE = "блока криогенной системы",
@@ -310,8 +300,6 @@
 	return ..()
 
 /obj/machinery/cryopod/get_ru_names()
-	if(initial(name) != /obj/machinery/cryopod::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "криогенный морозильник",
 		GENITIVE = "криогенного морозильника",

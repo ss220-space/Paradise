@@ -22,8 +22,6 @@
 
 /// Only use generic declensions for types keeping this initial name; named variants keep their own names.
 /obj/item/twohanded/staff/get_ru_names()
-	if(initial(name) != /obj/item/twohanded/staff::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "посох волшебника",
 		GENITIVE = "посоха волшебника",

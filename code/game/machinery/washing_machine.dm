@@ -154,12 +154,6 @@ GLOBAL_LIST_INIT(dye_registry, list(
 	/// Our sweet wires
 	var/datum/wires/washing_machine/wires
 
-/// A renamed instance without explicit declensions must use its current name instead of cached type names.
-/obj/machinery/washing_machine/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
 /obj/machinery/washing_machine/get_ru_names()
 	return alist(
 		NOMINATIVE = "стиральная машина",

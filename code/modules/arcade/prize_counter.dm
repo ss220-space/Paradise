@@ -9,12 +9,6 @@
 	idle_power_usage = 40
 	var/tickets = 0
 
-/// A renamed instance without explicit declensions must use its current name instead of cached type names.
-/obj/machinery/prize_counter/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
 /obj/machinery/prize_counter/get_ru_names()
 	return alist(
 		NOMINATIVE = "автомат выдачи призов",
