@@ -9275,7 +9275,7 @@
 /obj/machinery/door/airlock/security{
 	name = "Armory"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/cruiser)
 "EE" = (

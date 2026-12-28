@@ -135,6 +135,10 @@
 
 //Awaymissions
 #define ACCESS_AWAY01 271
+#define ACCESS_AWAY02 161
+#define ACCESS_AWAY03 162
+#define ACCESS_AWAY04 165
+#define ACCESS_DEVIL 666
 
 //Ghost roles
 #define ACCESS_FREE_GOLEMS 300

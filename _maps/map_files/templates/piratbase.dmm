@@ -5,9 +5,9 @@
 /area/ruin/space/pirate_base/security_maint)
 "ab" = (
 /obj/machinery/door/airlock/security{
-	req_access = list(161);
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -300,9 +300,9 @@
 /area/ruin/space/pirate_base/lab_maint)
 "aY" = (
 /obj/machinery/door/airlock/maintenance{
-	name = "Prison maintenance";
-	req_access = list(162)
+	name = "Prison maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission3,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/prison_maint)
@@ -889,9 +889,9 @@
 	icon_state = "tracks"
 	},
 /obj/machinery/door/window/brigdoor{
-	dir = 2;
-	req_access = list(161)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -1317,9 +1317,9 @@
 /area/shuttle/pirate_corvette)
 "ek" = (
 /obj/machinery/door/airlock/research{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1448,9 +1448,9 @@
 /area/ruin/space/pirate_base/observ)
 "eI" = (
 /obj/machinery/door/airlock/medical{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/lab_medical)
 "eL" = (
@@ -2215,9 +2215,9 @@
 "hj" = (
 /obj/machinery/door/airlock/medical{
 	aiControlDisabled = 1;
-	req_access = list(161);
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -3216,9 +3216,9 @@
 /area/ruin/space/pirate_base/lab_hall)
 "kA" = (
 /obj/machinery/door/airlock/research/glass{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -4176,9 +4176,9 @@
 "nW" = (
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/lab_maint)
 "nY" = (
@@ -6475,9 +6475,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plating,
@@ -6538,9 +6538,9 @@
 /area/ruin/space/pirate_base/virus_lab)
 "wb" = (
 /obj/machinery/door/airlock/medical/glass{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7176,9 +7176,9 @@
 /area/ruin/space/pirate_base/prison_solar)
 "ym" = (
 /obj/machinery/door/airlock/research/glass{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitepurplecorner"
@@ -7292,9 +7292,9 @@
 "yB" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/research/glass{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "whitepurple"
@@ -7541,9 +7541,9 @@
 /area/ruin/space/pirate_base/security_maint)
 "zI" = (
 /obj/machinery/door/window/brigdoor{
-	dir = 1;
-	req_access = list(161)
+	dir = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "prisonxeno_blast"
 	},
@@ -8357,9 +8357,9 @@
 "Cm" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
-	dir = 8;
-	req_access = list(161)
+	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/item/paper_bin,
 /obj/item/pen,
 /turf/simulated/floor/plasteel{
@@ -8645,9 +8645,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -8719,9 +8719,9 @@
 /area/ruin/space/pirate_base/atmos)
 "Dp" = (
 /obj/machinery/door/airlock/maintenance{
-	req_access = list(162);
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission3,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/barricade/wooden/crude{
 	layer = 3.5;
@@ -9645,9 +9645,9 @@
 "Gl" = (
 /obj/machinery/door/airlock/mining{
 	aiControlDisabled = 1;
-	name = "airlock";
-	req_access = list(161)
+	name = "airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -9891,9 +9891,9 @@
 /area/shuttle/pirate_corvette)
 "He" = (
 /obj/machinery/door/window/brigdoor{
-	dir = 2;
-	req_access = list(161)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -10024,9 +10024,9 @@
 	icon_state = "tracks"
 	},
 /obj/machinery/door/window/brigdoor{
-	dir = 1;
-	req_access = list(161)
+	dir = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -10087,9 +10087,9 @@
 "HV" = (
 /obj/machinery/door/airlock/highsecurity{
 	heat_proof = 1;
-	name = "Incinerator";
-	req_access = list(161)
+	name = "Incinerator"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/engine,
 /area/ruin/space/pirate_base/lab_maint)
@@ -10748,9 +10748,9 @@
 /area/space)
 "JN" = (
 /obj/machinery/door/airlock/glass{
-	name = "Prison";
-	req_access = list(162)
+	name = "Prison"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission3,
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -11400,9 +11400,9 @@
 /obj/machinery/door/airlock/highsecurity{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	heat_proof = 1;
-	req_access = list(161)
+	heat_proof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -11576,9 +11576,9 @@
 	},
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/laboratory)
 "MP" = (
@@ -11824,9 +11824,9 @@
 /obj/machinery/door/airlock/highsecurity{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	heat_proof = 1;
-	req_access = list(161)
+	heat_proof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -12650,9 +12650,8 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/mining)
 "Qq" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(162)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission3,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/prison_solar)
@@ -12662,9 +12661,9 @@
 /area/ruin/space/pirate_base/security_atrium)
 "Qu" = (
 /obj/machinery/door/airlock/research/glass{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "whitepurple"
@@ -13351,9 +13350,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/lab_maint)
@@ -13779,9 +13778,9 @@
 /obj/machinery/door/airlock/highsecurity{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	heat_proof = 1;
-	req_access = list(161)
+	heat_proof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -14536,9 +14535,8 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/space/pirate_base/virology)
 "WG" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(162)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission3,
 /obj/structure/barricade/wooden/crude{
 	layer = 3.5;
 	max_integrity = 150;
@@ -14649,9 +14647,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/lab_solar)
 "Xa" = (
@@ -15222,9 +15220,9 @@
 "YJ" = (
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -15467,9 +15465,9 @@
 "Zz" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
-	dir = 8;
-	req_access = list(161)
+	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkred"

@@ -194,7 +194,7 @@
 /area/ruin/space/gasthelizards/viewzone)
 "gy" = (
 /obj/machinery/door/airlock/maintenance_hatch,
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/ruin/space/gasthelizards/viewzone)
@@ -571,7 +571,7 @@
 /obj/machinery/door/window/brigdoor/northleft{
 	dir = 2
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 2;
 	id_tag = "gtl_control"
@@ -629,7 +629,7 @@
 	pixel_y = 13
 	},
 /obj/machinery/door/window/brigdoor/northleft,
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -850,7 +850,7 @@
 /obj/machinery/door/window/brigdoor/northleft{
 	dir = 4
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /obj/machinery/flasher_button{
 	id = "gtl_c1";
 	name = "Flasher Control";
@@ -871,7 +871,7 @@
 /obj/machinery/door/window/brigdoor/northleft{
 	dir = 4
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -915,7 +915,7 @@
 /area/ruin/space/gasthelizards/engineering)
 "LJ" = (
 /obj/machinery/door/airlock/hatch,
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1251,7 +1251,7 @@
 /obj/machinery/door/airlock/public{
 	id_tag = "gtl_control_airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

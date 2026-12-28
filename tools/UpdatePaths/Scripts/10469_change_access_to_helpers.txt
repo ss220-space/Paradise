@@ -140,7 +140,10 @@
 /obj/machinery/door/@SUBTYPES {req_access=list(151)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/leader
 /obj/machinery/door/@SUBTYPES {req_access=list(152)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/vox
 
-/obj/machinery/door/@SUBTYPES {req_access=list(271)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/away_mission
+/obj/machinery/door/@SUBTYPES {req_access=list(271)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/away_mission1
+/obj/machinery/door/@SUBTYPES {req_access=list(161)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/away_mission2
+/obj/machinery/door/@SUBTYPES {req_access=list(162)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/away_mission3
+/obj/machinery/door/@SUBTYPES {req_access=list(165)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/away_mission4
 
 /obj/machinery/door/@SUBTYPES {req_access=list(310)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/de_two_captain
 /obj/machinery/door/@SUBTYPES {req_access=list(311)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/de_two_armory

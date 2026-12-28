@@ -4,6 +4,18 @@
 /obj/item/restraints/handcuffs/manacles,
 /turf/simulated/floor/plating,
 /area/ruin/space/graveyard/church)
+"ab" = (
+/obj/machinery/door/airlock/wood{
+	security_level = 6;
+	doorClose = null;
+	doorDeni = null;
+	doorOpen = null
+	},
+/obj/effect/mapping_helpers/airlock/access/others/devil,
+/turf/simulated/floor/plasteel{
+	icon_state = "lightdark"
+	},
+/area/ruin/space/graveyard/church)
 "aj" = (
 /obj/effect/turf_decal{
 	dir = 1;
@@ -1879,18 +1891,6 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/carpet/red,
 /area/ruin/space/graveyard/church)
-"RV" = (
-/obj/machinery/door/airlock/wood{
-	security_level = 6;
-	req_access = list(666);
-	doorClose = null;
-	doorDeni = null;
-	doorOpen = null
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "lightdark"
-	},
-/area/ruin/space/graveyard/church)
 "RX" = (
 /obj/effect/turf_decal{
 	dir = 9;
@@ -3131,7 +3131,7 @@ Bw
 zV
 vN
 WS
-RV
+ab
 So
 WS
 vA
@@ -3896,7 +3896,7 @@ qA
 zV
 vN
 So
-RV
+ab
 So
 WS
 cG

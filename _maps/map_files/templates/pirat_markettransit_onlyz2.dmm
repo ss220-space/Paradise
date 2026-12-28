@@ -134,9 +134,9 @@
 	pixel_y = 20
 	},
 /obj/machinery/door/window/brigdoor{
-	req_access = list(165);
 	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission4,
 /turf/simulated/floor/indestructible/plating{
 	icon_state = "dark";
 	icon = 'icons/turf/floors.dmi'
@@ -181,9 +181,9 @@
 "hm" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
-	req_access = list(165);
 	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission4,
 /obj/item/paper_bin,
 /obj/item/pen,
 /turf/simulated/floor/indestructible/plating{
@@ -400,9 +400,9 @@
 "rc" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
-	req_access = list(165);
 	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission4,
 /turf/simulated/floor/indestructible/plating{
 	icon_state = "dark";
 	icon = 'icons/turf/floors.dmi'
@@ -798,9 +798,9 @@
 /area/ruin/space/pirate_base/black_market)
 "Ju" = (
 /obj/machinery/door/window/brigdoor{
-	req_access = list(165);
 	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission4,
 /turf/simulated/floor/indestructible/plating{
 	icon_state = "dark";
 	icon = 'icons/turf/floors.dmi'
@@ -842,9 +842,9 @@
 /area/ruin/space/pirate_base/black_market)
 "Ky" = (
 /obj/machinery/door/airlock/hatch/syndicate{
-	name = "Syndicate Base";
-	req_access = list(165)
+	name = "Syndicate Base"
 	},
+/obj/effect/mapping_helpers/airlock/access/others/away_mission4,
 /turf/simulated/floor/indestructible/plating{
 	icon_state = "dark";
 	icon = 'icons/turf/floors.dmi'
@@ -1038,9 +1038,7 @@
 	},
 /area/ruin/space/pirate_base/black_market)
 "QM" = (
-/obj/item/card/id/syndicate{
-	initial_access = list(150,160,161,162,165,26)
-	},
+/obj/item/card/id/syndicate/pirate,
 /obj/structure/closet{
 	icon_state = "syndicate"
 	},

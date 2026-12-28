@@ -2449,7 +2449,7 @@
 	icon_state = "tracks"
 	},
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "fu" = (
@@ -3243,7 +3243,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Security Post"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4652,7 +4652,7 @@
 /obj/machinery/door/airlock/research/glass{
 	name = "Research Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4704,7 +4704,7 @@
 	id_tag = "";
 	name = ";Research Division"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -6398,7 +6398,7 @@
 /obj/machinery/door/airlock{
 	name = "Kitchen Cold Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -6429,7 +6429,7 @@
 /obj/machinery/door/airlock{
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6565,7 +6565,7 @@
 /area/moonoutpost19/mo19arrivals)
 "pe" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/others/away_mission,
+/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "pg" = (

@@ -202,7 +202,11 @@ ALL_AND_ONE_HELPER(others/golems, "ghosts", ACCESS_FREE_GOLEMS)
 ALL_AND_ONE_HELPER(others/sol_traders, "ghosts", ACCESS_TRADE_SOL)
 
 // MARK: Special access helpers
-ALL_AND_ONE_HELPER(others/away_mission, "away", ACCESS_AWAY01)
+ALL_AND_ONE_HELPER(others/away_mission1, "away", ACCESS_AWAY01)
+ALL_AND_ONE_HELPER(others/away_mission2, "away", ACCESS_AWAY02)
+ALL_AND_ONE_HELPER(others/away_mission3, "away", ACCESS_AWAY03)
+ALL_AND_ONE_HELPER(others/away_mission4, "away", ACCESS_AWAY04)
+ALL_AND_ONE_HELPER(others/devil, "away", ACCESS_DEVIL)
 ALL_AND_ONE_HELPER(others/de_two_captain, "away", ACCESS_CAPTAIN_REAL)
 ALL_AND_ONE_HELPER(others/de_two_armory, "away", ACCESS_ARMORY_REAL)
 
