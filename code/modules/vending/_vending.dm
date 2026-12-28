@@ -376,6 +376,7 @@
 
 	for(var/obj/item/vending_refill/installed_refill in component_parts)
 		restock(installed_refill)
+	update_static_data_for_all_viewers()
 
 /obj/machinery/vending/update_icon(updates = ALL)
 	if(skip_non_primary_icon_updates && !(stat & (NOPOWER|BROKEN)))
