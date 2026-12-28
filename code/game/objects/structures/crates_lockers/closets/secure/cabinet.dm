@@ -12,8 +12,6 @@
 	open_sound_volume = 25
 
 /obj/structure/closet/secure_closet/cabinet/get_ru_names()
-	if(initial(name) != /obj/structure/closet/secure_closet/cabinet::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "запирающийся шкаф",
 		GENITIVE = "запирающегося шкафа",

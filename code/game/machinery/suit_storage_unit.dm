@@ -51,8 +51,6 @@
 	return ..()
 
 /obj/machinery/suit_storage_unit/get_ru_names()
-	if(initial(name) != /obj/machinery/suit_storage_unit::name)
-		return alist()
 	return alist(
 		NOMINATIVE = "шкаф для скафандра",
 		GENITIVE = "шкафа для скафандра",
