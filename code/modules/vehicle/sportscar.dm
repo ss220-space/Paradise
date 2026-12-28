@@ -4,10 +4,12 @@
 	icon = 'icons/obj/vehicles/sportscar.dmi'
 	icon_state = "sportscar"
 	pull_push_slowdown = 2
+	/// Riding component type used by this car.
+	var/riding_component = /datum/component/riding/vehicle/car
 
 /obj/vehicle/ridden/car/Initialize(mapload)
 	. = ..()
-	AddElement(/datum/element/ridable, /datum/component/riding/vehicle/car)
+	AddElement(/datum/element/ridable, riding_component)
 
 #define CAR_COVER_NORTH 1
 #define CAR_COVER_SOUTH 2
@@ -40,6 +42,7 @@
 	desc = "Эта машина настолько пушистая что в ней можно утонуть."
 	icon = 'icons/mob/pets.dmi'
 	icon_state = "penny"
+	riding_component = /datum/component/riding/vehicle/car/cat
 	var/can_bump_stun = TRUE
 
 /obj/vehicle/ridden/car/cat/get_ru_names()
