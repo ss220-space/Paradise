@@ -17382,7 +17382,7 @@
 	},
 /area/shuttle/escape)
 "iAk" = (
-/obj/machinery/door/airlock/hatch/secure
+/obj/machinery/door/airlock/hatch/secure,
 /obj/effect/mapping_helpers/airlock/access/syndicate/vox,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/mineral/plastitanium/nitrogen,
