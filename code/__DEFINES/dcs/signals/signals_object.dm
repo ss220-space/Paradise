@@ -396,3 +396,5 @@
 #define COMSIG_SPACEPOD_MOVED "spacepod_moved"
 /// From /obj/spacepod/emp_act(): (severity)
 #define COMSIG_SPACEPOD_EMP "spacepod_emp"
+/// From /obj/spacepod/obj_destruction(): sent without arguments, source is the pod
+#define COMSIG_SPACEPOD_DESTRUCTION "spacepod_destruction"

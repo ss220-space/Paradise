@@ -31,6 +31,11 @@
 #define SPACEPOD_MODULE_SLOT_ARMOR "armor"
 #define SPACEPOD_MODULE_SLOT_MISC "misc"
 
+/// Module name can be changed with a multitool
+#define MODULE_RENAME_NAME (1<<0)
+/// Module caption can be changed with a multitool
+#define MODULE_RENAME_CAPTION (1<<1)
+
 /// List of spacepod module slots
 GLOBAL_LIST_INIT(pod_slots, list(
 	SPACEPOD_MODULE_SLOT_ENGINE, SPACEPOD_MODULE_SLOT_APU, SPACEPOD_MODULE_SLOT_BATTERY,

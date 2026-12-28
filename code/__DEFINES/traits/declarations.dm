@@ -21,6 +21,8 @@
 #define TRAIT_WEATHER_IMMUNE "weather_immune" //Immune to ALL weather effects.
 /// Ignore own projectile
 #define TRAIT_IGNORE_OWN_PROJECTILE "ignore_own_projectile"
+/// Marks an item as an internal spacepod module that is skipped by under-seat search
+#define TRAIT_SPACEPOD_INTERNAL "spacepod_internal"
 
 // MARK: atom/movable traits
 /// Buckling yourself to objects with this trait won't immobilize you

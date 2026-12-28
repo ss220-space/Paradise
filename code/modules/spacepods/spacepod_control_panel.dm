@@ -15,17 +15,19 @@
 	return pod // Default src.
 
 /datum/ui_module/spacepod_control_panels/ui_interact(mob/user, datum/tgui/ui = null)
+	// Bail out before dereferencing user.client below when creating the window.
+	if(QDELETED(user?.client))
+		return
 	ui = SStgui.try_update_ui(user, src, ui)
-	if(!ui)
-		if(QDELETED(user.client))
-			return
-		var/datum/tgui_window/window = user.client.tgui_windows[SKIN_POD_PANEL]
-		if(!window)
-			window = new /datum/tgui_window(user.client, SKIN_POD_PANEL)
-		ui = new(user, src, "SpacepodControlPanel", name)
-		if(ui.open(window))
-			winset(user.client, SKIN_POD_PANEL, "is-visible=true")
-			hide_player_hud(user)
+	if(ui)
+		return
+	var/datum/tgui_window/window = user.client.tgui_windows[SKIN_POD_PANEL]
+	if(!window)
+		window = new /datum/tgui_window(user.client, SKIN_POD_PANEL)
+	ui = new(user, src, "SpacepodControlPanel", name)
+	if(ui.open(window))
+		winset(user.client, SKIN_POD_PANEL, "is-visible=true")
+		hide_player_hud(user)
 
 /datum/ui_module/spacepod_control_panels/ui_close(mob/user)
 	restore_player_hud(user)
@@ -177,7 +179,7 @@
 		atmos["low_temperature"] = temperature < T0C || temperature > T100C
 	else
 		var/turf/pod_location = get_turf(pod)
-		var/datum/gas_mixture/external_air = pod_location.get_readonly_air()
+		var/datum/gas_mixture/external_air = pod_location.get_air()
 		atmos["pressure"] = external_air.return_pressure()
 		atmos["low_pressure"] = external_air.return_pressure() < 0.8 * ONE_ATMOSPHERE
 		var/temperature = external_air.temperature()
@@ -208,7 +210,7 @@
 /datum/ui_module/spacepod_control_panels/proc/create_misc_panel_data()
 	var/list/panel = list()
 	var/obj/item/spacepod_module/key_lock/key_lock = pod.systems.get_misc_module(/obj/item/spacepod_module/key_lock)
-	panel["key_lock"] = !isnull(key_lock) ? list("locked" = !pod.unlocked) : null
+	panel["key_lock"] = !isnull(key_lock) ? list("locked" = key_lock.locked) : null
 
 	var/obj/item/spacepod_module/catapult_module/catapult = pod.systems.get_misc_module(/obj/item/spacepod_module/catapult_module)
 	panel["catapult"] = !isnull(catapult) ? catapult.get_ui_data() : null
@@ -218,6 +220,8 @@
 	return panel
 
 /datum/ui_module/spacepod_control_panels/proc/find_module(module_uid)
+	if(!istext(module_uid))
+		return null
 	var/obj/item/spacepod_module/module = locateUID(module_uid)
 	if(!istype(module) || module.systems != pod.systems)
 		return null
@@ -231,6 +235,8 @@
 
 // MARK: ui_act
 /datum/ui_module/spacepod_control_panels/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	if(..())
+		return TRUE
 	if(usr != pod.pilot)
 		return FALSE
 
@@ -257,7 +263,10 @@
 		if("extinguish")
 			extinguish_module(params["id"])
 		if("toggle_lock")
-			pod.toggle_lock(usr)
+			var/obj/item/spacepod_module/key_lock/key_lock = pod.systems.get_misc_module(/obj/item/spacepod_module/key_lock)
+			if(isnull(key_lock))
+				return FALSE
+			key_lock.toggle_lock(usr)
 		if("catapult_pilot")
 			pod.catapult_pilot(TRUE)
 		if("exit_pod")
@@ -356,15 +365,13 @@
 	target_engine.select_rpm_destination_engine(destination_engine)
 
 /datum/ui_module/spacepod_control_panels/proc/get_weapon_slot(weapon_slot_id)
+	if(!istext(weapon_slot_id))
+		return null
 	var/list/weapons = pod.systems.get_slot(SPACEPOD_MODULE_SLOT_WEAPON)
 	if(!length(weapons))
 		return null
 	var/obj/item/spacepod_module/weapon/weapon = weapons[1]
-	if(weapon.primary.id == weapon_slot_id)
-		return weapon.primary
-	if(weapon.secondary.id == weapon_slot_id)
-		return weapon.secondary
-	return null
+	return weapon.get_weapon_slot(weapon_slot_id)
 
 /datum/ui_module/spacepod_control_panels/proc/toggle_weapon_safety(weapon_slot_id)
 	var/datum/spacepod_weapon_slot/weapon_slot = get_weapon_slot(weapon_slot_id)

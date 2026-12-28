@@ -11,6 +11,8 @@
 	movement_type = FLYING
 	layer = BEHIND_MOB_LAYER
 	infra_luminosity = 15
+	/// Frame integrity
+	max_integrity = 200
 
 	/// Current pilot
 	var/mob/living/pilot = null
@@ -29,14 +31,10 @@
 	/// Air tank for cabin
 	var/obj/machinery/portable_atmospherics/canister/internal_tank
 
-	/// Frame integrity
-	max_integrity = 200
 	/// Enable external lights
 	var/lights = FALSE
 	/// External lights power
 	var/lights_power = 6
-	/// Pod door unlocked flag
-	var/unlocked = TRUE
 	/// Complete assembly flag
 	var/assemble_process = TRUE
 	/// Hant state flag
@@ -77,6 +75,8 @@
 /obj/spacepod/Initialize(mapload)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_IGNORE_OWN_PROJECTILE, INNATE_TRAIT)
+	RegisterSignal(src, COMSIG_ATOM_EXAMINE, PROC_REF(on_examine))
+	register_context()
 	bound_width = 64
 	bound_height = 64
 	create_internal_system()
@@ -105,12 +105,14 @@
 
 /obj/spacepod/proc/add_airtank()
 	internal_tank = new /obj/machinery/portable_atmospherics/canister/air(src)
+	ADD_TRAIT(internal_tank, TRAIT_SPACEPOD_INTERNAL, INNATE_TRAIT)
 	return internal_tank
 
 /obj/spacepod/proc/create_cargo_hold()
 	if(!isnull(cargo_hold))
 		return
 	cargo_hold = new /obj/item/storage/internal(src)
+	ADD_TRAIT(cargo_hold, TRAIT_SPACEPOD_INTERNAL, INNATE_TRAIT)
 	cargo_hold.w_class = 5 //so you can put bags in
 	cargo_hold.storage_slots = 4
 	cargo_hold.max_w_class = 5
@@ -123,6 +125,7 @@
 	while(length(cargo_hold.contents))
 		var/obj/item/stored_item = cargo_hold.contents[length(cargo_hold.contents)]
 		stored_item.forceMove(drop_location)
+	REMOVE_TRAIT(cargo_hold, TRAIT_SPACEPOD_INTERNAL, INNATE_TRAIT)
 	QDEL_NULL(cargo_hold)
 
 /obj/spacepod/Destroy()
@@ -145,30 +148,28 @@
 
 
 // MARK: examine
-/obj/spacepod/examine(mob/user)
-	. = ..()
+/// Adds hull, assembly and maintenance hatch details to the pod examine text.
+/obj/spacepod/proc/on_examine(datum/source, mob/user, list/examine_list)
+	SIGNAL_HANDLER
 	var/hull_state = get_hull_state_text()
 	if(hull_state)
-		. += hull_state
+		examine_list += hull_state
 
 	if(assemble_process)
-		. += span_notice("Сборка пода не завершена.")
+		examine_list += span_notice("Сборка пода не завершена.")
 		var/list/errors = systems.check_complete()
 		if(length(errors) > 0)
 			for(var/error_msg in errors)
-				. += error_msg
+				examine_list += error_msg
 			return
-		. += span_notice("Для завершения сборки используйте мультитул.")
+		examine_list += span_notice("Для завершения сборки используйте мультитул.")
 
 	if(hatch_opened)
-		. += span_notice("Люк техобслуживания открыт.")
+		examine_list += span_notice("Люк техобслуживания открыт.")
 		if(!length(systems.modules))
-			. += span_notice("Модули не установлены.")
+			examine_list += span_notice("Модули не установлены.")
 			return
-
-		. += span_notice("Установленные модули:")
-		for(var/obj/item/spacepod_module/module as anything in systems.modules)
-			. += module.get_examine_status()
+		examine_list += span_notice("Установленные модули:")
 
 /obj/spacepod/proc/get_hull_state_text()
 	if(max_integrity <= 0)
@@ -232,7 +233,7 @@
 		to_chat(user, span_notice("Модуль [extracted_module.module_name] извлечен."))
 		return
 
-	if(!unlocked)
+	if(!is_unlocked())
 		balloon_alert(user, "замок закрыт")
 		return ..()
 
@@ -278,6 +279,51 @@
 		balloon_alert(user, "челнок полностью отремонтирован!")
 	repairing = FALSE
 
+/// Adds contextual screentip hints for installing modules, fueling and maintenance tools.
+/obj/spacepod/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
+	. = ..()
+	if(assemble_process && istype(held_item, /obj/item/spacepod_module))
+		var/obj/item/spacepod_module/module = held_item
+		if(systems.can_add_module(module))
+			context[SCREENTIP_CONTEXT_LMB] = "Установить модуль"
+			return CONTEXTUAL_SCREENTIP_SET
+	if(hatch_opened)
+		if(isgun(held_item))
+			for(var/obj/item/spacepod_module/weapon/weapon as anything in systems.get_slot(SPACEPOD_MODULE_SLOT_WEAPON))
+				if(weapon.has_free_slot())
+					context[SCREENTIP_CONTEXT_LMB] = "Установить оружие"
+					return CONTEXTUAL_SCREENTIP_SET
+		if(istype(held_item, /obj/item/tank/internals))
+			context[SCREENTIP_CONTEXT_LMB] = "Заправить топливом"
+			return CONTEXTUAL_SCREENTIP_SET
+		if(iscell(held_item) && length(systems.get_slot(SPACEPOD_MODULE_SLOT_BATTERY)))
+			context[SCREENTIP_CONTEXT_LMB] = "Зарядить батарею"
+			return CONTEXTUAL_SCREENTIP_SET
+		if(istype(held_item, /obj/item/spacepod_key) && !isnull(systems.get_misc_module(/obj/item/spacepod_module/key_lock)))
+			context[SCREENTIP_CONTEXT_LMB] = "Использовать ключ"
+			return CONTEXTUAL_SCREENTIP_SET
+	switch(held_item?.tool_behaviour)
+		if(TOOL_MULTITOOL)
+			if(assemble_process)
+				context[SCREENTIP_CONTEXT_LMB] = "Завершить сборку"
+				return CONTEXTUAL_SCREENTIP_SET
+			if(hatch_opened)
+				context[SCREENTIP_CONTEXT_LMB] = "Режим сборки"
+				return CONTEXTUAL_SCREENTIP_SET
+		if(TOOL_CROWBAR)
+			if(assemble_process)
+				if(length(systems.modules))
+					context[SCREENTIP_CONTEXT_LMB] = "Извлечь модуль"
+					return CONTEXTUAL_SCREENTIP_SET
+			else if(is_unlocked())
+				context[SCREENTIP_CONTEXT_LMB] = hatch_opened ? "Закрыть люк" : "Открыть люк"
+				return CONTEXTUAL_SCREENTIP_SET
+		if(TOOL_WELDER)
+			if(obj_integrity < max_integrity && (assemble_process || hatch_opened))
+				context[SCREENTIP_CONTEXT_LMB] = "Отремонтировать"
+				return CONTEXTUAL_SCREENTIP_SET
+	return .
+
 //MARK: item interaction
 /obj/spacepod/item_interaction(mob/living/user, obj/item/item, list/modifiers)
 	if(user.a_intent == INTENT_HARM)
@@ -300,43 +346,16 @@
 	if(!hatch_opened)
 		return NONE
 
-	if(isgun(item))
-		var/list/weapons = systems.get_slot(SPACEPOD_MODULE_SLOT_WEAPON)
-		for(var/obj/item/spacepod_module/weapon/weapon as anything in weapons)
-			if(!weapon.install_gun(item))
-				continue
-			if(!user.drop_transfer_item_to_loc(item, src))
-				continue
-			item.forceMove(src)
-			update_icon(UPDATE_ICON_STATE)
-			return ITEM_INTERACT_SUCCESS
-		return NONE
-
 	if(istype(item, /obj/item/tank/internals))
 		var/obj/item/tank/internals/fuel_tank = item
-		if(fuel_tank.air_contents.toxins() <= 0)
+		if(fuel_tank.air_contents.get_gas(/datum/gas/plasma) <= 0)
 			to_chat(user, span_notice("Нет нужного топлива!"))
 			return ITEM_INTERACT_BLOCKING
-		var/available_fuel = fuel_tank.air_contents.toxins() * POD_FUEL_COEFFICIENT
+		var/available_fuel = fuel_tank.air_contents.get_gas(/datum/gas/plasma) * POD_FUEL_COEFFICIENT
 		var/last_fuel = systems.fill_fuel_tanks(available_fuel)
-		fuel_tank.air_contents.set_toxins(last_fuel / POD_FUEL_COEFFICIENT)
+		fuel_tank.air_contents.set_gas(/datum/gas/plasma, last_fuel / POD_FUEL_COEFFICIENT)
 		to_chat(user, span_notice("Заправлено [available_fuel - last_fuel] топлива из [available_fuel]."))
 		return ITEM_INTERACT_SUCCESS
-
-	if(iscell(item))
-		var/obj/item/stock_parts/cell/cell_item = item
-		var/list/batteries = systems.get_slot(SPACEPOD_MODULE_SLOT_BATTERY)
-		var/charged = FALSE
-		for(var/obj/item/spacepod_module/battery/battery as anything in batteries)
-			var/free_charge = battery.power_capacity - battery.power
-			var/used_charge = min(cell_item.charge * POD_POWER_COEFFICIENT, free_charge)
-			battery.power += used_charge
-			cell_item.charge -= used_charge / POD_POWER_COEFFICIENT
-			cell_item.update_appearance()
-			to_chat(user, span_notice("Аккумуляторная батарея заряжена на [display_power(used_charge, convert = FALSE)]."))
-			charged = TRUE
-		if(charged)
-			return ITEM_INTERACT_SUCCESS
 
 	return NONE
 
@@ -345,34 +364,24 @@
 	assemble_process = TRUE
 	var/list/batteries = systems.get_slot(SPACEPOD_MODULE_SLOT_BATTERY)
 	for(var/obj/item/spacepod_module/battery/battery as anything in batteries)
-		if(!battery.connection_power_net || battery.power <= 0)
-			continue
-		// do not switch to assembly mod if your battery online!
-		do_sparks(5, TRUE, src)
-		user.electrocute_act(battery.power / 50, src)
-		break
+		if(battery.on_assemble_mode(user))
+			break
 	return TRUE
 
-/obj/spacepod/proc/toggle_lock(mob/user)
-	var/key_lock = systems.get_misc_module(/obj/item/spacepod_module/key_lock)
-	if(!key_lock)
-		return
-	unlocked = !unlocked
-	if(unlocked)
-		balloon_alert(user, "замок открыт")
-	else
-		balloon_alert(user, "замок закрыт")
+/// Returns TRUE when the pod doors are not locked by an installed key lock.
+/obj/spacepod/proc/is_unlocked()
+	var/obj/item/spacepod_module/key_lock/key_lock = systems?.get_misc_module(/obj/item/spacepod_module/key_lock)
+	if(isnull(key_lock))
+		return TRUE
+	return !key_lock.locked
 
 
 //MARK: Attack hand
-#define ACTION_REMOVE_PRIMARY_WEAPON "Извлечь основное вооружение"
-#define ACTION_REMOVE_SECONDARY_WEAPON "Извлечь дополнительное вооружение"
-
 /obj/spacepod/attack_hand(mob/user)
 	if(user.a_intent == INTENT_HARM)
 		return ..()
 
-	if(user.a_intent == INTENT_GRAB && unlocked)
+	if(user.a_intent == INTENT_GRAB && is_unlocked())
 		eject_any_occupant(user)
 		return
 
@@ -388,42 +397,13 @@
 	if(user.a_intent == INTENT_HARM || !hatch_opened)
 		return ..()
 
-	var/list/options = list()
 	var/list/weapons = systems.get_slot(SPACEPOD_MODULE_SLOT_WEAPON)
-	for(var/obj/item/spacepod_module/weapon/weapon as anything in weapons)
-		if(!isnull(weapon.primary.weapon))
-			options += ACTION_REMOVE_PRIMARY_WEAPON
-		if(!isnull(weapon.secondary.weapon))
-			options += ACTION_REMOVE_SECONDARY_WEAPON
-	if(!length(options))
+	var/obj/item/spacepod_module/weapon/weapon = length(weapons) ? weapons[1] : null
+	if(isnull(weapon))
 		balloon_alert(user, "вооружение не установлено")
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
-
-	var/choice = length(options) == 1 ? options[1] : tgui_input_list(user, "Что вы хотите сделать?", "Доступ к челноку через люк", options)
-	if(isnull(choice))
-		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
-	switch(choice)
-		if(ACTION_REMOVE_PRIMARY_WEAPON)
-			for(var/obj/item/spacepod_module/weapon/weapon as anything in weapons)
-				remove_gun_from_systems(user, weapon, weapon.primary.weapon)
-		if(ACTION_REMOVE_SECONDARY_WEAPON)
-			for(var/obj/item/spacepod_module/weapon/weapon as anything in weapons)
-				remove_gun_from_systems(user, weapon, weapon.secondary.weapon)
+	weapon.handle_hatch_secondary(user)
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
-
-#undef ACTION_REMOVE_PRIMARY_WEAPON
-#undef ACTION_REMOVE_SECONDARY_WEAPON
-
-/obj/spacepod/proc/remove_gun_from_systems(mob/user, obj/item/spacepod_module/weapon/weapon, obj/item/gun/selected_gun)
-	if(isnull(selected_gun))
-		balloon_alert(user, "вооружение не установлено")
-		return
-	var/obj/item/gun/removed_gun = weapon.remove_gun(selected_gun)
-	if(isnull(removed_gun))
-		balloon_alert(user, "вооружение не установлено")
-		return
-	removed_gun.forceMove(loc)
-	balloon_alert(user, "оружие извлечено!")
 
 
 // MARK: Process (update)
@@ -436,7 +416,7 @@
 	var/datum/gas_mixture/tank_air = internal_tank.return_obj_air()
 	var/release_pressure = ONE_ATMOSPHERE
 	var/cabin_pressure = cabin_air.return_pressure()
-	var/pressure_delta = min(release_pressure - cabin_pressure, (tank_air.return_pressure() - cabin_pressure)/2)
+	var/pressure_delta = min(release_pressure - cabin_pressure, (tank_air.return_pressure() - cabin_pressure) / 2)
 	var/transfer_moles = 0
 	if(pressure_delta > 0) //cabin pressure lower than release pressure
 		if(tank_air.temperature() > 0)
@@ -486,7 +466,7 @@
 		enter_pod(user)
 		return
 
-	if(!unlocked)
+	if(!is_unlocked())
 		to_chat(user, span_danger(span_bold("Люк закрыт!")))
 		return
 
@@ -569,7 +549,7 @@
 	if(!ishuman(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return FALSE
 
-	if(!unlocked)
+	if(!is_unlocked())
 		balloon_alert(user, "двери заблокированы!")
 		return FALSE
 
@@ -639,20 +619,12 @@
 	eject_occupant(user)
 	to_chat(user, span_notice("Вы выбрались из [declent_ru(GENITIVE)]."))
 
+/// Ejects the pod pilot through the installed catapult module.
 /obj/spacepod/proc/catapult_pilot(force = FALSE)
-	if(QDELETED(pilot))
+	var/obj/item/spacepod_module/catapult_module/catapult = systems?.get_misc_module(/obj/item/spacepod_module/catapult_module)
+	if(isnull(catapult))
 		return
-
-	var/obj/item/spacepod_module/catapult_module/catapult = systems.get_misc_module(/obj/item/spacepod_module/catapult_module)
-	if(!catapult || (!force && !catapult.enable))
-		return
-	var/mob/pilot_user = pilot
-	eject_occupant(pilot_user)
-	var/opposite_dir = dir ^ (NORTH|SOUTH|EAST|WEST)
-	var/turf/target = get_distant_turf(get_turf(src), opposite_dir, 7)
-	var/turf/start = get_distant_turf(get_turf(src), opposite_dir, 1)
-	pilot_user.loc = start
-	pilot_user.throw_at(target, 4, 2, src, TRUE, FALSE)
+	catapult.catapult_pilot(src, force)
 
 // MARK: Attack procs
 /obj/spacepod/proc/click_action(atom/target, mob/user, list/modifiers)
@@ -667,11 +639,7 @@
 	if(!weapon.connection_power_net || !weapon.enable)
 		return FALSE // weapon module offline
 
-	var/datum/spacepod_weapon_slot/selected_gun = null
-	if(LAZYACCESS(modifiers, RIGHT_CLICK))
-		selected_gun = weapon.secondary
-	else
-		selected_gun = weapon.primary
+	var/datum/spacepod_weapon_slot/selected_gun = weapon.get_weapon_slot(LAZYACCESS(modifiers, RIGHT_CLICK) ? "secondary" : "primary")
 
 	if(isnull(selected_gun) || isnull(selected_gun.weapon))
 		return FALSE // selected gun not exists
@@ -740,14 +708,19 @@
 	. = ..(damage_amount, damage_type, damage_flag, sound_effect, attack_dir, armour_penetration)
 
 /obj/spacepod/obj_destruction(damage_flag)
-	catapult_pilot()
+	SEND_SIGNAL(src, COMSIG_SPACEPOD_DESTRUCTION)
 	var/turf/location = get_turf(src)
-	var/list/badlist = list(internal_tank, cargo_hold)
-	var/list/true_contents = contents - badlist
+	var/list/true_contents = list()
+	for(var/obj/item/stored_item in contents)
+		if(stored_item == cargo_hold)
+			continue
+		true_contents += stored_item
 	if(!isnull(cargo_hold))
-		true_contents += cargo_hold.contents - badlist
-	for(var/obj/item in true_contents)
-		item.loc = location
+		for(var/obj/item/cargo_item in cargo_hold.contents)
+			true_contents += cargo_item
+	for(var/obj/item/item as anything in true_contents)
+		REMOVE_TRAIT(item, TRAIT_SPACEPOD_INTERNAL, INNATE_TRAIT)
+		item.forceMove(location)
 		item.random_throw(range_low = 1)
 		if(istype(item, /obj/item/spacepod_module))
 			var/obj/item/spacepod_module/module = item
@@ -858,13 +831,12 @@
 		if(!bumped_object.anchored)
 			step(bumped_atom, target_dir)
 	else if(ismob(bumped_atom))
-		var/static/list/mecha_hit_sound = list('sound/weapons/genhit1.ogg','sound/weapons/genhit2.ogg','sound/weapons/genhit3.ogg')
 		var/target_turf = get_distant_turf(get_turf(src), target_dir, 3)
 		var/mob/bumped_mob = bumped_atom
 		if(!bumped_mob.throw_at(target_turf, 2, 3, src, TRUE, 7))
 			step(bumped_mob, target_dir)
 		else
-			playsound(src, pick(mecha_hit_sound), 50, FALSE)
+			playsound(src, SFX_SWING_HIT, 50, FALSE)
 	return .
 
 
@@ -899,26 +871,21 @@
 		to_chat(user, span_notice("Вы решаете не обыскивать [declent_ru(ACCUSATIVE)]."))
 		return
 
-	var/list/badlist = list(internal_tank) + passengers + systems.modules
-	if(!isnull(cargo_hold))
-		badlist += cargo_hold
-	var/list/weapons = systems.get_slot(SPACEPOD_MODULE_SLOT_WEAPON)
-	for(var/obj/item/spacepod_module/weapon/weapon as anything in weapons)
-		if(!isnull(weapon.primary.weapon))
-			badlist += weapon.primary.weapon
-		if(!isnull(weapon.secondary.weapon))
-			badlist += weapon.secondary.weapon
-	var/list/true_contents = contents - badlist
+	var/list/true_contents = list()
+	for(var/obj/item/item in contents)
+		if(HAS_TRAIT(item, TRAIT_SPACEPOD_INTERNAL))
+			continue
+		true_contents += item
 	if(!length(true_contents))
 		to_chat(user, span_notice("Вы не нашли ничего ценного."))
 		balloon_alert(user, "пусто!")
 		return
-	var/obj/item = pick(true_contents)
-	if(!user.put_in_any_hand_if_possible(item))
+	var/obj/item/found_item = pick(true_contents)
+	if(!user.put_in_any_hand_if_possible(found_item))
 		to_chat(user, span_notice("Вы заметили что-то блестящее, но не можете достать!"))
 		return
-	contents -= item
-	to_chat(user, span_notice("Вы находите [item.declent_ru(ACCUSATIVE)] [pick("под сиденьем", "под консолью", "в техническом отсеке")]!"))
+	contents -= found_item
+	to_chat(user, span_notice("Вы находите [found_item.declent_ru(ACCUSATIVE)] [pick("под сиденьем", "под консолью", "в техническом отсеке")]!"))
 
 /obj/spacepod/proc/toggle_lights(mob/user)
 	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))

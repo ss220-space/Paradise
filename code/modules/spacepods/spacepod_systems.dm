@@ -25,9 +25,10 @@
 	if(pod)
 		for(var/obj/item/spacepod_module/module as anything in modules)
 			module.on_remove(pod)
+			REMOVE_TRAIT(module, TRAIT_SPACEPOD_INTERNAL, INNATE_TRAIT)
 	pod = null
 	QDEL_LIST(modules)
-	QDEL_LIST(slots)
+	slots.Cut()
 	return ..()
 
 /datum/spacepod_systems/proc/check_complete()
@@ -47,9 +48,12 @@
 
 /datum/spacepod_systems/proc/can_add_module(obj/item/spacepod_module/module)
 	var/slot_limit = slot_limits[module.slot]
-	if(!slot_limit)
-		return TRUE
-	return length(slots[module.slot]) < slot_limit
+	if(slot_limit && length(slots[module.slot]) >= slot_limit)
+		return FALSE
+	for(var/obj/item/spacepod_module/installed as anything in modules)
+		if(is_type_in_list(module, installed.conflicts) || is_type_in_list(installed, module.conflicts))
+			return FALSE
+	return TRUE
 
 /datum/spacepod_systems/proc/add_module(obj/spacepod/pod, obj/item/spacepod_module/module)
 	if(!can_add_module(module))
@@ -57,6 +61,7 @@
 	module.systems = src
 	modules += module
 	slots[module.slot] += module
+	ADD_TRAIT(module, TRAIT_SPACEPOD_INTERNAL, INNATE_TRAIT)
 	module.on_install(pod)
 	return TRUE
 
@@ -65,6 +70,7 @@
 	module.systems = null
 	modules -= module
 	slots[module.slot] -= module
+	REMOVE_TRAIT(module, TRAIT_SPACEPOD_INTERNAL, INNATE_TRAIT)
 
 /datum/spacepod_systems/proc/get_slot(slot_id)
 	return slots[slot_id]

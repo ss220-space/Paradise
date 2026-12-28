@@ -32,7 +32,10 @@
 	var/emp_immune = FALSE
 	/// Error detail data
 	var/error_text = null
-
+	/// Module types that cannot be installed into the same pod
+	var/list/conflicts = list()
+	/// Rename flags controlling which fields can be changed with a multitool
+	var/rename_flags = MODULE_RENAME_NAME | MODULE_RENAME_CAPTION
 
 /obj/item/spacepod_module/get_ru_names()
 	return alist(
@@ -47,6 +50,8 @@
 /obj/item/spacepod_module/Initialize(mapload)
 	. = ..()
 	integrity = max_integrity
+	if(length(conflicts))
+		conflicts = string_list(conflicts)
 	update_appearance(UPDATE_NAME)
 
 /obj/item/spacepod_module/update_name(updates)
@@ -114,10 +119,11 @@
 
 /obj/item/spacepod_module/proc/on_install(obj/spacepod/pod)
 	RegisterSignal(pod, COMSIG_SPACEPOD_EMP, PROC_REF(on_pod_emp))
+	RegisterSignal(pod, COMSIG_ATOM_EXAMINE, PROC_REF(on_pod_examine))
 	return TRUE
 
 /obj/item/spacepod_module/proc/on_remove(obj/spacepod/pod)
-	UnregisterSignal(pod, COMSIG_SPACEPOD_EMP)
+	UnregisterSignal(pod, list(COMSIG_SPACEPOD_EMP, COMSIG_ATOM_EXAMINE))
 	enable = FALSE
 	fire = FALSE
 	connection_power_net = FALSE
@@ -130,6 +136,16 @@
 	if(prob(POD_EMP_MODULE_DISABLE_CHANCE / max(severity, 1)))
 		turn_off()
 		error_text = "Модуль отключён ЭМИ"
+
+/// Adds the module status line to the pod examine text when the maintenance hatch is open.
+/obj/item/spacepod_module/proc/on_pod_examine(datum/source, mob/user, list/examine_list)
+	SIGNAL_HANDLER
+	var/obj/spacepod/pod = source
+	if(isnull(pod) || !pod.hatch_opened)
+		return
+	if(pod.assemble_process && length(pod.systems?.check_complete()) > 0)
+		return
+	examine_list += get_examine_status()
 
 /obj/item/spacepod_module/proc/fire_process()
 	if(!fire)
@@ -177,6 +193,31 @@
 	enable = FALSE
 	error_text = "Модуль уничтожен"
 
+/// Prompts the user to rename the module according to rename_flags.
+/obj/item/spacepod_module/proc/rename_module(mob/living/user)
+	if(!rename_flags)
+		return FALSE
+	var/new_name = module_name
+	var/new_caption = caption
+	if(rename_flags & MODULE_RENAME_NAME)
+		new_name = tgui_input_text(user, "Название модуля", "Назвать модуль", default = module_name, max_length = MAX_NAME_LEN, encode = TRUE)
+		if(QDELETED(src) || isnull(new_name))
+			return FALSE
+	if(rename_flags & MODULE_RENAME_CAPTION)
+		new_caption = tgui_input_text(user, "Сокращённый код модуля", "Указать код модуля", default = caption, max_length = MAX_NAME_LEN, encode = TRUE)
+		if(QDELETED(src) || isnull(new_caption))
+			return FALSE
+	module_name = new_name
+	caption = new_caption
+	update_appearance(UPDATE_NAME)
+	return TRUE
+
+/// Renames the module with a multitool when the user is not in harm intent.
+/obj/item/spacepod_module/multitool_act(mob/living/user, obj/item/tool)
+	if(user.a_intent == INTENT_HARM || !rename_flags)
+		return ..()
+	rename_module(user)
+	return TRUE
 
 // MARK: Fuel tank
 /obj/item/spacepod_module/fuel_tank
@@ -233,20 +274,13 @@
 
 /obj/item/spacepod_module/fuel_tank/install_to(mob/living/user, obj/spacepod/pod)
 	var/list/fuel_tanks = pod.systems.get_slot(SPACEPOD_MODULE_SLOT_FUEL_TANK)
-	var/fueltank_id = "fueltank_[length(fuel_tanks) + 1]"
-	var/fueltank_name = tgui_input_text(user, "Название топливного бака", "Назвать топливный бак", default = fueltank_id, max_length = MAX_NAME_LEN, encode = TRUE)
-	if(isnull(fueltank_name))
-		return FALSE
-	var/caption = "TK [length(fuel_tanks) + 1]"
-	caption = tgui_input_text(user, "Сокращенный код бака", "Указать код топливный бак", default = caption, max_length = MAX_NAME_LEN, encode = TRUE)
-	if(QDELETED(src) || isnull(caption))
-		return FALSE
-	src.caption = caption
-	src.module_name = fueltank_name
+	var/index = length(fuel_tanks) + 1
+	module_name = "[initial(module_name)] [index]"
+	caption = "[initial(caption)] [index]"
 	update_appearance(UPDATE_NAME)
 	return TRUE
 
-/obj/item/spacepod_module/fuel_tank/full/New(loc, ...)
+/obj/item/spacepod_module/fuel_tank/full/Initialize(mapload)
 	. = ..()
 	fuel_amount = fuel_capacity
 
@@ -259,10 +293,9 @@
 	mass = 250
 	fuel_capacity = 2000
 
-/obj/item/spacepod_module/fuel_tank/large/full/New(loc, ...)
+/obj/item/spacepod_module/fuel_tank/large/full/Initialize(mapload)
 	. = ..()
 	fuel_amount = fuel_capacity
-
 
 // MARK: Battery
 /obj/item/spacepod_module/battery
@@ -297,14 +330,44 @@
 	.["percent"] = power_capacity > 0 ? round(power / power_capacity * 100, 1) : 0
 	return .
 
+/// Registers item interaction for charging the pod battery.
+/obj/item/spacepod_module/battery/on_install(obj/spacepod/pod)
+	. = ..()
+	RegisterSignal(pod, COMSIG_ATOM_ITEM_INTERACTION, PROC_REF(on_item_interaction))
+
 /obj/item/spacepod_module/battery/on_pod_emp(datum/source, severity)
 	var/drain_percent = rand(POD_EMP_BATTERY_DRAIN_MIN, POD_EMP_BATTERY_DRAIN_MAX)
 	power = max(0, power - power_capacity * drain_percent / 100)
 
 /obj/item/spacepod_module/battery/on_remove(obj/spacepod/pod)
+	UnregisterSignal(pod, COMSIG_ATOM_ITEM_INTERACTION)
 	. = ..()
 	fire = FALSE
 	connection_power_net = FALSE
+
+/// Charges the pod battery from a power cell used on the pod.
+/obj/item/spacepod_module/battery/proc/on_item_interaction(datum/source, mob/living/user, obj/item/item, list/modifiers)
+	SIGNAL_HANDLER
+	var/obj/spacepod/pod = systems?.pod
+	if(isnull(pod) || user.a_intent == INTENT_HARM || !pod.hatch_opened || !iscell(item))
+		return NONE
+	var/obj/item/stock_parts/cell/cell_item = item
+	var/free_charge = power_capacity - power
+	var/used_charge = min(cell_item.charge * POD_POWER_COEFFICIENT, free_charge)
+	power += used_charge
+	cell_item.charge -= used_charge / POD_POWER_COEFFICIENT
+	cell_item.update_appearance()
+	to_chat(user, span_notice("Аккумуляторная батарея заряжена на [display_power(used_charge, convert = FALSE)]."))
+	return ITEM_INTERACT_SUCCESS
+
+/// Handles switching the pod to the assembly mode, shocking the user if the battery is live.
+/obj/item/spacepod_module/battery/proc/on_assemble_mode(mob/living/user)
+	var/obj/spacepod/pod = systems?.pod
+	if(isnull(pod) || !connection_power_net || power <= 0)
+		return FALSE
+	do_sparks(5, TRUE, pod)
+	user.electrocute_act(power / 50, pod)
+	return TRUE
 
 /obj/item/spacepod_module/battery/proc/consume_power(amount)
 	if(!connection_power_net || !enable)
@@ -321,10 +384,9 @@
 	power = 0
 	error_text = "Модуль уничтожен"
 
-/obj/item/spacepod_module/battery/full/New(loc, ...)
+/obj/item/spacepod_module/battery/full/Initialize(mapload)
 	. = ..()
 	power = power_capacity
-
 
 // MARK: Fuel pump
 /obj/item/spacepod_module/fuel_pump
@@ -364,20 +426,17 @@
 	var/list/engines = pod.systems.get_slot(SPACEPOD_MODULE_SLOT_ENGINE)
 	var/list/apus = pod.systems.get_slot(SPACEPOD_MODULE_SLOT_APU)
 	var/obj/item/spacepod_module/fuel_tank/source_fueltank = tgui_input_list(user, "Выберите откуда насос будет качать топливо:", "Выбор источника топлива", fuel_tanks)
+	if(QDELETED(src) || isnull(source_fueltank))
+		return FALSE
 	var/obj/item/spacepod_module/fuel_tank/destination_fueltank = tgui_input_list(user, "Выберите куда насос будет качать топливо:", "Выбор назначения топлива", fuel_tanks | engines | apus)
-	var/fuel_pumps = pod.systems.get_slot(SPACEPOD_MODULE_SLOT_FUEL_PUMP)
-	var/pump_id = "fuelpump_[length(fuel_pumps) + 1]"
-	var/pump_name = tgui_input_text(user, "Название топливного насоса", "Назвать топливный насос", default = pump_id, max_length = MAX_NAME_LEN, encode = TRUE)
-	if(isnull(pump_name))
+	if(QDELETED(src) || isnull(destination_fueltank))
 		return FALSE
-	var/caption = "PUMP [length(fuel_pumps) + 1]"
-	caption = tgui_input_text(user, "Сокращенный код топливного насоса", "Указать код топливного насоса", default = caption, max_length = MAX_NAME_LEN, encode = TRUE)
-	if(QDELETED(src) || isnull(caption))
-		return FALSE
-	src.caption = caption
-	src.module_name = pump_name
-	src.source_tank = source_fueltank
-	src.destination_tank = destination_fueltank
+	var/list/fuel_pumps = pod.systems.get_slot(SPACEPOD_MODULE_SLOT_FUEL_PUMP)
+	var/index = length(fuel_pumps) + 1
+	module_name = "[initial(module_name)] [index]"
+	caption = "[initial(caption)] [index]"
+	source_tank = source_fueltank
+	destination_tank = destination_fueltank
 	update_appearance(UPDATE_NAME)
 	return TRUE
 
@@ -408,7 +467,6 @@
 	if(destination_tank.integrity > 0)
 		destination_tank.fuel_amount += pumped
 
-
 // MARK: Engines
 /obj/item/spacepod_module/fuel_tank/engine
 	slot = SPACEPOD_MODULE_SLOT_ENGINE
@@ -436,8 +494,8 @@
 	var/generate_power = 250
 	/// Receiving external rotation
 	var/external_rotation = FALSE
-	/// Last time the pod successfully moved a tile
-	var/last_movement_time = 0
+	/// Cooldown before idle engine RPM starts falling
+	COOLDOWN_DECLARE(engine_idle_cooldown)
 
 /obj/item/spacepod_module/fuel_tank/engine/examine(mob/user)
 	. = ..()
@@ -464,16 +522,9 @@
 
 /obj/item/spacepod_module/fuel_tank/engine/install_to(mob/living/user, obj/spacepod/pod)
 	var/list/engines = pod.systems.get_slot(SPACEPOD_MODULE_SLOT_ENGINE)
-	var/engine_id = "engine_[length(engines) + 1]"
-	var/engine_name = tgui_input_text(user, "Название двигателя", "Назвать двигатель", default = engine_id, max_length = MAX_NAME_LEN, encode = TRUE)
-	if(isnull(engine_name))
-		return FALSE
-	var/caption = "ENG [length(engines) + 1]"
-	caption = tgui_input_text(user, "Сокращенный код двигателя", "Указать код двигателя", default = caption, max_length = MAX_NAME_LEN, encode = TRUE)
-	if(QDELETED(src) || isnull(caption))
-		return FALSE
-	src.caption = caption
-	src.module_name = engine_name
+	var/index = length(engines) + 1
+	module_name = "[initial(module_name)] [index]"
+	caption = "[initial(caption)] [index]"
 	update_appearance(UPDATE_NAME)
 	return TRUE
 
@@ -498,7 +549,7 @@
 	if(is_apu() || !enable)
 		return
 	current_rpm = min(current_rpm + max_rpm * POD_ENGINE_MOVEMENT_RPM_GAIN, max_rpm)
-	last_movement_time = world.time
+	COOLDOWN_START(src, engine_idle_cooldown, POD_ENGINE_IDLE_DELAY)
 
 /obj/item/spacepod_module/fuel_tank/engine/turn_on()
 	error_text = null
@@ -553,7 +604,7 @@
 	if(current_rpm < idle_rpm)
 		current_rpm = min(current_rpm + ignition_acceleration * seconds_per_tick, idle_rpm)
 		return
-	if(current_rpm <= idle_rpm || world.time < last_movement_time + POD_ENGINE_IDLE_DELAY)
+	if(current_rpm <= idle_rpm || !COOLDOWN_FINISHED(src, engine_idle_cooldown))
 		return
 	current_rpm = max(current_rpm - ignition_acceleration * seconds_per_tick, idle_rpm)
 
@@ -578,7 +629,6 @@
 	if(!has_gravity)
 		return 0
 	return thrust
-
 
 // MARK: APU
 /obj/item/spacepod_module/fuel_tank/engine/apu
@@ -651,7 +701,6 @@
 	rpm_destination_engine = destination
 	rpm_destination_engine?.external_rotation = TRUE
 
-
 // MARK: Gyroscope
 /obj/item/spacepod_module/gyroscope
 	slot = SPACEPOD_MODULE_SLOT_GYRO
@@ -701,7 +750,6 @@
 /obj/item/spacepod_module/gyroscope/proc/is_working()
 	return current_rpm > max_rpm * 0.25
 
-
 // MARK: Weapon
 /obj/item/spacepod_module/weapon
 	slot = SPACEPOD_MODULE_SLOT_WEAPON
@@ -716,12 +764,21 @@
 	var/only_course_fire = FALSE
 	/// Wing for next shot: 1 - right, -1 - left.
 	var/next_fire_side = -1
-	var/datum/spacepod_weapon_slot/primary = new("primary", "Основное")
-	var/datum/spacepod_weapon_slot/secondary = new("secondary", "Дополнительное")
+	/// Weapon slots available in this module
+	var/list/datum/spacepod_weapon_slot/weapon_slots = list()
+
+/// Creates the primary and secondary weapon slots.
+/obj/item/spacepod_module/weapon/Initialize(mapload)
+	. = ..()
+	var/datum/spacepod_weapon_slot/primary_slot = new /datum/spacepod_weapon_slot("primary", "Основное")
+	primary_slot.removal_action = "Извлечь основное вооружение"
+	weapon_slots += primary_slot
+	var/datum/spacepod_weapon_slot/secondary_slot = new /datum/spacepod_weapon_slot("secondary", "Дополнительное")
+	secondary_slot.removal_action = "Извлечь дополнительное вооружение"
+	weapon_slots += secondary_slot
 
 /obj/item/spacepod_module/weapon/Destroy(force)
-	QDEL_NULL(primary)
-	QDEL_NULL(secondary)
+	QDEL_LIST(weapon_slots)
 	return ..()
 
 /obj/item/spacepod_module/weapon/get_ui_data()
@@ -732,10 +789,10 @@
 
 /obj/item/spacepod_module/weapon/proc/get_guns_data()
 	var/list/guns = list()
-	if(primary.weapon)
-		guns += list(get_gun_data(primary, TRUE))
-	if(secondary.weapon)
-		guns += list(get_gun_data(secondary, FALSE))
+	for(var/datum/spacepod_weapon_slot/gun_slot as anything in weapon_slots)
+		if(isnull(gun_slot.weapon))
+			continue
+		guns += list(get_gun_data(gun_slot, gun_slot.id == "primary"))
 	return guns
 
 /obj/item/spacepod_module/weapon/proc/get_gun_data(datum/spacepod_weapon_slot/gun_slot, is_primary)
@@ -761,13 +818,19 @@
 		data["capacity"] = 0
 	return data
 
-/obj/item/spacepod_module/weapon/on_remove(obj/spacepod/pod)
+/// Registers item interaction for installing guns into the pod.
+/obj/item/spacepod_module/weapon/on_install(obj/spacepod/pod)
 	. = ..()
-	primary.restore_weapon_offset()
-	secondary.restore_weapon_offset()
+	RegisterSignal(pod, COMSIG_ATOM_ITEM_INTERACTION, PROC_REF(on_item_interaction))
+
+/obj/item/spacepod_module/weapon/on_remove(obj/spacepod/pod)
+	UnregisterSignal(pod, COMSIG_ATOM_ITEM_INTERACTION)
+	. = ..()
+	for(var/datum/spacepod_weapon_slot/weapon_slot as anything in weapon_slots)
+		weapon_slot.restore_weapon_offset()
 
 /obj/item/spacepod_module/weapon/on_pod_emp(datum/source, severity)
-	for(var/datum/spacepod_weapon_slot/weapon_slot as anything in list(primary, secondary))
+	for(var/datum/spacepod_weapon_slot/weapon_slot as anything in weapon_slots)
 		var/obj/item/gun/energy/energy_gun = weapon_slot.weapon
 		if(!isenergygun(energy_gun))
 			continue
@@ -781,28 +844,91 @@
 		energy_gun.update_appearance()
 	return ..()
 
+/// Returns the weapon slot with the given id, or null if it does not exist.
+/obj/item/spacepod_module/weapon/proc/get_weapon_slot(slot_id)
+	for(var/datum/spacepod_weapon_slot/weapon_slot as anything in weapon_slots)
+		if(weapon_slot.id == slot_id)
+			return weapon_slot
+	return null
+
+/// Returns TRUE if at least one weapon slot is empty.
+/obj/item/spacepod_module/weapon/proc/has_free_slot()
+	for(var/datum/spacepod_weapon_slot/weapon_slot as anything in weapon_slots)
+		if(isnull(weapon_slot.weapon))
+			return TRUE
+	return FALSE
+
 /obj/item/spacepod_module/weapon/proc/install_gun(obj/item/gun/installed_gun)
-	if(isnull(primary.weapon))
-		primary.install_weapon(installed_gun)
-		return TRUE
-	if(isnull(secondary.weapon))
-		secondary.install_weapon(installed_gun)
+	for(var/datum/spacepod_weapon_slot/weapon_slot as anything in weapon_slots)
+		if(!isnull(weapon_slot.weapon))
+			continue
+		weapon_slot.install_weapon(installed_gun)
 		return TRUE
 	return FALSE
 
 /obj/item/spacepod_module/weapon/proc/remove_gun(obj/item/gun/selected_gun)
-	if(primary.weapon == selected_gun)
-		primary.clear_weapon()
-		primary.charging = FALSE
-		primary.safety = TRUE
-		return selected_gun
-	if(secondary.weapon == selected_gun)
-		secondary.clear_weapon()
-		secondary.charging = FALSE
-		secondary.safety = TRUE
+	if(isnull(selected_gun))
+		return null
+	for(var/datum/spacepod_weapon_slot/weapon_slot as anything in weapon_slots)
+		if(weapon_slot.weapon != selected_gun)
+			continue
+		weapon_slot.clear_weapon()
+		weapon_slot.charging = FALSE
+		weapon_slot.safety = TRUE
 		return selected_gun
 	return null
 
+/// Installs a held gun into a free weapon slot.
+/obj/item/spacepod_module/weapon/proc/on_item_interaction(datum/source, mob/living/user, obj/item/item, list/modifiers)
+	SIGNAL_HANDLER
+	var/obj/spacepod/pod = systems?.pod
+	if(isnull(pod) || user.a_intent == INTENT_HARM || !pod.hatch_opened || !isgun(item))
+		return NONE
+	var/obj/item/gun/installed_gun = item
+	if(!install_gun(installed_gun))
+		return NONE
+	if(!user.drop_transfer_item_to_loc(installed_gun, pod))
+		remove_gun(installed_gun)
+		return NONE
+	installed_gun.forceMove(pod)
+	pod.update_icon(UPDATE_ICON_STATE)
+	return ITEM_INTERACT_SUCCESS
+
+/// Lets the user remove an installed gun through the open maintenance hatch.
+/obj/item/spacepod_module/weapon/proc/handle_hatch_secondary(mob/user)
+	var/obj/spacepod/pod = systems?.pod
+	if(isnull(pod))
+		return FALSE
+	var/list/datum/spacepod_weapon_slot/occupied_slots = list()
+	for(var/datum/spacepod_weapon_slot/weapon_slot as anything in weapon_slots)
+		if(!isnull(weapon_slot.weapon))
+			occupied_slots += weapon_slot
+	if(!length(occupied_slots))
+		pod.balloon_alert(user, "вооружение не установлено")
+		return FALSE
+	var/datum/spacepod_weapon_slot/selected_slot
+	if(length(occupied_slots) == 1)
+		selected_slot = occupied_slots[1]
+	else
+		var/list/options = list()
+		for(var/datum/spacepod_weapon_slot/weapon_slot as anything in occupied_slots)
+			options += weapon_slot.removal_action
+		var/choice = tgui_input_list(user, "Что вы хотите сделать?", "Доступ к челноку через люк", options)
+		if(isnull(choice))
+			return FALSE
+		for(var/datum/spacepod_weapon_slot/weapon_slot as anything in occupied_slots)
+			if(weapon_slot.removal_action == choice)
+				selected_slot = weapon_slot
+				break
+	if(isnull(selected_slot) || QDELETED(pod))
+		return FALSE
+	var/obj/item/gun/removed_gun = remove_gun(selected_slot.weapon)
+	if(isnull(removed_gun))
+		pod.balloon_alert(user, "вооружение не установлено")
+		return FALSE
+	removed_gun.forceMove(pod.loc)
+	pod.balloon_alert(user, "оружие извлечено!")
+	return TRUE
 
 /obj/item/spacepod_module/weapon/process_work(seconds_per_tick)
 	if(!enable)
@@ -814,8 +940,8 @@
 			error_text = "Не хватает электричества для работы"
 		turn_off()
 		return
-	primary.process_charge(src)
-	secondary.process_charge(src)
+	for(var/datum/spacepod_weapon_slot/weapon_slot as anything in weapon_slots)
+		weapon_slot.process_charge(src)
 
 /obj/item/spacepod_module/weapon/course
 	module_name = "Курсовое вооружение"
@@ -826,24 +952,34 @@
 	module_name = "Турельное вооружение"
 	desc = "Турельная установка с двумя слотами для стрелкового оружия. Позволяет пилоту вести огонь из орудий, установленных на челноке."
 
-
 /datum/spacepod_weapon_slot
 	var/id
 	var/name
+	/// Gun installed in this slot
 	var/obj/item/gun/weapon = null
 	var/safety = TRUE
 	var/charging = FALSE
 	var/recharge_rate = 100
 	var/original_pixel_x = 0
 	var/original_pixel_y = 0
+	/// Menu label for the action that removes the installed gun
+	var/removal_action = "Извлечь вооружение"
 
 /datum/spacepod_weapon_slot/New(id, name)
 	. = ..()
 	src.id = id
 	src.name = name
 
+/// Clears the weapon reference and its internal trait on deletion.
+/datum/spacepod_weapon_slot/Destroy(force)
+	if(!isnull(weapon) && !QDELETED(weapon))
+		REMOVE_TRAIT(weapon, TRAIT_SPACEPOD_INTERNAL, INNATE_TRAIT)
+	weapon = null
+	return ..()
+
 /datum/spacepod_weapon_slot/proc/install_weapon(obj/item/gun/new_weapon)
 	weapon = new_weapon
+	ADD_TRAIT(new_weapon, TRAIT_SPACEPOD_INTERNAL, INNATE_TRAIT)
 	original_pixel_x = new_weapon.pixel_x
 	original_pixel_y = new_weapon.pixel_y
 
@@ -862,6 +998,8 @@
 
 /datum/spacepod_weapon_slot/proc/clear_weapon()
 	restore_weapon_offset()
+	if(!isnull(weapon))
+		REMOVE_TRAIT(weapon, TRAIT_SPACEPOD_INTERNAL, INNATE_TRAIT)
 	weapon = null
 	original_pixel_x = 0
 	original_pixel_y = 0
@@ -903,7 +1041,6 @@
 	if(module.systems.consume_power(recharge_rate))
 		energy_gun.cell.give(recharge_rate)
 
-
 // MARK: Armor
 /obj/item/spacepod_module/armor
 	slot = SPACEPOD_MODULE_SLOT_ARMOR
@@ -920,12 +1057,10 @@
 	if(length(armors) >= POD_ARMOR_PLATE_BY_ENGINE * length(engines))
 		to_chat(user, span_notice("Установлено максимальное количество модулей брони в космическом челноке!"))
 		return FALSE
-	var/armor_id = "armor_[length(armors) + 1]"
-	var/name = tgui_input_text(user, "Название бронеэлемента", "Указать название бронеэлемента", default = armor_id, max_length = MAX_NAME_LEN, encode = TRUE)
-	if(QDELETED(src) || isnull(name))
-		return FALSE
-	src.name = name
-	src.caption = "ARM [length(armors) + 1]"
+	var/index = length(armors) + 1
+	module_name = "[initial(module_name)] [index]"
+	caption = "[initial(caption)] [index]"
+	update_appearance(UPDATE_NAME)
 	return TRUE
 
 /obj/item/spacepod_module/armor/light
@@ -939,7 +1074,6 @@
 	max_integrity = 150
 	mass = 150
 
-
 // MARK: Cargo
 /obj/item/spacepod_module/cargo
 	slot = SPACEPOD_MODULE_SLOT_MISC
@@ -948,12 +1082,7 @@
 	desc = "Грузовой отсек для перевозки небольших предметов и ящиков. Позволяет загружать и выгружать груз через люк техобслуживания."
 	hit_weight = POD_MODULE_HIT_CHANCE_LARGE
 	mass = 100
-
-/obj/item/spacepod_module/cargo/install_to(mob/living/user, obj/spacepod/pod)
-	if(!isnull(pod.cargo_hold))
-		to_chat(user, span_notice("Грузовой отсек уже установлен в космическом челноке!"))
-		return FALSE
-	return TRUE
+	conflicts = list(/obj/item/spacepod_module/cargo)
 
 /obj/item/spacepod_module/cargo/on_install(obj/spacepod/pod)
 	. = ..()
@@ -962,7 +1091,6 @@
 /obj/item/spacepod_module/cargo/on_remove(obj/spacepod/pod)
 	. = ..()
 	pod.remove_cargo_hold()
-
 
 // MARK: Life support
 /obj/item/spacepod_module/life_support
@@ -973,12 +1101,7 @@
 	icon_state = "life_support"
 	mass = 40
 	consume_power = 50
-
-/obj/item/spacepod_module/life_support/install_to(mob/living/user, obj/spacepod/pod)
-	if(!isnull(pod.systems.get_misc_module(/obj/item/spacepod_module/life_support)))
-		to_chat(user, span_notice("Модуль жизнеобеспечения уже установлен в космическом челноке!"))
-		return FALSE
-	return TRUE
+	conflicts = list(/obj/item/spacepod_module/life_support)
 
 /obj/item/spacepod_module/life_support/process_work(seconds_per_tick)
 	if(!enable)
@@ -993,7 +1116,6 @@
 	else
 		error_text = "Не хватает электричества для работы жизнеобеспечения"
 	turn_off()
-
 
 // MARK: Misc modules
 /obj/item/spacepod_module/passenger_seat
@@ -1029,15 +1151,10 @@
 	hit_weight = 0
 	mass = 180
 	var/charges = 3
+	conflicts = list(/obj/item/spacepod_module/fire_extingusher)
 
 /obj/item/spacepod_module/fire_extingusher/five_charges
 	charges = 5
-
-/obj/item/spacepod_module/fire_extingusher/install_to(mob/living/user, obj/spacepod/pod)
-	if(!isnull(pod.systems.get_misc_module(/obj/item/spacepod_module/fire_extingusher)))
-		to_chat(user, span_notice("Модуль пожаротушения уже установлен в космическом челноке!"))
-		return FALSE
-	return TRUE
 
 /obj/item/spacepod_module/key_lock
 	slot = SPACEPOD_MODULE_SLOT_MISC
@@ -1048,12 +1165,9 @@
 	hit_weight = POD_MODULE_HIT_CHANCE_SMALL
 	mass = 30
 	var/key_id
-
-/obj/item/spacepod_module/key_lock/install_to(mob/living/user, obj/spacepod/pod)
-	if(!isnull(pod.systems.get_misc_module(/obj/item/spacepod_module/key_lock)))
-		to_chat(user, span_notice("Модуль замка уже установлен в космическом челноке!"))
-		return FALSE
-	return TRUE
+	/// Whether the lock is engaged
+	var/locked = FALSE
+	conflicts = list(/obj/item/spacepod_module/key_lock)
 
 /obj/item/spacepod_module/key_lock/on_install(obj/spacepod/pod)
 	. = ..()
@@ -1063,6 +1177,11 @@
 	UnregisterSignal(pod, COMSIG_ATOM_ITEM_INTERACTION)
 	return ..()
 
+/// Toggles the lock state and notifies the user.
+/obj/item/spacepod_module/key_lock/proc/toggle_lock(mob/user)
+	locked = !locked
+	balloon_alert(user, locked ? "замок закрыт" : "замок открыт")
+
 /obj/item/spacepod_module/key_lock/proc/on_key_used(datum/source, mob/living/user, obj/item/item, list/modifiers)
 	SIGNAL_HANDLER
 	if(!istype(item, /obj/item/spacepod_key))
@@ -1071,8 +1190,8 @@
 	if(key.id != key_id)
 		balloon_alert(user, "неправильный ключ!")
 		return ITEM_INTERACT_BLOCKING
-	systems?.pod.add_fingerprint(user)
-	systems?.pod.toggle_lock(user)
+	systems?.pod?.add_fingerprint(user)
+	toggle_lock(user)
 	return ITEM_INTERACT_SUCCESS
 
 /obj/item/spacepod_module/key_lock/auto_id
@@ -1082,18 +1201,18 @@
 	. = ..()
 	key_id = ++id_source
 
-/obj/item/spacepod_module/key_lock/attackby(obj/item/item, mob/user, params)
-	if(istype(item, /obj/item/spacepod_key))
-		add_fingerprint(user)
-		var/obj/item/spacepod_key/key = item
-		if(key.id)
-			to_chat(user, span_warning("Этот ключ уже используется."))
-			return ATTACK_CHAIN_PROCEED
-		key.id = key_id
-		to_chat(user, span_notice("Вы заточили заготовку ключа под замок."))
-		return ATTACK_CHAIN_PROCEED_SUCCESS
-
-	return ..()
+/// Tunes a key blank used on the lock to this lock id.
+/obj/item/spacepod_module/key_lock/item_interaction(mob/living/user, obj/item/item, list/modifiers)
+	if(!istype(item, /obj/item/spacepod_key))
+		return NONE
+	var/obj/item/spacepod_key/key = item
+	if(key.id)
+		to_chat(user, span_warning("Этот ключ уже используется."))
+		return ITEM_INTERACT_BLOCKING
+	add_fingerprint(user)
+	key.id = key_id
+	to_chat(user, span_notice("Вы заточили заготовку ключа под замок."))
+	return ITEM_INTERACT_SUCCESS
 
 /obj/item/spacepod_key
 	name = "spacepod key"
@@ -1121,12 +1240,36 @@
 	icon_state = "cargo_crate"
 	hit_weight = POD_MODULE_HIT_CHANCE_SMALL
 	mass = 50
+	conflicts = list(/obj/item/spacepod_module/catapult_module)
 
-/obj/item/spacepod_module/catapult_module/install_to(mob/living/user, obj/spacepod/pod)
-	if(!isnull(pod.systems.get_misc_module(/obj/item/spacepod_module/catapult_module)))
-		to_chat(user, span_notice("Модуль катапульты уже установлен в космическом челноке!"))
-		return FALSE
-	return TRUE
+/obj/item/spacepod_module/catapult_module/on_install(obj/spacepod/pod)
+	. = ..()
+	RegisterSignal(pod, COMSIG_SPACEPOD_DESTRUCTION, PROC_REF(on_pod_destruction))
+
+/obj/item/spacepod_module/catapult_module/on_remove(obj/spacepod/pod)
+	UnregisterSignal(pod, COMSIG_SPACEPOD_DESTRUCTION)
+	return ..()
+
+/// Ejects the pilot when the pod is destroyed while the module is enabled.
+/obj/item/spacepod_module/catapult_module/proc/on_pod_destruction(datum/source)
+	SIGNAL_HANDLER
+	if(!enable)
+		return
+	catapult_pilot(source, FALSE)
+
+/// Ejects the pod pilot in the direction opposite to the pod course.
+/obj/item/spacepod_module/catapult_module/proc/catapult_pilot(obj/spacepod/pod, force = FALSE)
+	if(QDELETED(pod) || QDELETED(pod.pilot))
+		return
+	if(!force && !enable)
+		return
+	var/mob/pilot_user = pod.pilot
+	pod.eject_occupant(pilot_user)
+	var/opposite_dir = pod.dir ^ (NORTH|SOUTH|EAST|WEST)
+	var/turf/target = get_distant_turf(get_turf(pod), opposite_dir, 7)
+	var/turf/start = get_distant_turf(get_turf(pod), opposite_dir, 1)
+	pilot_user.forceMove(start)
+	pilot_user.throw_at(target, 4, 2, pod, TRUE, FALSE)
 
 /obj/item/spacepod_module/tracker
 	slot = SPACEPOD_MODULE_SLOT_MISC
@@ -1137,12 +1280,7 @@
 	hit_weight = POD_MODULE_HIT_CHANCE_SMALL
 	mass = 5
 	var/obj/spacepod/pod
-
-/obj/item/spacepod_module/tracker/install_to(mob/living/user, obj/spacepod/pod)
-	if(!isnull(pod.systems.get_misc_module(/obj/item/spacepod_module/tracker)))
-		to_chat(user, span_notice("Модуль маячка уже установлен в космическом челноке!"))
-		return FALSE
-	return TRUE
+	conflicts = list(/obj/item/spacepod_module/tracker)
 
 /obj/item/spacepod_module/tracker/on_install(obj/spacepod/pod)
 	. = ..()
