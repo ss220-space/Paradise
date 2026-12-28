@@ -122,7 +122,7 @@ jobs:
         run: |
           bash tools/ci/test_wait_i386_deps.sh
           # Deploy can test a commit from before some of these files.
-          for test in tools/testmerge/test_*.py tools/deploy/test_*.py; do
+          for test in tools/testmerge/test_*.py tools/deploy/test_*.py tools/dme/test_*.py; do
             [ ! -f "$test" ] || python "$test"
           done
           for test in tools/pull_request_hooks/applyLabels.test.js; do
@@ -144,6 +144,12 @@ jobs:
       - name: Check Illegal DME Files
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: python tools/ci/illegal_dme_files.py ${GITHUB_WORKSPACE}
+
+      - name: Check DME Include Order
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: |
+          # Deploy can test a commit from before this file.
+          [ ! -f tools/ci/check_dme_order.py ] || python tools/ci/check_dme_order.py
 
       - name: Check Define Sanity
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
