@@ -15,6 +15,10 @@
 	var/note_error
 	/// What `hide()` throws, if set
 	var/hide_error
+	/// What `hide()` returns
+	var/hide_answer = 1
+	/// What `status()` returns
+	var/status_answer = "{}"
 	/// What `stop()` returns
 	var/stop_answer = "{\"state\":\"ended\"}"
 
@@ -46,6 +50,7 @@
 	if(hide_error)
 		throw EXCEPTION(hide_error)
 	calls += list(list("hide", "target" = hidden, "text" = hidden.maptext))
+	return hide_answer
 
 /datum/replay_library/test/add_flick(target, value)
 	calls += list(list("flick", "target" = target, "value" = value))
@@ -61,7 +66,7 @@
 
 /datum/replay_library/test/status()
 	calls += list(list("status"))
-	return "{}"
+	return status_answer
 
 /datum/replay_library/test/stop()
 	calls += list(list("stop"))
@@ -73,6 +78,8 @@
 	var/mob/mob
 	/// The client's admin datum. Only checked for being there
 	var/holder
+	/// What the client has on its screen
+	var/list/screen = list()
 
 /// Puts the stand-in library into the recorder for one test
 /datum/unit_test/room_test/replays
@@ -90,6 +97,7 @@
 	SSreplays.recording = FALSE
 	SSreplays.library = null
 	SSreplays.round_end_noted = FALSE
+	SSreplays.gliding_end_noted = FALSE
 	QDEL_LIST(SSreplays.default_screens)
 	SSreplays.default_screens = list()
 	SSreplays.windows_to_resend = null
@@ -366,13 +374,128 @@
 	var/list/hide = library.calls[1]
 	TEST_ASSERT(hide[1] == "hide" && istype(hide["target"], /atom/movable/screen/text) && !hide["text"], "a text from staff was shown before it was hidden")
 
-/// A library that can't hide an object doesn't keep the game from showing it, and the admin log says so
+/// An object counts as hidden only when the library says so. The admin log has the reason once when it doesn't
 /datum/unit_test/room_test/replays/unhidden_object/Run()
+	var/atom/movable/screen/text/hidden = allocate(/atom/movable/screen/text)
 	var/lines_before = length(GLOB.admin_log)
+	TEST_ASSERT(SSreplays.hide_object(hidden), "an object that the library hid counts as recorded")
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before, "the admin log tells of an object that is hidden")
+	library.hide_answer = 0
+	TEST_ASSERT_NOT(SSreplays.hide_object(hidden), "an object that the library didn't hide counts as hidden")
+	library.hide_answer = null
+	TEST_ASSERT_NOT(SSreplays.hide_object(hidden), "an object counts as hidden when the library answers nothing")
+	library.hide_answer = "error"
+	TEST_ASSERT_NOT(SSreplays.hide_object(hidden), "an object counts as hidden when the library answers something else than 1")
 	library.hide_error = "recorder test failure"
-	SSreplays.hide_object(allocate(/atom/movable/screen/text))
-	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "the admin log doesn't say that a text is in the recording")
+	TEST_ASSERT_NOT(SSreplays.hide_object(hidden), "an object counts as hidden when the library failed")
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 4, "the admin log doesn't have each object that was not hidden once")
+	TEST_ASSERT(findtext(GLOB.admin_log[lines_before + 4], "recorder test failure"), "the admin log doesn't tell the failure")
 	TEST_ASSERT(SSreplays.recording, "the recorder stopped because of one object")
+
+/// A base for tests of texts on the screen of a stand-in player
+/datum/unit_test/room_test/replays/screen_text
+	abstract_type = /datum/unit_test/room_test/replays/screen_text
+	/// The stand-in player's client
+	var/datum/replay_test_client/client
+	/// The stand-in player
+	var/datum/replay_test_user/target
+
+/datum/unit_test/room_test/replays/screen_text/New()
+	..()
+	client = allocate(/datum/replay_test_client)
+	target = allocate(/datum/replay_test_user)
+	target.client = client
+
+/datum/unit_test/room_test/replays/screen_text/Destroy()
+	client.screen.Cut()
+	target.client = null
+	client = null
+	target = null
+	return ..()
+
+/// While a recording runs, a text from staff that is not hidden is on nobody's screen and is deleted. Any other text is shown
+/datum/unit_test/room_test/replays/screen_text/unhidden_blurb/Run()
+	TEST_ASSERT(show_blurb(target, 0, "a", is_from_staff = TRUE), "a hidden text counts as not shown")
+	TEST_ASSERT_EQUAL(length(client.screen), 1, "a hidden text is not on the screen")
+	client.screen.Cut()
+	library.calls.Cut()
+
+	library.hide_answer = 0
+	TEST_ASSERT_NOT(show_blurb(target, 0, "a", is_from_staff = TRUE), "a text that was not hidden counts as shown")
+	TEST_ASSERT_EQUAL(length(client.screen), 0, "a text that was not hidden is on the screen")
+	var/datum/unhidden = library.calls[1]["target"]
+	TEST_ASSERT(QDELETED(unhidden), "a text that was not hidden is not deleted")
+	unhidden = null
+	library.hide_error = "recorder test failure"
+	TEST_ASSERT_NOT(show_blurb(target, 0, "a", is_from_staff = TRUE), "a text counts as shown when the library failed")
+	TEST_ASSERT_EQUAL(length(client.screen), 0, "a text is on the screen when the library failed")
+
+	TEST_ASSERT(show_blurb(target, 0, "a"), "a text that is not from staff counts as not shown")
+	TEST_ASSERT_EQUAL(length(client.screen), 1, "a text that is not from staff is not on the screen")
+	client.screen.Cut()
+	library.calls.Cut()
+	SSreplays.recording = FALSE
+	TEST_ASSERT(show_blurb(target, 0, "a", is_from_staff = TRUE), "a text from staff counts as not shown without a recording")
+	TEST_ASSERT_EQUAL(length(client.screen), 1, "a text from staff is not on the screen without a recording")
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "the library was called without a recording")
+
+/// The admin log says that an alert was sent only when it was shown
+/datum/unit_test/room_test/replays/admin_alert/Run()
+	var/mob/user = allocate(/mob/living/carbon/human)
+	var/mob/target = allocate(/mob/living/carbon/human)
+	for(var/is_default in list(TRUE, FALSE))
+		library.hide_answer = 1
+		var/lines_before = length(GLOB.admin_log)
+		TEST_ASSERT(send_admin_alert(user, target, "recorder test", is_default = is_default), "an alert that was shown counts as not shown")
+		TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "an alert is not in the admin log once")
+		TEST_ASSERT(findtext(GLOB.admin_log[lines_before + 1], " sent "), "the admin log doesn't say that an alert was sent")
+		TEST_ASSERT_EQUAL(!!findtext(GLOB.admin_log[lines_before + 1], "recorder test"), !is_default, "the admin log doesn't have the text of an alert, or repeats the standard one")
+
+		library.hide_answer = 0
+		lines_before = length(GLOB.admin_log)
+		TEST_ASSERT_NOT(send_admin_alert(user, target, "recorder test", is_default = is_default), "an alert that was not shown counts as shown")
+		TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 2, "the admin log doesn't have the reason and the alert")
+		var/line = GLOB.admin_log[lines_before + 2]
+		TEST_ASSERT(findtext(line, "not shown") && !findtext(line, " sent "), "the admin log says that an alert was sent that nobody saw")
+
+/// The speed that an admin types for an alert stays between 0.1 and 5, and what is no number is refused
+/datum/unit_test/alert_speed/Run()
+	var/list/speeds = list("1" = 1, " 0.5 " = 0.5, ".5" = 0.5, "2." = 2, "0.1" = 0.1, "5" = 5, "0" = 0.1, "0.09" = 0.1, "-3" = 0.1, "5.1" = 5, "9999999999" = 5)
+	for(var/typed_text in speeds)
+		TEST_ASSERT_EQUAL(get_alert_speed(typed_text), speeds[typed_text], "wrong speed for '[typed_text]'")
+	var/huge_speed = get_alert_speed(repeat_string(60, "9"))
+	TEST_ASSERT(huge_speed >= 0.1 && huge_speed <= 5, "a number too large for the engine leaves the limits: [huge_speed]")
+	for(var/typed_text in list(null, "", " ", ".", "-", "fast", "2x", "0,5", "1 2", "1e9", "nan", "inf", "1.#INF"))
+		TEST_ASSERT_NULL(get_alert_speed(typed_text), "'[typed_text]' passes for a number")
+
+/// The game's log has once that things stopped gliding, and nothing when the library doesn't say so
+/datum/unit_test/room_test/replays/gliding
+	/// The game's log flag before the test
+	var/was_logged
+
+/datum/unit_test/room_test/replays/gliding/Destroy()
+	CONFIG_SET(flag/log_world_output, was_logged)
+	return ..()
+
+/// Lets the recorder look, and returns how many lines the game's log has with the library's word on gliding.
+/datum/unit_test/room_test/replays/gliding/proc/count_lines(word)
+	library.status_answer = isnull(word) ? "{}" : json_encode(list("gliding" = word))
+	SSreplays.check_gliding()
+	return length(splittext(file2text(GLOB.world_game_log), "off since 98765.4")) - 1
+
+/datum/unit_test/room_test/replays/gliding/Run()
+	was_logged = CONFIG_GET(flag/log_world_output)
+	CONFIG_SET(flag/log_world_output, TRUE)
+	var/lines_before = length(GLOB.admin_log)
+	for(var/word in list(null, "", "on", 5))
+		count_lines(word)
+		TEST_ASSERT_NOT(SSreplays.gliding_end_noted, "'[word]' passes for the end of gliding")
+	SSreplays.recording = FALSE
+	TEST_ASSERT_EQUAL(count_lines("off since 98765.4"), 0, "a recorder that is off looks whether things glide")
+	SSreplays.recording = TRUE
+	TEST_ASSERT_EQUAL(count_lines("off since 98765.4"), 1, "the log doesn't say that things stopped gliding")
+	TEST_ASSERT_EQUAL(count_lines("off since 98765.4"), 1, "the log says twice that things stopped gliding")
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before, "the end of gliding is reported to the admins")
 
 /// The admins hear once that the log ended early, with the library's reason
 /datum/unit_test/room_test/replays/early_end_report/Run()
@@ -497,11 +620,16 @@
 	TEST_ASSERT(SSreplays.recording, "the recorder didn't start")
 	TEST_ASSERT(library.probe_has_icon, "the library refuses a probe without an icon from a file")
 	TEST_ASSERT(SSreplays._signal_procs?[SSticker], "a started recorder doesn't listen to the ticker")
+	var/gliding_timer = SSreplays.gliding_timer
+	var/datum/timedevent/gliding_event = SStimer.timer_id_dict[gliding_timer]
+	TEST_ASSERT(gliding_event && (gliding_event.flags & TIMER_LOOP) && gliding_event.wait == 1 MINUTES, "a started recorder doesn't look once a minute whether things glide")
+	gliding_event = null
 	. = library.calls[1]
 	TEST_ASSERT_EQUAL(library.calls[2]?[1], "note", "a start isn't followed by the note about the map control")
 	TEST_ASSERT_EQUAL(library.calls[3]?[1], "default_screen", "a start doesn't name the default screen")
 	SSreplays.Shutdown()
 	TEST_ASSERT_NOT(SSreplays._signal_procs?[SSticker], "a stopped recorder still listens to the ticker")
+	TEST_ASSERT_NULL(SStimer.timer_id_dict[gliding_timer], "a stopped recorder still looks whether things glide")
 
 /datum/unit_test/room_test/replays/start/Run()
 	was_attempted = SSreplays.start_attempted

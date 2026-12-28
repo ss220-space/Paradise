@@ -4,6 +4,12 @@
 #define REPLAY_TICK_WINDOWS_LOST (1<<2)
 /// The answer of `replay_start` when the recording runs
 #define REPLAY_START_OK "ok"
+/// The answer of `replay_hide` when the log will not have the object
+#define REPLAY_HIDDEN 1
+/// How often the recorder looks whether players still see things glide from tile to tile
+#define REPLAY_GLIDING_INTERVAL (1 MINUTES)
+/// What the library's word on gliding begins with when things jump
+#define REPLAY_GLIDING_OFF "off"
 /// The audience of a chat message that every client gets
 #define REPLAY_EVERYONE 1
 
@@ -44,6 +50,10 @@ SUBSYSTEM_DEF(replays)
 	var/datum/replay_library/library
 	/// Plane masters of the default screens, one group for each number of levels below the viewed one. They live as long as the recording
 	var/list/datum/plane_master_group/hudless/default_screen/default_screens = list()
+	/// The timer that looks whether things still glide, from a successful start until `Shutdown()`
+	var/gliding_timer
+	/// Whether the game's log already says that things stopped gliding, which nothing undoes in a round
+	var/gliding_end_noted = FALSE
 	/// Open windows that wait to be sent whole again, each as a list of the viewer's ckey and the window's id
 	var/list/windows_to_resend
 
@@ -65,7 +75,9 @@ SUBSYSTEM_DEF(replays)
 	library = SSreplays.library
 	default_screens = SSreplays.default_screens
 	windows_to_resend = SSreplays.windows_to_resend
+	gliding_end_noted = SSreplays.gliding_end_noted
 	if(library)
+		watch_gliding()
 		RegisterSignal(SSticker, COMSIG_TICKER_GAME_STATE_CHANGED, PROC_REF(on_game_state_changed))
 		RegisterSignal(SSmapping, COMSIG_PLANE_OFFSET_INCREASE, PROC_REF(on_plane_offset_increase))
 
@@ -74,6 +86,8 @@ SUBSYSTEM_DEF(replays)
 	if(!library)
 		return
 	recording = FALSE
+	deltimer(gliding_timer)
+	gliding_timer = null
 	forget_windows()
 	UnregisterSignal(SSticker, COMSIG_TICKER_GAME_STATE_CHANGED)
 	UnregisterSignal(SSmapping, COMSIG_PLANE_OFFSET_INCREASE)
@@ -149,8 +163,24 @@ SUBSYSTEM_DEF(replays)
 	recording = TRUE
 	RegisterSignal(SSticker, COMSIG_TICKER_GAME_STATE_CHANGED, PROC_REF(on_game_state_changed))
 	RegisterSignal(SSmapping, COMSIG_PLANE_OFFSET_INCREASE, PROC_REF(on_plane_offset_increase))
+	watch_gliding()
 	log_world("Round recorder started.")
 	INVOKE_ASYNC(src, PROC_REF(record_present_state))
+
+/// Starts the timer that looks once a minute whether things still glide.
+/datum/controller/subsystem/replays/proc/watch_gliding()
+	PRIVATE_PROC(TRUE)
+	gliding_timer = addtimer(CALLBACK(src, PROC_REF(check_gliding)), REPLAY_GLIDING_INTERVAL, TIMER_STOPPABLE | TIMER_LOOP | TIMER_DELETE_ME)
+
+/// Writes to the game's log, once in a round, that things jump from tile to tile instead of gliding. The engine turns gliding off for everyone at the first step or bound that is no whole tile, and tells nobody.
+/datum/controller/subsystem/replays/proc/check_gliding()
+	if(!recording || gliding_end_noted)
+		return
+	var/gliding = safe_json_decode(library?.status())?["gliding"]
+	if(!istext(gliding) || findtext(gliding, REPLAY_GLIDING_OFF) != 1)
+		return
+	gliding_end_noted = TRUE
+	log_world("Things no longer glide from tile to tile, for all players until the server restarts. The round recorder says: [gliding].")
 
 /**
  * Returns the paths of the sounds that stay out of the log. The log names the clients who hear a sound, so these would tell
@@ -414,13 +444,21 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 /datum/controller/subsystem/replays/proc/record_verb(client/user, atom/target, name)
 	send_input(REPLAY_INPUT_VERB, user, target, isatom(target) ? get_turf(target) : null, name = name)
 
-/// Keeps a screen object out of the recording, for one that shows a player what only staff may know of. To be called in the tick that makes the object, before anybody sees it.
+/**
+ * Keeps a screen object out of the recording, for one that shows a player what only staff may know of.
+ * To be called while a recording runs, in the tick that makes the object and before anybody sees it.
+ * Returns whether the recording will not have the object. If it returns `FALSE`, the admin log has the reason and the caller must not show the object.
+ */
 /datum/controller/subsystem/replays/proc/hide_object(atom/movable/screen/hidden)
+	var/is_hidden = FALSE
+	var/reason = "the library didn't hide it"
 	try
-		library?.hide(hidden)
+		is_hidden = library?.hide(hidden) == REPLAY_HIDDEN
 	catch(var/exception/error)
-		log_admin("The round recorder could not leave a text from staff out of the recording: [error]")
-		message_admins("Текст, выведенный на экран игрока, остался в записи раунда. Причина: [html_encode("[error]")]")
+		reason = "[error]"
+	if(!is_hidden)
+		log_admin("The round recorder could not leave a text from staff out of the recording: [reason]")
+	return is_hidden
 
 /// Adds what the user's mob holds and its intent, and passes the input to the library. Inputs are only for staff, as they can tell who is staff or asked it for help.
 /datum/controller/subsystem/replays/proc/send_input(kind, client/user, atom/target, turf/place, atom/over, buttons = NONE, icon_x = -1, icon_y = -1, screen, name, detail)
@@ -559,9 +597,9 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 /datum/replay_library/proc/add_note(json, staff)
 	REPLAY_CALL(replay_note, json, staff)
 
-/// Keeps an object out of the log until it is deleted: its look, its animations and its place on screens.
+/// Keeps an object out of the log until it is deleted: its look, its animations and its place on screens. Returns `REPLAY_HIDDEN` if the log will not have it.
 /datum/replay_library/proc/hide(atom/movable/hidden)
-	REPLAY_CALL(replay_hide, hidden)
+	return REPLAY_CALL(replay_hide, hidden)
 
 /// Records a flick of an icon state or an icon.
 /datum/replay_library/proc/add_flick(target, value)
@@ -601,6 +639,9 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 #undef REPLAY_TICK_RECORDING
 #undef REPLAY_TICK_WINDOWS_LOST
 #undef REPLAY_START_OK
+#undef REPLAY_HIDDEN
+#undef REPLAY_GLIDING_INTERVAL
+#undef REPLAY_GLIDING_OFF
 #undef REPLAY_EVERYONE
 #undef REPLAY_BUTTON_LEFT
 #undef REPLAY_BUTTON_RIGHT

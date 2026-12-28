@@ -594,6 +594,47 @@ ADMIN_VERB(toggle_advanced_interaction, R_ADMIN, "Toggle Advanced Admin Interact
 ADMIN_VERB(show_watchlist, R_ADMIN, "Show Watchlist", "Show the watchlist.", ADMIN_CATEGORY_MAIN)
 	user.watchlist_show()
 
+/// The least multiplier of the time that each character of an admin's alert takes
+#define ALERT_SPEED_MIN 0.1
+/// The greatest multiplier of the time that each character of an admin's alert takes
+#define ALERT_SPEED_MAX 5
+
+/**
+ * Returns the speed multiplier that an admin typed for an alert, held between `ALERT_SPEED_MIN` and `ALERT_SPEED_MAX`, or null if the text is no number.
+ *
+ * Arguments:
+ * * typed_text - what the admin typed
+ */
+/proc/get_alert_speed(typed_text)
+	var/static/regex/number_format = regex(@"^[+-]?(\d+\.?\d*|\.\d+)$")
+	typed_text = trim(typed_text)
+	if(!number_format.Find(typed_text))
+		return null
+	return clamp(text2num(typed_text), ALERT_SPEED_MIN, ALERT_SPEED_MAX)
+
+/**
+ * Shows an admin's alert on a player's screen and tells the logs and the admins about it.
+ * An alert that the round recorder can't leave out of the recording is not shown, and the admin hears so. Returns whether it was shown.
+ *
+ * Arguments:
+ * * user - the admin who sends it
+ * * mob/target - the player's mob
+ * * message - the text of the alert
+ * * color - the colour of the text
+ * * speed - the multiplier of the time each character takes
+ * * is_default - whether the text is the standard one, which the logs don't repeat
+ */
+/proc/send_admin_alert(user, mob/target, message, color = COLOR_RED, speed = 1, is_default = FALSE)
+	. = show_blurb(target, 15, message, null, "center", "center", color, null, null, speed, is_from_staff = TRUE)
+	var/alert = is_default ? "a default admin alert to [key_name(target)]" : "an admin alert to [key_name(target)] with custom message \"[message]\""
+	if(.)
+		log_admin("[key_name(user)] sent [alert].")
+		message_admins("[key_name(user)] sent [alert].")
+		return
+	to_chat(user, span_warning("Сообщение не показано игроку: его не удалось исключить из записи раунда. Причина указана в логе администраторов."), confidential = TRUE)
+	log_admin("[key_name(user)] tried to send [alert], but it was not shown.")
+	message_admins("Сообщение администратора [key_name(user)] не показано игроку [key_name(target)]: его не удалось исключить из записи раунда.")
+
 ADMIN_VERB(cmd_admin_alert_message, R_ADMIN, "Send Alert Message", ADMIN_VERB_NO_DESCRIPTION, ADMIN_CATEGORY_HIDDEN)
 	VERB_ARG_TYPED(about_to_be_banned, VERB_ARG_TYPE_OBJ, VERB_ARG_SOURCE_WORLD, /mob)
 	if(!ismob(about_to_be_banned))
@@ -606,9 +647,7 @@ ADMIN_VERB(cmd_admin_alert_message, R_ADMIN, "Send Alert Message", ADMIN_VERB_NO
 		return
 
 	if(custom_message == default_message)
-		show_blurb(about_to_be_banned, 15, custom_message, null, "center", "center", COLOR_RED, null, null, 1, is_from_staff = TRUE)
-		log_admin("[key_name(user)] sent a default admin alert to [key_name(about_to_be_banned)].")
-		message_admins("[key_name(user)] sent a default admin alert to [key_name(about_to_be_banned)].")
+		send_admin_alert(user, about_to_be_banned, custom_message, is_default = TRUE)
 		return
 
 	custom_message = strip_html(custom_message, 500)
@@ -617,21 +656,25 @@ ADMIN_VERB(cmd_admin_alert_message, R_ADMIN, "Send Alert Message", ADMIN_VERB_NO
 	if(isnull(message_color))
 		return
 
+	var/speed_mult = 1
 	var/speed_choice = tgui_alert(user, "Изменить скорость отображения сообщения? (Нет — стандартная скорость)", null, list("Да", "Нет"))
 	if(speed_choice == "Да")
-		var/speed_input = tgui_input_text(user, "Введите множитель скорости (0.5 — в 2 раза быстрее, 2 — в 2 раза медленнее):", "Скорость", encode = FALSE)
+		var/speed_input = tgui_input_text(user, "Введите множитель скорости от [ALERT_SPEED_MIN] до [ALERT_SPEED_MAX] (0.5 — в 2 раза быстрее, 2 — в 2 раза медленнее):", "Скорость", max_length = 10, encode = FALSE)
 		if(!speed_input)
 			return
-		var/speed_mult = text2num(speed_input)
-		show_blurb(about_to_be_banned, 15, custom_message, null, "center", "center", message_color, null, null, speed_mult, is_from_staff = TRUE)
-	else if(speed_choice == "Нет")
-		show_blurb(about_to_be_banned, 15, custom_message, null, "center", "center", message_color, null, null, 1, is_from_staff = TRUE)
-	else
+		speed_mult = get_alert_speed(speed_input)
+		if(isnull(speed_mult))
+			to_chat(user, span_warning("Сообщение не отправлено: множитель скорости должен быть числом, например 0.5."), confidential = TRUE)
+			return
+	else if(speed_choice != "Нет")
 		return
 
-	log_admin("[key_name(user)] sent an admin alert to [key_name(about_to_be_banned)] with custom message \"[custom_message]\".")
-	message_admins("[key_name(user)] sent an admin alert to [key_name(about_to_be_banned)] with custom message \"[custom_message]\".")
+	if(!send_admin_alert(user, about_to_be_banned, custom_message, message_color, speed_mult))
+		return
 	BLACKBOX_LOG_ADMIN_VERB("Send Alert Message")
+
+#undef ALERT_SPEED_MIN
+#undef ALERT_SPEED_MAX
 
 ADMIN_VERB(cmd_admin_alert_message_in_list, R_ADMIN, "Send Alert Message in List", "Send an admin alert to player.", ADMIN_CATEGORY_MAIN)
 	var/mob/about_to_be_banned = tgui_input_list(user, "Please, select a player!", "Send Alert Message", GLOB.mob_list)
