@@ -8,13 +8,13 @@
 	tts_seed = "Xenia"
 
 /obj/item/ttsdevice/get_ru_names()
-	 return alist(
-		NOMINATIVE = "устройство преобразования текста в речь",
-		GENITIVE = "устройства преобразования текста в речь",
-		DATIVE = "устройству преобразования текста в речь",
-		ACCUSATIVE = "устройство преобразования текста в речь",
-		INSTRUMENTAL = "устройством преобразования текста в речь",
-		PREPOSITIONAL = "устройстве преобразования текста в речь",
+	return alist(
+		NOMINATIVE = "синтезатор речи",
+		GENITIVE = "синтезатора речи",
+		DATIVE = "синтезатору речи",
+		ACCUSATIVE = "синтезатор речи",
+		INSTRUMENTAL = "синтезатором речи",
+		PREPOSITIONAL = "синтезаторе речи",
 	)
 
 /obj/item/ttsdevice/Initialize(mapload)

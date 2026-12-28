@@ -18,7 +18,7 @@
 	var/emission_cap = 20
 
 /obj/item/assembly/infra/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "инфракрасный излучатель",
 		GENITIVE = "инфракрасного излучателя",
 		DATIVE = "инфракрасному излучателю",

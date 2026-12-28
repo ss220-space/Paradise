@@ -13,7 +13,7 @@
 	var/obj/item/stack/cable_coil/loaded = null
 
 /obj/item/twohanded/rcl/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "катушка для кабеля",
 		GENITIVE = "катушки для кабеля",
 		DATIVE = "катушке для кабеля",

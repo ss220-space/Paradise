@@ -53,7 +53,7 @@
 	)
 
 /obj/item/clothing/head/welding/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "сварочный шлем",
 		GENITIVE = "сварочного шлема",
 		DATIVE = "сварочному шлему",

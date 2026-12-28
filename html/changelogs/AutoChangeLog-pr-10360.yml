@@ -1,0 +1,4 @@
+author: "saizenlow"
+delete-after: True
+changes:
+  - bugfix: "Перелом руки или кисти больше не замедляет действия другой рукой. (PR #10360)"

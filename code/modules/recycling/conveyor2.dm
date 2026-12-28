@@ -581,7 +581,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	var/id = ""
 
 /obj/item/conveyor_construct/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "каркас конвейерной ленты",
 		GENITIVE = "каркаса конвейерной ленты",
 		DATIVE = "каркасу конвейерной ленты",
@@ -637,7 +637,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	var/id = ""
 
 /obj/item/conveyor_switch_construct/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "переключатель конвейера",
 		GENITIVE = "переключателя конвейера",
 		DATIVE = "переключателю конвейера",

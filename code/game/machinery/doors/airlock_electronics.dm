@@ -13,14 +13,14 @@
 	var/id
 
 /obj/item/airlock_electronics/get_ru_names()
-     return alist(
-        NOMINATIVE = "плата шлюза",
-        GENITIVE = "платы шлюза",
-        DATIVE = "плате шлюза",
-        ACCUSATIVE = "плату шлюза",
-        INSTRUMENTAL = "платой шлюза",
-        PREPOSITIONAL = "плате шлюза",
-    )
+	return alist(
+    	NOMINATIVE = "плата шлюза",
+    	GENITIVE = "платы шлюза",
+    	DATIVE = "плате шлюза",
+    	 ACCUSATIVE = "плату шлюза",
+    	INSTRUMENTAL = "платой шлюза",
+    	PREPOSITIONAL = "плате шлюза",
+	)
 
 /obj/item/airlock_electronics/multitool_act(mob/user, obj/item/I)
 	. = TRUE

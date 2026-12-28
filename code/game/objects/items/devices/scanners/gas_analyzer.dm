@@ -34,14 +34,14 @@
 	var/ranged_scan_distance = 5
 
 /obj/item/analyzer/get_ru_names()
-	 return alist(
-        NOMINATIVE = "анализатор",
-        GENITIVE = "анализатора",
-        DATIVE = "анализатору",
-        ACCUSATIVE = "анализатор",
-        INSTRUMENTAL = "анализатором",
-        PREPOSITIONAL = "анализаторе",
-    )
+	return alist(
+    	NOMINATIVE = "анализатор",
+    	GENITIVE = "анализатора",
+    	DATIVE = "анализатору",
+    	ACCUSATIVE = "анализатор",
+    	INSTRUMENTAL = "анализатором",
+    	PREPOSITIONAL = "анализаторе",
+	)
 
 /obj/item/analyzer/examine(mob/user)
 	. = ..()

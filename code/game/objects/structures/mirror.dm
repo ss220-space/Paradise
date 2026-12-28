@@ -97,12 +97,12 @@
 
 /obj/item/mounted/mirror
 	name = "mirror"
-	desc = "Отражающее стекло для стены. Не разбей - примета плохая!"
+	desc = "Отражающее стекло для стены. Не разбей — примета плохая!"
 	icon = 'icons/obj/watercloset.dmi'
 	icon_state = "mirror"
 
 /obj/item/mounted/mirror/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "зеркало",
 		GENITIVE = "зеркала",
 		DATIVE = "зеркалу",

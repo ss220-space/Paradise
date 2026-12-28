@@ -193,7 +193,7 @@
 	icon_state = "stethoscope"
 
 /obj/item/clothing/accessory/stethoscope/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "стетоскоп",
 		GENITIVE = "стетоскопа",
 		DATIVE = "стетоскопу",

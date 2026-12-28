@@ -139,7 +139,7 @@
 	materials = list(MAT_METAL=50, MAT_GLASS=20)
 
 /obj/item/stock_parts/scanning_module/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "сканирующий модуль",
 		GENITIVE = "сканирующего модуля",
 		DATIVE = "сканирующему модулю",
@@ -173,7 +173,7 @@
 	materials = list(MAT_METAL=10, MAT_GLASS=20)
 
 /obj/item/stock_parts/micro_laser/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "микролазер",
 		GENITIVE = "микролазера",
 		DATIVE = "микролазеру",
@@ -188,8 +188,6 @@
 	icon_state = "matter_bin"
 	origin_tech = "materials=1"
 	materials = list(MAT_METAL=80)
-
-
 
 //Rank 2
 

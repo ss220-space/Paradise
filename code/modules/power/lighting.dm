@@ -936,7 +936,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	brightness_range = 8
 
 /obj/item/light/tube/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "трубчатая лампа",
 		GENITIVE = "трубчатой лампы",
 		DATIVE = "трубчатой лампе",
@@ -965,7 +965,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	brightness_range = 5
 
 /obj/item/light/bulb/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "лампочка",
 		GENITIVE = "лампочки",
 		DATIVE = "лампочке",

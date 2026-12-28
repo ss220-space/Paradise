@@ -86,7 +86,7 @@
 	icon_state = "fork"
 
 /obj/item/kitchen/utensil/fork/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "вилка",
 		GENITIVE = "вилки",
 		DATIVE = "вилке",
@@ -102,14 +102,14 @@
 
 /obj/item/kitchen/utensil/spoon
 	name = "spoon"
-	desc = "Это ложка. Вы можете увидеть в ней своё собственное перевёрнутое лицо"
+	desc = "Это ложка. Вы можете увидеть в ней своё собственное перевёрнутое лицо."
 	icon_state = "spoon"
 	attack_verb = list("атаковал", "ткнул")
 	tool_behaviour = TOOL_MINING
 	toolspeed = 25 // Literally 25 times worse than the base pickaxe
 
 /obj/item/kitchen/utensil/spoon/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "ложка",
 		GENITIVE = "ложки",
 		DATIVE = "ложке",
@@ -131,7 +131,7 @@
 	attack_verb = list("атаковал", "ткнул")
 
 /obj/item/kitchen/utensil/spork/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "ложка-вилка",
 		GENITIVE = "ложки-вилки",
 		DATIVE = "ложке-вилке",
@@ -175,7 +175,7 @@
 	var/default_throwforce
 
 /obj/item/kitchen/knife/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "кухонный нож",
 		GENITIVE = "кухонного ножа",
 		DATIVE = "кухонному ножу",

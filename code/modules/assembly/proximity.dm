@@ -11,7 +11,7 @@
 	var/time = 10
 
 /obj/item/assembly/prox_sensor/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "датчик движения",
 		GENITIVE = "датчика движения",
 		DATIVE = "датчику движения",

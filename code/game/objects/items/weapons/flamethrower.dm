@@ -33,7 +33,7 @@
 	return ..()
 
 /obj/item/flamethrower/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "огнемёт",
 		GENITIVE = "огнемёта",
 		DATIVE = "огнемёту",
@@ -41,7 +41,6 @@
 		INSTRUMENTAL = "огнемётом",
 		PREPOSITIONAL = "огнемёте",
 	)
-
 
 /obj/item/flamethrower/process()
 	if(!lit || !igniter)

@@ -12,7 +12,7 @@
 	materials = list(MAT_METAL=30, MAT_GLASS=20)
 
 /obj/item/plant_analyzer/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "анализатор растений",
 		GENITIVE = "анализатора растений",
 		DATIVE = "анализатору растений",
@@ -90,7 +90,7 @@
 	hitsound = 'sound/weapons/bladeslice.ogg'
 
 /obj/item/cultivator/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "грабли",
 		GENITIVE = "граблей",
 		DATIVE = "граблям",
@@ -141,7 +141,7 @@
 	embedded_ignore_throwspeed_threshold = TRUE
 
 /obj/item/hatchet/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "топорик",
 		GENITIVE = "топорика",
 		DATIVE = "топорику",

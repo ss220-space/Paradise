@@ -60,13 +60,13 @@
 		list("category" = "Heat exchange", "pipemode" = RPD_HEAT_PIPING))
 
 /obj/item/rpd/get_ru_names()
-	 return alist(
-		NOMINATIVE = "устройство быстрой прокладки труб",
-		GENITIVE = "устройства быстрой прокладки труб",
-		DATIVE = "устройству быстрой прокладки труб",
-		ACCUSATIVE = "устройство быстрой прокладки труб",
-		INSTRUMENTAL = "устройством быстрой прокладки труб",
-		PREPOSITIONAL = "устройстве быстрой прокладки труб",
+	return alist(
+		NOMINATIVE = "трубоукладчик",
+		GENITIVE = "трубоукладчика",
+		DATIVE = "трубоукладчику",
+		ACCUSATIVE = "трубоукладчик",
+		INSTRUMENTAL = "трубоукладчиком",
+		PREPOSITIONAL = "трубоукладчике",
 	)
 
 /obj/item/rpd/Initialize(mapload)

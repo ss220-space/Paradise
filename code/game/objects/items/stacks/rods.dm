@@ -32,7 +32,7 @@ GLOBAL_LIST_INIT(rod_recipes, list ( \
 	usesound = 'sound/items/deconstruct.ogg'
 
 /obj/item/stack/rods/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "металлический прут",
 		GENITIVE = "металлического прута",
 		DATIVE = "металлическому пруту",

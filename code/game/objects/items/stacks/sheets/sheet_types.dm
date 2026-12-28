@@ -123,7 +123,7 @@ GLOBAL_LIST_INIT(metal_recipes, list(
 	point_value = 2
 
 /obj/item/stack/sheet/metal/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "лист металла",
 		GENITIVE = "листа металла",
 		DATIVE = "листу металла",

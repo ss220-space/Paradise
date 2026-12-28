@@ -41,7 +41,7 @@
 	)
 
 /obj/item/airlock_painter/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "покрасчик шлюзов",
 		GENITIVE = "покрасчика шлюзов",
 		DATIVE = "покрасчику шлюзов",

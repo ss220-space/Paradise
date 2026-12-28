@@ -11,7 +11,7 @@
 	var/mode
 
 /obj/item/pipe_painter/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "покрасчик труб",
 		GENITIVE = "покрасчика труб",
 		DATIVE = "покрасчику труб",

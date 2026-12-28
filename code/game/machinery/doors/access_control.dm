@@ -28,14 +28,14 @@
 	var/region_max = REGION_COMMAND
 
 /obj/item/access_control/get_ru_names()
-     return alist(
-        NOMINATIVE = "контроллер доступа электроники",
-        GENITIVE = "контроллера доступа электроники",
-        DATIVE = "контроллеру доступа электроники",
-        ACCUSATIVE = "контроллер доступа электроники",
-        INSTRUMENTAL = "контроллером доступа электроники",
-        PREPOSITIONAL = "контроллере доступа электроники",
-    )
+	return alist(
+    	NOMINATIVE = "контроллер доступа электроники",
+    	GENITIVE = "контроллера доступа электроники",
+    	DATIVE = "контроллеру доступа электроники",
+    	ACCUSATIVE = "контроллер доступа электроники",
+    	INSTRUMENTAL = "контроллером доступа электроники",
+    	PREPOSITIONAL = "контроллере доступа электроники",
+	)
 
 /obj/item/access_control/Initialize(mapload)
 	. = ..()

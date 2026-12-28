@@ -17,7 +17,7 @@
 	var/alarm_health = MAX_HEALTH_ACTIVATE
 
 /obj/item/assembly/health/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "медицинский сенсор",
 		GENITIVE = "медицинского сенсора",
 		DATIVE = "медицинскому сенсору",

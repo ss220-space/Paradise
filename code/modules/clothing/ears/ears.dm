@@ -11,7 +11,7 @@
 	clothing_traits = list(TRAIT_DEAF)
 
 /obj/item/clothing/ears/earmuffs/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "наушники",
 		GENITIVE = "наушников",
 		DATIVE = "наушникам",

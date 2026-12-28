@@ -18,7 +18,7 @@
 	origin_tech = "engineering=1"
 
 /obj/item/storage/conveyor/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "укладчик конвейерной ленты",
 		GENITIVE = "укладчика конвейерной ленты",
 		DATIVE = "укладчику конвейерной ленты",

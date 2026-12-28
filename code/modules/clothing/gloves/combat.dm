@@ -197,7 +197,7 @@
 		return TRUE
 
 /obj/item/clothing/gloves/knuckles/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "кастеты",
 		GENITIVE = "кастетов",
 		DATIVE = "кастетам",

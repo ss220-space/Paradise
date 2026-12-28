@@ -18,7 +18,7 @@
 	var/state = ASSEMBLY_UNBUILT
 
 /obj/item/camera_assembly/get_ru_names()
-     return alist(
+	return alist(
 		NOMINATIVE = "каркас камеры",
 		GENITIVE = "каркаса камеры",
 		DATIVE = "каркасу камеры",

@@ -7,7 +7,7 @@
 	var/armed = FALSE
 
 /obj/item/assembly/mousetrap/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "мышеловка",
 		GENITIVE = "мышеловки",
 		DATIVE = "мышеловке",

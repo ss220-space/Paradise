@@ -354,13 +354,13 @@
 	update_icon()
 
 /obj/item/toy/crayon/spraycan/get_ru_names()
-	 return alist(
-		NOMINATIVE = "аэрозольный баллончик Nanotrasen",
-		GENITIVE = "аэрозольного баллончика Nanotrasen",
-		DATIVE = "аэрозольному баллончику Nanotrasen",
-		ACCUSATIVE = "аэрозольный баллончик Nanotrasen",
-		INSTRUMENTAL = "аэрозольным баллончиком Nanotrasen",
-		PREPOSITIONAL = "аэрозольном баллончике Nanotrasen",
+	return alist(
+		NOMINATIVE = "аэрозольный баллончик \"НаноТрейзен\"",
+		GENITIVE = "аэрозольного баллончика \"НаноТрейзен\"",
+		DATIVE = "аэрозольному баллончику \"НаноТрейзен\"",
+		ACCUSATIVE = "аэрозольный баллончик \"НаноТрейзен\"",
+		INSTRUMENTAL = "аэрозольным баллончиком \"НаноТрейзен\"",
+		PREPOSITIONAL = "аэрозольном баллончике \"НаноТрейзен\"",
 	)
 
 /obj/item/toy/crayon/spraycan/attack_self(mob/living/user as mob)

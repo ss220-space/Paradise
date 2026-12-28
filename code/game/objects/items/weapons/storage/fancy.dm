@@ -593,7 +593,7 @@
 	can_hold = list(/obj/item/reagent_containers/cup/beaker/vial)
 
 /obj/item/storage/fancy/vials/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "коробка с пробирками",
 		GENITIVE = "коробки с пробирками",
 		DATIVE = "коробке с пробирками",
@@ -617,7 +617,7 @@
 	req_access = list(ACCESS_VIROLOGY)
 
 /obj/item/storage/lockbox/vials/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "запираемая коробка с пробирками",
 		GENITIVE = "запираемой коробки с пробирками",
 		DATIVE = "запираемой коробке с пробирками",

@@ -37,7 +37,7 @@
 		"navyblue", "navybluecorners", "navybluefull", "darkgrey", "darkgreycamo", "darkgreynavyblue", "darkgreynavybluecorner")
 
 /obj/item/floor_painter/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "покрасчик полов",
 		GENITIVE = "покрасчика полов",
 		DATIVE = "покрасчику полов",

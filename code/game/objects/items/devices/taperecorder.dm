@@ -29,7 +29,7 @@
 	var/silent_mode = FALSE
 
 /obj/item/taperecorder/empty/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "универсальный диктофон",
 		GENITIVE = "универсального диктофона",
 		DATIVE = "универсальному диктофону",
@@ -385,7 +385,7 @@
 	var/ruined = FALSE
 
 /obj/item/tape/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "лента",
 		GENITIVE = "ленты",
 		DATIVE = "ленте",

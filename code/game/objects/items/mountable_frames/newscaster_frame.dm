@@ -9,7 +9,7 @@
 	glass_sheets_refunded = 1
 
 /obj/item/mounted/frame/newscaster_frame/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "каркас новостника",
 		GENITIVE = "каркаса новостника",
 		DATIVE = "каркасу новостника",

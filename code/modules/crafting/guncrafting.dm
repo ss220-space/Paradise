@@ -18,7 +18,7 @@
 	icon_state = "riflestock"
 
 /obj/item/weaponcrafting/receiver/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "модульная затворная коробка",
 		GENITIVE = "модульной затворной коробки",
 		DATIVE = "модульной затворной коробке",

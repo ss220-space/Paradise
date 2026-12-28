@@ -27,7 +27,7 @@ GLOBAL_LIST_INIT(glass_recipes, list(
 	point_value = 1
 
 /obj/item/stack/sheet/glass/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "лист стекла",
 		GENITIVE = "листа стекла",
 		DATIVE = "листу стекла",
@@ -110,7 +110,7 @@ GLOBAL_LIST_INIT(reinforced_glass_recipes, list (
 	point_value = 4
 
 /obj/item/stack/sheet/rglass/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "армированное стекло",
 		GENITIVE = "армированного стекла",
 		DATIVE = "армированному стеклу",

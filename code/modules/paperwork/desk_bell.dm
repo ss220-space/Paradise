@@ -18,7 +18,7 @@
 	var/ring_sound = 'sound/machines/bell.ogg'
 
 /obj/item/desk_bell/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "настольный звонок",
 		GENITIVE = "настольного звонка",
 		DATIVE = "настольному звонку",

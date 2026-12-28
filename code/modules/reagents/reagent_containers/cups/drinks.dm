@@ -183,7 +183,7 @@
 	is_glass = FALSE
 
 /obj/item/reagent_containers/cup/glass/shaker/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "шейкер",
 		GENITIVE = "шейкера",
 		DATIVE = "шейкеру",

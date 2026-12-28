@@ -414,12 +414,12 @@
 
 /obj/item/firelock_electronics/get_ru_names()
 	return alist(
-	   NOMINATIVE = "плата пожарного шлюза",
-	   GENITIVE = "платы пожарного шлюза",
-	   DATIVE = "плате пожарного шлюза",
-	   ACCUSATIVE = "плату пожарного шлюза",
-	   INSTRUMENTAL = "платой пожарного шлюза",
-	   PREPOSITIONAL = "плате пожарного шлюза",
+		NOMINATIVE = "плата пожарного шлюза",
+		GENITIVE = "платы пожарного шлюза",
+		DATIVE = "плате пожарного шлюза",
+		ACCUSATIVE = "плату пожарного шлюза",
+		INSTRUMENTAL = "платой пожарного шлюза",
+		PREPOSITIONAL = "плате пожарного шлюза",
 	)
 
 /obj/structure/firelock_frame

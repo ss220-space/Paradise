@@ -16,13 +16,13 @@
 	var/pulse_duration = 1 SECONDS
 
 /obj/item/t_scanner/get_ru_names()
-	 return alist(
-		NOMINATIVE = "T-Ray сканер",
-		GENITIVE = "T-Ray сканера",
-		DATIVE = "T-Ray сканеру",
-		ACCUSATIVE = "T-Ray сканер",
-		INSTRUMENTAL = "T-Ray сканером",
-		PREPOSITIONAL = "T-Ray сканере",
+	return alist(
+		NOMINATIVE = "терагерцовый сканер",
+		GENITIVE = "терагерцового сканера",
+		DATIVE = "терагерцовому сканеру",
+		ACCUSATIVE = "терагерцовый сканер",
+		INSTRUMENTAL = "терагерцовым сканером",
+		PREPOSITIONAL = "терагерцовом сканере",
 	)
 
 /obj/item/t_scanner/extended_range

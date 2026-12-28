@@ -15,7 +15,7 @@
 	var/mob/user // for logging
 
 /obj/item/assembly/timer/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "таймер",
 		GENITIVE = "таймера",
 		DATIVE = "таймеру",

@@ -1,0 +1,4 @@
+author: "saizenlow"
+delete-after: True
+changes:
+  - bugfix: "Греи на Тайпане теперь получают псионический ретранслятор. (PR #10394)"

@@ -11,7 +11,7 @@
 	bomb_name = "voice-activated bomb"
 
 /obj/item/assembly/voice/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "анализатор голоса",
 		GENITIVE = "анализатора голоса",
 		DATIVE = "анализатору голоса",
@@ -87,7 +87,7 @@
 	only_noice = TRUE
 
 /obj/item/assembly/voice/noise/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "анализатор шума",
 		GENITIVE = "анализатора шума",
 		DATIVE = "анализатору шума",

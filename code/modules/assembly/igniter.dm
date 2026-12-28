@@ -7,7 +7,7 @@
 	var/datum/effect_system/spark_spread/sparks
 
 /obj/item/assembly/igniter/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "воспламенитель",
 		GENITIVE = "воспламенителя",
 		DATIVE = "воспламенителю",
