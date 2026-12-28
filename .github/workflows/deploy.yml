@@ -159,6 +159,8 @@ jobs:
       (needs.plan.outputs.main_ci_sha == '' || needs.ci_main.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 55
+    outputs: &reach_outputs
+      unreachable: ${{ steps.reach.outputs.unreachable }}
     permissions: &deploy_permissions
       deployments: write
       statuses: write
@@ -167,7 +169,7 @@ jobs:
       name: Main
       # The step below makes the entry in Deployments, with the server's name and the commit that it gets.
       deployment: false
-    env:
+    env: &main_env
       SERVER: main
       ENVIRONMENT: Main
       ENVIRONMENT_URL: https://ss220.space/play/main
@@ -186,9 +188,30 @@ jobs:
           echo "::error::A re-run of this job alone skips the checks of the form. Start a new Deploy."
           exit 1
 
+      # Some of GitHub's machines cannot open a connection to the host, however often they try. Nothing has been done yet,
+      # so the job ends here and a second one takes over on another machine. The address is for the host's provider.
+      - name: Check that this machine reaches the host
+        id: reach
+        env:
+          SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          SECOND_MACHINE: ${{ endsWith(github.job, '_second_machine') }}
+        run: |
+          # ssh ignores spaces and a line end around the name, so they must not matter here either.
+          host=$(tr -d '[:space:]' <<< "$SSH_HOST")
+          for _ in 1 2; do
+            if timeout 30 bash -c "exec 3<> '/dev/tcp/$host/22'"; then exit 0; fi
+          done
+          address=$(curl -sS --max-time 10 https://checkip.amazonaws.com | tr -cd '0-9a-f.:') || true
+          if [ "$SECOND_MACHINE" = true ]; then
+            echo "::error::A second machine (${address:-address unknown}) cannot reach the host either. The server was not changed. Start a new Deploy."
+            exit 1
+          fi
+          echo "::warning::This machine (${address:-address unknown}) cannot reach the host. Another one tries next."
+          echo "unreachable=true" >> "$GITHUB_OUTPUT"
+
       # On the commit that the server gets, where the next Deploy looks. For a set, CI tested the commit below it.
       - name: Mark the commit as tested
-        if: env.TESTED_SHA != ''
+        if: steps.reach.outputs.unreachable == '' && env.TESTED_SHA != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -198,6 +221,7 @@ jobs:
 
       - name: Create the entry in Deployments
         id: deployment
+        if: steps.reach.outputs.unreachable == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -209,6 +233,7 @@ jobs:
             -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
       - name: Build and activate on the host
+        if: steps.reach.outputs.unreachable == ''
         env:
           SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
           SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
@@ -269,6 +294,17 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/deployments/$ID/statuses" --silent -f state="$STATE" \
             -f environment_url="$ENVIRONMENT_URL" -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
+  main_second_machine:
+    name: Deploy Main (second machine)
+    needs: [plan, main]
+    if: ${{ !cancelled() && needs.main.outputs.unreachable == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions: *deploy_permissions
+    environment: *host_access
+    env: *main_env
+    steps: *deploy_steps
+
   # On the host the two servers wait for each other, and a commit that both get is built once.
   secondary:
     name: Deploy Secondary
@@ -280,9 +316,10 @@ jobs:
       )
     runs-on: ubuntu-24.04
     timeout-minutes: 55
+    outputs: *reach_outputs
     permissions: *deploy_permissions
     environment: *host_access
-    env:
+    env: &secondary_env
       SERVER: secondary
       ENVIRONMENT: Secondary
       ENVIRONMENT_URL: https://ss220.space/play/secondary
@@ -290,4 +327,15 @@ jobs:
       TESTED_SHA: ${{ needs.plan.outputs.secondary_ci_sha }}
       DESCRIPTION: ${{ needs.plan.outputs.secondary_description }}
       PAYLOAD: ${{ needs.plan.outputs.secondary_payload }}
+    steps: *deploy_steps
+
+  secondary_second_machine:
+    name: Deploy Secondary (second machine)
+    needs: [plan, secondary]
+    if: ${{ !cancelled() && needs.secondary.outputs.unreachable == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions: *deploy_permissions
+    environment: *host_access
+    env: *secondary_env
     steps: *deploy_steps

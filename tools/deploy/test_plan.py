@@ -1,10 +1,12 @@
 """Self-tests of plan.py on a made-up repository."""
 
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -364,6 +366,70 @@ class SetsCase(unittest.TestCase):
         options = re.search(r"options: &branches \[(.+)\]", form)[1].split(", ")
         self.assertEqual(options, [*branches, "stable", "master220", plan.NO_DEPLOY])
         self.assertEqual(re.findall(r"options: (.+)\n +default: (.+)", form), [(f"&branches [{', '.join(options)}]", "testmerge"), ("*branches", "testmerge")])
+
+
+class ReachCase(unittest.TestCase):
+    """The step of deploy.yml that hands a server over to a second machine. Stand-ins replace the connection and the web."""
+
+    def setUp(self):
+        form = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
+        self.jobs = dict(re.findall(r"^  (\w+):\n((?:(?:    .*)?\n)+)", form[form.index("\njobs:\n"):], re.MULTILINE))
+        steps = self.jobs["main"].split("    steps: &deploy_steps\n")[1]
+        self.steps = [step for step in re.split(r"^      (?=- |#)", steps, flags=re.MULTILINE) if step.startswith("- ")]
+        self.script = textwrap.dedent(next(step for step in self.steps if "id: reach" in step).split("run: |\n")[1])
+
+    def reach(self, second, answers):
+        """Runs the step. Each answer is the exit code of one try to connect."""
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            (folder / "answers").write_text("".join(f"{answer}\n" for answer in answers))
+            for name, text in {
+                "timeout": f'echo "$*" >> {folder}/tries; code=$(head -1 {folder}/answers); sed -i 1d {folder}/answers; exit "$code"',
+                "curl": "printf '192.0.2.7\\n::error::web\\n'",
+            }.items():
+                (folder / name).write_text(f"#!/bin/bash\n{text}\n")
+                (folder / name).chmod(0o755)
+            (folder / "output").touch()
+            result = subprocess.run(["bash", "-e", "-c", self.script], text=True, capture_output=True, env={
+                "PATH": f"{folder}:{os.environ['PATH']}", "SSH_HOST": " game.example\n", "SECOND_MACHINE": second, "GITHUB_OUTPUT": str(folder / "output"),
+            })
+            tries = (folder / "tries").read_text().splitlines()
+            self.assertTrue(all(line == "30 bash -c exec 3<> '/dev/tcp/game.example/22'" for line in tries), tries)
+            # What the web answers must not become a workflow command.
+            self.assertLessEqual(len(result.stdout.splitlines()), 1, result.stdout)
+            return result.returncode, (folder / "output").read_text(), len(tries), result.stdout
+
+    def test_a_machine_that_connects_goes_on(self):
+        self.assertEqual(self.reach("false", [0]), (0, "", 1, ""))
+        self.assertEqual(self.reach("false", [124, 0]), (0, "", 2, ""))
+        self.assertEqual(self.reach("true", [1, 0]), (0, "", 2, ""))
+
+    def test_the_first_machine_hands_over(self):
+        code, output, tries, text = self.reach("false", [124, 124])
+        self.assertEqual((code, output, tries), (0, "unreachable=true\n", 2))
+        self.assertRegex(text, r"^::warning::.*192\.0\.2\.7")
+
+    def test_the_second_machine_fails(self):
+        code, output, tries, text = self.reach("true", [124, 124])
+        self.assertEqual((code, output, tries), (1, "", 2))
+        self.assertRegex(text, r"^::error::.*192\.0\.2\.7")
+
+    def test_nothing_is_done_on_a_machine_that_hands_over(self):
+        after = self.steps[next(i for i, step in enumerate(self.steps) if "id: reach" in step) + 1:]
+        conditions = [re.search(r"^        if: (.+)$", step, re.MULTILINE)[1] for step in after]
+        reached = "steps.reach.outputs.unreachable == ''"
+        # The last one runs only when the entry in Deployments was made.
+        self.assertEqual(conditions, [f"{reached} && env.TESTED_SHA != ''", reached, reached, "always() && steps.deployment.outputs.id"])
+
+    def test_each_server_has_its_second_machine(self):
+        for server in plan.SERVERS:
+            with self.subTest(server):
+                self.assertRegex(self.jobs[server], r"    outputs: (&reach_outputs\n      unreachable: \$\{\{ steps\.reach\.outputs\.unreachable \}\}|\*reach_outputs)\n")
+                self.assertIn(f"    env: &{server}_env\n      SERVER: {server}\n", self.jobs[server])
+                second = self.jobs[f"{server}_second_machine"]
+                self.assertIn(f"    needs: [plan, {server}]\n    if: ${{{{ !cancelled() && needs.{server}.outputs.unreachable == 'true' }}}}\n", second)
+                self.assertIn(f"    env: *{server}_env\n    steps: *deploy_steps\n", second)
+        self.assertIn("SECOND_MACHINE: ${{ endsWith(github.job, '_second_machine') }}\n", self.jobs["main"])
 
 
 class GhApiCase(unittest.TestCase):
