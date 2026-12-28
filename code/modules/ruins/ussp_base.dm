@@ -137,6 +137,11 @@
 	rank = "Soviet Soldier"
 	access = list(ACCESS_USSP_SECURITY)
 
+/obj/item/card/id/ussp_security/qm
+	access = list(ACCESS_USSP_SECURITY, ACCESS_USSP_TOURIST)
+	registered_name = "unset"
+	rank = "Soviet Quartermaster"
+
 /datum/outfit/ussp_security/pre_equip(mob/living/carbon/human/H)
 	if(H.dna.species)
 		var/race = H.dna.species.name

@@ -37,6 +37,21 @@
 "ai" = (
 /turf/simulated/wall/r_wall,
 /area/ruin/space_prison)
+"aj" = (
+/obj/machinery/door/airlock/maintenance_hatch{
+	name = "Space Prison Airstorage"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/engineer/maint_tunnels,
+/turf/simulated/floor/plating,
+/area/ruin/space_prison)
+"ak" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/maintenance_hatch{
+	name = "Space Prison Engineering"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/engineer/maint_tunnels,
+/turf/simulated/floor/plating,
+/area/ruin/space_prison)
 "al" = (
 /obj/structure/window/reinforced{
 	dir = 4
@@ -52,6 +67,16 @@
 	amount = 1
 	},
 /turf/simulated/floor/plating,
+/area/ruin/space_prison)
+"an" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/maintenance_hatch{
+	name = "Space Prison Engineering"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/engineer/maint_tunnels,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
 /area/ruin/space_prison)
 "at" = (
 /obj/machinery/power/solar{
@@ -321,16 +346,6 @@
 	icon_state = "yellow"
 	},
 /area/ruin/space_prison)
-"bo" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "Space Prison Engineering";
-	req_access = list(12, 63)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/ruin/space_prison)
 "bp" = (
 /obj/item/stack/sheet/mineral/plasma{
 	amount = 14
@@ -489,14 +504,6 @@
 	dir = 10;
 	icon_state = "yellow"
 	},
-/area/ruin/space_prison)
-"bN" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "Space Prison Engineering";
-	req_access = list(12, 63)
-	},
-/turf/simulated/floor/plating,
 /area/ruin/space_prison)
 "bO" = (
 /obj/item/twohanded/required/kirbyplants,
@@ -2038,13 +2045,6 @@
 /obj/effect/decal/cleanable/dust,
 /obj/structure/window/reinforced{
 	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/ruin/space_prison)
-"Mv" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "Space Prison Airstorage";
-	req_access = list(12,63)
 	},
 /turf/simulated/floor/plating,
 /area/ruin/space_prison)
@@ -3719,7 +3719,7 @@ Ka
 bx
 bF
 am
-bN
+ak
 cc
 ck
 co
@@ -3893,7 +3893,7 @@ cb
 bc
 aZ
 zt
-Mv
+aj
 MI
 Wf
 ai
@@ -4008,7 +4008,7 @@ ab
 ai
 cb
 ai
-bo
+an
 ai
 ai
 ai

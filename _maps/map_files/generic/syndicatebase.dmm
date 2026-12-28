@@ -1,4 +1,60 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aaa" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/syndicate/maintenance{
+	name = "Maintenance Airlock"
+	},
+/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
+"aab" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/machinery/door/airlock/syndicate/engineering{
+	name = "Atmospherics storage"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/syndicate/engineer,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering/storage)
+"aac" = (
+/obj/machinery/door/airlock/hatch/syndicate/vault,
+/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/machinery/door/poddoor{
+	id_tag = "Syndie_vault"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/cable,
+/obj/machinery/door/firedoor,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/vault)
+"aad" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/syndicate/atmos/glass{
+	name = "Atmospherics"
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/all/syndicate/engineer,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "aax" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -1661,14 +1717,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"bSZ" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/syndicate/maintenance{
-	name = "Maintenance Airlock";
-	req_access = list(156,149)
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "bTa" = (
 /obj/effect/turf_decal/tile/yellow{
 	dir = 1
@@ -10443,26 +10491,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering/storage)
-"kQy" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/obj/machinery/door/airlock/syndicate/engineering{
-	name = "Atmospherics storage";
-	req_access = list(156,159)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering/storage)
 "kQz" = (
 /obj/machinery/atmospherics/pipe/manifold/visible/purple{
 	dir = 8
@@ -15550,20 +15578,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_e)
-"pDe" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/syndicate/atmos/glass{
-	name = "Atmospherics";
-	req_access = list(156,159)
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "pDZ" = (
 /obj/machinery/computer/scan_consolenew,
 /obj/machinery/light,
@@ -23765,22 +23779,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
-"wLO" = (
-/obj/machinery/door/airlock/hatch/syndicate/vault{
-	locked = null
-	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
-/obj/machinery/door/poddoor{
-	id_tag = "Syndie_vault"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/cable,
-/obj/machinery/door/firedoor,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/vault)
 "wLZ" = (
 /obj/structure/disposalpipe/segment,
 /obj/machinery/alarm/syndicate/directional/north,
@@ -52462,7 +52460,7 @@ vhP
 dmD
 dHm
 dmD
-wLO
+aac
 xeN
 eSE
 xzj
@@ -59414,7 +59412,7 @@ sFj
 ojf
 kva
 lhC
-bSZ
+aaa
 tYk
 tYk
 tYk
@@ -61435,7 +61433,7 @@ aJC
 irQ
 iXp
 iXp
-kQy
+aab
 iXp
 iXp
 mOZ
@@ -62470,7 +62468,7 @@ mQC
 dNE
 aJC
 oTw
-pDe
+aad
 qrZ
 aJC
 phR
@@ -63498,7 +63496,7 @@ aJC
 nIW
 aJC
 aJC
-pDe
+aad
 aJC
 aJC
 ryl

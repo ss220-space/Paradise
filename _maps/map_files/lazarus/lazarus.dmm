@@ -1,4 +1,58 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aaa" = (
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Engineering"
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Eng_lockdown";
+	name = "Engineering Lockdown"
+	},
+/obj/machinery/door/firedoor,
+/obj/effect/mapping_helpers/airlock/unres{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/obj/effect/landmark/navigate_destination/engineering,
+/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/hallway)
+"aab" = (
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Engineering"
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Eng_lockdown";
+	name = "Engineering Lockdown"
+	},
+/obj/machinery/door/firedoor,
+/obj/effect/mapping_helpers/airlock/unres{
+	dir = 1
+	},
+/obj/structure/disposalpipe/segment,
+/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/hallway)
+"aac" = (
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Eng_lockdown";
+	name = "Engineering Lockdown"
+	},
+/obj/machinery/door/firedoor,
+/obj/structure/table/reinforced,
+/obj/item/folder/yellow,
+/obj/item/pen,
+/obj/structure/cable,
+/obj/machinery/door/window/northleft{
+	name = "Atmospherics Desk"
+	},
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/engineering/monitor)
 "aad" = (
 /obj/machinery/atmospherics/unary/portables_connector{
 	dir = 1
@@ -24,6 +78,91 @@
 	icon_state = "freezerfloor"
 	},
 /area/planetoid/lazarus/security/prison/perma)
+"aag" = (
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Engineering"
+	},
+/obj/machinery/door/firedoor,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/hallway)
+"aah" = (
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Engineering"
+	},
+/obj/machinery/door/firedoor,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/monitor)
+"aai" = (
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Engineering"
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Eng_lockdown";
+	name = "Engineering Lockdown"
+	},
+/obj/machinery/door/firedoor,
+/obj/effect/mapping_helpers/airlock/unres{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/hallway)
+"aaj" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Engineering Storage"
+	},
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/disposalpipe/segment,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/engine)
+"aak" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Engineering Storage"
+	},
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/disposalpipe/segment,
+/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/engine)
 "aal" = (
 /obj/effect/decal/cleanable/dust,
 /obj/structure/chair{
@@ -31,10 +170,117 @@
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/commons/arcade)
+"aam" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/atmos/glass{
+	name = "Atmospherics Desc"
+	},
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos/control)
+"aan" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Engineering"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 8
+	},
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/engineer/emergency_storage,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/engineering/storage/secure)
+"aao" = (
+/obj/machinery/door/airlock/maintenance{
+	name = "Engineering Maintenance"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/engineering/atmos/control)
+"aap" = (
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Eng_lockdown";
+	name = "Engineering Lockdown"
+	},
+/obj/machinery/door/airlock/maintenance{
+	name = "Engineering Maintenance"
+	},
+/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/engineering/atmos/control)
+"aaq" = (
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Eng_lockdown";
+	name = "Engineering Lockdown"
+	},
+/obj/machinery/door/firedoor,
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/machinery/door/airlock/atmos/glass{
+	name = "Atmospherics Access"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/atmos)
+"aar" = (
+/obj/machinery/door/airlock/maintenance,
+/obj/machinery/door/firedoor,
+/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/hallway/primary/aft/south)
 "aas" = (
 /obj/structure/sign/electricshock,
 /turf/simulated/wall/r_wall,
 /area/planetoid/jungle/south)
+"aat" = (
+/obj/structure/table/reinforced,
+/obj/item/desk_bell{
+	anchored = 1;
+	pixel_x = 7;
+	pixel_y = 4
+	},
+/obj/machinery/door/window/southleft{
+	name = "Research Lab Desk"
+	},
+/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/machinery/door/poddoor/shutters/preopen{
+	dir = 1;
+	id_tag = "researchdesk1";
+	name = "Research Desk Shutters"
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plasteel{
+	dir = 5;
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/science/research/lobby)
 "aau" = (
 /obj/effect/spawner/window/reinforced/plasma,
 /obj/structure/cable,
@@ -43,6 +289,55 @@
 	},
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/science/xenobiology)
+"aav" = (
+/obj/structure/table/reinforced,
+/obj/machinery/door/firedoor,
+/obj/machinery/door/poddoor/shutters/preopen{
+	id_tag = "RoboDesk";
+	name = "Robotics Privacy Shutter";
+	dir = 2
+	},
+/obj/item/folder,
+/obj/machinery/door/window/westleft{
+	name = "Robotics Desk";
+	dir = 2
+	},
+/obj/effect/mapping_helpers/airlock/access/science/robotics,
+/obj/structure/cable,
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/science/robotics/showroom)
+"aaw" = (
+/obj/structure/table/reinforced,
+/obj/machinery/door/firedoor,
+/obj/machinery/door/window/westleft{
+	name = "Robotics Desk";
+	dir = 2
+	},
+/obj/effect/mapping_helpers/airlock/access/science/robotics,
+/obj/machinery/door/poddoor/shutters/preopen{
+	id_tag = "RoboDesk";
+	name = "Robotics Privacy Shutter";
+	dir = 2
+	},
+/obj/item/desk_bell{
+	anchored = 1;
+	pixel_x = 7;
+	pixel_y = 4
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/science/robotics/showroom)
+"aax" = (
+/obj/machinery/door/airlock/highsecurity{
+	name = "Secure Tech Storage"
+	},
+/obj/machinery/door/firedoor,
+/obj/effect/turf_decal/stripes/line,
+/obj/effect/mapping_helpers/airlock/access/command/heads,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/storage/tech)
 "aaB" = (
 /obj/effect/decal/cleanable/dust,
 /obj/effect/decal/ants,
@@ -5514,26 +5809,6 @@
 	icon_state = "darkyellowcorners"
 	},
 /area/planetoid/lazarus/engineering/monitor)
-"bse" = (
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Engineering"
-	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
-/obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/engineering/hallway)
 "bsm" = (
 /obj/machinery/door/window/southright{
 	dir = 8;
@@ -13515,20 +13790,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/abandoned_building/weather_station)
-"dju" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Engineering Storage"
-	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/engineering/engine)
 "djx" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 8
@@ -17741,27 +18002,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/engineering/mechanic_workshop/hangar)
-"emN" = (
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Engineering"
-	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Eng_lockdown";
-	name = "Engineering Lockdown"
-	},
-/obj/machinery/door/firedoor,
-/obj/effect/mapping_helpers/airlock/unres{
-	dir = 1
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/cable,
-/obj/effect/landmark/navigate_destination/engineering,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/engineering/hallway)
 "emQ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/stripes/line{
@@ -27027,20 +27267,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/storage)
-"gBv" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Engineering Storage"
-	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/engineering/engine)
 "gBw" = (
 /obj/structure/table,
 /obj/item/book/manual/security_space_law,
@@ -32724,19 +32950,6 @@
 	icon_state = "darkfull"
 	},
 /area/planetoid/lazarus/science/smes)
-"hVD" = (
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Engineering"
-	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
-/obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/engineering/monitor)
 "hVO" = (
 /obj/machinery/light/small{
 	dir = 8
@@ -33416,17 +33629,6 @@
 	icon_state = "darkfull"
 	},
 /area/planetoid/lazarus/engineering/atmos)
-"ieP" = (
-/obj/machinery/door/airlock/highsecurity{
-	name = "Secure Tech Storage";
-	req_access = list(19,23)
-	},
-/obj/machinery/door/firedoor,
-/obj/effect/turf_decal/stripes/line,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/engineering/storage/tech)
 "ieQ" = (
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 4
@@ -35929,23 +36131,6 @@
 	color = "orange"
 	},
 /area/planetoid/lazarus/command/office/hos)
-"iOV" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Engineering"
-	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 8
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/engineering/storage/secure)
 "iPb" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
@@ -36693,23 +36878,6 @@
 /obj/effect/mapping_helpers/airlock/access/science/research,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/science/hallway/main)
-"iYY" = (
-/obj/machinery/door/airlock/maintenance{
-	name = "Engineering Maintenance"
-	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/engineering/atmos/control)
 "iZe" = (
 /obj/item/twohanded/required/kirbyplants,
 /obj/item/radio/intercom/directional/north,
@@ -37381,22 +37549,6 @@
 	icon_state = "purple"
 	},
 /area/planetoid/lazarus/science/hallway/main)
-"jia" = (
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Eng_lockdown";
-	name = "Engineering Lockdown"
-	},
-/obj/machinery/door/firedoor,
-/obj/structure/table/reinforced,
-/obj/machinery/door/window{
-	dir = 1;
-	name = "Atmospherics Desk"
-	},
-/obj/item/folder/yellow,
-/obj/item/pen,
-/obj/structure/cable,
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/engineering/monitor)
 "jid" = (
 /obj/effect/spawner/random_spawners/wall_rusted_70,
 /turf/simulated/wall,
@@ -38926,24 +39078,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/science/hallway/main)
-"jBD" = (
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Engineering"
-	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Eng_lockdown";
-	name = "Engineering Lockdown"
-	},
-/obj/machinery/door/firedoor,
-/obj/effect/mapping_helpers/airlock/unres{
-	dir = 1
-	},
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/engineering/hallway)
 "jBE" = (
 /obj/structure/table/wood,
 /obj/item/pinpointer,
@@ -47902,17 +48036,6 @@
 /obj/structure/fence/cut/medium,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
-"lLa" = (
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Eng_lockdown";
-	name = "Engineering Lockdown"
-	},
-/obj/machinery/door/airlock/maintenance{
-	name = "Engineering Maintenance"
-	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/engineering/atmos/control)
 "lLn" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -49029,29 +49152,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/engineering/atmos)
-"maB" = (
-/obj/structure/table/reinforced,
-/obj/item/desk_bell{
-	anchored = 1;
-	pixel_x = 7;
-	pixel_y = 4
-	},
-/obj/machinery/door/window/northleft,
-/obj/machinery/door/window/southleft{
-	name = "Research Lab Desk"
-	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
-/obj/machinery/door/poddoor/shutters/preopen{
-	dir = 1;
-	id_tag = "researchdesk1";
-	name = "Research Desk Shutters"
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	dir = 5;
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/science/research/lobby)
 "maP" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -58037,13 +58137,6 @@
 	},
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/north_eng_cave)
-"ovV" = (
-/obj/machinery/door/airlock/maintenance,
-/obj/machinery/door/firedoor,
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/hallway/primary/aft/south)
 "owe" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light{
@@ -63002,30 +63095,6 @@
 	icon_state = "darkpurplecorners"
 	},
 /area/planetoid/lazarus/science/hallway/aest_arrivals)
-"pKi" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/firedoor,
-/obj/machinery/door/window/westleft{
-	name = "Robotics Desk";
-	dir = 2
-	},
-/obj/effect/mapping_helpers/airlock/access/science/robotics,
-/obj/machinery/door/window/eastleft{
-	dir = 1
-	},
-/obj/machinery/door/poddoor/shutters/preopen{
-	id_tag = "RoboDesk";
-	name = "Robotics Privacy Shutter";
-	dir = 2
-	},
-/obj/item/desk_bell{
-	anchored = 1;
-	pixel_x = 7;
-	pixel_y = 4
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/science/robotics/showroom)
 "pKl" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/stripes/line{
@@ -70427,21 +70496,6 @@
 	},
 /turf/simulated/wall,
 /area/planetoid/lazarus/nexus)
-"rEf" = (
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Eng_lockdown";
-	name = "Engineering Lockdown"
-	},
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Reactor Exterior Access"
-	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
-/obj/machinery/door/firedoor,
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/engineering/atmos)
 "rEj" = (
 /obj/machinery/firealarm/directional/south,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -77370,30 +77424,6 @@
 /obj/effect/decal/cleanable/glass,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
-"tmp" = (
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Engineering"
-	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Eng_lockdown";
-	name = "Engineering Lockdown"
-	},
-/obj/machinery/door/firedoor,
-/obj/effect/mapping_helpers/airlock/unres{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/engineering/hallway)
 "tmq" = (
 /obj/machinery/door/airlock/medical/glass{
 	id = "cloninglab";
@@ -81695,23 +81725,6 @@
 	icon_state = "red"
 	},
 /area/planetoid/lazarus/security/prison/cell_block/secondary)
-"uqn" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/atmos/glass{
-	name = "Atmospherics Desc";
-	req_access = list(10,24)
-	},
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/engineering/atmos/control)
 "uqE" = (
 /obj/machinery/recharge_station,
 /obj/effect/turf_decal/delivery,
@@ -96336,26 +96349,6 @@
 /obj/structure/flora/ausbushes/ppflowers,
 /turf/simulated/floor/planetoid/grass/sandcorner2/directional/south,
 /area/planetoid/lakes/central)
-"xUW" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/firedoor,
-/obj/machinery/door/poddoor/shutters/preopen{
-	id_tag = "RoboDesk";
-	name = "Robotics Privacy Shutter";
-	dir = 2
-	},
-/obj/item/folder,
-/obj/machinery/door/window/eastleft{
-	dir = 1
-	},
-/obj/machinery/door/window/westleft{
-	name = "Robotics Desk";
-	dir = 2
-	},
-/obj/effect/mapping_helpers/airlock/access/science/robotics,
-/obj/structure/cable,
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/science/robotics/showroom)
 "xVc" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/fence/meshfence/dark,
@@ -111543,7 +111536,7 @@ dTF
 dTF
 dpp
 uAm
-rEf
+aaq
 qNX
 dpp
 mkg
@@ -112589,7 +112582,7 @@ qRA
 xEJ
 lnQ
 gyY
-iOV
+aan
 gyY
 lnQ
 xEJ
@@ -114499,7 +114492,7 @@ wLR
 wSm
 cZu
 mzh
-ovV
+aar
 mzh
 mzh
 oSh
@@ -114897,7 +114890,7 @@ dpp
 dpp
 dpp
 nkV
-iYY
+aao
 nkV
 trd
 lqR
@@ -117208,7 +117201,7 @@ lQB
 dpp
 wZJ
 dTF
-lLa
+aap
 lWB
 sIO
 rzh
@@ -117725,7 +117718,7 @@ mrX
 nkV
 nkV
 nkV
-uqn
+aam
 nkV
 nkV
 vLT
@@ -117740,7 +117733,7 @@ oRL
 wio
 wio
 wio
-bse
+aag
 wio
 wio
 htC
@@ -118000,7 +117993,7 @@ vxk
 ryx
 lgS
 tKs
-emN
+aaa
 ibb
 gjf
 gjf
@@ -118242,11 +118235,11 @@ qUR
 nmu
 uiV
 iIn
-gBv
+aak
 dxJ
 ugD
 hhc
-dju
+aaj
 nKj
 iwI
 wVs
@@ -118257,7 +118250,7 @@ sNa
 uqM
 fVk
 sNa
-jBD
+aab
 btL
 cvh
 cqC
@@ -119285,7 +119278,7 @@ gBc
 tnc
 tnc
 inM
-jia
+aac
 fGa
 fGa
 clw
@@ -119535,7 +119528,7 @@ dtz
 jER
 eAY
 aFn
-hVD
+aah
 sZT
 jMx
 ouZ
@@ -121589,7 +121582,7 @@ pkJ
 quV
 gcE
 tGK
-tmp
+aai
 edL
 sfM
 fGa
@@ -128005,7 +127998,7 @@ qRA
 jsv
 pho
 erD
-ieP
+aax
 lxo
 uuI
 tSI
@@ -139061,7 +139054,7 @@ whG
 upn
 qBR
 mql
-maB
+aat
 amY
 pNS
 wyt
@@ -144968,7 +144961,7 @@ kbW
 vAl
 pao
 rSV
-xUW
+aav
 bLG
 oVl
 jnZ
@@ -145996,7 +145989,7 @@ qzi
 vXS
 ofn
 rSV
-pKi
+aaw
 xyq
 poO
 pQb

@@ -76,6 +76,96 @@
 	icon_state = "darkfull"
 	},
 /area/centcom/central_command_areas/prison)
+"aah" = (
+/obj/machinery/door/airlock/centcom{
+	name = "Supreme Court";
+	opacity = 1
+	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/one)
+"aai" = (
+/obj/machinery/door/window/brigdoor{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
+/turf/simulated/floor/wood,
+/area/centcom/central_command_areas/zone/one)
+"aaj" = (
+/obj/machinery/door/window/brigdoor{
+	dir = 8
+	},
+/obj/structure/chair/comfy/lime{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/one)
+"aak" = (
+/obj/machinery/conveyor{
+	id = "CC_crate"
+	},
+/obj/structure/plasticflaps,
+/obj/machinery/door/poddoor{
+	id_tag = "CC_supply_space";
+	name = "Supply Blastdoor"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/supply)
+"aal" = (
+/obj/machinery/door/poddoor{
+	id_tag = "CC_supply_space";
+	name = "Supply Blastdoor"
+	},
+/obj/structure/fans/tiny,
+/obj/effect/turf_decal/delivery/white,
+/obj/machinery/door/airlock/external{
+	hackProof = 1;
+	id_tag = "supply_away";
+	name = "Central Command Supply"
+	},
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/supply)
+"aam" = (
+/obj/machinery/door/airlock/external{
+	hackProof = 1;
+	id_tag = "supply_away";
+	name = "Central Command Supply"
+	},
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/machinery/door/poddoor{
+	id_tag = "CC_supply_space";
+	name = "Supply Blastdoor"
+	},
+/obj/structure/fans/tiny,
+/obj/effect/turf_decal/delivery/white,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/supply)
+"aan" = (
+/obj/machinery/conveyor{
+	dir = 1;
+	id = "CC_crate"
+	},
+/obj/structure/plasticflaps,
+/obj/machinery/door/poddoor{
+	id_tag = "CC_supply_space";
+	name = "Supply Blastdoor"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/supply)
 "aao" = (
 /obj/effect/turf_decal/stripes/line{
 	icon = 'icons/turf/floors.dmi';
@@ -95,6 +185,32 @@
 	icon_state = "rampbottom"
 	},
 /area/centcom/syndicate_base)
+"aap" = (
+/obj/machinery/door/window/brigdoor{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/access/centcomm/commander,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "rampbottom"
+	},
+/area/centcom/central_command_areas/zone/one)
+"aaq" = (
+/obj/machinery/door/airlock/command/glass{
+	name = "Space Expedition Storage"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/command/eva,
+/turf/simulated/floor/pod/dark,
+/area/shuttle/explorer_ship)
+"aar" = (
+/obj/machinery/door/airlock/centcom{
+	name = "Office";
+	opacity = 1
+	},
+/obj/effect/mapping_helpers/airlock/access/others/devil,
+/obj/effect/mapping_helpers/airlock/locked,
+/turf/space,
+/area/centcom/central_command_areas/special_operations)
 "aaw" = (
 /obj/structure/chair/sofa/corp{
 	dir = 1
@@ -7091,24 +7207,6 @@
 /obj/structure/flora/straw_bail,
 /turf/simulated/floor/indestructible/snow,
 /area/centcom/ninja/outside)
-"dEV" = (
-/obj/machinery/door/airlock/external{
-	hackProof = 1;
-	id_tag = "supply_away";
-	name = "Central Command Supply"
-	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
-/obj/machinery/door/poddoor{
-	id_tag = "CC_supply_space";
-	locked = 2;
-	name = "Supply Blastdoor"
-	},
-/obj/structure/fans/tiny,
-/obj/effect/turf_decal/delivery/white,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/supply)
 "dFh" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -9838,20 +9936,6 @@
 	icon_state = "Dark"
 	},
 /area/shuttle/funeral)
-"eQj" = (
-/obj/machinery/conveyor{
-	id = "CC_crate"
-	},
-/obj/structure/plasticflaps,
-/obj/machinery/door/poddoor{
-	id_tag = "CC_supply_space";
-	locked = 2;
-	name = "Supply Blastdoor"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/supply)
 "eQs" = (
 /obj/structure/flora/rock/jungle,
 /obj/structure/flora/junglebush,
@@ -10103,18 +10187,6 @@
 "eWA" = (
 /turf/simulated/wall/shuttle/onlyselfsmooth,
 /area/shuttle/gamma)
-"eWH" = (
-/obj/machinery/door/window/brigdoor{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/shuttles,
-/obj/structure/chair/comfy/lime{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/one)
 "eWS" = (
 /obj/structure/shuttle/engine/heater{
 	icon_state = "heater3x3_side_inv"
@@ -26710,21 +26782,6 @@
 	icon_state = "darkgrey"
 	},
 /area/centcom/syndicate_base)
-"mxD" = (
-/obj/machinery/conveyor{
-	dir = 1;
-	id = "CC_crate"
-	},
-/obj/structure/plasticflaps,
-/obj/machinery/door/poddoor{
-	id_tag = "CC_supply_space";
-	locked = 2;
-	name = "Supply Blastdoor"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/supply)
 "mxQ" = (
 /obj/structure/sink/directional/east,
 /obj/structure/mirror{
@@ -30973,15 +31030,6 @@
 	icon_state = "podfloor_dark"
 	},
 /area/shuttle/administration)
-"ooF" = (
-/obj/machinery/door/window/brigdoor{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "rampbottom"
-	},
-/area/centcom/central_command_areas/zone/one)
 "opb" = (
 /obj/effect/turf_decal/stripes/line{
 	icon = 'icons/turf/floors.dmi';
@@ -31436,13 +31484,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/control)
-"oyF" = (
-/obj/machinery/door/airlock/command/glass{
-	name = "Space Expedition Storage";
-	req_access = list(18,48,70)
-	},
-/turf/simulated/floor/pod/dark,
-/area/shuttle/explorer_ship)
 "ozS" = (
 /obj/structure/sign/poster/contraband/hacking_guide{
 	pixel_x = -32
@@ -40807,24 +40848,6 @@
 	},
 /turf/simulated/floor/shuttle,
 /area/shuttle/pod_1)
-"sEs" = (
-/obj/machinery/door/poddoor{
-	id_tag = "CC_supply_space";
-	locked = 2;
-	name = "Supply Blastdoor"
-	},
-/obj/structure/fans/tiny,
-/obj/effect/turf_decal/delivery/white,
-/obj/machinery/door/airlock/external{
-	hackProof = 1;
-	id_tag = "supply_away";
-	name = "Central Command Supply"
-	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/supply)
 "sEQ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/light_fake/small,
@@ -46616,16 +46639,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/special_operations)
-"vcj" = (
-/obj/machinery/door/airlock/centcom{
-	name = "Supreme Court";
-	opacity = 1;
-	req_access = list(106,109,110)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/one)
 "vcC" = (
 /obj/structure/table/reinforced,
 /obj/item/flash,
@@ -47490,13 +47503,6 @@
 	icon_state = "darkfull"
 	},
 /area/centcom/syndicate_base)
-"vwe" = (
-/obj/machinery/door/window/brigdoor{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/shuttles,
-/turf/simulated/floor/wood,
-/area/centcom/central_command_areas/zone/one)
 "vwh" = (
 /turf/simulated/floor/plasteel{
 	dir = 10;
@@ -49964,14 +49970,6 @@
 	icon_state = "darkblue"
 	},
 /area/centcom/central_command_areas/zone/three)
-"wMU" = (
-/obj/machinery/door/airlock/centcom{
-	name = "Office";
-	opacity = 1;
-	req_access = list(666)
-	},
-/turf/space,
-/area/centcom/central_command_areas/special_operations)
 "wMY" = (
 /obj/structure/filingcabinet/chestdrawer,
 /obj/machinery/newscaster/security_unit/directional/south,
@@ -80385,7 +80383,7 @@ gpH
 dtX
 dtX
 eoC
-oyF
+aaq
 dht
 dht
 dht
@@ -93916,11 +93914,11 @@ kWm
 fBo
 kWm
 fBo
-vcj
+aah
 jgx
-vwe
+aai
 dtR
-vcj
+aah
 fBo
 kWm
 fBo
@@ -94432,7 +94430,7 @@ lZV
 lZV
 oBC
 ggy
-eWH
+aaj
 daM
 oBC
 lZV
@@ -95205,7 +95203,7 @@ kzB
 qbx
 qYE
 tPY
-ooF
+aap
 pww
 hZH
 sUB
@@ -96754,7 +96752,7 @@ iId
 drg
 vxR
 nAN
-wMU
+aar
 apl
 nAN
 aPL
@@ -107784,7 +107782,7 @@ gYH
 gYH
 gYH
 waE
-eQj
+aak
 idQ
 gbo
 xhN
@@ -108041,7 +108039,7 @@ ihm
 rOB
 rOB
 stP
-sEs
+aal
 scN
 kOD
 kRE
@@ -108555,7 +108553,7 @@ hqD
 rOB
 rOB
 stP
-dEV
+aam
 gbo
 fon
 jHX
@@ -108812,7 +108810,7 @@ gls
 gls
 gls
 lLm
-mxD
+aan
 esb
 fon
 jHX

@@ -44,17 +44,31 @@
 	},
 /turf/simulated/floor/shuttle/syndicate,
 /area/shuttle/transport)
-"l" = (
+"f" = (
 /obj/machinery/door/window/survival_pod{
 	dir = 1;
-	layer = 3;
-	req_access = list(104,106,63,19)
+	layer = 3
+	},
+/obj/structure/window/plasmareinforced{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/access/all/security/brig,
+/turf/simulated/floor{
+	dir = 1;
+	icon_state = "darkgreycamo"
+	},
+/area/shuttle/transport)
+"g" = (
+/obj/machinery/door/window/survival_pod{
+	dir = 1;
+	layer = 3
 	},
 /obj/structure/window/reinforced/survival_pod/unhittable{
 	dir = 8;
 	pixel_x = -4;
 	damage_deflection = 100
 	},
+/obj/effect/mapping_helpers/airlock/access/all/security/brig,
 /turf/simulated/floor{
 	dir = 1;
 	icon_state = "darkgreycamo"
@@ -82,20 +96,6 @@
 /area/shuttle/transport)
 "x" = (
 /turf/simulated/floor/shuttle,
-/area/shuttle/transport)
-"A" = (
-/obj/machinery/door/window/survival_pod{
-	dir = 1;
-	layer = 3;
-	req_access = list(104,106,63,19)
-	},
-/obj/structure/window/plasmareinforced{
-	dir = 8
-	},
-/turf/simulated/floor{
-	dir = 1;
-	icon_state = "darkgreycamo"
-	},
 /area/shuttle/transport)
 "G" = (
 /obj/structure/table/reinforced,
@@ -177,42 +177,42 @@ a
 U
 w
 R
-A
+f
 U
 "}
 (3,1,1) = {"
 U
 e
 R
-l
+g
 U
 "}
 (4,1,1) = {"
 U
 n
 R
-l
+g
 U
 "}
 (5,1,1) = {"
 U
 J
 R
-l
+g
 U
 "}
 (6,1,1) = {"
 U
 Z
 R
-l
+g
 U
 "}
 (7,1,1) = {"
 U
 N
 R
-l
+g
 U
 "}
 (8,1,1) = {"
