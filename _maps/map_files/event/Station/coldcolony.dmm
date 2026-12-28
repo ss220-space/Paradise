@@ -29113,7 +29113,7 @@
 /area/coldcolony/malta/medical/chemistry)
 "lIn" = (
 /obj/structure/table/wood,
-/obj/item/storage/bible,
+/obj/item/storage/bible/copy,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/effect/turf_decal/siding/white/corner{

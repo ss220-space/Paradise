@@ -483,30 +483,31 @@
 	put_in(target, user)
 
 /obj/machinery/bci_implanter/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !ismob(grabbed_thing))
-		return .
+		return FALSE
 
 	if(panel_open)
 		balloon_alert(grabber, "техпанель открыта!")
-		return .
+		return FALSE
 
 	var/mob/target = grabbed_thing
 
 	if(occupant)
 		balloon_alert(grabber, "внутри кто-то есть!")
-		return .
+		return FALSE
 
 	if(target.abiotic())
 		balloon_alert(grabber, "руки субъекта заняты!")
-		return .
+		return FALSE
 
 	if(target.has_buckled_mobs()) //mob attached to us
 		to_chat(grabber, span_warning("[target] не помест[PLUR_IT_YAT(target)]ся в [declent_ru(ACCUSATIVE)], пока на [GEND_ON_IN_HIM(target)] сидит слайм!"))
-		return .
+		return FALSE
 
 	put_in(target, grabber)
 	add_fingerprint(grabber)
+	return TRUE
 
 /obj/machinery/bci_implanter/proc/put_in(mob/target, mob/living/user)
 	add_fingerprint(user)

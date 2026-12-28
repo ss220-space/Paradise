@@ -331,6 +331,8 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 	var/list/obj_count_all
 	var/list/obj_count_eligible
 	var/obj_count_finished
+	/// How many matches the last DELETE left alone because their `can_vv_delete()` refused.
+	var/obj_count_skipped = 0
 
 	//Statclick
 	var/obj/effect/statclick/SDQL2_delete/delete_click
@@ -502,6 +504,7 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 	obj_count_all = 0
 	obj_count_eligible = 0
 	obj_count_finished = 0
+	obj_count_skipped = 0
 	start_time = REALTIMEOFDAY
 
 	state = SDQL2_STATE_PRESEARCH
@@ -520,6 +523,8 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 	state = SDQL2_STATE_IDLE
 	finished = TRUE
 	. = TRUE
+	if(obj_count_skipped)
+		log_admin("SDQL query #[id] skipped [obj_count_skipped] objects that reject deletion.")
 	if(show_next_to_key)
 		var/client/C = GLOB.directory[show_next_to_key]
 		if(C)
@@ -527,6 +532,7 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 			to_chat(showmob, "<span class='admin'>SDQL query results: [get_query_text()]<br>\
 			SDQL query completed: [islist(obj_count_all)? length(obj_count_all) : obj_count_all] objects selected by path, and \
 			[where_switched? "[islist(obj_count_eligible)? length(obj_count_eligible) : obj_count_eligible] objects executed on after WHERE keyword selection." : ""]<br>\
+			[obj_count_skipped? "[obj_count_skipped] objects rejected deletion and were skipped.<br>" : ""]\
 			SDQL query took [DisplayTimeText(end_time - start_time)] to complete.</span>")
 			if(length(select_text))
 				var/text = islist(select_text)? select_text.Join() : select_text
@@ -690,8 +696,11 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/sdql2_vv_all, new(null
 
 		if("delete")
 			for(var/datum/d in found)
-				qdel(d)
-				obj_count_finished++
+				if(!superuser && !d.can_vv_delete())
+					obj_count_skipped++
+				else
+					qdel(d)
+					obj_count_finished++
 				SDQL2_TICK_CHECK
 				SDQL2_HALT_CHECK
 

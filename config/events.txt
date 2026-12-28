@@ -1,48 +1,75 @@
 ## Hash out to disable random events during the round.
+## Default: off
 ALLOW_RANDOM_EVENTS
 
 ## Uncomment this to disable station traits.
+## Default: off
 #FORBID_STATION_TRAITS
 
 ## The lower delay between events in minutes.
 ## Affect mundane, moderate, and major events respectively
+## Default: EV_LEVEL_MUNDANE 10
+## Default: EV_LEVEL_MODERATE 30
+## Default: EV_LEVEL_MAJOR 50
 EVENT_DELAY_LOWER EV_LEVEL_MUNDANE 5
 EVENT_DELAY_LOWER EV_LEVEL_MODERATE 15
 EVENT_DELAY_LOWER EV_LEVEL_MAJOR 30
 
 ## The upper delay between events in minutes.
 ## Affect mundane, moderate, and major events respectively
-EVENT_DELAY_UPPER EV_LEVEL_MUNDANE 15
+## Default: EV_LEVEL_MUNDANE 15
+## Default: EV_LEVEL_MODERATE 45
+## Default: EV_LEVEL_MAJOR 70
+#EVENT_DELAY_UPPER EV_LEVEL_MUNDANE 15
 EVENT_DELAY_UPPER EV_LEVEL_MODERATE 30
 EVENT_DELAY_UPPER EV_LEVEL_MAJOR 50
 
 ## The delay until the first time an event of the given severity runs in minutes.
 ## Unset setting use the EVENT_DELAY_LOWER and EVENT_DELAY_UPPER values instead.
+## Default: LOWER 10
+## Default: UPPER 15
 #EVENT_CUSTOM_START_MINOR LOWER 10
 #EVENT_CUSTOM_START_MINOR UPPER 15
+## Default: LOWER 30
+## Default: UPPER 40
 EVENT_CUSTOM_START_MODERATE LOWER 25
 EVENT_CUSTOM_START_MODERATE UPPER 35
+## Default: LOWER 80
+## Default: UPPER 80
 EVENT_CUSTOM_START_MAJOR LOWER 70
 EVENT_CUSTOM_START_MAJOR UPPER 100
 
 ## Configuration for station traits of each type directly from TG.
 ## The first value (key) is the budget, or the space available to use for station traits of that type. Some take more space than others.
 ## The second value (assoc) is the weight associated with said budget compared to the rest for that type.
-POSITIVE_STATION_TRAITS 0 8
-POSITIVE_STATION_TRAITS 1 4
-POSITIVE_STATION_TRAITS 2 2
-POSITIVE_STATION_TRAITS 3 1
+## Default: 0 8
+## Default: 1 4
+## Default: 2 2
+## Default: 3 1
+#POSITIVE_STATION_TRAITS 0 8
+#POSITIVE_STATION_TRAITS 1 4
+#POSITIVE_STATION_TRAITS 2 2
+#POSITIVE_STATION_TRAITS 3 1
 
-NEUTRAL_STATION_TRAITS 0 10
-NEUTRAL_STATION_TRAITS 1 10
-NEUTRAL_STATION_TRAITS 2 3
-NEUTRAL_STATION_TRAITS 2.5 1
+## Default: 0 10
+## Default: 1 10
+## Default: 2 3
+## Default: 2.5 1
+#NEUTRAL_STATION_TRAITS 0 10
+#NEUTRAL_STATION_TRAITS 1 10
+#NEUTRAL_STATION_TRAITS 2 3
+#NEUTRAL_STATION_TRAITS 2.5 1
 
-NEGATIVE_STATION_TRAITS 0 8
-NEGATIVE_STATION_TRAITS 1 4
-NEGATIVE_STATION_TRAITS 2 2
-NEGATIVE_STATION_TRAITS 3 1
+## Default: 0 8
+## Default: 1 4
+## Default: 2 2
+## Default: 3 1
+#NEGATIVE_STATION_TRAITS 0 8
+#NEGATIVE_STATION_TRAITS 1 4
+#NEGATIVE_STATION_TRAITS 2 2
+#NEGATIVE_STATION_TRAITS 3 1
 
 ## Overflow slot cap.
 ## NOTE: This will overwrite anything you put in jobconfig.toml!
-OVERFLOW_CAP 20
+## Default: 20
+#OVERFLOW_CAP 20

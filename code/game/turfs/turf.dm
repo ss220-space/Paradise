@@ -372,7 +372,7 @@
 	var/old_opacity = opacity
 	// I'm so sorry brother
 	// This is used for a starlight optimization
-	var/old_light_range = light_range
+	var/old_light_on = light_on
 
 	var/old_blueprint_data = blueprint_data
 
@@ -398,8 +398,8 @@
 	// WARNING WARNING
 	// Turfs DO NOT lose their signals when they get replaced, REMEMBER THIS
 	// It's possible because turfs are fucked, and if you have one in a list and it's replaced with another one, the list ref points to the new turf
-	if(old_listen_lookup)
-		LAZYOR(new_turf._listen_lookup, old_listen_lookup)
+	// Before _signal_procs: signals that the old turf took from itself are left out, the new type may not have their procs.
+	new_turf.restore_listeners(old_listen_lookup)
 	if(old_signal_procs)
 		LAZYOR(new_turf._signal_procs, old_signal_procs)
 
@@ -450,7 +450,8 @@
 				lit_turf.update_starlight()
 				for(var/turf/space/space_tile in RANGE_TURFS(1, src) - src)
 					space_tile.update_starlight()
-			else if(old_light_range)
+			// Space to space doesn't change our neighbours, so we keep the starlight we had
+			else if(old_light_on)
 				lit_turf.enable_starlight()
 
 		// If we're a cordon we count against a light, but also don't produce any ourselves
@@ -487,6 +488,34 @@
 
 /turf/proc/BeforeChange()
 	return
+
+/**
+ * Gives the turf the listeners that it had before ChangeTurf() replaced it.
+ *
+ * While the new turf initializes, it doesn't have them yet, so nothing can unregister from it. Listeners that were
+ * deleted meanwhile, such as decals burnt by lava, are left out: a signal to them would runtime. One that unregistered
+ * is left out too if the new turf already had listeners then: without them UnregisterSignal() does nothing.
+ */
+/turf/proc/restore_listeners(list/old_listen_lookup)
+	PRIVATE_PROC(TRUE)
+	for(var/signal_type in old_listen_lookup)
+		var/list/listeners = old_listen_lookup[signal_type]
+		if(!islist(listeners))
+			listeners = list(listeners)
+		for(var/datum/listener as anything in listeners)
+			// One that is still in its Destroy() stays: it unregisters later, and UnregisterSignal() relies on it being in the list.
+			if(QDELETED(listener) && !QDESTROYING(listener))
+				continue
+			if(!listener._signal_procs?[src]?[signal_type])
+				continue
+			var/list/lookup = (_listen_lookup ||= list())
+			var/list/looked_up = lookup[signal_type]
+			if(isnull(looked_up))
+				lookup[signal_type] = listener
+			else if(islist(looked_up))
+				looked_up |= listener
+			else if(looked_up != listener)
+				lookup[signal_type] = list(looked_up, listener)
 
 /turf/proc/is_safe()
 	return FALSE
@@ -887,8 +916,8 @@
 	return FALSE
 
 /turf/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
-	grabber.Move_Pulled(src)
+	. = ..()
+	return grabber.Move_Pulled(src) || .
 
 /// Generates a space underlay for a turf
 /// This provides proper lighting support alongside just looking nice
@@ -959,6 +988,8 @@
 	return target_space_turf
 
 /turf/proc/initialize_milla()
+	if(!SSair.turfs_loaded)
+		return
 	var/datum/milla_safe/initialize_turf/milla = new()
 	milla.invoke_async(src)
 

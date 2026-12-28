@@ -307,7 +307,7 @@
 	var/icon/new_look = icon('icons/mob/clothing/head.dmi', outer_state)
 	new_look.Blend(head_organ.hair_colour, ICON_ADD)
 	new_look.Blend(icon('icons/mob/clothing/head.dmi', inner_state), ICON_OVERLAY)
-	onmob_sheets[ITEM_SLOT_HEAD_STRING] = new_look
+	set_onmob_sheet(ITEM_SLOT_HEAD_STRING, new_look)
 	user.update_worn_head()
 
 /obj/item/clothing/head/cardborg

@@ -24,14 +24,14 @@
 		if(selected_enemy)
 			if(!selected_enemy.stat) //He's up, get him!
 				if(living_pawn.health < MONKEY_FLEE_HEALTH) //Time to skeddadle
-					controller.blackboard[BB_MONKEY_CURRENT_ATTACK_TARGET] = selected_enemy
+					controller.set_blackboard_key(BB_MONKEY_CURRENT_ATTACK_TARGET, selected_enemy)
 					controller.queue_behavior(/datum/ai_behavior/monkey_flee)
 					return //I'm running fuck you guys
 
 				if(controller.TryFindWeapon()) //Getting a weapon is higher priority if im not fleeing.
 					return SUBTREE_RETURN_FINISH_PLANNING
 
-				controller.blackboard[BB_MONKEY_CURRENT_ATTACK_TARGET] = selected_enemy
+				controller.set_blackboard_key(BB_MONKEY_CURRENT_ATTACK_TARGET, selected_enemy)
 				controller.current_movement_target = selected_enemy
 				if(controller.blackboard[BB_MONKEY_RECRUIT_COOLDOWN] < world.time)
 					controller.queue_behavior(/datum/ai_behavior/recruit_monkeys)
@@ -42,9 +42,9 @@
 			else //He's down, can we disposal him?
 				var/obj/machinery/disposal/bodyDisposal = locate(/obj/machinery/disposal/) in view(MONKEY_ENEMY_VISION, living_pawn)
 				if(bodyDisposal)
-					controller.blackboard[BB_MONKEY_CURRENT_ATTACK_TARGET] = selected_enemy
+					controller.set_blackboard_key(BB_MONKEY_CURRENT_ATTACK_TARGET, selected_enemy)
 					controller.current_movement_target = selected_enemy
-					controller.blackboard[BB_MONKEY_TARGET_DISPOSAL] = bodyDisposal
+					controller.set_blackboard_key(BB_MONKEY_TARGET_DISPOSAL, bodyDisposal)
 					controller.queue_behavior(/datum/ai_behavior/disposal_mob, BB_MONKEY_CURRENT_ATTACK_TARGET, BB_MONKEY_TARGET_DISPOSAL)
 					return SUBTREE_RETURN_FINISH_PLANNING
 
@@ -86,7 +86,7 @@
 			possible_targets += thing
 		var/atom/target = pick(possible_targets)
 		if(target)
-			controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET] = target
+			controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, target)
 			controller.queue_behavior(/datum/ai_behavior/use_on_object, BB_MONKEY_CURRENT_PRESS_TARGET)
 			return
 
@@ -96,7 +96,7 @@
 			possible_receivers += candidate
 
 		if(length(possible_receivers))
-			controller.blackboard[BB_MONKEY_CURRENT_GIVE_TARGET] = pick(possible_receivers)
+			controller.set_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET, pick(possible_receivers))
 			controller.queue_behavior(/datum/ai_behavior/give, BB_MONKEY_CURRENT_GIVE_TARGET)
 			return
 

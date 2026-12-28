@@ -18,6 +18,7 @@
 
 	harm_intent_damage = 2
 
+	minbodytemp = 0
 	maxHealth = 50
 	health = 50
 
@@ -71,13 +72,6 @@
 
 	contents.Cut()
 	return ..()
-
-/mob/living/simple_animal/hostile/space_worm/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 350, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/space_worm/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
 	return TRUE //space worms can flyyyyyy

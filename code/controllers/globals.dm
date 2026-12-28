@@ -72,7 +72,8 @@ GLOBAL_REAL(GLOB, /datum/controller/global_vars)
 
 	for(var/I in global_procs)
 		var/start_tick = world.time
-		call(src, I)()
+		// A call by proc path runs the first definition and skips the GLOBAL_PROTECT override on the same type (BYOND 516); a call by name runs the override.
+		call(src, copytext("[I]", findlasttext("[I]", "/") + 1))()
 		var/end_tick = world.time
 		if(end_tick - start_tick)
 			warning("Global [replacetext("[I]", "InitGlobal", "")] slept during initialization!")

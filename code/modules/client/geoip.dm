@@ -5,13 +5,20 @@
 /// Set of fields requested from ip-api.com. Named fields are more robust than a bitmask.
 #define GEOIP_API_FIELDS "status,message,country,countryCode,region,regionName,city,timezone,isp,mobile,proxy,query"
 
-GLOBAL_LIST_INIT(isp_blacklist, world.file2list("config/isp/isp_blacklist.txt"))
+GLOBAL_LIST_EMPTY(isp_blacklist)
 GLOBAL_PROTECT(isp_blacklist)
-GLOBAL_LIST_INIT(isp_whitelist, world.file2list("config/isp/isp_whitelist.txt"))
+GLOBAL_LIST_EMPTY(isp_whitelist)
 GLOBAL_PROTECT(isp_whitelist)
 
 GLOBAL_LIST_EMPTY(geoip_ckey_updated)
 GLOBAL_PROTECT(geoip_ckey_updated)
+
+/// Reads the ISP lists from the config folder `directory`. A missing file leaves its list empty.
+/proc/load_isp_lists(directory)
+	if(IsAdminAdvancedProcCall())
+		return
+	GLOB.isp_blacklist = world.file2list(config_file_path("isp_blacklist.txt", directory))
+	GLOB.isp_whitelist = world.file2list(config_file_path("isp_whitelist.txt", directory))
 
 /**
  * # GeoIP data
@@ -115,9 +122,21 @@ GLOBAL_PROTECT(geoip_ckey_updated)
 	holder = client.ckey
 	status = "pending"
 
-	var/datum/callback/callback = CALLBACK(src, PROC_REF(on_geoip_response), client)
-	SShttp.create_async_request(RUSTG_HTTP_METHOD_GET, "http://ip-api.com/json/[address]?fields=[GEOIP_API_FIELDS]", "", null, callback)
+	SShttp.create_async_request(RUSTG_HTTP_METHOD_GET, "http://ip-api.com/json/[address]?fields=[GEOIP_API_FIELDS]", "", null, make_response_callback(client))
 	return TRUE
+
+/**
+ * Builds the [SShttp] callback for a lookup. The client goes in as a weakref: ip-api can take
+ * up to the request timeout to answer, and a client that leaves meanwhile must not stay referenced,
+ * or BYOND's `del` of that client stalls the server while it searches for the reference.
+ *
+ * Arguments:
+ * * client - the client the lookup is for
+ *
+ * Returns the callback, which calls [on_geoip_response] with the client's weakref.
+ */
+/datum/geoip_data/proc/make_response_callback(client/client)
+	return CALLBACK(src, PROC_REF(on_geoip_response), WEAKREF(client))
 
 /**
  * [SShttp] callback for an ip-api response. Parses JSON, fills in the datum fields, applies
@@ -125,10 +144,10 @@ GLOBAL_PROTECT(geoip_ckey_updated)
  * path (if enabled in config).
  *
  * Arguments:
- * * client - the client whose record we are updating. May be `null` if the client has already left.
+ * * client_ref - weakref to the client whose record we are updating. Resolves to `null` if the client has already left.
  * * response - the ip-api response, wrapped into a [/datum/http_response] by [SShttp].
  */
-/datum/geoip_data/proc/on_geoip_response(client/client, datum/http_response/response)
+/datum/geoip_data/proc/on_geoip_response(datum/weakref/client_ref, datum/http_response/response)
 	if(!response || response.errored || response.status_code != 200 || !response.body)
 		status = "export fail"
 		return
@@ -162,6 +181,7 @@ GLOBAL_PROTECT(geoip_ckey_updated)
 
 	status = "updated"
 
+	var/client/client = client_ref?.resolve()
 	if(!client)
 		return
 

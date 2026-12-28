@@ -285,6 +285,19 @@ SUBSYSTEM_DEF(garbage)
 	var/list/queue = queues[level]
 	queue[++queue.len] = list(queue_time, D, D.gc_destroyed) // not += for byond reasons
 
+/**
+ * Takes `thing` off every screen it is still on. `del` would do that too, but with no list change that DM code can see.
+ *
+ * Returns how many of `clients` had it on their screen.
+ */
+/datum/controller/subsystem/garbage/proc/remove_from_screens(atom/movable/thing, list/clients = GLOB.clients)
+	. = 0
+	for(var/client/player as anything in clients)
+		if(!(thing in player?.screen))
+			continue
+		player.screen -= thing
+		.++
+
 //this is mainly to separate things profile wise.
 /datum/controller/subsystem/garbage/proc/HardDelete(datum/D, log_harddel = TRUE)
 	++delslasttick
@@ -297,8 +310,12 @@ SUBSYSTEM_DEF(garbage)
 		LAZYADD(type_info.extra_details, detail)
 
 	var/tick_usage = TICK_USAGE
+	var/screens_left = ismovable(D) ? remove_from_screens(D) : 0
 	del(D)
 	tick_usage = TICK_USAGE_TO_MS(tick_usage)
+
+	if(screens_left)
+		LAZYOR(type_info.extra_details, "Was still on the screen of [screens_left] client\s")
 
 	type_info.hard_deletes++
 	type_info.hard_delete_time += tick_usage
@@ -385,6 +402,12 @@ SUBSYSTEM_DEF(garbage)
 	if(!isnull(to_delete.gc_destroyed))
 		if(to_delete.gc_destroyed == GC_CURRENTLY_BEING_QDELETED)
 			CRASH("[to_delete.type] destroy proc was called multiple times, likely due to a qdel loop in the Destroy logic")
+		return
+
+	// A datum whose can_vv_delete() is FALSE refuses an admin proc call's delete in its Destroy() with QDEL_HINT_LETMELIVE,
+	// which a forced delete ignores; procs an admin can call, such as SSmapping.safety_clear_transit_dock(), force-delete
+	// their arguments.
+	if(force && !to_delete.can_vv_delete() && refuse_admin_proccall_delete(to_delete))
 		return
 
 	if(SEND_SIGNAL(to_delete, COMSIG_PREQDELETED, force)) // Give the components a chance to prevent their parent from being deleted

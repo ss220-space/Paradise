@@ -5,10 +5,12 @@
 /datum/config_entry/flag/asset_simple_preload
 
 /datum/config_entry/string/asset_transport
+	restart_only = TRUE
 /datum/config_entry/string/asset_transport/ValidateAndSet(str_val)
 	return (lowertext(str_val) in list("simple", "webroot")) && ..(lowertext(str_val))
 
 /datum/config_entry/string/asset_cdn_webroot
+	restart_only = TRUE
 	protection = CONFIG_ENTRY_LOCKED
 
 /datum/config_entry/string/asset_cdn_webroot/ValidateAndSet(str_var)
@@ -19,6 +21,7 @@
 	return ..(str_var)
 
 /datum/config_entry/string/asset_cdn_url
+	restart_only = TRUE
 	protection = CONFIG_ENTRY_LOCKED
 	default = null
 
@@ -30,5 +33,6 @@
 	return ..(str_var)
 
 /datum/config_entry/string/storage_cdn_iframe
+	restart_only = TRUE
 	protection = CONFIG_ENTRY_LOCKED
 	default = "https://ss220-space.github.io/Paradise/assets/iframe.html"

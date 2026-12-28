@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/mutate
-	name = "Mutate"
-	desc = "This spell causes you to turn into a hulk and gain laser vision for a short while."
+	name = "Мутация"
+	english_name = "Mutate"
+	desc = "Это заклинание на короткое время превращает вас в халка и даёт способность стрелять лазером из глаз."
 
 	school = "transmutation"
 	cooldown_time = 40 SECONDS

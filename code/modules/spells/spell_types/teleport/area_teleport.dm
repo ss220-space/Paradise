@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/teleport/area_teleport/wizard
-	name = "Teleport"
-	desc = "This spell teleports you to an area of your selection."
+	name = "Телепортация"
+	english_name = "Teleport"
+	desc = "Это заклинание телепортирует вас в выбранную область."
 	button_icon_state = "spell_teleport"
 	sound = 'sound/magic/teleport_diss.ogg'
 	cooldown_time = 1 MINUTES

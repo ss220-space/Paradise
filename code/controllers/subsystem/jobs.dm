@@ -97,8 +97,8 @@ SUBSYSTEM_DEF(jobs)
 	for(var/department in department_order)
 		occupations += department_groups[department]
 
-	LoadJobsFile("config/jobs.txt", FALSE)
-	LoadJobsFile("config/jobs_highpop.txt", TRUE)
+	LoadJobsFile(config_file_path("jobs.txt"), FALSE)
+	LoadJobsFile(config_file_path("jobs_highpop.txt"), TRUE)
 
 /datum/controller/subsystem/jobs/proc/ApplyHighpopConfig()
 	for(var/datum/job/J in occupations)
@@ -783,11 +783,11 @@ SUBSYSTEM_DEF(jobs)
 	if(!job)
 		return
 	var/money_amount = rand(job.min_start_money, job.max_start_money)
-	if(human.client.donator_level > 0)
+	if(human.client?.donator_level > 0)
 		money_amount += human.client.donator_level * START_CREDITS_BY_DONATION_TIER
 	var/datum/money_account/M = create_account(human.real_name, money_amount, null, job, TRUE)
-	if(human.dna)
-		GLOB.dna2account[human.dna] = M
+	if(ishuman(human))
+		set_insurance_account_DNA(human, M)
 
 	var/remembered_info = ""
 

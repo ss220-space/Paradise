@@ -99,6 +99,7 @@
 		if(!(type in user_mind.read_manuals))
 			user_mind.read_manuals[type] = 0
 		user_mind.read_manuals[type] += 1
+		playsound(src, 'sound/items/page_flip.ogg', 100, TRUE)
 		if(user_mind.read_manuals[type] >= pages_amount)
 			// remove temo variable from manual, but bonus hold in active_skill_bonuses (prevent dupe bonuses)
 			user_mind.active_skill_bonuses -= skill_type

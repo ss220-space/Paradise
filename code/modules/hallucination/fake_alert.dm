@@ -72,12 +72,12 @@
 	alert_type = /atom/movable/screen/alert/fire
 
 /datum/hallucination/fake_alert/hot
-	alert_category = "temp"
+	alert_category = ALERT_TEMPERATURE
 	alert_type = /atom/movable/screen/alert/hot
 	optional_severity = 3
 
 /datum/hallucination/fake_alert/cold
-	alert_category = "temp"
+	alert_category = ALERT_TEMPERATURE
 	alert_type = /atom/movable/screen/alert/cold
 	optional_severity = 3
 

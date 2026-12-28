@@ -2,7 +2,9 @@ use rand::distr::{Bernoulli, Distribution};
 
 use super::automata::{ca_step, flood_fill_island_removal};
 use super::config::{GeneratorConfig, PrefabConfig};
-use super::layout::{build_adjacency_edges, carve_corridor, collect_leaves, generate_room, kruskal_mst, BSPNode};
+use super::layout::{
+    build_adjacency_edges, carve_corridor, collect_leaves, generate_room, kruskal_mst, BSPNode,
+};
 use super::{Result, ALIVE, DEAD, DEF_ALIVE, DEF_DEAD};
 
 pub(super) fn generate_cave_system(

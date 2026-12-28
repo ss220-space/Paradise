@@ -510,3 +510,108 @@
 	. = ..()
 	pixel_x = rand(-5,5)
 	pixel_y = rand(-5,5)
+
+/obj/item/reagent_containers/food/snacks/candy/dead_moroz
+	name = "Chocolate dead moroz"
+	desc = "Новогодняя шоколадная конфета в яркой обертке."
+	icon_state = "choco_dead_moroz_cover"
+	trash = /obj/item/trash/choco_dead_moroz
+	bitesize = 3
+	list_reagents = list(/datum/reagent/consumable/sugar = 2, /datum/reagent/consumable/chocolate = 4)
+	var/unwrapped = FALSE
+
+/obj/item/reagent_containers/food/snacks/candy/dead_moroz/get_ru_names()
+	return alist(
+		NOMINATIVE = "шоколадный дед мороз",
+		GENITIVE = "шоколадного деда мороза",
+		DATIVE = "шоколадному деду морозу",
+		ACCUSATIVE = "шоколадного деда мороза",
+		INSTRUMENTAL = "шоколадным дедом морозом",
+		PREPOSITIONAL = "шоколадном деде морозе",
+	)
+
+/obj/item/reagent_containers/food/snacks/candy/dead_moroz/update_icon_state()
+	if(!unwrapped)
+		icon_state = "choco_dead_moroz_cover"
+	else if(bitecount >= 1)
+		icon_state = "choco_dead_moroz_bite"
+	else
+		icon_state = "choco_dead_moroz"
+
+/obj/item/reagent_containers/food/snacks/candy/dead_moroz/attack_self(mob/user)
+	if(!unwrapped)
+		unwrapped = TRUE
+		update_icon(UPDATE_ICON_STATE)
+		playsound(user, 'sound/effects/pageturn2.ogg', 50, TRUE)
+	else
+		return ..()
+
+/obj/item/reagent_containers/food/snacks/candy/dead_moroz/attack(mob/living/M, mob/living/user, def_zone)
+	if(!unwrapped)
+		user.balloon_alert(user, "снимите обертку!")
+		return FALSE
+	return ..()
+
+/obj/item/reagent_containers/food/snacks/candy/dead_moroz/On_Consume(mob/living/eater)
+	update_icon(UPDATE_ICON_STATE)
+	return ..()
+
+/obj/item/reagent_containers/food/snacks/candy/choco_medal
+	name = "Chocolate medal"
+	desc = "Шоколадная медаль. Почти как настоящая!"
+	icon_state = "choco_medal_cover"
+	item_state = "choco_medal_cover"
+	bitesize = 3
+	list_reagents = list(/datum/reagent/consumable/sugar = 2, /datum/reagent/consumable/chocolate = 4)
+	tastes = list("chocolate" = 1)
+	var/unwrapped = FALSE
+
+/obj/item/reagent_containers/food/snacks/candy/choco_medal/get_ru_names()
+	return alist(
+		NOMINATIVE = "шоколадная медаль",
+		GENITIVE = "шоколадной медали",
+		DATIVE = "шоколадной медали",
+		ACCUSATIVE = "шоколадную медаль",
+		INSTRUMENTAL = "шоколадной медалью",
+		PREPOSITIONAL = "шоколадной медали",
+	)
+
+/obj/item/reagent_containers/food/snacks/candy/choco_medal/update_icon_state()
+	if(!unwrapped)
+		icon_state = "choco_medal_cover"
+	else if(bitecount >= 1)
+		icon_state = "choco_medal_bite"
+	else
+		icon_state = "choco_medal"
+
+/obj/item/reagent_containers/food/snacks/candy/choco_medal/attack_self(mob/user)
+	if(unwrapped)
+		return
+	unwrapped = TRUE
+	update_icon(UPDATE_ICON_STATE)
+	playsound(user, 'sound/effects/pageturn2.ogg', 50, TRUE)
+
+/obj/item/reagent_containers/food/snacks/candy/choco_medal/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	if(!unwrapped)
+		return NONE
+
+	if(istype(interacting_with, /obj/item/clothing/under))
+		if(bitecount > 0)
+			return NONE
+		var/obj/item/clothing/under/uniform = interacting_with
+		var/obj/item/clothing/accessory/medal/choco_medal/medal = new(get_turf(user))
+		uniform.attach_accessory(medal, user, unequip = FALSE)
+		qdel(src)
+		return ITEM_INTERACT_SUCCESS
+
+	return NONE
+
+/obj/item/reagent_containers/food/snacks/candy/choco_medal/attack(mob/living/M, mob/living/user, def_zone)
+	if(!unwrapped)
+		user.balloon_alert(user, "снимите обертку!")
+		return FALSE
+	return ..()
+
+/obj/item/reagent_containers/food/snacks/candy/choco_medal/On_Consume(mob/living/eater)
+	update_icon(UPDATE_ICON_STATE)
+	return ..()

@@ -3,7 +3,7 @@ import re
 import os
 import sys
 import time
-from collections import namedtuple
+from collections import Counter, namedtuple
 from concurrent.futures import ProcessPoolExecutor
 
 Failure = namedtuple("Failure", ["filename", "lineno", "message"])
@@ -376,6 +376,11 @@ def check_manual_verb(idx, line):
     if CHECK_MANUAL_VERB_RE.search(line):
         return [(idx + 1, "Manual verb attribute detected. Use GAME_VERB() or ADMIN_VERB() instead.")]
 
+ONMOB_SHEETS_WRITE = re.compile(r"\bonmob_sheets(?:\??\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*(?:[-+*/%|&^]|\|\||&&)?=(?!=)|\s*(?:[-+|&^]|\|\||&&)=|\??\.(?:Cut|Add|Remove|Insert|Swap|Splice)\()|LAZY(?:ADD|ADDASSOC|ADDASSOCLIST|CLEARLIST|INSERT|OR|ORASSOCLIST|REMOVE|REMOVEASSOC|SET|SETLEN)\(\s*[\w.]*\bonmob_sheets\b")
+def check_onmob_sheets_write(idx, line):
+    if ONMOB_SHEETS_WRITE.search(line):
+        return [(idx + 1, "onmob_sheets is shared by every item of a type. Change it with set_onmob_sheet(), which copies it first.")]
+
 CODE_CHECKS = [
     check_space_indentation,
     check_mixed_indentation,
@@ -411,6 +416,7 @@ CODE_CHECKS = [
     check_rand_floating_point,
     check_bitwise_operator_order,
     check_516_href_style,
+    check_onmob_sheets_write,
 ]
 
 def run_multiline_check(lines, filename, patterns, strip_comments=False):
@@ -480,8 +486,164 @@ def check_new_definitions_count(lines, filename):
             failures.append(Failure(filename, line_no, f"Found excessive New() definition. It should be replaced with Initialize(mapload)."))
     return failures
 
+# An index may hold one level of nested brackets: blackboard[keys[i]].
+BLACKBOARD_INDEX = r"\[(?:[^\[\]\n]|\[[^\[\]\n]*\])*\]"
+# An assignment, a compound assignment, or ++ and -- on either side.
+RAW_BLACKBOARD_WRITE = re.compile(
+    rf"(?:\+\+|--)\s*(?:[\w?.]+\.)?blackboard{BLACKBOARD_INDEX}"
+    rf"|\bblackboard{BLACKBOARD_INDEX}(?:{BLACKBOARD_INDEX})*\s*(?:(?:\|\||&&|%%|<<|>>|[-+*/%|&^:])?=(?!=)|\+\+|--)"
+)
+RAW_BLACKBOARD_WRITE_OWNER = "code/datums/ai/_ai_controller.dm"
+RAW_BLACKBOARD_WRITE_ALLOWLIST = "tools/ci/blackboard_raw_writes_allowlist.txt"
+def load_raw_blackboard_write_allowlist():
+    allowed = Counter()
+    with open(RAW_BLACKBOARD_WRITE_ALLOWLIST, encoding="UTF-8") as allowlist:
+        for entry in allowlist:
+            entry = entry.rstrip("\n")
+            if not entry or entry.startswith("#"):
+                continue
+            path, _, text = entry.partition(":")
+            allowed[(path, text)] += 1
+    return allowed
+
+# What ends or opens something in each lexer state of strip_comments().
+DM_CODE_TOKEN = re.compile(r'//|/\*|@?\{"|@?"|[\'\[\]]')
+DM_BLOCK_COMMENT_TOKEN = re.compile(r"/\*|\*/")
+DM_STRING_TOKEN = re.compile(r'\\.|"|\[', re.DOTALL)
+DM_LONG_STRING_TOKEN = re.compile(r'\\.|"\}|\[', re.DOTALL)
+DM_FILE_STRING_TOKEN = re.compile(r"\\.|'", re.DOTALL)
+DM_RAW_STRING_TOKEN = re.compile(r'"')
+DM_RAW_LONG_STRING_TOKEN = re.compile(r'"\}')
+DM_STATE_TOKENS = {
+    None: DM_CODE_TOKEN,
+    "[": DM_CODE_TOKEN,
+    '"': DM_STRING_TOKEN,
+    '{"': DM_LONG_STRING_TOKEN,
+    "'": DM_FILE_STRING_TOKEN,
+    '@"': DM_RAW_STRING_TOKEN,
+    '@{"': DM_RAW_LONG_STRING_TOKEN,
+}
+DM_LONG_STRINGS = ('{"', '@{"')
+
+def strip_comments(lines, strip_strings=False):
+    """Yields each line without its comments, and with strip_strings without the text of its strings.
+
+    /* */ comments span lines and nest, as in DM. Comment markers inside a "...", '...' or {"..."} string,
+    or inside a string of an embedded [expression], are text. An embedded [expression] is code and stays.
+    A {"..."} string continues on the next line, a "..." string only after a \\ at the end of the line.
+    A raw @"..." or @{"..."} string has no escapes and no embedded expressions.
+    """
+    depth = 0
+    contexts = []
+    for line in lines:
+        kept = []
+        in_text = strip_strings and contexts and contexts[-1] != "["
+        keep_from = None if depth or in_text else 0
+        pos = 0
+        while True:
+            if depth:
+                match = DM_BLOCK_COMMENT_TOKEN.search(line, pos)
+                if not match:
+                    break
+                pos = match.end()
+                depth += 1 if match.group() == "/*" else -1
+                if not depth:
+                    keep_from = pos
+                continue
+            state = contexts[-1] if contexts else None
+            match = DM_STATE_TOKENS[state].search(line, pos)
+            if not match:
+                break
+            token = match.group()
+            pos = match.end()
+            if state in (None, "["):
+                if token == "//":
+                    kept.append(line[keep_from:match.start()])
+                    keep_from = None
+                    break
+                if token == "/*":
+                    kept.append(line[keep_from:match.start()])
+                    keep_from = None
+                    depth = 1
+                elif token == "]":
+                    if state == "[":
+                        contexts.pop()
+                elif token == "[":
+                    if state == "[":
+                        contexts.append("[")
+                else:
+                    contexts.append(token)
+                if strip_strings and contexts and contexts[-1] != "[" and keep_from is not None:
+                    kept.append(line[keep_from:pos])
+                    keep_from = None
+            elif token in ('"', '"}', "'"):
+                contexts.pop()
+                if strip_strings:
+                    keep_from = match.start()
+            elif token == "[":
+                contexts.append("[")
+                if strip_strings:
+                    keep_from = match.start()
+        if keep_from is not None:
+            kept.append(line[keep_from:])
+        long_string = next((idx for idx, context in enumerate(contexts) if context in DM_LONG_STRINGS), None)
+        if long_string is not None:
+            del contexts[long_string + 1:]
+        elif not (contexts and contexts[0] == '"' and line.rstrip("\r\n").endswith("\\")):
+            contexts.clear()
+        yield "".join(kept)
+
+def check_raw_blackboard_writes(lines, filename):
+    path = os.path.normpath(filename).replace(os.path.sep, "/")
+    if path == RAW_BLACKBOARD_WRITE_OWNER:
+        return []
+    if not any("blackboard[" in line for line in lines):
+        return []
+    failures = []
+    allowed = None
+    for idx, code in enumerate(strip_comments(lines)):
+        if "blackboard[" not in code:
+            continue
+        if not RAW_BLACKBOARD_WRITE.search(code):
+            continue
+        if allowed is None:
+            allowed = load_raw_blackboard_write_allowlist()
+        key = (path, code.strip())
+        if allowed[key] > 0:
+            allowed[key] -= 1
+            continue
+        failures.append(Failure(filename, idx + 1, "Raw write to an AI blackboard. Use set_blackboard_key(), clear_blackboard_key() or another blackboard helper of /datum/ai_controller, so deleted datums leave the blackboard."))
+    return failures
+
+DIRECT_DEL = re.compile(r"\bdel\b")
+# How many direct del statements each file may have: the garbage collector itself, and code that must not wait for it.
+DIRECT_DEL_ALLOWED = {
+    "code/__DEFINES/_protection.dm": 1,
+    "code/controllers/failsafe.dm": 4,
+    "code/controllers/subsystem/garbage.dm": 2,
+    "code/game/world.dm": 2,
+    "code/modules/tgs/v4/api.dm": 5,
+    "code/modules/tgs/v5/api.dm": 1,
+    "code/tests/test_runner.dm": 1,
+}
+def check_direct_del(lines, filename):
+    if not any(DIRECT_DEL.search(line) for line in lines):
+        return []
+    found = []
+    for idx, code in enumerate(strip_comments(lines, strip_strings=True)):
+        found += [idx + 1] * len(DIRECT_DEL.findall(code))
+    allowed = DIRECT_DEL_ALLOWED.get(os.path.normpath(filename).replace(os.path.sep, "/"), 0)
+    if len(found) <= allowed:
+        return []
+    message = "Direct del() skips Destroy() and searches the whole world for references. Use qdel() instead."
+    if allowed:
+        message += f" This file may have {allowed} of them (DIRECT_DEL_ALLOWED in tools/ci/check_grep2.py) and has {len(found)}."
+    return [Failure(filename, lineno, message) for lineno in found]
+
 FILE_CHECKS = [
 #    check_new_definitions_count,
+    check_raw_blackboard_writes,
+    check_direct_del,
 ]
 
 def check_updatepaths_validity():

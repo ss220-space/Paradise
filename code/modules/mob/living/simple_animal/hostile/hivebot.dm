@@ -5,6 +5,7 @@
 	icon_state = "basic"
 	icon_living = "basic"
 	icon_dead = "basic"
+	minbodytemp = 0
 	health = 15
 	maxHealth = 15
 	melee_damage_lower = 2
@@ -24,12 +25,6 @@
 	del_on_death = 1
 	footstep_type = FOOTSTEP_MOB_CLAW
 	AI_delay_max = 0.5 SECONDS
-
-/mob/living/simple_animal/hostile/hivebot/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/hivebot/range
 	desc = "A smallish robot, this one is armed!"

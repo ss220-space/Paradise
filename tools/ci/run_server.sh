@@ -1,11 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-cp config/example/* config/
-
-# Apply test DB config for SQL connectivity
-rm config/dbconfig.txt
-cp tools/ci/dbconfig.txt config
+# The test DB settings are this run's overrides.txt
+cp tools/ci/dbconfig.txt config/overrides.txt
 
 # Now run the server and the unit tests
 DreamDaemon paradise.dmb -close -trusted -verbose

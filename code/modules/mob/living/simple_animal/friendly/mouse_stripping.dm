@@ -1,7 +1,7 @@
 GLOBAL_LIST_INIT(strippable_mouse_items, create_strippable_list(list(
 	/datum/strippable_item/mouse_jet,
 	/datum/strippable_item/pet_collar
-)))
+), shared = TRUE))
 
 /datum/strippable_item/mouse_jet
 	key = STRIPPABLE_ITEM_BACK

@@ -350,13 +350,26 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 
 /// Ensures that the contained_turfs list properly represents the turfs actually inside us
 /area/proc/cannonize_contained_turfs_by_zlevel(zlevel_to_clean, _autoclean = TRUE)
-	// This is massively suboptimal for LARGE removal lists
-	// Try and keep the mass removal as low as you can. We'll do this by ensuring
-	// We only actually add to contained turfs after large changes (Also the management subsystem)
-	// Do your damndest to keep turfs out of /area/space as a stepping stone
-	// That sucker gets HUGE and will make this take actual seconds
 	if(zlevel_to_clean <= length(turfs_by_zlevel) && zlevel_to_clean <= length(turfs_to_uncontain_by_zlevel))
-		turfs_by_zlevel[zlevel_to_clean] -= turfs_to_uncontain_by_zlevel[zlevel_to_clean]
+		var/list/turf/contained = turfs_by_zlevel[zlevel_to_clean]
+		var/list/turf/to_remove = turfs_to_uncontain_by_zlevel[zlevel_to_clean]
+		if(length(to_remove) > CANNONIZE_ONE_PASS_MIN_REMOVALS && length(contained))
+			// Same result as `contained -= to_remove`, which removes the last remaining copy of each removed turf.
+			// Edited in place, since callers and shuttle docking can hold this list.
+			var/alist/remove_counts = alist()
+			for(var/turf/removed as anything in to_remove)
+				remove_counts[removed] += 1
+			var/write_index = length(contained)
+			for(var/read_index in length(contained) to 1 step -1)
+				var/turf/kept = contained[read_index]
+				if(remove_counts[kept])
+					remove_counts[kept] -= 1
+					continue
+				contained[write_index] = kept
+				write_index--
+			contained.Cut(1, write_index + 1)
+		else
+			turfs_by_zlevel[zlevel_to_clean] -= to_remove
 
 	if(!_autoclean) // Removes empty lists from the end of this list
 		turfs_to_uncontain_by_zlevel[zlevel_to_clean] = list()

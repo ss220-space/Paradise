@@ -26,6 +26,10 @@ runs:
     - name: Restore BYOND cache
       id: restore_byond_cache
       uses: actions/cache/restore@v5
+      # A download that hangs ends after this time, and BYOND is installed instead. The whole action gets no step limit:
+      # the install can wait for a slow apt mirror, and that has its own limits.
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: 2
       with:
         path: ~/BYOND
         key: ${{ runner.os }}-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}

@@ -113,8 +113,7 @@
 	/// their ckey
 	var/lastattackerckey = null
 
-	var/list/debug_log = null
-	var/last_log = 0
+	/// Admin attack log as timed records: a time, then the text. See [/proc/add_timed_record]
 	var/list/attack_log_old
 
 	var/last_known_ckey = null	// Used in logging
@@ -337,7 +336,7 @@
 	var/list/actionspeed_modification
 	/// List of action speed modifiers ignored by this mob. List -> List (id) -> List (sources)
 	var/list/actionspeed_mod_immunities
-	/// The calculated mob action speed slowdown based on the modifiers list, sorted by category in associvative list
+	/// Cached action-delay multiplier for each category, before item adjustments and the zero floor.
 	var/list/cached_multiplicative_actions_slowdown
 
 	/// Unused, used to adjust our next move on a linar skill world.time + (how_many_deciseconds + Next move adjust) = Next move

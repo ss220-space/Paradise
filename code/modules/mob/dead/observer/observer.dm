@@ -50,6 +50,8 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	var/plant_analyzer = FALSE
 	var/datum/orbit_menu/orbit_menu
 	var/datum/spawners_menu/spawners_menu
+	/// The mini-games window, created on first open; deletes itself with the ghost
+	var/datum/minigames_explorer/minigames_explorer
 	var/mob/living/do_observe_target = null
 
 /mob/dead/observer/Initialize(mapload, flags = 1)
@@ -107,9 +109,7 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	real_name = name
 
 	//starts ghosts off with all HUDs.
-	show_me_the_hud(THOUGHTS_HUD)
-	if(ismob(body))
-		toggle_all_huds_on(body)
+	toggle_all_huds_on(ismob(body) ? body : usr)
 	RegisterSignal(src, COMSIG_MOB_HUD_CREATED, PROC_REF(set_ghost_darkness_level)) //something something don't call this until we have a HUD
 	ADD_TRAIT(src, TRAIT_HEAR_THROUGH_DARKNESS, UNIQUE_TRAIT_SOURCE(src))
 
@@ -413,7 +413,9 @@ GAME_VERB(/mob/dead/observer, open_hud_panel, "HUD призраков", VERB_CAT
 	GLOB.ghost_hud_panel.ui_interact(src)
 
 /mob/dead/observer/proc/toggle_all_huds_on(mob/user)
+	show_me_the_hud(THOUGHTS_HUD)
 	show_me_the_hud(DATA_HUD_DIAGNOSTIC)
+	show_me_the_hud(DATA_HUD_DIAGNOSTIC_ADVANCED)
 	show_me_the_hud(DATA_HUD_SECURITY_ADVANCED)
 	show_me_the_hud(DATA_HUD_MEDICAL_ADVANCED)
 	if(!check_rights((R_ADMIN | R_MOD), FALSE, user))
@@ -426,6 +428,7 @@ GAME_VERB(/mob/dead/observer, open_hud_panel, "HUD призраков", VERB_CAT
  * Toggles off all HUDs for the ghost player.
  */
 /mob/dead/observer/proc/toggle_all_huds_off()
+	remove_the_hud(THOUGHTS_HUD)
 	remove_the_hud(DATA_HUD_DIAGNOSTIC)
 	remove_the_hud(DATA_HUD_DIAGNOSTIC_ADVANCED)
 	remove_the_hud(DATA_HUD_SECURITY_ADVANCED)
@@ -918,7 +921,8 @@ GAME_VERB_PROC_DESC(/mob/dead/observer, open_spawners_menu, "Роли призр
 
 GAME_VERB_PROC_DESC(/mob/dead/observer, open_minigames_menu, "Мини-игры", "See all currently available mini games", VERB_CATEGORY_GHOST)
 
-	var/datum/minigames_explorer = new /datum/minigames_explorer(src)
+	if(!minigames_explorer)
+		minigames_explorer = new(src)
 	minigames_explorer.ui_interact(src)
 
 /mob/dead/observer/AltClickSecondaryOn(atom/target)

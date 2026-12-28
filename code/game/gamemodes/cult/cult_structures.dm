@@ -166,17 +166,17 @@
 							"Mirror Shield" = /obj/item/shield/mirror)
 
 /obj/structure/cult/functional/forge/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !ishuman(grabbed_thing))
-		return .
+		return FALSE
 	var/mob/living/carbon/human/victim = grabbed_thing
 	if(victim.stat == DEAD)
 		to_chat(grabber, span_warning("[victim] is dead!"))
-		return .
+		return FALSE
 	var/obj/item/organ/external/head/head = victim.get_organ(BODY_ZONE_HEAD)
 	if(!head)
 		to_chat(grabber, span_warning("[victim] has no head!"))
-		return .
+		return FALSE
 
 	add_fingerprint(grabber)
 	victim.visible_message(
@@ -190,6 +190,7 @@
 	head.disfigure() // Your face is unrecognizable because it's FUCKING LAVA
 	victim.UpdateDamageIcon()
 	add_attack_logs(grabber, victim, "Lava-dunked into [src]")
+	return TRUE
 
 GLOBAL_LIST_INIT(blacklisted_pylon_turfs, typecacheof(list(
 	/turf/simulated/floor/engine/cult,

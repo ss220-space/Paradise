@@ -501,12 +501,6 @@
 	if(!dna)
 		dna = new()
 
-/mob/living/carbon/proc/getDNA()
-	return dna
-
-/mob/living/carbon/proc/setDNA(datum/dna/newDNA)
-	dna = newDNA
-
 /mob/living/carbon/can_ventcrawl(obj/machinery/atmospherics/ventcrawl_target, provide_feedback = TRUE, entering = FALSE)
 	. = ..()
 	if(!. || !entering)
@@ -789,7 +783,7 @@
 	for(var/mod in breakouttime_modifiers)
 		breakout_time *= mod
 
-	var/is_processed = LAZYACCESS(do_afters, src)
+	var/is_processed = DOING_INTERACTION(src, DO_AFTER_CANCEL_KEY(src, 1))
 
 	if(is_processed)
 		visible_message(
@@ -893,7 +887,7 @@
 	return TRUE
 
 /mob/living/carbon/proc/forceFed(obj/item/reagent_containers/food/toEat, mob/user, fullness)
-	if(!ispill(toEat) && fullness <= (600 * (1 + overeatduration / 1000)))
+	if(!ispill(toEat) && fullness > (600 * (1 + overeatduration / 1000)))
 		visible_message(span_warning("[user] не мо[PLUR_JET_GUT(user)]ся заставить [src] [toEat.apply_method]ть [toEat.declent_ru(ACCUSATIVE)]!"))
 		return FALSE
 

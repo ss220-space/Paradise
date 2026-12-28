@@ -181,20 +181,21 @@
 	return
 
 /obj/machinery/abductor/experiment/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !ishuman(grabbed_thing) || isabductor(grabbed_thing))
-		return .
+		return FALSE
 	if(occupant)
 		to_chat(grabber, span_warning("[src] is already occupied!"))
-		return .
+		return FALSE
 	if(grabbed_thing.has_buckled_mobs()) //mob attached to us
 		to_chat(grabber, span_warning("[grabbed_thing] will not fit into [src] because [grabbed_thing.p_they()] [grabbed_thing.p_have()] a slime latched onto [grabbed_thing.p_their()] head."))
-		return .
+		return FALSE
 	visible_message("[grabber] puts [grabbed_thing] into the [src].")
 	grabbed_thing.forceMove(src)
 	occupant = grabbed_thing
 	update_icon(UPDATE_ICON_STATE)
 	add_fingerprint(grabber)
+	return TRUE
 
 /obj/machinery/abductor/experiment/ex_act(severity, target)
 	if(occupant)

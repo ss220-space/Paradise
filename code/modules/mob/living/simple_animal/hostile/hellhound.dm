@@ -12,6 +12,8 @@
 	melee_damage_lower = 10 // slightly higher than araneus
 	melee_damage_upper = 30
 	speed = 0
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	maxHealth = 250 // same as sgt araneus
 	health = 250
 	obj_damage = 50
@@ -45,13 +47,6 @@
 	ADD_TRAIT(src, TRAIT_NO_BREATH, INNATE_TRAIT)
 	whisper_action = new()
 	whisper_action.Grant(src)
-
-/mob/living/simple_animal/hostile/hellhound/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-		maxbodytemp = INFINITY, \
-	)
 
 /mob/living/simple_animal/hostile/hellhound/handle_automated_action()
 	if(!..())

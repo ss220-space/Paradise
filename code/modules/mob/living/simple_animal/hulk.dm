@@ -6,6 +6,7 @@
 	icon = 'icons/mob/hulk.dmi'
 	icon_state = "Hulk"
 	icon_living = "Hulk"
+	minbodytemp = 0
 	maxHealth = 280
 	health = 280
 	speed = 1.25
@@ -28,12 +29,6 @@
 	var/hulk_powers = list()
 	var/mob/living/original_body
 	var/health_regen = 6
-
-/mob/living/simple_animal/hulk/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hulk/human
 	hulk_powers = list(

@@ -12,7 +12,7 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 	var/foots = 100
 	var/other = 100
 	/// Two hand gun bonus spread
-	var/dual_wield_spread = 24
+	var/dual_wield_spread = 45
 	/// Shot spread in ange
 	var/min_spread = 0
 	var/max_spread = 0
@@ -76,7 +76,7 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 	hands = 33
 	foots = 33
 	other = 33
-	dual_wield_spread = 45
+	dual_wield_spread = 60
 	min_spread = 5
 	max_spread = 15
 	spread_increase_step = 3
@@ -93,7 +93,7 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 	hands = 40
 	foots = 40
 	other = 40
-	dual_wield_spread = 35
+	dual_wield_spread = 60
 	min_spread = 5
 	max_spread = 30
 	spread_increase_step = 5
@@ -118,6 +118,7 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 	max_spread = 15
 	spread_increase_step = 3
 	spread_restore_duration = 1 SECONDS
+	dual_wield_spread = 40
 
 /datum/gun_accuracy/pistol/enforcer
 	min_spread = 2
@@ -138,6 +139,7 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 	min_spread = 2
 	max_spread = 10
 	spread_increase_step = 2
+	dual_wield_spread = 34
 
 /datum/gun_accuracy/pistol/uplink/scarecrow
 	min_spread = 10
@@ -147,6 +149,7 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 /datum/gun_accuracy/pistol/stechkin
 	min_spread = 2
 	max_spread = 7
+	dual_wield_spread = 34
 
 /datum/gun_accuracy/rifle
 	head = 90
@@ -175,6 +178,7 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 	min_spread = 1
 	max_spread = 8
 	spread_increase_step = 1
+	dual_wield_spread = 35
 
 // min accuracy on range 12 is 50%, summary accuracy = 50% * 200% = 100%
 /datum/gun_accuracy/sniper
@@ -185,13 +189,14 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 	hands = 200
 	foots = 200
 	other = 200
-	///Additional spread when dual wielding.
+	dual_wield_spread = 60
 
 // MARK: Specific accuracy
 
 /datum/gun_accuracy/rifle/extend_spread
 	min_spread = 8
 	max_spread = 30
+	dual_wield_spread = 60
 
 /datum/gun_accuracy/minimal/gatling
 	min_spread = 10
@@ -200,6 +205,7 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 /datum/gun_accuracy/pistol/extends_spread
 	min_spread = 10
 	max_spread = 23
+	dual_wield_spread = 60
 
 /datum/gun_accuracy/bow
 	head = 75

@@ -2,7 +2,7 @@ GLOBAL_LIST_INIT(strippable_slugcat_items, create_strippable_list(list(
 	/datum/strippable_item/slugcat_head,
 	/datum/strippable_item/slugcat_hand,
 	/datum/strippable_item/pet_collar
-)))
+), shared = TRUE))
 
 /datum/strippable_item/slugcat_head
 	key = STRIPPABLE_ITEM_HEAD

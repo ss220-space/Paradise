@@ -65,7 +65,7 @@
 
 	// Check if current food is still valid
 	if(current_food && QDELETED(current_food))
-		controller.blackboard[BB_LIZARD_FOOD_TARGET] = null
+		controller.clear_blackboard_key(BB_LIZARD_FOOD_TARGET)
 		current_food = null
 
 	if(current_food && (current_food in view(6, lizard)))
@@ -77,8 +77,7 @@
 		for(var/obj/item/reagent_containers/food/snacks/food in view(GIANT_LIZARD_FOOD_SEARCH_RANGE, lizard))
 			var/is_meat = locate(/datum/reagent/consumable/nutriment/protein) in food.reagents.reagent_list
 			if(is_meat || is_type_in_list(food, lizard.food_type))
-				controller.blackboard[BB_LIZARD_FOOD_TARGET] = food
-				lizard.food_target = food
+				controller.set_blackboard_key(BB_LIZARD_FOOD_TARGET, food)
 				controller.queue_behavior(/datum/ai_behavior/lizard_eat_food)
 				return SUBTREE_RETURN_FINISH_PLANNING
 

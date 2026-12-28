@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/summon_item
-	name = "Instant Summons"
-	desc = "This spell can be used to recall a previously marked item to your hand from anywhere in the universe."
+	name = "Мгновенные призывы"
+	english_name = "Instant Summons"
+	desc = "Это заклинание возвращает ранее отмеченный предмет в вашу руку из любой точки вселенной."
 	school = SCHOOL_PSYCHIC
 	cooldown_time = 10 SECONDS
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
@@ -29,26 +30,26 @@
 				if(I.item_flags & ABSTRACT)
 					continue
 			if(HAS_TRAIT(item, TRAIT_NODROP))
-				message += "This feels very redundant, but you go through with it anyway.<br>"
+				message += "Это кажется совершенно излишним, но вы всё равно это делаете.<br>"
 			marked_item =		item
-			message += "You mark [item] for recall.</span>"
-			name = "Recall [item]"
+			message += "Вы отмечаете [item.declent_ru(ACCUSATIVE)] для призыва.</span>"
+			name = "Вызов [item.declent_ru(GENITIVE)]"
 			break
 
 		if(!marked_item)
 			if(hand_items)
-				message = span_caution("You aren't holding anything that can be marked for recall.")
+				message = span_caution("Вы не держите ничего, что можно отметить для призыва.")
 			else
-				message = span_notice("You must hold the desired item in your hands to mark it for recall.")
+				message = span_notice("Вы должны держать нужный предмет в руках, чтобы отметить его для призыва.")
 
 	else if(marked_item && (marked_item in hand_items)) //unlinking item to the spell
-		message = span_notice("You remove the mark on [marked_item] to use elsewhere.")
-		name = "Instant Summons"
+		message = span_notice("Вы снимаете метку с [marked_item.declent_ru(GENITIVE)], чтобы использовать её в другом месте.")
+		name = "Мгновенные призывы"
 		marked_item =		null
 
 	else if(marked_item && !marked_item.loc) //the item was destroyed at some point
-		message = span_warning("You sense your marked item has been destroyed!")
-		name = "Instant Summons"
+		message = span_warning("Вы чувствуете, что отмеченный предмет уничтожен!")
+		name = "Мгновенные призывы"
 		marked_item = null
 
 	else	//Getting previously marked item
@@ -64,16 +65,16 @@
 					if(!target_turf)
 						return
 
-					M.visible_message(span_warning("[M] suddenly disappears!"), span_danger("A force suddenly pulls you away!"))
+					M.visible_message(span_warning("[M] внезапно исчезает!"), span_danger("Какая-то сила внезапно увлекает вас!"))
 					M.forceMove(target_turf)
-					M.loc.visible_message(span_caution("[M] suddenly appears!"))
+					M.loc.visible_message(span_caution("[M] внезапно появляется!"))
 					item_to_retrieve = null
 					break
 
 				if(ishuman(M)) //Edge case housekeeping
 					var/mob/living/carbon/human/human = M
 					if(human.remove_embedded_object(item_to_retrieve))
-						to_chat(human, span_warning("The [item_to_retrieve] that was embedded into you has mysteriously vanished. How fortunate!"))
+						to_chat(human, span_warning("Предмет, застрявший в вас, таинственно исчез. Какая удача!"))
 
 			else
 				if(istype(item_to_retrieve.loc,/obj/machinery/portable_atmospherics/)) //Edge cases for moved machinery
@@ -97,14 +98,14 @@
 		if(!target_turf)
 			return
 
-		item_to_retrieve.loc.visible_message(span_warning("The [item_to_retrieve.name] suddenly disappears!"))
+		item_to_retrieve.loc.visible_message(span_warning("[DECLENT_RU_CAP(item_to_retrieve, NOMINATIVE)] внезапно исчезает!"))
 		playsound(target_turf, 'sound/magic/summonitems_generic.ogg', 50, TRUE)
 
 		if(!target.put_in_active_hand(item_to_retrieve) && !target.put_in_inactive_hand(item_to_retrieve))
 			item_to_retrieve.loc = target_turf
-			item_to_retrieve.loc.visible_message(span_caution("The [item_to_retrieve.name] suddenly appears!"))
+			item_to_retrieve.loc.visible_message(span_caution("[DECLENT_RU_CAP(item_to_retrieve, NOMINATIVE)] внезапно появляется!"))
 		else
-			item_to_retrieve.loc.visible_message(span_caution("The [item_to_retrieve.name] suddenly appears in [target]'s hand!"))
+			item_to_retrieve.loc.visible_message(span_caution("[DECLENT_RU_CAP(item_to_retrieve, NOMINATIVE)] внезапно появляется в руке [target]!"))
 
 	if(message)
 		to_chat(target, message)

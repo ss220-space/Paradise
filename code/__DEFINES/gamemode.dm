@@ -91,3 +91,6 @@
 #define SPECIAL_ROLE_SERVANT "Servant"
 #define SPECIAL_ROLE_SWARMER "Swarmer"
 #define SPECIAL_ROLE_ZOMBIE "Zombie"
+
+/// The file the master mode an admin saves in-game goes to; it wins over the DEFAULT_GAME_MODE config entry at the next start
+#define SAVED_GAME_MODE_FILE "data/mode.txt"

@@ -611,6 +611,7 @@ Difficulty: Very Hard
 	desc = "Боевая опора с встроенной турелью, предназначенная для стрельбы и раздавливания мелких шахтёров вроде вас."
 	icon = 'icons/mob/lavaland/lavaland_monsters.dmi'
 	icon_state = "leg"
+	minbodytemp = 0
 	maxHealth = INFINITY //it's fine trust me
 	health = INFINITY
 	faction = list("mining", "boss") // No attacking your leg
@@ -663,12 +664,6 @@ Difficulty: Very Hard
 	who_am_i = who
 	ranged_cooldown_time = rand(30, 60) // keeps them not running on the same time
 	addtimer(CALLBACK(src, PROC_REF(beam_setup)), 1 SECONDS)
-
-/mob/living/simple_animal/hostile/ancient_robot_leg/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/ancient_robot_leg/death(gibbed)
 	return //It shouldn't get gibbed by shuttle.

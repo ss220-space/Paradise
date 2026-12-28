@@ -7,6 +7,7 @@
 	icon_dead = "snail_dead"
 	speak = list("Бхх.", "Бхухх.", "Бхххх.", "Бххуухх.")
 	tts_seed = "Ladyvashj"
+	minbodytemp = 0
 	health = 100
 	maxHealth = 100
 	speed = 10
@@ -37,12 +38,6 @@
 		ACCUSATIVE = "космо-улитку",
 		INSTRUMENTAL = "космо-улиткой",
 		PREPOSITIONAL = "космо-улитке",
-	)
-
-/mob/living/simple_animal/hostile/snail/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
 	)
 
 /mob/living/simple_animal/snail/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)

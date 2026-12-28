@@ -1836,7 +1836,6 @@
 
 	else if(href_list["adminplayeropts"])
 		var/mob/selected_mob = locateUID(href_list["adminplayeropts"])
-		usr.client.VUAP_selected_mob = selected_mob
 		usr.client.selectedPlayerCkey = selected_mob.ckey
 		return SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/vuap_personal, selected_mob)
 
@@ -2001,7 +2000,6 @@
 
 			if("view_member")
 				var/mob/selected_mob = member.current
-				usr.client.VUAP_selected_mob = selected_mob
 				usr.client.selectedPlayerCkey = selected_mob.ckey
 				SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/vuap_personal, selected_mob)
 

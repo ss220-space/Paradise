@@ -69,6 +69,9 @@
 	real_name = "мозговой червь"
 	desc = "Маленькое дрожащее существо, похожее на слизня."
 
+	maxbodytemp = 1500
+	minbodytemp = 0
+
 	speak_emote = list("щебечет", "стрекочет")
 	emote_hear = list("щебечет", "стрекочет")
 
@@ -171,13 +174,6 @@
 		return .
 
 	detach()
-
-/mob/living/simple_animal/borer/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 1500, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/borer/attack_ghost(mob/user)
 	if(cannotPossess(user))
@@ -361,7 +357,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/borer, toggle_silence_inside_host, "Р�
 	var/to_add = amount || chem_gain
 	chemicals += to_add
 
-/mob/living/simple_animal/borer/handle_environment()
+/mob/living/simple_animal/borer/handle_environment(datum/gas_mixture/readonly_environment, seconds_per_tick)
 	if(host)
 		return // Snuggled up, nice and warm, in someone's head
 	else

@@ -25,42 +25,42 @@ type SpellbookData = {
 export const Spellbook = (_props: unknown) => {
   const { act, data } = useBackend<SpellbookData>();
   const { points, entries = [] } = data;
-  const [mainTab, setMainTab] = useState('Spells');
-  const [subTab, setSubTab] = useState('Offensive');
+  const [mainTab, setMainTab] = useState('Заклинания');
+  const [subTab, setSubTab] = useState('Атакующие');
   const visibleSpells = entries.filter((s) => s.category === subTab);
 
   return (
-    <Window title="Spellbook" width={800} height={600} theme="wizard">
+    <Window title="Книга заклинаний" width={800} height={600} theme="wizard">
       <Window.Content scrollable>
         <Stack fill vertical>
           <Stack.Item>
             <Tabs>
               <Tabs.Tab
-                selected={mainTab === 'Spells'}
+                selected={mainTab === 'Заклинания'}
                 onClick={() => {
-                  setMainTab('Spells');
-                  setSubTab('Offensive');
+                  setMainTab('Заклинания');
+                  setSubTab('Атакующие');
                 }}
               >
-                Spells
+                Заклинания
               </Tabs.Tab>
               <Tabs.Tab
-                selected={mainTab === 'Items'}
+                selected={mainTab === 'Магические предметы'}
                 onClick={() => {
-                  setMainTab('Items');
-                  setSubTab('Artefacts');
+                  setMainTab('Магические предметы');
+                  setSubTab('Артефакты');
                 }}
               >
-                Magical Items
+                Магические предметы
               </Tabs.Tab>
               <Tabs.Tab
-                selected={mainTab === 'Loadouts'}
+                selected={mainTab === 'Комплекты'}
                 onClick={() => {
-                  setMainTab('Loadouts');
-                  setSubTab('Standard');
+                  setMainTab('Комплекты');
+                  setSubTab('Стандартные');
                 }}
               >
-                Loadouts
+                Комплекты
               </Tabs.Tab>
             </Tabs>
           </Stack.Item>
@@ -68,89 +68,89 @@ export const Spellbook = (_props: unknown) => {
           <Stack.Item grow>
             <Stack fill>
               <Stack.Item width="30%">
-                <Section fill title={`Points: ${points}`}>
+                <Section fill title={`Очки: ${points}`}>
                   <Tabs vertical>
-                    {mainTab === 'Spells' && (
+                    {mainTab === 'Заклинания' && (
                       <>
                         <Tabs.Tab
-                          selected={subTab === 'Offensive'}
-                          onClick={() => setSubTab('Offensive')}
+                          selected={subTab === 'Атакующие'}
+                          onClick={() => setSubTab('Атакующие')}
                         >
-                          Offensive
+                          Атакующие
                         </Tabs.Tab>
                         <Tabs.Tab
-                          selected={subTab === 'Defensive'}
-                          onClick={() => setSubTab('Defensive')}
+                          selected={subTab === 'Защитные'}
+                          onClick={() => setSubTab('Защитные')}
                         >
-                          Defensive
+                          Защитные
                         </Tabs.Tab>
                         <Tabs.Tab
-                          selected={subTab === 'Mobility'}
-                          onClick={() => setSubTab('Mobility')}
+                          selected={subTab === 'Перемещение'}
+                          onClick={() => setSubTab('Перемещение')}
                         >
-                          Mobility
+                          Перемещение
                         </Tabs.Tab>
                         <Tabs.Tab
-                          selected={subTab === 'Assistance'}
-                          onClick={() => setSubTab('Assistance')}
+                          selected={subTab === 'Вспомогательные'}
+                          onClick={() => setSubTab('Вспомогательные')}
                         >
-                          Assistance
+                          Вспомогательные
                         </Tabs.Tab>
                         <Tabs.Tab
-                          selected={subTab === 'Rituals'}
-                          onClick={() => setSubTab('Rituals')}
+                          selected={subTab === 'Ритуалы'}
+                          onClick={() => setSubTab('Ритуалы')}
                         >
-                          Rituals
+                          Ритуалы
                         </Tabs.Tab>
                       </>
                     )}
-                    {mainTab === 'Items' && (
+                    {mainTab === 'Магические предметы' && (
                       <>
                         <Tabs.Tab
-                          selected={subTab === 'Artefacts'}
-                          onClick={() => setSubTab('Artefacts')}
+                          selected={subTab === 'Артефакты'}
+                          onClick={() => setSubTab('Артефакты')}
                         >
-                          Artefacts
+                          Артефакты
                         </Tabs.Tab>
                         <Tabs.Tab
-                          selected={subTab === 'Spell books'}
-                          onClick={() => setSubTab('Spell books')}
+                          selected={subTab === 'Книги заклинаний'}
+                          onClick={() => setSubTab('Книги заклинаний')}
                         >
-                          Spell books
+                          Книги заклинаний
                         </Tabs.Tab>
                         <Tabs.Tab
-                          selected={subTab === 'Weapons and Armors'}
-                          onClick={() => setSubTab('Weapons and Armors')}
+                          selected={subTab === 'Оружие и броня'}
+                          onClick={() => setSubTab('Оружие и броня')}
                         >
-                          Weapons and Armors
+                          Оружие и броня
                         </Tabs.Tab>
                         <Tabs.Tab
-                          selected={subTab === 'Staves'}
-                          onClick={() => setSubTab('Staves')}
+                          selected={subTab === 'Посохи'}
+                          onClick={() => setSubTab('Посохи')}
                         >
-                          Staves
+                          Посохи
                         </Tabs.Tab>
                         <Tabs.Tab
-                          selected={subTab === 'Summons'}
-                          onClick={() => setSubTab('Summons')}
+                          selected={subTab === 'Призыв'}
+                          onClick={() => setSubTab('Призыв')}
                         >
-                          Summons
+                          Призыв
                         </Tabs.Tab>
                       </>
                     )}
-                    {mainTab === 'Loadouts' && (
+                    {mainTab === 'Комплекты' && (
                       <>
                         <Tabs.Tab
-                          selected={subTab === 'Standard'}
-                          onClick={() => setSubTab('Standard')}
+                          selected={subTab === 'Стандартные'}
+                          onClick={() => setSubTab('Стандартные')}
                         >
-                          Standard
+                          Стандартные
                         </Tabs.Tab>
                         <Tabs.Tab
-                          selected={subTab === 'Unique'}
-                          onClick={() => setSubTab('Unique')}
+                          selected={subTab === 'Уникальные'}
+                          onClick={() => setSubTab('Уникальные')}
                         >
-                          Unique
+                          Уникальные
                         </Tabs.Tab>
                       </>
                     )}
@@ -175,7 +175,7 @@ export const Spellbook = (_props: unknown) => {
                                     act('refund', { index: spell.index })
                                   }
                                 >
-                                  Refund
+                                  Вернуть
                                 </Button>
                               )}
 
@@ -195,7 +195,7 @@ export const Spellbook = (_props: unknown) => {
                             {spell.cooldown !== null && (
                               <Stack.Item>
                                 <Box bold color="label">
-                                  Cooldown: {spell.cooldown}s
+                                  Перезарядка: {spell.cooldown} сек
                                 </Box>
                               </Stack.Item>
                             )}
@@ -206,8 +206,8 @@ export const Spellbook = (_props: unknown) => {
                                   color={spell.clothes_req ? 'bad' : 'good'}
                                 >
                                   {spell.clothes_req
-                                    ? 'Needs wizard garb'
-                                    : 'Can be cast without wizard garb'}
+                                    ? 'Нужна мантия мага'
+                                    : 'Можно колдовать без мантии'}
                                 </Box>
                               </Stack.Item>
                             )}
@@ -216,7 +216,7 @@ export const Spellbook = (_props: unknown) => {
                                 <Box italic>{spell.desc}</Box>
                               ) : (
                                 <Box color="label" italic>
-                                  No description.
+                                  Нет описания.
                                 </Box>
                               )}
                             </Stack.Item>

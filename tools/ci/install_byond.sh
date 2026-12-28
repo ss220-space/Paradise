@@ -1,10 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 
-# This is needed now
-sudo dpkg --add-architecture i386
-sudo apt-get update
-sudo apt install libcurl4:i386
+# libbyond.so links libcurl.so.4. CI jobs install it in the background before checkout;
+# waiting for that job also keeps the two apt runs from failing on the dpkg lock.
+if [ -n "${I386_DEPS_PID:-}" ]; then
+  bash "$(dirname "$0")/wait_i386_deps.sh"
+else
+  sudo dpkg --add-architecture i386
+  sudo apt-get update
+  sudo apt install libcurl4:i386
+fi
 
 if [ -z "${BYOND_MAJOR+x}" ]; then
   source _build_dependencies.sh
@@ -34,7 +39,7 @@ else
   mkdir -p "$HOME/BYOND"
   cd "$HOME/BYOND"
 
-  if ! curl -L --fail --retry 3 \
+  if ! curl -L --fail --retry 3 --connect-timeout 20 --max-time 120 \
   	-H "User-Agent: ParadiseSS1984/Paradise CI" \
     "http://www.byond.com/download/build/${BYOND_MAJOR}/${BYOND_MAJOR}.${BYOND_MINOR}_byond_linux.zip" \
     -o byond.zip; then
