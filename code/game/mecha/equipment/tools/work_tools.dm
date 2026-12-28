@@ -799,10 +799,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/cargo_upgrade/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/cargo_upgrade::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "модуль расширения грузового отсека",
 		GENITIVE = "модуля расширения грузового отсека",
@@ -818,10 +816,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/rcd/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/rcd::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "встроенное УБС",
 		GENITIVE = "встроенного УБС",
@@ -837,10 +833,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/mimercd/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/mimercd::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "встроенное УБС мима",
 		GENITIVE = "встроенного УБС мима",
@@ -856,10 +850,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/multimodule/atmos_module/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/multimodule/atmos_module::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "модуль ATMOS",
 		GENITIVE = "модуля ATMOS",
@@ -875,10 +867,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/eng_toolset/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/eng_toolset::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор инженерных инструментов",
 		GENITIVE = "набора инженерных инструментов",

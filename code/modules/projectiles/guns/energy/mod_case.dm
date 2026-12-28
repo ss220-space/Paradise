@@ -24,10 +24,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/laser_modification_case/get_ru_names()
-	if(initial(name) != /obj/item/laser_modification_case::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор для модификации лазерного оружия",
 		GENITIVE = "набора для модификации лазерного оружия",

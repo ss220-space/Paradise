@@ -12,12 +12,6 @@
 
 	var/safety = 1
 
-/// Keep custom names assigned to individual control consoles.
-/obj/machinery/computer/robotics/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
 /// Returns the six default Russian case forms.
 /obj/machinery/computer/robotics/get_ru_names()
 	return alist(

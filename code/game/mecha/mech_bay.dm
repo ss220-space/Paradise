@@ -213,16 +213,8 @@
 	update_icon()
 	return ..()
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/turf/simulated/floor/mech_bay_recharge_floor/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /turf/simulated/floor/mech_bay_recharge_floor/get_ru_names()
-	if(initial(name) != /turf/simulated/floor/mech_bay_recharge_floor::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "зарядная площадка экзоскелетов",
 		GENITIVE = "зарядной площадки экзоскелетов",
@@ -232,16 +224,8 @@
 		PREPOSITIONAL = "зарядной площадке экзоскелетов",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/machinery/mech_bay_recharge_port/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/machinery/mech_bay_recharge_port/get_ru_names()
-	if(initial(name) != /obj/machinery/mech_bay_recharge_port::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "порт питания экзоскелетов",
 		GENITIVE = "порта питания экзоскелетов",
@@ -251,16 +235,8 @@
 		PREPOSITIONAL = "порте питания экзоскелетов",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/machinery/computer/mech_bay_power_console/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/machinery/computer/mech_bay_power_console/get_ru_names()
-	if(initial(name) != /obj/machinery/computer/mech_bay_power_console::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "консоль управления зарядкой экзоскелетов",
 		GENITIVE = "консоли управления зарядкой экзоскелетов",

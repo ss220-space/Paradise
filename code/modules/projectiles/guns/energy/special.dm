@@ -19,10 +19,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/gun/energy/decloner/get_ru_names()
-	if(initial(name) != /obj/item/gun/energy/decloner::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "биологический демолекуляризатор",
 		GENITIVE = "биологического демолекуляризатора",
@@ -157,10 +155,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/gun/energy/wormhole_projector/get_ru_names()
-	if(initial(name) != /obj/item/gun/energy/wormhole_projector::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "блюспейс-проектор червоточин",
 		GENITIVE = "блюспейс-проектора червоточин",
@@ -280,10 +276,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/gun/energy/toxgun/get_ru_names()
-	if(initial(name) != /obj/item/gun/energy/toxgun::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "пистолет с токсинами",
 		GENITIVE = "пистолета с токсинами",
@@ -379,10 +373,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/gun/energy/plasma_pistol/get_ru_names()
-	if(initial(name) != /obj/item/gun/energy/plasma_pistol::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "плазменный пистолет",
 		GENITIVE = "плазменного пистолета",

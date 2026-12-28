@@ -27,10 +27,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/gun/energy/temperature/get_ru_names()
-	if(initial(name) != /obj/item/gun/energy/temperature::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "температурная пушка",
 		GENITIVE = "температурной пушки",

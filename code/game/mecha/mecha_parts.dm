@@ -45,10 +45,8 @@
 /obj/item/mecha_parts/chassis/ripley
 	name = "Ripley Chassis"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/ripley/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/chassis/ripley::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шасси \"Рипли\"",
 		GENITIVE = "шасси \"Рипли\"",
@@ -69,10 +67,8 @@
 	icon_state = "ripley_harness"
 	origin_tech = "programming=2;materials=2;biotech=2;engineering=2"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/ripley_torso/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/ripley_torso::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "торс \"Рипли\"",
 		GENITIVE = "торса \"Рипли\"",
@@ -88,10 +84,8 @@
 	desc="Левая рука АТМЕ \"Рипли\". Разъёмы питания и передачи данных совместимы с большинством инструментов экзоскелетов."
 	icon_state = "ripley_l_arm"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/ripley_left_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/ripley_left_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая рука \"Рипли\"",
 		GENITIVE = "левой руки \"Рипли\"",
@@ -107,10 +101,8 @@
 	desc="Правая рука АТМЕ \"Рипли\". Разъёмы питания и передачи данных совместимы с большинством инструментов экзоскелетов."
 	icon_state = "ripley_r_arm"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/ripley_right_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/ripley_right_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая рука \"Рипли\"",
 		GENITIVE = "правой руки \"Рипли\"",
@@ -126,10 +118,8 @@
 	desc="Левая нога АТМЕ \"Рипли\". Содержит довольно сложные сервоприводы и системы поддержания равновесия."
 	icon_state = "ripley_l_leg"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/ripley_left_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/ripley_left_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая нога \"Рипли\"",
 		GENITIVE = "левой ноги \"Рипли\"",
@@ -145,10 +135,8 @@
 	desc="Правая нога АТМЕ \"Рипли\". Содержит довольно сложные сервоприводы и системы поддержания равновесия."
 	icon_state = "ripley_r_leg"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/ripley_right_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/ripley_right_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая нога \"Рипли\"",
 		GENITIVE = "правой ноги \"Рипли\"",
@@ -163,10 +151,8 @@
 /obj/item/mecha_parts/chassis/clarke
 	name = "Clarke Chassis"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/clarke/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/chassis/clarke::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шасси \"Кларк\"",
 		GENITIVE = "шасси \"Кларк\"",
@@ -187,10 +173,8 @@
 	icon_state = "clarke_torso"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/clarke_torso/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/clarke_torso::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "торс \"Кларк\"",
 		GENITIVE = "торса \"Кларк\"",
@@ -207,10 +191,8 @@
 	icon_state = "clarke_head"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/clarke_head/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/clarke_head::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "голова \"Кларк\"",
 		GENITIVE = "головы \"Кларк\"",
@@ -227,10 +209,8 @@
 	icon_state = "clarke_l_arm"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/clarke_left_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/clarke_left_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая рука \"Кларк\"",
 		GENITIVE = "левой руки \"Кларк\"",
@@ -247,10 +227,8 @@
 	icon_state = "clarke_r_arm"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/clarke_right_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/clarke_right_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая рука \"Кларк\"",
 		GENITIVE = "правой руки \"Кларк\"",
@@ -267,10 +245,8 @@
 	icon_state = "clarke_l_leg"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/clarke_left_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/clarke_left_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая гусеница \"Кларк\"",
 		GENITIVE = "левой гусеницы \"Кларк\"",
@@ -287,10 +263,8 @@
 	icon_state = "clarke_r_leg"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/clarke_right_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/clarke_right_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая гусеница \"Кларк\"",
 		GENITIVE = "правой гусеницы \"Кларк\"",
@@ -305,10 +279,8 @@
 /obj/item/mecha_parts/chassis/gygax
 	name = "Gygax Chassis"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/gygax/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/chassis/gygax::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шасси \"Гигакс\"",
 		GENITIVE = "шасси \"Гигакс\"",
@@ -329,10 +301,8 @@
 	icon_state = "gygax_harness"
 	origin_tech = "programming=2;materials=4;biotech=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_torso/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/gygax_torso::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "торс \"Гигакс\"",
 		GENITIVE = "торса \"Гигакс\"",
@@ -349,10 +319,8 @@
 	icon_state = "gygax_head"
 	origin_tech = "programming=2;materials=4;magnets=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_head/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/gygax_head::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "голова \"Гигакс\"",
 		GENITIVE = "головы \"Гигакс\"",
@@ -369,10 +337,8 @@
 	icon_state = "gygax_l_arm"
 	origin_tech = "programming=2;materials=4;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_left_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/gygax_left_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая рука \"Гигакс\"",
 		GENITIVE = "левой руки \"Гигакс\"",
@@ -389,10 +355,8 @@
 	icon_state = "gygax_r_arm"
 	origin_tech = "programming=2;materials=4;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_right_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/gygax_right_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая рука \"Гигакс\"",
 		GENITIVE = "правой руки \"Гигакс\"",
@@ -408,10 +372,8 @@
 	icon_state = "gygax_l_leg"
 	origin_tech = "programming=2;materials=4;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_left_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/gygax_left_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая нога \"Гигакс\"",
 		GENITIVE = "левой ноги \"Гигакс\"",
@@ -427,10 +389,8 @@
 	icon_state = "gygax_r_leg"
 	origin_tech = "programming=2;materials=4;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_right_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/gygax_right_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая нога \"Гигакс\"",
 		GENITIVE = "правой ноги \"Гигакс\"",
@@ -446,10 +406,8 @@
 	icon_state = "gygax_armour"
 	origin_tech = "materials=6;combat=4;engineering=4"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_armour/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/gygax_armour::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "бронепластины \"Гигакс\"",
 		GENITIVE = "бронепластин \"Гигакс\"",
@@ -464,10 +422,8 @@
 /obj/item/mecha_parts/chassis/durand
 	name = "Durand Chassis"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/durand/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/chassis/durand::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шасси \"Дюран\"",
 		GENITIVE = "шасси \"Дюран\"",
@@ -487,10 +443,8 @@
 	icon_state = "durand_harness"
 	origin_tech = "programming=2;materials=3;biotech=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_torso/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/durand_torso::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "торс \"Дюран\"",
 		GENITIVE = "торса \"Дюран\"",
@@ -506,10 +460,8 @@
 	icon_state = "durand_head"
 	origin_tech = "programming=2;materials=3;magnets=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_head/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/durand_head::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "голова \"Дюран\"",
 		GENITIVE = "головы \"Дюран\"",
@@ -525,10 +477,8 @@
 	icon_state = "durand_l_arm"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_left_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/durand_left_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая рука \"Дюран\"",
 		GENITIVE = "левой руки \"Дюран\"",
@@ -544,10 +494,8 @@
 	icon_state = "durand_r_arm"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_right_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/durand_right_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая рука \"Дюран\"",
 		GENITIVE = "правой руки \"Дюран\"",
@@ -563,10 +511,8 @@
 	icon_state = "durand_l_leg"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_left_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/durand_left_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая нога \"Дюран\"",
 		GENITIVE = "левой ноги \"Дюран\"",
@@ -582,10 +528,8 @@
 	icon_state = "durand_r_leg"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_right_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/durand_right_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая нога \"Дюран\"",
 		GENITIVE = "правой ноги \"Дюран\"",
@@ -601,10 +545,8 @@
 	icon_state = "durand_armor"
 	origin_tech = "materials=5;combat=4;engineering=4"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_armor/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/durand_armor::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "бронепластины \"Дюран\"",
 		GENITIVE = "бронепластин \"Дюран\"",
@@ -618,10 +560,8 @@
 /obj/item/mecha_parts/chassis/rover
 	name = "Rover Chassis"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/rover/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/chassis/rover::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шасси \"Странник\"",
 		GENITIVE = "шасси \"Странник\"",
@@ -641,10 +581,8 @@
 	icon_state = "darkdurand_harness"
 	origin_tech = "programming=2;materials=3;biotech=3;engineering=3;syndicate=4"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_torso/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/rover_torso::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "торс \"Странник\"",
 		GENITIVE = "торса \"Странник\"",
@@ -660,10 +598,8 @@
 	icon_state = "darkdurand_head"
 	origin_tech = "programming=2;materials=3;magnets=3;engineering=3;syndicate=4"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_head/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/rover_head::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "голова \"Странник\"",
 		GENITIVE = "головы \"Странник\"",
@@ -679,10 +615,8 @@
 	icon_state = "darkdurand_l_arm"
 	origin_tech = "programming=2;materials=3;engineering=3;syndicate=4"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_left_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/rover_left_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая рука \"Странник\"",
 		GENITIVE = "левой руки \"Странник\"",
@@ -698,10 +632,8 @@
 	icon_state = "darkdurand_r_arm"
 	origin_tech = "programming=2;materials=3;engineering=3;syndicate=4"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_right_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/rover_right_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая рука \"Странник\"",
 		GENITIVE = "правой руки \"Странник\"",
@@ -717,10 +649,8 @@
 	icon_state = "darkdurand_l_leg"
 	origin_tech = "programming=2;materials=3;engineering=3;syndicate=4"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_left_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/rover_left_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая нога \"Странник\"",
 		GENITIVE = "левой ноги \"Странник\"",
@@ -736,10 +666,8 @@
 	icon_state = "darkdurand_r_leg"
 	origin_tech = "programming=2;materials=3;engineering=3;syndicate=4"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_right_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/rover_right_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая нога \"Странник\"",
 		GENITIVE = "правой ноги \"Странник\"",
@@ -755,10 +683,8 @@
 	icon_state = "darkdurand_armor"
 	origin_tech = "materials=5;combat=4;engineering=4;syndicate=4"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_armor/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/rover_armor::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "бронепластины \"Странник\"",
 		GENITIVE = "бронепластин \"Странник\"",
@@ -773,10 +699,8 @@
 /obj/item/mecha_parts/chassis/darkgygax
 	name = "Dark Gygax Chassis"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/darkgygax/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/chassis/darkgygax::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шасси \"Тёмный Гигакс\"",
 		GENITIVE = "шасси \"Тёмный Гигакс\"",
@@ -797,10 +721,8 @@
 	icon_state = "darkgygax_harness"
 	origin_tech = "programming=2;materials=4;biotech=3;engineering=3;syndicate=2"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_torso/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/darkgygax_torso::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "торс \"Тёмный Гигакс\"",
 		GENITIVE = "торса \"Тёмный Гигакс\"",
@@ -817,10 +739,8 @@
 	icon_state = "darkgygax_head"
 	origin_tech = "programming=2;materials=4;magnets=3;engineering=3;syndicate=2"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_head/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/darkgygax_head::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "голова \"Тёмный Гигакс\"",
 		GENITIVE = "головы \"Тёмный Гигакс\"",
@@ -837,10 +757,8 @@
 	icon_state = "darkgygax_l_arm"
 	origin_tech = "programming=2;materials=4;engineering=3;syndicate=2"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_left_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/darkgygax_left_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая рука \"Тёмный Гигакс\"",
 		GENITIVE = "левой руки \"Тёмный Гигакс\"",
@@ -857,10 +775,8 @@
 	icon_state = "darkgygax_r_arm"
 	origin_tech = "programming=2;materials=4;engineering=3;syndicate=2"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_right_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/darkgygax_right_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая рука \"Тёмный Гигакс\"",
 		GENITIVE = "правой руки \"Тёмный Гигакс\"",
@@ -876,10 +792,8 @@
 	icon_state = "darkgygax_l_leg"
 	origin_tech = "programming=2;materials=4;engineering=3;syndicate=2"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_left_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/darkgygax_left_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая нога \"Тёмный Гигакс\"",
 		GENITIVE = "левой ноги \"Тёмный Гигакс\"",
@@ -895,10 +809,8 @@
 	icon_state = "darkgygax_r_leg"
 	origin_tech = "programming=2;materials=4;engineering=3;syndicate=2"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_right_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/darkgygax_right_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая нога \"Тёмный Гигакс\"",
 		GENITIVE = "правой ноги \"Тёмный Гигакс\"",
@@ -914,10 +826,8 @@
 	icon_state = "darkgygax_armour"
 	origin_tech = "materials=6;combat=4;engineering=4;syndicate=2"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_armour/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/darkgygax_armour::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "бронепластины \"Тёмный Гигакс\"",
 		GENITIVE = "бронепластин \"Тёмный Гигакс\"",
@@ -932,10 +842,8 @@
 /obj/item/mecha_parts/chassis/firefighter
 	name = "Firefighter Chassis"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/firefighter/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/chassis/firefighter::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шасси \"Огнеборец\"",
 		GENITIVE = "шасси \"Огнеборец\"",
@@ -954,10 +862,8 @@
 /obj/item/mecha_parts/chassis/honker
 	name = "H.O.N.K Chassis"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/honker/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/chassis/honker::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шасси \"Х.О.Н.К.\"",
 		GENITIVE = "шасси \"Х.О.Н.К.\"",
@@ -976,10 +882,8 @@
 	gender = MALE
 	icon_state = "honker_harness"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/honker_torso/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/honker_torso::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "торс \"Х.О.Н.К.\"",
 		GENITIVE = "торса \"Х.О.Н.К.\"",
@@ -994,10 +898,8 @@
 	gender = FEMALE
 	icon_state = "honker_head"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/honker_head/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/honker_head::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "голова \"Х.О.Н.К.\"",
 		GENITIVE = "головы \"Х.О.Н.К.\"",
@@ -1012,10 +914,8 @@
 	gender = FEMALE
 	icon_state = "honker_l_arm"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/honker_left_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/honker_left_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая рука \"Х.О.Н.К.\"",
 		GENITIVE = "левой руки \"Х.О.Н.К.\"",
@@ -1030,10 +930,8 @@
 	gender = FEMALE
 	icon_state = "honker_r_arm"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/honker_right_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/honker_right_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая рука \"Х.О.Н.К.\"",
 		GENITIVE = "правой руки \"Х.О.Н.К.\"",
@@ -1048,10 +946,8 @@
 	gender = FEMALE
 	icon_state = "honker_l_leg"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/honker_left_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/honker_left_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая нога \"Х.О.Н.К.\"",
 		GENITIVE = "левой ноги \"Х.О.Н.К.\"",
@@ -1066,10 +962,8 @@
 	gender = FEMALE
 	icon_state = "honker_r_leg"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/honker_right_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/honker_right_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая нога \"Х.О.Н.К.\"",
 		GENITIVE = "правой ноги \"Х.О.Н.К.\"",
@@ -1084,10 +978,8 @@
 /obj/item/mecha_parts/chassis/reticence
 	name = "Reticence Chassis"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/reticence/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/chassis/reticence::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шасси \"Молчун\"",
 		GENITIVE = "шасси \"Молчун\"",
@@ -1121,10 +1013,8 @@
 	gender = MALE
 	icon_state = "reticence_harness"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/reticence_torso/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/reticence_torso::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "торс \"Молчун\"",
 		GENITIVE = "торса \"Молчун\"",
@@ -1139,10 +1029,8 @@
 	gender = FEMALE
 	icon_state = "reticence_head"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/reticence_head/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/reticence_head::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "голова \"Молчун\"",
 		GENITIVE = "головы \"Молчун\"",
@@ -1157,10 +1045,8 @@
 	gender = FEMALE
 	icon_state = "reticence_l_arm"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/reticence_left_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/reticence_left_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая рука \"Молчун\"",
 		GENITIVE = "левой руки \"Молчун\"",
@@ -1175,10 +1061,8 @@
 	gender = FEMALE
 	icon_state = "reticence_r_arm"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/reticence_right_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/reticence_right_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая рука \"Молчун\"",
 		GENITIVE = "правой руки \"Молчун\"",
@@ -1193,10 +1077,8 @@
 	gender = FEMALE
 	icon_state = "reticence_l_leg"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/reticence_left_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/reticence_left_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая нога \"Молчун\"",
 		GENITIVE = "левой ноги \"Молчун\"",
@@ -1211,10 +1093,8 @@
 	gender = FEMALE
 	icon_state = "reticence_r_leg"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/reticence_right_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/reticence_right_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая нога \"Молчун\"",
 		GENITIVE = "правой ноги \"Молчун\"",
@@ -1229,10 +1109,8 @@
 /obj/item/mecha_parts/chassis/phazon
 	name = "Phazon Chassis"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/phazon/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/chassis/phazon::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шасси \"Фазон\"",
 		GENITIVE = "шасси \"Фазон\"",
@@ -1257,10 +1135,8 @@
 	icon_state = "phazon_harness"
 	origin_tech = "programming=4;materials=4;bluespace=4;plasmatech=5"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_torso/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/phazon_torso::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "торс \"Фазон\"",
 		GENITIVE = "торса \"Фазон\"",
@@ -1276,10 +1152,8 @@
 	icon_state = "phazon_head"
 	origin_tech = "programming=3;materials=3;magnets=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_head/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/phazon_head::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "голова \"Фазон\"",
 		GENITIVE = "головы \"Фазон\"",
@@ -1295,10 +1169,8 @@
 	icon_state = "phazon_l_arm"
 	origin_tech = "materials=3;bluespace=3;magnets=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_left_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/phazon_left_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая рука \"Фазон\"",
 		GENITIVE = "левой руки \"Фазон\"",
@@ -1314,10 +1186,8 @@
 	icon_state = "phazon_r_arm"
 	origin_tech = "materials=3;bluespace=3;magnets=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_right_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/phazon_right_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая рука \"Фазон\"",
 		GENITIVE = "правой руки \"Фазон\"",
@@ -1333,10 +1203,8 @@
 	icon_state = "phazon_l_leg"
 	origin_tech = "materials=3;bluespace=3;magnets=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_left_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/phazon_left_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая нога \"Фазон\"",
 		GENITIVE = "левой ноги \"Фазон\"",
@@ -1352,10 +1220,8 @@
 	icon_state = "phazon_r_leg"
 	origin_tech = "materials=3;bluespace=3;magnets=3"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_right_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/phazon_right_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая нога \"Фазон\"",
 		GENITIVE = "правой ноги \"Фазон\"",
@@ -1372,10 +1238,8 @@
 	icon_state = "phazon_armor"
 	origin_tech = "materials=4;bluespace=4;plasmatech=5"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_armor/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/phazon_armor::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "броня \"Фазон\"",
 		GENITIVE = "брони \"Фазон\"",
@@ -1389,10 +1253,8 @@
 /obj/item/mecha_parts/chassis/odysseus
 	name = "Odysseus Chassis"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/odysseus/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/chassis/odysseus::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шасси \"Одиссей\"",
 		GENITIVE = "шасси \"Одиссей\"",
@@ -1411,10 +1273,8 @@
 	gender = FEMALE
 	icon_state = "odysseus_head"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/odysseus_head/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/odysseus_head::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "голова \"Одиссей\"",
 		GENITIVE = "головы \"Одиссей\"",
@@ -1431,10 +1291,8 @@
 	icon_state = "odysseus_torso"
 	origin_tech = "programming=2;materials=2;biotech=2;engineering=2"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/odysseus_torso/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/odysseus_torso::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "торс \"Одиссей\"",
 		GENITIVE = "торса \"Одиссей\"",
@@ -1450,10 +1308,8 @@
 	desc="Левая рука экзоскелета \"Одиссей\". Разъёмы питания и передачи данных совместимы с большинством инструментов экзоскелетов."
 	icon_state = "odysseus_l_arm"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/odysseus_left_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/odysseus_left_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая рука \"Одиссей\"",
 		GENITIVE = "левой руки \"Одиссей\"",
@@ -1469,10 +1325,8 @@
 	desc="Правая рука экзоскелета \"Одиссей\". Разъёмы питания и передачи данных совместимы с большинством инструментов экзоскелетов."
 	icon_state = "odysseus_r_arm"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/odysseus_right_arm/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/odysseus_right_arm::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая рука \"Одиссей\"",
 		GENITIVE = "правой руки \"Одиссей\"",
@@ -1488,10 +1342,8 @@
 	desc="Левая нога экзоскелета \"Одиссей\". Содержит довольно сложные сервоприводы и системы поддержания равновесия."
 	icon_state = "odysseus_l_leg"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/odysseus_left_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/odysseus_left_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "левая нога \"Одиссей\"",
 		GENITIVE = "левой ноги \"Одиссей\"",
@@ -1507,10 +1359,8 @@
 	desc="Правая нога экзоскелета \"Одиссей\". Содержит довольно сложные сервоприводы и системы поддержания равновесия."
 	icon_state = "odysseus_r_leg"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/odysseus_right_leg/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/part/odysseus_right_leg::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "правая нога \"Одиссей\"",
 		GENITIVE = "правой ноги \"Одиссей\"",

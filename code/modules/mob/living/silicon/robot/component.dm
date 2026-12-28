@@ -239,10 +239,8 @@
 	gender = NEUTER
 	icon_state = "binary_translator"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/robot_parts/robot_component/binary_communication_device/get_ru_names()
-	if(initial(name) != /obj/item/robot_parts/robot_component/binary_communication_device::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "устройство двоичной связи робота",
 		GENITIVE = "устройства двоичной связи робота",
@@ -257,10 +255,8 @@
 	gender = MALE
 	icon_state = "actuator"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/robot_parts/robot_component/actuator/get_ru_names()
-	if(initial(name) != /obj/item/robot_parts/robot_component/actuator::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "привод робота",
 		GENITIVE = "привода робота",
@@ -275,10 +271,8 @@
 	gender = FEMALE
 	icon_state = "armor_plating"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/robot_parts/robot_component/armour/get_ru_names()
-	if(initial(name) != /obj/item/robot_parts/robot_component/armour::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "бронепластина робота",
 		GENITIVE = "бронепластины робота",
@@ -293,10 +287,8 @@
 	gender = FEMALE
 	icon_state = "camera"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/robot_parts/robot_component/camera/get_ru_names()
-	if(initial(name) != /obj/item/robot_parts/robot_component/camera::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "камера робота",
 		GENITIVE = "камеры робота",
@@ -311,10 +303,8 @@
 	gender = MALE
 	icon_state = "diagnosis_unit"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/robot_parts/robot_component/diagnosis_unit/get_ru_names()
-	if(initial(name) != /obj/item/robot_parts/robot_component/diagnosis_unit::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "диагностический блок робота",
 		GENITIVE = "диагностического блока робота",
@@ -329,10 +319,8 @@
 	gender = NEUTER
 	icon_state = "radio"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/robot_parts/robot_component/radio/get_ru_names()
-	if(initial(name) != /obj/item/robot_parts/robot_component/radio::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "радио робота",
 		GENITIVE = "радио робота",

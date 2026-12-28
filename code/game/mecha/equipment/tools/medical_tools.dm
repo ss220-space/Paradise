@@ -608,10 +608,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/medical/sleeper/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/medical/sleeper::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "встроенная медкапсула",
 		GENITIVE = "встроенной медкапсулы",
@@ -627,10 +625,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/medical/syringe_gun::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шприцемёт экзоскелета",
 		GENITIVE = "шприцемёта экзоскелета",
@@ -646,10 +642,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/medical/syringe_gun_upgrade/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/medical/syringe_gun_upgrade::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "дополнительная система синтеза веществ",
 		GENITIVE = "дополнительной системы синтеза веществ",
@@ -665,10 +659,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/medical/rescue_jaw/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/medical/rescue_jaw::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "спасательный захват",
 		GENITIVE = "спасательного захвата",

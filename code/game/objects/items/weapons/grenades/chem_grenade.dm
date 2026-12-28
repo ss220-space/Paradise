@@ -421,10 +421,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/grenade/chem_grenade/large/get_ru_names()
-	if(initial(name) != /obj/item/grenade/chem_grenade/large::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "заготовка большой гранаты",
 		GENITIVE = "заготовки большой гранаты",
@@ -469,10 +467,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/grenade/chem_grenade/cryo/get_ru_names()
-	if(initial(name) != /obj/item/grenade/chem_grenade/cryo::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "заготовка криогенной гранаты",
 		GENITIVE = "заготовки криогенной гранаты",
@@ -495,10 +491,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/grenade/chem_grenade/pyro/get_ru_names()
-	if(initial(name) != /obj/item/grenade/chem_grenade/pyro::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "заготовка пиротехнической гранаты",
 		GENITIVE = "заготовки пиротехнической гранаты",
@@ -521,10 +515,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/grenade/chem_grenade/adv_release/get_ru_names()
-	if(initial(name) != /obj/item/grenade/chem_grenade/adv_release::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "заготовка гранаты многократного действия",
 		GENITIVE = "заготовки гранаты многократного действия",

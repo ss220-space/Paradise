@@ -616,10 +616,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/disabler/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/disabler::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "дизейблер CH-PD",
 		GENITIVE = "дизейблера CH-PD",
@@ -635,10 +633,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/heavy/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/heavy::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "лазерная пушка CH-LC \"Солярис\"",
 		GENITIVE = "лазерной пушки CH-LC \"Солярис\"",
@@ -654,10 +650,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/ion/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/ion::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "тяжёлая ионная пушка mkIV",
 		GENITIVE = "тяжёлой ионной пушки mkIV",
@@ -673,10 +667,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/tesla/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/tesla::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "пушка Теслы P-X",
 		GENITIVE = "пушки Теслы P-X",
@@ -711,10 +703,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/immolator/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/immolator::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "иммолятор ZFI",
 		GENITIVE = "иммолятора ZFI",
@@ -730,10 +720,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/taser/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/taser::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "встроенный тазер PBT \"Усмиритель\"",
 		GENITIVE = "встроенного тазера PBT \"Усмиритель\"",
@@ -749,10 +737,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/honker/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/honker::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "ХоНкЕР БаБаХ 5000",
 		GENITIVE = "ХоНкЕР БаБаХ 5000",
@@ -787,10 +773,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine/silenced/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine/silenced::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "карабин S.H.H. \"Квиетус\"",
 		GENITIVE = "карабина S.H.H. \"Квиетус\"",
@@ -825,10 +809,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot/riot/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot/riot::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "LBX AC 9 \"Райот Скаттершот\"",
 		GENITIVE = "LBX AC 9 \"Райот Скаттершот\"",
@@ -901,10 +883,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/banana_mortar/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/banana_mortar::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "банановая мортира",
 		GENITIVE = "банановой мортиры",
@@ -920,10 +900,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/mousetrap_mortar/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/mousetrap_mortar::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "мортира мышеловок",
 		GENITIVE = "мортиры мышеловок",
@@ -939,10 +917,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/bola/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/bola::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "боломёт PCMK-6",
 		GENITIVE = "боломёта PCMK-6",
@@ -958,10 +934,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "тяжёлый плазменный резак 217-D",
 		GENITIVE = "тяжёлого плазменного резака 217-D",
@@ -977,10 +951,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/weapon/energy/mecha_kineticgun/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/weapon/energy/mecha_kineticgun::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "протокинетический акселератор экзоскелета",
 		GENITIVE = "протокинетического акселератора экзоскелета",

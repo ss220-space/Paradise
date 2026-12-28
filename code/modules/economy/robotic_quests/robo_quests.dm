@@ -277,10 +277,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/disk/design_disk/roboquest/bluespace_bag_disk/get_ru_names()
-	if(initial(name) != /obj/item/disk/design_disk/roboquest/bluespace_bag_disk::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "диск с чертежом блюспейс-мешка для тел",
 		GENITIVE = "диска с чертежом блюспейс-мешка для тел",
@@ -303,10 +301,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/disk/design_disk/roboquest/holotool/get_ru_names()
-	if(initial(name) != /obj/item/disk/design_disk/roboquest/holotool::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "диск с чертежом голоинструмента",
 		GENITIVE = "диска с чертежом голоинструмента",
@@ -329,10 +325,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/disk/design_disk/roboquest/shield_breaker/get_ru_names()
-	if(initial(name) != /obj/item/disk/design_disk/roboquest/shield_breaker::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "диск с чертежом плазменного пистолета",
 		GENITIVE = "диска с чертежом плазменного пистолета",

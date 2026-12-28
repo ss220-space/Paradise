@@ -104,10 +104,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_modkit/voice/nanotrasen/get_ru_names()
-	if(initial(name) != /obj/item/mecha_modkit/voice/nanotrasen::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор настройки голоса экзоскелета: \"Нанотрейзен\"",
 		GENITIVE = "набора настройки голоса экзоскелета: \"Нанотрейзен\"",
@@ -123,10 +121,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_modkit/voice/syndicate/get_ru_names()
-	if(initial(name) != /obj/item/mecha_modkit/voice/syndicate::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор настройки голоса экзоскелета: \"Синдикат\"",
 		GENITIVE = "набора настройки голоса экзоскелета: \"Синдикат\"",
@@ -142,10 +138,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_modkit/voice/honk/get_ru_names()
-	if(initial(name) != /obj/item/mecha_modkit/voice/honk::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор настройки голоса экзоскелета: \"Х.О.Н.К.\"",
 		GENITIVE = "набора настройки голоса экзоскелета: \"Х.О.Н.К.\"",
@@ -161,10 +155,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_modkit/voice/silent/get_ru_names()
-	if(initial(name) != /obj/item/mecha_modkit/voice/silent::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "набор настройки голоса экзоскелета: беззвучный",
 		GENITIVE = "набора настройки голоса экзоскелета: беззвучный",

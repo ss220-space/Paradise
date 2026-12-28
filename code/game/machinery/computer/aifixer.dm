@@ -9,16 +9,8 @@
 
 	light_color = LIGHT_COLOR_PURPLE
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/machinery/computer/aifixer/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/machinery/computer/aifixer/get_ru_names()
-	if(initial(name) != /obj/machinery/computer/aifixer::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "восстановитель целостности системы ИИ",
 		GENITIVE = "восстановителя целостности системы ИИ",

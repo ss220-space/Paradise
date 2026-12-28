@@ -219,10 +219,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/drill/diamonddrill/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/drill/diamonddrill::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "алмазный бур экзоскелета",
 		GENITIVE = "алмазного бура экзоскелета",
@@ -238,10 +236,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/mining_scanner/get_ru_names()
-	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/mining_scanner::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "шахтёрский сканер экзоскелета",
 		GENITIVE = "шахтёрского сканера экзоскелета",

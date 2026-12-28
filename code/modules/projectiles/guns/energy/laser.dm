@@ -138,10 +138,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/gun/energy/lasercannon/get_ru_names()
-	if(initial(name) != /obj/item/gun/energy/lasercannon::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "ускорительная лазерная пушка",
 		GENITIVE = "ускорительной лазерной пушки",
@@ -183,10 +181,8 @@
 		return null
 	return ..()
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
+/// Returns the six default Russian case forms.
 /obj/item/gun/energy/xray/get_ru_names()
-	if(initial(name) != /obj/item/gun/energy/xray::name)
-		return ..()
 	return alist(
 		NOMINATIVE = "рентгеновский лазер",
 		GENITIVE = "рентгеновского лазера",
