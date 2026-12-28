@@ -308,117 +308,117 @@
 		</style>
 		</head>
 		<body>
-		<h1>THE E.X.P.E.R.I-MENTOR</h1>
-		The Enhanced Xenobiological Period Extraction (and) Restoration Instructor is a machine designed to discover the secrets behind every item in existence.
-		With advanced technology, it can process 99.95% of items, and discover their uses and secrets.
-		The E.X.P.E.R.I-MENTOR is a Research apparatus that takes items, and through a process of elimination, it allows you to deduce new technological designs from them.
-		Due to the volatile nature of the E.X.P.E.R.I-MENTOR, there is a slight chance for malfunction, potentially causing irreparable damage to you or your environment.
-		However, upgrading the apparatus has proven to decrease the chances of undesirable, potentially life-threatening outcomes.
-		Please note that the E.X.P.E.R.I-MENTOR uses a state-of-the-art random generator, which has a larger entropy than the observable universe,
-		therefore it can generate wildly different results each day, therefore it is highly suggested to re-scan objects of interests frequently (e.g. each shift).
+		<h1>Э.К.С.П.Е.Р.И-МЕНТОР</h1>
+		Усовершенствованный инструктор по ксенобиологическому извлечению и восстановлению периодов — машина, предназначенная для раскрытия секретов всех существующих предметов.
+		Благодаря передовым технологиям она способна обрабатывать 99,95% предметов, раскрывая их назначение и секреты.
+		Э.К.С.П.Е.Р.И-МЕНТОР — исследовательский аппарат, который позволяет методом проб и исключения извлекать научные знания из помещённых в него предметов.
+		Из-за непредсказуемого характера устройства существует небольшая вероятность сбоя, способного нанести непоправимый вред Вам или окружающей обстановке.
+		Модернизация аппарата снижает вероятность нежелательных, потенциально опасных для жизни результатов.
+		Обратите внимание: Э.К.С.П.Е.Р.И-МЕНТОР использует новейший генератор случайных чисел с энтропией больше, чем у наблюдаемой Вселенной,
+		поэтому в разные смены результаты могут значительно отличаться. Рекомендуется регулярно повторять эксперименты с интересующими Вас предметами (например, каждую смену).
 
-		<h2>BASIC PROCESS</h2>
-		The usage of the E.X.P.E.R.I-MENTOR is quite simple:
+		<h2>ОСНОВЫ РАБОТЫ</h2>
+		Работа с Э.К.С.П.Е.Р.И-МЕНТОРом довольно проста:
 		<ol>
-			<li>Find an item with a technological background</li>
-			<li>Insert the item into the E.X.P.E.R.I-MENTOR</li>
-			<li>Cycle through each processing method of the device.</li>
-			<li>Stand back, even in case of a successful experiment, as the machine might produce undesired behaviour.</li>
+			<li>Найдите предмет с технологическим происхождением.</li>
+			<li>Поместите его в Э.К.С.П.Е.Р.И-МЕНТОР.</li>
+			<li>Последовательно опробуйте способы обработки предмета.</li>
+			<li>Держитесь на безопасном расстоянии даже при успешном эксперименте: аппарат может повести себя непредсказуемо.</li>
 		</ol>
 
-		<h2>ADVANCED USAGE</h2>
-		The E.X.P.E.R.I-MENTOR has a variety of uses, beyond menial research work. The different results can be used to combat localised events, or even to get special items.
+		<h2>РАСШИРЕННОЕ ПРИМЕНЕНИЕ</h2>
+		Помимо повседневных исследований, Э.К.С.П.Е.Р.И-МЕНТОР имеет множество применений. Результаты экспериментов позволяют справляться с локальными происшествиями и даже получать особые предметы.
 
-		The E.X.P.E.R.I-MENTOR's OBLITERATE function has the added use of transferring the destroyed item's material into a linked lathe.
+		Функция РАЗДАВЛИВАНИЕ также позволяет переносить материалы уничтоженного предмета в подключённый протолат.
 
-		The IRRADIATE function can be used to transform items into other items, resulting in potential upgrades (or downgrades).
+		Функция ОБЛУЧЕНИЕ может преобразовывать одни предметы в другие, приводя к улучшению (или ухудшению) предмета.
 
-		Users should remember to always wear appropriate protection when using the machine, because malfunction can occur at any moment!
+		При работе с аппаратом всегда пользуйтесь защитным снаряжением: сбой может произойти в любой момент!
 
-		<h1>EVENTS</h1>
-		<h2>GLOBAL (happens at any time):</h2>
+		<h1>ПРОИСШЕСТВИЯ</h1>
+		<h2>ОБЩИЕ (возможны при любом эксперименте):</h2>
 			<ol>
-			<li>DETECTION MALFUNCTION - The machine's onboard sensors have malfunctioned, causing it to redefine the item's experiment type.
-			Produces the message: The E.X.P.E.R.I-MENTOR's onboard detection system has malfunctioned!</li>
+			<li>СБОЙ РАСПОЗНАВАНИЯ — встроенные датчики дают сбой, и аппарат заново определяет подходящий тип эксперимента для предмета.
+			Сообщение: Встроенная система распознавания Э.К.С.П.Е.Р.И-МЕНТОРа дала сбой!</li>
 
-			<li>IANIZATION - The machine's onboard corgi-filter has malfunctioned, causing it to produce a corgi from.. somewhere.
-			Produces the message: The E.X.P.E.R.I-MENTOR melts the banana, ian-izing the air around it!</li>
+			<li>ИАНИЗАЦИЯ — встроенный фильтр корги выходит из строя, и аппарат вызывает корги откуда-то ещё.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР расплавляет банан, ианизируя воздух вокруг!</li>
 
-			<li>RUNTIME ERROR - The machine's onboard C4T-P processor has encountered a critical error, causing it to produce a cat from.. somewhere.
-			Produces the message: The E.X.P.E.R.I-MENTOR encounters a run-time error!</li>
+			<li>ОШИБКА ВРЕМЕНИ ВЫПОЛНЕНИЯ — встроенный процессор C4T-P даёт критический сбой, и аппарат вызывает кота откуда-то ещё.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР сталкивается с ошибкой времени выполнения!</li>
 
-			<li>B100DG0D.EXE - The machine has encountered an unknown subroutine, which has been injected into it's runtime. It upgrades the held item!
-			Produces the message: The E.X.P.E.R.I-MENTOR improves the banana, drawing the life essence of those nearby!</li>
+			<li>B100DG0D.EXE — аппарат обнаруживает неизвестную подпрограмму, внедрённую в его систему во время работы. Страдают все поблизости!
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР вытягивает жизненную силу из всех поблизости!</li>
 
-			<li>POWERSINK - The machine's PSU has tripped the charging mechanism! It consumes massive amounts of power!
-			Produces the message: The E.X.P.E.R.I-MENTOR begins to smoke and hiss, shaking violently!</li>
+			<li>ПОГЛОЩЕНИЕ ЭНЕРГИИ — блок питания аппарата активирует зарядный механизм, потребляя огромное количество энергии!
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР издаёт низкий гул.</li>
 			</ol>
-		<h2>FAIL:</h2>
-			This event is produced when the item mismatches the selected experiment.
-			Produces a random message similar to: "the Banana rumbles, and shakes, the experiment was a failure!"
+		<h2>НЕУДАЧА:</h2>
+			Такое происходит, когда предмет не соответствует выбранному эксперименту.
+			Сообщение выбирается случайным образом. Например: "Банан громыхает и вращается. Эксперимент провалился."
 
-		<h2>POKE:</h2>
+		<h2>МАНИПУЛЯЦИЯ:</h2>
 			<ol>
-			<li>WILD ARMS - The machine's gryoscopic processors malfunction, causing it to lash out at nearby people with it's arms.
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions and destroys the banana, lashing it's arms out at nearby people!</li>
+			<li>БЕЗУМНЫЕ МАНИПУЛЯТОРЫ — гироскопические процессоры выходят из строя, и аппарат начинает размахивать манипуляторами, задевая людей поблизости.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой, уничтожает банан и размахивает манипуляторами, задевая людей поблизости!</li>
 
-			<li>MISTYPE - The machine's interface has been garbled, and it switches to OBLITERATE.
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions!</li>
+			<li>ОШИБКА РЕЖИМА — аппарат неверно определяет заданный режим и переключается на РАЗДАВЛИВАНИЕ.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой!</li>
 
-			<li>THROW - The machine's spatial recognition device has shifted several meters across the room, causing it to try and repostion the item there.
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions, throwing the banana!</li>
+			<li>БРОСОК — система распознавания пространства ошибочно определяет положение предмета в нескольких метрах от аппарата и пытается переместить его туда.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой и выбрасывает банан!</li>
 			</ol>
-		<h2>IRRADIATE:</h2>
+		<h2>ОБЛУЧЕНИЕ:</h2>
 			<ol>
-			<li>RADIATION LEAK - The machine's shield has failed, resulting in a toxic radiation leak.
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions, melting the banana and leaking radiation!</li>
+			<li>УТЕЧКА РАДИАЦИИ — защитный экран аппарата выходит из строя, что приводит к опасной утечке радиации.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой, расплавляет банан и испускает радиацию!</li>
 
-			<li>RADIATION DUMP - The machine's recycling and containment functions have failed, resulting in a dump of toxic waste around it
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions, spewing toxic waste!</li>
+			<li>СБРОС ТОКСИЧНЫХ ОТХОДОВ — системы переработки и удержания аппарата выходят из строя, и вокруг него разбрасываются токсичные отходы.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой и выбрасывает токсичные отходы!</li>
 
-			<li>MUTATION - The machine's radio-isotope level meter has malfunctioned, causing it over-irradiate the item, making it transform.
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions, transforming the banana!</li>
+			<li>МУТАЦИЯ — датчик уровня радиоизотопов даёт сбой, из-за чего предмет подвергается чрезмерному облучению и превращается в другой предмет.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой, превращая банан в другой предмет!</li>
 			</ol>
-		<h2>GAS:</h2>
+		<h2>ГАЗ:</h2>
 			<ol>
-			<li>TOXIN LEAK - The machine's filtering and vent systems have failed, resulting in a cloud of toxic gas being expelled.
-			Produces the message: The E.X.P.E.R.I-MENTOR destroys the banana, leaking dangerous gas!</li>
+			<li>УТЕЧКА ТОКСИЧНОГО ГАЗА — системы фильтрации и вентиляции аппарата выходят из строя, выпуская облако токсичного газа.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР уничтожает банан, выпуская опасный газ!</li>
 
-			<li>GAS LEAK - The machine's vent systems have failed, resulting in a cloud of harmless, but obscuring gas.
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions, spewing harmless gas!</li>
+			<li>УТЕЧКА ГАЗА — вентиляция аппарата выходит из строя, выпуская безвредный, но ухудшающий видимость газ.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой и выпускает безвредный газ.</li>
 
-			<li>ELECTROMAGNETIC IONS - The machine's electrolytic scanners have failed, causing a dangerous Electromagnetic reaction.
-			Produces the message: The E.X.P.E.R.I-MENTOR melts the banana, ionizing the air around it!</li>
+			<li>ЭЛЕКТРОМАГНИТНЫЙ ИМПУЛЬС — электролитические сканеры аппарата выходят из строя, вызывая опасный ЭМИ.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР расплавляет банан, ионизируя воздух вокруг!</li>
 			</ol>
-		<h2>HEAT:</h2>
+		<h2>НАГРЕВ:</h2>
 			<ol>
-			<li>TOASTER - The machine's heating coils have come into contact with the machine's gas storage, causing a large, sudden blast of flame.
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions, melting the banana and releasing a burst of flame!</li>
+			<li>ТОСТЕР — нагревательные спирали соприкасаются с газовым резервуаром аппарата, вызывая внезапный выброс пламени.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой, расплавляет банан и выбрасывает пламя!</li>
 
-			<li>SAUNA - The machine's vent loop has sprung a leak, resulting in a large amount of superheated air being dumped around it.
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions, melting the banana and leaking hot air!</li>
+			<li>САУНА — в вентиляционном контуре аппарата образуется течь, и вокруг него выбрасывается большое количество перегретого воздуха.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой, расплавляет банан и выпускает горячий воздух!</li>
 
-			<li>EMERGENCY VENT - The machine's temperature gauge has malfunctioned, resulting in it attempting to cool the area around it, but instead, dumping a cloud of steam.
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions, activating it's emergency coolant systems!</li>
+			<li>АВАРИЙНОЕ ОХЛАЖДЕНИЕ — датчик температуры аппарата выходит из строя, вызывая запуск аварийного охлаждения вместо штатной работы.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой и включает аварийную систему охлаждения!</li>
 			</ol>
-		<h2>COLD:</h2>
+		<h2>ОХЛАЖДЕНИЕ:</h2>
 			<ol>
-			<li>FREEZER - The machine's cooling loop has sprung a leak, resulting in a cloud of super-cooled liquid being blasted into the air.
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions, shattering the banana and releasing a dangerous cloud of coolant!</li>
+			<li>МОРОЗИЛЬНИК — в контуре охлаждения аппарата образуется течь, и в воздух выбрасывается облако сверхохлаждённой жидкости.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой, разбивает банан и выпускает опасное облако охлаждающей жидкости!</li>
 
-			<li>FRIDGE - The machine's cooling loop has been exposed to the outside air, resulting in a large decrease in temperature.
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions, shattering the banana and leaking cold air!</li>
+			<li>ХОЛОДИЛЬНИК — контур охлаждения сообщается с наружным воздухом, что приводит к резкому падению температуры.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой, разбивает банан и выпускает холодный воздух!</li>
 
-			<li>SNOWSTORM - The machine's cooling loop has come into contact with the heating coils, resulting in a sudden blast of cool air.
-			Produces the message: The E.X.P.E.R.I-MENTOR malfunctions, releasing a flurry of chilly air as the banana pops out!</li>
+			<li>МЕТЕЛЬ — контур охлаждения соприкасается с нагревательными спиралями, вызывая внезапный выброс холодного воздуха.
+			Сообщение: Э.К.С.П.Е.Р.И-МЕНТОР даёт сбой и выбрасывает банан вместе с порывом холодного воздуха!</li>
 			</ol>
-		<h2>OBLITERATE:</h2>
+		<h2>РАЗДАВЛИВАНИЕ:</h2>
 			<ol>
-			<li>IMPLOSION - The machine's pressure leveller has malfunctioned, causing it to pierce the space-time momentarily, making everything in the area fly towards it.
-			Produces the message: The E.X.P.E.R.I-MENTOR's crusher goes way too many levels too high, crushing right through space-time!</li>
+			<li>ИМПЛОЗИЯ — регулятор давления аппарата выходит из строя и на мгновение разрывает пространство-время, притягивая все предметы поблизости к аппарату.
+			Сообщение: Дробильный механизм Э.К.С.П.Е.Р.И-МЕНТОРа многократно превышает допустимую мощность и прорывает пространство-время!</li>
 
-			<li>DISTORTION - The machine's pressure leveller has completely disabled, resulting in a momentary space-time distortion, causing everything to fly around.
-			Produces the message: The E.X.P.E.R.I-MENTOR's crusher goes one level too high, crushing right into space-time!</li>
+			<li>ИСКАЖЕНИЕ — отказ регулятора давления вызывает кратковременное искажение пространства-времени, и предметы разлетаются в разные стороны.
+			Сообщение: Дробильный механизм Э.К.С.П.Е.Р.И-МЕНТОРа превышает допустимую мощность на одну ступень, нарушая пространство-время!</li>
 			</ol>
 		</body>
 	</html>

@@ -31,7 +31,7 @@
 // NT tail laserblade
 /obj/item/organ/internal/cyberimp/tail/blade/laser
 	name = "tail laserblade implant"
-	desc = "A laser blade designed to be hidden inside the tail. Latest design of House Eshie'Ssharahss, issued to Nanotrasen in exclusive contract."
+	desc = "Лазерный клинок, скрытый в хвосте. Новейшая разработка дома Эши-Шарахс, выпущенная по эксклюзивному контракту с корпорацией Nanotrasen."
 
 	slash_strength = 20
 	stamina_damage = 10
@@ -42,6 +42,18 @@
 	sound_off = 'sound/weapons/saberoff.ogg'
 	icon_state = "tailimplant_laserblue"
 	origin_tech = "materials=5;combat=5;biotech=5;powerstorage=4;"
+
+/obj/item/organ/internal/cyberimp/tail/blade/laser/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/tail/blade/laser::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант лазерного клинка хвоста",
+		GENITIVE = "импланта лазерного клинка хвоста",
+		DATIVE = "импланту лазерного клинка хвоста",
+		ACCUSATIVE = "имплант лазерного клинка хвоста",
+		INSTRUMENTAL = "имплантом лазерного клинка хвоста",
+		PREPOSITIONAL = "импланте лазерного клинка хвоста",
+	)
 
 // Syndi tail laserblade
 /obj/item/organ/internal/cyberimp/tail/blade/laser/syndi

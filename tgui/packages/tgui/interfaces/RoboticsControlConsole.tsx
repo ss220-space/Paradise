@@ -35,6 +35,32 @@ type Cyborg = {
   occupier: string;
 };
 
+const MODULE_LABELS = new Map<string, string>([
+  ['Generalist', 'Универсальный'],
+  ['Medical', 'Медицинский'],
+  ['Combat Medical', 'Боевой медицинский'],
+  ['Engineering', 'Инженерный'],
+  ['Combat Engineering', 'Боевой инженерный'],
+  ['Security', 'Служба безопасности'],
+  ['Combat Security', 'Боевой модуль СБ'],
+  ['Janitor', 'Уборочный'],
+  ['Сombat Janitor', 'Боевой уборочный'],
+  ['Service', 'Сервисный'],
+  ['Miner', 'Шахтёрский'],
+  ['Deathsquad', 'Эскадрон смерти'],
+  ['Syndicate Bloodhound', 'Ищейка Синдиката'],
+  ['Syndicate Medical', 'Медицинский модуль Синдиката'],
+  ['Syndicate Saboteur', 'Диверсант Синдиката'],
+  ['Destroyer', 'Разрушитель'],
+  ['Combat', 'Боевой'],
+  ['Hunter', 'Охотник'],
+  ['Drone', 'Дрон'],
+  ['Cogscarab', 'Механический скарабей'],
+  ['Clockwork', 'Часовой механизм'],
+  ['Ninja', 'Ниндзя'],
+  ['No Module Detected', 'Модуль не обнаружен'],
+]);
+
 export const RoboticsControlConsole = (_props: unknown) => {
   const { act, data } = useBackend<RoboticsControlConsoleData>();
   const { safety, show_detonate_all, cyborgs = [] } = data;
@@ -42,13 +68,13 @@ export const RoboticsControlConsole = (_props: unknown) => {
     <Window width={500} height={460}>
       <Window.Content scrollable>
         {!!show_detonate_all && (
-          <Section title="Emergency Self Destruct">
+          <Section title="Аварийное самоуничтожение">
             <Button
               icon={safety ? 'lock' : 'unlock'}
               selected={safety}
               onClick={() => act('arm', {})}
             >
-              {safety ? 'Disable Safety' : 'Enable Safety'}
+              {safety ? 'Отключить защиту' : 'Включить защиту'}
             </Button>
             <Button
               icon="bolt"
@@ -56,7 +82,7 @@ export const RoboticsControlConsole = (_props: unknown) => {
               color="bad"
               onClick={() => act('nuke', {})}
             >
-              Destroy ALL Cyborgs
+              Уничтожить ВСЕХ роботов
             </Button>
           </Section>
         )}
@@ -74,9 +100,7 @@ const Cyborgs = (props: CyborgsProps) => {
   const { cyborgs } = props;
   const { act, data } = useBackend<RoboticsControlConsoleData>();
   if (!cyborgs.length) {
-    return (
-      <NoticeBox>No cyborg units detected within access parameters.</NoticeBox>
-    );
+    return <NoticeBox>Доступные роботы не обнаружены.</NoticeBox>;
   }
   return cyborgs.map((cyborg) => {
     return (
@@ -95,7 +119,7 @@ const Cyborgs = (props: CyborgsProps) => {
                   })
                 }
               >
-                Hack
+                Взломать
               </Button>
             )}
             <Button.Confirm
@@ -108,7 +132,7 @@ const Cyborgs = (props: CyborgsProps) => {
                 })
               }
             >
-              {cyborg.locked_down ? 'Release' : 'Lockdown'}
+              {cyborg.locked_down ? 'Разблокировать' : 'Заблокировать'}
             </Button.Confirm>
             <Button.Confirm
               icon="bolt"
@@ -120,29 +144,29 @@ const Cyborgs = (props: CyborgsProps) => {
                 })
               }
             >
-              Self-destruct
+              Самоуничтожение
             </Button.Confirm>
           </>
         }
       >
         <LabeledList>
-          <LabeledList.Item label="Status">
+          <LabeledList.Item label="Состояние">
             <Box
               color={
                 cyborg.status ? 'bad' : cyborg.locked_down ? 'average' : 'good'
               }
             >
               {cyborg.status
-                ? 'Not Responding'
+                ? 'Не отвечает'
                 : cyborg.locked_down
-                  ? 'Locked Down'
-                  : 'Nominal'}
+                  ? 'Заблокирован'
+                  : 'В норме'}
             </Box>
           </LabeledList.Item>
-          <LabeledList.Item label="Location">
+          <LabeledList.Item label="Местоположение">
             <Box>{cyborg.locstring}</Box>
           </LabeledList.Item>
-          <LabeledList.Item label="Integrity">
+          <LabeledList.Item label="Целостность">
             <ProgressBar
               color={cyborg.health > 50 ? 'good' : 'bad'}
               value={cyborg.health / 100}
@@ -150,36 +174,38 @@ const Cyborgs = (props: CyborgsProps) => {
           </LabeledList.Item>
           {(typeof cyborg.charge === 'number' && (
             <>
-              <LabeledList.Item label="Cell Charge">
+              <LabeledList.Item label="Заряд батареи">
                 <ProgressBar
                   color={cyborg.charge > 30 ? 'good' : 'bad'}
                   value={cyborg.charge / 100}
                 />
               </LabeledList.Item>
-              <LabeledList.Item label="Cell Capacity">
+              <LabeledList.Item label="Ёмкость батареи">
                 <Box color={cyborg.cell_capacity < 30000 ? 'average' : 'good'}>
                   {cyborg.cell_capacity}
                 </Box>
               </LabeledList.Item>
             </>
           )) || (
-            <LabeledList.Item label="Cell">
-              <Box color="bad">No Power Cell</Box>
+            <LabeledList.Item label="Батарея">
+              <Box color="bad">Нет батареи</Box>
             </LabeledList.Item>
           )}
           {!!cyborg.is_hacked && (
-            <LabeledList.Item label="Safeties">
-              <Box color="bad">DISABLED</Box>
+            <LabeledList.Item label="Защита">
+              <Box color="bad">ОТКЛЮЧЕНА</Box>
             </LabeledList.Item>
           )}
-          <LabeledList.Item label="Module">{cyborg.module}</LabeledList.Item>
-          <LabeledList.Item label="Master AI">
+          <LabeledList.Item label="Модуль">
+            {MODULE_LABELS.get(cyborg.module) ?? cyborg.module}
+          </LabeledList.Item>
+          <LabeledList.Item label="Управляющий ИИ">
             <Box color={cyborg.synchronization ? 'default' : 'average'}>
-              {cyborg.synchronization || 'None'}
+              {cyborg.synchronization || 'Нет'}
             </Box>
           </LabeledList.Item>
           {!!cyborg.is_shell && (
-            <LabeledList.Item label="Occupier">
+            <LabeledList.Item label="Оператор">
               {cyborg.occupier}
             </LabeledList.Item>
           )}

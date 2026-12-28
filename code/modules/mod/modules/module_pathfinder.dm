@@ -2,8 +2,8 @@
 /obj/item/mod/module/pathfinder
 	name = "MOD pathfinder module"
 	desc = "Модуль для МЭК, состоящий из двух компонентов — набора ионных двигателей с матрицей отслеживания, \
-			устанавливаемых в костюм, и био-чипа \"Первопроходец\". Последний, после вживления в тело, позволяет пользователю вызвать к себе \
-			модульный костюм. Био-чип встроен в модуль, и перед использованием его необходимо извлечь."
+			устанавливаемых в костюм, и биочипа \"Первопроходец\". Последний, после вживления в тело, позволяет пользователю вызвать к себе \
+			модульный костюм. Биочип встроен в модуль, и перед использованием его необходимо извлечь."
 	icon_state = "pathfinder"
 	complexity = 2
 	use_energy_cost = DEFAULT_CHARGE_DRAIN * 200
@@ -33,9 +33,9 @@
 /obj/item/mod/module/pathfinder/examine(mob/user)
 	. = ..()
 	if(implant)
-		. += span_notice("Внутри находится био-чип. Используйте модуль на себе, чтобы вживить его в тело.")
+		. += span_notice("Внутри находится биочип. Используйте модуль на себе, чтобы вживить его в тело.")
 	else
-		. += span_warning("Слот для био-чипа пуст.")
+		. += span_warning("Слот для биочипа пуст.")
 
 /obj/item/mod/module/pathfinder/attack(mob/living/target, mob/living/user, def_zone, skip_attack_anim)
 	if(!ishuman(target) || !implant)
@@ -46,7 +46,7 @@
 		balloon_alert(user, "невозможно!")
 		return
 	if(target == user)
-		balloon_alert(user, "био-чип установлен")
+		balloon_alert(user, "биочип установлен")
 	else
 		target.visible_message(
 			span_notice("[user] вживля[PLUR_ET_UT(user)] [implant.declent_ru(ACCUSATIVE)] в тело [target.declent_ru(GENITIVE)]."),

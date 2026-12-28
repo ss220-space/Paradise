@@ -53,6 +53,15 @@
 
 /obj/item/implantcase/chem
 	name = "bio-chip case - 'Remote Chemical'"
-	desc = "A glass case containing a remote chemical bio-chip."
+	desc = "Стеклянный контейнер с биочипом для дистанционного введения химических веществ."
 	imp = /obj/item/implant/chem
 
+/obj/item/implantcase/chem/get_ru_names()
+	return alist(
+		NOMINATIVE = "контейнер для биочипа — \"Химический\"",
+		GENITIVE = "контейнера для биочипа — \"Химический\"",
+		DATIVE = "контейнеру для биочипа — \"Химический\"",
+		ACCUSATIVE = "контейнер для биочипа — \"Химический\"",
+		INSTRUMENTAL = "контейнером для биочипа — \"Химический\"",
+		PREPOSITIONAL = "контейнере для биочипа — \"Химический\"",
+	)

@@ -3,7 +3,8 @@
 
 /obj/item/borg/upgrade
 	name = "borg upgrade module."
-	desc = "Protected by FRM."
+	gender = MALE
+	desc = "Защищено FRM."
 	icon = 'icons/obj/module.dmi'
 	icon_state = "cyborg_upgrade"
 	origin_tech = "programming=2"
@@ -13,19 +14,31 @@
 	var/instant_use = FALSE
 	var/multiple_use = FALSE
 
+/obj/item/borg/upgrade/get_ru_names()
+	if(initial(name) != /obj/item/borg/upgrade::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "модуль улучшения робота",
+		GENITIVE = "модуля улучшения робота",
+		DATIVE = "модулю улучшения робота",
+		ACCUSATIVE = "модуль улучшения робота",
+		INSTRUMENTAL = "модулем улучшения робота",
+		PREPOSITIONAL = "модуле улучшения робота",
+	)
+
 /obj/item/borg/upgrade/proc/action(mob/living/silicon/robot/robot, mob/user)
 	if(robot.stat == DEAD)
 		if(user)
-			to_chat(user, "[span_danger("UPGRADE ERROR: ")]" + "[span_notice("[src] will not function on a deceased cyborg!")]")
+			to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] не работает на погибшем роботе!")]")
 		return FALSE
 	if((locate(src) in robot.upgrades) && !multiple_use)
 		if(user)
-			to_chat(user, "[span_danger("UPGRADE ERROR: ")]" + "[span_notice("there is already [src] inside!")]")
+			to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] уже установлен[GEND_A_O_Y(src)]!")]")
 		return FALSE
 	if(module_type && !istype(robot.module, module_type))
-		to_chat(robot, span_warning("Upgrade mounting error! No suitable hardpoint detected!"))
+		to_chat(robot, span_warning("Ошибка установки улучшения! Подходящее крепление не обнаружено!"))
 		if(user)
-			to_chat(user, "[span_danger("UPGRADE ERROR: ")]" + "[span_notice("there's no mounting point for the module!")]")
+			to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("нет подходящего крепления для модуля!")]")
 		return FALSE
 	return TRUE
 
@@ -36,9 +49,19 @@
 
 /obj/item/borg/upgrade/jump
 	name = "cyborg jump module"
-	desc = "Enables a cyborg to leap."
+	desc = "Позволяет роботу совершать прыжки."
 	origin_tech = null
 	var/datum/action/cooldown/spell/leap/leap_action
+
+/obj/item/borg/upgrade/jump/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль прыжка робота",
+		GENITIVE = "модуля прыжка робота",
+		DATIVE = "модулю прыжка робота",
+		ACCUSATIVE = "модуль прыжка робота",
+		INSTRUMENTAL = "модулем прыжка робота",
+		PREPOSITIONAL = "модуле прыжка робота",
+	)
 
 /obj/item/borg/upgrade/jump/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -46,7 +69,7 @@
 
 	if(locate(/obj/item/borg/upgrade/jump) in robot.upgrades)
 		if(user)
-			to_chat(user, span_warning("This cyborg already has a jump module installed."))
+			to_chat(user, span_warning("У этого робота уже установлен модуль прыжка."))
 		return FALSE
 
 	leap_action = new /datum/action/cooldown/spell/leap
@@ -66,10 +89,21 @@
 
 /obj/item/borg/upgrade/reset
 	name = "cyborg module reset board"
-	desc = "Used to reset a cyborg's module. Destroys any other upgrades applied to the cyborg."
+	gender = FEMALE
+	desc = "Сбрасывает модуль робота. Уничтожает все установленные улучшения."
 	icon_state = "cyborg_upgrade1"
 	require_module = TRUE
 	instant_use = TRUE
+
+/obj/item/borg/upgrade/reset/get_ru_names()
+	return alist(
+		NOMINATIVE = "плата сброса модуля робота",
+		GENITIVE = "платы сброса модуля робота",
+		DATIVE = "плате сброса модуля робота",
+		ACCUSATIVE = "плату сброса модуля робота",
+		INSTRUMENTAL = "платой сброса модуля робота",
+		PREPOSITIONAL = "плате сброса модуля робота",
+	)
 
 /obj/item/borg/upgrade/reset/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -77,7 +111,7 @@
 
 	if(isclocker(robot))
 		if(user)
-			to_chat(user, "[span_danger("UPGRADE ERROR: ")]" + "[span_notice("this unit somehow refuses to reset!")]")
+			to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("робот по неизвестной причине отклоняет сброс!")]")
 		return FALSE
 
 	robot.reset_module()
@@ -85,13 +119,24 @@
 
 /obj/item/borg/upgrade/rename
 	name = "cyborg reclassification board"
-	desc = "Used to rename a cyborg."
+	gender = FEMALE
+	desc = "Используется для переименования робота."
 	icon_state = "cyborg_upgrade1"
 	var/heldname = "Default Name"
 	instant_use = TRUE
 
+/obj/item/borg/upgrade/rename/get_ru_names()
+	return alist(
+		NOMINATIVE = "плата переименования робота",
+		GENITIVE = "платы переименования робота",
+		DATIVE = "плате переименования робота",
+		ACCUSATIVE = "плату переименования робота",
+		INSTRUMENTAL = "платой переименования робота",
+		PREPOSITIONAL = "плате переименования робота",
+	)
+
 /obj/item/borg/upgrade/rename/attack_self(mob/user)
-	var/new_heldname = tgui_input_text(user, "Enter new robot name", "Cyborg Reclassification", heldname, MAX_NAME_LEN)
+	var/new_heldname = tgui_input_text(user, "Введите новое имя робота", "Переименование робота", heldname, MAX_NAME_LEN)
 	new_heldname = reject_bad_name(new_heldname, TRUE, MAX_NAME_LEN)
 	if(!new_heldname)
 		return
@@ -102,9 +147,9 @@
 		return FALSE
 
 	if(!robot.allow_rename)
-		to_chat(robot, span_warning("Internal diagnostic error: incompatible upgrade module detected."))
+		to_chat(robot, span_warning("Ошибка внутренней диагностики: обнаружен несовместимый модуль улучшения."))
 		if(user)
-			to_chat(user, "[span_danger("UPGRADE ERROR: ")]" + "[span_notice("incompatible upgrade module detected!")]")
+			to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("обнаружен несовместимый модуль улучшения!")]")
 		return FALSE
 
 	if(!robot.shouldRename(heldname))
@@ -132,17 +177,27 @@
 
 /obj/item/borg/upgrade/restart
 	name = "cyborg emergency reboot module"
-	desc = "Used to force a reboot of a disabled-but-repaired cyborg, bringing it back online."
+	desc = "Принудительно перезагружает отключённого, но отремонтированного робота и возвращает его в рабочее состояние."
 	icon_state = "cyborg_upgrade1"
 	instant_use = TRUE
+
+/obj/item/borg/upgrade/restart/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль аварийной перезагрузки робота",
+		GENITIVE = "модуля аварийной перезагрузки робота",
+		DATIVE = "модулю аварийной перезагрузки робота",
+		ACCUSATIVE = "модуль аварийной перезагрузки робота",
+		INSTRUMENTAL = "модулем аварийной перезагрузки робота",
+		PREPOSITIONAL = "модуле аварийной перезагрузки робота",
+	)
 
 /obj/item/borg/upgrade/restart/action(mob/living/silicon/robot/robot, mob/user)
 	if(robot.health < 0)
 		if(user)
-			to_chat(user, "[span_danger("UPGRADE ERROR: ")]" + "[span_notice("you have to repair the cyborg before using this module!")]")
+			to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("перед использованием модуля необходимо отремонтировать робота!")]")
 		return FALSE
 	if(robot.shell)
-		to_chat(user, "[span_danger("UPGRADE ERROR: ")]" + "[span_notice("cant apply on a AI shell!")]")
+		to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("невозможно установить на оболочку ИИ!")]")
 		return FALSE
 
 	if(!robot.key)
@@ -158,10 +213,20 @@
 
 /obj/item/borg/upgrade/vtec
 	name = "robotic VTEC Module"
-	desc = "Used to kick in a robot's VTEC systems, increasing their speed."
+	desc = "Активирует систему VTEC робота, повышая его скорость."
 	icon_state = "cyborg_upgrade2"
 	require_module = TRUE
 	origin_tech = "engineering=4;materials=5;programming=4"
+
+/obj/item/borg/upgrade/vtec/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль VTEC робота",
+		GENITIVE = "модуля VTEC робота",
+		DATIVE = "модулю VTEC робота",
+		ACCUSATIVE = "модуль VTEC робота",
+		INSTRUMENTAL = "модулем VTEC робота",
+		PREPOSITIONAL = "модуле VTEC робота",
+	)
 
 /obj/item/borg/upgrade/vtec/action(mob/living/silicon/robot/robot)
 	if(!..())
@@ -179,9 +244,19 @@
 
 /obj/item/borg/upgrade/magboots
 	name = "cyborg floor magnet module"
-	desc = "Данный модуль позволить киборгу примагничиваться к полу, таким образом позволяя эффективно передвигаться в условиях отсутсвия гравитации."
+	desc = "Позволяет роботу примагничиваться к полу и эффективно передвигаться в невесомости."
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "engineering=4;materials=4powerstorage=4"
+
+/obj/item/borg/upgrade/magboots/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль магнитного крепления робота",
+		GENITIVE = "модуля магнитного крепления робота",
+		DATIVE = "модулю магнитного крепления робота",
+		ACCUSATIVE = "модуль магнитного крепления робота",
+		INSTRUMENTAL = "модулем магнитного крепления робота",
+		PREPOSITIONAL = "модуле магнитного крепления робота",
+	)
 
 /obj/item/borg/upgrade/magboots/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -202,11 +277,21 @@
 
 /obj/item/borg/upgrade/disablercooler
 	name = "cyborg rapid disabler cooling module"
-	desc = "Used to cool a mounted disabler, increasing the potential current in it and thus its recharge rate."
+	desc = "Охлаждает встроенный дизейблер, увеличивая допустимую силу тока и скорость перезарядки."
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "engineering=4;powerstorage=4;combat=4"
 	require_module = TRUE
 	module_type = /obj/item/robot_module/security
+
+/obj/item/borg/upgrade/disablercooler/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль ускоренного охлаждения дизейблера",
+		GENITIVE = "модуля ускоренного охлаждения дизейблера",
+		DATIVE = "модулю ускоренного охлаждения дизейблера",
+		ACCUSATIVE = "модуль ускоренного охлаждения дизейблера",
+		INSTRUMENTAL = "модулем ускоренного охлаждения дизейблера",
+		PREPOSITIONAL = "модуле ускоренного охлаждения дизейблера",
+	)
 
 /obj/item/borg/upgrade/disablercooler/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -215,7 +300,7 @@
 	var/obj/item/gun/energy/disabler/cyborg/disabler = locate() in robot.module.modules
 	if(!disabler)
 		if(user)
-			to_chat(user, "[span_danger("UPGRADE ERROR: ")]" + "[span_notice("there's no disabler in this unit!")]")
+			to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("у робота нет дизейблера!")]")
 		return FALSE
 
 	disabler.charge_delay = max(2 , disabler.charge_delay - 4)
@@ -234,9 +319,20 @@
 
 /obj/item/borg/upgrade/thrusters
 	name = "ion thruster upgrade"
-	desc = "A energy-operated thruster system for cyborgs."
+	gender = NEUTER
+	desc = "Система ионных двигателей для роботов, работающая от батареи."
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "engineering=4;powerstorage=4"
+
+/obj/item/borg/upgrade/thrusters/get_ru_names()
+	return alist(
+		NOMINATIVE = "улучшение ионных двигателей робота",
+		GENITIVE = "улучшения ионных двигателей робота",
+		DATIVE = "улучшению ионных двигателей робота",
+		ACCUSATIVE = "улучшение ионных двигателей робота",
+		INSTRUMENTAL = "улучшением ионных двигателей робота",
+		PREPOSITIONAL = "улучшении ионных двигателей робота",
+	)
 
 /obj/item/borg/upgrade/thrusters/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -257,11 +353,21 @@
 
 /obj/item/borg/upgrade/ddrill
 	name = "mining cyborg diamond drill"
-	desc = "A diamond drill replacement for the mining module's standard drill."
+	desc = "Алмазный бур на замену стандартному буру шахтёрского модуля."
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "engineering=4;materials=5"
 	require_module = TRUE
 	module_type = /obj/item/robot_module/miner
+
+/obj/item/borg/upgrade/ddrill/get_ru_names()
+	return alist(
+		NOMINATIVE = "алмазный бур робота-шахтёра",
+		GENITIVE = "алмазного бура робота-шахтёра",
+		DATIVE = "алмазному буру робота-шахтёра",
+		ACCUSATIVE = "алмазный бур робота-шахтёра",
+		INSTRUMENTAL = "алмазным буром робота-шахтёра",
+		PREPOSITIONAL = "алмазном буре робота-шахтёра",
+	)
 
 /obj/item/borg/upgrade/ddrill/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -290,11 +396,22 @@
 
 /obj/item/borg/upgrade/soh
 	name = "mining cyborg satchel of holding"
-	desc = "A satchel of holding replacement for mining cyborg's ore satchel module."
+	gender = FEMALE
+	desc = "Блюспейс-сумка на замену стандартной сумке для руды робота-шахтёра."
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "engineering=4;materials=4;bluespace=4"
 	require_module = TRUE
 	module_type = /obj/item/robot_module/miner
+
+/obj/item/borg/upgrade/soh/get_ru_names()
+	return alist(
+		NOMINATIVE = "блюспейс-сумка робота-шахтёра",
+		GENITIVE = "блюспейс-сумки робота-шахтёра",
+		DATIVE = "блюспейс-сумке робота-шахтёра",
+		ACCUSATIVE = "блюспейс-сумку робота-шахтёра",
+		INSTRUMENTAL = "блюспейс-сумкой робота-шахтёра",
+		PREPOSITIONAL = "блюспейс-сумке робота-шахтёра",
+	)
 
 /obj/item/borg/upgrade/soh/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -327,11 +444,21 @@
 
 /obj/item/borg/upgrade/jaunter
 	name = "mining cyborg wormhole jaunter upgrade"
-	desc = "Модуль для установки в шахтёрского киборга экспериментального многоразового генератора червоточин, созданного компанией Ward-Takahashi GMB по заказу Nanotrasen. Создание портала расходует 10000 единиц заряда батареи и разрушает установленную бронеплиту. Генератор срабатывает автоматически при падении в пропасть и не поддерживает ручную активацию."
+	desc = "Модуль для установки в робота-шахтёра экспериментального многоразового генератора червоточин, созданного компанией Ward-Takahashi GMB по заказу Nanotrasen. Создание портала расходует 10000 единиц заряда батареи и разрушает установленную бронеплиту. Генератор срабатывает автоматически при падении в пропасть и не поддерживает ручную активацию."
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "engineering=4;materials=4;bluespace=4"
 	require_module = TRUE
 	module_type = /obj/item/robot_module/miner
+
+/obj/item/borg/upgrade/jaunter/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль генератора червоточин робота-шахтёра",
+		GENITIVE = "модуля генератора червоточин робота-шахтёра",
+		DATIVE = "модулю генератора червоточин робота-шахтёра",
+		ACCUSATIVE = "модуль генератора червоточин робота-шахтёра",
+		INSTRUMENTAL = "модулем генератора червоточин робота-шахтёра",
+		PREPOSITIONAL = "модуле генератора червоточин робота-шахтёра",
+	)
 
 /obj/item/borg/upgrade/jaunter/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -339,7 +466,7 @@
 
 	if(locate(/obj/item/wormhole_jaunter/cyborg) in robot.module.modules)
 		if(user)
-			to_chat(user, span_warning("В этом киборге уже установлен генератор червоточин!"))
+			to_chat(user, span_warning("В этом роботе уже установлен генератор червоточин!"))
 		return FALSE
 
 	robot.module.add_module(new /obj/item/wormhole_jaunter/cyborg(robot.module))
@@ -365,8 +492,19 @@
 
 /obj/item/borg/upgrade/gps
 	name = "cyborg gps upgrade"
-	desc = "Upgraded GPS for cyborgs."
+	gender = NEUTER
+	desc = "Улучшенный GPS для роботов."
 	icon_state = "cyborg_upgrade3"
+
+/obj/item/borg/upgrade/gps/get_ru_names()
+	return alist(
+		NOMINATIVE = "улучшение GPS робота",
+		GENITIVE = "улучшения GPS робота",
+		DATIVE = "улучшению GPS робота",
+		ACCUSATIVE = "улучшение GPS робота",
+		INSTRUMENTAL = "улучшением GPS робота",
+		PREPOSITIONAL = "улучшении GPS робота",
+	)
 
 /obj/item/borg/upgrade/gps/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -382,11 +520,22 @@
 
 /obj/item/borg/upgrade/abductor_engi
 	name = "engineering cyborg abductor upgrade"
-	desc = "An experimental upgrade that replaces an engineering cyborgs tools with the abductor version."
+	gender = NEUTER
+	desc = "Экспериментальное улучшение, заменяющее инструменты робота-инженера на аналоги абдукторов."
 	icon_state = "abductor_mod"
 	origin_tech = "engineering=6;materials=6;abductor=3"
 	require_module = TRUE
 	module_type = /obj/item/robot_module/engineering
+
+/obj/item/borg/upgrade/abductor_engi/get_ru_names()
+	return alist(
+		NOMINATIVE = "инопланетное улучшение робота-инженера",
+		GENITIVE = "инопланетного улучшения робота-инженера",
+		DATIVE = "инопланетному улучшению робота-инженера",
+		ACCUSATIVE = "инопланетное улучшение робота-инженера",
+		INSTRUMENTAL = "инопланетным улучшением робота-инженера",
+		PREPOSITIONAL = "инопланетном улучшении робота-инженера",
+	)
 
 /obj/item/borg/upgrade/abductor_engi/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -442,11 +591,22 @@
 
 /obj/item/borg/upgrade/abductor_medi
 	name = "medical cyborg abductor upgrade"
-	desc = "An experimental upgrade that replaces a medical cyborgs tools with the abductor version."
+	gender = NEUTER
+	desc = "Экспериментальное улучшение, заменяющее инструменты робота-медика на аналоги абдукторов."
 	icon_state = "abductor_mod"
 	origin_tech = "biotech=6;materials=6;abductor=2"
 	require_module = TRUE
 	module_type = /obj/item/robot_module/medical
+
+/obj/item/borg/upgrade/abductor_medi/get_ru_names()
+	return alist(
+		NOMINATIVE = "инопланетное улучшение робота-медика",
+		GENITIVE = "инопланетного улучшения робота-медика",
+		DATIVE = "инопланетному улучшению робота-медика",
+		ACCUSATIVE = "инопланетное улучшение робота-медика",
+		INSTRUMENTAL = "инопланетным улучшением робота-медика",
+		PREPOSITIONAL = "инопланетном улучшении робота-медика",
+	)
 
 /obj/item/borg/upgrade/abductor_medi/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -514,16 +674,26 @@
 
 /obj/item/borg/upgrade/syndicate
 	name = "safety override module"
-	desc = "Unlocks the hidden, deadlier functions of a cyborg."
+	desc = "Разблокирует скрытые, более смертоносные функции робота."
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "combat=6;materials=6"
 	require_module = TRUE
+
+/obj/item/borg/upgrade/syndicate/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль отключения защиты",
+		GENITIVE = "модуля отключения защиты",
+		DATIVE = "модулю отключения защиты",
+		ACCUSATIVE = "модуль отключения защиты",
+		INSTRUMENTAL = "модулем отключения защиты",
+		PREPOSITIONAL = "модуле отключения защиты",
+	)
 
 /obj/item/borg/upgrade/syndicate/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
 		return FALSE
 
-	to_chat(robot, span_warning("Warning: Safety Overide Protocols have been disabled."))
+	to_chat(robot, span_warning("Внимание: защитные протоколы отключены."))
 	robot.weapons_unlock = TRUE
 	return TRUE
 
@@ -531,17 +701,28 @@
 	if(!..())
 		return FALSE
 
-	to_chat(robot, span_notice("Notice: Safety Overide Protocols have been restored."))
+	to_chat(robot, span_notice("Уведомление: защитные протоколы восстановлены."))
 	robot.weapons_unlock = FALSE
 	return TRUE
 
 /obj/item/borg/upgrade/lavaproof
 	name = "mining cyborg lavaproof chassis"
-	desc = "An upgrade kit to apply specialized coolant systems and insulation layers to a mining cyborg's chassis, enabling them to withstand exposure to molten rock."
+	gender = NEUTER
+	desc = "Комплект специализированных систем охлаждения и изоляции для шасси робота-шахтёра, позволяющий выдерживать воздействие расплавленной породы."
 	icon_state = "ash_plating"
 	resistance_flags = LAVA_PROOF | FIRE_PROOF
 	require_module = TRUE
 	module_type = /obj/item/robot_module/miner
+
+/obj/item/borg/upgrade/lavaproof/get_ru_names()
+	return alist(
+		NOMINATIVE = "лавостойкое шасси робота-шахтёра",
+		GENITIVE = "лавостойкого шасси робота-шахтёра",
+		DATIVE = "лавостойкому шасси робота-шахтёра",
+		ACCUSATIVE = "лавостойкое шасси робота-шахтёра",
+		INSTRUMENTAL = "лавостойким шасси робота-шахтёра",
+		PREPOSITIONAL = "лавостойком шасси робота-шахтёра",
+	)
 
 /obj/item/borg/upgrade/lavaproof/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -559,7 +740,7 @@
 
 /obj/item/borg/upgrade/selfrepair
 	name = "self-repair module"
-	desc = "This module will repair the cyborg over time."
+	desc = "Постепенно восстанавливает повреждения робота."
 	icon_state = "cyborg_upgrade5"
 	require_module = TRUE
 	var/repair_amount = -1
@@ -568,6 +749,16 @@
 	var/powercost = 10
 	var/mob/living/silicon/robot/cyborg
 	var/datum/action/toggle_action
+
+/obj/item/borg/upgrade/selfrepair/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль саморемонта",
+		GENITIVE = "модуля саморемонта",
+		DATIVE = "модулю саморемонта",
+		ACCUSATIVE = "модуль саморемонта",
+		INSTRUMENTAL = "модулем саморемонта",
+		PREPOSITIONAL = "модуле саморемонта",
+	)
 
 /obj/item/borg/upgrade/selfrepair/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -598,10 +789,10 @@
 /obj/item/borg/upgrade/selfrepair/ui_action_click(mob/user, datum/action/action, leftclick)
 	on = !on
 	if(on)
-		to_chat(cyborg, span_notice("You activate the self-repair module."))
+		to_chat(cyborg, span_notice("Вы активируете модуль саморемонта."))
 		activate_sr()
 	else
-		to_chat(cyborg, span_notice("You deactivate the self-repair module."))
+		to_chat(cyborg, span_notice("Вы отключаете модуль саморемонта."))
 		deactivate_sr()
 	update_icon(UPDATE_ICON_STATE)
 
@@ -659,10 +850,20 @@
 
 /obj/item/borg/upgrade/storageincreaser
 	name = "storage increaser"
-	desc = "Improves cyborg storage with bluespace technology to store more medicines."
+	desc = "Расширяет объём хранилища медикаментов робота с помощью блюспейс-технологий."
 	icon_state = "cyborg_upgrade2"
 	origin_tech = "bluespace=4;materials=5;engineering=3"
 	require_module = TRUE
+
+/obj/item/borg/upgrade/storageincreaser/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль расширения хранилища",
+		GENITIVE = "модуля расширения хранилища",
+		DATIVE = "модулю расширения хранилища",
+		ACCUSATIVE = "модуль расширения хранилища",
+		INSTRUMENTAL = "модулем расширения хранилища",
+		PREPOSITIONAL = "модуле расширения хранилища",
+	)
 
 /obj/item/borg/upgrade/storageincreaser/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -714,10 +915,21 @@
 
 /obj/item/borg/upgrade/hypospray
 	name = "cyborg hypospray upgrade"
-	desc = "Adds and replaces some reagents with better ones."
+	gender = NEUTER
+	desc = "Добавляет новые вещества и заменяет некоторые имеющиеся более эффективными."
 	icon_state = "cyborg_upgrade2"
 	origin_tech = "biotech=6;materials=5"
 	require_module = TRUE
+
+/obj/item/borg/upgrade/hypospray/get_ru_names()
+	return alist(
+		NOMINATIVE = "улучшение гипоспрея робота",
+		GENITIVE = "улучшения гипоспрея робота",
+		DATIVE = "улучшению гипоспрея робота",
+		ACCUSATIVE = "улучшение гипоспрея робота",
+		INSTRUMENTAL = "улучшением гипоспрея робота",
+		PREPOSITIONAL = "улучшении гипоспрея робота",
+	)
 
 /obj/item/borg/upgrade/hypospray/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -739,7 +951,7 @@
 		robot.module.rebuild()
 		return TRUE
 
-	to_chat(user, "[span_danger("UPGRADE ERROR: ")]" + "[span_notice("there's no hypospray in this unit!")]")
+	to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("у робота нет гипоспрея!")]")
 	return FALSE
 
 /obj/item/borg/upgrade/hypospray/deactivate(mob/living/silicon/robot/robot, mob/user)
@@ -767,10 +979,20 @@
 
 /obj/item/borg/upgrade/hypospray_pierce
 	name = "cyborg hypospray advanced injector"
-	desc = "Upgrades cyborg hypospray with advanced injector allowing it to pierce thick tissue and materials."
+	desc = "Оснащает гипоспрей робота усовершенствованным инъектором, способным проникать через плотные ткани и материалы."
 	icon_state = "cyborg_upgrade2"
 	origin_tech = "materials=4;biotech=5;engineering=5"
 	require_module = TRUE
+
+/obj/item/borg/upgrade/hypospray_pierce/get_ru_names()
+	return alist(
+		NOMINATIVE = "усовершенствованный инъектор гипоспрея робота",
+		GENITIVE = "усовершенствованного инъектора гипоспрея робота",
+		DATIVE = "усовершенствованному инъектору гипоспрея робота",
+		ACCUSATIVE = "усовершенствованный инъектор гипоспрея робота",
+		INSTRUMENTAL = "усовершенствованным инъектором гипоспрея робота",
+		PREPOSITIONAL = "усовершенствованном инъекторе гипоспрея робота",
+	)
 
 /obj/item/borg/upgrade/hypospray_pierce/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -784,7 +1006,7 @@
 		was_upgraded = TRUE
 
 	if(!was_upgraded)
-		to_chat(user, "[span_danger("UPGRADE ERROR: ")]" + "[span_notice("there's no upgradable hypospray in this unit!")]")
+		to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("у робота нет гипоспрея, который можно улучшить!")]")
 		return FALSE
 
 	return TRUE
@@ -805,7 +1027,7 @@
 
 /obj/item/borg/upgrade/mitocholide_spray
 	name = "medical cyborg mitocholide spray upgrade"
-	desc = "Устанавливаемый модуль для медицинских киборгов, добавляющий встроенный герметичный распылитель с митоколидом."
+	desc = "Устанавливаемый модуль для роботов-медиков, добавляющий встроенный герметичный распылитель с митоколидом."
 	icon_state = "cyborg_upgrade2"
 	origin_tech = "biotech=5;materials=5;engineering=4"
 	require_module = TRUE
@@ -847,9 +1069,20 @@
 
 /obj/item/borg/upgrade/syndie_rcd
 	name = "Syndicate cyborg RCD upgrade"
-	desc = "An experimental upgrade that replaces cyborgs RCDs with the syndicate version."
+	gender = NEUTER
+	desc = "Экспериментальное улучшение, заменяющее УБС робота на версию Синдиката."
 	icon_state = "syndicate_cyborg_upgrade"
 	origin_tech = "engineering=6;materials=6;syndicate=5"
+
+/obj/item/borg/upgrade/syndie_rcd/get_ru_names()
+	return alist(
+		NOMINATIVE = "улучшение УБС робота Синдиката",
+		GENITIVE = "улучшения УБС робота Синдиката",
+		DATIVE = "улучшению УБС робота Синдиката",
+		ACCUSATIVE = "улучшение УБС робота Синдиката",
+		INSTRUMENTAL = "улучшением УБС робота Синдиката",
+		PREPOSITIONAL = "улучшении УБС робота Синдиката",
+	)
 
 /obj/item/borg/upgrade/syndie_rcd/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -858,7 +1091,7 @@
 	var/obj/item/rcd/borg/borg_rcd = locate() in robot.module.modules
 	if(!borg_rcd)
 		if(user)
-			to_chat(user, "[span_danger("UPGRADE ERROR: ")]" + "[span_notice("there's no RCD in this unit!")]")
+			to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ: ")]" + "[span_notice("у робота нет УБС!")]")
 		return FALSE
 
 	for(borg_rcd in robot.module.modules)
@@ -885,11 +1118,21 @@
 
 /obj/item/borg/upgrade/bs_beaker
 	name = "blue space beaker"
-	desc = "A blue space beaker for butler unit"
+	desc = "Блюспейс-стакан для сервисного робота."
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "bluespace=4;materials=5"
 	require_module = TRUE
 	module_type = /obj/item/robot_module/butler
+
+/obj/item/borg/upgrade/bs_beaker/get_ru_names()
+	return alist(
+		NOMINATIVE = "блюспейс-стакан сервисного робота",
+		GENITIVE = "блюспейс-стакана сервисного робота",
+		DATIVE = "блюспейс-стакану сервисного робота",
+		ACCUSATIVE = "блюспейс-стакан сервисного робота",
+		INSTRUMENTAL = "блюспейс-стаканом сервисного робота",
+		PREPOSITIONAL = "блюспейс-стакане сервисного робота",
+	)
 
 /obj/item/borg/upgrade/bs_beaker/action(mob/living/silicon/robot/robot, mob/user)
 	if(!..())
@@ -915,7 +1158,7 @@
 
 /obj/item/borg/upgrade/mounted_seat
 	name = "robotic mounted seat module"
-	desc = "Модуль для киборгов в виде сидения. Позволяет окружающим садиться на робота и использовать его в качестве эффективного средства передвижения."
+	desc = "Встроенное сиденье, позволяющее окружающим ездить на роботе."
 	icon_state = "seat_module"
 	require_module = TRUE
 	origin_tech = "engineering=3;materials=3;"
@@ -923,13 +1166,15 @@
 	var/datum/action/innate/launch_riders/launch_action = new
 
 /obj/item/borg/upgrade/mounted_seat/get_ru_names()
+	if(initial(name) != /obj/item/borg/upgrade/mounted_seat::name)
+		return ..()
 	return alist(
-		NOMINATIVE = "модуль встроенного сидения",
-		GENITIVE = "модуля встроенного сидения",
-		DATIVE = "модулю встроенного сидения",
-		ACCUSATIVE = "модуль встроенного сидения",
-		INSTRUMENTAL = "модулем встроенного сидения",
-		PREPOSITIONAL = "модуле встроенного сидения",
+		NOMINATIVE = "модуль встроенного сиденья",
+		GENITIVE = "модуля встроенного сиденья",
+		DATIVE = "модулю встроенного сиденья",
+		ACCUSATIVE = "модуль встроенного сиденья",
+		INSTRUMENTAL = "модулем встроенного сиденья",
+		PREPOSITIONAL = "модуле встроенного сиденья",
 	)
 
 /obj/item/borg/upgrade/mounted_seat/emag_act(mob/user, obj/item/card/emag/emag_card)
@@ -964,7 +1209,7 @@
 
 /datum/action/innate/toggle_seat
 	name = "Выдвинуть/задвинуть cидение"
-	desc = "Переключите режим своего встроенного сидения."
+	desc = "Переключите режим своего встроенного сиденья."
 	button_icon_state = "seat_on"
 
 /datum/action/innate/toggle_seat/Activate()
@@ -979,7 +1224,7 @@
 
 /datum/action/innate/launch_riders
 	name = "Выкинуть всех пассажиров"
-	desc = "Скидывает пассажиров, сидящих на вашем сидении."
+	desc = "Скидывает пассажиров, сидящих на Вашем сиденье."
 	button_icon_state = "launch_riders"
 
 /datum/action/innate/launch_riders/Activate()
@@ -993,9 +1238,20 @@
 	name = "VERY STRANGE robotic mounted seat module"
 	obj_flags = parent_type::obj_flags|EMAGGED
 
+/obj/item/borg/upgrade/mounted_seat/pre_emaged/get_ru_names()
+	return alist(
+		NOMINATIVE = "очень странный модуль встроенного сиденья",
+		GENITIVE = "очень странного модуля встроенного сиденья",
+		DATIVE = "очень странному модулю встроенного сиденья",
+		ACCUSATIVE = "очень странный модуль встроенного сиденья",
+		INSTRUMENTAL = "очень странным модулем встроенного сиденья",
+		PREPOSITIONAL = "очень странном модуле встроенного сиденья",
+	)
+
 /obj/item/borg/upgrade/abductor_jani
 	name = "janitorial cyborg abductor upgrade"
-	desc = "Экспериментальное улучшение, заменяющее инструменты уборочного киборга на инопланетные версии."
+	gender = NEUTER
+	desc = "Экспериментальное улучшение, заменяющее инструменты робота-уборщика на инопланетные версии."
 	icon_state = "abductor_mod"
 	origin_tech = "biotech=6;materials=6;abductor=2"
 	materials = list(MAT_METAL = 10000, MAT_SILVER = 7500, MAT_PLASMA = 2500, MAT_TITANIUM = 7500, MAT_DIAMOND = 5000) //Base abductor jani tools *5
@@ -1004,12 +1260,12 @@
 
 /obj/item/borg/upgrade/abductor_jani/get_ru_names()
 	return alist(
-		NOMINATIVE = "инопланетное улучшение киборга-уборщика",
-		GENITIVE = "инопланетного улучшения киборга-уборщика",
-		DATIVE = "инопланетному улучшению киборга-уборщика",
-		ACCUSATIVE = "инопланетное улучшение киборга-уборщика",
-		INSTRUMENTAL = "инопланетным улучшением киборга-уборщика",
-		PREPOSITIONAL = "инопланетном улучшении киборга-уборщика",
+		NOMINATIVE = "инопланетное улучшение робота-уборщика",
+		GENITIVE = "инопланетного улучшения робота-уборщика",
+		DATIVE = "инопланетному улучшению робота-уборщика",
+		ACCUSATIVE = "инопланетное улучшение робота-уборщика",
+		INSTRUMENTAL = "инопланетным улучшением робота-уборщика",
+		PREPOSITIONAL = "инопланетном улучшении робота-уборщика",
 	)
 
 /obj/item/borg/upgrade/abductor_jani/action(mob/living/silicon/robot/robot, mob/user)
@@ -1038,7 +1294,7 @@
 
 /obj/item/borg/upgrade/ai
 	name = "B.O.R.I.S. module"
-	desc = "Модуль Блюспейс Ориентированной Роботической Искусственной Сети. При установке в киборга, позволяет ИИ управлять им напрямую."
+	desc = "Модуль Блюспейс Ориентированной Роботической Искусственной Сети. При установке в робота, позволяет ИИ управлять им напрямую."
 	icon_state = "r_boris"
 
 /obj/item/borg/upgrade/ai/get_ru_names()

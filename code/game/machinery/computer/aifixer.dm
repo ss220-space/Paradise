@@ -9,9 +9,19 @@
 
 	light_color = LIGHT_COLOR_PURPLE
 
+/obj/machinery/computer/aifixer/get_ru_names()
+	return alist(
+		NOMINATIVE = "восстановитель целостности системы ИИ",
+		GENITIVE = "восстановителя целостности системы ИИ",
+		DATIVE = "восстановителю целостности системы ИИ",
+		ACCUSATIVE = "восстановитель целостности системы ИИ",
+		INSTRUMENTAL = "восстановителем целостности системы ИИ",
+		PREPOSITIONAL = "восстановителе целостности системы ИИ",
+	)
+
 /obj/machinery/computer/aifixer/screwdriver_act(mob/user, obj/item/I)
 	if(occupant)
-		to_chat(user, span_warning("The screws on [name]'s screen won't budge and it emits a warning beep!."))
+		to_chat(user, span_warning("Винты экрана не поддаются, а устройство издаёт предупреждающий сигнал!"))
 		return TRUE
 	return ..()
 
@@ -26,7 +36,7 @@
 /obj/machinery/computer/aifixer/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "AIFixer", name)
+		ui = new(user, src, "AIFixer", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/machinery/computer/aifixer/ui_data(mob/user)
@@ -57,10 +67,10 @@
 	switch(action)
 		if("fix")
 			if(occupant.suiciding)
-				to_chat(usr, span_warning("Memory corruption detected in recovery partition, likely due to a sudden self-induced shutdown. AI is unrecoverable."))
+				to_chat(usr, span_warning("Обнаружено повреждение памяти в разделе восстановления, вероятно, из-за внезапного самоотключения. Восстановление ИИ невозможно."))
 				return
 			if(active) // Prevent from starting a fix while fixing.
-				to_chat(usr, span_warning("You are already fixing this AI!"))
+				to_chat(usr, span_warning("Восстановление этого ИИ уже выполняется!"))
 				return
 			active = TRUE
 			INVOKE_ASYNC(src, PROC_REF(fix_ai))
@@ -112,21 +122,21 @@
 		occupant = AI
 		AI.control_disabled = TRUE
 		AI.aiRadio.disabledAi = TRUE
-		to_chat(AI, "You have been uploaded to a stationary terminal. Sadly, there is no remote access from here.")
-		to_chat(user, span_boldnotice("Transfer successful: ") + "[AI.name] ([rand(1000,9999)].exe) installed and executed successfully. Local copy has been removed.")
+		to_chat(AI, "Вы загружены в стационарный терминал. Увы, удалённый доступ отсюда невозможен.")
+		to_chat(user, span_boldnotice("Перенос выполнен: ") + "[AI.name] ([rand(1000,9999)].exe) успешно установлен и запущен. Локальная копия удалена.")
 		update_icon()
 
 	else //Uploading AI from terminal to card
 		if(occupant && !active)
-			to_chat(occupant, "You have been downloaded to a mobile storage device. Still no remote access.")
-			to_chat(user, span_boldnotice("Transfer successful: ") + "[occupant.name] ([rand(1000,9999)].exe) removed from host terminal and stored within local memory.")
+			to_chat(occupant, "Вы загружены на мобильный носитель. Удалённый доступ по-прежнему недоступен.")
+			to_chat(user, span_boldnotice("Перенос выполнен: ") + "[occupant.name] ([rand(1000,9999)].exe) удалён из терминала и сохранён в локальной памяти.")
 			occupant.forceMove(card)
 			occupant = null
 			update_icon()
 		else if(active)
-			to_chat(user, span_boldannounceic("ERROR: ") + "Reconstruction in progress.")
+			to_chat(user, span_boldannounceic("ОШИБКА: ") + "Выполняется восстановление.")
 		else if(!occupant)
-			to_chat(user, span_boldannounceic("ERROR: ") + "Unable to locate artificial intelligence.")
+			to_chat(user, span_boldannounceic("ОШИБКА: ") + "Искусственный интеллект не обнаружен.")
 
 /obj/machinery/computer/aifixer/Destroy()
 	if(occupant)

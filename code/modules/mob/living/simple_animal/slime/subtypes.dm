@@ -24,7 +24,7 @@
 	damage = 3
 	attacked = -2
 	stat_text = ""
-	stat_text_evolve = "evolve to adult form"
+	stat_text_evolve = "эволюционировать во взрослую форму"
 	amount_grown = SLIME_EVOLUTION_THRESHOLD
 	amount_grown_for_split = SLIME_EVOLUTION_THRESHOLD
 	max_nutrition = 1000
@@ -43,8 +43,8 @@
 	health = 200
 	damage = 5
 	attacked = 0
-	stat_text = "reproduce"
-	stat_text_evolve = "evolve to old form"
+	stat_text = "размножиться"
+	stat_text_evolve = "эволюционировать в старую форму"
 	amount_grown = SLIME_EVOLUTION_THRESHOLD_OLD
 	amount_grown_for_split = SLIME_EVOLUTION_THRESHOLD
 	max_nutrition = 1200
@@ -63,8 +63,8 @@
 	health = 300
 	damage = 7
 	attacked = 2
-	stat_text = "big reproduce"
-	stat_text_evolve = "evolve to elder form"
+	stat_text = "размножиться (большое потомство)"
+	stat_text_evolve = "эволюционировать в древнюю форму"
 	amount_grown = SLIME_EVOLUTION_THRESHOLD_EVOLVE
 	amount_grown_for_split = SLIME_EVOLUTION_THRESHOLD_OLD
 	max_nutrition = 3000
@@ -83,8 +83,8 @@
 	health = 400
 	damage = 10
 	attacked = 5
-	stat_text = "huge reproduce"
-	stat_text_evolve = "evolve to slimeman"
+	stat_text = "размножиться (огромное потомство)"
+	stat_text_evolve = "эволюционировать в слаймолюда"
 	amount_grown = SLIME_EVOLUTION_THRESHOLD_EVOLVE_SLIMEMAN
 	amount_grown_for_split = SLIME_EVOLUTION_THRESHOLD_OLD
 	max_nutrition = 6000
@@ -229,3 +229,46 @@
 		if("rainbow")
 			colour_choose = "#ffffff"
 	return colour_choose
+
+/// Russian display name of a slime color without altering its internal mutation key.
+/proc/slime_colour_name_ru(colour, case_id = NOMINATIVE)
+	var/static/list/colour_names = list(
+		"grey" = list("серый слайм", "серого слайма", "серому слайму", "серого слайма", "серым слаймом", "сером слайме"),
+		"gold" = list("золотой слайм", "золотого слайма", "золотому слайму", "золотого слайма", "золотым слаймом", "золотом слайме"),
+		"silver" = list("серебряный слайм", "серебряного слайма", "серебряному слайму", "серебряного слайма", "серебряным слаймом", "серебряном слайме"),
+		"metal" = list("металлический слайм", "металлического слайма", "металлическому слайму", "металлического слайма", "металлическим слаймом", "металлическом слайме"),
+		"purple" = list("фиолетовый слайм", "фиолетового слайма", "фиолетовому слайму", "фиолетового слайма", "фиолетовым слаймом", "фиолетовом слайме"),
+		"dark purple" = list("тёмно-фиолетовый слайм", "тёмно-фиолетового слайма", "тёмно-фиолетовому слайму", "тёмно-фиолетового слайма", "тёмно-фиолетовым слаймом", "тёмно-фиолетовом слайме"),
+		"orange" = list("оранжевый слайм", "оранжевого слайма", "оранжевому слайму", "оранжевого слайма", "оранжевым слаймом", "оранжевом слайме"),
+		"yellow" = list("жёлтый слайм", "жёлтого слайма", "жёлтому слайму", "жёлтого слайма", "жёлтым слаймом", "жёлтом слайме"),
+		"red" = list("красный слайм", "красного слайма", "красному слайму", "красного слайма", "красным слаймом", "красном слайме"),
+		"blue" = list("синий слайм", "синего слайма", "синему слайму", "синего слайма", "синим слаймом", "синем слайме"),
+		"dark blue" = list("тёмно-синий слайм", "тёмно-синего слайма", "тёмно-синему слайму", "тёмно-синего слайма", "тёмно-синим слаймом", "тёмно-синем слайме"),
+		"pink" = list("розовый слайм", "розового слайма", "розовому слайму", "розового слайма", "розовым слаймом", "розовом слайме"),
+		"green" = list("зелёный слайм", "зелёного слайма", "зелёному слайму", "зелёного слайма", "зелёным слаймом", "зелёном слайме"),
+		"light pink" = list("светло-розовый слайм", "светло-розового слайма", "светло-розовому слайму", "светло-розового слайма", "светло-розовым слаймом", "светло-розовом слайме"),
+		"black" = list("чёрный слайм", "чёрного слайма", "чёрному слайму", "чёрного слайма", "чёрным слаймом", "чёрном слайме"),
+		"oil" = list("масляный слайм", "масляного слайма", "масляному слайму", "масляного слайма", "масляным слаймом", "масляном слайме"),
+		"adamantine" = list("адамантиевый слайм", "адамантиевого слайма", "адамантиевому слайму", "адамантиевого слайма", "адамантиевым слаймом", "адамантиевом слайме"),
+		"pyrite" = list("пиритовый слайм", "пиритового слайма", "пиритовому слайму", "пиритового слайма", "пиритовым слаймом", "пиритовом слайме"),
+		"cerulean" = list("лазурный слайм", "лазурного слайма", "лазурному слайму", "лазурного слайма", "лазурным слаймом", "лазурном слайме"),
+		"rainbow" = list("радужный слайм", "радужного слайма", "радужному слайму", "радужного слайма", "радужным слаймом", "радужном слайме"),
+		"bluespace" = list("блюспейс-слайм", "блюспейс-слайма", "блюспейс-слайму", "блюспейс-слайма", "блюспейс-слаймом", "блюспейс-слайме"),
+		"sepia" = list("слайм цвета сепии", "слайма цвета сепии", "слайму цвета сепии", "слайма цвета сепии", "слаймом цвета сепии", "слайме цвета сепии"),
+	)
+	var/list/forms = colour_names[colour]
+	return forms ? forms[case_id] : null
+
+/// Russian display name of the age and color, kept separate from icon and mutation identifiers.
+/proc/slime_type_name_ru(colour, age, case_id = NOMINATIVE)
+	var/static/list/age_names = list(
+		SLIME_BABY = list("молодой", "молодого", "молодому", "молодого", "молодым", "молодом"),
+		SLIME_ADULT = list("взрослый", "взрослого", "взрослому", "взрослого", "взрослым", "взрослом"),
+		SLIME_OLD = list("старый", "старого", "старому", "старого", "старым", "старом"),
+		SLIME_ELDER = list("древний", "древнего", "древнему", "древнего", "древним", "древнем"),
+	)
+	var/list/age_forms = age_names[age]
+	var/colour_name = slime_colour_name_ru(colour, case_id)
+	if(!age_forms || !colour_name)
+		return null
+	return "[age_forms[case_id]] [colour_name]"

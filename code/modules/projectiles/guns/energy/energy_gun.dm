@@ -135,7 +135,7 @@
 // MARK: AEG (Nuclear reactor)
 /obj/item/gun/energy/gun/nuclear
 	name = "advanced energy gun"
-	desc = "An energy gun with an experimental miniaturized nuclear reactor that automatically charges the internal power cell."
+	desc = "Энергетическое оружие с экспериментальным миниатюрным ядерным реактором, автоматически заряжающим встроенную батарею."
 	icon_state = "nucgun"
 	item_state = "nucgun"
 	origin_tech = "combat=4;magnets=4;powerstorage=4"
@@ -149,6 +149,18 @@
 	attachable_offset = list(
 		ATTACHMENT_SLOT_RAIL = list(ATTACHMENT_OFFSET_X = 0, ATTACHMENT_OFFSET_Y = 9),
 		ATTACHMENT_SLOT_UNDER = list(ATTACHMENT_OFFSET_X = 7, ATTACHMENT_OFFSET_Y = -8),
+	)
+
+/obj/item/gun/energy/gun/nuclear/get_ru_names()
+	if(initial(name) != /obj/item/gun/energy/gun/nuclear::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "усовершенствованное энергетическое оружие",
+		GENITIVE = "усовершенствованного энергетического оружия",
+		DATIVE = "усовершенствованному энергетическому оружию",
+		ACCUSATIVE = "усовершенствованное энергетическое оружие",
+		INSTRUMENTAL = "усовершенствованным энергетическим оружием",
+		PREPOSITIONAL = "усовершенствованном энергетическом оружии",
 	)
 
 /obj/item/gun/energy/gun/nuclear/sibyl/Initialize(mapload)

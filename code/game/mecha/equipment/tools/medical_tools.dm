@@ -32,7 +32,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/medical/sleeper
 	name = "mounted sleeper"
-	desc = "Equipment for medical exosuits. A mounted sleeper that stabilizes patients and can inject reagents in the exosuit's reserves."
+	gender = FEMALE
+	desc = "Оборудование медицинских экзоскелетов. Встроенная медицинская капсула стабилизирует состояние пациентов и позволяет вводить вещества из запасов экзоскелета."
 	icon = 'icons/obj/machines/cryogenic2.dmi'
 	icon_state = "sleeper"
 	origin_tech = "engineering=3;biotech=3;plasmatech=2"
@@ -221,7 +222,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/medical/syringe_gun
 	name = "exosuit syringe gun"
-	desc = "Equipment for medical exosuits. A chem synthesizer with syringe gun. Reagents inside are held in stasis, so no reactions will occur."
+	gender = MALE
+	desc = "Оборудование медицинских экзоскелетов. Химический синтезатор со шприцемётом. Вещества внутри поддерживаются в стазисе, поэтому реакции не происходят."
 	icon = 'icons/obj/weapons/projectile.dmi'
 	icon_state = "syringegun"
 	var/list/syringes
@@ -472,7 +474,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/medical/syringe_gun_upgrade
 	name = "additional system for the reproduction of reagents"
-	desc = "Upgrade for the syringe gun. Increases synthesis speed and maximum capacity of reagents. Requires installation of the syringe gun system."
+	gender = FEMALE
+	desc = "Улучшение шприцемёта. Увеличивает скорость синтеза и максимальный объём веществ. Требует установленной системы шприцемёта."
 	icon_state = "beaker_upgrade"
 	origin_tech = "materials=5;engineering=5;biotech=6"
 	energy_drain = 10
@@ -502,7 +505,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/medical/rescue_jaw
 	name = "rescue jaw"
-	desc = "Emergency rescue jaws, designed to help first responders reach their patients. Opens doors and removes obstacles."
+	gender = MALE
+	desc = "Аварийный спасательный захват, предназначенный для помощи спасателям в доступе к пострадавшим. Открывает двери и устраняет препятствия."
 	icon_state = "mecha_clamp"	//can work, might use a blue resprite later but I think it works for now
 	equip_cooldown = 1.5 SECONDS
 	energy_drain = 10
@@ -597,3 +601,43 @@
 /obj/item/mecha_parts/mecha_equipment/medical/beamgun/handle_occupant_exit()
 	. = ..()
 	mbeam.LoseTarget()
+
+/obj/item/mecha_parts/mecha_equipment/medical/sleeper/get_ru_names()
+	return alist(
+		NOMINATIVE = "встроенная медкапсула",
+		GENITIVE = "встроенной медкапсулы",
+		DATIVE = "встроенной медкапсуле",
+		ACCUSATIVE = "встроенную медкапсулу",
+		INSTRUMENTAL = "встроенной медкапсулой",
+		PREPOSITIONAL = "встроенной медкапсуле",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/get_ru_names()
+	return alist(
+		NOMINATIVE = "шприцемёт экзоскелета",
+		GENITIVE = "шприцемёта экзоскелета",
+		DATIVE = "шприцемёту экзоскелета",
+		ACCUSATIVE = "шприцемёт экзоскелета",
+		INSTRUMENTAL = "шприцемётом экзоскелета",
+		PREPOSITIONAL = "шприцемёте экзоскелета",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun_upgrade/get_ru_names()
+	return alist(
+		NOMINATIVE = "дополнительная система синтеза веществ",
+		GENITIVE = "дополнительной системы синтеза веществ",
+		DATIVE = "дополнительной системе синтеза веществ",
+		ACCUSATIVE = "дополнительную систему синтеза веществ",
+		INSTRUMENTAL = "дополнительной системой синтеза веществ",
+		PREPOSITIONAL = "дополнительной системе синтеза веществ",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/medical/rescue_jaw/get_ru_names()
+	return alist(
+		NOMINATIVE = "спасательный захват",
+		GENITIVE = "спасательного захвата",
+		DATIVE = "спасательному захвату",
+		ACCUSATIVE = "спасательный захват",
+		INSTRUMENTAL = "спасательным захватом",
+		PREPOSITIONAL = "спасательном захвате",
+	)

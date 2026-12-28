@@ -1,6 +1,6 @@
 /obj/item/organ/internal/cyberimp/eyes
 	name = "cybernetic eyes"
-	desc = "artificial photoreceptors with specialized functionality."
+	desc = "Искусственные фоторецепторы со специализированными функциями."
 	icon_state = "eye_implant"
 	implant_overlay = "eye_implant_overlay"
 	slot = INTERNAL_ORGAN_EYE_SIGHT_DEVICE
@@ -15,6 +15,18 @@
 	var/eye_colour = "#000000" // Should never be null
 	var/flash_protect = FLASH_PROTECTION_NONE
 	var/aug_message = "Your vision is augmented!"
+
+/obj/item/organ/internal/cyberimp/eyes/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/eyes::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "глазной кибернетический имплант",
+		GENITIVE = "глазного кибернетического импланта",
+		DATIVE = "глазному кибернетическому импланту",
+		ACCUSATIVE = "глазной кибернетический имплант",
+		INSTRUMENTAL = "глазным кибернетическим имплантом",
+		PREPOSITIONAL = "глазном кибернетическом импланте",
+	)
 
 /obj/item/organ/internal/cyberimp/eyes/insert(mob/living/carbon/M, special = ORGAN_MANIPULATION_DEFAULT)
 	. = ..()
@@ -56,7 +68,7 @@
 
 /obj/item/organ/internal/cyberimp/eyes/meson
 	name = "meson scanner implant"
-	desc = "These cybernetic eyes will allow you to see the structural layout of the station, and, well, everything else."
+	desc = "Эти кибернетические глаза позволяют видеть устройство конструкций станции и, впрочем, всё остальное."
 	eye_colour = "#199900"
 	icon_state = "mesonhud_implant"
 	implant_overlay = null
@@ -64,6 +76,16 @@
 	vision_flags = SEE_TURFS
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE
 	aug_message = "Suddenly, you realize how much of a mess the station really is..."
+
+/obj/item/organ/internal/cyberimp/eyes/meson/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант мезонного сканера",
+		GENITIVE = "импланта мезонного сканера",
+		DATIVE = "импланту мезонного сканера",
+		ACCUSATIVE = "имплант мезонного сканера",
+		INSTRUMENTAL = "имплантом мезонного сканера",
+		PREPOSITIONAL = "импланте мезонного сканера",
+	)
 
 /obj/item/organ/internal/cyberimp/eyes/meson/insert(mob/living/carbon/human/user_human, special = FALSE)
 	ADD_TRAIT(user_human, TRAIT_MESON_VISION, UNIQUE_TRAIT_SOURCE(src))
@@ -75,7 +97,7 @@
 
 /obj/item/organ/internal/cyberimp/eyes/xray
 	name = "X-ray implant"
-	desc = "These cybernetic eye implants will give you X-ray vision. Blinking is futile."
+	desc = "Эти кибернетические глазные импланты дают рентгеновское зрение. Моргать бесполезно."
 	icon_state = "eyes-c-xray"
 	implant_overlay = null
 	origin_tech = "materials=4;programming=4;biotech=7;magnets=4"
@@ -83,9 +105,19 @@
 	see_in_dark = 8
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
 
+/obj/item/organ/internal/cyberimp/eyes/xray/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант рентгеновского зрения",
+		GENITIVE = "импланта рентгеновского зрения",
+		DATIVE = "импланту рентгеновского зрения",
+		ACCUSATIVE = "имплант рентгеновского зрения",
+		INSTRUMENTAL = "имплантом рентгеновского зрения",
+		PREPOSITIONAL = "импланте рентгеновского зрения",
+	)
+
 /obj/item/organ/internal/cyberimp/eyes/thermals
 	name = "Thermals implant"
-	desc = "These cybernetic eye implants will give you Thermal vision. Vertical slit pupil included."
+	desc = "Эти кибернетические глазные импланты дают тепловизионное зрение. Вертикальный зрачок прилагается."
 	icon_state = "thermal_implant"
 	implant_overlay = null
 	eye_colour = "#FFCC00"
@@ -94,6 +126,18 @@
 	flash_protect = FLASH_PROTECTION_SENSITIVE
 	origin_tech = "materials=5;programming=4;biotech=4;magnets=4"
 	aug_message = "You see prey everywhere you look..."
+
+/obj/item/organ/internal/cyberimp/eyes/thermals/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/eyes/thermals::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант тепловизионного зрения",
+		GENITIVE = "импланта тепловизионного зрения",
+		DATIVE = "импланту тепловизионного зрения",
+		ACCUSATIVE = "имплант тепловизионного зрения",
+		INSTRUMENTAL = "имплантом тепловизионного зрения",
+		PREPOSITIONAL = "импланте тепловизионного зрения",
+	)
 
 /obj/item/organ/internal/cyberimp/eyes/thermals/empproof
 	emp_proof = TRUE
@@ -155,11 +199,23 @@
 // HUD implants
 /obj/item/organ/internal/cyberimp/eyes/hud
 	name = "HUD implant"
-	desc = "These cybernetic eyes will display a HUD over everything you see. Maybe."
+	desc = "Эти кибернетические глаза выводят информацию ИЛС поверх видимого изображения. Возможно."
 	slot = INTERNAL_ORGAN_EYE_HUD_DEVICE
 	var/HUDType = 0
 	/// A list of extension kinds added to the examine text. Things like medical or security records.
 	var/examine_extensions = EXAMINE_HUD_NONE
+
+/obj/item/organ/internal/cyberimp/eyes/hud/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/eyes/hud::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант ИЛС",
+		GENITIVE = "импланта ИЛС",
+		DATIVE = "импланту ИЛС",
+		ACCUSATIVE = "имплант ИЛС",
+		INSTRUMENTAL = "имплантом ИЛС",
+		PREPOSITIONAL = "импланте ИЛС",
+	)
 
 /obj/item/organ/internal/cyberimp/eyes/hud/insert(mob/living/carbon/M, special = ORGAN_MANIPULATION_DEFAULT)
 	. = ..()
@@ -175,7 +231,7 @@
 
 /obj/item/organ/internal/cyberimp/eyes/hud/medical
 	name = "Medical HUD implant"
-	desc = "These cybernetic eye implants will display a medical HUD over everything you see."
+	desc = "Эти кибернетические глазные импланты выводят медицинскую информацию поверх видимого изображения."
 	icon_state = "medhud_implant"
 	implant_overlay = null
 	eye_colour = "#0000D0"
@@ -184,9 +240,19 @@
 	HUDType = DATA_HUD_MEDICAL_ADVANCED
 	examine_extensions = EXAMINE_HUD_MEDICAL
 
+/obj/item/organ/internal/cyberimp/eyes/hud/medical/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант медицинского ИЛС",
+		GENITIVE = "импланта медицинского ИЛС",
+		DATIVE = "импланту медицинского ИЛС",
+		ACCUSATIVE = "имплант медицинского ИЛС",
+		INSTRUMENTAL = "имплантом медицинского ИЛС",
+		PREPOSITIONAL = "импланте медицинского ИЛС",
+	)
+
 /obj/item/organ/internal/cyberimp/eyes/hud/diagnostic
 	name = "Diagnostic HUD implant"
-	desc = "These cybernetic eye implants will display a diagnostic HUD over everything you see."
+	desc = "Эти кибернетические глазные импланты выводят диагностическую информацию поверх видимого изображения."
 	icon_state = "diagnosticalhud_implant"
 	implant_overlay = null
 	eye_colour = "#723E02"
@@ -194,9 +260,19 @@
 	aug_message = "You see the diagnostic information of the synthetics around you..."
 	HUDType = DATA_HUD_DIAGNOSTIC
 
+/obj/item/organ/internal/cyberimp/eyes/hud/diagnostic/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант диагностического ИЛС",
+		GENITIVE = "импланта диагностического ИЛС",
+		DATIVE = "импланту диагностического ИЛС",
+		ACCUSATIVE = "имплант диагностического ИЛС",
+		INSTRUMENTAL = "имплантом диагностического ИЛС",
+		PREPOSITIONAL = "импланте диагностического ИЛС",
+	)
+
 /obj/item/organ/internal/cyberimp/eyes/hud/security
 	name = "Security HUD implant"
-	desc = "These cybernetic eye implants will display a security HUD over everything you see."
+	desc = "Эти кибернетические глазные импланты выводят информацию службы безопасности поверх видимого изображения."
 	icon_state = "sechud_implant"
 	implant_overlay = null
 	eye_colour = "#D00000"
@@ -205,9 +281,19 @@
 	HUDType = DATA_HUD_SECURITY_ADVANCED
 	examine_extensions = EXAMINE_HUD_SECURITY_READ | EXAMINE_HUD_SECURITY_WRITE
 
+/obj/item/organ/internal/cyberimp/eyes/hud/security/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант ИЛС службы безопасности",
+		GENITIVE = "импланта ИЛС службы безопасности",
+		DATIVE = "импланту ИЛС службы безопасности",
+		ACCUSATIVE = "имплант ИЛС службы безопасности",
+		INSTRUMENTAL = "имплантом ИЛС службы безопасности",
+		PREPOSITIONAL = "импланте ИЛС службы безопасности",
+	)
+
 /obj/item/organ/internal/cyberimp/eyes/hud/hydroponic
 	name = "Hydroponic HUD implant"
-	desc = "These cybernetic eye implants will display a botanical HUD over everything you see."
+	desc = "Эти кибернетические глазные импланты выводят сведения о растениях поверх видимого изображения."
 	icon_state = "eye_implant_hydro"
 	implant_overlay = null
 	origin_tech = "materials=4;magnets=4;biotech=4"
@@ -215,9 +301,19 @@
 	aug_message = "You scan for non-plastic plants around you..."
 	HUDType = DATA_HUD_HYDROPONIC
 
+/obj/item/organ/internal/cyberimp/eyes/hud/hydroponic/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант ботанического ИЛС",
+		GENITIVE = "импланта ботанического ИЛС",
+		DATIVE = "импланту ботанического ИЛС",
+		ACCUSATIVE = "имплант ботанического ИЛС",
+		INSTRUMENTAL = "имплантом ботанического ИЛС",
+		PREPOSITIONAL = "импланте ботанического ИЛС",
+	)
+
 /obj/item/organ/internal/cyberimp/eyes/hud/science
 	name = "Science HUD implant"
-	desc = "These cybernetic eye implants with an analyzer for scanning items and reagents."
+	desc = "Кибернетические глазные импланты с анализатором для сканирования предметов и веществ."
 	icon_state = "sciencehud_implant"
 	item_state = "sciencehud_implant"
 	implant_overlay = null
@@ -227,10 +323,20 @@
 	examine_extensions = EXAMINE_HUD_SCIENCE
 	actions_types = list(/datum/action/item_action/toggle_research_scanner)
 
+/obj/item/organ/internal/cyberimp/eyes/hud/science/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант научного ИЛС",
+		GENITIVE = "импланта научного ИЛС",
+		DATIVE = "импланту научного ИЛС",
+		ACCUSATIVE = "имплант научного ИЛС",
+		INSTRUMENTAL = "имплантом научного ИЛС",
+		PREPOSITIONAL = "импланте научного ИЛС",
+	)
+
 // Welding shield implant
 /obj/item/organ/internal/cyberimp/eyes/shield
 	name = "welding shield implant"
-	desc = "These reactive micro-shields will protect you from welders and flashes without obscuring your vision."
+	desc = "Эти реактивные микрощиты защищают от сварочной дуги и вспышек, не ограничивая обзор."
 	icon_state = "welding_implant"
 	implant_overlay = null
 	slot = INTERNAL_ORGAN_EYE_SHIELD_DEVICE
@@ -238,6 +344,18 @@
 	flash_protect = FLASH_PROTECTION_WELDER
 	emp_proof = TRUE
 	// Welding with thermals will still hurt your eyes a bit.
+
+/obj/item/organ/internal/cyberimp/eyes/shield/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/eyes/shield::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант защиты глаз",
+		GENITIVE = "импланта защиты глаз",
+		DATIVE = "импланту защиты глаз",
+		ACCUSATIVE = "имплант защиты глаз",
+		INSTRUMENTAL = "имплантом защиты глаз",
+		PREPOSITIONAL = "импланте защиты глаз",
+	)
 
 /obj/item/organ/internal/cyberimp/eyes/hud/universal
 	name = "universal HUD implant"
@@ -289,6 +407,18 @@
 	var/list/markers = list()
 	/// Cached marker icons
 	var/static/list/marker_icon_cache = list()
+
+/obj/item/organ/internal/cyberimp/eyes/map/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/eyes/map::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант гражданской мини-карты",
+		GENITIVE = "импланта гражданской мини-карты",
+		DATIVE = "импланту гражданской мини-карты",
+		ACCUSATIVE = "имплант гражданской мини-карты",
+		INSTRUMENTAL = "имплантом гражданской мини-карты",
+		PREPOSITIONAL = "импланте гражданской мини-карты",
+	)
 
 /obj/item/organ/internal/cyberimp/eyes/map/Destroy()
 	if(active && owner)
@@ -541,6 +671,16 @@
 	icon_state = "security_map_implant"
 	eye_colour = "#e41618"
 
+/obj/item/organ/internal/cyberimp/eyes/map/security/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант мини-карты службы безопасности",
+		GENITIVE = "импланта мини-карты службы безопасности",
+		DATIVE = "импланту мини-карты службы безопасности",
+		ACCUSATIVE = "имплант мини-карты службы безопасности",
+		INSTRUMENTAL = "имплантом мини-карты службы безопасности",
+		PREPOSITIONAL = "импланте мини-карты службы безопасности",
+	)
+
 /obj/item/organ/internal/cyberimp/eyes/map/security/handle_overlays(mob/user)
 	var/list/extra_overlays = ..()
 	if(holomap_datum.bogus)
@@ -564,6 +704,16 @@
 	desc = "Имплант для постоянного отображения мини-карты в правом верхнем углу поля зрения пользователя с помощью технологии дополненной реальности. Показывает членов ОБР."
 	icon_state = "security_map_implant"
 	eye_colour = "#e41618"
+
+/obj/item/organ/internal/cyberimp/eyes/map/ert/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант мини-карты ОБР",
+		GENITIVE = "импланта мини-карты ОБР",
+		DATIVE = "импланту мини-карты ОБР",
+		ACCUSATIVE = "имплант мини-карты ОБР",
+		INSTRUMENTAL = "имплантом мини-карты ОБР",
+		PREPOSITIONAL = "импланте мини-карты ОБР",
+	)
 
 /obj/item/organ/internal/cyberimp/eyes/map/ert/handle_overlays(mob/user)
 	var/list/extra_overlays = ..()
@@ -590,6 +740,16 @@
 	desc = "Имплант для постоянного отображения мини-карты в правом верхнем углу поля зрения пользователя с помощью технологии дополненной реальности. Показывает медицинские датчики и критическе состояния."
 	icon_state = "medical_map_implant"
 	eye_colour = "#00e3e3"
+
+/obj/item/organ/internal/cyberimp/eyes/map/medical/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант медицинской мини-карты",
+		GENITIVE = "импланта медицинской мини-карты",
+		DATIVE = "импланту медицинской мини-карты",
+		ACCUSATIVE = "имплант медицинской мини-карты",
+		INSTRUMENTAL = "имплантом медицинской мини-карты",
+		PREPOSITIONAL = "импланте медицинской мини-карты",
+	)
 
 /obj/item/organ/internal/cyberimp/eyes/map/medical/handle_overlays(mob/user)
 	var/list/extra_overlays = ..()
@@ -622,6 +782,16 @@
 	icon_state = "fire_map_implant"
 	eye_colour = "#0abd33"
 
+/obj/item/organ/internal/cyberimp/eyes/map/fire/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант пожарной мини-карты",
+		GENITIVE = "импланта пожарной мини-карты",
+		DATIVE = "импланту пожарной мини-карты",
+		ACCUSATIVE = "имплант пожарной мини-карты",
+		INSTRUMENTAL = "имплантом пожарной мини-карты",
+		PREPOSITIONAL = "импланте пожарной мини-карты",
+	)
+
 /obj/item/organ/internal/cyberimp/eyes/map/fire/handle_overlays(mob/user)
 	var/list/extra_overlays = ..()
 	if(holomap_datum.bogus)
@@ -652,6 +822,16 @@
 	desc = "Имплант для постоянного отображения мини-карты в правом верхнем углу поля зрения пользователя с помощью технологии дополненной реальности. Показывает членов вашего отряда и остальных живых целей. Также показывает где находится диск."
 	icon_state = "nuke_map_implant"
 	eye_colour = "#292929"
+
+/obj/item/organ/internal/cyberimp/eyes/map/nuke/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант мини-карты ядерного отряда",
+		GENITIVE = "импланта мини-карты ядерного отряда",
+		DATIVE = "импланту мини-карты ядерного отряда",
+		ACCUSATIVE = "имплант мини-карты ядерного отряда",
+		INSTRUMENTAL = "имплантом мини-карты ядерного отряда",
+		PREPOSITIONAL = "импланте мини-карты ядерного отряда",
+	)
 
 /obj/item/organ/internal/cyberimp/eyes/map/nuke/handle_overlays(mob/user)
 	var/list/extra_overlays = ..()

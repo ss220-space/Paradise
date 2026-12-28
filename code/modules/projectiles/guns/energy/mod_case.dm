@@ -1,5 +1,6 @@
 /obj/item/laser_modification_case
 	name = "laser weapons modification case"
+	gender = MALE
 	desc = "Одноразовый набор, используемый для серьёзной модификации лазерного и энергетического оружия. В комплект входят зарядные устройства и запасные аккумуляторы."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "modcase"
@@ -15,6 +16,16 @@
 		"аккумуляторные энерго-винтовки «Скорпион»",
 		"автоматические лазерные винтовки «Гроза»",
 		"лазерные винтовки «Страж»",
+	)
+
+/obj/item/laser_modification_case/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор для модификации лазерного оружия",
+		GENITIVE = "набора для модификации лазерного оружия",
+		DATIVE = "набору для модификации лазерного оружия",
+		ACCUSATIVE = "набор для модификации лазерного оружия",
+		INSTRUMENTAL = "набором для модификации лазерного оружия",
+		PREPOSITIONAL = "наборе для модификации лазерного оружия",
 	)
 
 /obj/item/laser_modification_case/examine(mob/user)

@@ -236,38 +236,104 @@
 
 /obj/item/robot_parts/robot_component/binary_communication_device
 	name = "binary communication device"
+	gender = NEUTER
 	icon_state = "binary_translator"
+
+/obj/item/robot_parts/robot_component/binary_communication_device/get_ru_names()
+	return alist(
+		NOMINATIVE = "устройство двоичной связи робота",
+		GENITIVE = "устройства двоичной связи робота",
+		DATIVE = "устройству двоичной связи робота",
+		ACCUSATIVE = "устройство двоичной связи робота",
+		INSTRUMENTAL = "устройством двоичной связи робота",
+		PREPOSITIONAL = "устройстве двоичной связи робота",
+	)
 
 /obj/item/robot_parts/robot_component/actuator
 	name = "actuator"
+	gender = MALE
 	icon_state = "actuator"
+
+/obj/item/robot_parts/robot_component/actuator/get_ru_names()
+	return alist(
+		NOMINATIVE = "привод робота",
+		GENITIVE = "привода робота",
+		DATIVE = "приводу робота",
+		ACCUSATIVE = "привод робота",
+		INSTRUMENTAL = "приводом робота",
+		PREPOSITIONAL = "приводе робота",
+	)
 
 /obj/item/robot_parts/robot_component/armour
 	name = "armour plating"
+	gender = FEMALE
 	icon_state = "armor_plating"
+
+/obj/item/robot_parts/robot_component/armour/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронепластина робота",
+		GENITIVE = "бронепластины робота",
+		DATIVE = "бронепластине робота",
+		ACCUSATIVE = "бронепластину робота",
+		INSTRUMENTAL = "бронепластиной робота",
+		PREPOSITIONAL = "бронепластине робота",
+	)
 
 /obj/item/robot_parts/robot_component/camera
 	name = "camera"
+	gender = FEMALE
 	icon_state = "camera"
+
+/obj/item/robot_parts/robot_component/camera/get_ru_names()
+	return alist(
+		NOMINATIVE = "камера робота",
+		GENITIVE = "камеры робота",
+		DATIVE = "камере робота",
+		ACCUSATIVE = "камеру робота",
+		INSTRUMENTAL = "камерой робота",
+		PREPOSITIONAL = "камере робота",
+	)
 
 /obj/item/robot_parts/robot_component/diagnosis_unit
 	name = "diagnosis unit"
+	gender = MALE
 	icon_state = "diagnosis_unit"
+
+/obj/item/robot_parts/robot_component/diagnosis_unit/get_ru_names()
+	return alist(
+		NOMINATIVE = "диагностический блок робота",
+		GENITIVE = "диагностического блока робота",
+		DATIVE = "диагностическому блоку робота",
+		ACCUSATIVE = "диагностический блок робота",
+		INSTRUMENTAL = "диагностическим блоком робота",
+		PREPOSITIONAL = "диагностическом блоке робота",
+	)
 
 /obj/item/robot_parts/robot_component/radio
 	name = "radio"
+	gender = NEUTER
 	icon_state = "radio"
+
+/obj/item/robot_parts/robot_component/radio/get_ru_names()
+	return alist(
+		NOMINATIVE = "радио робота",
+		GENITIVE = "радио робота",
+		DATIVE = "радио робота",
+		ACCUSATIVE = "радио робота",
+		INSTRUMENTAL = "радио робота",
+		PREPOSITIONAL = "радио робота",
+	)
 
 ////////////////////////////////////////
 // MARK:	Cyborg analyzer
 ////////////////////////////////////////
 /obj/item/robotanalyzer
 	name = "cyborg analyzer"
-	desc = "A hand-held scanner able to diagnose robotic injuries and the condition of machinery."
+	gender = MALE
 	icon = 'icons/obj/device.dmi'
 	icon_state = "robotanalyzer"
 	item_state = "analyzer"
-	desc = "A hand-held scanner able to diagnose robotic injuries."
+	desc = "Ручной сканер для диагностики повреждений механических компонентов."
 	flags = CONDUCT
 	slot_flags = ITEM_SLOT_BELT
 	throwforce = 3
@@ -276,6 +342,16 @@
 	throw_range = 10
 	origin_tech = "magnets=1;biotech=1"
 	var/mode = 1
+
+/obj/item/robotanalyzer/get_ru_names()
+	return alist(
+		NOMINATIVE = "анализатор роботов",
+		GENITIVE = "анализатора роботов",
+		DATIVE = "анализатору роботов",
+		ACCUSATIVE = "анализатор роботов",
+		INSTRUMENTAL = "анализатором роботов",
+		PREPOSITIONAL = "анализаторе роботов",
+	)
 
 /obj/item/robotanalyzer/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ATTACK_CHAIN_PROCEED_SUCCESS

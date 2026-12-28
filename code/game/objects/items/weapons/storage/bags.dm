@@ -887,10 +887,11 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 
 /obj/item/storage/bag/chemistry
 	name = "chemistry bag"
+	gender = FEMALE
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "bag"
 	item_state = "chembag"
-	desc = "A bag for storing pills, patches, and bottles."
+	desc = "Сумка для хранения таблеток, пластырей, мерных стаканов и флаконов."
 	storage_slots = 50
 	max_combined_w_class = 200
 	can_hold = list(
@@ -899,6 +900,16 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 		/obj/item/reagent_containers/cup/bottle,
 	)
 	resistance_flags = FLAMMABLE
+
+/obj/item/storage/bag/chemistry/get_ru_names()
+	return alist(
+		NOMINATIVE = "лабораторная сумка",
+		GENITIVE = "лабораторной сумки",
+		DATIVE = "лабораторной сумке",
+		ACCUSATIVE = "лабораторную сумку",
+		INSTRUMENTAL = "лабораторной сумкой",
+		PREPOSITIONAL = "лабораторной сумке",
+	)
 
 ////////////////////////////////////////
 // MARK:	Bio bag

@@ -1,6 +1,7 @@
 /obj/item/beacon
 	name = "tracking beacon"
-	desc = "A beacon used by a teleporter."
+	gender = MALE
+	desc = "Маячок, используемый телепортером."
 	icon = 'icons/obj/radio.dmi'
 	icon_state = "beacon"
 	item_state = "signaler"
@@ -15,6 +16,18 @@
 	var/area_bypass = FALSE
 	/// Set if allowed to teleport to even if on zlevel2
 	var/cc_beacon = FALSE
+
+/obj/item/beacon/get_ru_names()
+	if(initial(name) != /obj/item/beacon::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "маячок телепортации",
+		GENITIVE = "маячка телепортации",
+		DATIVE = "маячку телепортации",
+		ACCUSATIVE = "маячок телепортации",
+		INSTRUMENTAL = "маячком телепортации",
+		PREPOSITIONAL = "маячке телепортации",
+	)
 
 /obj/item/beacon/Initialize(mapload)
 	. = ..()
@@ -339,6 +352,10 @@
 	desc = "A label on it reads: <i>Warning: This device is used for transportation of high-density objects used for high-yield power generation. Stay away!</i>."
 	anchored = TRUE //Let's not move these around. Some folk might get the idea to use these for assassinations
 	var/list/enginetype = list()
+
+/// Engine beacons have their own names and must not inherit the teleporter beacon declensions.
+/obj/item/beacon/engine/get_ru_names()
+	return alist()
 
 /obj/item/beacon/engine/Initialize(mapload)
 	LAZYADD(GLOB.engine_beacon_list, src)

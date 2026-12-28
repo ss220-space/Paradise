@@ -400,9 +400,15 @@
 			var/datum/design/D = local_designs.known_designs[v]
 			if(!(D.build_type & allowed_design_types) || !(selected_category in D.category) || length(D.reagents_list))
 				continue
-			var/obj/design_item = D.build_path
-			var/design_desc = design_item.desc
-			var/list/design_out = list("id" = D.id, "name" = D.build_object_name, "desc" = design_desc, "cost" = get_design_cost(D), "time" = get_design_build_time(D))
+			var/design_desc = D.build_object_desc
+			var/list/design_out = list(
+				"id" = D.id,
+				"name" = D.build_object_name,
+				"search_name" = D.get_raw_search_name(),
+				"desc" = design_desc,
+				"cost" = get_design_cost(D),
+				"time" = get_design_build_time(D),
+			)
 			if(!can_afford_design(D))
 				design_out["notEnough"] = TRUE
 			category_designs += list(design_out)

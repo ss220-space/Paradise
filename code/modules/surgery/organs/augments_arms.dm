@@ -1,6 +1,6 @@
 /obj/item/organ/internal/cyberimp/arm
 	name = "arm-mounted implant"
-	desc = "You shouldn't see this! Adminhelp and report this as an issue on github!"
+	desc = "Вы не должны это видеть! Обратитесь к администрации и сообщите об ошибке на GitHub."
 	parent_organ_zone = BODY_ZONE_R_ARM
 	slot = INTERNAL_ORGAN_R_ARM_DEVICE
 	icon_state = "toolkit_generic"
@@ -15,6 +15,18 @@
 	var/obj/item/active_item
 	var/sound_on = 'sound/mecha/mechmove03.ogg'
 	var/sound_off = 'sound/mecha/mechmove03.ogg'
+
+/obj/item/organ/internal/cyberimp/arm/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/arm::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант руки",
+		GENITIVE = "импланта руки",
+		DATIVE = "импланту руки",
+		ACCUSATIVE = "имплант руки",
+		INSTRUMENTAL = "имплантом руки",
+		PREPOSITIONAL = "импланте руки",
+	)
 
 /obj/item/organ/internal/cyberimp/arm/Initialize(mapload)
 	. = ..()
@@ -230,27 +242,47 @@
 
 /obj/item/organ/internal/cyberimp/arm/gun/laser
 	name = "arm-mounted laser implant"
-	desc = "A variant of the arm cannon implant that fires lethal laser beams. The cannon emerges from the subject's arm and remains inside when not in use."
+	desc = "Кибернетический имплант со встроенным лазером, скрытым в руке до использования."
 	icon_state = "arm_laser"
 	origin_tech = "materials=4;combat=4;biotech=4;powerstorage=4"
 	contents = newlist(/obj/item/gun/energy/laser/mounted)
+
+/obj/item/organ/internal/cyberimp/arm/gun/laser/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант встроенного лазера",
+		GENITIVE = "импланта встроенного лазера",
+		DATIVE = "импланту встроенного лазера",
+		ACCUSATIVE = "имплант встроенного лазера",
+		INSTRUMENTAL = "имплантом встроенного лазера",
+		PREPOSITIONAL = "импланте встроенного лазера",
+	)
 
 /obj/item/organ/internal/cyberimp/arm/gun/laser/l
 	parent_organ_zone = BODY_ZONE_L_ARM
 
 /obj/item/organ/internal/cyberimp/arm/gun/taser
 	name = "arm-mounted taser implant"
-	desc = "A variant of the arm cannon implant that fires electrodes and disabler shots. The cannon emerges from the subject's arm and remains inside when not in use."
+	desc = "Кибернетический имплант со встроенным тазером, скрытым в руке до использования."
 	icon_state = "arm_taser"
 	origin_tech = "materials=5;combat=5;biotech=4;powerstorage=4"
 	contents = newlist(/obj/item/gun/energy/gun/advtaser/mounted)
+
+/obj/item/organ/internal/cyberimp/arm/gun/taser/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант встроенного тазера",
+		GENITIVE = "импланта встроенного тазера",
+		DATIVE = "импланту встроенного тазера",
+		ACCUSATIVE = "имплант встроенного тазера",
+		INSTRUMENTAL = "имплантом встроенного тазера",
+		PREPOSITIONAL = "импланте встроенного тазера",
+	)
 
 /obj/item/organ/internal/cyberimp/arm/gun/taser/l
 	parent_organ_zone = BODY_ZONE_L_ARM
 
 /obj/item/organ/internal/cyberimp/arm/toolset
 	name = "integrated toolset implant"
-	desc = "A stripped-down version of engineering cyborg toolset, designed to be installed on subject's arm. Contains all neccessary tools."
+	desc = "Компактная версия набора инструментов инженерного робота, предназначенная для установки в руку. Содержит все необходимые инструменты."
 	icon_state = "toolkit_engineering"
 	origin_tech = "materials=3;engineering=4;biotech=3;powerstorage=4"
 	contents = newlist(/obj/item/screwdriver/cyborg, /obj/item/wrench/cyborg, /obj/item/weldingtool/largetank/cyborg,
@@ -259,6 +291,18 @@
 	action_icon_state = list(/datum/action/item_action/organ_action/toggle = "utilitybelt")
 	augment_state = "toolkit_engi"
 	do_extra_render = TRUE
+
+/obj/item/organ/internal/cyberimp/arm/toolset/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/arm/toolset::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант набора инструментов",
+		GENITIVE = "импланта набора инструментов",
+		DATIVE = "импланту набора инструментов",
+		ACCUSATIVE = "имплант набора инструментов",
+		INSTRUMENTAL = "имплантом набора инструментов",
+		PREPOSITIONAL = "импланте набора инструментов",
+	)
 
 /obj/item/organ/internal/cyberimp/arm/toolset/l
 	parent_organ_zone = BODY_ZONE_L_ARM
@@ -274,7 +318,7 @@
 
 /obj/item/organ/internal/cyberimp/arm/atmostoolset
 	name = "integrated atmos toolset implant"
-	desc = "A stripped-down version of engineering cyborg toolset, designed to be installed on subject's arm. Contains all neccessary tools for atmos-techs."
+	desc = "Компактная версия набора инструментов инженерного робота, предназначенная для установки в руку. Содержит все необходимые инструменты атмосферного техника."
 	icon_state = "atmos_arm_implant"
 	origin_tech = "materials=3;engineering=4;biotech=3;powerstorage=4"
 	contents = newlist(/obj/item/holosign_creator/atmos, /obj/item/rpd, /obj/item/analyzer, /obj/item/destTagger, /obj/item/extinguisher/mini,
@@ -284,17 +328,37 @@
 	augment_state = "toolkit_engi"
 	do_extra_render = TRUE
 
+/obj/item/organ/internal/cyberimp/arm/atmostoolset/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант набора инструментов атмосферного техника",
+		GENITIVE = "импланта набора инструментов атмосферного техника",
+		DATIVE = "импланту набора инструментов атмосферного техника",
+		ACCUSATIVE = "имплант набора инструментов атмосферного техника",
+		INSTRUMENTAL = "имплантом набора инструментов атмосферного техника",
+		PREPOSITIONAL = "импланте набора инструментов атмосферного техника",
+	)
+
 /obj/item/organ/internal/cyberimp/arm/atmostoolset/l
 	parent_organ_zone = BODY_ZONE_L_ARM
 
 /obj/item/organ/internal/cyberimp/arm/hacking
 	name = "hacking arm implant"
-	desc = "A small arm implant containing an advanced screwdriver, wirecutters, and multitool designed for engineers and on-the-field machine modification. Actually legal, despite what the name may make you think."
+	desc = "Небольшой имплант руки с улучшенной отвёрткой, кусачками и мультитулом для инженеров и работы с оборудованием на месте. Несмотря на название, вполне легален."
 	origin_tech = "materials=3;engineering=4;biotech=3;powerstorage=4;abductor=3"
 	contents = newlist(/obj/item/screwdriver/cyborg, /obj/item/wirecutters/cyborg, /obj/item/multitool/abductor)
 	action_icon = list(/datum/action/item_action/organ_action/toggle = 'icons/obj/device.dmi')
 	action_icon_state = list(/datum/action/item_action/organ_action/toggle = "hacktool")
 	augment_state = "toolkit_engi"
+
+/obj/item/organ/internal/cyberimp/arm/hacking/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант набора инструментов для взлома",
+		GENITIVE = "импланта набора инструментов для взлома",
+		DATIVE = "импланту набора инструментов для взлома",
+		ACCUSATIVE = "имплант набора инструментов для взлома",
+		INSTRUMENTAL = "имплантом набора инструментов для взлома",
+		PREPOSITIONAL = "импланте набора инструментов для взлома",
+	)
 
 /obj/item/organ/internal/cyberimp/arm/hacking/l
 	parent_organ_zone = BODY_ZONE_L_ARM
@@ -307,7 +371,7 @@
 
 /obj/item/organ/internal/cyberimp/arm/medibeam
 	name = "integrated medical beamgun"
-	desc = "A cybernetic implant that allows the user to project a healing beam from their hand."
+	desc = "Кибернетический имплант, позволяющий направлять лечебный луч из руки."
 	contents = newlist(/obj/item/gun/medbeam)
 	origin_tech = "materials=5;combat=2;biotech=5;powerstorage=4;syndicate=1"
 	action_icon = list(/datum/action/item_action/organ_action/toggle = 'icons/obj/chronos.dmi')
@@ -315,15 +379,35 @@
 	augment_state = "toolkit_med"
 	do_extra_render = TRUE
 
+/obj/item/organ/internal/cyberimp/arm/medibeam/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант лечебного луча",
+		GENITIVE = "импланта лечебного луча",
+		DATIVE = "импланту лечебного луча",
+		ACCUSATIVE = "имплант лечебного луча",
+		INSTRUMENTAL = "имплантом лечебного луча",
+		PREPOSITIONAL = "импланте лечебного луча",
+	)
+
 /obj/item/organ/internal/cyberimp/arm/flash
 	name = "integrated high-intensity photon projector" //Why not
-	desc = "An integrated projector mounted onto a user's arm, that is able to be used as a powerful flash."
+	desc = "Встроенный в руку мощный световой проектор, который можно использовать как флешер."
 	contents = newlist(/obj/item/flash/armimplant)
 	origin_tech = "materials=4;combat=3;biotech=4;magnets=4;powerstorage=3"
 	action_icon = list(/datum/action/item_action/organ_action/toggle = 'icons/obj/device.dmi')
 	action_icon_state = list(/datum/action/item_action/organ_action/toggle = "flash")
 	augment_state = "toolkit"
 	do_extra_render = TRUE
+
+/obj/item/organ/internal/cyberimp/arm/flash/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант флешера",
+		GENITIVE = "импланта флешера",
+		DATIVE = "импланту флешера",
+		ACCUSATIVE = "имплант флешера",
+		INSTRUMENTAL = "имплантом флешера",
+		PREPOSITIONAL = "импланте флешера",
+	)
 
 /obj/item/organ/internal/cyberimp/arm/flash/Initialize(mapload)
 	. = ..()
@@ -594,7 +678,7 @@
 
 /obj/item/organ/internal/cyberimp/arm/janitorial
 	name = "janitorial toolset implant"
-	desc = "A set of janitorial tools hidden behind a concealed panel on the user's arm"
+	desc = "Набор уборочного инвентаря, спрятанный за потайной панелью на руке пользователя."
 	icon_state = "toolkit_janitor"
 	item_state = "janitor_arm_implant"
 	contents = newlist(/obj/item/mop/advanced, /obj/item/soap, /obj/item/lightreplacer, /obj/item/holosign_creator/janitor, /obj/item/melee/flyswatter, /obj/item/reagent_containers/spray/cleaner/safety)
@@ -604,13 +688,25 @@
 	augment_state = "toolkit_jani"
 	do_extra_render = TRUE
 
+/obj/item/organ/internal/cyberimp/arm/janitorial/get_ru_names()
+	if(initial(name) != /obj/item/organ/internal/cyberimp/arm/janitorial::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "имплант уборочного инвентаря",
+		GENITIVE = "импланта уборочного инвентаря",
+		DATIVE = "импланту уборочного инвентаря",
+		ACCUSATIVE = "имплант уборочного инвентаря",
+		INSTRUMENTAL = "имплантом уборочного инвентаря",
+		PREPOSITIONAL = "импланте уборочного инвентаря",
+	)
+
 /obj/item/organ/internal/cyberimp/arm/janitorial/l
 	parent_organ_zone = BODY_ZONE_L_ARM
 	slot = INTERNAL_ORGAN_L_ARM_DEVICE
 
 /obj/item/organ/internal/cyberimp/arm/botanical
 	name = "botanical toolset implant"
-	desc = "A set of botanical tools hidden behind a concealed panel on the user's arm"
+	desc = "Набор ботанических инструментов, спрятанный за потайной панелью на руке пользователя."
 	icon_state = "toolkit_hydro"
 	item_state = "botanical_arm_implant"
 	contents = newlist(/obj/item/plant_analyzer, /obj/item/cultivator, /obj/item/hatchet, /obj/item/shovel/spade, /obj/item/wirecutters, /obj/item/wrench)
@@ -619,6 +715,16 @@
 	action_icon_state = list(/datum/action/item_action/organ_action/toggle = "botanybelt")
 	augment_state = "toolkit_hydro"
 	do_extra_render = TRUE
+
+/obj/item/organ/internal/cyberimp/arm/botanical/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант ботанических инструментов",
+		GENITIVE = "импланта ботанических инструментов",
+		DATIVE = "импланту ботанических инструментов",
+		ACCUSATIVE = "имплант ботанических инструментов",
+		INSTRUMENTAL = "имплантом ботанических инструментов",
+		PREPOSITIONAL = "импланте ботанических инструментов",
+	)
 
 /obj/item/organ/internal/cyberimp/arm/botanical/l
 	parent_organ_zone = BODY_ZONE_L_ARM
@@ -717,7 +823,7 @@
 
 /obj/item/organ/internal/cyberimp/arm/advmop
 	name = "advanced mop implant"
-	desc = "Advanced mop implant. Does what it says on the tin" // A better description
+	desc = "Улучшенная швабра, встроенная в кибернетический имплант руки."
 
 	contents = newlist(/obj/item/mop/advanced)
 	action_icon = list(/datum/action/item_action/organ_action/toggle = 'icons/obj/janitor.dmi')
@@ -725,9 +831,19 @@
 	augment_state = "toolkit_jani"
 	do_extra_render = TRUE
 
+/obj/item/organ/internal/cyberimp/arm/advmop/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант улучшенной швабры",
+		GENITIVE = "импланта улучшенной швабры",
+		DATIVE = "импланту улучшенной швабры",
+		ACCUSATIVE = "имплант улучшенной швабры",
+		INSTRUMENTAL = "имплантом улучшенной швабры",
+		PREPOSITIONAL = "импланте улучшенной швабры",
+	)
+
 /obj/item/organ/internal/cyberimp/arm/cargo
 	name = "integrated cargo implant"
-	desc = "Everything you need to run the cargo bay, except a Forklift."
+	desc = "Всё необходимое для работы в отделе снабжения, кроме вилочного погрузчика."
 	origin_tech = "materials=3;engineering=4;biotech=3;powerstorage=4"
 	icon_state = "toolkit_cargo"
 	contents = newlist(
@@ -738,6 +854,16 @@
 		/obj/item/pen/multi,
 	)
 	actions_types = list(/datum/action/item_action/organ_action/toggle/stamp)
+
+/obj/item/organ/internal/cyberimp/arm/cargo/get_ru_names()
+	return alist(
+		NOMINATIVE = "имплант инструментов снабжения",
+		GENITIVE = "импланта инструментов снабжения",
+		DATIVE = "импланту инструментов снабжения",
+		ACCUSATIVE = "имплант инструментов снабжения",
+		INSTRUMENTAL = "имплантом инструментов снабжения",
+		PREPOSITIONAL = "импланте инструментов снабжения",
+	)
 
 /datum/action/item_action/organ_action/toggle/stamp
 	button_icon = 'icons/obj/bureaucracy.dmi'
@@ -871,9 +997,19 @@
 
 /obj/item/v1_arm_shell
 	name = "vortex feedback arm implant frame"
-	desc = "An implant awaiting installation of a vortex anomaly core."
+	desc = "Имплант, ожидающий установки ядра вихревой аномалии."
 	icon_state = "v1_arm"
 	materials = list(MAT_GOLD = 5000, MAT_URANIUM = 4000, MAT_METAL = 10000, MAT_TITANIUM = 2000, MAT_BLUESPACE = 2000)
+
+/obj/item/v1_arm_shell/get_ru_names()
+	return alist(
+		NOMINATIVE = "основание импланта руки с вихревой обратной связью",
+		GENITIVE = "основания импланта руки с вихревой обратной связью",
+		DATIVE = "основанию импланта руки с вихревой обратной связью",
+		ACCUSATIVE = "основание импланта руки с вихревой обратной связью",
+		INSTRUMENTAL = "основанием импланта руки с вихревой обратной связью",
+		PREPOSITIONAL = "основании импланта руки с вихревой обратной связью",
+	)
 
 /obj/item/v1_arm_shell/attackby(obj/item/item, mob/living/user, list/modifiers)
 	if(istype(item, /obj/item/assembly/signaler/core/vortex/tier3))

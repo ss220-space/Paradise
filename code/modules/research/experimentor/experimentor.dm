@@ -1,6 +1,6 @@
 /obj/machinery/r_n_d/experimentor
 	name = "E.X.P.E.R.I-MENTOR"
-	desc = "Experimental Xeon Particle Entropy Reaction Infuser or something like that. Nanotrasen's new reaction infuser, with a slight less tendency to catastrophically fail than the previous model... or so they say."
+	desc = "Экспериментальный инфузор энтропийных реакций ксеоновых частиц или что-то в этом духе. Новый реакционный инфузор от \"Нанотрейзен\", немного менее склонный к катастрофическим сбоям, чем предыдущая модель... по крайней мере, так обещают."
 	icon = 'icons/obj/machines/heavy_lathe.dmi'
 	icon_state = "h_lathe"
 	base_icon_state = "h_lathe"
@@ -34,6 +34,16 @@
 	var/console_dist = 3
 
 	COOLDOWN_DECLARE(run_experiment)
+
+/obj/machinery/r_n_d/experimentor/get_ru_names()
+	return alist(
+		NOMINATIVE = "Э.К.С.П.Е.Р.И-МЕНТОР",
+		GENITIVE = "Э.К.С.П.Е.Р.И-МЕНТОРа",
+		DATIVE = "Э.К.С.П.Е.Р.И-МЕНТОРу",
+		ACCUSATIVE = "Э.К.С.П.Е.Р.И-МЕНТОР",
+		INSTRUMENTAL = "Э.К.С.П.Е.Р.И-МЕНТОРом",
+		PREPOSITIONAL = "Э.К.С.П.Е.Р.И-МЕНТОРе",
+	)
 
 /obj/machinery/r_n_d/experimentor/Initialize(mapload)
 	. = ..()
@@ -99,9 +109,9 @@
 /obj/machinery/r_n_d/experimentor/examine(mob/user)
 	. = ..()
 	if(in_range(user, src) || isobserver(user))
-		. += span_notice("The status display reads:<br>")
-		. += span_notice("Malfunction probability reduced by [span_bold("[malfunction_probability_coeff]")].")
-		. += span_notice("Cooldown interval between experiments at [span_bold("[cooldown]")] seconds.")
+		. += span_notice("На индикаторе состояния:<br>")
+		. += span_notice("Вероятность сбоя снижена на [span_bold("[malfunction_probability_coeff]")]%.")
+		. += span_notice("Задержка между экспериментами: [span_bold("[cooldown]")] с.")
 
 
 /obj/machinery/r_n_d/experimentor/update_icon_state()
@@ -153,13 +163,13 @@
 /obj/machinery/r_n_d/experimentor/proc/show_start_message(message, type)
 	switch(type)
 		if(MSG_TYPE_NOTICE)
-			visible_message(span_notice("[src] [message]"))
+			visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] [message]"))
 		if(MSG_TYPE_WARNING)
-			visible_message(span_warning("[src] [message]"))
+			visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] [message]"))
 		if(MSG_TYPE_DANGER)
-			visible_message(span_danger("[src] [message]"))
+			visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] [message]"))
 		else
-			visible_message(span_notice("[src] [message]"))
+			visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] [message]"))
 
 /obj/machinery/r_n_d/experimentor/proc/is_critical_reaction()
 	return is_type_in_typecache(loaded_item, critical_items_typecache)
@@ -184,7 +194,7 @@
 /obj/machinery/r_n_d/experimentor/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "Experimentator", "E.X.P.E.R.I-MENTOR")
+		ui = new(user, src, "Experimentator", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/machinery/r_n_d/experimentor/ui_static_data(mob/user)
@@ -220,7 +230,7 @@
 	if(!isnull(loaded_item) && !isnull(linked_console?.files))
 		var/list/item_data = list()
 
-		item_data["name"] = loaded_item.name
+		item_data["name"] = DECLENT_RU_CAP(loaded_item, NOMINATIVE)
 		item_data["icon"] = icon2base64(getFlatIcon(loaded_item, no_anim = TRUE))
 		item_data["isRelic"] = isrelic(loaded_item)
 
@@ -271,7 +281,7 @@
 
 	var/atom/drop_atom = get_step(src, EAST) || drop_location()
 	if(clone_mode && clone_count > 0)
-		visible_message(span_notice("A duplicate [loaded_item] pops out!"))
+		visible_message(span_notice("Из камеры выскакивает копия [loaded_item.declent_ru(GENITIVE)]!"))
 		var/atom/clone = new loaded_item.type(drop_atom)
 		if(isstack(clone))
 			var/obj/item/stack/stack_clone = clone
@@ -350,44 +360,44 @@
 	var/malf_coefficient = rand(1, 100)
 	switch(malf_coefficient)
 		if(1 to 15)
-			visible_message(span_warning("[src]'s onboard detection system has malfunctioned!"))
+			visible_message(span_warning("Встроенная система распознавания [src.declent_ru(GENITIVE)] дала сбой!"))
 			item_reactions[loaded_item.type] = pick(get_available_reactions())
 			item_eject()
 
 		if(16 to 35)
-			visible_message(span_warning("[src] melts [loaded_item], ian-izing the air around it!"))
+			visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] расплавляет [loaded_item.declent_ru(ACCUSATIVE)], ианизируя воздух вокруг!"))
 			if(summon_mob(tracked_ian_ref, /mob/living/simple_animal/pet/dog/corgi))
 				investigate_log("Experimentor has stolen Ian!", INVESTIGATE_EXPERIMENTOR)
 				return
 			investigate_log("Experimentor has spawned a new corgi.", INVESTIGATE_EXPERIMENTOR)
 
 		if(36 to 50)
-			visible_message(span_warning("Experimentor draws the life essence of those nearby!"))
+			visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] вытягивает жизненную силу из всех поблизости!"))
 			for(var/mob/living/mob in view(4, src))
-				to_chat(mob, span_danger("You feel your flesh being torn from you, mists of blood drifting to [src]!"))
+				to_chat(mob, span_danger("Вы чувствуете, как от Вас отрывается плоть, а кровавая дымка устремляется к [src.declent_ru(DATIVE)]!"))
 				playsound(src, pick('sound/effects/curse/curse1.ogg', 'sound/effects/curse/curse2.ogg', 'sound/effects/curse/curse3.ogg'), 30)
 				mob.apply_damage(50, BRUTE, BODY_ZONE_CHEST)
 				investigate_log("Experimentor has taken 50 brute a blood sacrifice from [mob]", INVESTIGATE_EXPERIMENTOR)
 
 		if(51 to 75)
-			visible_message(span_warning("[src] encounters a run-time error!"))
+			visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] сталкивается с ошибкой времени выполнения!"))
 			if(summon_mob(tracked_runtime_ref, /mob/living/simple_animal/pet/cat))
 				investigate_log("Experimentor has stolen Runtime!", INVESTIGATE_EXPERIMENTOR)
 				return
 			investigate_log("Experimentor failed to steal Runtime the cat and instead spawned a new cat.", INVESTIGATE_EXPERIMENTOR)
 
 		if(76 to 98)
-			visible_message(span_warning("[src] emits a low hum."))
+			visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] издаёт низкий гул."))
 			do_sparks(3, FALSE, src, src)
 			use_power(500000)
 			investigate_log("Experimentor has drained power from its APC", INVESTIGATE_EXPERIMENTOR)
 
 		if(99)
-			visible_message(span_warning("[src] begins to glow and vibrate. It's going to blow!"))
+			visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] начинает светиться и вибрировать. Сейчас рванёт!"))
 			addtimer(CALLBACK(src, PROC_REF(boom)), 5 SECONDS)
 
 		if(100)
-			visible_message(span_warning("[src] begins to glow and vibrate. It's going to blow!"))
+			visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] начинает светиться и вибрировать. Сейчас рванёт!"))
 			addtimer(CALLBACK(src, PROC_REF(honk)), 5 SECONDS)
 
 /obj/machinery/r_n_d/experimentor/proc/summon_mob(datum/weakref/mob_ref, mob_type)
@@ -426,7 +436,7 @@
 	add_fingerprint(user)
 
 	if(!I.origin_tech)
-		to_chat(user, span_warning("The [I.name] has no technological origin."))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(I, NOMINATIVE)] не име[PLUR_ET_YUT(I)] технологического происхождения."))
 		return ATTACK_CHAIN_PROCEED
 
 	if(clone_next)
@@ -454,7 +464,7 @@
 		return ATTACK_CHAIN_PROCEED
 
 	loaded_item = I
-	to_chat(user, span_notice("You put [I] in the chamber."))
+	to_chat(user, span_notice("Вы помещаете [I.declent_ru(ACCUSATIVE)] в камеру."))
 	flick("h_lathe_load", src)
 	try_generate_reaction_for_item(loaded_item)
 	return ATTACK_CHAIN_BLOCKED_ALL
@@ -476,7 +486,7 @@
 
 	if(!panel_open)
 		add_fingerprint(user)
-		to_chat(user, span_warning("Open the maintenance panel first."))
+		to_chat(user, span_warning("Сначала откройте сервисную панель."))
 		return FALSE
 
 	item_eject()
@@ -497,7 +507,7 @@
 		linked_console = console
 
 /obj/machinery/r_n_d/experimentor/proc/clone_object_start()
-	visible_message("[loaded_item] has activated an unknown subroutine!")
+	visible_message("Активирована неизвестная подпрограмма[loaded_item ? " у [loaded_item.declent_ru(GENITIVE)]" : ""]!")
 	clone_mode = TRUE
 	clone_count = malfunction_probability_coeff
 	investigate_log("Experimentor has activate clone mode for [loaded_item]", INVESTIGATE_EXPERIMENTOR)

@@ -58,6 +58,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 /obj/machinery/computer/rdconsole
 	name = "R&D console"
+	gender = FEMALE
+	desc = "Консоль для управления научным оборудованием и базой данных технологий НИО."
 	icon_screen = "rdcomp"
 	icon_keyboard = "rd_key"
 	light_color = LIGHT_COLOR_LAVENDER
@@ -577,7 +579,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	else
 		for(var/R in being_built.reagents_list)
 			if(!machine.reagents.has_reagent(R, being_built.reagents_list[R] * coeff))
-				balloon_alert_to_viewers("недостаточно реагентов для печати!")
+				balloon_alert_to_viewers("недостаточно веществ для печати!")
 				enough_materials = FALSE
 
 	if(!enough_materials)
@@ -850,7 +852,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			prompt_eject_sheets(linked_imprinter, params["id"], params["amount"])
 
 		if("find_device") //The R&D console looks for devices nearby to link up with.
-			add_wait_message("Syncing with nearby devices...", SYNC_DEVICE_DELAY)
+			add_wait_message("Подключение ближайшего оборудования...", SYNC_DEVICE_DELAY)
 			addtimer(CALLBACK(src, PROC_REF(find_devices)), SYNC_DEVICE_DELAY)
 
 		if("disconnect") //The R&D console disconnects with a specific device.
@@ -892,8 +894,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 				var/datum/design/D = files.known_designs[v]
 				if(!(D.build_type & compare))
 					continue
-				var/obj/item/created_object = D.build_path
-				if(findtext(D.build_object_name, query) || findtext(created_object.name, query))
+				if(findtext(D.build_object_name, query) || findtext(D.get_raw_search_name(), query))
 					matching_designs.Add(D)
 			submenu = SUBMENU_LATHE_CATEGORY
 

@@ -19,7 +19,7 @@ export const AIFixer = (props: unknown) => {
     return (
       <Window width={550} height={500}>
         <Window.Content>
-          <Section fill title="Stored AI">
+          <Section fill title="Хранящийся ИИ">
             <Stack fill>
               <Stack.Item
                 bold
@@ -33,7 +33,7 @@ export const AIFixer = (props: unknown) => {
                   <Icon name="slash" size={5} color="red" />
                 </Icon.Stack>
                 <br />
-                <h3>No Artificial Intelligence detected.</h3>
+                <h3>ИИ не обнаружен.</h3>
               </Stack.Item>
             </Stack>
           </Section>
@@ -67,23 +67,23 @@ export const AIFixer = (props: unknown) => {
             <Stack.Item>
               <Section title={data.occupant}>
                 <LabeledList>
-                  <LabeledList.Item label="Integrity">
+                  <LabeledList.Item label="Целостность">
                     <ProgressBar
                       color={integrityColor}
                       value={data.integrity / 100}
                     />
                   </LabeledList.Item>
                   <LabeledList.Item
-                    label="Status"
+                    label="Состояние"
                     color={workingAI ? 'green' : 'red'}
                   >
-                    {workingAI ? 'Functional' : 'Non-Functional'}
+                    {workingAI ? 'Работает' : 'Не работает'}
                   </LabeledList.Item>
                 </LabeledList>
               </Section>
             </Stack.Item>
             <Stack.Item grow>
-              <Section fill scrollable title="Laws">
+              <Section fill scrollable title="Законы">
                 {(!!data.has_laws && (
                   <Box>
                     {data.laws.map((value, key) => (
@@ -94,46 +94,46 @@ export const AIFixer = (props: unknown) => {
                   </Box>
                 )) || ( // Else, no laws.
                   <Box color="red">
-                    <h3>No laws detected.</h3>
+                    <h3>Законы не обнаружены.</h3>
                   </Box>
                 )}
               </Section>
             </Stack.Item>
             <Stack.Item>
-              <Section title="Actions">
+              <Section title="Действия">
                 <LabeledList>
-                  <LabeledList.Item label="Wireless Activity">
+                  <LabeledList.Item label="Беспроводная связь">
                     <Button
                       icon={data.wireless ? 'times' : 'check'}
                       color={data.wireless ? 'red' : 'green'}
                       onClick={() => act('wireless')}
                     >
-                      {data.wireless ? 'Disabled' : 'Enabled'}
+                      {data.wireless ? 'Отключено' : 'Включено'}
                     </Button>
                   </LabeledList.Item>
-                  <LabeledList.Item label="Subspace Transceiver">
+                  <LabeledList.Item label="Подпространственный приёмопередатчик">
                     <Button
                       icon={data.radio ? 'times' : 'check'}
                       color={data.radio ? 'red' : 'green'}
                       onClick={() => act('radio')}
                     >
-                      {data.radio ? 'Disabled' : 'Enabled'}
+                      {data.radio ? 'Отключено' : 'Включено'}
                     </Button>
                   </LabeledList.Item>
-                  <LabeledList.Item label="Start Repairs">
+                  <LabeledList.Item label="Восстановление">
                     <Button
                       icon="wrench"
                       disabled={!repairable || data.active}
                       onClick={() => act('fix')}
                     >
                       {!repairable || data.active
-                        ? 'Already Repaired'
-                        : 'Repair'}
+                        ? 'Восстановлен'
+                        : 'Восстановить'}
                     </Button>
                   </LabeledList.Item>
                 </LabeledList>
                 <Box color="green" lineHeight={2}>
-                  {data.active ? 'Reconstruction in progress.' : ''}
+                  {data.active ? 'Выполняется восстановление.' : ''}
                 </Box>
               </Section>
             </Stack.Item>

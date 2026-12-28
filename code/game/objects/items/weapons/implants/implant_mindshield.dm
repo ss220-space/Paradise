@@ -58,8 +58,20 @@
 
 /obj/item/implantcase/mindshield
 	name = "bio-chip case - 'mindshield'"
-	desc = "A glass case containing a mindshield bio-chip."
+	desc = "Стеклянный контейнер с биочипом защиты разума."
 	imp = /obj/item/implant/mindshield
+
+/obj/item/implantcase/mindshield/get_ru_names()
+	if(initial(name) != /obj/item/implantcase/mindshield::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "контейнер для биочипа — \"Защита разума\"",
+		GENITIVE = "контейнера для биочипа — \"Защита разума\"",
+		DATIVE = "контейнеру для биочипа — \"Защита разума\"",
+		ACCUSATIVE = "контейнер для биочипа — \"Защита разума\"",
+		INSTRUMENTAL = "контейнером для биочипа — \"Защита разума\"",
+		PREPOSITIONAL = "контейнере для биочипа — \"Защита разума\"",
+	)
 
 /**
  * ERT mindshield

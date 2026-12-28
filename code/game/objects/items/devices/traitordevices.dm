@@ -188,12 +188,23 @@ effective or pretty fucking useless.
 
 /obj/item/jammer
 	name = "radio jammer"
-	desc = "Device used to disrupt nearby radio communication."
+	gender = MALE
+	desc = "Устройство, создающее помехи радиосвязи поблизости."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "jammer"
 	var/active = FALSE
 	/// The range of devices to disable while active
 	var/range = 12
+
+/obj/item/jammer/get_ru_names()
+	return alist(
+		NOMINATIVE = "источник радиопомех",
+		GENITIVE = "источника радиопомех",
+		DATIVE = "источнику радиопомех",
+		ACCUSATIVE = "источник радиопомех",
+		INSTRUMENTAL = "источником радиопомех",
+		PREPOSITIONAL = "источнике радиопомех",
+	)
 
 /obj/item/jammer/Destroy()
 	GLOB.active_jammers -= src

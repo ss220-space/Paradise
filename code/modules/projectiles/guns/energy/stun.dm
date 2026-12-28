@@ -89,7 +89,8 @@
  */
 /obj/item/gun/energy/tesla_cannon
 	name = "tesla cannon"
-	desc = "A high voltage flux projector prototype created using the latest advancements in the anomaly science.\n\nThe anomalous nature of the flux core allows the tesla arc to be guided from the electrode to the target without being diverted to stray conductors outside the target field."
+	gender = FEMALE
+	desc = "Прототип высоковольтного проектора потока, созданный с применением последних достижений науки об аномалиях.\n\nАномальная природа ядра позволяет направлять дугу Теслы от электрода к цели, не отклоняясь к посторонним проводникам за пределами области цели."
 	icon = 'icons/obj/weapons/guns/wide_guns.dmi'
 	icon_state = "tesla"
 	lefthand_file = 'icons/mob/inhands/weapons/64x_guns_left.dmi'
@@ -113,6 +114,16 @@
 	sound_loop = /datum/looping_sound/tesla_cannon
 	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 5, MAT_GLASS = SHEET_MATERIAL_AMOUNT * 5, MAT_SILVER = SHEET_MATERIAL_AMOUNT * 5)
 	var/ready_to_fire = FALSE
+
+/obj/item/gun/energy/tesla_cannon/get_ru_names()
+	return alist(
+		NOMINATIVE = "пушка Теслы",
+		GENITIVE = "пушки Теслы",
+		DATIVE = "пушке Теслы",
+		ACCUSATIVE = "пушку Теслы",
+		INSTRUMENTAL = "пушкой Теслы",
+		PREPOSITIONAL = "пушке Теслы",
+	)
 
 /obj/item/gun/energy/tesla_cannon/Initialize(mapload)
 	. = ..()

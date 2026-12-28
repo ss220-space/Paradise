@@ -2,7 +2,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/hydraulic_clamp
 	name = "hydraulic clamp"
-	desc = "Equipment for engineering exosuits. Lifts objects and loads them into cargo."
+	gender = MALE
+	desc = "Оборудование инженерных экзоскелетов. Поднимает предметы и помещает их в грузовой отсек."
 	icon_state = "mecha_clamp"
 	equip_cooldown = 1.5 SECONDS
 	energy_drain = 10
@@ -136,7 +137,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/cargo_upgrade
 	name = "Cargo expansion upgrade"
-	desc = "A working exosuit module that allows you to turn your Ripley into a hearse, zoo, or armored personnel carrier."
+	gender = MALE
+	desc = "Модуль рабочего экзоскелета, позволяющий превратить Ваш \"Рипли\" в катафалк, зоопарк или бронетранспортёр."
 	icon_state = "tesla"
 	origin_tech = "materials=5;bluespace=6;"
 	selectable = MODULE_SELECTABLE_NONE
@@ -151,7 +153,7 @@
 
 /obj/item/mecha_parts/mecha_equipment/rcd
 	name = "Mounted RCD"
-	desc = "An exosuit-mounted Rapid Construction Device. (Can be attached to: Any exosuit)"
+	desc = "Устройство быстрого строительства для экзоскелета. (Можно установить на любой экзоскелет.)"
 	icon_state = "mecha_rcd"
 	origin_tech = "materials=4;bluespace=3;magnets=4;powerstorage=4;engineering=4"
 	energy_drain = 500
@@ -262,7 +264,7 @@
 
 /obj/item/mecha_parts/mecha_equipment/mimercd
 	name = "mounted MRCD"
-	desc = "An exosuit-mounted Mime Rapid Construction Device. (Can be attached to: Reticence)"
+	desc = "Устройство быстрого строительства мима для экзоскелета. (Можно установить на \"Молчун\".)"
 	icon_state = "mecha_rcd"
 	origin_tech = "materials=4;bluespace=3;magnets=4;powerstorage=4;engineering=4"
 	equip_cooldown = 1 SECONDS
@@ -387,7 +389,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/multimodule/atmos_module
 	name = "ATMOS module"
-	desc = "Equipment for engineering exosuits. Lays cable along the exosuit's path."
+	gender = MALE
+	desc = "Оборудование инженерных экзоскелетов. Прокладывает кабель по пути движения экзоскелета."
 	icon_state = "mecha_atmos"
 	modules = list(
 		/obj/item/mecha_parts/mecha_equipment/cable_layer,
@@ -673,7 +676,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/eng_toolset
 	name = "Engineering toolset"
-	desc = "Equipment for engineering exosuits. Gives a set of good tools."
+	gender = MALE
+	desc = "Оборудование инженерных экзоскелетов. Предоставляет набор качественных инструментов."
 	icon_state = "mecha_toolset"
 	item_state = "toolbox_green"
 	lefthand_file = 'icons/goonstation/mob/inhands/items_lefthand.dmi'
@@ -769,3 +773,65 @@
 	playsound(loc, SFX_SPARKS, 50, TRUE)
 	user.visible_message(span_warning("Sparks fly out of [name]"), span_notice("You short out the safeties on [name]."))
 	return TRUE
+
+/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/hydraulic_clamp::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "гидравлический захват",
+		GENITIVE = "гидравлического захвата",
+		DATIVE = "гидравлическому захвату",
+		ACCUSATIVE = "гидравлический захват",
+		INSTRUMENTAL = "гидравлическим захватом",
+		PREPOSITIONAL = "гидравлическом захвате",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/cargo_upgrade/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль расширения грузового отсека",
+		GENITIVE = "модуля расширения грузового отсека",
+		DATIVE = "модулю расширения грузового отсека",
+		ACCUSATIVE = "модуль расширения грузового отсека",
+		INSTRUMENTAL = "модулем расширения грузового отсека",
+		PREPOSITIONAL = "модуле расширения грузового отсека",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/rcd/get_ru_names()
+	return alist(
+		NOMINATIVE = "встроенное УБС",
+		GENITIVE = "встроенного УБС",
+		DATIVE = "встроенному УБС",
+		ACCUSATIVE = "встроенное УБС",
+		INSTRUMENTAL = "встроенным УБС",
+		PREPOSITIONAL = "встроенном УБС",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/mimercd/get_ru_names()
+	return alist(
+		NOMINATIVE = "встроенное УБС мима",
+		GENITIVE = "встроенного УБС мима",
+		DATIVE = "встроенному УБС мима",
+		ACCUSATIVE = "встроенное УБС мима",
+		INSTRUMENTAL = "встроенным УБС мима",
+		PREPOSITIONAL = "встроенном УБС мима",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/multimodule/atmos_module/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль ATMOS",
+		GENITIVE = "модуля ATMOS",
+		DATIVE = "модулю ATMOS",
+		ACCUSATIVE = "модуль ATMOS",
+		INSTRUMENTAL = "модулем ATMOS",
+		PREPOSITIONAL = "модуле ATMOS",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/eng_toolset/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор инженерных инструментов",
+		GENITIVE = "набора инженерных инструментов",
+		DATIVE = "набору инженерных инструментов",
+		ACCUSATIVE = "набор инженерных инструментов",
+		INSTRUMENTAL = "набором инженерных инструментов",
+		PREPOSITIONAL = "наборе инженерных инструментов",
+	)

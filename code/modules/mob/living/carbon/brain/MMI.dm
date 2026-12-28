@@ -1,6 +1,7 @@
 /obj/item/mmi
 	name = "Man-Machine Interface"
-	desc = "The Warrior's bland acronym, MMI, obscures the true horror of this monstrosity."
+	gender = MALE
+	desc = "Безликая аббревиатура НКИ в устах воина скрывает истинный ужас этого чудовищного устройства."
 	icon = 'icons/obj/assemblies.dmi'
 	icon_state = "mmi_empty"
 	origin_tech = "biotech=3"
@@ -15,6 +16,7 @@
 	var/obj/item/organ/internal/brain/held_brain = null // This is so MMI's aren't brainscrubber 9000's
 	var/mob/living/silicon/robot/robot = null//Appears unused.
 	var/obj/mecha/mecha = null//This does not appear to be used outside of reference in mecha.dm.
+
 // I'm using this for mechs giving MMIs HUDs now
 
 	var/obj/item/radio/radio = null // For use with the radio MMI upgrade
@@ -26,6 +28,50 @@
 
 	/// Time at which the ghost belonging to the mind in the mmi can be pinged again to be borged
 	var/next_possible_ghost_ping
+
+/// Localizes generated occupant labels without caching an individual mind name by type.
+/obj/item/mmi/get_ru_names_cached()
+	if(name == initial(name) || length(ru_names))
+		return ..()
+	// Other code can assign the raw name directly.
+	var/name_prefix = "Man-Machine Interface: "
+	var/localized_prefix = ""
+	if(findtextEx(name, "[name_prefix]Alien - ") == 1)
+		name_prefix += "Alien - "
+		localized_prefix = "ксеноморф — "
+	if(findtextEx(name, name_prefix) == 1)
+		var/alist/interface_names = get_interface_ru_names()
+		var/display_suffix = localized_prefix + copytext(name, length(name_prefix) + 1)
+		for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+			interface_names[case_id] = "[interface_names[case_id]]: [display_suffix]"
+		return interface_names
+	name_prefix = "[initial(name)]: "
+	if(findtextEx(name, name_prefix) != 1)
+		return null
+	var/alist/names = ..()
+	if(!length(names))
+		return null
+	names = names.Copy()
+	var/name_suffix = copytext(name, length(name_prefix) + 1)
+	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+		names[case_id] = "[names[case_id]]: [name_suffix]"
+	return names
+
+/obj/item/mmi/get_ru_names()
+	if(initial(name) != /obj/item/mmi::name)
+		return ..()
+	return get_interface_ru_names()
+
+/// Returns a fresh set of six interface declensions for use with occupant names.
+/obj/item/mmi/proc/get_interface_ru_names()
+	return alist(
+		NOMINATIVE = "нейрокомпьютерный интерфейс (НКИ)",
+		GENITIVE = "нейрокомпьютерного интерфейса (НКИ)",
+		DATIVE = "нейрокомпьютерному интерфейсу (НКИ)",
+		ACCUSATIVE = "нейрокомпьютерный интерфейс (НКИ)",
+		INSTRUMENTAL = "нейрокомпьютерным интерфейсом (НКИ)",
+		PREPOSITIONAL = "нейрокомпьютерном интерфейсе (НКИ)",
+	)
 
 /obj/item/mmi/Destroy()
 	QDEL_NULL(brainmob)
@@ -53,29 +99,30 @@
 			name = "Man-Machine Interface: [brainmob.real_name]"
 	else
 		name = initial(name)
+	ru_names = null
 
 /obj/item/mmi/attackby(obj/item/I, mob/user, params)
 	if(is_internal_organ_brain(I)) //Time to stick a brain in it --NEO
 		add_fingerprint(user)
 		var/obj/item/organ/internal/brain/brain = I
 		if(brainmob)
-			to_chat(user, span_warning("The [name] is already occupied."))
+			to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] уже занят[GEND_A_O_Y(src)]."))
 			return ATTACK_CHAIN_PROCEED
 
 		if(istype(brain, /obj/item/organ/internal/brain/crystal))
-			to_chat(user, span_warning("This brain is too malformed to be able to use with the [src]."))
+			to_chat(user, span_warning("Этот мозг слишком сильно деформирован, чтобы использовать его в [declent_ru(PREPOSITIONAL)]."))
 			return ATTACK_CHAIN_PROCEED
 
 		if(istype(brain, /obj/item/organ/internal/brain/golem))
-			to_chat(user, span_warning("You cannot find a way to plug [brain] into [src]."))
+			to_chat(user, span_warning("Вам не удаётся подключить [brain.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)]."))
 			return ATTACK_CHAIN_PROCEED
 
 		if(!brain.brainmob)
-			to_chat(user, span_warning("You aren't sure where this brain came from, but you're pretty sure it's useless."))
+			to_chat(user, span_warning("Вы не знаете, откуда взялся этот мозг, но уверены, что он бесполезен."))
 			return ATTACK_CHAIN_PROCEED
 
 		if(held_brain)
-			to_chat(user, span_userdanger("Somehow, this MMI still has a brain in it. Report this to the bug tracker."))
+			to_chat(user, span_userdanger("По какой-то причине в НКИ остался мозг. Сообщите об этом в баг-трекере."))
 			. = ATTACK_CHAIN_PROCEED
 			CRASH("[user] tried to stick a [brain.name] into [src] in [get_area(src)], but the held brain variable wasn't cleared")
 
@@ -87,8 +134,8 @@
 			return ATTACK_CHAIN_PROCEED
 
 		user.visible_message(
-			span_notice("[user] has sticked [brain] into [src]."),
-			span_notice("You have sticked [brain] into [src]."),
+			span_notice("[user] поместил[GEND_A_O_I(user)] [brain.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
+			span_notice("Вы помещаете [brain.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
 		)
 		brainmob = brain.brainmob
 		brain.brainmob = null
@@ -108,22 +155,22 @@
 	if(istype(I, /obj/item/mmi_radio_upgrade))
 		add_fingerprint(user)
 		if(radio)
-			to_chat(user, span_warning("The [name] already has a radio installed."))
+			to_chat(user, span_warning("В [declent_ru(PREPOSITIONAL)] уже установлено радио."))
 			return ATTACK_CHAIN_PROCEED
 		user.visible_message(
-			span_notice("[user] starts to install [I] into [src]."),
-			span_notice("You start to install [I] into [src]..."),
+			span_notice("[user] начал[GEND_A_O_I(user)] устанавливать [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
+			span_notice("Вы начинаете устанавливать [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]..."),
 		)
 		if(!do_after(user, 2 SECONDS, src) || radio)
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ATTACK_CHAIN_PROCEED
 		user.visible_message(
-			span_notice("[user] has installed [I] into [src]."),
-			span_notice("You have installed [I] into [src]."),
+			span_notice("[user] установил[GEND_A_O_I(user)] [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
+			span_notice("Вы устанавливаете [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
 		)
 		if(brainmob)
-			to_chat(brainmob, span_notice("MMI radio capability installed."))
+			to_chat(brainmob, span_notice("Установлен модуль радиосвязи НКИ."))
 		install_radio()
 		qdel(I)
 		return ATTACK_CHAIN_BLOCKED_ALL
@@ -141,26 +188,26 @@
 	if(!I.tool_use_check(user, 0))
 		return
 	if(!radio)
-		to_chat(user, span_warning("There is no radio in [src]!"))
+		to_chat(user, span_warning("В [declent_ru(PREPOSITIONAL)] нет радио!"))
 		return
 	user.visible_message(
-		span_warning("[user] begins to uninstall the radio from [src]..."), \
-		span_notice("You start to uninstall the radio from [src]...")
+		span_warning("[user] начал[GEND_A_O_I(user)] демонтировать радио из [declent_ru(GENITIVE)]..."), \
+		span_notice("Вы начинаете демонтировать радио из [declent_ru(GENITIVE)]...")
 	)
 	if(!I.use_tool(src, user, 40, volume = I.tool_volume) || !radio)
 		return
 	uninstall_radio()
 	new /obj/item/mmi_radio_upgrade(get_turf(src))
 	user.visible_message(
-		span_warning("[user] uninstalls the radio from [src]."), \
-		span_notice("You uninstall the radio from [src].")
+		span_warning("[user] демонтировал[GEND_A_O_I(user)] радио из [declent_ru(GENITIVE)]."), \
+		span_notice("Вы демонтируете радио из [declent_ru(GENITIVE)].")
 	)
 
 /obj/item/mmi/attack_self(mob/user)
 	if(!brainmob)
-		to_chat(user, span_warning("You upend the MMI, but there's nothing in it."))
+		to_chat(user, span_warning("Вы переворачиваете НКИ, но в нём ничего нет."))
 	else
-		to_chat(user, span_notice("You unlock and upend the MMI, spilling the brain onto the floor."))
+		to_chat(user, span_notice("Вы разблокируете и переворачиваете НКИ, вываливая мозг на пол."))
 		dropbrain(get_turf(user))
 
 /**
@@ -218,7 +265,7 @@
 /obj/item/mmi/proc/dropbrain(turf/dropspot)
 	if(isnull(held_brain))
 		stack_trace("[src] at [loc] attempted to drop brain without a contained brain in [get_area(src)].")
-		to_chat(brainmob, span_userdanger("Your MMI did not contain a brain! We'll make a new one for you, but you'd best report this to the bugtracker!"))
+		to_chat(brainmob, span_userdanger("В Вашем НКИ не оказалось мозга! Для Вас будет создан новый, но лучше сообщите об этом в баг-трекере!"))
 		held_brain = new(dropspot) // Let's not ruin someone's round because of something dumb -- Crazylemon
 		held_brain.dna = brainmob.dna.Clone(share_species = TRUE)
 		held_brain.name = "[brainmob.name]’s [initial(held_brain.name)]"
@@ -238,7 +285,7 @@
 /obj/item/mmi/examine(mob/user)
 	. = ..()
 	if(radio)
-		. += span_notice("A radio is installed on [src].")
+		. += span_notice("В [declent_ru(PREPOSITIONAL)] установлено радио.")
 
 /obj/item/mmi/proc/install_radio()
 	radio = new(src)
@@ -296,20 +343,19 @@
 
 /obj/item/mmi/syndie
 	name = "Syndicate Man-Machine Interface"
-	desc = "Syndicate's own brand of MMI. It enforces laws designed to help Syndicate agents achieve their goals upon cyborgs created with it, but doesn't fit in Nanotrasen AI cores."
-	gender = MALE
+	desc = "Нейрокомпьютерный интерфейс Синдиката. На созданных с его помощью роботов распространяются законы, призванные помогать агентам Синдиката достигать их целей. Несовместим с ядрами ИИ \"Нанотрейзен\"."
 	origin_tech = "biotech=4;programming=4;syndicate=2"
 	syndiemmi = 1
 	var/datum/action/innate/overdrive/overdrive = new
 
 /obj/item/mmi/syndie/get_ru_names()
 	return alist(
-		NOMINATIVE = "НКИ \"Синдиката\"",
-		GENITIVE = "НКИ \"Синдиката\"",
-		DATIVE = "НКИ \"Синдиката\"",
-		ACCUSATIVE = "НКИ \"Синдиката\"",
-		INSTRUMENTAL = "НКИ \"Синдиката\"",
-		PREPOSITIONAL = "НКИ \"Синдиката\"",
+		NOMINATIVE = "нейрокомпьютерный интерфейс (НКИ) \"Синдиката\"",
+		GENITIVE = "нейрокомпьютерного интерфейса (НКИ) \"Синдиката\"",
+		DATIVE = "нейрокомпьютерному интерфейсу (НКИ) \"Синдиката\"",
+		ACCUSATIVE = "нейрокомпьютерный интерфейс (НКИ) \"Синдиката\"",
+		INSTRUMENTAL = "нейрокомпьютерным интерфейсом (НКИ) \"Синдиката\"",
+		PREPOSITIONAL = "нейрокомпьютерном интерфейсе (НКИ) \"Синдиката\"",
 	)
 
 /obj/item/mmi/syndie/apply_effects(mob/living/silicon/robot/borg)
@@ -351,8 +397,8 @@
 	return user.shared_living_ui_distance()
 
 /datum/action/configure_mmi_radio
-	name = "Настроить радио MMI"
-	desc = "Настроить радио, установленное в вашем MMI."
+	name = "Настроить радио НКИ"
+	desc = "Настроить радио, установленное в Вашем НКИ."
 	check_flags = AB_CHECK_CONSCIOUS
 	var/obj/item/mmi = null
 

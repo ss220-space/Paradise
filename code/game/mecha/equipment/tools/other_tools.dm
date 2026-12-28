@@ -5,7 +5,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/teleporter
 	name = "mounted teleporter"
-	desc = "An exosuit module that allows exosuits to teleport to any position in view."
+	gender = MALE
+	desc = "Модуль экзоскелета, позволяющий телепортироваться в любую точку в пределах видимости."
 	icon_state = "mecha_teleport"
 	origin_tech = "bluespace=7"
 	equip_cooldown = 15 SECONDS
@@ -36,7 +37,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/wormhole_generator
 	name = "mounted wormhole generator"
-	desc = "An exosuit module that allows generating of small quasi-stable wormholes."
+	gender = MALE
+	desc = "Модуль экзоскелета для создания небольших квазистабильных червоточин."
 	icon_state = "mecha_wholegen"
 	origin_tech = "bluespace=4;magnets=4;plasmatech=2"
 	equip_cooldown = 5 SECONDS
@@ -83,7 +85,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/gravcatapult
 	name = "mounted gravitational catapult"
-	desc = "An exosuit mounted Gravitational Catapult."
+	gender = FEMALE
+	desc = "Гравитационная катапульта, устанавливаемая на экзоскелет."
 	icon_state = "mecha_teleport"
 	origin_tech = "bluespace=3;magnets=3;engineering=4"
 	equip_cooldown = 3 SECONDS
@@ -151,7 +154,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/anticcw_armor_booster //what is that noise? A BAWWW from TK mutants.
 	name = "Armor Booster Module (Close Combat Weaponry)"
-	desc = "Boosts exosuit armor against armed melee attacks. Requires energy to operate."
+	gender = MALE
+	desc = "Усиливает защиту экзоскелета от атак оружием ближнего боя. Для работы требуется энергия."
 	icon_state = "mecha_abooster_ccw"
 	origin_tech = "materials=4;combat=4"
 	equip_cooldown = 1 SECONDS
@@ -168,7 +172,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/antiproj_armor_booster
 	name = "Armor Booster Module (Ranged Weaponry)"
-	desc = "Boosts exosuit armor against ranged attacks. Completely blocks taser shots. Requires energy to operate."
+	gender = MALE
+	desc = "Усиливает защиту экзоскелета от атак на расстоянии. Полностью блокирует выстрелы тазеров. Для работы требуется энергия."
 	icon_state = "mecha_abooster_proj"
 	origin_tech = "materials=4;combat=3;engineering=3"
 	equip_cooldown = 1 SECONDS
@@ -186,7 +191,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/repair_droid
 	name = "repair droid"
-	desc = "Automated repair droid. Scans exosuit for damage and repairs it. Can fix almost all types of external or internal damage."
+	gender = MALE
+	desc = "Автоматический ремонтный дроид. Проверяет экзоскелет на повреждения и устраняет их. Может исправить почти любые внешние и внутренние повреждения."
 	icon_state = "repair_droid"
 	origin_tech ="magnets=3;programming=3;engineering=4"
 	equip_cooldown = 2 SECONDS
@@ -256,7 +262,7 @@
 
 /obj/item/mecha_parts/mecha_equipment/tesla_energy_relay
 	name = "exosuit energy relay"
-	desc = "An exosuit module that wirelessly drains energy from any available power channel in area. The performance index is quite low."
+	desc = "Модуль экзоскелета, беспроводным способом получающий энергию из любого доступного канала питания в помещении. Его эффективность довольно низкая."
 	icon_state = "tesla"
 	origin_tech = "magnets=4;powerstorage=4;engineering=4"
 	range = 0
@@ -324,7 +330,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/generator
 	name = "exosuit plasma converter"
-	desc = "An exosuit module that generates power using solid plasma as fuel. Pollutes the environment."
+	gender = MALE
+	desc = "Модуль экзоскелета, вырабатывающий энергию с использованием твёрдой плазмы в качестве топлива. Загрязняет окружающую среду."
 	icon_state = "tesla"
 	origin_tech = "plasmatech=2;powerstorage=2;engineering=2"
 	var/coeff = 100
@@ -459,7 +466,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/servo_hydra_actuator
 	name = "Servo-Hydraulic Actuator"
-	desc = "Boosts exosuit servo-motors, allowing it to activate strafe mode. Requires energy to operate."
+	gender = MALE
+	desc = "Усиливает сервоприводы экзоскелета, позволяя включать режим бокового перемещения. Для работы требуется энергия."
 	icon_state = "actuator"
 	origin_tech = "powerstorage=5;programming=5;engineering=5;combat=5"
 	selectable = MODULE_SELECTABLE_NONE
@@ -491,7 +499,8 @@
 
 /obj/item/mecha_parts/mecha_equipment/improved_exosuit_control_system
 	name = "improved exosuit control system"
-	desc = "Equipment for exosuits. A system that provides more precise control of exosuit movement. In other words - Gotta go fast!"
+	gender = FEMALE
+	desc = "Оборудование для экзоскелетов. Система более точного управления движением экзоскелета. Иными словами — надо двигаться быстрее!"
 	icon_state = "move_plating"
 	origin_tech = "materials=5;engineering=5;magnets=4;powerstorage=4"
 	energy_drain = 20
@@ -757,4 +766,106 @@
 		ACCUSATIVE = "механические клешни",
 		INSTRUMENTAL = "механическими клешнями",
 		PREPOSITIONAL = "механических клешнях",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/teleporter/get_ru_names()
+	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/teleporter::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "встроенный телепорт экзоскелета",
+		GENITIVE = "встроенного телепорта экзоскелета",
+		DATIVE = "встроенному телепорту экзоскелета",
+		ACCUSATIVE = "встроенный телепорт экзоскелета",
+		INSTRUMENTAL = "встроенным телепортом экзоскелета",
+		PREPOSITIONAL = "встроенном телепорте экзоскелета",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/wormhole_generator/get_ru_names()
+	return alist(
+		NOMINATIVE = "встроенный генератор червоточин",
+		GENITIVE = "встроенного генератора червоточин",
+		DATIVE = "встроенному генератору червоточин",
+		ACCUSATIVE = "встроенный генератор червоточин",
+		INSTRUMENTAL = "встроенным генератором червоточин",
+		PREPOSITIONAL = "встроенном генераторе червоточин",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/gravcatapult/get_ru_names()
+	return alist(
+		NOMINATIVE = "гравитационная катапульта экзоскелета",
+		GENITIVE = "гравитационной катапульты экзоскелета",
+		DATIVE = "гравитационной катапульте экзоскелета",
+		ACCUSATIVE = "гравитационную катапульту экзоскелета",
+		INSTRUMENTAL = "гравитационной катапультой экзоскелета",
+		PREPOSITIONAL = "гравитационной катапульте экзоскелета",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/anticcw_armor_booster/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль усиления брони (ближний бой)",
+		GENITIVE = "модуля усиления брони (ближний бой)",
+		DATIVE = "модулю усиления брони (ближний бой)",
+		ACCUSATIVE = "модуль усиления брони (ближний бой)",
+		INSTRUMENTAL = "модулем усиления брони (ближний бой)",
+		PREPOSITIONAL = "модуле усиления брони (ближний бой)",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/antiproj_armor_booster/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль усиления брони (дальний бой)",
+		GENITIVE = "модуля усиления брони (дальний бой)",
+		DATIVE = "модулю усиления брони (дальний бой)",
+		ACCUSATIVE = "модуль усиления брони (дальний бой)",
+		INSTRUMENTAL = "модулем усиления брони (дальний бой)",
+		PREPOSITIONAL = "модуле усиления брони (дальний бой)",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/repair_droid/get_ru_names()
+	return alist(
+		NOMINATIVE = "ремонтный дроид",
+		GENITIVE = "ремонтного дроида",
+		DATIVE = "ремонтному дроиду",
+		ACCUSATIVE = "ремонтный дроид",
+		INSTRUMENTAL = "ремонтным дроидом",
+		PREPOSITIONAL = "ремонтном дроиде",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay/get_ru_names()
+	return alist(
+		NOMINATIVE = "энергетическое реле экзоскелета",
+		GENITIVE = "энергетического реле экзоскелета",
+		DATIVE = "энергетическому реле экзоскелета",
+		ACCUSATIVE = "энергетическое реле экзоскелета",
+		INSTRUMENTAL = "энергетическим реле экзоскелета",
+		PREPOSITIONAL = "энергетическом реле экзоскелета",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/generator/get_ru_names()
+	return alist(
+		NOMINATIVE = "плазменный преобразователь экзоскелета",
+		GENITIVE = "плазменного преобразователя экзоскелета",
+		DATIVE = "плазменному преобразователю экзоскелета",
+		ACCUSATIVE = "плазменный преобразователь экзоскелета",
+		INSTRUMENTAL = "плазменным преобразователем экзоскелета",
+		PREPOSITIONAL = "плазменном преобразователе экзоскелета",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/servo_hydra_actuator/get_ru_names()
+	return alist(
+		NOMINATIVE = "сервогидравлический привод",
+		GENITIVE = "сервогидравлического привода",
+		DATIVE = "сервогидравлическому приводу",
+		ACCUSATIVE = "сервогидравлический привод",
+		INSTRUMENTAL = "сервогидравлическим приводом",
+		PREPOSITIONAL = "сервогидравлическом приводе",
+	)
+
+/obj/item/mecha_parts/mecha_equipment/improved_exosuit_control_system/get_ru_names()
+	return alist(
+		NOMINATIVE = "усовершенствованная система управления экзоскелетом",
+		GENITIVE = "усовершенствованной системы управления экзоскелетом",
+		DATIVE = "усовершенствованной системе управления экзоскелетом",
+		ACCUSATIVE = "усовершенствованную систему управления экзоскелетом",
+		INSTRUMENTAL = "усовершенствованной системой управления экзоскелетом",
+		PREPOSITIONAL = "усовершенствованной системе управления экзоскелетом",
 	)

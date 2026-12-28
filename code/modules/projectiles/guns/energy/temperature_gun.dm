@@ -1,11 +1,12 @@
 /obj/item/gun/energy/temperature
 	name = "temperature gun"
+	gender = FEMALE
 	icon = 'icons/obj/weapons/gun_temperature.dmi'
 	icon_state = "tempgun_4"
 	item_state = "tempgun_4"
 	slot_flags = ITEM_SLOT_BACK
 	w_class = WEIGHT_CLASS_BULKY
-	desc = "A gun that changes the body temperature of its targets."
+	desc = "Оружие, изменяющее температуру тела целей."
 	fire_delay = 1.5 SECONDS
 	var/temperature = 300
 	var/target_temperature = 300
@@ -19,6 +20,16 @@
 
 	var/dat = ""
 	accuracy = GUN_ACCURACY_RIFLE_LASER
+
+/obj/item/gun/energy/temperature/get_ru_names()
+	return alist(
+		NOMINATIVE = "температурная пушка",
+		GENITIVE = "температурной пушки",
+		DATIVE = "температурной пушке",
+		ACCUSATIVE = "температурную пушку",
+		INSTRUMENTAL = "температурной пушкой",
+		PREPOSITIONAL = "температурной пушке",
+	)
 
 /obj/item/gun/energy/temperature/Initialize(mapload, ...)
 	. = ..()
@@ -45,7 +56,7 @@
 	if(obj_flags & EMAGGED)
 		return FALSE
 	obj_flags |= EMAGGED
-	desc = "A gun that changes the body temperature of its targets. Its temperature cap has been hacked."
+	desc = "Оружие, изменяющее температуру тела целей. Ограничитель температуры взломан."
 	if(user)
 		to_chat(user, span_caution("You double the gun's temperature cap! Targets hit by searing beams will burst into flames!"))
 	return TRUE

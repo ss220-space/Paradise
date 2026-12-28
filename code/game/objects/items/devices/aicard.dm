@@ -1,5 +1,7 @@
 /obj/item/aicard
 	name = "inteliCard"
+	desc = "Портативная карта для переноса искусственного интеллекта между устройствами."
+	gender = FEMALE
 	icon = 'icons/obj/aicards.dmi'
 	icon_state = "aicard" // aicard-full
 	item_state = "aicard"
@@ -182,3 +184,28 @@
 	if(!AI)
 		return
 	AI.builtInCamera = new(AI, list("SS13"), AI.name)
+
+/obj/item/aicard/get_ru_names()
+	return alist(
+		NOMINATIVE = "интел-карта",
+		GENITIVE = "интел-карты",
+		DATIVE = "интел-карте",
+		ACCUSATIVE = "интел-карту",
+		INSTRUMENTAL = "интел-картой",
+		PREPOSITIONAL = "интел-карте",
+	)
+
+/// Keep the AI's current name on this card without polluting the type-wide declension cache.
+/obj/item/aicard/get_ru_names_cached()
+	if(name == initial(name) || name == "intelliCard")
+		return ..()
+
+	var/mob/living/silicon/ai/stored_ai = locate() in src
+	if(QDELETED(stored_ai) || name != "intelliCard - [stored_ai.name]")
+		return null
+
+	var/alist/names = ..()
+	names = names.Copy()
+	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+		names[case_id] = "[names[case_id]] - [stored_ai.name]"
+	return names

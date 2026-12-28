@@ -2,7 +2,7 @@
 
 /obj/structure/dispenser
 	name = "tank storage unit"
-	desc = "A simple yet bulky storage device for gas tanks. Has room for up to ten oxygen tanks, and ten plasma tanks."
+	desc = "Громоздкое хранилище для газовых баллонов. Вмещает до десяти баллонов кислорода и десяти баллонов плазмы."
 	icon = 'icons/obj/objects.dmi'
 	icon_state = "dispenser"
 	density = TRUE
@@ -12,6 +12,16 @@
 	var/starting_plasma_tanks = MAX_TANK_STORAGE // Starting amount of plasma tanks
 	var/list/stored_oxygen_tanks = list() // List of currently stored oxygen tanks
 	var/list/stored_plasma_tanks = list() // And plasma tanks
+
+/obj/structure/dispenser/get_ru_names()
+	return alist(
+		NOMINATIVE = "хранилище баллонов",
+		GENITIVE = "хранилища баллонов",
+		DATIVE = "хранилищу баллонов",
+		ACCUSATIVE = "хранилище баллонов",
+		INSTRUMENTAL = "хранилищем баллонов",
+		PREPOSITIONAL = "хранилище баллонов",
+	)
 
 /obj/structure/dispenser/oxygen
 	starting_plasma_tanks = 0
@@ -69,7 +79,7 @@
 /obj/structure/dispenser/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "TankDispenser", name)
+		ui = new(user, src, "TankDispenser", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/structure/dispenser/ui_data(user)
@@ -127,14 +137,14 @@
 	tank.forceMove_turf()
 	user.put_in_hands(tank, ignore_anim = FALSE)
 
-	to_chat(user, span_notice("You have taken [tank] out of [src]."))
+	to_chat(user, span_notice("Вы достаёте [tank.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
 	update_icon(UPDATE_OVERLAYS)
 
 /// Called when the user clicks on the dispenser with a tank. Tries to insert the tank into the dispenser, and updates the UI if successful.
 /obj/structure/dispenser/proc/try_insert_tank(mob/living/user, list/tank_list, obj/item/tank/tank)
 	add_fingerprint(user)
 	if(LAZYLEN(tank_list) >= MAX_TANK_STORAGE)
-		to_chat(user, span_warning("The [name] is full."))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] заполнено."))
 		return FALSE
 
 	if(!user.drop_transfer_item_to_loc(tank, src)) // Antidrop check
@@ -143,7 +153,7 @@
 	. = TRUE
 	tank_list += tank
 	update_icon(UPDATE_OVERLAYS)
-	to_chat(user, span_notice("You have put [tank] into [src]."))
+	to_chat(user, span_notice("Вы помещаете [tank.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
 	SStgui.update_uis(src)
 
 /obj/structure/tank_dispenser/deconstruct(disassembled = TRUE)

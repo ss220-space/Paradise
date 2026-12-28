@@ -197,10 +197,20 @@
 
 /obj/item/pinpointer/advpinpointer
 	name = "advanced pinpointer"
-	desc = "A larger version of the normal pinpointer, this unit features a helpful quantum entanglement detection system to locate various objects that do not broadcast a locator signal."
+	desc = "Увеличенная версия обычного целеуказателя, оснащённая системой обнаружения на основе квантовой запутанности. Позволяет находить объекты, не передающие сигнал местоположения."
 	modes = list(MODE_ADV)
 	var/modelocked = FALSE // If true, user cannot change mode.
 	var/setting = NONE
+
+/obj/item/pinpointer/advpinpointer/get_ru_names()
+	return alist(
+		NOMINATIVE = "продвинутый целеуказатель",
+		GENITIVE = "продвинутого целеуказателя",
+		DATIVE = "продвинутому целеуказателю",
+		ACCUSATIVE = "продвинутый целеуказатель",
+		INSTRUMENTAL = "продвинутым целеуказателем",
+		PREPOSITIONAL = "продвинутом целеуказателе",
+	)
 
 /obj/item/pinpointer/advpinpointer/examine(mob/user)
 	. = ..()

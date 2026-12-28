@@ -32,7 +32,6 @@
 	maxHealth = 150
 
 	healable = FALSE
-	gender = NEUTER
 
 	nightvision = 8
 
@@ -52,6 +51,10 @@
 	var/amount_grown = 0 // controls how long the slime has been overfed, if 10, grows or reproduces
 
 	var/number = 0 // Used to understand when someone is talking to it
+	/// Cache of the generated Russian name, unique to this slime rather than its type.
+	var/cached_generated_ru_name
+	/// Six case forms for the current generated slime name, never shared between individuals.
+	var/alist/cached_generated_ru_names
 
 	var/mob/living/Target = null // AI variable - tells the slime to hunt this down
 	var/mob/living/Leader = null // AI variable - tells the slime to follow this person
@@ -144,6 +147,26 @@
 		number = rand(1, 1000)
 		name = "[colour] [age_state.age] slime ([number])"
 		real_name = name
+		cached_generated_ru_name = name
+		cached_generated_ru_names = get_generated_ru_names()
+
+/// Returns the cached case forms for the current generated name, or null for a custom name.
+/mob/living/simple_animal/slime/get_ru_names_cached()
+	if(is_renamed || !age_state || name != "[colour] [age_state.age] slime ([number])")
+		return null
+	if(cached_generated_ru_name == name && length(cached_generated_ru_names))
+		return cached_generated_ru_names
+	return get_generated_ru_names()
+
+/// Returns the current six generated case forms without modifying the slime or its cache.
+/mob/living/simple_animal/slime/proc/get_generated_ru_names()
+	var/alist/names = alist()
+	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+		var/localized = slime_type_name_ru(colour, age_state.age, case_id)
+		if(!localized)
+			return null
+		names[case_id] = "[localized] ([number])"
+	return names
 
 /mob/living/simple_animal/slime/proc/random_colour()
 	set_colour(pick(slime_colours))
@@ -254,15 +277,18 @@
 	. = status_tab_data
 
 	if(!docile)
-		status_tab_data[++status_tab_data.len] = list("Nutrition:", "[nutrition]/[get_max_nutrition()]")
+		status_tab_data[++status_tab_data.len] = list("Питание:", "[nutrition]/[get_max_nutrition()]")
 
 	if(amount_grown >= age_state.amount_grown_for_split)
-		status_tab_data[++status_tab_data.len] = list("You can:", "[age_state.stat_text][amount_grown >= age_state.amount_grown ? " [age_state.stat_text_evolve]" : ""]!")
+		var/available_actions = age_state.stat_text
+		if(amount_grown >= age_state.amount_grown)
+			available_actions = available_actions ? "[available_actions] или [age_state.stat_text_evolve]" : age_state.stat_text_evolve
+		status_tab_data[++status_tab_data.len] = list("Вы можете:", "[available_actions]!")
 
 	if(stat == UNCONSCIOUS)
-		status_tab_data[++status_tab_data.len] = list("Power Level:", "You are knocked out by high levels of BZ!")
+		status_tab_data[++status_tab_data.len] = list("Уровень энергии:", "Вы потеряли сознание из-за высокой концентрации BZ!")
 	else
-		status_tab_data[++status_tab_data.len] = list("Power Level:", "[powerlevel]")
+		status_tab_data[++status_tab_data.len] = list("Уровень энергии:", "[powerlevel]")
 
 /mob/living/simple_animal/slime/adjustFireLoss(
 	amount = 0,
@@ -400,15 +426,15 @@
 		add_fingerprint(user)
 		var/obj/item/stack/sheet/mineral/plasma/plasma = I
 		if(stat != CONSCIOUS)
-			to_chat(user, span_warning("[src] has problems with health."))
+			to_chat(user, span_warning("У [declent_ru(GENITIVE)] проблемы со здоровьем."))
 			return ATTACK_CHAIN_PROCEED
 		if(!plasma.use(1))
-			to_chat(user, span_warning("You don't have enough plasma to feed [src]!"))
+			to_chat(user, span_warning("У Вас не хватает плазмы, чтобы накормить [declent_ru(ACCUSATIVE)]!"))
 			return ATTACK_CHAIN_PROCEED
 		add_friend(user)
 		user.visible_message(
-			span_notice("[user] hand-feeds plasma to [src]. It chirps happily."),
-			span_notice("You hand-feed plasma to [src]. It chirps happily."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] корм[PLUR_IT_YAT(user)] [declent_ru(ACCUSATIVE)] плазмой. Слайм радостно пищит."),
+			span_notice("Вы кормите [declent_ru(ACCUSATIVE)] плазмой. Слайм радостно пищит."),
 		)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
@@ -497,32 +523,32 @@
 
 /mob/living/simple_animal/slime/examine(mob/user)
 	. = ..()
-	. += "<span class='notice'>This is [get_examine_icon(user)] \a <em>[src]</em>!"
+	. += "<span class='notice'>Это [get_examine_icon(user)] <em>[declent_ru(NOMINATIVE)]</em>!"
 	if(stat == DEAD)
-		. += span_deadsay("It is limp and unresponsive.")
+		. += span_deadsay("Слайм обмяк и не реагирует.")
 	else
 		if(stat == UNCONSCIOUS) // Slime stasis
-			. += span_deadsay("It appears to be alive but unresponsive.")
+			. += span_deadsay("Похоже, слайм жив, но не реагирует.")
 		if(getBruteLoss())
 			. += "<span class='warning'>"
 			if(getBruteLoss() < 40)
-				. += "It has some punctures in its flesh!"
+				. += "На теле слайма есть проколы!"
 			else
-				. += "<b>It has severe punctures and tears in its flesh!</b>"
+				. += "<b>На теле слайма видны глубокие проколы и разрывы!</b>"
 			. += "</span>\n"
 
 		switch(powerlevel)
 			if(2 to 3)
-				. += "It is flickering gently with a little electrical activity."
+				. += "Слайм слегка мерцает из-за небольшой электрической активности."
 
 			if(4 to 5)
-				. += "It is glowing gently with moderate levels of electrical activity."
+				. += "Слайм мягко светится из-за умеренной электрической активности."
 
 			if(6 to 9)
-				. += span_warning("It is glowing brightly with high levels of electrical activity.")
+				. += span_warning("Слайм ярко светится из-за высокой электрической активности.")
 
 			if(10)
-				. += span_warning("<b>It is radiating with massive levels of electrical activity!</b>")
+				. += span_warning("<b>Слайм интенсивно сияет из-за крайне высокой электрической активности!</b>")
 
 	. += "</span>"
 

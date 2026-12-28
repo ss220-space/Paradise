@@ -256,9 +256,20 @@
 
 /obj/item/areaeditor/blueprints/slime
 	name = "cerulean prints"
-	desc = "A one use set of blueprints made of jelly like organic material. Extends the reach of the management console."
+	gender = PLURAL
+	desc = "Одноразовый комплект чертежей из желеобразного органического материала. Расширяет область действия консоли управления слаймами."
 	color = "#2956B2"
 	allow_non_space_use = FALSE
+
+/obj/item/areaeditor/blueprints/slime/get_ru_names()
+	return alist(
+		NOMINATIVE = "лазурные чертежи",
+		GENITIVE = "лазурных чертежей",
+		DATIVE = "лазурным чертежам",
+		ACCUSATIVE = "лазурные чертежи",
+		INSTRUMENTAL = "лазурными чертежами",
+		PREPOSITIONAL = "лазурных чертежах",
+	)
 
 /obj/item/areaeditor/blueprints/slime/create_area_wrapper(mob/user, new_area_type)
 	. = ..()

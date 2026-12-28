@@ -23,6 +23,15 @@
 
 /obj/item/implantcase/sad_trombone
 	name = "bio-chip case - 'Sad Trombone'"
-	desc = "A glass case containing a sad trombone bio-chip."
+	desc = "Стеклянный контейнер с биочипом \"Печальный тромбон\"."
 	imp = /obj/item/implant/sad_trombone
 
+/obj/item/implantcase/sad_trombone/get_ru_names()
+	return alist(
+		NOMINATIVE = "контейнер для биочипа — \"Печальный тромбон\"",
+		GENITIVE = "контейнера для биочипа — \"Печальный тромбон\"",
+		DATIVE = "контейнеру для биочипа — \"Печальный тромбон\"",
+		ACCUSATIVE = "контейнер для биочипа — \"Печальный тромбон\"",
+		INSTRUMENTAL = "контейнером для биочипа — \"Печальный тромбон\"",
+		PREPOSITIONAL = "контейнере для биочипа — \"Печальный тромбон\"",
+	)

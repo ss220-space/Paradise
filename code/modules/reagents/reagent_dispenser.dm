@@ -92,10 +92,21 @@
 
 /obj/structure/reagent_dispensers/oil
 	name = "oil tank"
-	desc = "A tank of oil, commonly used to by robotics to fix leaking IPCs or just to loosen up those rusted underused parts."
+	desc = "Бак с маслом. Робототехники используют его для устранения утечек у КПБ и смазывания заржавевших деталей."
+	gender = MALE
 	icon_state = "oil_tank"
 	reagent_id = /datum/reagent/oil
 	tank_volume = 3000
+
+/obj/structure/reagent_dispensers/oil/get_ru_names()
+	return alist(
+		NOMINATIVE = "бак с маслом",
+		GENITIVE = "бака с маслом",
+		DATIVE = "баку с маслом",
+		ACCUSATIVE = "бак с маслом",
+		INSTRUMENTAL = "баком с маслом",
+		PREPOSITIONAL = "баке с маслом",
+	)
 
 /obj/structure/reagent_dispensers/fueltank
 	name = "fuel tank"

@@ -460,13 +460,24 @@
 
 /obj/item/paicard_upgrade
 	name = "PAI upgrade"
-	desc = "A data cartridge for portable AI."
+	gender = MALE
+	desc = "Картридж с данными для персонального искусственного интеллекта."
 	icon = 'icons/obj/pda.dmi'
 	icon_state = "pai-spai"
 	w_class = WEIGHT_CLASS_TINY
 	origin_tech = "programming=3;syndicate=2" // Or it will be cloned in the experimentor
 	var/extra_memory = 50
 	var/used = TRUE
+
+/obj/item/paicard_upgrade/get_ru_names()
+	return alist(
+		NOMINATIVE = "картридж улучшения пИИ",
+		GENITIVE = "картриджа улучшения пИИ",
+		DATIVE = "картриджу улучшения пИИ",
+		ACCUSATIVE = "картридж улучшения пИИ",
+		INSTRUMENTAL = "картриджем улучшения пИИ",
+		PREPOSITIONAL = "картридже улучшения пИИ",
+	)
 
 /obj/item/paicard_upgrade/check_uplink_validity()
 	return !used

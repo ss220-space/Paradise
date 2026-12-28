@@ -271,7 +271,8 @@
 
 /obj/item/gun/energy/ionrifle/carbine
 	name = "ion carbine"
-	desc = "The MK.II Prototype Ion Projector is a lightweight carbine version of the larger ion rifle, built to be ergonomic and efficient."
+	gender = MALE
+	desc = "Прототип ионного проектора MK.II — облегчённая версия ионной винтовки в форм-факторе карабина, разработанная для удобства и эффективности."
 	icon_state = "ioncarbine"
 	w_class = WEIGHT_CLASS_NORMAL
 	weapon_weight = WEAPON_MEDIUM
@@ -283,4 +284,14 @@
 	attachable_offset = list(
 		ATTACHMENT_SLOT_RAIL = list(ATTACHMENT_OFFSET_X = 9, ATTACHMENT_OFFSET_Y = 8),
 		ATTACHMENT_SLOT_UNDER = list(ATTACHMENT_OFFSET_X = 7, ATTACHMENT_OFFSET_Y = -4),
+	)
+
+/obj/item/gun/energy/ionrifle/carbine/get_ru_names()
+	return alist(
+		NOMINATIVE = "ионный карабин",
+		GENITIVE = "ионного карабина",
+		DATIVE = "ионному карабину",
+		ACCUSATIVE = "ионный карабин",
+		INSTRUMENTAL = "ионным карабином",
+		PREPOSITIONAL = "ионном карабине",
 	)

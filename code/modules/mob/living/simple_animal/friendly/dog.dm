@@ -661,7 +661,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/pet/dog, chasetail, "Гоняться �
 /mob/living/simple_animal/pet/dog/corgi/borgi
 	name = "E-N"
 	real_name = "E-N"	//Intended to hold the name without altering it.
-	desc = "It's a borgi."
+	desc = "Это робокорги."
 	icon_state = "borgi"
 	icon_living = "borgi"
 	minbodytemp = 0

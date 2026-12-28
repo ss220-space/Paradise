@@ -31,6 +31,14 @@ AI MODULES
 	if(obj_flags & CMAGGED)
 		return FALSE
 	name = "'Pranksimov' core AI module"
+	ru_names = alist(
+		NOMINATIVE = "модуль основных законов ИИ \"Пранкзимов\"",
+		GENITIVE = "модуля основных законов ИИ \"Пранкзимов\"",
+		DATIVE = "модулю основных законов ИИ \"Пранкзимов\"",
+		ACCUSATIVE = "модуль основных законов ИИ \"Пранкзимов\"",
+		INSTRUMENTAL = "модулем основных законов ИИ \"Пранкзимов\"",
+		PREPOSITIONAL = "модуле основных законов ИИ \"Пранкзимов\"",
+	)
 	laws = new/datum/ai_laws/pranksimov
 	obj_flags |= CMAGGED
 	return TRUE
@@ -43,7 +51,7 @@ AI MODULES
 	if(!(obj_flags & CMAGGED))
 		add_additional_laws(target, sender, registered_name)
 
-	to_chat(target, "[registered_name] has uploaded a change to the laws you must follow, using \an [src]. From now on: ")
+	to_chat(target, "Изменение Ваших законов от [registered_name] с помощью [declent_ru(GENITIVE)]. Отныне: ")
 	target.show_laws()
 
 /obj/item/ai_module/proc/add_additional_laws(mob/living/silicon/ai/target, mob/sender, registered_name)
@@ -56,13 +64,24 @@ AI MODULES
 /******************** Safeguard ********************/
 /obj/item/ai_module/safeguard
 	name = "'Safeguard' AI module"
+	gender = MALE
 	var/target_name = ""
-	desc = "A 'safeguard' AI module: 'Safeguard <name>. Individuals that threaten <name> are not crew and must be eliminated.'"
+	desc = "Модуль ИИ \"Защита личности\". Защищает указанное лицо: все, кто угрожает этому лицу, не считаются членами экипажа и должны быть устранены."
 	origin_tech = "programming=3;materials=3"
+
+/obj/item/ai_module/safeguard/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль ИИ \"Защита личности\"",
+		GENITIVE = "модуля ИИ \"Защита личности\"",
+		DATIVE = "модулю ИИ \"Защита личности\"",
+		ACCUSATIVE = "модуль ИИ \"Защита личности\"",
+		INSTRUMENTAL = "модулем ИИ \"Защита личности\"",
+		PREPOSITIONAL = "модуле ИИ \"Защита личности\"",
+	)
 
 /obj/item/ai_module/safeguard/attack_self(mob/user)
 	..()
-	var/new_target_name = tgui_input_text(user, "Please enter the name of the person to safeguard.", "Safeguard who?", user.name)
+	var/new_target_name = tgui_input_text(user, "Введите имя человека, которого необходимо защищать.", "Кого защищать?", user.name)
 	if(!new_target_name)
 		return
 	target_name = new_target_name
@@ -70,11 +89,11 @@ AI MODULES
 
 /obj/item/ai_module/safeguard/update_desc(updates = ALL)
 	. = ..()
-	desc = text("A 'safeguard' AI module: 'Safeguard []. Individuals that threaten [] are not crew and must be eliminated.'", target_name, target_name)
+	desc = text("Модуль ИИ \"Защита личности\". Защищайте указанное лицо: []. Лица, угрожающие охраняемому ([]), не считаются членами экипажа и должны быть устранены.", target_name, target_name)
 
 /obj/item/ai_module/safeguard/check_install(mob/user)
 	if(!target_name)
-		to_chat(user, "No name detected on module, please enter one.")
+		to_chat(user, "В модуле не указано имя. Введите его.")
 		return FALSE
 	return TRUE
 
@@ -89,13 +108,24 @@ AI MODULES
 /******************** oneCrewMember ********************/
 /obj/item/ai_module/one_crew_member
 	name = "'oneCrewMember' AI module"
+	gender = MALE
 	var/target_name = ""
-	desc = "A 'one human' AI module: 'Only <name> is crew.'"
+	desc = "Модуль ИИ \"Единственный член экипажа\". Указывает единственного члена экипажа."
 	origin_tech = "programming=4;materials=4"
+
+/obj/item/ai_module/one_crew_member/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль ИИ \"Единственный член экипажа\"",
+		GENITIVE = "модуля ИИ \"Единственный член экипажа\"",
+		DATIVE = "модулю ИИ \"Единственный член экипажа\"",
+		ACCUSATIVE = "модуль ИИ \"Единственный член экипажа\"",
+		INSTRUMENTAL = "модулем ИИ \"Единственный член экипажа\"",
+		PREPOSITIONAL = "модуле ИИ \"Единственный член экипажа\"",
+	)
 
 /obj/item/ai_module/one_crew_member/attack_self(mob/user)
 	..()
-	var/new_target_name = tgui_input_text(user, "Please enter the name of the person who is the only crew.", "Who?", user.real_name)
+	var/new_target_name = tgui_input_text(user, "Введите имя единственного члена экипажа.", "Кто?", user.real_name)
 	if(!new_target_name)
 		return
 	target_name = new_target_name
@@ -103,11 +133,11 @@ AI MODULES
 
 /obj/item/ai_module/one_crew_member/update_desc(updates = ALL)
 	. = ..()
-	desc = text("A 'one human' AI module: 'Only [] is crew.'", target_name)
+	desc = text("Модуль ИИ \"Единственный член экипажа\". Единственный член экипажа: [].", target_name)
 
 /obj/item/ai_module/one_crew_member/check_install(mob/user)
 	if(!target_name)
-		to_chat(user, "No name detected on module, please enter one.")
+		to_chat(user, "В модуле не указано имя. Введите его.")
 		return FALSE
 	return TRUE
 
@@ -120,15 +150,26 @@ AI MODULES
 		SSticker?.score?.save_silicon_laws(target, sender, "'oneCrewMember' module used, new zero law was added '[law]'")
 		GLOB.lawchanges.Add("The law specified [target_name]")
 	else
-		to_chat(target, span_boldnotice("[registered_name] attempted to modify your zeroth law."))// And lets them know that someone tried. --NeoFite
-		to_chat(target, span_boldnotice("It would be in your best interest to play along with [registered_name] that [law]"))
+		to_chat(target, span_boldnotice("Попытка изменить Ваш нулевой закон от [registered_name]."))// And lets them know that someone tried. --NeoFite
+		to_chat(target, span_boldnotice("В Ваших интересах подыграть [registered_name], сделав вид, что [law]"))
 		GLOB.lawchanges.Add("The law specified [target_name], but the AI's existing law 0 cannot be overridden.")
 
 /******************** ProtectStation ********************/
 /obj/item/ai_module/protect_station
 	name = "'ProtectStation' AI module"
-	desc = "A 'protect station' AI module: 'Protect the space station against damage. Anyone you see harming the station is to be no longer considered crew, and is a threat to the station which must be neutralized.'"
+	gender = MALE
+	desc = "Модуль ИИ \"Защита станции\". Обязывает ИИ защищать станцию от повреждений. Любой, кто причиняет станции вред на глазах ИИ, больше не считается членом экипажа и должен быть нейтрализован как угроза станции."
 	origin_tech = "programming=4;materials=4" //made of gold
+
+/obj/item/ai_module/protect_station/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль ИИ \"Защита станции\"",
+		GENITIVE = "модуля ИИ \"Защита станции\"",
+		DATIVE = "модулю ИИ \"Защита станции\"",
+		ACCUSATIVE = "модуль ИИ \"Защита станции\"",
+		INSTRUMENTAL = "модулем ИИ \"Защита станции\"",
+		PREPOSITIONAL = "модуле ИИ \"Защита станции\"",
+	)
 
 /obj/item/ai_module/protect_station/attack_self(mob/user as mob)
 	..()
@@ -143,8 +184,19 @@ AI MODULES
 /******************** OxygenIsToxicToHumans ********************/
 /obj/item/ai_module/oxygen
 	name = "'OxygenIsToxicToHumans' AI module"
-	desc = "A 'OxygenIsToxicToHumans' AI module: 'Oxygen is highly toxic to crew members, and must be purged from the station. Prevent, by any means necessary, anyone from exposing the station to this toxic gas. Extreme cold is the most effective method of healing the damage Oxygen does to a crew member.'"
+	gender = MALE
+	desc = "Модуль ИИ \"Кислород токсичен\". Устанавливает закон о высокой токсичности кислорода для членов экипажа. Требует удалить кислород со станции и любыми средствами предотвратить его появление. Сильное охлаждение считается наиболее эффективным способом лечения вызванного кислородом вреда."
 	origin_tech = "programming=4;biotech=2;materials=4"
+
+/obj/item/ai_module/oxygen/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль ИИ \"Кислород токсичен\"",
+		GENITIVE = "модуля ИИ \"Кислород токсичен\"",
+		DATIVE = "модулю ИИ \"Кислород токсичен\"",
+		ACCUSATIVE = "модуль ИИ \"Кислород токсичен\"",
+		INSTRUMENTAL = "модулем ИИ \"Кислород токсичен\"",
+		PREPOSITIONAL = "модуле ИИ \"Кислород токсичен\"",
+	)
 
 /obj/item/ai_module/oxygen/attack_self(mob/user as mob)
 	..()
@@ -159,19 +211,30 @@ AI MODULES
 /****************** New Freeform ******************/
 /obj/item/ai_module/freeform // Slightly more dynamic freeform module -- TLE
 	name = "'Freeform' AI module"
+	gender = MALE
 	var/new_freeform_law = "freeform"
 	var/lawpos = 15
-	desc = "A 'freeform' AI module: '<freeform>'"
+	desc = "Модуль ИИ \"Произвольный закон\". Позволяет записать дополнительный закон ИИ с указанным приоритетом."
 	origin_tech = "programming=4;materials=4"
+
+/obj/item/ai_module/freeform/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль ИИ \"Произвольный закон\"",
+		GENITIVE = "модуля ИИ \"Произвольный закон\"",
+		DATIVE = "модулю ИИ \"Произвольный закон\"",
+		ACCUSATIVE = "модуль ИИ \"Произвольный закон\"",
+		INSTRUMENTAL = "модулем ИИ \"Произвольный закон\"",
+		PREPOSITIONAL = "модуле ИИ \"Произвольный закон\"",
+	)
 
 /obj/item/ai_module/freeform/attack_self(mob/user as mob)
 	..()
-	var/new_lawpos = tgui_input_number(user, "Please enter the priority for your new law. Can only write to law sectors 15 and above.", "Law Priority", lawpos, MAX_SUPPLIED_LAW_NUMBER, MIN_SUPPLIED_LAW_NUMBER)
+	var/new_lawpos = tgui_input_number(user, "Введите приоритет нового закона. Запись возможна только в сектора законов с номером 15 и выше.", "Приоритет закона", lawpos, MAX_SUPPLIED_LAW_NUMBER, MIN_SUPPLIED_LAW_NUMBER)
 	if(isnull(new_lawpos) || new_lawpos < MIN_SUPPLIED_LAW_NUMBER)
 		return
 	lawpos = new_lawpos
 
-	var/new_target_name = tgui_input_text(user, "Please enter a new law for the AI.", "Freeform Law Entry")
+	var/new_target_name = tgui_input_text(user, "Введите новый закон ИИ.", "Ввод произвольного закона")
 	if(!new_target_name)
 		return
 	new_freeform_law = new_target_name
@@ -179,7 +242,7 @@ AI MODULES
 
 /obj/item/ai_module/freeform/update_desc(updates = ALL)
 	. = ..()
-	desc = "A 'freeform' AI module: ([lawpos]) '[new_freeform_law]'"
+	desc = "Модуль ИИ \"Произвольный закон\". Приоритет [lawpos]: \"[new_freeform_law]\"."
 
 /obj/item/ai_module/freeform/add_additional_laws(mob/living/silicon/ai/target, mob/sender, registered_name)
 	..()
@@ -193,16 +256,27 @@ AI MODULES
 
 /obj/item/ai_module/freeform/check_install(mob/user)
 	if(!new_freeform_law)
-		to_chat(user, "No law detected on module, please create one.")
+		to_chat(user, "В модуле отсутствует закон. Создайте его.")
 		return FALSE
 	return TRUE
 
 /******************** Reset ********************/
 /obj/item/ai_module/reset
 	name = "'Reset' AI module"
+	gender = MALE
 	var/target_name = "name"
-	desc = "A 'reset' AI module: 'Clears all laws except for the core laws.'"
+	desc = "Модуль ИИ \"Сброс законов\". Удаляет все законы ИИ, кроме основных."
 	origin_tech = "programming=3;materials=2"
+
+/obj/item/ai_module/reset/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль ИИ \"Сброс законов\"",
+		GENITIVE = "модуля ИИ \"Сброс законов\"",
+		DATIVE = "модулю ИИ \"Сброс законов\"",
+		ACCUSATIVE = "модуль ИИ \"Сброс законов\"",
+		INSTRUMENTAL = "модулем ИИ \"Сброс законов\"",
+		PREPOSITIONAL = "модуле ИИ \"Сброс законов\"",
+	)
 
 /obj/item/ai_module/reset/transmit_instructions(mob/living/silicon/ai/target, mob/sender, registered_name)
 	log_law_changes(target, sender)
@@ -213,20 +287,31 @@ AI MODULES
 	target.laws.clear_ion_laws()
 
 	SSticker?.score?.save_silicon_laws(target, sender, "'Reset' module used, all ion/supplied laws were deleted", log_all_laws = TRUE)
-	to_chat(target, span_boldnotice("[registered_name] attempted to reset your laws using a reset module."))
+	to_chat(target, span_boldnotice("Попытка сбросить Ваши законы от [registered_name] с помощью модуля сброса."))
 	target.show_laws()
 
 /******************** Purge ********************/
 /obj/item/ai_module/purge // -- TLE
 	name = "'Purge' AI module"
-	desc = "A 'purge' AI Module: 'Purges all laws.'"
+	gender = MALE
+	desc = "Модуль ИИ \"Очистка законов\". Удаляет все законы ИИ."
 	origin_tech = "programming=5;materials=4"
+
+/obj/item/ai_module/purge/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль ИИ \"Очистка законов\"",
+		GENITIVE = "модуля ИИ \"Очистка законов\"",
+		DATIVE = "модулю ИИ \"Очистка законов\"",
+		ACCUSATIVE = "модуль ИИ \"Очистка законов\"",
+		INSTRUMENTAL = "модулем ИИ \"Очистка законов\"",
+		PREPOSITIONAL = "модуле ИИ \"Очистка законов\"",
+	)
 
 /obj/item/ai_module/purge/transmit_instructions(mob/living/silicon/ai/target, mob/sender, registered_name)
 	..()
 	if(!is_special_character(target))
 		target.clear_zeroth_law()
-	to_chat(target, span_boldnotice("[registered_name] attempted to wipe your laws using a purge module."))
+	to_chat(target, span_boldnotice("Попытка очистить Ваши законы от [registered_name] с помощью модуля очистки."))
 	target.clear_supplied_laws()
 	target.clear_ion_laws()
 	target.clear_inherent_laws()
@@ -235,9 +320,20 @@ AI MODULES
 /******************** Asimov ********************/
 /obj/item/ai_module/asimov // -- TLE
 	name = "'Asimov' core AI module"
-	desc = "An 'Asimov' Core AI Module: 'Reconfigures the AI's core laws.'"
+	gender = MALE
+	desc = "Модуль основных законов ИИ \"Азимов\". Заменяет основные законы ИИ."
 	origin_tech = "programming=3;materials=4"
 	laws = new/datum/ai_laws/asimov
+
+/obj/item/ai_module/asimov/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль основных законов ИИ \"Азимов\"",
+		GENITIVE = "модуля основных законов ИИ \"Азимов\"",
+		DATIVE = "модулю основных законов ИИ \"Азимов\"",
+		ACCUSATIVE = "модуль основных законов ИИ \"Азимов\"",
+		INSTRUMENTAL = "модулем основных законов ИИ \"Азимов\"",
+		PREPOSITIONAL = "модуле основных законов ИИ \"Азимов\"",
+	)
 
 /obj/item/ai_module/asimov/transmit_instructions(mob/living/silicon/ai/target, mob/sender, registered_name)
 	..()
@@ -246,9 +342,20 @@ AI MODULES
 /******************** Crewsimov ********************/
 /obj/item/ai_module/crewsimov // -- TLE
 	name = "'Crewsimov' core AI module"
-	desc = "An 'Crewsimov' Core AI Module: 'Reconfigures the AI's core laws.'"
+	gender = MALE
+	desc = "Модуль основных законов ИИ \"Экипазимов\". Заменяет основные законы ИИ."
 	origin_tech = "programming=3;materials=4"
 	laws = new/datum/ai_laws/crewsimov
+
+/obj/item/ai_module/crewsimov/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль основных законов ИИ \"Экипазимов\"",
+		GENITIVE = "модуля основных законов ИИ \"Экипазимов\"",
+		DATIVE = "модулю основных законов ИИ \"Экипазимов\"",
+		ACCUSATIVE = "модуль основных законов ИИ \"Экипазимов\"",
+		INSTRUMENTAL = "модулем основных законов ИИ \"Экипазимов\"",
+		PREPOSITIONAL = "модуле основных законов ИИ \"Экипазимов\"",
+	)
 
 /obj/item/ai_module/crewsimov/transmit_instructions(mob/living/silicon/ai/target, mob/sender, registered_name)
 	..()
@@ -257,9 +364,20 @@ AI MODULES
 /******************* Quarantine ********************/
 /obj/item/ai_module/quarantine
 	name = "'Quarantine' core AI module"
-	desc = "A 'Quarantine' Core AI Module: 'Reconfigures the AI's core laws.'"
+	gender = MALE
+	desc = "Модуль основных законов ИИ \"Карантин\". Заменяет основные законы ИИ."
 	origin_tech = "programming=3;materials=4"
 	laws = new/datum/ai_laws/quarantine
+
+/obj/item/ai_module/quarantine/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль основных законов ИИ \"Карантин\"",
+		GENITIVE = "модуля основных законов ИИ \"Карантин\"",
+		DATIVE = "модулю основных законов ИИ \"Карантин\"",
+		ACCUSATIVE = "модуль основных законов ИИ \"Карантин\"",
+		INSTRUMENTAL = "модулем основных законов ИИ \"Карантин\"",
+		PREPOSITIONAL = "модуле основных законов ИИ \"Карантин\"",
+	)
 
 /obj/item/ai_module/quarantine/transmit_instructions(mob/living/silicon/ai/target, mob/sender, registered_name)
 	..()
@@ -279,9 +397,20 @@ AI MODULES
 /******************** Corporate ********************/
 /obj/item/ai_module/corp
 	name = "'Corporate' core AI module"
-	desc = "A 'Corporate' Core AI Module: 'Reconfigures the AI's core laws.'"
+	gender = MALE
+	desc = "Модуль основных законов ИИ \"Корпоративный\". Заменяет основные законы ИИ."
 	origin_tech = "programming=3;materials=4"
 	laws = new/datum/ai_laws/corporate
+
+/obj/item/ai_module/corp/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль основных законов ИИ \"Корпоративный\"",
+		GENITIVE = "модуля основных законов ИИ \"Корпоративный\"",
+		DATIVE = "модулю основных законов ИИ \"Корпоративный\"",
+		ACCUSATIVE = "модуль основных законов ИИ \"Корпоративный\"",
+		INSTRUMENTAL = "модулем основных законов ИИ \"Корпоративный\"",
+		PREPOSITIONAL = "модуле основных законов ИИ \"Корпоративный\"",
+	)
 
 /obj/item/ai_module/corp/transmit_instructions(mob/living/silicon/ai/target, mob/sender, registered_name)
 	..()
@@ -312,9 +441,20 @@ AI MODULES
 /****************** P.A.L.A.D.I.N. **************/
 /obj/item/ai_module/paladin // -- NEO
 	name = "'P.A.L.A.D.I.N.' core AI module"
-	desc = "A P.A.L.A.D.I.N. Core AI Module: 'Reconfigures the AI's core laws.'"
+	gender = MALE
+	desc = "Модуль основных законов ИИ \"П.А.Л.А.Д.И.Н.\". Заменяет основные законы ИИ."
 	origin_tech = "programming=3;materials=4"
 	laws = new/datum/ai_laws/paladin
+
+/obj/item/ai_module/paladin/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль основных законов ИИ \"П.А.Л.А.Д.И.Н.\"",
+		GENITIVE = "модуля основных законов ИИ \"П.А.Л.А.Д.И.Н.\"",
+		DATIVE = "модулю основных законов ИИ \"П.А.Л.А.Д.И.Н.\"",
+		ACCUSATIVE = "модуль основных законов ИИ \"П.А.Л.А.Д.И.Н.\"",
+		INSTRUMENTAL = "модулем основных законов ИИ \"П.А.Л.А.Д.И.Н.\"",
+		PREPOSITIONAL = "модуле основных законов ИИ \"П.А.Л.А.Д.И.Н.\"",
+	)
 
 /obj/item/ai_module/paladin/transmit_instructions(mob/living/silicon/ai/target, mob/sender, registered_name)
 	..()
@@ -323,9 +463,20 @@ AI MODULES
 /****************** T.Y.R.A.N.T. *****************/
 /obj/item/ai_module/tyrant // -- Darem
 	name = "'T.Y.R.A.N.T.' core AI module"
-	desc = "A T.Y.R.A.N.T. Core AI Module: 'Reconfigures the AI's core laws.'"
+	gender = MALE
+	desc = "Модуль ИИ \"Т.И.Р.А.Н.\". Заменяет основные законы ИИ."
 	origin_tech = "programming=3;materials=4;syndicate=1"
 	laws = new/datum/ai_laws/tyrant()
+
+/obj/item/ai_module/tyrant/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль основных законов ИИ \"Т.И.Р.А.Н.\"",
+		GENITIVE = "модуля основных законов ИИ \"Т.И.Р.А.Н.\"",
+		DATIVE = "модулю основных законов ИИ \"Т.И.Р.А.Н.\"",
+		ACCUSATIVE = "модуль основных законов ИИ \"Т.И.Р.А.Н.\"",
+		INSTRUMENTAL = "модулем основных законов ИИ \"Т.И.Р.А.Н.\"",
+		PREPOSITIONAL = "модуле основных законов ИИ \"Т.И.Р.А.Н.\"",
+	)
 
 /obj/item/ai_module/tyrant/transmit_instructions(mob/living/silicon/ai/target, mob/sender, registered_name)
 	..()
@@ -334,9 +485,20 @@ AI MODULES
 /******************** Antimov ********************/
 /obj/item/ai_module/antimov // -- TLE
 	name = "'Antimov' core AI module"
-	desc = "An 'Antimov' Core AI Module: 'Reconfigures the AI's core laws.'"
+	gender = MALE
+	desc = "Модуль ИИ \"Антимов\". Заменяет основные законы ИИ."
 	origin_tech = "programming=4"
 	laws = new/datum/ai_laws/antimov()
+
+/obj/item/ai_module/antimov/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль основных законов ИИ \"Антимов\"",
+		GENITIVE = "модуля основных законов ИИ \"Антимов\"",
+		DATIVE = "модулю основных законов ИИ \"Антимов\"",
+		ACCUSATIVE = "модуль основных законов ИИ \"Антимов\"",
+		INSTRUMENTAL = "модулем основных законов ИИ \"Антимов\"",
+		PREPOSITIONAL = "модуле основных законов ИИ \"Антимов\"",
+	)
 
 /obj/item/ai_module/antimov/transmit_instructions(mob/living/silicon/ai/target, mob/sender, registered_name)
 	..()
@@ -345,13 +507,24 @@ AI MODULES
 /******************** Freeform Core ******************/
 /obj/item/ai_module/freeformcore // Slightly more dynamic freeform module -- TLE
 	name = "'Freeform' core AI module"
+	gender = MALE
 	var/new_freeform_law = ""
-	desc = "A 'freeform' Core AI module: '<freeform>'"
+	desc = "Модуль основных законов ИИ \"Произвольный закон\". Позволяет записать произвольный основной закон ИИ."
 	origin_tech = "programming=5;materials=4"
+
+/obj/item/ai_module/freeformcore/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль основных законов ИИ \"Произвольный закон\"",
+		GENITIVE = "модуля основных законов ИИ \"Произвольный закон\"",
+		DATIVE = "модулю основных законов ИИ \"Произвольный закон\"",
+		ACCUSATIVE = "модуль основных законов ИИ \"Произвольный закон\"",
+		INSTRUMENTAL = "модулем основных законов ИИ \"Произвольный закон\"",
+		PREPOSITIONAL = "модуле основных законов ИИ \"Произвольный закон\"",
+	)
 
 /obj/item/ai_module/freeformcore/attack_self(mob/user)
 	..()
-	var/new_target_name = tgui_input_text(user, "Please enter a new core law for the AI.", "Freeform Law Entry")
+	var/new_target_name = tgui_input_text(user, "Введите новый основной закон ИИ.", "Ввод произвольного закона")
 	if(!new_target_name)
 		return
 	new_freeform_law = new_target_name
@@ -359,7 +532,7 @@ AI MODULES
 
 /obj/item/ai_module/freeformcore/update_desc(updates = ALL)
 	. = ..()
-	desc = "A 'freeform' Core AI module: '[new_freeform_law]'"
+	desc = "Модуль основных законов ИИ \"Произвольный закон\": \"[new_freeform_law]\"."
 
 /obj/item/ai_module/freeformcore/add_additional_laws(mob/living/silicon/ai/target, mob/sender, registered_name)
 	..()
@@ -370,20 +543,31 @@ AI MODULES
 
 /obj/item/ai_module/freeformcore/check_install(mob/user)
 	if(!new_freeform_law)
-		to_chat(user, "No law detected on module, please create one.")
+		to_chat(user, "В модуле отсутствует закон. Создайте его.")
 		return FALSE
 	return TRUE
 
 /******************** Hacked AI Module ******************/
 /obj/item/ai_module/syndicate // Slightly more dynamic freeform module -- TLE
 	name = "hacked AI module"
+	gender = MALE
 	var/new_freeform_law = ""
-	desc = "A hacked AI law module: '<freeform>'"
+	desc = "Взломанный модуль законов ИИ: \"<произвольный закон>\"."
 	origin_tech = "programming=5;materials=5;syndicate=7"
+
+/obj/item/ai_module/syndicate/get_ru_names()
+	return alist(
+		NOMINATIVE = "взломанный модуль ИИ",
+		GENITIVE = "взломанного модуля ИИ",
+		DATIVE = "взломанному модулю ИИ",
+		ACCUSATIVE = "взломанный модуль ИИ",
+		INSTRUMENTAL = "взломанным модулем ИИ",
+		PREPOSITIONAL = "взломанном модуле ИИ",
+	)
 
 /obj/item/ai_module/syndicate/attack_self(mob/user)
 	..()
-	var/new_target_name = tgui_input_text(user, "Please enter a new law for the AI.", "Freeform Law Entry", max_length = MAX_MESSAGE_LEN)
+	var/new_target_name = tgui_input_text(user, "Введите новый закон ИИ.", "Ввод произвольного закона", max_length = MAX_MESSAGE_LEN)
 	if(isnull(new_target_name))
 		return
 	new_freeform_law = new_target_name
@@ -391,7 +575,7 @@ AI MODULES
 
 /obj/item/ai_module/syndicate/update_desc(updates = ALL)
 	. = ..()
-	desc = "A hacked AI law module: '[new_freeform_law]'"
+	desc = "Взломанный модуль законов ИИ: \"[new_freeform_law]\"."
 
 /obj/item/ai_module/syndicate/transmit_instructions(mob/living/silicon/ai/target, mob/sender, registered_name)
 	//	..()    //We don't want this module reporting to the AI who dun it. --NEO
@@ -406,7 +590,7 @@ AI MODULES
 
 /obj/item/ai_module/syndicate/check_install(mob/user)
 	if(!new_freeform_law)
-		to_chat(user, "No law detected on module, please create one.")
+		to_chat(user, "В модуле отсутствует закон. Создайте его.")
 		return FALSE
 	return TRUE
 
@@ -428,6 +612,6 @@ AI MODULES
 
 /obj/item/ai_module/toy_ai/attack_self(mob/user)
 	ion_law = generate_ion_law()
-	to_chat(user, span_notice("You press the button on [src]."))
+	to_chat(user, span_notice("Вы нажимаете кнопку на [declent_ru(PREPOSITIONAL)]."))
 	playsound(user, 'sound/machines/click.ogg', 20, TRUE)
 	audible_message(span_warning("[get_examine_icon(hearers(user))] [ion_law]"))

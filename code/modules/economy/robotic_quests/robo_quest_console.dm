@@ -23,6 +23,7 @@
 
 /obj/machinery/computer/roboquest
 	name = "Robotics Request Console"
+	gender = FEMALE
 	desc = "Консоль, используемая для приема запросов на изготовление экзоскелетов."
 	icon_screen = "robo_ntos_roboquest"
 	icon_keyboard = "rd_key"
@@ -101,7 +102,7 @@
 	var/obj/item/multitool/multitool = I
 	if(!istype(multitool.buffer, /obj/machinery/roboquest_pad))
 		add_fingerprint(user)
-		to_chat(user, span_warning("The [multitool.name]'s buffer has no valid information."))
+		to_chat(user, span_warning("В буфере мультитула нет подходящих данных."))
 		return .
 
 	if(!I.use_tool(src, user, volume = I.tool_volume))
@@ -114,9 +115,9 @@
 
 	pad.console = src
 	if(pad.advanced)
-		atom_say("Advanced quantum pad detected. Instant mech teleportation is available.")
+		atom_say("Обнаружена усовершенствованная квантовая площадка. Доступна мгновенная телепортация экзоскелетов.")
 
-	to_chat(user, span_notice("You have uploaded the data from [multitool]'s buffer."))
+	to_chat(user, span_notice("Вы загружаете данные из буфера мультитула."))
 	multitool.buffer = null
 
 /obj/machinery/computer/roboquest/emag_act(mob/user, obj/item/card/emag/emag_card)
@@ -124,7 +125,7 @@
 	if(obj_flags & EMAGGED)
 		return FALSE
 	obj_flags |= EMAGGED
-	atom_say("System override detected. Instant mech teleportation is available.")
+	atom_say("Обнаружен обход системных ограничений. Доступна мгновенная телепортация экзоскелетов.")
 	playsound(src, SFX_SPARKS, 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	return TRUE
 
@@ -192,7 +193,7 @@
 /obj/machinery/computer/roboquest/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "RoboQuest", name)
+		ui = new(user, src, "RoboQuest", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/machinery/computer/roboquest/ui_data(mob/user)
@@ -240,8 +241,8 @@
 			if(!currentID || !(ACCESS_ROBOTICS in currentID.access))
 				to_chat(usr, span_warning("Доступ запрещён. Требуется доступ робототехники."))
 				return
-			var/list/mecha_types = list("Working Mech" = WORKING_CLASS, "Medical Mech" = MEDICAL_CLASS, "Combat Mech" = COMBAT_CLASS, "Random Mech" = RANDOM_CLASS)
-			var/mecha_type = tgui_input_list(usr, "Select event type.", "Select", mecha_types)
+			var/list/mecha_types = list("Рабочий экзоскелет" = WORKING_CLASS, "Медицинский экзоскелет" = MEDICAL_CLASS, "Боевой экзоскелет" = COMBAT_CLASS, "Случайный экзоскелет" = RANDOM_CLASS)
+			var/mecha_type = tgui_input_list(usr, "Выберите тип экзоскелета.", "Выбор заказа", mecha_types)
 			if(!mecha_type || !currentID || currentID.robo_bounty)
 				return
 			pick_mecha(mecha_types[mecha_type])
@@ -285,7 +286,7 @@
 						areaindex[locname] = 1
 					L[locname] = T
 				if(params["type"] == "send")
-					var/select = tgui_input_list(ui.user, "Please select a telepad.", "RCS", L)
+					var/select = tgui_input_list(ui.user, "Выберите телепортационную площадку.", "RCS", L)
 					if(!select)
 						return
 					if(select == "**Unknown**") // Randomise the teleport location
@@ -323,7 +324,7 @@
 			var/datum/roboshop_item/r_item = new r_path
 			for(var/cat in r_item.cost)
 				if(points[cat] < r_item.cost[cat])
-					to_chat(ui.user, span_warning("There are not enough points."))
+					to_chat(ui.user, span_warning("Недостаточно очков."))
 					return
 			for(var/cat in r_item.cost)
 				points[cat] -= r_item.cost[cat]
@@ -373,7 +374,8 @@
 
 /obj/machinery/roboquest_pad
 	name = "Robotics Request Quantum Pad"
-	desc = "A bluespace quantum-linked telepad linked to a local telepad network."
+	gender = FEMALE
+	desc = "Блюспейс-площадка квантовой телепортации, подключённая к локальной сети телепортов."
 	icon = 'icons/obj/telescience.dmi'
 	icon_state = "sqpad"
 	idle_power_usage = 500
@@ -399,7 +401,7 @@
 
 /obj/machinery/roboquest_pad/advanced
 	name = "Robotics Request Advanced Quantum Pad"
-	desc = "A bluespace quantum-linked telepad linked to a orbital long-range matter transmitter. Capable of instant teleportation of mech without need of send them to the cargo."
+	desc = "Блюспейс-площадка квантовой телепортации, связанная с орбитальным передатчиком материи дальнего действия. Позволяет мгновенно телепортировать экзоскелет без отправки в отдел снабжения."
 	icon_state = "advqpad"
 	advanced = TRUE
 
@@ -487,7 +489,7 @@
 	name = "mecha box"
 	icon = 'icons/obj/closet.dmi'
 	icon_state = "mecha_box"
-	desc = "Special crate for transporting mechas. Compressed by bluespace. Will be discarded by openning."
+	desc = "Специальный блюспейс-ящик для перевозки экзоскелетов. После открытия уничтожается."
 	req_access = list(ACCESS_ROBOTICS)
 	/// RoboQuest, that is mecha for
 	var/datum/roboquest/quest
@@ -504,7 +506,7 @@
 
 /obj/structure/closet/crate/critter/mecha/toggle(mob/user)
 	if(!allowed(user))
-		to_chat(user, span_notice("You don`t have required access."))
+		to_chat(user, span_notice("У Вас нет необходимого доступа."))
 		playsound(src, SFX_BUTTON_DENIED, 20)
 		return FALSE
 	var/response = alert(user, "This crate has been packed with bluespace compression, opening will destroy container. Are you sure you want to open it?","Bluespace Compression Warning", "Yes", "No")
@@ -525,3 +527,43 @@
 #undef RANDOM_CLASS
 #undef CATS_BY_STAGE
 #undef ROBOQUEST_REMOVE_COOLDOWN
+
+/obj/machinery/computer/roboquest/get_ru_names()
+	return alist(
+		NOMINATIVE = "консоль заказов экзоскелетов",
+		GENITIVE = "консоли заказов экзоскелетов",
+		DATIVE = "консоли заказов экзоскелетов",
+		ACCUSATIVE = "консоль заказов экзоскелетов",
+		INSTRUMENTAL = "консолью заказов экзоскелетов",
+		PREPOSITIONAL = "консоли заказов экзоскелетов",
+	)
+
+/obj/machinery/roboquest_pad/get_ru_names()
+	return alist(
+		NOMINATIVE = "квантовая площадка робототехники",
+		GENITIVE = "квантовой площадки робототехники",
+		DATIVE = "квантовой площадке робототехники",
+		ACCUSATIVE = "квантовую площадку робототехники",
+		INSTRUMENTAL = "квантовой площадкой робототехники",
+		PREPOSITIONAL = "квантовой площадке робототехники",
+	)
+
+/obj/machinery/roboquest_pad/advanced/get_ru_names()
+	return alist(
+		NOMINATIVE = "усовершенствованная квантовая площадка робототехники",
+		GENITIVE = "усовершенствованной квантовой площадки робототехники",
+		DATIVE = "усовершенствованной квантовой площадке робототехники",
+		ACCUSATIVE = "усовершенствованную квантовую площадку робототехники",
+		INSTRUMENTAL = "усовершенствованной квантовой площадкой робототехники",
+		PREPOSITIONAL = "усовершенствованной квантовой площадке робототехники",
+	)
+
+/obj/structure/closet/crate/critter/mecha/get_ru_names()
+	return alist(
+		NOMINATIVE = "ящик для экзоскелета",
+		GENITIVE = "ящика для экзоскелета",
+		DATIVE = "ящику для экзоскелета",
+		ACCUSATIVE = "ящик для экзоскелета",
+		INSTRUMENTAL = "ящиком для экзоскелета",
+		PREPOSITIONAL = "ящике для экзоскелета",
+	)

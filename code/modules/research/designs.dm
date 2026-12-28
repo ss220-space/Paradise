@@ -92,3 +92,15 @@ other types of metals and chemistry for reagents).
 	qdel(design_item)
 	GLOB.design_names_cached[id] = design_name
 	GLOB.design_descs_cached[id] = build_object_desc
+
+/// Original item label for English searches, including the device named on a circuit board.
+/datum/design/proc/get_raw_search_name()
+	if(!ispath(build_path, /atom))
+		return null
+	var/atom/created_object = build_path
+	if(ispath(build_path, /obj/item/circuitboard))
+		var/obj/item/circuitboard/board = build_path
+		var/board_name = initial(board.board_name)
+		if(board_name)
+			return "[initial(board.name)] ([board_name])"
+	return initial(created_object.name)

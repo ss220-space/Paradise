@@ -452,7 +452,8 @@
 
 /obj/item/emitter_disk
 	name = "Diode Disk: Debugger"
-	desc = "This disk can be used on an emitter with an open panel to reset its projectile. Unless this was handed to you by an admin, you should report this on github."
+	gender = MALE
+	desc = "Диск для сброса конфигурации излучения эмиттера с открытой панелью. Если его выдал не администратор, сообщите об этом на GitHub."
 	icon = 'icons/obj/devices/floppy_disks.dmi'
 	icon_state = "datadisk4"
 	var/disk_overlay = "o_E"
@@ -464,6 +465,16 @@
 	var/fire_rate_mod = 1
 	var/no_shot_counter = FALSE
 
+/obj/item/emitter_disk/get_ru_names()
+	return alist(
+		NOMINATIVE = "отладочный диодный диск",
+		GENITIVE = "отладочного диодного диска",
+		DATIVE = "отладочному диодному диску",
+		ACCUSATIVE = "отладочный диодный диск",
+		INSTRUMENTAL = "отладочным диодным диском",
+		PREPOSITIONAL = "отладочном диодном диске",
+	)
+
 /obj/item/emitter_disk/Initialize(mapload)
 	. = ..()
 	update_appearance(UPDATE_OVERLAYS)
@@ -474,52 +485,102 @@
 
 /obj/item/emitter_disk/stamina
 	name = "Diode Disk: Electrodisruptive"
-	desc = "This disk can be used on an emitter with an open panel to make it shoot lasers which will increase the integrity of supermatter crystals and exhaust living creatures. The disk will be consumed in the process."
+	desc = "Диск для установки в эмиттер с открытой панелью. Его излучение восстанавливает целостность кристаллов суперматерии и истощает живых существ. Диск расходуется при установке."
 	icon_state = "datadisk7"
 	stored_proj = /obj/projectile/beam/emitter/hitscan/bluelens
 	consumed_on_removal = FALSE
 	consumable = FALSE
 	laser_color = COLOR_TRUE_BLUE
 
+/obj/item/emitter_disk/stamina/get_ru_names()
+	return alist(
+		NOMINATIVE = "электроподавляющий диодный диск",
+		GENITIVE = "электроподавляющего диодного диска",
+		DATIVE = "электроподавляющему диодному диску",
+		ACCUSATIVE = "электроподавляющий диодный диск",
+		INSTRUMENTAL = "электроподавляющим диодным диском",
+		PREPOSITIONAL = "электроподавляющем диодном диске",
+	)
+
 /obj/item/emitter_disk/healing
 	name = "Diode Disk: Bioregenerative"
-	desc = "This disk can be installed into an emitter with an open panel to make it shoot lasers which will heal the physical damages of living creatures."
+	desc = "Диск для установки в эмиттер с открытой панелью. Его излучение исцеляет физические повреждения живых существ."
 	icon_state = "datadisk2"
 	stored_proj = /obj/projectile/beam/emitter/hitscan/bioregen
 	consumed_on_removal = FALSE
 	consumable = FALSE
 	laser_color = COLOR_YELLOW
 
+/obj/item/emitter_disk/healing/get_ru_names()
+	return alist(
+		NOMINATIVE = "биорегенеративный диодный диск",
+		GENITIVE = "биорегенеративного диодного диска",
+		DATIVE = "биорегенеративному диодному диску",
+		ACCUSATIVE = "биорегенеративный диодный диск",
+		INSTRUMENTAL = "биорегенеративным диодным диском",
+		PREPOSITIONAL = "биорегенеративном диодном диске",
+	)
+
 /obj/item/emitter_disk/incendiary
 	name = "Diode Disk: Conflagratory"
-	desc = "This disk can be used on an emitter with an open panel to make it shoot lasers which will set living creatures ablaze."
+	desc = "Диск для установки в эмиттер с открытой панелью. Его излучение поджигает живых существ."
 	icon_state = "datadisk9"
 	stored_proj = /obj/projectile/beam/emitter/hitscan/incend
 	consumed_on_removal = FALSE
 	consumable = FALSE
 	laser_color = COLOR_RED_LIGHT
 
+/obj/item/emitter_disk/incendiary/get_ru_names()
+	return alist(
+		NOMINATIVE = "зажигательный диодный диск",
+		GENITIVE = "зажигательного диодного диска",
+		DATIVE = "зажигательному диодному диску",
+		ACCUSATIVE = "зажигательный диодный диск",
+		INSTRUMENTAL = "зажигательным диодным диском",
+		PREPOSITIONAL = "зажигательном диодном диске",
+	)
+
 /obj/item/emitter_disk/sanity
 	name = "Diode Disk: Psychosiphoning"
-	desc = "This disk can be used on an emitter with an open panel to make it shoot lasers which will depress living creatures and calm supermatter crystals."
+	desc = "Диск для установки в эмиттер с открытой панелью. Его излучение подавляет психику живых существ и успокаивает кристаллы суперматерии."
 	icon_state = "datadisk1"
 	stored_proj = /obj/projectile/beam/emitter/hitscan/psy
 	consumed_on_removal = FALSE
 	consumable = FALSE
 	laser_color = COLOR_TONGUE_PINK
 
+/obj/item/emitter_disk/sanity/get_ru_names()
+	return alist(
+		NOMINATIVE = "психоподавляющий диодный диск",
+		GENITIVE = "психоподавляющего диодного диска",
+		DATIVE = "психоподавляющему диодному диску",
+		ACCUSATIVE = "психоподавляющий диодный диск",
+		INSTRUMENTAL = "психоподавляющим диодным диском",
+		PREPOSITIONAL = "психоподавляющем диодном диске",
+	)
+
 /obj/item/emitter_disk/magnetic
 	name = "Diode Disk: Magnetogenerative"
-	desc = "This disk can be used on an emitter with an open panel to make it shoot lasers which will attract nearby objects."
+	desc = "Диск для установки в эмиттер с открытой панелью. Его излучение притягивает расположенные поблизости объекты."
 	icon_state = "datadisk6"
 	stored_proj = /obj/projectile/beam/emitter/hitscan/magnetic
 	consumed_on_removal = FALSE
 	consumable = FALSE
 	laser_color = COLOR_SILVER
 
+/obj/item/emitter_disk/magnetic/get_ru_names()
+	return alist(
+		NOMINATIVE = "магнитогенерирующий диодный диск",
+		GENITIVE = "магнитогенерирующего диодного диска",
+		DATIVE = "магнитогенерирующему диодному диску",
+		ACCUSATIVE = "магнитогенерирующий диодный диск",
+		INSTRUMENTAL = "магнитогенерирующим диодным диском",
+		PREPOSITIONAL = "магнитогенерирующем диодном диске",
+	)
+
 /obj/item/emitter_disk/blast
 	name = "Diode Disk: Hyperconcussive"
-	desc = "This disk, loaded with proprietary syndicate firmware, can be used on an emitter with an open panel to make it shoot beams of concussive force which will cause small explosions."
+	desc = "Диск с фирменной прошивкой Синдиката для установки в эмиттер с открытой панелью. Его излучение вызывает небольшие взрывы."
 	icon_state = "datadisk0"
 	disk_overlay = "o_syndicate"
 	stored_proj = /obj/projectile/beam/emitter/hitscan/blast
@@ -527,3 +588,13 @@
 	consumable = FALSE
 	laser_color = COLOR_SYNDIE_RED //magnetic is already grey
 	fire_rate_mod = 2
+
+/obj/item/emitter_disk/blast/get_ru_names()
+	return alist(
+		NOMINATIVE = "гиперударный диодный диск",
+		GENITIVE = "гиперударного диодного диска",
+		DATIVE = "гиперударному диодному диску",
+		ACCUSATIVE = "гиперударный диодный диск",
+		INSTRUMENTAL = "гиперударным диодным диском",
+		PREPOSITIONAL = "гиперударном диодном диске",
+	)

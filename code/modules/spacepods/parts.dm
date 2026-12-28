@@ -9,6 +9,16 @@
 	icon_state = "core"
 	origin_tech = "programming=2;materials=2;biotech=2;engineering=2"
 
+/obj/item/pod_parts/core/get_ru_names()
+	return alist(
+		NOMINATIVE = "ядро космического челнока",
+		GENITIVE = "ядра космического челнока",
+		DATIVE = "ядру космического челнока",
+		ACCUSATIVE = "ядро космического челнока",
+		INSTRUMENTAL = "ядром космического челнока",
+		PREPOSITIONAL = "ядре космического челнока",
+	)
+
 /obj/item/pod_parts/pod_frame
 	name = "Space Pod Frame"
 	icon_state = null

@@ -38,11 +38,11 @@
 /obj/structure/displaycase/examine(mob/user)
 	. = ..()
 	if(alert)
-		. += span_notice("Hooked up with an anti-theft system.")
+		. += span_notice("Подключена система защиты от кражи.")
 	if(showpiece)
-		. += span_notice("There's [showpiece] inside.")
+		. += span_notice("Внутри: [showpiece.declent_ru(NOMINATIVE)].")
 	if(trophy_message)
-		. += span_notice("The plaque reads:\n [trophy_message]")
+		. += span_notice("Надпись на табличке:\n [trophy_message]")
 
 /obj/structure/displaycase/proc/dump()
 	if(showpiece)
@@ -278,9 +278,20 @@
 
 /obj/structure/displaycase/labcage
 	name = "lab cage"
-	desc = "A glass lab container for storing interesting creatures."
+	desc = "Стеклянный лабораторный контейнер для содержания необычных существ."
+	gender = FEMALE
 	start_showpiece_type = /obj/item/clothing/mask/facehugger/lamarr
 	req_access = list(ACCESS_RD)
+
+/obj/structure/displaycase/labcage/get_ru_names()
+	return alist(
+		NOMINATIVE = "лабораторная клетка",
+		GENITIVE = "лабораторной клетки",
+		DATIVE = "лабораторной клетке",
+		ACCUSATIVE = "лабораторную клетку",
+		INSTRUMENTAL = "лабораторной клеткой",
+		PREPOSITIONAL = "лабораторной клетке",
+	)
 
 /obj/structure/displaycase/labcage/dump()
 	var/obj/item/clothing/mask/facehugger/hugger = showpiece

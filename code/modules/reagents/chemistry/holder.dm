@@ -494,6 +494,14 @@
 							for(var/mob/living/M in seen)
 								to_chat(M, span_notice("[icon2html(my_atom, M)] Мощность [my_atom.declent_ru(GENITIVE)] расходуется в реакции."))
 								ME2.name = "использованный экстракт слайма"
+								ME2.ru_names = alist(
+									NOMINATIVE = "использованный экстракт слайма",
+									GENITIVE = "использованного экстракта слайма",
+									DATIVE = "использованному экстракту слайма",
+									ACCUSATIVE = "использованный экстракт слайма",
+									INSTRUMENTAL = "использованным экстрактом слайма",
+									PREPOSITIONAL = "использованном экстракте слайма",
+								)
 								ME2.desc = "Этот экстракт уже был использован."
 
 					if(C.mix_sound)

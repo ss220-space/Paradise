@@ -39,6 +39,7 @@ type ExosuitFabricatorData = {
 
 type DesignData = {
   name: string;
+  search_name?: string;
   desc: string;
   id: string;
 };
@@ -134,9 +135,9 @@ const Designs = (properties) => {
   const { act, data } = useBackend<ExosuitFabricatorData>();
   const { curCategory, categories, designs, syncing, logistics_enabled } = data;
   const [searchText, setSearchText] = useState('');
-  const searcher = createSearch<DesignData>(searchText, (design) => {
-    return design.name;
-  });
+  const searcher = createSearch<DesignData>(searchText, (design) =>
+    [design.name, design.search_name ?? '', design.id].join('|'),
+  );
   const filteredDesigns = designs.filter(searcher);
   return (
     <Section
@@ -164,7 +165,9 @@ const Designs = (properties) => {
           <Stack.Item>
             <Button
               icon="plus"
-              tooltip={'Добавлеие всех шаблонов из категории в очередь печати.'}
+              tooltip={
+                'Добавление всех шаблонов из категории в очередь печати.'
+              }
               onClick={() => act('queueall')}
             >
               Добавить всё

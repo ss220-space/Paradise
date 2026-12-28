@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import {
   Box,
   Button,
+  Input,
   LabeledList,
   Section,
   Stack,
   Table,
   Tabs,
 } from 'tgui-core/components';
+import { createSearch } from 'tgui-core/string';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
@@ -23,6 +26,7 @@ interface Server {
 interface Design {
   id: string;
   name: string;
+  search_name?: string;
   blacklisted: boolean;
 }
 
@@ -61,6 +65,13 @@ export const RdServerControl = (props) => {
     usage_logs = [],
     temp_server_name,
   } = data;
+  const [designSearch, setDesignSearch] = useState('');
+  const matchesDesign = createSearch<Design>(designSearch.trim(), (design) =>
+    [design.name, design.search_name ?? '', design.id].join('|'),
+  );
+  const filteredDesigns = designSearch.trim()
+    ? designs.filter(matchesDesign)
+    : designs;
 
   if (screen === SCREEN_MAIN) {
     return (
@@ -135,12 +146,19 @@ export const RdServerControl = (props) => {
                   </LabeledList>
                 </Section>
                 <Section title="Список шаблонов">
+                  <Input
+                    fluid
+                    mb={1}
+                    placeholder="Поиск по названию или идентификатору..."
+                    value={designSearch}
+                    onChange={setDesignSearch}
+                  />
                   <Table>
                     <Table.Row header>
                       <Table.Cell>Название шаблона</Table.Cell>
                       <Table.Cell collapsing>Статус</Table.Cell>
                     </Table.Row>
-                    {designs.map((d) => (
+                    {filteredDesigns.map((d) => (
                       <Table.Row key={d.id}>
                         <Table.Cell>{d.name}</Table.Cell>
                         <Table.Cell collapsing>
@@ -158,6 +176,11 @@ export const RdServerControl = (props) => {
                       </Table.Row>
                     ))}
                   </Table>
+                  {!filteredDesigns.length && (
+                    <Box color="label" textAlign="center" mt={1}>
+                      Шаблоны не найдены.
+                    </Box>
+                  )}
                 </Section>
               </Box>
             )}

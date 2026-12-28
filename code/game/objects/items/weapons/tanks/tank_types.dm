@@ -13,12 +13,22 @@
  */
 /obj/item/tank/internals/oxygen
 	name = "oxygen tank"
-	desc = "A tank of oxygen, this one is blue."
+	desc = "Синий баллон кислорода."
 	icon_state = "oxygen"
 	tank_holder_icon_state = "holder_oxygen"
 	distribute_pressure = TANK_DEFAULT_RELEASE_PRESSURE
 	force = 10
 	dog_fashion = /datum/dog_fashion/back
+
+/obj/item/tank/internals/oxygen/get_ru_names()
+	return alist(
+		NOMINATIVE = "баллон кислорода",
+		GENITIVE = "баллона кислорода",
+		DATIVE = "баллону кислорода",
+		ACCUSATIVE = "баллон кислорода",
+		INSTRUMENTAL = "баллоном кислорода",
+		PREPOSITIONAL = "баллоне кислорода",
+	)
 
 /obj/item/tank/internals/oxygen/populate_gas()
 	air_contents.set_gas(/datum/gas/oxygen, (6 * ONE_ATMOSPHERE) * volume / (R_IDEAL_GAS_EQUATION * T20C))
@@ -43,11 +53,21 @@
 
 /obj/item/tank/internals/anesthetic
 	name = "anesthetic tank"
-	desc = "A tank with an N2O/O2 gas mix."
+	desc = "Баллон со смесью закиси азота и кислорода."
 	icon_state = "anesthetic"
 	item_state = "an_tank"
 	tank_holder_icon_state = "holder_anesthetic"
 	force = 10
+
+/obj/item/tank/internals/anesthetic/get_ru_names()
+	return alist(
+		NOMINATIVE = "баллон для анестезии",
+		GENITIVE = "баллона для анестезии",
+		DATIVE = "баллону для анестезии",
+		ACCUSATIVE = "баллон для анестезии",
+		INSTRUMENTAL = "баллоном для анестезии",
+		PREPOSITIONAL = "баллоне для анестезии",
+	)
 
 /obj/item/tank/internals/anesthetic/populate_gas()
 	air_contents.set_gas(/datum/gas/oxygen, (3 * ONE_ATMOSPHERE) * volume / (R_IDEAL_GAS_EQUATION * T20C) * O2STANDARD)
@@ -59,10 +79,20 @@
 
 /obj/item/tank/internals/plasma
 	name = "plasma tank"
-	desc = "Contains dangerous plasma. Do not inhale. Warning: extremely flammable."
+	desc = "Содержит опасную плазму. Не вдыхать. Внимание: чрезвычайно огнеопасно."
 	icon_state = "plasma"
 	tank_holder_icon_state = null
 	slot_flags = NONE	//they have no straps!
+
+/obj/item/tank/internals/plasma/get_ru_names()
+	return alist(
+		NOMINATIVE = "баллон плазмы",
+		GENITIVE = "баллона плазмы",
+		DATIVE = "баллону плазмы",
+		ACCUSATIVE = "баллон плазмы",
+		INSTRUMENTAL = "баллоном плазмы",
+		PREPOSITIONAL = "баллоне плазмы",
+	)
 
 /obj/item/tank/internals/plasma/populate_gas()
 	air_contents.set_gas(/datum/gas/plasma, (3 * ONE_ATMOSPHERE) * volume / (R_IDEAL_GAS_EQUATION * T20C))
@@ -174,9 +204,23 @@
 
 /obj/item/tank/internals/emergency_oxygen/double
 	name = "double emergency oxygen tank"
+	desc = "Сдвоенный баллон с запасом кислорода на случай чрезвычайных ситуаций."
 	icon_state = "emergency_double"
 	tank_holder_icon_state = "holder_emergency_engi"
 	volume = 12 //If it's double of the above, shouldn't it be double the volume??
+
+/// Keep differently named nitrogen variants from inheriting oxygen declensions.
+/obj/item/tank/internals/emergency_oxygen/double/get_ru_names()
+	if(initial(name) != /obj/item/tank/internals/emergency_oxygen/double::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "сдвоенный аварийный баллон кислорода",
+		GENITIVE = "сдвоенного аварийного баллона кислорода",
+		DATIVE = "сдвоенному аварийному баллону кислорода",
+		ACCUSATIVE = "сдвоенный аварийный баллон кислорода",
+		INSTRUMENTAL = "сдвоенным аварийным баллоном кислорода",
+		PREPOSITIONAL = "сдвоенном аварийном баллоне кислорода",
+	)
 
 /obj/item/tank/internals/emergency_oxygen/double/empty/populate_gas()
 	return

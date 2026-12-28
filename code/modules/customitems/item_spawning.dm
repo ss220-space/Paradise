@@ -65,8 +65,9 @@
 					break
 		if(description)
 			Item.desc = description
-		if(newname)
+		if(newname && newname != Item.name)
 			Item.name = newname
+			Item.ru_names = alist()
 
 		if(ok == 0) // Finally, since everything else failed, place it on the ground
 			Item.loc = get_turf(M.loc)

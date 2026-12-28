@@ -79,9 +79,22 @@
 
 /obj/item/gun/syringe/rapidsyringe
 	name = "rapid syringe gun"
-	desc = "A modification of the syringe gun design, using a rotating cylinder to store up to six syringes."
+	gender = MALE
+	desc = "Модифицированный шприцемёт с вращающимся барабаном, вмещающим до шести шприцев."
 	icon_state = "rapidsyringegun"
 	max_syringes = 6
+
+/obj/item/gun/syringe/rapidsyringe/get_ru_names()
+	if(initial(name) != /obj/item/gun/syringe/rapidsyringe::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "барабанный шприцемёт",
+		GENITIVE = "барабанного шприцемёта",
+		DATIVE = "барабанному шприцемёту",
+		ACCUSATIVE = "барабанный шприцемёт",
+		INSTRUMENTAL = "барабанным шприцемётом",
+		PREPOSITIONAL = "барабанном шприцемёте",
+	)
 
 /obj/item/gun/syringe/syndicate
 	name = "dart pistol"

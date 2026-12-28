@@ -16,7 +16,7 @@ export const CurrentLevels = (_properties: unknown) => {
             {i > 0 ? <Divider /> : null}
             <Box>{name}</Box>
             <Box>- Уровень: {level}</Box>
-            <Box>- Суммарно: {desc}</Box>
+            <Box>- Описание: {desc}</Box>
           </Box>
         );
       })}
