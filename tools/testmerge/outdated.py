@@ -21,16 +21,17 @@ def recorded_approvals(repo, branch, sha):
 def changes(repo, testmerge_set, recorded):
     """What was approved or withdrawn in the set since the build with the recorded approvals."""
     labelled = labelled_prs(repo, testmerge_set)
+    # The set has no code of the ones it skipped, so they can leave it.
+    built = {int(number): approval["commit"] for number, approval in recorded.items() if approval["merged"]}
     found = []
     for number in labelled:
         approved = approved_commits(repo, testmerge_set, number)
-        built = recorded.get(str(number))
-        if approved and approved[-1] != built:
+        if approved and approved[-1] != recorded.get(str(number), {}).get("commit"):
             found.append(f"#{number} was approved at {approved[-1][:7]}")
         # The label can be back without an approval. When it never left, the author pushed the approved commit away.
-        elif not approved and built and is_withdrawn(repo, testmerge_set, number, built):
+        elif not approved and number in built and is_withdrawn(repo, testmerge_set, number, built[number]):
             found.append(f"#{number} was taken out")
-    for number in sorted(set(map(int, recorded)) - set(labelled)):
+    for number in sorted(set(built) - set(labelled)):
         # A merge leaves the set's code as good as it was.
         if not gh_api(f"repos/{repo}/pulls/{number}")["merged"]:
             found.append(f"#{number} was taken out")

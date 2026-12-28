@@ -215,8 +215,10 @@ def main():
         "skipped": [{"number": pr.number, "sha": pr.sha, "reason": reason} for pr, reason in skipped],
     }
     append_to("GITHUB_OUTPUT", f"result={json.dumps(result)}")
-    # Of this set and the sets below it. A skipped pull request counts too: this build has seen its approval.
-    approvals = json.loads(os.environ["BASE_APPROVALS"]) | {testmerge_set.branch: {pr.number: pr.sha for pr in prs if pr.approved}}
+    # Of this set and the sets below it. The skipped ones are here too: this build has seen their approvals.
+    approvals = json.loads(os.environ["BASE_APPROVALS"]) | {
+        testmerge_set.branch: {pr.number: {"commit": pr.sha, "merged": pr in merged} for pr in prs if pr.approved},
+    }
     append_to("GITHUB_OUTPUT", f"approvals={json.dumps(approvals)}")
     append_to("GITHUB_STEP_SUMMARY", summary(repo, testmerge_set, base, sha, merged, skipped))
 

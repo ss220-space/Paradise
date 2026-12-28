@@ -12,6 +12,7 @@ import outdated
 import sets
 
 SET, OLD, NEW = (letter * 40 for letter in "abc")
+MERGED = {"commit": OLD, "merged": True}
 MAIN, EXPERIMENTAL = sets.SETS
 
 
@@ -23,7 +24,7 @@ class OutdatedTest(unittest.TestCase):
     """The set holds #1 at an approved commit. Each test changes something after the build."""
 
     def setUp(self):
-        self.entries = [entry({"testmerge": {"1": OLD}})]
+        self.entries = [entry({"testmerge": {"1": MERGED}})]
         # The open pull requests of each set, with their approved commits, oldest first.
         self.open = {MAIN: {1: [OLD]}, EXPERIMENTAL: {}}
         self.merged = set()
@@ -74,13 +75,22 @@ class OutdatedTest(unittest.TestCase):
         self.open[MAIN] = {1: []}
         self.assertEqual(self.reason(), "")
 
+    def test_a_skipped_pull_request(self):
+        self.entries = [entry({"testmerge": {"1": {"commit": OLD, "merged": False}}})]
+        self.withdrawn = {(MAIN, 1, OLD)}
+        for now, reason in (({1: [OLD]}, ""), ({1: []}, ""), ({}, ""), ({1: [NEW]}, "#1 was approved at ccccccc")):
+            with self.subTest(now):
+                outdated.outdated.cache_clear()
+                self.open[MAIN] = now
+                self.assertEqual(self.reason(), reason)
+
     def test_the_label_is_back_without_an_approval(self):
         self.open[MAIN] = {1: [], 2: []}
         self.withdrawn = {(MAIN, 1, OLD)}
         self.assertEqual(self.reason(), "#1 was taken out")
 
     def test_the_second_set_has_the_first_one_too(self):
-        self.entries = [entry({"testmerge": {"1": OLD}, "testmerge-experimental": {"2": OLD}})]
+        self.entries = [entry({"testmerge": {"1": MERGED}, "testmerge-experimental": {"2": MERGED}})]
         self.open = {MAIN: {1: [OLD, NEW]}, EXPERIMENTAL: {}}
         self.assertEqual(self.reason("testmerge-experimental"), "#1 was approved at ccccccc, #2 was taken out")
 
@@ -101,7 +111,7 @@ class OutdatedTest(unittest.TestCase):
                 self.entries = entries
                 self.assertEqual(self.reason(), unknown)
         outdated.outdated.cache_clear()
-        self.entries = [entry({}, creator=1), old, entry({"testmerge": {"1": OLD}}), entry({"testmerge": {}})]
+        self.entries = [entry({}, creator=1), old, entry({"testmerge": {"1": MERGED}}), entry({"testmerge": {}})]
         self.assertEqual(self.reason(), "")
 
     def test_asks_github_once_for_both_servers(self):
@@ -114,6 +124,7 @@ class WorkflowTest(unittest.TestCase):
     def test_the_worker_records_the_approvals(self):
         text = (Path(__file__).resolve().parents[2] / ".github/workflows/testmerge_set.yml").read_text("utf-8")
         self.assertIn("payload: {approvals: $approvals}", text)
+        self.assertRegex(text, r'state=failure text="[^"]+" APPROVALS=null\n')
         self.assertIn("APPROVALS: ${{ needs.build.outputs.approvals }}\n", text)
         self.assertIn("approvals: ${{ steps.build.outputs.approvals }}\n", text)
 

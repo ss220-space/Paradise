@@ -218,7 +218,8 @@ jobs:
           if [ "$PUBLISH_RESULT" = success ]; then
             state=success text="Набор тестмерджей$counts"
           else
-            state=failure text="Набор не опубликован$counts"
+            # Deploy must not find approvals of a set that is not ready.
+            state=failure text="Набор не опубликован$counts" APPROVALS=null
           fi
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           # Deploy compares the approvals with those of the pull requests (tools/testmerge/outdated.py).

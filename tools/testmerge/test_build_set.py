@@ -272,9 +272,10 @@ class BuildSetTest(unittest.TestCase):
         red = self.pr(2, {"code/b.dm": "b2\n"}, ci_failed=True)
         waiting = self.pr(3, {"code/b.dm": "b3\n"})._replace(approved=False)
         first = self.run_main("testmerge", [pr, red, waiting])[0]["approvals"]
-        self.assertEqual(json.loads(first), {"testmerge": {"1": pr.sha, "2": red.sha}})
+        expected = {"testmerge": {"1": {"commit": pr.sha, "merged": True}, "2": {"commit": red.sha, "merged": False}}}
+        self.assertEqual(json.loads(first), expected)
         second = self.run_main("testmerge-experimental", [], first)[0]["approvals"]
-        self.assertEqual(json.loads(second), {"testmerge": {"1": pr.sha, "2": red.sha}, "testmerge-experimental": {}})
+        self.assertEqual(json.loads(second), expected | {"testmerge-experimental": {}})
 
     def test_testmerge_without_pull_requests_is_built_and_tested(self):
         lines, _ = self.run_main("testmerge", [])
