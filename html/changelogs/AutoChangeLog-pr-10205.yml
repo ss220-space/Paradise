@@ -1,4 +1,0 @@
-author: "vovakons"
-delete-after: True
-changes:
-  - qol: "Изменено окно крафта. (PR #10205)"

@@ -292,6 +292,8 @@
 		playsound(src, 'sound/weapons/smash.ogg', 50, TRUE)
 
 	else if(ishuman(target))
+		if(ATTACK_CHAIN_CANCEL_CHECK(status))
+			return
 		var/mob/living/carbon/human/human = target
 		var/obj/item/organ/external/organ = human.get_organ(user.zone_selected)
 		organ.fracture()
