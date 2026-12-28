@@ -6,7 +6,6 @@
 	icon_state = "cyborg_upgrade1"
 	origin_tech = "programming=3;biotech=2;engineering=2"
 
-/// Returns the six default Russian case forms.
 /obj/item/mmi_radio_upgrade/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль радиосвязи НКИ",

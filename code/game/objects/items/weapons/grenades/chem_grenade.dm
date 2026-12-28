@@ -421,7 +421,6 @@
 		return null
 	return ..()
 
-/// Returns the six default Russian case forms.
 /obj/item/grenade/chem_grenade/large/get_ru_names()
 	return alist(
 		NOMINATIVE = "заготовка большой гранаты",
@@ -467,7 +466,6 @@
 		return null
 	return ..()
 
-/// Returns the six default Russian case forms.
 /obj/item/grenade/chem_grenade/cryo/get_ru_names()
 	return alist(
 		NOMINATIVE = "заготовка криогенной гранаты",
@@ -491,7 +489,6 @@
 		return null
 	return ..()
 
-/// Returns the six default Russian case forms.
 /obj/item/grenade/chem_grenade/pyro/get_ru_names()
 	return alist(
 		NOMINATIVE = "заготовка пиротехнической гранаты",
@@ -515,7 +512,6 @@
 		return null
 	return ..()
 
-/// Returns the six default Russian case forms.
 /obj/item/grenade/chem_grenade/adv_release/get_ru_names()
 	return alist(
 		NOMINATIVE = "заготовка гранаты многократного действия",

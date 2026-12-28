@@ -18,7 +18,6 @@
 	var/scanning = TRUE
 	actions_types = list(/datum/action/item_action/print_report)
 
-/// Returns the six default Russian case forms.
 /obj/item/reagent_scanner/get_ru_names()
 	return alist(
 		NOMINATIVE = "сканер веществ",
@@ -68,7 +67,6 @@
 	details = TRUE
 	origin_tech = "magnets=4;biotech=3;plasmatech=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/reagent_scanner/adv/get_ru_names()
 	return alist(
 		NOMINATIVE = "продвинутый сканер веществ",

@@ -57,7 +57,6 @@
 		names[case_id] = "[names[case_id]]: [name_suffix]"
 	return names
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mmi/get_ru_names()
 	if(initial(name) != /obj/item/mmi::name)
 		return ..()

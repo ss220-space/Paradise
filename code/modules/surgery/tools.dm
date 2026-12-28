@@ -353,7 +353,6 @@
 	desc = "Скальпель, дополненный направленным лазером. Может быть усовершенствован."
 	toolspeed = 0.8
 
-/// Returns the six default Russian case forms.
 /obj/item/scalpel/laser/laser1/get_ru_names()
 	return alist(
 		NOMINATIVE = "базовый лазерный скальпель",
@@ -370,7 +369,6 @@
 	icon_state = "scalpel_laser2_on"
 	toolspeed = 0.6
 
-/// Returns the six default Russian case forms.
 /obj/item/scalpel/laser/laser2/get_ru_names()
 	return alist(
 		NOMINATIVE = "улучшенный лазерный скальпель",
@@ -387,7 +385,6 @@
 	icon_state = "scalpel_laser3_on"
 	toolspeed = 0.4
 
-/// Returns the six default Russian case forms.
 /obj/item/scalpel/laser/laser3/get_ru_names()
 	return alist(
 		NOMINATIVE = "усовершенствованный лазерный скальпель",

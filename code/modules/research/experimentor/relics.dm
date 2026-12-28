@@ -8,7 +8,6 @@
 	var/cooldown = 5 SECONDS
 	COOLDOWN_DECLARE(relict_production_cooldown)
 
-/// Returns the six default Russian case forms.
 /obj/item/relict_production/get_ru_names()
 	return alist(
 		NOMINATIVE = "идеальная смесь",
@@ -57,7 +56,6 @@
 	origin_tech = "materials=4;bluespace=4"
 	cooldown = 10 SECONDS
 
-/// Returns the six default Russian case forms.
 /obj/item/relict_production/strange_teleporter/get_ru_names()
 	return alist(
 		NOMINATIVE = "странный телепортатор",
@@ -97,7 +95,6 @@
 	origin_tech = "biotech=5"
 	cooldown = 60 SECONDS
 
-/// Returns the six default Russian case forms.
 /obj/item/relict_production/pet_spray/get_ru_names()
 	return alist(
 		NOMINATIVE = "спрей для призыва питомцев",
@@ -149,7 +146,6 @@
 	icon_state = "shock_kit"
 	origin_tech = "materials=5"
 
-/// Returns the six default Russian case forms.
 /obj/item/relict_production/rapid_dupe/get_ru_names()
 	return alist(
 		NOMINATIVE = "быстрый дубликатор",
@@ -175,7 +171,6 @@
 	var/revealed = FALSE
 	var/realProc
 
-/// Returns the six default Russian case forms.
 /obj/item/relic/get_ru_names()
 	return alist(
 		NOMINATIVE = "странный предмет",

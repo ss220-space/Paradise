@@ -465,7 +465,6 @@
 	var/fire_rate_mod = 1
 	var/no_shot_counter = FALSE
 
-/// Returns the six default Russian case forms.
 /obj/item/emitter_disk/get_ru_names()
 	return alist(
 		NOMINATIVE = "отладочный диодный диск",
@@ -493,7 +492,6 @@
 	consumable = FALSE
 	laser_color = COLOR_TRUE_BLUE
 
-/// Returns the six default Russian case forms.
 /obj/item/emitter_disk/stamina/get_ru_names()
 	return alist(
 		NOMINATIVE = "электроподавляющий диодный диск",
@@ -513,7 +511,6 @@
 	consumable = FALSE
 	laser_color = COLOR_YELLOW
 
-/// Returns the six default Russian case forms.
 /obj/item/emitter_disk/healing/get_ru_names()
 	return alist(
 		NOMINATIVE = "биорегенеративный диодный диск",
@@ -533,7 +530,6 @@
 	consumable = FALSE
 	laser_color = COLOR_RED_LIGHT
 
-/// Returns the six default Russian case forms.
 /obj/item/emitter_disk/incendiary/get_ru_names()
 	return alist(
 		NOMINATIVE = "зажигательный диодный диск",
@@ -553,7 +549,6 @@
 	consumable = FALSE
 	laser_color = COLOR_TONGUE_PINK
 
-/// Returns the six default Russian case forms.
 /obj/item/emitter_disk/sanity/get_ru_names()
 	return alist(
 		NOMINATIVE = "психоподавляющий диодный диск",
@@ -573,7 +568,6 @@
 	consumable = FALSE
 	laser_color = COLOR_SILVER
 
-/// Returns the six default Russian case forms.
 /obj/item/emitter_disk/magnetic/get_ru_names()
 	return alist(
 		NOMINATIVE = "магнитогенерирующий диодный диск",
@@ -595,7 +589,6 @@
 	laser_color = COLOR_SYNDIE_RED //magnetic is already grey
 	fire_rate_mod = 2
 
-/// Returns the six default Russian case forms.
 /obj/item/emitter_disk/blast/get_ru_names()
 	return alist(
 		NOMINATIVE = "гиперударный диодный диск",

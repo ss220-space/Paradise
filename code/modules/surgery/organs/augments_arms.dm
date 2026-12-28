@@ -16,7 +16,6 @@
 	var/sound_on = 'sound/mecha/mechmove03.ogg'
 	var/sound_off = 'sound/mecha/mechmove03.ogg'
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/arm/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/arm::name)
 		return ..()
@@ -248,7 +247,6 @@
 	origin_tech = "materials=4;combat=4;biotech=4;powerstorage=4"
 	contents = newlist(/obj/item/gun/energy/laser/mounted)
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/arm/gun/laser/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант встроенного лазера",
@@ -269,7 +267,6 @@
 	origin_tech = "materials=5;combat=5;biotech=4;powerstorage=4"
 	contents = newlist(/obj/item/gun/energy/gun/advtaser/mounted)
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/arm/gun/taser/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант встроенного тазера",
@@ -295,7 +292,6 @@
 	augment_state = "toolkit_engi"
 	do_extra_render = TRUE
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/arm/toolset/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/arm/toolset::name)
 		return ..()
@@ -332,7 +328,6 @@
 	augment_state = "toolkit_engi"
 	do_extra_render = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/arm/atmostoolset/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант набора инструментов атмосферного техника",
@@ -355,7 +350,6 @@
 	action_icon_state = list(/datum/action/item_action/organ_action/toggle = "hacktool")
 	augment_state = "toolkit_engi"
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/arm/hacking/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант набора инструментов для взлома",
@@ -385,7 +379,6 @@
 	augment_state = "toolkit_med"
 	do_extra_render = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/arm/medibeam/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант лечебного луча",
@@ -406,7 +399,6 @@
 	augment_state = "toolkit"
 	do_extra_render = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/arm/flash/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант флешера",
@@ -696,7 +688,6 @@
 	augment_state = "toolkit_jani"
 	do_extra_render = TRUE
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/arm/janitorial/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/arm/janitorial::name)
 		return ..()
@@ -725,7 +716,6 @@
 	augment_state = "toolkit_hydro"
 	do_extra_render = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/arm/botanical/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант ботанических инструментов",
@@ -841,7 +831,6 @@
 	augment_state = "toolkit_jani"
 	do_extra_render = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/arm/advmop/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант улучшенной швабры",
@@ -866,7 +855,6 @@
 	)
 	actions_types = list(/datum/action/item_action/organ_action/toggle/stamp)
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/arm/cargo/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант инструментов снабжения",
@@ -1013,7 +1001,6 @@
 	icon_state = "v1_arm"
 	materials = list(MAT_GOLD = 5000, MAT_URANIUM = 4000, MAT_METAL = 10000, MAT_TITANIUM = 2000, MAT_BLUESPACE = 2000)
 
-/// Returns the six default Russian case forms.
 /obj/item/v1_arm_shell/get_ru_names()
 	return alist(
 		NOMINATIVE = "основание импланта руки с вихревой обратной связью",

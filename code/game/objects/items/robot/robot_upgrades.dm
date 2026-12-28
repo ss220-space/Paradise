@@ -14,13 +14,6 @@
 	var/instant_use = FALSE
 	var/multiple_use = FALSE
 
-/// Preserve renamed upgrade instances instead of substituting their standard type names.
-/obj/item/borg/upgrade/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/borg/upgrade/get_ru_names()
 	if(initial(name) != /obj/item/borg/upgrade::name)
 		return ..()
@@ -60,7 +53,6 @@
 	origin_tech = null
 	var/datum/action/cooldown/spell/leap/leap_action
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/jump/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль прыжка робота",
@@ -103,7 +95,6 @@
 	require_module = TRUE
 	instant_use = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/reset/get_ru_names()
 	return alist(
 		NOMINATIVE = "плата сброса модуля робота",
@@ -134,7 +125,6 @@
 	var/heldname = "Default Name"
 	instant_use = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/rename/get_ru_names()
 	return alist(
 		NOMINATIVE = "плата переименования робота",
@@ -191,7 +181,6 @@
 	icon_state = "cyborg_upgrade1"
 	instant_use = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/restart/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль аварийной перезагрузки робота",
@@ -229,7 +218,6 @@
 	require_module = TRUE
 	origin_tech = "engineering=4;materials=5;programming=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/vtec/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль VTEC робота",
@@ -260,7 +248,6 @@
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "engineering=4;materials=4powerstorage=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/magboots/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль магнитного крепления робота",
@@ -296,7 +283,6 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/security
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/disablercooler/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль ускоренного охлаждения дизейблера",
@@ -338,7 +324,6 @@
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "engineering=4;powerstorage=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/thrusters/get_ru_names()
 	return alist(
 		NOMINATIVE = "улучшение ионных двигателей робота",
@@ -374,7 +359,6 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/miner
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/ddrill/get_ru_names()
 	return alist(
 		NOMINATIVE = "алмазный бур робота-шахтёра",
@@ -419,7 +403,6 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/miner
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/soh/get_ru_names()
 	return alist(
 		NOMINATIVE = "блюспейс-сумка робота-шахтёра",
@@ -467,7 +450,6 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/miner
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/jaunter/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль генератора червоточин робота-шахтёра",
@@ -514,7 +496,6 @@
 	desc = "Улучшенный GPS для роботов."
 	icon_state = "cyborg_upgrade3"
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/gps/get_ru_names()
 	return alist(
 		NOMINATIVE = "улучшение GPS робота",
@@ -546,7 +527,6 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/engineering
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/abductor_engi/get_ru_names()
 	return alist(
 		NOMINATIVE = "инопланетное улучшение робота-инженера",
@@ -618,7 +598,6 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/medical
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/abductor_medi/get_ru_names()
 	return alist(
 		NOMINATIVE = "инопланетное улучшение робота-медика",
@@ -700,7 +679,6 @@
 	origin_tech = "combat=6;materials=6"
 	require_module = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/syndicate/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль отключения защиты",
@@ -736,7 +714,6 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/miner
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/lavaproof/get_ru_names()
 	return alist(
 		NOMINATIVE = "лавостойкое шасси робота-шахтёра",
@@ -773,7 +750,6 @@
 	var/mob/living/silicon/robot/cyborg
 	var/datum/action/toggle_action
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/selfrepair/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль саморемонта",
@@ -879,7 +855,6 @@
 	origin_tech = "bluespace=4;materials=5;engineering=3"
 	require_module = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/storageincreaser/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль расширения хранилища",
@@ -946,7 +921,6 @@
 	origin_tech = "biotech=6;materials=5"
 	require_module = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/hypospray/get_ru_names()
 	return alist(
 		NOMINATIVE = "улучшение гипоспрея робота",
@@ -1010,7 +984,6 @@
 	origin_tech = "materials=4;biotech=5;engineering=5"
 	require_module = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/hypospray_pierce/get_ru_names()
 	return alist(
 		NOMINATIVE = "усовершенствованный инъектор гипоспрея робота",
@@ -1101,7 +1074,6 @@
 	icon_state = "syndicate_cyborg_upgrade"
 	origin_tech = "engineering=6;materials=6;syndicate=5"
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/syndie_rcd/get_ru_names()
 	return alist(
 		NOMINATIVE = "улучшение УБС робота Синдиката",
@@ -1152,7 +1124,6 @@
 	require_module = TRUE
 	module_type = /obj/item/robot_module/butler
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/bs_beaker/get_ru_names()
 	return alist(
 		NOMINATIVE = "блюспейс-стакан сервисного робота",
@@ -1267,7 +1238,6 @@
 	name = "VERY STRANGE robotic mounted seat module"
 	obj_flags = parent_type::obj_flags|EMAGGED
 
-/// Returns the six default Russian case forms.
 /obj/item/borg/upgrade/mounted_seat/pre_emaged/get_ru_names()
 	return alist(
 		NOMINATIVE = "очень странный модуль встроенного сиденья",

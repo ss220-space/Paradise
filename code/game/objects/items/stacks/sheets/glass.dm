@@ -274,7 +274,6 @@ GLOBAL_LIST_INIT(alglass_recipes, list (
 	created_window = /obj/structure/window/abductor
 	full_window = /obj/structure/window/full/abductor
 
-/// Returns the six default Russian case forms.
 /obj/item/stack/sheet/abductorglass/get_ru_names()
 	return alist(
 		NOMINATIVE = "инопланетное стекло",

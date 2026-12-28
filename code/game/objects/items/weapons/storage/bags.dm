@@ -901,7 +901,6 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 	)
 	resistance_flags = FLAMMABLE
 
-/// Returns the six default Russian case forms.
 /obj/item/storage/bag/chemistry/get_ru_names()
 	return alist(
 		NOMINATIVE = "лабораторная сумка",

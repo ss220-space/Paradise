@@ -16,7 +16,6 @@
 	var/flash_protect = FLASH_PROTECTION_NONE
 	var/aug_message = "Your vision is augmented!"
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/eyes/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/eyes::name)
 		return ..()
@@ -78,7 +77,6 @@
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE
 	aug_message = "Suddenly, you realize how much of a mess the station really is..."
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/eyes/meson/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант мезонного сканера",
@@ -107,7 +105,6 @@
 	see_in_dark = 8
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/eyes/xray/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант рентгеновского зрения",
@@ -130,7 +127,6 @@
 	origin_tech = "materials=5;programming=4;biotech=4;magnets=4"
 	aug_message = "You see prey everywhere you look..."
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/eyes/thermals/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/eyes/thermals::name)
 		return ..()
@@ -209,7 +205,6 @@
 	/// A list of extension kinds added to the examine text. Things like medical or security records.
 	var/examine_extensions = EXAMINE_HUD_NONE
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/eyes/hud/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/eyes/hud::name)
 		return ..()
@@ -245,7 +240,6 @@
 	HUDType = DATA_HUD_MEDICAL_ADVANCED
 	examine_extensions = EXAMINE_HUD_MEDICAL
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/eyes/hud/medical/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант медицинского ИЛС",
@@ -266,7 +260,6 @@
 	aug_message = "You see the diagnostic information of the synthetics around you..."
 	HUDType = DATA_HUD_DIAGNOSTIC
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/eyes/hud/diagnostic/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант диагностического ИЛС",
@@ -288,7 +281,6 @@
 	HUDType = DATA_HUD_SECURITY_ADVANCED
 	examine_extensions = EXAMINE_HUD_SECURITY_READ | EXAMINE_HUD_SECURITY_WRITE
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/eyes/hud/security/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант ИЛС службы безопасности",
@@ -309,7 +301,6 @@
 	aug_message = "You scan for non-plastic plants around you..."
 	HUDType = DATA_HUD_HYDROPONIC
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/eyes/hud/hydroponic/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант ботанического ИЛС",
@@ -332,7 +323,6 @@
 	examine_extensions = EXAMINE_HUD_SCIENCE
 	actions_types = list(/datum/action/item_action/toggle_research_scanner)
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/eyes/hud/science/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант научного ИЛС",
@@ -355,7 +345,6 @@
 	emp_proof = TRUE
 	// Welding with thermals will still hurt your eyes a bit.
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/eyes/shield/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/eyes/shield::name)
 		return ..()
@@ -419,7 +408,6 @@
 	/// Cached marker icons
 	var/static/list/marker_icon_cache = list()
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/eyes/map/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/eyes/map::name)
 		return ..()
@@ -683,7 +671,6 @@
 	icon_state = "security_map_implant"
 	eye_colour = "#e41618"
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/eyes/map/security/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант мини-карты службы безопасности",
@@ -718,7 +705,6 @@
 	icon_state = "security_map_implant"
 	eye_colour = "#e41618"
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/eyes/map/ert/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант мини-карты ОБР",
@@ -755,7 +741,6 @@
 	icon_state = "medical_map_implant"
 	eye_colour = "#00e3e3"
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/eyes/map/medical/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант медицинской мини-карты",
@@ -797,7 +782,6 @@
 	icon_state = "fire_map_implant"
 	eye_colour = "#0abd33"
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/eyes/map/fire/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант пожарной мини-карты",
@@ -839,7 +823,6 @@
 	icon_state = "nuke_map_implant"
 	eye_colour = "#292929"
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/eyes/map/nuke/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант мини-карты ядерного отряда",

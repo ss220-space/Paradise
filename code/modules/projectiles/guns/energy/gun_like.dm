@@ -286,13 +286,6 @@
 		ATTACHMENT_SLOT_UNDER = list(ATTACHMENT_OFFSET_X = 7, ATTACHMENT_OFFSET_Y = -4),
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/gun/energy/ionrifle/carbine/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/gun/energy/ionrifle/carbine/get_ru_names()
 	return alist(
 		NOMINATIVE = "ионный карабин",

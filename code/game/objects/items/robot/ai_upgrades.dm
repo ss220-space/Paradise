@@ -8,7 +8,6 @@
 	icon = 'icons/obj/module.dmi'
 	icon_state = "datadisk3"
 
-/// Returns the six default Russian case forms.
 /obj/item/malf_upgrade/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль боевого ПО",
@@ -42,7 +41,6 @@
 	icon = 'icons/obj/module.dmi'
 	icon_state = "datadisk3"
 
-/// Returns the six default Russian case forms.
 /obj/item/surveillance_upgrade/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль ПО наблюдения",

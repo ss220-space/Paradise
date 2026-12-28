@@ -12,7 +12,6 @@
 	var/implant_color = "#FFFFFF"
 	var/implant_overlay
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp::name)
 		return ..()
@@ -44,7 +43,6 @@
 	implant_overlay = "brain_implant_overlay"
 	parent_organ_zone = BODY_ZONE_HEAD
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/brain/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/brain::name)
 		return ..()
@@ -82,7 +80,6 @@
 	var/obj/item/l_hand_obj = null
 	var/obj/item/r_hand_obj = null
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/brain/anti_drop/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/brain/anti_drop::name)
 		return ..()
@@ -210,7 +207,6 @@
 	slot = INTERNAL_ORGAN_BRAIN_ANTISTUN
 	origin_tech = "materials=5;programming=4;biotech=5"
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/brain/anti_stun/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/brain/anti_stun::name)
 		return ..()
@@ -229,7 +225,6 @@
 	origin_tech = "materials=6;programming=5;biotech=5"
 	emp_proof = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/brain/anti_stun/hardened/get_ru_names()
 	return alist(
 		NOMINATIVE = "усиленный имплант перезагрузки ЦНС",
@@ -269,7 +264,6 @@
 	origin_tech = "materials=5;programming=4;biotech=5"
 	var/cooldown = FALSE
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/brain/anti_sleep/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/brain/anti_sleep::name)
 		return ..()
@@ -316,7 +310,6 @@
 	origin_tech = "materials=6;programming=5;biotech=5"
 	emp_proof = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/brain/anti_sleep/hardened/get_ru_names()
 	return alist(
 		NOMINATIVE = "усиленный имплант нейростимуляции",
@@ -338,7 +331,6 @@
 	slot = INTERNAL_ORGAN_BRAIN_CLOWNVOICE
 	origin_tech = "materials=2;biotech=2"
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/brain/clown_voice/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант комического голоса",
@@ -673,7 +665,6 @@
 	origin_tech = "materials=2;biotech=3"
 	augment_state = "breathing_tube"
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/mouth/breathing_tube/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант дыхательной трубки",
@@ -700,7 +691,6 @@
 	implant_overlay = "chest_implant_overlay"
 	abstract_type = /obj/item/organ/internal/cyberimp/chest
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/chest/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/chest::name)
 		return ..()
@@ -724,7 +714,6 @@
 	var/hunger_modificator = 0.7
 	var/poison_amount = 5
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/chest/nutriment/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/chest/nutriment::name)
 		return ..()
@@ -764,7 +753,6 @@
 	origin_tech = "materials=4;powerstorage=3;biotech=3"
 	augment_state = "nutripump_adv"
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/chest/nutriment/plus/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант питательного насоса ПЛЮС",
@@ -800,7 +788,6 @@
 	var/synthesizing = 0
 	var/poison_amount = 5
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/chest/nutriment_old/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/chest/nutriment_old::name)
 		return ..()
@@ -849,7 +836,6 @@
 	origin_tech = "materials=4;powerstorage=3;biotech=3"
 	augment_state = "nutripump_adv"
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/chest/nutriment_old/plus/get_ru_names()
 	return alist(
 		NOMINATIVE = "имплант питательного насоса ПЛЮС",
@@ -875,7 +861,6 @@
 	var/reviving = FALSE
 	var/cooldown = 0
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/chest/reviver/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/chest/reviver::name)
 		return ..()
@@ -892,7 +877,6 @@
 	name = "Hardened reviver implant"
 	emp_proof = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/organ/internal/cyberimp/chest/reviver/hardened/get_ru_names()
 	return alist(
 		NOMINATIVE = "усиленный имплант реанимации",

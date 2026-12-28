@@ -43,7 +43,6 @@
 	icon_state = "tailimplant_laserblue"
 	origin_tech = "materials=5;combat=5;biotech=5;powerstorage=4;"
 
-/// Do not apply these fixed case forms to a subtype with a different initial name.
 /obj/item/organ/internal/cyberimp/tail/blade/laser/get_ru_names()
 	if(initial(name) != /obj/item/organ/internal/cyberimp/tail/blade/laser::name)
 		return ..()

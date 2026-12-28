@@ -9,7 +9,6 @@
 
 	light_color = LIGHT_COLOR_PURPLE
 
-/// Returns the six default Russian case forms.
 /obj/machinery/computer/aifixer/get_ru_names()
 	return alist(
 		NOMINATIVE = "восстановитель целостности системы ИИ",

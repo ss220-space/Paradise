@@ -15,12 +15,6 @@
 	icon_state = "backbone"
 	var/datum/construction/construct
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/chassis/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
 /obj/item/mecha_parts/chassis/Destroy()
 	QDEL_NULL(construct)
 	. = ..()
@@ -34,18 +28,11 @@
 /obj/item/mecha_parts/chassis/attack_hand()
 	return
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/part/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
 /////////// Ripley
 
 /obj/item/mecha_parts/chassis/ripley
 	name = "Ripley Chassis"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/ripley/get_ru_names()
 	return alist(
 		NOMINATIVE = "шасси \"Рипли\"",
@@ -67,7 +54,6 @@
 	icon_state = "ripley_harness"
 	origin_tech = "programming=2;materials=2;biotech=2;engineering=2"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/ripley_torso/get_ru_names()
 	return alist(
 		NOMINATIVE = "торс \"Рипли\"",
@@ -84,7 +70,6 @@
 	desc="Левая рука АТМЕ \"Рипли\". Разъёмы питания и передачи данных совместимы с большинством инструментов экзоскелетов."
 	icon_state = "ripley_l_arm"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/ripley_left_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая рука \"Рипли\"",
@@ -101,7 +86,6 @@
 	desc="Правая рука АТМЕ \"Рипли\". Разъёмы питания и передачи данных совместимы с большинством инструментов экзоскелетов."
 	icon_state = "ripley_r_arm"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/ripley_right_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая рука \"Рипли\"",
@@ -118,7 +102,6 @@
 	desc="Левая нога АТМЕ \"Рипли\". Содержит довольно сложные сервоприводы и системы поддержания равновесия."
 	icon_state = "ripley_l_leg"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/ripley_left_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая нога \"Рипли\"",
@@ -135,7 +118,6 @@
 	desc="Правая нога АТМЕ \"Рипли\". Содержит довольно сложные сервоприводы и системы поддержания равновесия."
 	icon_state = "ripley_r_leg"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/ripley_right_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая нога \"Рипли\"",
@@ -151,7 +133,6 @@
 /obj/item/mecha_parts/chassis/clarke
 	name = "Clarke Chassis"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/clarke/get_ru_names()
 	return alist(
 		NOMINATIVE = "шасси \"Кларк\"",
@@ -173,7 +154,6 @@
 	icon_state = "clarke_torso"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/clarke_torso/get_ru_names()
 	return alist(
 		NOMINATIVE = "торс \"Кларк\"",
@@ -191,7 +171,6 @@
 	icon_state = "clarke_head"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/clarke_head/get_ru_names()
 	return alist(
 		NOMINATIVE = "голова \"Кларк\"",
@@ -209,7 +188,6 @@
 	icon_state = "clarke_l_arm"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/clarke_left_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая рука \"Кларк\"",
@@ -227,7 +205,6 @@
 	icon_state = "clarke_r_arm"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/clarke_right_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая рука \"Кларк\"",
@@ -245,7 +222,6 @@
 	icon_state = "clarke_l_leg"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/clarke_left_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая гусеница \"Кларк\"",
@@ -263,7 +239,6 @@
 	icon_state = "clarke_r_leg"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/clarke_right_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая гусеница \"Кларк\"",
@@ -279,7 +254,6 @@
 /obj/item/mecha_parts/chassis/gygax
 	name = "Gygax Chassis"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/gygax/get_ru_names()
 	return alist(
 		NOMINATIVE = "шасси \"Гигакс\"",
@@ -301,7 +275,6 @@
 	icon_state = "gygax_harness"
 	origin_tech = "programming=2;materials=4;biotech=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_torso/get_ru_names()
 	return alist(
 		NOMINATIVE = "торс \"Гигакс\"",
@@ -319,7 +292,6 @@
 	icon_state = "gygax_head"
 	origin_tech = "programming=2;materials=4;magnets=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_head/get_ru_names()
 	return alist(
 		NOMINATIVE = "голова \"Гигакс\"",
@@ -337,7 +309,6 @@
 	icon_state = "gygax_l_arm"
 	origin_tech = "programming=2;materials=4;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_left_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая рука \"Гигакс\"",
@@ -355,7 +326,6 @@
 	icon_state = "gygax_r_arm"
 	origin_tech = "programming=2;materials=4;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_right_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая рука \"Гигакс\"",
@@ -372,7 +342,6 @@
 	icon_state = "gygax_l_leg"
 	origin_tech = "programming=2;materials=4;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_left_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая нога \"Гигакс\"",
@@ -389,7 +358,6 @@
 	icon_state = "gygax_r_leg"
 	origin_tech = "programming=2;materials=4;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_right_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая нога \"Гигакс\"",
@@ -406,7 +374,6 @@
 	icon_state = "gygax_armour"
 	origin_tech = "materials=6;combat=4;engineering=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/gygax_armour/get_ru_names()
 	return alist(
 		NOMINATIVE = "бронепластины \"Гигакс\"",
@@ -422,7 +389,6 @@
 /obj/item/mecha_parts/chassis/durand
 	name = "Durand Chassis"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/durand/get_ru_names()
 	return alist(
 		NOMINATIVE = "шасси \"Дюран\"",
@@ -443,7 +409,6 @@
 	icon_state = "durand_harness"
 	origin_tech = "programming=2;materials=3;biotech=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_torso/get_ru_names()
 	return alist(
 		NOMINATIVE = "торс \"Дюран\"",
@@ -460,7 +425,6 @@
 	icon_state = "durand_head"
 	origin_tech = "programming=2;materials=3;magnets=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_head/get_ru_names()
 	return alist(
 		NOMINATIVE = "голова \"Дюран\"",
@@ -477,7 +441,6 @@
 	icon_state = "durand_l_arm"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_left_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая рука \"Дюран\"",
@@ -494,7 +457,6 @@
 	icon_state = "durand_r_arm"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_right_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая рука \"Дюран\"",
@@ -511,7 +473,6 @@
 	icon_state = "durand_l_leg"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_left_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая нога \"Дюран\"",
@@ -528,7 +489,6 @@
 	icon_state = "durand_r_leg"
 	origin_tech = "programming=2;materials=3;engineering=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_right_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая нога \"Дюран\"",
@@ -545,7 +505,6 @@
 	icon_state = "durand_armor"
 	origin_tech = "materials=5;combat=4;engineering=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/durand_armor/get_ru_names()
 	return alist(
 		NOMINATIVE = "бронепластины \"Дюран\"",
@@ -560,7 +519,6 @@
 /obj/item/mecha_parts/chassis/rover
 	name = "Rover Chassis"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/rover/get_ru_names()
 	return alist(
 		NOMINATIVE = "шасси \"Странник\"",
@@ -581,7 +539,6 @@
 	icon_state = "darkdurand_harness"
 	origin_tech = "programming=2;materials=3;biotech=3;engineering=3;syndicate=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_torso/get_ru_names()
 	return alist(
 		NOMINATIVE = "торс \"Странник\"",
@@ -598,7 +555,6 @@
 	icon_state = "darkdurand_head"
 	origin_tech = "programming=2;materials=3;magnets=3;engineering=3;syndicate=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_head/get_ru_names()
 	return alist(
 		NOMINATIVE = "голова \"Странник\"",
@@ -615,7 +571,6 @@
 	icon_state = "darkdurand_l_arm"
 	origin_tech = "programming=2;materials=3;engineering=3;syndicate=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_left_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая рука \"Странник\"",
@@ -632,7 +587,6 @@
 	icon_state = "darkdurand_r_arm"
 	origin_tech = "programming=2;materials=3;engineering=3;syndicate=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_right_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая рука \"Странник\"",
@@ -649,7 +603,6 @@
 	icon_state = "darkdurand_l_leg"
 	origin_tech = "programming=2;materials=3;engineering=3;syndicate=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_left_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая нога \"Странник\"",
@@ -666,7 +619,6 @@
 	icon_state = "darkdurand_r_leg"
 	origin_tech = "programming=2;materials=3;engineering=3;syndicate=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_right_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая нога \"Странник\"",
@@ -683,7 +635,6 @@
 	icon_state = "darkdurand_armor"
 	origin_tech = "materials=5;combat=4;engineering=4;syndicate=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/rover_armor/get_ru_names()
 	return alist(
 		NOMINATIVE = "бронепластины \"Странник\"",
@@ -699,7 +650,6 @@
 /obj/item/mecha_parts/chassis/darkgygax
 	name = "Dark Gygax Chassis"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/darkgygax/get_ru_names()
 	return alist(
 		NOMINATIVE = "шасси \"Тёмный Гигакс\"",
@@ -721,7 +671,6 @@
 	icon_state = "darkgygax_harness"
 	origin_tech = "programming=2;materials=4;biotech=3;engineering=3;syndicate=2"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_torso/get_ru_names()
 	return alist(
 		NOMINATIVE = "торс \"Тёмный Гигакс\"",
@@ -739,7 +688,6 @@
 	icon_state = "darkgygax_head"
 	origin_tech = "programming=2;materials=4;magnets=3;engineering=3;syndicate=2"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_head/get_ru_names()
 	return alist(
 		NOMINATIVE = "голова \"Тёмный Гигакс\"",
@@ -757,7 +705,6 @@
 	icon_state = "darkgygax_l_arm"
 	origin_tech = "programming=2;materials=4;engineering=3;syndicate=2"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_left_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая рука \"Тёмный Гигакс\"",
@@ -775,7 +722,6 @@
 	icon_state = "darkgygax_r_arm"
 	origin_tech = "programming=2;materials=4;engineering=3;syndicate=2"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_right_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая рука \"Тёмный Гигакс\"",
@@ -792,7 +738,6 @@
 	icon_state = "darkgygax_l_leg"
 	origin_tech = "programming=2;materials=4;engineering=3;syndicate=2"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_left_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая нога \"Тёмный Гигакс\"",
@@ -809,7 +754,6 @@
 	icon_state = "darkgygax_r_leg"
 	origin_tech = "programming=2;materials=4;engineering=3;syndicate=2"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_right_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая нога \"Тёмный Гигакс\"",
@@ -826,7 +770,6 @@
 	icon_state = "darkgygax_armour"
 	origin_tech = "materials=6;combat=4;engineering=4;syndicate=2"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/darkgygax_armour/get_ru_names()
 	return alist(
 		NOMINATIVE = "бронепластины \"Тёмный Гигакс\"",
@@ -842,7 +785,6 @@
 /obj/item/mecha_parts/chassis/firefighter
 	name = "Firefighter Chassis"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/firefighter/get_ru_names()
 	return alist(
 		NOMINATIVE = "шасси \"Огнеборец\"",
@@ -862,7 +804,6 @@
 /obj/item/mecha_parts/chassis/honker
 	name = "H.O.N.K Chassis"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/honker/get_ru_names()
 	return alist(
 		NOMINATIVE = "шасси \"Х.О.Н.К.\"",
@@ -882,7 +823,6 @@
 	gender = MALE
 	icon_state = "honker_harness"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/honker_torso/get_ru_names()
 	return alist(
 		NOMINATIVE = "торс \"Х.О.Н.К.\"",
@@ -898,7 +838,6 @@
 	gender = FEMALE
 	icon_state = "honker_head"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/honker_head/get_ru_names()
 	return alist(
 		NOMINATIVE = "голова \"Х.О.Н.К.\"",
@@ -914,7 +853,6 @@
 	gender = FEMALE
 	icon_state = "honker_l_arm"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/honker_left_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая рука \"Х.О.Н.К.\"",
@@ -930,7 +868,6 @@
 	gender = FEMALE
 	icon_state = "honker_r_arm"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/honker_right_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая рука \"Х.О.Н.К.\"",
@@ -946,7 +883,6 @@
 	gender = FEMALE
 	icon_state = "honker_l_leg"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/honker_left_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая нога \"Х.О.Н.К.\"",
@@ -962,7 +898,6 @@
 	gender = FEMALE
 	icon_state = "honker_r_leg"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/honker_right_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая нога \"Х.О.Н.К.\"",
@@ -978,7 +913,6 @@
 /obj/item/mecha_parts/chassis/reticence
 	name = "Reticence Chassis"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/reticence/get_ru_names()
 	return alist(
 		NOMINATIVE = "шасси \"Молчун\"",
@@ -1013,7 +947,6 @@
 	gender = MALE
 	icon_state = "reticence_harness"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/reticence_torso/get_ru_names()
 	return alist(
 		NOMINATIVE = "торс \"Молчун\"",
@@ -1029,7 +962,6 @@
 	gender = FEMALE
 	icon_state = "reticence_head"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/reticence_head/get_ru_names()
 	return alist(
 		NOMINATIVE = "голова \"Молчун\"",
@@ -1045,7 +977,6 @@
 	gender = FEMALE
 	icon_state = "reticence_l_arm"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/reticence_left_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая рука \"Молчун\"",
@@ -1061,7 +992,6 @@
 	gender = FEMALE
 	icon_state = "reticence_r_arm"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/reticence_right_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая рука \"Молчун\"",
@@ -1077,7 +1007,6 @@
 	gender = FEMALE
 	icon_state = "reticence_l_leg"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/reticence_left_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая нога \"Молчун\"",
@@ -1093,7 +1022,6 @@
 	gender = FEMALE
 	icon_state = "reticence_r_leg"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/reticence_right_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая нога \"Молчун\"",
@@ -1109,7 +1037,6 @@
 /obj/item/mecha_parts/chassis/phazon
 	name = "Phazon Chassis"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/phazon/get_ru_names()
 	return alist(
 		NOMINATIVE = "шасси \"Фазон\"",
@@ -1135,7 +1062,6 @@
 	icon_state = "phazon_harness"
 	origin_tech = "programming=4;materials=4;bluespace=4;plasmatech=5"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_torso/get_ru_names()
 	return alist(
 		NOMINATIVE = "торс \"Фазон\"",
@@ -1152,7 +1078,6 @@
 	icon_state = "phazon_head"
 	origin_tech = "programming=3;materials=3;magnets=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_head/get_ru_names()
 	return alist(
 		NOMINATIVE = "голова \"Фазон\"",
@@ -1169,7 +1094,6 @@
 	icon_state = "phazon_l_arm"
 	origin_tech = "materials=3;bluespace=3;magnets=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_left_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая рука \"Фазон\"",
@@ -1186,7 +1110,6 @@
 	icon_state = "phazon_r_arm"
 	origin_tech = "materials=3;bluespace=3;magnets=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_right_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая рука \"Фазон\"",
@@ -1203,7 +1126,6 @@
 	icon_state = "phazon_l_leg"
 	origin_tech = "materials=3;bluespace=3;magnets=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_left_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая нога \"Фазон\"",
@@ -1220,7 +1142,6 @@
 	icon_state = "phazon_r_leg"
 	origin_tech = "materials=3;bluespace=3;magnets=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_right_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая нога \"Фазон\"",
@@ -1238,7 +1159,6 @@
 	icon_state = "phazon_armor"
 	origin_tech = "materials=4;bluespace=4;plasmatech=5"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/phazon_armor/get_ru_names()
 	return alist(
 		NOMINATIVE = "броня \"Фазон\"",
@@ -1253,7 +1173,6 @@
 /obj/item/mecha_parts/chassis/odysseus
 	name = "Odysseus Chassis"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/chassis/odysseus/get_ru_names()
 	return alist(
 		NOMINATIVE = "шасси \"Одиссей\"",
@@ -1273,7 +1192,6 @@
 	gender = FEMALE
 	icon_state = "odysseus_head"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/odysseus_head/get_ru_names()
 	return alist(
 		NOMINATIVE = "голова \"Одиссей\"",
@@ -1291,7 +1209,6 @@
 	icon_state = "odysseus_torso"
 	origin_tech = "programming=2;materials=2;biotech=2;engineering=2"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/odysseus_torso/get_ru_names()
 	return alist(
 		NOMINATIVE = "торс \"Одиссей\"",
@@ -1308,7 +1225,6 @@
 	desc="Левая рука экзоскелета \"Одиссей\". Разъёмы питания и передачи данных совместимы с большинством инструментов экзоскелетов."
 	icon_state = "odysseus_l_arm"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/odysseus_left_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая рука \"Одиссей\"",
@@ -1325,7 +1241,6 @@
 	desc="Правая рука экзоскелета \"Одиссей\". Разъёмы питания и передачи данных совместимы с большинством инструментов экзоскелетов."
 	icon_state = "odysseus_r_arm"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/odysseus_right_arm/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая рука \"Одиссей\"",
@@ -1342,7 +1257,6 @@
 	desc="Левая нога экзоскелета \"Одиссей\". Содержит довольно сложные сервоприводы и системы поддержания равновесия."
 	icon_state = "odysseus_l_leg"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/odysseus_left_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "левая нога \"Одиссей\"",
@@ -1359,7 +1273,6 @@
 	desc="Правая нога экзоскелета \"Одиссей\". Содержит довольно сложные сервоприводы и системы поддержания равновесия."
 	icon_state = "odysseus_r_leg"
 
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/part/odysseus_right_leg/get_ru_names()
 	return alist(
 		NOMINATIVE = "правая нога \"Одиссей\"",

@@ -12,7 +12,6 @@
 
 	var/safety = 1
 
-/// Returns the six default Russian case forms.
 /obj/machinery/computer/robotics/get_ru_names()
 	return alist(
 		NOMINATIVE = "консоль управления роботами",

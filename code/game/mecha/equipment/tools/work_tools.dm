@@ -774,13 +774,6 @@
 	user.visible_message(span_warning("Sparks fly out of [name]"), span_notice("You short out the safeties on [name]."))
 	return TRUE
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/hydraulic_clamp/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/hydraulic_clamp::name)
 		return ..()
@@ -793,13 +786,6 @@
 		PREPOSITIONAL = "гидравлическом захвате",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/cargo_upgrade/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/cargo_upgrade/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль расширения грузового отсека",
@@ -810,13 +796,6 @@
 		PREPOSITIONAL = "модуле расширения грузового отсека",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/rcd/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/rcd/get_ru_names()
 	return alist(
 		NOMINATIVE = "встроенное УБС",
@@ -827,13 +806,6 @@
 		PREPOSITIONAL = "встроенном УБС",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/mimercd/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/mimercd/get_ru_names()
 	return alist(
 		NOMINATIVE = "встроенное УБС мима",
@@ -844,13 +816,6 @@
 		PREPOSITIONAL = "встроенном УБС мима",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/multimodule/atmos_module/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/multimodule/atmos_module/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль ATMOS",
@@ -861,13 +826,6 @@
 		PREPOSITIONAL = "модуле ATMOS",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/eng_toolset/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/eng_toolset/get_ru_names()
 	return alist(
 		NOMINATIVE = "набор инженерных инструментов",

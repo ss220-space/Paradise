@@ -271,13 +271,6 @@
 	design_type = /datum/design/bbag
 	hint_name = "блюспейс-мешков для тел"
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/disk/design_disk/roboquest/bluespace_bag_disk/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/disk/design_disk/roboquest/bluespace_bag_disk/get_ru_names()
 	return alist(
 		NOMINATIVE = "диск с чертежом блюспейс-мешка для тел",
@@ -295,13 +288,6 @@
 	design_type = /datum/design/holotool
 	hint_name = "голоинструментов"
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/disk/design_disk/roboquest/holotool/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/disk/design_disk/roboquest/holotool/get_ru_names()
 	return alist(
 		NOMINATIVE = "диск с чертежом голоинструмента",
@@ -319,13 +305,6 @@
 	design_type = /datum/design/real_plasma_pistol
 	hint_name = "плазменных пистолетов"
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/disk/design_disk/roboquest/shield_breaker/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/disk/design_disk/roboquest/shield_breaker/get_ru_names()
 	return alist(
 		NOMINATIVE = "диск с чертежом плазменного пистолета",

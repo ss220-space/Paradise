@@ -13,7 +13,6 @@
 	/// Path thats will be transformed into object on Initialize()
 	var/obj/item/implant/imp
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/implantcase/get_ru_names()
 	if(initial(name) != /obj/item/implantcase::name)
 		return ..()

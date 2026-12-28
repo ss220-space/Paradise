@@ -26,7 +26,6 @@
 	desc = "Стеклянный контейнер с биочипом \"Печальный тромбон\"."
 	imp = /obj/item/implant/sad_trombone
 
-/// Returns the six default Russian case forms.
 /obj/item/implantcase/sad_trombone/get_ru_names()
 	return alist(
 		NOMINATIVE = "контейнер для биочипа — \"Печальный тромбон\"",

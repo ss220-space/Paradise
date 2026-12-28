@@ -59,7 +59,6 @@ GLOBAL_LIST_EMPTY(message_servers)
 	var/active = 1
 	var/decryptkey = "password"
 
-/// Returns the six default Russian case forms.
 /obj/machinery/message_server/get_ru_names()
 	return alist(
 		NOMINATIVE = "сервер сообщений",
@@ -159,7 +158,6 @@ GLOBAL_LIST_EMPTY(message_servers)
 	active_power_usage = 100
 
 
-/// Returns the six default Russian case forms.
 /obj/machinery/blackbox_recorder/get_ru_names()
 	return alist(
 		NOMINATIVE = "чёрный ящик",

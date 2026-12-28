@@ -194,13 +194,6 @@
 #undef DRILL_BASIC
 #undef DRILL_HARDENED
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/drill/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mecha_parts/mecha_equipment/drill/get_ru_names()
 	if(initial(name) != /obj/item/mecha_parts/mecha_equipment/drill::name)
 		return ..()
@@ -213,13 +206,6 @@
 		PREPOSITIONAL = "буре экзоскелета",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/drill/diamonddrill/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/drill/diamonddrill/get_ru_names()
 	return alist(
 		NOMINATIVE = "алмазный бур экзоскелета",
@@ -230,13 +216,6 @@
 		PREPOSITIONAL = "алмазном буре экзоскелета",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/mining_scanner/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/mining_scanner/get_ru_names()
 	return alist(
 		NOMINATIVE = "шахтёрский сканер экзоскелета",

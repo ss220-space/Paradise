@@ -27,7 +27,6 @@
 	var/customjob		= "Admin"
 	var/custommessage	= "This is a test, please ignore."
 
-/// Returns the six default Russian case forms.
 /obj/machinery/computer/message_monitor/get_ru_names()
 	return alist(
 		NOMINATIVE = "консоль мониторинга сообщений",
@@ -66,7 +65,6 @@
 	linkedServer = null
 	return ..()
 
-/// Returns the six default Russian case forms.
 /obj/machinery/computer/message_monitor/laptop/get_ru_names()
 	return alist(
 		NOMINATIVE = "ноутбук мониторинга сообщений",
@@ -555,7 +553,6 @@
 	info_links = info
 	update_icon()
 
-/// Returns the six default Russian case forms.
 /obj/item/paper/monitorkey/get_ru_names()
 	return alist(
 		NOMINATIVE = "бумага с ключом шифрования консоли мониторинга сообщений",
@@ -566,7 +563,6 @@
 		PREPOSITIONAL = "бумаге с ключом шифрования консоли мониторинга сообщений",
 	)
 
-/// Returns the six default Russian case forms.
 /obj/item/paper/rnd_logs_key/get_ru_names()
 	return alist(
 		NOMINATIVE = "бумага с ключом доступа к журналам НИО",

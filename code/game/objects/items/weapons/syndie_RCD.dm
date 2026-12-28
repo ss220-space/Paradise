@@ -27,13 +27,6 @@
 	matter_type = /obj/item/rcd_ammo/syndicate
 	matter_type_large = /obj/item/rcd_ammo/syndicate/large
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/rcd/syndicate/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/rcd/syndicate/get_ru_names()
 	if(initial(name) != /obj/item/rcd/syndicate::name)
 		return ..()
@@ -154,13 +147,6 @@
 	origin_tech = "materials=3,syndicate=2"
 	materials = list(MAT_METAL = 8000, MAT_GLASS = 4000, MAT_TITANIUM = 4000, MAT_PLASMA = 4000)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/rcd_ammo/syndicate/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/rcd_ammo/syndicate/get_ru_names()
 	return alist(
 		NOMINATIVE = "подозрительный картридж материи",

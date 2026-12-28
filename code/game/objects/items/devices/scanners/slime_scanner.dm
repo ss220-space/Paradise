@@ -11,7 +11,6 @@
 	throw_speed = 3
 	materials = list(MAT_METAL=30, MAT_GLASS=20)
 
-/// Returns the six default Russian case forms.
 /obj/item/slime_scanner/get_ru_names()
 	return alist(
 		NOMINATIVE = "сканер слаймов",

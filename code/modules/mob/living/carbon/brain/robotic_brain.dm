@@ -24,7 +24,6 @@
 
 	dead_icon = "boris_blank"
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/mmi/robotic_brain/get_ru_names()
 	if(initial(name) != /obj/item/mmi/robotic_brain::name)
 		return ..()
@@ -48,7 +47,6 @@
 	dead_icon = "sofia_blank"
 	origin_tech = "biotech=3;programming=3;plasmatech=2;syndicate=5"
 
-/// Returns the six default Russian case forms.
 /obj/item/mmi/robotic_brain/syndicate/get_ru_names()
 	return alist(
 		NOMINATIVE = "подозрительный роботизированный мозг",
@@ -68,7 +66,6 @@
 	occupied_icon = "wanter"
 	dead_icon = "wanter_blank"
 
-/// Returns the six default Russian case forms.
 /obj/item/mmi/robotic_brain/ninja/get_ru_names()
 	return alist(
 		NOMINATIVE = "технологичный роботизированный мозг",
@@ -328,7 +325,6 @@
 	ejected_flavor_text = "metal cube"
 	dead_icon = "posibrain"
 
-/// Returns the six default Russian case forms.
 /obj/item/mmi/robotic_brain/positronic/get_ru_names()
 	return alist(
 		NOMINATIVE = "позитронный мозг",

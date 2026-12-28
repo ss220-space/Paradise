@@ -17,7 +17,6 @@
 	/// Set if allowed to teleport to even if on zlevel2
 	var/cc_beacon = FALSE
 
-/// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
 /obj/item/beacon/get_ru_names()
 	if(initial(name) != /obj/item/beacon::name)
 		return ..()

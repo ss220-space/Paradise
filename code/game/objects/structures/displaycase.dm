@@ -283,7 +283,6 @@
 	start_showpiece_type = /obj/item/clothing/mask/facehugger/lamarr
 	req_access = list(ACCESS_RD)
 
-/// Returns the six default Russian case forms.
 /obj/structure/displaycase/labcage/get_ru_names()
 	return alist(
 		NOMINATIVE = "лабораторная клетка",

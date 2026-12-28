@@ -469,7 +469,6 @@
 	var/extra_memory = 50
 	var/used = TRUE
 
-/// Returns the six default Russian case forms.
 /obj/item/paicard_upgrade/get_ru_names()
 	return alist(
 		NOMINATIVE = "картридж улучшения пИИ",

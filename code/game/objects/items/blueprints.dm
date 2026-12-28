@@ -261,7 +261,6 @@
 	color = "#2956B2"
 	allow_non_space_use = FALSE
 
-/// Returns the six default Russian case forms.
 /obj/item/areaeditor/blueprints/slime/get_ru_names()
 	return alist(
 		NOMINATIVE = "лазурные чертежи",

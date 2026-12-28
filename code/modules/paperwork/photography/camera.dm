@@ -313,7 +313,6 @@
 	pictures_left = 30
 	var/max_storage = 10
 
-/// Returns the six default Russian case forms.
 /obj/item/camera/digital/get_ru_names()
 	return alist(
 		NOMINATIVE = "цифровой фотоаппарат",

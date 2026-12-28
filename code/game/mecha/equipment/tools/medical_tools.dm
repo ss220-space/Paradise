@@ -602,13 +602,6 @@
 	. = ..()
 	mbeam.LoseTarget()
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/medical/sleeper/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/medical/sleeper/get_ru_names()
 	return alist(
 		NOMINATIVE = "встроенная медкапсула",
@@ -619,13 +612,6 @@
 		PREPOSITIONAL = "встроенной медкапсуле",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/get_ru_names()
 	return alist(
 		NOMINATIVE = "шприцемёт экзоскелета",
@@ -636,13 +622,6 @@
 		PREPOSITIONAL = "шприцемёте экзоскелета",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun_upgrade/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/medical/syringe_gun_upgrade/get_ru_names()
 	return alist(
 		NOMINATIVE = "дополнительная система синтеза веществ",
@@ -653,13 +632,6 @@
 		PREPOSITIONAL = "дополнительной системе синтеза веществ",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/mecha_parts/mecha_equipment/medical/rescue_jaw/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/mecha_parts/mecha_equipment/medical/rescue_jaw/get_ru_names()
 	return alist(
 		NOMINATIVE = "спасательный захват",

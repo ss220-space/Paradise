@@ -185,7 +185,6 @@
 		return
 	AI.builtInCamera = new(AI, list("SS13"), AI.name)
 
-/// Returns the six default Russian case forms.
 /obj/item/aicard/get_ru_names()
 	return alist(
 		NOMINATIVE = "интел-карта",

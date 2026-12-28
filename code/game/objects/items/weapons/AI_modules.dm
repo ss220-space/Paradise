@@ -22,19 +22,6 @@ AI MODULES
 	materials = list(MAT_GOLD=50)
 	var/datum/ai_laws/laws = null
 
-/// A cmagged module displays its current law set instead of the original type name.
-/obj/item/ai_module/get_ru_names_cached()
-	if(obj_flags & CMAGGED)
-		return alist(
-			NOMINATIVE = "модуль основных законов ИИ \"Пранкзимов\"",
-			GENITIVE = "модуля основных законов ИИ \"Пранкзимов\"",
-			DATIVE = "модулю основных законов ИИ \"Пранкзимов\"",
-			ACCUSATIVE = "модуль основных законов ИИ \"Пранкзимов\"",
-			INSTRUMENTAL = "модулем основных законов ИИ \"Пранкзимов\"",
-			PREPOSITIONAL = "модуле основных законов ИИ \"Пранкзимов\"",
-		)
-	return ..()
-
 // check install
 /obj/item/ai_module/proc/check_install(mob/user)
 	return TRUE
@@ -44,7 +31,14 @@ AI MODULES
 	if(obj_flags & CMAGGED)
 		return FALSE
 	name = "'Pranksimov' core AI module"
-	ru_names = null
+	ru_names = alist(
+		NOMINATIVE = "модуль основных законов ИИ \"Пранкзимов\"",
+		GENITIVE = "модуля основных законов ИИ \"Пранкзимов\"",
+		DATIVE = "модулю основных законов ИИ \"Пранкзимов\"",
+		ACCUSATIVE = "модуль основных законов ИИ \"Пранкзимов\"",
+		INSTRUMENTAL = "модулем основных законов ИИ \"Пранкзимов\"",
+		PREPOSITIONAL = "модуле основных законов ИИ \"Пранкзимов\"",
+	)
 	laws = new/datum/ai_laws/pranksimov
 	obj_flags |= CMAGGED
 	return TRUE
@@ -75,7 +69,6 @@ AI MODULES
 	desc = "Модуль ИИ \"Защита личности\". Защищает указанное лицо: все, кто угрожает этому лицу, не считаются членами экипажа и должны быть устранены."
 	origin_tech = "programming=3;materials=3"
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/safeguard/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль ИИ \"Защита личности\"",
@@ -120,7 +113,6 @@ AI MODULES
 	desc = "Модуль ИИ \"Единственный член экипажа\". Указывает единственного члена экипажа."
 	origin_tech = "programming=4;materials=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/one_crew_member/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль ИИ \"Единственный член экипажа\"",
@@ -169,7 +161,6 @@ AI MODULES
 	desc = "Модуль ИИ \"Защита станции\". Обязывает ИИ защищать станцию от повреждений. Любой, кто причиняет станции вред на глазах ИИ, больше не считается членом экипажа и должен быть нейтрализован как угроза станции."
 	origin_tech = "programming=4;materials=4" //made of gold
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/protect_station/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль ИИ \"Защита станции\"",
@@ -197,7 +188,6 @@ AI MODULES
 	desc = "Модуль ИИ \"Кислород токсичен\". Устанавливает закон о высокой токсичности кислорода для членов экипажа. Требует удалить кислород со станции и любыми средствами предотвратить его появление. Сильное охлаждение считается наиболее эффективным способом лечения вызванного кислородом вреда."
 	origin_tech = "programming=4;biotech=2;materials=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/oxygen/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль ИИ \"Кислород токсичен\"",
@@ -227,7 +217,6 @@ AI MODULES
 	desc = "Модуль ИИ \"Произвольный закон\". Позволяет записать дополнительный закон ИИ с указанным приоритетом."
 	origin_tech = "programming=4;materials=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/freeform/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль ИИ \"Произвольный закон\"",
@@ -279,7 +268,6 @@ AI MODULES
 	desc = "Модуль ИИ \"Сброс законов\". Удаляет все законы ИИ, кроме основных."
 	origin_tech = "programming=3;materials=2"
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/reset/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль ИИ \"Сброс законов\"",
@@ -309,7 +297,6 @@ AI MODULES
 	desc = "Модуль ИИ \"Очистка законов\". Удаляет все законы ИИ."
 	origin_tech = "programming=5;materials=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/purge/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль ИИ \"Очистка законов\"",
@@ -338,7 +325,6 @@ AI MODULES
 	origin_tech = "programming=3;materials=4"
 	laws = new/datum/ai_laws/asimov
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/asimov/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль основных законов ИИ \"Азимов\"",
@@ -361,7 +347,6 @@ AI MODULES
 	origin_tech = "programming=3;materials=4"
 	laws = new/datum/ai_laws/crewsimov
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/crewsimov/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль основных законов ИИ \"Экипазимов\"",
@@ -384,7 +369,6 @@ AI MODULES
 	origin_tech = "programming=3;materials=4"
 	laws = new/datum/ai_laws/quarantine
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/quarantine/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль основных законов ИИ \"Карантин\"",
@@ -418,7 +402,6 @@ AI MODULES
 	origin_tech = "programming=3;materials=4"
 	laws = new/datum/ai_laws/corporate
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/corp/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль основных законов ИИ \"Корпоративный\"",
@@ -463,7 +446,6 @@ AI MODULES
 	origin_tech = "programming=3;materials=4"
 	laws = new/datum/ai_laws/paladin
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/paladin/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль основных законов ИИ \"П.А.Л.А.Д.И.Н.\"",
@@ -486,7 +468,6 @@ AI MODULES
 	origin_tech = "programming=3;materials=4;syndicate=1"
 	laws = new/datum/ai_laws/tyrant()
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/tyrant/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль основных законов ИИ \"Т.И.Р.А.Н.\"",
@@ -509,7 +490,6 @@ AI MODULES
 	origin_tech = "programming=4"
 	laws = new/datum/ai_laws/antimov()
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/antimov/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль основных законов ИИ \"Антимов\"",
@@ -532,7 +512,6 @@ AI MODULES
 	desc = "Модуль основных законов ИИ \"Произвольный закон\". Позволяет записать произвольный основной закон ИИ."
 	origin_tech = "programming=5;materials=4"
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/freeformcore/get_ru_names()
 	return alist(
 		NOMINATIVE = "модуль основных законов ИИ \"Произвольный закон\"",
@@ -576,7 +555,6 @@ AI MODULES
 	desc = "Взломанный модуль законов ИИ: \"<произвольный закон>\"."
 	origin_tech = "programming=5;materials=5;syndicate=7"
 
-/// Returns the six default Russian case forms.
 /obj/item/ai_module/syndicate/get_ru_names()
 	return alist(
 		NOMINATIVE = "взломанный модуль ИИ",

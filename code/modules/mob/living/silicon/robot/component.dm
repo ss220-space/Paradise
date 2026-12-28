@@ -239,7 +239,6 @@
 	gender = NEUTER
 	icon_state = "binary_translator"
 
-/// Returns the six default Russian case forms.
 /obj/item/robot_parts/robot_component/binary_communication_device/get_ru_names()
 	return alist(
 		NOMINATIVE = "устройство двоичной связи робота",
@@ -255,7 +254,6 @@
 	gender = MALE
 	icon_state = "actuator"
 
-/// Returns the six default Russian case forms.
 /obj/item/robot_parts/robot_component/actuator/get_ru_names()
 	return alist(
 		NOMINATIVE = "привод робота",
@@ -271,7 +269,6 @@
 	gender = FEMALE
 	icon_state = "armor_plating"
 
-/// Returns the six default Russian case forms.
 /obj/item/robot_parts/robot_component/armour/get_ru_names()
 	return alist(
 		NOMINATIVE = "бронепластина робота",
@@ -287,7 +284,6 @@
 	gender = FEMALE
 	icon_state = "camera"
 
-/// Returns the six default Russian case forms.
 /obj/item/robot_parts/robot_component/camera/get_ru_names()
 	return alist(
 		NOMINATIVE = "камера робота",
@@ -303,7 +299,6 @@
 	gender = MALE
 	icon_state = "diagnosis_unit"
 
-/// Returns the six default Russian case forms.
 /obj/item/robot_parts/robot_component/diagnosis_unit/get_ru_names()
 	return alist(
 		NOMINATIVE = "диагностический блок робота",
@@ -319,7 +314,6 @@
 	gender = NEUTER
 	icon_state = "radio"
 
-/// Returns the six default Russian case forms.
 /obj/item/robot_parts/robot_component/radio/get_ru_names()
 	return alist(
 		NOMINATIVE = "радио робота",
@@ -349,7 +343,6 @@
 	origin_tech = "magnets=1;biotech=1"
 	var/mode = 1
 
-/// Returns the six default Russian case forms.
 /obj/item/robotanalyzer/get_ru_names()
 	return alist(
 		NOMINATIVE = "анализатор роботов",

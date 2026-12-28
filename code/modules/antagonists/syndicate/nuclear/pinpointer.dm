@@ -202,7 +202,6 @@
 	var/modelocked = FALSE // If true, user cannot change mode.
 	var/setting = NONE
 
-/// Returns the six default Russian case forms.
 /obj/item/pinpointer/advpinpointer/get_ru_names()
 	return alist(
 		NOMINATIVE = "продвинутый целеуказатель",

@@ -213,7 +213,6 @@
 	update_icon()
 	return ..()
 
-/// Returns the six default Russian case forms.
 /turf/simulated/floor/mech_bay_recharge_floor/get_ru_names()
 	return alist(
 		NOMINATIVE = "зарядная площадка экзоскелетов",
@@ -224,7 +223,6 @@
 		PREPOSITIONAL = "зарядной площадке экзоскелетов",
 	)
 
-/// Returns the six default Russian case forms.
 /obj/machinery/mech_bay_recharge_port/get_ru_names()
 	return alist(
 		NOMINATIVE = "порт питания экзоскелетов",
@@ -235,7 +233,6 @@
 		PREPOSITIONAL = "порте питания экзоскелетов",
 	)
 
-/// Returns the six default Russian case forms.
 /obj/machinery/computer/mech_bay_power_console/get_ru_names()
 	return alist(
 		NOMINATIVE = "консоль управления зарядкой экзоскелетов",

@@ -21,13 +21,6 @@
 	var/dat = ""
 	accuracy = GUN_ACCURACY_RIFLE_LASER
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/item/gun/energy/temperature/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/item/gun/energy/temperature/get_ru_names()
 	return alist(
 		NOMINATIVE = "температурная пушка",

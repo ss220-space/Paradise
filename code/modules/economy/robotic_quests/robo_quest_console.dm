@@ -528,7 +528,6 @@
 #undef CATS_BY_STAGE
 #undef ROBOQUEST_REMOVE_COOLDOWN
 
-/// Returns the six default Russian case forms.
 /obj/machinery/computer/roboquest/get_ru_names()
 	return alist(
 		NOMINATIVE = "консоль заказов экзоскелетов",
@@ -539,7 +538,6 @@
 		PREPOSITIONAL = "консоли заказов экзоскелетов",
 	)
 
-/// Returns the six default Russian case forms.
 /obj/machinery/roboquest_pad/get_ru_names()
 	return alist(
 		NOMINATIVE = "квантовая площадка робототехники",
@@ -550,7 +548,6 @@
 		PREPOSITIONAL = "квантовой площадке робототехники",
 	)
 
-/// Returns the six default Russian case forms.
 /obj/machinery/roboquest_pad/advanced/get_ru_names()
 	return alist(
 		NOMINATIVE = "усовершенствованная квантовая площадка робототехники",
@@ -561,13 +558,6 @@
 		PREPOSITIONAL = "усовершенствованной квантовой площадке робототехники",
 	)
 
-/// Returns null for a renamed instance without explicit Russian forms, otherwise uses the type cache.
-/obj/structure/closet/crate/critter/mecha/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
-/// Returns the six default Russian case forms.
 /obj/structure/closet/crate/critter/mecha/get_ru_names()
 	return alist(
 		NOMINATIVE = "ящик для экзоскелета",
