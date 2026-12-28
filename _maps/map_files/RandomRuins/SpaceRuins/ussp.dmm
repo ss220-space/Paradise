@@ -2230,9 +2230,8 @@
 	},
 /area/derelict/rnd)
 "gb" = (
-/obj/machinery/door/window/eastleft{
-	locked = 1
-	},
+/obj/machinery/door/window/eastleft,
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/ussp/scientist,
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/simulated/floor/plasteel{
@@ -4139,10 +4138,10 @@
 /area/derelict/common)
 "lF" = (
 /obj/machinery/door/airlock/public/glass{
-	locked = 1;
 	name = "Mess Hall";
 	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -5351,10 +5350,10 @@
 /area/derelict/common)
 "pn" = (
 /obj/machinery/door/airlock/hatch{
-	locked = 1;
 	name = "Storage Bay";
 	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "hydrofloor"
 	},
@@ -5751,10 +5750,10 @@
 "qx" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/shuttle{
-	locked = 1;
 	name = "Central Annex";
 	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/derelict/arrival)
 "qy" = (
@@ -5829,10 +5828,10 @@
 /area/derelict/arrival)
 "qJ" = (
 /obj/machinery/door/airlock/hatch{
-	locked = 1;
 	name = "Storage Bay";
 	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -5926,10 +5925,10 @@
 /area/derelict/arrival)
 "qW" = (
 /obj/machinery/door/airlock/hatch{
-	locked = 1;
 	name = "Storage Bay";
 	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/derelict/common)
 "qX" = (
@@ -6393,9 +6392,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "rus_inner_1";
-	locked = 1;
 	name = "External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/derelict/arrival)
 "sc" = (
@@ -6436,9 +6435,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "rus_outer_1";
-	locked = 1;
 	name = "External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/derelict/arrival)
 "sg" = (
@@ -7492,9 +7491,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "rus_inner_2";
-	locked = 1;
 	name = "External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/derelict/church)
@@ -7589,9 +7588,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "rus_outer_2";
-	locked = 1;
 	name = "External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/derelict/church)
@@ -8268,10 +8267,10 @@
 /area/derelict/med)
 "TC" = (
 /obj/machinery/door/airlock/hatch{
-	locked = 1;
 	name = "Storage Bay";
 	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "hydrofloor"

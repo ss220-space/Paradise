@@ -462,9 +462,9 @@
 "sa" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/external{
-	id_tag = "gtl_engi_ext";
-	locked = 1
+	id_tag = "gtl_engi_ext"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/gasthelizards/engineering)
 "so" = (
@@ -599,9 +599,9 @@
 /obj/machinery/door/airlock/highsecurity{
 	heat_proof = 1;
 	id_tag = "gtl";
-	locked = 1;
 	name = "Gas Chamber"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/gasthelizards/viewzone)
 "BF" = (
@@ -908,9 +908,9 @@
 "LE" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/external/glass{
-	id_tag = "gtl_engi_int";
-	locked = 1
+	id_tag = "gtl_engi_int"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/gasthelizards/engineering)
 "LJ" = (

@@ -14840,9 +14840,9 @@
 	autoclose = 0;
 	frequency = 1379;
 	id_tag = "xeno_airlock_exterior";
-	locked = 1;
 	name = "Xenobiology External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/science/xenobiology,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
@@ -14974,9 +14974,9 @@
 /area/planetoid/jungle/south)
 "dAA" = (
 /obj/machinery/door/airlock/hatch/gamma{
-	locked = 1;
 	use_power = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/security/security,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Secure Gate";
@@ -15109,9 +15109,8 @@
 	},
 /area/planetoid/lazarus/medical/virology/lab)
 "dDd" = (
-/obj/machinery/door/airlock/vault{
-	locked = 1
-	},
+/obj/machinery/door/airlock/vault,
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/command/vault,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
@@ -21231,9 +21230,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/research/glass{
 	id_tag = "xenokill";
-	locked = 1;
 	name = "Xenobio Kill Room"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/plasticflaps/kitchen,
 /obj/machinery/atmospherics/pipe/manifold/visible{
 	dir = 1
@@ -28134,9 +28133,9 @@
 	autoclose = 0;
 	frequency = 1379;
 	id_tag = "viro_lab_airlock_exterior";
-	locked = 1;
 	name = "Virology Lab External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/medical/virology,
 /obj/structure/cable,
 /obj/machinery/door/firedoor,
@@ -36323,9 +36322,9 @@
 /area/planetoid/lazarus/medical/chemistry)
 "iTo" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "admin_home";
-	locked = 1
+	id_tag = "admin_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/planetoid/spaceport/lz_centcomm)
@@ -47614,9 +47613,9 @@
 /area/planetoid/lazarus/medical/cloning)
 "lHD" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "specops_home";
-	locked = 1
+	id_tag = "specops_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -52207,9 +52206,9 @@
 /area/planetoid/lazarus/commons/serviceyard)
 "mSp" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "admin_home";
-	locked = 1
+	id_tag = "admin_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/planetoid/spaceport/lz_centcomm)
 "mSr" = (
@@ -63797,9 +63796,9 @@
 /area/planetoid/caves)
 "pVX" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "specops_home";
-	locked = 1
+	id_tag = "specops_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
@@ -66932,9 +66931,9 @@
 	autoclose = 0;
 	frequency = 1379;
 	id_tag = "viro_lab_airlock_interior";
-	locked = 1;
 	name = "Virology Lab Internal Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/medical/virology,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -69434,9 +69433,9 @@
 /area/planetoid/lazarus/security/processing)
 "rnI" = (
 /obj/machinery/door/airlock/hatch/gamma{
-	locked = 1;
 	use_power = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/security/security,
 /obj/effect/landmark/navigate_destination/gamma_armory,
 /obj/machinery/door/poddoor/preopen{
@@ -73027,9 +73026,9 @@
 /area/planetoid/lazarus/science/xenobiology)
 "sko" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "specops_home";
-	locked = 1
+	id_tag = "specops_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/planetoid/spaceport/lz_ferry)
@@ -86710,9 +86709,9 @@
 /area/planetoid/lazarus/maintenance/research/robotics)
 "vDq" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "graveyard_church";
-	locked = 1
+	id_tag = "graveyard_church"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/planetoid/spaceport/lz_addition_goals)
@@ -90526,9 +90525,9 @@
 	autoclose = 0;
 	frequency = 1379;
 	id_tag = "xeno_airlock_interior";
-	locked = 1;
 	name = "Xenobiology Internal Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/science/xenobiology,
 /obj/machinery/access_button{
 	command = "cycle_interior";
@@ -96837,9 +96836,9 @@
 /area/planetoid/lazarus/security/prison/perma)
 "yay" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "specops_home";
-	locked = 1
+	id_tag = "specops_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"

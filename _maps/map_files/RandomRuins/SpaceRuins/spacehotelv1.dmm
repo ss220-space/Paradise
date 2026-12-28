@@ -2088,9 +2088,9 @@
 /area/ruin/space/spacehotelv1/engi1)
 "sN" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "ext_sol1_door";
-	locked = 1
+	id_tag = "ext_sol1_door"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/ruin/space/spacehotelv1/foremaints)
@@ -2404,9 +2404,9 @@
 /area/ruin/space/spacehotelv1/guestroom1)
 "ve" = (
 /obj/machinery/door/airlock/highsecurity{
-	id_tag = "hoteltcomms";
-	locked = 1
+	id_tag = "hoteltcomms"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating/airless,
 /area/ruin/space/spacehotelv1/tcomms)
 "vk" = (
@@ -3671,9 +3671,9 @@
 /area/ruin/space/spacehotelv1/guestroom5)
 "GI" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "ext_eva_door";
-	locked = 1
+	id_tag = "ext_eva_door"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/spacehotelv1/evamaints)
 "GU" = (
@@ -4042,9 +4042,9 @@
 "Kz" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/highsecurity{
-	id_tag = "hoteltcomms";
-	locked = 1
+	id_tag = "hoteltcomms"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating/airless,
 /area/ruin/space/spacehotelv1/tcomms)
 "KA" = (
@@ -5563,9 +5563,9 @@
 	name = "Труба на фильтрацию"
 	},
 /obj/machinery/door/airlock/external{
-	id_tag = "ext_sol2_door";
-	locked = 1
+	id_tag = "ext_sol2_door"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/spacehotelv1/aftmaints)
 "Xp" = (

@@ -113,9 +113,9 @@
 	autoclose = 0;
 	frequency = 1441;
 	id_tag = "syndicate_jail_airlock_external";
-	locked = 1;
 	name = "Syndicate Jail External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
@@ -607,9 +607,9 @@
 /obj/machinery/door/airlock/wood/glass{
 	frequency = 2000;
 	id_tag = "CC-OP1-Ext";
-	locked = 1;
 	name = "Zone 1"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -900,10 +900,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "synd_inner_bottom";
-	locked = 1;
 	name = "Ship External Access";
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/shuttle/syndicate)
@@ -1185,9 +1185,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "syndie_cargo_right_shuttle_airlock_exterior";
-	locked = 1;
 	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel{
@@ -3686,9 +3686,9 @@
 /obj/machinery/door/airlock/wood/glass{
 	frequency = 2000;
 	id_tag = "CC-OP1-Ext";
-	locked = 1;
 	name = "Zone 1"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -4523,9 +4523,9 @@
 /obj/machinery/door/poddoor/shutters/invincible{
 	id_tag = "CC_space_jail_cell";
 	layer = 5;
-	locked = 1;
 	name = "Central Command Jail"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/red,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -4906,9 +4906,9 @@
 	dir = 2;
 	id_tag = "ERT_director_office_shutters2";
 	layer = 5;
-	locked = 1;
 	name = "CentCom SOO Briefing"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "navybluecorners"
@@ -4923,10 +4923,10 @@
 	id_tag = "CC_space_jail_sec";
 	layer = 50;
 	level = 3;
-	locked = 1;
 	name = "Central Command Jail";
 	opacity = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/centcom/central_command_areas/prison)
 "cAU" = (
@@ -5405,9 +5405,9 @@
 	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
 	dir = 2;
 	id_tag = "CC_supply_internal2";
-	layer = 5;
-	locked = 1
+	layer = 5
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/door_control/secure{
 	id = "CC_supply_internal2";
 	name = "Supply External Shutters";
@@ -7465,9 +7465,9 @@
 	autoclose = 0;
 	frequency = 1441;
 	id_tag = "syndicate_jail_airlock_internal";
-	locked = 1;
 	name = "Syndicate Jail Internal Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -8201,9 +8201,9 @@
 	dir = 1;
 	id_tag = "CC_space_jail_cell";
 	layer = 5;
-	locked = 1;
 	name = "Central Command Jail"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/wall/indestructible/fakeglass,
 /area/centcom/central_command_areas/prison)
 "egd" = (
@@ -8408,9 +8408,9 @@
 	frequency = 1379;
 	hackProof = 1;
 	id_tag = "emergency_away";
-	locked = 1;
 	name = "Arrival Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -10638,10 +10638,10 @@
 	id_tag = "CC_space_jail_sec";
 	layer = 50;
 	level = 3;
-	locked = 1;
 	name = "Central Command Jail";
 	opacity = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/red/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -12675,9 +12675,9 @@
 	dir = 1;
 	id_tag = "ERT_director_office_shutters";
 	layer = 5;
-	locked = 1;
 	name = "CentCom SOO"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/wall/indestructible/fakeglass,
 /area/centcom/central_command_areas/special_operations)
 "ggg" = (
@@ -15172,9 +15172,9 @@
 	dir = 8;
 	id_tag = "CC_space_jail_cell";
 	layer = 5;
-	locked = 1;
 	name = "Central Command Jail"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/red,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -15379,9 +15379,9 @@
 	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
 	dir = 8;
 	id_tag = "CC_supply_internal";
-	layer = 5;
-	locked = 1
+	layer = 5
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkyellowalt"
 	},
@@ -15638,9 +15638,9 @@
 	aiControlDisabled = 1;
 	frequency = 1379;
 	hackProof = 1;
-	id_tag = "emergency_away";
-	locked = 1
+	id_tag = "emergency_away"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -15729,9 +15729,9 @@
 	drain_act_protected = 1;
 	frequency = 1331;
 	id_tag = "ninja_inner_right";
-	locked = 1;
 	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 4
 	},
@@ -17890,9 +17890,9 @@
 /obj/machinery/door/poddoor/shutters/invincible{
 	dir = 8;
 	id_tag = "CC_supply_external";
-	layer = 5;
-	locked = 1
+	layer = 5
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/door_control/secure{
 	id = "CC_supply_external";
 	name = "Supply Internal Shutters";
@@ -18355,9 +18355,9 @@
 /obj/machinery/door/poddoor/shutters/invincible{
 	id_tag = "CC_space_jail_cell";
 	layer = 5;
-	locked = 1;
 	name = "Central Command Jail"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/wall/indestructible/fakeglass,
 /area/centcom/central_command_areas/prison)
 "iXk" = (
@@ -19771,9 +19771,8 @@
 	},
 /area/shuttle/trade/sol)
 "jzx" = (
-/obj/machinery/door/airlock/diamond{
-	locked = 1
-	},
+/obj/machinery/door/airlock/diamond,
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/centcom/central_command_areas/special_operations)
 "jzC" = (
@@ -20100,9 +20099,9 @@
 /obj/machinery/door/poddoor/shutters/invincible{
 	dir = 2;
 	id_tag = "CC_supply_external2";
-	layer = 5;
-	locked = 1
+	layer = 5
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/door_control/secure{
 	id = "CC_supply_external2";
 	name = "Supply Internal Shutters";
@@ -20732,10 +20731,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "synd_inner_bottom";
-	locked = 1;
 	name = "Ship External Access";
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /obj/machinery/atmospherics/pipe/simple/visible,
 /turf/simulated/floor/plating,
@@ -21527,9 +21526,9 @@
 	frequency = 2000;
 	icon_state = "open";
 	id_tag = "CC-OP3-Int";
-	locked = 1;
 	name = "Zone 2"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/blue,
 /obj/machinery/access_button{
 	command = "cycle_interior";
@@ -21707,9 +21706,9 @@
 	frequency = 2000;
 	icon_state = "open";
 	id_tag = "CC-OP1-Int";
-	locked = 1;
 	name = "Zone 2"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/blue,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -21726,9 +21725,9 @@
 	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
 	dir = 8;
 	id_tag = "CC_supply_internal";
-	layer = 5;
-	locked = 1
+	layer = 5
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/door_control/secure{
 	id = "CC_supply_internal";
 	name = "Supply External Shutters";
@@ -21775,9 +21774,9 @@
 	autoclose = 0;
 	frequency = 1441;
 	id_tag = "syndicate_jail_airlock_internal";
-	locked = 1;
 	name = "Syndicate Jail Internal Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/access_button{
 	command = "cycle_interior";
@@ -22055,9 +22054,9 @@
 	dir = 1;
 	id_tag = "CC_space_jail_cell";
 	layer = 5;
-	locked = 1;
 	name = "Central Command Jail"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/red,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -22515,9 +22514,9 @@
 	dir = 8;
 	id_tag = "ERT_director_office_shutters2";
 	layer = 5;
-	locked = 1;
 	name = "CentCom SOO Briefing"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/wall/indestructible/fakeglass,
 /area/centcom/central_command_areas/special_operations)
 "kGp" = (
@@ -22621,9 +22620,9 @@
 /obj/machinery/door/poddoor/shutters/invincible{
 	dir = 2;
 	id_tag = "CC_supply_external2";
-	layer = 5;
-	locked = 1
+	layer = 5
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkyellowalt"
@@ -23782,9 +23781,9 @@
 	dir = 1;
 	id_tag = "ERT_director_office_shutters";
 	layer = 5;
-	locked = 1;
 	name = "CentCom SOO"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -26277,9 +26276,9 @@
 	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
 	dir = 2;
 	id_tag = "gamma shuttle";
-	layer = 5;
-	locked = 1
+	layer = 5
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -26382,9 +26381,9 @@
 /obj/machinery/door/poddoor/shutters/invincible{
 	dir = 8;
 	id_tag = "CC_supply_external";
-	layer = 5;
-	locked = 1
+	layer = 5
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkyellowalt"
 	},
@@ -28833,9 +28832,9 @@
 	frequency = 2000;
 	icon_state = "open";
 	id_tag = "CC-OP3-Int";
-	locked = 1;
 	name = "Zone 2"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/blue,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -29102,10 +29101,10 @@
 	id_tag = "CC_space_jail_sec";
 	layer = 50;
 	level = 3;
-	locked = 1;
 	name = "Central Command Jail";
 	opacity = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/centcom/central_command_areas/prison)
 "nxI" = (
@@ -29337,10 +29336,10 @@
 	id_tag = "CC_space_jail_sec";
 	layer = 50;
 	level = 3;
-	locked = 1;
 	name = "Central Command Jail";
 	opacity = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/red,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -29644,9 +29643,9 @@
 	drain_act_protected = 1;
 	frequency = 1331;
 	id_tag = "ninja_inner_left";
-	locked = 1;
 	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 4
 	},
@@ -32038,9 +32037,9 @@
 	aiControlDisabled = 1;
 	frequency = 1379;
 	hackProof = 1;
-	id_tag = "emergency_away";
-	locked = 1
+	id_tag = "emergency_away"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -34367,9 +34366,9 @@
 	frequency = 2000;
 	icon_state = "open";
 	id_tag = "CC-OP4-Int";
-	locked = 1;
 	name = "Zone 2"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/blue,
 /obj/machinery/access_button{
 	command = "cycle_interior";
@@ -35560,9 +35559,9 @@
 	frequency = 2000;
 	icon_state = "open";
 	id_tag = "CC-OP1-Int";
-	locked = 1;
 	name = "Zone 2"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/blue,
 /obj/machinery/access_button{
 	command = "cycle_interior";
@@ -36301,9 +36300,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "syndie_cargo_left_shuttle_airlock_exterior";
-	locked = 1;
 	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
@@ -36659,9 +36658,9 @@
 /obj/machinery/door/airlock/wood/glass{
 	frequency = 2000;
 	id_tag = "CC-OP2-Ext";
-	locked = 1;
 	name = "Zone 1"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -36771,9 +36770,9 @@
 	frequency = 2000;
 	icon_state = "open";
 	id_tag = "CC-OP2-Int";
-	locked = 1;
 	name = "Zone 2"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/blue,
 /obj/machinery/access_button{
 	command = "cycle_interior";
@@ -38956,9 +38955,9 @@
 	dir = 8;
 	id_tag = "CC_space_jail_cell";
 	layer = 5;
-	locked = 1;
 	name = "Central Command Jail"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/wall/indestructible/fakeglass,
 /area/centcom/central_command_areas/prison)
 "rMi" = (
@@ -39342,9 +39341,9 @@
 	autoclose = 0;
 	frequency = 1441;
 	id_tag = "syndicate_jail_airlock_external";
-	locked = 1;
 	name = "Syndicate Jail External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/syndicate/command,
 /turf/simulated/floor/plasteel{
 	icon_state = "brownoldfull"
@@ -41434,10 +41433,10 @@
 	id_tag = "CC_space_jail_sec";
 	layer = 50;
 	level = 3;
-	locked = 1;
 	name = "Central Command Jail";
 	opacity = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/centcom/central_command_areas/prison)
 "sTm" = (
@@ -41904,9 +41903,9 @@
 	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
 	dir = 2;
 	id_tag = "CC_supply_internal2";
-	layer = 5;
-	locked = 1
+	layer = 5
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkyellowalt"
@@ -43282,10 +43281,10 @@
 	id_tag = "CC_space_jail_sec";
 	layer = 50;
 	level = 3;
-	locked = 1;
 	name = "Central Command Jail";
 	opacity = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/centcom/central_command_areas/prison)
 "tDJ" = (
@@ -44750,9 +44749,9 @@
 	dir = 1;
 	id_tag = "ERT_director_office_shutters";
 	layer = 5;
-	locked = 1;
 	name = "CentCom SOO"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/door_control/secure{
 	id = "ERT_director_office_shutters";
 	pixel_x = 32;
@@ -45379,9 +45378,9 @@
 	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
 	id_tag = "ERT_director_office_shutters2";
 	layer = 5;
-	locked = 1;
 	name = "CentCom SOO Briefing"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/wall/indestructible/fakeglass,
 /area/centcom/central_command_areas/special_operations)
 "uzi" = (
@@ -45565,9 +45564,9 @@
 	frequency = 2000;
 	icon_state = "open";
 	id_tag = "CC-OP4-Int";
-	locked = 1;
 	name = "Zone 2"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/blue,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -47677,9 +47676,9 @@
 /obj/machinery/door/airlock/wood/glass{
 	frequency = 2000;
 	id_tag = "CC-OP2-Ext";
-	locked = 1;
 	name = "Zone 1"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -48249,9 +48248,9 @@
 	frequency = 1379;
 	hackProof = 1;
 	id_tag = "emergency_away";
-	locked = 1;
 	name = "Arrival Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -49968,9 +49967,9 @@
 	frequency = 2000;
 	icon_state = "open";
 	id_tag = "CC-OP2-Int";
-	locked = 1;
 	name = "Zone 2"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/delivery/blue,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -50341,9 +50340,9 @@
 	dir = 2;
 	id_tag = "ERT_director_office_shutters2";
 	layer = 5;
-	locked = 1;
 	name = "CentCom SOO Briefing"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/wall/indestructible/fakeglass,
 /area/centcom/central_command_areas/special_operations)
 "wUb" = (

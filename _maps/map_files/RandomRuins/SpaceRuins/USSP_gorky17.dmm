@@ -457,10 +457,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1511;
 	id_tag = "g17solars_solar_inner";
-	locked = 1;
 	name = "Gorky17 Engineering External Access";
 	req_access = list(122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /obj/structure/cable,
 /obj/machinery/door/poddoor/preopen{
@@ -1975,9 +1975,9 @@
 	frequency = 1520;
 	id = "g17vaultdoor";
 	id_tag = "g17vaultdoor";
-	locked = 1;
 	name = "Gorky17 vault door"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/ussp/marine_captain,
 /turf/simulated/floor/vault,
 /area/ruin/space/USSP_gorky17/vault)
@@ -4320,10 +4320,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1511;
 	id_tag = "g17solars_solar_outer";
-	locked = 1;
 	name = "Gorky17 Engineering External Access";
 	req_access = list(122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
@@ -5231,9 +5231,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1512;
 	id_tag = "g17mining_inner";
-	locked = 1;
 	name = "Gorky17 Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/ussp/conscript,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/solmaintnorth)
@@ -7843,10 +7843,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1510;
 	id_tag = "g17solarn_solar_inner";
-	locked = 1;
 	name = "Gorky17 Engineering External Access";
 	req_access = list(122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 4
 	},
@@ -8018,9 +8018,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1512;
 	id_tag = "g17mining_outer";
-	locked = 1;
 	name = "Gorky17 Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/ussp/conscript,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/solmaintnorth)
@@ -10273,10 +10273,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1510;
 	id_tag = "g17solarn_solar_outer";
-	locked = 1;
 	name = "Gorky17 Engineering External Access";
 	req_access = list(122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},

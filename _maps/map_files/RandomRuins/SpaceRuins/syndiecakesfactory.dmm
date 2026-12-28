@@ -172,11 +172,11 @@
 /area/ruin/space)
 "rL" = (
 /obj/machinery/door/airlock/mining/glass{
-	locked = 1;
 	max_integrity = 300000;
 	name = "Corgi processing";
 	normal_integrity = 300000
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
@@ -258,9 +258,9 @@
 /area/ruin/unpowered)
 "At" = (
 /obj/machinery/door/airlock/mining/glass{
-	locked = 1;
 	name = "Manufacturing Control Room"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel/airless,
 /area/ruin/unpowered)
 "AH" = (
@@ -506,9 +506,9 @@
 /area/ruin/unpowered)
 "Xn" = (
 /obj/machinery/door/airlock/mining/glass{
-	locked = 1;
 	name = "Egg processing"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel/airless,
 /area/ruin/unpowered)

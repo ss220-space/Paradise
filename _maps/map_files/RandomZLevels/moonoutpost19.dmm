@@ -728,10 +728,10 @@
 "bQ" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/highsecurity{
-	locked = 1;
 	name = "Gateway";
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/syndicateoutpost)
 "bR" = (
@@ -6076,10 +6076,10 @@
 "nQ" = (
 /obj/machinery/door/airlock{
 	id_tag = "awaydorm3";
-	locked = 1;
 	name = "Dorm 3";
 	opacity = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	germ_level = 20
 	},

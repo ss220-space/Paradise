@@ -1572,9 +1572,9 @@
 /area/coldcolony/malta/resid_serv/library/game_zone)
 "aDk" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "specops_home";
-	locked = 1
+	id_tag = "specops_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -2231,9 +2231,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/landmark/navigate_destination/dockesc,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/hallway/cargo_escape/exit)
@@ -4981,9 +4981,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Security Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
@@ -6713,9 +6713,9 @@
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/external{
 	id_tag = "supply_home";
-	locked = 1;
 	name = "Cargo Docking Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/supply/cargo,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/quartermaster/storage)
@@ -7897,9 +7897,9 @@
 /area/coldcolony/malta/hallway/bridge)
 "cZW" = (
 /obj/machinery/door/airlock{
-	locked = 1;
 	name = "Storage"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/ruin/sm_lab)
@@ -13974,9 +13974,9 @@
 	autoclose = 0;
 	frequency = 1379;
 	id_tag = "viro_lab_airlock_interior";
-	locked = 1;
 	name = "Virology Lab Internal Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/medical/virology,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment{
@@ -15311,9 +15311,9 @@
 "geC" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "supply_home";
-	locked = 1;
 	name = "Cargo Docking Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/supply/cargo,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/quartermaster/storage)
@@ -17956,9 +17956,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/hallway/cargo_escape/exit)
@@ -20618,9 +20618,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/hallway/cargo_escape/exit)
@@ -24847,9 +24847,9 @@
 "jTg" = (
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/external{
-	id_tag = "ferry_home";
-	locked = 1
+	id_tag = "ferry_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -25996,9 +25996,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Security Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/hallway/cargo_escape/exit)
@@ -30453,9 +30453,9 @@
 /area/coldcolony/malta/security/magistrateoffice)
 "mjf" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "trade_dock";
-	locked = 1
+	id_tag = "trade_dock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -34515,10 +34515,10 @@
 /area/coldcolony/malta/quartermaster/ore_production)
 "nRf" = (
 /obj/machinery/door/airlock{
-	locked = 1;
 	name = "Trading room";
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -40648,9 +40648,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Security Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/hallway/cargo_escape/exit)
@@ -49797,9 +49797,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/hallway/cargo_escape/exit)
 "tVF" = (
@@ -57147,9 +57147,8 @@
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/medical/sleeper)
 "wSS" = (
-/obj/machinery/door/airlock/vault{
-	locked = 1
-	},
+/obj/machinery/door/airlock/vault,
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/command/vault,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -59379,9 +59378,9 @@
 	autoclose = 0;
 	frequency = 1379;
 	id_tag = "viro_lab_airlock_exterior";
-	locked = 1;
 	name = "Virology Lab External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/medical/virology,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment{

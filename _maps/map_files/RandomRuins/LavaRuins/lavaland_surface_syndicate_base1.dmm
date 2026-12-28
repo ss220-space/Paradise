@@ -192,9 +192,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1449;
 	id_tag = "syndicate_base_west_north_interior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/main)
@@ -230,9 +230,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1449;
 	id_tag = "syndicate_base_west_north_interior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/main)
 "aC" = (
@@ -240,9 +240,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1449;
 	id_tag = "syndicate_base_west_north_exterior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/main)
 "aD" = (
@@ -284,9 +284,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1449;
 	id_tag = "syndicate_base_south_exterior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/arrivals)
 "aH" = (
@@ -306,10 +306,10 @@
 /obj/machinery/door/airlock/medical{
 	frequency = 1449;
 	id_tag = "syndicate_base_virology_interior";
-	locked = 1;
 	name = "Virology Lab Interior Airlock";
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -324,10 +324,10 @@
 /obj/machinery/door/airlock/medical{
 	frequency = 1449;
 	id_tag = "syndicate_base_virology_exterior";
-	locked = 1;
 	name = "Virology Lab Exterior Airlock";
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -399,9 +399,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1449;
 	id_tag = "syndicate_base_south_interior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/arrivals)
@@ -527,9 +527,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1449;
 	id_tag = "syndicate_base_west_north_exterior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/main)
 "aZ" = (
@@ -537,18 +537,18 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1449;
 	id_tag = "syndicate_base_west_south_exterior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/arrivals)
 "ba" = (
 /obj/machinery/door/airlock/external{
 	frequency = 1449;
 	id_tag = "syndicate_base_west_south_interior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/arrivals)
@@ -557,9 +557,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1449;
 	id_tag = "syndicate_base_west_south_interior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/arrivals)
 "bd" = (
@@ -597,9 +597,9 @@
 /obj/machinery/door/airlock/glass{
 	frequency = 1449;
 	id_tag = "syndicate_base_incinerator_interior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	master_tag = "syndicate_base_incinerator";
@@ -633,9 +633,9 @@
 /obj/machinery/door/airlock/glass{
 	frequency = 1449;
 	id_tag = "syndicate_base_incinerator_exterior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	master_tag = "syndicate_base_incinerator";
@@ -689,9 +689,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1449;
 	id_tag = "syndicate_base_east_interior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/cargo)
@@ -715,9 +715,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1449;
 	id_tag = "syndicate_base_east_exterior";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/cargo)
 "bq" = (
@@ -3437,9 +3437,9 @@
 "iI" = (
 /obj/machinery/door/airlock/vault{
 	id_tag = "syndie_lavaland_vault";
-	locked = 1;
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/tile/neutral{
 	dir = 1
 	},

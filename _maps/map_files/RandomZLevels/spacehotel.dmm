@@ -2041,10 +2041,10 @@
 "hV" = (
 /obj/machinery/door/airlock/public/glass{
 	icon_state = "door_locked";
-	locked = 1;
 	name = "Employees Only";
 	req_access = list(150)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/indestructible{
 	dir = 8;
 	icon_state = "whitered"

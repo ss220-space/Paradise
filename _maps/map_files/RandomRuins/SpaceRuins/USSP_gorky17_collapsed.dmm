@@ -590,10 +590,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1511;
 	id_tag = "g17solars_solar_inner";
-	locked = 1;
 	name = "Gorky17 Engineering External Access";
 	req_access = list(122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /obj/structure/cable,
 /obj/machinery/door/poddoor{
@@ -2507,9 +2507,9 @@
 	frequency = 1520;
 	id = "g17vaultdoor";
 	id_tag = "g17vaultdoor";
-	locked = 1;
 	name = "Gorky17 vault door"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/ussp/marine_captain,
 /turf/simulated/floor/vault,
 /area/ruin/space/USSP_gorky17/collapsed/vault)
@@ -3380,10 +3380,10 @@
 /obj/structure/disposalpipe/segment,
 /obj/structure/cable,
 /obj/machinery/door/airlock/security/glass{
-	locked = 1;
 	name = "Gorky17 common";
 	req_access = list(121,122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -3748,11 +3748,11 @@
 /obj/structure/disposalpipe/segment,
 /obj/structure/cable,
 /obj/machinery/door/airlock/security{
-	locked = 1;
 	name = "Gorky17 hangar airlock";
 	req_access = list(123,124,125,126);
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -5386,10 +5386,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1511;
 	id_tag = "g17solars_solar_outer";
-	locked = 1;
 	name = "Gorky17 Engineering External Access";
 	req_access = list(122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
@@ -6610,9 +6610,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1512;
 	id_tag = "g17mining_inner";
-	locked = 1;
 	name = "Gorky17 Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/ussp/conscript,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
@@ -6698,10 +6698,10 @@
 /area/ruin/space/USSP_gorky17/collapsed/engineering)
 "xs" = (
 /obj/machinery/door/airlock/security/glass{
-	locked = 1;
 	name = "Gorky17 common";
 	req_access = list(121,122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 1
@@ -6714,11 +6714,11 @@
 /area/ruin/space/USSP_gorky17/collapsed/medbay)
 "xu" = (
 /obj/machinery/door/airlock/security{
-	locked = 1;
 	name = "Gorky17 hangar airlock";
 	req_access = list(123,124,125,126);
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7956,10 +7956,10 @@
 /area/ruin/space/USSP_gorky17/collapsed/arrival)
 "Bz" = (
 /obj/machinery/door/airlock/security/glass{
-	locked = 1;
 	name = "Gorky17 common";
 	req_access = list(121,122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/check1)
@@ -7974,10 +7974,10 @@
 "BC" = (
 /obj/machinery/door/airlock/multi_tile{
 	dir = 1;
-	locked = 1;
 	name = "Gorky17 storage";
 	req_access = list(122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/gate)
 "BG" = (
@@ -9292,10 +9292,10 @@
 /area/ruin/space/USSP_gorky17/collapsed/bridge)
 "Ge" = (
 /obj/machinery/door/airlock/security/glass{
-	locked = 1;
 	name = "Gorky17 common";
 	req_access = list(121,122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/common)
 "Gf" = (
@@ -9954,10 +9954,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1510;
 	id_tag = "g17solarn_solar_inner";
-	locked = 1;
 	name = "Gorky17 Engineering External Access";
 	req_access = list(122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 4
 	},
@@ -10209,9 +10209,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1512;
 	id_tag = "g17mining_outer";
-	locked = 1;
 	name = "Gorky17 Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/ussp/conscript,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
@@ -10745,10 +10745,10 @@
 	},
 /obj/structure/cable,
 /obj/machinery/door/airlock/security/glass{
-	locked = 1;
 	name = "Gorky17 common";
 	req_access = list(121,122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -10951,10 +10951,10 @@
 /area/ruin/space/USSP_gorky17/collapsed/gate)
 "Ml" = (
 /obj/machinery/door/airlock/security/glass{
-	locked = 1;
 	name = "Gorky17 common";
 	req_access = list(121,122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/check1)
 "Mm" = (
@@ -11681,10 +11681,10 @@
 /area/ruin/space/USSP_gorky17/collapsed/utility)
 "OK" = (
 /obj/machinery/door/airlock/freezer{
-	locked = 1;
 	name = "Gorky17 freezer airlock";
 	req_access = list(121,122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -13078,10 +13078,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1510;
 	id_tag = "g17solarn_solar_outer";
-	locked = 1;
 	name = "Gorky17 Engineering External Access";
 	req_access = list(122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -14468,10 +14468,10 @@
 /obj/structure/disposalpipe/segment,
 /obj/structure/cable,
 /obj/machinery/door/airlock/security/glass{
-	locked = 1;
 	name = "Gorky17 common";
 	req_access = list(121,122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/check1)
 "ZB" = (

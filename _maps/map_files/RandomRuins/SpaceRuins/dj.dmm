@@ -176,9 +176,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1479;
 	id_tag = "dj_station_inner";
-	locked = 1;
 	name = "DJ Station Interior Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /turf/simulated/floor/plating,
 /area/djstation)
@@ -305,9 +305,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1479;
 	id_tag = "dj_station_outer";
-	locked = 1;
 	name = "DJ Station External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/djstation)
 "eH" = (
@@ -353,9 +353,9 @@
 /obj/machinery/door/airlock/external{
 	glass = 1;
 	id_tag = "djportdoor";
-	locked = 1;
 	name = "Docking Port"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -526,9 +526,9 @@
 /obj/machinery/door/airlock/external{
 	glass = 1;
 	id_tag = "dj_post";
-	locked = 1;
 	name = "DJ Post Docking Port"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

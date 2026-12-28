@@ -11182,9 +11182,9 @@
 /obj/machinery/door/airlock/syndicate/medical{
 	frequency = 1449;
 	id_tag = "syndicate_space_base_virology_exterior";
-	locked = 1;
 	name = "Virology Lab Exterior Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/syndicate/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -17686,9 +17686,9 @@
 /obj/machinery/door/airlock/hatch/syndicate{
 	damage_deflection = 75;
 	id_tag = "syndicate_base_jail_cell";
-	locked = 1;
 	name = "Syndicate Jail Cell"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -17851,9 +17851,9 @@
 /obj/machinery/door/airlock/syndicate/medical{
 	frequency = 1449;
 	id_tag = "syndicate_space_base_virology_interior";
-	locked = 1;
 	name = "Virology Lab Interior Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/syndicate/medical,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{

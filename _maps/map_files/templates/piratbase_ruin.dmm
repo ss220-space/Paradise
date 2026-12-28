@@ -2793,9 +2793,9 @@
 "jx" = (
 /obj/machinery/door/airlock/external{
 	aiControlDisabled = 1;
-	id_tag = "labsolarbolts";
-	locked = 1
+	id_tag = "labsolarbolts"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /obj/structure/fans/tiny,
 /obj/structure/cable/layer1,
@@ -4565,10 +4565,10 @@
 "oC" = (
 /obj/machinery/door/airlock/medical{
 	aiControlDisabled = 1;
-	locked = 1;
 	req_access = list(161);
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -10021,9 +10021,9 @@
 /obj/structure/cable/layer1,
 /obj/machinery/door/airlock/external{
 	aiControlDisabled = 1;
-	id_tag = "prisonsolarbolts";
-	locked = 1
+	id_tag = "prisonsolarbolts"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
@@ -11045,10 +11045,10 @@
 /area/ruin/space/pirate_base/observ)
 "Ks" = (
 /obj/machinery/door/airlock/maintenance{
-	locked = 1;
 	req_access = list(162);
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/barricade/wooden/crude{
 	layer = 3.5;
 	max_integrity = 150;
@@ -12109,9 +12109,9 @@
 /obj/machinery/door/airlock/external{
 	aiControlDisabled = 1;
 	id_tag = "securitysolarbolts";
-	locked = 1;
 	use_power = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /obj/structure/fans/tiny,
 /obj/structure/cable/layer1,
@@ -13752,18 +13752,18 @@
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	locked = 1;
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /obj/structure/barricade/wooden,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/telecomms)
 "Ts" = (
 /obj/machinery/door/airlock/maintenance{
-	locked = 1;
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /obj/structure/barricade/wooden/crude{
 	layer = 3.5;
@@ -15279,9 +15279,9 @@
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	locked = 1;
 	req_access = list(161)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/lab_maint)
 "XL" = (

@@ -449,10 +449,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "station_ai_outer";
-	locked = 1;
 	name = "Minisat Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -2712,9 +2712,9 @@
 /area/station/command/meeting_room)
 "axG" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "specops_home";
-	locked = 1
+	id_tag = "specops_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/additional)
 "axH" = (
@@ -2942,9 +2942,9 @@
 	autoclose = 0;
 	frequency = 1379;
 	id_tag = "viro_lab_airlock_exterior";
-	locked = 1;
 	name = "Virology Lab External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/medical/virology,
 /obj/structure/cable,
 /obj/machinery/door/firedoor,
@@ -3137,10 +3137,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "robotics_solar_outer";
-	locked = 1;
 	name = "Engineering External Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -6364,10 +6364,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "ai_outer";
-	locked = 1;
 	name = "MiniSat External Access";
 	req_access = list(13,19,32,75)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6848,9 +6848,9 @@
 	},
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance{
-	locked = 1;
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -8350,10 +8350,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "engineering_west_outer";
-	locked = 1;
 	name = "Engineering External Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "podfloor"
@@ -8619,9 +8619,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "solar_tool_outer";
-	locked = 1;
 	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/engineer/external_airlocks,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel,
@@ -9944,9 +9944,9 @@
 /area/station/hallway/primary/command/east)
 "bGT" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "trade_dock";
-	locked = 1
+	id_tag = "trade_dock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -10061,10 +10061,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "solar_chapel_outer";
-	locked = 1;
 	name = "Engineering External Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint3)
 "bHT" = (
@@ -10199,10 +10199,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "aisolw_outer";
-	locked = 1;
 	name = "MiniSat External Access";
 	req_access = list(13,19,32,75)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel/dark,
 /area/station/maintenance/solars/starboard)
@@ -12903,9 +12903,9 @@
 /area/station/command/office/hos)
 "cgS" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "ferry_home";
-	locked = 1
+	id_tag = "ferry_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/additional)
 "cgT" = (
@@ -17492,10 +17492,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "solar_xeno_inner";
-	locked = 1;
 	name = "Engineering External Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plating,
 /area/station/maintenance/solars/starboard/aft)
@@ -25218,9 +25218,8 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/apmaint)
 "erS" = (
-/obj/machinery/door/airlock/vault{
-	locked = 1
-	},
+/obj/machinery/door/airlock/vault,
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/command/vault,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -26000,10 +25999,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "engineering_east_outer";
-	locked = 1;
 	name = "Engineering External Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "podfloor"
@@ -28184,10 +28183,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "aisolw_inner";
-	locked = 1;
 	name = "MiniSat External Access";
 	req_access = list(13,19,32,75)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 4
 	},
@@ -29304,9 +29303,9 @@
 	dir = 1
 	},
 /obj/machinery/door/airlock/external{
-	id_tag = "ntstation";
-	locked = 1
+	id_tag = "ntstation"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/station/maintenance/tourist)
@@ -29389,9 +29388,9 @@
 /area/station/hallway/primary/central)
 "fdc" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "admin_home";
-	locked = 1
+	id_tag = "admin_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
@@ -31264,9 +31263,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "ex_inner";
-	locked = 1;
 	name = "External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 4
 	},
@@ -32103,9 +32102,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "robotics_solar_inner";
-	locked = 1;
 	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/engineer/external_airlocks,
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 4
@@ -36356,10 +36355,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "ai_inner";
-	locked = 1;
 	name = "MiniSat External Access";
 	req_access = list(13,19,32,75)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -36608,9 +36607,9 @@
 "gsr" = (
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
-	id_tag = "port4_inner";
-	locked = 1
+	id_tag = "port4_inner"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /turf/simulated/floor/plating,
 /area/station/hallway/secondary/entry/commercial)
@@ -39131,9 +39130,9 @@
 	dir = 1
 	},
 /obj/machinery/door/airlock/external{
-	id_tag = "graveyard_church";
-	locked = 1
+	id_tag = "graveyard_church"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -42180,9 +42179,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "n_tool_outer";
-	locked = 1;
 	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/engineer/external_airlocks,
 /turf/simulated/floor/plating,
 /area/station/maintenance/maintcentral)
@@ -42517,10 +42516,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "vir_maint2_inner";
-	locked = 1;
 	name = "West Maintenance External Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
@@ -44181,9 +44180,9 @@
 /area/station/medical/medbay)
 "hGf" = (
 /obj/machinery/door/airlock/research{
-	locked = 1;
 	name = "Xenobiology Abandoned Module"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/barricade/wooden/crude{
 	layer = 4
 	},
@@ -44235,10 +44234,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "solar_xeno_outer";
-	locked = 1;
 	name = "Engineering External Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plating,
 /area/station/maintenance/solars/starboard/aft)
@@ -49123,9 +49122,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "arrival_south_outer";
-	locked = 1;
 	name = "Arrivals External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/station/hallway/secondary/exit)
 "ixn" = (
@@ -50171,9 +50170,9 @@
 /area/station/command/office/hos)
 "iGa" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "admin_home";
-	locked = 1
+	id_tag = "admin_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},
@@ -50742,9 +50741,9 @@
 /area/station/engineering/atmos/control)
 "iKW" = (
 /obj/machinery/door/airlock/vault{
-	locked = 1;
 	name = "AI Upload"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/command/rd,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -57263,10 +57262,10 @@
 "jQP" = (
 /obj/machinery/door/airlock/security/glass{
 	id_tag = "BrigRight";
-	locked = 1;
 	name = "Brig Mechbay";
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/plating,
 /area/station/maintenance/secpost)
@@ -58418,9 +58417,9 @@
 /area/station/command/office/ntrep)
 "kbj" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "graveyard_church";
-	locked = 1
+	id_tag = "graveyard_church"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/station/hallway/secondary/exit/maint)
 "kbm" = (
@@ -58435,9 +58434,9 @@
 /area/station/security/interrogation)
 "kbt" = (
 /obj/machinery/door/airlock/maintenance_hatch{
-	locked = 1;
 	name = "MiniSat Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/engineer/minisat,
 /obj/structure/cable/layer3,
 /turf/simulated/floor/plating,
@@ -63019,9 +63018,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -63631,9 +63630,9 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance{
-	locked = 1;
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/station/maintenance/trading)
 "kUP" = (
@@ -64055,9 +64054,9 @@
 /area/station/maintenance/trading)
 "kZB" = (
 /obj/machinery/door/window/brigdoor/northleft{
-	dir = 4;
-	locked = 1
+	dir = 4
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/table/reinforced,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -64788,9 +64787,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Security Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
@@ -65770,9 +65769,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "n_tool_inner";
-	locked = 1;
 	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/engineer/external_airlocks,
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /turf/simulated/floor/plating,
@@ -66058,9 +66057,9 @@
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 8;
 	id_tag = "FRange";
-	locked = 1;
 	name = "Firing Range Privacy Shutters"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -66397,9 +66396,9 @@
 /area/station/maintenance/trading)
 "ltK" = (
 /obj/machinery/door/airlock/hatch/gamma{
-	locked = 1;
 	use_power = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/security/security,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Brig_lockdown";
@@ -66569,10 +66568,10 @@
 /area/station/hallway/primary/central/second/west)
 "lvi" = (
 /obj/machinery/door/airlock/maintenance_hatch{
-	locked = 1;
 	name = "MiniSat Maintenance";
 	security_level = 6
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/engineer/minisat,
 /turf/simulated/floor/plating,
 /area/station/ai/satellite/chamber)
@@ -66611,9 +66610,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "vir_maint2_outer";
-	locked = 1;
 	name = "West Maintenance External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
@@ -66943,9 +66942,9 @@
 "lyy" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/maintenance{
-	locked = 1;
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/barricade/wooden{
 	layer = 3.5
 	},
@@ -68514,9 +68513,9 @@
 /area/station/medical/virology/lab)
 "lOs" = (
 /obj/machinery/door/airlock/hatch/gamma{
-	locked = 1;
 	use_power = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/security/security,
 /obj/effect/landmark/navigate_destination/gamma_armory,
 /obj/structure/fans/tiny,
@@ -71691,9 +71690,9 @@
 /obj/structure/cable,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id_tag = "FRange";
-	locked = 1;
 	name = "Firing Range Privacy Shutters"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/spawner/window/reinforced,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Brig_lockdown";
@@ -72195,9 +72194,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "arrival_south_inner";
-	locked = 1;
 	name = "Arrivals External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 4
 	},
@@ -73308,9 +73307,9 @@
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 8;
 	id_tag = "FRange";
-	locked = 1;
 	name = "Firing Range Privacy Shutters"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/spawner/window/reinforced,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Brig_lockdown";
@@ -73579,9 +73578,9 @@
 	},
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
-	id_tag = "port5_inner";
-	locked = 1
+	id_tag = "port5_inner"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
@@ -76556,9 +76555,9 @@
 /area/station/commons/fitness)
 "nhv" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "ferry_home";
-	locked = 1
+	id_tag = "ferry_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/additional)
@@ -78467,9 +78466,9 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance{
-	locked = 1;
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /obj/structure/barricade/wooden{
 	layer = 3.5
@@ -81092,9 +81091,9 @@
 "nSe" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "supply_home";
-	locked = 1;
 	name = "Cargo Docking Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/supply/cargo,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Cargo_lockdown";
@@ -85298,9 +85297,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Security Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/exit)
@@ -87047,9 +87046,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/exit)
 "oVH" = (
@@ -87985,10 +87984,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "engineering_east_inner";
-	locked = 1;
 	name = "Engineering External Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "podfloor"
@@ -88165,9 +88164,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/exit)
@@ -89079,9 +89078,9 @@
 	},
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
-	id_tag = "port5_outer";
-	locked = 1
+	id_tag = "port5_outer"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "poj" = (
@@ -89663,10 +89662,10 @@
 /obj/machinery/door/airlock/highsecurity{
 	heat_proof = 1;
 	id_tag = "smbolts";
-	locked = 1;
 	name = "Supermatter Chamber";
 	req_access = list(10,24)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/engine,
 /area/station/engineering/supermatter/engine)
 "psq" = (
@@ -91136,10 +91135,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "station_ai_inner";
-	locked = 1;
 	name = "Minisat Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -91469,9 +91468,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "sw_maint2_outer";
-	locked = 1;
 	name = "North Maintenance External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/stripes/line,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
@@ -92219,10 +92218,10 @@
 /obj/machinery/door/airlock/highsecurity{
 	heat_proof = 1;
 	id_tag = "smbolts";
-	locked = 1;
 	name = "Supermatter Chamber";
 	req_access = list(10,24)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/engine,
 /area/station/engineering/supermatter/engine)
@@ -92332,9 +92331,9 @@
 /area/station/maintenance/fsmaint3)
 "pRy" = (
 /obj/machinery/door/airlock/research{
-	locked = 1;
 	name = "Xenobiology Abandoned Module"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/barricade/wooden,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -96691,10 +96690,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "sw_maint2_inner";
-	locked = 1;
 	name = "North Maintenance External Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -97674,9 +97673,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "solar_tool_inner";
-	locked = 1;
 	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/engineer/external_airlocks,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel,
@@ -98038,9 +98037,9 @@
 "qMZ" = (
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
-	id_tag = "port4_outer";
-	locked = 1
+	id_tag = "port4_outer"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/station/hallway/secondary/entry/commercial)
 "qNb" = (
@@ -101267,9 +101266,9 @@
 "rpG" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "supply_home";
-	locked = 1;
 	name = "Cargo Docking Hatch"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/supply/cargo,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/delivery)
@@ -103792,9 +103791,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "ex_outer";
-	locked = 1;
 	name = "external Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/engine/insulated,
 /area/station/maintenance/apmaint)
 "rKR" = (
@@ -107577,9 +107576,9 @@
 /area/station/security/main)
 "stv" = (
 /obj/machinery/door/airlock/vault{
-	locked = 1;
 	name = "AI Upload"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/command/rd,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -108462,9 +108461,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "solar_chapel_inner";
-	locked = 1;
 	name = "Engineering External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/engineer/external_airlocks,
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 4
@@ -110289,9 +110288,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/landmark/navigate_destination/dockesc,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/exit)
@@ -112357,9 +112356,9 @@
 /area/station/maintenance/secpost)
 "thN" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "specops_home";
-	locked = 1
+	id_tag = "specops_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/additional)
@@ -117138,9 +117137,9 @@
 	dir = 1
 	},
 /obj/machinery/door/airlock/external{
-	id_tag = "ntstation";
-	locked = 1
+	id_tag = "ntstation"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/station/maintenance/tourist)
 "tYJ" = (
@@ -120982,9 +120981,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/station/hallway/secondary/exit/maint)
 "uHc" = (
@@ -121361,9 +121360,9 @@
 /obj/machinery/door/airlock/external{
 	hackProof = 1;
 	id_tag = "emergency_home";
-	locked = 1;
 	name = "Escape Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/exit/maint)
 "uKx" = (
@@ -123550,9 +123549,9 @@
 	dir = 1
 	},
 /obj/machinery/door/airlock/external{
-	id_tag = "admin_home";
-	locked = 1
+	id_tag = "admin_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/commercial)
 "vdM" = (
@@ -123721,10 +123720,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "engineering_west_inner";
-	locked = 1;
 	name = "Engineering External Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "podfloor"
@@ -128870,9 +128869,9 @@
 	},
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance{
-	locked = 1;
 	welded = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -128995,10 +128994,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "atmos_tank_inner";
-	locked = 1;
 	name = "Atmos External Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel/dark,
 /area/station/engineering/supermatter/room)
 "vZQ" = (
@@ -129487,9 +129486,9 @@
 	autoclose = 0;
 	frequency = 1379;
 	id_tag = "viro_lab_airlock_interior";
-	locked = 1;
 	name = "Virology Lab Internal Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/medical/virology,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -129513,10 +129512,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "atmos_tank_outer";
-	locked = 1;
 	name = "Atmos External Access";
 	req_access = list(10,13)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel/dark,
 /area/station/engineering/supermatter/room)
 "web" = (
@@ -130647,9 +130646,9 @@
 /area/station/command/office/qm)
 "wnu" = (
 /obj/machinery/door/airlock/research{
-	locked = 1;
 	name = "Xenobiology Abandoned Module"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/decal/cleanable/blood/tracks{
 	dir = 4
 	},
@@ -130931,9 +130930,9 @@
 /area/station/maintenance/fsmaint)
 "wpp" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "trade_dock";
-	locked = 1
+	id_tag = "trade_dock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -132456,10 +132455,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "aisole_outer";
-	locked = 1;
 	name = "MiniSat External Access";
 	req_access = list(13,19,32,75)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel/dark,
 /area/station/maintenance/solars/starboard)
@@ -136903,9 +136902,9 @@
 /area/station/ai/satellite/interior/secondary)
 "xqC" = (
 /obj/machinery/door/airlock/maintenance_hatch{
-	locked = 1;
 	name = "MiniSat Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/engineer/minisat,
 /turf/simulated/floor/plating,
 /area/station/maintenance/ai)
@@ -139808,10 +139807,10 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "aisole_inner";
-	locked = 1;
 	name = "MiniSat External Access";
 	req_access = list(13,19,32,75)
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 4
 	},
@@ -141527,9 +141526,9 @@
 "yar" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/machinery/door/airlock/external{
-	id_tag = "admin_home";
-	locked = 1
+	id_tag = "admin_home"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/commercial)
 "yaM" = (

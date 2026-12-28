@@ -515,9 +515,8 @@
 /turf/simulated/floor/indestructible/brig_black,
 /area/deathmatch)
 "pG" = (
-/obj/machinery/door/airlock/maintenance{
-	locked = 1
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/indestructible/gray_floor,
 /area/deathmatch)
 "pX" = (
@@ -1207,9 +1206,8 @@
 /turf/simulated/floor/indestructible/gray_floor,
 /area/deathmatch)
 "Ha" = (
-/obj/machinery/door/airlock/security/glass{
-	locked = 1
-	},
+/obj/machinery/door/airlock/security/glass,
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/indestructible/brig_black,
 /area/deathmatch)
 "Hh" = (
@@ -1325,9 +1323,8 @@
 /turf/simulated/floor/indestructible/brig_black,
 /area/deathmatch)
 "LK" = (
-/obj/machinery/door/airlock/security/glass{
-	locked = 1
-	},
+/obj/machinery/door/airlock/security/glass,
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/indestructible/gray_floor,
 /area/deathmatch)
 "My" = (

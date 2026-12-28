@@ -115,14 +115,14 @@ ALL_AND_ONE_HELPER(science/netowrk, "science", ACCESS_NETWORK)
 ALL_AND_ONE_HELPER(region/engineer, "engineer", get_region_accesses(REGION_RESEARCH))
 ALL_AND_ONE_HELPER(engineer/engineer, "engineer", ACCESS_ENGINE)
 ALL_AND_ONE_HELPER(engineer/engineer_equipment, "engineer", ACCESS_ENGINE_EQUIP)
-ALL_AND_ONE_HELPER(engineer/maint_tunnels, "engineer", ACCESS_MAINT_TUNNELS)
-ALL_AND_ONE_HELPER(engineer/external_airlocks, "engineer", ACCESS_EXTERNAL_AIRLOCKS)
+ALL_AND_ONE_HELPER(engineer/maint_tunnels, "maint_tunnels", ACCESS_MAINT_TUNNELS)
+ALL_AND_ONE_HELPER(engineer/external_airlocks, "external", ACCESS_EXTERNAL_AIRLOCKS)
 ALL_AND_ONE_HELPER(engineer/emergency_storage, "engineer", ACCESS_EMERGENCY_STORAGE)
 ALL_AND_ONE_HELPER(engineer/tech_storage, "engineer", ACCESS_TECH_STORAGE)
-ALL_AND_ONE_HELPER(engineer/atmospherics, "engineer", ACCESS_ATMOSPHERICS)
-ALL_AND_ONE_HELPER(engineer/construction, "engineer", ACCESS_CONSTRUCTION)
+ALL_AND_ONE_HELPER(engineer/atmospherics, "atmos", ACCESS_ATMOSPHERICS)
+ALL_AND_ONE_HELPER(engineer/construction, "construction", ACCESS_CONSTRUCTION)
 ALL_AND_ONE_HELPER(engineer/mechanic, "sci_eng", ACCESS_MECHANIC)
-ALL_AND_ONE_HELPER(engineer/minisat, "engineer", ACCESS_MINISAT)
+ALL_AND_ONE_HELPER(engineer/minisat, "minisat", ACCESS_MINISAT)
 
 // MARK: Supply access helpers
 ALL_AND_ONE_HELPER(region/supply, "supply", get_region_accesses(REGION_SUPPLY))
@@ -181,7 +181,7 @@ ALL_AND_ONE_HELPER(ussp/command, "away", ACCESS_USSP_COMAND)
 ALL_AND_ONE_HELPER(ussp/engineer, "away", ACCESS_USSP_ENGINEERING)
 ALL_AND_ONE_HELPER(ussp/scientist, "away", ACCESS_USSP_SCIENTIST)
 
-// MARK: Synducate access helpers
+// MARK: Syndicate access helpers
 ALL_AND_ONE_HELPER(region/syndicate, "syndicate", get_all_syndicate_access())
 ALL_AND_ONE_HELPER(syndicate/general, "syndicate", ACCESS_SYNDICATE)
 ALL_AND_ONE_HELPER(syndicate/leader, "syndicate", ACCESS_SYNDICATE_LEADER)
@@ -214,6 +214,15 @@ ALL_AND_ONE_HELPER(others/manufacturing, "away", ACCESS_MANUFACTURING)
 ALL_AND_ONE_HELPER(others/mint, "away", ACCESS_MINT)
 ALL_AND_ONE_HELPER(others/mint_vault, "away", ACCESS_MINT_VAULT)
 ALL_AND_ONE_HELPER(others/salvage, "away", ACCESS_SALVAGE_CAPTAIN)
+
+// MARK: Mixed access helpers
+// If you need to use them - no, you do not
+ALL_AND_ONE_HELPER(mixed/research_maint, "sci_eng", list(ACCESS_RESEARCH, ACCESS_MAINT_TUNNELS))
+ALL_AND_ONE_HELPER(mixed/virology_atmos, "med_eng", list(ACCESS_VIROLOGY, ACCESS_ATMOSPHERICS))
+ALL_AND_ONE_HELPER(mixed/medical_atmos, "med_eng", list(ACCESS_MEDICAL, ACCESS_ATMOSPHERICS))
+ALL_AND_ONE_HELPER(mixed/medical_maint, "med_eng", list(ACCESS_MEDICAL, ACCESS_MAINT_TUNNELS))
+ALL_AND_ONE_HELPER(mixed/engine_maint, /*"eng_eng"*/ "engineer", list(ACCESS_ENGINE, ACCESS_MAINT_TUNNELS))
+
 
 #undef ALL_AND_ONE_HELPER
 #undef ALL_HELPER_BY_ITSELF
