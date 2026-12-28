@@ -1,19 +1,22 @@
 use crate::logging;
 use crate::milla::constants::*;
 use crate::milla::conversion;
+use crate::milla::flux::{self, AirModel, AirScales};
 use crate::milla::model::*;
 use crate::milla::simulate;
 use crate::milla::statics::*;
 use crate::milla::tick;
+use crate::milla::vertical;
 use meowtonin::ToByond;
 use meowtonin::{
-    byond_fn, call_global, misc::block, ByondError, ByondResult, ByondValue, ByondValueType,
-    FromByond,
+    byond_fn, call_global, misc::block, strid::lookup_string_id, ByondError, ByondResult,
+    ByondValue, ByondValueType, FromByond,
 };
 use std::env;
 use std::error::Error;
+use std::sync::{Mutex, PoisonError};
 use std::thread;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 /// BYOND API for ensuring the buffers are usable.
 #[byond_fn]
@@ -42,6 +45,15 @@ pub(crate) fn internal_initialize(z: i32) -> ByondResult<ByondValue> {
     let buffers = BUFFERS.get_or_init(Buffers::new);
     buffers.init_to(z);
     Ok(ByondValue::NULL)
+}
+
+/// The model, once milla_initialize has made it.
+fn initialized_buffers() -> ByondResult<&'static Buffers> {
+    BUFFERS
+        .get()
+        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+            "BUFFERS not initialized.",
+        )))
 }
 
 /// BYOND API for defining an environment that a tile can be exposed to.
@@ -195,6 +207,42 @@ pub(crate) fn internal_create_environment(
     buffers.create_environment(tile)
 }
 
+/// Turns the space chunks of a chunk column that `milla_load_turfs` has written back into one
+/// tile each, so loading a level never holds more than one chunk column of written space.
+fn collapse_loaded_column(z: i32, chunk_y: usize) -> ByondResult<()> {
+    let active = initialized_buffers()?.get_active().read().unwrap();
+    if let Some(Ok(mut level)) = active.0.get(z as usize).map(|level| level.try_write()) {
+        level.collapse_chunk_column(chunk_y);
+    }
+    Ok(())
+}
+
+/// The chunk column `milla_load_turfs` is loading. BYOND's block() walks x first, so once the
+/// loader leaves a chunk column, its chunks are written and the space ones can go back to one
+/// tile.
+#[derive(Default)]
+pub(crate) struct LoadColumns(Option<(i32, usize)>);
+
+impl LoadColumns {
+    /// The loader reached the turf at BYOND's (1-based) `y` and `z`. Returns the level and chunk
+    /// column it left, if it left one.
+    pub(crate) fn enter(&mut self, y: i16, z: i16) -> Option<(i32, usize)> {
+        let here = (
+            z as i32 - 1,
+            (y as usize).saturating_sub(1) / COPY_CHUNK_SIZE,
+        );
+        if self.0 == Some(here) {
+            return None;
+        }
+        self.0.replace(here)
+    }
+
+    /// The level and chunk column the loader ended in.
+    pub(crate) fn finish(self) -> Option<(i32, usize)> {
+        self.0
+    }
+}
+
 /// BYOND API for loading a block of turfs into MILLA with their default air.
 #[byond_fn]
 fn milla_load_turfs(
@@ -203,6 +251,7 @@ fn milla_load_turfs(
     high_corner: ByondValue,
 ) -> ByondResult<ByondValue> {
     let property_ref = data_property.get_string()?;
+    let mut columns = LoadColumns::default();
     for turf in block(
         low_corner
             .xyz()
@@ -221,20 +270,25 @@ fn milla_load_turfs(
                 "bad coordinates",
             )))?
             .into();
+        if let Some((z, chunk_y)) = columns.enter(y, z) {
+            collapse_loaded_column(z, chunk_y)?;
+        }
         let property: ByondValue = turf.read_var(&property_ref)?;
         let data = property.read_list()?;
 
-        if data.len() != 32 {
+        if data.len() != LOADED_TILE_DATA_LEN && data.len() != LOADED_TILE_DATA_LEN_VERTICAL {
             return Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
                 format!(
-                    "data property has the wrong length: {} vs {}",
+                    "data property has the wrong length: {} vs {} or {}",
                     data.len(),
-                    35
+                    LOADED_TILE_DATA_LEN,
+                    LOADED_TILE_DATA_LEN_VERTICAL
                 ),
             )));
         }
 
         internal_set_tile(
+            initialized_buffers()?,
             x as i32 - 1,
             y as i32 - 1,
             z as i32 - 1,
@@ -277,8 +331,14 @@ fn milla_load_turfs(
             Some(0.0),
         )?;
 
-        internal_reset_superconductivity(x as i32 - 1, y as i32 - 1, z as i32 - 1)?;
+        internal_reset_superconductivity(
+            initialized_buffers()?,
+            x as i32 - 1,
+            y as i32 - 1,
+            z as i32 - 1,
+        )?;
         internal_reduce_superconductivity(
+            initialized_buffers()?,
             x as i32 - 1,
             y as i32 - 1,
             z as i32 - 1,
@@ -288,6 +348,20 @@ fn milla_load_turfs(
             conversion::bounded_byond_to_option_f32(&data[30], 0.0, 1.0)?,
             conversion::bounded_byond_to_option_f32(&data[31], 0.0, 1.0)?,
         )?;
+        if data.len() == LOADED_TILE_DATA_LEN_VERTICAL {
+            // open up, open down - data[32-33]
+            vertical::internal_set_tile_vertical(
+                initialized_buffers()?,
+                x as i32 - 1,
+                y as i32 - 1,
+                z as i32 - 1,
+                conversion::byond_to_option_f32(&data[32])?,
+                conversion::byond_to_option_f32(&data[33])?,
+            )?;
+        }
+    }
+    if let Some((z, chunk_y)) = columns.finish() {
+        collapse_loaded_column(z, chunk_y)?;
     }
     Ok(ByondValue::NULL)
 }
@@ -336,6 +410,7 @@ fn milla_set_tile(
         )))?
         .into();
     internal_set_tile(
+        initialized_buffers()?,
         x as i32 - 1,
         y as i32 - 1,
         z as i32 - 1,
@@ -379,6 +454,7 @@ fn milla_set_tile(
 
 /// BYOND API for setting the directions a tile is airtight in.
 /// Like set_tile, just with a smaller set of fields.
+/// open_up and open_down come last and may be left out, which leaves them as they are.
 #[byond_fn]
 fn milla_set_tile_airtight(
     turf: ByondValue,
@@ -386,6 +462,8 @@ fn milla_set_tile_airtight(
     airtight_east: ByondValue,
     airtight_south: ByondValue,
     airtight_west: ByondValue,
+    open_up: ByondValue,
+    open_down: ByondValue,
 ) -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
     let (x, y, z): (i16, i16, i16) = turf
@@ -395,6 +473,7 @@ fn milla_set_tile_airtight(
         )))?
         .into();
     internal_set_tile(
+        initialized_buffers()?,
         x as i32 - 1,
         y as i32 - 1,
         z as i32 - 1,
@@ -431,12 +510,21 @@ fn milla_set_tile_airtight(
         None, // hotspot_temperature
         None, // hotspot_volume
     )?;
+    vertical::internal_set_tile_vertical(
+        initialized_buffers()?,
+        x as i32 - 1,
+        y as i32 - 1,
+        z as i32 - 1,
+        conversion::byond_to_option_f32(&open_up)?,
+        conversion::byond_to_option_f32(&open_down)?,
+    )?;
     Ok(ByondValue::NULL)
 }
 
 /// Rust version of setting the atmos details of a tile.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn internal_set_tile(
+    buffers: &Buffers,
     x: i32,
     y: i32,
     z: i32,
@@ -473,11 +561,6 @@ pub(crate) fn internal_set_tile(
     hotspot_temperature: Option<f32>,
     hotspot_volume: Option<f32>,
 ) -> ByondResult<()> {
-    let buffers = BUFFERS
-        .get()
-        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
-            "BUFFERS not initialized.",
-        )))?;
     let active = buffers.get_active().read().unwrap();
     let maybe_z_level = active.0[z as usize].try_write();
     if maybe_z_level.is_err() {
@@ -486,8 +569,8 @@ pub(crate) fn internal_set_tile(
         )));
     }
     let mut z_level = maybe_z_level.unwrap();
-    let tile =
-        z_level.get_tile_mut(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
+    let mut tile =
+        z_level.write_tile(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
             dyn Error + Send + Sync,
         >::from(
             format!(
@@ -625,7 +708,66 @@ pub(crate) fn internal_set_tile(
     Ok(())
 }
 
-/// BYOND API for fetching the atmos details of a tile.
+/// Failed tile reads since the last report. Only touched from BYOND's thread.
+static FAILED_READS: Mutex<FailedReads> = Mutex::new(FailedReads {
+    last_report: None,
+    unreported: 0,
+});
+
+/// Keeps the reports of failed tile reads apart: a broken level can fail thousands of reads per second.
+struct FailedReads {
+    last_report: Option<Instant>,
+    unreported: u32,
+}
+
+impl FailedReads {
+    const REPORT_INTERVAL: Duration = Duration::from_mins(1);
+
+    /// Counts a failed read. Returns how many there were since the last report when the next one is due.
+    fn count(&mut self, now: Instant) -> Option<u32> {
+        self.unreported = self.unreported.saturating_add(1);
+        if self
+            .last_report
+            .is_some_and(|last| now.duration_since(last) < Self::REPORT_INTERVAL)
+        {
+            return None;
+        }
+        self.last_report = Some(now);
+        Some(std::mem::take(&mut self.unreported))
+    }
+}
+
+/// Tells DM about a failed tile read, when a report is due.
+fn report_failed_read(turf: ByondValue, error: String) {
+    // A thread that panicked with this lock can't have left the counter half changed.
+    let due = FAILED_READS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .count(Instant::now());
+    let Some(count) = due else {
+        return;
+    };
+    // The read still has its stand-in air when the report fails.
+    let _: ByondResult<()> = call_global(
+        "milla_read_failed",
+        &[
+            turf,
+            ByondValue::new_string(error),
+            ByondValue::new_num(count as f32),
+        ],
+    );
+}
+
+/// What a tile reads as when MILLA can't read it: breathable air at 20 C.
+fn stand_in_tile() -> Tile {
+    let mut air = Tile::new();
+    air.gases.set_o2(20.0);
+    air.gases.set_n2(80.0);
+    air.thermal_energy = air.heat_capacity() * T20C;
+    air
+}
+
+/// BYOND API for fetching the atmos details of a tile. A failed read is reported and gives `stand_in_tile()`.
 #[byond_fn]
 fn milla_get_tile(turf: ByondValue, list: &ByondValue) -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
@@ -636,17 +778,17 @@ fn milla_get_tile(turf: ByondValue, list: &ByondValue) -> ByondResult<ByondValue
         )))?
         .into();
 
-    let tile =
+    let read =
         std::panic::catch_unwind(|| internal_get_tile(x as i32 - 1, y as i32 - 1, z as i32 - 1))
-            .ok()
-            .and_then(|r| r.ok())
-            .unwrap_or_else(|| {
-                let mut air = Tile::new();
-                air.gases.set_o2(20.0);
-                air.gases.set_n2(80.0);
-                air.thermal_energy = air.heat_capacity() * T20C;
-                air
+            .unwrap_or_else(|_| {
+                Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+                    "the read panicked, see the rustlibs_panic file",
+                )))
             });
+    let tile = read.unwrap_or_else(|error| {
+        report_failed_read(turf, error.to_string());
+        stand_in_tile()
+    });
 
     let vec: Vec<ByondValue> = (&tile).try_into()?;
     list.write_list(vec)?;
@@ -668,7 +810,22 @@ pub(crate) fn internal_get_tile(x: i32, y: i32, z: i32) -> ByondResult<Tile> {
         )));
     }
     let active = maybe_active.unwrap();
-    let z_level = active.0[z as usize].read().unwrap();
+    let z_level = usize::try_from(z)
+        .ok()
+        .and_then(|level| active.0.get(level))
+        .ok_or_else(|| {
+            ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(format!(
+                "MILLA has no level {}",
+                z + 1
+            )))
+        })?
+        .read()
+        .map_err(|_| {
+            ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(format!(
+                "MILLA level {} has been poisoned.",
+                z + 1
+            )))
+        })?;
     Ok(z_level
         .get_tile(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
             dyn Error + Send + Sync,
@@ -735,6 +892,7 @@ fn milla_reduce_superconductivity(
     let rust_south = conversion::bounded_byond_to_option_f32(&south, 0.0, 1.0)?;
     let rust_west = conversion::bounded_byond_to_option_f32(&west, 0.0, 1.0)?;
     internal_reduce_superconductivity(
+        initialized_buffers()?,
         x as i32 - 1,
         y as i32 - 1,
         z as i32 - 1,
@@ -750,6 +908,7 @@ fn milla_reduce_superconductivity(
 /// We never increase superconductivity, only reduce it, because it represents how much heat flow has
 /// been restricted by the tiles and objects on them.
 pub(crate) fn internal_reduce_superconductivity(
+    buffers: &Buffers,
     x: i32,
     y: i32,
     z: i32,
@@ -758,11 +917,6 @@ pub(crate) fn internal_reduce_superconductivity(
     south: Option<f32>,
     west: Option<f32>,
 ) -> ByondResult<()> {
-    let buffers = BUFFERS
-        .get()
-        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
-            "BUFFERS not initialized.",
-        )))?;
     let active = buffers.get_active().read().unwrap();
     let maybe_z_level = active.0[z as usize].try_write();
     if maybe_z_level.is_err() {
@@ -771,8 +925,8 @@ pub(crate) fn internal_reduce_superconductivity(
         )));
     }
     let mut z_level = maybe_z_level.unwrap();
-    let tile =
-        z_level.get_tile_mut(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
+    let mut tile =
+        z_level.write_tile(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
             dyn Error + Send + Sync,
         >::from(
             format!(
@@ -807,17 +961,22 @@ fn milla_reset_superconductivity(turf: ByondValue) -> ByondResult<ByondValue> {
             "bad coordinates",
         )))?
         .into();
-    internal_reset_superconductivity(x as i32 - 1, y as i32 - 1, z as i32 - 1)?;
+    internal_reset_superconductivity(
+        initialized_buffers()?,
+        x as i32 - 1,
+        y as i32 - 1,
+        z as i32 - 1,
+    )?;
     Ok(ByondValue::NULL)
 }
 
 /// Rust version of resetting the superconductivity of a tile.
-pub(crate) fn internal_reset_superconductivity(x: i32, y: i32, z: i32) -> ByondResult<()> {
-    let buffers = BUFFERS
-        .get()
-        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
-            "BUFFERS not initialized.",
-        )))?;
+pub(crate) fn internal_reset_superconductivity(
+    buffers: &Buffers,
+    x: i32,
+    y: i32,
+    z: i32,
+) -> ByondResult<()> {
     let active = buffers.get_active().read().unwrap();
     let maybe_z_level = active.0[z as usize].try_write();
     if maybe_z_level.is_err() {
@@ -826,8 +985,8 @@ pub(crate) fn internal_reset_superconductivity(x: i32, y: i32, z: i32) -> ByondR
         )));
     }
     let mut z_level = maybe_z_level.unwrap();
-    let tile =
-        z_level.get_tile_mut(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
+    let mut tile =
+        z_level.write_tile(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
             dyn Error + Send + Sync,
         >::from(
             format!(
@@ -871,6 +1030,7 @@ fn milla_create_hotspot(
     )?;
 
     internal_create_hotspot(
+        initialized_buffers()?,
         x as i32 - 1,
         y as i32 - 1,
         z as i32 - 1,
@@ -882,17 +1042,13 @@ fn milla_create_hotspot(
 
 /// Rust version of a heat source creating a hotspot.
 pub(crate) fn internal_create_hotspot(
+    buffers: &Buffers,
     x: i32,
     y: i32,
     z: i32,
     temperature: f32,
     volume: f32,
 ) -> ByondResult<()> {
-    let buffers = BUFFERS
-        .get()
-        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
-            "BUFFERS not initialized.",
-        )))?;
     let active = buffers.get_active().read().unwrap();
     let maybe_z_level = active.0[z as usize].try_write();
     if maybe_z_level.is_err() {
@@ -901,8 +1057,8 @@ pub(crate) fn internal_create_hotspot(
         )));
     }
     let mut z_level = maybe_z_level.unwrap();
-    let tile =
-        z_level.get_tile_mut(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
+    let mut tile =
+        z_level.write_tile(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
             dyn Error + Send + Sync,
         >::from(
             format!(
@@ -925,7 +1081,7 @@ pub(crate) fn internal_create_hotspot(
 
     let excess_thermal_energy = (temperature - tile.temperature()) * tile.heat_capacity() * volume;
     if excess_thermal_energy > 0.0 {
-        simulate::adjust_hotspot(tile, excess_thermal_energy);
+        simulate::adjust_hotspot(&mut tile, excess_thermal_energy);
     }
 
     Ok(())
@@ -1028,17 +1184,151 @@ fn internal_get_tracked_pressure_tiles() -> ByondResult<Vec<f32>> {
     Ok(tracked_pressures)
 }
 
-/// BYOND API for starting an atmos tick.
+/// BYOND API for watching a tile. Returns the slot its summary will be in, from 1.
 #[byond_fn]
-fn milla_spawn_tick_thread() -> ByondResult<ByondValue> {
+fn milla_watch_tile(turf: ByondValue) -> ByondResult<ByondValue> {
+    logging::setup_panic_handler();
+    let (x, y, z): (i16, i16, i16) = turf
+        .xyz()
+        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+            "bad coordinates",
+        )))?
+        .into();
+    let slot = internal_watch_tile(x as i32 - 1, y as i32 - 1, z as i32 - 1);
+    (slot as f32 + 1.0).to_byond()
+}
+
+/// Rust version of watching a tile. Returns the slot, from 0.
+pub(crate) fn internal_watch_tile(x: i32, y: i32, z: i32) -> usize {
+    let mut watched_tiles = WATCHED_TILES.lock().unwrap();
+    if let Some(free) = watched_tiles.iter().position(|w| w.is_none()) {
+        watched_tiles[free] = Some((x, y, z));
+        return free;
+    }
+    watched_tiles.push(Some((x, y, z)));
+    watched_tiles.len() - 1
+}
+
+/// BYOND API for no longer watching a tile. Takes the slot milla_watch_tile() gave.
+#[byond_fn]
+fn milla_unwatch_tile(byond_slot: ByondValue) -> ByondResult<ByondValue> {
+    logging::setup_panic_handler();
+    let slot = f32::from_byond(byond_slot)?;
+    if slot >= 1.0 {
+        internal_unwatch_tile(slot as usize - 1);
+    }
+    Ok(ByondValue::NULL)
+}
+
+/// Rust version of no longer watching a tile. Takes the slot, from 0.
+pub(crate) fn internal_unwatch_tile(slot: usize) {
+    let mut watched_tiles = WATCHED_TILES.lock().unwrap();
+    if slot < watched_tiles.len() {
+        watched_tiles[slot] = None;
+    }
+}
+
+/// BYOND API for getting the summary of every watched tile.
+/// Each slot gets WATCHED_TILE_SIZE values: the pressure, a bitmask of which gases are there, then
+/// the moles of the gases in WATCHED_SCRUB_GASES.
+#[byond_fn]
+fn milla_get_watched_tiles() -> ByondResult<ByondValue> {
+    logging::setup_panic_handler();
+    let watched: Vec<ByondValue> = internal_get_watched_tiles()?
+        .iter()
+        .map(|v: &f32| (*v).to_byond())
+        .collect::<Result<_, _>>()?;
+    watched.as_slice().to_byond()
+}
+
+/// Rust version of getting the summary of every watched tile.
+pub(crate) fn internal_get_watched_tiles() -> ByondResult<Vec<f32>> {
+    let buffers = BUFFERS
+        .get()
+        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+            "BUFFERS not initialized.",
+        )))?;
+    let maybe_active = buffers.get_active().read();
+    if maybe_active.is_err() {
+        return Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+            "MILLA buffers have been poisoned.",
+        )));
+    }
+    let active = maybe_active.unwrap();
+    let watched_tiles = WATCHED_TILES.lock().unwrap();
+
+    let mut summaries: Vec<f32> = Vec::with_capacity(watched_tiles.len() * WATCHED_TILE_SIZE);
+    for watched in watched_tiles.iter() {
+        let (pressure, gases_present, scrub_moles) = watched
+            .and_then(|(x, y, z)| {
+                let z_lock = active.0.get(usize::try_from(z).ok()?)?;
+                let index = ZLevel::maybe_get_index(x, y)?;
+                let z_level = z_lock.read().ok()?;
+                Some(summarize_watched_tile(z_level.get_tile(index)))
+            })
+            .unwrap_or(WATCHED_TILE_UNKNOWN);
+        summaries.push(pressure);
+        summaries.push(gases_present as f32);
+        summaries.push(scrub_moles);
+    }
+
+    Ok(summaries)
+}
+
+/// The pressure, gas bitmask and scrubbed moles of one watched tile. Bit N is gas N, in the order
+/// of GAS_O2 and on. The scrubbed moles add up the WATCHED_SCRUB_GASES that BYOND would keep.
+pub(crate) fn summarize_watched_tile(tile: &Tile) -> (f32, u32, f32) {
+    // This is the pressure BYOND works out from milla_get_tile(), not Tile::pressure(), which
+    // treats space and very cold tiles differently. BYOND drops each gas at or under
+    // MOLAR_ACCURACY when it copies a tile's air, so those don't count here either.
+    let mut moles = 0.0;
+    let mut gases_present: u32 = 0;
+    for gas in 0..GAS_COUNT {
+        let amount = tile.gases.values[gas];
+        if amount > MOLAR_ACCURACY {
+            moles += amount;
+        }
+        if amount > WATCHED_GAS_PRESENT_MOLES {
+            gases_present |= 1 << gas;
+        }
+    }
+    let mut scrub_moles = 0.0;
+    for gas in WATCHED_SCRUB_GASES {
+        let amount = tile.gases.values[gas];
+        if amount > MOLAR_ACCURACY {
+            scrub_moles += amount;
+        }
+    }
+    (
+        moles * R_IDEAL_GAS_EQUATION * tile.temperature() / TILE_VOLUME,
+        gases_present,
+        scrub_moles,
+    )
+}
+
+/// BYOND API for starting an atmos tick.
+/// `tick_seconds`: the game time this tick covers, in seconds; the flux model's speeds scale with
+/// it. Null, not a number, not finite or not positive runs the tick as one of
+/// FLUX_TUNING_TICK_SECONDS; anything else is clamped to [FLUX_TICK_SECONDS_MIN,
+/// FLUX_TICK_SECONDS_MAX]. Never an error, so a bad value cannot stop the air cycle.
+#[byond_fn]
+fn milla_spawn_tick_thread(byond_tick_seconds: ByondValue) -> ByondResult<ByondValue> {
+    let tick_seconds = conversion::byond_to_option_f32(&byond_tick_seconds)
+        .ok()
+        .flatten()
+        .unwrap_or(f32::NAN);
+    // Looked up here, on BYOND's own thread, so that the tick thread finds the names in the cache.
+    // Looked up from the tick thread, each is one more wait for BYOND's thread.
+    lookup_string_id("milla_tick_finished");
+    lookup_string_id("milla_tick_error");
     #[expect(
         clippy::disallowed_methods,
         reason = "one tick thread at a time, started by SSair"
     )]
-    thread::spawn(|| -> Result<(), ByondError> {
+    thread::spawn(move || -> Result<(), ByondError> {
         let now = Instant::now();
         let buffers = BUFFERS.get_or_init(Buffers::new);
-        let result = tick::tick(buffers);
+        let result = tick::tick(buffers, tick_seconds);
         TICK_TIME.store(
             now.elapsed().as_millis() as usize,
             std::sync::atomic::Ordering::Relaxed,
@@ -1072,11 +1362,16 @@ fn milla_set_zlevel_frozen(
 ) -> ByondResult<ByondValue> {
     let z = f32::from_byond(byond_z)? as i32 - 1;
     let frozen = byond_frozen.is_true();
-    let buffers = BUFFERS
-        .get()
-        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
-            "BUFFERS not initialized.",
-        )))?;
+    internal_set_zlevel_frozen(initialized_buffers()?, z, frozen)?;
+    Ok(ByondValue::NULL)
+}
+
+/// Rust version of freezing or unfreezing a Z level.
+pub(crate) fn internal_set_zlevel_frozen(
+    buffers: &Buffers,
+    z: i32,
+    frozen: bool,
+) -> ByondResult<()> {
     let active = buffers.get_active().read().unwrap();
     let maybe_z_level = active.0[z as usize].try_write();
     if maybe_z_level.is_err() {
@@ -1085,8 +1380,99 @@ fn milla_set_zlevel_frozen(
         )));
     }
     let mut z_level = maybe_z_level.unwrap();
-    z_level.frozen = frozen;
+    z_level.set_frozen(frozen);
+    Ok(())
+}
+
+/// BYOND API for choosing the air model and its scales.
+/// `model`: 1 for the pressure-flux model (the default), 0 for the legacy diffusion solver.
+/// `breach`, `spread`, `mixing`: the flux model's scales (`AirScales`), each clamped to its range;
+/// null or NaN keeps the current one. An infinite one is refused with an error, and nothing changes.
+/// Takes effect as a whole from the next tick.
+#[byond_fn]
+fn milla_set_air_model(
+    byond_model: ByondValue,
+    byond_breach: ByondValue,
+    byond_spread: ByondValue,
+    byond_mixing: ByondValue,
+) -> ByondResult<ByondValue> {
+    logging::setup_panic_handler();
+    internal_set_air_model(
+        f32::from_byond(byond_model)?,
+        conversion::byond_to_option_f32(&byond_breach)?,
+        conversion::byond_to_option_f32(&byond_spread)?,
+        conversion::byond_to_option_f32(&byond_mixing)?,
+    )?;
     Ok(ByondValue::NULL)
+}
+
+/// Rust version of choosing the air model and its scales.
+pub(crate) fn internal_set_air_model(
+    model: f32,
+    breach: Option<f32>,
+    spread: Option<f32>,
+    mixing: Option<f32>,
+) -> ByondResult<()> {
+    // Only exact 0 and 1: a cast would read NaN as 0 (legacy) and 1.7 as 1.
+    let model = if model == 0.0 {
+        AirModel::Legacy
+    } else if model == 1.0 {
+        AirModel::Flux
+    } else {
+        return Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+            format!("Unknown air model {}", model),
+        )));
+    };
+    for (name, value) in [("breach", breach), ("spread", spread), ("mixing", mixing)] {
+        if value.is_some_and(|value| !value.is_finite()) {
+            return Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+                format!("Bad air {} scale {:?}", name, value),
+            )));
+        }
+    }
+    let mut control = flux::air_control();
+    let current = control.1;
+    *control = (
+        model,
+        AirScales {
+            breach: breach.unwrap_or(current.breach),
+            spread: spread.unwrap_or(current.spread),
+            mixing: mixing.unwrap_or(current.mixing),
+        }
+        .clamped(),
+    );
+    Ok(())
+}
+
+/// BYOND API for reading the air model settings: a list of the model (1 flux, 0 legacy), the breach,
+/// spread and mixing scales in use, how many times a level's flux solve has fallen back to the
+/// legacy solver since the server started, and the game time in seconds the last tick covered
+/// (after the clamp).
+#[byond_fn]
+fn milla_get_air_model() -> ByondResult<ByondValue> {
+    logging::setup_panic_handler();
+    let values: Vec<ByondValue> = internal_get_air_model()
+        .iter()
+        .map(|v: &f32| (*v).to_byond())
+        .collect::<Result<_, _>>()?;
+    values.as_slice().to_byond()
+}
+
+/// Rust version of reading the air model settings.
+pub(crate) fn internal_get_air_model() -> [f32; 6] {
+    let relaxed = std::sync::atomic::Ordering::Relaxed;
+    let (model, scales) = *flux::air_control();
+    [
+        match model {
+            AirModel::Legacy => 0.0,
+            AirModel::Flux => 1.0,
+        },
+        scales.breach,
+        scales.spread,
+        scales.mixing,
+        FLUX_FALLBACKS.load(relaxed) as f32,
+        TICK_SECONDS.load(relaxed),
+    ]
 }
 
 #[byond_fn]
@@ -1114,6 +1500,36 @@ fn milla_reset() -> ByondResult<ByondValue> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_read_outside_the_model_is_an_error() {
+        // Not z 0: set_get_loop panics there for lack of BYOND and may poison that level's lock.
+        let level = 5;
+        BUFFERS.get_or_init(Buffers::new).init_to(level);
+        for (x, y, z) in [
+            (0, 0, -1),
+            (0, 0, i16::MAX as i32),
+            (-1, 0, level),
+            (0, MAP_SIZE as i32, level),
+        ] {
+            assert!(internal_get_tile(x, y, z).is_err(), "({x}, {y}, {z})");
+        }
+        assert!(internal_get_tile(0, 0, level).is_ok());
+    }
+
+    #[test]
+    fn failed_reads_are_reported_once_a_minute() {
+        let mut reads = FailedReads {
+            last_report: None,
+            unreported: 0,
+        };
+        let start = Instant::now();
+        assert_eq!(reads.count(start), Some(1));
+        assert_eq!(reads.count(start), None);
+        assert_eq!(reads.count(start + Duration::from_secs(59)), None);
+        assert_eq!(reads.count(start + Duration::from_secs(60)), Some(3));
+        assert_eq!(reads.count(start + Duration::from_secs(61)), None);
+    }
+
     // The data set by internal_set_tile() should be retrieved by internal_get_tile().
     #[test]
     fn set_get_loop() {
@@ -1122,6 +1538,7 @@ mod tests {
 
         // Set some arbitrary data.
         internal_set_tile(
+            BUFFERS.get().unwrap(),
             1,
             2,
             test_z,
@@ -1185,6 +1602,7 @@ mod tests {
 
         // Set a different set of arbitrary data.
         internal_set_tile(
+            BUFFERS.get().unwrap(),
             1,
             1,
             test_z,
@@ -1245,5 +1663,263 @@ mod tests {
             assert_eq!(tile.hotspot_temperature, 1.0);
             assert_eq!(tile.hotspot_volume, 0.0);
         }
+    }
+
+    // Every gas gets its own bit in a watched tile's summary, in the order BYOND's MILLA_INDEX_*
+    // puts them, so BYOND can find a gas's bit as 1 << (MILLA_INDEX_<gas> - MILLA_INDEX_OXYGEN).
+    #[test]
+    fn watched_tile_gas_bits() {
+        type Setter = fn(&mut GasSet, f32);
+        // (name, setter, BYOND's MILLA_INDEX_<gas>)
+        let gases: [(&str, Setter, u32); GAS_COUNT] = [
+            ("oxygen", GasSet::set_o2, 2),
+            ("carbon dioxide", GasSet::set_co2, 3),
+            ("nitrogen", GasSet::set_n2, 4),
+            ("plasma", GasSet::set_plasma, 5),
+            ("nitrous oxide", GasSet::set_n2o, 6),
+            ("agent b", GasSet::set_agent_b, 7),
+            ("hydrogen", GasSet::set_hydrogen, 8),
+            ("water vapor", GasSet::set_water_vapor, 9),
+            ("tritium", GasSet::set_tritium, 10),
+            ("bz", GasSet::set_bz, 11),
+            ("pluoxium", GasSet::set_pluoxium, 12),
+            ("miasma", GasSet::set_miasma, 13),
+            ("freon", GasSet::set_freon, 14),
+            ("nitrium", GasSet::set_nitrium, 15),
+            ("healium", GasSet::set_healium, 16),
+            ("proto nitrate", GasSet::set_proto_nitrate, 17),
+            ("zauker", GasSet::set_zauker, 18),
+            ("halon", GasSet::set_halon, 19),
+            ("helium", GasSet::set_helium, 20),
+            ("antinoblium", GasSet::set_antinoblium, 21),
+            ("hypernoblium", GasSet::set_hypernoblium, 22),
+        ];
+        assert_eq!(GAS_COUNT, 21);
+        // BYOND does bit math on 24-bit integers.
+        assert!(GAS_COUNT <= 24);
+
+        let mut all_bits: u32 = 0;
+        for (name, set, byond_index) in gases {
+            let expected = 1u32 << (byond_index - 2);
+
+            let mut tile = Tile::new();
+            set(&mut tile.gases, 1.0);
+            let (_, bits, _) = summarize_watched_tile(&tile);
+            assert_eq!(bits, expected, "{} has the wrong bit", name);
+
+            // Just under the line is not there, just over it is.
+            set(&mut tile.gases, WATCHED_GAS_PRESENT_MOLES);
+            assert_eq!(summarize_watched_tile(&tile).1, 0, "{} at the line", name);
+            set(&mut tile.gases, WATCHED_GAS_PRESENT_MOLES * 1.01);
+            assert_eq!(summarize_watched_tile(&tile).1, expected, "{} over", name);
+
+            all_bits |= expected;
+        }
+        assert_eq!(all_bits, (1 << GAS_COUNT) - 1);
+        assert_eq!(WATCHED_TILE_UNKNOWN.1, all_bits);
+        assert!(WATCHED_TILE_UNKNOWN.0 < 0.0);
+        // Never at or under MINIMUM_MOLE_COUNT, so no scrubber skips on a tile MILLA doesn't have.
+        assert_eq!(WATCHED_TILE_UNKNOWN.2, f32::MAX);
+
+        // Every gas just at the line still adds up to less than BYOND's MINIMUM_MOLE_COUNT, so a
+        // scrubber that sees none of its gases' bits would not have scrubbed.
+        let mut tile = Tile::new();
+        for (_, set, _) in gases {
+            set(&mut tile.gases, WATCHED_GAS_PRESENT_MOLES);
+        }
+        assert_eq!(summarize_watched_tile(&tile).1, 0);
+        assert!(tile.gases.moles() < 0.01 * 0.9);
+    }
+
+    // The pressure is the one BYOND works out from milla_get_tile().
+    #[test]
+    fn watched_tile_pressure() {
+        let mut tile = Tile::new();
+        tile.gases.set_o2(20.0);
+        tile.gases.set_n2(80.0);
+        tile.gases.set_water_vapor(1.0);
+        tile.thermal_energy = tile.heat_capacity() * T20C;
+        let (pressure, bits, _) = summarize_watched_tile(&tile);
+        let expected = 101.0 * R_IDEAL_GAS_EQUATION * tile.temperature() / TILE_VOLUME;
+        assert!(
+            (pressure - expected).abs() < 0.001,
+            "{} vs {}",
+            pressure,
+            expected
+        );
+        assert_eq!(bits, (1 << GAS_O2) | (1 << GAS_N2) | (1 << GAS_WATER_VAPOR));
+        assert_eq!(summarize_watched_tile(&Tile::new()), (0.0, 0, 0.0));
+    }
+
+    // Gases BYOND would drop when it copies the tile (at or under MOLAR_ACCURACY) add no pressure.
+    #[test]
+    fn watched_tile_pressure_skips_traces() {
+        let mut tile = Tile::new();
+        tile.gases.set_n2(100.0);
+        tile.gases.set_o2(MOLAR_ACCURACY);
+        tile.gases.set_plasma(MOLAR_ACCURACY * 0.5);
+        tile.thermal_energy = tile.heat_capacity() * 8000.0;
+        let (pressure, _, _) = summarize_watched_tile(&tile);
+        let expected = 100.0 * R_IDEAL_GAS_EQUATION * tile.temperature() / TILE_VOLUME;
+        assert!(
+            (pressure - expected).abs() < 0.001,
+            "{} vs {}",
+            pressure,
+            expected
+        );
+    }
+
+    // The scrubbed moles are the f32 sum of CO2, plasma and N2O that BYOND keeps when it copies the
+    // tile (each over MOLAR_ACCURACY), and no other gas adds to them.
+    #[test]
+    fn watched_tile_scrub_moles() {
+        type Setter = fn(&mut GasSet, f32);
+        let scrubbed: [(&str, Setter); 3] = [
+            ("carbon dioxide", GasSet::set_co2),
+            ("plasma", GasSet::set_plasma),
+            ("nitrous oxide", GasSet::set_n2o),
+        ];
+        // BYOND's vent_scrubber/on filter, as gas indexes.
+        assert_eq!(WATCHED_SCRUB_GASES, [GAS_CO2, GAS_PLASMA, GAS_N2O]);
+
+        // Every other gas counts for nothing.
+        let mut tile = Tile::new();
+        for gas in 0..GAS_COUNT {
+            if !WATCHED_SCRUB_GASES.contains(&gas) {
+                tile.gases.values[gas] = 1.0;
+            }
+        }
+        tile.gases.set_dirty();
+        assert_eq!(summarize_watched_tile(&tile).2, 0.0);
+
+        for (name, set) in scrubbed {
+            let mut tile = Tile::new();
+            set(&mut tile.gases, 0.005);
+            assert_eq!(summarize_watched_tile(&tile).2, 0.005, "{} alone", name);
+            // What BYOND drops when it copies the tile is not counted; just over it is.
+            set(&mut tile.gases, MOLAR_ACCURACY);
+            assert_eq!(
+                summarize_watched_tile(&tile).2,
+                0.0,
+                "{} at MOLAR_ACCURACY",
+                name
+            );
+            set(&mut tile.gases, MOLAR_ACCURACY * 1.01);
+            assert_eq!(
+                summarize_watched_tile(&tile).2,
+                MOLAR_ACCURACY * 1.01,
+                "{} over MOLAR_ACCURACY",
+                name
+            );
+        }
+
+        // Traces of all three, between the gas bit's line and MINIMUM_MOLE_COUNT, bit for bit.
+        let (co2, plasma, n2o) = (0.0031f32, 0.0047f32, 0.0019f32);
+        let mut tile = Tile::new();
+        tile.gases.set_o2(20.0);
+        tile.gases.set_n2(80.0);
+        tile.gases.set_co2(co2);
+        tile.gases.set_plasma(plasma);
+        tile.gases.set_n2o(n2o);
+        tile.gases.set_bz(MOLAR_ACCURACY * 0.5);
+        let (_, bits, scrub_moles) = summarize_watched_tile(&tile);
+        assert_eq!(scrub_moles.to_bits(), (co2 + plasma + n2o).to_bits());
+        assert!(
+            scrub_moles > 0.0096 && scrub_moles < 0.0098,
+            "{}",
+            scrub_moles
+        );
+        let scrub_bits = (1 << GAS_CO2) | (1 << GAS_PLASMA) | (1 << GAS_N2O);
+        assert_eq!(bits & scrub_bits, scrub_bits);
+    }
+
+    // Each slot gives its tile's pressure and gas bits; a tile MILLA doesn't have (no such
+    // z-level, coordinates off the map) and a freed slot give WATCHED_TILE_UNKNOWN.
+    #[test]
+    fn watched_tiles_report_unknown_tiles() {
+        // Not z 0: set_get_loop panics there for lack of BYOND and may poison that level's lock.
+        let z = 5;
+        let buffers = BUFFERS.get_or_init(Buffers::new);
+        buffers.init_to(z);
+        let index = ZLevel::maybe_get_index(4, 7).unwrap();
+        {
+            let active = buffers.get_active().read().unwrap();
+            let mut level = active.0[z as usize].write().unwrap();
+            let tile = level.get_tile_mut(index);
+            tile.gases.set_n2(50.0);
+            tile.gases.set_co2(0.003);
+            tile.gases.set_plasma(0.002);
+            tile.gases.set_n2o(0.004);
+            tile.thermal_energy = tile.heat_capacity() * T20C;
+        }
+        let known = internal_watch_tile(4, 7, z);
+        let no_level = internal_watch_tile(4, 7, MAX_Z_LEVELS + 1);
+        let off_map = internal_watch_tile(-1, 7, z);
+        let freed = internal_watch_tile(5, 7, z);
+        internal_unwatch_tile(freed);
+        let summaries = internal_get_watched_tiles().unwrap();
+        let slot = |s: usize| {
+            (
+                summaries[s * WATCHED_TILE_SIZE],
+                summaries[s * WATCHED_TILE_SIZE + 1],
+                summaries[s * WATCHED_TILE_SIZE + 2],
+            )
+        };
+        let expected = 50.009 * R_IDEAL_GAS_EQUATION * T20C / TILE_VOLUME;
+        assert!(
+            (slot(known).0 - expected).abs() < 0.01,
+            "{:?} vs {}",
+            slot(known),
+            expected
+        );
+        assert_eq!(
+            slot(known).1,
+            ((1 << GAS_N2) | (1 << GAS_CO2) | (1 << GAS_PLASMA) | (1 << GAS_N2O)) as f32
+        );
+        // The third value of the slot, as BYOND reads it at MILLA_WATCHED_SCRUB_MOLES.
+        assert_eq!(
+            slot(known).2.to_bits(),
+            (0.003f32 + 0.002 + 0.004).to_bits()
+        );
+        let unknown = (
+            WATCHED_TILE_UNKNOWN.0,
+            WATCHED_TILE_UNKNOWN.1 as f32,
+            WATCHED_TILE_UNKNOWN.2,
+        );
+        assert_eq!(slot(no_level), unknown);
+        assert_eq!(slot(off_map), unknown);
+        // Another test may have taken the freed slot again in the meantime.
+        if WATCHED_TILES
+            .lock()
+            .unwrap()
+            .get(freed)
+            .copied()
+            .flatten()
+            .is_none()
+        {
+            assert_eq!(slot(freed), unknown);
+        }
+        internal_unwatch_tile(known);
+        internal_unwatch_tile(no_level);
+        internal_unwatch_tile(off_map);
+    }
+
+    // Freed slots get reused, and unwatching a slot that isn't there does nothing.
+    #[test]
+    fn watched_tile_slots() {
+        let a = internal_watch_tile(1, 1, 0);
+        let b = internal_watch_tile(2, 2, 0);
+        assert_ne!(a, b);
+        internal_unwatch_tile(a);
+        let c = internal_watch_tile(3, 3, 0);
+        assert_eq!(a, c);
+        internal_unwatch_tile(usize::MAX);
+        {
+            let watched_tiles = WATCHED_TILES.lock().unwrap();
+            assert_eq!(watched_tiles[b], Some((2, 2, 0)));
+            assert_eq!(watched_tiles[c], Some((3, 3, 0)));
+        }
+        internal_unwatch_tile(b);
+        internal_unwatch_tile(c);
     }
 }

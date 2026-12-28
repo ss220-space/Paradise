@@ -10,6 +10,14 @@
 	build_path = /obj/item/circuitboard/thermomachine
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
 
+/datum/design/heat_pump
+	id = "heat_pump"
+	req_tech = list(RESEARCH_TREE_PROGRAMMING = 3, RESEARCH_TREE_ENGINEERING = 3)
+	build_type = IMPRINTER
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/heat_pump
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
 /datum/design/cell_charger
 	id = "cell_charger"
 	build_path = /obj/item/circuitboard/cell_charger

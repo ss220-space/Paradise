@@ -1,6 +1,11 @@
 #define EXTERNAL_PRESSURE_BOUND ONE_ATMOSPHERE
 #define INTERNAL_PRESSURE_BOUND 0
 #define DEFAULT_PRESSURE_CHECKS ONLY_CHECK_EXT_PRESSURE
+/// A vent only moves air when the pressure is more than this many kPa off from what it wants
+#define VENT_MIN_PRESSURE_DELTA 0.5
+/// How much closer than VENT_MIN_PRESSURE_DELTA the pressure MILLA told us must be before we skip reading the air.
+/// MILLA adds the gases up in another order, so near the line the normal check decides.
+#define VENT_WATCHED_PRESSURE_MARGIN 0.05
 
 /obj/machinery/atmospherics/unary/vent_pump
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/vent_pump.dmi'
@@ -20,8 +25,14 @@
 	var/open = FALSE
 
 	var/area/current_area
+	/// TRUE for a vent of a gas tank with a console, which the room's air alarm must not control
+	var/serves_tank = FALSE
 
 	var/releasing = TRUE // FALSE = siphoning, TRUE = releasing
+	/// Moles this vent has let out into its tile so far; a tank console reads the difference and keeps the count small
+	var/released_moles = 0
+	/// Moles this vent has taken from its tile so far, read the same way as `released_moles`
+	var/siphoned_moles = 0
 	var/max_transfer_joules = 200 /*kPa*/ * 2 * ONE_ATMOSPHERE
 
 	var/external_pressure_bound = EXTERNAL_PRESSURE_BOUND
@@ -52,6 +63,13 @@
 	on = TRUE
 	icon_state = "map_vent_in"
 
+/// Takes a server room's air to its freezer at any pressure.
+/obj/machinery/atmospherics/unary/vent_pump/siphon/on/server
+	name = "server vent"
+	external_pressure_bound = 140
+	external_pressure_bound_default = 140
+	pressure_checks = 0
+
 /obj/machinery/atmospherics/unary/vent_pump/high_volume
 	name = "large air vent"
 	power_channel = EQUIP
@@ -79,9 +97,22 @@
 	if(!area)
 		return
 
-	area.air_vents |= src
+	if(!serves_tank)
+		area.air_vents |= src
 	current_area = area
 	update_appearance(UPDATE_NAME)
+
+/// Takes the vent away from the room's air alarm while it serves a gas tank, and gives it back after that
+/obj/machinery/atmospherics/unary/vent_pump/proc/set_serves_tank(new_serves_tank)
+	if(serves_tank == new_serves_tank)
+		return
+	serves_tank = new_serves_tank
+	if(!current_area)
+		return
+	if(serves_tank)
+		current_area.air_vents -= src
+	else
+		current_area.air_vents |= src
 
 /obj/machinery/atmospherics/unary/vent_pump/Destroy()
 	asign_new_area(null)
@@ -92,7 +123,8 @@
 	air_contents.volume = 1000
 
 /obj/machinery/atmospherics/unary/vent_pump/update_name(updates)
-	name = "[current_area.name] Vent Pump #[current_area.air_vents.Find(src)]"
+	if(!serves_tank)
+		name = "[current_area.name] Vent Pump #[current_area.air_vents.Find(src)]"
 	. = ..()
 
 /obj/machinery/atmospherics/unary/vent_pump/update_overlays()
@@ -162,6 +194,12 @@
 			update_icon()
 		return FALSE
 
+	if(releasing && pressure_checks == ONLY_CHECK_EXT_PRESSURE)
+		// MILLA already told us this tile's pressure, so a vent with nothing to do doesn't have to read its air.
+		var/pressure = watched_tile_value(T, MILLA_WATCHED_PRESSURE)
+		if(!isnull(pressure) && (external_pressure_bound - pressure) <= VENT_MIN_PRESSURE_DELTA - VENT_WATCHED_PRESSURE_MARGIN)
+			return TRUE
+
 	var/datum/gas_mixture/environment = T.get_air()
 	if(releasing) //internal -> external
 		var/pressure_delta = 10000
@@ -171,12 +209,13 @@
 		if(pressure_checks == ONLY_CHECK_INT_PRESSURE)
 			pressure_delta = min(pressure_delta, (air_contents.return_pressure() - internal_pressure_bound))
 
-		if(pressure_delta > 0.5 && air_contents.temperature() > 0)
+		if(pressure_delta > VENT_MIN_PRESSURE_DELTA && air_contents.temperature() > 0)
 			// 1kPa * 1L = 1J
 			var/wanted_joules = pressure_delta * environment.volume
 			var/transfer_moles = min(max_transfer_joules, wanted_joules) / (air_contents.temperature() * R_IDEAL_GAS_EQUATION)
 			var/datum/gas_mixture/removed = air_contents.remove(transfer_moles)
 			// This isn't exactly "blind", but using the data from last tick is good enough for a vent.
+			released_moles += removed?.total_moles()
 			T.blind_release_air(removed)
 			parent.update = TRUE
 
@@ -197,11 +236,12 @@
 	if(vent_pump.pressure_checks == ONLY_CHECK_INT_PRESSURE)
 		pressure_delta = min(pressure_delta, (vent_pump.internal_pressure_bound - vent_pump.air_contents.return_pressure()))
 
-	if(pressure_delta > 0.5 && environment.temperature() > 0)
+	if(pressure_delta > VENT_MIN_PRESSURE_DELTA && environment.temperature() > 0)
 		// 1kPa * 1L = 1J
 		var/wanted_joules = pressure_delta * environment.volume
 		var/transfer_moles = min(vent_pump.max_transfer_joules, wanted_joules) / (environment.temperature() * R_IDEAL_GAS_EQUATION)
 		var/datum/gas_mixture/removed = environment.remove(transfer_moles)
+		vent_pump.siphoned_moles += removed?.total_moles()
 		vent_pump.air_contents.merge(removed)
 		vent_pump.parent.update = TRUE
 
@@ -373,4 +413,6 @@
 
 #undef EXTERNAL_PRESSURE_BOUND
 #undef INTERNAL_PRESSURE_BOUND
+#undef VENT_MIN_PRESSURE_DELTA
+#undef VENT_WATCHED_PRESSURE_MARGIN
 #undef DEFAULT_PRESSURE_CHECKS

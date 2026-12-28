@@ -126,6 +126,10 @@
 
 	/// What our current gravity state is. Used to avoid duplicate animates and such
 	var/gravity_state = null
+	/// world.time from which the wind may be heard on us again
+	var/next_air_push_sound = 0
+	/// world.time from which the wind may tell us of a slip or a throw again
+	var/next_air_push_chat = 0
 
 	/// Flags that determine the potential of a mob to perform certain actions. Do not change this directly.
 	var/mobility_flags = MOBILITY_FLAGS_DEFAULT

@@ -68,6 +68,10 @@
 /obj/machinery/portable_atmospherics/update_overlays()
 	. = list()
 
+/// Called by our connector every pass while we're connected: redraws what our air shows.
+/obj/machinery/portable_atmospherics/proc/connected_air_changed()
+	update_icon(UPDATE_OVERLAYS)
+
 /obj/machinery/portable_atmospherics/proc/connect(obj/machinery/atmospherics/unary/portables_connector/new_port)
 	//Make sure not already connected to something else
 	if(connected_port || !new_port || new_port.connected_device)

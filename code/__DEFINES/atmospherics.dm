@@ -70,13 +70,17 @@
 #define COLD_WARNING_3 (BODYTEMP_COLD_DAMAGE_LIMIT - 150) //120k
 
 //HEAT TRANSFER COEFFICIENTS
+//The share of the temperature gap between two tiles that closes in 0.25 seconds, the same at every temperature.
 //Must be between 0 and 1. Values closer to 1 equalize temperature faster
 //Capped at OPEN_HEAT_TRANSFER_COEFFICIENT, both here and in Rust.
 
 #define WALL_HEAT_TRANSFER_COEFFICIENT 0.0
-#define DOOR_HEAT_TRANSFER_COEFFICIENT 0.001
+#define DOOR_HEAT_TRANSFER_COEFFICIENT 0.005
 #define OPEN_HEAT_TRANSFER_COEFFICIENT 0.4
-#define WINDOW_HEAT_TRANSFER_COEFFICIENT 0.001
+#define WINDOW_HEAT_TRANSFER_COEFFICIENT 0.005
+#define REINFORCED_WINDOW_HEAT_TRANSFER_COEFFICIENT 0.002
+/// The most that anything that blocks air passes, whatever value it names.
+#define SEALED_HEAT_TRANSFER_COEFFICIENT 0.005
 // This looks silly, but it's for clarity when reading elsewhere.
 #define ZERO_HEAT_TRANSFER_COEFFICIENT 0.0
 
@@ -198,6 +202,8 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 #define ATMOS_MODE_SPACE 0
 #define ATMOS_MODE_SEALED 1
 #define ATMOS_MODE_EXPOSED_TO_ENVIRONMENT 2
+/// Like ATMOS_MODE_SEALED, but the tile doesn't lose heat on its own above T20C. Only sent to MILLA: a turf's `atmos_mode` stays sealed, see /turf/proc/milla_atmos_mode().
+#define ATMOS_MODE_NO_DECAY 3
 
 /// How far away should we load the pressure HUD data from MILLA?
 #define PRESSURE_HUD_LOAD_RADIUS 15
@@ -269,11 +275,32 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 
 /// The number of values per interesting tile.
 #define MILLA_INTERESTING_TILE_SIZE MILLA_INDEX_NUCLEAR_PARTICLES
+
+// Indexes for watched tiles, from get_watched_atmos_tiles(). How watched tiles work: SSair.watched_tiles
+// Must match the order in rust/src/milla/api.rs
+/// The tile's pressure in kPa, worked out like return_pressure(). Negative when MILLA doesn't have the tile.
+#define MILLA_WATCHED_PRESSURE 1
+/// Bitmask of the gases on the tile, see MILLA_WATCHED_GAS_BIT()
+#define MILLA_WATCHED_GASES 2
+/// The moles of the MILLA_WATCHED_SCRUB_GAS_BITS gases on the tile, each counted only above MOLAR_ACCURACY as get_air() keeps them.
+#define MILLA_WATCHED_SCRUB_MOLES 3
+
+/// The number of values per watched tile.
+#define MILLA_WATCHED_TILE_SIZE MILLA_WATCHED_SCRUB_MOLES
+
+/// The bit of MILLA_WATCHED_GASES for a MILLA index like MILLA_INDEX_OXYGEN.
+/// MILLA sets it when the tile has more than 0.0004 moles of that gas, see WATCHED_GAS_PRESENT_MOLES in rust/src/milla/constants.rs
+#define MILLA_WATCHED_GAS_BIT(milla_index) (1 << ((milla_index) - MILLA_INDEX_OXYGEN))
+/// Every bit of MILLA_WATCHED_GASES
+#define MILLA_WATCHED_ALL_GASES ((1 << GAS_TYPE_COUNT) - 1)
+/// The gases MILLA_WATCHED_SCRUB_MOLES adds up, the filter of a mapped /obj/machinery/atmospherics/unary/vent_scrubber/on.
+/// Must match WATCHED_SCRUB_GASES in rust/src/milla/constants.rs
+#define MILLA_WATCHED_SCRUB_GAS_BITS (MILLA_WATCHED_GAS_BIT(MILLA_INDEX_CARBON_DIOXIDE) | MILLA_WATCHED_GAS_BIT(MILLA_INDEX_PLASMA) | MILLA_WATCHED_GAS_BIT(MILLA_INDEX_NITROUS_OXIDE))
 /// Interesting because it needs a display update.
 #define MILLA_INTERESTING_REASON_DISPLAY (1<<0)
 /// Interesting because it's hot enough to start a fire. Excludes normal-temperature Lavaland tiles without an active fire.
 #define MILLA_INTERESTING_REASON_HOT (1<<1)
-/// Interesting because it has wind that can push stuff around.
+/// Interesting because it has wind that is drawn, and pushes stuff around when it is strong. In the flux air model: the dynamic pressure of the reported flow is at least WIND_REPORT_Q in rust/src/milla/constants.rs.
 #define MILLA_INTERESTING_REASON_WIND (1<<2)
 /// Interesting because it has water vapor condensation
 #define MILLA_INTERESTING_REASON_CONDENSATION (1<<3)
@@ -292,6 +319,9 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 #define MILLA_EAST (1 << 1)
 #define MILLA_SOUTH (1 << 2)
 #define MILLA_WEST (1 << 3)
+/// MILLA's open-up and open-down bits in a tile's airtight directions, the same values as rust/src/milla/model.rs AirtightDirections.
+#define MILLA_OPEN_UP (1 << 4)
+#define MILLA_OPEN_DOWN (1 << 5)
 
 // Vent pump modes
 /// Don't go over the external pressure

@@ -174,6 +174,7 @@
 
 /obj/machinery/power/compressor/Destroy()
 	set_turbine(null)
+	recalculate_atmos_connectivity()
 	return ..()
 
 /// Links the compressor to a turbine, or unlinks it with null. The link drops itself when the turbine is deleted.

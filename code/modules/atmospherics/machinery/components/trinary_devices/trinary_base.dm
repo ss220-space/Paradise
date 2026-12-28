@@ -103,7 +103,7 @@
 	update_icon()
 	update_underlays()
 
-/obj/machinery/atmospherics/trinary/build_network(remove_deferral = FALSE)
+/obj/machinery/atmospherics/trinary/build_network()
 	if(!parent1 && node1)
 		parent1 = new /datum/pipeline()
 		parent1.build_pipeline(src)
@@ -118,18 +118,27 @@
 	..()
 
 /obj/machinery/atmospherics/trinary/disconnect(obj/machinery/atmospherics/reference)
+	// The pipe on that side is gone, the pipenet it was on keeps going without that side
 	if(reference == node1)
-		if(istype(node1, /obj/machinery/atmospherics/pipe))
-			qdel(parent1)
 		node1 = null
+		if(istype(reference, /obj/machinery/atmospherics/pipe))
+			var/datum/pipeline/old = parent1
+			parent1 = null
+			old?.machine_side_left(src, air1)
 	else if(reference == node2)
-		if(istype(node2, /obj/machinery/atmospherics/pipe))
-			qdel(parent2)
 		node2 = null
+		if(istype(reference, /obj/machinery/atmospherics/pipe))
+			var/datum/pipeline/old = parent2
+			parent2 = null
+			old?.machine_side_left(src, air2)
 	else if(reference == node3)
-		if(istype(node3, /obj/machinery/atmospherics/pipe))
-			qdel(parent3)
 		node3 = null
+		if(istype(reference, /obj/machinery/atmospherics/pipe))
+			var/datum/pipeline/old = parent3
+			parent3 = null
+			old?.machine_side_left(src, air3)
+	if((!parent1 || !parent2 || !parent3) && !QDELETED(src))
+		build_network()
 	update_icon()
 
 /obj/machinery/atmospherics/trinary/nullifyPipenet(datum/pipeline/P)
@@ -139,10 +148,10 @@
 	if(P == parent1)
 		parent1.other_airs -= air1
 		parent1 = null
-	else if(P == parent2)
+	if(P == parent2)
 		parent2.other_airs -= air2
 		parent2 = null
-	else if(P == parent3)
+	if(P == parent3)
 		parent3.other_airs -= air3
 		parent3 = null
 
@@ -186,9 +195,9 @@
 /obj/machinery/atmospherics/trinary/replacePipenet(datum/pipeline/Old, datum/pipeline/New)
 	if(Old == parent1)
 		parent1 = New
-	else if(Old == parent2)
+	if(Old == parent2)
 		parent2 = New
-	else if(Old == parent3)
+	if(Old == parent3)
 		parent3 = New
 
 /obj/machinery/atmospherics/trinary/unsafe_pressure_release(mob/user, pressures)

@@ -190,6 +190,7 @@
 	level = 3
 	glass_type = /obj/item/stack/sheet/titaniumglass
 	glass_amount = 2
+	superconductivity = REINFORCED_WINDOW_HEAT_TRANSFER_COEFFICIENT
 
 /obj/structure/window/reinforced/survival_pod
 	name = "pod window"

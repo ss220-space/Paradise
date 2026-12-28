@@ -23,13 +23,21 @@ Thus, the two variables affect pump operation are set in New():
 	interaction_flags_click = NEED_HANDS | ALLOW_RESTING | ALLOW_SILICON_REACH
 
 	var/target_pressure = ONE_ATMOSPHERE
-
+	/// Tag a tank console finds this pump by, to show the pressure behind it
+	var/id_tag
 
 /obj/machinery/atmospherics/binary/pump/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/usb_port, list(
 		/obj/item/circuit_component/atmos_pump,
 	))
+	if(id_tag)
+		register_id(id_tag, src, GLOB.pumps_by_tag)
+
+/obj/machinery/atmospherics/binary/pump/Destroy()
+	if(id_tag && weak_reference == GLOB.pumps_by_tag[id_tag])
+		GLOB.pumps_by_tag -= id_tag
+	return ..()
 
 /obj/machinery/atmospherics/binary/pump/CtrlClick(mob/living/user)
 	if(!ishuman(user) && !issilicon(user))

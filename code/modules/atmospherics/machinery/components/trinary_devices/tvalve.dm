@@ -9,9 +9,20 @@
 	desc = "A pipe valve."
 
 	can_unwrench = TRUE
+	reconciles_air = TRUE
 
 	var/state = TVALVE_STATE_STRAIGHT
 	var/animation = FALSE
+
+/obj/machinery/atmospherics/trinary/tvalve/add_reconcile_air(datum/pipeline/origin, list/datum/pipeline/pipelines, list/datum/gas_mixture/gas_mixtures)
+	if(!state)
+		if(origin != parent2) // otherwise dc'd side connects to both other sides!
+			pipelines |= parent1
+			pipelines |= parent3
+	else
+		if(origin != parent3)
+			pipelines |= parent1
+			pipelines |= parent2
 
 /obj/machinery/atmospherics/trinary/tvalve/bypass
 	icon_state = "map_tvalve1"

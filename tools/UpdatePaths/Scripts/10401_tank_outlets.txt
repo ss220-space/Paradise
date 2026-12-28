@@ -1,0 +1,2 @@
+/obj/machinery/atmospherics/unary/vent_pump/tank_outlet : /obj/machinery/atmospherics/unary/vent_pump{@OLD}
+/obj/machinery/atmospherics/unary/vent_pump/high_volume/tank_outlet : /obj/machinery/atmospherics/unary/vent_pump/high_volume{@OLD}

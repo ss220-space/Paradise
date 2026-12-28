@@ -19,6 +19,78 @@
 	integer = FALSE
 	min_val = 0
 
+// The air settings are read by SSair at the start of each air cycle, so an edit works at once. MILLA clamps the first three to the same ranges (AIR_BREACH_MIN and the like in rust/src/milla/constants.rs).
+
+/// How fast a hole to space empties its room, as a multiple of MILLA's vent conductance.
+/datum/config_entry/number/air_breach_speed
+	default = 0.5
+	integer = FALSE
+	min_val = 0.25
+	max_val = 3.65
+
+/// How fast air moves between tiles and rooms, as a multiple of MILLA's tile conductance.
+/datum/config_entry/number/air_spread
+	default = 1
+	integer = FALSE
+	min_val = 0.25
+	max_val = 1.5
+
+/// How fast gases mix in still air, as a multiple of MILLA's mixing rate.
+/datum/config_entry/number/air_mixing_scale
+	default = 1
+	integer = FALSE
+	min_val = 0
+	max_val = 1
+
+/// Game time between the starts of two air cycles, in seconds; SSair also keeps it at one server tick or more. The top is SSair's milla_max_tick_time, the bottom the shortest tick MILLA takes.
+/datum/config_entry/number/air_cycle_wait
+	default = 0.1
+	integer = FALSE
+	min_val = 0.05
+	max_val = 0.25
+
+/// How hard moving air drags people and objects: multiplies the wind push force, and nothing else.
+/datum/config_entry/number/air_pull
+	default = 1
+	integer = FALSE
+	min_val = 0
+	max_val = 2
+
+/// Wind push force scale at AIR_PULL 1: F = scale * q, q = |flow|^2 * MOLES_CELLSTANDARD / moles the dynamic pressure of the wind MILLA reports. Read by SSair at the start of each air cycle.
+/datum/config_entry/number/air_push_force_scale
+	default = AIR_PUSH_FORCE_SCALE_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the force ratio r = F / R at which a mob hears the wind.
+/datum/config_entry/number/air_push_r_sound
+	default = AIR_PUSH_R_SOUND_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the force ratio r at which a movable staggers one step.
+/datum/config_entry/number/air_push_r_stagger
+	default = AIR_PUSH_R_STAGGER_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the force ratio r at which a movable slips.
+/datum/config_entry/number/air_push_r_slip
+	default = AIR_PUSH_R_SLIP_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the force ratio r at which a movable is thrown.
+/datum/config_entry/number/air_push_r_throw
+	default = AIR_PUSH_R_THROW_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the most wind throws per game second on the whole server; the rest slip instead.
+/datum/config_entry/number/air_push_throw_cap
+	default = AIR_PUSH_THROW_CAP_DEFAULT
+	min_val = 0
+
 /datum/config_entry/keyed_list/multiplicative_movespeed
 	restart_to_unset = TRUE
 	key_mode = KEY_MODE_TYPE

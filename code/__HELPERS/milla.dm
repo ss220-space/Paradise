@@ -6,7 +6,23 @@
 
 #define get_tile_atmos(T, L) RUSTLIB_CALL(milla_get_tile, T, L)
 
-#define spawn_milla_tick_thread(...) RUSTLIB_CALL(milla_spawn_tick_thread)
+/// Starts a MILLA tick that covers `tick_seconds` of game time; the flux air model's speeds scale with it.
+#define spawn_milla_tick_thread(tick_seconds) RUSTLIB_CALL(milla_spawn_tick_thread, tick_seconds)
+
+/// MILLA's air model settings, a list with the MILLA_AIR_* indexes.
+#define get_milla_air_model(...) RUSTLIB_CALL(milla_get_air_model)
+/// 1 for the flux air model, 0 for the legacy one.
+#define MILLA_AIR_MODEL 1
+#define MILLA_AIR_BREACH 2
+#define MILLA_AIR_SPREAD 3
+#define MILLA_AIR_MIXING 4
+/// How many times a level's flux solve fell back to the legacy solver since the server started.
+#define MILLA_AIR_FALLBACKS 5
+/// The game time the last tick covered, in seconds.
+#define MILLA_AIR_TICK_SECONDS 6
+
+/// Sets the flux air model's breach, spread and mixing scales, all together from the next MILLA tick on. MILLA clamps each to its range and keeps the current one for a null. The air model stays as it is.
+#define set_milla_air_scales(breach, spread, mixing) RUSTLIB_CALL(milla_set_air_model, get_milla_air_model()[MILLA_AIR_MODEL], breach, spread, mixing)
 
 #define get_milla_tick_time(...) RUSTLIB_CALL(milla_get_tick_time)
 
@@ -25,14 +41,6 @@
 
 /proc/reset_superconductivity(turf/T)
 	return RUSTLIB_CALL(milla_reset_superconductivity, T)
-
-/proc/set_tile_airtight(turf/T, list/airtight)
-	var/north = airtight[1]
-	var/east = airtight[2]
-	var/south = airtight[3]
-	var/west = airtight[4]
-
-	return RUSTLIB_CALL(milla_set_tile_airtight, T, north, east, south, west)
 
 /proc/create_hotspot(turf/turf, hotspot_temperature, hotspot_volume)
 	return RUSTLIB_CALL(milla_create_hotspot, turf, hotspot_temperature, hotspot_volume)
@@ -56,3 +64,9 @@
 	return RUSTLIB_CALL(milla_set_zlevel_frozen, z, bool_frozen)
 
 #define milla_reset(...) RUSTLIB_CALL(milla_reset)
+
+#define milla_watch_tile(T) RUSTLIB_CALL(milla_watch_tile, T)
+
+#define milla_unwatch_tile(slot) RUSTLIB_CALL(milla_unwatch_tile, slot)
+
+#define get_watched_atmos_tiles(...) RUSTLIB_CALL(milla_get_watched_tiles)

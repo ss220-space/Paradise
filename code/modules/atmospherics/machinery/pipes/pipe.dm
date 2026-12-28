@@ -32,12 +32,13 @@
 			var/obj/item/pipe_meter/pipe_meter = new (turf)
 			meter.transfer_fingerprints_to(pipe_meter)
 			qdel(meter)
-	parent?.members.RemoveAll(src)
-	. = ..()
-	// if we're somehow by ourself
-	if(!QDELETED(parent) && length(parent?.members) == 0)
-		qdel(parent)
+	if(parent && !QDELETED(parent))
+		// A broken pipe leaks its share of the pipenet's gas where it stood
+		var/datum/gas_mixture/gone_air = parent.remove_pipe(src)
+		if(gone_air)
+			turf?.blind_release_air(gone_air)
 	parent = null
+	return ..()
 
 /obj/machinery/atmospherics/pipe/proc/clear_parent()
 	parent?.members.RemoveAll(src)
@@ -68,7 +69,7 @@
 		return 0
 	return parent.air
 
-/obj/machinery/atmospherics/pipe/build_network(remove_deferral = FALSE)
+/obj/machinery/atmospherics/pipe/build_network()
 	if(!parent)
 		var/list/expansion = pipeline_expansion()
 		if(expansion)

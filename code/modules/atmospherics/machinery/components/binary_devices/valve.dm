@@ -6,6 +6,7 @@
 	desc = "A pipe valve."
 
 	can_unwrench = TRUE
+	reconciles_air = TRUE
 
 	var/open = FALSE
 	var/animating = FALSE
@@ -14,6 +15,11 @@
 	. = ..()
 	. += "It is currently [open ? "open" : "closed"]."
 	. += span_notice("Click this to turn the valve. If perpendicular, the pipes on each end are separated. If parallel, they are connected.")
+
+/obj/machinery/atmospherics/binary/valve/add_reconcile_air(datum/pipeline/origin, list/datum/pipeline/pipelines, list/datum/gas_mixture/gas_mixtures)
+	if(open)
+		pipelines |= parent1
+		pipelines |= parent2
 
 /obj/machinery/atmospherics/binary/valve/open
 	open = 1

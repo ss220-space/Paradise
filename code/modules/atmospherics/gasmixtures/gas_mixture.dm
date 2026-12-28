@@ -368,23 +368,19 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	if(!length(cached_moles))
 		return
 
-	var/list/pre_formation = list()
-	var/list/mid_formation = list()
-	var/list/post_formation = list()
-	var/list/fires = list()
+	// Reaction sets of the gases present now, in mix order. Gases a reaction adds later in this call don't get their reactions run.
+	var/list/reaction_sets
 	var/list/gas_reactions = SSair.gas_reactions
 	for(var/gas_id in cached_moles)
 		var/list/reaction_set = gas_reactions[gas_id]
 		if(!reaction_set)
 			continue
-		pre_formation += reaction_set[1]
-		mid_formation += reaction_set[2]
-		post_formation += reaction_set[3]
-		fires += reaction_set[4]
+		if(reaction_sets)
+			reaction_sets[++reaction_sets.len] = reaction_set
+		else
+			reaction_sets = list(reaction_set)
 
-	var/list/reactions = pre_formation + mid_formation + post_formation + fires
-
-	if(!length(reactions))
+	if(!reaction_sets)
 		return
 
 	//Fuck you
@@ -394,21 +390,27 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	reaction_results = new
 	//It might be worth looking into updating these after each reaction, but that makes us care more about order of operations, so be careful
 	var/temp = private_temperature
-	reaction_loop:
-		for(var/datum/gas_reaction/standard/reaction as anything in reactions)
+	var/set_count = length(reaction_sets)
+	// Every priority group runs before the next one; inside a group, reactions go in the order of the gases they are filed under.
+	for(var/priority in PRIORITY_PRE_FORMATION to PRIORITY_FIRE)
+		for(var/set_index in 1 to set_count)
+			var/list/reactions = reaction_sets[set_index][priority]
+			reaction_loop:
+				for(var/reaction_index in 1 to length(reactions))
+					var/datum/gas_reaction/standard/reaction = reactions[reaction_index]
+					var/min_temp = reaction.min_temp
+					var/max_temp = reaction.max_temp
+					if((min_temp && temp < min_temp) || (max_temp && temp > max_temp))
+						continue
 
-			var/list/reqs = reaction.requirements
-			if((reqs["MIN_TEMP"] && temp < reqs["MIN_TEMP"]) || (reqs["MAX_TEMP"] && temp > reqs["MAX_TEMP"]))
-				continue
+					for(var/id, value in reaction.requirements)
+						if(id == "MIN_TEMP" || id == "MAX_TEMP")
+							continue
+						if(cached_moles[id] < value)
+							continue reaction_loop
 
-			for(var/id, value in reqs)
-				if(id == "MIN_TEMP" || id == "MAX_TEMP")
-					continue
-				if(cached_moles[id] < value)
-					continue reaction_loop
-
-			//at this point, all requirements for the reaction are satisfied. we can now react()
-			. |= reaction.react(src, holder)
+					//at this point, all requirements for the reaction are satisfied. we can now react()
+					. |= reaction.react(src, holder)
 
 
 	if(.) //If we changed the mix to any degree
