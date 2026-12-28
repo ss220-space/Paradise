@@ -1,7 +1,7 @@
 /obj/item/implanter
 	name = "bio-chip implanter"
 	gender = MALE
-	desc = "Стерильный автоматический инъектор био-чипов."
+	desc = "Стерильный автоматический инъектор биочипов."
 	icon = 'icons/obj/implants.dmi'
 	icon_state = "implanter0"
 	item_state = "syringe_0"
@@ -18,12 +18,12 @@
 	if(initial(name) != /obj/item/implanter::name)
 		return ..()
 	return alist(
-		NOMINATIVE = "имплантер био-чипов",
-		GENITIVE = "имплантера био-чипов",
-		DATIVE = "имплантеру био-чипов",
-		ACCUSATIVE = "имплантер био-чипов",
-		INSTRUMENTAL = "имплантером био-чипов",
-		PREPOSITIONAL = "имплантере био-чипов",
+		NOMINATIVE = "имплантер биочипов",
+		GENITIVE = "имплантера биочипов",
+		DATIVE = "имплантеру биочипов",
+		ACCUSATIVE = "имплантер биочипов",
+		INSTRUMENTAL = "имплантером биочипов",
+		PREPOSITIONAL = "имплантере биочипов",
 	)
 
 /obj/item/implanter/Initialize(mapload)
@@ -60,11 +60,11 @@
 	)
 
 	if(!(imp.type in whitelisted_implants) && HAS_TRAIT(target, TRAIT_NO_BIOCHIPS))
-		to_chat(user, span_warning("Био-чип не приживётся в этом теле."))
+		to_chat(user, span_warning("Биочип не приживётся в этом теле."))
 		return .
 
 	if(target != user)
-		target.visible_message(span_warning("[user] пыта[PLUR_ET_YUT(user)]ся имплантировать био-чип в [target]."))
+		target.visible_message(span_warning("[user] пыта[PLUR_ET_YUT(user)]ся вживить биочип [target.declent_ru(DATIVE)]."))
 		if(!do_after(user, 5 SECONDS * toolspeed, target, category = DA_CAT_TOOL) || QDELETED(user) || QDELETED(target) || QDELETED(src) || QDELETED(imp))
 			return .
 
@@ -73,11 +73,11 @@
 
 	. |= ATTACK_CHAIN_SUCCESS
 	if(user == target)
-		to_chat(user, span_notice("Вы имплантировали био-чип."))
+		to_chat(user, span_notice("Вы вживили себе биочип."))
 	else
 		target.visible_message(
-			span_warning("[user] имплантировал[GEND_A_O_I(user)] био-чип в [target]."),
-			span_notice("[user] имплантировал[GEND_A_O_I(user)] вам био-чип."),
+			span_warning("[user] вживил[GEND_A_O_I(user)] биочип [target.declent_ru(DATIVE)]."),
+			span_notice("[user] вживил[GEND_A_O_I(user)] Вам биочип."),
 		)
 	imp = null
 	update_state()

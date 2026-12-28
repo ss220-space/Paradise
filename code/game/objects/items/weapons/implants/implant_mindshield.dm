@@ -58,7 +58,7 @@
 
 /obj/item/implantcase/mindshield
 	name = "bio-chip case - 'mindshield'"
-	desc = "Стеклянный контейнер с био-чипом защиты разума."
+	desc = "Стеклянный контейнер с биочипом защиты разума."
 	imp = /obj/item/implant/mindshield
 
 /// Returns six Russian case forms for the default name, delegating for subtypes with a different default name.
@@ -66,12 +66,12 @@
 	if(initial(name) != /obj/item/implantcase/mindshield::name)
 		return ..()
 	return alist(
-		NOMINATIVE = "контейнер для био-чипа — \"Защита разума\"",
-		GENITIVE = "контейнера для био-чипа — \"Защита разума\"",
-		DATIVE = "контейнеру для био-чипа — \"Защита разума\"",
-		ACCUSATIVE = "контейнер для био-чипа — \"Защита разума\"",
-		INSTRUMENTAL = "контейнером для био-чипа — \"Защита разума\"",
-		PREPOSITIONAL = "контейнере для био-чипа — \"Защита разума\"",
+		NOMINATIVE = "контейнер для биочипа — \"Защита разума\"",
+		GENITIVE = "контейнера для биочипа — \"Защита разума\"",
+		DATIVE = "контейнеру для биочипа — \"Защита разума\"",
+		ACCUSATIVE = "контейнер для биочипа — \"Защита разума\"",
+		INSTRUMENTAL = "контейнером для биочипа — \"Защита разума\"",
+		PREPOSITIONAL = "контейнере для биочипа — \"Защита разума\"",
 	)
 
 /**

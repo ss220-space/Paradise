@@ -1,6 +1,6 @@
 /obj/item/implant/mod
 	name = "MOD pathfinder bio-chip"
-	desc = "Данный био-чип позволяет пользователю вызвать к себе модульный костюм в любое время."
+	desc = "Данный биочип позволяет пользователю вызвать к себе модульный костюм в любое время."
 	implant_data = /datum/implant_fluff/pathfinder
 	actions_types = list(/datum/action/item_action/mod_recall)
 	/// The pathfinder module we are linked to
@@ -16,12 +16,12 @@
 
 /obj/item/implant/mod/get_ru_names()
 	return alist(
-		NOMINATIVE = "био-чип для модуля \"Первопроходец\"",
-		GENITIVE = "био-чипа для модуля \"Первопроходец\"",
-		DATIVE = "био-чипу для модуля \"Первопроходец\"",
-		ACCUSATIVE = "био-чип для модуля \"Первопроходец\"",
-		INSTRUMENTAL = "био-чипом для модуля \"Первопроходец\"",
-		PREPOSITIONAL = "био-чипе для модуля \"Первопроходец\"",
+		NOMINATIVE = "биочип для модуля \"Первопроходец\"",
+		GENITIVE = "биочипа для модуля \"Первопроходец\"",
+		DATIVE = "биочипу для модуля \"Первопроходец\"",
+		ACCUSATIVE = "биочип для модуля \"Первопроходец\"",
+		INSTRUMENTAL = "биочипом для модуля \"Первопроходец\"",
+		PREPOSITIONAL = "биочипе для модуля \"Первопроходец\"",
 	)
 
 /obj/item/implant/mod/Initialize(mapload)

@@ -1,7 +1,7 @@
 /obj/item/implantcase
 	name = "bio-chip case"
 	gender = MALE
-	desc = "Стеклянный контейнер для хранения био-чипа."
+	desc = "Стеклянный контейнер для хранения биочипа."
 	icon = 'icons/obj/implants.dmi'
 	icon_state = "implantcase"
 	item_state = "implantcase"
@@ -18,12 +18,12 @@
 	if(initial(name) != /obj/item/implantcase::name)
 		return ..()
 	return alist(
-		NOMINATIVE = "контейнер для био-чипа",
-		GENITIVE = "контейнера для био-чипа",
-		DATIVE = "контейнеру для био-чипа",
-		ACCUSATIVE = "контейнер для био-чипа",
-		INSTRUMENTAL = "контейнером для био-чипа",
-		PREPOSITIONAL = "контейнере для био-чипа",
+		NOMINATIVE = "контейнер для биочипа",
+		GENITIVE = "контейнера для биочипа",
+		DATIVE = "контейнеру для биочипа",
+		ACCUSATIVE = "контейнер для биочипа",
+		INSTRUMENTAL = "контейнером для биочипа",
+		PREPOSITIONAL = "контейнере для биочипа",
 	)
 
 /obj/item/implantcase/Initialize(mapload)
