@@ -4558,9 +4558,9 @@
 /area/shuttle/pirate_corvette)
 "oC" = (
 /obj/machinery/door/airlock/medical{
-	aiControlDisabled = 1;
-	welded = 1
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
@@ -11033,9 +11033,8 @@
 /turf/simulated/floor/pod/light,
 /area/ruin/space/pirate_base/observ)
 "Ks" = (
-/obj/machinery/door/airlock/maintenance{
-	welded = 1
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/access/others/away_mission3,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/barricade/wooden/crude{
@@ -11496,9 +11495,8 @@
 	},
 /area/ruin/space/pirate_base/virology)
 "LI" = (
-/obj/machinery/door/airlock/security{
-	welded = 1
-	},
+/obj/machinery/door/airlock/security,
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/access/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -13740,18 +13738,17 @@
 "Tr" = (
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	welded = 1
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /obj/structure/barricade/wooden,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/telecomms)
 "Ts" = (
-/obj/machinery/door/airlock/maintenance{
-	welded = 1
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/others/sol_traders,
 /obj/structure/barricade/wooden/crude{

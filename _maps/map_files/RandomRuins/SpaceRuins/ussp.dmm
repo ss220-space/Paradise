@@ -4107,9 +4107,9 @@
 "lA" = (
 /obj/machinery/door/airlock/glass{
 	name = "Hydroponics";
-	req_access = list(128,129,130,131);
-	welded = 1
+	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "green"
@@ -4118,9 +4118,9 @@
 "lB" = (
 /obj/machinery/door/airlock/glass{
 	name = "Hydroponics";
-	req_access = list(128,129,130,131);
-	welded = 1
+	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -4471,9 +4471,9 @@
 "mH" = (
 /obj/machinery/door/airlock/medical/glass{
 	name = "Medical Wing";
-	req_access = list(128,129,130,131);
-	welded = 1
+	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "rampbottom"
@@ -4487,9 +4487,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/medical/glass{
 	name = "Medical Wing";
-	req_access = list(128,129,130,131);
-	welded = 1
+	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "rampbottom"
@@ -5029,9 +5029,9 @@
 "ot" = (
 /obj/machinery/door/airlock/glass{
 	name = "Hydroponics";
-	req_access = list(128,129,130,131);
-	welded = 1
+	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -5165,9 +5165,9 @@
 "oM" = (
 /obj/machinery/door/airlock/glass{
 	name = "Hydroponics";
-	req_access = list(128,129,130,131);
-	welded = 1
+	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /turf/simulated/floor/plasteel{
 	icon_state = "green"
 	},
@@ -5784,9 +5784,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/medical/glass{
 	name = "Medical Wing";
-	req_access = list(128,129,130,131);
-	welded = 1
+	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /turf/simulated/floor/plasteel/airless{
 	icon_state = "white"
 	},
@@ -5844,9 +5844,9 @@
 "qL" = (
 /obj/machinery/door/airlock/medical/glass{
 	name = "Medical Wing";
-	req_access = list(128,129,130,131);
-	welded = 1
+	req_access = list(128,129,130,131)
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /turf/simulated/floor/plasteel/airless{
 	icon_state = "white"
 	},

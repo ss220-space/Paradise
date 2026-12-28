@@ -157,6 +157,19 @@
 	airlock.update_appearance(UPDATE_ICON)
 	return ..()
 
+/obj/effect/mapping_helpers/airlock/welded
+	name = "airlock welded helper"
+	icon_state = "airlock_welded_helper"
+
+/obj/effect/mapping_helpers/airlock/welded/payload(obj/machinery/door/airlock/airlock)
+	if(airlock.welded)
+		log_world("[src] at [AREACOORD(src)] tried to make [airlock] welded but it's already welded closed!")
+		return
+
+	airlock.welded = TRUE
+	airlock.update_appearance(UPDATE_ICON)
+	return ..()
+
 /obj/effect/mapping_helpers/no_lava
 	icon_state = "no_lava"
 

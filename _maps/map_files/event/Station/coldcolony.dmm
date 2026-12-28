@@ -19388,9 +19388,9 @@
 /area/coldcolony/malta/medical/sleeper)
 "hFv" = (
 /obj/machinery/door/airlock/research{
-	name = "Research Division";
-	welded = 1
+	name = "Research Division"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/machinery/door/firedoor,
 /obj/structure/fans/tiny,
 /obj/structure/barricade/wooden/crude{
@@ -34515,9 +34515,9 @@
 /area/coldcolony/malta/quartermaster/ore_production)
 "nRf" = (
 /obj/machinery/door/airlock{
-	name = "Trading room";
-	welded = 1
+	name = "Trading room"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -35123,9 +35123,9 @@
 /area/ruin/unpowered)
 "odf" = (
 /obj/machinery/door/airlock/research{
-	name = "Research Division";
-	welded = 1
+	name = "Research Division"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/machinery/door/firedoor,
 /obj/structure/fans/tiny,
 /obj/effect/decal/cleanable/dirt,
@@ -47213,9 +47213,9 @@
 /area/coldcolony/malta/resid_serv/crew_quarters/locker)
 "sVB" = (
 /obj/machinery/door/airlock/mining{
-	name = "Miners bar";
-	welded = 1
+	name = "Miners bar"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/access/supply/mining,
 /obj/machinery/door/firedoor,
 /obj/structure/barricade/wooden/crude{
@@ -51890,9 +51890,9 @@
 /area/coldcolony/malta/maintenance/casino)
 "uMr" = (
 /obj/machinery/door/airlock/public/glass{
-	name = "Righting ring";
-	welded = 1
+	name = "Righting ring"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -59541,9 +59541,8 @@
 /turf/simulated/floor/plating/asteroid/cold,
 /area/ruin/unpowered/coldcolony_outside)
 "xQZ" = (
-/obj/machinery/door/airlock/maintenance{
-	welded = 1
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /obj/structure/barricade/wooden/crude{
 	layer = 3.3

@@ -2,3 +2,4 @@
   banned_variables:
     - req_access
     - locked
+    - welded

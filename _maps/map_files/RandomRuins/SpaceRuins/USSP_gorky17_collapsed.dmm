@@ -3749,9 +3749,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/security{
 	name = "Gorky17 hangar airlock";
-	req_access = list(123,124,125,126);
-	welded = 1
+	req_access = list(123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -6715,9 +6715,9 @@
 "xu" = (
 /obj/machinery/door/airlock/security{
 	name = "Gorky17 hangar airlock";
-	req_access = list(123,124,125,126);
-	welded = 1
+	req_access = list(123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -9099,9 +9099,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance_hatch{
 	name = "Gorky17 engineering hatch";
-	req_access = list(122,123,124,125,126);
-	welded = 1
+	req_access = list(122,123,124,125,126)
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/barricade/wooden/crude,
 /turf/simulated/floor/plasteel{

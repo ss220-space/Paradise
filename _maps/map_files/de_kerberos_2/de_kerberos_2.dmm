@@ -11533,9 +11533,9 @@
 /area/station/service/clown)
 "cyQ" = (
 /obj/machinery/door/airlock/maintenance{
-	name = "construction access";
-	welded = 1
+	name = "construction access"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/structure/barricade/wooden{
 	layer = 3.5
 	},
@@ -88861,9 +88861,9 @@
 /area/station/ai/upload/chamber)
 "sTB" = (
 /obj/machinery/door/airlock{
-	name = "Trading room";
-	welded = 1
+	name = "Trading room"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -97560,9 +97560,9 @@
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
 /obj/machinery/door/airlock/maintenance{
-	req_access = list(12,39);
-	welded = 1
+	req_access = list(12,39)
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint4)
 "uIh" = (

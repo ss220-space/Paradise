@@ -6847,9 +6847,8 @@
 	layer = 3.5
 	},
 /obj/structure/cable,
-/obj/machinery/door/airlock/maintenance{
-	welded = 1
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -57262,9 +57261,9 @@
 "jQP" = (
 /obj/machinery/door/airlock/security/glass{
 	id_tag = "BrigRight";
-	name = "Brig Mechbay";
-	welded = 1
+	name = "Brig Mechbay"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/security/sec_doors,
 /turf/simulated/floor/plating,
@@ -63629,9 +63628,8 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
-/obj/machinery/door/airlock/maintenance{
-	welded = 1
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/station/maintenance/trading)
@@ -66941,9 +66939,8 @@
 /area/station/maintenance/livingcomplex)
 "lyy" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/door/airlock/maintenance{
-	welded = 1
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/barricade/wooden{
 	layer = 3.5
@@ -78465,9 +78462,8 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
-/obj/machinery/door/airlock/maintenance{
-	welded = 1
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
 /obj/structure/barricade/wooden{
@@ -128868,9 +128864,8 @@
 	layer = 3.5
 	},
 /obj/structure/cable,
-/obj/machinery/door/airlock/maintenance{
-	welded = 1
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4

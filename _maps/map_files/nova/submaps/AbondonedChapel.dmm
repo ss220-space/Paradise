@@ -1020,9 +1020,9 @@
 /obj/machinery/door/airlock/multi_tile{
 	dir = 1;
 	glass = 1;
-	name = "Abandoned Server Room";
-	welded = 1
+	name = "Abandoned Server Room"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/structure/barricade/wooden,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -1139,9 +1139,9 @@
 /obj/machinery/door/airlock/multi_tile{
 	dir = 1;
 	glass = 1;
-	name = "Abandoned Server Room";
-	welded = 1
+	name = "Abandoned Server Room"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/structure/barricade/wooden,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
