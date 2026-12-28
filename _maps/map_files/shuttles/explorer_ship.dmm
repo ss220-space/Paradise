@@ -2,6 +2,13 @@
 "a" = (
 /turf/space,
 /area/space)
+"b" = (
+/obj/machinery/door/airlock/command/glass{
+	name = "Space Expedition Storage"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/command/eva,
+/turf/simulated/floor/pod/dark,
+/area/shuttle/explorer_ship)
 "d" = (
 /obj/structure/shuttle/engine/heater{
 	dir = 4;
@@ -226,13 +233,6 @@
 	icon_state = "darkyellowaltstrip"
 	},
 /area/shuttle/explorer_ship)
-"B" = (
-/obj/machinery/door/airlock/command/glass{
-	name = "Space Expedition Storage";
-	req_access = list(18,48,70)
-	},
-/turf/simulated/floor/pod/dark,
-/area/shuttle/explorer_ship)
 "C" = (
 /obj/item/gps/ruin{
 	gpstag = "NT Pod Ship";
@@ -437,7 +437,7 @@ Q
 k
 k
 l
-B
+b
 g
 g
 g

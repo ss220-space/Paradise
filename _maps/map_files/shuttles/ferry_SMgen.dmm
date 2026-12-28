@@ -2,6 +2,26 @@
 "a" = (
 /turf/simulated/wall/shuttle,
 /area/shuttle/transport)
+"b" = (
+/obj/docking_port/mobile{
+	dir = 8;
+	dwidth = 2;
+	height = 12;
+	id = "ferry";
+	name = "ferry shuttle";
+	roundstart_move = "ferry_away";
+	timid = 1;
+	width = 5;
+	preferred_direction = 4
+	},
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/shuttle{
+	id_tag = "s_docking_airlock"
+	},
+/obj/structure/cable/layer1,
+/obj/effect/mapping_helpers/airlock/access/all/engineer/engineer,
+/turf/simulated/floor/plasteel,
+/area/shuttle/transport)
 "e" = (
 /obj/structure/window/plasmareinforced{
 	dir = 1
@@ -55,26 +75,6 @@
 	dir = 7;
 	icon_state = "yellow"
 	},
-/area/shuttle/transport)
-"m" = (
-/obj/docking_port/mobile{
-	dir = 8;
-	dwidth = 2;
-	height = 12;
-	id = "ferry";
-	name = "ferry shuttle";
-	roundstart_move = "ferry_away";
-	timid = 1;
-	width = 5;
-	preferred_direction = 4
-	},
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(32,101,19)
-	},
-/obj/structure/cable/layer1,
-/turf/simulated/floor/plasteel,
 /area/shuttle/transport)
 "p" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
@@ -387,7 +387,7 @@ a
 (12,1,1) = {"
 a
 Q
-m
+b
 Q
 a
 "}

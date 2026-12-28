@@ -17,6 +17,14 @@
 	icon_state = "floor"
 	},
 /area/shuttle/transport)
+"c" = (
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/shuttle{
+	id_tag = "s_docking_airlock"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/turf/simulated/floor/shuttle,
+/area/shuttle/transport)
 "d" = (
 /obj/machinery/vending/autodrobe,
 /obj/effect/turf_decal/stripes/line{
@@ -43,17 +51,7 @@
 	icon_state = "floor"
 	},
 /area/shuttle/transport)
-"m" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 2
-	},
-/obj/structure/chair/comfy/shuttle,
-/turf/simulated/floor/noslip{
-	icon = 'icons/turf/shuttle/floors.dmi';
-	icon_state = "floor"
-	},
-/area/shuttle/transport)
-"n" = (
+"f" = (
 /obj/docking_port/mobile{
 	dir = 8;
 	dwidth = 2;
@@ -67,10 +65,20 @@
 	},
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(31,105,101,102,63)
+	id_tag = "s_docking_airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/all/supply/cargo,
 /turf/simulated/floor/shuttle,
+/area/shuttle/transport)
+"m" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
+/obj/structure/chair/comfy/shuttle,
+/turf/simulated/floor/noslip{
+	icon = 'icons/turf/shuttle/floors.dmi';
+	icon_state = "floor"
+	},
 /area/shuttle/transport)
 "r" = (
 /turf/simulated/wall/shuttle,
@@ -203,14 +211,6 @@
 	icon_state = "floor"
 	},
 /area/shuttle/transport)
-"O" = (
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(31,105,101,102,63)
-	},
-/turf/simulated/floor/shuttle,
-/area/shuttle/transport)
 "R" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
@@ -275,7 +275,7 @@
 (1,1,1) = {"
 a
 a
-O
+c
 a
 a
 "}
@@ -352,7 +352,7 @@ r
 (12,1,1) = {"
 r
 z
-n
+f
 z
 r
 "}

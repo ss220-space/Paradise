@@ -5,6 +5,30 @@
 	},
 /turf/simulated/floor/shuttle/plating,
 /area/shuttle/transport)
+"b" = (
+/obj/machinery/door/airlock/shuttle{
+	id_tag = "s_docking_airlock"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/security/brig,
+/turf/simulated/floor/shuttle/syndicate,
+/area/shuttle/transport)
+"c" = (
+/obj/machinery/door/airlock/shuttle{
+	id_tag = "s_docking_airlock"
+	},
+/obj/structure/fans/tiny,
+/obj/effect/mapping_helpers/airlock/access/all/centcomm/security,
+/turf/simulated/floor/shuttle,
+/area/shuttle/transport)
+"d" = (
+/obj/structure/table/reinforced,
+/obj/item/melee/baton/telescopic,
+/obj/machinery/door/window/brigdoor{
+	color = "#FF0000"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/security/brig,
+/turf/simulated/floor/shuttle/syndicate,
+/area/shuttle/transport)
 "e" = (
 /obj/item/storage/box/donkpockets{
 	pixel_x = 6;
@@ -17,15 +41,6 @@
 	},
 /obj/machinery/kitchen_machine/microwave{
 	pixel_y = 14
-	},
-/turf/simulated/floor/shuttle/syndicate,
-/area/shuttle/transport)
-"g" = (
-/obj/structure/table/reinforced,
-/obj/item/melee/baton/telescopic,
-/obj/machinery/door/window/brigdoor{
-	color = "#FF0000";
-	req_access = list(104,106,63,19)
 	},
 /turf/simulated/floor/shuttle/syndicate,
 /area/shuttle/transport)
@@ -51,14 +66,6 @@
 	},
 /obj/machinery/vending/autodrobe,
 /turf/simulated/floor/shuttle/syndicate,
-/area/shuttle/transport)
-"q" = (
-/obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(104,106,63,19)
-	},
-/obj/structure/fans/tiny,
-/turf/simulated/floor/shuttle,
 /area/shuttle/transport)
 "w" = (
 /obj/structure/closet/crate,
@@ -117,13 +124,6 @@
 	dir = 3
 	},
 /area/shuttle/transport)
-"L" = (
-/obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(104,106,63,19)
-	},
-/turf/simulated/floor/shuttle/syndicate,
-/area/shuttle/transport)
 "N" = (
 /obj/machinery/computer/shuttle/ferry/request{
 	dir = 8
@@ -169,7 +169,7 @@
 (1,1,1) = {"
 a
 a
-q
+c
 a
 a
 "}
@@ -218,7 +218,7 @@ U
 (8,1,1) = {"
 U
 K
-L
+b
 U
 U
 "}
@@ -232,8 +232,8 @@ T
 (10,1,1) = {"
 U
 G
-g
-L
+d
+b
 U
 "}
 (11,1,1) = {"

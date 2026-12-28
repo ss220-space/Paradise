@@ -25,6 +25,16 @@
 	icon_state = "whiteblue"
 	},
 /area/shuttle/transport)
+"c" = (
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/shuttle{
+	id_tag = "s_docking_airlock"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/medical/medical,
+/turf/simulated/floor/plasteel{
+	icon_state = "white"
+	},
+/area/shuttle/transport)
 "d" = (
 /obj/machinery/defibrillator_mount/loaded/directional/north,
 /turf/simulated/floor/plasteel{
@@ -37,6 +47,27 @@
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whiteblue"
+	},
+/area/shuttle/transport)
+"f" = (
+/obj/docking_port/mobile{
+	dir = 8;
+	dwidth = 2;
+	height = 12;
+	id = "ferry";
+	name = "ferry shuttle";
+	preferred_direction = 4;
+	roundstart_move = "ferry_away";
+	timid = 1;
+	width = 5
+	},
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/shuttle{
+	id_tag = "s_docking_airlock"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/medical/medical,
+/turf/simulated/floor/plasteel{
+	icon_state = "white"
 	},
 /area/shuttle/transport)
 "g" = (
@@ -57,27 +88,6 @@
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "whitebluecorner"
-	},
-/area/shuttle/transport)
-"o" = (
-/obj/docking_port/mobile{
-	dir = 8;
-	dwidth = 2;
-	height = 12;
-	id = "ferry";
-	name = "ferry shuttle";
-	preferred_direction = 4;
-	roundstart_move = "ferry_away";
-	timid = 1;
-	width = 5
-	},
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(5,103)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
 	},
 /area/shuttle/transport)
 "q" = (
@@ -197,16 +207,6 @@
 	icon_state = "whiteblue"
 	},
 /area/shuttle/transport)
-"O" = (
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(5,103)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/shuttle/transport)
 "P" = (
 /obj/structure/window/full/shuttle,
 /obj/structure/grille,
@@ -273,7 +273,7 @@
 (1,1,1) = {"
 a
 a
-O
+c
 a
 a
 "}
@@ -350,7 +350,7 @@ J
 (12,1,1) = {"
 J
 P
-o
+f
 P
 J
 "}

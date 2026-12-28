@@ -16,6 +16,12 @@
 	icon_state = "router_dir"
 	},
 /area/shuttle/escape)
+"ac" = (
+/obj/machinery/door/airlock/hatch,
+/obj/structure/fans/tiny,
+/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/turf/simulated/floor/shuttle/objective_check,
+/area/shuttle/escape)
 "ad" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/marker_beacon{
@@ -214,13 +220,6 @@
 	dir = 8
 	},
 /turf/simulated/floor/mineral/titanium/blue,
-/area/shuttle/escape)
-"aW" = (
-/obj/machinery/door/airlock/hatch{
-	req_access = 63
-	},
-/obj/structure/fans/tiny,
-/turf/simulated/floor/shuttle/objective_check,
 /area/shuttle/escape)
 "aX" = (
 /obj/structure/chair/comfy/shuttle/dark{
@@ -543,7 +542,7 @@ aE
 aG
 aG
 aG
-aW
+ac
 aG
 bh
 aG

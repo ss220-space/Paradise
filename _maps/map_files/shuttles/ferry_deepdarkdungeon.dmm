@@ -5,15 +5,15 @@
 	},
 /turf/simulated/floor/shuttle/plating,
 /area/shuttle/transport)
-"b" = (
+"c" = (
 /obj/machinery/door/window/survival_pod{
 	dir = 1;
-	layer = 3;
-	req_access = list(104,106,63,19)
+	layer = 3
 	},
 /obj/structure/window/plasmareinforced{
 	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/all/security/brig,
 /turf/simulated/floor{
 	dir = 1;
 	icon_state = "darkgreycamo"
@@ -245,7 +245,7 @@ a
 j
 S
 p
-b
+c
 j
 "}
 (3,1,1) = {"
