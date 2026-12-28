@@ -18,7 +18,7 @@
 
 	var/hiding_target = targetting_datum.find_hidden_mobs(basic_mob, target) //If this is valid, theyre hidden in something!
 
-	controller.blackboard[hiding_location_key] = hiding_target
+	controller.set_blackboard_key(hiding_location_key, hiding_target)
 
 	if(hiding_target) //Slap it!
 		basic_mob.melee_attack(hiding_target)
@@ -28,7 +28,7 @@
 /datum/ai_behavior/basic_melee_attack/finish_action(datum/ai_controller/controller, succeeded, target_key, targetting_datum_key, hiding_location_key)
 	. = ..()
 	if(!succeeded)
-		controller.blackboard -= target_key
+		controller.clear_blackboard_key(target_key)
 
 /datum/ai_behavior/basic_ranged_attack
 	action_cooldown = 0.6 SECONDS
@@ -51,7 +51,7 @@
 
 	var/hiding_target = targetting_datum.find_hidden_mobs(basic_mob, target) //If this is valid, theyre hidden in something!
 
-	controller.blackboard[hiding_location_key] = hiding_target
+	controller.set_blackboard_key(hiding_location_key, hiding_target)
 
 	if(hiding_target) //Shoot it!
 		basic_mob.RangedAttack(hiding_target)
@@ -61,4 +61,4 @@
 /datum/ai_behavior/basic_ranged_attack/finish_action(datum/ai_controller/controller, succeeded, target_key, targetting_datum_key, hiding_location_key)
 	. = ..()
 	if(!succeeded)
-		controller.blackboard -= target_key
+		controller.clear_blackboard_key(target_key)

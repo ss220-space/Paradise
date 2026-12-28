@@ -95,6 +95,10 @@ class RawBlackboardWriteCheck(unittest.TestCase):
         failures = self.run_check(['desc = "a /* b"', "blackboard[key] = 1"])
         self.assertEqual([failure.lineno for failure in failures], [2])
 
+    def test_code_after_long_string_is_checked(self):
+        failures = self.run_check(['desc = {"a', 'b"}; blackboard[key] = 1'])
+        self.assertEqual([failure.lineno for failure in failures], [2])
+
     def test_owner_path_is_normalised(self):
         self.assertEqual(self.run_check(["\tblackboard[key] = 1"], "./" + check_grep2.RAW_BLACKBOARD_WRITE_OWNER), [])
 
@@ -107,6 +111,113 @@ class RawBlackboardWriteCheck(unittest.TestCase):
                 self.assertEqual(self.run_check(["\tblackboard[key] = 1"] * 2, "code/a.dm"), [])
                 self.assertEqual(len(self.run_check(["\tblackboard[key] = 1"] * 3, "./code/a.dm")), 1)
                 self.assertEqual(len(self.run_check(["\tblackboard[key] = 1"], "code/b.dm")), 1)
+
+
+DIRECT_DELS = [
+    "\tdel(thing)",
+    "\tdel (thing)",
+    "\tdel thing",
+    "\tif(thing) del(thing)",
+    "\tthing ? foo() : del(thing)",
+    "#define KILL(thing) do { del(thing); } while(FALSE)",
+    "#define KILL del",
+    "\tdel(client)",
+    "\tdel(src)/* why */;\\",
+    "\t/* why */del(src)",
+    "\tlog(\"a\"); del(thing)",
+    "\tlog('a.ogg'); del(thing)",
+    "\tlog(\"[a[\"b\"]] \\\" c\"); del(thing)",
+    "\tlog(\"[del(thing)]\")",
+    "\tlog(@\"[a\"); del(thing)",
+    "\tlog(@\"a\\\"); del(thing)",
+    "\tlog(@{\"[a\" \\\"}); del(thing)",
+]
+
+NOT_DIRECT_DELS = [
+    "\tqdel(thing)",
+    "\tfoo_del(thing)",
+    "\tthing.do_del(1)",
+    "/datum/proc/foo_del(thing)",
+    "\tvar/delay = deltimer(id)",
+    "\tfoo() // del(thing)",
+    "\tfoo() /* del(thing) */",
+    "\tlog(\"del(thing)\")",
+    "\tlog(\"\\[del(thing)\")",
+    "\tlog(\"[thing] del(thing) [thing]\")",
+    "\tlog(\"\\\" del(thing)\")",
+    "\tlog({\"del(thing)\"})",
+    "\tlog(@\"[del(thing)]\")",
+    "\tlog(@{\"[del(thing)] \" del(thing)\"})",
+    "\ticon = 'icons/del.dmi'",
+    "\thtml += \"<del class='[color]'>[rank]</del>\"",
+]
+
+
+class DirectDelCheck(unittest.TestCase):
+    def run_check(self, lines, filename="code/datums/test_file.dm"):
+        return [failure.lineno for failure in check_grep2.check_direct_del(lines, filename)]
+
+    def test_calls_are_found(self):
+        for line in DIRECT_DELS:
+            with self.subTest(line=line):
+                self.assertEqual(self.run_check([line + "\n"]), [1])
+
+    def test_other_text_is_ignored(self):
+        for line in NOT_DIRECT_DELS:
+            with self.subTest(line=line):
+                self.assertEqual(self.run_check([line + "\n"]), [])
+
+    def test_text_over_several_lines(self):
+        cases = {
+            "comment": ["/* a\n", "del(a)\n", "del(a) */ del(b)\n", "del(c)\n"],
+            "long string": ["x = {\"a\n", "del(a)\n", "del(a) \"} + del(b)\n", "del(c)\n"],
+            "raw long string": ["x = @{\"[a\n", "del(a) \\\n", "[del(a)]\\\"} + del(b)\n", "del(c)\n"],
+            "continued string": ["x = \"a \\\n", "del(a) \\\n", "del(a) \" + del(b)\n", "del(c)\n"],
+        }
+        for name, lines in cases.items():
+            with self.subTest(name):
+                self.assertEqual(self.run_check(lines), [3, 4])
+
+    def test_expression_in_a_continued_string(self):
+        self.assertEqual(self.run_check(["x = \"a [foo( \\\n", "del(a))]\"\n"]), [2])
+
+    def test_unclosed_quote_ends_with_its_line(self):
+        self.assertEqual(self.run_check(["#error say \"a\n", "\tdel(a)\n"]), [2])
+        self.assertEqual(self.run_check(["#define A don't \\\n", "\tdel(a)\n"]), [2])
+
+    def test_unclosed_bracket_in_a_long_string_ends_with_its_line(self):
+        self.assertEqual(self.run_check(["x = {\"[\n", "del(a)\n", "\"}; del(b)\n"]), [3])
+
+    def test_raw_string_ends_with_its_line(self):
+        self.assertEqual(self.run_check(["#define A @\"a \\\n", "\tdel(a)\n"]), [2])
+
+    def test_message_names_the_replacement(self):
+        failure = check_grep2.check_direct_del(["\tdel(a)\n"], "code/a.dm")[0]
+        self.assertEqual(failure.filename, "code/a.dm")
+        self.assertIn("Use qdel()", failure.message)
+
+    def test_allowed_file_has_a_count(self):
+        with mock.patch.object(check_grep2, "DIRECT_DEL_ALLOWED", {"code/a.dm": 2}):
+            two = ["\tdel(a)\n", "\tfoo()\n", "\tdel(b)\n"]
+            self.assertEqual(self.run_check(two, "./code/a.dm"), [])
+            self.assertEqual(self.run_check(two + ["\tdel(c)\n"], "code/a.dm"), [1, 3, 4])
+            self.assertEqual(self.run_check(["\tdel(a); del(b)\n", "\tdel(c)\n"], "code/a.dm"), [1, 1, 2])
+            self.assertEqual(self.run_check(two, "code/b.dm"), [1, 3])
+            failure = check_grep2.check_direct_del(two + ["\tdel(c)\n"], "code/a.dm")[0]
+            self.assertIn("may have 2 of them (DIRECT_DEL_ALLOWED in tools/ci/check_grep2.py) and has 3", failure.message)
+
+    def test_allowed_counts_match_the_tree(self):
+        for path, count in check_grep2.DIRECT_DEL_ALLOWED.items():
+            with self.subTest(path), mock.patch.object(check_grep2, "DIRECT_DEL_ALLOWED", {}):
+                with open(path, encoding="UTF-8") as code:
+                    self.assertEqual(len(self.run_check(code.readlines(), path)), count)
+
+    def test_lint_file_runs_the_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "a.dm")
+            with open(path, "w", encoding="UTF-8") as file:
+                file.write("/proc/a(thing)\n\tdel(thing)\n")
+            self.assertEqual([failure.lineno for failure in check_grep2.lint_file(path)], [2])
 
 
 if __name__ == "__main__":

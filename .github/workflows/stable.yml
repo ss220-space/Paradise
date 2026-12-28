@@ -1,0 +1,94 @@
+name: 'Move stable'
+
+# Moves `stable` forward to the newest master220 commit that passed CI.
+
+concurrency:
+  group: stable
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  move:
+    name: Move stable
+    if: github.ref == 'refs/heads/master220'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: read
+      # The app has no key. It trusts this workflow file on the default branch.
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Only repository admins
+        env:
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          for user in "$ACTOR" "$TRIGGERING_ACTOR"; do
+            permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$user/permission" --jq .permission)
+            if [ "$permission" != admin ]; then
+              echo "::error::Only repository admins can move stable, and $user is not one."
+              exit 1
+            fi
+          done
+
+      # Only the app may move the branch.
+      - name: Get a token of the app
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: Iv23lii6pe7TkaQyqu1L
+          permission-contents: write
+
+      - name: Move stable
+        env:
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          # Check runs of the same name from other apps don't count.
+          ACTIONS_APP_ID: 15368
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          old=$(gh api "$repo/git/ref/heads/stable" --jq .object.sha)
+
+          new=
+          commits=$(gh api "$repo/commits?sha=master220&per_page=50" --jq '.[].sha')
+          for sha in $commits; do
+            gate=$(gh api "$repo/commits/$sha/check-runs?check_name=Completion%20Gate&app_id=$ACTIONS_APP_ID" --jq '.check_runs[0].conclusion // ""')
+            if [ "$gate" = success ]; then
+              new=$sha
+              break
+            fi
+            echo "${sha:0:11} skipped, CI: ${gate:-no result}"
+          done
+          if [ -z "$new" ]; then
+            echo "::error::None of the newest 50 commits of master220 passed CI."
+            exit 1
+          fi
+
+          status=$(gh api "$repo/compare/$old...$new" --jq .status)
+          case $status in
+            identical)
+              text="\`stable\` is already at the newest tested commit, ${new:0:11}."
+              ;;
+            ahead)
+              if ! GH_TOKEN=$APP_TOKEN gh api --silent -X PATCH "$repo/git/refs/heads/stable" -f sha="$new" -F force=false; then
+                echo "::error::GitHub refused the move. With a 403, a newer master220 commit may have changed workflow files: run again when CI has passed on it."
+                exit 1
+              fi
+              text="\`stable\` moved from ${old:0:11} to ${new:0:11}."
+              ;;
+            behind)
+              echo "::error::stable (${old:0:11}) is newer than the newest tested commit (${new:0:11}). It never goes back."
+              exit 1
+              ;;
+            *)
+              echo "::error::stable (${old:0:11}) is not on master220 (comparison: $status). Replace it by hand."
+              exit 1
+              ;;
+          esac
+          echo "$text" >> "$GITHUB_STEP_SUMMARY"

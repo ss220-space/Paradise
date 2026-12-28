@@ -3754,12 +3754,6 @@
 	icon_state = "neutralfull"
 	},
 /area/station/engineering/storage/secure)
-"aPs" = (
-/obj/structure/table/wood,
-/obj/item/paper_bin/carbon,
-/obj/item/pen/fountain,
-/turf/simulated/floor/carpet,
-/area/station/command/meeting_room)
 "aPA" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -5198,6 +5192,15 @@
 "bfa" = (
 /turf/simulated/wall,
 /area/station/service/mime)
+"bfb" = (
+/obj/machinery/atmospherics/unary/vent_scrubber/on{
+	dir = 4
+	},
+/obj/structure/noticeboard/directional/south,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/station/service/library/game_zone)
 "bfk" = (
 /obj/structure/rack{
 	dir = 8;
@@ -5514,15 +5517,6 @@
 	icon_state = "darkbluefull"
 	},
 /area/station/commons/fitness)
-"biY" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/structure/noticeboard/directional/south,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/station/service/library/game_zone)
 "bja" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "supply_home";
@@ -7149,17 +7143,6 @@
 	icon_state = "white"
 	},
 /area/station/medical/chemistry)
-"bCy" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/external{
-	id_tag = "mining_home";
-	name = "Mining Dock Airlock";
-	req_access = list(48)
-	},
-/obj/structure/fans/tiny,
-/obj/effect/landmark/navigate_destination/mining_shuttle,
-/turf/simulated/floor/plasteel,
-/area/station/cargo/miningdock)
 "bCI" = (
 /obj/structure/grille,
 /obj/structure/lattice,
@@ -7760,6 +7743,16 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/station/security/lobby)
+"bJx" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/external{
+	id_tag = "mining_home";
+	name = "Mining Dock Airlock";
+	req_access = list(48)
+	},
+/obj/effect/landmark/navigate_destination/mining_shuttle,
+/turf/simulated/floor/plasteel,
+/area/station/cargo/miningdock)
 "bJy" = (
 /obj/effect/spawner/window/reinforced,
 /obj/structure/cable,
@@ -10488,6 +10481,21 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/maintenance/starboard)
+"cnE" = (
+/obj/machinery/atmospherics/unary/thermomachine/freezer{
+	dir = 4
+	},
+/obj/structure/extinguisher_cabinet/directional/west,
+/obj/item/paper{
+	desc = "Paper attached to freezer";
+	name = "Записка";
+	default_raw_text = "<h1>Моему сменщику</h1><hr>Одна из камер содержания снабжена теплопроводящим контуром. Чтобы контур работал эффективно, пусти в него плазму из хранилища токсинов и настрой охладитель на желаемую температуру.<br><br><br><br>-Пит."
+	},
+/turf/simulated/floor/plasteel{
+	dir = 10;
+	icon_state = "whitepurple"
+	},
+/area/station/science/xenobiology)
 "cnX" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/firstaid/regular,
@@ -15573,6 +15581,16 @@
 	icon_state = "neutralfull"
 	},
 /area/station/command/gateway)
+"dwc" = (
+/obj/structure/safe/floor,
+/obj/item/paper{
+	desc = "Мятый лист бумаги. От одного вида на него у вас начинается головокружение.";
+	name = "Странные записи";
+	default_raw_text = "<h1>Мргмлрмглумр мрглмлм</h1><hr><br><large><large><b>МРГЛГРУМЛРГУМ МРГУЛМГРУМЛМУ МРГМАРГАМУГАРМАГР</b></large></large>"
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/carpet,
+/area/station/maintenance/brig)
 "dwd" = (
 /obj/machinery/navbeacon{
 	codes_txt = "patrol;next_patrol=A4";
@@ -20101,21 +20119,6 @@
 	icon_state = "neutral"
 	},
 /area/station/commons/fitness)
-"euB" = (
-/obj/structure/table/wood,
-/obj/item/storage/fancy/candle_box/full{
-	pixel_x = 3;
-	pixel_y = 3
-	},
-/obj/item/storage/fancy/candle_box/full{
-	pixel_x = -3;
-	pixel_y = 3
-	},
-/obj/machinery/firealarm/directional/north,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/station/service/library)
 "euG" = (
 /obj/structure/plasticflaps,
 /obj/machinery/conveyor{
@@ -24841,16 +24844,6 @@
 	icon_state = "neutralfull"
 	},
 /area/station/security/checkpoint/aft)
-"fsB" = (
-/obj/structure/safe/floor,
-/obj/item/paper{
-	desc = "Мятый лист бумаги. От одного вида на него у вас начинается головокружение.";
-	name = "Странные записи";
-	default_raw_text = "<h1>Мргмлрмглумр мрглмлм</h1><hr><br><large><large><b>МРГЛГРУМЛРГУМ МРГУЛМГРУМЛМУ МРГМАРГАМУГАРМАГР</b></large></large>"
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/carpet,
-/area/station/maintenance/brig)
 "fsL" = (
 /obj/machinery/atmospherics/pipe/simple/visible/cyan{
 	desc = "Труба содержит дыхательную смесь для подачи на станцию";
@@ -26038,6 +26031,19 @@
 	icon_state = "dark"
 	},
 /area/station/commons/serviceyard)
+"fGu" = (
+/obj/structure/table,
+/obj/structure/noticeboard/directional/west,
+/obj/item/paper_bin/nanotrasen,
+/obj/item/pen/multi{
+	pixel_x = -7;
+	pixel_y = 5
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "neutralcorner"
+	},
+/area/station/hallway/primary/starboard/east)
 "fGv" = (
 /obj/structure/cable,
 /obj/effect/landmark/lightsout,
@@ -29974,21 +29980,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/station/science/xenobiology)
-"gxd" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
-	dir = 4
-	},
-/obj/structure/extinguisher_cabinet/directional/west,
-/obj/item/paper{
-	desc = "Paper attached to freezer";
-	name = "Записка";
-	default_raw_text = "<h1>Моему сменщику</h1><hr>Одна из камер содержания снабжена теплопроводящим контуром. Чтобы контур работал эффективно, пусти в него плазму из хранилища токсинов и настрой охладитель на желаемую температуру.<br><br><br><br>-Пит."
-	},
-/turf/simulated/floor/plasteel{
-	dir = 10;
-	icon_state = "whitepurple"
-	},
-/area/station/science/xenobiology)
 "gxg" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -32645,18 +32636,6 @@
 /obj/structure/plasticflaps/kitchen,
 /turf/simulated/floor/plasteel,
 /area/station/science/xenobiology)
-"hcB" = (
-/obj/item/paper_bin,
-/obj/item/folder/red{
-	pixel_y = 3
-	},
-/obj/item/hand_labeler,
-/obj/structure/table/wood,
-/obj/structure/noticeboard/directional/north,
-/turf/simulated/floor/plasteel{
-	icon_state = "grimy"
-	},
-/area/station/maintenance/detectives_office)
 "hcG" = (
 /obj/machinery/keycard_auth{
 	pixel_x = 24
@@ -41024,23 +41003,6 @@
 	icon_state = "red"
 	},
 /area/station/security/checkpoint)
-"iNH" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 9
-	},
-/obj/effect/turf_decal/delivery/hollow,
-/obj/structure/window/plasmareinforced{
-	dir = 1
-	},
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/machinery/chem_master{
-	layer = 3.3;
-	pixel_x = -1
-	},
-/turf/simulated/floor/engine,
-/area/station/science/chem_lab)
 "iNK" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -43178,6 +43140,29 @@
 	icon_state = "freezerfloor"
 	},
 /area/station/maintenance/asmaint)
+"jlK" = (
+/obj/machinery/alarm/directional/south,
+/obj/structure/table,
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/machinery/computer/guestpass{
+	pixel_x = -28
+	},
+/obj/item/paper_bin/carbon,
+/obj/item/stamp/denied{
+	pixel_x = -4;
+	pixel_y = 4
+	},
+/obj/item/stamp/granted{
+	pixel_x = 3;
+	pixel_y = -4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 10;
+	icon_state = "brown"
+	},
+/area/station/cargo/office)
 "jlN" = (
 /obj/item/twohanded/required/kirbyplants,
 /obj/machinery/turretid/stun{
@@ -51071,6 +51056,20 @@
 /obj/structure/grille/broken,
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
+"kSM" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
+/obj/effect/turf_decal/delivery/hollow,
+/obj/structure/window/plasmareinforced{
+	dir = 1
+	},
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/machinery/chem_master,
+/turf/simulated/floor/engine,
+/area/station/science/chem_lab)
 "kSP" = (
 /turf/simulated/wall/r_wall,
 /area/station/science/robotics/chargebay)
@@ -53988,15 +53987,6 @@
 	icon_state = "dark"
 	},
 /area/station/security/prison/perma)
-"lwL" = (
-/obj/structure/safe/floor,
-/obj/item/paper{
-	desc = "Мятый лист бумаги. От одного вида на него у вас начинается головокружение.";
-	name = "Странные записи";
-	default_raw_text = "<h1>ПОМОГИТЕ МНЕ</h1><hr><br><large><large><b>ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ </b></large></large>"
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/ai)
 "lwR" = (
 /obj/structure/window/reinforced{
 	dir = 4
@@ -54720,6 +54710,12 @@
 	icon_state = "dark"
 	},
 /area/station/engineering/transit_tube)
+"lDM" = (
+/obj/structure/table/wood,
+/obj/item/paper_bin/carbon,
+/obj/item/pen/fountain,
+/turf/simulated/floor/carpet,
+/area/station/command/meeting_room)
 "lDT" = (
 /obj/machinery/door/poddoor/shutters{
 	id_tag = "CargoBay Shutters South";
@@ -57034,19 +57030,6 @@
 	icon_state = "neutralfull"
 	},
 /area/station/commons/storage/primary)
-"mbM" = (
-/obj/structure/table,
-/obj/structure/noticeboard/directional/west,
-/obj/item/paper_bin/nanotrasen,
-/obj/item/pen/multi{
-	pixel_x = -7;
-	pixel_y = 5
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "neutralcorner"
-	},
-/area/station/hallway/primary/starboard/east)
 "mbQ" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
@@ -62714,16 +62697,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/fpmaint)
-"nme" = (
-/obj/structure/filingcabinet/white,
-/obj/structure/sign/poster/official/cargotech{
-	pixel_y = 32
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "brown"
-	},
-/area/station/cargo/storage)
 "nml" = (
 /obj/machinery/newscaster/directional/north,
 /obj/machinery/photocopier,
@@ -62821,12 +62794,6 @@
 	icon_state = "caution"
 	},
 /area/station/engineering/atmos)
-"nnk" = (
-/obj/structure/filingcabinet/white,
-/turf/simulated/floor/plasteel{
-	icon_state = "grimy"
-	},
-/area/station/maintenance/detectives_office)
 "nnn" = (
 /obj/machinery/computer/secure_data,
 /turf/simulated/floor/plasteel{
@@ -76114,6 +76081,20 @@
 	icon_state = "neutralfull"
 	},
 /area/station/hallway/primary/central/sw)
+"pZC" = (
+/obj/item/twohanded/required/kirbyplants,
+/obj/item/coin/iron,
+/obj/item/paper{
+	desc = "Paper attached to freezer";
+	name = "Записка";
+	pixel_y = -8;
+	default_raw_text = "Валере<hr>Мы заметили что наш асистуха Олег, горит одной мыслёй. Выпивая рюмку бахуса, он бормочит что то про перестройку техов карго, говорит мол там скучно. По этому он понабрал материалов и инструментов, дабы перестраивать техтонели. Сообщаем это по той причине.. Однако причины нет, просто на всякий случай, вдруг понадобится Олег.<br><br><br><br>-Скопления Жаждущих Найти Идею."
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "darkred"
+	},
+/area/station/hallway/secondary/entry/commercial)
 "pZJ" = (
 /obj/structure/chair/office/light{
 	dir = 1
@@ -76789,6 +76770,15 @@
 	icon_state = "dark"
 	},
 /area/station/commons/serviceyard)
+"qgn" = (
+/obj/structure/safe/floor,
+/obj/item/paper{
+	desc = "Мятый лист бумаги. От одного вида на него у вас начинается головокружение.";
+	name = "Странные записи";
+	default_raw_text = "<h1>ПОМОГИТЕ МНЕ</h1><hr><br><large><large><b>ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ ПОМОГИТЕМНЕ МНЕ ПОМОГИТЕМНЕПОМОГИТЕ МНЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕПОМОГИТЕМНЕ ПОМОГИТЕПОМОГИТЕПОМОГИТЕ МНЕПОМОГИТЕМНЕМНЕ ПОМОГИТЕМНЕМНЕПОМОГИТЕ </b></large></large>"
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/ai)
 "qgs" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -79446,6 +79436,18 @@
 	icon_state = "fancy-wood-cherry"
 	},
 /area/station/commons/trading)
+"qHB" = (
+/obj/item/paper_bin,
+/obj/item/folder/red{
+	pixel_y = 3
+	},
+/obj/item/hand_labeler,
+/obj/structure/table/wood,
+/obj/structure/noticeboard/directional/north,
+/turf/simulated/floor/plasteel{
+	icon_state = "grimy"
+	},
+/area/station/maintenance/detectives_office)
 "qHJ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -80130,6 +80132,10 @@
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
+"qNQ" = (
+/obj/structure/noticeboard/captain,
+/turf/simulated/wall/r_wall,
+/area/station/command/office/captain)
 "qNY" = (
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -85920,29 +85926,6 @@
 	icon_state = "dark"
 	},
 /area/station/command/bridge)
-"rTE" = (
-/obj/machinery/alarm/directional/south,
-/obj/structure/table,
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/machinery/computer/guestpass{
-	pixel_x = -28
-	},
-/obj/item/paper_bin/carbon,
-/obj/item/stamp/denied{
-	pixel_x = -4;
-	pixel_y = 4
-	},
-/obj/item/stamp/granted{
-	pixel_x = 3;
-	pixel_y = -4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 10;
-	icon_state = "brown"
-	},
-/area/station/cargo/office)
 "rTO" = (
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 4
@@ -87813,10 +87796,6 @@
 	icon_state = "tranquillite"
 	},
 /area/station/maintenance/kitchen)
-"skd" = (
-/obj/structure/noticeboard/captain,
-/turf/simulated/wall/r_wall,
-/area/station/command/office/captain)
 "skf" = (
 /obj/structure/table/reinforced,
 /obj/item/paper_bin,
@@ -95934,6 +95913,16 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/service/chapel/office)
+"tTY" = (
+/obj/structure/filingcabinet/white,
+/obj/structure/sign/poster/official/cargotech{
+	pixel_y = 32
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "brown"
+	},
+/area/station/cargo/storage)
 "tUa" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -96276,15 +96265,6 @@
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/engine)
-"tZq" = (
-/obj/structure/sign/poster/official/random{
-	pixel_y = 32
-	},
-/obj/structure/table/reinforced,
-/obj/item/paper_bin/carbon,
-/obj/item/flashlight/lamp,
-/turf/simulated/floor/wood/fancy/cherry,
-/area/station/legal/office/law)
 "tZu" = (
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/exit)
@@ -96443,6 +96423,21 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/station/science/xenobiology)
+"ubE" = (
+/obj/structure/table/wood,
+/obj/item/storage/fancy/candle_box/full{
+	pixel_x = 3;
+	pixel_y = 3
+	},
+/obj/item/storage/fancy/candle_box/full{
+	pixel_x = -3;
+	pixel_y = 3
+	},
+/obj/machinery/firealarm/directional/north,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/station/service/library)
 "ubG" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -98164,6 +98159,15 @@
 	icon_state = "darkbluecorners"
 	},
 /area/station/service/chapel)
+"uuh" = (
+/obj/structure/sign/poster/official/random{
+	pixel_y = 32
+	},
+/obj/structure/table/reinforced,
+/obj/item/paper_bin/carbon,
+/obj/item/flashlight/lamp,
+/turf/simulated/floor/wood/fancy/cherry,
+/area/station/legal/office/law)
 "uuo" = (
 /obj/structure/chair/sofa/left{
 	dir = 1
@@ -100123,6 +100127,12 @@
 	icon_state = "whitehall"
 	},
 /area/station/maintenance/tourist)
+"uNH" = (
+/obj/structure/filingcabinet/white,
+/turf/simulated/floor/plasteel{
+	icon_state = "grimy"
+	},
+/area/station/maintenance/detectives_office)
 "uNJ" = (
 /obj/machinery/navbeacon{
 	codes_txt = "patrol;next_patrol=A39";
@@ -106138,10 +106148,6 @@
 	icon_state = "red"
 	},
 /area/station/security/processing)
-"wcA" = (
-/obj/structure/noticeboard/staff,
-/turf/simulated/wall/r_wall,
-/area/station/maintenance/maintcentral)
 "wcF" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -108736,6 +108742,10 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/command/teleporter/abandoned)
+"wCK" = (
+/obj/structure/noticeboard/staff,
+/turf/simulated/wall/r_wall,
+/area/station/maintenance/maintcentral)
 "wCP" = (
 /obj/machinery/camera/motion{
 	c_tag = "AI Upload Chamber"
@@ -110349,20 +110359,6 @@
 	icon_state = "bcarpet05"
 	},
 /area/station/maintenance/starboard)
-"wVh" = (
-/obj/item/twohanded/required/kirbyplants,
-/obj/item/coin/iron,
-/obj/item/paper{
-	desc = "Paper attached to freezer";
-	name = "Записка";
-	pixel_y = -8;
-	default_raw_text = "Валере<hr>Мы заметили что наш асистуха Олег, горит одной мыслёй. Выпивая рюмку бахуса, он бормочит что то про перестройку техов карго, говорит мол там скучно. По этому он понабрал материалов и инструментов, дабы перестраивать техтонели. Сообщаем это по той причине.. Однако причины нет, просто на всякий случай, вдруг понадобится Олег.<br><br><br><br>-Скопления Жаждущих Найти Идею."
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "darkred"
-	},
-/area/station/hallway/secondary/entry/commercial)
 "wVq" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -110460,6 +110456,17 @@
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /turf/simulated/floor/plating,
 /area/station/science/sm_chamber)
+"wWo" = (
+/obj/structure/table/wood,
+/obj/machinery/status_display{
+	pixel_x = 32
+	},
+/obj/item/paper_bin/construction,
+/obj/item/flashlight/lamp,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/station/service/library/game_zone)
 "wWp" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -110795,17 +110802,6 @@
 	},
 /turf/simulated/floor/engine,
 /area/station/engineering/engine/reactor)
-"wZu" = (
-/obj/structure/table/wood,
-/obj/machinery/status_display{
-	pixel_x = 32
-	},
-/obj/item/paper_bin/construction,
-/obj/item/flashlight/lamp,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/station/service/library/game_zone)
 "wZK" = (
 /obj/structure/bed/dogbed/ian,
 /mob/living/simple_animal/pet/dog/corgi/Ian,
@@ -125058,7 +125054,7 @@ lzI
 tkQ
 wvI
 bmP
-lwL
+qgn
 gQd
 gQd
 iSF
@@ -144101,7 +144097,7 @@ iMK
 bIe
 pQD
 vmz
-iNH
+kSM
 fmh
 tKP
 ctd
@@ -144523,7 +144519,7 @@ ovA
 ovA
 ovA
 jJJ
-wVh
+pZC
 kcl
 fGd
 ovA
@@ -144887,7 +144883,7 @@ pcy
 vMr
 ePq
 hRh
-gxd
+cnE
 opK
 nPZ
 sAN
@@ -145619,9 +145615,9 @@ eLZ
 eLZ
 xvs
 eLZ
-biY
+bfb
 pEP
-euB
+ubE
 eLe
 qoj
 qPJ
@@ -147158,7 +147154,7 @@ neY
 gil
 svq
 laf
-wZu
+wWo
 qRi
 vhb
 eLZ
@@ -153837,10 +153833,10 @@ lsm
 aaq
 oJR
 rky
-wcA
+wCK
 dyK
 fLa
-aPs
+lDM
 uAM
 lPB
 eZH
@@ -154833,7 +154829,7 @@ fPP
 htA
 uBC
 tKs
-rTE
+jlK
 xxq
 kUs
 vkB
@@ -157639,7 +157635,7 @@ dko
 kMf
 xzE
 vEl
-nme
+tTY
 xcA
 usQ
 pzz
@@ -157942,7 +157938,7 @@ hou
 dru
 mRV
 sRQ
-skd
+qNQ
 xUd
 nXt
 dzs
@@ -159478,7 +159474,7 @@ coE
 coE
 coE
 euS
-tZq
+uuh
 hwh
 vXG
 quI
@@ -160770,7 +160766,7 @@ pkZ
 rsz
 cTn
 pSk
-mbM
+fGu
 pHc
 boH
 bVW
@@ -161519,7 +161515,7 @@ lya
 oJe
 ntU
 ntU
-bCy
+bJx
 ntU
 ntU
 oJe
@@ -163864,7 +163860,7 @@ mpd
 vbs
 azJ
 vqH
-fsB
+dwc
 qiB
 azJ
 nRO
@@ -166477,7 +166473,7 @@ fgt
 fgt
 pnN
 fxQ
-nnk
+uNH
 fgt
 coE
 aaq
@@ -166731,7 +166727,7 @@ qKc
 wcF
 flt
 fgt
-hcB
+qHB
 gey
 suh
 qmZ

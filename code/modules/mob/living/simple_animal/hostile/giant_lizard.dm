@@ -101,7 +101,6 @@
 	tame_chance = 25
 	///Chance added for every failed taming attempt.
 	bonus_tame_chance = 5
-	var/obj/item/reagent_containers/food/snacks/food_target
 
 	var/is_eating = FALSE
 	COOLDOWN_DECLARE(food_cooldown)
@@ -250,7 +249,6 @@
 	vis_contents -= tongue_icon_holder
 	QDEL_NULL(wound_icon_holder)
 	QDEL_NULL(tongue_icon_holder)
-	food_target = null
 	return ..()
 
 /mob/living/simple_animal/hostile/giant_lizard/apply_damage(
@@ -292,7 +290,6 @@
 
 	stance = LIZARD_STANCE_ALERT
 	GiveTarget(null)
-	food_target = null
 	is_eating = FALSE
 	MoveTo(null, 9, TRUE, 4 SECONDS, FALSE)
 	playsound(src, 'sound/effects/giant_lizard_hiss2.ogg', 40)
@@ -338,7 +335,7 @@
 		enemies = list()
 		lose_target()
 		ai_controller?.blackboard[BB_LIZARD_TARGET] = null
-		ai_controller?.blackboard[BB_LIZARD_FOOD_TARGET] = null
+		ai_controller?.clear_blackboard_key(BB_LIZARD_FOOD_TARGET)
 		return .
 
 	// Aggression dropped to zero — lose target so AI controller resumes idle
@@ -684,7 +681,6 @@
 	health += maxHealth * 0.15
 	update_wounds()
 	qdel(food)
-	food_target = null
 	is_eating = FALSE
 	stance = LIZARD_STANCE_IDLE
 	COOLDOWN_START(src, food_cooldown, 30 SECONDS)
@@ -705,7 +701,6 @@
 	health += maxHealth * 0.10
 	update_wounds()
 	qdel(food)
-	food_target = null
 	stance = LIZARD_STANCE_IDLE
 	COOLDOWN_START(src, food_cooldown, 15 SECONDS)
 
@@ -717,7 +712,6 @@
 	var/mob/living/food_holder = food.loc
 	stop_moving()
 	COOLDOWN_START(src, food_cooldown, 15 SECONDS)
-	food_target = null
 	is_eating = FALSE
 	if(get_dist(src, food_holder) <= 2 && !faction_check_mob(food_holder))
 		Retaliate()
@@ -729,7 +723,6 @@
 
 /mob/living/simple_animal/hostile/giant_lizard/proc/lose_food()
 	stance = LIZARD_STANCE_IDLE
-	food_target = null
 	is_eating = FALSE
 	COOLDOWN_START(src, food_cooldown, 15 SECONDS)
 

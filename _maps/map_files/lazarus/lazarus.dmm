@@ -1114,14 +1114,6 @@
 /obj/effect/decal/cleanable/glass,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/abandoned_building/secpost)
-"any" = (
-/obj/effect/landmark/start/hangover,
-/obj/machinery/conveyor{
-	dir = 1;
-	id = "QMLoad"
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "anE" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -1504,15 +1496,6 @@
 	icon_state = "navyblue"
 	},
 /area/planetoid/lazarus/science/hallway/aest_arrivals)
-"atp" = (
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
-	},
-/obj/structure/cable,
-/obj/effect/turf_decal/delivery,
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "atv" = (
 /obj/machinery/atmospherics/pipe/simple/visible/red{
 	dir = 4
@@ -2677,6 +2660,18 @@
 "aIt" = (
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/jungle/east)
+"aIy" = (
+/obj/machinery/conveyor_switch/oneway{
+	dir = 8;
+	id = "QMLoad2";
+	name = "Download"
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/effect/turf_decal/delivery,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "aIz" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/decal/cleanable/dirt,
@@ -3138,21 +3133,6 @@
 "aPn" = (
 /turf/simulated/floor/water/beach,
 /area/planetoid/lakes/beach)
-"aPq" = (
-/obj/machinery/conveyor_switch/oneway{
-	id = "QMLoad";
-	name = "Upload"
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 2
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
-	},
-/obj/effect/turf_decal/delivery,
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "aPs" = (
 /obj/effect/turf_decal/siding/yellow{
 	dir = 6
@@ -3784,6 +3764,17 @@
 /obj/effect/landmark/start/hangover,
 /turf/simulated/floor/wood/birch,
 /area/planetoid/lazarus/security/detectives_office)
+"aYp" = (
+/obj/effect/turf_decal/loading_area{
+	dir = 8
+	},
+/obj/effect/spawner/lootdrop/maintenance/double,
+/obj/structure/closet/crate,
+/obj/effect/turf_decal/delivery/hollow,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/cargo/office)
 "aYv" = (
 /obj/structure/flora/rock/jungle,
 /turf/simulated/floor/planetoid/grass/sandedge/directional/south,
@@ -4543,18 +4534,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/command/gateway)
-"bgM" = (
-/obj/structure/table/wood,
-/obj/item/hand_tele{
-	pixel_y = 2
-	},
-/obj/effect/spawner/lootdrop/officetoys,
-/obj/item/paper_bin,
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/turf/simulated/floor/wood/fancy/light,
-/area/planetoid/lazarus/command/office/captain)
 "bgW" = (
 /obj/structure/flora/ausbushes/lavendergrass,
 /turf/simulated/floor/planetoid/grass,
@@ -6318,6 +6297,13 @@
 /mob/living/simple_animal/hostile/carp/koi,
 /turf/simulated/floor/indestructible/beach/water/deep/sand_floor,
 /area/planetoid/lazarus/nexus)
+"bAm" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "bAx" = (
 /obj/effect/spawner/random_spawners/rodent,
 /turf/simulated/floor/planetoid/desert/desert,
@@ -8285,6 +8271,17 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/engineering/mechanic_workshop)
+"bXW" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 5
+	},
+/obj/effect/turf_decal/stripes/corner,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "bXY" = (
 /obj/machinery/vending/medical,
 /turf/simulated/floor/plasteel{
@@ -8836,6 +8833,18 @@
 	icon_state = "bcircuit"
 	},
 /area/planetoid/lazarus/ai/satellite/chamber)
+"cdk" = (
+/obj/structure/table/wood,
+/obj/item/hand_tele{
+	pixel_y = 2
+	},
+/obj/effect/spawner/lootdrop/officetoys,
+/obj/item/paper_bin,
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/turf/simulated/floor/wood/fancy/light,
+/area/planetoid/lazarus/command/office/captain)
 "cdl" = (
 /obj/structure/vine/medium,
 /turf/simulated/floor/planetoid/desert/desert,
@@ -9067,6 +9076,30 @@
 	},
 /turf/simulated/floor/carpet/royalblack,
 /area/planetoid/lazarus/command/meeting_room)
+"cge" = (
+/obj/machinery/door_control{
+	id = "QMLoaddoor";
+	layer = 4;
+	name = "Loading Doors";
+	pixel_x = 24;
+	pixel_y = 8;
+	req_access = list(50)
+	},
+/obj/machinery/door_control{
+	id = "Cargo Warehouse Windows";
+	name = "Cargo Office Shutters Control";
+	pixel_x = 35;
+	req_access = list(50)
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/machinery/conveyor{
+	dir = 1;
+	id = "QMLoad"
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "cgi" = (
 /obj/machinery/door/airlock/security/glass{
 	name = "Solitary Confinement";
@@ -11373,23 +11406,6 @@
 	color = "orange"
 	},
 /area/planetoid/lazarus/command/office/hos)
-"cKI" = (
-/obj/effect/turf_decal/delivery/hollow,
-/obj/effect/turf_decal/loading_area{
-	dir = 4
-	},
-/obj/machinery/telepad_cargo,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/cargo/office)
 "cKX" = (
 /obj/structure/chair/plastic{
 	dir = 8
@@ -11758,6 +11774,17 @@
 	},
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/north,
 /area/planetoid/jungle/east)
+"cOa" = (
+/obj/effect/turf_decal/delivery/hollow,
+/obj/effect/spawner/lootdrop/maintenance,
+/obj/machinery/conveyor{
+	dir = 8;
+	id = "QMLoad2"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/cargo/office)
 "cOc" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/security/glass{
@@ -18143,17 +18170,6 @@
 	icon_state = "darkpurple"
 	},
 /area/planetoid/lazarus/science/research/lobby)
-"esY" = (
-/obj/effect/turf_decal/delivery/hollow,
-/obj/effect/turf_decal/loading_area{
-	dir = 8
-	},
-/obj/structure/closet/crate,
-/obj/effect/spawner/lootdrop/maintenance/double,
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/cargo/office)
 "etl" = (
 /obj/structure/table,
 /obj/item/paper_bin{
@@ -18647,30 +18663,6 @@
 /obj/structure/barricade/wooden/crude,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/abandoned_building/barracks)
-"eyX" = (
-/obj/machinery/door_control{
-	id = "QMLoaddoor";
-	layer = 4;
-	name = "Loading Doors";
-	pixel_x = 24;
-	pixel_y = 8;
-	req_access = list(50)
-	},
-/obj/machinery/door_control{
-	id = "Cargo Warehouse Windows";
-	name = "Cargo Office Shutters Control";
-	pixel_x = 35;
-	req_access = list(50)
-	},
-/obj/machinery/conveyor/inverted{
-	dir = 10;
-	id = "QMLoad"
-	},
-/obj/machinery/light{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "ezj" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -20339,15 +20331,6 @@
 	},
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
-"eUp" = (
-/obj/machinery/door/airlock/mining/glass{
-	name = "Cargo Bay";
-	req_access = list(31)
-	},
-/obj/machinery/door/firedoor,
-/obj/structure/cable,
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "eUu" = (
 /obj/structure/cable,
 /turf/simulated/floor/planetoid/desert/desert,
@@ -23037,17 +23020,6 @@
 "fBA" = (
 /turf/simulated/floor/planetoid/grass/grass2,
 /area/planetoid/jungle/north)
-"fBB" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "fBG" = (
 /obj/structure/table,
 /obj/item/instrument/harmonica,
@@ -23126,6 +23098,14 @@
 /obj/effect/hunter/ancient_temple/tile_edge/tile_edge_10,
 /turf/simulated/wall/cm/sandstone/runed,
 /area/planetoid/lazarus/abandoned_building/temple_room)
+"fCy" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "fCz" = (
 /obj/structure/vine,
 /obj/structure/prop/hunter/ancient_temple/small_statue{
@@ -24162,6 +24142,14 @@
 /obj/structure/cable,
 /turf/simulated/floor/wood,
 /area/planetoid/lazarus/commons/cabin/two)
+"fRO" = (
+/obj/machinery/telepad_cargo,
+/obj/effect/turf_decal/loading_area{
+	dir = 8
+	},
+/obj/effect/turf_decal/delivery/hollow,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "fRU" = (
 /obj/effect/spawner/window/reinforced,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -24782,23 +24770,6 @@
 "gaI" = (
 /turf/simulated/floor/water/hot_spring,
 /area/planetoid/caves/underground_lake)
-"gaR" = (
-/obj/structure/table,
-/obj/machinery/firealarm/directional/west,
-/obj/item/paper_bin/carbon,
-/obj/item/stamp/denied{
-	pixel_x = -4;
-	pixel_y = 4
-	},
-/obj/item/stamp/granted{
-	pixel_x = 3;
-	pixel_y = -4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "darkyellowcorners"
-	},
-/area/planetoid/lazarus/cargo/lobby)
 "gaV" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -25073,11 +25044,6 @@
 /obj/item/reagent_containers/cup/glass/bottle/tequila,
 /turf/simulated/floor/wood,
 /area/planetoid/caves/underground_lake)
-"geI" = (
-/obj/structure/table,
-/obj/item/paper_bin/construction,
-/turf/simulated/floor/carpet/red,
-/area/planetoid/lazarus/commons/dorms)
 "geN" = (
 /obj/structure/vine/heavy,
 /turf/simulated/floor/planetoid/grass,
@@ -25975,19 +25941,6 @@
 /obj/item/storage/pill_bottle/dice,
 /turf/simulated/floor/wood,
 /area/planetoid/caves/underground_lake)
-"goq" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 2
-	},
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 5
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "gos" = (
 /obj/machinery/hydroponics/soil,
 /obj/item/seeds/ambrosia/cruciatus,
@@ -26528,6 +26481,13 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/science/hallway/arrivals)
+"gtr" = (
+/obj/structure/disposalpipe/segment,
+/obj/effect/turf_decal/delivery/hollow,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/cargo/office)
 "gtD" = (
 /obj/structure/flora/tree/jungle,
 /turf/simulated/floor/planetoid/grass,
@@ -27855,10 +27815,6 @@
 "gNk" = (
 /turf/simulated/floor/planetoid/dirt,
 /area/planetoid/jungle/colony)
-"gNl" = (
-/obj/structure/noticeboard/captain,
-/turf/simulated/wall/r_wall,
-/area/planetoid/lazarus/command/office/captain/bedroom)
 "gNm" = (
 /obj/machinery/floodlight/colony,
 /obj/structure/lattice/catwalk,
@@ -29150,6 +29106,23 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/security/hallway/execution)
+"hfL" = (
+/obj/structure/table,
+/obj/item/stack/sheet/metal{
+	amount = 50;
+	pixel_x = -4
+	},
+/obj/item/stack/sheet/glass{
+	amount = 50;
+	pixel_x = 4;
+	pixel_y = 1
+	},
+/obj/item/storage/toolbox/mechanical,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "darkyellowalt"
+	},
+/area/planetoid/lazarus/cargo/lobby)
 "hfM" = (
 /turf/simulated/floor/bluegrid,
 /area/planetoid/lazarus/science/robotics/chargebay)
@@ -29478,6 +29451,10 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/science/hallway/main)
+"hiW" = (
+/obj/structure/noticeboard/captain,
+/turf/simulated/wall/r_wall,
+/area/planetoid/lazarus/command/office/captain/bedroom)
 "hji" = (
 /obj/structure/bed,
 /obj/item/bedsheet/red,
@@ -30594,6 +30571,14 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/security/storage)
+"hvT" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/cargo/office)
 "hvZ" = (
 /obj/effect/spawner/random_spawners/fungus_70,
 /turf/simulated/wall,
@@ -32107,23 +32092,6 @@
 	icon_state = "green"
 	},
 /area/planetoid/lazarus/hydroponics)
-"hNW" = (
-/obj/machinery/conveyor{
-	id = "QMLoad2"
-	},
-/obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/conveyor{
-	id = "QMLoad2";
-	dir = 1
-	},
-/obj/machinery/conveyor{
-	dir = 8;
-	id = "QMLoad2"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/cargo/office)
 "hNX" = (
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/south,
 /area/planetoid/lakes/west)
@@ -32912,6 +32880,10 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/security/hallway/armory)
+"hXt" = (
+/obj/structure/noticeboard/staff,
+/turf/simulated/wall/r_wall,
+/area/planetoid/lazarus/command/bridge)
 "hXx" = (
 /obj/machinery/door/window/brigdoor{
 	color = "red";
@@ -33425,6 +33397,17 @@
 /obj/structure/cable,
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/commons/arcade)
+"ieH" = (
+/obj/machinery/conveyor_switch/oneway{
+	id = "QMLoad";
+	name = "Upload"
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
+/obj/effect/turf_decal/delivery,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "ieO" = (
 /obj/structure/closet/secure_closet/atmos_personal,
 /obj/item/extinguisher/mini,
@@ -33749,6 +33732,18 @@
 	icon_state = "fancy-wood-birch-broken2"
 	},
 /area/planetoid/lazarus/abandoned_building/barracks)
+"ijX" = (
+/obj/effect/spawner/window/reinforced,
+/obj/machinery/door/poddoor/shutters/preopen{
+	id_tag = "Cargo Warehouse Windows";
+	name = "Cargo Warehouse Windows"
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_cargo";
+	name = "Cargo Lockdown"
+	},
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/cargo/office)
 "ijZ" = (
 /obj/effect/spawner/window/reinforced,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -33901,10 +33896,37 @@
 	icon_state = "whitegreenfull"
 	},
 /area/planetoid/lazarus/medical/virology/lab)
+"ilU" = (
+/obj/structure/table/wood{
+	color = "#996633"
+	},
+/obj/item/clipboard,
+/obj/item/megaphone,
+/obj/effect/turf_decal/siding/wood,
+/obj/machinery/alarm/directional/south,
+/turf/simulated/floor/wood/fancy/light,
+/area/planetoid/lazarus/command/office/captain)
 "imh" = (
 /obj/structure/flora/ausbushes/sunnybush,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/south)
+"imo" = (
+/obj/structure/table,
+/obj/machinery/firealarm/directional/west,
+/obj/item/paper_bin/carbon,
+/obj/item/stamp/denied{
+	pixel_x = -4;
+	pixel_y = 4
+	},
+/obj/item/stamp/granted{
+	pixel_x = 3;
+	pixel_y = -4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "darkyellowcorners"
+	},
+/area/planetoid/lazarus/cargo/lobby)
 "imr" = (
 /obj/structure/table/glass,
 /obj/item/storage/box/bodybags,
@@ -34792,18 +34814,6 @@
 "iyT" = (
 /turf/simulated/wall/r_wall/rust,
 /area/planetoid/lazarus/maintenance/research/science)
-"iza" = (
-/obj/machinery/conveyor{
-	dir = 4;
-	id = "QMLoad"
-	},
-/obj/structure/plasticflaps,
-/obj/machinery/door/poddoor{
-	id_tag = "QMLoaddoor";
-	name = "supply dock loading door"
-	},
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/cargo/office)
 "ize" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
@@ -35190,6 +35200,16 @@
 /obj/effect/hunter/ancient_temple/rubble/rubble_4,
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/east_rnd_cave)
+"iET" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 8
+	},
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "iFt" = (
 /obj/structure/railing,
 /turf/simulated/floor/plasteel/stairs/wood{
@@ -37953,17 +37973,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/engineering/atmos)
-"jph" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment,
-/obj/effect/turf_decal/stripes/corner{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "jpi" = (
 /obj/structure/cable,
 /turf/simulated/floor/wood/fancy/cherry,
@@ -40212,12 +40221,6 @@
 "jSm" = (
 /turf/simulated/wall,
 /area/planetoid/lazarus/medical/break_room)
-"jSu" = (
-/obj/structure/noticeboard/directional/south,
-/turf/simulated/floor/plasteel{
-	icon_state = "darkbluealt"
-	},
-/area/planetoid/lazarus/nexus)
 "jSw" = (
 /obj/machinery/camera{
 	c_tag = "Xeno Kill Room";
@@ -40543,6 +40546,15 @@
 /obj/structure/vine,
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/lazarus/abandoned_building/barracks)
+"jXv" = (
+/obj/effect/turf_decal/delivery/hollow,
+/obj/effect/spawner/lootdrop/maintenance,
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/closet/crate,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/cargo/office)
 "jXA" = (
 /turf/simulated/wall,
 /area/planetoid/caves/north_rnd_cave)
@@ -42198,14 +42210,6 @@
 "krq" = (
 /turf/simulated/floor/planetoid/grass/sandcorner2/directional/west,
 /area/planetoid/caves/north_eng_cave)
-"krs" = (
-/obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/cable,
-/obj/effect/turf_decal/stripes/corner,
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "krt" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -42603,24 +42607,6 @@
 "kuM" = (
 /turf/simulated/floor/planetoid/grass/sandcorner2/directional/north,
 /area/planetoid/caves/central_cave_network)
-"kuT" = (
-/obj/machinery/conveyor{
-	id = "QMLoad2"
-	},
-/obj/effect/turf_decal/delivery/hollow,
-/obj/effect/spawner/lootdrop/maintenance,
-/obj/machinery/conveyor{
-	id = "QMLoad2";
-	dir = 1
-	},
-/obj/machinery/conveyor{
-	dir = 8;
-	id = "QMLoad2"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/cargo/office)
 "kuW" = (
 /obj/structure/flora/junglebush/large,
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/east,
@@ -43152,6 +43138,14 @@
 	},
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/jungle/south)
+"kBG" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/cargo/office)
 "kBS" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -45229,6 +45223,22 @@
 /obj/structure/vine,
 /turf/simulated/floor/planetoid/grass/sandedge/directional/east,
 /area/planetoid/jungle/colony)
+"lcn" = (
+/obj/machinery/conveyor{
+	dir = 4;
+	id = "QMLoad"
+	},
+/obj/structure/plasticflaps,
+/obj/machinery/door/poddoor{
+	id_tag = "QMLoaddoor";
+	name = "supply dock loading door"
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_cargo";
+	name = "Cargo Lockdown"
+	},
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/cargo/office)
 "lcp" = (
 /obj/machinery/door/airlock/research/glass{
 	name = "Experimentor";
@@ -45648,6 +45658,18 @@
 /obj/effect/turf_decal/siding/wood,
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/command/office/hop)
+"lhY" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment{
+	dir = 10
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "lib" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -46092,17 +46114,6 @@
 	icon_state = "neutralcorner"
 	},
 /area/planetoid/lazarus/hallway/primary/aft/east)
-"lnp" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8
-	},
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment,
-/obj/effect/turf_decal/stripes/corner,
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "lnu" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/public/glass,
@@ -46368,6 +46379,14 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/engineering/atmos/control)
+"lqY" = (
+/obj/structure/disposalpipe/sortjunction{
+	dir = 1;
+	name = "Waste Disposals Junction";
+	sortType = 1
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "lrf" = (
 /obj/item/twohanded/required/kirbyplants,
 /obj/machinery/light,
@@ -47377,6 +47396,14 @@
 	},
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/lakes/east)
+"lDT" = (
+/obj/effect/landmark/start/cargo_technician,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "lDZ" = (
 /obj/item/bathroom_parts,
 /turf/simulated/floor/planetoid/grass,
@@ -48412,22 +48439,6 @@
 	icon_state = "neutralfull"
 	},
 /area/planetoid/lazarus/hallway/primary/aft/south)
-"lSQ" = (
-/obj/machinery/conveyor_switch/oneway{
-	dir = 8;
-	id = "QMLoad2";
-	name = "Download"
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
-	},
-/obj/effect/turf_decal/delivery,
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "lSW" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "darkred"
@@ -48452,23 +48463,6 @@
 	icon_state = "bcircuit"
 	},
 /area/planetoid/lazarus/telecomms/server)
-"lTd" = (
-/obj/structure/table,
-/obj/item/stack/sheet/metal{
-	amount = 50;
-	pixel_x = -4
-	},
-/obj/item/stack/sheet/glass{
-	amount = 50;
-	pixel_x = 4;
-	pixel_y = 1
-	},
-/obj/item/storage/toolbox/mechanical,
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "darkyellowalt"
-	},
-/area/planetoid/lazarus/cargo/lobby)
 "lTf" = (
 /obj/effect/hunter/ancient_temple/rubble/rubble_6,
 /obj/effect/decal/cleanable/dust,
@@ -49591,6 +49585,17 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/security/hallway/execution)
+"mjf" = (
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/structure/table/reinforced,
+/obj/item/paper_bin/carbon,
+/obj/item/pen,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/command/bridge)
 "mjh" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/unary/vent_pump/on{
@@ -49629,6 +49634,13 @@
 /obj/structure/cable,
 /turf/simulated/floor/wood/fancy/cherry,
 /area/planetoid/lazarus/commons/serviceyard)
+"mjP" = (
+/obj/structure/filingcabinet/white,
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/turf/simulated/floor/wood/fancy/light,
+/area/planetoid/lazarus/medical/psych)
 "mjS" = (
 /obj/structure/table,
 /obj/effect/turf_decal/stripes/line{
@@ -50269,19 +50281,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
-"msD" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
-/obj/effect/landmark/start/hangover,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "browncorner"
-	},
 /area/planetoid/lazarus/cargo/office)
 "msK" = (
 /obj/structure/sign/medbay,
@@ -52323,6 +52322,14 @@
 	slowdown = -0.2
 	},
 /area/planetoid/jungle/colony_roads)
+"mTM" = (
+/obj/effect/landmark/start/hangover,
+/obj/machinery/conveyor{
+	dir = 5;
+	id = "QMLoad"
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "mTO" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -53628,6 +53635,16 @@
 /obj/structure/decor/container/canc/tan/mid,
 /turf/simulated/floor/hunter/hunter_catwalk_new,
 /area/planetoid/lakes/containers_street)
+"nlI" = (
+/obj/effect/turf_decal/delivery/hollow,
+/obj/machinery/conveyor{
+	dir = 8;
+	id = "QMLoad2"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/cargo/office)
 "nlM" = (
 /turf/simulated/floor/planetoid/desert/beachcorner2/directional/west,
 /area/planetoid/lakes/east)
@@ -53920,22 +53937,6 @@
 	icon_state = "fancy-wood-cherry"
 	},
 /area/planetoid/lazarus/service/library)
-"npy" = (
-/obj/machinery/conveyor{
-	dir = 4;
-	id = "QMLoad"
-	},
-/obj/machinery/status_display/supply_display{
-	pixel_y = -32
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/cargo/office)
 "npB" = (
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -54117,14 +54118,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/security/courtroom)
-"nsr" = (
-/obj/effect/turf_decal/delivery/hollow,
-/obj/effect/spawner/lootdrop/maintenance,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/cargo/office)
 "nsv" = (
 /obj/structure/closet/crate,
 /obj/effect/spawner/lootdrop/maintenance/tripple,
@@ -56581,6 +56574,14 @@
 	slowdown = -0.2
 	},
 /area/planetoid/jungle/colony_roads)
+"oby" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/conveyor/inverted{
+	id = "QMLoad";
+	dir = 10
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "obA" = (
 /obj/effect/hunter/ancient_temple/tile_edge/tile_edge_12,
 /obj/effect/hunter/ancient_temple/tile_edge/tile_edge_7,
@@ -59275,18 +59276,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/hallway/primary/aft/south)
-"oMw" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 5
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "oME" = (
 /obj/effect/turf_decal{
 	dir = 4;
@@ -59922,6 +59911,11 @@
 /obj/effect/spawner/random_spawners/wall_rusted_70,
 /turf/simulated/wall,
 /area/planetoid/lazarus/cargo/dock)
+"oUi" = (
+/obj/structure/table,
+/obj/item/paper_bin/construction,
+/turf/simulated/floor/carpet/red,
+/area/planetoid/lazarus/commons/dorms)
 "oUj" = (
 /obj/structure/flora/jungle/thickbush,
 /turf/simulated/floor/planetoid/grass,
@@ -60136,6 +60130,18 @@
 /obj/structure/flora/junglebush/large,
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/south,
 /area/planetoid/jungle/orbital_strike)
+"oXU" = (
+/obj/machinery/conveyor{
+	dir = 4;
+	id = "QMLoad"
+	},
+/obj/machinery/status_display/supply_display{
+	pixel_y = -32
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/cargo/office)
 "oXV" = (
 /obj/structure/vine/heavy,
 /turf/simulated/floor/planetoid/desert/desert,
@@ -60678,19 +60684,6 @@
 /obj/effect/landmark/start/hangover,
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/lazarus/service/bar)
-"pfr" = (
-/obj/machinery/conveyor{
-	dir = 8;
-	id = "QMLoad2"
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/cargo/office)
 "pfv" = (
 /turf/simulated/floor/plasteel{
 	dir = 10;
@@ -61842,13 +61835,6 @@
 /obj/structure/flora/rock/pile/largejungle,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/caves/underground_lake)
-"ptp" = (
-/obj/structure/filingcabinet/white,
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/turf/simulated/floor/wood/fancy/light,
-/area/planetoid/lazarus/medical/psych)
 "ptH" = (
 /obj/machinery/clonepod,
 /obj/structure/window/reinforced{
@@ -62984,14 +62970,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/research/electrical)
-"pJC" = (
-/obj/effect/spawner/window/reinforced,
-/obj/machinery/door/poddoor/shutters/preopen{
-	id_tag = "Cargo Warehouse Windows";
-	name = "Cargo Warehouse Windows"
-	},
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/cargo/office)
 "pJE" = (
 /obj/structure/table/wood,
 /obj/item/reagent_containers/condiment/saltshaker{
@@ -63763,13 +63741,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/range)
-"pUe" = (
-/obj/effect/turf_decal/delivery/hollow,
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/cargo/office)
 "pUs" = (
 /obj/structure/table/reinforced,
 /obj/item/stack/packageWrap,
@@ -69834,19 +69805,6 @@
 	icon_state = "neutralfull"
 	},
 /area/planetoid/lazarus/engineering/storage/secure)
-"rtX" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
-	dir = 4
-	},
-/obj/item/paper{
-	desc = "Paper attached to freezer";
-	name = "Записка";
-	default_raw_text = "<h1>Моему сменщику</h1><hr>Одна из камер содержания снабжена теплопроводящим контуром. Чтобы контур работал эффективно, пусти в него плазму из хранилища токсинов и настрой охладитель на желаемую температуру.<br><br><br><br>-Пит."
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "darkgrey"
-	},
-/area/planetoid/lazarus/science/xenobiology)
 "rud" = (
 /obj/effect/spawner/window/reinforced,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -71186,18 +71144,6 @@
 /obj/machinery/portable_atmospherics/pump,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/nexus/maintenance)
-"rMI" = (
-/obj/machinery/camera{
-	c_tag = "Cargo Supply North"
-	},
-/obj/machinery/conveyor{
-	dir = 8;
-	id = "QMLoad2"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/cargo/office)
 "rMK" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
@@ -72772,6 +72718,19 @@
 	icon_state = "vault"
 	},
 /area/coldcolony/malta/bridge/nuke_storage)
+"shM" = (
+/obj/machinery/door/airlock/mining/glass{
+	name = "Cargo Bay";
+	req_access = list(31)
+	},
+/obj/machinery/door/firedoor,
+/obj/structure/cable,
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_cargo";
+	name = "Cargo Lockdown"
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "shP" = (
 /obj/machinery/vending/boozeomat,
 /turf/simulated/floor/wood{
@@ -73562,6 +73521,22 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/service/chapel)
+"spY" = (
+/obj/machinery/conveyor{
+	dir = 8;
+	id = "QMLoad2"
+	},
+/obj/structure/plasticflaps,
+/obj/machinery/door/poddoor{
+	id_tag = "QMLoaddoor";
+	name = "supply dock loading door"
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_cargo";
+	name = "Cargo Lockdown"
+	},
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/cargo/office)
 "sqi" = (
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plasteel{
@@ -74385,6 +74360,12 @@
 	icon_state = "whitebluecorner"
 	},
 /area/planetoid/lazarus/medical/medbay)
+"sAQ" = (
+/obj/effect/turf_decal/stripes/corner{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "sAR" = (
 /obj/structure/chair/stool{
 	dir = 1
@@ -75098,16 +75079,6 @@
 /obj/structure/vine/medium,
 /turf/simulated/wall/cm/indestructible/jungle,
 /area/planetoid/jungle/orbital_strike)
-"sLg" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "sLo" = (
 /mob/living/simple_animal/cock/Commandor,
 /turf/simulated/floor/planetoid/grass,
@@ -78630,6 +78601,12 @@
 /obj/effect/spawner/lootdrop/maintenance,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/research/robotics)
+"tDx" = (
+/obj/structure/noticeboard/directional/south,
+/turf/simulated/floor/plasteel{
+	icon_state = "darkbluealt"
+	},
+/area/planetoid/lazarus/nexus)
 "tDA" = (
 /obj/structure/rack{
 	dir = 8;
@@ -83418,16 +83395,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/lobby)
-"uLo" = (
-/obj/structure/table/wood{
-	color = "#996633"
-	},
-/obj/item/clipboard,
-/obj/item/megaphone,
-/obj/effect/turf_decal/siding/wood,
-/obj/machinery/alarm/directional/south,
-/turf/simulated/floor/wood/fancy/light,
-/area/planetoid/lazarus/command/office/captain)
 "uLv" = (
 /obj/effect/hunter/ancient_temple/tile_edge/tile_edge_8,
 /obj/structure/vine,
@@ -84488,6 +84455,19 @@
 	},
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/command/office/captain/bedroom)
+"uYf" = (
+/obj/machinery/atmospherics/unary/thermomachine/freezer{
+	dir = 4
+	},
+/obj/item/paper{
+	desc = "Paper attached to freezer";
+	name = "Записка";
+	default_raw_text = "<h1>Моему сменщику</h1><hr>Одна из камер содержания снабжена теплопроводящим контуром. Чтобы контур работал эффективно, пусти в него плазму из хранилища токсинов и настрой охладитель на желаемую температуру.<br><br><br><br>-Пит."
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkgrey"
+	},
+/area/planetoid/lazarus/science/xenobiology)
 "uYg" = (
 /obj/structure/flora/ausbushes/sunnybush,
 /turf/simulated/floor/planetoid/grass,
@@ -85911,6 +85891,14 @@
 	icon_state = "darkyellow"
 	},
 /area/planetoid/lazarus/engineering/smes)
+"vqL" = (
+/obj/effect/turf_decal/stripes/line,
+/obj/machinery/camera{
+	c_tag = "Cargo Supply North";
+	dir = 8
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "vqO" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -88496,12 +88484,6 @@
 	icon_state = "darkbluealt"
 	},
 /area/planetoid/lazarus/nexus)
-"vYr" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 5
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "vYC" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -89202,17 +89184,6 @@
 "wiE" = (
 /turf/simulated/wall/r_wall/rust,
 /area/planetoid/lazarus/science/break_room)
-"wiO" = (
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/structure/table/reinforced,
-/obj/item/paper_bin/carbon,
-/obj/item/pen,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/command/bridge)
 "wiU" = (
 /obj/effect/decal/cleanable/dust,
 /obj/effect/landmark/start/hangover,
@@ -90629,6 +90600,14 @@
 	icon_state = "wood-broken7"
 	},
 /area/planetoid/caves/underground_lake)
+"wBJ" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "wBL" = (
 /obj/effect/hunter/ancient_temple/tile_edge_corner/tile_edge_corner_4,
 /obj/structure/decor/platform/ancient_temple/alt/directional/west,
@@ -91273,6 +91252,19 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/medical/east_hallway)
+"wKx" = (
+/obj/effect/landmark/start/hangover,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "browncorner"
+	},
+/area/planetoid/lazarus/cargo/office)
 "wKy" = (
 /obj/structure/table/reinforced,
 /obj/machinery/photocopier/faxmachine/longrange{
@@ -91975,17 +91967,6 @@
 	icon_state = "purple"
 	},
 /area/planetoid/lazarus/science/break_room)
-"wRe" = (
-/obj/structure/disposalpipe/sortjunction{
-	dir = 1;
-	name = "Waste Disposals Junction";
-	sortType = 1
-	},
-/obj/effect/turf_decal/stripes/corner{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "wRi" = (
 /obj/machinery/atmospherics/unary/portables_connector{
 	dir = 8
@@ -92589,17 +92570,6 @@
 "wXI" = (
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/north,
 /area/planetoid/caves/north_eng_cave)
-"wXM" = (
-/obj/effect/landmark/start/cargo_technician,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/effect/turf_decal/stripes/corner{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/office)
 "wXP" = (
 /obj/machinery/smartfridge/secure/chemistry,
 /obj/machinery/light,
@@ -93962,10 +93932,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/telecomms/server)
-"xok" = (
-/obj/structure/noticeboard/staff,
-/turf/simulated/wall/r_wall,
-/area/planetoid/lazarus/command/bridge)
 "xoo" = (
 /obj/structure/flora/rock/jungle,
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/east,
@@ -94226,6 +94192,21 @@
 	icon_state = "redfull"
 	},
 /area/planetoid/lazarus/science/toxins)
+"xrG" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
+/obj/structure/cable,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/cargo/office)
 "xrQ" = (
 /obj/machinery/door/airlock{
 	name = "Unisex Restrooms"
@@ -94581,6 +94562,11 @@
 	icon_state = "darkblue"
 	},
 /area/planetoid/lazarus/medical/surgery/south)
+"xwo" = (
+/obj/structure/cable,
+/obj/effect/turf_decal/delivery,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "xwu" = (
 /obj/structure/window/reinforced,
 /obj/machinery/door/window/eastright{
@@ -96811,18 +96797,6 @@
 /obj/structure/vine,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/colony)
-"xZo" = (
-/obj/machinery/conveyor{
-	dir = 8;
-	id = "QMLoad2"
-	},
-/obj/structure/plasticflaps,
-/obj/machinery/door/poddoor{
-	id_tag = "QMLoaddoor";
-	name = "supply dock loading door"
-	},
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/cargo/office)
 "xZs" = (
 /obj/machinery/computer/rdconsole/mechanics,
 /turf/simulated/floor/plasteel{
@@ -111429,7 +111403,7 @@ gcT
 bSq
 awy
 kpn
-ptp
+mjP
 kZq
 kpe
 kVp
@@ -113777,7 +113751,7 @@ upQ
 tpl
 jso
 xcu
-geI
+oUi
 gLa
 efU
 hzr
@@ -136122,7 +136096,7 @@ xYK
 uqi
 iKW
 iKW
-xok
+hXt
 rVr
 bKx
 rJo
@@ -136658,8 +136632,8 @@ ioC
 tfT
 jtD
 gli
-gNl
-bgM
+hiW
+cdk
 oCn
 mMQ
 rXy
@@ -136920,7 +136894,7 @@ gjX
 dTV
 iRv
 bfa
-uLo
+ilU
 qhq
 qIp
 qOK
@@ -137143,7 +137117,7 @@ nxy
 iKW
 cHI
 ajA
-wiO
+mjf
 jGF
 gpk
 ulY
@@ -137674,7 +137648,7 @@ cAB
 qJw
 omY
 byl
-jSu
+tDx
 ioC
 mFf
 ioC
@@ -140493,7 +140467,7 @@ tFe
 tIn
 vyv
 mnO
-gaR
+imo
 aFO
 fWC
 ggI
@@ -140889,7 +140863,7 @@ ucI
 jDI
 vJE
 qmg
-rtX
+uYf
 frg
 jym
 oaG
@@ -141778,7 +141752,7 @@ wgq
 pQP
 wHP
 tmb
-lTd
+hfL
 buK
 bxB
 mJV
@@ -144063,14 +144037,14 @@ uqd
 msz
 msz
 msz
-krs
-sLg
-jph
+msz
+bAm
+fCy
 gQA
 suf
-lnp
-fBB
-wRe
+iET
+wBJ
+lqY
 aLx
 xYY
 njS
@@ -144319,15 +144293,15 @@ aeh
 ggZ
 oRH
 sIm
+hBR
 kbU
-qsB
-esY
-vYr
-wXM
+kBG
+sAQ
+lDT
 gfU
-goq
-cKI
-oMw
+bXW
+xrG
+lhY
 dRx
 prZ
 nwy
@@ -144576,14 +144550,14 @@ sTJ
 alb
 muy
 hBR
-xPb
-qIy
-hNW
-xLF
-msD
+kbU
+qsB
+aYp
+hvT
+wKx
 iAk
 iXj
-pUe
+gtr
 qOq
 iMr
 kzb
@@ -144835,8 +144809,8 @@ vQg
 sIm
 xPb
 wiZ
-hNW
-cNd
+nlI
+xLF
 jYi
 tHb
 xqr
@@ -145092,7 +145066,7 @@ vej
 hBR
 wRl
 tsf
-kuT
+cOa
 cNd
 uWE
 obI
@@ -145349,12 +145323,12 @@ oKw
 hBR
 xPb
 qIy
-hNW
+nlI
 tQt
 hmH
 jzG
 ojV
-nsr
+jXv
 jIT
 haO
 cCT
@@ -145606,7 +145580,7 @@ nFO
 sIm
 xPb
 qIy
-hNW
+nlI
 xLF
 iJT
 nVM
@@ -145863,13 +145837,13 @@ oGV
 hBR
 xPb
 fMF
-hNW
+nlI
 tQt
 wYr
 kbU
 qsB
-mtQ
-any
+fRO
+mTM
 aJP
 yjb
 dQb
@@ -146125,8 +146099,8 @@ xqD
 oLW
 cFo
 mtQ
-eyX
-sIm
+cge
+oby
 cBp
 vZw
 nJK
@@ -146377,7 +146351,7 @@ tYN
 fBK
 bCP
 xPb
-rMI
+txB
 lal
 xWd
 cFo
@@ -146633,12 +146607,12 @@ kyI
 aMe
 wMo
 nVF
-xPb
-pfr
-lSQ
-atp
-aPq
-npy
+vqL
+txB
+aIy
+xwo
+ieH
+oXU
 obI
 hws
 ahV
@@ -146891,11 +146865,11 @@ ilD
 ilD
 ilD
 ilD
-xZo
-pJC
-eUp
-pJC
-iza
+spY
+ijX
+shM
+ijX
+lcn
 ilD
 ilD
 ilD
