@@ -65,6 +65,11 @@ class PlanCase(unittest.TestCase):
         patch = mock.patch.object(plan, "gh_api", self.answer)
         patch.start()
         self.addCleanup(patch.stop)
+        # Why a set must be built again, by branch and commit.
+        self.outdated = {("testmerge", SET): "", ("testmerge-experimental", SET): ""}
+        patch = mock.patch.object(plan, "outdated", lambda repo, branch, sha: self.outdated[branch, sha])
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def answer(self, path):
         prefix = f"repos/{REPO}/"
@@ -125,6 +130,30 @@ class PlanCase(unittest.TestCase):
 
     def test_one_wrong_server_stops_both(self):
         self.refused("no branch", SECONDARY_OTHER_BRANCH="nope")
+
+    # Approvals
+
+    def test_an_outdated_set_is_refused(self):
+        self.outdated["testmerge", SET] = "#1 was taken out"
+        for changes in ({}, {"SKIP_CI_REASON": "urgent"}, {"RUN_CI_AGAIN": "true"}, {"MAIN_BRANCH": "stable", "SECONDARY_BRANCH": "testmerge"}):
+            with self.subTest(changes):
+                self.refused("must be built again: #1 was taken out. Run the Testmerge Worker first", **changes)
+
+    def test_the_second_set_can_be_outdated_too(self):
+        self.branches["testmerge-experimental"] = SET
+        self.outdated["testmerge-experimental", SET] = "#2 was taken out"
+        self.refused("#2 was taken out", MAIN_BRANCH="testmerge-experimental")
+
+    def test_a_rerun_of_a_deploy_job_alone_is_refused(self):
+        form = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
+        self.assertIn("      attempt: ${{ github.run_attempt }}\n", form)
+        steps = form[form.index("steps: &deploy_steps"):]
+        check = steps[:steps.index("name: Mark the commit as tested")]
+        self.assertRegex(check, r"if: needs\.plan\.outputs\.attempt != github\.run_attempt\n        run: \|\n.*\n          exit 1\n")
+
+    def test_other_branches_have_no_approvals(self):
+        self.outdated = {}
+        self.assertEqual(self.only(MAIN_BRANCH="stable").sha, MASTER_BELOW)
 
     # CI
 

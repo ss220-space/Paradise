@@ -1,5 +1,7 @@
 """Decides what a Deploy does: which commit each server gets, and which commits CI has to test first.
 
+A test-merge set is refused when a pull request was approved or taken out after the set was built.
+
 Everything is checked before anything is built, so a wrong form changes no server.
 
 Environment: GITHUB_REPOSITORY, GH_TOKEN, the fields of the form (MAIN_BRANCH, MAIN_OTHER_BRANCH, the same two for
@@ -11,8 +13,13 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import quote
+
+sys.path.append(str(Path(__file__).resolve().parent.parent / "testmerge"))
+
+from outdated import outdated
 
 SERVERS = ("main", "secondary")
 NO_DEPLOY = "no deploy"
@@ -116,6 +123,10 @@ def commit_to_test(repo, branch, sha):
 def plan_server(repo, server, branch, run_again, skip_reason):
     sha = branch_head(repo, branch)
     where = f"{server.capitalize()}: {branch} ({sha[:11]})"
+    if branch in SET_BRANCHES:
+        reason = outdated(repo, branch, sha)
+        if reason:
+            raise Refused(f"{where} must be built again: {reason}. Run the Testmerge Worker first, or wait if it is running.")
     if run_again:
         return Target(server, branch, sha, commit_to_test(repo, branch, sha), "CI запущен заново")
     result = result_before_changelogs(repo, sha)
