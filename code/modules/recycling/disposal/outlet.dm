@@ -20,11 +20,6 @@
 	var/eject_speed = 1
 	COOLDOWN_DECLARE(eject_effects_cd)
 
-/obj/structure/disposaloutlet/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
 /obj/structure/disposaloutlet/get_ru_names()
 	return alist(
 		NOMINATIVE = "выпуск мусоропровода",
@@ -37,6 +32,9 @@
 
 /obj/structure/disposaloutlet/Initialize(mapload, obj/structure/disposalconstruct/made_from)
 	. = ..()
+	if(name != initial(name) && !ru_names)
+		// Preserve a name explicitly assigned on a map.
+		ru_names = alist()
 	if(made_from)
 		setDir(made_from.dir)
 

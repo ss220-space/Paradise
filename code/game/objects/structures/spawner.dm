@@ -62,7 +62,7 @@
 	assigned_tag = "\[[mob_gps_id]-[rand(100,999)]\] " + spawner_gps_id
 	var/obj/item/gps/internal = new /obj/item/gps/internal/tendril(src)
 	if(internal)
-		internal.gpstag = assigned_tag
+		internal.set_gps_tag(assigned_tag)
 
 /obj/item/gps/internal/tendril
 	icon_state = null

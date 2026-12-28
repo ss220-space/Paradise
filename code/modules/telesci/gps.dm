@@ -44,22 +44,24 @@ GLOBAL_LIST_EMPTY(GPS_list)
 		PREPOSITIONAL = "GPS-навигаторе",
 	)
 
-/obj/item/gps/get_ru_names_cached()
-	if(name != initial(name) && findtext(name, "global positioning system (") != 1)
-		return null
-	var/alist/base_names = ..()
-	var/alist/tagged_names = alist()
-	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
-		tagged_names[case_id] = "[base_names[case_id]] ([gpstag])"
-	return tagged_names
-
 /obj/item/gps/Initialize(mapload)
 	. = ..()
 	GLOB.GPS_list.Add(src)
 	GLOB.poi_list.Add(src)
 	if(name == initial(name))
-		name = "global positioning system ([gpstag])"
+		set_gps_tag(gpstag, TRUE)
+	else if(!ru_names)
+		// Map-specific names must not fall back to the type's default GPS declensions.
+		ru_names = alist()
 	update_icon(UPDATE_OVERLAYS)
+
+/// Sets the signal tag and updates generated names without replacing map-specific names unless requested.
+/obj/item/gps/proc/set_gps_tag(new_tag, force_rename = FALSE)
+	var/rename_gps = force_rename || name == "global positioning system ([gpstag])"
+	gpstag = new_tag
+	if(rename_gps)
+		name = "global positioning system ([gpstag])"
+		set_ru_names_suffix(" ([gpstag])")
 
 /obj/item/gps/Destroy()
 	GLOB.GPS_list.Remove(src)
@@ -172,9 +174,7 @@ GLOBAL_LIST_EMPTY(GPS_list)
 			newtag = uppertext(paranoid_sanitize(copytext(newtag, 1, 5)))
 			if(!length(newtag) || gpstag == newtag)
 				return
-			gpstag = newtag
-			name = "global positioning system ([gpstag])"
-			ru_names = null
+			set_gps_tag(newtag, TRUE)
 		if("toggle")
 			toggle_gps(usr)
 			return FALSE
@@ -218,7 +218,7 @@ GLOBAL_LIST_EMPTY(GPS_list)
 /obj/item/gps/cyborg/Initialize(mapload, gpstag = "gps-b", upgraded = FALSE, tracking = TRUE)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_NODROP, CYBORG_ITEM_TRAIT)
-	src.gpstag = gpstag
+	set_gps_tag(gpstag)
 	src.upgraded = upgraded
 	src.tracking = tracking
 

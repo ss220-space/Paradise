@@ -50,7 +50,7 @@
 /obj/structure/bigDelivery/examine(mob/user)
 	. = ..()
 	if(sortTag)
-		. += span_notice("Адрес доставки посылки: [tagger_destination_ru(sortTag)], [station_name()].")
+		. += span_notice("Адрес доставки посылки: [GLOB.TAGGERLOCATIONS[sortTag]], [station_name()].")
 	if(cc_tag)
 		. += span_notice("Адрес доставки посылки: [cc_tag], Центральное командование.")
 
@@ -97,7 +97,7 @@
 			to_chat(user, span_notice("*[uppertext(tagger.currcc_tag)]*"))
 			cc_tag = tagger.currcc_tag
 		else
-			to_chat(user, span_notice("*[uppertext(tagger_destination_ru(tagger.currTag))]*"))
+			to_chat(user, span_notice("*[uppertext(GLOB.TAGGERLOCATIONS[tagger.currTag])]*"))
 			sortTag = tagger.currTag
 		update_icon(UPDATE_ICON_STATE)
 		playsound(loc, 'sound/machines/twobeep.ogg', 100, TRUE)
@@ -226,7 +226,7 @@
 		if(sortTag == tagger.currTag)
 			to_chat(user, span_warning("У посылки уже указан этот адрес."))
 			return ATTACK_CHAIN_PROCEED
-		to_chat(user, span_notice("*[uppertext(tagger_destination_ru(tagger.currTag))]*"))
+		to_chat(user, span_notice("*[uppertext(GLOB.TAGGERLOCATIONS[tagger.currTag])]*"))
 		sortTag = tagger.currTag
 		update_icon(UPDATE_ICON_STATE)
 		playsound(loc, 'sound/machines/twobeep.ogg', 100, TRUE)
@@ -416,7 +416,7 @@
 	static_data["destinations"] = list()
 	for(var/destination_index in 1 to length(GLOB.TAGGERLOCATIONS))
 		var/list/destination_data = list(
-			"name" = tagger_destination_ru(destination_index),
+			"name" = GLOB.TAGGERLOCATIONS[destination_index],
 			"id"   = destination_index,
 		)
 		static_data["destinations"] += list(destination_data)
@@ -572,44 +572,6 @@
 	. = ..()
 	desc = initial(desc)
 	if(sortTag)
-		desc += " На этикетке указан адрес: [tagger_destination_ru(sortTag)]."
+		desc += " На этикетке указан адрес: [GLOB.TAGGERLOCATIONS[sortTag]]."
 	if(!sealed)
 		desc += " Упаковка не запечатана."
-
-
-/// Returns the display name for an unchanged disposal routing index.
-/proc/tagger_destination_ru(destination_id)
-	var/destination = GLOB.TAGGERLOCATIONS[destination_id]
-	var/static/list/localized_destinations = list(
-		"Disposals" = "Утилизация",
-		"Cargo Bay" = "Отдел снабжения",
-		"QM Office" = "Кабинет квартирмейстера",
-		"Engineering" = "Инженерный отдел",
-		"CE Office" = "Кабинет старшего инженера",
-		"Atmospherics" = "Атмосферный отсек",
-		"HoS Office" = "Кабинет главы службы безопасности",
-		"Security" = "Служба безопасности",
-		"Medbay" = "Медицинский отдел",
-		"CMO Office" = "Кабинет главного врача",
-		"Chemistry" = "Химическая лаборатория",
-		"Research" = "Научно-исследовательский отдел",
-		"RD Office" = "Кабинет научного руководителя",
-		"Robotics" = "Робототехника",
-		"HoP Office" = "Кабинет главы персонала",
-		"Library" = "Библиотека",
-		"Chapel" = "Часовня",
-		"Captain's Office" = "Кабинет капитана",
-		"Bar" = "Бар",
-		"Kitchen" = "Кухня",
-		"Hydroponics" = "Гидропоника",
-		"Janitor Closet" = "Каморка уборщика",
-		"Genetics" = "Генетика",
-		"Brig Physician" = "Врач брига",
-		"Morgue" = "Морг",
-		"NTRep Office" = "Кабинет представителя \"Нанотрейзен\"",
-		"Detective" = "Детектив",
-		"Magistrate's Office" = "Кабинет магистрата",
-		"IAA Office" = "Кабинет агента внутренних дел",
-		"Mechanic" = "Механик",
-	)
-	return localized_destinations[destination] || destination

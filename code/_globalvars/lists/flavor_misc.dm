@@ -10,15 +10,15 @@ GLOBAL_LIST_INIT(scarySounds, list('sound/weapons/thudswoosh.ogg','sound/weapons
 //If you insist on changing the order, you'll have to change every sort junction to reflect the new order. --Pete
 //keep the number comments so it would be easy for you and others to set correct sortype -Beeb
 
-GLOBAL_LIST_INIT(TAGGERLOCATIONS, list("Disposals", //1
-	"Cargo Bay", "QM Office", "Engineering", "CE Office", //2, 3, 4, 5
-	"Atmospherics", "HoS Office", "Security", "Medbay", //6, 7, 8, 9
-	"CMO Office", "Chemistry", "Research", "RD Office", //10, 11, 12 ,13
-	"Robotics", "HoP Office", "Library", "Chapel", //14, 15, 16, 17
-	"Captain's Office", "Bar", "Kitchen", "Hydroponics", //18, 19, 20, 21
-	"Janitor Closet","Genetics","Brig Physician", "Morgue", //22, 23, 24, 25
-	"NTRep Office", "Detective", "Magistrate's Office", "IAA Office", //26, 27, 28, 29
-	"Mechanic")) // 30
+GLOBAL_LIST_INIT(TAGGERLOCATIONS, list("Утилизация", //1
+	"Отдел снабжения", "Кабинет квартирмейстера", "Инженерный отдел", "Кабинет старшего инженера", //2, 3, 4, 5
+	"Атмосферный отсек", "Кабинет главы службы безопасности", "Служба безопасности", "Медицинский отдел", //6, 7, 8, 9
+	"Кабинет главного врача", "Химическая лаборатория", "Научно-исследовательский отдел", "Кабинет научного руководителя", //10, 11, 12 ,13
+	"Робототехника", "Кабинет главы персонала", "Библиотека", "Часовня", //14, 15, 16, 17
+	"Кабинет капитана", "Бар", "Кухня", "Гидропоника", //18, 19, 20, 21
+	"Каморка уборщика","Генетика","Врач брига", "Морг", //22, 23, 24, 25
+	"Кабинет представителя \"Нанотрейзен\"", "Детектив", "Кабинет магистрата", "Кабинет агента внутренних дел", //26, 27, 28, 29
+	"Механик")) // 30
 
 GLOBAL_LIST_INIT(hit_appends, list("-OOF", "-ACK", "-UGH", "-HRNK", "-HURGH", "-GLORF"))
 

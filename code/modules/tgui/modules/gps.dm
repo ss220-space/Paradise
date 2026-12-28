@@ -64,7 +64,7 @@
 			newtag = uppertext(paranoid_sanitize(copytext(newtag, 1, 5)))
 			if(!length(newtag) || gps.gpstag == newtag)
 				return
-			gps.gpstag = newtag
+			gps.set_gps_tag(newtag, TRUE)
 			name = "global positioning system ([gps.gpstag])"
 		if("toggle")
 			gps.toggle_gps(usr)

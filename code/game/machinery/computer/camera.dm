@@ -411,11 +411,6 @@
 	network = list("Mining Outpost")
 	circuit = /obj/item/circuitboard/camera/mining
 
-/obj/machinery/computer/security/mining/get_ru_names_cached()
-	if(name != initial(name) && !length(ru_names))
-		return null
-	return ..()
-
 /obj/machinery/computer/security/mining/get_ru_names()
 	return alist(
 		NOMINATIVE = "монитор камер аванпоста",
