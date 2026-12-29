@@ -1,0 +1,4 @@
+author: "saizenlow"
+delete-after: True
+changes:
+  - bugfix: "Странный реагент снова корректно оживляет подходящие тела. (PR #10424)"
