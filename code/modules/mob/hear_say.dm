@@ -317,17 +317,12 @@
 	if(!speaker)
 		return speaker_name
 
-	if(!speaker.chat_color || speaker.chat_color_name != speaker.name)
+	if(!speaker.chat_window_color || speaker.chat_window_color_name != speaker_name)
 		var/list/components = generate_color_components(speaker_name)
-		speaker.chat_color = rgb(components[1], components[2], components[3])
-		speaker.chat_color_darkened = rgb(
-			max(components[1] - 23, 0),
-			max(components[2] - 23, 0),
-			max(components[3] - 23, 0)
-		)
-		speaker.chat_color_name = speaker.name
+		speaker.chat_window_color = rgb(components[1], components[2], components[3])
+		speaker.chat_window_color_name = speaker_name
 
-	return "<span style='color:[speaker.chat_color];'>[speaker_name]</span>"
+	return "<span style='color:[speaker.chat_window_color];'>[speaker_name]</span>"
 
 /// Generates RGB components from a name by sampling three characters.
 /atom/movable/proc/generate_color_components(name)
