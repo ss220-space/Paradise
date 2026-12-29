@@ -162,7 +162,7 @@
 	icon_state = "airlock_ai_disable_helper"
 
 /obj/effect/mapping_helpers/airlock/disable/payload(obj/machinery/door/airlock/airlock)
-	if(airlock.aiDisabledIdScanner)
+	if(airlock.aiDisabledIdScanner || !istype(airlock))
 		log_world("### MAP WARNING, [src] at [AREACOORD(src)] tried to disable id [airlock] but it's already disabled!")
 		return
 
