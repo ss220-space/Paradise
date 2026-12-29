@@ -373,14 +373,14 @@
 	spell_max_level = 0
 	initstate = TRUE
 
-/// The drain toggle can be used from the APC or SMES that the demon is actually inhabiting.
+/// Let the demon toggle draining from inside a power source that allows it.
 /datum/action/cooldown/spell/pulse_demon_toggle/do_drain/get_caster_from_target(atom/target)
 	if(target != owner || !ispulsedemon(target))
 		return ..()
 	var/mob/living/simple_animal/demon/pulse_demon/demon = target
 	if(QDELETED(demon.current_power) || demon.loc != demon.current_power || !get_turf(demon))
 		return ..()
-	if(!isapc(demon.current_power) && !istype(demon.current_power, /obj/machinery/power/smes))
+	if(!demon.current_power.allows_pulse_demon_drain_toggle)
 		return ..()
 	return target
 

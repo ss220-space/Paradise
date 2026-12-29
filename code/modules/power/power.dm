@@ -15,6 +15,8 @@
 	use_power = NO_POWER_USE
 	///The powernet our machine is connected to.
 	var/datum/powernet/powernet = null
+	/// Whether an inhabiting pulse demon can toggle passive draining without leaving this machine.
+	var/allows_pulse_demon_drain_toggle = FALSE
 
 /obj/machinery/power/Destroy(force)
 	disconnect_from_network()
