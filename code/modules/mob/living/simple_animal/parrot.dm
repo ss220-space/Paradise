@@ -79,6 +79,8 @@
 
 	var/list/clean_speak
 	var/list/speech_buffer
+	/// The phrases heard so far that a staff member wrote. None is ever dropped: `speak` can hold a phrase long after it left `clean_speak`
+	var/list/staff_phrases
 	var/list/available_channels
 
 	//Headset for Poly to yell at engineers :)
@@ -882,14 +884,26 @@ GAME_VERB_PROC_DESC(/mob/living/simple_animal/parrot, perch_player, "Присе�
  *
  * Arguments:
  * * message - The phrase
- * * by_staff - TRUE if a staff member wrote it. From then on everything the parrot says counts as written by staff
+ * * by_staff - TRUE if a staff member wrote it. The parrot's own lines with this phrase then count as written by staff
  */
 /mob/living/simple_animal/parrot/proc/parrot_hear(message, by_staff = FALSE)
 	if(!message || stat)
 		return
 	if(by_staff)
-		staff_speech++
+		LAZYOR(staff_phrases, message)
 	speech_buffer.Add(message)
+
+/mob/living/simple_animal/parrot/say(message, verb = "говор[PLUR_IT_YAT(src)]", sanitize = TRUE, ignore_speech_problems = FALSE, ignore_atmospherics = FALSE, ignore_languages = FALSE, ignore_emotes = FALSE)
+	var/by_staff = FALSE
+	for(var/phrase in staff_phrases)
+		if(findtext(message, phrase))
+			by_staff = TRUE
+			break
+	if(by_staff)
+		staff_speech++
+	. = ..()
+	if(by_staff)
+		staff_speech--
 
 /mob/living/simple_animal/parrot/proc/update_held_icon()
 	underlays.Cut()

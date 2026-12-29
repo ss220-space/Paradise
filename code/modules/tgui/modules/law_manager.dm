@@ -242,13 +242,7 @@
 
 /// Makes the silicon say a set of laws. When `user` isn't the silicon, a staff member makes it do so.
 /datum/ui_module/law_manager/proc/state_laws(datum/ai_laws/laws, mob/user)
-	var/mob/living/silicon/speaker = owner
-	var/by_staff = user != speaker
-	if(by_staff)
-		speaker.staff_speech++
-	speaker.statelaws(laws)
-	if(by_staff)
-		speaker.staff_speech--
+	owner.statelaws(laws, by_staff = user != owner)
 
 /datum/ui_module/law_manager/proc/package_laws(list/data, field, list/datum/ai_law/laws)
 	var/list/packaged_laws = list()

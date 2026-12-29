@@ -296,7 +296,7 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 					return
 				Centcomm_announce(input, ui.user)
 				print_centcom_report(input, station_time_timestamp() + " Сообщение капитана")
-				to_chat(ui.user, "Сообщение передано.", confidential = TRUE)
+				to_chat(ui.user, "Сообщение передано.", confidential = FALSE)
 				add_game_logs("has made a Centcomm announcement: [input]", ui.user)
 				centcomm_message_cooldown = world.time + 6000 // 10 minutes
 			setMenuState(ui.user, COMM_SCREEN_MAIN)
@@ -314,7 +314,7 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 					to_chat(ui.user, span_warning("Сообщение \"[input]\" слишком короткое. Минимальное число символов — [COMM_MSGLEN_MINIMUM]."), confidential = FALSE)
 					return
 				Syndicate_announce(input, ui.user)
-				to_chat(ui.user, "Сообщение передано.", confidential = TRUE)
+				to_chat(ui.user, "Сообщение передано.", confidential = FALSE)
 				add_game_logs("has made a Syndicate announcement: [input]", ui.user)
 				centcomm_message_cooldown = world.time + 10 MINUTES
 			setMenuState(ui.user, COMM_SCREEN_MAIN)

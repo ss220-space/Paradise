@@ -237,7 +237,7 @@ SUBSYSTEM_DEF(vote)
 	log_vote(to_display)
 	to_chat(world, custom_boxed_message("purple_box center", span_infoplain(vote_font("[span_bold(to_display)]<br>\
 		Кликните <a href='byond://winset?command=Голосования'><b>сюда</b></a> чтобы проголосовать.\n\
-		Время на голосование: [DisplayTimeText(duration)]."))), confidential = current_vote.written_by_staff || !!vote_initiator)
+		Время на голосование: [DisplayTimeText(duration)]."))), confidential = current_vote.written_by_staff || !!vote_initiator?.client?.holder)
 
 	var/vote_title = "Голосование: [current_vote.override_question || current_vote.name]"
 	for(var/mob/voter as anything in GLOB.player_list)

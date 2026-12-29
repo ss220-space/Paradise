@@ -62,6 +62,9 @@
 		TEST_ASSERT_EQUAL(speaker.staff_speech, 0, "the speech changed the counter of the staff tools")
 	check_copies()
 	check_cords()
+	// A radio needs the mind of a silicon that it picks up, and the one of the test has none.
+	radio.set_broadcasting(FALSE)
+	check_laws()
 
 /// Forgets the lines so far; the lines until end_line() count as made by staff if `by_staff` is TRUE.
 /datum/unit_test/room_test/staff_speech_marks/proc/start_line(by_staff)
@@ -171,7 +174,53 @@
 		check_marks(listener.shown, by_staff, "tape")
 
 	var/mob/living/simple_animal/parrot/parrot = allocate(/mob/living/simple_animal/parrot, run_loc_floor_bottom_left)
-	parrot.parrot_hear("Проверка попугая", FALSE)
-	TEST_ASSERT_EQUAL(parrot.is_staff_speech(), FALSE, "a phrase of a player marked the parrot")
-	parrot.parrot_hear("Проверка попугая", TRUE)
-	TEST_ASSERT_EQUAL(parrot.is_staff_speech(), TRUE, "a phrase of staff didn't mark the parrot")
+	parrot.parrot_hear("Фраза игрока", FALSE)
+	parrot.parrot_hear("Фраза администратора", TRUE)
+	for(var/by_staff in list(TRUE, FALSE))
+		listener.forget()
+		parrot.say(by_staff ? "Фраза администратора" : "Фраза игрока")
+		// The radio picks up the line only afterwards.
+		sleep(3)
+		check_marks(listener.heard_near, by_staff, "parrot")
+		check_marks(listener.heard_on_radio, by_staff, "parrot over the radio")
+	TEST_ASSERT_EQUAL(parrot.staff_speech, 0, "a phrase of staff marks all that the parrot says")
+
+/// Checks laws that a silicon states, by itself or because staff make it. While it waits between two of them its player can speak.
+/datum/unit_test/room_test/staff_speech_marks/proc/check_laws()
+	var/mob/living/silicon/robot/robot = allocate(/mob/living/silicon/robot, run_loc_floor_bottom_left)
+	robot.lawchannel = "State" // Aloud, not over the radio
+	var/datum/ui_module/law_manager/manager = allocate(/datum/ui_module/law_manager, robot)
+	var/datum/ai_laws/laws = allocate(/datum/ai_laws)
+	laws.add_inherent_law("Проверка закона")
+	for(var/by_staff in list(TRUE, FALSE))
+		listener.forget()
+		INVOKE_ASYNC(manager, TYPE_PROC_REF(/datum/ui_module/law_manager, state_laws), laws, by_staff ? speaker : robot)
+		TEST_ASSERT_EQUAL(robot.staff_speech, 0, "what a silicon says between two laws counts as written by staff")
+		// It waits a second after the heading and after the law.
+		sleep(2.5 SECONDS)
+		TEST_ASSERT_EQUAL(length(listener.heard_near), 2, "the heading and the law were not both heard")
+		check_marks(listener.heard_near, by_staff, "stated law")
+
+/// A parrot picks what it says from `speak`, which can still hold a phrase that has left the list it was learnt in. A phrase of staff keeps its mark there
+/datum/unit_test/room_test/parrot_old_phrase/Run()
+	var/mob/living/carbon/human/staff_speech_test_listener/listener = allocate(/mob/living/carbon/human/staff_speech_test_listener, run_loc_floor_bottom_left)
+	var/mob/living/simple_animal/parrot/parrot = allocate(/mob/living/simple_animal/parrot, run_loc_floor_bottom_left)
+	parrot.clean_speak = list("Начальная фраза")
+	parrot.parrot_hear("Фраза администратора", TRUE)
+	learn_phrase(parrot)
+	parrot.update_speak()
+	parrot.parrot_hear("Фраза игрока", FALSE)
+	learn_phrase(parrot)
+	TEST_ASSERT(!("Фраза администратора" in parrot.clean_speak) && ("Фраза администратора" in parrot.speak), "the phrase of staff is not where this test needs it")
+	listener.forget()
+	parrot.say("Фраза администратора")
+	TEST_ASSERT(length(listener.heard_near) && listener.heard_near[1], "an old phrase of staff counts as one of a player")
+
+/// Lets the parrot act by itself until it learns the phrase it heard, which happens by chance.
+/datum/unit_test/room_test/parrot_old_phrase/proc/learn_phrase(mob/living/simple_animal/parrot/parrot)
+	for(var/attempt in 1 to 1000)
+		parrot.forceMove(run_loc_floor_bottom_left)
+		parrot.handle_automated_movement()
+		if(!length(parrot.speech_buffer))
+			return
+	TEST_FAIL("the parrot learnt nothing")
