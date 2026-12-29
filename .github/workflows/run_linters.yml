@@ -16,11 +16,25 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v7
+      # A download from GitHub sometimes hangs until the job's limit, and git's own low-speed limit doesn't stop it.
+      # A step over its limit counts as failed, so the second step tries once more.
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v7
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Checkout, second try
+        if: steps.checkout.outcome == 'failure'
+        uses: actions/checkout@v7
+        timeout-minutes: 3
         with:
           ref: ${{ inputs.ref }}
 
       - uses: actions/setup-python@v7
+        timeout-minutes: 3
         id: setup-python
         with:
           python-version: '3.13'
@@ -28,6 +42,7 @@ jobs:
           cache-dependency-path: tools/requirements.txt
 
       - name: Restore SpacemanDMM cache
+        timeout-minutes: 3
         uses: actions/cache@v6
         with:
           path: $HOME/SpacemanDMM
@@ -36,6 +51,7 @@ jobs:
             ${{ runner.os }}-spacemandmm-
 
       - name: Restore Bootstrap cache
+        timeout-minutes: 3
         uses: actions/cache@v6
         with:
           path: tools/bootstrap/.cache
@@ -44,23 +60,28 @@ jobs:
             ${{ runner.os }}-bootstrap-py${{ steps.setup-python.outputs.python-version }}-
 
       - name: Setup Bun
+        timeout-minutes: 3
         uses: ./.github/actions/setup_bun
 
       - name: Install Python packages
+        timeout-minutes: 3
         run: pip install -r tools/requirements.txt
 
       - name: Install Tools
+        timeout-minutes: 3
         run: |
           pip install setuptools
           bash tools/ci/install_build_deps.sh
           bash tools/ci/install_dreamchecker.sh
 
       - name: Setup .NET SDK
+        timeout-minutes: 3
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 9.x
 
       - name: Install OpenDream
+        timeout-minutes: 3
         uses: robinraju/release-downloader@v1.13
         with:
           repository: 'OpenDreamProject/OpenDream'
@@ -100,7 +121,13 @@ jobs:
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: |
           bash tools/ci/test_wait_i386_deps.sh
-          python tools/testmerge/test_build_set.py
+          # Deploy can test a commit from before some of these files.
+          for test in tools/testmerge/test_*.py tools/deploy/test_*.py tools/dme/test_*.py; do
+            [ ! -f "$test" ] || python "$test"
+          done
+          for test in tools/pull_request_hooks/applyLabels.test.js; do
+            [ ! -f "$test" ] || node --test "$test"
+          done
 
       - name: Check Unescaped Brackets
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
@@ -117,6 +144,12 @@ jobs:
       - name: Check Illegal DME Files
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: python tools/ci/illegal_dme_files.py ${GITHUB_WORKSPACE}
+
+      - name: Check DME Include Order
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: |
+          # Deploy can test a commit from before this file.
+          [ ! -f tools/ci/check_dme_order.py ] || python tools/ci/check_dme_order.py
 
       - name: Check Define Sanity
         if: steps.linter-setup.conclusion == 'success' && !cancelled()

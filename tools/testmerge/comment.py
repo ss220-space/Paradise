@@ -1,8 +1,8 @@
-"""Tells pull requests why they are not in the test-merge set.
+"""Tells pull requests why they are not in their test-merge set.
 
-A pull request has one comment while it is left out; the comment is deleted once the pull request is in the set again.
+A pull request has one comment for a set while it is left out; the comment is deleted once the pull request is in the set again.
 
-Environment: GITHUB_REPOSITORY, GH_TOKEN, and RESULT with the JSON that build_set.py puts into its `result` output.
+Environment: GITHUB_REPOSITORY, GH_TOKEN, SET, and RESULT with the JSON that build_set.py puts into its `result` output.
 """
 
 import json
@@ -10,31 +10,35 @@ import os
 import subprocess
 import sys
 
-from build_set import gh_api
+from gh import gh_api
+from sets import SETS, set_of
 
-MARKER = "<!-- ss1984-testmerge -->"
 # Anyone can copy the marker, so only comments of the workflow token's account count.
 BOT = "github-actions[bot]"
 
 
-def comment_body(sha, reason):
+def marker(branch):
+    return f"<!-- ss1984-{branch} -->"
+
+
+def comment_body(branch, sha, reason):
     return (
-        f"{MARKER}\n**Этот ПР не вошёл в набор тестмерджей** (коммит `{sha[:7]}`).\n\n{reason}\n\n"
+        f"{marker(branch)}\n**Этот ПР не вошёл в набор `{branch}`** (коммит `{sha[:7]}`).\n\n{reason}\n\n"
         "Комментарий исчезнет, когда ПР попадёт в набор."
     )
 
 
-def own_comments(repo, number):
+def own_comments(repo, branch, number):
     pages = gh_api(f"repos/{repo}/issues/{number}/comments", "--method", "GET", "--paginate", "--slurp", "-F", "per_page=100")
     return [
         comment for page in pages for comment in page
-        if comment["user"] and comment["user"]["login"] == BOT and comment["body"].startswith(MARKER)
+        if comment["user"] and comment["user"]["login"] == BOT and comment["body"].startswith(marker(branch))
     ]
 
 
-def sync(repo, number, body):
+def sync(repo, branch, number, body):
     """Makes the pull request's comment match body. None means the pull request is in the set."""
-    comments = own_comments(repo, number)
+    comments = own_comments(repo, branch, number)
     if body is None:
         for comment in comments:
             gh_api(f"repos/{repo}/issues/comments/{comment['id']}", "--method", "DELETE")
@@ -44,15 +48,26 @@ def sync(repo, number, body):
         gh_api(f"repos/{repo}/issues/comments/{comments[0]['id']}", "--method", "PATCH", data={"body": body})
 
 
+def is_in(repo, branch, number):
+    """Whether the pull request still belongs to the set. Its label can change while the set is built and tested."""
+    current = set_of({label["name"] for label in gh_api(f"repos/{repo}/issues/{number}/labels?per_page=100")})
+    return current is not None and current.branch == branch
+
+
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
+    branch = os.environ["SET"]
     result = json.loads(os.environ["RESULT"])
     bodies = {number: None for number in result["merged"]}
-    bodies |= {pr["number"]: comment_body(pr["sha"], pr["reason"]) for pr in result["skipped"]}
+    bodies |= {pr["number"]: comment_body(branch, pr["sha"], pr["reason"]) for pr in result["skipped"]}
     failed = []
     for number, body in bodies.items():
         try:
-            sync(repo, number, body)
+            if not is_in(repo, branch, number):
+                continue
+            # A pull request that came from another set may still have that one's comment.
+            for one in SETS:
+                sync(repo, one.branch, number, body if one.branch == branch else None)
         except subprocess.CalledProcessError:
             failed.append(f"#{number}")
     if failed:

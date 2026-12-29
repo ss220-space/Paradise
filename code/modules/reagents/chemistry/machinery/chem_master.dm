@@ -300,7 +300,7 @@
 			if(!loaded_pill_bottle)
 				return
 			loaded_pill_bottle.wrapper_color = null
-			loaded_pill_bottle.cut_overlays()
+			loaded_pill_bottle.apply_wrap()
 
 		if("set_container_style")
 			if(!loaded_pill_bottle) // wat?
