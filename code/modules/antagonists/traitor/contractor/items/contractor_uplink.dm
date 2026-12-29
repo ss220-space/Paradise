@@ -25,6 +25,10 @@
 		PREPOSITIONAL = "аплинке контрактнике",
 	)
 
+/obj/item/contractor_uplink/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/antagonist_critical_item, /datum/antagonist/contractor)
+
 /obj/item/contractor_uplink/Destroy()
 	// Right now, one uplink = one hub so this is fine.
 	if(hub)

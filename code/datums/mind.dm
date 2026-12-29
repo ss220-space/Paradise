@@ -1198,6 +1198,7 @@
 					var/mob/living/carbon/human/bomber = current
 					bomber.equip_or_collect(charge, ITEM_SLOT_POCKET_LEFT)
 					charge.detonation_objective = bomb_objective
+					set_antagonist_critical_item_owner(charge, src)
 
 			if(OBJ_TYPE_SET_UP)
 				new_objective = new /datum/objective/set_up

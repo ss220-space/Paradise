@@ -1,3 +1,6 @@
+/// Z-levels with test instances that should not be shown in the critical items list.
+GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
+
 /datum/ui_module/admin/antagonist_menu
 	name = "Antagonist Menu"
 	var/list/cached_data
@@ -123,6 +126,105 @@
 		temp_list["health"] = player.health
 		temp_list["max_health"] = player.maxHealth
 		cached_data["security"] += list(temp_list)
+
+	cached_data["critical_items"] = list()
+	collect_critical_items(cached_data)
+
+/datum/ui_module/admin/antagonist_menu/proc/collect_critical_items(list/cached_data)
+	var/list/critical_items = cached_data["critical_items"]
+	var/list/antagonists = cached_data["antagonists"]
+	var/list/seen_uids = list()
+	var/static/list/uplink_fallbacks = alist(
+		UPLINK_TYPE_TRAITOR = /datum/antagonist/traitor,
+		UPLINK_TYPE_NUCLEAR = /datum/antagonist/nuclear_operative,
+	)
+
+	for(var/obj/item/uplink/uplink as anything in GLOB.world_uplinks)
+		if(QDELETED(uplink))
+			continue
+		var/atom/host = isitem(uplink.loc) ? uplink.loc : uplink
+		if(QDELETED(host) || !is_allowed_critical_uplink_host(host, uplink))
+			continue
+		var/uid = host.UID()
+		if(seen_uids[uid])
+			continue
+		seen_uids[uid] = TRUE
+		var/datum/mind/owner = get_critical_uplink_owner(host, uplink, antagonists)
+		add_critical_item(critical_items, host, owner, uplink_fallbacks[uplink.uplink_type], antagonists)
+
+	for(var/atom/item as anything in GLOB.antagonist_critical_items)
+		if(QDELETED(item))
+			continue
+		var/uid = item.UID()
+		if(seen_uids[uid])
+			continue
+		seen_uids[uid] = TRUE
+		var/datum/weakref/owner_ref = GLOB.antagonist_critical_items[item]
+		var/datum/mind/owner = owner_ref?.resolve()
+		if(!owner && istype(item, /obj/item/contractor_uplink))
+			var/obj/item/contractor_uplink/contractor_uplink = item
+			owner = contractor_uplink.hub?.owner
+		if(!owner)
+			owner = get_critical_item_carrier_owner(item, antagonists)
+		add_critical_item(critical_items, item, owner, GLOB.antagonist_critical_item_fallback_types[item], antagonists)
+
+/datum/ui_module/admin/antagonist_menu/proc/is_allowed_critical_uplink_host(atom/host, obj/item/uplink/uplink)
+	if(!istype(host, /obj/item) || !uplink)
+		return FALSE
+	if(istype(host, /obj/item/pda) || istype(host, /obj/item/radio/headset))
+		return uplink.uplink_type == UPLINK_TYPE_TRAITOR
+	if(istype(host, /obj/item/radio/uplink/nuclear))
+		return uplink.uplink_type == UPLINK_TYPE_NUCLEAR
+	return FALSE
+
+/datum/ui_module/admin/antagonist_menu/proc/get_critical_uplink_owner(atom/host, obj/item/uplink/uplink, list/antagonists)
+	var/datum/mind/owner = uplink.issued_mind_ref?.resolve()
+	if(owner)
+		return owner
+	if(istype(uplink, /obj/item/uplink/hidden))
+		var/obj/item/uplink/hidden/hidden_uplink = uplink
+		if(hidden_uplink.traitor?.owner)
+			return hidden_uplink.traitor.owner
+	return get_critical_item_carrier_owner(host, antagonists)
+
+/datum/ui_module/admin/antagonist_menu/proc/get_critical_item_carrier_owner(atom/target, list/antagonists)
+	var/mob/living/carrier = get(target, /mob/living)
+	var/datum/mind/carrier_mind = carrier?.mind
+	if(!carrier_mind || !antagonists[carrier_mind.UID()])
+		return null
+	return carrier_mind
+
+/datum/ui_module/admin/antagonist_menu/proc/get_critical_item_fallback_name(fallback_type)
+	if(!fallback_type)
+		return "—"
+	if(istext(fallback_type))
+		return fallback_type
+	if(ispath(fallback_type, /datum/antagonist))
+		var/datum/antagonist/antag_type = fallback_type
+		return initial(antag_type.name)
+	return "—"
+
+/datum/ui_module/admin/antagonist_menu/proc/add_critical_item(list/critical_items, atom/target, datum/mind/owner, fallback_type, list/antagonists)
+	var/turf/T = get_turf(target)
+	if(T && (T.z in GLOB.antagonist_critical_item_ignored_z))
+		return
+	var/fallback_name = get_critical_item_fallback_name(fallback_type)
+	var/list/temp_list = list()
+	temp_list["name"] = target.name ? target.name : target.declent_ru(NOMINATIVE)
+	temp_list["antag_name"] = "—"
+	temp_list["antag_type"] = fallback_name
+	if(owner)
+		var/list/antag_info = antagonists[owner.UID()]
+		if(antag_info)
+			temp_list["antag_name"] = antag_info["name"] ? antag_info["name"] : owner.name
+			var/list/antag_names = antag_info["antag_names"]
+			if(length(antag_names))
+				temp_list["antag_type"] = jointext(antag_names, ", ")
+		else
+			temp_list["antag_name"] = owner.name
+	temp_list["uid"] = target.UID()
+	temp_list["admin_z"] = !T || is_admin_level(T.z)
+	critical_items += list(temp_list)
 
 /datum/ui_module/admin/antagonist_menu/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())

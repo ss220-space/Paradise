@@ -19,6 +19,7 @@ const Titles = {
   1: 'Цели',
   2: 'СБ',
   3: 'Особо ценные предметы',
+  4: 'Ценные предметы антагонистов',
   default: 'Что-то не так, пора писать баг репорт!',
 };
 
@@ -27,6 +28,7 @@ const MenuTabs = {
   1: (props: SearchTextProps) => <Objectives {...props} />,
   2: (props: SearchTextProps) => <SecurityList {...props} />,
   3: (props: SearchTextProps) => <HighValueItems {...props} />,
+  4: (props: SearchTextProps) => <CriticalItems {...props} />,
   default: (_) => 'Что-то не так, пора писать баг репорт!',
 };
 
@@ -38,6 +40,7 @@ type AntagMenuData = {
   antagonists: Antagonist[];
   objectives: Objective[];
   high_value_items: HighValueItem[];
+  critical_items: CriticalItem[];
   security: Security[];
 };
 
@@ -83,6 +86,14 @@ type HighValueItem = {
   admin_z: boolean;
   uid: string;
   person: string;
+};
+
+type CriticalItem = {
+  name: string;
+  antag_name: string;
+  antag_type: string;
+  uid: string;
+  admin_z: boolean;
 };
 
 export const AdminAntagMenu = (_properties) => {
@@ -134,6 +145,16 @@ export const AdminAntagMenu = (_properties) => {
                 icon="lock"
               >
                 Особо ценные предметы
+              </Tabs.Tab>
+              <Tabs.Tab
+                key="CriticalItems"
+                selected={tabIndex === 4}
+                onClick={() => {
+                  setTabIndex(4);
+                }}
+                icon="key"
+              >
+                Ценные предметы антагонистов
               </Tabs.Tab>
             </Tabs>
           </Stack.Item>
@@ -762,6 +783,105 @@ const HighValueItems = (properties: SearchTextProps) => {
             </Table.Cell>
             <Table.Cell>
               <Box color="grey">{item.admin_z ? 'Да' : 'Нет'}</Box>
+            </Table.Cell>
+            <Table.Cell collapsing>
+              <Button
+                onClick={() => {
+                  act('follow', {
+                    datum_uid: item.uid,
+                  });
+                }}
+              >
+                FLW
+              </Button>
+            </Table.Cell>
+          </Table.Row>
+        ))}
+    </Table>
+  );
+};
+
+const CriticalItems = (properties: SearchTextProps) => {
+  const { act, data } = useBackend<AntagMenuData>();
+  const { critical_items } = data;
+  const { searchText } = properties;
+  const [sortId, setSortId] = useState('name');
+  const [sortOrder, setSortOrder] = useState(true);
+
+  if (!critical_items.length) {
+    return 'Нет ценных предметов антагонистов!';
+  }
+
+  const getSortValue = (item: CriticalItem) => {
+    if (sortId === 'antag_name') {
+      return item.antag_name;
+    }
+    if (sortId === 'antag_type') {
+      return item.antag_type;
+    }
+    return item.name;
+  };
+
+  return (
+    <Table className="AdminAntagMenu__list">
+      <Table.Row bold>
+        <SortButton
+          id="name"
+          sortId={sortId}
+          setSortId={setSortId}
+          sortOrder={sortOrder}
+          setSortOrder={setSortOrder}
+        >
+          Предмет
+        </SortButton>
+        <SortButton
+          id="antag_name"
+          sortId={sortId}
+          setSortId={setSortId}
+          sortOrder={sortOrder}
+          setSortOrder={setSortOrder}
+        >
+          Имя антагониста
+        </SortButton>
+        <SortButton
+          id="antag_type"
+          sortId={sortId}
+          setSortId={setSortId}
+          sortOrder={sortOrder}
+          setSortOrder={setSortOrder}
+        >
+          Тип антагониста
+        </SortButton>
+        <SortButton
+          id=""
+          sortId={sortId}
+          setSortId={setSortId}
+          sortOrder={sortOrder}
+          setSortOrder={setSortOrder}
+        >
+          Кнопки
+        </SortButton>
+      </Table.Row>
+      {critical_items
+        .filter(
+          createSearch(searchText || '', (item) => {
+            return `${item.name}|${item.antag_name}|${item.antag_type}`;
+          }),
+        )
+        .sort((a, b) => {
+          const i = sortOrder ? 1 : -1;
+          return getSortValue(a).localeCompare(getSortValue(b)) * i;
+        })
+        .map((item, index) => (
+          <Table.Row key={index}>
+            <Table.Cell>
+              <Box color={item.admin_z ? 'grey' : ''}>{item.name}</Box>
+            </Table.Cell>
+            <Table.Cell>
+              <Box color={item.admin_z ? 'grey' : ''}>{item.antag_name}</Box>
+            </Table.Cell>
+            <Table.Cell>
+              <Box color={item.admin_z ? 'grey' : ''}>{item.antag_type}</Box>
             </Table.Cell>
             <Table.Cell collapsing>
               <Button

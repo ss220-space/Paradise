@@ -51,6 +51,7 @@
 	if(team.swarmer_core) // This would only happen on shitspawn
 		return INITIALIZE_HINT_QDEL
 
+	AddElement(/datum/element/antagonist_critical_item, /datum/antagonist/swarmer)
 	team.on_core_init(src)
 	if(!selection_classes)
 		generate_class_selection()

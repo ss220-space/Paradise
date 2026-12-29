@@ -24,6 +24,8 @@ GLOBAL_LIST_EMPTY(world_uplinks)
 	var/uplink_type = UPLINK_TYPE_TRAITOR
 	/// If set, the uplink will show the option to become a contractor through this variable.
 	var/datum/antagonist/traitor/traitor
+	/// Weak reference to the mind this uplink was issued to, used by admin tools to keep the owner after the item is transferred.
+	var/datum/weakref/issued_mind_ref
 	/// Whether the uplink is jammed and cannot be used to order items.
 	var/is_jammed = FALSE
 

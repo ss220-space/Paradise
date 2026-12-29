@@ -51,6 +51,7 @@
 	var/obj/item/contractor_uplink/contractor_uplink = locate(/obj/item/contractor_uplink, contractor_kit)
 	contractor.contractor_uplink_ref = WEAKREF(contractor_uplink)
 	contractor_uplink.hub = new(user.mind, contractor_uplink)
+	set_antagonist_critical_item_owner(contractor_uplink, user.mind)
 
 	// Remove the TC
 	uplink.uses -= CONTRACTOR_COST

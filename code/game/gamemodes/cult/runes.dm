@@ -1008,6 +1008,7 @@ structure_check() searches for nearby cultist structures required for the invoca
 	. = ..()
 	cultist_name = "Summon [SSticker.cultdat ? SSticker.cultdat.entity_name : "your god"]"
 	cultist_desc = "tears apart dimensional barriers, calling forth [SSticker.cultdat ? SSticker.cultdat.entity_title3 : "your god"]."
+	AddElement(/datum/element/antagonist_critical_item, "Cultist")
 
 /obj/effect/rune/narsie/update_icon_state()
 	icon_state = used ? "rune_large_distorted" : initial(icon_state)

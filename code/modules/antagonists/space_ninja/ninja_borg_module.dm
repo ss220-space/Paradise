@@ -15,6 +15,7 @@
 
 /mob/living/silicon/robot/syndicate/saboteur/ninja/Initialize(mapload)
 	. = ..()
+	AddElement(/datum/element/antagonist_critical_item, /datum/antagonist/ninja)
 	QDEL_NULL(mmi)
 	mmi = new /obj/item/mmi/robotic_brain/ninja(src)
 

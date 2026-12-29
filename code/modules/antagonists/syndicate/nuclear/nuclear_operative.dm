@@ -98,6 +98,8 @@
 	if(!uplink)
 		return
 	src.uplink = uplink.hidden_uplink
+	if(uplink.hidden_uplink)
+		uplink.hidden_uplink.issued_mind_ref = WEAKREF(owner)
 
 /datum/antagonist/nuclear_operative/leader
 	name = "Командир Ядерных Оперативников"

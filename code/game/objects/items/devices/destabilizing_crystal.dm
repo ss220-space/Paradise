@@ -10,6 +10,10 @@
 	throw_speed = 1
 	throw_range = 2
 
+/obj/item/destabilizing_crystal/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/antagonist_critical_item, /datum/antagonist/traitor)
+
 /obj/item/destabilizing_crystal/get_ru_names()
 	return alist(
 		NOMINATIVE = "дестабилизирующий кристалл",

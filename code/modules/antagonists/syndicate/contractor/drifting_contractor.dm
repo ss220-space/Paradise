@@ -11,6 +11,7 @@
 	our_contractor.put_in_hands(uplink)
 	contractor_uplink_ref = WEAKREF(uplink)
 	uplink.hub = new(owner, uplink)
+	set_antagonist_critical_item_owner(uplink, owner)
 
 /datum/antagonist/contractor/drifting_contractor/greet()
 	var/list/messages = list()

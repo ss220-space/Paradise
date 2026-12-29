@@ -92,6 +92,7 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 		return INITIALIZE_HINT_QDEL
 	GLOB.poi_list += src
 	GLOB.heart = src
+	AddElement(/datum/element/antagonist_critical_item, "Clockwork Cultist")
 	enchants = GLOB.gun_and_heart_spells
 	alpha = 0
 	new /obj/effect/temp_visual/ratvar/reconstruct/heart(loc)
@@ -379,6 +380,7 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 	. = ..()
 	addtimer(CALLBACK(src, PROC_REF(pulse)), 10 SECONDS, TIMER_LOOP | TIMER_DELETE_ME)
 	GLOB.poi_list += src
+	AddElement(/datum/element/antagonist_critical_item, "Clockwork Cultist")
 
 /obj/structure/part_dial/Destroy(force)
 	GLOB.poi_list -= src
@@ -435,6 +437,7 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 	. = ..()
 	GLOB.poi_list += src
 	addtimer(CALLBACK(src, PROC_REF(pulse)), 10 SECONDS, TIMER_LOOP | TIMER_DELETE_ME)
+	AddElement(/datum/element/antagonist_critical_item, "Clockwork Cultist")
 
 /obj/item/part_upper/Destroy(force)
 	GLOB.poi_list -= src

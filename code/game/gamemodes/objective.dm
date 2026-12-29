@@ -119,11 +119,16 @@ GLOBAL_LIST_EMPTY(admin_objective_list)
 		return
 
 	object_sended = TRUE
-	podspawn(list(
+	var/obj/structure/closet/supplypod/pod = podspawn(list(
 		"target" = get_turf(user),
 		"style" = /datum/pod_style/syndicate,
 		"spawn" = special_object_type,
 	))
+	var/list/owners = get_owners()
+	var/datum/mind/owner_mind = length(owners) ? owners[1] : owner
+	if(owner_mind)
+		for(var/atom/item as anything in pod.get_all_contents())
+			set_antagonist_critical_item_owner(item, owner_mind)
 
 /datum/objective/proc/select_area_for_spawn()
 	var/list/possible_spawn_areas = src.possible_spawn_areas
@@ -1333,6 +1338,7 @@ GLOBAL_LIST_EMPTY(admin_objective_list)
 	var/mob/ninja = owner.current
 	var/obj/item/grenade/plastic/c4/ninja/bomb_item = new(ninja)
 	bomb_item.detonation_objective = src
+	set_antagonist_critical_item_owner(bomb_item, owner)
 	ninja.equip_or_collect(bomb_item, ITEM_SLOT_POCKET_LEFT)
 
 /datum/objective/get_money

@@ -45,6 +45,10 @@ GLOBAL_VAR(bomb_set)
 	is_syndicate = TRUE
 	cinematic_type = SYNDICATE_NUKE
 
+/obj/machinery/nuclearbomb/syndicate/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/antagonist_critical_item, /datum/antagonist/nuclear_operative)
+
 /obj/machinery/nuclearbomb/Initialize(mapload)
 	. = ..()
 	wires = new/datum/wires/nuclearbomb(src)

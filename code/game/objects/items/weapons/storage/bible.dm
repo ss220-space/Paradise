@@ -47,6 +47,11 @@
 		PREPOSITIONAL = "Библии",
 	)
 
+/obj/item/storage/bible/Initialize(mapload)
+	. = ..()
+	if(!istype(src, /obj/item/storage/bible/copy))
+		AddElement(/datum/element/antagonist_critical_item)
+
 /obj/item/storage/bible/copy
 	has_antimagic = FALSE
 
