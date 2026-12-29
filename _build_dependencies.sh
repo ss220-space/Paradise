@@ -7,7 +7,7 @@ export NODE_VERSION=22.11.0
 export STABLE_BYOND_MAJOR=516
 # Stable Byond Minor
 export STABLE_BYOND_MINOR=1694
-# Beta Byond Major: the next version. To test it in CI next to the stable one, set both and add "BETA" to the byondtype matrices in .github/workflows. One station is enough: in run_station_test.yml only if inputs.all_levels is set
+# Beta Byond Major: the next version. CI tests it next to the stable one while both lines are set
 #export BETA_BYOND_MAJOR=516
 # Beta Byond Minor
 #export BETA_BYOND_MINOR=

@@ -12,6 +12,10 @@ on:
       all_levels_station:
         required: true
         type: string
+      # The BYOND versions to test, a JSON list of STABLE and BETA. BETA runs only on all_levels_station.
+      byond:
+        required: true
+        type: string
       # The commit to check out. Empty means the commit of the event.
       ref:
         required: false
@@ -38,4 +42,5 @@ jobs:
     with:
       station: ${{ matrix.station }}
       all_levels: ${{ matrix.station == inputs.all_levels_station }}
+      byond: ${{ matrix.station == inputs.all_levels_station && inputs.byond || '["STABLE"]' }}
       ref: ${{ inputs.ref }}
