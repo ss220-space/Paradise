@@ -101,6 +101,11 @@
 		return FALSE
 	if(!get_turf(dragging)) // If it isn't in the world, drop it. This is for things that can move, and we assume hud elements will not have this problem
 		return FALSE
+	// Dragging an item out of the open storage UI is a reorder/swap/removal, not a click fallback.
+	if(isitem(dragging))
+		var/datum/storage/open_storage = mob?.active_storage
+		if(open_storage?.real_location && dragging.loc == open_storage.real_location)
+			return FALSE
 	// Basically, are you trying to buckle someone down, or drag them onto you?
 	// If so, we know you must be right about what you want
 	if(ismovable(over))

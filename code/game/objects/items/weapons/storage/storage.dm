@@ -7,8 +7,7 @@
 #define STORAGE_TILE_POSITION_Y 2
 #define STORAGE_PIXEL_POSITION_X 16
 #define STORAGE_PIXEL_POSITION_Y 16
-// 3 in an number choosen by altering diffent values, to make gaps more lovely looking
-#define STORAGE_SIZE_MULTIPLIER_Y (ICON_SIZE_Y - 3)
+#define STORAGE_SIZE_MULTIPLIER_Y ICON_SIZE_Y
 
 // To clarify:
 // For use_to_pickup and allow_quick_gather functionality,

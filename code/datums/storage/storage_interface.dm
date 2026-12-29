@@ -18,6 +18,9 @@
 	/// Per-item background boxes currently attached to cell_anchor
 	var/list/datum/item_storage_box/item_boxes
 
+	/// Items currently displayed on the screen by this interface (including numerical stacking samples)
+	var/list/obj/item/displayed_items
+
 	/// Storage that owns us
 	var/datum/storage/parent_storage
 
@@ -78,6 +81,8 @@
 	QDEL_NULL(bottom)
 	QDEL_NULL(cell_anchor)
 	QDEL_NULL(place_items)
+	LAZYCLEARLIST(displayed_items)
+	displayed_items = null
 	parent_storage = null
 	return ..()
 
@@ -90,7 +95,7 @@
 	src.screen_start_y = screen_start_y
 	src.screen_pixel_y = screen_pixel_y
 
-	var/y_enlarge = (ICON_SIZE_Y + (rows - 1) * (ICON_SIZE_Y - 3)) / ICON_SIZE_Y
+	var/y_enlarge = (ICON_SIZE_Y + (rows - 1) * ICON_SIZE_Y) / ICON_SIZE_Y
 	var/y_offset = floor(16 * y_enlarge)
 
 	var/line_width = columns * ICON_SIZE_X
@@ -114,7 +119,7 @@
 	continued.screen_loc = "[4]:[floor(line_width / 2 + 2)],[2]:[y_offset]"
 	end.screen_loc = "[4]:[16 + line_width + 1],[2]:[y_offset]"
 
-	top.screen_loc = "[4]:[floor(line_width / 2 + 2)],[2]:[y_offset + round(((ICON_SIZE_Y - 3) + 1) / 2) * (rows - 1)]"
+	top.screen_loc = "[4]:[floor(line_width / 2 + 2)],[2]:[y_offset + round(ICON_SIZE_Y / 2) * (rows - 1)]"
 	bottom.screen_loc = "[4]:[floor(line_width / 2 + 2)],[2]:[16]"
 
 	closer.screen_loc = "[4]:[line_width + 16 + 2 + 1],[2]:[16]"
@@ -124,7 +129,7 @@
 	var/start_pixel_x = screen_start_x * ICON_SIZE_X + screen_pixel_x
 	var/start_pixel_y = screen_start_y * ICON_SIZE_Y + screen_pixel_y
 	var/end_pixel_x = start_pixel_x + (columns - 1) * ICON_SIZE_X
-	var/end_pixel_y = start_pixel_y + (rows - 1) * (ICON_SIZE_Y - 3)
+	var/end_pixel_y = start_pixel_y + (rows - 1) * ICON_SIZE_Y
 	place_items.screen_loc = spanning_screen_loc(start_pixel_x, start_pixel_y, end_pixel_x, end_pixel_y)
 
 	add_items(screen_start_x, screen_pixel_x, screen_start_y, screen_pixel_y, columns, rows, user_looking, real_location, numbered_contents)
@@ -138,6 +143,17 @@
 		item_boxes = null
 	cell_anchor.overlays.Cut()
 
+	// Reset HUD state of every item, including hidden numerical-stacking duplicates,
+	// so they cannot intercept clicks over the grid.
+	for(var/obj/item/thing in real_location)
+		thing.screen_loc = null
+		thing.mouse_opacity = initial(thing.mouse_opacity)
+		thing.layer = initial(thing.layer)
+		SET_PLANE_IMPLICIT(thing, initial(thing.plane))
+		thing.maptext = ""
+		thing.pixel_x = thing.base_pixel_x
+		thing.pixel_y = thing.base_pixel_y
+
 	var/list/obj/storage_contents = list()
 	if(islist(numbered_contents))
 		for(var/content_type in numbered_contents)
@@ -147,14 +163,18 @@
 		for(var/obj/item as anything in real_location)
 			storage_contents[item] = ""
 
+	displayed_items = list()
 	var/column = 0
-	for(var/obj/item as anything in storage_contents)
+	for(var/obj/item/item as anything in storage_contents)
 		var/row_from_bottom = current_y - screen_start_y
+		displayed_items += item
 		item.mouse_opacity = MOUSE_OPACITY_OPAQUE
-		item.screen_loc = "[current_x]:[screen_pixel_x],[screen_start_y]:[screen_pixel_y + (ICON_SIZE_Y - 3) * row_from_bottom]"
-		if(parent_storage.numerical_stacking)
-			item.maptext = storage_contents[item]
+		item.screen_loc = "[current_x]:[screen_pixel_x],[screen_start_y]:[screen_pixel_y + ICON_SIZE_Y * row_from_bottom]"
+		item.maptext = storage_contents[item]
+		item.layer = ABOVE_HUD_LAYER
 		SET_PLANE_EXPLICIT(item, ABOVE_HUD_PLANE, real_location)
+		item.pixel_x = item.base_pixel_x
+		item.pixel_y = item.base_pixel_y
 
 		// Restore the per-slot background box behind the item icon
 		var/startpoint = column * ICON_SIZE_X + 1

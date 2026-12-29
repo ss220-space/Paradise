@@ -54,6 +54,7 @@
 	gender = MALE
 	slot_flags_2 = NONE
 	storage_slots = 30
+	max_w_class = WEIGHT_CLASS_SMALL
 	max_combined_w_class = 30
 	cant_hold = list(/obj/item/disk/nuclear)
 
@@ -83,6 +84,30 @@
 		else
 			icon_state = "[initial(icon_state)]"
 	update_equipped_item(update_speedmods = FALSE)
+
+/// Prevents filling a trash bag that is stored inside another storage (except a holding backpack).
+/obj/item/storage/bag/trash/can_insert_into_storage(datum/storage/storage, obj/item/to_insert, mob/user, messages = TRUE)
+	if(isstorage(loc) && !istype(loc, /obj/item/storage/backpack/holding))
+		if(messages && user)
+			user.balloon_alert(user, "сначала вытащите пакет!")
+		return FALSE
+	return ..()
+
+/// Prevents storing a non-empty trash bag inside another storage (except a holding backpack).
+/obj/item/storage/bag/trash/can_enter_storage(obj/storage_item, mob/user)
+	if(length(contents) && isstorage(storage_item) && !istype(storage_item, /obj/item/storage/backpack/holding))
+		if(user)
+			user.balloon_alert(user, "сначала опустошите пакет!")
+		return FALSE
+	return ..()
+
+/// Prevents wearing a non-empty trash bag on the belt slot.
+/obj/item/storage/bag/trash/mob_can_equip(mob/M, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE, bypass_obscured = FALSE, bypass_incapacitated = FALSE)
+	if(slot == ITEM_SLOT_BELT && length(contents))
+		if(!disable_warning)
+			to_chat(M, span_warning("Сначала нужно опустошить пакет!"))
+		return FALSE
+	return ..()
 
 /obj/item/storage/bag/trash/cyborg
 

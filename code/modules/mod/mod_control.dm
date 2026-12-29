@@ -233,11 +233,6 @@
 	if(user != wearer)
 		return ..()
 
-	if(active)
-		balloon_alert(wearer, "костюм активен!")
-		playsound(src, 'sound/machines/scanbuzz.ogg', 25, FALSE, SILENCED_SOUND_EXTRARANGE)
-		return FALSE
-
 	for(var/obj/item/part as anything in get_parts())
 		if(part.loc != src)
 			balloon_alert(user, "детали развёрнуты!")

@@ -383,8 +383,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	SET_PLANE_IMPLICIT(thing, initial(thing.plane))
 	thing.mouse_opacity = initial(thing.mouse_opacity)
 	thing.screen_loc = null
-	if(numerical_stacking)
-		thing.maptext = ""
+	thing.maptext = ""
 
 /**
  * Checks if an item is capable of being inserted into the storage.
@@ -561,6 +560,9 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	if(messages)
 		item_insertion_feedback(user, to_insert, override)
 	parent.update_appearance()
+	to_insert.pixel_x = to_insert.base_pixel_x
+	to_insert.pixel_y = to_insert.base_pixel_y
+	refresh_views()
 	return TRUE
 
 /// Since items inside storages ignore transparency for QOL reasons, we're tracking when things are dropped onto them instead of our UI elements
@@ -578,6 +580,9 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 
 	if(numerical_stacking)
 		return
+
+	if(isstorage(parent))
+		return NONE
 
 	var/drop_index = real_location.contents.Find(dropped_onto)
 	real_location.contents -= target
@@ -886,6 +891,10 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	if(ismecha(user.loc) || user.incapacitated || !user.canUseStorage())
 		return NONE
 
+	// Dragging an item (including a nested storage) within the same storage is a reorder/swap in the UI, not a dump or open.
+	if(isitem(over_object) && over_object.loc == parent.loc && !isnull(parent.loc?.atom_storage))
+		return NONE
+
 	if(isstorage(parent))
 		var/obj/item/storage/storage_parent = parent
 		var/hook_result = storage_parent.on_mouse_drop_dragged(source, over_object, user)
@@ -932,7 +941,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		return NONE
 
 	/// Don't dump *onto* objects in the same storage as ourselves
-	if(over_object.loc == parent.loc && !isnull(parent.loc.atom_storage) && isnull(over_object.atom_storage))
+	if(over_object.loc == parent.loc && !isnull(parent.loc?.atom_storage))
 		return NONE
 
 	INVOKE_ASYNC(src, PROC_REF(dump_content_at), over_object, dump_loc, user)
@@ -1268,12 +1277,20 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 
 	orient_storage()
 
+	var/datum/storage_interface/interface = storage_interfaces[to_show]
+	var/list/obj/item/displayed = interface.displayed_items
 	// Don't add to screen_objects as that one gets its contents actually deleted
 	if(to_show.hud_used?.screen_groups)
-		LAZYOR(to_show.hud_used.screen_groups[HUD_GROUP_STORAGE], storage_interfaces[to_show].list_ui_elements())
-		LAZYOR(to_show.hud_used.screen_groups[HUD_GROUP_STORAGE], real_location.contents)
-	to_show.client.screen |= storage_interfaces[to_show].list_ui_elements()
-	to_show.client.screen |= real_location.contents
+		var/list/hud_storage = to_show.hud_used.screen_groups[HUD_GROUP_STORAGE]
+		if(hud_storage)
+			hud_storage -= real_location.contents
+		LAZYOR(to_show.hud_used.screen_groups[HUD_GROUP_STORAGE], interface.list_ui_elements())
+		if(LAZYLEN(displayed))
+			LAZYOR(to_show.hud_used.screen_groups[HUD_GROUP_STORAGE], displayed)
+	to_show.client.screen -= real_location.contents
+	to_show.client.screen |= interface.list_ui_elements()
+	if(LAZYLEN(displayed))
+		to_show.client.screen |= displayed
 
 	if(from_inventory_observer)
 		LAZYOR(inventory_observer_viewers, to_show)
@@ -1325,11 +1342,15 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	if(to_hide.client)
 		if(interface)
 			to_hide.client.screen -= interface.list_ui_elements()
+			if(LAZYLEN(interface.displayed_items))
+				to_hide.client.screen -= interface.displayed_items
 		if(real_location)
 			to_hide.client.screen -= real_location.contents
 	if(to_hide.hud_used?.screen_groups?[HUD_GROUP_STORAGE])
 		if(interface)
 			to_hide.hud_used.screen_groups[HUD_GROUP_STORAGE] -= interface.list_ui_elements()
+			if(LAZYLEN(interface.displayed_items))
+				to_hide.hud_used.screen_groups[HUD_GROUP_STORAGE] -= interface.displayed_items
 		if(real_location)
 			to_hide.hud_used.screen_groups[HUD_GROUP_STORAGE] -= real_location.contents
 	if(interface)
