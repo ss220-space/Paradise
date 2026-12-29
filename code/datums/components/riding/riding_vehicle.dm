@@ -102,9 +102,7 @@
 	if(!Process_Spacemove(direction) || !isturf(movable_parent.loc))
 		return
 
-	// External pushes can leave the vehicle with the pusher's glide size.
 	var/driver_glide_size = initial(movable_parent.glide_size)
-	// Glide updates also schedule the next move of a drifting vehicle.
 	var/can_restore_glide = !movable_parent.no_gravity() || (override_allow_spacemove && !HAS_TRAIT(movable_parent, TRAIT_DRIFTING))
 	if(can_restore_glide && movable_parent.glide_size != driver_glide_size)
 		movable_parent.set_glide_size(driver_glide_size)
