@@ -11,10 +11,8 @@ GLOBAL_LIST_INIT(security_voucher_kits, list(
 /// Returns kits with suitable role_equipment, equipment gives what kits we need
 /proc/get_voucher_kits(equipment = OFFICER_EQUIPMENT)
 	. = list()
-	var/list/kits = subtypesof(/datum/security_voucher_kit)
+	var/list/kits = valid_subtypesof(/datum/security_voucher_kit)
 	for(var/datum/security_voucher_kit/kit as anything in kits)
-		if(!kit.kit_box)
-			continue
 		if(!(kit.role_equipment & equipment))
 			continue
 		.[kit.kit_box] = image(kit.icon, kit.icon_state)
@@ -169,9 +167,8 @@ GLOBAL_LIST_INIT(security_voucher_kits, list(
 
 	var/static/list/list_of_thievery = GLOB.potential_theft_objectives + GLOB.potential_theft_objectives_hard + GLOB.potential_theft_objectives_medium
 	for(var/obj/item/potential_good as anything in box.contents)
-		for(var/datum/theft_objective/potential_robbery as anything in list_of_thievery)
-			if(istype(potential_good, potential_robbery.typepath))
-				ADD_TRAIT(potential_good, TRAIT_OFFICER_EQUIPMENT, OBJECTIVE_TRAIT)
+		if(is_type_in_typecache(potential_good, list_of_thievery))
+			ADD_TRAIT(potential_good, TRAIT_OFFICER_EQUIPMENT, OBJECTIVE_TRAIT)
 
 	if(Adjacent(user))
 		user.put_in_hands(box, ignore_anim = FALSE)
@@ -255,8 +252,9 @@ GLOBAL_LIST_INIT(security_voucher_kits, list(
 	)
 
 /datum/security_voucher_kit
+	abstract_type = /datum/security_voucher_kit
 	var/obj/item/storage/box/kit_box
-	/// Bits, what voucher can access it, look at global list for more info
+	/// Bitflag, what voucher can access it, look at global list for more info
 	var/role_equipment = OFFICER_EQUIPMENT
 	var/icon
 	var/icon_state
