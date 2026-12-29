@@ -28,8 +28,6 @@ class Repo:
         self.statuses = {sha: {"ss1984/testmerge/7": value} for sha, value in (statuses or {}).items()}
         self.label_events = []
         self.state = "open"
-        # The set that the last event changed.
-        self.changed = None
         self.minutes = 0
 
     def now(self):
@@ -91,7 +89,7 @@ class Repo:
 
     def run(self, event):
         with mock.patch.object(approval, "gh_api", self.gh_api), redirect_stdout(io.StringIO()):
-            self.changed = approval.handle("o/r", event)
+            approval.handle("o/r", event)
 
     def label(self, name, login):
         self.labels.add(name)
@@ -271,7 +269,7 @@ class ExperimentalTest(unittest.TestCase):
     def test_its_approval_does_not_count_for_testmerge(self):
         repo = Repo()
         repo.label(self.LABEL, "boss")
-        self.assertEqual((repo.approved(EXPERIMENTAL), repo.approved(), repo.changed), ([HEAD], [], EXPERIMENTAL))
+        self.assertEqual((repo.approved(EXPERIMENTAL), repo.approved()), ([HEAD], []))
         self.assertEqual(list(repo.statuses[HEAD]), ["ss1984/testmerge-experimental/7"])
 
     def test_others_get_a_candidate(self):
@@ -291,10 +289,10 @@ class ExperimentalTest(unittest.TestCase):
         repo = Repo(["Testmerge", self.LABEL])
         repo.statuses = {HEAD: {f"ss1984/{one.branch}/7": status() for one in sets.SETS}}
         repo.unlabel("Testmerge", "boss")
-        self.assertEqual((repo.approved(), repo.approved(EXPERIMENTAL), repo.changed), ([], [HEAD], MAIN))
+        self.assertEqual((repo.approved(), repo.approved(EXPERIMENTAL)), ([], [HEAD]))
         self.assertEqual(repo.labels, {self.LABEL})
         repo.unlabel(self.LABEL, "boss")
-        self.assertEqual((repo.approved(EXPERIMENTAL), repo.changed), ([], EXPERIMENTAL))
+        self.assertEqual(repo.approved(EXPERIMENTAL), [])
 
     def test_push_back_to_an_approved_commit(self):
         repo = Repo([self.LABEL])
@@ -311,14 +309,14 @@ class ExperimentalTest(unittest.TestCase):
         repo = Repo(["Testmerge", self.LABEL], {HEAD: status()})
         repo.statuses[OLD] = {"ss1984/testmerge-experimental/7": status()}
         repo.unlabel("Testmerge", "boss")
-        self.assertEqual((repo.labels, repo.changed), ({self.LABEL, "Testmerge Candidate"}, MAIN))
+        self.assertEqual(repo.labels, {self.LABEL, "Testmerge Candidate"})
 
     def test_candidate_removed_before_the_label_of_somebody_else(self):
         repo = Repo([self.LABEL, "Testmerge Candidate"])
         repo.labels.add("Testmerge")
         late = repo.event("labeled", "someone", "Testmerge")
         repo.unlabel("Testmerge Candidate", "boss")
-        self.assertEqual((repo.approved(), repo.approved(EXPERIMENTAL), repo.changed), ([], [HEAD], EXPERIMENTAL))
+        self.assertEqual((repo.approved(), repo.approved(EXPERIMENTAL)), ([], [HEAD]))
         repo.run(late)
         self.assertEqual((repo.approved(), repo.labels), ([], {self.LABEL, "Testmerge Candidate"}))
 
@@ -336,7 +334,7 @@ class ExperimentalTest(unittest.TestCase):
         repo.labels.add("Testmerge")
         repo.event("labeled", "boss", "Testmerge")
         repo.unlabel("Testmerge Candidate", "boss")
-        self.assertEqual((repo.approved(), repo.approved(EXPERIMENTAL), repo.changed), ([HEAD], [], MAIN))
+        self.assertEqual((repo.approved(), repo.approved(EXPERIMENTAL)), ([HEAD], []))
 
     def test_candidate_removed_after_two_labels_in_the_same_second(self):
         for logins, expected in ((("boss", "someone"), ([], [HEAD])), (("someone", "boss"), ([HEAD], []))):
@@ -356,7 +354,7 @@ class ExperimentalTest(unittest.TestCase):
         repo.commits.append("c" * 40)
         repo.run(repo.event("synchronize", "someone"))
         repo.unlabel("Testmerge Candidate", "boss")
-        self.assertEqual((repo.approved(), repo.approved(EXPERIMENTAL), repo.changed), ([HEAD, "c" * 40], [], MAIN))
+        self.assertEqual((repo.approved(), repo.approved(EXPERIMENTAL)), ([HEAD, "c" * 40], []))
 
     def test_candidate_removed_when_nobody_is_known_to_have_set_testmerge(self):
         for actor in ("no event", None):
@@ -378,68 +376,66 @@ class ExperimentalTest(unittest.TestCase):
     def test_testmerge_wins(self):
         repo = Repo(["Testmerge"], {HEAD: status()})
         repo.label(self.LABEL, "boss")
-        self.assertEqual((repo.approved(EXPERIMENTAL), repo.changed), ([], None))
+        self.assertEqual(repo.approved(EXPERIMENTAL), [])
         repo.unlabel(self.LABEL, "boss")
-        self.assertIsNone(repo.changed)
 
     def test_moving_to_testmerge_needs_a_new_approval(self):
         repo = Repo()
         repo.label(self.LABEL, "boss")
         repo.label("Testmerge", "someone")
-        self.assertEqual((repo.approved(), repo.labels, repo.changed), ([], {self.LABEL, "Testmerge Candidate"}, None))
+        self.assertEqual((repo.approved(), repo.labels), ([], {self.LABEL, "Testmerge Candidate"}))
         repo.label("Testmerge", "boss")
-        self.assertEqual((repo.approved(), repo.changed), ([HEAD], MAIN))
+        self.assertEqual(repo.approved(), [HEAD])
 
 
-class ChangedTest(unittest.TestCase):
-    """What starts a new build."""
+class WithdrawnTest(unittest.TestCase):
+    def withdrawn(self, statuses, removed="", testmerge_set=MAIN):
+        def gh_api(path, *args):
+            self.assertIn("--paginate", args)
+            if path == f"repos/o/r/commits/{OLD}/statuses":
+                return [[], statuses]
+            self.assertEqual(path, "repos/o/r/issues/7/events")
+            return [[{"event": "unlabeled", "label": {"name": "Testmerge"}, "created_at": removed}]] if removed else [[]]
 
-    def test_an_approval_changes_the_set(self):
-        repo = Repo()
-        event = repo.label("Testmerge", "boss")
-        self.assertIs(repo.changed, MAIN)
-        # A re-run after a failure behind the approval.
-        repo.run(event)
-        self.assertIs(repo.changed, MAIN)
+        with mock.patch.object(approval, "gh_api", gh_api):
+            return approval.is_withdrawn("o/r", testmerge_set, 7, OLD)
 
-    def test_removing_the_candidate_label_changes_the_set(self):
-        repo = Repo(["Testmerge", "Testmerge Candidate"])
-        repo.unlabel("Testmerge Candidate", "boss")
-        self.assertIs(repo.changed, MAIN)
+    @staticmethod
+    def rest_status(time, context="ss1984/testmerge/7", login="ss1984-testmerge[bot]"):
+        return {"context": context, "description": f"одобрено, boss, {time}", "creator": login and {"login": login}}
 
-    def test_leaving_the_set_changes_it(self):
-        repo = Repo(["Testmerge"], {HEAD: status()})
-        repo.unlabel("Testmerge", "anyone")
-        self.assertIs(repo.changed, MAIN)
-        self.assertEqual(repo.labels, set())
+    def test_only_a_removal_after_the_approval_counts(self):
+        statuses = [self.rest_status("2026-12-27T09:00:00Z"), self.rest_status("2026-12-27T11:00:00Z")]
+        self.assertFalse(self.withdrawn(statuses))
+        self.assertFalse(self.withdrawn(statuses, "2026-12-27T10:00:00Z"))
+        self.assertTrue(self.withdrawn(statuses, "2026-12-27T11:00:00Z"))
 
-    def test_these_leave_the_set_as_it_was(self):
-        repo = Repo(["Testmerge"], {OLD: status()})
-        repo.run(repo.event("synchronize", "author"))
-        self.assertIsNone(repo.changed)
-        repo.unlabel("Testmerge Candidate", "author")
-        self.assertIsNone(repo.changed)
-        repo = Repo()
-        repo.label("Testmerge", "author")
-        self.assertIsNone(repo.changed)
+    def test_only_the_approval_of_the_app_for_the_set_counts(self):
+        late = "2026-12-27T12:00:00Z"
+        for other in (self.rest_status(late, login="anyone"), self.rest_status(late, login=None), self.rest_status(late, "ss1984/testmerge-experimental/7")):
+            with self.subTest(other):
+                self.assertTrue(self.withdrawn([other], "2026-12-27T10:00:00Z"))
 
-    def test_a_closed_pull_request_is_not_in_the_set(self):
-        repo = Repo()
-        repo.state = "closed"
-        repo.label("Testmerge", "boss")
-        self.assertIsNone(repo.changed)
-        repo.unlabel("Testmerge", "boss")
-        self.assertIsNone(repo.changed)
 
-    def test_main_tells_the_workflow(self):
+class ClosedTest(unittest.TestCase):
+    def test_leaving_a_set_asks_for_no_approval(self):
+        for state, labels in (("open", {"Testmerge Experimental", "Testmerge Candidate"}), ("closed", {"Testmerge Experimental"})):
+            with self.subTest(state):
+                repo = Repo(["Testmerge", "Testmerge Experimental"], {HEAD: status()})
+                repo.state = state
+                repo.unlabel("Testmerge", "boss")
+                self.assertEqual(repo.labels, labels)
+
+
+class MainTest(unittest.TestCase):
+    def test_reads_the_event(self):
         with tempfile.TemporaryDirectory() as folder:
-            event, output = Path(folder, "event"), Path(folder, "output")
-            event.write_text("{}")
-            env = {"GITHUB_EVENT_PATH": str(event), "GITHUB_REPOSITORY": "o/r", "GITHUB_OUTPUT": str(output)}
-            for changed in (EXPERIMENTAL, None):
-                with mock.patch.dict("os.environ", env), mock.patch.object(approval, "handle", return_value=changed):
-                    approval.main()
-            self.assertEqual(output.read_text(), "changed=testmerge-experimental\nchanged=\n")
+            event = Path(folder, "event")
+            event.write_text('{"action": "labeled"}')
+            env = {"GITHUB_EVENT_PATH": str(event), "GITHUB_REPOSITORY": "o/r"}
+            with mock.patch.dict("os.environ", env), mock.patch.object(approval, "handle") as handle:
+                approval.main()
+        handle.assert_called_once_with("o/r", {"action": "labeled"})
 
 
 if __name__ == "__main__":

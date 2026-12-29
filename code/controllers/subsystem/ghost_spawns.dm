@@ -40,8 +40,10 @@ SUBSYSTEM_DEF(ghost_spawns)
  * * check_antaghud - Whether to filter out potential candidates who enabled AntagHUD
  * * source - The atom, atom prototype, icon or mutable appearance to display as an icon in the alert
  * * role_cleanname - The name override to display to clients
+ * * reason - The reason for the poll to display to clients
+ * * confidential - TRUE if a staff member wrote the name or the reason
  */
-/datum/controller/subsystem/ghost_spawns/proc/poll_candidates(question = "Вы хотите сыграть за особую роль?", role, antag_age_check = FALSE, poll_time = 30 SECONDS, ignore_respawnability = FALSE, min_hours = 0, flash_window = TRUE, check_antaghud = TRUE, source, role_cleanname, reason)
+/datum/controller/subsystem/ghost_spawns/proc/poll_candidates(question = "Вы хотите сыграть за особую роль?", role, antag_age_check = FALSE, poll_time = 30 SECONDS, ignore_respawnability = FALSE, min_hours = 0, flash_window = TRUE, check_antaghud = TRUE, source, role_cleanname, reason, confidential = FALSE)
 	var/mob/mob_source = source
 	if(role == ROLE_SENTIENT && istype(mob_source))
 		log_debug("Polling candidates for sentient mob `[mob_source.type]` for [poll_time / 10] seconds")
@@ -137,7 +139,7 @@ SUBSYSTEM_DEF(ghost_spawns)
 		if(isatom(source))
 			act_jump = "<a href='byond://?src=[M.UID()];jump=[UID_of(source)]'>\[Телепорт]</a>"
 		var/act_signup = "<a href='byond://?src=[A.UID()];signup=1'>\[Стать кандидатом]</a>"
-		to_chat(M, span_boldnotice(span_big("В настоящее время идёт поиск кандидатов для [role ? "игры за [role_cleanname || role]" : "\"[question]\""]. [act_jump] [act_signup] [reason?"<i>\nПричина: [reason]</i>":""]")))
+		to_chat(M, span_boldnotice(span_big("В настоящее время идёт поиск кандидатов для [role ? "игры за [role_cleanname || role]" : "\"[question]\""]. [act_jump] [act_signup] [reason?"<i>\nПричина: [reason]</i>":""]")), confidential = confidential)
 
 		// Start processing it so it updates visually the timer
 		START_PROCESSING(SSprocessing, A)

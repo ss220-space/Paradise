@@ -15,8 +15,8 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import approval
 import build_set
-import changed
 import comment
 import gh
 import sets
@@ -24,7 +24,7 @@ from build_set import PullRequest
 
 from PIL import Image, PngImagePlugin
 
-ATTRIBUTES = "*.dmi binary merge=dmi\n*.dmm text eol=lf merge=dmm\n"
+ATTRIBUTES = "*.dme text eol=lf merge=dme\n*.dmi binary merge=dmi\n*.dmm text eol=lf merge=dmm\n"
 
 
 def dmi(colors):
@@ -68,6 +68,7 @@ class BuildSetTest(unittest.TestCase):
             "code/b.dm": "b\n",
             "icons/i.dmi": dmi({"one": RED}),
             "_maps/m.dmm": dmm("one", "two"),
+            "paradise.dme": '#include "a.dm"\n#include "d.dm"\n',
             "html/changelogs/example.yml": "author: x\n",
             "html/changelogs/archive/2000-01.yml": "{}\n",
         })
@@ -236,12 +237,21 @@ class BuildSetTest(unittest.TestCase):
         self.assertIn("/turf/changed_left", text)
         self.assertIn("/turf/changed_right", text)
 
-    def run_main(self, testmerge_set, prs):
+    def test_merges_includes_with_own_driver(self):
+        evil = "raise SystemExit('code from a pull request ran')\n"
+        first = self.pr(1, {
+            "paradise.dme": '#include "a.dm"\n#include "b.dm"\n#include "d.dm"\n', "dme.py": evil, "tools/dme/merge_driver.py": evil,
+        })
+        second = self.pr(2, {"paradise.dme": '#include "a.dm"\n#include "c.dm"\n#include "d.dm"\n'})
+        self.assertEqual(self.build(first, second), ([1, 2], {}))
+        self.assertEqual(re.findall(r'"(.)\.dm"', (self.tree / "paradise.dme").read_text()), ["a", "b", "c", "d"])
+
+    def run_main(self, testmerge_set, prs, base_approvals="{}"):
         """Runs main on a clone, or on the set that the run before left there. Returns its outputs and its log."""
         if not self.tree.exists():
             self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
         output = self.origin.parent / "output"
-        env = {"GITHUB_REPOSITORY": "o/r", "SET": testmerge_set}
+        env = {"GITHUB_REPOSITORY": "o/r", "SET": testmerge_set, "BASE_APPROVALS": base_approvals}
         env |= {"GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(output.with_name("summary"))}
         log = io.StringIO()
         with (
@@ -261,12 +271,21 @@ class BuildSetTest(unittest.TestCase):
         lines, log = self.run_main("testmerge", [pr, red])
         self.assertEqual(lines["same_as_base"], "false")
         self.assertEqual(lines["sha"], self.git("rev-parse", "HEAD", cwd=self.tree))
-        self.assertEqual(lines["key"], build_set.set_key(self.git("rev-parse", "HEAD"), [pr, red]))
         self.assertEqual(json.loads(lines["result"]), {
             "merged": [1], "skipped": [{"number": 2, "sha": red.sha, "reason": mock.ANY}],
         })
         self.assertEqual(len(self.subjects()), 2)
         self.assertNotIn(pr.title, log)
+
+    def test_main_reports_the_approvals_of_the_sets(self):
+        pr = self.pr(1, {"code/a.dm": "a1\n"})
+        red = self.pr(2, {"code/b.dm": "b2\n"}, ci_failed=True)
+        waiting = self.pr(3, {"code/b.dm": "b3\n"})._replace(approved=False)
+        first = self.run_main("testmerge", [pr, red, waiting])[0]["approvals"]
+        expected = {"testmerge": {"1": {"commit": pr.sha, "merged": True}, "2": {"commit": red.sha, "merged": False}}}
+        self.assertEqual(json.loads(first), expected)
+        second = self.run_main("testmerge-experimental", [], first)[0]["approvals"]
+        self.assertEqual(json.loads(second), expected | {"testmerge-experimental": {}})
 
     def test_testmerge_without_pull_requests_is_built_and_tested(self):
         lines, _ = self.run_main("testmerge", [])
@@ -289,25 +308,10 @@ class BuildSetTest(unittest.TestCase):
         second = self.pr(2, {"code/b.dm": "b2\n"}, login="author", body=":cl:\nadd: second\n/:cl:")
         base = self.run_main("testmerge", [first])[0]["sha"]
         lines, _ = self.run_main("testmerge-experimental", [second])
-        self.assertEqual(lines["key"], build_set.set_key(base, [second]))
         self.git("merge-base", "--is-ancestor", base, lines["sha"], cwd=self.tree)
         self.assertEqual([(self.tree / f"code/{name}.dm").read_text() for name in "ab"], ["a1\n", "b2\n"])
         entries = "".join(path.read_text() for path in (self.tree / "html/changelogs/archive").iterdir())
         self.assertEqual((entries.count("first"), entries.count("second")), (1, 1))
-
-    def test_main_reports_the_key_of_a_broken_set(self):
-        self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
-        output = self.origin.parent / "output"
-        env = {"GITHUB_REPOSITORY": "o/r", "SET": "testmerge", "GITHUB_OUTPUT": str(output)}
-        with (
-            mock.patch.dict(os.environ, env),
-            mock.patch.object(sys, "argv", ["build_set.py", str(self.tree)]),
-            mock.patch.object(build_set, "collect_prs", return_value=[]),
-            mock.patch.object(build_set, "build_set", side_effect=RuntimeError),
-            self.assertRaises(RuntimeError),
-        ):
-            build_set.main()
-        self.assertEqual(output.read_text(), f"key={build_set.set_key(self.git('rev-parse', 'HEAD'), [])}\n")
 
     def test_ignores_hooks(self):
         self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
@@ -335,10 +339,17 @@ class BuildSetTest(unittest.TestCase):
         self.assertEqual(list((self.tree / "html/changelogs").glob("AutoChangeLog*")), [])
 
 
+class AttributesTest(unittest.TestCase):
+    def test_every_driver_is_in_use(self):
+        lines = (build_set.TOOLS.parent / ".gitattributes").read_text("utf-8").splitlines()
+        used = {line.partition(" merge=")[2] for line in lines}
+        self.assertLessEqual(set(build_set.MERGE_DRIVERS), used)
+
+
 class StartTest(unittest.TestCase):
     def test_starts_with_the_command_of_the_workflow(self):
         root = Path(__file__).resolve().parents[2]
-        command = re.search(r"run: python (.*)worker/(tools/testmerge/build_set\.py) tree\n", (root / ".github/workflows/testmerge.yml").read_text("utf-8"))
+        command = re.search(r"run: python (.*)worker/(tools/testmerge/build_set\.py) tree\n", (root / ".github/workflows/testmerge_set.yml").read_text("utf-8"))
         run = subprocess.run(
             [sys.executable, *command[1].split(), str(root / command[2]), "tree"],
             env={"PATH": os.environ["PATH"]}, capture_output=True, text=True, encoding="utf-8",
@@ -393,6 +404,7 @@ class CollectPrsTest(unittest.TestCase):
         testmerge_set = sets.SETS[1]
         with (
             mock.patch.object(build_set, "gh_api", gh_api),
+            mock.patch.object(approval, "gh_api", gh_api),
             mock.patch.object(build_set, "approved_commits", lambda repo, one, number: approved[number] if one == testmerge_set else []),
         ):
             prs = build_set.collect_prs("o/r", testmerge_set)
@@ -403,6 +415,7 @@ class CollectPrsTest(unittest.TestCase):
         testmerge_set, approved = sets.SETS[0], {3: [], 7: ["approved7"], 9: []}
         with (
             mock.patch.object(build_set, "gh_api", gh_api),
+            mock.patch.object(approval, "gh_api", gh_api),
             mock.patch.object(build_set, "approved_commits", lambda repo, one, number: approved[number]),
         ):
             prs = build_set.collect_prs("o/r", testmerge_set)
@@ -430,75 +443,69 @@ class SetsTest(unittest.TestCase):
         find.assert_called_once_with("o/r", "testmerge")
         append_to.assert_called_once_with("GITHUB_OUTPUT", "head=head\nsha=parent")
 
+    def test_a_base_that_moved_stops_the_build(self):
+        env = {"GITHUB_REPOSITORY": "o/r", "SET": "testmerge-experimental"}
+        for expected in ("", "head"):
+            with mock.patch.dict(os.environ, env | {"BASE_SHA": expected}), mock.patch.object(sets, "find_base", return_value=("head", "parent")):
+                sets.main()
+        with (
+            mock.patch.dict(os.environ, env | {"BASE_SHA": "older"}),
+            mock.patch.object(sets, "find_base", return_value=("head", "parent")),
+            self.assertRaisesRegex(SystemExit, "Start a new run"),
+        ):
+            sets.main()
+
     def test_the_workflows_know_every_set(self):
         folder = Path(__file__).resolve().parents[2] / ".github/workflows"
         worker, approval, stale = (
             (folder / name).read_text("utf-8") for name in ("testmerge.yml", "testmerge_approval.yml", "stale.yml")
         )
-        self.assertIn(f"options: [{', '.join(one.branch for one in sets.SETS)}]\n", worker)
-        self.assertIn(f'git commit --quiet -m "{sets.PRODUCTION_COMMIT}" -- paradise.dme\n', worker)
+        self.assertIn(f'git commit --quiet -m "{sets.PRODUCTION_COMMIT}" -- paradise.dme\n', (folder / "testmerge_set.yml").read_text("utf-8"))
+        self.assertEqual(re.findall(r"^      set: (.*)$", worker, re.MULTILINE), [one.branch for one in sets.SETS])
+        for one in sets.SETS[1:]:
+            job = re.search(rf"\n  {one.branch.replace('-', '_')}:\n(.*?)(?=\n\n|\Z)", worker, re.DOTALL)[1]
+            base = one.base.replace("-", "_")
+            self.assertIn(f"    needs: {base}\n", job)
+            self.assertIn(f"    if: ${{{{ !cancelled() && needs.{base}.outputs.published_sha != '' }}}}\n", job)
+            self.assertIn(f"base_sha: ${{{{ needs.{base}.outputs.published_sha }}}}\n", job)
+            self.assertIn(f"base_approvals: ${{{{ needs.{base}.outputs.approvals }}}}\n", job + "\n")
         exempt = re.search(r'exempt-pr-labels: "(.*)"', stale)[1].split(",")
         for one in sets.SETS:
             self.assertIn(one.label, exempt)
             self.assertIn(f"github.event.label.name == '{one.label}' ||", approval)
             self.assertIn(f"contains(github.event.pull_request.labels.*.name, '{one.label}')", approval)
 
+    def test_only_the_button_starts_the_worker(self):
+        folder = Path(__file__).resolve().parents[2] / ".github/workflows"
+        self.assertIn("\non:\n  workflow_dispatch:\n\n", (folder / "testmerge.yml").read_text("utf-8"))
+        self.assertIn("\non:\n  workflow_call:\n", (folder / "testmerge_set.yml").read_text("utf-8"))
 
-class ChangedTest(unittest.TestCase):
-    PR = PullRequest(1, "Title", "a", "author", "", "master220", False, True)
-    WAITING = PullRequest(2, "Title", "b", "author", "", "master220", False, False)
+    def test_the_set_gets_the_base_of_its_run(self):
+        text = (Path(__file__).resolve().parents[2] / ".github/workflows/testmerge_set.yml").read_text("utf-8")
+        self.assertIn("BASE_SHA: ${{ inputs.base_sha }}\n        run: python3 worker/tools/testmerge/sets.py\n", text)
+        self.assertIn("BASE_APPROVALS: ${{ inputs.base_approvals }}\n        run: python worker/tools/testmerge/build_set.py tree\n", text)
+        self.assertIn("approvals:\n        value: ${{ jobs.build.outputs.approvals }}\n", text)
 
-    def key(self, *prs, base="base"):
-        return build_set.set_key(base, prs)
+    def test_the_next_set_starts_after_the_mark(self):
+        text = (Path(__file__).resolve().parents[2] / ".github/workflows/testmerge_set.yml").read_text("utf-8")
+        self.assertIn("published_sha:\n        value: ${{ jobs.publish.outputs.finished_sha }}\n", text)
+        self.assertIn("finished_sha: ${{ steps.finish.outputs.sha }}\n", text)
+        # Without a condition of its own, the step runs only when the ones before it passed.
+        self.assertIn("        id: finish\n        run: echo ", text)
+        self.assertLess(text.index("name: Mark the commit as tested"), text.index("id: finish\n"))
 
-    def test_key_of_the_same_set(self):
-        same = self.PR._replace(title="New title", body="text")
-        self.assertEqual(self.key(self.PR), self.key(same))
-        pushed = self.WAITING._replace(sha="c", ci_failed=True)
-        self.assertEqual(self.key(self.PR, self.WAITING), self.key(self.PR, pushed))
+    def test_who_moves_the_branches_and_who_marks_the_set(self):
+        folder = Path(__file__).resolve().parents[2] / ".github/workflows"
+        worker, stable = ((folder / name).read_text("utf-8") for name in ("testmerge_set.yml", "stable.yml"))
 
-    def test_key_of_another_set(self):
-        keys = {
-            self.key(self.PR), self.key(self.PR, base="new"), self.key(), self.key(self.PR, self.WAITING),
-            self.key(self.PR._replace(sha="c")), self.key(self.PR._replace(ci_failed=True)),
-            self.key(self.PR._replace(approved=False)), self.key(self.PR._replace(base="dev")),
-            self.key(self.PR, self.WAITING._replace(base="dev")),
-        }
-        self.assertEqual(len(keys), 9)
+        def step(text, name):
+            return re.search(rf"      - name: {name}\n(.*?)(?=\n      - |\n  \S|\Z)", text, re.DOTALL)[1]
 
-    def answer(self, entries):
-        """What the workflow gets when these are the payloads of the entries in Deployments, newest first."""
-        def gh_api(path, *args):
-            if path == "repos/o/r/deployments":
-                self.assertEqual(args[:2], ("--method", "GET"))
-                self.assertIn("environment=testmerge-experimental", args)
-                return [{"payload": payload} for payload in entries]
-            raise AssertionError(path)
-
-        env = {"GITHUB_REPOSITORY": "o/r", "SET": "testmerge-experimental"}
-        with (
-            mock.patch.dict(os.environ, env),
-            mock.patch.object(changed, "gh_api", gh_api),
-            mock.patch.object(changed, "find_base", lambda repo, branch: ("head", {"testmerge": "base"}[branch])),
-            mock.patch.object(changed, "collect_prs", lambda repo, one: [self.PR] if one == sets.SETS[1] else []),
-            mock.patch.object(changed, "append_to") as append_to,
-            redirect_stdout(io.StringIO()),
-        ):
-            changed.main()
-        self.assertEqual(append_to.call_args.args[0], "GITHUB_OUTPUT")
-        return append_to.call_args.args[1]
-
-    def test_only_a_change_starts_a_build(self):
-        done = {"key": self.key(self.PR), "published": True}
-        self.assertEqual(self.answer([done]), "changed=false")
-        for entries in ([], [{}], [""], [{"key": self.key(), "published": True}, done]):
-            self.assertEqual(self.answer(entries), "changed=true", entries)
-
-    def test_a_set_that_was_not_published_is_tried_twice(self):
-        red, other = {"key": self.key(self.PR), "published": False}, {"key": self.key(), "published": False}
-        for entries in ([red], [red, other], [red, {}]):
-            self.assertEqual(self.answer(entries), "changed=true", entries)
-        self.assertEqual(self.answer([red, red]), "changed=false")
+        # Only the app may change these branches, and Deploy accepts the mark only from the workflow token's account.
+        self.assertIn("GH_TOKEN: ${{ steps.app.outputs.token }}\n", step(worker, "Push"))
+        self.assertIn("GH_TOKEN: ${{ github.token }}\n", step(worker, "Mark the commit as tested"))
+        self.assertIn("APP_TOKEN: ${{ steps.app.outputs.token }}\n", step(stable, "Move stable"))
+        self.assertIn('GH_TOKEN=$APP_TOKEN gh api --silent -X PATCH "$repo/git/refs/heads/stable"', step(stable, "Move stable"))
 
 
 class CiFailedTest(unittest.TestCase):

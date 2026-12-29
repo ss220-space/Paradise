@@ -228,7 +228,7 @@ GLOBAL_PROTECT(log_end)
 	rustg_log_write(GLOB.gc_log, "[text][GLOB.log_end]", "true")
 	for(var/client/C in GLOB.admins)
 		if(check_rights(R_DEBUG | R_VIEWRUNTIMES, FALSE, C.mob) && (C.prefs.toggles & PREFTOGGLE_CHAT_DEBUGLOGS))
-			to_chat(C, "GC DEBUG: [text]")
+			to_chat(C, "GC DEBUG: [text]", confidential = TRUE)
 #endif
 
 /proc/log_sql(text)

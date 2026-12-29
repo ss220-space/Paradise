@@ -141,7 +141,7 @@ GLOBAL_LIST_EMPTY(antagonists_datums)
 		return
 
 	var/mob/dead/observer/chosen = pick(candidates)
-	to_chat(owner, "Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!")
+	to_chat(owner, "Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!", confidential = TRUE)
 	message_admins("[key_name_admin(chosen)] has taken control of ([key_name_admin(owner.current)]) to replace a jobbaned player.")
 	owner.current.ghostize(FALSE)
 	owner.current.possess_by_player(chosen.key)

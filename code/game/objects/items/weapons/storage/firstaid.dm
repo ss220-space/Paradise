@@ -635,11 +635,15 @@
 		apply_wrap()
 
 /obj/item/storage/pill_bottle/proc/apply_wrap()
-	if(wrapper_color)
-		cut_overlays()
-		var/image/I = image(icon, wrapper_state)
-		I.color = wrapper_color
-		add_overlay(I)
+	update_icon(UPDATE_OVERLAYS)
+
+/obj/item/storage/pill_bottle/update_overlays()
+	. = ..()
+	if(!wrapper_color)
+		return
+	var/mutable_appearance/wrap = mutable_appearance(icon, wrapper_state)
+	wrap.color = wrapper_color
+	. += wrap
 
 /obj/item/storage/pill_bottle/defile()
 	name = /obj/item/storage/pill_bottle::name

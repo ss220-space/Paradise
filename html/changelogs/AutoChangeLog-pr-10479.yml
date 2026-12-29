@@ -1,0 +1,4 @@
+author: "Bizzonium"
+delete-after: True
+changes:
+  - server: "Сервер переходит на BYOND 516.1694. Игроки с более старым клиентом увидят просьбу обновиться. (PR #10479)"

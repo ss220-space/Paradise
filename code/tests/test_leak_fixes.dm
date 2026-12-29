@@ -141,6 +141,55 @@
 	TEST_ASSERT(!(mind_spell in human.mind.spell_list), "The mind kept the deleted spell in spell_list")
 	TEST_ASSERT(!(mob_spell in human.mob_spell_list), "The mob kept the deleted spell in mob_spell_list")
 
+/// Checks that a touch spell forgets its hand when something other than the spell deletes it, and can be cast again.
+/datum/unit_test/room_test/touch_spell_forgets_deleted_hand
+
+/datum/unit_test/room_test/touch_spell_forgets_deleted_hand/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	var/datum/action/cooldown/spell/touch/healtouch/shaman/spell = new
+	caster.AddSpell(spell)
+	spell.cast(caster)
+	var/obj/item/melee/touch_attack/hand = spell.attached_hand
+	TEST_ASSERT_NOTNULL(hand, "The spell gave its caster no hand")
+	TEST_ASSERT(spell.is_action_active(), "The spell is not active while its hand is out")
+
+	// As the ash rune does once the shaman touches it.
+	qdel(hand)
+
+	TEST_ASSERT_NULL(spell.attached_hand, "The spell kept its deleted hand")
+	TEST_ASSERT(!spell.is_action_active(), "The spell stayed active without a hand")
+
+	spell.cast(caster)
+	TEST_ASSERT_NOTNULL(spell.attached_hand, "The spell gave no new hand after the old one was deleted")
+	TEST_ASSERT(spell.attached_hand != hand, "The spell gave its deleted hand again")
+
+	// A hand outside its caster is not dropped when it is deleted, so only the deletion itself can refund the cooldown.
+	hand = spell.attached_hand
+	hand.forceMove(run_loc_floor_bottom_left)
+	spell.next_use_time = world.time + spell.cooldown_time
+	qdel(hand)
+	TEST_ASSERT_NULL(spell.attached_hand, "The spell kept a hand deleted outside its caster")
+	TEST_ASSERT(spell.next_use_time <= world.time, "The spell stayed on cooldown although its hand was not used")
+
+/// Checks that a touch spell keeps its new hand when an older one is deleted.
+/datum/unit_test/room_test/touch_spell_keeps_track_of_new_hand
+
+/datum/unit_test/room_test/touch_spell_keeps_track_of_new_hand/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	var/datum/action/cooldown/spell/touch/healtouch/shaman/spell = new
+	caster.AddSpell(spell)
+	spell.cast(caster)
+	var/obj/item/melee/touch_attack/old_hand = spell.attached_hand
+	old_hand.forceMove(run_loc_floor_bottom_left)
+	spell.cast(caster)
+	var/obj/item/melee/touch_attack/new_hand = spell.attached_hand
+	TEST_ASSERT(new_hand && new_hand != old_hand, "The spell gave no second hand")
+
+	qdel(old_hand)
+
+	TEST_ASSERT(!QDELETED(new_hand), "The new hand was deleted together with the old one")
+	TEST_ASSERT_EQUAL(spell.attached_hand, new_hand, "The spell lost track of its new hand")
+
 /// Checks that an aoe spell made without a target keeps its targeting only while it has an owner, and that the targeting always sees the current owner.
 /datum/unit_test/room_test/aoe_spell_targeting_follows_owner
 
@@ -1219,3 +1268,69 @@
 		if(controller.current_movement_target == closet)
 			TEST_FAIL("The roach AI kept the deleted closet as its movement target ([behavior_type])")
 		TEST_ASSERT_EQUAL(length(controller.current_behaviors), 0, "The roach AI kept attacking a deleted closet ([behavior_type])")
+
+/// Checks that a looping sound started again while it plays is in the list of looping sounds once, so that stopping it takes it out.
+/datum/unit_test/room_test/looping_sound_is_listed_once
+
+/datum/unit_test/room_test/looping_sound_is_listed_once/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	var/datum/looping_sound/sound = human.breathing_loop
+	// As every breath from internals does.
+	for(var/i in 1 to 3)
+		sound.start()
+	TEST_ASSERT_EQUAL(times_listed(sound), 1, "Times a playing sound is in the list after three starts")
+
+	sound.stop()
+	TEST_ASSERT_EQUAL(times_listed(sound), 0, "Times a stopped sound is in the list")
+
+	sound.start()
+	TEST_ASSERT_EQUAL(times_listed(sound), 1, "Times a sound is in the list after it was stopped and started again")
+	qdel(sound)
+	TEST_ASSERT_EQUAL(times_listed(sound), 0, "Times a deleted sound is in the list")
+
+/// Returns how many times `sound` is in the list of looping sounds.
+/datum/unit_test/room_test/looping_sound_is_listed_once/proc/times_listed(datum/looping_sound/sound)
+	. = 0
+	for(var/datum/looping_sound/listed as anything in GLOB.looping_sounds)
+		if(listed == sound)
+			.++
+
+/// Checks that the experimentor drops an item it ejects, but forgets one that was deleted inside it, as a grenade it made and set off is.
+/datum/unit_test/room_test/experimentor_does_not_eject_deleted_item
+
+/datum/unit_test/room_test/experimentor_does_not_eject_deleted_item/Run()
+	var/obj/machinery/r_n_d/experimentor/experimentor = allocate(/obj/machinery/r_n_d/experimentor)
+	var/obj/item/crowbar/kept = allocate(/obj/item/crowbar, experimentor)
+	experimentor.loaded_item = kept
+	experimentor.item_eject()
+	TEST_ASSERT(isturf(kept.loc), "The experimentor did not eject its item")
+	TEST_ASSERT_NULL(experimentor.loaded_item, "The experimentor kept the item it ejected")
+
+	var/obj/item/crowbar/deleted = allocate(/obj/item/crowbar, experimentor)
+	experimentor.loaded_item = deleted
+	experimentor.clone_mode = TRUE
+	experimentor.clone_count = 3
+	qdel(deleted)
+	experimentor.item_eject()
+	TEST_ASSERT_NULL(deleted.loc, "The experimentor put a deleted item on the floor")
+	TEST_ASSERT_NULL(experimentor.loaded_item, "The experimentor kept its deleted item")
+	TEST_ASSERT(!experimentor.clone_mode && !experimentor.clone_count, "The experimentor would copy the next item in place of the deleted one")
+
+/// Checks that a research machine that is deleted drops the item in it, but not one that was deleted inside it.
+/datum/unit_test/room_test/research_machine_does_not_drop_deleted_item
+
+/datum/unit_test/room_test/research_machine_does_not_drop_deleted_item/Run()
+	var/obj/machinery/r_n_d/destructive_analyzer/analyzer = allocate(/obj/machinery/r_n_d/destructive_analyzer)
+	var/obj/item/crowbar/kept = allocate(/obj/item/crowbar, analyzer)
+	analyzer.loaded_item = kept
+	qdel(analyzer)
+	TEST_ASSERT(isturf(kept.loc), "A deleted research machine did not drop its item")
+	TEST_ASSERT_NULL(analyzer.loaded_item, "A deleted research machine kept the item it dropped")
+
+	analyzer = allocate(/obj/machinery/r_n_d/destructive_analyzer)
+	var/obj/item/crowbar/deleted = allocate(/obj/item/crowbar, analyzer)
+	analyzer.loaded_item = deleted
+	qdel(deleted)
+	qdel(analyzer)
+	TEST_ASSERT_NULL(deleted.loc, "A deleted research machine put a deleted item on the floor")
+	TEST_ASSERT_NULL(analyzer.loaded_item, "A deleted research machine kept its deleted item")

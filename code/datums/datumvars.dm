@@ -29,7 +29,7 @@
 	// Checked before anything else, so an edit can't clear the flag first.
 	if(datum_flags & DF_SHARED_INSTANCE)
 		if(usr)
-			to_chat(usr, span_warning("Это общий экземпляр — его разделяют все владельцы, и правка изменит их всех. Редактируйте владельца."))
+			to_chat(usr, span_warning("Это общий экземпляр — его разделяют все владельцы, и правка изменит их всех. Редактируйте владельца."), confidential = TRUE)
 		return FALSE
 	// Set only by the cache that shares the instance: VV can't clear it again, so it can't set it either.
 	if(var_name == NAMEOF(src, datum_flags) && (!isnum(var_value) || ((var_value ^ datum_flags) & DF_SHARED_INSTANCE)))

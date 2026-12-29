@@ -194,7 +194,7 @@ ADMIN_VERB(admin_pm_by_key_panel, R_ADMIN|R_MENTOR, "Admin PM Key", "Send a PM b
 		"<span class='[receive_span]'>[emoji_msg][C.holder ? "<br>[reply_msg] [ping_link] [receive_window_link] [alert_link]" : "<br>[reply_msg]"]</span>",
 		box_class \
 	)
-	to_chat(C, receive_message)
+	to_chat(C, receive_message, confidential = TRUE)
 	if(C != src)
 		var/send_window_link = "(<a href='byond://?src=[pm_tracker.UID()];[HrefToken(forceGlobal = TRUE)];newtitle=[C.key]'>WINDOW</a>)"
 		if(message_type == MESSAGE_TYPE_MENTORPM && check_rights(R_ADMIN|R_MENTOR, FALSE, mob))
@@ -206,7 +206,7 @@ ADMIN_VERB(admin_pm_by_key_panel, R_ADMIN|R_MENTOR, "Admin PM Key", "Send a PM b
 			"<span class='[send_span]'>[emoji_msg]</span><br>[reply_msg] [ping_link] [send_window_link] [alert_link]",
 			box_class \
 		)
-		to_chat(src, send_message)
+		to_chat(src, send_message, confidential = TRUE)
 
 	var/third_party_message = fieldset_block(
 		"<span class='[receive_span]'>[type]: [key_name(src, TRUE, type, ticket_id = ticket_id)]-&gt;[key_name(C, TRUE, type, ticket_id = ticket_id)]</span>",
@@ -231,10 +231,10 @@ ADMIN_VERB(admin_pm_by_key_panel, R_ADMIN|R_MENTOR, "Admin PM Key", "Send a PM b
 		if(X.key != key && X.key != C.key)
 			if(message_type == MESSAGE_TYPE_MENTORPM)
 				if(check_rights(R_ADMIN|R_MOD|R_MENTOR, FALSE, X.mob))
-					to_chat(X, third_party_message, MESSAGE_TYPE_MENTORPM)
+					to_chat(X, third_party_message, MESSAGE_TYPE_MENTORPM, confidential = TRUE)
 			else
 				if(check_rights(R_ADMIN|R_MOD, FALSE, X.mob))
-					to_chat(X, third_party_message, MESSAGE_TYPE_ADMINPM)
+					to_chat(X, third_party_message, MESSAGE_TYPE_ADMINPM, confidential = TRUE)
 
 	if(length(tickets))
 		tickets_system.addResponse(tickets, src, msg)

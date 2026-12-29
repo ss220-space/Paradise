@@ -204,12 +204,12 @@ GLOBAL_PROTECT(geoip_ckey_updated)
 
 	var/reason = "Ваш IP определяется как прокси. Прокси запрещены на сервере. Обратитесь к администрации за разрешением. Client ISP: ([isp])"
 	AddBan(client.ckey, client.computer_id, reason, "SyndiCat", 0, 0, client.mob.lastKnownIP)
-	to_chat(client, span_danger(span_bigbold("You have been banned by SyndiCat.\nReason: [reason].")))
-	to_chat(client, span_red("This is a permanent ban."))
+	to_chat(client, span_danger(span_bigbold("You have been banned by SyndiCat.\nReason: [reason].")), confidential = TRUE)
+	to_chat(client, span_red("This is a permanent ban."), confidential = TRUE)
 	if(CONFIG_GET(string/banappeals))
-		to_chat(client, span_red("To try to resolve this matter head to [CONFIG_GET(string/banappeals)]"))
+		to_chat(client, span_red("To try to resolve this matter head to [CONFIG_GET(string/banappeals)]"), confidential = TRUE)
 	else
-		to_chat(client, span_red("No ban appeals URL has been set."))
+		to_chat(client, span_red("No ban appeals URL has been set."), confidential = TRUE)
 	ban_unban_log_save("SyndiCat has permabanned [client.ckey]. - Reason: [reason] - This is a permanent ban.")
 	log_admin("SyndiCat has banned [client.ckey].")
 	log_admin("Reason: [reason]")
