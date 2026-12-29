@@ -1,3 +1,20 @@
+#define BLOOD_STATUS_LOW "low"
+#define BLOOD_STATUS_CRITICAL "critical"
+
+/proc/blood_scan_status(blood_percent)
+	if(blood_percent <= BLOOD_PERCENT_OKAY)
+		return BLOOD_STATUS_CRITICAL
+	if(blood_percent <= BLOOD_PERCENT_SAFE)
+		return BLOOD_STATUS_LOW
+
+/proc/blood_species_name(blood_species)
+	switch(blood_species)
+		if(SPECIES_GREY)
+			return "Грей"
+		if(SPECIES_UNATHI)
+			return "Унатх"
+	return capitalize(GET_RU_SPECIES_NAME(blood_species))
+
 #define ORGAN_STATUS_LESS "LESS"
 #define ORGAN_STATUS_NECROSIS "NECROSIS"
 #define ORGAN_STATUS_CRIT "CRIT"
@@ -108,29 +125,16 @@
 		var/blood_percent = scan_data["bloodData"]["blood_percent"]
 		var/blood_volume = scan_data["bloodData"]["blood_volume"]
 		var/blood_type = scan_data["bloodData"]["blood_type"]
-		var/blood_species = scan_data["bloodData"]["blood_species"]
-		var/ru_blood_species = list(
-			"Diona" = "Диона",
-			"Drask" = "Драск",
-			"Grey" = "Грей",
-			"Human" = "Человек",
-			"Tajaran" = "Таяран",
-			"Vulpkanin" = "Вульпканин",
-			"Skrell" = "Скрелл",
-			"Nian" = "Ниан",
-			"Unathi" = "Унатх",
-			"Kidan" = "Кидан",
-			"Vox" = "Вокс",
-			"Wryn" = "Врин",
-		)
+		var/blood_species = scan_data["bloodData"]["blood_species_name"]
+		var/blood_status = scan_data["bloodData"]["blood_status"]
 
 		var/blood_species_text = ""
-		if(ru_blood_species[blood_species])
-			blood_species_text = ", кровь расы: [ru_blood_species[blood_species]]"
+		if(blood_species)
+			blood_species_text = ", кровь расы: [blood_species]"
 
-		if(blood_volume <= BLOOD_VOLUME_SAFE && blood_percent > BLOOD_VOLUME_OKAY)
+		if(blood_status == BLOOD_STATUS_LOW)
 			P.header += "Уровень крови: [span_color("НИЗКИЙ", "red")] - [blood_percent] %, [blood_volume] u, тип: [blood_type][blood_species_text].<br>"
-		else if(blood_volume <= BLOOD_VOLUME_OKAY)
+		else if(blood_status == BLOOD_STATUS_CRITICAL)
 			P.header += "Уровень крови: [span_color("КРИТИЧЕСКИЙ", "red")] - [blood_percent] %, [blood_volume] u, тип: [blood_type][blood_species_text].<br>"
 		else
 			P.header += "Уровень крови: [blood_percent] %, [blood_volume] u, тип: [blood_type][blood_species_text]."
@@ -400,7 +404,7 @@
 		if(H.bleed_rate)
 			data["bleed"] = TRUE
 
-		var/blood_percent =  round((H.blood_volume / BLOOD_VOLUME_NORMAL)*100)
+		var/blood_percent = H.get_blood_percent()
 		var/blood_type = H.dna.blood_type
 		var/blood_species = H.dna.species.blood_species
 
@@ -412,7 +416,9 @@
 				blood_type = current_blood_type
 
 		data["bloodData"] = list(
-			blood_percent = blood_percent,
+			blood_percent = round(blood_percent),
+			blood_status = blood_scan_status(blood_percent),
+			blood_species_name = blood_species_name(blood_species),
 			blood_volume = H.blood_volume,
 			blood_type = "[blood_type]",
 			blood_species = "[blood_species]"
@@ -717,26 +723,13 @@
 	if(current_blood_type)
 		if(H.bleed_rate)
 			scan_data += span_danger("Обнаружено кровотечение.")
-		var/blood_percent =  round((H.blood_volume / BLOOD_VOLUME_NORMAL)*100)
+		var/blood_percent = H.get_blood_percent()
 		var/blood_type = H.dna.blood_type
-		var/blood_species = H.dna.species.blood_species
-		var/ru_blood_species = list(
-			"Diona" = "Диона",
-			"Drask" = "Драск",
-			"Grey" = "Грей",
-			"Human" = "Человек",
-			"Tajaran" = "Таяран",
-			"Vulpkanin" = "Вульпканин",
-			"Skrell" = "Скрелл",
-			"Nian" = "Ниан",
-			"Unathi" = "Унатх",
-			"Kidan" = "Кидан",
-			"Vox" = "Вокс",
-			"Wryn" = "Врин",
-		)
+		var/blood_species = blood_species_name(H.dna.species.blood_species)
+		var/blood_status = blood_scan_status(blood_percent)
 		var/blood_species_text = ""
-		if(ru_blood_species[blood_species])
-			blood_species_text = ", кровь расы: [ru_blood_species[blood_species]]"
+		if(blood_species)
+			blood_species_text = ", кровь расы: [blood_species]"
 
 		if(current_blood_type != /datum/reagent/blood)//special blood substance
 			var/datum/reagent/R = GLOB.chemical_reagents_list[current_blood_type]
@@ -745,12 +738,12 @@
 			else
 				blood_type = current_blood_type
 
-		if(H.blood_volume <= BLOOD_VOLUME_SAFE && H.blood_volume > BLOOD_VOLUME_OKAY)
-			scan_data += "Уровень крови: [span_danger("НИЗКИЙ")] - [blood_percent] %, [H.blood_volume] u, тип: [blood_type][blood_species_text]."
-		else if(H.blood_volume <= BLOOD_VOLUME_OKAY)
-			scan_data += "Уровень крови: [span_danger("<b>КРИТИЧЕСКИЙ</b>")] - [blood_percent] %, [H.blood_volume] u, тип: [blood_type][blood_species_text]."
+		if(blood_status == BLOOD_STATUS_LOW)
+			scan_data += "Уровень крови: [span_danger("НИЗКИЙ")] - [round(blood_percent)] %, [H.blood_volume] u, тип: [blood_type][blood_species_text]."
+		else if(blood_status == BLOOD_STATUS_CRITICAL)
+			scan_data += "Уровень крови: [span_danger("<b>КРИТИЧЕСКИЙ</b>")] - [round(blood_percent)] %, [H.blood_volume] u, тип: [blood_type][blood_species_text]."
 		else
-			scan_data += "Уровень крови: [blood_percent] %, [H.blood_volume] u, тип: [blood_type][blood_species_text]."
+			scan_data += "Уровень крови: [round(blood_percent)] %, [H.blood_volume] u, тип: [blood_type][blood_species_text]."
 
 	var/pulse_color = (H.pulse == PULSE_NORM ? "#0080ff" : "red")
 	var/pulse_text = "[H.get_pulse(GETPULSE_TOOL)] уд/мин."
@@ -880,3 +873,6 @@
 #undef ORGAN_STATUS_LESS
 #undef ORGAN_STATUS_NECROSIS
 #undef ORGAN_STATUS_CRIT
+
+#undef BLOOD_STATUS_LOW
+#undef BLOOD_STATUS_CRITICAL

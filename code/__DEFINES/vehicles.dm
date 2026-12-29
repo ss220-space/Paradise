@@ -28,6 +28,7 @@
 #define CARRIER_NEEDS_ARM (1<<4)
 // This rider must be our friend
 #define JUST_FRIEND_RIDERS (1<<5)
+#define RIDER_SMALL_PIGGYBACK (1<<6)
 
 //car_traits flags
 ///Will this car kidnap people by ramming into them?

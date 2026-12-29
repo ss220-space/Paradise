@@ -283,7 +283,7 @@
 
 /obj/item/storage/proc/update_viewers()
 	for(var/mob/M as anything in mobs_viewing)
-		if(!QDELETED(M) && M.s_active == src && (M in range(1, loc)))
+		if(!QDELETED(M) && M.s_active == src && ((M in range(1, loc)) || M.get_occupied_storage() == src))
 			continue
 		hide_from(M)
 
@@ -623,8 +623,10 @@
 	if(!istype(item) || (item.item_flags & ABSTRACT)) //Not an item
 		return FALSE
 
-	if(loc == item)
-		return FALSE //Means the item is already in the storage item
+	if(item == src || item.contains(src))
+		return FALSE
+	if(isstorage(item) && !accepts_small_humanoids() && item.contains_small_humanoid())
+		return FALSE
 
 	if(!item.can_enter_storage(src, usr))
 		return FALSE

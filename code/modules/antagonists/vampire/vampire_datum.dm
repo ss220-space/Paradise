@@ -15,7 +15,7 @@
 	/// Current amount of blood.
 	var/bloodusable = 0
 	/// Blood volume threshold for warnings
-	var/blood_volume_warning = 10000
+	var/previous_blood_percent = 100
 	/// What vampire subclass the vampire is.
 	var/datum/vampire_subclass/subclass
 	/// Reference to diablerie datum.
@@ -407,14 +407,14 @@
 		to_chat(vampire, span_warning("Вы выпили свою жертву досуха!"))
 		return FALSE
 
-	if(target.blood_volume <= BLOOD_VOLUME_BAD && blood_volume_warning > BLOOD_VOLUME_BAD)
+	var/target_blood_percent = target.get_blood_percent()
+	if(target_blood_percent <= BLOOD_PERCENT_BAD && previous_blood_percent > BLOOD_PERCENT_BAD)
 		to_chat(vampire, span_danger("У вашей жертвы остаётся опасно мало крови!"))
 
-	else if(target.blood_volume <= BLOOD_VOLUME_OKAY && blood_volume_warning > BLOOD_VOLUME_OKAY)
+	else if(target_blood_percent <= BLOOD_PERCENT_OKAY && previous_blood_percent > BLOOD_PERCENT_OKAY)
 		to_chat(vampire, span_warning("У вашей жертвы остаётся тревожно мало крови!"))
 
-	// Set to blood volume, so that you only get the message once
-	blood_volume_warning = target.blood_volume
+	previous_blood_percent = target_blood_percent
 	return TRUE
 
 /// Mends fractures, stops internal bleedings and applies special subclass bloodsucking effects

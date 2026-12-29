@@ -93,7 +93,9 @@
 	remove_overlay(HANDCUFF_LAYER)
 	if(!handcuffed)
 		return
-	var/mutable_appearance/handcuff_overlay = mutable_appearance(handcuffed.onmob_sheets[ITEM_SLOT_HANDCUFFED_STRING], "[handcuffed.item_state]_hands", layer = -HANDCUFF_LAYER)
+	var/sheet = handcuffed.onmob_sheets[ITEM_SLOT_HANDCUFFED_STRING]
+	var/state = "[handcuffed.item_state]_hands"
+	var/mutable_appearance/handcuff_overlay = mutable_appearance(dna?.species?.get_worn_sheet(sheet, state) || sheet, state, layer = -HANDCUFF_LAYER)
 	if(handcuffed.blocks_emissive != EMISSIVE_BLOCK_NONE)
 		handcuff_overlay.overlays += emissive_blocker(handcuff_overlay.icon, handcuff_overlay.icon_state, src, alpha = handcuff_overlay.alpha)
 
@@ -106,7 +108,9 @@
 	if(!legcuffed)
 		return
 
-	overlays_standing[LEGCUFF_LAYER] = mutable_appearance(legcuffed.onmob_sheets[ITEM_SLOT_LEGCUFFED_STRING], "[legcuffed.item_state]_legs", layer = -LEGCUFF_LAYER)
+	var/sheet = legcuffed.onmob_sheets[ITEM_SLOT_LEGCUFFED_STRING]
+	var/state = "[legcuffed.item_state]_legs"
+	overlays_standing[LEGCUFF_LAYER] = mutable_appearance(dna?.species?.get_worn_sheet(sheet, state) || sheet, state, layer = -LEGCUFF_LAYER)
 	apply_overlay(LEGCUFF_LAYER)
 	//throw_alert("legcuffed", /atom/movable/screen/alert/restrained/legcuffed, new_master = src.legcuffed)
 

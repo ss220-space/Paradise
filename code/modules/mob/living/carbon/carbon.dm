@@ -654,7 +654,7 @@
 
 	throw_mode_off()
 
-	if(!target || !isturf(loc) || is_screen_atom(target))
+	if(!target || is_screen_atom(target) || (!isturf(loc) && !get_occupied_storage()))
 		return FALSE
 
 	var/atom/movable/thrown_thing

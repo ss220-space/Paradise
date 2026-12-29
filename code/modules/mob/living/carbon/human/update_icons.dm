@@ -247,7 +247,7 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	if(underwear && dna.species.clothing_flags & HAS_UNDERWEAR)
 		var/datum/sprite_accessory/underwear/U = SSaccessories.underwear_list[underwear]
 		if(U)
-			var/u_icon = U.sprite_sheets && (dna.species.name in U.sprite_sheets) ? U.sprite_sheets[dna.species.name] : U.icon //Species-fit the undergarment.
+			var/u_icon = U.sprite_sheets?[dna.species.name] || dna.species.get_worn_sheet(U.icon)
 			var/icon/underwear_icon = new (u_icon, "uw_[U.icon_state]_s")
 			if(U.allow_change_color)
 				underwear_icon.Blend(color_underwear, ICON_MULTIPLY)
@@ -256,7 +256,7 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	if(undershirt && dna.species.clothing_flags & HAS_UNDERSHIRT)
 		var/datum/sprite_accessory/undershirt/U2 = SSaccessories.undershirt_list[undershirt]
 		if(U2)
-			var/u2_icon = U2.sprite_sheets && (dna.species.name in U2.sprite_sheets) ? U2.sprite_sheets[dna.species.name] : U2.icon
+			var/u2_icon = U2.sprite_sheets?[dna.species.name] || dna.species.get_worn_sheet(U2.icon)
 			var/icon/undershirt_icon = new(u2_icon, "us_[U2.icon_state]_s")
 			if(U2.allow_change_color)
 				undershirt_icon.Blend(color_undershirt, ICON_MULTIPLY)
@@ -265,7 +265,7 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	if(socks && dna.species.clothing_flags & HAS_SOCKS)
 		var/datum/sprite_accessory/socks/U3 = SSaccessories.socks_list[socks]
 		if(U3)
-			var/u3_icon = U3.sprite_sheets && (dna.species.name in U3.sprite_sheets) ? U3.sprite_sheets[dna.species.name] : U3.icon
+			var/u3_icon = U3.sprite_sheets?[dna.species.name] || dna.species.get_worn_sheet(U3.icon)
 			underwear_standing.Blend(new /icon(u3_icon, "sk_[U3.icon_state]_s"), ICON_OVERLAY)
 
 	if(underwear_standing)
@@ -581,11 +581,14 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	)
 
 	for(var/obj/item/clothing/accessory/accessory as anything in w_uniform.accessories)
-		var/acc_state_type = accessory.item_state ? accessory.item_state : accessory.icon_state
-		var/mutable_appearance/acc_olay = mutable_appearance(accessory.onmob_sheets[ITEM_SLOT_ACCESSORY_STRING], acc_state_type, alpha = accessory.alpha)
+		var/acc_state_type = accessory.item_state || accessory.icon_state
+		var/accessory_sheet = accessory.sprite_sheets?[dna.species.name]
+		if(!accessory_sheet)
+			accessory_sheet = dna.species.get_worn_sheet(accessory.onmob_sheets[ITEM_SLOT_ACCESSORY_STRING], acc_state_type)
+		if(accessory.icon_state != initial(accessory.icon_state) && icon_exists(accessory_sheet, accessory.icon_state))
+			acc_state_type = accessory.icon_state
+		var/mutable_appearance/acc_olay = mutable_appearance(accessory_sheet, acc_state_type, alpha = accessory.alpha)
 		acc_olay.color = accessory.color
-		if(accessory.sprite_sheets?[dna.species.name])
-			acc_olay.icon = accessory.sprite_sheets[dna.species.name]
 		uniform_overlay.overlays += acc_olay
 
 	// over_uniform body marks
@@ -889,7 +892,7 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 
 	var/override_icon_state
 	if(alternate_head)
-		var/icon/icon_file = wear_mask.sprite_sheets?[dna.species.name] || wear_mask.onmob_sheets[ITEM_SLOT_MASK_STRING]
+		var/icon/icon_file = wear_mask.sprite_sheets?[dna.species.name] || dna.species.get_worn_sheet(wear_mask.onmob_sheets[ITEM_SLOT_MASK_STRING])
 		var/alt_icon_state = "[wear_mask.icon_state]_[alternate_head.suffix]"
 		override_icon_state = icon_exists(icon_file, alt_icon_state) ? alt_icon_state : null
 
@@ -1038,6 +1041,14 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 			accessory_s.Insert(tempicon,dir=SOUTH)
 			bodypart_tail.force_icon = accessory_s
 			bodypart_tail.icon_name = null
+		else if(bodypart_tail.body_accessory.mod_tail_icon && ismodchestplate(wear_suit) && (wear_suit.flags_inv & HIDETAIL))
+			var/tail_sheet = bodypart_tail.body_accessory.mod_tail_icon
+			var/tail_state = "[wear_suit.icon_state]-[bodypart_tail.body_accessory.icon_state]"
+			if((dna.species.name in bodypart_tail.body_accessory.allowed_species) && icon_exists(tail_sheet, tail_state))
+				var/mutable_appearance/tail_cover = mutable_appearance(tail_sheet, tail_state, layer = -TAIL_LAYER)
+				tail_cover.color = wear_suit.color
+				tail_cover.alpha = wear_suit.alpha
+				overlays_standing[TAIL_LAYER] = tail_cover
 
 	else
 		if(!wear_suit || !(wear_suit.flags_inv & HIDETAIL))
@@ -1219,7 +1230,7 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	var/mutable_appearance/standing = null
 
 	if(wear_suit)
-		C = new(wear_suit.onmob_sheets[ITEM_SLOT_COLLAR_STRING])
+		C = new(dna.species.get_worn_sheet(wear_suit.onmob_sheets[ITEM_SLOT_COLLAR_STRING]))
 		if(wear_suit.sprite_sheets && wear_suit.sprite_sheets[dna.species.name])
 			var/icon_path = "[wear_suit.sprite_sheets[dna.species.name]]"
 			icon_path = "[copytext(icon_path, 1, findtext(icon_path, "/suit.dmi"))]/collar.dmi" //If this file doesn't exist, the end result is that COLLAR_LAYER will be unchanged (empty).
@@ -1378,18 +1389,25 @@ use_item_state: SS1984 legacy var, used to fix fact, that item_state randomly us
 	isinhands = FALSE,
 	override_state = null,
 	override_file = null,
-	use_item_state = FALSE
+	use_item_state = FALSE,
+	mob/living/carbon/wearer = loc
 )
 
-	var/mob/living/carbon/wearer = loc
-	var/species
+	var/datum/species/wearer_species
 	if(istype(wearer))
-		species = wearer?.dna?.species.name
+		wearer_species = wearer.dna?.species
 
 	//Find a valid icon_state from variables+arguments
 	var/t_state = override_state || (isinhands || use_item_state) && item_state || icon_state
 	//Find a valid icon file from variables+arguments
-	var/file2use = override_file || (species ? (isinhands ? sprite_sheets_inhand?[species] : sprite_sheets?[species]) : null)  || default_icon_file
+	var/file2use = override_file
+	if(!file2use && wearer_species)
+		if(isinhands)
+			file2use = sprite_sheets_inhand?[wearer_species.name]
+		else
+			file2use = sprite_sheets?[wearer_species.name] || wearer_species.get_worn_sheet(default_icon_file, t_state)
+	if(!file2use)
+		file2use = default_icon_file
 	//Find a valid layer from variables+arguments
 	var/layer2use = default_layer
 
@@ -1416,6 +1434,11 @@ use_item_state: SS1984 legacy var, used to fix fact, that item_state randomly us
 		standing = draw_target
 
 	standing = center_image(standing, isinhands ? inhand_x_dimension : worn_x_dimension, isinhands ? inhand_y_dimension : worn_y_dimension)
+
+	if(isinhands && wearer_species && !sprite_sheets_inhand?[wearer_species.name])
+		standing.pixel_z += wearer_species.inhand_sprite_offset_y
+		if(wearer_species.inhand_sprite_scale != 1)
+			standing.transform = matrix().Scale(wearer_species.inhand_sprite_scale, wearer_species.inhand_sprite_scale)
 
 	standing.alpha = alpha
 	standing.color = color

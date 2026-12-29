@@ -173,12 +173,12 @@ const OperatingComputerPatient = (_props: unknown) => {
                 <LabeledList.Item label="Уровень крови">
                   <ProgressBar
                     minValue={0}
-                    maxValue={occupant.bloodMax}
+                    maxValue={1}
                     value={occupant.bloodLevel / occupant.bloodMax}
                     ranges={{
                       bad: [-Infinity, 0.6],
                       average: [0.6, 0.9],
-                      good: [0.6, Infinity],
+                      good: [0.9, Infinity],
                     }}
                   >
                     {occupant.bloodPercent}%, {occupant.bloodLevel}cl

@@ -129,7 +129,7 @@
 	if(method == REAGENT_INGEST && iscarbon(M))
 		var/mob/living/carbon/C = M
 		if(C.get_blood_type() == type && !HAS_TRAIT(C, TRAIT_NO_BLOOD_RESTORE))
-			C.setBlood(min(C.blood_volume + round(volume, 0.1), BLOOD_VOLUME_NORMAL))
+			C.setBlood(min(C.blood_volume + round(volume, 0.1), C.max_blood))
 			C.reagents.del_reagent(type)
 
 /datum/reagent/slimejelly/reaction_turf(turf/T, volume, color)

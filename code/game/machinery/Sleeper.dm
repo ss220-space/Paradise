@@ -220,7 +220,7 @@
 			occupantData["hasBlood"] = 1
 			occupantData["bloodLevel"] = round(occupant.blood_volume)
 			occupantData["bloodMax"] = occupant.max_blood
-			occupantData["bloodPercent"] = round(100*(occupant.blood_volume/occupant.max_blood), 0.01)
+			occupantData["bloodPercent"] = round(occupant.get_blood_percent(), 0.01)
 
 	data["occupant"] = occupantData
 	data["maxchem"] = max_chem

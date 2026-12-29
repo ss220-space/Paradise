@@ -2,13 +2,9 @@
 #define BLOOD_REGENERATION 0.1
 
 // Blood level damage constants
-/// Damage for blood volume from BLOOD_VOLUME_PALE to BLOOD_VOLUME_SAFE
 #define BLOOD_PALE_DAMAGE 1
-/// Damage for blood volume from BLOOD_VOLUME_OKAY to BLOOD_VOLUME_PALE
 #define BLOOD_OKAY_DAMAGE 2
-/// Damage for blood volume from BLOOD_VOLUME_BAD to BLOOD_VOLUME_OKAY
 #define BLOOD_BAD_DAMAGE 4
-/// Damage for blood volume from BLOOD_VOLUME_SURVIVE to BLOOD_VOLUME_BAD
 #define BLOOD_SURVIVE_DAMAGE 8
 
 #define BLOODLOSS_SPEED_BY_VOLUME_MAX 1
@@ -81,10 +77,16 @@ SUBSYSTEM_DEF(blood)
 		return // death human can not restore blood
 	if(HAS_TRAIT(target, TRAIT_NO_BLOOD_RESTORE))
 		return // specific trait for disable restore blood
-	if(target.blood_volume >= BLOOD_VOLUME_NORMAL)
+	if(target.blood_volume >= target.max_blood)
 		return // already max blood in body
-	var/regen_mod = calculate_reagents_regen_mod(target)
-	target.AdjustBlood(BLOOD_REGENERATION * regen_mod)
+	var/regen = BLOOD_REGENERATION * calculate_reagents_regen_mod(target)
+	if(target.dna.species.blood_regen_mod == 1)
+		target.AdjustBlood(regen)
+		return
+	regen = regen * target.dna.species.blood_regen_mod + target.blood_regen_remainder
+	var/amount = round(regen, DAMAGE_PRECISION)
+	if(target.AdjustBlood(min(amount, target.max_blood - target.blood_volume)))
+		target.blood_regen_remainder = target.blood_volume >= target.max_blood ? 0 : regen - amount
 
 /datum/controller/subsystem/blood/proc/calculate_reagents_regen_mod(mob/living/carbon/human/target)
 	// calculate blood regeneration speed-up from reagents
@@ -98,11 +100,15 @@ SUBSYSTEM_DEF(blood)
 	if(target.stat == DEAD)
 		return // dead humans can not have low blood effect
 
-	switch(target.blood_volume)
-		if(BLOOD_VOLUME_PALE to BLOOD_VOLUME_SAFE)
+	if(target.blood_volume < 1)
+		target.death()
+		return
+
+	switch(target.get_blood_percent())
+		if(BLOOD_PERCENT_PALE to BLOOD_PERCENT_SAFE)
 			target.adjust_blood_loss_damage(BLOOD_PALE_DAMAGE)
 
-		if(BLOOD_VOLUME_OKAY to BLOOD_VOLUME_PALE)
+		if(BLOOD_PERCENT_OKAY to BLOOD_PERCENT_PALE)
 			target.adjust_blood_loss_damage(BLOOD_OKAY_DAMAGE)
 			if(prob(5))
 				target.Confused(2 SECONDS)
@@ -111,7 +117,7 @@ SUBSYSTEM_DEF(blood)
 					"небольшую тошноту")
 				to_chat(target, span_warning("Вы чувствуете [symptom]."))
 
-		if(BLOOD_VOLUME_BAD to BLOOD_VOLUME_OKAY)
+		if(BLOOD_PERCENT_BAD to BLOOD_PERCENT_OKAY)
 			target.adjust_blood_loss_damage(BLOOD_BAD_DAMAGE)
 			if(prob(5))
 				target.EyeBlurry(12 SECONDS)
@@ -122,7 +128,7 @@ SUBSYSTEM_DEF(blood)
 					"спутанность сознания")
 				to_chat(target, span_warning("Вы чувствуете [symptom]."))
 
-		if(BLOOD_VOLUME_SURVIVE to BLOOD_VOLUME_BAD)
+		if(BLOOD_PERCENT_SURVIVE to BLOOD_PERCENT_BAD)
 			target.adjust_blood_loss_damage(BLOOD_SURVIVE_DAMAGE)
 			if(prob(15))
 				target.Confused(10 SECONDS)
@@ -134,14 +140,11 @@ SUBSYSTEM_DEF(blood)
 					"полную дезориентацию")
 				to_chat(target, span_warning("Вы чувствуете [symptom]."))
 
-		if(1 to BLOOD_VOLUME_SURVIVE)
+		if(0 to BLOOD_PERCENT_SURVIVE)
 			if(!target.undergoing_cardiac_arrest())
 				target.set_heartattack(TRUE)
 			if(!target.incapacitated)
 				target.Stun(30 SECONDS)
-
-		if(-INFINITY to 1)
-			target.death()
 
 /datum/controller/subsystem/blood/proc/process_bleeding(mob/living/carbon/human/target, seconds)
 	if(target.stat == DEAD)
@@ -240,7 +243,7 @@ SUBSYSTEM_DEF(blood)
 	return mod
 
 /datum/controller/subsystem/blood/proc/get_bloodloss_speed_mod_by_volume(mob/living/carbon/human/target)
-	var/blood_volume_percent = clamp(target.blood_volume / BLOOD_VOLUME_NORMAL, 0, 1)
+	var/blood_volume_percent = clamp(target.blood_volume / target.max_blood, 0, 1)
 	return BLOODLOSS_SPEED_BY_VOLUME_MIN + (BLOODLOSS_SPEED_BY_VOLUME_MAX - BLOODLOSS_SPEED_BY_VOLUME_MIN) * blood_volume_percent
 
 /datum/controller/subsystem/blood/proc/get_bloodloss_speed_mod_by_temperature(mob/living/carbon/human/target)

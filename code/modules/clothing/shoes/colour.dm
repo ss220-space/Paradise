@@ -9,6 +9,7 @@
 	)
 	greyscale_config_worn_species = list(
 		SPECIES_VOX = /datum/greyscale_config/sneakers_worn/vox,
+		SPECIES_RESOMI = /datum/greyscale_config/sneakers_worn/resomi,
 		SPECIES_DRASK = /datum/greyscale_config/sneakers_worn/drask,
 		SPECIES_UNATHI = /datum/greyscale_config/sneakers_worn/unathi,
 		SPECIES_ASHWALKER_BASIC = /datum/greyscale_config/sneakers_worn/unathi,
@@ -127,6 +128,7 @@
 	name = "shoes"
 	icon = 'icons/obj/clothing/shoes.dmi'
 	icon_state = "secshoes"
+	post_init_icon_state = null
 	greyscale_config = null
 	greyscale_config_worn = null
 	greyscale_config_worn_species = null
@@ -159,6 +161,7 @@
 	)
 	greyscale_config_worn_species = list(
 		SPECIES_VOX = /datum/greyscale_config/sneakers_orange_worn/vox,
+		SPECIES_RESOMI = /datum/greyscale_config/sneakers_orange_worn/resomi,
 		SPECIES_DRASK = /datum/greyscale_config/sneakers_orange_worn/drask,
 		SPECIES_UNATHI = /datum/greyscale_config/sneakers_orange_worn/unathi,
 		SPECIES_ASHWALKER_BASIC = /datum/greyscale_config/sneakers_orange_worn/unathi,

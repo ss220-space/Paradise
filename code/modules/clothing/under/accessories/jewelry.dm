@@ -11,6 +11,7 @@
 	var/obj/item/gem/gem = null
 	onmob_sheets = list(
 		ITEM_SLOT_ACCESSORY_STRING = 'icons/mob/clothing/jewelry.dmi',
+		ITEM_SLOT_NECK_STRING = 'icons/mob/clothing/jewelry.dmi',
 	)
 	var/dragon_power = FALSE //user get additional bonuses for using draconic amber
 	light_on = FALSE

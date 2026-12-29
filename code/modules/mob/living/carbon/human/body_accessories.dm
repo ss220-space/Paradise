@@ -36,6 +36,7 @@ GLOBAL_LIST_EMPTY(body_accessory_by_species)
 	var/icon = null
 	var/icon_state = ""
 
+	var/mod_tail_icon
 	var/animated_icon = null
 	var/animated_icon_state = ""
 

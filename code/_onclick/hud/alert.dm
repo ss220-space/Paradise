@@ -1010,3 +1010,36 @@
 	name = "Бронхоспазм"
 	desc = "Вы чувствуете, что ваши легкие меньше обычного! Возможно, вам потребуется среда с более высоким давлением или дыхательный аппарат, чтобы дышать!"
 	overlay_state = "bronchoconstricted"
+
+/atom/movable/screen/alert/take_pickupable_mob
+	click_master = FALSE
+	name = "Просится на ручки"
+	desc = "Кто-то хочет, чтобы вы взяли его на руки."
+	timeout = 15 SECONDS
+
+/atom/movable/screen/alert/take_pickupable_mob/Click(location, control, params)
+	if(!..() || !ishuman(owner))
+		return
+	var/mob/living/carbon/human/requester = master_ref?.resolve()
+	if(!istype(requester))
+		return
+	var/mob/living/carbon/human/carrier = owner
+	if(requester.can_request_pick_up_from(carrier))
+		requester.get_scooped(carrier)
+	else
+		to_chat(carrier, span_warning("Не удалось поднять [requester]."))
+	carrier.clear_alert("take_pickupable_[requester.UID()]")
+
+/atom/movable/screen/alert/pickupable_container
+	click_master = FALSE
+	name = "Вы в контейнере"
+	desc = "Нажмите, чтобы показать содержимое контейнера, в котором вы находитесь."
+
+/atom/movable/screen/alert/pickupable_container/Click(location, control, params)
+	if(!..() || !ishuman(owner))
+		return
+	var/mob/living/carbon/human/passenger = owner
+	var/obj/item/storage/container = master_ref?.resolve()
+	if(!container || passenger.incapacitated || passenger.get_occupied_storage() != container)
+		return
+	container.open(passenger)

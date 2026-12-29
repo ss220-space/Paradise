@@ -210,6 +210,9 @@
 /mob/living/carbon/human/wryn/Initialize(mapload)
 	. = ..(mapload, /datum/species/wryn)
 
+/mob/living/carbon/human/resomi/Initialize(mapload)
+	. = ..(mapload, /datum/species/resomi)
+
 /mob/living/carbon/human/nucleation/Initialize(mapload)
 	. = ..(mapload, /datum/species/nucleation)
 
@@ -1166,8 +1169,14 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 
 	wing = (save_appearance && oldspecies) ? oldspecies.wing : dna.species.wing
 
+	var/old_max_health = maxHealth
 	maxHealth = dna.species.total_health
 	max_stamina = dna.species.total_stamina
+	if(max_blood != dna.species.max_blood)
+		var/blood_fraction = blood_volume / max_blood
+		max_blood = dna.species.max_blood
+		blood_regen_remainder = 0
+		setBlood(max_blood * blood_fraction)
 
 	if(dna.species.language)
 		add_language(dna.species.language)
@@ -1291,6 +1300,9 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 
 	else
 		dna.species.create_organs(src, missing_bodyparts, additional_organs)
+
+	if(old_max_health != maxHealth)
+		updatehealth()
 
 	/// Handle hair/head accessories for created mobs.
 	var/obj/item/organ/external/head/H = get_organ(BODY_ZONE_HEAD)
@@ -1442,7 +1454,7 @@ GAME_VERB_PROC_DESC(/mob/living/carbon/human, bloody_doodle, "Рисовать �
 		else if(eyes)
 			eyes_icon = eyes.generate_icon()
 		else //Error 404: Eyes not found!
-			eyes_icon = new('icons/mob/human_face.dmi', dna.species.eyes)
+			eyes_icon = new(dna.species.eyes_icon, dna.species.eyes)
 			eyes_icon.Blend("#800000", ICON_ADD)
 
 		return eyes_icon
@@ -1774,6 +1786,9 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 	return ..() || (dna.species.bodyflags & ALL_RPARTS) != 0
 
 /mob/living/carbon/human/can_use_guns(obj/item/gun/check_gun)
+	if(get_occupied_storage())
+		to_chat(src, span_warning("Слишком тесно для стрельбы."))
+		return FALSE
 	. = ..()
 
 	if(check_gun.trigger_guard == TRIGGER_GUARD_NORMAL && HAS_TRAIT(src, TRAIT_NO_GUNS))
@@ -2162,6 +2177,8 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 /mob/living/carbon/human/mouse_buckle_handling(mob/living/M, mob/living/user)
 	if(pulling != M || grab_state != GRAB_AGGRESSIVE || stat != CONSCIOUS)
 		return FALSE
+	if(user == src && ishuman(M) && try_pick_up_grabbed_mob(M))
+		return TRUE
 	//If you dragged them to you and you're aggressively grabbing try to fireman carry them
 	if(can_be_firemanned(M))
 		var/active_hand_available = can_pull(hand, supress_message = TRUE)

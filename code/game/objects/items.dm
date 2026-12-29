@@ -889,7 +889,14 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
  * You can easily overriride it for different behavior on other items.
  */
 /obj/item/proc/run_drop_held_item(mob/user)
-	user.drop_from_active_hand()
+	var/obj/item/storage/container = user.get_occupied_storage()
+	if(!container)
+		return user.drop_from_active_hand()
+	if(user.get_active_hand() != src || HAS_TRAIT(src, TRAIT_NODROP) || !container.can_be_inserted(src, stop_messages = usr != user))
+		return FALSE
+	if(!user.drop_from_active_hand() || QDELETED(src) || QDELETED(container) || user.get_occupied_storage() != container)
+		return FALSE
+	return container.handle_item_insertion(src, prevent_warning = TRUE)
 
 /**
 * Puts item into best inventory slot.
@@ -1490,7 +1497,8 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 /obj/item/proc/on_thrown(mob/living/carbon/user, atom/target)
 	if((item_flags & ABSTRACT) || HAS_TRAIT(src, TRAIT_NODROP))
 		return
-	user.drop_item_ground(src, silent = TRUE)
+	if(!user.drop_item_ground(src, silent = TRUE) || QDELETED(src))
+		return
 	if(throwforce && HAS_TRAIT(user, TRAIT_PACIFISM))
 		to_chat(src, span_notice("Вы осторожно опускаете [declent_ru(ACCUSATIVE)] на землю."))
 		return
