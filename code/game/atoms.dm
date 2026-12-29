@@ -1226,6 +1226,10 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 /atom/proc/handle_atom_del(atom/A)
 	return
 
+/// The `confidential` for the chat lines of what this atom says. What a character says is public, also when staff make it speak.
+/atom/proc/is_staff_speech()
+	return FALSE
+
 /**
  * Makes the atom say something to everyone near it.
  *
