@@ -10,6 +10,10 @@ on:
         required: false
         type: boolean
         default: true
+      # The BYOND versions to test, a JSON list of STABLE and BETA.
+      byond:
+        required: true
+        type: string
       # The commit to check out. Empty means the commit of the event.
       ref:
         required: false
@@ -26,8 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # BETA runs only on the station that loads every level.
-        byondtype: ${{ fromJSON(inputs.all_levels && '["STABLE", "BETA"]' || '["STABLE"]') }}
+        byondtype: ${{ fromJSON(inputs.byond) }}
     steps:
       # rust_g and libbyond.so need 32-bit libraries; apt takes 25-40 s, so it runs while the job checks out and
       # downloads. tools/ci/wait_i386_deps.sh waits for it and installs again in the foreground if it fails or
