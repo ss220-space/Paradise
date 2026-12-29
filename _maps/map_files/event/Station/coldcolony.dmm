@@ -424,6 +424,22 @@
 	icon_state = "neutralfull"
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/fitness)
+"aaK" = (
+/obj/machinery/door/airlock/maintenance,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/door/firedoor,
+/obj/effect/mapping_helpers/airlock/access/any/medical/virology,
+/turf/simulated/floor/plating,
+/area/coldcolony/malta/medical/virology)
+"aaL" = (
+/obj/machinery/door/airlock/maintenance/external,
+/obj/structure/fans/tiny,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/coldcolony/ruin/syndie_outpost)
 "aaM" = (
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering"
@@ -446,12 +462,69 @@
 	icon_state = "neutralfull"
 	},
 /area/coldcolony/malta/engineering/break_room)
+"aaO" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/portable_atmospherics/canister/oxygen{
+	name = "Canister: \[O2] (CRYO)"
+	},
+/obj/machinery/door/window/southright{
+	name = "Cryo Tank Storage"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/all/medical/medical,
+/turf/simulated/floor/plasteel/white,
+/area/coldcolony/malta/medical/sleeper)
+"aaP" = (
+/obj/machinery/door/airlock/highsecurity{
+	heat_proof = 1;
+	name = "Waste Incinerator"
+	},
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable,
+/obj/effect/landmark/navigate_destination/incinerator,
+/obj/effect/mapping_helpers/airlock/access/all/medical/virology,
+/obj/effect/mapping_helpers/airlock/access/all/engineer/atmospherics,
+/turf/simulated/floor/engine,
+/area/coldcolony/malta/maintenance/incinerator)
 "aaQ" = (
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkblue"
 	},
 /area/coldcolony/malta/hallway/bridge)
+"aaR" = (
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "burn";
+	name = "Blast Door"
+	},
+/obj/machinery/door/airlock/highsecurity{
+	heat_proof = 1;
+	name = "Waste Incinerator"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/medical/virology,
+/obj/effect/mapping_helpers/airlock/access/all/engineer/atmospherics,
+/turf/simulated/floor/engine,
+/area/coldcolony/malta/maintenance/incinerator)
+"aaS" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
+/turf/simulated/floor/plating,
+/area/coldcolony/ruin/syndie_outpost)
+"aaT" = (
+/obj/structure/barricade/wooden/crude/snow{
+	layer = 3.3
+	},
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/maintenance/external,
+/turf/simulated/floor/plating,
+/area/coldcolony/malta/maintenance/medbay)
 "aaV" = (
 /obj/structure/weightmachine/stacklifter,
 /obj/effect/turf_decal/siding/thinplating,
@@ -8009,15 +8082,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/hallway/service/central)
-"cWp" = (
-/obj/machinery/door/airlock/maintenance/external{
-	req_access = list(90)
-	},
-/obj/structure/fans/tiny,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/coldcolony/ruin/syndie_outpost)
 "cWt" = (
 /obj/structure/disposalpipe/segment{
 	dir = 6
@@ -13316,18 +13380,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/coldcolony/ruin/sm_division)
-"fhv" = (
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "burn";
-	name = "Blast Door"
-	},
-/obj/machinery/door/airlock/highsecurity{
-	heat_proof = 1;
-	name = "Waste Incinerator";
-	req_access = list(12,24,39)
-	},
-/turf/simulated/floor/engine,
-/area/coldcolony/malta/maintenance/incinerator)
 "fhw" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/rack,
@@ -19700,13 +19752,6 @@
 	icon_state = "whitered"
 	},
 /area/coldcolony/malta/security/medbay)
-"hGC" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(90)
-	},
-/turf/simulated/floor/plating,
-/area/coldcolony/ruin/syndie_outpost)
 "hGG" = (
 /obj/structure/bed,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -21951,16 +21996,6 @@
 	icon_state = "darkred"
 	},
 /area/coldcolony/malta/security/warden)
-"iFc" = (
-/obj/structure/barricade/wooden/crude/snow{
-	layer = 3.3
-	},
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/maintenance/external{
-	req_access = list(26,32)
-	},
-/turf/simulated/floor/plating,
-/area/coldcolony/malta/maintenance/medbay)
 "iFi" = (
 /obj/machinery/atmospherics/binary/pump{
 	desc = "Подаёт азот для смешивания с другими газами";
@@ -21993,15 +22028,6 @@
 "iFs" = (
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/engineering/atmos)
-"iFv" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(12,39)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/door/firedoor,
-/turf/simulated/floor/plating,
-/area/coldcolony/malta/medical/virology)
 "iFK" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
@@ -37004,23 +37030,6 @@
 	icon_state = "neutralfull"
 	},
 /area/coldcolony/malta/hallway/service/nw)
-"oLH" = (
-/obj/machinery/light{
-	dir = 1
-	},
-/obj/structure/window/reinforced{
-	dir = 8
-	},
-/obj/machinery/atmospherics/unary/portables_connector,
-/obj/machinery/portable_atmospherics/canister/oxygen{
-	name = "Canister: \[O2] (CRYO)"
-	},
-/obj/machinery/door/window/southright{
-	name = "Cryo Tank Storage";
-	req_access = list(5,24)
-	},
-/turf/simulated/floor/plasteel/white,
-/area/coldcolony/malta/medical/sleeper)
 "oLL" = (
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -47005,17 +47014,6 @@
 	icon_state = "darkred"
 	},
 /area/coldcolony/malta/security/processing)
-"sON" = (
-/obj/machinery/door/airlock/highsecurity{
-	heat_proof = 1;
-	name = "Waste Incinerator";
-	req_access = list(12,24,39)
-	},
-/obj/structure/disposalpipe/segment,
-/obj/structure/cable,
-/obj/effect/landmark/navigate_destination/incinerator,
-/turf/simulated/floor/engine,
-/area/coldcolony/malta/maintenance/incinerator)
 "sOU" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 9
@@ -64042,7 +64040,7 @@ qKF
 jrh
 tcz
 tcz
-cWp
+aaL
 rSb
 rSb
 rSb
@@ -65321,7 +65319,7 @@ qKF
 mRI
 plp
 iwY
-hGC
+aaS
 tAX
 tAX
 tAX
@@ -88246,7 +88244,7 @@ xcr
 cta
 cta
 jIM
-fhv
+aaR
 sKH
 jNx
 cta
@@ -88764,7 +88762,7 @@ dFt
 dQv
 iXP
 kQX
-sON
+aaP
 sCT
 nDT
 sAR
@@ -98095,7 +98093,7 @@ qED
 lNx
 uCJ
 qTy
-iFv
+aaK
 gNN
 hTm
 rTy
@@ -102681,7 +102679,7 @@ rXs
 jin
 swZ
 eNv
-oLH
+aaO
 sKL
 mcA
 rbw
@@ -103182,7 +103180,7 @@ rSb
 rSb
 rSb
 rSb
-iFc
+aaT
 auF
 aeR
 eSF
