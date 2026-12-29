@@ -6,11 +6,11 @@ export NODE_VERSION=22.11.0
 # Stable Byond Major
 export STABLE_BYOND_MAJOR=516
 # Stable Byond Minor
-export STABLE_BYOND_MINOR=1689
-# Beta Byond Major: the next version, tested in CI next to the stable one
-export BETA_BYOND_MAJOR=516
+export STABLE_BYOND_MINOR=1694
+# Beta Byond Major: the next version. To test it in CI next to the stable one, set both and add "BETA" to the byondtype matrices in .github/workflows. One station is enough: in run_station_test.yml only if inputs.all_levels is set
+#export BETA_BYOND_MAJOR=516
 # Beta Byond Minor
-export BETA_BYOND_MINOR=1694
+#export BETA_BYOND_MINOR=
 # For the RUSTG library. Not actually installed by CI but kept as a reference
 export RUSTG_VERSION=7.1.2-ss1984
 

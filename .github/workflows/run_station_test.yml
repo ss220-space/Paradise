@@ -26,8 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # BETA runs only on the station that loads every level.
-        byondtype: ${{ fromJSON(inputs.all_levels && '["STABLE", "BETA"]' || '["STABLE"]') }}
+        byondtype: ["STABLE"]
     steps:
       # rust_g and libbyond.so need 32-bit libraries; apt takes 25-40 s, so it runs while the job checks out and
       # downloads. tools/ci/wait_i386_deps.sh waits for it and installs again in the foreground if it fails or
