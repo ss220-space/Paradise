@@ -174,6 +174,7 @@
 		check_marks(listener.shown, by_staff, "tape")
 
 	var/mob/living/simple_animal/parrot/parrot = allocate(/mob/living/simple_animal/parrot, run_loc_floor_bottom_left)
+	parrot.speak_chance = 0 // Its own lines would be counted with those of the checks
 	parrot.parrot_hear("Фраза игрока", FALSE)
 	parrot.parrot_hear("Фраза администратора", TRUE)
 	for(var/by_staff in list(TRUE, FALSE))
@@ -215,6 +216,59 @@
 	listener.forget()
 	parrot.say("Фраза администратора")
 	TEST_ASSERT(length(listener.heard_near) && listener.heard_near[1], "an old phrase of staff counts as one of a player")
+
+	parrot.ears = allocate(/obj/item/radio/headset, parrot)
+	parrot.available_channels = list(":e")
+	parrot.clean_speak = list("Фраза администратора")
+	for(var/attempt in 1 to 100) // The key of a channel is put in front by chance
+		parrot.update_speak()
+		if(parrot.speak[1] != "Фраза администратора")
+			break
+	TEST_ASSERT_EQUAL(parrot.speak[1], ":e Фраза администратора", "the phrase has no radio key")
+	listener.forget()
+	parrot.say(parrot.speak[1])
+	TEST_ASSERT(length(listener.heard_near) && listener.heard_near[1], "a phrase of staff with a radio key counts as one of a player")
+
+	listener.forget()
+	parrot.say("Фраза администратора и слова игрока")
+	TEST_ASSERT(length(listener.heard_near) && !listener.heard_near[1], "a line that only contains a phrase of staff counts as written by staff")
+
+	// Who doesn't know the language of an animal hears one of its own phrases instead of the line.
+	var/list/message_pieces = list(new /datum/multilingual_say_piece(GLOB.all_languages[LANGUAGE_SKRELL], "Слова игрока"))
+	for(var/phrase in list("Фраза администратора", ":e Фраза администратора", "Фраза игрока"))
+		parrot.speak = list(phrase)
+		var/by_staff = FALSE
+		var/heard = listener.combine_message(message_pieces, parrot, by_staff = &by_staff)
+		TEST_ASSERT(findtext(heard, phrase), "the listener understood the parrot")
+		TEST_ASSERT_EQUAL(by_staff, phrase != "Фраза игрока", "wrong mark of a line that is heard as \"[phrase]\"")
+
+/// An AI that keeps the lines it gets and understands nobody.
+/mob/living/silicon/ai/camera_watch_test/staff_speech_test
+	/// For each line that `show_message()` got, its text and whether it is confidential.
+	var/list/shown = list()
+
+/mob/living/silicon/ai/camera_watch_test/staff_speech_test/show_message(msg, type, alt_msg, alt_type, chat_message_type, avoid_highlighting = FALSE, confidential = FALSE)
+	shown += list(list(msg, confidential))
+	return ..()
+
+/mob/living/silicon/ai/camera_watch_test/staff_speech_test/say_understands(mob/other, datum/language/speaking = null)
+	return FALSE
+
+/// The line of an animal that an AI hears through a hologram carries the mark of the phrase that is in it. What mobs hear by themselves needs a client.
+/datum/unit_test/room_test/relayed_parrot_phrase/Run()
+	var/mob/living/silicon/ai/camera_watch_test/staff_speech_test/ai = allocate(/mob/living/silicon/ai/camera_watch_test/staff_speech_test, run_loc_floor_bottom_left, null, null, TRUE)
+	sleep(0.6 SECONDS) // Its power supply is made half a second later.
+	var/mob/living/simple_animal/parrot/parrot = allocate(/mob/living/simple_animal/parrot, run_loc_floor_bottom_left)
+	parrot.speak_chance = 0
+	parrot.parrot_hear("Фраза администратора", TRUE)
+	var/list/message_pieces = list(new /datum/multilingual_say_piece(null, "Слова игрока"))
+	for(var/phrase in list("Фраза администратора", "Фраза игрока"))
+		parrot.speak = list(phrase)
+		ai.shown.Cut()
+		ai.relay_speech(parrot, message_pieces, "говорит")
+		TEST_ASSERT_EQUAL(length(ai.shown), 1, "the AI didn't get one line")
+		TEST_ASSERT(findtext(ai.shown[1][1], phrase), "the AI got another line: [ai.shown[1][1]]")
+		TEST_ASSERT_EQUAL(!!ai.shown[1][2], phrase == "Фраза администратора", "wrong mark of the relayed line \"[phrase]\"")
 
 /// Lets the parrot act by itself until it learns the phrase it heard, which happens by chance.
 /datum/unit_test/room_test/parrot_old_phrase/proc/learn_phrase(mob/living/simple_animal/parrot/parrot)

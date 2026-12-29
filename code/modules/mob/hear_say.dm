@@ -1,7 +1,16 @@
 #define EMPHASIS_LETTERS_REGEX "\[^\\+\\|_%\]"
 // At minimum every mob has a hear_say proc.
 
-/mob/proc/combine_message(list/message_pieces, atom/movable/speaker, always_stars = FALSE)
+/**
+ * Returns the text of a line as this mob hears it.
+ *
+ * Arguments:
+ * * message_pieces - The pieces of the line
+ * * speaker - Who says it
+ * * always_stars - TRUE if it is too hard to hear
+ * * by_staff - A pointer to whether staff wrote the line, or null. Becomes TRUE if this mob hears another phrase of an animal instead, and staff wrote that one
+ */
+/mob/proc/combine_message(list/message_pieces, atom/movable/speaker, always_stars = FALSE, by_staff)
 	var/iteration_count = 0
 	var/msg = ""
 	for(var/datum/multilingual_say_piece/SP in message_pieces)
@@ -26,6 +35,8 @@
 				var/mob/living/simple_animal/S = speaker
 				if(LAZYLEN(S.speak))
 					piece = pick(S.speak)
+					if(by_staff && S.is_staff_phrase(piece))
+						*by_staff = TRUE
 				else
 					piece = stars(piece)
 			else if(SP.speaking)
@@ -124,7 +135,8 @@
 		var/mob/living/carbon/human/H = speaker
 		speaker_name = H.GetVoice()
 
-	var/message_clean = apply_message_emphasis(combine_message(message_pieces, speaker))
+	var/confidential = has_staff_text(message_pieces)
+	var/message_clean = apply_message_emphasis(combine_message(message_pieces, speaker, by_staff = &confidential))
 	message_clean = replace_characters(message_clean, list("+"))
 	if(message_clean == "")
 		return
@@ -152,7 +164,6 @@
 				custom_emote(EMOTE_AUDIBLE, message_clean, TRUE)
 			return
 
-	var/confidential = has_staff_text(message_pieces)
 	if(HAS_TRAIT(src, TRAIT_DEAF))
 		// INNATE is the flag for audible-emote-language, so we don't want to show an "x talks but you cannot hear them" message if it's set
 		// if(!language || !(language.flags & INNATE))
@@ -184,7 +195,8 @@
 		hear_sleep(multilingual_to_message(message_pieces), confidential = has_staff_text(message_pieces))
 		return
 
-	var/message_clean = combine_message(message_pieces, speaker, always_stars = hard_to_hear)
+	var/confidential = has_staff_text(message_pieces)
+	var/message_clean = combine_message(message_pieces, speaker, always_stars = hard_to_hear, by_staff = &confidential)
 	message_clean = replace_characters(message_clean, list("+"))
 
 	if(message_clean == "")
@@ -201,7 +213,6 @@
 	speaker_name = colorize_name(speaker, speaker_name)
 	track = handle_track(message, genderize_decode(speaker, verb), speaker, speaker_name, follow_target, hard_to_hear)
 
-	var/confidential = has_staff_text(message_pieces)
 	if(HAS_TRAIT(src, TRAIT_DEAF))
 		if(prob(20))
 			to_chat(src, span_warning("Ваша гарнитура вибрирует, но вы не слышите ни звука!"), confidential = confidential)
@@ -270,7 +281,8 @@
 	if(HAS_TRAIT(src, TRAIT_DEAF))
 		return
 
-	var/message_clean = combine_message(message_pieces, speaker)
+	var/confidential = has_staff_text(message_pieces)
+	var/message_clean = combine_message(message_pieces, speaker, by_staff = &confidential)
 	message_clean = replace_characters(message_clean, list("+"))
 
 	if(message_clean == "")
@@ -290,7 +302,7 @@
 	INVOKE_ASYNC(GLOBAL_PROC, /proc/tts_cast, H, src, message_tts, speaker.tts_seed, TRUE, SOUND_EFFECT_RADIO)
 
 	var/rendered = span_gamesay("[span_name(name)] [message]")
-	to_chat(src, rendered, confidential = has_staff_text(message_pieces))
+	to_chat(src, rendered, confidential = confidential)
 
 /// Gets language for runechat message.
 /// Will return first found language if more than one is present, cause I have no time to remake this for now.

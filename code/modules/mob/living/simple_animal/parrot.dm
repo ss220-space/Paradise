@@ -884,7 +884,7 @@ GAME_VERB_PROC_DESC(/mob/living/simple_animal/parrot, perch_player, "Присе�
  *
  * Arguments:
  * * message - The phrase
- * * by_staff - TRUE if a staff member wrote it. The parrot's own lines with this phrase then count as written by staff
+ * * by_staff - TRUE if a staff member wrote it. When the parrot repeats it, the line then counts as written by staff
  */
 /mob/living/simple_animal/parrot/proc/parrot_hear(message, by_staff = FALSE)
 	if(!message || stat)
@@ -894,16 +894,16 @@ GAME_VERB_PROC_DESC(/mob/living/simple_animal/parrot, perch_player, "Присе�
 	speech_buffer.Add(message)
 
 /mob/living/simple_animal/parrot/say(message, verb = "говор[PLUR_IT_YAT(src)]", sanitize = TRUE, ignore_speech_problems = FALSE, ignore_atmospherics = FALSE, ignore_languages = FALSE, ignore_emotes = FALSE)
-	var/by_staff = FALSE
-	for(var/phrase in staff_phrases)
-		if(findtext(message, phrase))
-			by_staff = TRUE
-			break
+	var/by_staff = is_staff_phrase(message)
 	if(by_staff)
 		staff_speech++
 	. = ..()
 	if(by_staff)
 		staff_speech--
+
+/mob/living/simple_animal/parrot/is_staff_phrase(phrase)
+	// `update_speak()` puts a radio key of two characters and a space in front of some phrases
+	return (phrase in staff_phrases) || (copytext(phrase, 4) in staff_phrases)
 
 /mob/living/simple_animal/parrot/proc/update_held_icon()
 	underlays.Cut()
