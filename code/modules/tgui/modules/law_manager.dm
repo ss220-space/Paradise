@@ -134,7 +134,7 @@
 				var/datum/ai_law/AL = locateUID(params["edit_law"])
 				// Dont allow non-admins to edit their own malf laws
 				if(istype(AL, /datum/ai_law/zero) && (!check_rights(R_ADMIN)))
-					to_chat(ui.user, span_warning("Вы не можете изменить этот закон."))
+					to_chat(ui.user, span_warning("Вы не можете изменить этот закон."), confidential = FALSE)
 					return
 				if(AL)
 					var/new_law = tgui_input_text(ui.user, "Введите новый закон. Оставьте поле пустым для отмены.", "Редактирование закона", AL.law, encode = FALSE)
@@ -152,7 +152,7 @@
 				var/datum/ai_law/AL = locateUID(params["delete_law"])
 				// Dont allow non-admins to delete their own malf laws
 				if(istype(AL, /datum/ai_law/zero) && (!check_rights(R_ADMIN)))
-					to_chat(ui.user, span_warning("Вы не можете удалить этот закон."))
+					to_chat(ui.user, span_warning("Вы не можете удалить этот закон."), confidential = FALSE)
 					return
 				if(AL && is_malf(ui.user))
 					var/old_law = AL.law
@@ -162,12 +162,12 @@
 					SSticker?.score?.save_silicon_laws(owner, ui.user, "admin/malf used law manager, law '[old_law]' was deleted")
 
 		if("state_laws")
-			owner.statelaws(owner.laws)
+			state_laws(owner.laws, ui.user)
 
 		if("state_law_set")
 			var/datum/ai_laws/ALs = locateUID(params["state_law_set"])
 			if(ALs)
-				owner.statelaws(ALs)
+				state_laws(ALs, ui.user)
 
 		if("transfer_laws")
 			if(is_malf(ui.user))
@@ -183,16 +183,16 @@
 					SSticker?.score?.save_silicon_laws(owner, ui.user, "admin/malf used law manager, '[ALs.name]' laws set was loaded", log_all_laws = TRUE)
 
 		if("notify_laws")
-			to_chat(owner, span_danger("УВЕДОМЛЕНИЕ О ЗАКОНЕ"))
+			to_chat(owner, span_danger("УВЕДОМЛЕНИЕ О ЗАКОНЕ"), confidential = FALSE)
 			owner.laws.show_laws(owner)
 			if(isAI(owner))
 				var/mob/living/silicon/ai/AI = owner
 				AI.notify_shell()
 				for(var/mob/living/silicon/robot/R in AI.connected_robots)
-					to_chat(R, span_danger("УВЕДОМЛЕНИЕ О ЗАКОНЕ"))
+					to_chat(R, span_danger("УВЕДОМЛЕНИЕ О ЗАКОНЕ"), confidential = FALSE)
 					R.laws.show_laws(R)
 			if(ui.user != owner)
-				to_chat(ui.user, span_notice("Законы отображены."))
+				to_chat(ui.user, span_notice("Законы отображены."), confidential = TRUE)
 
 /datum/ui_module/law_manager/ui_state(mob/user)
 	if(check_rights(R_ADMIN, FALSE))
@@ -239,6 +239,10 @@
 	data["law_sets"] = package_multiple_laws(data["isAdmin"] ? admin_laws : player_laws)
 
 	return data
+
+/// Makes the silicon say a set of laws. When `user` isn't the silicon, a staff member makes it do so.
+/datum/ui_module/law_manager/proc/state_laws(datum/ai_laws/laws, mob/user)
+	owner.statelaws(laws, by_staff = user != owner)
 
 /datum/ui_module/law_manager/proc/package_laws(list/data, field, list/datum/ai_law/laws)
 	var/list/packaged_laws = list()

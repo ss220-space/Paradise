@@ -18,7 +18,7 @@
 		return
 
 	if(mute_category && check_mute(C.ckey, mute_category))
-		to_chat(C, span_danger("You cannot use [name] (muted)."), MESSAGE_TYPE_WARNING)
+		to_chat(C, span_danger("You cannot use [name] (muted)."), MESSAGE_TYPE_WARNING, confidential = TRUE)
 		return
 
 	if(C.prefs?.toggles2 & PREFTOGGLE_2_DISABLE_TGUI_INPUT)
@@ -38,11 +38,11 @@
 		return ..()
 
 	if(!CONFIG_GET(flag/ooc_allowed))
-		to_chat(C, span_danger("OOC is globally muted."), MESSAGE_TYPE_WARNING)
+		to_chat(C, span_danger("OOC is globally muted."), MESSAGE_TYPE_WARNING, confidential = FALSE)
 		return
 
 	if(!CONFIG_GET(flag/dooc_allowed))
-		to_chat(C, span_danger("OOC for dead mobs has been turned off."), MESSAGE_TYPE_WARNING)
+		to_chat(C, span_danger("OOC for dead mobs has been turned off."), MESSAGE_TYPE_WARNING, confidential = FALSE)
 		return
 
 	return ..()

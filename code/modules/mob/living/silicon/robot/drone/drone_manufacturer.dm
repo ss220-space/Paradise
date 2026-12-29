@@ -108,7 +108,7 @@ GAME_VERB_DESC(/mob/dead, join_as_drone, "Стать дроном", "If there is
 		return 0 //something is terribly wrong
 
 	if(jobban_isbanned(src,"nonhumandept") || jobban_isbanned(src,"Drone"))
-		to_chat(usr, span_warning("Вам запрещено играть за дронов, и вы не можете появиться как дрон."))
+		to_chat(usr, span_warning("Вам запрещено играть за дронов, и вы не можете появиться как дрон."), confidential = TRUE)
 		return
 
 	if(!SSticker || SSticker.current_state < 3)

@@ -139,7 +139,7 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 				log_and_message_admins("attempted to restart the server via the Profiler, without access.")
 				return
 			log_and_message_admins("has requested an immediate world restart via client side debugging tools")
-			to_chat(world, span_boldannounceooc("Rebooting world immediately due to host request"))
+			to_chat(world, span_boldannounceooc("Rebooting world immediately due to host request"), confidential = FALSE)
 
 		// Now handle a reboot
 		if(config && CONFIG_GET(flag/shutdown_on_reboot))
@@ -175,7 +175,7 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 
 	// If we had an update or pending TM, set a 60 second timeout
 	if(GLOB.pending_server_update)
-		to_chat(world, span_boldannounceooc("Reboot will take a little longer, due to pending updates."))
+		to_chat(world, span_boldannounceooc("Reboot will take a little longer, due to pending updates."), confidential = FALSE)
 
 	log_debug("Shutting down...")
 	// And begin the real shutdown

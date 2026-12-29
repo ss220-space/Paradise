@@ -88,14 +88,14 @@ GAME_VERB(/client, who, "Список игроков", VERB_CATEGORY_OOC)
 
 	msg += span_bold("Всего в сети: [length(lines)]")
 
-	to_chat(src, fieldset_block(span_bold("Игроков онлайн"), span_infoplain(msg), "boxed_message"), type = MESSAGE_TYPE_INFO)
+	to_chat(src, fieldset_block(span_bold("Игроков онлайн"), span_infoplain(msg), "boxed_message"), type = MESSAGE_TYPE_INFO, confidential = !!holder)
 
 GAME_VERB(/client, adminwho, "Список админов", ADMIN_CATEGORY_TICKETS)
 
 	var/list/adminwho_data = generate_adminwho_string()
 	var/header = adminwho_data["has_admins"] ? "В сети" : "Нет никого в сети"
 
-	to_chat(src, fieldset_block(span_bold(header), adminwho_data["body"], "boxed_message"), type = MESSAGE_TYPE_INFO)
+	to_chat(src, fieldset_block(span_bold(header), adminwho_data["body"], "boxed_message"), type = MESSAGE_TYPE_INFO, confidential = !!holder)
 
 /// Builds the adminwho body, split into admin / mentor / developer sections.
 /// Returns an assoc list with "body" (ready-to-display string) and "has_admins" (TRUE if any admin is online).

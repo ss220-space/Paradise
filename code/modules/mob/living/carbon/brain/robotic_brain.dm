@@ -193,7 +193,7 @@
 		to_chat(O, span_warning("Upon using the antagHUD you forfeited the ability to join the round."))
 		return
 	if(jobban_isbanned(O, JOB_TITLE_CYBORG) || jobban_isbanned(O,"nonhumandept"))
-		to_chat(O, span_warning("You are job banned from this role."))
+		to_chat(O, span_warning("You are job banned from this role."), confidential = TRUE)
 		return
 	var/deathtime = world.time - O.timeofdeath
 	if(ROBOTIC_BRAIN_COOLDOWN && deathtime < ROBOTIC_BRAIN_COOLDOWN && O.started_as_observer == 0)

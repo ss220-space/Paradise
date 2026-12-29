@@ -5,7 +5,7 @@ ADMIN_VERB(check_bomb_impacts, R_DEBUG, "Check Bomb Impact", "See what the effec
 	if(!epicenter)
 		return
 
-	to_chat(user, span_notice("Check Bomb Impact epicenter is: [COORD(epicenter)]"))
+	to_chat(user, span_notice("Check Bomb Impact epicenter is: [COORD(epicenter)]"), confidential = TRUE)
 	var/dev = 0
 	var/heavy = 0
 	var/light = 0

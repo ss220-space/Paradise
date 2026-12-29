@@ -11,7 +11,7 @@ ADMIN_VERB(map_template_load, R_DEBUG|R_EVENT, "Map Template - Place", "Place a 
 		return
 
 	if(!template.fits_in_map_bounds(T, centered = TRUE))
-		to_chat(user, "Map is too large to fit in bounds. Map's dimensions: ([template.width], [template.height])")
+		to_chat(user, "Map is too large to fit in bounds. Map's dimensions: ([template.width], [template.height])", confidential = TRUE)
 		return
 
 	var/list/preview = list()
@@ -34,15 +34,15 @@ ADMIN_VERB(map_template_upload, R_DEBUG|R_EVENT, "Map Template - Upload", "Uploa
 	if(!map)
 		return
 	if(copytext("[map]", -4) != ".dmm")
-		to_chat(user, "Bad map file: [map]")
+		to_chat(user, "Bad map file: [map]", confidential = TRUE)
 		return
 
 	var/timer = start_watch()
 	message_admins(span_adminnotice("[key_name_admin(user)] has begun uploading a map template ([map])"))
 	var/datum/map_template/M = new(map = map, rename = "[map]")
 	if(M.preload_size(map))
-		to_chat(user, "Map template '[map]' ready to place ([M.width]x[M.height])")
+		to_chat(user, "Map template '[map]' ready to place ([M.width]x[M.height])", confidential = TRUE)
 		GLOB.map_templates[M.name] = M
 		message_admins(span_adminnotice("[key_name_admin(user)] has uploaded a map template ([map]). Took [stop_watch(timer)]s."))
 	else
-		to_chat(user, "Map template '[map]' failed to load properly")
+		to_chat(user, "Map template '[map]' failed to load properly", confidential = TRUE)

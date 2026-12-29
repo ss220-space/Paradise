@@ -26,9 +26,9 @@
 	r_n_d_machine_wires = new wires_type(src)
 
 /obj/machinery/r_n_d/Destroy()
-	if(loaded_item)
+	if(!QDELETED(loaded_item))
 		loaded_item.forceMove(get_turf(src))
-		loaded_item = null
+	loaded_item = null
 	linked_console = null
 	materials = null
 	QDEL_NULL(r_n_d_machine_wires)

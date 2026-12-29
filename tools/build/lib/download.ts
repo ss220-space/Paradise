@@ -1,39 +1,29 @@
 import fs from 'node:fs';
-import https from 'node:https';
 import Juke from '../juke/index.js';
 
-export function downloadFile(url: string, file: string): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const file_stream = fs.createWriteStream(file);
-    https
-      .get(url, (response) => {
-        if (response.statusCode === 302 && response.headers.location) {
-          file_stream.close();
-          downloadFile(response.headers.location, file).then(() =>
-            resolve('ok'),
-          );
-          return;
-        }
-        if (response.statusCode !== 200) {
-          Juke.logger.error(
-            `Failed to download ${url}: Status ${response.statusCode}`,
-          );
-          file_stream.close();
-          reject();
-          return;
-        }
-        response.pipe(file_stream);
+const ATTEMPTS = 3;
+const ATTEMPT_TIMEOUT_MS = 120_000;
+const PAUSE_MS = 5_000;
 
-        // after download completed close filestream
-        file_stream.on('finish', () => {
-          file_stream.close();
-          resolve('ok');
-        });
-      })
-      .on('error', (err) => {
-        file_stream.close();
-        Juke.logger.error(`Failed to download ${url}: ${err.message}`);
-        reject();
+/** Downloads `url` into `file`. The file is written only once the download is complete. */
+export async function downloadFile(url: string, file: string): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
       });
-  });
+      if (!response.ok) {
+        throw new Error(`Status ${response.status}`);
+      }
+      fs.writeFileSync(file, Buffer.from(await response.arrayBuffer()));
+      return;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      Juke.logger.error(`Failed to download ${url}: ${message}`);
+      if (attempt === ATTEMPTS) {
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
+    }
+  }
 }

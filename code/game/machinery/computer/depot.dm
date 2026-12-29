@@ -320,7 +320,7 @@
 		message_sent = FALSE
 		return
 	Syndicate_announce(input, user)
-	to_chat(user, "Message transmitted.")
+	to_chat(user, "Message transmitted.", confidential = TRUE)
 	add_game_logs("has sent a Syndicate comms message from the depot: [input]", user)
 	playsound(user, sound_yes, 50, FALSE)
 
@@ -609,7 +609,7 @@
 		depotarea.peaceful_mode(FALSE, TRUE)
 	else
 		depotarea.reset_alert()
-	to_chat(user, "Alert level reset.")
+	to_chat(user, "Alert level reset.", confidential = TRUE)
 	playsound(user, sound_yes, 50, FALSE)
 
 /obj/machinery/computer/syndicate_depot/aiterminal/secondary(mob/user)

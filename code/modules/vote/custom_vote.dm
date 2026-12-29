@@ -4,6 +4,7 @@
 /datum/vote/custom_vote
 	name = "Своё"
 	default_message = "Нажмите здесь, чтобы создать своё голосование."
+	written_by_staff = TRUE
 
 // Custom votes ares always accessible.
 /datum/vote/custom_vote/is_accessible_vote()
@@ -43,7 +44,7 @@
 			return FALSE
 		else
 			stack_trace("Got '[custom_count_method]' in create_vote() for custom voting.")
-			to_chat(vote_creator, span_boldwarning("Неизвестный способ подсчёта. Сообщите кодеру."))
+			to_chat(vote_creator, span_boldwarning("Неизвестный способ подсчёта. Сообщите кодеру."), confidential = TRUE)
 			return FALSE
 
 	var/custom_win_method = tgui_input_list(
@@ -64,7 +65,7 @@
 			return FALSE
 		else
 			stack_trace("Got '[custom_win_method]' in create_vote() for custom voting.")
-			to_chat(vote_creator, span_boldwarning("Неизвестный способ определения победителя. Сообщите кодеру."))
+			to_chat(vote_creator, span_boldwarning("Неизвестный способ определения победителя. Сообщите кодеру."), confidential = TRUE)
 			return FALSE
 
 	var/display_stats = tgui_alert(
