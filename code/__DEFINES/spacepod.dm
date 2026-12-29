@@ -1,10 +1,27 @@
 /// Speed modifier for gravity area
 #define POD_GRAVITY_SPEED_MOD 2 // multiplayer (2x slowler)
-/// Slow fly pod speed
-#define POD_MOVE_MIN_DELAY (0.1 SECONDS)
-#define POD_MOVE_MAX_DELAY (2.5 SECONDS)
+/// Slowest spacepod speed in pixels per tick (50% faster than the original 0.64 px/tick)
+#define POD_MOVE_MIN_SPEED_PX 0.96
+/// Fastest spacepod speed in pixels per tick (50% faster than the original 16 px/tick)
+#define POD_MOVE_MAX_SPEED_PX 24
 /// Speed coefficient for calculate current speed from thrust and mass (lesser - high speed, greater - slow speed)
 #define POD_SPEED_COEFF 7
+/// Time in seconds for the pod to accelerate from rest to its engine target speed
+#define POD_ACCELERATION_TIME 1.8
+/// Spacepod hull rotation speed in degrees per second
+#define POD_ROTATION_SPEED 120
+/// Velocity in pixels per second below which it is treated as zero
+#define POD_VELOCITY_STOP_EPSILON 0.1
+/// Key that rotates the pod hull counterclockwise
+#define POD_ROTATE_LEFT_KEY "Q"
+/// Key that rotates the pod hull clockwise
+#define POD_ROTATE_RIGHT_KEY "E"
+/// Offset kept inside the current tile when movement is blocked, in pixels
+#define POD_TILE_BOUNDARY_EPSILON 0.01
+/// How many ticks a movement input stays valid without a refresh from the pilot
+#define POD_INPUT_TIMEOUT_TICKS 2
+/// Minimum interval between vertical movement attempts
+#define POD_ZMOVE_COOLDOWN (0.25 SECONDS)
 
 /// Eject occupant from spacepod from outside by grab attack
 #define POD_OCCUPANT_EJECT_DURATION (5 SECONDS)
@@ -64,8 +81,8 @@ GLOBAL_LIST_INIT(pod_slots, list(
 
 /// Engine idle RPM ratio
 #define POD_ENGINE_IDLE_RPM_RATIO 0.3
-/// RPM gained per move
-#define POD_ENGINE_MOVEMENT_RPM_GAIN 0.15
+/// Fraction of max RPM gained per second while actively thrusting (from 30% idle to 100% in ~4.7 s)
+#define POD_ENGINE_THROTTLE_RPM_GAIN 0.15
 /// Time without movement before engine RPM starts falling back to idle
 #define POD_ENGINE_IDLE_DELAY (3 SECONDS)
 

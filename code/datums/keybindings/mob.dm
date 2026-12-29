@@ -26,6 +26,8 @@
 	keybind_signal = COMSIG_KB_HUMAN_QUICKEQUIP_DOWN
 
 /datum/keybinding/mob/quick_equip/down(client/user, turf/target, mousepos_x, mousepos_y)
+	if(is_spacepod_pilot(user.mob))
+		return TRUE
 	. = ..()
 	if(.)
 		return .
@@ -43,6 +45,8 @@
 	return !isrobot(user.mob)   //robots on 'q' have their own proc for drop, in keybindinds/robot.dm
 
 /datum/keybinding/mob/drop_item/down(client/user, turf/target, mousepos_x, mousepos_y)
+	if(is_spacepod_pilot(user.mob))
+		return TRUE
 	. = ..()
 	if(.)
 		return .

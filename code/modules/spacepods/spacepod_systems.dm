@@ -63,6 +63,7 @@
 	slots[module.slot] += module
 	ADD_TRAIT(module, TRAIT_SPACEPOD_INTERNAL, INNATE_TRAIT)
 	module.on_install(pod)
+	pod?.refresh_spacepod_ticker()
 	return TRUE
 
 /datum/spacepod_systems/proc/remove_module(obj/spacepod/pod, obj/item/spacepod_module/module)
@@ -71,6 +72,7 @@
 	modules -= module
 	slots[module.slot] -= module
 	REMOVE_TRAIT(module, TRAIT_SPACEPOD_INTERNAL, INNATE_TRAIT)
+	pod?.refresh_spacepod_ticker()
 
 /datum/spacepod_systems/proc/get_slot(slot_id)
 	return slots[slot_id]
@@ -147,7 +149,7 @@
 	var/list/engines = get_slot(SPACEPOD_MODULE_SLOT_ENGINE)
 	var/total_thrust = 0
 	for(var/obj/item/spacepod_module/fuel_tank/engine/engine as anything in engines)
-		if(engine.is_apu())
+		if(engine.is_apu() || !engine.enable)
 			continue
 		total_thrust += engine.get_thrust(has_gravity) * engine.current_rpm / engine.max_rpm
 	return total_thrust

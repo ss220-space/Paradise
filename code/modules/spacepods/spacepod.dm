@@ -1,3 +1,10 @@
+/// Whether the mob is currently the pilot of a spacepod.
+/proc/is_spacepod_pilot(mob/user)
+	if(!user || !isspacepod(user.loc))
+		return FALSE
+	var/obj/spacepod/pod = user.loc
+	return pod.pilot == user
+
 // MARK: Basic spacepod
 /obj/spacepod
 	name = "not complete spacepod"
@@ -13,6 +20,10 @@
 	infra_luminosity = 15
 	/// Frame integrity
 	max_integrity = 200
+	/// The pod moves by its own pixel offsets, so the client must not add tile gliding on top of them.
+	glide_size = 0
+	animate_movement = NO_STEPS
+	set_dir_on_move = FALSE
 
 	/// Current pilot
 	var/mob/living/pilot = null
@@ -42,8 +53,34 @@
 
 	/// Movement speed coefficient (use smaller value for higher speed)
 	var/pod_speed_coeff = POD_SPEED_COEFF
-	/// Movement cooldown
-	COOLDOWN_DECLARE(spacepod_move_cooldown)
+	/// Velocity vector in pixels per second
+	var/vector/velocity
+	/// Hull rotation angle in degrees, 0 is north and positive is clockwise
+	var/rotation_angle = 0
+	/// Vertical movement cooldown
+	COOLDOWN_DECLARE(spacepod_zmove_cooldown)
+	/// Absolute X pixel position of the pod's lower-left corner
+	var/pos_x = 0
+	/// Absolute Y pixel position of the pod's lower-left corner
+	var/pos_y = 0
+	/// Local movement input held by the pilot: NORTH/SOUTH forward/back, EAST/WEST right/left
+	var/input_dir = NONE
+	/// Time of the last movement input from the pilot
+	var/last_input_time = 0
+	/// Whether the pilot holds an active movement input
+	var/active_moving = FALSE
+	/// Whether the pod is being destroyed and must not rejoin the movement ticker
+	var/destroying = FALSE
+	/// Cardinal directions whose tile move failed and is being retried after a delay
+	var/blocked_dirs = NONE
+	/// World time until blocked_dirs stops suppressing tile move attempts
+	var/blocked_until = 0
+	/// Accumulated pixel distance since the last COMSIG_SPACEPOD_MOVED signal
+	var/distance_since_signal = 0
+	/// True while the pod itself calls Move() to cross a tile border
+	var/self_tile_move = FALSE
+	/// Client pixel offsets of occupants before the pod started shifting their view, keyed by occupant
+	var/list/occupant_camera_bases = list()
 	/// Ion trail effect
 	var/datum/effect_system/trail_follow/spacepod/ion_trail
 
@@ -79,6 +116,10 @@
 	register_context()
 	bound_width = 64
 	bound_height = 64
+	velocity = vector(0, 0)
+	rotation_angle = dir2angle(dir) || 0
+	sync_position_from_loc()
+	update_pod_visuals(null, TRUE, TRUE)
 	create_internal_system()
 	add_cabin()
 	add_airtank()
@@ -129,8 +170,16 @@
 	QDEL_NULL(cargo_hold)
 
 /obj/spacepod/Destroy()
+	destroying = TRUE
+	stop_spacepod_movement()
+	remove_from_spacepod_ticker()
 	while(length(passengers))
 		eject_occupant(passengers[length(passengers)])
+	for(var/mob/living/occupant as anything in occupant_camera_bases.Copy())
+		clear_occupant_camera(occupant)
+	occupant_camera_bases.Cut()
+	if(!isnull(pilot))
+		clear_occupant_references(pilot)
 	QDEL_NULL(cargo_hold)
 	QDEL_NULL(systems)
 	QDEL_NULL(cabin_air)
@@ -144,6 +193,7 @@
 
 	GLOB.spacepods_list -= src
 	STOP_PROCESSING(SSobj, src)
+	remove_from_spacepod_ticker()
 	return ..()
 
 
@@ -409,6 +459,8 @@
 // MARK: Process (update)
 /obj/spacepod/process(seconds_per_tick)
 	systems.process_work(seconds_per_tick, src)
+	occupant_sanity_check()
+	refresh_spacepod_ticker()
 
 /obj/spacepod/proc/give_air()
 	if(!internal_tank)
@@ -493,29 +545,46 @@
 
 /obj/spacepod/proc/add_occupant(mob/living/occupant, as_pilot = FALSE)
 	passengers += occupant
+	if(occupant.client && !occupant_camera_bases[occupant])
+		occupant_camera_bases[occupant] = list(occupant.client.pixel_x, occupant.client.pixel_y)
 	occupant.forceMove(src)
 	if(as_pilot && QDELETED(pilot))
 		pilot = occupant
 		grant_pilot_actions(occupant)
+		refresh_spacepod_ticker()
 	else
 		grant_passenger_actions(occupant)
 	add_fingerprint(occupant)
 	playsound(src, 'sound/machines/windowdoor.ogg', 50, TRUE)
+	sync_occupant_cameras(get_pod_pixel_offset_x(), get_pod_pixel_offset_y(), TRUE)
+
+/// Clears pod references, actions and camera links for an ejected or deleted occupant.
+/obj/spacepod/proc/clear_occupant_references(mob/living/occupant)
+	if(isnull(occupant))
+		return
+	clear_occupant_camera(occupant)
+	occupant_camera_bases -= occupant
+	passengers -= occupant
+	if(occupant == pilot)
+		if(!QDELETED(occupant))
+			remove_pilot_actions(occupant)
+			control_panels?.ui_close(occupant)
+		if(_signal_procs?[occupant])
+			UnregisterSignal(occupant, list(COMSIG_MOB_CLICKON, COMSIG_MOB_KEYDOWN))
+			_signal_procs -= occupant
+		pilot = null
+		stop_spacepod_movement()
+	else if(!QDELETED(occupant))
+		remove_passenger_actions(occupant)
+	else
+		passengers_actions -= occupant
 
 /obj/spacepod/proc/eject_occupant(mob/living/occupant)
 	if(isnull(occupant) || !(occupant in passengers))
 		return
-	if(QDELETED(occupant))
-		passengers -= occupant
-		return
-	occupant.forceMove(get_turf(src))
-	if(occupant == pilot)
-		remove_pilot_actions(occupant)
-		control_panels.ui_close(occupant)
-		pilot = null
-	else
-		remove_passenger_actions(occupant)
-	passengers -= occupant
+	if(!QDELETED(occupant))
+		occupant.forceMove(get_turf(src))
+	clear_occupant_references(occupant)
 
 /obj/spacepod/force_eject_occupant(mob/target)
 	eject_occupant(target)
@@ -591,13 +660,17 @@
 	add_occupant(user, as_pilot = has_free_pilot_seat())
 
 /obj/spacepod/proc/occupant_sanity_check()
-	for(var/mob/occupant as anything in passengers)
-		if(!QDELETED(occupant) && occupant.loc == src)
+	for(var/i = length(passengers) to 1 step -1)
+		if(i > length(passengers))
+			continue
+		var/mob/occupant = passengers[i]
+		if(isnull(occupant) || (!QDELETED(occupant) && occupant.loc == src))
 			continue
 		log_debug("##SPACEPOD WARNING: OCCUPANT [occupant] ESCAPED, TURF [get_turf(src)] | AREA [get_area(src)] | COORDS [x], [y], [z]")
-		if(occupant == pilot)
-			pilot = null
-		passengers -= occupant
+		clear_occupant_references(occupant)
+	if(!isnull(pilot) && (QDELETED(pilot) || pilot.loc != src || !(pilot in passengers)))
+		log_debug("##SPACEPOD WARNING: PILOT [pilot] ESCAPED, TURF [get_turf(src)] | AREA [get_area(src)] | COORDS [x], [y], [z]")
+		clear_occupant_references(pilot)
 	if(length(passengers) > max_passengers + 1) // pilot is a passenger too
 		log_debug("##SPACEPOD WARNING: passengers EXCEED CAP: MAX passengers [max_passengers], passengers [english_list(passengers)], TURF [get_turf(src)] | AREA [get_area(src)] | COORDS [x], [y], [z]")
 		while(length(passengers) > max_passengers + 1)
@@ -669,23 +742,19 @@
 	INVOKE_ASYNC(src, PROC_REF(click_action), target, source, modifiers)
 	return COMSIG_MOB_CANCEL_CLICKON
 
-/// Return pixels offset from the pod lower-left turf
+/// Return pixel offsets from the pod's current lower-left turf position
 /// Side 1 - right, -1 - left
 /obj/spacepod/proc/get_weapon_fire_pixel_offsets(side)
 	var/center_x = round((bound_width - ICON_SIZE_X) / 2)
 	var/center_y = round((bound_height - ICON_SIZE_Y) / 2)
+	var/pod_offset_x = get_pod_pixel_offset_x()
+	var/pod_offset_y = get_pod_pixel_offset_y()
 
-	var/forward_x = ((dir & EAST) ? 1 : 0) - ((dir & WEST) ? 1 : 0)
-	var/forward_y = ((dir & NORTH) ? 1 : 0) - ((dir & SOUTH) ? 1 : 0)
-	if(!forward_x && !forward_y)
-		return list(center_x, center_y)
-
-	var/right_x = forward_y
-	var/right_y = -forward_x
-	var/vector_length = sqrt(right_x * right_x + right_y * right_y)
+	var/right_x = cos(rotation_angle)
+	var/right_y = -sin(rotation_angle)
 	return list(
-		center_x + round(right_x / vector_length * side * POD_WEAPON_WING_OFFSET),
-		center_y + round(right_y / vector_length * side * POD_WEAPON_WING_OFFSET),
+		center_x + round(right_x * side * POD_WEAPON_WING_OFFSET) + pod_offset_x,
+		center_y + round(right_y * side * POD_WEAPON_WING_OFFSET) + pod_offset_y,
 	)
 
 
@@ -708,6 +777,7 @@
 	. = ..(damage_amount, damage_type, damage_flag, sound_effect, attack_dir, armour_penetration)
 
 /obj/spacepod/obj_destruction(damage_flag)
+	stop_spacepod_movement()
 	SEND_SIGNAL(src, COMSIG_SPACEPOD_DESTRUCTION)
 	var/turf/location = get_turf(src)
 	var/list/true_contents = list()
@@ -773,50 +843,474 @@
 	return TRUE	// obviously
 
 /obj/spacepod/relaymove(mob/user, direction)
-	if(!COOLDOWN_FINISHED(src, spacepod_move_cooldown))
+	if(!pilot || QDELETED(pilot) || user != pilot)
 		return FALSE
-
-	if(!pilot || user != pilot || !direction)
-		COOLDOWN_START(src, spacepod_move_cooldown, 0.25 SECONDS) // Don't make it spam
+	if(!direction)
+		stop_spacepod_thrust()
 		return FALSE
-
-	. = TRUE
-
-	var/thrust = systems.get_total_thrust(!no_gravity(src.loc))
-	if(thrust <= 0)
-		. = FALSE
-
-	if(!.)
-		COOLDOWN_START(src, spacepod_move_cooldown, 0.25 SECONDS)
-		return .
 
 	if(direction & (UP|DOWN))
-		COOLDOWN_START(src, spacepod_move_cooldown, 0.25 SECONDS)
+		if(!COOLDOWN_FINISHED(src, spacepod_zmove_cooldown))
+			return FALSE
+		COOLDOWN_START(src, spacepod_zmove_cooldown, POD_ZMOVE_COOLDOWN)
+		var/thrust = systems?.get_total_thrust(!no_gravity(loc)) || 0
+		if(thrust <= 0)
+			return FALSE
+		stop_spacepod_movement()
 		. = zMove(direction)
 		if(.)
 			pilot.update_z(z) // after we moved
-	else
-		var/turf/next_step = get_step(src, direction)
-		if(!next_step)
-			COOLDOWN_START(src, spacepod_move_cooldown, 0.1 SECONDS)
-			return FALSE
-		var/calculated_move_delay = get_current_speed_delay(thrust)
-		set_dir_on_move = systems.can_maneuver()
-		. = Move(next_step, direction)
-		if(.)
-			on_pod_moved()
-		if(ISDIAGONALDIR(direction) && loc == next_step)
-			calculated_move_delay *= sqrt(2)
-		set_glide_size(DELAY_TO_GLIDE_SIZE(calculated_move_delay))
-		COOLDOWN_START(src, spacepod_move_cooldown, calculated_move_delay)
+		return .
 
-/obj/spacepod/proc/get_current_speed_delay(thrust)
+	var/thrust = systems?.get_total_thrust(!no_gravity(loc)) || 0
 	if(thrust <= 0)
-		return POD_MOVE_MAX_DELAY
-	var/mass = systems.get_total_mass()
-	var/thrust_ratio = mass / thrust
-	var/move_delay = clamp(pod_speed_coeff * thrust_ratio, POD_MOVE_MIN_DELAY, POD_MOVE_MAX_DELAY)
-	return move_delay
+		return FALSE
+
+	if(input_dir != direction)
+		input_dir = direction
+		blocked_dirs = NONE
+		blocked_until = 0
+	last_input_time = world.time
+	if(!active_moving)
+		active_moving = TRUE
+		refresh_spacepod_ticker()
+	return TRUE
+
+/// Stops thrust input while preserving coasting inertia.
+/obj/spacepod/proc/stop_spacepod_thrust()
+	active_moving = FALSE
+	input_dir = NONE
+	last_input_time = 0
+	blocked_dirs = NONE
+	blocked_until = 0
+	refresh_spacepod_ticker()
+
+/// Stops thrust input and clears all velocity.
+/obj/spacepod/proc/stop_spacepod_movement()
+	stop_spacepod_thrust()
+	velocity = vector(0, 0)
+	refresh_spacepod_ticker()
+
+/// Converts held rotation keys into -1 (Q, counterclockwise), +1 (E, clockwise) or 0.
+/obj/spacepod/proc/get_rotation_input_from_keys(list/keys)
+	if(!keys || !length(keys))
+		return 0
+	var/left = keys[POD_ROTATE_LEFT_KEY] != null
+	var/right = keys[POD_ROTATE_RIGHT_KEY] != null
+	if(left && right)
+		return 0
+	return right - left
+
+/// Whether the pilot is conscious, inside the pod and still listed as an occupant.
+/obj/spacepod/proc/is_pilot_valid()
+	if(!pilot || QDELETED(pilot))
+		return FALSE
+	return pilot.stat == CONSCIOUS && !pilot.incapacitated && pilot.loc == src && (pilot in passengers)
+
+/// Returns the pilot's current hull rotation input: -1 for Q, +1 for E, 0 for none/both.
+/obj/spacepod/proc/get_rotation_input()
+	if(!is_pilot_valid() || !systems?.can_maneuver())
+		return 0
+	var/list/keys = pilot.client?.keys_held
+	if(!keys)
+		return 0
+	return get_rotation_input_from_keys(keys)
+
+/// Whether the pilot holds either rotation key, including when Q and E cancel each other.
+/obj/spacepod/proc/is_holding_rotation_key()
+	if(!is_pilot_valid() || !systems?.can_maneuver())
+		return FALSE
+	var/list/keys = pilot.client?.keys_held
+	if(!keys)
+		return FALSE
+	return keys[POD_ROTATE_LEFT_KEY] != null || keys[POD_ROTATE_RIGHT_KEY] != null
+
+/// Whether any pod engine still needs per-tick RPM updates.
+/obj/spacepod/proc/needs_rpm_tick()
+	if(!systems)
+		return FALSE
+	for(var/obj/item/spacepod_module/fuel_tank/engine/engine as anything in systems.get_slot(SPACEPOD_MODULE_SLOT_ENGINE))
+		if(engine.needs_rpm_tick())
+			return TRUE
+	return FALSE
+
+/// Whether the pod should stay in SSspacepods.active_pods for movement, rotation, inertia or engine RPM ticks.
+/obj/spacepod/proc/should_tick_spacepod()
+	var/velocity_speed = velocity ? velocity.size : 0
+	return active_moving || get_rotation_input() || is_holding_rotation_key() || velocity_speed > POD_VELOCITY_STOP_EPSILON || needs_rpm_tick()
+
+/// Adds or removes the pod from SSspacepods.active_pods according to its current activity.
+/obj/spacepod/proc/refresh_spacepod_ticker()
+	if(!SSspacepods)
+		return
+	if(destroying || QDELETED(src) || !should_tick_spacepod())
+		remove_from_spacepod_ticker()
+		return
+	SSspacepods.active_pods[src] = TRUE
+
+/// Removes the pod from SSspacepods.active_pods unconditionally.
+/obj/spacepod/proc/remove_from_spacepod_ticker()
+	if(SSspacepods)
+		SSspacepods.active_pods -= src
+
+/// Returns the current speed in pixels per tick for the given total engine thrust.
+/obj/spacepod/proc/get_current_speed_px_per_tick(thrust)
+	if(thrust <= 0)
+		return 0
+	var/mass = systems ? systems.get_total_mass() : POD_FRAME_MASS
+	var/raw_delay = pod_speed_coeff * mass / thrust
+	var/speed = POD_MOVE_MAX_SPEED_PX / max(raw_delay, 1)
+	return clamp(speed, POD_MOVE_MIN_SPEED_PX, POD_MOVE_MAX_SPEED_PX)
+
+/// Returns how long one tile takes at this speed in world.time units.
+/obj/spacepod/proc/get_tile_move_delay(speed)
+	if(speed <= 0)
+		return 0
+	return ICON_SIZE_X / speed * world.tick_lag
+
+/// Advances inertia, local thrust, hull rotation and engine RPM ticks. Called by SSspacepods.
+/obj/spacepod/proc/spacepod_step(ticks = 1)
+	if(QDELETED(src))
+		remove_from_spacepod_ticker()
+		return
+	if(ticks <= 0)
+		return
+	occupant_sanity_check()
+
+	if(!velocity)
+		velocity = vector(0, 0)
+	var/seconds_per_tick = ticks * world.tick_lag / (1 SECONDS)
+	var/pilot_valid = is_pilot_valid()
+	var/rotation_updated = FALSE
+	var/thrust_applied = FALSE
+
+	if(!pilot_valid || !isturf(loc))
+		stop_spacepod_movement()
+	else
+		var/yaw = get_rotation_input()
+		if(yaw && systems?.can_maneuver())
+			rotation_angle += yaw * POD_ROTATION_SPEED * seconds_per_tick
+			rotation_updated = TRUE
+
+		var/thrust = systems?.get_total_thrust(!no_gravity(loc)) || 0
+		var/input_fresh = active_moving && input_dir && (world.time - last_input_time <= POD_INPUT_TIMEOUT_TICKS * world.tick_lag)
+		if(active_moving && !input_fresh)
+			stop_spacepod_thrust()
+		if(input_fresh)
+			if(thrust <= 0)
+				stop_spacepod_thrust()
+			else
+				var/fwd = ((input_dir & NORTH) ? 1 : 0) - ((input_dir & SOUTH) ? 1 : 0)
+				var/rgt = ((input_dir & EAST) ? 1 : 0) - ((input_dir & WEST) ? 1 : 0)
+				if(fwd || rgt)
+					if(fwd && rgt)
+						fwd *= 1 / SQRT_2
+						rgt *= 1 / SQRT_2
+					var/target_px_s = get_current_speed_px_per_tick(thrust) * (1 SECONDS) / world.tick_lag
+					if(target_px_s > 0)
+						var/rot_sin = sin(rotation_angle)
+						var/rot_cos = cos(rotation_angle)
+						var/accel_x = fwd * rot_sin + rgt * rot_cos
+						var/accel_y = fwd * rot_cos - rgt * rot_sin
+						if(accel_x || accel_y)
+							var/old_speed = velocity.size
+							velocity += vector(accel_x, accel_y) * ((target_px_s / POD_ACCELERATION_TIME) * seconds_per_tick)
+							var/limit = max(old_speed, target_px_s)
+							var/new_speed = velocity.size
+							if(new_speed > limit && new_speed > 0)
+								velocity = velocity * (limit / new_speed)
+							thrust_applied = TRUE
+
+	var/turf/old_turf = loc
+	var/start_pos_x = pos_x
+	var/start_pos_y = pos_y
+	var/requested_x = velocity.x * seconds_per_tick
+	var/requested_y = velocity.y * seconds_per_tick
+	var/requested_distance = sqrt(requested_x * requested_x + requested_y * requested_y)
+
+	if(pilot_valid && isturf(loc) && requested_distance > 0)
+		var/retry_delay = get_tile_move_delay(max(velocity.size * seconds_per_tick, POD_MOVE_MIN_SPEED_PX))
+		var/unit_x = requested_x / requested_distance
+		var/unit_y = requested_y / requested_distance
+		var/remaining = requested_distance
+		var/max_substep = ICON_SIZE_X / 2
+		while(remaining > 0)
+			var/chunk = min(remaining, max_substep)
+			if(!move_pixel_chunk(unit_x * chunk, unit_y * chunk, retry_delay))
+				break
+			remaining -= chunk
+			if(QDELETED(src))
+				remove_from_spacepod_ticker()
+				return
+		if(QDELETED(src))
+			remove_from_spacepod_ticker()
+			return
+
+	var/moved_x = pos_x - start_pos_x
+	var/moved_y = pos_y - start_pos_y
+
+	if(requested_x && (sign(moved_x) != sign(requested_x) || abs(moved_x) + POD_TILE_BOUNDARY_EPSILON < abs(requested_x)))
+		velocity = vector(0, velocity.y)
+	if(requested_y && (sign(moved_y) != sign(requested_y) || abs(moved_y) + POD_TILE_BOUNDARY_EPSILON < abs(requested_y)))
+		velocity = vector(velocity.x, 0)
+	if(velocity.size <= POD_VELOCITY_STOP_EPSILON)
+		velocity = vector(0, 0)
+
+	var/thrusting = thrust_applied && (moved_x || moved_y)
+	if(moved_x || moved_y)
+		distance_since_signal += sqrt(moved_x * moved_x + moved_y * moved_y)
+		while(distance_since_signal >= ICON_SIZE_X)
+			distance_since_signal -= ICON_SIZE_X
+			on_pod_moved()
+	if(moved_x || moved_y || rotation_updated)
+		update_pod_visuals(old_turf, FALSE, rotation_updated)
+
+	if(systems)
+		for(var/obj/item/spacepod_module/fuel_tank/engine/engine as anything in systems.get_slot(SPACEPOD_MODULE_SLOT_ENGINE))
+			engine.process_rpm_tick(seconds_per_tick, thrusting)
+	refresh_spacepod_ticker()
+
+/// Moves the absolute pixel position by one substep and crosses tile borders through Move().
+/obj/spacepod/proc/move_pixel_chunk(delta_x, delta_y, retry_delay)
+	var/old_pos_x = pos_x
+	var/old_pos_y = pos_y
+	// The native diagonal Move() checks the vertical axis first.
+	if(delta_y)
+		var/cardinal = delta_y > 0 ? NORTH : SOUTH
+		pos_y = move_box_axis(pos_y + delta_y, TRUE, cardinal, retry_delay)
+	if(delta_x)
+		var/cardinal = delta_x > 0 ? EAST : WEST
+		pos_x = move_box_axis(pos_x + delta_x, FALSE, cardinal, retry_delay)
+	return pos_x != old_pos_x || pos_y != old_pos_y
+
+/// Moves the box along one axis and returns the accepted absolute pixel coordinate.
+/obj/spacepod/proc/move_box_axis(candidate_pos, is_vertical, cardinal, retry_delay)
+	var/current_pos = is_vertical ? pos_y : pos_x
+	var/box_x = is_vertical ? pos_x : candidate_pos
+	var/box_y = is_vertical ? candidate_pos : pos_y
+	var/list/blocker_info = get_move_blocker(box_x, box_y)
+	if(blocker_info)
+		var/blocked_coord = is_vertical ? blocker_info[3] : blocker_info[2]
+		var/clamp_limit = get_box_clamp_limit(cardinal, blocked_coord, is_vertical)
+		var/clamped_pos
+		if(cardinal == EAST || cardinal == NORTH)
+			clamped_pos = min(candidate_pos, clamp_limit)
+			if(clamped_pos < current_pos)
+				clamped_pos = current_pos
+		else
+			clamped_pos = max(candidate_pos, clamp_limit)
+			if(clamped_pos > current_pos)
+				clamped_pos = current_pos
+		var/tile_size = is_vertical ? ICON_SIZE_Y : ICON_SIZE_X
+		var/current_coord = is_vertical ? y : x
+		if(floor(clamped_pos / tile_size) + 1 != current_coord && !try_cross_tile(cardinal))
+			clamped_pos = clamp_pos_inside_current_tile(cardinal, clamped_pos, current_pos, tile_size, current_coord)
+		handle_box_blocked(blocker_info[1], cardinal, retry_delay)
+		return clamped_pos
+
+	blocked_dirs &= ~cardinal
+	if(!blocked_dirs)
+		blocked_until = 0
+
+	var/tile_size = is_vertical ? ICON_SIZE_Y : ICON_SIZE_X
+	var/desired_coord = floor(candidate_pos / tile_size) + 1
+	var/current_coord = is_vertical ? y : x
+	if(desired_coord == current_coord)
+		return candidate_pos
+	if(try_cross_tile(cardinal))
+		return candidate_pos
+
+	blocked_dirs |= cardinal
+	blocked_until = world.time + retry_delay
+	return current_pos
+
+/// Crosses the pod's lower-left turf in the given cardinal direction through Move().
+/obj/spacepod/proc/try_cross_tile(cardinal)
+	var/turf/next_turf = get_step(src, cardinal)
+	if(!next_turf)
+		return FALSE
+	self_tile_move = TRUE
+	. = Move(next_turf, cardinal)
+	self_tile_move = FALSE
+
+/// Clamps a coordinate inside the pod's current tile along one axis.
+/obj/spacepod/proc/clamp_pos_inside_current_tile(cardinal, clamped_pos, current_pos, tile_size, current_coord)
+	if(cardinal == EAST || cardinal == NORTH)
+		var/limit = current_coord * tile_size - POD_TILE_BOUNDARY_EPSILON
+		if(limit < current_pos)
+			limit = current_pos
+		return min(clamped_pos, limit)
+	var/limit = (current_coord - 1) * tile_size
+	if(limit > current_pos)
+		limit = current_pos
+	return max(clamped_pos, limit)
+
+/// Returns the first blocker of the pod's box at the candidate position as list(blocker, tile_x, tile_y), or null.
+/obj/spacepod/proc/get_move_blocker(candidate_x, candidate_y)
+	var/cur_min_x = floor(pos_x / ICON_SIZE_X) + 1
+	var/cur_max_x = floor((pos_x + bound_width - POD_TILE_BOUNDARY_EPSILON) / ICON_SIZE_X) + 1
+	var/cur_min_y = floor(pos_y / ICON_SIZE_Y) + 1
+	var/cur_max_y = floor((pos_y + bound_height - POD_TILE_BOUNDARY_EPSILON) / ICON_SIZE_Y) + 1
+	var/new_min_x = floor(candidate_x / ICON_SIZE_X) + 1
+	var/new_max_x = floor((candidate_x + bound_width - POD_TILE_BOUNDARY_EPSILON) / ICON_SIZE_X) + 1
+	var/new_min_y = floor(candidate_y / ICON_SIZE_Y) + 1
+	var/new_max_y = floor((candidate_y + bound_height - POD_TILE_BOUNDARY_EPSILON) / ICON_SIZE_Y) + 1
+
+	for(var/tile_x in new_min_x to new_max_x)
+		for(var/tile_y in new_min_y to new_max_y)
+			if(tile_x >= cur_min_x && tile_x <= cur_max_x && tile_y >= cur_min_y && tile_y <= cur_max_y)
+				continue
+			var/turf/tile = locate(tile_x, tile_y, z)
+			if(!tile)
+				return list(null, tile_x, tile_y)
+			var/border_dir = get_dir(tile, src)
+			if(!tile.CanPass(src, border_dir))
+				return list(tile, tile_x, tile_y)
+			for(var/atom/movable/obstacle as anything in tile)
+				if(obstacle == src || obstacle == loc)
+					continue
+				if(!obstacle.CanPass(src, border_dir))
+					return list(obstacle, tile_x, tile_y)
+	return null
+
+/// Returns the coordinate limit keeping the pod's box outside a blocked tile.
+/obj/spacepod/proc/get_box_clamp_limit(cardinal, blocked_coord, is_vertical)
+	var/tile_size = is_vertical ? ICON_SIZE_Y : ICON_SIZE_X
+	var/box_size = is_vertical ? bound_height : bound_width
+	if(cardinal == EAST || cardinal == NORTH)
+		return (blocked_coord - 1) * tile_size - box_size
+	return blocked_coord * tile_size
+
+/// Records a blocked axis and bumps the blocker at most once per retry delay.
+/obj/spacepod/proc/handle_box_blocked(atom/blocker, cardinal, retry_delay)
+	var/was_blocked = blocked_dirs & cardinal
+	if(!was_blocked || blocked_until <= world.time)
+		if(isatom(blocker))
+			Bump(blocker)
+		blocked_until = world.time + retry_delay
+	blocked_dirs |= cardinal
+
+/obj/spacepod/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
+	. = ..()
+	if(self_tile_move)
+		return
+	stop_spacepod_movement()
+	distance_since_signal = 0
+	sync_position_from_loc()
+	update_pod_pixel_position(null, TRUE)
+
+/obj/spacepod/setLoc(turf/destination, force_update = FALSE)
+	. = ..()
+	if(self_tile_move)
+		return
+	stop_spacepod_movement()
+	distance_since_signal = 0
+	sync_position_from_loc()
+	update_pod_pixel_position(null, TRUE)
+
+/// Recalculates the absolute pixel position from the current turf and pixel offsets.
+/obj/spacepod/proc/sync_position_from_loc()
+	if(!isturf(loc))
+		pos_x = 0
+		pos_y = 0
+		return
+	pos_x = (x - 1) * ICON_SIZE_X + pixel_x
+	pos_y = (y - 1) * ICON_SIZE_Y + pixel_y
+
+/// Returns the pod's rendered pixel offset from its lower-left turf corner.
+/obj/spacepod/proc/get_pod_pixel_offset_x()
+	if(!isturf(loc))
+		return pixel_x
+	return floor(pos_x) - (x - 1) * ICON_SIZE_X
+
+/// Returns the pod's rendered pixel offset from its lower-left turf corner.
+/obj/spacepod/proc/get_pod_pixel_offset_y()
+	if(!isturf(loc))
+		return pixel_y
+	return floor(pos_y) - (y - 1) * ICON_SIZE_Y
+
+/// Updates the pod sprite position, cardinal frame and residual hull rotation transform.
+/obj/spacepod/proc/update_pod_visuals(atom/old_turf, instant = FALSE, rotation_updated = FALSE)
+	if(!isturf(loc))
+		return
+	var/new_px = floor(pos_x) - (x - 1) * ICON_SIZE_X
+	var/new_py = floor(pos_y) - (y - 1) * ICON_SIZE_Y
+	var/new_dir = angle2dir_cardinal(rotation_angle)
+	var/frame_changed = dir != new_dir
+	if(frame_changed)
+		setDir(new_dir)
+	var/residual_angle = closer_angle_difference(dir2angle(dir) || 0, rotation_angle)
+	var/matrix/new_transform = matrix()
+	new_transform.Turn(residual_angle)
+	if(instant)
+		pixel_x = new_px
+		pixel_y = new_py
+		transform = new_transform
+		sync_occupant_cameras(new_px, new_py, TRUE)
+		return
+	var/position_changed = FALSE
+	if(old_turf && isturf(old_turf) && loc != old_turf)
+		var/shift_x = (x - old_turf.x) * ICON_SIZE_X
+		var/shift_y = (y - old_turf.y) * ICON_SIZE_Y
+		pixel_x -= shift_x
+		pixel_y -= shift_y
+		shift_occupant_cameras(shift_x, shift_y)
+		position_changed = TRUE
+	if(!position_changed && new_px == pixel_x && new_py == pixel_y && !rotation_updated && !frame_changed)
+		return
+	if(frame_changed)
+		transform = new_transform
+	animate(src, pixel_x = new_px, pixel_y = new_py, transform = new_transform, time = world.tick_lag, flags = ANIMATION_END_NOW)
+	sync_occupant_cameras(new_px, new_py, FALSE)
+
+/// Backwards-compatible wrapper for updating the pod's pixel position.
+/obj/spacepod/proc/update_pod_pixel_position(atom/old_turf, instant = FALSE)
+	update_pod_visuals(old_turf, instant)
+
+/// Compensates occupant view offsets when the pod's loc changes so the camera does not jump a tile.
+/obj/spacepod/proc/shift_occupant_cameras(shift_x, shift_y)
+	for(var/mob/living/occupant as anything in passengers)
+		if(QDELETED(occupant))
+			continue
+		var/client/occ_client = occupant.client
+		if(!occ_client || QDELETED(occ_client))
+			continue
+		if(!occupant_camera_bases[occupant])
+			occupant_camera_bases[occupant] = list(occ_client.pixel_x, occ_client.pixel_y)
+		occ_client.pixel_x -= shift_x
+		occ_client.pixel_y -= shift_y
+
+/// Moves occupant client pixel offsets to follow the pod's current pixel offset.
+/obj/spacepod/proc/sync_occupant_cameras(render_px, render_py, instant = FALSE)
+	for(var/mob/living/occupant as anything in passengers)
+		if(QDELETED(occupant))
+			continue
+		var/client/occ_client = occupant.client
+		if(!occ_client || QDELETED(occ_client))
+			continue
+		var/list/base = occupant_camera_bases[occupant]
+		if(!base)
+			base = list(occ_client.pixel_x, occ_client.pixel_y)
+			occupant_camera_bases[occupant] = base
+		if(instant)
+			occ_client.pixel_x = base[1] + render_px
+			occ_client.pixel_y = base[2] + render_py
+		else
+			animate(occ_client, pixel_x = base[1] + render_px, pixel_y = base[2] + render_py, time = world.tick_lag, flags = ANIMATION_END_NOW)
+
+/// Restores an occupant's client pixel offsets and forgets the saved values.
+/obj/spacepod/proc/clear_occupant_camera(mob/living/occupant)
+	if(!occupant)
+		return
+	var/list/base = occupant_camera_bases[occupant]
+	occupant_camera_bases -= occupant
+	if(!base || QDELETED(occupant))
+		return
+	var/client/occ_client = occupant.client
+	if(!occ_client || QDELETED(occ_client))
+		return
+	occ_client.pixel_x = base[1]
+	occ_client.pixel_y = base[2]
 
 /obj/spacepod/proc/on_pod_moved()
 	SEND_SIGNAL(src, COMSIG_SPACEPOD_MOVED)
@@ -915,12 +1409,22 @@
 	panel_action.Grant(user, src)
 	misc_action.Grant(user, src)
 	RegisterSignal(user, COMSIG_MOB_CLICKON, PROC_REF(on_pilot_click))
+	RegisterSignal(user, COMSIG_MOB_KEYDOWN, PROC_REF(on_pilot_keydown))
 
 /obj/spacepod/proc/remove_pilot_actions(mob/living/user)
-	UnregisterSignal(user, COMSIG_MOB_CLICKON)
+	UnregisterSignal(user, list(COMSIG_MOB_CLICKON, COMSIG_MOB_KEYDOWN))
 	eject_action.Remove(user)
 	panel_action.Remove(user)
 	misc_action.Remove(user)
+
+/// Refreshes the movement ticker when the pilot presses a rotation key.
+/obj/spacepod/proc/on_pilot_keydown(datum/source, key, client/pilot_client, full_key)
+	SIGNAL_HANDLER
+	if(key != POD_ROTATE_LEFT_KEY && key != POD_ROTATE_RIGHT_KEY)
+		return
+	if(source != pilot || !is_pilot_valid() || !systems?.can_maneuver())
+		return
+	refresh_spacepod_ticker()
 
 /obj/spacepod/proc/grant_passenger_actions(mob/living/user)
 	var/list/actions = list()

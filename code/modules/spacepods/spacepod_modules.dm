@@ -528,14 +528,6 @@
 	update_appearance(UPDATE_NAME)
 	return TRUE
 
-/obj/item/spacepod_module/fuel_tank/engine/on_install(obj/spacepod/pod)
-	. = ..()
-	RegisterSignal(pod, COMSIG_SPACEPOD_MOVED, PROC_REF(on_pod_moved))
-
-/obj/item/spacepod_module/fuel_tank/engine/on_remove(obj/spacepod/pod)
-	UnregisterSignal(pod, COMSIG_SPACEPOD_MOVED)
-	return ..()
-
 /obj/item/spacepod_module/fuel_tank/engine/proc/get_rpm_percent()
 	return max_rpm > 0 ? round(current_rpm / max_rpm * 100, 1) : 0
 
@@ -544,16 +536,41 @@
 		return thrust / POD_GRAVITY_SPEED_MOD
 	return thrust
 
-/obj/item/spacepod_module/fuel_tank/engine/proc/on_pod_moved(datum/source)
-	SIGNAL_HANDLER
-	if(is_apu() || !enable)
+/// Returns TRUE while the engine RPM still needs per-tick updates toward zero, idle or max.
+/obj/item/spacepod_module/fuel_tank/engine/proc/needs_rpm_tick()
+	if(is_apu())
+		return FALSE
+	if(!enable)
+		return !external_rotation && current_rpm > 0
+	return current_rpm != max_rpm * POD_ENGINE_IDLE_RPM_RATIO
+
+/// Updates engine RPM smoothly for one tick of active thrust or spindown/idle recovery.
+/obj/item/spacepod_module/fuel_tank/engine/proc/process_rpm_tick(seconds_per_tick, thrusting)
+	if(is_apu())
 		return
-	current_rpm = min(current_rpm + max_rpm * POD_ENGINE_MOVEMENT_RPM_GAIN, max_rpm)
-	COOLDOWN_START(src, engine_idle_cooldown, POD_ENGINE_IDLE_DELAY)
+	var/idle_rpm = max_rpm * POD_ENGINE_IDLE_RPM_RATIO
+	if(!enable)
+		if(external_rotation || current_rpm <= 0)
+			return
+		current_rpm = max(current_rpm - ignition_acceleration * seconds_per_tick, 0)
+		return
+	if(thrusting)
+		current_rpm = min(current_rpm + max_rpm * POD_ENGINE_THROTTLE_RPM_GAIN * seconds_per_tick, max_rpm)
+		COOLDOWN_START(src, engine_idle_cooldown, POD_ENGINE_IDLE_DELAY)
+		return
+	if(current_rpm < idle_rpm)
+		current_rpm = min(current_rpm + ignition_acceleration * seconds_per_tick, idle_rpm)
+		return
+	if(current_rpm > idle_rpm && COOLDOWN_FINISHED(src, engine_idle_cooldown))
+		current_rpm = max(current_rpm - ignition_acceleration * seconds_per_tick, idle_rpm)
 
 /obj/item/spacepod_module/fuel_tank/engine/turn_on()
 	error_text = null
 	ignite()
+
+/obj/item/spacepod_module/fuel_tank/engine/turn_off()
+	. = ..()
+	systems?.pod?.refresh_spacepod_ticker()
 
 /obj/item/spacepod_module/fuel_tank/engine/proc/ignite()
 	if(enable)
@@ -566,6 +583,7 @@
 		return FALSE
 	enable = TRUE
 	external_rotation = FALSE
+	systems?.pod?.refresh_spacepod_ticker()
 	return TRUE
 
 /obj/item/spacepod_module/fuel_tank/engine/proc/enable_power_generator()
@@ -582,10 +600,9 @@
 		var/rpm_mod = current_rpm / max_rpm
 		systems?.accumulate_power(rpm_mod * generate_power * seconds_per_tick)
 
-	if(!enable) // slowly stoping
-		if(external_rotation || current_rpm == 0)
-			return
-		current_rpm = max(current_rpm - ignition_acceleration * seconds_per_tick, 0)
+	if(!enable)
+		if(is_apu() && !external_rotation && current_rpm > 0)
+			current_rpm = max(current_rpm - ignition_acceleration * seconds_per_tick, 0)
 		return
 
 	var/fuel_needed = fuel_consume_speed * (current_rpm / max_rpm) * seconds_per_tick
@@ -598,15 +615,6 @@
 		if(current_rpm >= max_rpm)
 			return
 		current_rpm = min(current_rpm + ignition_acceleration * seconds_per_tick, max_rpm)
-		return
-
-	var/idle_rpm = max_rpm * POD_ENGINE_IDLE_RPM_RATIO
-	if(current_rpm < idle_rpm)
-		current_rpm = min(current_rpm + ignition_acceleration * seconds_per_tick, idle_rpm)
-		return
-	if(current_rpm <= idle_rpm || !COOLDOWN_FINISHED(src, engine_idle_cooldown))
-		return
-	current_rpm = max(current_rpm - ignition_acceleration * seconds_per_tick, idle_rpm)
 
 /obj/item/spacepod_module/fuel_tank/engine/on_destroy_module()
 	. = ..()
@@ -730,25 +738,41 @@
 	.["temperature_warn"] = FALSE
 	return .
 
+/obj/item/spacepod_module/gyroscope/on_install(obj/spacepod/pod)
+	. = ..()
+	pod?.refresh_spacepod_ticker()
+
+/obj/item/spacepod_module/gyroscope/on_remove(obj/spacepod/pod)
+	. = ..()
+	pod?.refresh_spacepod_ticker()
+
+/obj/item/spacepod_module/gyroscope/turn_on()
+	. = ..()
+	systems?.pod?.refresh_spacepod_ticker()
+
+/obj/item/spacepod_module/gyroscope/turn_off()
+	. = ..()
+	systems?.pod?.refresh_spacepod_ticker()
+
 /obj/item/spacepod_module/gyroscope/process_work(seconds_per_tick)
+	var/was_working = is_working()
 	if(!enable) // slowly stoping
-		if(current_rpm == 0)
-			return
-		current_rpm = max(current_rpm - ignition_acceleration / 2 * seconds_per_tick, 0)
-		return
-	if(!process_power(seconds_per_tick))
+		if(current_rpm > 0)
+			current_rpm = max(current_rpm - ignition_acceleration / 2 * seconds_per_tick, 0)
+	else if(!process_power(seconds_per_tick))
 		if(!connection_power_net)
 			error_text = "Нет подключения к электросети для работы гироскопического стабилизатора"
 		else
 			error_text = "Не хватает электричества для работы гироскопического стабилизатора"
 		turn_off()
 		return
-	if(current_rpm >= max_rpm)
-		return
-	current_rpm = min(current_rpm + ignition_acceleration * seconds_per_tick, max_rpm)
+	else if(current_rpm < max_rpm)
+		current_rpm = min(current_rpm + ignition_acceleration * seconds_per_tick, max_rpm)
+	if(was_working != is_working())
+		systems?.pod?.refresh_spacepod_ticker()
 
 /obj/item/spacepod_module/gyroscope/proc/is_working()
-	return current_rpm > max_rpm * 0.25
+	return enable && current_rpm > max_rpm * 0.25
 
 // MARK: Weapon
 /obj/item/spacepod_module/weapon
@@ -1265,7 +1289,7 @@
 		return
 	var/mob/pilot_user = pod.pilot
 	pod.eject_occupant(pilot_user)
-	var/opposite_dir = pod.dir ^ (NORTH|SOUTH|EAST|WEST)
+	var/opposite_dir = angle2dir_cardinal(pod.rotation_angle + 180)
 	var/turf/target = get_distant_turf(get_turf(pod), opposite_dir, 7)
 	var/turf/start = get_distant_turf(get_turf(pod), opposite_dir, 1)
 	pilot_user.forceMove(start)
