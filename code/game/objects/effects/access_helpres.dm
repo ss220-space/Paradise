@@ -7,11 +7,11 @@
 /obj/effect/mapping_helpers/airlock/access/payload(obj/machinery/door/airlock/airlock)
 	if(!is_airlock(airlock) || !istype(airlock, /obj/machinery/door/window))
 		return
-
-	if(airlock.req_access != null)
+/* Not in the codebase
+	if(airlock.req_all_access != null)
 		log_world("### MAP WARNING, [src] access at [AREACOORD(src)] failed to apply (cannot mix any/all access helpers: all existed, any failed)")
 		return
-
+*/
 	var/list/access_list = get_access()
 	airlock.req_access += access_list
 	return TRUE
