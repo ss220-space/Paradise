@@ -17,6 +17,7 @@ if [ -z "${BYOND_MAJOR+x}" ]; then
   # gonna get it straight from _build_dependencies.sh so one more fallback here
   BYOND_MAJOR=$STABLE_BYOND_MAJOR
   BYOND_MINOR=$STABLE_BYOND_MINOR
+  BYOND_SHA256=${STABLE_BYOND_SHA256:-}
 
   if [ -z "$1" ]; then
     echo "No arg specified. Assuming STABLE."
@@ -24,6 +25,7 @@ if [ -z "${BYOND_MAJOR+x}" ]; then
     if [ "$1" == "BETA" ]; then
       BYOND_MAJOR=$BETA_BYOND_MAJOR
       BYOND_MINOR=$BETA_BYOND_MINOR
+      BYOND_SHA256=${BETA_BYOND_SHA256:-}
     fi
   fi
 
@@ -35,13 +37,18 @@ then
   echo "Using cached directory."
 else
   echo "Setting up BYOND."
+  if [ -z "${BYOND_SHA256:-}" ]; then
+    echo "_build_dependencies.sh has no SHA-256 for BYOND ${BYOND_MAJOR}.${BYOND_MINOR}. Set it next to the version."
+    exit 1
+  fi
+
   rm -rf "$HOME/BYOND"
   mkdir -p "$HOME/BYOND"
   cd "$HOME/BYOND"
 
-  if ! curl -L --fail --retry 3 --connect-timeout 20 --max-time 120 \
+  if ! curl -L --proto '=https' --fail --retry 3 --connect-timeout 20 --max-time 120 \
   	-H "User-Agent: ParadiseSS1984/Paradise CI" \
-    "http://www.byond.com/download/build/${BYOND_MAJOR}/${BYOND_MAJOR}.${BYOND_MINOR}_byond_linux.zip" \
+    "https://www.byond.com/download/build/${BYOND_MAJOR}/${BYOND_MAJOR}.${BYOND_MINOR}_byond_linux.zip" \
     -o byond.zip; then
     echo "Failed to download BYOND!"
     exit 1
@@ -50,6 +57,13 @@ else
   if ! file byond.zip | grep -q "Zip archive"; then
     echo "Invalid archive detected:"
     head -n5 byond.zip
+    exit 1
+  fi
+
+  if ! echo "$BYOND_SHA256  byond.zip" | sha256sum --check --status; then
+    echo "The downloaded BYOND ${BYOND_MAJOR}.${BYOND_MINOR} is not the file named in _build_dependencies.sh:"
+    echo "expected SHA-256 $BYOND_SHA256"
+    echo "downloaded       $(sha256sum < byond.zip | cut -d' ' -f1)"
     exit 1
   fi
 
