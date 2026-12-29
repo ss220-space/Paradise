@@ -43,8 +43,9 @@
 	access_list += what_to_give;\
 	return access_list; \
 }
-// Helper that does door requiring all of it's access
+// Helper that does door requiring any of it's access
 #define ANY_HELPER_BY_ITSELF(path_name, icon_name, what_to_give) HELPER_BY_ITSELF(any/##path_name, ##icon_name, ##what_to_give)
+// Helper that does door requiring all of it's access
 #define ALL_HELPER_BY_ITSELF(path_name, icon_name, what_to_give) HELPER_BY_ITSELF(all/##path_name, ##icon_name, ##what_to_give)
 // Helper that makes both
 #define ALL_AND_ANY_HELPER(path_name, icon_name, what_to_give) \
