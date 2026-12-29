@@ -338,47 +338,63 @@ SUBSYSTEM_DEF(replays)
 	if(was_recording)
 		report_early_end(json_encode(list("reason" = "library datum deleted")))
 
-ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the recording of this round. It can't be started again in this round.", ADMIN_CATEGORY_SERVER)
+/// Returns whether somebody has every right, and tells them if not. The check of the verbs alone is content with any one right of R_HOST.
+/datum/controller/subsystem/replays/proc/is_host(client/user)
+	return check_rights_client(R_HOST, TRUE, user, all = TRUE)
+
+ADMIN_VERB_VISIBILITY(stop_round_recording, ADMIN_VERB_VISIBLITY_FLAG_HOST)
+ADMIN_VERB(stop_round_recording, R_HOST, "Stop Round Recording", "Ends the recording of this round. It can't be started again in this round.", ADMIN_CATEGORY_SERVER)
+	if(!SSreplays.is_host(user))
+		return
 	if(!REPLAY_RECORDING)
 		to_chat(user, span_warning("Запись раунда не идёт."), confidential = TRUE)
 		return
 	if(alert(user, "Остановить запись раунда? Возобновить её в этом раунде будет нельзя, для этого есть пауза.", "Запись раунда", "Остановить", "Отмена") != "Остановить")
 		return
-	if(!check_rights_client(R_SERVER, TRUE, user))
+	if(!SSreplays.is_host(user))
 		return
 	SSreplays.stop_by_admin(user)
 	BLACKBOX_LOG_ADMIN_VERB("Stop Round Recording")
 
-ADMIN_VERB(start_round_recording, R_SERVER, "Start Round Recording", "Starts the recording of this round, if it was not recorded before.", ADMIN_CATEGORY_SERVER)
+ADMIN_VERB_VISIBILITY(start_round_recording, ADMIN_VERB_VISIBLITY_FLAG_HOST)
+ADMIN_VERB(start_round_recording, R_HOST, "Start Round Recording", "Starts the recording of this round, if it was not recorded before.", ADMIN_CATEGORY_SERVER)
+	if(!SSreplays.is_host(user))
+		return
 	var/refusal = SSreplays.get_start_refusal()
 	if(refusal)
 		to_chat(user, span_warning(refusal), confidential = TRUE)
 		return
 	if(alert(user, "Начать запись раунда? Игра может замереть примерно на секунду.", "Запись раунда", "Начать", "Отмена") != "Начать")
 		return
-	if(!check_rights_client(R_SERVER, TRUE, user))
+	if(!SSreplays.is_host(user))
 		return
 	SSreplays.start_by_admin(user)
 	BLACKBOX_LOG_ADMIN_VERB("Start Round Recording")
 
-ADMIN_VERB(pause_round_recording, R_SERVER, "Pause Round Recording", "Pauses the recording of this round. What happens in the pause is not recorded.", ADMIN_CATEGORY_SERVER)
+ADMIN_VERB_VISIBILITY(pause_round_recording, ADMIN_VERB_VISIBLITY_FLAG_HOST)
+ADMIN_VERB(pause_round_recording, R_HOST, "Pause Round Recording", "Pauses the recording of this round. What happens in the pause is not recorded.", ADMIN_CATEGORY_SERVER)
+	if(!SSreplays.is_host(user))
+		return
 	if(!REPLAY_RECORDING || SSreplays.paused)
 		to_chat(user, span_warning(REPLAY_RECORDING ? "Запись раунда уже на паузе." : "Запись раунда не идёт."), confidential = TRUE)
 		return
 	if(alert(user, "Приостановить запись раунда? То, что произойдёт во время паузы, в запись не попадёт.", "Запись раунда", "Приостановить", "Отмена") != "Приостановить")
 		return
-	if(!check_rights_client(R_SERVER, TRUE, user))
+	if(!SSreplays.is_host(user))
 		return
 	SSreplays.pause_by_admin(user)
 	BLACKBOX_LOG_ADMIN_VERB("Pause Round Recording")
 
-ADMIN_VERB(resume_round_recording, R_SERVER, "Resume Round Recording", "Goes on with the paused recording of this round.", ADMIN_CATEGORY_SERVER)
+ADMIN_VERB_VISIBILITY(resume_round_recording, ADMIN_VERB_VISIBLITY_FLAG_HOST)
+ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on with the paused recording of this round.", ADMIN_CATEGORY_SERVER)
+	if(!SSreplays.is_host(user))
+		return
 	if(!REPLAY_RECORDING || !SSreplays.paused)
 		to_chat(user, span_warning(REPLAY_RECORDING ? "Запись раунда не на паузе." : "Запись раунда не идёт."), confidential = TRUE)
 		return
 	if(alert(user, "Продолжить запись раунда? Игра может замереть примерно на секунду.", "Запись раунда", "Продолжить", "Отмена") != "Продолжить")
 		return
-	if(!check_rights_client(R_SERVER, TRUE, user))
+	if(!SSreplays.is_host(user))
 		return
 	SSreplays.resume_by_admin(user)
 	BLACKBOX_LOG_ADMIN_VERB("Resume Round Recording")

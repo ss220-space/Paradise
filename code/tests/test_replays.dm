@@ -359,10 +359,10 @@
 	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "the failure is not in the admin log once")
 	TEST_ASSERT(findtext(GLOB.admin_log[lines_before + 1], "recorder test failure"), "the admin log doesn't tell the failure")
 
-/// An admin with the server right can end the recording while the round goes on, once
+/// A host can end the recording while the round goes on, once
 /datum/unit_test/room_test/replays/stopped_by_admin/Run()
 	var/datum/admin_verb/stop_verb = SSadmin_verbs.admin_verbs_by_type[/datum/admin_verb/stop_round_recording]
-	TEST_ASSERT_EQUAL(stop_verb?.permissions, R_SERVER, "the verb that stops the recorder needs another right")
+	TEST_ASSERT_EQUAL(stop_verb?.permissions, R_HOST, "the verb that stops the recorder needs another right")
 	var/lines_before = length(GLOB.admin_log)
 	SSreplays.stop_by_admin()
 	SSreplays.stop_by_admin()
@@ -389,11 +389,28 @@
 	TEST_ASSERT_NOT(SSreplays.recording, "the recorder goes on after an admin stopped it")
 	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 3, "the admin log doesn't say that the log stayed open and has no note")
 
-/// An admin with the server right can pause the recording and go on with it. The log stays open and tells staff of both, of the second once the library records again
+/// Only who has every right may start, pause or stop a recording
+/datum/unit_test/room_test/replays/switched_by_host_only/Run()
+	var/datum/recorder_test_admin/admin = new
+	TEST_ASSERT_NOT(SSreplays.is_host(admin), "somebody who is no admin counts as a host")
+	var/datum/admins/holder = new("Recorder test", R_SERVER, admin.ckey)
+	for(var/rights in list(R_SERVER, R_ADMIN, R_HOST & ~R_BAN))
+		holder.rights = rights
+		TEST_ASSERT_NOT(SSreplays.is_host(admin), "an admin with the rights [rights] counts as a host")
+	holder.rights = R_HOST
+	TEST_ASSERT(SSreplays.is_host(admin), "a host may not switch the recording")
+	GLOB.admin_datums -= admin.ckey
+	qdel(holder)
+
+/// Stands for the client of an admin
+/datum/recorder_test_admin
+	var/ckey = "recordertestadmin"
+
+/// A host can pause the recording and go on with it. The log stays open and tells staff of both, of the second once the library records again
 /datum/unit_test/room_test/replays/paused_by_admin/Run()
 	for(var/verb_type in list(/datum/admin_verb/pause_round_recording, /datum/admin_verb/resume_round_recording, /datum/admin_verb/start_round_recording))
 		var/datum/admin_verb/switch_verb = SSadmin_verbs.admin_verbs_by_type[verb_type]
-		TEST_ASSERT_EQUAL(switch_verb?.permissions, R_SERVER, "[verb_type] needs another right")
+		TEST_ASSERT_EQUAL(switch_verb?.permissions, R_HOST, "[verb_type] needs another right")
 	var/lines_before = length(GLOB.admin_log)
 	SSreplays.resume_by_admin()
 	TEST_ASSERT_EQUAL(length(library.calls), 0, "a recording that runs was resumed")
