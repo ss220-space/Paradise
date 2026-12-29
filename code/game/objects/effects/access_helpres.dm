@@ -5,7 +5,7 @@
 	abstract_type = /obj/effect/mapping_helpers/airlock/access
 
 /obj/effect/mapping_helpers/airlock/access/any/payload(obj/machinery/door/airlock/airlock)
-	if(airlock.req_access != null && !check_one_access)
+	if(airlock.req_access != null && !airlock.check_one_access)
 		log_world("### MAP WARNING, [src] access at [AREACOORD(src)] failed to apply (cannot mix any/all access helpers: all existed, any failed)")
 		return
 
@@ -18,7 +18,7 @@
 	abstract_type = /obj/effect/mapping_helpers/airlock/access/all
 
 /obj/effect/mapping_helpers/airlock/access/all/payload(obj/machinery/door/airlock/airlock)
-	if(airlock.req_access != null && check_one_access)
+	if(airlock.req_access != null && airlock.check_one_access)
 		log_world("### MAP WARNING, [src] access at [AREACOORD(src)] failed to apply (cannot mix any/all access helpers: all existed, any failed)")
 		return
 
