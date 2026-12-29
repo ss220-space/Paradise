@@ -1,156 +1,156 @@
 # /obj/machinery/door/@SUBTYPES {req_access=list(access)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/name
 
 # Command
-/obj/machinery/door/@SUBTYPES {req_access=list(15)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/change_ids
-/obj/machinery/door/@SUBTYPES {req_access=list(16)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/ai_upload
-/obj/machinery/door/@SUBTYPES {req_access=list(17)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/teleporter
-/obj/machinery/door/@SUBTYPES {req_access=list(18)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/eva
-/obj/machinery/door/@SUBTYPES {req_access=list(19)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/heads
-/obj/machinery/door/@SUBTYPES {req_access=list(20)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/captain
-/obj/machinery/door/@SUBTYPES {req_access=list(21)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/personal_lockers
-/obj/machinery/door/@SUBTYPES {req_access=list(30)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/rd
-/obj/machinery/door/@SUBTYPES {req_access=list(40)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/cmo
-/obj/machinery/door/@SUBTYPES {req_access=list(41)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/qm
-/obj/machinery/door/@SUBTYPES {req_access=list(53)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/vault
-/obj/machinery/door/@SUBTYPES {req_access=list(56)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/ce
-/obj/machinery/door/@SUBTYPES {req_access=list(57)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/hop
-/obj/machinery/door/@SUBTYPES {req_access=list(58)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/hos
-/obj/machinery/door/@SUBTYPES {req_access=list(59)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/rc_announcement
-/obj/machinery/door/@SUBTYPES {req_access=list(60)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/keycard
-/obj/machinery/door/@SUBTYPES {req_access=list(61)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/telecomms
-/obj/machinery/door/@SUBTYPES {req_access=list(62)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/gateway
-/obj/machinery/door/@SUBTYPES {req_access=list(67)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/blueshield
-/obj/machinery/door/@SUBTYPES {req_access=list(73)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/ntrep
-/obj/machinery/door/@SUBTYPES {req_access=list(74)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/command/magistrate
+/obj/machinery/door/@SUBTYPES {req_access=list(15)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/change_ids
+/obj/machinery/door/@SUBTYPES {req_access=list(16)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/ai_upload
+/obj/machinery/door/@SUBTYPES {req_access=list(17)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/teleporter
+/obj/machinery/door/@SUBTYPES {req_access=list(18)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/eva
+/obj/machinery/door/@SUBTYPES {req_access=list(19)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/heads
+/obj/machinery/door/@SUBTYPES {req_access=list(20)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/captain
+/obj/machinery/door/@SUBTYPES {req_access=list(21)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/personal_lockers
+/obj/machinery/door/@SUBTYPES {req_access=list(30)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/rd
+/obj/machinery/door/@SUBTYPES {req_access=list(40)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/cmo
+/obj/machinery/door/@SUBTYPES {req_access=list(41)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/qm
+/obj/machinery/door/@SUBTYPES {req_access=list(53)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/vault
+/obj/machinery/door/@SUBTYPES {req_access=list(56)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/ce
+/obj/machinery/door/@SUBTYPES {req_access=list(57)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/hop
+/obj/machinery/door/@SUBTYPES {req_access=list(58)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/hos
+/obj/machinery/door/@SUBTYPES {req_access=list(59)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/rc_announcement
+/obj/machinery/door/@SUBTYPES {req_access=list(60)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/keycard
+/obj/machinery/door/@SUBTYPES {req_access=list(61)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/telecomms
+/obj/machinery/door/@SUBTYPES {req_access=list(62)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/gateway
+/obj/machinery/door/@SUBTYPES {req_access=list(67)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/blueshield
+/obj/machinery/door/@SUBTYPES {req_access=list(73)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/ntrep
+/obj/machinery/door/@SUBTYPES {req_access=list(74)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/command/magistrate
 
 # Security
-/obj/machinery/door/@SUBTYPES {req_access=list(1)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/security/security
-/obj/machinery/door/@SUBTYPES {req_access=list(2)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/security/brig
-/obj/machinery/door/@SUBTYPES {req_access=list(3)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/security/armory
-/obj/machinery/door/@SUBTYPES {req_access=list(4)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/security/forensics_lockers
-/obj/machinery/door/@SUBTYPES {req_access=list(42)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/security/court
-/obj/machinery/door/@SUBTYPES {req_access=list(63)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/security/sec_doors
-/obj/machinery/door/@SUBTYPES {req_access=list(71)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/security/pilot
-/obj/machinery/door/@SUBTYPES {req_access=list(99)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/security/weapons
+/obj/machinery/door/@SUBTYPES {req_access=list(1)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/security/security
+/obj/machinery/door/@SUBTYPES {req_access=list(2)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/security/brig
+/obj/machinery/door/@SUBTYPES {req_access=list(3)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/security/armory
+/obj/machinery/door/@SUBTYPES {req_access=list(4)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/security/forensics_lockers
+/obj/machinery/door/@SUBTYPES {req_access=list(42)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/security/court
+/obj/machinery/door/@SUBTYPES {req_access=list(63)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/security/sec_doors
+/obj/machinery/door/@SUBTYPES {req_access=list(71)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/security/pilot
+/obj/machinery/door/@SUBTYPES {req_access=list(99)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/security/weapons
 
 # Medical
-/obj/machinery/door/@SUBTYPES {req_access=list(5)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/medical/medical
-/obj/machinery/door/@SUBTYPES {req_access=list(6)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/medical/morgue
-/obj/machinery/door/@SUBTYPES {req_access=list(9)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/medical/genetics
-/obj/machinery/door/@SUBTYPES {req_access=list(33)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/medical/chemistry
-/obj/machinery/door/@SUBTYPES {req_access=list(39)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/medical/virology
-/obj/machinery/door/@SUBTYPES {req_access=list(45)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/medical/surgery
-/obj/machinery/door/@SUBTYPES {req_access=list(64)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/medical/psychiatrist
-/obj/machinery/door/@SUBTYPES {req_access=list(66)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/medical/paramedic
+/obj/machinery/door/@SUBTYPES {req_access=list(5)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/medical/medical
+/obj/machinery/door/@SUBTYPES {req_access=list(6)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/medical/morgue
+/obj/machinery/door/@SUBTYPES {req_access=list(9)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/medical/genetics
+/obj/machinery/door/@SUBTYPES {req_access=list(33)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/medical/chemistry
+/obj/machinery/door/@SUBTYPES {req_access=list(39)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/medical/virology
+/obj/machinery/door/@SUBTYPES {req_access=list(45)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/medical/surgery
+/obj/machinery/door/@SUBTYPES {req_access=list(64)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/medical/psychiatrist
+/obj/machinery/door/@SUBTYPES {req_access=list(66)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/medical/paramedic
 
 # Science
-/obj/machinery/door/@SUBTYPES {req_access=list(7)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/science/toxin
-/obj/machinery/door/@SUBTYPES {req_access=list(8)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/science/toxin_storage
-/obj/machinery/door/@SUBTYPES {req_access=list(29)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/science/robotics
-/obj/machinery/door/@SUBTYPES {req_access=list(47)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/science/research
-/obj/machinery/door/@SUBTYPES {req_access=list(55)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/science/xenobiology
-/obj/machinery/door/@SUBTYPES {req_access=list(65)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/science/xenoarcheology
-/obj/machinery/door/@SUBTYPES {req_access=list(77)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/science/netowrk
+/obj/machinery/door/@SUBTYPES {req_access=list(7)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/science/toxin
+/obj/machinery/door/@SUBTYPES {req_access=list(8)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/science/toxin_storage
+/obj/machinery/door/@SUBTYPES {req_access=list(29)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/science/robotics
+/obj/machinery/door/@SUBTYPES {req_access=list(47)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/science/research
+/obj/machinery/door/@SUBTYPES {req_access=list(55)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/science/xenobiology
+/obj/machinery/door/@SUBTYPES {req_access=list(65)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/science/xenoarcheology
+/obj/machinery/door/@SUBTYPES {req_access=list(77)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/science/netowrk
 
 # Engineer
-/obj/machinery/door/@SUBTYPES {req_access=list(10)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/engineer/engineer
-/obj/machinery/door/@SUBTYPES {req_access=list(11)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/engineer/engineer_equipment
-/obj/machinery/door/@SUBTYPES {req_access=list(12)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels
-/obj/machinery/door/@SUBTYPES {req_access=list(13)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/engineer/external_airlocks
-/obj/machinery/door/@SUBTYPES {req_access=list(14)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/engineer/emergency_storage
-/obj/machinery/door/@SUBTYPES {req_access=list(23)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/engineer/tech_storage
-/obj/machinery/door/@SUBTYPES {req_access=list(24)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/engineer/atmospherics
-/obj/machinery/door/@SUBTYPES {req_access=list(32)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/engineer/construction
-/obj/machinery/door/@SUBTYPES {req_access=list(70)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/engineer/mechanic
-/obj/machinery/door/@SUBTYPES {req_access=list(75)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/engineer/minisat
+/obj/machinery/door/@SUBTYPES {req_access=list(10)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/engineer/engineer
+/obj/machinery/door/@SUBTYPES {req_access=list(11)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/engineer/engineer_equipment
+/obj/machinery/door/@SUBTYPES {req_access=list(12)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels
+/obj/machinery/door/@SUBTYPES {req_access=list(13)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/engineer/external_airlocks
+/obj/machinery/door/@SUBTYPES {req_access=list(14)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/engineer/emergency_storage
+/obj/machinery/door/@SUBTYPES {req_access=list(23)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/engineer/tech_storage
+/obj/machinery/door/@SUBTYPES {req_access=list(24)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics
+/obj/machinery/door/@SUBTYPES {req_access=list(32)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/engineer/construction
+/obj/machinery/door/@SUBTYPES {req_access=list(70)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/engineer/mechanic
+/obj/machinery/door/@SUBTYPES {req_access=list(75)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/engineer/minisat
 
 # Supply
-/obj/machinery/door/@SUBTYPES {req_access=list(31)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/supply/cargo
-/obj/machinery/door/@SUBTYPES {req_access=list(34)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/supply/cargo_bot
-/obj/machinery/door/@SUBTYPES {req_access=list(48)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/supply/mining
-/obj/machinery/door/@SUBTYPES {req_access=list(49)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/supply/mining_office
-/obj/machinery/door/@SUBTYPES {req_access=list(50)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/supply/mailsorting
-/obj/machinery/door/@SUBTYPES {req_access=list(54)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/supply/mining_station
-/obj/machinery/door/@SUBTYPES {req_access=list(76)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/supply/mineral_storage
+/obj/machinery/door/@SUBTYPES {req_access=list(31)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/supply/cargo
+/obj/machinery/door/@SUBTYPES {req_access=list(34)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/supply/cargo_bot
+/obj/machinery/door/@SUBTYPES {req_access=list(48)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/supply/mining
+/obj/machinery/door/@SUBTYPES {req_access=list(49)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/supply/mining_office
+/obj/machinery/door/@SUBTYPES {req_access=list(50)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/supply/mailsorting
+/obj/machinery/door/@SUBTYPES {req_access=list(54)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/supply/mining_station
+/obj/machinery/door/@SUBTYPES {req_access=list(76)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/supply/mineral_storage
 
 # Service
-/obj/machinery/door/@SUBTYPES {req_access=list(22)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/service/chapel_office
-/obj/machinery/door/@SUBTYPES {req_access=list(25)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/service/bar
-/obj/machinery/door/@SUBTYPES {req_access=list(26)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/service/janitor
-/obj/machinery/door/@SUBTYPES {req_access=list(27)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/service/crematorium
-/obj/machinery/door/@SUBTYPES {req_access=list(28)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/service/kitchen
-/obj/machinery/door/@SUBTYPES {req_access=list(35)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/service/hydroponics
-/obj/machinery/door/@SUBTYPES {req_access=list(37)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/service/library
-/obj/machinery/door/@SUBTYPES {req_access=list(38)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/service/lawyer
-/obj/machinery/door/@SUBTYPES {req_access=list(43)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/service/clown
-/obj/machinery/door/@SUBTYPES {req_access=list(44)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/service/mime
-/obj/machinery/door/@SUBTYPES {req_access=list(46)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/service/theatre
-/obj/machinery/door/@SUBTYPES {req_access=list(78)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/service/investor
+/obj/machinery/door/@SUBTYPES {req_access=list(22)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/service/chapel_office
+/obj/machinery/door/@SUBTYPES {req_access=list(25)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/service/bar
+/obj/machinery/door/@SUBTYPES {req_access=list(26)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/service/janitor
+/obj/machinery/door/@SUBTYPES {req_access=list(27)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/service/crematorium
+/obj/machinery/door/@SUBTYPES {req_access=list(28)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/service/kitchen
+/obj/machinery/door/@SUBTYPES {req_access=list(35)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/service/hydroponics
+/obj/machinery/door/@SUBTYPES {req_access=list(37)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/service/library
+/obj/machinery/door/@SUBTYPES {req_access=list(38)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/service/lawyer
+/obj/machinery/door/@SUBTYPES {req_access=list(43)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/service/clown
+/obj/machinery/door/@SUBTYPES {req_access=list(44)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/service/mime
+/obj/machinery/door/@SUBTYPES {req_access=list(46)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/service/theatre
+/obj/machinery/door/@SUBTYPES {req_access=list(78)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/service/investor
 
 # Ghosts
-/obj/machinery/door/@SUBTYPES {req_access=list(300)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/golems
+/obj/machinery/door/@SUBTYPES {req_access=list(300)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/golems
 
-/obj/machinery/door/@SUBTYPES {req_access=list(160)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/sol_traders
+/obj/machinery/door/@SUBTYPES {req_access=list(160)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/sol_traders
 
-/obj/machinery/door/@SUBTYPES {req_access=list(127)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/ussp/medical
-/obj/machinery/door/@SUBTYPES {req_access=list(128)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/ussp/security
-/obj/machinery/door/@SUBTYPES {req_access=list(129)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/ussp/command
-/obj/machinery/door/@SUBTYPES {req_access=list(130)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/ussp/engineer
-/obj/machinery/door/@SUBTYPES {req_access=list(131)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/ussp/scientist
+/obj/machinery/door/@SUBTYPES {req_access=list(127)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/ussp/medical
+/obj/machinery/door/@SUBTYPES {req_access=list(128)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/ussp/security
+/obj/machinery/door/@SUBTYPES {req_access=list(129)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/ussp/command
+/obj/machinery/door/@SUBTYPES {req_access=list(130)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/ussp/engineer
+/obj/machinery/door/@SUBTYPES {req_access=list(131)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/ussp/scientist
 
-/obj/machinery/door/@SUBTYPES {req_access=list(154)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/comms
-/obj/machinery/door/@SUBTYPES {req_access=list(155)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/rd
-/obj/machinery/door/@SUBTYPES {req_access=list(156)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/scientist
-/obj/machinery/door/@SUBTYPES {req_access=list(157)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/cargo
-/obj/machinery/door/@SUBTYPES {req_access=list(158)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/kitchen
-/obj/machinery/door/@SUBTYPES {req_access=list(159)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/engineer
-/obj/machinery/door/@SUBTYPES {req_access=list(149)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/medical
-/obj/machinery/door/@SUBTYPES {req_access=list(148)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/botany
-/obj/machinery/door/@SUBTYPES {req_access=list(163)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/cash
+/obj/machinery/door/@SUBTYPES {req_access=list(154)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/comms
+/obj/machinery/door/@SUBTYPES {req_access=list(155)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/rd
+/obj/machinery/door/@SUBTYPES {req_access=list(156)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist
+/obj/machinery/door/@SUBTYPES {req_access=list(157)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/cargo
+/obj/machinery/door/@SUBTYPES {req_access=list(158)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/kitchen
+/obj/machinery/door/@SUBTYPES {req_access=list(159)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/engineer
+/obj/machinery/door/@SUBTYPES {req_access=list(149)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/medical
+/obj/machinery/door/@SUBTYPES {req_access=list(148)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/botany
+/obj/machinery/door/@SUBTYPES {req_access=list(163)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/cash
 
 # Admin zones
 # CC
-/obj/machinery/door/@SUBTYPES {req_access=list(101)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/general
-/obj/machinery/door/@SUBTYPES {req_access=list(102)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/living
-/obj/machinery/door/@SUBTYPES {req_access=list(103)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/medical
-/obj/machinery/door/@SUBTYPES {req_access=list(104)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/security
-/obj/machinery/door/@SUBTYPES {req_access=list(105)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/storage
-/obj/machinery/door/@SUBTYPES {req_access=list(106)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/shuttles
-/obj/machinery/door/@SUBTYPES {req_access=list(107)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/telecomms
-/obj/machinery/door/@SUBTYPES {req_access=list(108)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/teleporter
-/obj/machinery/door/@SUBTYPES {req_access=list(109)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/specops
-/obj/machinery/door/@SUBTYPES {req_access=list(110)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/specops_commander
-/obj/machinery/door/@SUBTYPES {req_access=list(111)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/blackops
-/obj/machinery/door/@SUBTYPES {req_access=list(112)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/thunderdome
-/obj/machinery/door/@SUBTYPES {req_access=list(113)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/bridge
-/obj/machinery/door/@SUBTYPES {req_access=list(114)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/centcomm/commander
+/obj/machinery/door/@SUBTYPES {req_access=list(101)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/general
+/obj/machinery/door/@SUBTYPES {req_access=list(102)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/living
+/obj/machinery/door/@SUBTYPES {req_access=list(103)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/medical
+/obj/machinery/door/@SUBTYPES {req_access=list(104)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/security
+/obj/machinery/door/@SUBTYPES {req_access=list(105)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/storage
+/obj/machinery/door/@SUBTYPES {req_access=list(106)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/shuttles
+/obj/machinery/door/@SUBTYPES {req_access=list(107)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/telecomms
+/obj/machinery/door/@SUBTYPES {req_access=list(108)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/teleporter
+/obj/machinery/door/@SUBTYPES {req_access=list(109)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/specops
+/obj/machinery/door/@SUBTYPES {req_access=list(110)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/specops_commander
+/obj/machinery/door/@SUBTYPES {req_access=list(111)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/blackops
+/obj/machinery/door/@SUBTYPES {req_access=list(112)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/thunderdome
+/obj/machinery/door/@SUBTYPES {req_access=list(113)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/bridge
+/obj/machinery/door/@SUBTYPES {req_access=list(114)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/centcomm/commander
 # sCC
-/obj/machinery/door/@SUBTYPES {req_access=list(153)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/command
+/obj/machinery/door/@SUBTYPES {req_access=list(153)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/command
 # USSP
-/obj/machinery/door/@SUBTYPES {req_access=list(120)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/ussp/tourist
-/obj/machinery/door/@SUBTYPES {req_access=list(121)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/ussp/conscript
-/obj/machinery/door/@SUBTYPES {req_access=list(122)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/ussp/soldier
-/obj/machinery/door/@SUBTYPES {req_access=list(123)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/ussp/officer
-/obj/machinery/door/@SUBTYPES {req_access=list(124)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/ussp/marine
-/obj/machinery/door/@SUBTYPES {req_access=list(125)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/ussp/marine_captain
-/obj/machinery/door/@SUBTYPES {req_access=list(126)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/ussp/marine_admiral
+/obj/machinery/door/@SUBTYPES {req_access=list(120)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/ussp/tourist
+/obj/machinery/door/@SUBTYPES {req_access=list(121)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/ussp/conscript
+/obj/machinery/door/@SUBTYPES {req_access=list(122)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/ussp/soldier
+/obj/machinery/door/@SUBTYPES {req_access=list(123)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/ussp/officer
+/obj/machinery/door/@SUBTYPES {req_access=list(124)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/ussp/marine
+/obj/machinery/door/@SUBTYPES {req_access=list(125)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/ussp/marine_captain
+/obj/machinery/door/@SUBTYPES {req_access=list(126)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/ussp/marine_admiral
 
 # Other
-/obj/machinery/door/@SUBTYPES {req_access=list(150)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/general
-/obj/machinery/door/@SUBTYPES {req_access=list(151)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/leader
-/obj/machinery/door/@SUBTYPES {req_access=list(152)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/syndicate/vox
+/obj/machinery/door/@SUBTYPES {req_access=list(150)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/general
+/obj/machinery/door/@SUBTYPES {req_access=list(151)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/leader
+/obj/machinery/door/@SUBTYPES {req_access=list(152)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/syndicate/vox
 
-/obj/machinery/door/@SUBTYPES {req_access=list(271)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/away_mission1
-/obj/machinery/door/@SUBTYPES {req_access=list(201)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/away_mission1
-/obj/machinery/door/@SUBTYPES {req_access=list(161)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/away_mission2
-/obj/machinery/door/@SUBTYPES {req_access=list(162)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/away_mission3
-/obj/machinery/door/@SUBTYPES {req_access=list(165)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/away_mission4
+/obj/machinery/door/@SUBTYPES {req_access=list(271)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/away_mission1
+/obj/machinery/door/@SUBTYPES {req_access=list(201)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/away_mission1
+/obj/machinery/door/@SUBTYPES {req_access=list(161)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/away_mission2
+/obj/machinery/door/@SUBTYPES {req_access=list(162)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/away_mission3
+/obj/machinery/door/@SUBTYPES {req_access=list(165)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/away_mission4
 
-/obj/machinery/door/@SUBTYPES {req_access=list(310)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/de_two_captain
-/obj/machinery/door/@SUBTYPES {req_access=list(311)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/de_two_armory
+/obj/machinery/door/@SUBTYPES {req_access=list(310)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/de_two_captain
+/obj/machinery/door/@SUBTYPES {req_access=list(311)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/de_two_armory
 
-/obj/machinery/door/@SUBTYPES {req_access=list(200)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/cash
-/obj/machinery/door/@SUBTYPES {req_access=list(36)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/manufacturing
-/obj/machinery/door/@SUBTYPES {req_access=list(51)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/mint
-/obj/machinery/door/@SUBTYPES {req_access=list(52)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/mint_vault
-/obj/machinery/door/@SUBTYPES {req_access=list(69)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/others/salvage
+/obj/machinery/door/@SUBTYPES {req_access=list(200)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/cash
+/obj/machinery/door/@SUBTYPES {req_access=list(36)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/manufacturing
+/obj/machinery/door/@SUBTYPES {req_access=list(51)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/mint
+/obj/machinery/door/@SUBTYPES {req_access=list(52)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/mint_vault
+/obj/machinery/door/@SUBTYPES {req_access=list(69)} : /obj/machinery/door/@SUBTYPES{@OLD; req_access=@SKIP}, /obj/effect/mapping_helpers/airlock/access/any/others/salvage
