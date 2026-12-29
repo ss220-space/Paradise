@@ -141,6 +141,10 @@
 	var/chat_color
 	/// A luminescence-shifted value of the last color calculated for chatmessage overlays
 	var/chat_color_darkened
+	/// Last name used to calculate the color of a speaker's name in the chat window. Used for caching.
+	var/chat_window_color_name
+	/// Last color calculated for a speaker's name in the chat window. Darker than chat_color, which has to be readable on the map.
+	var/chat_window_color
 
 	/**
 	 * Список склонений русского названия атома в разных грамматических падежах.
