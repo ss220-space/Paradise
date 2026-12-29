@@ -276,7 +276,7 @@ class SharedProcs(unittest.TestCase):
 
     def test_marked(self):
         for head in self.HEADS:
-            for call in ('to_chat(src, "text", confidential = FALSE)', "listener.show_message(message, 2, confidential = is_staff_speech())"):
+            for call in ('to_chat(src, "text", confidential = FALSE)', "listener.show_message(message, 2, confidential = FALSE)"):
                 self.assertEqual(lines(in_proc(call, head), in_staff_dir=False), [], (head, call))
 
     def test_type_is_not_enough(self):

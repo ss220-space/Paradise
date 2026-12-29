@@ -15,7 +15,8 @@ A type that players get too, such as `MESSAGE_TYPE_INFO`, or one that a variable
 A `null` counts as not given. A callback of `to_chat()` follows the same rule.
 
 The shared procs that show what characters say and do, such as `hear_say()` and `visible_message()`, give `confidential` in every
-such call and every `show_message()`: their lines are public, unless staff wrote the text. No type stands in for it there.
+such call and every `show_message()`: their lines are public, also when staff make a character say or do something. No type stands in
+for it there.
 """
 import argparse
 import os
@@ -91,8 +92,8 @@ MESSAGE = ("{name}() with a message of staff doesn't say whom it is for: add `co
 MESSAGE_REFERENCE = ("the callback of {name}() with a message of staff doesn't say whom it is for: call a proc that calls {name}() "
     "with `confidential = TRUE` if it is only for staff or staff wrote it, `confidential = FALSE` if it is a text of the game for a player")
 
-MESSAGE_SHARED = ("{name}() in a shared proc for speech and actions doesn't say whom the line is for: add `confidential = ` with whether staff wrote the text, "
-    "from `is_staff_speech()` of the speaker or `has_staff_text()` of the message pieces")
+MESSAGE_SHARED = ("{name}() in a shared proc for speech and actions doesn't say whom the line is for: "
+    "add `confidential = FALSE`, also when staff can make somebody say it")
 
 
 @dataclass(frozen=True)

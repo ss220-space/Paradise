@@ -84,8 +84,8 @@
 	if(!silent && !isnull(usr))
 		log_and_message_admins("cleared the zeroth law of [src]")
 
-/// Says a set of laws on the chosen channel. `by_staff` tells whether a staff member makes the silicon do so.
-/mob/living/silicon/proc/statelaws(datum/ai_laws/laws, by_staff = FALSE)
+/// Says a set of laws on the chosen channel.
+/mob/living/silicon/proc/statelaws(datum/ai_laws/laws)
 	var/prefix = ""
 	if(MAIN_CHANNEL == lawchannel)
 		prefix = ";"
@@ -94,19 +94,19 @@
 	else
 		prefix = get_radio_key_from_channel(lawchannel)
 
-	dostatelaws(lawchannel, prefix, laws, by_staff)
+	dostatelaws(lawchannel, prefix, laws)
 
-/mob/living/silicon/proc/dostatelaws(method, prefix, datum/ai_laws/laws, by_staff = FALSE)
+/mob/living/silicon/proc/dostatelaws(method, prefix, datum/ai_laws/laws)
 	if(stating_laws[prefix])
 		to_chat(src, span_notice("[method]: уже оглашаем законы таким способом."))
 		return
 
 	stating_laws[prefix] = 1
 
-	var/can_state = statelaw("[prefix][prefix ? " " : ""]Действующие законы:", by_staff)
+	var/can_state = statelaw("[prefix][prefix ? " " : ""]Действующие законы:")
 
 	for(var/datum/ai_law/law in laws.laws_to_state())
-		can_state = statelaw("[prefix][prefix ? " " : ""][law.get_index()]. [law.law]", by_staff)
+		can_state = statelaw("[prefix][prefix ? " " : ""][law.get_index()]. [law.law]")
 		if(!can_state)
 			break
 
@@ -114,14 +114,9 @@
 		to_chat(src, span_danger("[method]: не удается огласить законы. Используемый метод не доступен."))
 	stating_laws[prefix] = 0
 
-/// Says one law and waits a second. What the silicon says by itself while it waits doesn't count as written by staff.
-/mob/living/silicon/proc/statelaw(law, by_staff = FALSE)
-	if(by_staff)
-		staff_speech++
-	var/is_said = say(law)
-	if(by_staff)
-		staff_speech--
-	if(is_said)
+/// Says one law and waits a second.
+/mob/living/silicon/proc/statelaw(law)
+	if(say(law))
 		sleep(10)
 		return 1
 

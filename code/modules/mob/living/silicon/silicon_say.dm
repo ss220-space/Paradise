@@ -78,7 +78,7 @@
 		log_debug("holopad_talk(): [message_clean]")
 		for(var/mob/M in hearers(T.loc))//The location is the object, default distance.
 			M.hear_holopad_talk(message_pieces, genderize_decode(src, verb), src, H)
-		to_chat(src, span_gamesay("<i>Holopad transmitted, [span_name(real_name)] [span_message(message)]</i>"), confidential = has_staff_text(message_pieces))
+		to_chat(src, span_gamesay("<i>Holopad transmitted, [span_name(real_name)] [span_message(message)]</i>"), confidential = FALSE)
 	else
 		to_chat(src, "No holopad connected.")
 		return
@@ -93,10 +93,10 @@
 	var/obj/machinery/hologram/holopad/T = current
 	if(istype(T) && T.masters[src])
 		var/rendered = span_gamesay("[span_name(name)] [span_message(message)]")
-		to_chat(src, span_gamesay("<i>Holopad action relayed, [span_name(real_name)] [span_message(message)]</i>"), confidential = is_staff_speech())
+		to_chat(src, span_gamesay("<i>Holopad action relayed, [span_name(real_name)] [span_message(message)]</i>"), confidential = FALSE)
 
 		for(var/mob/M in viewers(T.loc))
-			M.show_message(rendered, EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = is_staff_speech())
+			M.show_message(rendered, EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = FALSE)
 
 		log_emote("(HPAD) [message]", src)
 	else //This shouldn't occur, but better safe then sorry.

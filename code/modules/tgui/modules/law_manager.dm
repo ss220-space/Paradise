@@ -162,12 +162,12 @@
 					SSticker?.score?.save_silicon_laws(owner, ui.user, "admin/malf used law manager, law '[old_law]' was deleted")
 
 		if("state_laws")
-			state_laws(owner.laws, ui.user)
+			owner.statelaws(owner.laws)
 
 		if("state_law_set")
 			var/datum/ai_laws/ALs = locateUID(params["state_law_set"])
 			if(ALs)
-				state_laws(ALs, ui.user)
+				owner.statelaws(ALs)
 
 		if("transfer_laws")
 			if(is_malf(ui.user))
@@ -239,10 +239,6 @@
 	data["law_sets"] = package_multiple_laws(data["isAdmin"] ? admin_laws : player_laws)
 
 	return data
-
-/// Makes the silicon say a set of laws. When `user` isn't the silicon, a staff member makes it do so.
-/datum/ui_module/law_manager/proc/state_laws(datum/ai_laws/laws, mob/user)
-	owner.statelaws(laws, by_staff = user != owner)
 
 /datum/ui_module/law_manager/proc/package_laws(list/data, field, list/datum/ai_law/laws)
 	var/list/packaged_laws = list()

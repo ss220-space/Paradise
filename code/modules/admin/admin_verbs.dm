@@ -381,7 +381,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(make_sound, R_SOUNDS, "Make Sound", /obj)
 	if(!message)
 		return
 	for(var/mob/viewer in hearers(target))
-		viewer.show_message(admin_pencode_to_html(message), 2, confidential = TRUE)
+		viewer.show_message(admin_pencode_to_html(message), 2, confidential = FALSE)
 	log_and_message_admins("made [target] at [AREACOORD(target)] make a sound")
 	BLACKBOX_LOG_ADMIN_VERB("Make Sound")
 
@@ -395,7 +395,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(object_say, R_EVENT, "Object Say", /obj)
 	var/message = tgui_input_text(user, "What do you want the message to be?", "Make Sound", encode = FALSE)
 	if(!message)
 		return
-	speaker.atom_say(message, confidential = TRUE)
+	speaker.atom_say(message)
 	log_admin("[key_name(user)] made [speaker] at [AREACOORD(speaker)] say \"[message]\"")
 	message_admins(span_adminnotice("[key_name_admin(user)] made [speaker] at [AREACOORD(speaker)]. say \"[message]\""))
 	BLACKBOX_LOG_ADMIN_VERB("Object Say")
