@@ -780,6 +780,24 @@
 /obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
+"abh" = (
+/obj/structure/spacepoddoor{
+	luminosity = 3
+	},
+/obj/machinery/door/poddoor/multi_tile/four_tile_ver{
+	id_tag = "secpodbay"
+	},
+/turf/simulated/floor/engine,
+/area/station/security/podbay)
+"abi" = (
+/obj/structure/spacepoddoor{
+	luminosity = 3
+	},
+/obj/machinery/door/poddoor/multi_tile/four_tile_ver{
+	id_tag = "escapepodbay"
+	},
+/turf/simulated/floor/engine,
+/area/station/hallway/secondary/exit/escape_pod)
 "abp" = (
 /obj/machinery/door/airlock/external{
 	frequency = 1450;
@@ -5481,16 +5499,6 @@
 	},
 /turf/simulated/floor/carpet/arcade,
 /area/station/commons/arcade)
-"aIu" = (
-/obj/structure/spacepoddoor{
-	luminosity = 3
-	},
-/obj/machinery/door/poddoor/multi_tile/four_tile_ver{
-	id_tag = "secpodbay"
-	},
-/obj/effect/mapping_helpers/airlock/access/any/security/pilot,
-/turf/simulated/floor/engine,
-/area/station/security/podbay)
 "aIw" = (
 /obj/structure/table,
 /obj/item/deck/cards,
@@ -81830,16 +81838,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/exit/escape_pod)
-"xJA" = (
-/obj/structure/spacepoddoor{
-	luminosity = 3
-	},
-/obj/machinery/door/poddoor/multi_tile/four_tile_ver{
-	id_tag = "escapepodbay"
-	},
-/obj/effect/mapping_helpers/airlock/access/any/engineer/external_airlocks,
-/turf/simulated/floor/engine,
-/area/station/hallway/secondary/exit/escape_pod)
 "xJG" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
@@ -120034,7 +120032,7 @@ ajb
 ajw
 ajw
 ajw
-aIu
+abh
 ajb
 ajb
 ajb
@@ -134494,7 +134492,7 @@ rSU
 baQ
 baQ
 baQ
-xJA
+abi
 rSU
 bGH
 bZZ

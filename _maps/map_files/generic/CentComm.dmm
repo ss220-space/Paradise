@@ -211,6 +211,42 @@
 /obj/effect/mapping_helpers/airlock/locked,
 /turf/space,
 /area/centcom/central_command_areas/special_operations)
+"aas" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	dir = 1;
+	id_tag = "CC_space_jail_cell";
+	layer = 5;
+	name = "Central Command Jail"
+	},
+/turf/simulated/wall/indestructible/fakeglass,
+/area/centcom/central_command_areas/prison)
+"aat" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	id_tag = "CC_space_jail_cell";
+	layer = 5;
+	name = "Central Command Jail"
+	},
+/turf/simulated/wall/indestructible/fakeglass,
+/area/centcom/central_command_areas/prison)
+"aau" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	dir = 8;
+	id_tag = "CC_space_jail_cell";
+	layer = 5;
+	name = "Central Command Jail"
+	},
+/turf/simulated/wall/indestructible/fakeglass,
+/area/centcom/central_command_areas/prison)
+"aav" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
+	dir = 2;
+	id_tag = "ERT_director_office_shutters2";
+	layer = 5;
+	name = "CentCom SOO Briefing"
+	},
+/turf/simulated/wall/indestructible/fakeglass,
+/area/centcom/central_command_areas/special_operations)
 "aaw" = (
 /obj/structure/chair/sofa/corp{
 	dir = 1
@@ -220,6 +256,43 @@
 	icon_state = "darkblue"
 	},
 /area/centcom/central_command_areas/zone/three)
+"aax" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
+	dir = 8;
+	id_tag = "ERT_director_office_shutters2";
+	layer = 5;
+	name = "CentCom SOO Briefing"
+	},
+/turf/simulated/wall/indestructible/fakeglass,
+/area/centcom/central_command_areas/special_operations)
+"aay" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
+	id_tag = "ERT_director_office_shutters2";
+	layer = 5;
+	name = "CentCom SOO Briefing"
+	},
+/turf/simulated/wall/indestructible/fakeglass,
+/area/centcom/central_command_areas/special_operations)
+"aaz" = (
+/obj/structure/table/reinforced,
+/obj/machinery/door/window/brigdoor{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/security,
+/obj/machinery/door/poddoor/shutters/invincible{
+	density = 0;
+	dir = 8;
+	icon_state = "open";
+	id_tag = "CC_space_jail_sec";
+	layer = 50;
+	level = 3;
+	name = "Central Command Jail";
+	opacity = 0
+	},
+/turf/simulated/floor/plating,
+/area/centcom/central_command_areas/prison)
 "aaA" = (
 /obj/effect/turf_decal/siding/thinplating/dark,
 /obj/effect/turf_decal/siding/thinplating/dark{
@@ -245,6 +318,191 @@
 	icon_state = "brownoldfull"
 	},
 /area/centcom/syndicate_base/prison)
+"aaB" = (
+/obj/structure/window/full/reinforced,
+/obj/machinery/door/poddoor/shutters/invincible{
+	density = 0;
+	dir = 8;
+	icon_state = "open";
+	id_tag = "CC_space_jail_sec";
+	layer = 50;
+	level = 3;
+	name = "Central Command Jail";
+	opacity = 0
+	},
+/turf/simulated/floor/plating,
+/area/centcom/central_command_areas/prison)
+"aaC" = (
+/obj/structure/window/full/reinforced,
+/obj/machinery/door/poddoor/shutters/invincible{
+	density = 0;
+	dir = 1;
+	icon_state = "open";
+	id_tag = "CC_space_jail_sec";
+	layer = 50;
+	level = 3;
+	name = "Central Command Jail";
+	opacity = 0
+	},
+/turf/simulated/floor/plating,
+/area/centcom/central_command_areas/prison)
+"aaD" = (
+/obj/structure/table/reinforced,
+/obj/machinery/door/window/brigdoor{
+	dir = 1
+	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/security,
+/obj/machinery/door/poddoor/shutters/invincible{
+	density = 0;
+	dir = 1;
+	icon_state = "open";
+	id_tag = "CC_space_jail_sec";
+	layer = 50;
+	level = 3;
+	name = "Central Command Jail";
+	opacity = 0
+	},
+/turf/simulated/floor/plating,
+/area/centcom/central_command_areas/prison)
+"aaE" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
+	dir = 2;
+	id_tag = "CC_supply_internal2";
+	layer = 5
+	},
+/obj/machinery/door_control/secure{
+	id = "CC_supply_internal2";
+	name = "Supply External Shutters";
+	pixel_x = -24;
+	req_access = list(114)
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "darkyellowalt"
+	},
+/area/centcom/central_command_areas/supply)
+"aaF" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
+	dir = 2;
+	id_tag = "CC_supply_internal2";
+	layer = 5
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "darkyellowalt"
+	},
+/area/centcom/central_command_areas/supply)
+"aaG" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	dir = 2;
+	id_tag = "CC_supply_external2";
+	layer = 5
+	},
+/obj/machinery/door_control/secure{
+	id = "CC_supply_external2";
+	name = "Supply Internal Shutters";
+	pixel_x = -24;
+	req_access = list(114)
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "darkyellowalt"
+	},
+/area/centcom/central_command_areas/supply)
+"aaH" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	dir = 2;
+	id_tag = "CC_supply_external2";
+	layer = 5
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "darkyellowalt"
+	},
+/area/centcom/central_command_areas/supply)
+"aaI" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
+	dir = 8;
+	id_tag = "CC_supply_internal";
+	layer = 5
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkyellowalt"
+	},
+/area/centcom/central_command_areas/supply)
+"aaJ" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	dir = 8;
+	id_tag = "CC_supply_external";
+	layer = 5
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkyellowalt"
+	},
+/area/centcom/central_command_areas/supply)
+"aaK" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
+	dir = 8;
+	id_tag = "CC_supply_internal";
+	layer = 5
+	},
+/obj/machinery/door_control/secure{
+	id = "CC_supply_internal";
+	name = "Supply External Shutters";
+	pixel_y = 24;
+	req_access = list(114)
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "darkyellowalt"
+	},
+/area/centcom/central_command_areas/supply)
+"aaL" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	dir = 8;
+	id_tag = "CC_supply_external";
+	layer = 5
+	},
+/obj/machinery/door_control/secure{
+	id = "CC_supply_external";
+	name = "Supply Internal Shutters";
+	pixel_y = 24;
+	req_access = list(114)
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "darkyellowalt"
+	},
+/area/centcom/central_command_areas/supply)
+"aaM" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
+	dir = 1;
+	id_tag = "ERT_director_office_shutters";
+	layer = 5;
+	name = "CentCom SOO"
+	},
+/turf/simulated/wall/indestructible/fakeglass,
+/area/centcom/central_command_areas/special_operations)
+"aaN" = (
+/obj/machinery/door/poddoor/shutters/invincible{
+	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
+	dir = 1;
+	id_tag = "ERT_director_office_shutters";
+	layer = 5;
+	name = "CentCom SOO"
+	},
+/obj/machinery/door_control/secure{
+	id = "ERT_director_office_shutters";
+	pixel_x = 32;
+	req_access = list(114)
+	},
+/turf/simulated/wall/indestructible/fakeglass,
+/area/centcom/central_command_areas/special_operations)
 "aaP" = (
 /obj/machinery/computer,
 /turf/simulated/floor/shuttle{
@@ -5030,21 +5288,6 @@
 	icon_state = "navybluecorners"
 	},
 /area/centcom/central_command_areas/special_operations)
-"cAH" = (
-/obj/structure/window/full/reinforced,
-/obj/machinery/door/poddoor/shutters/invincible{
-	density = 0;
-	dir = 1;
-	icon_state = "open";
-	id_tag = "CC_space_jail_sec";
-	layer = 50;
-	level = 3;
-	name = "Central Command Jail";
-	opacity = 0
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plating,
-/area/centcom/central_command_areas/prison)
 "cAU" = (
 /obj/machinery/light{
 	dir = 4
@@ -5516,25 +5759,6 @@
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/central_command_areas/special_operations)
-"cNV" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
-	dir = 2;
-	id_tag = "CC_supply_internal2";
-	layer = 5
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/door_control/secure{
-	id = "CC_supply_internal2";
-	name = "Supply External Shutters";
-	pixel_x = -24;
-	req_access = list(114)
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "darkyellowalt"
-	},
-/area/centcom/central_command_areas/supply)
 "cOo" = (
 /obj/machinery/computer/cryopod{
 	pixel_y = 32
@@ -8294,16 +8518,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/special_operations)
-"efW" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	dir = 1;
-	id_tag = "CC_space_jail_cell";
-	layer = 5;
-	name = "Central Command Jail"
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/wall/indestructible/fakeglass,
-/area/centcom/central_command_areas/prison)
 "egd" = (
 /obj/effect/turf_decal{
 	dir = 1;
@@ -12741,17 +12955,6 @@
 	},
 /turf/simulated/floor/carpet/cyan,
 /area/centcom/ninja/outpost)
-"ggc" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
-	dir = 1;
-	id_tag = "ERT_director_office_shutters";
-	layer = 5;
-	name = "CentCom SOO"
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/wall/indestructible/fakeglass,
-/area/centcom/central_command_areas/special_operations)
 "ggg" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
@@ -15446,18 +15649,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/prison)
-"hzu" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
-	dir = 8;
-	id_tag = "CC_supply_internal";
-	layer = 5
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plasteel{
-	icon_state = "darkyellowalt"
-	},
-/area/centcom/central_command_areas/supply)
 "hzy" = (
 /obj/machinery/light{
 	dir = 1
@@ -17957,24 +18148,6 @@
 	},
 /turf/simulated/floor/glass/reinforced,
 /area/centcom/central_command_areas/bridge)
-"iLM" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	dir = 8;
-	id_tag = "CC_supply_external";
-	layer = 5
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/door_control/secure{
-	id = "CC_supply_external";
-	name = "Supply Internal Shutters";
-	pixel_y = 24;
-	req_access = list(114)
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "darkyellowalt"
-	},
-/area/centcom/central_command_areas/supply)
 "iMb" = (
 /obj/structure/table/wood/fancy/red,
 /obj/item/storage/firstaid/ancient{
@@ -18422,15 +18595,6 @@
 	},
 /turf/simulated/floor/carpet/green,
 /area/shuttle/trade/sol)
-"iXj" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	id_tag = "CC_space_jail_cell";
-	layer = 5;
-	name = "Central Command Jail"
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/wall/indestructible/fakeglass,
-/area/centcom/central_command_areas/prison)
 "iXk" = (
 /obj/structure/table/reinforced,
 /obj/machinery/kitchen_machine/microwave/upgraded{
@@ -20160,24 +20324,6 @@
 /obj/structure/closet/secure_closet/syndicate_officer,
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/control)
-"jGt" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	dir = 2;
-	id_tag = "CC_supply_external2";
-	layer = 5
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/door_control/secure{
-	id = "CC_supply_external2";
-	name = "Supply Internal Shutters";
-	pixel_x = -24;
-	req_access = list(114)
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "darkyellowalt"
-	},
-/area/centcom/central_command_areas/supply)
 "jGP" = (
 /obj/structure/shuttle/engine/heater{
 	dir = 4;
@@ -21785,25 +21931,6 @@
 	icon_state = "darkblue"
 	},
 /area/shuttle/escape)
-"koZ" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
-	dir = 8;
-	id_tag = "CC_supply_internal";
-	layer = 5
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/door_control/secure{
-	id = "CC_supply_internal";
-	name = "Supply External Shutters";
-	pixel_y = 24;
-	req_access = list(114)
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "darkyellowalt"
-	},
-/area/centcom/central_command_areas/supply)
 "kph" = (
 /obj/machinery/door/airlock/medical/glass{
 	name = "Escape Shuttle Infirmary"
@@ -22573,17 +22700,6 @@
 	},
 /turf/simulated/floor/indestructible/asteroid,
 /area/centcom/syndicate_base/outside)
-"kFH" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
-	dir = 8;
-	id_tag = "ERT_director_office_shutters2";
-	layer = 5;
-	name = "CentCom SOO Briefing"
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/wall/indestructible/fakeglass,
-/area/centcom/central_command_areas/special_operations)
 "kGp" = (
 /obj/structure/table/glass,
 /turf/simulated/floor/plasteel{
@@ -22681,18 +22797,6 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/prison)
-"kJF" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	dir = 2;
-	id_tag = "CC_supply_external2";
-	layer = 5
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "darkyellowalt"
-	},
-/area/centcom/central_command_areas/supply)
 "kJG" = (
 /obj/structure/bookcase,
 /obj/item/book/manual,
@@ -26440,17 +26544,6 @@
 	name = "floor"
 	},
 /area/centcom/syndicate_base)
-"mqL" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	dir = 8;
-	id_tag = "CC_supply_external";
-	layer = 5
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plasteel{
-	icon_state = "darkyellowalt"
-	},
-/area/centcom/central_command_areas/supply)
 "mqU" = (
 /obj/machinery/computer/library/checkout,
 /obj/structure/table/wood,
@@ -29140,21 +29233,6 @@
 /obj/structure/window/full/basic,
 /turf/simulated/floor/grass,
 /area/centcom/central_command_areas/zone/three)
-"nxG" = (
-/obj/structure/window/full/reinforced,
-/obj/machinery/door/poddoor/shutters/invincible{
-	density = 0;
-	dir = 8;
-	icon_state = "open";
-	id_tag = "CC_space_jail_sec";
-	layer = 50;
-	level = 3;
-	name = "Central Command Jail";
-	opacity = 0
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plating,
-/area/centcom/central_command_areas/prison)
 "nxI" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo11"
@@ -38976,16 +39054,6 @@
 /obj/structure/bush,
 /turf/simulated/floor/grass,
 /area/centcom/central_command_areas/evacuation)
-"rMa" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	dir = 8;
-	id_tag = "CC_space_jail_cell";
-	layer = 5;
-	name = "Central Command Jail"
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/wall/indestructible/fakeglass,
-/area/centcom/central_command_areas/prison)
 "rMi" = (
 /obj/effect/turf_decal/siding/green{
 	dir = 8
@@ -41421,25 +41489,6 @@
 	icon_state = "darkyellowalt"
 	},
 /area/centcom/syndicate_base/cargo)
-"sSU" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/window/brigdoor{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/airlock/access/any/centcomm/security,
-/obj/machinery/door/poddoor/shutters/invincible{
-	density = 0;
-	dir = 8;
-	icon_state = "open";
-	id_tag = "CC_space_jail_sec";
-	layer = 50;
-	level = 3;
-	name = "Central Command Jail";
-	opacity = 0
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plating,
-/area/centcom/central_command_areas/prison)
 "sTm" = (
 /obj/machinery/door/airlock/syndicate/public{
 	name = "Shower"
@@ -41899,19 +41948,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/evacuation)
-"tcL" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
-	dir = 2;
-	id_tag = "CC_supply_internal2";
-	layer = 5
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "darkyellowalt"
-	},
-/area/centcom/central_command_areas/supply)
 "tcM" = (
 /obj/effect/turf_decal/stripes/line{
 	color = "darkgray";
@@ -43269,25 +43305,6 @@
 	icon_state = "grimy"
 	},
 /area/centcom/syndicate_base)
-"tDo" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/window/brigdoor{
-	dir = 1
-	},
-/obj/effect/mapping_helpers/airlock/access/any/centcomm/security,
-/obj/machinery/door/poddoor/shutters/invincible{
-	density = 0;
-	dir = 1;
-	icon_state = "open";
-	id_tag = "CC_space_jail_sec";
-	layer = 50;
-	level = 3;
-	name = "Central Command Jail";
-	opacity = 0
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plating,
-/area/centcom/central_command_areas/prison)
 "tDJ" = (
 /obj/machinery/light/spot{
 	dir = 4
@@ -44743,22 +44760,6 @@
 	icon_state = "rampbottom"
 	},
 /area/centcom/central_command_areas/special_operations)
-"uma" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
-	dir = 1;
-	id_tag = "ERT_director_office_shutters";
-	layer = 5;
-	name = "CentCom SOO"
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/door_control/secure{
-	id = "ERT_director_office_shutters";
-	pixel_x = 32;
-	req_access = list(114)
-	},
-/turf/simulated/wall/indestructible/fakeglass,
-/area/centcom/central_command_areas/special_operations)
 "umd" = (
 /obj/effect/turf_decal/tile/neutral{
 	color = "black";
@@ -45373,16 +45374,6 @@
 	icon_state = "rampbottom"
 	},
 /area/centcom/syndicate_base)
-"uzb" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
-	id_tag = "ERT_director_office_shutters2";
-	layer = 5;
-	name = "CentCom SOO Briefing"
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/wall/indestructible/fakeglass,
-/area/centcom/central_command_areas/special_operations)
 "uzi" = (
 /obj/effect/turf_decal/stripes/gold{
 	dir = 1
@@ -50308,17 +50299,6 @@
 	},
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
 /area/centcom/vox_station)
-"wTS" = (
-/obj/machinery/door/poddoor/shutters/invincible{
-	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
-	dir = 2;
-	id_tag = "ERT_director_office_shutters2";
-	layer = 5;
-	name = "CentCom SOO Briefing"
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/wall/indestructible/fakeglass,
-/area/centcom/central_command_areas/special_operations)
 "wUb" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/mapping_helpers/turfs/damage,
@@ -89060,21 +89040,21 @@ pqb
 pqb
 pqb
 pqb
-iXj
+aat
 crJ
-iXj
+aat
 pqb
-iXj
+aat
 crJ
-iXj
+aat
 pqb
-iXj
+aat
 crJ
-iXj
+aat
 pqb
-iXj
+aat
 crJ
-iXj
+aat
 pqb
 pqb
 pqb
@@ -89332,7 +89312,7 @@ aji
 uVO
 hEY
 jIK
-efW
+aas
 uam
 wcz
 oVf
@@ -89846,7 +89826,7 @@ mDU
 axY
 eNf
 trB
-efW
+aas
 yaH
 mLw
 oVf
@@ -90360,7 +90340,7 @@ aWA
 fWQ
 eNf
 trB
-efW
+aas
 uam
 wcz
 oVf
@@ -90874,7 +90854,7 @@ nQl
 lZW
 eNf
 trB
-efW
+aas
 yaH
 mLw
 oVf
@@ -91388,7 +91368,7 @@ hvZ
 wck
 eNf
 trB
-efW
+aas
 uam
 wcz
 oVf
@@ -91902,7 +91882,7 @@ ltP
 lUv
 eNf
 trB
-efW
+aas
 yaH
 mLw
 oVf
@@ -92416,7 +92396,7 @@ bSd
 rVd
 eNf
 trB
-efW
+aas
 uam
 wcz
 oVf
@@ -92930,7 +92910,7 @@ qED
 sSK
 xUV
 gRK
-efW
+aas
 yaH
 mLw
 oVf
@@ -93176,17 +93156,17 @@ mxj
 myp
 trB
 pqb
-rMa
+aau
 htR
-rMa
+aau
 pqb
-rMa
+aau
 htR
-rMa
+aau
 pqb
-rMa
+aau
 htR
-rMa
+aau
 pqb
 pqb
 pqb
@@ -94448,8 +94428,8 @@ qTo
 nAN
 nAN
 pqb
-nxG
-sSU
+aaB
+aaz
 pqb
 pqb
 pqb
@@ -94704,7 +94684,7 @@ xGr
 xGr
 fhx
 icQ
-cAH
+aaC
 inC
 beg
 pOU
@@ -94961,7 +94941,7 @@ fAg
 fAg
 fAg
 nHw
-tDo
+aaD
 aig
 myp
 myp
@@ -95218,7 +95198,7 @@ fAg
 fAg
 kXg
 qMf
-cAH
+aaC
 cko
 vdk
 hpD
@@ -102157,7 +102137,7 @@ fAg
 sYW
 qgi
 csZ
-ggc
+aaM
 hqZ
 raf
 nzG
@@ -102414,7 +102394,7 @@ mzm
 fAg
 fAg
 kZY
-ggc
+aaM
 yef
 oIc
 oIc
@@ -102671,7 +102651,7 @@ hHu
 jJS
 fAg
 kZY
-ggc
+aaM
 nEQ
 alR
 oIc
@@ -102928,7 +102908,7 @@ nAN
 fDP
 fDP
 fDP
-ggc
+aaM
 vVB
 ngL
 qoV
@@ -102936,8 +102916,8 @@ oIc
 oIc
 xTM
 nAN
-kFH
-kFH
+aax
+aax
 wYx
 fAg
 rNd
@@ -103156,8 +103136,8 @@ ueh
 udI
 afP
 afP
-koZ
-hzu
+aaK
+aaI
 afP
 rFp
 fpZ
@@ -103194,8 +103174,8 @@ oIc
 eCT
 raf
 rIY
-kFH
-wTS
+aax
+aav
 fAg
 rNd
 rNd
@@ -103442,7 +103422,7 @@ hoc
 hTD
 fAg
 kZY
-ggc
+aaM
 cJg
 oIc
 oIc
@@ -103452,7 +103432,7 @@ oIc
 oIc
 oIc
 kkr
-wTS
+aav
 fAg
 rNd
 rNd
@@ -103709,7 +103689,7 @@ oIc
 oIc
 vSC
 nBl
-wTS
+aav
 fAg
 fAg
 fAg
@@ -103927,8 +103907,8 @@ uab
 afP
 afP
 afP
-iLM
-mqL
+aaL
+aaJ
 afP
 sHn
 xOe
@@ -103956,7 +103936,7 @@ eSd
 hTD
 fAg
 kZY
-uma
+aaN
 oIc
 oIc
 oIc
@@ -103966,7 +103946,7 @@ oIc
 oIc
 oIc
 dyN
-wTS
+aav
 fAg
 rNd
 rNd
@@ -104222,8 +104202,8 @@ oIc
 fHC
 eEh
 ooy
-uzb
-wTS
+aay
+aav
 fAg
 rNd
 rNd
@@ -104470,7 +104450,7 @@ nAN
 fDP
 fDP
 fDP
-ggc
+aaM
 fND
 jzi
 vFt
@@ -104478,8 +104458,8 @@ oIc
 oIc
 lpI
 nAN
-uzb
-uzb
+aay
+aay
 iha
 fAg
 rNd
@@ -104727,7 +104707,7 @@ qgi
 oWu
 fAg
 kZY
-ggc
+aaM
 fUj
 edZ
 oIc
@@ -104966,10 +104946,10 @@ rgL
 rgL
 rgL
 rnH
-jGt
+aaG
 rgL
 rnH
-cNV
+aaE
 fEe
 mTv
 fAg
@@ -104984,7 +104964,7 @@ fAg
 fAg
 fAg
 kZY
-ggc
+aaM
 pBA
 oIc
 oIc
@@ -105223,10 +105203,10 @@ ifZ
 ofy
 fon
 gFZ
-kJF
+aaH
 yeh
 kHQ
-tcL
+aaF
 xZt
 wRu
 gvy
@@ -105241,7 +105221,7 @@ hHu
 jJS
 fAg
 kZY
-ggc
+aaM
 cRv
 ftl
 drr

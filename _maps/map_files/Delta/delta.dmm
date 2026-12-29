@@ -1609,6 +1609,23 @@
 /obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint4)
+"acC" = (
+/obj/effect/decal/cleanable/dust,
+/obj/machinery/light/small,
+/obj/structure/table/wood,
+/turf/simulated/floor/wood/fancy/oak,
+/area/station/maintenance/banya)
+"acD" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dust,
+/obj/machinery/atmospherics/unary/vent_scrubber/on{
+	dir = 4
+	},
+/obj/structure/table/wood,
+/turf/simulated/floor/plating,
+/area/station/maintenance/banya)
 "acE" = (
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/closet/radiation,
@@ -103447,15 +103464,6 @@
 /obj/effect/spawner/random_spawners/rodent,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fpmaint)
-"vuP" = (
-/obj/effect/decal/cleanable/dust,
-/obj/machinery/light/small,
-/obj/structure/table/wood,
-/obj/effect/mapping_helpers/table_flip{
-	dir = 4
-	},
-/turf/simulated/floor/wood/fancy/oak,
-/area/station/maintenance/banya)
 "vuU" = (
 /obj/structure/table,
 /obj/item/clothing/gloves/color/fyellow,
@@ -116193,20 +116201,6 @@
 	icon_state = "neutralfull"
 	},
 /area/station/hallway/secondary/entry/eastarrival)
-"yee" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/structure/table/wood,
-/obj/effect/mapping_helpers/table_flip{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/banya)
 "yel" = (
 /turf/simulated/floor/carpet/arcade,
 /area/station/commons/fitness)
@@ -144230,9 +144224,9 @@ kKz
 cSn
 shc
 aWz
-yee
+acD
 sGG
-vuP
+acC
 vEe
 oJx
 coE

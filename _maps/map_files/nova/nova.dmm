@@ -265,17 +265,15 @@
 	},
 /area/station/hallway/primary/fore)
 "aay" = (
-/obj/machinery/door/airlock/external{
-	frequency = 1379;
-	id_tag = "aisolw_outer";
-	name = "MiniSat External Access";
-	req_access = list(13,19,32,75)
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Hangar"
 	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/structure/cable/layer1,
-/obj/effect/mapping_helpers/airlock/access/any/command/heads,
-/turf/simulated/floor/plasteel/dark,
-/area/station/maintenance/solars/starboard)
+/obj/machinery/door/firedoor,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/mechanic,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/station/engineering/mechanic_workshop/hangar)
 "aaz" = (
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
@@ -360,21 +358,13 @@
 "aaF" = (
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
-	id_tag = "aisolw_inner";
-	name = "MiniSat External Access";
-	req_access = list(13,19,32,75)
+	id_tag = "atmos_tank_outer";
+	name = "Atmos External Access"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
-/obj/structure/cable/layer1,
-/obj/effect/mapping_helpers/airlock/access/any/command/heads,
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "vault"
-	},
-/area/station/maintenance/solars/starboard)
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
+/turf/simulated/floor/plasteel/dark,
+/area/station/engineering/supermatter/room)
 "aaG" = (
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
@@ -442,20 +432,16 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
 "aaL" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
-/obj/structure/disposalpipe/segment,
 /obj/machinery/door/firedoor,
-/obj/effect/landmark/navigate_destination/atmos,
-/obj/machinery/door/airlock/atmos/glass{
-	name = "Atmospherics Desc";
-	req_access = list(10,24);
-	security_level = 1
+/obj/machinery/door/airlock/highsecurity{
+	name = "Secure Tech Storage";
+	security_level = 6
 	},
-/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/all/engineer/tech_storage,
+/obj/effect/mapping_helpers/airlock/access/all/command/heads,
 /turf/simulated/floor/plasteel,
-/area/station/engineering/atmos)
+/area/station/engineering/storage/tech)
 "aaM" = (
 /obj/structure/table/reinforced,
 /obj/item/flash,
@@ -481,21 +467,10 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos/control)
 "aaO" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment,
-/obj/machinery/door/firedoor,
-/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
-/obj/machinery/door/airlock/atmos/glass{
-	name = "Atmospherics Desc";
-	req_access = list(10,24);
-	security_level = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/station/engineering/atmos/control)
+/obj/structure/table/wood,
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/station/maintenance/fsmaint)
 "aaP" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment{
@@ -1483,16 +1458,15 @@
 	},
 /area/station/cargo/miningdock)
 "ack" = (
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Hangar";
-	req_access = list(18,47,48,70,71)
+/obj/machinery/door/airlock/external{
+	frequency = 1379;
+	id_tag = "atmos_tank_inner";
+	name = "Atmos External Access"
 	},
-/obj/machinery/door/firedoor,
-/obj/effect/mapping_helpers/airlock/access/any/engineer/mechanic,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/station/engineering/mechanic_workshop/hangar)
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
+/turf/simulated/floor/plasteel/dark,
+/area/station/engineering/supermatter/room)
 "acl" = (
 /obj/structure/cable,
 /obj/machinery/door/firedoor,
@@ -1511,17 +1485,19 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/mechanic_workshop/expedition)
 "acm" = (
-/obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
-/obj/machinery/door/airlock/maintenance{
-	name = "Hangar access";
-	req_access = list(18,47,48,70,71)
+/obj/structure/disposalpipe/segment,
+/obj/machinery/door/firedoor,
+/obj/effect/landmark/navigate_destination/atmos,
+/obj/machinery/door/airlock/atmos/glass{
+	name = "Atmospherics";
+	security_level = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/any/engineer/external_airlocks,
-/turf/simulated/floor/plating,
-/area/station/maintenance/maintcentral)
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
+/turf/simulated/floor/plasteel,
+/area/station/engineering/atmos)
 "acn" = (
 /obj/machinery/door/airlock/external{
 	name = "Escape Pod Airlock"
@@ -1756,6 +1732,34 @@
 	icon_state = "dark"
 	},
 /area/station/security/hallway/armory)
+"acF" = (
+/obj/machinery/door/airlock/external{
+	frequency = 1379;
+	id_tag = "aisolw_outer";
+	name = "MiniSat External Access"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/structure/cable/layer1,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
+/turf/simulated/floor/plasteel/dark,
+/area/station/maintenance/solars/starboard)
+"acG" = (
+/obj/machinery/door/airlock/external{
+	frequency = 1379;
+	id_tag = "aisolw_inner";
+	name = "MiniSat External Access"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 4
+	},
+/obj/structure/cable/layer1,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "vault"
+	},
+/area/station/maintenance/solars/starboard)
 "acH" = (
 /obj/structure/rack/gunrack{
 	desc = "A sturdy metal shelf to store a variety of items on.";
@@ -1766,6 +1770,65 @@
 	icon_state = "dark"
 	},
 /area/station/cargo/storage)
+"acI" = (
+/obj/structure/spacepoddoor{
+	dir = 4;
+	luminosity = 3
+	},
+/obj/machinery/door/poddoor/multi_tile/two_tile_hor{
+	id_tag = "secpilot"
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Brig_lockdown";
+	name = "Brig Lockdown"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/station/security/podbay)
+"acJ" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/cable,
+/obj/machinery/door/airlock/maintenance{
+	name = "Hangar access"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/engineer/external_airlocks,
+/turf/simulated/floor/plating,
+/area/station/maintenance/maintcentral)
+"acK" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment,
+/obj/machinery/door/firedoor,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
+/obj/machinery/door/airlock/atmos/glass{
+	name = "Atmospherics Desc";
+	security_level = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos/control)
+"acL" = (
+/obj/machinery/door/firedoor,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/disposalpipe/segment,
+/obj/machinery/door/airlock/mining/glass{
+	name = "Cargo Office"
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Cargo_lockdown";
+	name = "Cargo Lockdown"
+	},
+/obj/effect/landmark/navigate_destination/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
+/turf/simulated/floor/plasteel,
+/area/station/cargo/office)
 "acO" = (
 /obj/machinery/firealarm/directional/east,
 /turf/simulated/floor/plasteel{
@@ -25485,23 +25548,6 @@
 	icon_state = "white"
 	},
 /area/station/science/toxins/mixing)
-"eiP" = (
-/obj/machinery/door/firedoor,
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/disposalpipe/segment,
-/obj/machinery/door/airlock/mining/glass{
-	name = "Cargo Office";
-	req_access = list(31,50)
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Cargo_lockdown";
-	name = "Cargo Lockdown"
-	},
-/obj/effect/landmark/navigate_destination/cargo,
-/turf/simulated/floor/plasteel,
-/area/station/cargo/office)
 "eiV" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -90788,17 +90834,6 @@
 	icon_state = "darkbluealt"
 	},
 /area/station/hallway/primary/central/second/north)
-"pwX" = (
-/obj/structure/cable,
-/obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/highsecurity{
-	check_one_access = 0;
-	name = "Secure Tech Storage";
-	req_access = list(19,23);
-	security_level = 6
-	},
-/turf/simulated/floor/plasteel,
-/area/station/engineering/storage/tech)
 "pwY" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -100660,23 +100695,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/station/commons/serviceyard)
-"rgI" = (
-/obj/structure/spacepoddoor{
-	dir = 4;
-	luminosity = 3
-	},
-/obj/machinery/door/poddoor/multi_tile/two_tile_hor{
-	id_tag = "secpilot"
-	},
-/obj/effect/mapping_helpers/airlock/access/any/security/pilot,
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Brig_lockdown";
-	name = "Brig Lockdown"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/station/security/podbay)
 "rgJ" = (
 /obj/structure/lattice,
 /obj/structure/window/reinforced{
@@ -129074,16 +129092,6 @@
 	icon_state = "redcorner"
 	},
 /area/station/security/prison/cell_block/secondary)
-"vZM" = (
-/obj/machinery/door/airlock/external{
-	frequency = 1379;
-	id_tag = "atmos_tank_inner";
-	name = "Atmos External Access";
-	req_access = list(10,13)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plasteel/dark,
-/area/station/engineering/supermatter/room)
 "vZQ" = (
 /obj/effect/spawner/window/reinforced/polarized{
 	id = "chem"
@@ -129592,16 +129600,6 @@
 	icon_state = "freezerfloor"
 	},
 /area/station/medical/virology/lab)
-"wdV" = (
-/obj/machinery/door/airlock/external{
-	frequency = 1379;
-	id_tag = "atmos_tank_outer";
-	name = "Atmos External Access";
-	req_access = list(10,13)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plasteel/dark,
-/area/station/engineering/supermatter/room)
 "web" = (
 /obj/machinery/portable_atmospherics/canister/oxygen,
 /obj/effect/turf_decal/delivery/hollow,
@@ -174425,7 +174423,7 @@ jun
 pKn
 tZu
 xns
-ack
+aay
 wMp
 ivh
 fLW
@@ -177376,7 +177374,7 @@ fxf
 mfg
 mXu
 rfu
-bzi
+aaO
 iRD
 eIe
 rSe
@@ -182963,7 +182961,7 @@ tkq
 dPo
 eBU
 wnR
-pwX
+aaL
 osb
 lIF
 fnx
@@ -190164,7 +190162,7 @@ awx
 vKN
 lGP
 vTT
-aaO
+acK
 vEr
 sNs
 tPk
@@ -191712,7 +191710,7 @@ lMU
 mQS
 rjw
 xEw
-aaL
+acm
 tJR
 liG
 sLJ
@@ -199176,7 +199174,7 @@ eIe
 fsl
 fsl
 fsl
-aay
+acF
 fsl
 fsl
 fsl
@@ -199690,7 +199688,7 @@ eIe
 fsl
 hTi
 fsl
-aaF
+acG
 fsl
 xWa
 fsl
@@ -230041,7 +230039,7 @@ cuv
 uVB
 fUR
 kkL
-rgI
+acI
 cYe
 cYe
 bkc
@@ -239189,7 +239187,7 @@ loe
 loe
 loe
 iAl
-acm
+acJ
 uHv
 hOI
 hOI
@@ -239453,7 +239451,7 @@ lgy
 sfr
 sjO
 qmb
-acm
+acJ
 uDT
 sjO
 bWJ
@@ -249029,7 +249027,7 @@ tmK
 pNt
 rOH
 eTo
-eiP
+acL
 mnL
 aka
 nBb
@@ -255741,9 +255739,9 @@ mcw
 gRl
 slw
 mmR
-vZM
+ack
 lmP
-wdV
+aaF
 mNU
 kdb
 fvL
