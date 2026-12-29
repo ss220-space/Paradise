@@ -143,7 +143,7 @@
 	var/chat_color_darkened
 	/// Last name used to calculate the color of a speaker's name in the chat window. Used for caching.
 	var/chat_window_color_name
-	/// Last color calculated for a speaker's name in the chat window. Darker than chat_color, which has to be readable on the map.
+	/// Last color calculated for a speaker's name in the chat window. Its brightness is not limited, so it can be too dark for text on the map.
 	var/chat_window_color
 
 	/**
