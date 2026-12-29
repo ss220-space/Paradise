@@ -295,7 +295,7 @@ ADMIN_VERB(empty_ai_core_toggle_latejoin, R_ADMIN, "Toggle AI Core Latejoin", "T
 		cores["[D] ([D.loc.loc])"] = D
 
 	if(!length(cores))
-		to_chat(user, "No deactivated AI cores were found.")
+		to_chat(user, "No deactivated AI cores were found.", confidential = TRUE)
 
 	var/id = tgui_input_list(user, "Which core?", "Toggle AI Core Latejoin", cores, null)
 	if(!id)
@@ -307,10 +307,10 @@ ADMIN_VERB(empty_ai_core_toggle_latejoin, R_ADMIN, "Toggle AI Core Latejoin", "T
 
 	if(D in GLOB.empty_playable_ai_cores)
 		GLOB.empty_playable_ai_cores -= D
-		to_chat(user, "[id] is now <font color=\"#ff0000\">not available</font> for latejoining AIs.")
+		to_chat(user, "[id] is now <font color=\"#ff0000\">not available</font> for latejoining AIs.", confidential = TRUE)
 	else
 		GLOB.empty_playable_ai_cores += D
-		to_chat(user, "[id] is now <font color=\"#008000\">available</font> for latejoining AIs.")
+		to_chat(user, "[id] is now <font color=\"#008000\">available</font> for latejoining AIs.", confidential = TRUE)
 
 /*
 This is a good place for AI-related object verbs so I'm sticking it here.

@@ -33,23 +33,23 @@ GAME_VERB(/client, ooc, VERB_OOC, VERB_CATEGORY_OOC)
 		return
 
 	if(!(prefs.toggles & PREFTOGGLE_CHAT_OOC))
-		to_chat(src, span_danger("You have OOC muted."))
+		to_chat(src, span_danger("You have OOC muted."), confidential = FALSE)
 		return
 
 	if(!check_rights(R_ADMIN|R_MOD, FALSE))
 		if(!CONFIG_GET(flag/ooc_allowed))
-			to_chat(src, span_danger("OOC is globally muted."))
+			to_chat(src, span_danger("OOC is globally muted."), confidential = FALSE)
 			return
 		if(handle_spam_prevention(msg, MUTE_OOC, OOC_COOLDOWN))
 			return
 		if(findtext(msg, "byond://"))
-			to_chat(src, "<b>Advertising other servers is not allowed.</b>")
+			to_chat(src, "<b>Advertising other servers is not allowed.</b>", confidential = FALSE)
 			log_admin("[key_name_log(src)] has attempted to advertise in OOC: [msg]")
 			message_admins("[key_name_admin(src)] has attempted to advertise in OOC: [msg]")
 			return
 		if(findtext(msg, "https://") || findtext(msg, "http://"))
 			if(!findtext(msg, "ss220.space"))
-				to_chat(src, "<b>Advertising other sites is not allowed.</b>")
+				to_chat(src, "<b>Advertising other sites is not allowed.</b>", confidential = FALSE)
 				log_admin("[key_name_log(src)] has attempted to advertise in OOC: [msg]")
 				message_admins("[key_name_admin(src)] has attempted to advertise in OOC: [msg]")
 				return
@@ -105,7 +105,7 @@ GAME_VERB(/client, ooc, VERB_OOC, VERB_CATEGORY_OOC)
 
 			if(!CONFIG_GET(flag/disable_ooc_emoji))
 				msg = span_emojienabled("[msg]")
-			to_chat(C, span_ooc("<span style='color:[display_colour];'>[span_prefix("OOC: ")]<em>[display_name]:</em> [span_message(msg)]</span>"))
+			to_chat(C, span_ooc("<span style='color:[display_colour];'>[span_prefix("OOC: ")]<em>[display_name]:</em> [span_message(msg)]</span>"), confidential = !!(holder?.fakekey && (C.holder?.rights & R_ADMIN)))
 
 /proc/toggle_ooc()
 	CONFIG_SET(flag/ooc_allowed, !CONFIG_GET(flag/ooc_allowed))
@@ -148,20 +148,20 @@ GAME_VERB_DESC(/client, looc, VERB_LOOC, "Local OOC, seen only by those in view.
 		return
 
 	if(!(prefs.toggles & PREFTOGGLE_CHAT_LOOC))
-		to_chat(src, span_danger("You have LOOC muted."))
+		to_chat(src, span_danger("You have LOOC muted."), confidential = FALSE)
 		return
 
 	if(!check_rights(R_ADMIN|R_MOD, FALSE))
 		if(handle_spam_prevention(msg, MUTE_OOC, OOC_COOLDOWN))
 			return
 		if(findtext(msg, "byond://"))
-			to_chat(src, "<b>Advertising other servers is not allowed.</b>")
+			to_chat(src, "<b>Advertising other servers is not allowed.</b>", confidential = FALSE)
 			log_admin("[key_name_log(src)] has attempted to advertise in LOOC: [msg]")
 			message_admins("[key_name_admin(src)] has attempted to advertise in LOOC: [msg]")
 			return
 		if(findtext(msg, "https://") || findtext(msg, "http://"))
 			if(!findtext(msg, "ss220.space"))
-				to_chat(src, "<b>Advertising other sites is not allowed.</b>")
+				to_chat(src, "<b>Advertising other sites is not allowed.</b>", confidential = FALSE)
 				log_admin("[key_name_log(src)] has attempted to advertise in OOC: [msg]")
 				message_admins("[key_name_admin(src)] has attempted to advertise in OOC: [msg]")
 				return
@@ -209,7 +209,7 @@ GAME_VERB_DESC(/client, looc, VERB_LOOC, "Local OOC, seen only by those in view.
 					prefix = "(R)"
 
 			if(send)
-				to_chat(target, span_ooc(span_looc("LOOC[span_prefix("[prefix]: ")]<em>[display_name][admin_stuff]:</em> [span_message(msg)]")))
+				to_chat(target, span_ooc(span_looc("LOOC[span_prefix("[prefix]: ")]<em>[display_name][admin_stuff]:</em> [span_message(msg)]")), confidential = !!admin_stuff)
 
 				if(target.mob && target.prefs.toggles3 & PREFTOGGLE_3_RUNECHAT_LOOC)
 					var/mob/source_mob = mob.get_looc_source()
@@ -226,6 +226,6 @@ GAME_VERB_DESC(/client, looc, VERB_LOOC, "Local OOC, seen only by those in view.
 //Checks admin notice
 GAME_VERB_DESC(/client, admin_notice, "Adminnotice", "Check the admin notice if it has been set", VERB_CATEGORY_OOC)
 	if(GLOB.admin_notice)
-		to_chat(src, "[span_boldnotice("Admin Notice:")]\n \t [GLOB.admin_notice]")
+		to_chat(src, "[span_boldnotice("Admin Notice:")]\n \t [GLOB.admin_notice]", confidential = TRUE)
 	else
 		to_chat(src, span_notice("There are no admin notices at the moment."))

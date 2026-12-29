@@ -4709,6 +4709,7 @@
 	name = "Escape Pod Airlock"
 	},
 /obj/effect/landmark/navigate_destination/dockescpod1,
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/additional)
 "aNn" = (
@@ -9947,6 +9948,16 @@
 	icon_state = "darkbluealt"
 	},
 /area/station/hallway/primary/command/east)
+"bGT" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "trade_dock";
+	locked = 1
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/hallway/secondary/entry/commercial)
 "bHd" = (
 /obj/machinery/vending/wallmed{
 	name = "East Emergency NanoMed";
@@ -29303,6 +29314,17 @@
 /obj/item/radio/intercom/directional/east,
 /turf/simulated/floor/plating,
 /area/station/security/hallway/perma)
+"fcJ" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/machinery/door/airlock/external{
+	id_tag = "ntstation";
+	locked = 1
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plating,
+/area/station/maintenance/tourist)
 "fcL" = (
 /obj/structure/table,
 /obj/item/storage/box/donkpockets{
@@ -29388,6 +29410,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/commercial)
 "fdg" = (
@@ -50179,6 +50202,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/commercial)
 "iGc" = (
@@ -55120,6 +55144,7 @@
 	req_access = list(2);
 	security_level = 1
 	},
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/station/security/hallway/secure)
 "jxP" = (
@@ -64783,6 +64808,23 @@
 /obj/item/folder/red,
 /turf/simulated/floor/plating,
 /area/station/maintenance/secpost)
+"lfF" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/machinery/door/airlock/external{
+	hackProof = 1;
+	id_tag = "emergency_home";
+	locked = 1;
+	name = "Security Escape Airlock";
+	req_access = list(63)
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel,
+/area/station/hallway/secondary/exit)
 "lfJ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 6
@@ -68509,6 +68551,7 @@
 	use_power = 0
 	},
 /obj/effect/landmark/navigate_destination/gamma_armory,
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/station/security/hallway/secure)
 "lOt" = (
@@ -76548,6 +76591,14 @@
 /obj/structure/flora/grass/jungle,
 /turf/simulated/floor/grass,
 /area/station/commons/fitness)
+"nhv" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "ferry_home";
+	locked = 1
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel,
+/area/station/hallway/secondary/entry/additional)
 "nhC" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
@@ -79516,6 +79567,7 @@
 	name = "Escape Pod Airlock"
 	},
 /obj/effect/landmark/navigate_destination/dockescpod2,
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/eastarrival)
 "nER" = (
@@ -81086,6 +81138,7 @@
 	id_tag = "Cargo_lockdown";
 	name = "Cargo Lockdown"
 	},
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/delivery)
 "nSi" = (
@@ -88141,6 +88194,22 @@
 	slowdown = -0.3
 	},
 /area/station/hallway/primary/central)
+"phh" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/machinery/door/airlock/external{
+	hackProof = 1;
+	id_tag = "emergency_home";
+	locked = 1;
+	name = "Escape Airlock"
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel,
+/area/station/hallway/secondary/exit)
 "phj" = (
 /obj/structure/sign/pods,
 /turf/simulated/wall,
@@ -97082,6 +97151,7 @@
 	name = "Escape Pod Airlock"
 	},
 /obj/effect/landmark/navigate_destination/dockescpod3,
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint3)
 "qEw" = (
@@ -112340,6 +112410,14 @@
 /obj/item/chair,
 /turf/simulated/floor/plating,
 /area/station/maintenance/secpost)
+"thN" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "specops_home";
+	locked = 1
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel,
+/area/station/hallway/secondary/entry/additional)
 "thP" = (
 /obj/structure/holosign/barrier/engineering,
 /turf/simulated/floor/plating,
@@ -160062,8 +160140,8 @@ eIe
 tkq
 tkq
 lpf
-wpp
-wpp
+bGT
+bGT
 lpf
 tkq
 tkq
@@ -161183,7 +161261,7 @@ lBr
 eIe
 eIe
 qgr
-tYz
+fcJ
 qgr
 eIe
 tkq
@@ -166996,7 +167074,7 @@ wuh
 wuh
 wuh
 xrk
-cgS
+nhv
 hbu
 cgS
 iVl
@@ -170594,7 +170672,7 @@ wuh
 wuh
 wuh
 xMu
-axG
+thN
 hbu
 axG
 iVl
@@ -175624,17 +175702,17 @@ tkq
 tkq
 tkq
 ttS
-oFg
+lfF
 ttS
-oVA
+phh
 ttS
 tkq
 tkq
 tkq
 ttS
-oVA
+phh
 ttS
-oVA
+phh
 ttS
 eIe
 lBr

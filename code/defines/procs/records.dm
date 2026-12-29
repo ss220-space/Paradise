@@ -1,8 +1,8 @@
 /proc/CreateGeneralRecord()
 	var/mob/living/carbon/human/dummy = new()
 	dummy.mind = new()
-	var/icon/front = new(get_id_photo(dummy), dir = SOUTH)
-	var/icon/side = new(get_id_photo(dummy), dir = WEST)
+	var/icon/front = new(get_id_photo(dummy), dir = SOUTH, frame = 1)
+	var/icon/side = new(get_id_photo(dummy), dir = WEST, frame = 1)
 	var/datum/data/record/G = new /datum/data/record()
 	G.fields["name"] = "New Record"
 	G.fields["id"] = text("[]", add_zero(num2hex(rand(1, SHORT_REAL_LIMIT), 2), 6))

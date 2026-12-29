@@ -45,7 +45,7 @@
 		if(!check_rights(R_EVENT))
 			return
 		var/say_text = tgui_input_text(usr, "Введите текст, который будет озвучен объектом", "Введите текст", multiline = TRUE, encode = FALSE)
-		atom_say(say_text)
+		atom_say(say_text, confidential = TRUE)
 		log_and_message_admins("atom_said on behalf of [src] the following: [say_text].")
 
 	if(href_list[VV_HK_SPIN_ANIMATION])

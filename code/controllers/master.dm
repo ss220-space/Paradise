@@ -240,7 +240,7 @@ ADMIN_VERB(cmd_controller_view_ui, R_ADMIN|R_DEBUG|R_VIEWRUNTIMES, "Controller O
 
 			var/datum/controller/subsystem/subsystem = locateUID(params["ref"])
 			if(isnull(subsystem))
-				to_chat(ui.user, span_warning("Failed to locate subsystem."))
+				to_chat(ui.user, span_warning("Failed to locate subsystem."), confidential = TRUE)
 				return
 
 			ui.user.client.debug_variables(subsystem)
@@ -313,7 +313,7 @@ ADMIN_VERB(cmd_controller_view_ui, R_ADMIN|R_DEBUG|R_VIEWRUNTIMES, "Controller O
 				msg = "The [BadBoy.name] subsystem seems to be destabilizing the MC and will be offlined."
 				BadBoy.ss_flags |= SS_NO_FIRE
 		if(msg)
-			to_chat(GLOB.admins, span_boldannounceooc("[msg]"))
+			to_chat(GLOB.admins, span_boldannounceooc("[msg]"), confidential = TRUE)
 			log_world(msg)
 
 	if(istype(Master.subsystems))
@@ -323,7 +323,7 @@ ADMIN_VERB(cmd_controller_view_ui, R_ADMIN|R_DEBUG|R_VIEWRUNTIMES, "Controller O
 		current_runlevel = Master.current_runlevel
 		StartProcessing(10)
 	else
-		to_chat(world, span_boldannounceooc("The Master Controller is having some issues, we will need to re-initialize EVERYTHING"))
+		to_chat(world, span_boldannounceooc("The Master Controller is having some issues, we will need to re-initialize EVERYTHING"), confidential = FALSE)
 		Initialize(20, TRUE, FALSE)
 
 // Please don't stuff random bullshit here,
@@ -560,7 +560,7 @@ ADMIN_VERB(cmd_controller_view_ui, R_ADMIN|R_DEBUG|R_VIEWRUNTIMES, "Controller O
 	last_init_info = "([subsystem.name]): [message]"
 
 	if(result != SS_INIT_NO_MESSAGE)
-		to_chat(world, span_danger("<small>\[[subsystem.name]\]</small> [chat_message]"))
+		to_chat(world, span_danger("<small>\[[subsystem.name]\]</small> [chat_message]"), confidential = FALSE)
 
 	log_world("\[[subsystem.name]\] [message]")
 

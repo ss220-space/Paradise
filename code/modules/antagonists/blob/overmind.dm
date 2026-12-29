@@ -172,7 +172,7 @@ GLOBAL_LIST_EMPTY(overminds)
 
 	if(client)
 		if(GLOB.admin_mutes_assoc[ckey] & MUTE_IC)
-			to_chat(src, span_boldwarning("Вы не можете писать IC сообщения (мут)."))
+			to_chat(src, span_boldwarning("Вы не можете писать IC сообщения (мут)."), confidential = TRUE)
 			return
 		if(client.handle_spam_prevention(message, MUTE_IC))
 			return
@@ -193,7 +193,7 @@ GLOBAL_LIST_EMPTY(overminds)
 
 	var/message_a = say_quote(message)
 	var/rendered = span_big(span_blob("<b>\[Blob Telepathy\] [span_name(name)](<font color=\"[blobstrain.color]\">[blobstrain.name]</font>)</b> [message_a], [message]"))
-	relay_to_list_and_observers(rendered, GLOB.blob_telepathy_mobs, src)
+	relay_to_list_and_observers(rendered, GLOB.blob_telepathy_mobs, src, confidential = is_staff_speech())
 
 /mob/camera/blob/proc/add_points(points)
 	blob_points = clamp(blob_points + points, 0, max_blob_points)

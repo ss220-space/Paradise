@@ -122,7 +122,7 @@
 	///a list of objectives that a player with this job could complete for space credit rewards
 	var/list/job_objectives = list()
 
-	/// Flag for skills initialization
+	/// Body currently registered for this mind's skill signals.
 	var/datum/weakref/skills_initialized
 	/// List of skill levels (associative map of type to level (number))
 	var/list/skills = list()
@@ -167,7 +167,7 @@
 
 		qdel(antag)
 
-	unregister_skill_signals_for_user(current)
+	unregister_skill_signals_for_user(skills_initialized?.resolve())
 	current = null
 	soulOwner = null
 	return ..()
@@ -211,6 +211,7 @@
 		SStgui.on_transfer(current, new_character)
 
 	if(new_character.mind) // remove any mind currently in our new body's mind variable
+		new_character.mind.unregister_skill_signals_for_user(new_character)
 		new_character.mind.current = null
 
 	current = new_character // link ourself to our new body
@@ -1059,14 +1060,14 @@
 						new_target = tgui_input_list(usr, "Select target:", "Objective target", possible_targets, def_target)
 					else
 						if(!length(possible_targets_random))
-							to_chat(usr, span_warning("No random target found. Pick one manually."))
+							to_chat(usr, span_warning("No random target found. Pick one manually."), confidential = TRUE)
 							return
 						new_target = pick(possible_targets_random)
 
 					if(!new_target)
 						return
 				else
-					to_chat(usr, span_warning("No possible target found. Defaulting to a Free objective."))
+					to_chat(usr, span_warning("No possible target found. Defaulting to a Free objective."), confidential = TRUE)
 					new_target = "Free objective"
 
 				var/obj_type = list(OBJ_TYPE_ASSASSINATE = /datum/objective/assassinate,
@@ -1114,7 +1115,7 @@
 					new_objective.owner = src
 					new_objective.explanation_text = "Destroy [new_target.name], the experimental AI."
 				else
-					to_chat(usr, "No active AIs with minds")
+					to_chat(usr, "No active AIs with minds", confidential = TRUE)
 
 			if(OBJ_TYPE_KILL_ALL_HUMANS)
 				new_objective = new /datum/objective/block
@@ -1221,7 +1222,7 @@
 					new_objective.explanation_text = "Любым способом подставьте [new_objective.target.current.real_name], [new_objective.target.assigned_role], чтобы его лишили свободы. Но не убили!"
 
 				else
-					to_chat(usr, span_warning("No possible target found. Defaulting to a Free objective."))
+					to_chat(usr, span_warning("No possible target found. Defaulting to a Free objective."), confidential = TRUE)
 					new_target = "Free objective"
 
 			if(OBJ_TYPE_STEAL)
@@ -1232,7 +1233,7 @@
 					new_objective = objective
 				var/datum/objective/steal/steal = new_objective
 				if(!steal.select_target())
-					to_chat(usr, span_warning("Цель не обнаружена. Выберите другую или создайте её."))
+					to_chat(usr, span_warning("Цель не обнаружена. Выберите другую или создайте её."), confidential = TRUE)
 					return
 
 			if(OBJ_TYPE_THIEF_HARD)
@@ -1243,7 +1244,7 @@
 					new_objective = objective
 				var/datum/objective/steal/hard/steal = new_objective
 				if(!steal.select_target())
-					to_chat(usr, span_warning("Цель не обнаружена. Выберите другую или создайте её."))
+					to_chat(usr, span_warning("Цель не обнаружена. Выберите другую или создайте её."), confidential = TRUE)
 					return
 
 			if(OBJ_TYPE_THIEF_MEDIUM)
@@ -1254,7 +1255,7 @@
 					new_objective = objective
 				var/datum/objective/steal/medium/steal = new_objective
 				if(!steal.select_target())
-					to_chat(usr, span_warning("Цель не обнаружена. Выберите другую или создайте её."))
+					to_chat(usr, span_warning("Цель не обнаружена. Выберите другую или создайте её."), confidential = TRUE)
 					return
 
 			if(OBJ_TYPE_THIEF_COLLECT)
@@ -1265,7 +1266,7 @@
 					new_objective = objective
 				var/datum/objective/steal/collect/steal = new_objective
 				if(!steal.select_target())
-					to_chat(usr, span_warning("Цель не обнаружена. Выберите другую или создайте её."))
+					to_chat(usr, span_warning("Цель не обнаружена. Выберите другую или создайте её."), confidential = TRUE)
 					return
 
 			if(OBJ_TYPE_THIEF_PET)
@@ -1276,7 +1277,7 @@
 					new_objective = objective
 				var/datum/objective/steal/animal/steal = new_objective
 				if(!steal.select_target())
-					to_chat(usr, span_warning("Цель не обнаружена. Выберите другую или создайте её."))
+					to_chat(usr, span_warning("Цель не обнаружена. Выберите другую или создайте её."), confidential = TRUE)
 					return
 
 			if(OBJ_TYPE_THIEF_STRUCTURE)
@@ -1287,7 +1288,7 @@
 					new_objective = objective
 				var/datum/objective/steal/structure/steal = new_objective
 				if(!steal.select_target())
-					to_chat(usr, span_warning("Цель не обнаружена. Выберите другую или создайте её."))
+					to_chat(usr, span_warning("Цель не обнаружена. Выберите другую или создайте её."), confidential = TRUE)
 					return
 
 			if(OBJ_TYPE_GET_MONEY)
@@ -1408,14 +1409,14 @@
 				for(var/obj/item/implant/mindshield/ert/I in H.contents)
 					if(I?.implanted)
 						qdel(I)
-				to_chat(H, span_notice(span_fontsize3("<b>Your ert mindshield implant has been deactivated.</b>")))
+				to_chat(H, span_notice(span_fontsize3("<b>Your ert mindshield implant has been deactivated.</b>")), confidential = FALSE)
 				log_admin("[key_name(usr)] has deactivated [key_name(current)]'s ert mindshield implant")
 				message_admins("[key_name_admin(usr)] has deactivated [key_name_admin(current)]'s ert mindshield implant")
 			if("remove")
 				for(var/obj/item/implant/mindshield/I in H.contents)
 					if(I?.implanted)
 						qdel(I)
-				to_chat(H, span_notice(span_fontsize3("<b>Your mindshield implant has been deactivated.</b>")))
+				to_chat(H, span_notice(span_fontsize3("<b>Your mindshield implant has been deactivated.</b>")), confidential = FALSE)
 				log_admin("[key_name(usr)] has deactivated [key_name(current)]'s mindshield implant")
 				message_admins("[key_name_admin(usr)] has deactivated [key_name_admin(current)]'s mindshield implant")
 			if("add")
@@ -1425,7 +1426,7 @@
 				log_admin("[key_name(usr)] has given [key_name(current)] a mindshield implant")
 				message_admins("[key_name_admin(usr)] has given [key_name_admin(current)] a mindshield implant")
 
-				to_chat(H, span_warning(span_fontsize3("<b>You somehow have become the recepient of a mindshield transplant, and it just activated!</b>")))
+				to_chat(H, span_warning(span_fontsize3("<b>You somehow have become the recepient of a mindshield transplant, and it just activated!</b>")), confidential = FALSE)
 				if(src in SSticker.mode.revolutionaries)
 					SSticker.mode.remove_revolutionary(src)
 			if("ertadd")
@@ -1435,7 +1436,7 @@
 				log_admin("[key_name(usr)] has given [key_name(current)] a ert mindshield implant")
 				message_admins("[key_name_admin(usr)] has given [key_name_admin(current)] a ert mindshield implant")
 
-				to_chat(H, span_warning(span_fontsize3("<b>You somehow have become the recepient of a ert mindshield transplant, and it just activated!</b>")))
+				to_chat(H, span_warning(span_fontsize3("<b>You somehow have become the recepient of a ert mindshield transplant, and it just activated!</b>")), confidential = FALSE)
 				if(src in SSticker.mode.revolutionaries)
 					SSticker.mode.remove_revolutionary(src)
 
@@ -1453,9 +1454,9 @@
 						qdel(C)
 					SSticker.mode.head_revolutionaries -= src
 					SSticker.mode.update_rev_icons_removed(src)
-					to_chat(current, span_warning(span_fontsize3("<b>Revolution has been disappointed of your leadership traits! You are a regular revolutionary now!</b>")))
+					to_chat(current, span_warning(span_fontsize3("<b>Revolution has been disappointed of your leadership traits! You are a regular revolutionary now!</b>")), confidential = FALSE)
 				else if(!(src in SSticker.mode.revolutionaries))
-					to_chat(current, span_warning(span_fontsize3(" You are now a revolutionary! Follow orders given by revolution leaders. Do not harm your fellow freedom fighters. You can identify your comrades by the red \"R\" icons, and your leaders by the blue \"R\" icons.")))
+					to_chat(current, span_warning(span_fontsize3(" You are now a revolutionary! Follow orders given by revolution leaders. Do not harm your fellow freedom fighters. You can identify your comrades by the red \"R\" icons, and your leaders by the blue \"R\" icons.")), confidential = FALSE)
 				else
 					return
 				SSticker.mode.revolutionaries += src
@@ -1470,9 +1471,9 @@
 				if(src in SSticker.mode.revolutionaries)
 					SSticker.mode.revolutionaries -= src
 					SSticker.mode.update_rev_icons_removed(src)
-					to_chat(current, span_userdanger("You have proven your devotion to revolution! You are a head revolutionary now!"))
+					to_chat(current, span_userdanger("You have proven your devotion to revolution! You are a head revolutionary now!"), confidential = FALSE)
 				else if(!(src in SSticker.mode.head_revolutionaries))
-					to_chat(current, span_notice("You are a member of the revolutionaries' leadership now!"))
+					to_chat(current, span_notice("You are a member of the revolutionaries' leadership now!"), confidential = FALSE)
 				else
 					return
 
@@ -1497,7 +1498,7 @@
 				var/fail = FALSE
 				fail |= !SSticker.mode.equip_revolutionary(current)
 				if(fail)
-					to_chat(usr, span_warning("Reequipping revolutionary goes wrong!"))
+					to_chat(usr, span_warning("Reequipping revolutionary goes wrong!"), confidential = TRUE)
 					return
 				log_admin("[key_name(usr)] has equipped [key_name(current)] as a revolutionary")
 				message_admins("[key_name_admin(usr)] has equipped [key_name_admin(current)] as a revolutionary")
@@ -1510,19 +1511,19 @@
 				message_admins("[key_name_admin(usr)] has de-culted [key_name_admin(current)]")
 			if("cultist")
 				if(!(src in SSticker.mode.cult))
-					to_chat(current, CULT_GREETING)
+					to_chat(current, CULT_GREETING, confidential = FALSE)
 					SSticker.mode.add_cultist(src)
-					to_chat(current, span_cultitalic("Assist your new compatriots in their dark dealings. Their goal is yours, and yours is theirs. You serve [SSticker.cultdat.entity_title2] above all else. Bring It back."))
+					to_chat(current, span_cultitalic("Assist your new compatriots in their dark dealings. Their goal is yours, and yours is theirs. You serve [SSticker.cultdat.entity_title2] above all else. Bring It back."), confidential = FALSE)
 					log_and_message_admins("[key_name(usr)] has culted [key_name(current)]")
 			if("dagger")
 				var/mob/living/carbon/human/H = current
 				if(!SSticker.mode.cult_give_item(/obj/item/melee/cultblade/dagger, H))
-					to_chat(usr, span_warning("Spawning dagger failed!"))
+					to_chat(usr, span_warning("Spawning dagger failed!"), confidential = TRUE)
 				log_and_message_admins("[key_name(usr)] has equipped [key_name(current)] with a cult dagger")
 			if("runedmetal")
 				var/mob/living/carbon/human/H = current
 				if(!SSticker.mode.cult_give_item(/obj/item/stack/sheet/runed_metal/ten, H))
-					to_chat(usr, span_warning("Spawning runed metal failed!"))
+					to_chat(usr, span_warning("Spawning runed metal failed!"), confidential = TRUE)
 				log_and_message_admins("[key_name(usr)] has equipped [key_name(current)] with 10 runed metal sheets")
 
 	else if(href_list["clock"])
@@ -1533,19 +1534,19 @@
 				message_admins("[key_name_admin(usr)] has de-clocked [key_name_admin(current)]")
 			if("clocker")
 				if(!(src in SSticker.mode.clockwork_cult))
-					to_chat(current, CLOCK_GREETING)
+					to_chat(current, CLOCK_GREETING, confidential = FALSE)
 					SSticker.mode.add_clocker(src)
-					to_chat(current, span_clockitalic("Assist your new compatriots in their dark dealings. Their goal is yours, and yours is theirs. You serve Ratvar above all else. Bring It back."))
+					to_chat(current, span_clockitalic("Assist your new compatriots in their dark dealings. Their goal is yours, and yours is theirs. You serve Ratvar above all else. Bring It back."), confidential = FALSE)
 					log_and_message_admins("[key_name(usr)] has clocked [key_name(current)]")
 			if("clockslab")
 				var/mob/living/carbon/human/H = current
 				if(!SSticker.mode.clock_give_item(/obj/item/clockwork/clockslab, H))
-					to_chat(usr, span_warning("Spawning Clock slab failed!"))
+					to_chat(usr, span_warning("Spawning Clock slab failed!"), confidential = TRUE)
 				log_and_message_admins("[key_name(usr)] has equipped [key_name(current)] with a clock slab")
 			if("brassmetal")
 				var/mob/living/carbon/human/H = current
 				if(!SSticker.mode.clock_give_item(/obj/item/stack/sheet/brass/ten, H))
-					to_chat(usr, span_warning("Spawning brass metal failed!"))
+					to_chat(usr, span_warning("Spawning brass metal failed!"), confidential = TRUE)
 				log_and_message_admins("[key_name(usr)] has equipped [key_name(current)] with 10 brass metal sheets")
 	else if(href_list["siliclock"])
 		switch(href_list["siliclock"])
@@ -1560,13 +1561,13 @@
 			if("clockrobot")
 				if(!(src in SSticker.mode.clockwork_cult))
 					current.ratvar_act(TRUE)
-					to_chat(current, span_clockitalic("Assist your new compatriots in their brass dealings. Their goal is yours, and yours is theirs. You serve Ratvar above all else. Bring It back."))
+					to_chat(current, span_clockitalic("Assist your new compatriots in their brass dealings. Their goal is yours, and yours is theirs. You serve Ratvar above all else. Bring It back."), confidential = FALSE)
 					log_and_message_admins("[key_name(usr)] has clocked [key_name(current)]")
 			if("clockai")
 				var/mob/living/silicon/ai/ai = current
 				if(!(src in SSticker.mode.clockwork_cult))
 					ai.ratvar_act(TRUE)
-					to_chat(current, span_clockitalic("Assist your new compatriots in their brass dealings. Their goal is yours, and yours is theirs. You serve Ratvar above all else. Bring It back."))
+					to_chat(current, span_clockitalic("Assist your new compatriots in their brass dealings. Their goal is yours, and yours is theirs. You serve Ratvar above all else. Bring It back."), confidential = FALSE)
 					log_and_message_admins("[key_name(usr)] has clocked [key_name(current)]")
 
 	else if(href_list["wizard"])
@@ -1574,7 +1575,7 @@
 		switch(href_list["wizard"])
 			if("clear")
 				remove_wizard_role()
-				to_chat(current, span_userdanger(span_fontsize3("You have been brainwashed! You are no longer a wizard!")))
+				to_chat(current, span_userdanger(span_fontsize3("You have been brainwashed! You are no longer a wizard!")), confidential = FALSE)
 				log_admin("[key_name(usr)] has de-wizarded [key_name(current)]")
 				message_admins("[key_name_admin(usr)] has de-wizarded [key_name_admin(current)]")
 				if(src in SSticker.mode.apprentices)
@@ -1583,7 +1584,7 @@
 					current.spellremove(current)
 					current.faction = list("Station")
 					SSticker.mode.update_wiz_icons_removed(src)
-					to_chat(current, span_userdanger(span_fontsize3("You have been brainwashed! You are no longer a apprentice wizard!")))
+					to_chat(current, span_userdanger(span_fontsize3("You have been brainwashed! You are no longer a apprentice wizard!")), confidential = FALSE)
 					log_admin("[key_name(usr)] has de-apprentice-wizarded [key_name(current)]")
 					message_admins("[key_name_admin(usr)] has de-apprentice-wizarded [key_name_admin(current)]")
 			if("wizard")
@@ -1593,7 +1594,7 @@
 					//ticker.mode.learn_basic_spells(current)
 					SSticker.mode.update_wiz_icons_added(src)
 					SEND_SOUND(current, sound('sound/ambience/antag/ragesmages.ogg'))
-					to_chat(current, span_danger("You are a Space Wizard!"))
+					to_chat(current, span_danger("You are a Space Wizard!"), confidential = FALSE)
 					current.faction = list("wizard")
 					log_admin("[key_name(usr)] has wizarded [key_name(current)]")
 					message_admins("[key_name_admin(usr)] has wizarded [key_name_admin(current)]")
@@ -1603,7 +1604,7 @@
 					special_role = SPECIAL_ROLE_WIZARD_APPRENTICE
 					SSticker.mode.update_wiz_icons_added(src)
 					SEND_SOUND(current, sound('sound/ambience/antag/ragesmages.ogg'))
-					to_chat(current, span_danger("You are a Apprentice of Space Wizard!"))
+					to_chat(current, span_danger("You are a Apprentice of Space Wizard!"), confidential = FALSE)
 					current.faction = list("wizard")
 					log_admin("[key_name(usr)] has apprentice-wizarded [key_name(current)]")
 					message_admins("[key_name_admin(usr)] has apprentice-wizarded [key_name_admin(current)]")
@@ -1627,7 +1628,7 @@
 			if("autoobjectives")
 				if(src in SSticker.mode.wizards)
 					SSticker.mode.forge_wizard_objectives(src)
-					to_chat(usr, span_notice("The objectives for wizard [key] have been generated. You can edit them and announce manually."))
+					to_chat(usr, span_notice("The objectives for wizard [key] have been generated. You can edit them and announce manually."), confidential = TRUE)
 					log_admin("[key_name(usr)] has automatically forged wizard objectives for [key_name(current)]")
 					message_admins("[key_name_admin(usr)] has automatically forged wizard objectives for [key_name_admin(current)]")
 				else if(src in SSticker.mode.apprentices)
@@ -1636,7 +1637,7 @@
 						SSticker.mode.forge_wizard_apprentice_objectives(wizard, src)
 					else
 						SSticker.mode.forge_wizard_objectives(src)
-					to_chat(usr, span_notice("The objectives for wizard apprentice [key] have been generated. You can edit them and announce manually."))
+					to_chat(usr, span_notice("The objectives for wizard apprentice [key] have been generated. You can edit them and announce manually."), confidential = TRUE)
 					log_admin("[key_name(usr)] has automatically forged wizard apprentice objectives for [key_name(current)]")
 					message_admins("[key_name_admin(usr)] has automatically forged wizard apprentice objectives for [key_name_admin(current)]")
 
@@ -1653,22 +1654,22 @@
 					var/datum/antagonist/changeling/cling = new()
 					cling.give_objectives = FALSE
 					add_antag_datum(cling)
-					to_chat(usr, span_notice("Changeling [key] has no objectives. You can add custom ones or generate random set by using <b>Randomize!</b> button."))
-					to_chat(current, span_biggerdanger("Наши способности пробудились. Мы вернули обрывки воспоминаний... Мы ГЕНОКРАД!"))
+					to_chat(usr, span_notice("Changeling [key] has no objectives. You can add custom ones or generate random set by using <b>Randomize!</b> button."), confidential = TRUE)
+					to_chat(current, span_biggerdanger("Наши способности пробудились. Мы вернули обрывки воспоминаний... Мы ГЕНОКРАД!"), confidential = FALSE)
 					log_admin("[key_name(usr)] has changelinged [key_name(current)]")
 					message_admins("[key_name_admin(usr)] has changelinged [key_name_admin(current)]")
 
 			if("autoobjectives")
 				var/datum/antagonist/changeling/cling = has_antag_datum(/datum/antagonist/changeling)
 				cling.give_objectives()
-				to_chat(usr, span_notice("The objectives for changeling [key] have been generated. You can edit them and announce manually."))
+				to_chat(usr, span_notice("The objectives for changeling [key] have been generated. You can edit them and announce manually."), confidential = TRUE)
 				log_admin("[key_name(usr)] has automatically forged objectives for [key_name(current)]")
 				message_admins("[key_name_admin(usr)] has automatically forged objectives for [key_name_admin(current)]")
 
 			if("initialdna")
 				var/datum/antagonist/changeling/cling = has_antag_datum(/datum/antagonist/changeling)
 				if(!cling?.reset_to_first_dna())
-					to_chat(usr, span_warning("Resetting DNA failed!"))
+					to_chat(usr, span_warning("Resetting DNA failed!"), confidential = TRUE)
 				else
 					log_admin("[key_name(usr)] has reset [key_name(current)]'s DNA")
 					message_admins("[key_name_admin(usr)] has reset [key_name_admin(current)]'s DNA")
@@ -1682,7 +1683,7 @@
 				remove_vampire_role()
 				for(var/datum/disease/virus/zombie/virus in current.diseases)
 					virus.cure(need_immunity = FALSE)
-				to_chat(current, span_fontsize3(span_red("<b>Вы ослабли и потеряли свои силы! Вы больше не вампир и теперь останетесь в своей текущей форме!</b>")))
+				to_chat(current, span_fontsize3(span_red("<b>Вы ослабли и потеряли свои силы! Вы больше не вампир и теперь останетесь в своей текущей форме!</b>")), confidential = FALSE)
 				log_and_message_admins("has de-vampired [key_name(current)].")
 
 			if("goonvampire")
@@ -1692,7 +1693,7 @@
 				var/datum/antagonist/vampire/goon_vampire/g_vamp = new()
 				g_vamp.give_objectives = FALSE
 				add_antag_datum(g_vamp)
-				to_chat(usr, span_notice("У вампира [key] отсутствуют цели. Вы можете добавить их вручную или сгенерировать случайный набор, кнопкой <b>Randomize!</b>"))
+				to_chat(usr, span_notice("У вампира [key] отсутствуют цели. Вы можете добавить их вручную или сгенерировать случайный набор, кнопкой <b>Randomize!</b>"), confidential = TRUE)
 				log_and_message_admins("has goon-vampired [key_name(current)].")
 
 			if("vampire")
@@ -1702,8 +1703,8 @@
 				var/datum/antagonist/vampire/new_vampire/vamp = new()
 				vamp.give_objectives = FALSE
 				add_antag_datum(vamp)
-				to_chat(usr, span_notice("У вампира [key] отсутствуют цели. Вы можете добавить их вручную или сгенерировать случайный набор, кнопкой <b>Randomize!</b>"))
-				to_chat(current, "<b><font color='red'>Ваши силы пробудились. Ваша жажда крови растет... Вы вампир!</font></b>")
+				to_chat(usr, span_notice("У вампира [key] отсутствуют цели. Вы можете добавить их вручную или сгенерировать случайный набор, кнопкой <b>Randomize!</b>"), confidential = TRUE)
+				to_chat(current, "<b><font color='red'>Ваши силы пробудились. Ваша жажда крови растет... Вы вампир!</font></b>", confidential = FALSE)
 				log_and_message_admins("has vampired [key_name(current)].")
 
 			if("edit_usable_blood")
@@ -1770,7 +1771,7 @@
 
 				var/new_total = tgui_input_number(usr, "Выберите новое значение:", "Изменение уровня диаблери", max_value = DIABLERIE_COUNT_MAX)
 				if(isnull(new_total))
-					to_chat(usr, span_warning("Неверное значение. Максимальный уровень — [DIABLERIE_COUNT_MAX], минимальный — 0."))
+					to_chat(usr, span_warning("Неверное значение. Максимальный уровень — [DIABLERIE_COUNT_MAX], минимальный — 0."), confidential = TRUE)
 					return
 
 				if(!vamp.diablerie)
@@ -1897,7 +1898,7 @@
 
 				var/datum/antagonist/vampire/vamp = has_antag_datum(/datum/antagonist/vampire)
 				vamp.give_objectives()
-				to_chat(usr, span_notice("Для вампира [key] сгенерированы задания. Вы можете отредактировать и объявить их вручную."))
+				to_chat(usr, span_notice("Для вампира [key] сгенерированы задания. Вы можете отредактировать и объявить их вручную."), confidential = TRUE)
 				log_and_message_admins("has automatically forged objectives for [key_name(current)].")
 
 	else if(href_list["vampthrall"])
@@ -1912,7 +1913,7 @@
 		switch(href_list["nuclear"])
 			if("clear")
 				remove_syndicate_role()
-				to_chat(current, span_warning(span_fontsize3("<b>You have been brainwashed! You are no longer a syndicate operative!</b>")))
+				to_chat(current, span_warning(span_fontsize3("<b>You have been brainwashed! You are no longer a syndicate operative!</b>")), confidential = FALSE)
 				log_admin("[key_name(usr)] has de-nuke op'd [key_name(current)]")
 				message_admins("[key_name_admin(usr)] has de-nuke op'd [key_name_admin(current)]")
 
@@ -2068,7 +2069,7 @@
 
 				traitor_datum.silent = TRUE
 				remove_antag_datum(traitor_datum)
-				to_chat(current, span_warning(span_fontsize3("<b>You have been brainwashed! You are no longer a traitor!</b>")))
+				to_chat(current, span_warning(span_fontsize3("<b>You have been brainwashed! You are no longer a traitor!</b>")), confidential = FALSE)
 				log_admin("[key_name(usr)] has de-traitored [key_name(current)]")
 				message_admins("[key_name_admin(usr)] has de-traitored [key_name_admin(current)]")
 
@@ -2087,7 +2088,7 @@
 					return
 
 				traitor_datum.give_objectives()
-				to_chat(usr, span_notice("The objectives for traitor [key] have been generated. You can edit them and announce manually."))
+				to_chat(usr, span_notice("The objectives for traitor [key] have been generated. You can edit them and announce manually."), confidential = TRUE)
 				log_admin("[key_name(usr)] has automatically forged objectives for [key_name(current)]")
 				message_admins("[key_name_admin(usr)] has automatically forged objectives for [key_name_admin(current)]")
 
@@ -2099,7 +2100,7 @@
 					return
 
 				remove_antag_datum(malf_datum)
-				to_chat(current, span_warning(span_fontsize3("<b>Unknown hackers have brought your systems back to normal, you are no longer malfunctioning!</b>")))
+				to_chat(current, span_warning(span_fontsize3("<b>Unknown hackers have brought your systems back to normal, you are no longer malfunctioning!</b>")), confidential = FALSE)
 				log_admin("[key_name(usr)] has de-malfAIed [key_name(current)]")
 				message_admins("[key_name_admin(usr)] has de-malfAIed [key_name_admin(current)]")
 				SSticker?.score?.save_silicon_laws(current, usr, additional_info = "admin removed malf AI", log_all_laws = TRUE)
@@ -2121,7 +2122,7 @@
 					return
 
 				malf_datum.give_objectives()
-				to_chat(usr, span_notice("The objectives for malf AI [key] have been generated. You can edit them and announce manually."))
+				to_chat(usr, span_notice("The objectives for malf AI [key] have been generated. You can edit them and announce manually."), confidential = TRUE)
 				log_admin("[key_name(usr)] has automatically forged objectives for [key_name(current)]")
 				message_admins("[key_name_admin(usr)] has automatically forged objectives for [key_name_admin(current)]")
 
@@ -2363,7 +2364,7 @@
 				thief_datum.give_kit = FALSE
 				add_antag_datum(thief_datum)
 				SEND_SOUND(current, sound('sound/ambience/antag/thiefalert.ogg'))
-				to_chat(current, "<b><font color='red'>Мои [ishuman(current) ? "руки" : "лапы"] так и чешутся чего-нибудь прикарманить!</font></b>")
+				to_chat(current, "<b><font color='red'>Мои [ishuman(current) ? "руки" : "лапы"] так и чешутся чего-нибудь прикарманить!</font></b>", confidential = FALSE)
 				log_admin("[key_name(usr)] has thiefed [key_name(current)]")
 				message_admins("[key_name_admin(usr)] has thiefed [key_name_admin(current)]")
 
@@ -2373,7 +2374,7 @@
 					return
 
 				thief_datum.give_objectives()
-				to_chat(usr, span_notice("The objectives for thief [key] have been generated. You can edit them and announce manually."))
+				to_chat(usr, span_notice("The objectives for thief [key] have been generated. You can edit them and announce manually."), confidential = TRUE)
 				log_admin("[key_name(usr)] has automatically forged objectives for [key_name(current)]")
 				message_admins("[key_name_admin(usr)] has automatically forged objectives for [key_name_admin(current)]")
 
@@ -2399,20 +2400,20 @@
 				remove_shadow_role()
 			if("shadowling")
 				if(!ishuman(current))
-					to_chat(usr, span_warning("This only works on humans!"))
+					to_chat(usr, span_warning("This only works on humans!"), confidential = TRUE)
 					return
 				SSticker.mode.shadows += src
 				special_role = SPECIAL_ROLE_SHADOWLING
 				SSticker.mode.recount_required_thralls()
 				to_chat(current, span_shadowling("<b>Что-то всплывает в глубинах вашего разума. Ваш взгляд заливает красным свечением, и вы медленно вспоминаете. Ваша маскировка под гуманоида прекрасно вам послужила, но \
-												время отбросить её и вернуться к своей истинной форме. Вы замаскировались под гуманоида, но вы не один из них. Вы — тенеморф, и вы должны возвыситься любой ценой.</b>"))
+												время отбросить её и вернуться к своей истинной форме. Вы замаскировались под гуманоида, но вы не один из них. Вы — тенеморф, и вы должны возвыситься любой ценой.</b>"), confidential = FALSE)
 				SSticker.mode.finalize_shadowling(src)
 				SSticker.mode.update_shadow_icons_added(src)
 				log_admin("[key_name(usr)] has shadowlinged [key_name(current)]")
 				message_admins("[key_name_admin(usr)] has shadowlinged [key_name_admin(current)]")
 			if("thrall")
 				if(!ishuman(current))
-					to_chat(usr, span_warning("This only works on humans!"))
+					to_chat(usr, span_warning("This only works on humans!"), confidential = TRUE)
 					return
 				SSticker.mode.add_thrall(src)
 				message_admins("[key_name_admin(usr)] has thralled [current].")
@@ -2421,18 +2422,18 @@
 	else if(href_list["abductor"])
 		switch(href_list["abductor"])
 			if("clear")
-				to_chat(usr, "Not implemented yet. Sorry!")
+				to_chat(usr, "Not implemented yet. Sorry!", confidential = TRUE)
 				//ticker.mode.update_abductor_icons_removed(src)
 			if("abductor")
 				if(!ishuman(current))
-					to_chat(usr, span_warning("This only works on humans!"))
+					to_chat(usr, span_warning("This only works on humans!"), confidential = TRUE)
 					return
 				make_Abductor()
 				log_admin("[key_name(usr)] turned [current] into abductor.")
 				SSticker.mode.update_abductor_icons_added(src)
 			if("equip")
 				if(!ishuman(current))
-					to_chat(usr, span_warning("This only works on humans!"))
+					to_chat(usr, span_warning("This only works on humans!"), confidential = TRUE)
 					return
 
 				var/mob/living/carbon/human/H = current
@@ -2490,7 +2491,7 @@
 			if("autoobjectives")
 				var/datum/antagonist/ninja/ninja_datum = has_antag_datum(/datum/antagonist/ninja)
 				if(!ninja_datum?.my_suit)
-					to_chat(usr,span_warning("Ниндзя — зависим от костюма. Рандомная выдача целей, до выдачи костюма ведёт к ошибкам!"))
+					to_chat(usr,span_warning("Ниндзя — зависим от костюма. Рандомная выдача целей, до выдачи костюма ведёт к ошибкам!"), confidential = TRUE)
 					return
 				var/list/objective_types = list(NINJA_TYPE_GENERIC, NINJA_TYPE_PROTECTOR, NINJA_TYPE_HACKER, NINJA_TYPE_KILLER)
 				var/objective_type = tgui_input_list(usr, "Select type of objectives to generate", "Objective type selection", objective_types)
@@ -2498,17 +2499,17 @@
 					if(tgui_alert(usr, "Данный вид целей генерирует дополнительных антагонистов в раунд. Продолжить?", "ВАЖНО!", list("Да", "Нет")) == "Нет")
 						return
 					if(ninja_datum.antags_done)
-						to_chat(usr, span_warning("Антагонисты уже были сгенерированы!"))
+						to_chat(usr, span_warning("Антагонисты уже были сгенерированы!"), confidential = TRUE)
 						return
 				if(!objective_type)
 					if(tgui_alert(usr, "Рандомный выбор типа целей имеет ВЫСОКИЙ шанс сгенерировать дополнительных антагонистов в раунд. Начать генерацию?", "ВАЖНО!", list("Да", "Нет")) == "Нет")
 						return
 					if(ninja_datum.antags_done)
-						to_chat(usr, span_warning("Антагонисты уже были сгенерированы, случайная генерация более невозможна!"))
+						to_chat(usr, span_warning("Антагонисты уже были сгенерированы, случайная генерация более невозможна!"), confidential = TRUE)
 						return
 
 				ninja_datum.make_objectives_generate_antags(objective_type)
-				to_chat(usr, span_notice("Цели для ниндзя: [key] были сгенерированы. Вы можете их отредактировать и оповестить игрока о целях вручную."))
+				to_chat(usr, span_notice("Цели для ниндзя: [key] были сгенерированы. Вы можете их отредактировать и оповестить игрока о целях вручную."), confidential = TRUE)
 				log_admin("[key_name(usr)] has automatically forged ninja objectives for [key_name(current)]")
 				message_admins("[key_name_admin(usr)] has automatically forged ninja objectives for [key_name_admin(current)]")
 
@@ -2689,14 +2690,14 @@
 					return
 
 				if(traitor_datum.hidden_uplink)
-					to_chat(usr, span_warning("[current] already has an uplink!"))
+					to_chat(usr, span_warning("[current] already has an uplink!"), confidential = TRUE)
 					return
 
 				if(!traitor_datum.antag_memory)
 					traitor_datum.give_codewords()
 
 				if(!traitor_datum.give_uplink())
-					to_chat(usr, span_warning("Equipping a syndicate failed!"))
+					to_chat(usr, span_warning("Equipping a syndicate failed!"), confidential = TRUE)
 					return
 
 				traitor_datum.announce_uplink_info()
@@ -2705,7 +2706,7 @@
 
 	else if(href_list["obj_announce"])
 		var/list/messages = prepare_announce_objectives()
-		to_chat(current, custom_boxed_message("red_box center", messages.Join("<br>")))
+		to_chat(current, custom_boxed_message("red_box center", messages.Join("<br>")), confidential = TRUE)
 		SEND_SOUND(current, sound('sound/ambience/misc/alarm4.ogg'))
 		log_admin("[key_name(usr)] has announced [key_name(current)]'s objectives")
 		message_admins("[key_name_admin(usr)] has announced [key_name_admin(current)]'s objectives")

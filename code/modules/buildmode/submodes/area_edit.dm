@@ -13,7 +13,7 @@
 		[span_bold("Paint area")] -> Left Mouse Button + Alt on turf/obj/mob\n\
 		[span_bold("Select area to paint")] -> Right Mouse Button on obj/turf/mob\n\
 		[span_bold("Create new area")] -> Right Mouse Button on buildmode button"))
-	)
+	, confidential = TRUE)
 
 /datum/buildmode_mode/area_edit/enter_mode(datum/click_intercept/buildmode/BM)
 	BM.holder.images += areaimage
@@ -47,7 +47,7 @@
 	var/list/modifiers = params2list(params)
 	if(LAZYACCESS(modifiers, LEFT_CLICK))
 		if(!storedarea)
-			to_chat(user, span_warning("Configure or select the area you want to paint first!"))
+			to_chat(user, span_warning("Configure or select the area you want to paint first!"), confidential = TRUE)
 			return
 		if(LAZYACCESS(modifiers, ALT_CLICK))
 			var/turf/T = get_turf(object)

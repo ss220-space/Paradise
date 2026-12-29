@@ -1117,7 +1117,7 @@
 "any" = (
 /obj/effect/landmark/start/hangover,
 /obj/machinery/conveyor{
-	dir = 1;
+	dir = 5;
 	id = "QMLoad"
 	},
 /turf/simulated/floor/plasteel,
@@ -1505,10 +1505,6 @@
 	},
 /area/planetoid/lazarus/science/hallway/aest_arrivals)
 "atp" = (
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
-	},
 /obj/structure/cable,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel,
@@ -3145,10 +3141,6 @@
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
 	},
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel,
@@ -11375,11 +11367,6 @@
 	},
 /area/planetoid/lazarus/command/office/hos)
 "cKI" = (
-/obj/effect/turf_decal/delivery/hollow,
-/obj/effect/turf_decal/loading_area{
-	dir = 4
-	},
-/obj/machinery/telepad_cargo,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
@@ -11387,6 +11374,9 @@
 	dir = 10
 	},
 /obj/structure/cable,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -14310,6 +14300,14 @@
 /obj/structure/vine/medium,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/colony)
+"dsL" = (
+/obj/effect/turf_decal/stripes/line,
+/obj/machinery/camera{
+	c_tag = "Cargo Supply North";
+	dir = 8
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "dsO" = (
 /obj/effect/decal/cleanable/blood/drip{
 	pixel_x = -4;
@@ -18145,12 +18143,9 @@
 	},
 /area/planetoid/lazarus/science/research/lobby)
 "esY" = (
-/obj/effect/turf_decal/delivery/hollow,
-/obj/effect/turf_decal/loading_area{
-	dir = 8
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
 	},
-/obj/structure/closet/crate,
-/obj/effect/spawner/lootdrop/maintenance/double,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -18663,12 +18658,12 @@
 	pixel_x = 35;
 	req_access = list(50)
 	},
-/obj/machinery/conveyor/inverted{
-	dir = 10;
-	id = "QMLoad"
-	},
 /obj/machinery/light{
 	dir = 4
+	},
+/obj/machinery/conveyor{
+	dir = 1;
+	id = "QMLoad"
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
@@ -20347,6 +20342,10 @@
 	},
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_cargo";
+	name = "Cargo Lockdown"
+	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
 "eUu" = (
@@ -23039,9 +23038,6 @@
 /turf/simulated/floor/planetoid/grass/grass2,
 /area/planetoid/jungle/north)
 "fBB" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
@@ -25976,9 +25972,6 @@
 /turf/simulated/floor/wood,
 /area/planetoid/caves/underground_lake)
 "goq" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 2
-	},
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -25986,6 +25979,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
+/obj/effect/turf_decal/stripes/corner,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
 "gos" = (
@@ -29030,6 +29024,14 @@
 	},
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
+"hef" = (
+/obj/machinery/telepad_cargo,
+/obj/effect/turf_decal/loading_area{
+	dir = 8
+	},
+/obj/effect/turf_decal/delivery/hollow,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "hej" = (
 /obj/structure/rack,
 /obj/structure/window/reinforced{
@@ -32104,14 +32106,7 @@
 	},
 /area/planetoid/lazarus/hydroponics)
 "hNW" = (
-/obj/machinery/conveyor{
-	id = "QMLoad2"
-	},
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/conveyor{
-	id = "QMLoad2";
-	dir = 1
-	},
 /obj/machinery/conveyor{
 	dir = 8;
 	id = "QMLoad2"
@@ -34797,6 +34792,10 @@
 /obj/machinery/door/poddoor{
 	id_tag = "QMLoaddoor";
 	name = "supply dock loading door"
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_cargo";
+	name = "Cargo Lockdown"
 	},
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/cargo/office)
@@ -37955,9 +37954,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/effect/turf_decal/stripes/corner{
-	dir = 4
-	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
 "jpi" = (
@@ -42197,12 +42193,15 @@
 /turf/simulated/floor/planetoid/grass/sandcorner2/directional/west,
 /area/planetoid/caves/north_eng_cave)
 "krs" = (
-/obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/cable,
-/obj/effect/turf_decal/stripes/corner,
-/turf/simulated/floor/plasteel,
+/obj/effect/turf_decal/loading_area{
+	dir = 8
+	},
+/obj/effect/spawner/lootdrop/maintenance/double,
+/obj/structure/closet/crate,
+/obj/effect/turf_decal/delivery/hollow,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
 /area/planetoid/lazarus/cargo/office)
 "krt" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -42602,15 +42601,8 @@
 /turf/simulated/floor/planetoid/grass/sandcorner2/directional/north,
 /area/planetoid/caves/central_cave_network)
 "kuT" = (
-/obj/machinery/conveyor{
-	id = "QMLoad2"
-	},
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/spawner/lootdrop/maintenance,
-/obj/machinery/conveyor{
-	id = "QMLoad2";
-	dir = 1
-	},
 /obj/machinery/conveyor{
 	dir = 8;
 	id = "QMLoad2"
@@ -46098,7 +46090,6 @@
 	},
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/effect/turf_decal/stripes/corner,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
 "lnu" = (
@@ -48419,10 +48410,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
-	},
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
@@ -50268,14 +50255,14 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
 "msD" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
 /obj/effect/landmark/start/hangover,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
 /obj/structure/cable,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "browncorner"
 	},
@@ -53925,10 +53912,6 @@
 /obj/machinery/status_display/supply_display{
 	pixel_y = -32
 	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
-	},
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -54118,6 +54101,7 @@
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/spawner/lootdrop/maintenance,
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/closet/crate,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -59273,14 +59257,14 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/hallway/primary/aft/south)
 "oMw" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 5
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment{
 	dir = 10
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
@@ -60676,13 +60660,8 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/lazarus/service/bar)
 "pfr" = (
-/obj/machinery/conveyor{
-	dir = 8;
-	id = "QMLoad2"
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -62987,6 +62966,10 @@
 	id_tag = "Cargo Warehouse Windows";
 	name = "Cargo Warehouse Windows"
 	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_cargo";
+	name = "Cargo Lockdown"
+	},
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/cargo/office)
 "pJE" = (
@@ -63761,8 +63744,8 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/range)
 "pUe" = (
-/obj/effect/turf_decal/delivery/hollow,
 /obj/structure/disposalpipe/segment,
+/obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -71184,16 +71167,12 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/nexus/maintenance)
 "rMI" = (
-/obj/machinery/camera{
-	c_tag = "Cargo Supply North"
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/conveyor/inverted{
+	id = "QMLoad";
+	dir = 10
 	},
-/obj/machinery/conveyor{
-	dir = 8;
-	id = "QMLoad2"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
+/turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
 "rMK" = (
 /obj/effect/turf_decal/stripes/line{
@@ -75096,9 +75075,6 @@
 /turf/simulated/wall/cm/indestructible/jungle,
 /area/planetoid/jungle/orbital_strike)
 "sLg" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -88493,8 +88469,8 @@
 	},
 /area/planetoid/lazarus/nexus)
 "vYr" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 5
+/obj/effect/turf_decal/stripes/corner{
+	dir = 4
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
@@ -91976,9 +91952,6 @@
 	name = "Waste Disposals Junction";
 	sortType = 1
 	},
-/obj/effect/turf_decal/stripes/corner{
-	dir = 4
-	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
 "wRi" = (
@@ -92590,9 +92563,6 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/effect/turf_decal/stripes/corner{
-	dir = 4
-	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
 "wXP" = (
@@ -96811,6 +96781,10 @@
 /obj/machinery/door/poddoor{
 	id_tag = "QMLoaddoor";
 	name = "supply dock loading door"
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_cargo";
+	name = "Cargo Lockdown"
 	},
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/cargo/office)
@@ -144054,7 +144028,7 @@ uqd
 msz
 msz
 msz
-krs
+msz
 sLg
 jph
 gQA
@@ -144310,8 +144284,8 @@ aeh
 ggZ
 oRH
 sIm
+hBR
 kbU
-qsB
 esY
 vYr
 wXM
@@ -144567,10 +144541,10 @@ sTJ
 alb
 muy
 hBR
-xPb
-qIy
-hNW
-xLF
+kbU
+qsB
+krs
+pfr
 msD
 iAk
 iXj
@@ -144827,7 +144801,7 @@ sIm
 xPb
 wiZ
 hNW
-cNd
+xLF
 jYi
 tHb
 xqr
@@ -145859,7 +145833,7 @@ tQt
 wYr
 kbU
 qsB
-mtQ
+hef
 any
 aJP
 yjb
@@ -146117,7 +146091,7 @@ oLW
 cFo
 mtQ
 eyX
-sIm
+rMI
 cBp
 vZw
 nJK
@@ -146368,7 +146342,7 @@ tYN
 fBK
 bCP
 xPb
-rMI
+txB
 lal
 xWd
 cFo
@@ -146624,8 +146598,8 @@ kyI
 aMe
 wMo
 nVF
-xPb
-pfr
+dsL
+txB
 lSQ
 atp
 aPq

@@ -96,13 +96,22 @@
 
 /obj/item/radio/headset/handle_message_mode(mob/living/M, list/message_pieces, channel)
 	if(channel == SPEC_FREQ_NAME)
+		var/by_staff = has_staff_text(message_pieces)
 		if(translate_binary)
 			var/datum/language/binary = GLOB.all_languages[LANGUAGE_BINARY]
+			if(by_staff)
+				M.staff_speech++
 			binary.broadcast(M, strip_prefixes(multilingual_to_message(message_pieces)))
+			if(by_staff)
+				M.staff_speech--
 			return RADIO_CONNECTION_NON_SUBSPACE
 		if(translate_hive)
 			var/datum/language/hivemind = GLOB.all_languages[LANGUAGE_HIVE_XENOS]
+			if(by_staff)
+				M.staff_speech++
 			hivemind.broadcast(M, strip_prefixes(multilingual_to_message(message_pieces)))
+			if(by_staff)
+				M.staff_speech--
 			return RADIO_CONNECTION_NON_SUBSPACE
 		return RADIO_CONNECTION_FAIL
 

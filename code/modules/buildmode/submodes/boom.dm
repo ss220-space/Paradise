@@ -20,7 +20,7 @@
 		"[span_bold("Установить силу взрыва")] -> ПКМ по кнопке buildmode\n\
 		[span_bold("KABOOM")] -> ЛКМ на obj\n\n\
 		[span_warning("ПРИМЕЧАНИЕ:")] Использование кнопки \"Launch Supplypod\" позволит вам сделать это в IC поле (т. е. заставить крылатую ракету упасть с неба и взорваться там, где вы щелкнете!)"))
-	)
+	, confidential = TRUE)
 
 /datum/buildmode_mode/boom/change_settings(mob/user)
 	for(var/explosion_level in explosions)

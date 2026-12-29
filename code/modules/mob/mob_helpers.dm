@@ -439,7 +439,16 @@ GAME_VERB(/mob/living, mob_sleep, "Спать", VERB_CATEGORY_IC)
 //Direct dead say used both by emote and say
 //It is somewhat messy. I don't know what to do.
 //I know you can't see the change, but I rewrote the name code. It is significantly less messy now
-/proc/say_dead_direct(message, mob/subject = null)
+/**
+ * Shows a message in the dead chat to the dead, and to the staff who read that chat while alive.
+ *
+ * Arguments:
+ * * message - The text after the name of the speaker
+ * * subject - The mob that speaks; without it the message has no name
+ * * confidential - TRUE if a staff member wrote the message. What staff see is marked confidential in any case, because it shows the key
+ */
+/proc/say_dead_direct(message, mob/subject = null, confidential = FALSE)
+	confidential ||= IsAdminAdvancedProcCall()
 	var/name
 	var/keyname
 	if(subject?.client)
@@ -477,7 +486,7 @@ GAME_VERB(/mob/living, mob_sleep, "Спать", VERB_CATEGORY_IC)
 				else 										// Everyone else (dead people who didn't ghost yet, etc.)
 					lname = name
 				lname = "[span_name("[lname]")] "
-			to_chat(M, span_deadsay("[follow][lname][message]"))
+			to_chat(M, span_deadsay("[follow][lname][message]"), confidential = confidential || check_rights(R_ADMIN|R_MOD, FALSE, M))
 
 /proc/notify_ghosts(message, ghost_sound = null, enter_link = null, title = null, atom/source = null, image/alert_overlay = null, flashwindow = TRUE, action = NOTIFY_JUMP) //Easy notification of ghosts.
 	for(var/mob/dead/observer/ghost in GLOB.player_list)

@@ -8,7 +8,7 @@
 	to_chat(user, span_purple(boxed_message(
 		"[span_bold("Select corner")] -> Left Mouse Button on turf/obj/mob\n\
 		[span_bold("Select generator")] -> Right Mouse Button on buildmode button"))
-	)
+	, confidential = TRUE)
 
 /datum/buildmode_mode/mapgen/change_settings(mob/user)
 	var/list/gen_paths = subtypesof(/datum/mapGenerator)
@@ -22,7 +22,7 @@
 
 /datum/buildmode_mode/mapgen/handle_click(mob/user, params, obj/object)
 	if(isnull(generator_path))
-		to_chat(user, span_warning("Select generator type first."))
+		to_chat(user, span_warning("Select generator type first."), confidential = TRUE)
 		deselect_region()
 		return
 	..()

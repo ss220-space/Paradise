@@ -73,7 +73,7 @@
 	. = ..(user, P)
 	if(.)
 		var/lock_code = "[rand(100,999)] [pick("Alpha","Bravo","Charlie","Delta","Echo","Foxtrot","Golf","Hotel","India","Juliet","Kilo","Lima","Mike","November","Oscar","Papa","Quebec","Romeo","Sierra","Tango","Uniform","Victor","Whiskey","X-ray","Yankee","Zulu")]"
-		user.show_message(span_notice("Virus Sent!  The unlock code to the target is: [lock_code]"))
+		user.show_message(span_notice("Virus Sent!  The unlock code to the target is: [lock_code]"), confidential = TRUE)
 		if(!P.hidden_uplink)
 			var/obj/item/uplink/hidden/uplink = new(P)
 			P.hidden_uplink = uplink
