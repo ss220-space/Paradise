@@ -41,7 +41,7 @@ ADMIN_VERB(syndicate_infiltration_team, R_ADMIN, "Отправить Дивер�
 	infiltrators = pick_candidates_all_types(src, teamsize, "Вы хотите поиграть за Диверсанта \"Синдиката\"?", ROLE_TRAITOR, 21, 30 SECONDS, FALSE, GLOB.role_playtime_requirements[ROLE_TRAITOR], TRUE, FALSE, I, "Диверсант \"Синдиката\"", input)
 
 	if(!length(infiltrators))
-		to_chat(src, "Никто не захотел быть Диверсантом \"Синдиката\".")
+		to_chat(src, "Никто не захотел быть Диверсантом \"Синдиката\".", confidential = TRUE)
 		return 0
 
 	GLOB.sent_syndicate_infiltration_team = 1
@@ -65,16 +65,16 @@ ADMIN_VERB(syndicate_infiltration_team, R_ADMIN, "Отправить Дивер�
 				new_syndicate_infiltrator.update_action_buttons_icon()
 			infiltrators -= theguy
 		to_chat(new_syndicate_infiltrator, span_danger("Вы [!syndicate_leader_selected?"Диверсант":"<b>Командир Диверсантов</b>"] в подчинении \"Синдиката\". \nВаша миссия: <b>[input]</b>"), confidential = TRUE)
-		to_chat(new_syndicate_infiltrator, span_notice("Вы оснащены имплантом аплинка, который поможет вам достичь ваших целей. ((активируйте его с помощью кнопки в левом верхнем углу экрана))"))
+		to_chat(new_syndicate_infiltrator, span_notice("Вы оснащены имплантом аплинка, который поможет вам достичь ваших целей. ((активируйте его с помощью кнопки в левом верхнем углу экрана))"), confidential = FALSE)
 		new_syndicate_infiltrator.faction += "syndicate"
 		GLOB.data_core.manifest_inject(new_syndicate_infiltrator)
 		if(syndicate_leader_selected)
 			team_leader = new_syndicate_infiltrator
-			to_chat(new_syndicate_infiltrator, span_danger("Как лидер отряда, вы должны организовать его! Отдайте роль кому-нибудь другому, если вы не можете с ней справиться."))
+			to_chat(new_syndicate_infiltrator, span_danger("Как лидер отряда, вы должны организовать его! Отдайте роль кому-нибудь другому, если вы не можете с ней справиться."), confidential = FALSE)
 		else
-			to_chat(new_syndicate_infiltrator, span_danger("Лидер отряда: [team_leader]. Он отвечает за миссию!"))
+			to_chat(new_syndicate_infiltrator, span_danger("Лидер отряда: [team_leader]. Он отвечает за миссию!"), confidential = FALSE)
 		teamsize--
-		to_chat(new_syndicate_infiltrator, span_notice("В ваших заметках хранится ещё больше полезной информации."))
+		to_chat(new_syndicate_infiltrator, span_notice("В ваших заметках хранится ещё больше полезной информации."), confidential = FALSE)
 		new_syndicate_infiltrator.mind.store_memory("<b>Миссия:</b> [input] ")
 		new_syndicate_infiltrator.mind.store_memory("<b>Лидер:</b> [team_leader] ")
 		new_syndicate_infiltrator.mind.store_memory("<b>Стартовое снаряжение:</b> <br>- Наушник \"Синдиката\" ((:t для вашего канала))<br>- Хамелион-комбинезон ((правый щелчок мыши для смены цвета))<br> - ID карта агента ((Может изменять должность и другие данные))<br> - Имплант аплинка ((в левом верхнем углу экрана)) <br> - Имплант распыления ((превращает тело при смерти в пыль)) <br> - Боевые перчатки ((изолированы, замаскированны под черные перчатки)) <br> - Все, что куплено с помощью вашего импланта аплинка")

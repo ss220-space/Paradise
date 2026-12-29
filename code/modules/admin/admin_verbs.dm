@@ -76,11 +76,11 @@ ADMIN_VERB(check_antagonists, R_ADMIN, "Check Antagonists", "See all antagonists
 
 ADMIN_VERB(check_antagonists_tgui, R_ADMIN, "Antagonists Menu", "Opens the antagonists menu.", ADMIN_CATEGORY_GAME)
 	if(!SSticker)
-		to_chat(user, span_warning("Игра еще не началась!"))
+		to_chat(user, span_warning("Игра еще не началась!"), confidential = TRUE)
 		return
 
 	if(SSticker.current_state <= GAME_STATE_PREGAME)
-		to_chat(user, span_warning("Раунд еще не начался!"))
+		to_chat(user, span_warning("Раунд еще не начался!"), confidential = TRUE)
 		return
 
 	var/datum/ui_module/admin = get_admin_ui_module(/datum/ui_module/admin/antagonist_menu)
@@ -364,7 +364,7 @@ ADMIN_VERB(give_disease, R_EVENT, "Give Disease", ADMIN_VERB_NO_DESCRIPTION, ADM
 ADMIN_VERB(cure_disease, R_EVENT, "Cure Disease", ADMIN_VERB_NO_DESCRIPTION, ADMIN_CATEGORY_HIDDEN)
 	VERB_ARG_TYPED(target, VERB_ARG_TYPE_MOB, VERB_ARG_SOURCE_WORLD, /mob/living)
 	if(!target.diseases)
-		to_chat(user, span_warning("[target] doesn't have any diseases!"))
+		to_chat(user, span_warning("[target] doesn't have any diseases!"), confidential = TRUE)
 
 	var/datum/disease/choosen_disease = tgui_input_list(user, "Choose the disease to cure", "BLESS YA", target.diseases)
 	if(!choosen_disease)
@@ -381,7 +381,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(make_sound, R_SOUNDS, "Make Sound", /obj)
 	if(!message)
 		return
 	for(var/mob/viewer in hearers(target))
-		viewer.show_message(admin_pencode_to_html(message), 2)
+		viewer.show_message(admin_pencode_to_html(message), 2, confidential = TRUE)
 	log_and_message_admins("made [target] at [AREACOORD(target)] make a sound")
 	BLACKBOX_LOG_ADMIN_VERB("Make Sound")
 
@@ -395,7 +395,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(object_say, R_EVENT, "Object Say", /obj)
 	var/message = tgui_input_text(user, "What do you want the message to be?", "Make Sound", encode = FALSE)
 	if(!message)
 		return
-	speaker.atom_say(message)
+	speaker.atom_say(message, confidential = TRUE)
 	log_admin("[key_name(user)] made [speaker] at [AREACOORD(speaker)] say \"[message]\"")
 	message_admins(span_adminnotice("[key_name_admin(user)] made [speaker] at [AREACOORD(speaker)]. say \"[message]\""))
 	BLACKBOX_LOG_ADMIN_VERB("Object Say")
@@ -435,7 +435,7 @@ ADMIN_VERB(select_next_map, R_SERVER|R_EVENT, "Select next map", "Select the nex
 	message_admins("[key_name_admin(user)] select [next_map] as next map")
 	log_admin("[key_name(user)] select [next_map] as next map")
 	SSmapping.next_map = new next_map
-	to_chat(world, "<b>The next map is - [SSmapping.next_map.name]!</b>")
+	to_chat(world, "<b>The next map is - [SSmapping.next_map.name]!</b>", confidential = FALSE)
 
 ADMIN_VERB(toggle_log_hrefs, R_SERVER, "Toggle href logging", "Toggle href logging", ADMIN_CATEGORY_DEBUG)
 	if(!config)
@@ -520,11 +520,11 @@ ADMIN_VERB(admin_observe_target, R_ADMIN|R_MOD|R_MENTOR | R_VIEWRUNTIMES|R_DEBUG
 	VERB_ARG_TYPED(target, VERB_ARG_TYPE_MOB, VERB_ARG_SOURCE_WORLD, /mob)
 	VERB_ARG(look_into_inventory, VERB_ARG_TYPE_NUM, VERB_ARG_SOURCE_INPUT)
 	if(isnewplayer(user.mob))
-		to_chat(user, span_warning("Вы не можете а-гостнуться, пока находитесь в лобби. Сначала зайдите в раунд (как игрок или как призрак)."))
+		to_chat(user, span_warning("Вы не можете а-гостнуться, пока находитесь в лобби. Сначала зайдите в раунд (как игрок или как призрак)."), confidential = TRUE)
 		return
 
 	if(isnewplayer(target))
-		to_chat(user, span_warning("[target] сейчас находится в лобби."))
+		to_chat(user, span_warning("[target] сейчас находится в лобби."), confidential = TRUE)
 		return
 
 	if(!isobserver(user.mob) && !check_rights_client(R_MENTOR|R_VIEWRUNTIMES, FALSE, user))
@@ -537,7 +537,7 @@ ADMIN_VERB(admin_observe_target, R_ADMIN|R_MOD|R_MENTOR | R_VIEWRUNTIMES|R_DEBUG
 		return
 
 	if(!target.client)
-		to_chat(user, span_warning("[target] не имеет за собой игрока(Disconnected)."))
+		to_chat(user, span_warning("[target] не имеет за собой игрока(Disconnected)."), confidential = TRUE)
 		return
 
 	if(!isobserver(user.mob) && !check_rights_client(R_MENTOR, FALSE, user))
@@ -578,7 +578,7 @@ ADMIN_VERB(man_up_in_list, R_ADMIN, "Man Up in List", "Tells to man up and deal 
 ADMIN_VERB(global_man_up, R_ADMIN, "Man Up Global", "Tells EVERYONE to man up and deal with it.", ADMIN_CATEGORY_FUN)
 	if(tgui_alert(user, "Вы уверены что хотите отправить глобальное сообщение?", "Подтверждение глобального Man Up", list("Да", "Нет")) == "Да")
 		for(var/mob/hearing_mob as anything in GLOB.player_list)
-			to_chat(hearing_mob, custom_boxed_message("blue_box center", span_notice("[span_fontsize4("<b>Man up.<br> Deal with it.</b>")]<br>Move on.")))
+			to_chat(hearing_mob, custom_boxed_message("blue_box center", span_notice("[span_fontsize4("<b>Man up.<br> Deal with it.</b>")]<br>Move on.")), confidential = TRUE)
 			SEND_SOUND(hearing_mob, sound('sound/voice/manup1.ogg'))
 
 		log_admin("[key_name(user)] told everyone to man up and deal with it.")

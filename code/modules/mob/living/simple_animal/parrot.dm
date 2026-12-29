@@ -79,6 +79,8 @@
 
 	var/list/clean_speak
 	var/list/speech_buffer
+	/// The phrases heard so far that a staff member wrote. None is ever dropped: `speak` can hold a phrase long after it left `clean_speak`
+	var/list/staff_phrases
 	var/list/available_channels
 
 	//Headset for Poly to yell at engineers :)
@@ -869,18 +871,39 @@ GAME_VERB_PROC_DESC(/mob/living/simple_animal/parrot, perch_player, "Присе�
 
 /mob/living/simple_animal/parrot/hear_say(list/message_pieces, verb = "говор%(ит,ят)%", italics = 0, mob/speaker = null, sound/speech_sound, sound_vol, sound_frequency, use_voice = TRUE, is_whisper = FALSE)
 	if(speaker != src && prob(50))
-		parrot_hear(html_decode(multilingual_to_message(message_pieces)))
+		parrot_hear(html_decode(multilingual_to_message(message_pieces)), has_staff_text(message_pieces))
 	..()
 
 /mob/living/simple_animal/parrot/hear_radio(list/message_pieces, verb = "говор%(ит,ят)%", part_a, part_b, mob/speaker = null, hard_to_hear = 0, atom/follow_target, check_name_against)
 	if(speaker != src && prob(50))
-		parrot_hear(html_decode(multilingual_to_message(message_pieces)))
+		parrot_hear(html_decode(multilingual_to_message(message_pieces)), has_staff_text(message_pieces))
 	..()
 
-/mob/living/simple_animal/parrot/proc/parrot_hear(message)
+/**
+ * Lets the parrot learn a phrase that it may repeat later.
+ *
+ * Arguments:
+ * * message - The phrase
+ * * by_staff - TRUE if a staff member wrote it. When the parrot repeats it, the line then counts as written by staff
+ */
+/mob/living/simple_animal/parrot/proc/parrot_hear(message, by_staff = FALSE)
 	if(!message || stat)
 		return
+	if(by_staff)
+		LAZYOR(staff_phrases, message)
 	speech_buffer.Add(message)
+
+/mob/living/simple_animal/parrot/say(message, verb = "говор[PLUR_IT_YAT(src)]", sanitize = TRUE, ignore_speech_problems = FALSE, ignore_atmospherics = FALSE, ignore_languages = FALSE, ignore_emotes = FALSE)
+	var/by_staff = is_staff_phrase(message)
+	if(by_staff)
+		staff_speech++
+	. = ..()
+	if(by_staff)
+		staff_speech--
+
+/mob/living/simple_animal/parrot/is_staff_phrase(phrase)
+	// `update_speak()` puts a radio key of two characters and a space in front of some phrases
+	return (phrase in staff_phrases) || (copytext(phrase, 4) in staff_phrases)
 
 /mob/living/simple_animal/parrot/proc/update_held_icon()
 	underlays.Cut()

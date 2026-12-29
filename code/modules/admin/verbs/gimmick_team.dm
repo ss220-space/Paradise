@@ -54,7 +54,7 @@ ADMIN_VERB(gimmick_team, R_EVENT, "Отправить \"Гиммик комма�
 	players_to_spawn = pick_candidates_all_types(src, teamsize, "Вы хотите сыграть за \a [team_name]?", min_hours=minhours, role_cleanname=team_name, reason=themission)
 
 	if(!length(players_to_spawn))
-		to_chat(src, "Никто не согласился.")
+		to_chat(src, "Никто не согласился.", confidential = TRUE)
 		return 0
 
 	var/players_spawned = 0

@@ -247,8 +247,8 @@
 	newtraitormind.objectives += kill_objective
 	var/datum/antagonist/traitor/turf = new()
 	turf.give_objectives = FALSE
-	to_chat(newtraitormind.current, "[span_danger("ВНИМАНИЕ:")] [span_warning("Время отдать свой долг \"Синдикату\"!")]")
-	to_chat(newtraitormind.current, span_boldwarning("Цель: УБЕЙТЕ [target.real_name]. Сейчас находится в [get_area(target.loc)].</b>"))
+	to_chat(newtraitormind.current, "[span_danger("ВНИМАНИЕ:")] [span_warning("Время отдать свой долг \"Синдикату\"!")]", confidential = FALSE)
+	to_chat(newtraitormind.current, span_boldwarning("Цель: УБЕЙТЕ [target.real_name]. Сейчас находится в [get_area(target.loc)].</b>"), confidential = FALSE)
 	newtraitormind.add_antag_datum(turf)
 
 // MARK: Transform
@@ -461,8 +461,8 @@
 /datum/smite/brainrot_braingamage/activate(mob/living/target, reason)
 	var/datum/component = target.GetComponent(/datum/component/brainrot_braingamage)
 	if(component)
-		to_chat(usr, span_warning("Старые ограничения сняты с грешника."))
-		to_chat(target, span_notice("Ваш мозг расслабляется. Вы снова можете нести бред без вреда для себя."))
+		to_chat(usr, span_warning("Старые ограничения сняты с грешника."), confidential = TRUE)
+		to_chat(target, span_notice("Ваш мозг расслабляется. Вы снова можете нести бред без вреда для себя."), confidential = FALSE)
 		qdel(component)
 		logmsg = "brainrot braindamage cure."
 		return
@@ -578,7 +578,7 @@
 
 /datum/smite/headhit/apply_effect(mob/living/target, reason)
 	if(HAS_TRAIT_FROM(target, TRAIT_AIRLOCK_HIT, ADMIN_TRAIT))
-		to_chat(usr, span_notice("Старая кара снята."))
+		to_chat(usr, span_notice("Старая кара снята."), confidential = TRUE)
 		REMOVE_TRAIT(target, TRAIT_AIRLOCK_HIT, ADMIN_TRAIT)
 		return
 
@@ -595,7 +595,7 @@
 /datum/smite/self_control/apply_effect(mob/living/target, reason)
 	var/obj/item/reagent_containers/food/snacks/watermelonslice/self_control_slice/self_control_watermelon = new()
 	target.put_in_any_hand_if_possible(self_control_watermelon)
-	to_chat(target, span_userdanger("Вы чувствуете, что в вашей руке появилась долька арбуза. Но что она значит?"))
+	to_chat(target, span_userdanger("Вы чувствуете, что в вашей руке появилась долька арбуза. Но что она значит?"), confidential = FALSE)
 
 // MARK: Admin smite proc
 ADMIN_VERB_ONLY_CONTEXT_MENU(admin_smite, R_ADMIN|R_EVENT, "Smite", /mob/living)

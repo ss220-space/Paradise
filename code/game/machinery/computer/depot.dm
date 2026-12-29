@@ -609,7 +609,7 @@
 		depotarea.peaceful_mode(FALSE, TRUE)
 	else
 		depotarea.reset_alert()
-	to_chat(user, "Alert level reset.")
+	to_chat(user, "Alert level reset.", confidential = TRUE)
 	playsound(user, sound_yes, 50, FALSE)
 
 /obj/machinery/computer/syndicate_depot/aiterminal/secondary(mob/user)

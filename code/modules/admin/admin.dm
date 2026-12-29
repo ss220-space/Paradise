@@ -400,7 +400,7 @@ ADMIN_VERB(restart_server, R_SERVER, "Reboot World", "Restarts the world immedia
 				// These are pasted each time so that they dont false send if reboot is cancelled
 				log_and_message_admins("has initiated a server restart of type [result]")
 				SSticker.delay_end = FALSE // We arent delayed anymore
-				SSticker.reboot_helper(init_by, "admin reboot - by [user.key] [user.holder.fakekey ? "(stealth)" : ""]", delay * 10)
+				SSticker.reboot_helper(init_by, "admin reboot - by [user.key] [user.holder.fakekey ? "(stealth)" : ""]", delay * 10, confidential = TRUE)
 
 			if("Hard Restart")
 				log_and_message_admins("has initiated a server restart of type [result]")
@@ -424,7 +424,7 @@ ADMIN_VERB(end_round, R_SERVER, "End Round", "Instantly ends the round and bring
 
 	log_and_message_admins("has admin ended the round[announcement ? " with message: '[announcement]'" : ""]")
 	if(announcement)
-		to_chat(world, span_warning("<big><b>[announcement]</b></big>"))
+		to_chat(world, span_warning("<big><b>[announcement]</b></big>"), confidential = TRUE)
 	SSticker.force_ending = TRUE
 	BLACKBOX_LOG_ADMIN_VERB("End Round")
 	SSticker.mode_result = "admin ended"
@@ -440,7 +440,7 @@ ADMIN_VERB(announce, R_ADMIN, "Announce", "Announce your desires to the world.",
 	message = handle_emojis(message)
 	message = replacetext(message, "\n", "<br>") // required since we're putting it in a <p> tag
 	log_admin("Announce: [key_name(user)] : [message]")
-	send_ooc_announcement(message, user.holder.fakekey ? "Администрация" : user.key, play_sound = 'sound/effects/adminhelp.ogg')
+	send_ooc_announcement(message, user.holder.fakekey ? "Администрация" : user.key, play_sound = 'sound/effects/adminhelp.ogg', confidential = TRUE)
 	BLACKBOX_LOG_ADMIN_VERB("Announce")
 
 ADMIN_VERB(toggle_ooc, R_ADMIN, "Toggle OOC", "Toggle the OOC channel on or off.", ADMIN_CATEGORY_TOGGLES)
@@ -452,9 +452,9 @@ ADMIN_VERB(toggle_looc, R_ADMIN, "Toggle LOOC", "Toggle the LOOC channel on or o
 	CONFIG_SET(flag/looc_allowed, !CONFIG_GET(flag/looc_allowed))
 
 	if(CONFIG_GET(flag/looc_allowed))
-		to_chat(world, "<b>The LOOC channel has been globally enabled!</b>")
+		to_chat(world, "<b>The LOOC channel has been globally enabled!</b>", confidential = FALSE)
 	else
-		to_chat(world, "<b>The LOOC channel has been globally disabled!</b>")
+		to_chat(world, "<b>The LOOC channel has been globally disabled!</b>", confidential = FALSE)
 	log_and_message_admins("toggled LOOC.")
 	BLACKBOX_LOG_ADMIN_VERB("Toggle LOOC")
 
@@ -462,18 +462,18 @@ ADMIN_VERB(toggle_dsay, R_ADMIN, "Toggle Dead Say", "Toggle the Dead Say channel
 	CONFIG_SET(flag/dsay_allowed, !CONFIG_GET(flag/dsay_allowed))
 
 	if(CONFIG_GET(flag/dsay_allowed))
-		to_chat(world, "<b>Deadchat has been globally enabled!</b>")
+		to_chat(world, "<b>Deadchat has been globally enabled!</b>", confidential = FALSE)
 	else
-		to_chat(world, "<b>Deadchat has been globally disabled!</b>")
+		to_chat(world, "<b>Deadchat has been globally disabled!</b>", confidential = FALSE)
 	log_and_message_admins("toggled deadchat.")
 	BLACKBOX_LOG_ADMIN_VERB("Toggle Deadchat")
 
 ADMIN_VERB(toggle_ooc_dead, R_ADMIN, "Toggle Dead OOC", "Toggle the OOC channel for dead players on or off.", ADMIN_CATEGORY_TOGGLES)
 	CONFIG_SET(flag/dooc_allowed, !(CONFIG_GET(flag/dooc_allowed)))
 	if(CONFIG_GET(flag/dooc_allowed))
-		to_chat(world, "<b>Dead OOC has been globally enabled!</b>")
+		to_chat(world, "<b>Dead OOC has been globally enabled!</b>", confidential = FALSE)
 	else
-		to_chat(world, "<b>Dead OOC has been globally disabled!</b>")
+		to_chat(world, "<b>Dead OOC has been globally disabled!</b>", confidential = FALSE)
 	log_and_message_admins("toggled Dead OOC.")
 	BLACKBOX_LOG_ADMIN_VERB("Toggle Dead OOC")
 
@@ -508,9 +508,9 @@ ADMIN_VERB(start_now, R_SERVER, "Start Now", "Start the round RIGHT NOW.", ADMIN
 ADMIN_VERB(toggle_enter, R_SERVER, "Toggle Entering", "Toggle the ability to enter the game.", ADMIN_CATEGORY_TOGGLES)
 	GLOB.enter_allowed = !( GLOB.enter_allowed )
 	if(!( GLOB.enter_allowed))
-		to_chat(world, "<b>New players may no longer enter the game.</b>")
+		to_chat(world, "<b>New players may no longer enter the game.</b>", confidential = FALSE)
 	else
-		to_chat(world, "<b>New players may now enter the game.</b>")
+		to_chat(world, "<b>New players may now enter the game.</b>", confidential = FALSE)
 	log_and_message_admins("toggled new player game entering.")
 	world.update_status()
 	BLACKBOX_LOG_ADMIN_VERB("Toggle Entering")
@@ -518,9 +518,9 @@ ADMIN_VERB(toggle_enter, R_SERVER, "Toggle Entering", "Toggle the ability to ent
 ADMIN_VERB(toggle_ai_role, R_EVENT, "Toggle AI", "People can't be AI.", ADMIN_CATEGORY_TOGGLES)
 	CONFIG_SET(flag/allow_ai, !CONFIG_GET(flag/allow_ai))
 	if(!CONFIG_GET(flag/allow_ai))
-		to_chat(world, "<b>The AI job is no longer chooseable.</b>")
+		to_chat(world, "<b>The AI job is no longer chooseable.</b>", confidential = FALSE)
 	else
-		to_chat(world, "<b>The AI job is chooseable now.</b>")
+		to_chat(world, "<b>The AI job is chooseable now.</b>", confidential = FALSE)
 	log_and_message_admins("toggled AI allowed.")
 	world.update_status()
 	BLACKBOX_LOG_ADMIN_VERB("Toggle AI")
@@ -528,9 +528,9 @@ ADMIN_VERB(toggle_ai_role, R_EVENT, "Toggle AI", "People can't be AI.", ADMIN_CA
 ADMIN_VERB(toggle_respawn, R_SERVER, "Toggle Respawn", "Toggle the ability to respawn.", ADMIN_CATEGORY_TOGGLES)
 	GLOB.abandon_allowed = !( GLOB.abandon_allowed )
 	if(GLOB.abandon_allowed)
-		to_chat(world, "<b>You may now respawn.</b>")
+		to_chat(world, "<b>You may now respawn.</b>", confidential = FALSE)
 	else
-		to_chat(world, "<b>You may no longer respawn :(</b>")
+		to_chat(world, "<b>You may no longer respawn :(</b>", confidential = FALSE)
 	log_and_message_admins("toggled respawn to [GLOB.abandon_allowed ? "On" : "Off"].")
 	world.update_status()
 	BLACKBOX_LOG_ADMIN_VERB("Toggle Respawn")
@@ -545,11 +545,11 @@ ADMIN_VERB(delay, R_SERVER, "Delay Pre-Game", "Delay the game start.", ADMIN_CAT
 	if(SSticker.ticker_going)
 		SSticker.ticker_going = FALSE
 		SSticker.delay_end = TRUE
-		to_chat(world, "<b>The game start has been delayed.</b>")
+		to_chat(world, "<b>The game start has been delayed.</b>", confidential = FALSE)
 		log_admin("[key_name(user)] delayed the game.")
 	else
 		SSticker.ticker_going = TRUE
-		to_chat(world, "<b>The game will start soon.</b>")
+		to_chat(world, "<b>The game will start soon.</b>", confidential = FALSE)
 		log_admin("[key_name(user)] removed the delay.")
 	BLACKBOX_LOG_ADMIN_VERB("Delay")
 
@@ -724,9 +724,9 @@ ADMIN_VERB(show_traitor_panel, R_ADMIN|R_MOD, "Show Traitor Panel", ADMIN_VERB_N
 ADMIN_VERB(toggle_guests, R_SERVER, "Toggle Guests", "Toggle the ability for guests to enter the game.", ADMIN_CATEGORY_TOGGLES)
 	GLOB.guests_allowed = !( GLOB.guests_allowed )
 	if(!( GLOB.guests_allowed))
-		to_chat(world, "<b>Guests may no longer enter the game.</b>")
+		to_chat(world, "<b>Guests may no longer enter the game.</b>", confidential = FALSE)
 	else
-		to_chat(world, "<b>Guests may now enter the game.</b>")
+		to_chat(world, "<b>Guests may now enter the game.</b>", confidential = FALSE)
 	log_and_message_admins("toggled guests game entering [GLOB.guests_allowed ? "" : "dis"]allowed.")
 	BLACKBOX_LOG_ADMIN_VERB("Toggle Guests")
 

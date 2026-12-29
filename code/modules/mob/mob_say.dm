@@ -46,7 +46,7 @@ GAME_VERB(/mob, me_verb, VERB_ME, VERB_CATEGORY_IC)
 	message = handle_emojis(apply_message_emphasis(message))
 	if(client)
 		if(!check_rights(R_ADMIN, FALSE) && !CONFIG_GET(flag/dsay_allowed))
-			to_chat(src, span_danger("Deadchat is globally muted."))
+			to_chat(src, span_danger("Deadchat is globally muted."), confidential = FALSE)
 			return
 
 		if(check_mute(client.ckey, MUTE_DEADCHAT))
@@ -54,7 +54,7 @@ GAME_VERB(/mob, me_verb, VERB_ME, VERB_CATEGORY_IC)
 			return
 
 		if(!(client.prefs.toggles & PREFTOGGLE_CHAT_DEAD))
-			to_chat(src, span_danger("You have deadchat muted."))
+			to_chat(src, span_danger("You have deadchat muted."), confidential = FALSE)
 			return
 
 		if(client.handle_spam_prevention(message, MUTE_DEADCHAT))
@@ -69,7 +69,7 @@ GAME_VERB(/mob, me_verb, VERB_ME, VERB_CATEGORY_IC)
 		create_log(DEADCHAT_LOG, message)
 		return
 
-	say_dead_direct("[pick("жалуется", "стонет", "хнычет", "причитает", "рыдает", "ноет")], \"[span_message(message)]\"", src)
+	say_dead_direct("[pick("жалуется", "стонет", "хнычет", "причитает", "рыдает", "ноет")], \"[span_message(message)]\"", src, confidential = is_staff_speech())
 	add_deadchat_logs(src, message)
 
 /**
@@ -164,12 +164,28 @@ GAME_VERB(/mob, me_verb, VERB_ME, VERB_CATEGORY_IC)
 /datum/multilingual_say_piece
 	var/datum/language/speaking = null
 	var/message = ""
+	/// Whether staff wrote the message, so that the chat lines with it are `confidential`.
+	var/staff_text = FALSE
 
 /datum/multilingual_say_piece/New(datum/language/new_speaking, new_message)
 	. = ..()
 	speaking = new_speaking
 	if(new_message)
 		message = new_message
+
+/// Sets `staff_text` on the pieces of what this mob says if staff make it say that.
+/mob/proc/mark_staff_text(list/message_pieces)
+	if(!is_staff_speech())
+		return
+	for(var/datum/multilingual_say_piece/piece in message_pieces)
+		piece.staff_text = TRUE
+
+/// Returns TRUE if staff wrote one of the pieces.
+/proc/has_staff_text(list/message_pieces)
+	for(var/datum/multilingual_say_piece/piece in message_pieces)
+		if(piece.staff_text)
+			return TRUE
+	return FALSE
 
 /mob/proc/find_valid_prefixes(message)
 	var/list/prefixes = list() // [["Common", start, end], ["Gutter", start, end]]

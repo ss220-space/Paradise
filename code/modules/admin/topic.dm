@@ -465,8 +465,13 @@
 			return
 
 		var/banfolder = href_list["unbanf"]
-		GLOB.banlist_savefile.cd = "/base/[banfolder]"
+		if(!enter_ban_folder(banfolder))
+			tgui_alert(usr, "This ban has already been lifted / does not exist.", "Error", list("Ok"))
+			unbanpanel()
+			return
+
 		var/key = GLOB.banlist_savefile["key"]
+		GLOB.banlist_savefile.cd = "/base"
 		if(tgui_alert(usr, "Are you sure you want to unban [key]?", "Confirmation", list("Yes", "No")) == "Yes")
 			if(RemoveBan(banfolder))
 				unbanpanel()
@@ -482,7 +487,11 @@
 		var/reason
 
 		var/banfolder = href_list["unbane"]
-		GLOB.banlist_savefile.cd = "/base/[banfolder]"
+		if(!enter_ban_folder(banfolder))
+			tgui_alert(usr, "This ban has already been lifted / does not exist.", "Error", list("Ok"))
+			unbanpanel()
+			return
+
 		var/reason2 = GLOB.banlist_savefile["reason"]
 		var/temp = GLOB.banlist_savefile["temp"]
 
@@ -512,16 +521,18 @@
 				duration = "Perma"
 				reason = tgui_input_text(usr, "Please state the reason", "Reason", reason2, multiline = TRUE, encode = FALSE)
 				if(!reason)	return
+			else
+				return
+
+		// It may have been lifted or have ended while the dialogs were open
+		if(!EditBan(banfolder, reason, temp, minutes, usr.ckey))
+			tgui_alert(usr, "This ban has already been lifted / does not exist.", "Error", list("Ok"))
+			unbanpanel()
+			return
 
 		log_admin("[key_name(usr)] edited [banned_key]'s ban. Reason: [reason] Duration: [duration]")
 		ban_unban_log_save("[key_name(usr)] edited [banned_key]'s ban. Reason: [reason] Duration: [duration]")
 		message_admins(span_notice("[key_name_admin(usr)] edited [banned_key]'s ban. Reason: [reason] Duration: [duration]"))
-		GLOB.banlist_savefile.cd = "/base/[banfolder]"
-		to_chat(GLOB.banlist_savefile["reason"], reason)
-		to_chat(GLOB.banlist_savefile["temp"], temp)
-		to_chat(GLOB.banlist_savefile["minutes"], minutes)
-		to_chat(GLOB.banlist_savefile["bannedby"], usr.ckey)
-		GLOB.banlist_savefile.cd = "/base"
 		unbanpanel()
 
 	/////////////////////////////////////new ban stuff
@@ -1236,7 +1247,7 @@
 			return tgui_alert(usr, "The game has already started.")
 		GLOB.master_mode = href_list["c_mode2"]
 		log_and_message_admins(span_notice("set the mode as [GLOB.master_mode]."))
-		to_chat(world, span_boldnotice("The mode is now: [GLOB.master_mode]"))
+		to_chat(world, span_boldnotice("The mode is now: [GLOB.master_mode]"), confidential = FALSE)
 		Game() // updates the main game menu
 		if(tgui_alert(usr, " Хотите ли вы сохранить этот режим как режим по умолчанию?", "Сохранить режим", list("Да", "Нет")) == "Да")
 			world.save_mode(GLOB.master_mode)
@@ -1364,7 +1375,9 @@
 
 		var/speech = tgui_input_text(usr, "What will [key_name(M)] say?.", "Force speech", "", encode = FALSE)// Don't need to sanitize, since it does that in say(), we also trust our admins.
 		if(!speech)	return
+		M.staff_speech++
 		M.say(speech)
+		M.staff_speech--
 		speech = sanitize(speech) // Nah, we don't trust them
 		log_admin("[key_name(usr)] forced [key_name(M)] to say: [speech]")
 		message_admins(span_notice("[key_name_admin(usr)] forced [key_name_admin(M)] to say: [speech]"))
@@ -1533,7 +1546,7 @@
 		sleep(5)
 		M.forceMove(pick(GLOB.tdome1))
 		spawn(50)
-			to_chat(M, span_notice("You have been sent to the Thunderdome."))
+			to_chat(M, span_notice("You have been sent to the Thunderdome."), confidential = FALSE)
 		log_and_message_admins("has sent [key_name_admin(M)] to the thunderdome. (Team 1)")
 
 	else if(href_list["tdome2"])
@@ -1560,7 +1573,7 @@
 		sleep(5)
 		M.forceMove(pick(GLOB.tdome2))
 		spawn(50)
-			to_chat(M, span_notice("You have been sent to the Thunderdome."))
+			to_chat(M, span_notice("You have been sent to the Thunderdome."), confidential = FALSE)
 		log_and_message_admins("has sent [key_name_admin(M)] to the thunderdome. (Team 2)")
 
 	else if(href_list["tdomeadmin"])
@@ -1584,7 +1597,7 @@
 		sleep(5)
 		M.forceMove(pick(GLOB.tdomeadmin))
 		spawn(50)
-			to_chat(M, span_notice("You have been sent to the Thunderdome."))
+			to_chat(M, span_notice("You have been sent to the Thunderdome."), confidential = FALSE)
 		log_and_message_admins("has sent [key_name_admin(M)] to the thunderdome. (Admin.)")
 
 	else if(href_list["tdomeobserve"])
@@ -1615,7 +1628,7 @@
 		sleep(5)
 		M.forceMove(pick(GLOB.tdomeobserve))
 		spawn(50)
-			to_chat(M, span_notice("You have been sent to the Thunderdome."))
+			to_chat(M, span_notice("You have been sent to the Thunderdome."), confidential = FALSE)
 		log_and_message_admins("has sent [key_name_admin(M)] to the thunderdome. (Observer.)")
 
 	else if(href_list["contractor_stop"])
@@ -1709,7 +1722,7 @@
 		sleep(5)
 		M.forceMove(pick(GLOB.aroomwarp))
 		spawn(50)
-			to_chat(M, span_notice("You have been sent to the <b>Admin Room!</b>."))
+			to_chat(M, span_notice("You have been sent to the <b>Admin Room!</b>."), confidential = FALSE)
 		log_and_message_admins("has sent [key_name_admin(M)] to the Admin Room")
 
 	else if(href_list["togglerespawnability"])
@@ -1822,7 +1835,7 @@
 		var/mob/living/carbon/human/H = locateUID(href_list["togmutate"])
 		var/source = href_list["version"]
 		if(!istype(H))
-			to_chat(usr, span_warning("This can only be used on instances of type /mob/living/carbon/human"))
+			to_chat(usr, span_warning("This can only be used on instances of type /mob/living/carbon/human"), confidential = TRUE)
 			return
 		var/block = text2num(href_list["block"])
 		usr.client.cmd_admin_toggle_block(H,block)
@@ -1877,7 +1890,7 @@
 		if(!SSticker || !SSticker.mode)
 			return
 
-		SSticker.mode.show_warning(message)
+		SSticker.mode.show_warning(message, confidential = TRUE)
 		log_admin("[key_name(usr)] has send warning to all blobs: [message]")
 		message_admins("[key_name_admin(usr)] has send warning to all blobs: [message]")
 
@@ -2141,8 +2154,8 @@
 		if(gamemode.cult_objs.cult_status == NARSIE_NEEDS_SUMMONING) //Only update cultists if they are already have the summon goal since they arent aware of summon spots till then
 			for(var/datum/mind/cult_mind in gamemode.cult)
 				if(cult_mind?.current)
-					to_chat(cult_mind.current, span_cult("The veil has shifted! Our summoning will need to take place elsewhere."))
-					to_chat(cult_mind.current, span_cult("Current goal : [gamemode.cult_objs.obj_summon.explanation_text]"))
+					to_chat(cult_mind.current, span_cult("The veil has shifted! Our summoning will need to take place elsewhere."), confidential = FALSE)
+					to_chat(cult_mind.current, span_cult("Current goal : [gamemode.cult_objs.obj_summon.explanation_text]"), confidential = FALSE)
 
 		message_admins("Admin [key_name_admin(usr)] has rerolled the Cult's sacrifice target.")
 		log_admin("Admin [key_name_admin(usr)] has rerolled the Cult's sacrifice target.")
@@ -2207,8 +2220,8 @@
 		if(gamemode.clocker_objs.clock_status == RATVAR_NEEDS_SUMMONING) //Only update cultists if they are already have the summon goal since they arent aware of summon spots till then
 			for(var/datum/mind/clock_mind in gamemode.clockwork_cult)
 				if(clock_mind?.current)
-					to_chat(clock_mind.current, span_cult("The veil has shifted! Our summoning will need to take place elsewhere."))
-					to_chat(clock_mind.current, span_cult("Current goal : [gamemode.clocker_objs.obj_summon.explanation_text]"))
+					to_chat(clock_mind.current, span_cult("The veil has shifted! Our summoning will need to take place elsewhere."), confidential = FALSE)
+					to_chat(clock_mind.current, span_cult("Current goal : [gamemode.clocker_objs.obj_summon.explanation_text]"), confidential = FALSE)
 
 		message_admins("Admin [key_name_admin(usr)] has rerolled the Clock Cult's sacrifice target.")
 		log_admin("Admin [key_name_admin(usr)] has rerolled the Clock Cult's sacrifice target.")
@@ -2267,7 +2280,7 @@
 		log_admin("[key_name(H)] got their cookie, spawned by [key_name(src.owner)]")
 		message_admins("[key_name_admin(H)] got [H.p_their()] cookie, spawned by [key_name_admin(src.owner)]")
 		SSblackbox.record_feedback("amount", "admin_cookies_spawned", 1)
-		to_chat(H, span_notice("Your prayers have been answered!! You received the <b>best cookie</b>!"))
+		to_chat(H, span_notice("Your prayers have been answered!! You received the <b>best cookie</b>!"), confidential = TRUE)
 
 	else if(href_list["BlueSpaceArtillery"])
 		return SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/bluespace_artillery, locateUID(href_list["BlueSpaceArtillery"]))
@@ -2337,7 +2350,7 @@
 		if(istype(H) && H.stat == CONSCIOUS && (istype(H.l_ear, /obj/item/radio/headset) || istype(H.r_ear, /obj/item/radio/headset)))
 			to_chat(H, span_specialnotice("Ваша гарнитура издает звук, сигнализирующий о том, что пришёл ответ на ваш факс."), confidential = TRUE)
 			H.playsound_local(H, 'sound/items/new_fax_message.ogg', 50, FALSE, use_reverb = FALSE)
-		to_chat(src.owner, "You sent a [eviltype] fax to [H]")
+		to_chat(src.owner, "You sent a [eviltype] fax to [H]", confidential = TRUE)
 		log_admin("[key_name(src.owner)] sent [key_name(H)] a [eviltype] fax")
 		message_admins("[key_name_admin(src.owner)] replied to [key_name_admin(H)] with a [eviltype] fax")
 
@@ -2441,7 +2454,7 @@
 		if(tgui_alert(owner, "Accept or Deny ERT request?", "CentComm Response", list("Accept", "Deny")) == "No")
 			var/mob/living/carbon/human/H = locateUID(href_list["ErtReply"])
 			if(!istype(H))
-				to_chat(owner, span_warning("This can only be used on instances of type /mob/living/carbon/human"))
+				to_chat(owner, span_warning("This can only be used on instances of type /mob/living/carbon/human"), confidential = TRUE)
 				return
 
 			var/reason = tgui_input_text(owner, "Please enter a reason for denying [key_name(H)]'s ERT request.", "Outgoing message from CentComm", multiline = TRUE, encode = FALSE)
@@ -2454,15 +2467,16 @@
 			if(announce_to_crew)
 				GLOB.major_announcement.announce(
 					message = "[station_name()], к сожалению, в настоящее время мы не можем направить к вам отряд быстрого реагирования. Ваш запрос на ОБР был отклонен по следующим причинам:\n[reason]",
-					new_title = ANNOUNCE_ERT_UNAVAIL_RU
+					new_title = ANNOUNCE_ERT_UNAVAIL_RU,
+					confidential = TRUE
 				)
 				return
 
 			if(H.stat != CONSCIOUS)
-				to_chat(owner, span_warning("The person you are trying to contact is not conscious. ERT denied but no message has been sent."))
+				to_chat(owner, span_warning("The person you are trying to contact is not conscious. ERT denied but no message has been sent."), confidential = TRUE)
 				return
 			if(!istype(H.l_ear, /obj/item/radio/headset) && !istype(H.r_ear, /obj/item/radio/headset))
-				to_chat(owner, span_warning("The person you are trying to contact is not wearing a headset. ERT denied but no message has been sent."))
+				to_chat(owner, span_warning("The person you are trying to contact is not wearing a headset. ERT denied but no message has been sent."), confidential = TRUE)
 				return
 			to_chat(owner, span_notice("You sent [reason] to [H] via a secure channel."), confidential = TRUE)
 			to_chat(H, "[span_specialnotice("Incoming priority transmission from Central Command. Message as follows,")][span_specialnotice(" Ваш запрос на ОБР был отклонен по следующим причинам: [reason].")]", confidential = TRUE)
@@ -2980,7 +2994,7 @@
 					var/list/prefs = settings["mainsettings"]
 
 					if(prefs["amount"]["value"] < 1 || prefs["portalnum"]["value"] < 1)
-						to_chat(usr, "Число порталов для спавна должно быть минимум 1")
+						to_chat(usr, "Число порталов для спавна должно быть минимум 1", confidential = TRUE)
 						return
 
 					var/pathToSpawn = prefs["typepath"]["value"]
@@ -2988,7 +3002,7 @@
 						pathToSpawn = text2path(pathToSpawn)
 
 					if(!ispath(pathToSpawn))
-						to_chat(usr, "Некорректный тип [pathToSpawn]")
+						to_chat(usr, "Некорректный тип [pathToSpawn]", confidential = TRUE)
 						return
 
 					if(prefs["announce_players"]["value"] == "Да")
@@ -3077,7 +3091,8 @@
 				var/gravity_announce = tgui_input_text(usr, "Do you wish to make any global announcement?", "Announcement Text", encode = FALSE)
 				if(gravity_announce)
 					GLOB.minor_announcement.announce(
-						message = "[gravity_announce]"
+						message = "[gravity_announce]",
+						confidential = TRUE
 					)
 
 				SSblackbox.record_feedback("tally", "admin_secrets_fun_used", 1, "Gravity")
@@ -3506,7 +3521,7 @@
 		if(usr)
 			log_admin("[key_name(usr)] used secret [href_list["secretsfun"]]")
 			if(ok)
-				to_chat(world, text("<b>A secret has been activated by []!</b>", usr.key))
+				to_chat(world, text("<b>A secret has been activated by []!</b>", usr.key), confidential = TRUE)
 
 	else if(href_list["secretsadmin"])
 		if(!check_rights(R_ADMIN))
@@ -3606,7 +3621,7 @@
 		if(usr)
 			log_admin("[key_name(usr)] used secret [href_list["secretsadmin"]]")
 			if(ok)
-				to_chat(world, text("<b>A secret has been activated by []!</b>", usr.key))
+				to_chat(world, text("<b>A secret has been activated by []!</b>", usr.key), confidential = TRUE)
 
 	else if(href_list["secretscoder"])
 		if(!check_rights(R_DEBUG))
@@ -3681,6 +3696,7 @@
 			if(!description)
 				return
 			G.report_message = description
+			G.is_written_by_staff = TRUE
 		log_and_message_admins("created \"[G.name]\" station goal.")
 		SSticker.mode.station_goals += G
 		modify_goals()
@@ -3803,7 +3819,7 @@
 		var/client/client = locateUID(href_list["client"])
 
 		if(!client)
-			to_chat(usr, "No client inside!")
+			to_chat(usr, "No client inside!", confidential = TRUE)
 			return
 
 		var/thing_to_check
@@ -3826,7 +3842,7 @@
 
 		var/mob/living/carbon/M = locateUID(href_list["showdna"])
 		if(!M.dna || !iscarbon(M))
-			to_chat(usr, span_warning("It doesn't have DNA nor it's carbon mob!"))
+			to_chat(usr, span_warning("It doesn't have DNA nor it's carbon mob!"), confidential = TRUE)
 			return
 
 		var/list/body = list()
@@ -3933,10 +3949,10 @@
 		protect_objective.explanation_text = "Protect [H.real_name], the [H.mind.assigned_role]."
 		hunter_mind.objectives += protect_objective
 	SSticker.mode.traitors |= hunter_mob.mind
-	to_chat(hunter_mob, "[span_danger("ATTENTION:")] You are now on a mission!")
-	to_chat(hunter_mob, "<b>Goal: [span_danger("[killthem ? "MURDER" : "PROTECT"] [H.real_name]")], currently in [get_area(H.loc)].</b>");
+	to_chat(hunter_mob, "[span_danger("ATTENTION:")] You are now on a mission!", confidential = FALSE)
+	to_chat(hunter_mob, "<b>Goal: [span_danger("[killthem ? "MURDER" : "PROTECT"] [H.real_name]")], currently in [get_area(H.loc)].</b>", confidential = FALSE);
 	if(killthem)
-		to_chat(hunter_mob, "<b>If you kill [H.p_them()], [H.p_they()] cannot be revived.</b>");
+		to_chat(hunter_mob, "<b>If you kill [H.p_them()], [H.p_they()] cannot be revived.</b>", confidential = FALSE);
 	hunter_mob.mind.special_role = SPECIAL_ROLE_TRAITOR
 	var/datum/atom_hud/antag/tatorhud = GLOB.huds[ANTAG_HUD_TRAITOR]
 	tatorhud.join_hud(hunter_mob)
@@ -3983,7 +3999,8 @@
 	GLOB.major_announcement.announce(
 		message = announcement,
 		new_title = "%STATION%",
-		new_subtitle = station_name()
+		new_subtitle = station_name(),
+		confidential = TRUE
 	)
 	if(playlightning)
 		sleep(20)
@@ -4014,7 +4031,7 @@
 
 /datum/admins/proc/change_lava_type()
 	if(!SSticker || SSticker.current_state == GAME_STATE_STARTUP)
-		to_chat(usr, span_warning("Генерация ещё не завершена. Пожалуйста, подождите."))
+		to_chat(usr, span_warning("Генерация ещё не завершена. Пожалуйста, подождите."), confidential = TRUE)
 		return
 
 	var/list/themes = list()

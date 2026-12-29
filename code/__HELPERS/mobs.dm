@@ -343,7 +343,7 @@
 
 /proc/admin_mob_info(mob/subject, mob/user = usr)
 	if(!ismob(subject))
-		to_chat(user, "This can only be used on instances of type /mob")
+		to_chat(user, "This can only be used on instances of type /mob", confidential = TRUE)
 		return
 
 	var/location_description = ""
@@ -425,10 +425,10 @@
 		if(!.)
 			. = M
 		else
-			to_chat(user, span_warning("Multiple mobs in [A], using first mob found..."))
+			to_chat(user, span_warning("Multiple mobs in [A], using first mob found..."), confidential = TRUE)
 			break
 	if(!.)
-		to_chat(user, span_warning("No mob located in [A]."))
+		to_chat(user, span_warning("No mob located in [A]."), confidential = TRUE)
 
 // Gets the first mob contained in an atom but doesn't warn the user at all
 /proc/get_mob_in_atom_without_warning(atom/A)

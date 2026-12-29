@@ -6,10 +6,10 @@ GLOBAL_VAR_INIT(sent_strike_team, FALSE)
 
 /client/proc/strike_team()
 	if(!SSticker)
-		to_chat(src, span_userdanger("Игра ещё не началась!"))
+		to_chat(src, span_userdanger("Игра ещё не началась!"), confidential = TRUE)
 		return
 	if(GLOB.sent_strike_team)
-		to_chat(src, span_userdanger("Центральное командование уже отправило один отряд."))
+		to_chat(src, span_userdanger("Центральное командование уже отправило один отряд."), confidential = TRUE)
 		if(tgui_alert(src, "Вы хотите послать ещё один?","Подтверждение", list("Да","Нет")) != "Да")
 			return
 	else if(tgui_alert(src, "Вы хотите отправить отряд смерти Центрального Коммандования? После согласия это необратимо.", "Подтверждение", list("Да","Нет")) != "Да")
@@ -32,7 +32,7 @@ GLOBAL_VAR_INIT(sent_strike_team, FALSE)
 	var/image/source = image('icons/obj/cardboard_cutout.dmi', "cutout_deathsquad")
 	var/list/commando_ghosts = pick_candidates_all_types(src, COMMANDOS_POSSIBLE, "Присоединиться к Отряду Смерти?", , 21, 60 SECONDS, TRUE, GLOB.role_playtime_requirements[ROLE_DEATHSQUAD], TRUE, FALSE, source, "Отряд Смерти", input)
 	if(!length(commando_ghosts))
-		to_chat(src, span_userdanger("Никто не вызвался присоединиться к Отряду Смерти."))
+		to_chat(src, span_userdanger("Никто не вызвался присоединиться к Отряду Смерти."), confidential = TRUE)
 		return
 
 	GLOB.sent_strike_team = TRUE

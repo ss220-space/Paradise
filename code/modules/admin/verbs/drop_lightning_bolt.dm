@@ -180,7 +180,7 @@ ADMIN_VERB(drop_lightning_bolt, R_EVENT, "Drop lightning bolt", "Вызвать 
  */
 /datum/drop_lightning_bolt_ui/proc/prepare_bolt()
 	if(!validate_target())
-		to_chat(usr, span_warning("Ошибка: не выбрана цель или режим!"))
+		to_chat(usr, span_warning("Ошибка: не выбрана цель или режим!"), confidential = TRUE)
 		return FALSE
 
 	var/turf/target_turf = get_target_turf()
@@ -231,9 +231,9 @@ ADMIN_VERB(drop_lightning_bolt, R_EVENT, "Drop lightning bolt", "Вызвать 
 /datum/drop_lightning_bolt_ui/proc/warn_players(turf/target_turf)
 	if(radius > 1)
 		for(var/mob/living/living_mob in range(radius, target_turf))
-			to_chat(living_mob, WARNING_MESSAGE)
+			to_chat(living_mob, WARNING_MESSAGE, confidential = FALSE)
 	else if(victim_mob)
-		to_chat(victim_mob, WARNING_MESSAGE)
+		to_chat(victim_mob, WARNING_MESSAGE, confidential = FALSE)
 
 /**
  * Executes lightning strike
@@ -325,7 +325,7 @@ ADMIN_VERB(drop_lightning_bolt, R_EVENT, "Drop lightning bolt", "Вызвать 
  */
 /datum/click_intercept/lightning_bolt_dropper/proc/prepare_lightning_for_target(mob/user)
 	if(!dropper.validate_target())
-		to_chat(user, span_warning("Error: no target or mode selected!"))
+		to_chat(user, span_warning("Error: no target or mode selected!"), confidential = TRUE)
 		return FALSE
 
 	// Capture current target values locally before they change
@@ -342,9 +342,9 @@ ADMIN_VERB(drop_lightning_bolt, R_EVENT, "Drop lightning bolt", "Вызвать 
 	// Warn players at the captured location
 	if(radius > 1)
 		for(var/mob/living/living_mob in range(radius, target_turf))
-			to_chat(living_mob, WARNING_MESSAGE)
+			to_chat(living_mob, WARNING_MESSAGE, confidential = FALSE)
 	else if(target_mob)
-		to_chat(target_mob, WARNING_MESSAGE)
+		to_chat(target_mob, WARNING_MESSAGE, confidential = FALSE)
 
 	// Schedule lightning with captured values
 	if(delay > 0)
@@ -393,9 +393,9 @@ ADMIN_VERB(drop_lightning_bolt, R_EVENT, "Drop lightning bolt", "Вызвать 
 	if(warn_players)
 		if(radius > 1)
 			for(var/mob/living/living_mob in range(radius, target_turf))
-				to_chat(living_mob, WARNING_MESSAGE)
+				to_chat(living_mob, WARNING_MESSAGE, confidential = FALSE)
 		else if(specific_victim)
-			to_chat(specific_victim, WARNING_MESSAGE)
+			to_chat(specific_victim, WARNING_MESSAGE, confidential = FALSE)
 
 	if(delay > 0)
 		addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(_execute_lightning_bolt), target_turf, damage, radius, reason, specific_victim, admin_user), delay SECONDS)

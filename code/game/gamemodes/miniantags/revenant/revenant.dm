@@ -148,7 +148,7 @@
 	for(var/mob/M in GLOB.mob_list)
 		var/rendered = span_revennotice("[(isobserver(M) ? ("([ghost_follow_link(src, ghost = M)])") : "")] <b>[src]</b> говорит: \"[message]\"")
 		if(istype(M, /mob/living/simple_animal/revenant) || isobserver(M))
-			to_chat(M, rendered)
+			to_chat(M, rendered, confidential = is_staff_speech())
 
 /mob/living/simple_animal/revenant/get_status_tab_items()
 	var/list/status_tab_data = ..()

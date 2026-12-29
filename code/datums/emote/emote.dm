@@ -217,11 +217,11 @@
 				if(!ghost.client)
 					continue
 				if((ghost.client.prefs.toggles & PREFTOGGLE_CHAT_GHOSTSIGHT) && !(ghost in viewers(user_turf, null)))
-					ghost.show_message(span_emote("([ghost_follow_link(user, ghost)]) <b>[user]</b> [msg]"), chat_message_type = MESSAGE_TYPE_LOCALCHAT)
+					ghost.show_message(span_emote("([ghost_follow_link(user, ghost)]) <b>[user]</b> [msg]"), chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = user.is_staff_speech())
 
 		if(isobserver(user))
 			for(var/mob/dead/observer/ghost in viewers(user))
-				ghost.show_message(span_deadsay("[displayed_msg]"), EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT)
+				ghost.show_message(span_deadsay("[displayed_msg]"), EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = user.is_staff_speech())
 
 		else if((emote_type & (EMOTE_AUDIBLE|EMOTE_SOUND)) && user.mind && !HAS_MIND_TRAIT(user, TRAIT_MIMING))
 			user.audible_message(displayed_msg, deaf_message = span_emote("You see how <b>[user]</b> [msg]"))
@@ -302,10 +302,10 @@
 	for(var/mob/viewer in can_see)
 		if(viewer.status_flags & PASSEMOTES)
 			for(var/obj/item/holder/holder in viewer.contents)
-				holder.show_message(text, EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT)
+				holder.show_message(text, EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = user.is_staff_speech())
 
 			for(var/mob/living/mob in viewer.contents)
-				mob.show_message(text, EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT)
+				mob.show_message(text, EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = user.is_staff_speech())
 
 		if((isobserver(viewer) || viewer.stat == CONSCIOUS) && viewer.client?.prefs?.toggles2 & PREFTOGGLE_2_RUNECHAT)
 			viewer.create_chat_message(user, text, list("emote"))
@@ -505,7 +505,7 @@
 				return FALSE
 
 			if(stat)
-				to_chat(user, span_warning("You cannot [key] while [stat]!"))
+				to_chat(user, span_warning("You cannot [key] while [stat]!"), confidential = FALSE)
 			return FALSE
 		if(HAS_TRAIT(user, TRAIT_FAKEDEATH))
 			// Don't let people blow their cover by mistake
@@ -513,7 +513,7 @@
 		if(hands_use_check && HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 			if(!intentional)
 				return FALSE
-			to_chat(user, span_warning("You cannot use your hands to [key] right now!"))
+			to_chat(user, span_warning("You cannot use your hands to [key] right now!"), confidential = FALSE)
 			return FALSE
 
 	if(isliving(user))
@@ -525,10 +525,10 @@
 			to_chat(user, span_warning("You cannot send deadchat emotes (muted)."), confidential = TRUE)
 			return FALSE
 		if(!(user.client?.prefs.toggles & PREFTOGGLE_CHAT_DEAD))
-			to_chat(user, span_warning("You have deadchat muted."))
+			to_chat(user, span_warning("You have deadchat muted."), confidential = FALSE)
 			return FALSE
 		if(!check_rights(R_ADMIN, FALSE, user) && !CONFIG_GET(flag/dsay_allowed))
-			to_chat(user, span_warning("Deadchat is globally muted."))
+			to_chat(user, span_warning("Deadchat is globally muted."), confidential = FALSE)
 			return FALSE
 
 /**
@@ -624,7 +624,7 @@
 			if(!ghost.client)
 				continue
 			if(ghost.client.prefs.toggles & PREFTOGGLE_CHAT_GHOSTSIGHT && !(ghost in viewers(origin_turf, null)))
-				ghost.show_message("([ghost_follow_link(src, ghost)]) [ghost_text]")
+				ghost.show_message("([ghost_follow_link(src, ghost)]) [ghost_text]", confidential = is_staff_speech())
 
 	visible_message(text)
 

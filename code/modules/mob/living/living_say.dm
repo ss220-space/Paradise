@@ -247,6 +247,8 @@ GLOBAL_LIST_EMPTY(channel_to_radio_key)
 		. = FALSE
 		CRASH("Message failed to generate pieces. [message] - [json_encode(message_pieces)]")
 
+	mark_staff_text(message_pieces)
+
 	var/datum/multilingual_say_piece/first_piece = message_pieces[1]
 
 	if(SEND_SIGNAL(src, COMSIG_LIVING_EARLY_SAY, message, verb, ignore_speech_problems, ignore_atmospherics, ignore_languages, first_piece) & COMPONENT_PREVENT_SPEAKING)
@@ -280,6 +282,7 @@ GLOBAL_LIST_EMPTY(channel_to_radio_key)
 			message_pieces = V.handle_speech(message_pieces)
 			if(!LAZYLEN(message_pieces))
 				return TRUE
+			mark_staff_text(message_pieces)
 
 			ignore_speech_problems = TRUE
 			ignore_atmospherics = TRUE
@@ -347,7 +350,7 @@ GLOBAL_LIST_EMPTY(channel_to_radio_key)
 
 		if(msg)
 			for(var/mob/living/M in hearers(5, src) - src)
-				M.show_message(msg)
+				M.show_message(msg, confidential = is_staff_speech())
 
 		if(speech_sound)
 			sound_vol *= 0.5
@@ -445,6 +448,7 @@ GLOBAL_LIST_EMPTY(channel_to_radio_key)
 
 	//parse the language code and consume it
 	var/list/message_pieces = parse_languages(message)
+	mark_staff_text(message_pieces)
 	if(istype(message_pieces, /datum/multilingual_say_piece)) // Little quirk to just easily deal with HIVEMIND languages
 		var/datum/multilingual_say_piece/S = message_pieces // Yay BYOND's hilarious typecasting
 		S.speaking.broadcast(src, S.message)
@@ -579,7 +583,7 @@ GLOBAL_LIST_EMPTY(channel_to_radio_key)
 	if(length(watching))
 		var/rendered = span_gamesay("[span_name(name)] [not_heard]")
 		for(var/mob/M in watching)
-			M.show_message(rendered, 2)
+			M.show_message(rendered, 2, confidential = has_staff_text(message_pieces))
 
 	return TRUE
 

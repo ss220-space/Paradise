@@ -3,160 +3,40 @@ name: 'Testmerge Worker'
 concurrency:
   group: testmerge
 
+# Only the button. The app trusts this file, also for the jobs of the workflow it calls.
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-cache-mode: none
-
-env:
-  BASE_BRANCH: master220
-  TESTMERGE_BRANCH: testmerge
-  REQUIRED_LABEL: Testmerge
-  # Outside refs/heads, so an untested set is not a branch that somebody could deploy.
-  CANDIDATE_REF: refs/testmerge/candidate
-  # A download from GitHub that hangs ends after a minute, and actions/checkout tries it again. Without this it hangs until the job's limit.
-  GIT_HTTP_LOW_SPEED_LIMIT: 1000
-  GIT_HTTP_LOW_SPEED_TIME: 60
+# The most that a job of a set may have. Only its CI reads caches.
+cache-mode: read
 
 jobs:
-  # This job can write to the repository, so it runs no code from pull requests.
-  build:
-    name: Build the set
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
+  # In the order of SETS in tools/testmerge/sets.py.
+  testmerge:
+    name: testmerge
+    permissions: &set_permissions
       contents: write
-      pull-requests: read
+      pull-requests: write
       issues: read
       checks: read
-    env:
-      # A merged .gitattributes must not start filters from the runner's system config, such as git-lfs.
-      GIT_CONFIG_NOSYSTEM: 1
-    outputs:
-      sha: ${{ steps.build.outputs.sha }}
-      result: ${{ steps.build.outputs.result }}
-      old_sha: ${{ steps.old.outputs.sha }}
-    steps:
-      - name: Check out the worker's tools
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          path: worker
-          sparse-checkout: tools
-          persist-credentials: false
-
-      - name: Check out the base branch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          path: tree
-          ref: ${{ env.BASE_BRANCH }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: '3.13'
-
-      - name: Install Python packages
-        run: pip install -r worker/tools/requirements.txt
-
-      # The branch moves only if nobody else has moved it since this point.
-      - name: Remember where the branch is
-        id: old
-        run: |
-          set -o pipefail
-          sha=$(git -C tree ls-remote origin "refs/heads/$TESTMERGE_BRANCH" | cut -f1)
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-
-      - name: Merge the pull requests
-        id: build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -P worker/tools/testmerge/build_set.py tree
-
-      - name: Push the set for CI
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh auth setup-git
-          git -C tree -c core.hooksPath=/dev/null push --force origin "HEAD:$CANDIDATE_REF"
-
-  ci:
-    name: CI
-    needs: build
-    # With an empty ref, CI would test the base branch and pass. The runner drops an output that contains a masked value.
-    if: needs.build.outputs.sha != ''
-    # The set's code must not save caches that other runs on the default branch restore.
-    cache-mode: read
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: ./.github/workflows/ci_suite.yml
-    with:
-      ref: ${{ needs.build.outputs.sha }}
-
-  # Runs started from another branch build and test the set, but leave the branch alone.
-  publish:
-    name: Update the branch
-    if: github.ref == 'refs/heads/master220'
-    needs: [build, ci]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
       statuses: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GIT_CONFIG_NOSYSTEM: 1
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ needs.build.outputs.sha }}
-          sparse-checkout: /paradise.dme
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
+      deployments: write
+      id-token: write
+    uses: ./.github/workflows/testmerge_set.yml
+    with:
+      set: testmerge
 
-      # CI tests the set without this line: it makes the server load a library that only runs on production CPUs.
-      - name: Add PARADISE_PRODUCTION_HARDWARE
-        run: |
-          sed -i '1i #define PARADISE_PRODUCTION_HARDWARE' paradise.dme
-          git config user.name "Testmerge Worker"
-          git config user.email "action@github.com"
-          git commit --quiet -m "Add PARADISE_PRODUCTION_HARDWARE" -- paradise.dme
-
-      - name: Push
-        env:
-          OLD_SHA: ${{ needs.build.outputs.old_sha }}
-        run: |
-          gh auth setup-git
-          git push "--force-with-lease=refs/heads/$TESTMERGE_BRANCH:$OLD_SHA" origin "HEAD:refs/heads/$TESTMERGE_BRANCH"
-
-      - name: Mark the commit as tested
-        env:
-          SET_SHA: ${{ needs.build.outputs.sha }}
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" --silent \
-            -f state=success -f context=ss1984/testmerge-ci -f description="CI passed on ${SET_SHA:0:11}, the production define is on top" \
-            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-
-  comment:
-    name: Comment on skipped pull requests
-    needs: [build, publish]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          sparse-checkout: tools/testmerge
-          persist-credentials: false
-
-      - name: Update the comments
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RESULT: ${{ needs.build.outputs.result }}
-        run: python3 tools/testmerge/comment.py
+  # A failure after the first set is ready, such as a comment that was not posted, doesn't stop this one.
+  testmerge_experimental:
+    name: testmerge-experimental
+    needs: testmerge
+    if: ${{ !cancelled() && needs.testmerge.outputs.published_sha != '' }}
+    permissions: *set_permissions
+    uses: ./.github/workflows/testmerge_set.yml
+    with:
+      set: testmerge-experimental
+      base_sha: ${{ needs.testmerge.outputs.published_sha }}
+      base_approvals: ${{ needs.testmerge.outputs.approvals }}

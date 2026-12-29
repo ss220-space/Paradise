@@ -133,7 +133,7 @@ GAME_VERB_DESC(/mob, displayjobbans, "Текущие джоббаны", "Display
 		return
 	if(CONFIG_GET(flag/ban_legacy_system))
 		//using the legacy .txt ban system
-		to_chat(src, "The server is using the legacy ban system. Ask an administrator for help!")
+		to_chat(src, "The server is using the legacy ban system. Ask an administrator for help!", confidential = TRUE)
 
 	else
 		//using the SQL ban system

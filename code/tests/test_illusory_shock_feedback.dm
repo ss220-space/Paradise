@@ -11,7 +11,7 @@
 		public_shock_messages++
 	return ..()
 
-/mob/living/carbon/human/illusory_shock_test_subject/show_message(msg, type, alt_msg, alt_type, chat_message_type, avoid_highlighting = FALSE)
+/mob/living/carbon/human/illusory_shock_test_subject/show_message(msg, type, alt_msg, alt_type, chat_message_type, avoid_highlighting = FALSE, confidential = FALSE)
 	if(findtext(msg, "электрический разряд"))
 		personal_shock_messages++
 	return ..()

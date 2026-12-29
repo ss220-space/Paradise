@@ -9,7 +9,7 @@
 		[span_bold("Шлюз")] -> ЛКМ + Alt \n\
 		\n\
 		Используйте кнопку в левом верхнем углу, чтобы изменить направление построенных объектов."))
-	)
+	, confidential = TRUE)
 
 /datum/buildmode_mode/basic/handle_click(user, params, obj/object)
 	var/list/modifiers = params2list(params)
