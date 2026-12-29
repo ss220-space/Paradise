@@ -5,9 +5,6 @@
 	abstract_type = /obj/effect/mapping_helpers/airlock/access
 
 /obj/effect/mapping_helpers/airlock/access/any/payload(obj/machinery/door/airlock/airlock)
-	if(!is_airlock(airlock) || !istype(airlock, /obj/machinery/door/window))
-		return
-
 	if(airlock.req_access != null && !check_one_access)
 		log_world("### MAP WARNING, [src] access at [AREACOORD(src)] failed to apply (cannot mix any/all access helpers: all existed, any failed)")
 		return
@@ -21,9 +18,6 @@
 	abstract_type = /obj/effect/mapping_helpers/airlock/access/all
 
 /obj/effect/mapping_helpers/airlock/access/all/payload(obj/machinery/door/airlock/airlock)
-	if(!is_airlock(airlock) || !istype(airlock, /obj/machinery/door/window))
-		return
-
 	if(airlock.req_access != null && check_one_access)
 		log_world("### MAP WARNING, [src] access at [AREACOORD(src)] failed to apply (cannot mix any/all access helpers: all existed, any failed)")
 		return
@@ -110,7 +104,7 @@ ALL_AND_ANY_HELPER(medical/psychiatrist, "medical", ACCESS_PSYCHIATRIST)
 ALL_AND_ANY_HELPER(medical/paramedic, "medical", ACCESS_PARAMEDIC)
 
 // MARK: Science access helpers
-ALL_AND_ANY_HELPER(region/medical, "science", get_region_accesses(REGION_RESEARCH))
+ALL_AND_ANY_HELPER(region/science, "science", get_region_accesses(REGION_RESEARCH))
 ALL_AND_ANY_HELPER(science/toxin, "science", ACCESS_TOX)
 ALL_AND_ANY_HELPER(science/toxin_storage, "science", ACCESS_TOX_STORAGE)
 ALL_AND_ANY_HELPER(science/robotics, "science", ACCESS_ROBOTICS)
