@@ -1,0 +1,8 @@
+help: "Do not mix /any/ and /all/ accesses."
+/obj/effect/mapping_helpers/airlock/access/any:
+  banned_neighbors:
+    - /obj/effect/mapping_helpers/airlock/access/all
+
+/obj/effect/mapping_helpers/airlock/access/all:
+  banned_neighbors:
+    - /obj/effect/mapping_helpers/airlock/access/any

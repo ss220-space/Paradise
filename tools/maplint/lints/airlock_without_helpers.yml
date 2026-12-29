@@ -1,3 +1,4 @@
+help: "Use the airlock helpers."
 /obj/machinery/door:
   banned_variables:
     - req_access
