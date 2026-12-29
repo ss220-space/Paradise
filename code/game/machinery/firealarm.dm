@@ -383,7 +383,7 @@ Just a object used in constructing fire alarms
 		ACCUSATIVE = "плату пожарной сигнализации",
 		INSTRUMENTAL = "платой пожарной сигнализации",
 		PREPOSITIONAL = "плате пожарной сигнализации",
-	 )
+	)
 
 /obj/item/circuit_component/firealarm/Destroy()
 	if(attached_alarm)

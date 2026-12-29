@@ -364,12 +364,12 @@
 
 /obj/item/destTagger/get_ru_names()
 	return alist(
-    	NOMINATIVE = "маркировщик посылок",
-    	GENITIVE = "маркировщика посылок",
-    	DATIVE = "маркировщику посылок",
-    	ACCUSATIVE = "маркировщик посылок",
-    	INSTRUMENTAL = "маркировщиком посылок",
-    	PREPOSITIONAL = "маркировщике посылок",
+		NOMINATIVE = "маркировщик посылок",
+		GENITIVE = "маркировщика посылок",
+		DATIVE = "маркировщику посылок",
+		ACCUSATIVE = "маркировщик посылок",
+		INSTRUMENTAL = "маркировщиком посылок",
+		PREPOSITIONAL = "маркировщике посылок",
 	)
 
 /obj/item/destTagger/attack_self(mob/user)

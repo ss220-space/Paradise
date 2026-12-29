@@ -29,12 +29,12 @@
 
 /obj/item/access_control/get_ru_names()
 	return alist(
-    	NOMINATIVE = "контроллер доступа электроники",
-    	GENITIVE = "контроллера доступа электроники",
-    	DATIVE = "контроллеру доступа электроники",
-    	ACCUSATIVE = "контроллер доступа электроники",
-    	INSTRUMENTAL = "контроллером доступа электроники",
-    	PREPOSITIONAL = "контроллере доступа электроники",
+		NOMINATIVE = "контроллер доступа электроники",
+		GENITIVE = "контроллера доступа электроники",
+		DATIVE = "контроллеру доступа электроники",
+		ACCUSATIVE = "контроллер доступа электроники",
+		INSTRUMENTAL = "контроллером доступа электроники",
+		PREPOSITIONAL = "контроллере доступа электроники",
 	)
 
 /obj/item/access_control/Initialize(mapload)
@@ -146,7 +146,7 @@
 	region_max = REGION_TAIPAN
 
 /obj/item/access_control/syndicate/get_ru_names()
-	 return alist(
+	return alist(
 		NOMINATIVE = "подозрительный контроллер доступа",
 		GENITIVE = "подозрительного контроллера доступа",
 		DATIVE = "подозрительному контроллеру доступа",
