@@ -634,22 +634,6 @@
 	icon_state = "podfloor"
 	},
 /area/station/engineering/engine)
-"aba" = (
-/obj/structure/cable/layer1,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/door/firedoor,
-/obj/structure/cable,
-/obj/effect/turf_decal/delivery,
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
-/obj/effect/turf_decal/stripes/line,
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Engineering Storage"
-	},
-/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
-/area/station/engineering/engine)
 "abb" = (
 /obj/machinery/hydroponics/soil,
 /turf/simulated/floor/grass,
@@ -1829,6 +1813,25 @@
 /obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/office)
+"acM" = (
+/obj/structure/cable/layer1,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/door/firedoor,
+/obj/structure/cable,
+/obj/effect/turf_decal/delivery,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/effect/turf_decal/stripes/line,
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Engineering Storage"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/engine)
 "acO" = (
 /obj/machinery/firealarm/directional/east,
 /turf/simulated/floor/plasteel{
@@ -192718,7 +192721,7 @@ xXw
 xeO
 eyi
 eYe
-aba
+acM
 iDP
 eRw
 eRw
