@@ -118,6 +118,7 @@
 #include "test_spawn_humans.dm"
 #include "test_species_dna_swap.dm"
 #include "test_species_sharing.dm"
+#include "test_speech_color.dm"
 #include "test_spritesheets.dm"
 #include "test_sql.dm"
 #include "test_stack_zero_amount.dm"
