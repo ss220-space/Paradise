@@ -388,7 +388,7 @@
 /area/template_noop)
 "wn" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel,
 /area/template_noop)
 "wo" = (
@@ -610,7 +610,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel,
 /area/template_noop)
 "Cg" = (
@@ -785,7 +785,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/template_noop)
 "IW" = (
@@ -818,7 +818,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/template_noop)
 "KO" = (
@@ -833,7 +833,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/template_noop)
 "Lv" = (

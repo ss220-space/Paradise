@@ -9,7 +9,7 @@
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check,
 /area/shuttle/transport)
 "d" = (
@@ -28,7 +28,7 @@
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/shuttle,
 /area/shuttle/transport)
 "e" = (

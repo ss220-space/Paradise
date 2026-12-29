@@ -10,7 +10,7 @@
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/engineer/construction,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
 /turf/simulated/floor/plasteel,
 /area/shuttle/transport)
 "c" = (
@@ -37,7 +37,7 @@
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/engineer/construction,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
 /turf/simulated/floor/plasteel,
 /area/shuttle/transport)
 "l" = (

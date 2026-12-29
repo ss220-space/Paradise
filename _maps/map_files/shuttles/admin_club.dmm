@@ -440,7 +440,7 @@
 /obj/machinery/door/airlock/shuttle{
 	name = "Bar"
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -623,7 +623,7 @@
 	id_tag = "admin_s_outer";
 	name = "Ship External Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id_tag = "adminshuttleshutters";
 	name = "Blast Shutters"
@@ -684,7 +684,7 @@
 	id_tag = "admin_s_outer";
 	name = "Ship External Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	frequency = 1331;
@@ -750,7 +750,7 @@
 	name = "Bridge";
 	opacity = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/effect/turf_decal/stripes/black{
 	dir = 8
 	},
@@ -784,7 +784,7 @@
 	id_tag = "admin_s_inner";
 	name = "Ship External Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -814,7 +814,7 @@
 	id_tag = "admin_s_inner";
 	name = "Ship External Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1331;

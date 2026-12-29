@@ -131,7 +131,7 @@
 /obj/machinery/door/airlock/highsecurity{
 	name = "Bio Containment"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -274,7 +274,7 @@
 /obj/machinery/door/airlock/highsecurity{
 	name = "Bio Containment"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},

@@ -9,7 +9,7 @@
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/medical/chemistry,
+/obj/effect/mapping_helpers/airlock/access/any/medical/chemistry,
 /turf/simulated/floor/shuttle,
 /area/shuttle/transport)
 "c" = (
@@ -18,7 +18,7 @@
 /obj/structure/window/reinforced{
 	pixel_y = -4
 	},
-/obj/effect/mapping_helpers/airlock/access/all/medical/chemistry,
+/obj/effect/mapping_helpers/airlock/access/any/medical/chemistry,
 /turf/simulated/floor/shuttle,
 /area/shuttle/transport)
 "h" = (

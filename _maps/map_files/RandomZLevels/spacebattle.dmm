@@ -1411,7 +1411,7 @@
 /obj/machinery/door/airlock/highsecurity/red{
 	id = "GATE"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/door/poddoor/impassable{
 	id_tag = "GATE";
 	layer = 2.8
@@ -5201,7 +5201,7 @@
 	dir = 2;
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /turf/simulated/floor/plasteel/freezer,
 /area/awaymission/spacebattle/kitchen)
 "qR" = (
@@ -5971,7 +5971,7 @@
 	dir = 1;
 	name = "Secure Armory"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/item/clothing/head/helmet,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -9275,7 +9275,7 @@
 /obj/machinery/door/airlock/security{
 	name = "Armory"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/cruiser)
 "EE" = (
@@ -9936,7 +9936,7 @@
 	dir = 1;
 	name = "Secure Armory"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -11600,7 +11600,7 @@
 	id_tag = "syndicate_elite";
 	name = "Front Hull Door"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/shuttle/plating,
 /area/awaymission/spacebattle/turret1)
 "LX" = (
@@ -11775,7 +11775,7 @@
 	name = "Quartermaster";
 	opacity = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/command/qm,
+/obj/effect/mapping_helpers/airlock/access/any/command/qm,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/sec_storage)
@@ -13978,7 +13978,7 @@
 	dir = 1;
 	name = "Secure Armory"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/item/ammo_box/magazine/enforcer/lethal,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"

@@ -3642,7 +3642,7 @@
 	hackProof = 1
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/centcomm/blackops,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/blackops,
 /obj/effect/mine/stun{
 	faction = list("alien");
 	layer = 2.6
@@ -4716,7 +4716,7 @@
 	hackProof = 1
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/centcomm/blackops,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/blackops,
 /obj/effect/mine/stun{
 	faction = list("alien");
 	layer = 2.6

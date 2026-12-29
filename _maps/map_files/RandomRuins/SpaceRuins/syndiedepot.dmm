@@ -456,7 +456,7 @@
 /obj/machinery/door/airlock/external{
 	id_tag = "sst_away"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/syndicate_depot/core)
@@ -464,7 +464,7 @@
 /obj/machinery/door/airlock/external{
 	id_tag = "sst_away"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/syndicate_depot/outer)
@@ -575,7 +575,7 @@
 /obj/machinery/door/airlock/external{
 	id_tag = "sst_away"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

@@ -11,7 +11,7 @@
 	doorDeni = null;
 	doorOpen = null
 	},
-/obj/effect/mapping_helpers/airlock/access/others/devil,
+/obj/effect/mapping_helpers/airlock/access/any/others/devil,
 /turf/simulated/floor/plasteel{
 	icon_state = "lightdark"
 	},

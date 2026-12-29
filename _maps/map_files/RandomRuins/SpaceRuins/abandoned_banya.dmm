@@ -790,7 +790,7 @@
 /obj/machinery/door/airlock/public{
 	name = "Bar"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/bar,
+/obj/effect/mapping_helpers/airlock/access/any/service/bar,
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/wood,
 /area/ruin/ussp_space_banya)

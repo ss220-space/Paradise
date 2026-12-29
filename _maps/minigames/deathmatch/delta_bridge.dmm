@@ -57,7 +57,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Bridge Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/teleporter,
+/obj/effect/mapping_helpers/airlock/access/any/command/teleporter,
 /turf/simulated/floor/plating,
 /area/deathmatch)
 "bt" = (
@@ -128,7 +128,7 @@
 /obj/machinery/door/window{
 	dir = 2
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ntrep,
+/obj/effect/mapping_helpers/airlock/access/any/command/ntrep,
 /turf/simulated/floor/carpet/royalblack,
 /area/deathmatch)
 "ct" = (
@@ -919,7 +919,7 @@
 /obj/machinery/door/window{
 	dir = 2
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ntrep,
+/obj/effect/mapping_helpers/airlock/access/any/command/ntrep,
 /turf/simulated/floor/carpet/royalblack,
 /area/deathmatch)
 "Fr" = (

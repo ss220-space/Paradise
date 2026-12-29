@@ -116,7 +116,7 @@
 	name = "Bridge";
 	opacity = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/effect/turf_decal/stripes/black{
 	dir = 8
 	},
@@ -258,7 +258,7 @@
 /obj/machinery/door/window/brigdoor{
 	color = "#22aab7"
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/structure/table/reinforced,
 /obj/item/folder,
 /obj/item/storage/box/handcuffs,
@@ -349,7 +349,7 @@
 	id_tag = "admin_s_inner";
 	name = "Ship External Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
@@ -363,7 +363,7 @@
 	id_tag = "admin_s_outer";
 	name = "Ship External Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	frequency = 1331;
@@ -404,7 +404,7 @@
 	id_tag = "admin_s_outer";
 	name = "Ship External Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "asclblast";
 	name = "Blast Door"
@@ -466,7 +466,7 @@
 /obj/machinery/door/airlock/hatch{
 	name = "NRV Sparta"
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "asclblast";
 	name = "Blast Door"
@@ -898,7 +898,7 @@
 	name = "Armory";
 	opacity = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "dark"
@@ -934,7 +934,7 @@
 	id_tag = "admin_s_inner";
 	name = "Ship External Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1331;
@@ -1197,7 +1197,7 @@
 /obj/machinery/door/window/brigdoor{
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -1266,7 +1266,7 @@
 	name = "Armory";
 	opacity = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/centcomm/general,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"

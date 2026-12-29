@@ -9,7 +9,8 @@
 	name = "Waste Incinerator"
 	},
 /obj/structure/disposalpipe/segment,
-/obj/effect/mapping_helpers/airlock/access/all/mixed/virology_atmos,
+/obj/effect/mapping_helpers/airlock/access/all/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/all/medical/virology,
 /turf/simulated/floor/engine,
 /area/station/maintenance/incinerator)
 "ab" = (
@@ -25,7 +26,8 @@
 	name = "Waste Incinerator"
 	},
 /obj/effect/landmark/navigate_destination/incinerator,
-/obj/effect/mapping_helpers/airlock/access/all/mixed/virology_atmos,
+/obj/effect/mapping_helpers/airlock/access/all/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/all/medical/virology,
 /turf/simulated/floor/engine,
 /area/station/maintenance/incinerator)
 "al" = (

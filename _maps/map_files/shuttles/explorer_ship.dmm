@@ -6,7 +6,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Space Expedition Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/command/eva,
+/obj/effect/mapping_helpers/airlock/access/any/command/eva,
 /turf/simulated/floor/pod/dark,
 /area/shuttle/explorer_ship)
 "d" = (
@@ -208,7 +208,7 @@
 	name = "Mechanic's Desk";
 	dir = 4
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/mechanic,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/mechanic,
 /turf/simulated/floor/plasteel{
 	icon_state = "warning";
 	dir = 9
@@ -314,7 +314,7 @@
 /area/shuttle/explorer_ship)
 "Q" = (
 /obj/machinery/door/airlock/hatch,
-/obj/effect/mapping_helpers/airlock/access/engineer/mechanic,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/mechanic,
 /turf/simulated/floor/pod/light,
 /area/shuttle/explorer_ship)
 "R" = (

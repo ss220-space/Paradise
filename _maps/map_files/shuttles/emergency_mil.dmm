@@ -19,7 +19,7 @@
 "ac" = (
 /obj/machinery/door/airlock/hatch,
 /obj/structure/fans/tiny,
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check,
 /area/shuttle/escape)
 "ad" = (
@@ -256,7 +256,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Escape Shuttle Cell"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check,
 /area/shuttle/escape)
 "bd" = (
@@ -271,7 +271,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Escape Shuttle Cockpit"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/mineral/titanium/blue,
 /area/shuttle/escape)
 "bh" = (
@@ -432,7 +432,7 @@
 /area/shuttle/escape)
 "pO" = (
 /obj/machinery/door/airlock/command/glass,
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "dark"
@@ -446,7 +446,7 @@
 /area/shuttle/escape)
 "qo" = (
 /obj/machinery/door/airlock/vault,
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "dark"
@@ -483,7 +483,7 @@
 /area/shuttle/escape)
 "GD" = (
 /obj/machinery/door/airlock/vault,
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check,
 /area/shuttle/escape)
 "Lj" = (

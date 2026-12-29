@@ -194,7 +194,7 @@
 	id_tag = "syndicate_base_west_north_interior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/main)
@@ -232,7 +232,7 @@
 	id_tag = "syndicate_base_west_north_interior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/main)
 "aC" = (
@@ -242,7 +242,7 @@
 	id_tag = "syndicate_base_west_north_exterior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/main)
 "aD" = (
@@ -286,7 +286,7 @@
 	id_tag = "syndicate_base_south_exterior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/arrivals)
 "aH" = (
@@ -309,7 +309,7 @@
 	name = "Virology Lab Interior Airlock"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -327,7 +327,7 @@
 	name = "Virology Lab Exterior Airlock"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -401,7 +401,7 @@
 	id_tag = "syndicate_base_south_interior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/arrivals)
@@ -529,7 +529,7 @@
 	id_tag = "syndicate_base_west_north_exterior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/main)
 "aZ" = (
@@ -539,7 +539,7 @@
 	id_tag = "syndicate_base_west_south_exterior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/arrivals)
 "ba" = (
@@ -548,7 +548,7 @@
 	id_tag = "syndicate_base_west_south_interior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/arrivals)
@@ -559,7 +559,7 @@
 	id_tag = "syndicate_base_west_south_interior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/arrivals)
 "bd" = (
@@ -599,7 +599,7 @@
 	id_tag = "syndicate_base_incinerator_interior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	master_tag = "syndicate_base_incinerator";
@@ -635,7 +635,7 @@
 	id_tag = "syndicate_base_incinerator_exterior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	master_tag = "syndicate_base_incinerator";
@@ -691,7 +691,7 @@
 	id_tag = "syndicate_base_east_interior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/cargo)
@@ -717,7 +717,7 @@
 	id_tag = "syndicate_base_east_exterior"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered/syndicate_lava_base/cargo)
 "bq" = (
@@ -1404,7 +1404,7 @@
 	heat_proof = 1;
 	name = "Experimentation Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "lavalandsyndi";
 	name = "Syndicate Research Experimentation Shutters"
@@ -1795,7 +1795,7 @@
 /obj/machinery/door/airlock/mining/glass{
 	name = "Warehouse"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/effect/turf_decal/tile/neutral{
 	dir = 1
 	},
@@ -1884,7 +1884,7 @@
 /obj/machinery/door/airlock/hatch{
 	name = "Monkey Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/tile/neutral{
 	dir = 1
@@ -2232,7 +2232,7 @@
 /obj/machinery/door/airlock/medical{
 	name = "Chemistry Lab"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/cable/layer1,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -2254,7 +2254,7 @@
 	dir = 1;
 	name = "Chemistry"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel/white,
 /area/ruin/unpowered/syndicate_lava_base/chemistry)
 "fp" = (
@@ -2375,7 +2375,7 @@
 /obj/machinery/door/airlock/medical/glass{
 	name = "Isolation B"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel/white,
@@ -2384,7 +2384,7 @@
 /obj/machinery/door/airlock/medical/glass{
 	name = "Isolation A"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel/white,
@@ -2440,7 +2440,7 @@
 /obj/machinery/door/airlock/hatch{
 	name = "Experimentation Lab"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/cable/layer1,
 /obj/effect/turf_decal/tile/neutral{
 	dir = 1
@@ -2482,7 +2482,7 @@
 /obj/machinery/door/airlock/mining/glass{
 	name = "Warehouse"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/effect/turf_decal/tile/neutral{
 	dir = 1
 	},
@@ -2778,7 +2778,7 @@
 /obj/machinery/door/airlock/medical/glass{
 	name = "Monkey Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel/white,
@@ -3439,7 +3439,7 @@
 	id_tag = "syndie_lavaland_vault"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/effect/turf_decal/tile/neutral{
 	dir = 1
 	},
@@ -3898,7 +3898,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered/syndicate_lava_base/engineering)
 "jH" = (
@@ -4181,7 +4181,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered/syndicate_lava_base/engineering)
 "kl" = (
@@ -4235,7 +4235,7 @@
 /area/ruin/unpowered/syndicate_lava_base/bar)
 "kr" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable/layer1,
@@ -4819,7 +4819,7 @@
 /obj/machinery/door/airlock{
 	name = "Bar Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/unpowered/syndicate_lava_base/bar)
@@ -5443,7 +5443,7 @@
 /obj/machinery/door/airlock/hatch{
 	name = "Telecommunications"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},

@@ -13,7 +13,7 @@
 /obj/structure/window/plasmareinforced{
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor{
 	dir = 1;
 	icon_state = "darkgreycamo"
@@ -32,7 +32,7 @@
 	pixel_x = -4;
 	damage_deflection = 100
 	},
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor{
 	dir = 1;
 	icon_state = "darkgreycamo"
@@ -48,7 +48,7 @@
 	pixel_x = -4;
 	damage_deflection = 100
 	},
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor{
 	dir = 1;
 	icon_state = "darkgreycamo"
@@ -67,7 +67,7 @@
 	pixel_x = -4;
 	damage_deflection = 100
 	},
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor{
 	dir = 1;
 	icon_state = "darkgreycamo"
@@ -86,7 +86,7 @@
 	pixel_x = -4;
 	damage_deflection = 100
 	},
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor{
 	dir = 1;
 	icon_state = "darkgreycamo"
@@ -97,7 +97,7 @@
 	id_tag = "s_docking_airlock"
 	},
 /obj/structure/fans/tiny,
-/obj/effect/mapping_helpers/airlock/access/all/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /turf/simulated/floor/noslip{
 	icon = 'icons/turf/shuttle/floors.dmi';
 	icon_state = "floor"
@@ -119,7 +119,7 @@
 	preferred_direction = 4
 	},
 /obj/structure/fans/tiny,
-/obj/effect/mapping_helpers/airlock/access/all/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /turf/simulated/floor/noslip{
 	icon = 'icons/turf/shuttle/floors.dmi';
 	icon_state = "floor"
@@ -136,7 +136,7 @@
 /mob/living/simple_animal/pet/penguin/emperor{
 	faction = list("neutral")
 	},
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor{
 	icon_state = "darkgreycamo"
 	},
@@ -169,7 +169,7 @@
 	pixel_x = -4;
 	damage_deflection = 100
 	},
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor{
 	icon_state = "darkgreycamo"
 	},
@@ -187,7 +187,7 @@
 	pixel_x = -4;
 	damage_deflection = 100
 	},
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor{
 	icon_state = "darkgreycamo"
 	},
@@ -202,7 +202,7 @@
 	pixel_x = -4;
 	damage_deflection = 100
 	},
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor{
 	icon_state = "darkgreycamo"
 	},
@@ -218,7 +218,7 @@
 	pixel_x = -4;
 	damage_deflection = 100
 	},
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor{
 	icon_state = "darkgreycamo"
 	},

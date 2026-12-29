@@ -95,7 +95,7 @@
 /obj/machinery/door/airlock/bananium{
 	name = "Clown's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/theatre,
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -106,7 +106,7 @@
 	name = "Mime Delivery";
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/service/theatre,
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /turf/simulated/floor/plasteel{
 	icon_state = "tranquillite"
 	},
@@ -225,7 +225,7 @@
 /obj/machinery/door/airlock/tranquillite{
 	name = "Mime's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/theatre,
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -302,7 +302,7 @@
 /obj/machinery/door/window/eastright{
 	name = "Clown Delivery"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/theatre,
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},

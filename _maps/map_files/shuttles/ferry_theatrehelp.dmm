@@ -22,7 +22,7 @@
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor/shuttle,
 /area/shuttle/transport)
 "d" = (
@@ -67,7 +67,7 @@
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /turf/simulated/floor/shuttle,
 /area/shuttle/transport)
 "m" = (

@@ -3033,7 +3033,7 @@
 /obj/machinery/door/morgue{
 	name = "Private Study"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/library,
+/obj/effect/mapping_helpers/airlock/access/any/service/library,
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/spacehotelv1/centralhallway)
 "AV" = (

@@ -122,7 +122,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Mining Station Communications"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -2173,7 +2173,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Mining Station Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/mine/production)
@@ -2191,7 +2191,7 @@
 /area/lavaland/surface/outdoors/necropolis)
 "rP" = (
 /obj/machinery/door/airlock/external/glass,
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/mine/living_quarters)
@@ -3035,7 +3035,7 @@
 /obj/machinery/door/airlock/external/glass{
 	name = "Mining External Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining_station,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining_station,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/mine/eva)
@@ -5459,7 +5459,7 @@
 /obj/machinery/door/airlock/mining/glass{
 	name = "Mining Station EVA"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining_station,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining_station,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,

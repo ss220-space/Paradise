@@ -1,7 +1,7 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "aa" = (
 /obj/machinery/door/airlock/external,
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plating/airless{
 	icon = 'icons/turf/shuttle/floors.dmi';
 	icon_state = "floor13";
@@ -12,7 +12,7 @@
 /obj/machinery/door/airlock/external,
 /obj/structure/barricade/wooden,
 /obj/structure/fans/tiny,
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "ac" = (
@@ -22,7 +22,7 @@
 /obj/machinery/door/airlock/external,
 /obj/structure/barricade/wooden,
 /obj/structure/fans/tiny,
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "ad" = (
@@ -73,7 +73,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "ah" = (
@@ -84,7 +84,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/disposalpipe/segment,
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "ai" = (
@@ -95,7 +95,7 @@
 	name = "Barracks"
 	},
 /obj/structure/disposalpipe/segment,
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "aj" = (
@@ -112,7 +112,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "ak" = (
@@ -123,7 +123,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/disposalpipe/segment,
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "al" = (
@@ -131,7 +131,7 @@
 /obj/machinery/door/airlock{
 	name = "Toilet"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "am" = (
@@ -139,14 +139,14 @@
 	id_tag = "toilet1";
 	name = "Toilet"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "an" = (
 /obj/machinery/door/airlock/mining{
 	name = "Quartermaster"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plating/airless{
 	icon = 'icons/turf/shuttle/floors.dmi';
 	icon_state = "floor13";
@@ -832,7 +832,7 @@
 /obj/machinery/door/airlock/mining{
 	name = "Quartermaster"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plating,
@@ -2315,7 +2315,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering storage room"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "Mu" = (
@@ -2772,7 +2772,7 @@
 /obj/effect/mine/sound/bwoink,
 /obj/structure/barricade/wooden,
 /obj/machinery/door/airlock/vault,
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plating,

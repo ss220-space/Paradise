@@ -4,7 +4,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "aab" = (
@@ -22,14 +22,14 @@
 /obj/machinery/door/airlock/syndicate/engineering{
 	name = "Atmospherics storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/syndicate/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/engineer,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering/storage)
 "aac" = (
 /obj/machinery/door/airlock/hatch/syndicate/vault,
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /obj/machinery/door/poddoor{
 	id_tag = "Syndie_vault"
 	},
@@ -50,7 +50,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/effect/mapping_helpers/airlock/access/all/syndicate/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/engineer,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -436,7 +436,7 @@
 /obj/machinery/door/airlock/syndicate/security/glass{
 	name = "Security Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -612,7 +612,7 @@
 /obj/machinery/door/airlock/syndicate/security{
 	name = "Security Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1683,7 +1683,7 @@
 /obj/machinery/door/airlock/syndicate/command{
 	name = "Research Director's office"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/rd,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/rd,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1882,7 +1882,7 @@
 /obj/machinery/door/airlock/syndicate/medical/glass{
 	name = "Medbay Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1939,7 +1939,7 @@
 /obj/machinery/door/airlock/syndicate/medical/glass{
 	name = "Medbay Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -2034,7 +2034,7 @@
 /obj/machinery/door/airlock/syndicate/command{
 	name = "Server Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/rd,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/rd,
 /turf/simulated/floor/bluegrid/telecomms/mainframe,
 /area/syndicate/unpowered/syndicate_space_base/rnd/server)
 "civ" = (
@@ -3036,7 +3036,7 @@
 /obj/machinery/door/airlock/syndicate/command/glass{
 	name = "Arrivals Teleporter"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /obj/machinery/door/poddoor/shutters{
 	dir = 2;
 	id_tag = "Syndie_teleport"
@@ -3137,7 +3137,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/kitchen,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/bar/storage)
 "dwq" = (
@@ -3185,7 +3185,7 @@
 /obj/machinery/door/airlock/syndicate/public{
 	name = "Bar storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/kitchen,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -3339,7 +3339,7 @@
 	icon_state = "left";
 	name = "Danger: Conveyor Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/conveyor{
 	dir = 4;
 	id = "bruh"
@@ -3707,7 +3707,7 @@
 /obj/machinery/door/airlock/syndicate/medical{
 	name = "Surgery Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/medical,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -4532,7 +4532,7 @@
 	icon_state = "left";
 	name = "Danger: Top Secret"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /obj/effect/mine/stun,
 /obj/item/stack/sheet/metal,
 /turf/simulated/floor/plasteel{
@@ -4674,7 +4674,7 @@
 /obj/machinery/door/airlock/syndicate/research{
 	name = "Research Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -4899,7 +4899,7 @@
 /obj/machinery/door/airlock/syndicate/medical/glass{
 	name = "Medbay Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -4957,7 +4957,7 @@
 	color = "#d70000";
 	name = "Arrivals Post"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/teleporter/arrivals)
 "flY" = (
@@ -5036,7 +5036,7 @@
 /obj/machinery/door/airlock/syndicate/command/glass{
 	name = "Arrivals Teleporter"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /obj/machinery/door/poddoor/shutters{
 	dir = 2;
 	id_tag = "Syndie_teleport"
@@ -5405,7 +5405,7 @@
 /obj/machinery/door/airlock/syndicate/medical{
 	name = "Morgue Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/medical,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -5647,7 +5647,7 @@
 /obj/machinery/door/airlock/syndicate/command{
 	name = "Arrivals Post"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6085,7 +6085,7 @@
 	icon_state = "rightsecure";
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist,
 /obj/machinery/light{
 	dir = 1;
 	on = 1
@@ -6829,7 +6829,7 @@
 /obj/machinery/door/airlock/syndicate/medical{
 	name = "Morgue Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/medical,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6930,7 +6930,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/janitorial)
 "hls" = (
@@ -7011,7 +7011,7 @@
 	dir = 2;
 	name = "Animal Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/botany,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/botany,
 /mob/living/simple_animal/pig,
 /turf/simulated/floor/grass,
 /area/syndicate/unpowered/syndicate_space_base/botany)
@@ -7024,7 +7024,7 @@
 /obj/machinery/door/airlock/syndicate/freezer{
 	name = "Freezer Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/kitchen,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7088,7 +7088,7 @@
 /obj/machinery/door/airlock/syndicate/freezer{
 	name = "Freezer Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/kitchen,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7239,14 +7239,14 @@
 	dir = 1;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/item/storage/fancy/donut_box,
 /obj/machinery/door/window/brigdoor{
 	color = "#d70000";
 	dir = 2;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 2;
 	id_tag = "SyndieRnDPrivacy"
@@ -7515,7 +7515,7 @@
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "hRV" = (
 /obj/machinery/door/airlock/hatch,
-/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "syndieRnDchem";
 	name = "Biohazard Shutter"
@@ -7751,7 +7751,7 @@
 /obj/machinery/door/airlock/syndicate/command{
 	name = "Research Director's office"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/rd,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/rd,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7849,7 +7849,7 @@
 /obj/machinery/door/airlock/syndicate/public{
 	name = "Bar"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/kitchen,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -7866,7 +7866,7 @@
 	color = "red";
 	dir = 2
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/kitchen,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7884,7 +7884,7 @@
 	color = "#d70000";
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/shower/directional/west,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
@@ -7925,7 +7925,7 @@
 	color = "red";
 	dir = 2
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/kitchen,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7936,7 +7936,7 @@
 	color = "red";
 	dir = 2
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/kitchen,
 /obj/item/reagent_containers/food/snacks/hawaiianpizzaslice,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -7964,7 +7964,7 @@
 	icon_state = "left";
 	name = "Cryo Tank Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/effect/turf_decal/tile/blue{
 	dir = 4
 	},
@@ -8382,7 +8382,7 @@
 /obj/machinery/door/airlock/syndicate/command/glass{
 	name = "Arrivals Teleporter"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -8489,7 +8489,7 @@
 /obj/machinery/door/airlock/syndicate/command/glass{
 	name = "Arrivals Teleporter"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -8513,7 +8513,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/north)
 "iLu" = (
@@ -8878,7 +8878,7 @@
 /obj/machinery/door/airlock/syndicate/research/glass{
 	name = "Research Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -9103,7 +9103,7 @@
 /obj/machinery/door/airlock/syndicate/medical/glass{
 	name = "Medbay Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -10143,7 +10143,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
@@ -10219,7 +10219,7 @@
 	color = "red";
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/kitchen,
 /obj/machinery/smartfridge/syndie,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -10316,7 +10316,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/barricade/wooden,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
@@ -10366,7 +10366,7 @@
 /obj/machinery/door/airlock/syndicate/public{
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/kitchen,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -11042,7 +11042,7 @@
 	dir = 2;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -11213,7 +11213,7 @@
 	name = "Virology Lab Exterior Airlock"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/medical,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -11994,7 +11994,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/medical,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -12042,7 +12042,7 @@
 /obj/machinery/door/airlock/syndicate/public/glass{
 	name = "Hydroponics"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/botany,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/botany,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -12059,7 +12059,7 @@
 	dir = 1;
 	name = "Hydroponics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/botany,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/botany,
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
@@ -13514,7 +13514,7 @@
 /obj/machinery/door/airlock/syndicate/atmos/glass{
 	name = "SMES room"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/engineer,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -13856,7 +13856,7 @@
 /obj/machinery/door/airlock/syndicate/command{
 	name = "Comms Officer's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -14233,7 +14233,7 @@
 /obj/machinery/door/morgue{
 	name = "Dungeon"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -15127,7 +15127,7 @@
 /obj/machinery/door/airlock/syndicate/medical{
 	name = "Surgery Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/medical,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -15168,7 +15168,7 @@
 	dir = 8;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /obj/item/folder,
 /obj/item/stamp/syndicate/taipan,
 /obj/item/phone{
@@ -15459,7 +15459,7 @@
 	dir = 8;
 	name = "Coroner"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -15934,7 +15934,7 @@
 /obj/machinery/door/airlock/syndicate/atmos{
 	name = "Atmos Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/engineer,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
 "pRp" = (
@@ -16022,7 +16022,7 @@
 /obj/machinery/door/airlock/syndicate/command{
 	name = "Comms Officer's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -16783,7 +16783,7 @@
 	dir = 8;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /obj/structure/cable,
 /obj/machinery/alarm/syndicate/directional/south,
 /turf/simulated/floor/plasteel{
@@ -17107,7 +17107,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/hatch,
-/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -17304,7 +17304,7 @@
 /obj/machinery/door/airlock/syndicate/security{
 	name = "Security Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -17327,7 +17327,7 @@
 /obj/machinery/door/airlock/syndicate/command{
 	name = "Comms Officer's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -17868,7 +17868,7 @@
 	name = "Virology Lab Interior Airlock"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/medical,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/medical,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -17926,7 +17926,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
 "rKb" = (
@@ -18001,7 +18001,7 @@
 	dir = 2;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /obj/item/radio/intercom/syndicate/directional/north,
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
@@ -18172,7 +18172,7 @@
 	color = "red";
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/item/implanter/freedom{
 	pixel_x = 5;
 	pixel_y = -5
@@ -18405,7 +18405,7 @@
 	dir = 2;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/effect/decal/remains/xeno,
 /mob/living/simple_animal/slime{
 	faction = list("slime","neutral","syndicate")
@@ -18429,7 +18429,7 @@
 	dir = 2;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/effect/decal/cleanable/blood/gibs/xeno/down,
 /mob/living/simple_animal/slime{
 	faction = list("slime","neutral","syndicate")
@@ -18477,7 +18477,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
 "smx" = (
@@ -18715,7 +18715,7 @@
 	color = "red";
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/item/organ/internal/cyberimp/brain/anti_stun,
 /turf/simulated/floor/mineral/plastitanium,
 /area/syndicate/unpowered/syndicate_space_base/armory)
@@ -19016,7 +19016,7 @@
 /obj/machinery/door/airlock/syndicate/research/glass{
 	name = "Old Lab Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
 "sQN" = (
@@ -19554,7 +19554,7 @@
 /obj/machinery/door/airlock/syndicate/command{
 	name = "Comms Officer's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/comms,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/comms,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -19609,7 +19609,7 @@
 	id_tag = "syndie_armory";
 	name = "Armoury Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -19626,7 +19626,7 @@
 	id_tag = "syndie_armory";
 	name = "Armoury Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkfull"
@@ -19791,7 +19791,7 @@
 /area/syndicate/unpowered/syndicate_space_base/main/central_w)
 "tET" = (
 /obj/machinery/door/airlock/hatch,
-/obj/effect/mapping_helpers/airlock/access/syndicate/medical,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/medical,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -20597,7 +20597,7 @@
 	icon_state = "left";
 	name = "Danger: Conveyor Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -20616,7 +20616,7 @@
 	icon_state = "left";
 	name = "Danger: Conveyor Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -20780,7 +20780,7 @@
 /obj/machinery/door/airlock/syndicate/security/glass{
 	name = "Security Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -20887,7 +20887,7 @@
 /obj/machinery/door/airlock/syndicate/research{
 	name = "Research Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -20966,7 +20966,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
 "uAe" = (
@@ -21061,7 +21061,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
 "uDz" = (
@@ -21125,7 +21125,7 @@
 /obj/machinery/door/airlock/syndicate/cargo{
 	name = "Cargo Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/cargo,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/cargo/disposals)
 "uEY" = (
@@ -21423,7 +21423,7 @@
 /area/syndicate/unpowered/syndicate_space_base/medbay/surgery2)
 "uSX" = (
 /obj/machinery/door/airlock/hatch,
-/obj/effect/mapping_helpers/airlock/access/syndicate/medical,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/medical,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -21458,7 +21458,7 @@
 	color = "red";
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/window/plasmareinforced{
 	color = "#FF0000";
 	dir = 1
@@ -21471,7 +21471,7 @@
 	dir = 1;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/carpet/arcade,
 /area/syndicate/unpowered/syndicate_space_base/main/central_s)
 "uUK" = (
@@ -21519,7 +21519,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -21560,7 +21560,7 @@
 /obj/machinery/door/airlock/syndicate/cargo{
 	name = "Cargo Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/cargo,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
 "vab" = (
@@ -21757,7 +21757,7 @@
 /obj/machinery/door/airlock/syndicate/security/glass{
 	name = "Security Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -21822,7 +21822,7 @@
 /obj/machinery/door/airlock/syndicate/research/glass{
 	name = "Research Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -22073,7 +22073,7 @@
 	dir = 2;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist,
 /obj/machinery/light{
 	dir = 1;
 	on = 1
@@ -22571,7 +22571,7 @@
 	dir = 8;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/cargo,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 8;
 	id_tag = "CargoPrivacy1"
@@ -22804,7 +22804,7 @@
 /obj/machinery/door/airlock/syndicate/security/glass{
 	name = "Security Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -22824,7 +22824,7 @@
 /obj/machinery/door/airlock/syndicate/security/glass{
 	name = "Security Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/sign/poster/contraband/syndicate_pistol{
 	pixel_x = -32
 	},
@@ -23518,7 +23518,7 @@
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -23557,13 +23557,13 @@
 	color = "#d70000";
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/cargo,
 /obj/machinery/door/window/brigdoor{
 	color = "#d70000";
 	dir = 8;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 8;
 	id_tag = "CargoPrivacy1"
@@ -23900,7 +23900,7 @@
 /obj/machinery/door/airlock/syndicate/medical{
 	name = "Surgery Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/medical,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -23917,7 +23917,7 @@
 /obj/machinery/door/airlock/syndicate/medical{
 	name = "Surgery Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/medical,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -23940,7 +23940,7 @@
 	dir = 2;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/carpet/arcade,
 /area/syndicate/unpowered/syndicate_space_base/main/central_s)
 "wPZ" = (
@@ -24048,7 +24048,7 @@
 /obj/machinery/door/airlock/syndicate/medical/glass{
 	name = "Medbay Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -24528,7 +24528,7 @@
 /obj/machinery/door/airlock/syndicate/command{
 	name = "Server Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/rd,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/rd,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -24542,7 +24542,7 @@
 /obj/machinery/door/airlock/syndicate/cargo/glass{
 	name = "Cargo Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/cargo,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -25001,7 +25001,7 @@
 /obj/machinery/door/airlock/syndicate/cargo{
 	name = "Cargo Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/cargo,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -25327,7 +25327,7 @@
 /obj/machinery/door/airlock/syndicate/cargo{
 	name = "Cargo Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/cargo,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -25674,7 +25674,7 @@
 /obj/machinery/door/airlock/syndicate/security/glass{
 	name = "Security Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -25842,7 +25842,7 @@
 	dir = 1;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/scientist,
 /obj/item/stack/sheet/metal/fifty,
 /obj/item/stack/sheet/glass/fifty{
 	pixel_x = -5;

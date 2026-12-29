@@ -30,7 +30,7 @@
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -65,7 +65,7 @@
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},

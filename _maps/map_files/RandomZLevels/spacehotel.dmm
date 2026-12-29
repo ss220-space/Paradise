@@ -1917,7 +1917,7 @@
 /obj/machinery/door/airlock{
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/effect/decal/cleanable/blood/old,
 /turf/simulated/floor/indestructible{
 	icon_state = "white"
@@ -1927,7 +1927,7 @@
 /obj/machinery/door/airlock{
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/effect/decal/cleanable/blood/old,
 /turf/simulated/floor/indestructible{
 	icon_state = "whiteyellowfull"
@@ -2020,7 +2020,7 @@
 /obj/machinery/door/airlock/public/glass{
 	name = "Employees Only"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/indestructible{
 	dir = 8;
 	icon_state = "whitered"
@@ -2044,7 +2044,7 @@
 	name = "Employees Only"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/indestructible{
 	dir = 8;
 	icon_state = "whitered"
@@ -2088,7 +2088,7 @@
 /obj/machinery/door/airlock{
 	name = "Supply"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/indestructible{
 	icon_state = "floor"
 	},
@@ -2103,14 +2103,14 @@
 /obj/machinery/door/airlock{
 	name = "Security"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/indestructible/carpet,
 /area/awaymission/spacehotel)
 "il" = (
 /obj/machinery/door/airlock{
 	name = "Electrical Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/cable,
 /turf/simulated/floor/indestructible/plating,
 /area/awaymission/spacehotel)
@@ -2118,7 +2118,7 @@
 /obj/machinery/door/airlock{
 	name = "Employees Only"
 	},
-/obj/effect/mapping_helpers/airlock/access/syndicate/general,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/indestructible/carpet,
 /area/awaymission/spacehotel)
 "in" = (

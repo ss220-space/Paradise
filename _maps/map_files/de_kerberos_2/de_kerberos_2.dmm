@@ -5,7 +5,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint3)
 "aab" = (
@@ -44,7 +44,7 @@
 	dir = 1;
 	name = "Toxins Launcher"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/toxin,
+/obj/effect/mapping_helpers/airlock/access/any/science/toxin,
 /obj/machinery/door/window/southright{
 	name = "Toxins Launcher"
 	},
@@ -78,7 +78,7 @@
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint4)
 "aaj" = (
@@ -92,7 +92,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "aak" = (
@@ -105,7 +105,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "aal" = (
@@ -153,7 +153,7 @@
 	dir = 2
 	},
 /obj/machinery/door/firedoor,
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/storage/tech)
 "aap" = (
@@ -173,7 +173,7 @@
 /obj/machinery/door/airlock/maintenance,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint3)
 "aas" = (
@@ -182,7 +182,7 @@
 /obj/machinery/door/airlock/maintenance,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
 "aat" = (
@@ -190,7 +190,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock/maintenance,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/asmaint2)
 "aau" = (
@@ -214,7 +214,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock/maintenance,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/asmaint3)
 "aaw" = (
@@ -250,7 +250,8 @@
 	heat_proof = 1;
 	name = "Waste Incinerator"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/mixed/virology_atmos,
+/obj/effect/mapping_helpers/airlock/access/all/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/all/medical/virology,
 /turf/simulated/floor/engine,
 /area/station/maintenance/incinerator)
 "aaz" = (
@@ -275,7 +276,8 @@
 	name = "Waste Incinerator"
 	},
 /obj/machinery/door/firedoor,
-/obj/effect/mapping_helpers/airlock/access/all/mixed/virology_atmos,
+/obj/effect/mapping_helpers/airlock/access/all/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/all/medical/virology,
 /turf/simulated/floor/engine,
 /area/station/maintenance/incinerator)
 "aaB" = (
@@ -284,7 +286,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/disposalpipe/segment,
-/obj/effect/mapping_helpers/airlock/access/engineer/mechanic,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/mechanic,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fore)
 "aaC" = (
@@ -296,7 +298,7 @@
 	name = "Hangar"
 	},
 /obj/machinery/door/firedoor,
-/obj/effect/mapping_helpers/airlock/access/engineer/mechanic,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/mechanic,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -313,7 +315,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Space Expedition Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/eva,
+/obj/effect/mapping_helpers/airlock/access/any/command/eva,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/mechanic_workshop/expedition)
 "aaF" = (
@@ -335,7 +337,7 @@
 	id_tag = "Exp_lockdown";
 	name = "Expedition Lockdown"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/eva,
+/obj/effect/mapping_helpers/airlock/access/any/command/eva,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/mechanic_workshop/expedition)
 "aaG" = (
@@ -343,7 +345,7 @@
 /obj/machinery/door/airlock/mining/glass{
 	name = "Cargo Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/office)
 "aaH" = (
@@ -460,7 +462,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/effect/mapping_helpers/airlock/access/engineer/minisat,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/minisat,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -516,7 +518,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
 /turf/simulated/floor/plating,
 /area/station/maintenance/electrical)
 "aaU" = (
@@ -530,7 +532,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -544,7 +546,7 @@
 	id_tag = "engsm";
 	name = "Supermatter Blast Doors"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /turf/simulated/floor/engine,
 /area/station/engineering/supermatter/engine)
 "aaW" = (
@@ -554,7 +556,7 @@
 	name = "Supermatter Chamber"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /turf/simulated/floor/engine,
 /area/station/engineering/supermatter/engine)
 "aaX" = (
@@ -564,7 +566,7 @@
 	name = "MiniSat Transit Tube"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/effect/mapping_helpers/airlock/access/engineer/minisat,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/minisat,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/transit_tube)
 "aaY" = (
@@ -574,7 +576,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
 /turf/simulated/floor/plasteel{
 	icon_state = "yellowfull"
 	},
@@ -591,7 +593,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos/control)
 "aba" = (
@@ -611,7 +613,7 @@
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/maintenance,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/effect/mapping_helpers/airlock/access/medical/virology,
+/obj/effect/mapping_helpers/airlock/access/any/medical/virology,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "abc" = (
@@ -654,7 +656,7 @@
 	},
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
-/obj/effect/mapping_helpers/airlock/access/engineer/minisat,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/minisat,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -682,6 +684,18 @@
 	icon_state = "dark"
 	},
 /area/station/ai/satellite/exterior)
+"abi" = (
+/obj/machinery/door/airlock/external{
+	frequency = 1379;
+	id_tag = "sw_maint_inner";
+	name = "West Maintenance External Access"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/tourist)
 "abt" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
@@ -863,7 +877,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Chief Engineer"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ce,
+/obj/effect/mapping_helpers/airlock/access/any/command/ce,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -2039,7 +2053,7 @@
 /obj/machinery/door/window/southleft{
 	name = "Bar Delivery"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/bar,
+/obj/effect/mapping_helpers/airlock/access/any/service/bar,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -2168,19 +2182,6 @@
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
 /area/station/security/processing)
-"asN" = (
-/obj/machinery/door/airlock/external{
-	frequency = 1379;
-	id_tag = "sw_maint_inner";
-	name = "West Maintenance External Access";
-	req_access = list(10,13)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/tourist)
 "asQ" = (
 /obj/structure/closet/secure_closet/brig/evidence,
 /obj/effect/decal/cleanable/cobweb2,
@@ -2312,7 +2313,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "E.V.A."
 	},
-/obj/effect/mapping_helpers/airlock/access/command/eva,
+/obj/effect/mapping_helpers/airlock/access/any/command/eva,
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
@@ -2331,7 +2332,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Customs Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -2442,7 +2443,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Tech Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/tech_storage,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/tech_storage,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
@@ -2530,14 +2531,14 @@
 	icon_state = "left";
 	name = "Danger: Conveyor Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/door/window/eastright{
 	base_state = "left";
 	dir = 2;
 	icon_state = "left";
 	name = "Danger: Conveyor Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/maintenance/disposal)
@@ -2597,7 +2598,7 @@
 /obj/machinery/door/window/eastleft{
 	name = "Genetics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/genetics,
+/obj/effect/mapping_helpers/airlock/access/any/medical/genetics,
 /obj/machinery/door/firedoor,
 /obj/machinery/door/window/eastleft{
 	dir = 8;
@@ -2660,7 +2661,7 @@
 /obj/machinery/door/window/eastright{
 	name = "Forensic Laboratory"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/forensics_lockers,
+/obj/effect/mapping_helpers/airlock/access/any/security/forensics_lockers,
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 4
 	},
@@ -3063,7 +3064,7 @@
 /obj/machinery/door/airlock/medical/glass{
 	name = "Monkey Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/virology,
+/obj/effect/mapping_helpers/airlock/access/any/medical/virology,
 /obj/machinery/door/firedoor,
 /obj/item/grown/bananapeel,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -3098,7 +3099,7 @@
 	name = "Engineering External Access"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/engineer/external_airlocks,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/external_airlocks,
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 4
 	},
@@ -3741,7 +3742,7 @@
 /obj/machinery/door/airlock/research/glass{
 	name = "Robotics Lab"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/robotics,
+/obj/effect/mapping_helpers/airlock/access/any/science/robotics,
 /turf/simulated/floor/plasteel,
 /area/station/science/robotics)
 "aJB" = (
@@ -3753,7 +3754,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "High Sec Zone"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "red"
 	},
@@ -4831,7 +4832,7 @@
 	name = "Virology Lab External Airlock"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/medical/virology,
+/obj/effect/mapping_helpers/airlock/access/any/medical/virology,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment{
@@ -4978,7 +4979,7 @@
 	id = "Cell 2";
 	name = "Cell 2"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -5259,7 +5260,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
@@ -5300,7 +5301,7 @@
 /obj/machinery/door/airlock/command{
 	name = "NT Representative's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ntrep,
+/obj/effect/mapping_helpers/airlock/access/any/command/ntrep,
 /turf/simulated/floor/carpet/royalblack,
 /area/station/command/office/ntrep)
 "baF" = (
@@ -5698,7 +5699,7 @@
 /obj/machinery/door/window/westright{
 	name = "Mechanic's Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/mechanic,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/mechanic,
 /obj/machinery/cell_charger{
 	pixel_x = -1;
 	pixel_y = 2
@@ -5828,7 +5829,7 @@
 	dir = 1;
 	name = "Primate Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/genetics,
+/obj/effect/mapping_helpers/airlock/access/any/medical/genetics,
 /obj/item/grown/bananapeel{
 	layer = 2.5
 	},
@@ -5969,7 +5970,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "AI Core"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ai_upload,
+/obj/effect/mapping_helpers/airlock/access/any/command/ai_upload,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -6041,7 +6042,7 @@
 	dir = 1;
 	name = "Bridge East Hallway"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -6492,7 +6493,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Tech Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/tech_storage,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/tech_storage,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -6995,7 +6996,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Janitor Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/janitor,
+/obj/effect/mapping_helpers/airlock/access/any/service/janitor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -7015,7 +7016,7 @@
 	id = "cloninglab";
 	name = "Cloning Lab"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/machinery/door/firedoor,
 /obj/effect/mapping_helpers/airlock/unres,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -7036,7 +7037,7 @@
 	dir = 8;
 	name = "Customs Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/plasteel,
 /area/station/security/checkpoint/fore)
 "brJ" = (
@@ -7395,7 +7396,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -7851,7 +7852,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Morgue Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/morgue,
+/obj/effect/mapping_helpers/airlock/access/any/medical/morgue,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -8261,7 +8262,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel,
@@ -8424,7 +8425,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Library Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -8834,7 +8835,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Head of Security"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/hos,
+/obj/effect/mapping_helpers/airlock/access/any/command/hos,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -9214,7 +9215,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Teleport Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/teleporter,
+/obj/effect/mapping_helpers/airlock/access/any/command/teleporter,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -9339,7 +9340,7 @@
 	id_tag = "laborcamp_home";
 	name = "Labor Camp Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/structure/fans/tiny,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Brig_lockdown";
@@ -9678,7 +9679,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Research Director's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/rd,
+/obj/effect/mapping_helpers/airlock/access/any/command/rd,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -9937,7 +9938,7 @@
 /obj/machinery/door/airlock/hatch{
 	name = "MiniSat Chamber Observation"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/minisat,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/minisat,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -10158,7 +10159,7 @@
 	dir = 1;
 	name = "Janitoral Delivery"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/janitor,
+/obj/effect/mapping_helpers/airlock/access/any/service/janitor,
 /obj/effect/turf_decal/delivery,
 /obj/structure/window/reinforced{
 	dir = 4
@@ -10295,7 +10296,7 @@
 /obj/machinery/door/window/southleft{
 	name = "Research Lab Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/machinery/door/window/northleft,
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/firedoor,
@@ -10536,11 +10537,11 @@
 	dir = 8;
 	name = "Hydroponics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /obj/machinery/door/window/eastleft{
 	name = "Hydroponics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /turf/simulated/floor/plating,
 /area/hydroponics)
 "cgt" = (
@@ -10695,7 +10696,7 @@
 	},
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fpmaint)
 "ciq" = (
@@ -10909,7 +10910,7 @@
 /obj/machinery/door/airlock/medical{
 	name = "Operating Theatre"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/surgery,
+/obj/effect/mapping_helpers/airlock/access/any/medical/surgery,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -11489,7 +11490,7 @@
 /obj/machinery/door/window{
 	dir = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/command/captain,
+/obj/effect/mapping_helpers/airlock/access/any/command/captain,
 /turf/simulated/floor/carpet/royalblue,
 /area/station/command/office/captain/bedroom)
 "crk" = (
@@ -11497,7 +11498,7 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -11693,7 +11694,7 @@
 /obj/machinery/door/airlock/atmos/glass{
 	name = "Atmospherics Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -12073,7 +12074,7 @@
 /obj/machinery/door/airlock/hatch{
 	name = "MiniSat Chamber Hallway"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/minisat,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/minisat,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -12628,7 +12629,7 @@
 	dir = 2;
 	name = "Virology Work Zone"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -12737,7 +12738,7 @@
 /obj/machinery/door/airlock/hatch{
 	name = "MiniSat Chamber Hallway"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/minisat,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/minisat,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -13755,7 +13756,7 @@
 /area/station/ai/satellite)
 "cRG" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
 "cRI" = (
@@ -13764,7 +13765,7 @@
 	dir = 1;
 	name = "Kitchen Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /obj/item/book/manual/chef_recipes,
 /turf/simulated/floor/plasteel{
 	icon_state = "tranquillite"
@@ -13776,11 +13777,11 @@
 	dir = 8;
 	name = "Hydroponics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /obj/machinery/door/window/eastleft{
 	name = "Kitchen Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /turf/simulated/floor/plating,
 /area/station/service/kitchen)
 "cSv" = (
@@ -13847,7 +13848,7 @@
 /area/station/command/office/blueshield)
 "cSR" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fore)
 "cTp" = (
@@ -13928,7 +13929,7 @@
 /obj/machinery/door/airlock/medical{
 	name = "Morgue"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -14506,7 +14507,7 @@
 	id_tag = "laborcamp_home";
 	name = "Labor Camp Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/station/security/prisoner_shuttle)
@@ -14777,7 +14778,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Robotics Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/robotics,
+/obj/effect/mapping_helpers/airlock/access/any/science/robotics,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -14939,7 +14940,7 @@
 /obj/machinery/door/airlock{
 	name = "Bar Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/bar,
+/obj/effect/mapping_helpers/airlock/access/any/service/bar,
 /obj/machinery/door/firedoor,
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -14991,7 +14992,7 @@
 	dir = 1;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/structure/cable,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "xeno2";
@@ -15116,7 +15117,7 @@
 	dir = 2;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/structure/cable,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "xenosecure";
@@ -15181,7 +15182,7 @@
 	id = "cloninglab";
 	name = "Genetics Lab"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/genetics,
+/obj/effect/mapping_helpers/airlock/access/any/medical/genetics,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -15233,7 +15234,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Reception"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel,
 /area/station/security/hallway/reception)
 "diY" = (
@@ -15430,7 +15431,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Bridge"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "BridgeLockdown";
 	name = "Bridge Lockdown"
@@ -15704,7 +15705,7 @@
 /area/station/engineering/mechanic_workshop/hangar)
 "doD" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -15759,7 +15760,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
@@ -15933,7 +15934,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Gateway Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/gateway,
+/obj/effect/mapping_helpers/airlock/access/any/command/gateway,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -16074,7 +16075,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Gateway Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/gateway,
+/obj/effect/mapping_helpers/airlock/access/any/command/gateway,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel,
 /area/station/command/gateway)
@@ -16101,7 +16102,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Security Checkpoint"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "redfull"
 	},
@@ -16211,7 +16212,7 @@
 	id_tag = "captainofficedoor";
 	name = "Captain's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/captain,
+/obj/effect/mapping_helpers/airlock/access/any/command/captain,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -16855,7 +16856,7 @@
 /obj/machinery/door/window/westleft{
 	name = "Robotics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/robotics,
+/obj/effect/mapping_helpers/airlock/access/any/science/robotics,
 /obj/machinery/door/window/eastleft,
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -17024,7 +17025,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Cell Block"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Brig_lockdown";
@@ -17140,7 +17141,7 @@
 	dir = 1;
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /obj/item/reagent_containers/food/snacks/soup/beetsoup{
 	desc = "With the taste of execution";
 	name = "borsch"
@@ -17330,7 +17331,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Customs"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "red"
@@ -17434,7 +17435,7 @@
 /obj/machinery/door/airlock/glass{
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -17566,7 +17567,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Security Pods"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/pilot,
+/obj/effect/mapping_helpers/airlock/access/any/security/pilot,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkred"
@@ -17619,7 +17620,7 @@
 /obj/machinery/door/morgue{
 	name = "Confession Booth (Chaplain)"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -18289,7 +18290,7 @@
 /area/station/cargo/office)
 "dTx" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/universal{
 	dir = 4
 	},
@@ -18602,7 +18603,7 @@
 	icon_state = "right";
 	name = "Atmospherics Deliveries"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
 /obj/structure/window/reinforced{
 	dir = 8
 	},
@@ -18621,7 +18622,7 @@
 	name = "Engineering External Access"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/solars/port/fore)
@@ -18755,7 +18756,7 @@
 /obj/machinery/door/airlock/medical{
 	name = "Operating Theatre"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/surgery,
+/obj/effect/mapping_helpers/airlock/access/any/medical/surgery,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -18980,7 +18981,7 @@
 	id_tag = "BrigRight";
 	name = "Brig"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "red"
 	},
@@ -19042,7 +19043,7 @@
 	dir = 8;
 	name = "Security Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id_tag = "SKPP"
 	},
@@ -19260,7 +19261,7 @@
 /area/station/maintenance/asmaint2)
 "edh" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/station/maintenance/starboard)
 "edj" = (
@@ -19302,7 +19303,7 @@
 	dir = 4;
 	name = "Kitchen Delivery"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel,
 /area/station/service/kitchen)
@@ -19377,7 +19378,7 @@
 /obj/machinery/door/airlock/multi_tile/glass{
 	name = "Bridge East Hallway"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkblue"
@@ -19602,7 +19603,7 @@
 /area/hydroponics)
 "egG" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/station/hallway/secondary/exit)
 "egI" = (
@@ -19738,7 +19739,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Permabrig"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -20183,12 +20184,12 @@
 	dir = 2;
 	name = "Visiting Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/window/brigdoor{
 	dir = 1;
 	name = "Visiting Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/structure/table/reinforced,
 /turf/simulated/floor/plating,
 /area/station/security/prison/visit)
@@ -20502,7 +20503,7 @@
 	icon_state = "left";
 	name = "Medical Reception"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "bluefull"
 	},
@@ -20739,7 +20740,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Server Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/rd,
+/obj/effect/mapping_helpers/airlock/access/any/command/rd,
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 10;
 	initialize_directions = 10
@@ -20856,7 +20857,7 @@
 /obj/machinery/door/airlock/medical/glass{
 	name = "Virology"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -21235,7 +21236,7 @@
 	name = "Security Escape Airlock"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -21245,7 +21246,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Customs"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
 /area/station/security/customs)
@@ -21905,7 +21906,7 @@
 	dir = 1;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/structure/cable,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "xeno3";
@@ -22510,7 +22511,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Head of Security"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/hos,
+/obj/effect/mapping_helpers/airlock/access/any/command/hos,
 /obj/structure/cable,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/wood,
@@ -22567,7 +22568,7 @@
 /obj/machinery/door/airlock/glass{
 	name = "Service Hall"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/theatre,
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -22588,7 +22589,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Security Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plating,
@@ -22741,7 +22742,7 @@
 	id_tag = "BrigLeft";
 	name = "Brig"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Brig_lockdown";
@@ -22792,7 +22793,7 @@
 /obj/machinery/door/airlock/medical/glass{
 	name = "Staff Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -22918,7 +22919,7 @@
 	dir = 4;
 	name = "Cargo Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mailsorting,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mailsorting,
 /obj/item/folder/yellow,
 /obj/item/pen,
 /obj/effect/turf_decal/delivery,
@@ -23316,7 +23317,7 @@
 	icon_state = "right";
 	name = "Core Modules"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/captain,
+/obj/effect/mapping_helpers/airlock/access/any/command/captain,
 /obj/structure/window/reinforced{
 	dir = 4
 	},
@@ -23762,7 +23763,7 @@
 	id = "Autolathe";
 	name = "Autolathe Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/item/stack/sheet/glass{
 	amount = 10
 	},
@@ -23849,7 +23850,7 @@
 /obj/machinery/door/airlock/mining{
 	name = "Mining Dock"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel,
@@ -23941,7 +23942,7 @@
 	dir = 2;
 	name = "Virology Work Zone"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -24222,7 +24223,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Mech Bay"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/robotics,
+/obj/effect/mapping_helpers/airlock/access/any/science/robotics,
 /turf/simulated/floor/plasteel,
 /area/station/science/rnd)
 "fgu" = (
@@ -24632,7 +24633,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Cargo Bay Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /obj/effect/decal/cleanable/blood/tracks{
 	basecolor = "#030303";
 	desc = "It's black and greasy. Looks like Beepsky made another mess.";
@@ -24716,7 +24717,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Holding Area"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/structure/cable,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
@@ -24797,7 +24798,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Chemical Toxins"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -24978,7 +24979,7 @@
 /obj/machinery/door/airlock/atmos/glass{
 	name = "Turbine Generator Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/turbine)
@@ -25138,7 +25139,7 @@
 /obj/machinery/door/airlock/glass{
 	name = "Hydroponics"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -25472,7 +25473,7 @@
 	dir = 4;
 	name = "AI Intercom"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ai_upload,
+/obj/effect/mapping_helpers/airlock/access/any/command/ai_upload,
 /turf/simulated/floor/bluegrid,
 /area/station/ai/satellite/chamber)
 "fsJ" = (
@@ -25519,7 +25520,7 @@
 	id_tag = "BrigLeft";
 	name = "Brig"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Brig_lockdown";
@@ -25706,7 +25707,7 @@
 /obj/machinery/door/airlock/security{
 	name = "Evidence Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -25747,7 +25748,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/disposalpipe/segment,
@@ -26549,7 +26550,7 @@
 	name = "Security Escape Airlock"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plating,
 /area/station/hallway/secondary/exit)
 "fES" = (
@@ -26561,7 +26562,7 @@
 /obj/machinery/door/airlock/security{
 	name = "Detective"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/forensics_lockers,
+/obj/effect/mapping_helpers/airlock/access/any/security/forensics_lockers,
 /turf/simulated/floor/wood,
 /area/station/security/detectives_office)
 "fET" = (
@@ -27321,7 +27322,7 @@
 	id_tag = "captainofficedoor";
 	name = "Captain's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/captain,
+/obj/effect/mapping_helpers/airlock/access/any/command/captain,
 /turf/simulated/floor/wood/fancy/light,
 /area/station/command/office/captain/bedroom)
 "fOx" = (
@@ -27398,7 +27399,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Shooting Range"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel,
 /area/station/security/range)
 "fPD" = (
@@ -27445,7 +27446,7 @@
 /obj/machinery/door/airlock/atmos/glass{
 	name = "Atmospherics Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
 /obj/effect/turf_decal/delivery,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -27642,7 +27643,7 @@
 	dir = 8
 	},
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
 "fSg" = (
@@ -27794,7 +27795,7 @@
 	name = "Turbine Interior Airlock"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	master_tag = "turbine_control";
@@ -27834,7 +27835,7 @@
 	dir = 4;
 	name = "Security Checkpoint"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /turf/simulated/floor/plasteel,
 /area/station/security/checkpoint)
 "fTG" = (
@@ -27855,7 +27856,7 @@
 /obj/machinery/door/morgue{
 	name = "Chapel Morgue"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/firedoor,
@@ -27869,7 +27870,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Chapel Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -28740,7 +28741,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Security Checkpoint"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -29668,7 +29669,7 @@
 	dir = 1;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/structure/cable,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "xeno7";
@@ -29839,7 +29840,7 @@
 /obj/machinery/door/window/brigdoor/southleft{
 	dir = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -30175,7 +30176,7 @@
 	heat_proof = 1;
 	name = "Chemical Testing Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "RnDChem";
 	name = "Biohazard Shutter"
@@ -30674,7 +30675,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Crematorium Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/crematorium,
+/obj/effect/mapping_helpers/airlock/access/any/service/crematorium,
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -31081,7 +31082,7 @@
 	id = "execution";
 	name = "Prisoner Lockers"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -31201,7 +31202,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Customs Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel,
@@ -31528,7 +31529,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel,
@@ -32480,7 +32481,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Hydroponics Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -32503,7 +32504,7 @@
 /obj/machinery/door/window/eastright{
 	name = "Hydroponics Delivery"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /obj/structure/sign/poster/official/random{
 	pixel_y = 32
 	},
@@ -32625,7 +32626,7 @@
 /obj/machinery/door/airlock{
 	name = "Hydroponics"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -32930,7 +32931,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Prisoner Processing"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
 /area/station/security/prisoner_shuttle)
@@ -33062,7 +33063,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Reception"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
 /area/station/security/hallway/reception)
@@ -33096,7 +33097,7 @@
 /obj/machinery/door/airlock/medical{
 	name = "Brig Medical Bay"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whiteredfull"
@@ -33481,7 +33482,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "North-West Solar Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -33494,7 +33495,7 @@
 	dir = 4;
 	name = "AI Core Door"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ai_upload,
+/obj/effect/mapping_helpers/airlock/access/any/command/ai_upload,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -33887,7 +33888,7 @@
 	id_tag = "MedbayFoyerPort";
 	name = "Medbay Entrance"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/machinery/door/firedoor,
 /obj/effect/mapping_helpers/airlock/unres{
 	dir = 4
@@ -34126,7 +34127,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Bridge Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/teleporter,
+/obj/effect/mapping_helpers/airlock/access/any/command/teleporter,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/maintcentral)
@@ -34888,7 +34889,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "High Sec Zone"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel,
 /area/station/security/hallway/perma)
 "huq" = (
@@ -35518,7 +35519,7 @@
 	id = "Autolathe";
 	name = "Autolathe Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 2;
 	id_tag = "Cargo Office Windows";
@@ -35629,7 +35630,7 @@
 	use_power = 0
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/structure/fans/tiny,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Brig_lockdown";
@@ -35809,7 +35810,7 @@
 /obj/machinery/door/airlock/bananium{
 	name = "Clown's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/theatre,
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -36242,7 +36243,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Medbay Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/plating,
 /area/station/maintenance/starboard)
 "hGn" = (
@@ -36382,7 +36383,7 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -36414,7 +36415,7 @@
 	id_tag = "MedbayFoyerPort";
 	name = "Medbay Entrance"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/machinery/door/firedoor,
 /obj/effect/mapping_helpers/airlock/unres{
 	dir = 4
@@ -36471,7 +36472,7 @@
 /obj/machinery/door/airlock/medical{
 	name = "Virology"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/virology,
+/obj/effect/mapping_helpers/airlock/access/any/medical/virology,
 /obj/machinery/door/firedoor,
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -36903,7 +36904,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Customs"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
 /area/station/security/customs)
@@ -37440,7 +37441,7 @@
 	id_tag = "mining_home";
 	name = "Mining Dock Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/miningdock)
@@ -37449,7 +37450,7 @@
 /obj/machinery/door/airlock/mining/glass{
 	name = "Delivery Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mailsorting,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mailsorting,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -37538,7 +37539,7 @@
 /obj/machinery/door/airlock/research/glass{
 	name = "Research Break Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
@@ -38076,7 +38077,7 @@
 /obj/machinery/door/window/brigdoor/northleft{
 	name = "Access Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/hop,
+/obj/effect/mapping_helpers/airlock/access/any/command/hop,
 /obj/machinery/door/window/westright{
 	dir = 2;
 	name = "Access Queue"
@@ -38322,7 +38323,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Break Room Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -38451,7 +38452,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Toxins Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/toxin_storage,
+/obj/effect/mapping_helpers/airlock/access/any/science/toxin_storage,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -38536,7 +38537,7 @@
 	dir = 1;
 	name = "Mech Bay"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/robotics,
+/obj/effect/mapping_helpers/airlock/access/any/science/robotics,
 /turf/simulated/floor/plasteel{
 	icon_state = "purple"
 	},
@@ -38819,7 +38820,7 @@
 /obj/machinery/door/airlock/maintenance_hatch{
 	name = "MiniSat Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/minisat,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/minisat,
 /turf/simulated/floor/plating,
 /area/station/maintenance/ai)
 "ijY" = (
@@ -39120,7 +39121,7 @@
 	dir = 2;
 	name = "Execution Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/binary/valve/digital,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -40343,7 +40344,7 @@
 	name = "Engineering External Access"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/engineer/external_airlocks,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/external_airlocks,
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 4
 	},
@@ -40631,7 +40632,7 @@
 /obj/machinery/door/airlock/atmos/glass{
 	name = "Distribution Loop"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
@@ -41105,7 +41106,7 @@
 /obj/machinery/door/airlock/research/glass{
 	name = "Experimentor"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/machinery/door/firedoor,
 /obj/machinery/door_control{
 	id = "experimentor";
@@ -41316,7 +41317,7 @@
 	name = "MiniSat Maintenance"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/engineer/minisat,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/minisat,
 /turf/simulated/floor/plating,
 /area/station/ai/satellite/chamber)
 "iOm" = (
@@ -41929,7 +41930,7 @@
 /obj/machinery/door/airlock/security{
 	name = "Detective"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/forensics_lockers,
+/obj/effect/mapping_helpers/airlock/access/any/security/forensics_lockers,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -42020,7 +42021,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "North-East Solar Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /turf/simulated/floor/plating,
 /area/station/maintenance/solars/starboard/fore)
 "iWP" = (
@@ -42423,7 +42424,7 @@
 "jcp" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/mechanic,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/mechanic,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plating,
@@ -42853,7 +42854,7 @@
 /obj/machinery/door/airlock{
 	name = "Chapel Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -42883,7 +42884,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Checkpoint Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plating,
@@ -42912,7 +42913,7 @@
 /obj/machinery/door/airlock/medical{
 	name = "Virology Bedroom"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/virology,
+/obj/effect/mapping_helpers/airlock/access/any/medical/virology,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -42957,7 +42958,7 @@
 	icon_state = "left";
 	name = "Medical Reception"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "bluefull"
 	},
@@ -43067,7 +43068,7 @@
 /obj/machinery/door/window/brigdoor/southleft{
 	dir = 4
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -43086,7 +43087,7 @@
 	dir = 1;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/effect/turf_decal/delivery,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -43116,7 +43117,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Chemical Testing Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -43326,7 +43327,7 @@
 	dir = 2;
 	name = "Chapel Delivery"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -43378,7 +43379,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "High Sec Zone"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "red"
@@ -43758,7 +43759,7 @@
 /obj/machinery/door/morgue{
 	name = "Chapel Morgue"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -43994,7 +43995,7 @@
 /obj/machinery/door/airlock{
 	name = "Custodial Closet"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/janitor,
+/obj/effect/mapping_helpers/airlock/access/any/service/janitor,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -44075,7 +44076,7 @@
 /obj/machinery/door/airlock/multi_tile/glass{
 	name = "Bridge West Hallway"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkblue"
@@ -44409,7 +44410,7 @@
 	dir = 1;
 	name = "Bridge West Hallway"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -44733,7 +44734,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Toxin Mixing"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -44840,7 +44841,7 @@
 /area/station/commons/storage/primary)
 "jEh" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -45477,7 +45478,7 @@
 	dir = 1;
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 2;
 	id_tag = "kitchenhall";
@@ -46347,7 +46348,7 @@
 /obj/machinery/door/airlock{
 	name = "Chapel Morgue"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/crematorium,
+/obj/effect/mapping_helpers/airlock/access/any/service/crematorium,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -46516,7 +46517,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Toxin Test Firing Range"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -46775,7 +46776,7 @@
 	dir = 1;
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /obj/item/kitchen/utensil/spoon{
 	pixel_x = 7
 	},
@@ -46890,7 +46891,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -47290,7 +47291,7 @@
 /obj/machinery/door/window{
 	dir = 2
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ntrep,
+/obj/effect/mapping_helpers/airlock/access/any/command/ntrep,
 /turf/simulated/floor/carpet/royalblack,
 /area/station/command/office/ntrep)
 "kep" = (
@@ -47553,7 +47554,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Research Director's Quarters"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/rd,
+/obj/effect/mapping_helpers/airlock/access/any/command/rd,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel,
 /area/station/command/office/rd)
@@ -47689,7 +47690,7 @@
 /obj/machinery/door/airlock/hatch{
 	name = "Telecommunications Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/telecomms,
+/obj/effect/mapping_helpers/airlock/access/any/command/telecomms,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/firedoor,
@@ -48118,7 +48119,7 @@
 	dir = 1;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/structure/cable,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "xeno1";
@@ -48314,7 +48315,7 @@
 /obj/machinery/door/airlock{
 	name = "Lawyer Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/lawyer,
+/obj/effect/mapping_helpers/airlock/access/any/service/lawyer,
 /turf/simulated/floor/wood/fancy/cherry,
 /area/station/legal/office/law)
 "koP" = (
@@ -48345,7 +48346,7 @@
 	icon_state = "left";
 	name = "Anti-Theft Shield"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/plating,
 /area/station/medical/chemistry)
 "kpe" = (
@@ -48465,7 +48466,7 @@
 	name = "Engineering External Access"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/solars/port/fore)
@@ -48773,7 +48774,7 @@
 /area/station/engineering/atmos)
 "ktW" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -48842,7 +48843,7 @@
 	dir = 8;
 	name = "Atmospherics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos/control)
 "kus" = (
@@ -49306,7 +49307,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Security Pods"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/pilot,
+/obj/effect/mapping_helpers/airlock/access/any/security/pilot,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkred"
 	},
@@ -49743,7 +49744,7 @@
 	name = "maintenance access cabin"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
@@ -49881,7 +49882,7 @@
 /obj/machinery/door/airlock/hatch{
 	name = "MiniSat Antechamber"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/minisat,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/minisat,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -50025,7 +50026,7 @@
 	id_tag = "Perma2";
 	name = "Permabrig Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -50209,7 +50210,7 @@
 	dir = 2;
 	name = "Chemistry Delivery"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/chemistry,
+/obj/effect/mapping_helpers/airlock/access/any/medical/chemistry,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "whiteyellow"
@@ -50842,7 +50843,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/disposalpipe/segment,
@@ -51128,7 +51129,7 @@
 "kUP" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/freezer,
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -51304,7 +51305,7 @@
 /obj/machinery/door/airlock/research/glass{
 	name = "Toxin Mixing"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/disposalpipe/segment,
@@ -51812,7 +51813,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "South-West Solar Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /obj/structure/sign/electricshock{
 	pixel_y = -32
 	},
@@ -52406,7 +52407,7 @@
 /obj/machinery/door/window{
 	dir = 2
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ntrep,
+/obj/effect/mapping_helpers/airlock/access/any/command/ntrep,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -53269,7 +53270,7 @@
 /obj/machinery/door/airlock{
 	name = "Librarian"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/library,
+/obj/effect/mapping_helpers/airlock/access/any/service/library,
 /obj/machinery/door/firedoor,
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/carpet,
@@ -53482,7 +53483,7 @@
 /obj/machinery/door/window/eastleft{
 	dir = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/engine)
@@ -54430,7 +54431,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Bridge"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "BridgeLockdown";
 	name = "Bridge Lockdown"
@@ -54794,7 +54795,7 @@
 	dir = 2;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/structure/cable,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "xeno5";
@@ -54860,7 +54861,7 @@
 	id = "Cell 4";
 	name = "Cell 4"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -55694,7 +55695,7 @@
 	dir = 1;
 	name = "Kitchen Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /obj/item/trash/plate,
 /turf/simulated/floor/plasteel{
 	icon_state = "tranquillite"
@@ -55929,7 +55930,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Library Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -56288,7 +56289,7 @@
 	dir = 4;
 	name = "Front Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/library,
+/obj/effect/mapping_helpers/airlock/access/any/service/library,
 /obj/structure/window/reinforced{
 	dir = 1
 	},
@@ -57456,7 +57457,7 @@
 	id_tag = "hopofficedoor";
 	name = "Head of Personnel"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/hop,
+/obj/effect/mapping_helpers/airlock/access/any/command/hop,
 /turf/simulated/floor/wood/fancy/light,
 /area/station/command/office/hop)
 "mlJ" = (
@@ -57480,7 +57481,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Security Pods"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/pilot,
+/obj/effect/mapping_helpers/airlock/access/any/security/pilot,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -57552,7 +57553,7 @@
 	dir = 4;
 	name = "Front Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/library,
+/obj/effect/mapping_helpers/airlock/access/any/service/library,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -57582,7 +57583,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Electrical Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer_equipment,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer_equipment,
 /obj/structure/barricade/wooden{
 	layer = 3.5
 	},
@@ -57806,7 +57807,7 @@
 /obj/machinery/door/morgue{
 	name = "Private Study"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/library,
+/obj/effect/mapping_helpers/airlock/access/any/service/library,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -58332,7 +58333,7 @@
 /obj/machinery/door/morgue{
 	name = "Chapel Morgue"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -58595,7 +58596,7 @@
 /obj/machinery/door/airlock{
 	name = "Magistrate's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/magistrate,
+/obj/effect/mapping_helpers/airlock/access/any/command/magistrate,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -58690,7 +58691,7 @@
 	id_tag = "BrigRight";
 	name = "Brig"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -58763,7 +58764,7 @@
 /obj/machinery/door/airlock/medical/glass{
 	name = "Monkey Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/virology,
+/obj/effect/mapping_helpers/airlock/access/any/medical/virology,
 /obj/machinery/door/firedoor,
 /obj/item/soap{
 	layer = 2.6
@@ -58848,7 +58849,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Cell Block"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -58995,7 +58996,7 @@
 	dir = 2;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/structure/cable,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "xeno6";
@@ -59071,7 +59072,7 @@
 	name = "Cargo Docking Hatch"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/storage)
 "mEg" = (
@@ -59319,7 +59320,7 @@
 	name = "Prison 2";
 	security_level = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -59574,7 +59575,7 @@
 /obj/machinery/door/airlock/medical/glass{
 	name = "Chemistry Lab"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/chemistry,
+/obj/effect/mapping_helpers/airlock/access/any/medical/chemistry,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/disposalpipe/segment,
@@ -59969,7 +59970,7 @@
 /obj/machinery/door/airlock/medical{
 	name = "Operating Theatre"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/surgery,
+/obj/effect/mapping_helpers/airlock/access/any/medical/surgery,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -60008,7 +60009,7 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fpmaint)
 "mPw" = (
@@ -60333,7 +60334,7 @@
 /obj/machinery/door/airlock/security{
 	name = "Warden's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/armory,
+/obj/effect/mapping_helpers/airlock/access/any/security/armory,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -60510,7 +60511,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Mech Bay"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/robotics,
+/obj/effect/mapping_helpers/airlock/access/any/science/robotics,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -60682,7 +60683,7 @@
 	id = "Cell 3";
 	name = "Cell 3"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -60975,7 +60976,7 @@
 /area/station/maintenance/bar)
 "mZM" = (
 /obj/machinery/door/airlock/freezer,
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -61001,7 +61002,7 @@
 	dir = 2;
 	name = "Riot Control"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/item/wrench,
 /obj/structure/sign/poster/official/random{
 	pixel_y = 32
@@ -61020,7 +61021,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Customs"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "red"
@@ -61108,7 +61109,7 @@
 	icon_state = "right";
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id_tag = "Kitchen Dinner Windows";
 	name = "Kitchen Shutters"
@@ -61483,7 +61484,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Briefing Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
 /area/station/security/main)
@@ -62083,7 +62084,7 @@
 /obj/machinery/door/airlock/highsecurity{
 	name = "Gravity Generator Foyer"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -62459,7 +62460,7 @@
 /obj/machinery/door/window/eastleft{
 	name = "Hydroponics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /obj/item/clipboard,
 /obj/item/toy/figure/botanist,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -62854,7 +62855,7 @@
 /obj/machinery/door/airlock/mining/glass{
 	name = "Delivery Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mailsorting,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mailsorting,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/sorting)
 "nuQ" = (
@@ -62906,7 +62907,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Chief Medical Officer"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/cmo,
+/obj/effect/mapping_helpers/airlock/access/any/command/cmo,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -63275,7 +63276,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Cargo Bay Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /turf/simulated/floor/plating,
 /area/station/maintenance/bar)
 "nzA" = (
@@ -63736,7 +63737,7 @@
 	dir = 8;
 	name = "Clown Delivery"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/theatre,
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -63975,7 +63976,7 @@
 	dir = 8;
 	name = "Secure Armory"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -64265,7 +64266,7 @@
 /area/station/science/toxins/mixing)
 "nKx" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -64368,7 +64369,7 @@
 	name = "Turbine Exterior Airlock"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	master_tag = "turbine_control";
@@ -64406,7 +64407,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Cell Block"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -64978,7 +64979,7 @@
 /obj/machinery/door/airlock/mining{
 	name = "Mining Dock"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/miningdock)
 "nTi" = (
@@ -65421,7 +65422,7 @@
 /obj/machinery/door/airlock{
 	name = "Chapel Morgue"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/crematorium,
+/obj/effect/mapping_helpers/airlock/access/any/service/crematorium,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -65475,7 +65476,7 @@
 /obj/machinery/door/window/eastleft{
 	name = "Hydroponics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /obj/item/reagent_containers/food/snacks/grown/apple,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id_tag = "Hydroponics Shutters";
@@ -65645,7 +65646,7 @@
 /area/station/legal/office/magistrate)
 "oat" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/structure/cable,
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
@@ -65717,7 +65718,7 @@
 	id_tag = "visiting room";
 	name = "Visiting Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "redfull"
 	},
@@ -66038,7 +66039,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Security Checkpoint"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "redfull"
 	},
@@ -66350,7 +66351,7 @@
 	id = "qm";
 	name = "Quartermaster"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/qm,
+/obj/effect/mapping_helpers/airlock/access/any/command/qm,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -66710,7 +66711,7 @@
 /obj/machinery/door/airlock/mining{
 	name = "Mining Dock"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -67038,7 +67039,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Medbay Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
@@ -67220,7 +67221,7 @@
 	dir = 2;
 	name = "Lawyer Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/lawyer,
+/obj/effect/mapping_helpers/airlock/access/any/service/lawyer,
 /obj/structure/table/reinforced,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 2;
@@ -68340,7 +68341,7 @@
 /obj/machinery/door/window/eastright{
 	name = "Medbay Reception"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -68719,7 +68720,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Staff room"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
 /area/station/security/courtroom)
@@ -69030,7 +69031,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -69594,7 +69595,7 @@
 	dir = 1;
 	name = "Mass Driver"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint4)
 "oQf" = (
@@ -70370,7 +70371,7 @@
 /area/station/hallway/primary/port/west)
 "paG" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -70676,7 +70677,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Solitary Confinement"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/structure/cable,
 /obj/machinery/flasher_button{
 	id = "permacell2";
@@ -71054,7 +71055,7 @@
 	dir = 4;
 	name = "Robotic Delivery"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/robotics,
+/obj/effect/mapping_helpers/airlock/access/any/science/robotics,
 /obj/structure/window/reinforced{
 	dir = 1
 	},
@@ -71096,7 +71097,7 @@
 	dir = 8;
 	name = "Secure Armory"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/item/clothing/shoes/reflector,
 /obj/item/clothing/gloves/reflector,
 /obj/item/clothing/suit/armor/reflector,
@@ -71847,7 +71848,7 @@
 	dir = 8;
 	name = "Coffin Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "vault"
@@ -71900,7 +71901,7 @@
 	dir = 2;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/effect/turf_decal/delivery,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -72033,7 +72034,7 @@
 /obj/machinery/door/airlock/maintenance_hatch{
 	name = "MiniSat Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/minisat,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/minisat,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/ai)
@@ -72229,7 +72230,7 @@
 	id = "cloninglab";
 	name = "Genetics Lab"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/genetics,
+/obj/effect/mapping_helpers/airlock/access/any/medical/genetics,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -72396,7 +72397,7 @@
 	name = "MiniSat Maintenance"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/engineer/minisat,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/minisat,
 /turf/simulated/floor/plating,
 /area/station/ai/satellite/interior)
 "pvM" = (
@@ -72462,7 +72463,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -73062,7 +73063,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Briefing Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -73910,7 +73911,7 @@
 "pMS" = (
 /obj/structure/disposalpipe/segment,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/fpmaint)
 "pMT" = (
@@ -73920,7 +73921,7 @@
 	id_tag = "psychoffice";
 	name = "Psych Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/psychiatrist,
+/obj/effect/mapping_helpers/airlock/access/any/medical/psychiatrist,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -74155,7 +74156,7 @@
 /area/station/security/checkpoint/aft)
 "pQs" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -74630,7 +74631,7 @@
 /obj/machinery/door/airlock/research/glass{
 	name = "Toxin Mixing"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -74854,7 +74855,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Bridge"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "BridgeLockdown";
 	name = "Bridge Lockdown"
@@ -75093,7 +75094,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Briefing Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
 	icon_state = "red"
@@ -75444,7 +75445,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Chief Medical Officer"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/cmo,
+/obj/effect/mapping_helpers/airlock/access/any/command/cmo,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -75748,7 +75749,7 @@
 	dir = 8;
 	name = "AI Intercom"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ai_upload,
+/obj/effect/mapping_helpers/airlock/access/any/command/ai_upload,
 /turf/simulated/floor/bluegrid,
 /area/station/ai/satellite/chamber)
 "qid" = (
@@ -75824,7 +75825,7 @@
 	id_tag = "courtroombolts";
 	name = "Courtroom"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -76010,7 +76011,7 @@
 	id_tag = "ntrepofficedoor";
 	name = "NT Representative's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ntrep,
+/obj/effect/mapping_helpers/airlock/access/any/command/ntrep,
 /turf/simulated/floor/wood/fancy/light,
 /area/station/command/office/ntrep)
 "qlr" = (
@@ -76440,7 +76441,7 @@
 	name = "Security Escape Airlock"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/effect/turf_decal/caution/red{
 	dir = 8
 	},
@@ -76912,7 +76913,7 @@
 	id_tag = "visiting room";
 	name = "Visiting Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkredfull"
@@ -77047,7 +77048,7 @@
 	icon_state = "right";
 	name = "Captain's Desk Door"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/captain,
+/obj/effect/mapping_helpers/airlock/access/any/command/captain,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/wood/fancy/light,
@@ -77342,7 +77343,7 @@
 /obj/machinery/door/airlock/security{
 	name = "Restroom"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
@@ -78121,7 +78122,7 @@
 /obj/machinery/door/airlock/research/glass{
 	name = "Research and Development"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/machinery/door/firedoor,
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -78398,7 +78399,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Gateway Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/gateway,
+/obj/effect/mapping_helpers/airlock/access/any/command/gateway,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -78551,7 +78552,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Reception"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
 /area/station/security/hallway/reception)
@@ -78713,7 +78714,7 @@
 /obj/machinery/door/window/eastright{
 	name = "Forensic laboratory"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/forensics_lockers,
+/obj/effect/mapping_helpers/airlock/access/any/security/forensics_lockers,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -79071,7 +79072,7 @@
 /area/station/engineering/atmos/control)
 "qQt" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/effect/turf_decal/siding/green{
 	color = "";
 	dir = 1;
@@ -79448,7 +79449,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
@@ -80012,7 +80013,7 @@
 	id_tag = "captainofficedoor";
 	name = "Captain's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/captain,
+/obj/effect/mapping_helpers/airlock/access/any/command/captain,
 /turf/simulated/floor/wood/fancy/light,
 /area/station/command/office/captain)
 "raf" = (
@@ -80999,7 +81000,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Prisoner Processing"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "red"
@@ -81189,7 +81190,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Chief Engineer"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ce,
+/obj/effect/mapping_helpers/airlock/access/any/command/ce,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -81275,7 +81276,7 @@
 /obj/machinery/door/airlock/medical{
 	name = "Operating Theatre"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/surgery,
+/obj/effect/mapping_helpers/airlock/access/any/medical/surgery,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -81313,7 +81314,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Medbay Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/plating,
 /area/station/maintenance/starboard)
 "rnV" = (
@@ -81322,7 +81323,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fpmaint)
 "rnW" = (
@@ -81344,7 +81345,7 @@
 /obj/machinery/door/airlock/atmos/glass{
 	name = "Atmospherics Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/atmospherics,
 /obj/effect/turf_decal/delivery,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel,
@@ -82191,7 +82192,7 @@
 	dir = 2;
 	name = "Virology Work Zone"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/disposalpipe/segment,
@@ -82291,7 +82292,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Cell Block"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -82461,7 +82462,7 @@
 /obj/machinery/door/airlock/highsecurity{
 	name = "AI Upload"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/rd,
+/obj/effect/mapping_helpers/airlock/access/any/command/rd,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/firedoor,
@@ -82745,7 +82746,7 @@
 	id_tag = "courtroombolts";
 	name = "Courtroom"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -82814,7 +82815,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Security Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -82853,7 +82854,7 @@
 	id_tag = "blueshieldofficedoor";
 	name = "Blueshield"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/blueshield,
+/obj/effect/mapping_helpers/airlock/access/any/command/blueshield,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -83342,7 +83343,7 @@
 	id_tag = "xeno";
 	name = "Xenobiology Lab"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -83358,7 +83359,7 @@
 	dir = 8;
 	name = "AI Core Door"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/ai_upload,
+/obj/effect/mapping_helpers/airlock/access/any/command/ai_upload,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -83640,7 +83641,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Prisoner Processing"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel,
 /area/station/security/processing)
 "rNU" = (
@@ -83988,7 +83989,7 @@
 /obj/machinery/door/airlock/mining{
 	name = "Mining Dock"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -84396,7 +84397,7 @@
 	dir = 8;
 	name = "Chemistry Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/chemistry,
+/obj/effect/mapping_helpers/airlock/access/any/medical/chemistry,
 /obj/machinery/door/firedoor,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Biohazard_medi";
@@ -85091,7 +85092,7 @@
 /obj/machinery/door/window/eastright{
 	name = "Mime Delivery"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/theatre,
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /turf/simulated/floor/plasteel{
 	icon_state = "tranquillite"
 	},
@@ -85192,7 +85193,7 @@
 	name = "Virology Lab Internal Airlock"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/medical/virology,
+/obj/effect/mapping_helpers/airlock/access/any/medical/virology,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -85789,7 +85790,7 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -85888,7 +85889,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Head of Personnel Bedroom"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/hop,
+/obj/effect/mapping_helpers/airlock/access/any/command/hop,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/firedoor,
@@ -86106,7 +86107,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel,
@@ -86247,7 +86248,7 @@
 	dir = 4
 	},
 /obj/machinery/door/window,
-/obj/effect/mapping_helpers/airlock/access/command/captain,
+/obj/effect/mapping_helpers/airlock/access/any/command/captain,
 /turf/simulated/floor/carpet,
 /area/station/command/office/captain/bedroom)
 "ssA" = (
@@ -86724,7 +86725,7 @@
 	dir = 4;
 	name = "Mining Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/miningdock)
@@ -87013,7 +87014,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Cell Block"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -87448,7 +87449,7 @@
 	id = "Cell 5";
 	name = "Cell 5"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -87580,7 +87581,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Head of Personnel"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/hop,
+/obj/effect/mapping_helpers/airlock/access/any/command/hop,
 /turf/simulated/floor/wood/fancy/light,
 /area/station/command/office/hop)
 "sGv" = (
@@ -87974,7 +87975,7 @@
 	id_tag = "MedbayFoyer";
 	name = "Medical Supplies"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -88629,7 +88630,7 @@
 	dir = 8;
 	name = "Security Reception"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/structure/cable,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Brig_lockdown";
@@ -88659,7 +88660,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Cell Block"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -88896,7 +88897,7 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -89153,7 +89154,7 @@
 	dir = 1;
 	name = "Kitchen Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /obj/item/rag,
 /turf/simulated/floor/plasteel{
 	icon_state = "tranquillite"
@@ -89163,7 +89164,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "High Sec Zone"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
 	icon_state = "red"
@@ -89812,7 +89813,7 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/starboard)
 "tdi" = (
@@ -90825,7 +90826,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Engineering Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /obj/effect/turf_decal/delivery,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel,
@@ -91089,7 +91090,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Turbine Generator Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
 /obj/machinery/atmospherics/pipe/simple/visible{
 	desc = "Труба служит для подачу горючей смеси в турбину для её работы";
 	name = "Труба турбины"
@@ -91452,7 +91453,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Prisoner Processing"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "red"
@@ -91504,7 +91505,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Solitary Confinement"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/firedoor,
@@ -91524,7 +91525,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Mechanic Workshop"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/mechanic,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/mechanic,
 /obj/machinery/door/firedoor,
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -91576,7 +91577,7 @@
 	dir = 8;
 	name = "Lawyer Office archive"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/lawyer,
+/obj/effect/mapping_helpers/airlock/access/any/service/lawyer,
 /turf/simulated/floor/wood/fancy/cherry,
 /area/station/legal/office/law)
 "twE" = (
@@ -91934,7 +91935,7 @@
 	icon_state = "left";
 	name = "Medical Reception"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "bluefull"
 	},
@@ -92489,7 +92490,7 @@
 /obj/machinery/door/airlock/research/glass{
 	name = "Robotics Lab"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/robotics,
+/obj/effect/mapping_helpers/airlock/access/any/science/robotics,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -92907,7 +92908,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
@@ -94053,7 +94054,7 @@
 	dir = 2;
 	name = "Morgue"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -94394,7 +94395,7 @@
 	dir = 4;
 	name = "Front Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/library,
+/obj/effect/mapping_helpers/airlock/access/any/service/library,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -94682,7 +94683,7 @@
 	dir = 1;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/effect/turf_decal/delivery,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -94902,7 +94903,7 @@
 	dir = 4;
 	name = "Security Checkpoint"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "eslock";
 	name = "Escape Shuttle Lockdown"
@@ -95680,7 +95681,7 @@
 	id_tag = "magistrateoffice";
 	name = "Magistrate's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/magistrate,
+/obj/effect/mapping_helpers/airlock/access/any/command/magistrate,
 /obj/structure/cable,
 /turf/simulated/floor/wood/fancy/cherry,
 /area/station/legal/office/magistrate)
@@ -95892,7 +95893,7 @@
 /obj/machinery/door/airlock/medical/glass{
 	name = "Secondary Medical Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -95916,7 +95917,7 @@
 	icon_state = "right";
 	name = "Core Modules"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/captain,
+/obj/effect/mapping_helpers/airlock/access/any/command/captain,
 /obj/structure/window/reinforced{
 	dir = 8
 	},
@@ -96126,7 +96127,7 @@
 	dir = 1;
 	name = "Cargo Bay Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /obj/machinery/door/firedoor,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 2;
@@ -96366,12 +96367,12 @@
 	dir = 2;
 	name = "Visiting Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/window/brigdoor{
 	dir = 1;
 	name = "Visiting Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/structure/table/reinforced,
 /turf/simulated/floor/plating,
 /area/station/security/prison/visit)
@@ -96698,7 +96699,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Electrical Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer_equipment,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer_equipment,
 /obj/structure/cable,
 /obj/structure/barricade/wooden{
 	layer = 3.5
@@ -96904,7 +96905,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "South-East Solar Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/solars/starboard/aft)
@@ -97065,7 +97066,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "E.V.A."
 	},
-/obj/effect/mapping_helpers/airlock/access/command/eva,
+/obj/effect/mapping_helpers/airlock/access/any/command/eva,
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
@@ -97298,7 +97299,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel,
@@ -98367,7 +98368,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Head of Security"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/hos,
+/obj/effect/mapping_helpers/airlock/access/any/command/hos,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/disposalpipe/segment,
@@ -98624,7 +98625,7 @@
 "uSO" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /turf/simulated/floor/plating,
 /area/station/maintenance/perma)
 "uSP" = (
@@ -98903,11 +98904,11 @@
 	dir = 8;
 	name = "Hydroponics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /obj/machinery/door/window/eastleft{
 	name = "Kitchen Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -99118,7 +99119,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Xenobiology Lab"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/machinery/atmospherics/pipe/simple/hidden/cyan,
 /obj/structure/cable,
 /obj/machinery/door/firedoor,
@@ -99279,7 +99280,7 @@
 	dir = 1;
 	name = "Chemistry Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/chemistry,
+/obj/effect/mapping_helpers/airlock/access/any/medical/chemistry,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Biohazard_medi";
 	name = "Quarantine Lockdown"
@@ -99394,7 +99395,7 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -99670,7 +99671,7 @@
 /obj/structure/disposalpipe/segment,
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/station/maintenance/brig)
 "veK" = (
@@ -100210,7 +100211,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Bar Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/bar,
+/obj/effect/mapping_helpers/airlock/access/any/service/bar,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fpmaint)
 "vkv" = (
@@ -100375,7 +100376,7 @@
 	name = "Prison 1";
 	security_level = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -100720,7 +100721,7 @@
 	id_tag = "visiting room";
 	name = "Visiting Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "redfull"
 	},
@@ -100909,7 +100910,7 @@
 /obj/machinery/door/airlock/mining{
 	name = "Mining Dock"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -101384,7 +101385,7 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -101436,7 +101437,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Hydroponics Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -101641,7 +101642,7 @@
 	id_tag = "conferenceroombolts";
 	name = "Conference Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /obj/effect/turf_decal/siding/brown/corner{
 	dir = 4
 	},
@@ -101844,7 +101845,7 @@
 /obj/machinery/door/airlock/public{
 	name = "Bar"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/bar,
+/obj/effect/mapping_helpers/airlock/access/any/service/bar,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -102170,7 +102171,7 @@
 	dir = 1;
 	name = "Hydroponics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -102527,7 +102528,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fpmaint)
 "vJH" = (
@@ -102820,7 +102821,7 @@
 	id_tag = "Perma1";
 	name = "Permabrig Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -102845,7 +102846,7 @@
 	id_tag = "EXP";
 	name = "Experimentor"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -102988,7 +102989,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
@@ -103200,7 +103201,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Bridge"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "BridgeLockdown";
 	name = "Bridge Lockdown"
@@ -103921,7 +103922,7 @@
 /area/station/security/podbay)
 "waQ" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -104375,7 +104376,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Server Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/rd,
+/obj/effect/mapping_helpers/airlock/access/any/command/rd,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -104810,7 +104811,7 @@
 	},
 /obj/machinery/door/airlock/vault,
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/command/vault,
+/obj/effect/mapping_helpers/airlock/access/any/command/vault,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -104970,7 +104971,7 @@
 /obj/machinery/door/airlock{
 	name = "Chapel Morgue"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/crematorium,
+/obj/effect/mapping_helpers/airlock/access/any/service/crematorium,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -105149,7 +105150,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel,
@@ -105624,7 +105625,7 @@
 	icon_state = "right";
 	name = "Captain's Desk Door"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/captain,
+/obj/effect/mapping_helpers/airlock/access/any/command/captain,
 /obj/item/folder/blue,
 /obj/item/coin/plasma{
 	pixel_x = 10
@@ -105870,7 +105871,7 @@
 /obj/machinery/door/airlock/public{
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /obj/machinery/door/firedoor,
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -106929,7 +106930,7 @@
 	name = "Armory";
 	security_level = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "ArmoryLock";
 	name = "Armory Lockdown"
@@ -106948,7 +106949,7 @@
 /obj/machinery/door/airlock/medical/glass{
 	name = "Virology Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/virology,
+/obj/effect/mapping_helpers/airlock/access/any/medical/virology,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -106985,13 +106986,13 @@
 	dir = 2;
 	name = "Secure Armory"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/machinery/door/window/brigdoor{
 	armor = list("melee"=60,"bullet"=70,"laser"=70,"energy"=70,"bomb"=40,"bio"=100,"fire"=70,"acid"=100);
 	dir = 1;
 	name = "Secure Armory"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/armory,
+/obj/effect/mapping_helpers/airlock/access/any/security/armory,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "ArmoryLock";
 	name = "Armory Lockdown"
@@ -107440,7 +107441,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Tech Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/tech_storage,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/tech_storage,
 /obj/effect/turf_decal/delivery,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -107904,7 +107905,7 @@
 /obj/machinery/door/airlock{
 	name = "Chapel Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -107970,7 +107971,7 @@
 /obj/machinery/door/airlock/tranquillite{
 	name = "Mime's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/theatre,
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -108110,7 +108111,7 @@
 	dir = 2;
 	name = "Hardsuit storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /obj/machinery/suit_storage_unit/brigmed{
 	req_access = list(5)
 	},
@@ -108196,7 +108197,7 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -108643,7 +108644,7 @@
 /obj/machinery/door/airlock/hatch{
 	name = "MiniSat Service Bay"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/minisat,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/minisat,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -108917,7 +108918,7 @@
 	id_tag = "conferenceroombolts";
 	name = "Conference Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /obj/effect/turf_decal/siding/brown/corner{
 	dir = 1
 	},
@@ -109052,7 +109053,7 @@
 /obj/machinery/door/airlock/mining/glass{
 	name = "Cargo Bay"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -109303,7 +109304,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Shooting Range"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
 /area/station/security/range)
@@ -109461,7 +109462,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/engineer/maint_tunnels,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/maint_tunnels,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/starboard)
 "xgF" = (
@@ -110013,7 +110014,7 @@
 /obj/machinery/door/morgue{
 	name = "Dungeon"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -110484,7 +110485,7 @@
 	id_tag = "chem";
 	name = "Chemical Toxins"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -110944,7 +110945,7 @@
 /obj/machinery/door/airlock{
 	name = "Chapel Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -110991,7 +110992,7 @@
 	dir = 2;
 	name = "Creature Pen"
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/structure/cable,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "xeno4";
@@ -111156,7 +111157,7 @@
 /area/station/medical/chemistry)
 "xxF" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -111637,7 +111638,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -111827,7 +111828,7 @@
 /obj/machinery/door/airlock/glass{
 	name = "Hydroponics"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/obj/effect/mapping_helpers/airlock/access/any/service/hydroponics,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -112516,7 +112517,7 @@
 /obj/machinery/door/airlock/medical{
 	name = "Morgue"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/morgue,
+/obj/effect/mapping_helpers/airlock/access/any/medical/morgue,
 /obj/machinery/door/firedoor,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "Biohazard_medi";
@@ -112552,7 +112553,7 @@
 /obj/machinery/door/airlock/medical/glass{
 	name = "Paramedic"
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/paramedic,
+/obj/effect/mapping_helpers/airlock/access/any/medical/paramedic,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -112653,7 +112654,7 @@
 /obj/machinery/door/airlock/mining/glass{
 	name = "Cargo Bay"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/office)
 "xMF" = (
@@ -112846,7 +112847,7 @@
 	dir = 1;
 	name = "Mass Driver"
 	},
-/obj/effect/mapping_helpers/airlock/access/service/chapel_office,
+/obj/effect/mapping_helpers/airlock/access/any/service/chapel_office,
 /obj/structure/window/reinforced{
 	dir = 4
 	},
@@ -114471,7 +114472,7 @@
 	id = "Cell 1";
 	name = "Cell 1"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -114623,7 +114624,7 @@
 	use_power = 0
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/station/security/hallway/secure)
@@ -131837,7 +131838,7 @@ lnn
 tfn
 nTy
 nTy
-asN
+abi
 lLy
 gsL
 oSJ

@@ -21,7 +21,7 @@
 	id_tag = "s_docking_airlock";
 	name = "Shuttle Hatch"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /turf/simulated/floor/shuttle,
 /area/shuttle/supply)
 "i" = (
@@ -55,7 +55,7 @@
 	id_tag = "s_docking_airlock";
 	name = "Shuttle Hatch"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /obj/docking_port/mobile/supply{
 	timid = 1;
 	port_direction = 4

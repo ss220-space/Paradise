@@ -56,7 +56,7 @@
 /obj/machinery/door/airlock/tranquillite{
 	glass = 1
 	},
-/obj/effect/mapping_helpers/airlock/access/service/theatre,
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /turf/simulated/floor/shuttle,
 /area/shuttle/transport)
 "u" = (

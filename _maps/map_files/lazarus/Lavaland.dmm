@@ -525,7 +525,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Mining Station Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/mine/living_quarters)
@@ -775,7 +775,7 @@
 	id_tag = "mining_away";
 	name = "Mining Shuttle Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/mine/lobby)
@@ -1081,7 +1081,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Mining Station Communications"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /turf/simulated/floor/plasteel/dark,
 /area/mine/maintenance)
 "hn" = (
@@ -1768,7 +1768,7 @@
 	id_tag = "laborcamp_away";
 	name = "Labor Camp Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
@@ -1904,14 +1904,14 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Labor Camp Shuttle Cockpit"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
 "ln" = (
 /obj/machinery/door/airlock/security/glass{
 	name = "Labor Camp Monitoring"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -2245,7 +2245,7 @@
 /obj/machinery/door/airlock/mining{
 	name = "Mining Station Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -2636,7 +2636,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Mining Station Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -3074,7 +3074,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Mining Station Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/structure/disposalpipe/segment,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -3566,7 +3566,7 @@
 /obj/machinery/door/airlock/mining/glass{
 	name = "Mining Station EVA"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining_station,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining_station,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -3847,7 +3847,7 @@
 	id_tag = "mining_away";
 	name = "Mining Shuttle Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
@@ -3988,7 +3988,7 @@
 	id_tag = "laborcamp_away";
 	name = "Labor Camp Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
 "xB" = (
@@ -5867,7 +5867,7 @@
 	id_tag = "mining_inner";
 	name = "Mining External Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining_station,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining_station,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkfull"
 	},
@@ -7762,7 +7762,7 @@
 	id_tag = "mining_outer";
 	name = "Mining External Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining_station,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining_station,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkfull"
 	},
@@ -7784,7 +7784,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Labor Camp Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/mine/laborcamp)

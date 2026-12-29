@@ -166,7 +166,7 @@
 /obj/machinery/door/window/brigdoor{
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission4,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission4,
 /turf/simulated/floor/indestructible/plating{
 	icon_state = "dark";
 	icon = 'icons/turf/floors.dmi'
@@ -213,7 +213,7 @@
 /obj/machinery/door/window/brigdoor{
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission4,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission4,
 /obj/item/paper_bin,
 /obj/item/pen,
 /turf/simulated/floor/indestructible/plating{
@@ -413,7 +413,7 @@
 /obj/machinery/door/window/brigdoor{
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission4,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission4,
 /turf/simulated/floor/indestructible/plating{
 	icon_state = "dark";
 	icon = 'icons/turf/floors.dmi'
@@ -811,7 +811,7 @@
 /obj/machinery/door/window/brigdoor{
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission4,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission4,
 /turf/simulated/floor/indestructible/plating{
 	icon_state = "dark";
 	icon = 'icons/turf/floors.dmi'
@@ -855,7 +855,7 @@
 /obj/machinery/door/airlock/hatch/syndicate{
 	name = "Syndicate Base"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission4,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission4,
 /turf/simulated/floor/indestructible/plating{
 	icon_state = "dark";
 	icon = 'icons/turf/floors.dmi'

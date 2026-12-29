@@ -970,7 +970,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Gorky17 Secure monitor airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/officer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/officer,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -2510,7 +2510,7 @@
 	name = "Gorky17 vault door"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/ussp/marine_captain,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/marine_captain,
 /turf/simulated/floor/vault,
 /area/ruin/space/USSP_gorky17/collapsed/vault)
 "iR" = (
@@ -3174,7 +3174,7 @@
 	dir = 2;
 	name = "Hardsuit storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/soldier,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/soldier,
 /obj/machinery/suit_storage_unit/medical{
 	name = "Gorky17 medical suit storage unit";
 	req_access = list(122,123,124,125,126)
@@ -6613,7 +6613,7 @@
 	name = "Gorky17 Engineering External Access"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/ussp/conscript,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/conscript,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
 "xc" = (
@@ -8152,7 +8152,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Gorky17 Secure monitor airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/officer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/officer,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/check2)
 "Cy" = (
@@ -8958,7 +8958,7 @@
 	dir = 8;
 	name = "Security Reception"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/security,
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/machinery/door/window/brigdoor,
 /obj/structure/cable,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -9876,7 +9876,7 @@
 /obj/machinery/door/poddoor/multi_tile/two_tile_ver{
 	id_tag = "secpilot"
 	},
-/obj/effect/mapping_helpers/airlock/access/security/pilot,
+/obj/effect/mapping_helpers/airlock/access/any/security/pilot,
 /obj/structure/spacepoddoor{
 	luminosity = 3
 	},
@@ -10212,7 +10212,7 @@
 	name = "Gorky17 Engineering External Access"
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/ussp/conscript,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/conscript,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
 "Jt" = (
@@ -12734,7 +12734,7 @@
 /obj/machinery/door/airlock/security{
 	name = "Gorky17 Secure monitor airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/officer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/officer,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -13226,11 +13226,11 @@
 	dir = 8;
 	name = "Gorky17 rank console"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/officer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/officer,
 /obj/machinery/door/window/brigdoor{
 	name = "Gorky17 rank console"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/officer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/officer,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},

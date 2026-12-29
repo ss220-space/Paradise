@@ -1382,7 +1382,7 @@
 /obj/machinery/door/airlock/security{
 	name = "Security Checkpoint"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "dS" = (
@@ -1454,7 +1454,7 @@
 /obj/machinery/door/airlock/public/glass{
 	name = "Hydroponics"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "eb" = (
@@ -1500,7 +1500,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Security Checkpoint Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "eg" = (
@@ -1567,7 +1567,7 @@
 /obj/machinery/door/airlock/public/glass{
 	name = "Hydroponics"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "eq" = (
@@ -1638,7 +1638,7 @@
 	icon_state = "right";
 	name = "Security Checkpoint"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "ey" = (
@@ -1749,7 +1749,7 @@
 	dir = 8;
 	name = "Security Checkpoint"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "eN" = (
@@ -1788,7 +1788,7 @@
 	dir = 4;
 	name = "Hydroponics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "eS" = (
@@ -1894,7 +1894,7 @@
 	icon_state = "right";
 	name = "Hydroponics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "fe" = (
@@ -2044,7 +2044,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Hydroponics Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "fy" = (
@@ -2169,7 +2169,7 @@
 	dir = 1;
 	name = "Hydroponics Desk"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -2310,7 +2310,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Kitchen Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
 "gk" = (
@@ -2395,7 +2395,7 @@
 /obj/machinery/door/airlock{
 	name = "Kitchen Cold Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -2966,7 +2966,7 @@
 /obj/machinery/door/airlock/public/glass{
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -3223,7 +3223,7 @@
 	dir = 2;
 	name = "Gateway Chamber"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -3647,7 +3647,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Gateway Observation"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -3710,7 +3710,7 @@
 /obj/machinery/door/window/southright{
 	name = "Bar Door"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
@@ -3744,7 +3744,7 @@
 /obj/machinery/door/airlock{
 	name = "Kitchen"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -3853,7 +3853,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Research Lab"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -3998,7 +3998,7 @@
 	icon_state = "door_closed";
 	name = "Gateway Chamber"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/gateaway)
 "kf" = (
@@ -4232,7 +4232,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4305,7 +4305,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitepurplecorner"
@@ -4613,7 +4613,7 @@
 	icon_state = "door_closed";
 	name = "Gateway Ready Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/gateaway)
 "lx" = (
@@ -4625,7 +4625,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4693,7 +4693,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -4824,7 +4824,7 @@
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4995,7 +4995,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Research Director's Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "cafeteria"
@@ -5231,7 +5231,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Research Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "mM" = (
@@ -6131,7 +6131,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Security Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -6553,7 +6553,7 @@
 /obj/machinery/door/airlock/command{
 	name = "Server Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6601,7 +6601,7 @@
 /obj/machinery/door/airlock/research/glass{
 	name = "Research Storage"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -6729,7 +6729,7 @@
 /obj/machinery/door/airlock/engineering/glass{
 	name = "SMES Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/visible/purple,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
@@ -7089,7 +7089,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Server Room"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 4
 	},
@@ -7503,7 +7503,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Research Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "rI" = (
@@ -7776,7 +7776,7 @@
 	dir = 4;
 	name = "Engineering Reception"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/item/paper_bin{
 	pixel_x = 1;
 	pixel_y = 9
@@ -8140,7 +8140,7 @@
 	icon_state = "right";
 	name = "Engineering Reception"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/item/folder/red,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
@@ -8533,7 +8533,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/visible/universal,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -8697,7 +8697,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering Foyer"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "ug" = (
@@ -8932,7 +8932,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Security Office"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
@@ -8941,7 +8941,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/visible/universal,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
@@ -9329,7 +9329,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "vC" = (
@@ -9386,7 +9386,7 @@
 /obj/machinery/door/airlock/maintenance{
 	name = "Mining Maintenance"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/mining)
 "vO" = (
@@ -9396,7 +9396,7 @@
 /obj/machinery/door/airlock/mining/glass{
 	name = "Mining Foyer"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "vP" = (
@@ -9405,7 +9405,7 @@
 /obj/machinery/door/airlock/mining/glass{
 	name = "Mining Foyer"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "vQ" = (
@@ -9547,7 +9547,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Chief Engineer"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -9996,7 +9996,7 @@
 /obj/machinery/door/airlock/mining{
 	name = "Processing Area"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -10007,7 +10007,7 @@
 /obj/machinery/door/airlock/mining{
 	name = "Processing Area"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xj" = (
@@ -10095,7 +10095,7 @@
 /obj/machinery/door/airlock/external{
 	name = "Mining External Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -10233,7 +10233,7 @@
 /obj/machinery/door/airlock/mining/glass{
 	name = "Mining EVA"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
@@ -10292,7 +10292,7 @@
 /obj/machinery/door/airlock/external{
 	name = "Mining External Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/others/away_mission1,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel/t0c{
 	icon_state = "asteroidfloor"
 	},

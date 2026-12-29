@@ -124,7 +124,7 @@
 	name = "Escape Shuttle Cockpit";
 	normalspeed = 0
 	},
-/obj/effect/mapping_helpers/airlock/access/command/heads,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/carpet/royalblack,
 /area/shuttle/escape)
 "aF" = (
@@ -165,7 +165,7 @@
 	name = "Escape Shuttle Infirmary";
 	normalspeed = 0
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/carpet/cyan,
 /area/shuttle/escape)
 "aM" = (
@@ -215,7 +215,7 @@
 	name = "Escape Shuttle Brig";
 	normalspeed = 0
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "darkreddarkfull"
@@ -298,7 +298,7 @@
 	name = "Escape Shuttle Cell";
 	normalspeed = 0
 	},
-/obj/effect/mapping_helpers/airlock/access/security/sec_doors,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "darkreddarkfull"
@@ -309,7 +309,7 @@
 	name = "Escape Shuttle Cargo";
 	normalspeed = 0
 	},
-/obj/effect/mapping_helpers/airlock/access/supply/mailsorting,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mailsorting,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -559,7 +559,7 @@
 	name = "Escape Shuttle Engineering";
 	normalspeed = 0
 	},
-/obj/effect/mapping_helpers/airlock/access/engineer/construction,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
 /turf/simulated/floor/carpet/orange,
 /area/shuttle/escape)
 "cd" = (
@@ -567,7 +567,7 @@
 	name = "Escape Shuttle Research";
 	normalspeed = 0
 	},
-/obj/effect/mapping_helpers/airlock/access/science/research,
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /turf/simulated/floor/carpet/purple,
 /area/shuttle/escape)
 "ck" = (
@@ -658,7 +658,7 @@
 	name = "Escape Shuttle Medical Seating";
 	normalspeed = 0
 	},
-/obj/effect/mapping_helpers/airlock/access/medical/medical,
+/obj/effect/mapping_helpers/airlock/access/any/medical/medical,
 /turf/simulated/floor/carpet/cyan,
 /area/shuttle/escape)
 "un" = (

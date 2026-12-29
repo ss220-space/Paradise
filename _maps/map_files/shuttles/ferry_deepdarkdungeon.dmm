@@ -13,7 +13,7 @@
 /obj/structure/window/plasmareinforced{
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/all/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /turf/simulated/floor{
 	dir = 1;
 	icon_state = "darkgreycamo"

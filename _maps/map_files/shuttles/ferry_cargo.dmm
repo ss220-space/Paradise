@@ -24,7 +24,7 @@
 /obj/machinery/door/window/brigdoor{
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/all/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "whiteyellow"
@@ -47,7 +47,7 @@
 	id_tag = "s_docking_airlock"
 	},
 /obj/structure/fans/tiny,
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor{
 	icon_state = "dark"
 	},
@@ -56,7 +56,7 @@
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/storage,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
 /turf/simulated/floor{
 	icon_state = "dark"
 	},
@@ -67,7 +67,7 @@
 /obj/structure/window/reinforced{
 	pixel_y = -4
 	},
-/obj/effect/mapping_helpers/airlock/access/all/supply/cargo,
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whiteyellow"

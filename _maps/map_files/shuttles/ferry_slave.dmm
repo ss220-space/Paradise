@@ -9,7 +9,7 @@
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /turf/simulated/floor/shuttle/syndicate,
 /area/shuttle/transport)
 "c" = (
@@ -17,7 +17,7 @@
 	id_tag = "s_docking_airlock"
 	},
 /obj/structure/fans/tiny,
-/obj/effect/mapping_helpers/airlock/access/all/centcomm/security,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/security,
 /turf/simulated/floor/shuttle,
 /area/shuttle/transport)
 "d" = (
@@ -26,7 +26,7 @@
 /obj/machinery/door/window/brigdoor{
 	color = "#FF0000"
 	},
-/obj/effect/mapping_helpers/airlock/access/all/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /turf/simulated/floor/shuttle/syndicate,
 /area/shuttle/transport)
 "e" = (
@@ -52,7 +52,7 @@
 /obj/structure/window/plasmareinforced{
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/all/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /turf/simulated/floor{
 	dir = 1;
 	icon_state = "darkgreycamo"
@@ -68,7 +68,7 @@
 	pixel_x = -4;
 	damage_deflection = 100
 	},
-/obj/effect/mapping_helpers/airlock/access/all/security/brig,
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /turf/simulated/floor{
 	dir = 1;
 	icon_state = "darkgreycamo"

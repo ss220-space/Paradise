@@ -68,7 +68,7 @@
 	name = "Hydroponics"
 	},
 /obj/effect/mapping_helpers/airlock/welded,
-/obj/effect/mapping_helpers/airlock/access/ussp/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
 /turf/simulated/floor/plasteel{
 	icon_state = "green"
 	},
@@ -179,7 +179,7 @@
 	},
 /obj/effect/mapping_helpers/airlock/welded,
 /obj/structure/cable,
-/obj/effect/mapping_helpers/airlock/access/ussp/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "green"
@@ -495,7 +495,7 @@
 	name = "Hydroponics"
 	},
 /obj/effect/mapping_helpers/airlock/welded,
-/obj/effect/mapping_helpers/airlock/access/ussp/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "green"
@@ -553,7 +553,7 @@
 	},
 /obj/effect/mapping_helpers/airlock/welded,
 /obj/structure/cable,
-/obj/effect/mapping_helpers/airlock/access/ussp/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "green"
@@ -654,7 +654,7 @@
 	name = "External Airlock"
 	},
 /obj/structure/cable,
-/obj/effect/mapping_helpers/airlock/access/ussp/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
 /turf/simulated/floor/plasteel,
 /area/derelict/rnd)
 "bz" = (
@@ -709,7 +709,7 @@
 	name = "External Airlock"
 	},
 /obj/structure/cable,
-/obj/effect/mapping_helpers/airlock/access/ussp/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
 /turf/simulated/floor/engine,
 /area/derelict/annex)
 "bF" = (
@@ -739,7 +739,7 @@
 /obj/machinery/door/airlock/external{
 	name = "External Airlock"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
 /turf/simulated/floor/engine,
 /area/derelict/annex)
 "bI" = (
@@ -785,7 +785,7 @@
 	layer = 3;
 	name = "Central Annex Lockdown"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
 /turf/simulated/floor/plasteel,
 /area/derelict/engineer_area)
 "bM" = (
@@ -1023,7 +1023,7 @@
 	layer = 3;
 	name = "Central Annex Lockdown"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "purple"
@@ -1068,7 +1068,7 @@
 	layer = 3;
 	name = "Central Annex Lockdown"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "purple"
@@ -1159,7 +1159,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "caution"
@@ -1223,7 +1223,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "caution"
@@ -1248,7 +1248,7 @@
 /obj/machinery/door/airlock/science{
 	name = "Science Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
 /turf/simulated/floor/plasteel{
 	icon_state = "purple"
 	},
@@ -1263,7 +1263,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Command Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/command,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/command,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1345,7 +1345,7 @@
 /obj/machinery/door/airlock/science{
 	name = "Science Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "purple"
@@ -1367,7 +1367,7 @@
 /area/derelict/security)
 "df" = (
 /obj/machinery/door/window/westleft,
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "darkred"
@@ -1510,7 +1510,7 @@
 	name = "Medical Wing"
 	},
 /obj/effect/mapping_helpers/airlock/welded,
-/obj/effect/mapping_helpers/airlock/access/ussp/medical,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/medical,
 /turf/simulated/floor/plasteel/airless{
 	icon_state = "white"
 	},
@@ -1607,7 +1607,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
 /turf/simulated/floor/plasteel{
 	icon_state = "caution"
 	},
@@ -1661,7 +1661,7 @@
 	name = "Medical Wing"
 	},
 /obj/effect/mapping_helpers/airlock/welded,
-/obj/effect/mapping_helpers/airlock/access/ussp/medical,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/medical,
 /turf/simulated/floor/plasteel/airless{
 	icon_state = "white"
 	},
@@ -1671,7 +1671,7 @@
 	name = "Medical Wing"
 	},
 /obj/effect/mapping_helpers/airlock/welded,
-/obj/effect/mapping_helpers/airlock/access/ussp/medical,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/medical,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "rampbottom"
@@ -1723,7 +1723,7 @@
 	name = "Medical Wing"
 	},
 /obj/effect/mapping_helpers/airlock/welded,
-/obj/effect/mapping_helpers/airlock/access/ussp/medical,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/medical,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "rampbottom"
@@ -1793,7 +1793,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Security Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "ramptop"
 	},
@@ -1830,7 +1830,7 @@
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/engineer,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "caution"
@@ -1841,7 +1841,7 @@
 /obj/machinery/door/airlock/security/glass{
 	name = "Security Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "ramptop"
 	},
@@ -2070,7 +2070,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dust,
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkred"
 	},
@@ -2523,7 +2523,7 @@
 	name = "Human remains"
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -2553,7 +2553,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Command Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/command,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/command,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -2586,7 +2586,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Command Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/command,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/command,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -2627,7 +2627,7 @@
 "gb" = (
 /obj/machinery/door/window/eastleft,
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/mapping_helpers/airlock/access/ussp/scientist,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -7444,7 +7444,7 @@
 	desc = "A sturdy armoury door. If you listen closely, you can barely make out a soviet marching tune coming from the other side of the door.";
 	name = "Armoury"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /obj/effect/decal/cleanable/blood/tracks,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -7640,7 +7640,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Command Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7989,7 +7989,7 @@
 /obj/machinery/door/airlock/command/glass{
 	name = "Command Wing"
 	},
-/obj/effect/mapping_helpers/airlock/access/ussp/security,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "wood"
 	},
