@@ -111,6 +111,14 @@ jobs:
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: python tools/ci/test_check_config_keys.py
 
+      - name: Check Chat Marks
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: python tools/ci/check_chat_marks.py
+
+      - name: Run Chat Mark Check Self-Tests
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: python tools/ci/test_check_chat_marks.py
+
       - name: Check Config Paths
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: |

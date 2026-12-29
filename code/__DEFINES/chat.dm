@@ -33,7 +33,8 @@
 /// Used for debug messages to the admins
 #define debug_admins(msg) if(GLOB.debugging_enabled) to_chat(GLOB.admins, \
 	type = MESSAGE_TYPE_DEBUG, \
-	text = "DEBUG: [msg]")
+	text = "DEBUG: [msg]", \
+	confidential = TRUE)
 /// Used for debug messages to the server
 #define debug_world_log(msg) if(GLOB.debugging_enabled) log_world("DEBUG: [msg]")
 

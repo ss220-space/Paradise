@@ -143,7 +143,7 @@
 		to_chat(harbinger, span_warning("Срок действия предложения о контроле над существом истёк!"))
 		return
 	if(jobban_isbanned(harbinger, ban_type) || (ban_syndicate && jobban_isbanned(harbinger, ROLE_SYNDICATE)))
-		to_chat(harbinger, span_warning("Эта роль для вас заблокирована!"))
+		to_chat(harbinger, span_warning("Эта роль для вас заблокирована!"), confidential = TRUE)
 		return
 	var/mob/living/new_body = parent
 	if(new_body.stat == DEAD)

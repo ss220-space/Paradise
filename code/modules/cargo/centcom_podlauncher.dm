@@ -256,7 +256,7 @@
 		if("teleportBack") //After teleporting to centcom/dropoff, this button allows the user to teleport to the last spot they were at.
 			var/mob/M = holder.mob
 			if(!oldTurf) //If theres no turf to go back to, error and cancel
-				to_chat(M, "Nowhere to jump to!")
+				to_chat(M, "Nowhere to jump to!", confidential = TRUE)
 				return
 			M.forceMove(oldTurf) //Perform the actual teleport
 			if(holder.holder)
@@ -620,7 +620,7 @@
 				supplypod_punish_log(bouttaDie)
 
 			if(reason && ismob(specificTarget))
-				to_chat(specificTarget, span_warning("Это кара за [reason]!"))
+				to_chat(specificTarget, span_warning("Это кара за [reason]!"), confidential = TRUE)
 
 			if(!effectBurst) //If we're not using burst mode, just launch normally.
 				launch(target)
@@ -645,7 +645,7 @@
 			var/turf/target_turf = get_turf(target)
 			setDropoff(target_turf)
 			customDropoff = TRUE
-			to_chat(user, span_notice("Вы выбрали [target_turf] в [COORD(target_turf)] в качестве места сброса"))
+			to_chat(user, span_notice("Вы выбрали [target_turf] в [COORD(target_turf)] в качестве места сброса"), confidential = TRUE)
 
 /datum/centcom_podlauncher/proc/refreshView()
 	switch(tabIndex)
@@ -664,7 +664,7 @@
 
 /datum/centcom_podlauncher/proc/createOrderedArea(area/area_to_order) //This assumes the area passed in is a continuous square
 	if(isnull(area_to_order)) //If theres no supplypod bay mapped into centcom, throw an error
-		to_chat(holder.mob, "В мире нет /area/centcom/central_command_areas/supplypod/loading/one (или /two, /three или /four)! На данный момент вы можете сделать их самостоятельно (а затем обновить список), но попросите маппера исправить это сегодня!")
+		to_chat(holder.mob, "В мире нет /area/centcom/central_command_areas/supplypod/loading/one (или /two, /three или /four)! На данный момент вы можете сделать их самостоятельно (а затем обновить список), но попросите маппера исправить это сегодня!", confidential = TRUE)
 		CRASH("No /area/centcom/central_command_areas/supplypod/loading/one (or /two or /three or /four) has been mapped into the centcom z-level!")
 	orderedArea = list()
 	if(length(area_to_order.contents)) //Go through the area passed into the proc, and figure out the top left and bottom right corners by calculating max and min values

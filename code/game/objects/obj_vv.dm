@@ -41,7 +41,7 @@
 						qdel(world_obj)
 					CHECK_TICK
 				if(!deleted_count)
-					to_chat(usr, "No objects of this type exist")
+					to_chat(usr, "No objects of this type exist", confidential = TRUE)
 					return
 				log_admin("[key_name(usr)] deleted all objects of type [target_type] ([deleted_count] objects deleted) ")
 				message_admins(span_adminnotice("[key_name(usr)] deleted all objects of type [target_type] ([deleted_count] objects deleted) "))
@@ -53,7 +53,7 @@
 						qdel(world_obj)
 					CHECK_TICK
 				if(!deleted_count)
-					to_chat(usr, "No objects of this type exist")
+					to_chat(usr, "No objects of this type exist", confidential = TRUE)
 					return
 				log_admin("[key_name(usr)] deleted all objects of type or subtype of [target_type] ([deleted_count] objects deleted) ")
 				message_admins(span_adminnotice("[key_name(usr)] deleted all objects of type or subtype of [target_type] ([deleted_count] objects deleted) "))

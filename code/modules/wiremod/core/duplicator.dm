@@ -219,9 +219,9 @@ ADMIN_VERB(load_circuit, R_VAREDIT, "Load Circuit", "Loads a circuit from a file
 	if(!length(errors))
 		return
 
-	to_chat(user, span_warning("<b>При компиляции данных схемы были обнаружены следующие ошибки:</b>"))
+	to_chat(user, span_warning("<b>При компиляции данных схемы были обнаружены следующие ошибки:</b>"), confidential = TRUE)
 	for(var/error in errors)
-		to_chat(user, span_warning(error))
+		to_chat(user, span_warning(error), confidential = TRUE)
 
 #undef JSON_FROM_FILE
 #undef JSON_FROM_STRING

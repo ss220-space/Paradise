@@ -49,7 +49,7 @@
 		"[span_bold("Select corner")] -> Left Mouse Button on turf\n\
 		[span_bold("Adjust target atmos")] -> Right Mouse Button on buildmode button\n\
 		\n\
-		Starts out with standard breathable/liveable defaults."))
+		Starts out with standard breathable/liveable defaults.")), confidential = TRUE
 	)
 
 // FIXME this is a little tedious, something where you don't have to fill in each field would be cooler

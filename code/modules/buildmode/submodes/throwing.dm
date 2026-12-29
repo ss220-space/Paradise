@@ -11,7 +11,7 @@
 	to_chat(user, span_purple(boxed_message(
 		"[span_bold("Select")] -> Left Mouse Button on turf/obj/mob\n\
 		[span_bold("Throw")] -> Right Mouse Button on turf/obj/mob"))
-	)
+	, confidential = TRUE)
 
 /datum/buildmode_mode/throwing/handle_click(user, params, obj/object)
 	var/list/modifiers = params2list(params)
@@ -20,7 +20,7 @@
 		if(isturf(object))
 			return
 		throw_atom = object
-		to_chat(user, "Selected object '[throw_atom]'")
+		to_chat(user, "Selected object '[throw_atom]'", confidential = TRUE)
 	if(LAZYACCESS(modifiers, RIGHT_CLICK))
 		if(throw_atom)
 			throw_atom.throw_at(object, 10, 1, user)
