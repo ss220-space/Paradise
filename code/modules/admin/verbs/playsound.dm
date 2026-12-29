@@ -9,17 +9,17 @@ ADMIN_VERB(upload_increw_ringtone, R_SOUNDS, "InCrew: Add Ringtone", "Добав
 	if(!sound_file || !user.mob || !check_rights(R_SOUNDS, user = user.mob))
 		return
 	if(ringtone_name in GLOB.increw_call_ringtones)
-		to_chat(user, span_warning("В InCrew уже есть мелодия с таким названием."))
+		to_chat(user, span_warning("В InCrew уже есть мелодия с таким названием."), confidential = TRUE)
 		return
 	var/duration = measure_increw_ringtone(sound_file, user.mob)
 	if(!duration)
-		to_chat(user, span_warning("Не удалось прочитать мелодию. Выберите исправный файл OGG."))
+		to_chat(user, span_warning("Не удалось прочитать мелодию. Выберите исправный файл OGG."), confidential = TRUE)
 		return
 	GLOB.increw_call_ringtone_durations[ringtone_name] = duration
 	GLOB.increw_call_ringtones[ringtone_name] = sound_file
 	log_admin("[key_name(user)] added shared InCrew ringtone '[ringtone_name]' ([duration] ds).")
 	message_admins("[key_name_admin(user)] добавил в InCrew общую мелодию «[ringtone_name]».")
-	to_chat(user, span_notice("Мелодия «[ringtone_name]» доступна всем в настройках InCrew до конца раунда."))
+	to_chat(user, span_notice("Мелодия «[ringtone_name]» доступна всем в настройках InCrew до конца раунда."), confidential = TRUE)
 	BLACKBOX_LOG_ADMIN_VERB("InCrew: Add Ringtone")
 
 ADMIN_VERB(play_sound, R_SOUNDS, "Play Global Sound", "Play a sound to all connected players.", ADMIN_CATEGORY_SOUNDS)
