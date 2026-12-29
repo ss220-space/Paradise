@@ -241,6 +241,29 @@
 
 	return ..()
 
+/obj/item/mod/control/on_strip_unequip(mob/source, mob/user, silent = FALSE)
+	if(isnull(user) || source == user || wearer != source)
+		return FALSE
+	var/static/list/strip_part_order = list(ITEM_SLOT_HEAD, ITEM_SLOT_GLOVES, ITEM_SLOT_FEET, ITEM_SLOT_CLOTH_OUTER)
+	for(var/slot_flag in strip_part_order)
+		var/obj/item/part = get_part_from_slot(slot_flag)
+		if(QDELETED(part) || part.loc == src)
+			continue
+		if(!retract_instant(user, part))
+			if(!silent)
+				balloon_alert(user, "не удалось свернуть!")
+				playsound(src, 'sound/machines/scanbuzz.ogg', 25, FALSE, SILENCED_SOUND_EXTRARANGE)
+			return TRUE
+		if(!silent)
+			source.visible_message(
+				span_notice("[user] сворачива[PLUR_ET_YUT(user)] [part.declent_ru(ACCUSATIVE)] в блок управления МЭК."),
+				span_warning("[user] сворачива[PLUR_ET_YUT(user)] с вас [part.declent_ru(ACCUSATIVE)]!"),
+			)
+			playsound(src, 'sound/mecha/mechmove03.ogg', 25, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+		add_attack_logs(user, source, "Stripping of MOD part [part]")
+		return TRUE
+	return FALSE
+
 /obj/item/mod/control/wrench_act(mob/living/user, obj/item/wrench)
 	if(..())
 		return TRUE

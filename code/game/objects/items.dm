@@ -1471,6 +1471,12 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 	SHOULD_BE_PURE(TRUE)
 	return !HAS_TRAIT(src, TRAIT_NODROP) && !(item_flags & ABSTRACT)
 
+/// Called when another mob finishes stripping this item in strip_menu.
+/// Return TRUE if the item handled the attempt itself instead of being dropped.
+/obj/item/proc/on_strip_unequip(mob/source, mob/user, silent = FALSE)
+	SHOULD_NOT_SLEEP(TRUE)
+	return FALSE
+
 /// Called by the carbon throw_item() proc. Returns null if the item negates the throw, or a reference to the thing to suffer the throw else.
 /obj/item/proc/on_thrown(mob/living/carbon/user, atom/target)
 	if((item_flags & ABSTRACT) || HAS_TRAIT(src, TRAIT_NODROP))

@@ -47,7 +47,7 @@
 
 /// Prevents filling a belt that is stored inside another storage (except a holding backpack).
 /obj/item/storage/belt/can_insert_into_storage(datum/storage/storage, obj/item/to_insert, mob/user, messages = TRUE)
-	if(dynamic_storage_size && isstorage(loc) && !istype(loc, /obj/item/storage/backpack/holding))
+	if(loc?.atom_storage && !istype(loc, /obj/item/storage/backpack/holding))
 		if(messages && user)
 			user.balloon_alert(user, "сначала вытащите пояс!")
 		return FALSE
@@ -55,7 +55,7 @@
 
 /// Prevents storing a non-empty belt inside another storage (except a holding backpack).
 /obj/item/storage/belt/can_enter_storage(obj/storage_item, mob/user)
-	if(length(contents) && isstorage(storage_item) && !istype(storage_item, /obj/item/storage/backpack/holding))
+	if(length(contents) && storage_item?.atom_storage && !istype(storage_item, /obj/item/storage/backpack/holding))
 		if(user)
 			user.balloon_alert(user, "сначала опустошите пояс!")
 		return FALSE

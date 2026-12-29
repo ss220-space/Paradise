@@ -263,7 +263,8 @@
 
 	var/thief = in_thief_mode(user)
 
-	finish_unequip_mob(item, source, user, thief)
+	if(!finish_unequip_mob(item, source, user, thief))
+		return
 
 	if(thief)
 		user.put_in_hands(item, FALSE, FALSE, TRUE, TRUE, TRUE)
@@ -282,11 +283,17 @@
 	return TRUE
 
 /// A utility function for `/datum/strippable_item`s to finish unequipping an item from a mob.
+/// Returns TRUE if the item was actually dropped from the source, FALSE if the drop failed
+/// or `item.on_strip_unequip()` handled the attempt itself and the item stayed on the source.
 /proc/finish_unequip_mob(obj/item/item, mob/source, mob/user, silent)
+	if(item.on_strip_unequip(source, user, silent))
+		return FALSE
+
 	if(!source.drop_item_ground(item, silent = silent))
-		return
+		return FALSE
 
 	add_attack_logs(user, source, "Stripping of [item]")
+	return TRUE
 
 /// A representation of the stripping UI
 /datum/strip_menu
