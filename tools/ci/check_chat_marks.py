@@ -2,6 +2,9 @@
 
 Run from the repo root: python tools/ci/check_chat_marks.py [--code-dir code]
 
+In a CI run started by hand, for a set of test merges or a Deploy, missing marks are only warnings: a pull request older than a rule here
+would keep the whole set from the servers, and a message without a mark is never known to be public.
+
 A `to_chat()`, `to_chat_immediate()` or `to_chat_safe()` call gives `confidential` or the type of a staff channel when it stands
 1. in `code/modules/admin/` or `code/modules/buildmode/`,
 2. in a staff tool elsewhere:
@@ -392,6 +395,13 @@ def check(code_dir):
     return failures
 
 
+def get_warning(failure):
+    """Returns the workflow command that shows a failure as a warning. A file name can hold anything, so nothing in it may end the command."""
+    text = str(failure).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    filename = failure.filename.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A").replace(":", "%3A").replace(",", "%2C")
+    return f"::warning file={filename},line={failure.lineno}::{text}"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--code-dir", default=DEFAULT_CODE_DIR, help=f"folder with the DM code (default {DEFAULT_CODE_DIR})")
@@ -400,12 +410,13 @@ def main(argv=None):
         print(f"check_chat_marks: no folder {args.code_dir}")
         return 1
 
+    is_by_hand = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
     failures = check(args.code_dir)
     for failure in failures:
-        print(failure)
+        print(get_warning(failure) if is_by_hand else failure)
     if failures:
-        print(f"check_chat_marks: {len(failures)} error(s)")
-        return 1
+        print(f"check_chat_marks: {len(failures)} {'warning' if is_by_hand else 'error'}(s)")
+        return 0 if is_by_hand else 1
     print("check_chat_marks: no errors")
     return 0
 

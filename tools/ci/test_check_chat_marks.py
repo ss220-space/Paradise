@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -307,7 +308,7 @@ class SharedProcs(unittest.TestCase):
 
 
 class Run(unittest.TestCase):
-    def run_check(self, files):
+    def run_check(self, files, event="pull_request"):
         with tempfile.TemporaryDirectory() as folder:
             for name, source in files.items():
                 path = os.path.join(folder, name)
@@ -315,7 +316,7 @@ class Run(unittest.TestCase):
                 with open(path, "w", encoding="utf-8") as file:
                     file.write(source)
             output = io.StringIO()
-            with contextlib.redirect_stdout(output):
+            with contextlib.redirect_stdout(output), mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": event}):
                 code = check_chat_marks.main(["--code-dir", folder])
             return code, output.getvalue().replace(folder.replace("\\", "/"), "code")
 
@@ -327,6 +328,22 @@ class Run(unittest.TestCase):
         self.assertIn("confidential = FALSE", output)
         self.assertIn("of the types only those of staff channels say it", output)
         self.assertNotIn("b.dm", output)
+
+    def test_run_by_hand(self):
+        code, output = self.run_check({"modules/admin/a.dm": in_proc('to_chat(user, "text")')}, "workflow_dispatch")
+        self.assertEqual(code, 0)
+        self.assertIn("::warning file=code/modules/admin/a.dm,line=2::code/modules/admin/a.dm:2: to_chat() with a message of staff", output)
+        self.assertIn("1 warning(s)", output)
+
+    def test_other_events(self):
+        for event in ("pull_request", "merge_group", "push", ""):
+            code, output = self.run_check({"modules/admin/a.dm": in_proc('to_chat(user, "text")')}, event)
+            self.assertEqual(code, 1, event)
+            self.assertNotIn("::warning", output)
+
+    def test_file_name_in_warning(self):
+        failure = check_chat_marks.Failure("a,b:%\r\n::error::c.dm", 1, "text")
+        self.assertEqual(check_chat_marks.get_warning(failure), "::warning file=a%2Cb%3A%25%0D%0A%3A%3Aerror%3A%3Ac.dm,line=1::a,b:%25%0D%0A::error::c.dm:1: text")
 
     def test_staff_folders(self):
         for folder in ("modules/admin", "modules/admin/verbs", "modules/buildmode/submodes"):
