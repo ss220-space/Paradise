@@ -152,7 +152,7 @@
 /obj/item/kitchen/knife
 	name = "kitchen knife"
 	icon_state = "knife"
-	desc = "Универсальный поварской нож от SpaceCook Incorporated. Гарантированно останется острым долгие годы."
+	desc = "Самозатачивающийся нож <b>Самурай Плюс</b>. Гарантированно останется острым долгие годы."
 	flags = CONDUCT
 	force = 10
 	w_class = WEIGHT_CLASS_SMALL

@@ -61,12 +61,12 @@
 
 /obj/item/stack/cable_coil/get_ru_names()
 	return alist(
-    	NOMINATIVE = "моток кабеля",
-    	GENITIVE = "мотка кабеля",
-    	DATIVE = "мотку кабеля",
-    	ACCUSATIVE = "моток кабеля",
-    	INSTRUMENTAL = "мотком кабеля",
-    	PREPOSITIONAL = "мотке кабеля",
+		NOMINATIVE = "моток кабеля",
+		GENITIVE = "мотка кабеля",
+		DATIVE = "мотку кабеля",
+		ACCUSATIVE = "моток кабеля",
+		INSTRUMENTAL = "мотком кабеля",
+		PREPOSITIONAL = "мотке кабеля",
 	)
 
 /obj/item/stack/cable_coil/Initialize(mapload, new_amount, merge = TRUE, cable_color = null)

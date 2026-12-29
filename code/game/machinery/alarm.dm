@@ -1058,12 +1058,12 @@ Just an object used in constructing air alarms
 
 /obj/item/airalarm_electronics/get_ru_names()
 	return alist(
-    	 NOMINATIVE = "плата датчика атмосферы",
-    	GENITIVE = "платы датчика атмосферы",
-    	 DATIVE = "плате датчика атмосферы",
-    	ACCUSATIVE = "плату датчика атмосферы",
-    	INSTRUMENTAL = "платой датчика атмосферы",
-    	PREPOSITIONAL = "плате датчика атмосферы",
+		NOMINATIVE = "плата датчика атмосферы",
+		GENITIVE = "платы датчика атмосферы",
+		DATIVE = "плате датчика атмосферы",
+		ACCUSATIVE = "плату датчика атмосферы",
+		INSTRUMENTAL = "платой датчика атмосферы",
+		PREPOSITIONAL = "плате датчика атмосферы",
 	)
 
 /obj/machinery/alarm/old

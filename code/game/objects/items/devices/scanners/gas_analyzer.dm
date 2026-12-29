@@ -35,12 +35,12 @@
 
 /obj/item/analyzer/get_ru_names()
 	return alist(
-    	NOMINATIVE = "анализатор",
-    	GENITIVE = "анализатора",
-    	DATIVE = "анализатору",
-    	ACCUSATIVE = "анализатор",
-    	INSTRUMENTAL = "анализатором",
-    	PREPOSITIONAL = "анализаторе",
+		NOMINATIVE = "анализатор",
+		GENITIVE = "анализатора",
+		DATIVE = "анализатору",
+		ACCUSATIVE = "анализатор",
+		INSTRUMENTAL = "анализатором",
+		PREPOSITIONAL = "анализаторе",
 	)
 
 /obj/item/analyzer/examine(mob/user)
