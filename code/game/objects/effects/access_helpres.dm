@@ -33,7 +33,7 @@
 
 // Helpers to not do more things
 
-// Helper that does door requiring one of it's access
+// Makes helpers
 #define HELPER_BY_ITSELF(path_name, icon_name, what_to_give)\
 /obj/effect/mapping_helpers/airlock/access/##path_name {\
 	icon_state = icon_name; \
