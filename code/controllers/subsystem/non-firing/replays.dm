@@ -68,6 +68,10 @@ SUBSYSTEM_DEF(replays)
 	var/gliding_end_noted = FALSE
 	/// Open windows that wait to be sent whole again, each as a list of the viewer's ckey and the window's id
 	var/list/windows_to_resend
+	/// The names of the rows of the MC tab as they were sent last, a JSON text. Null while the log has no such window
+	var/recorded_mc_rows
+	/// The names of the rows of the status tab that everybody has, kept like `recorded_mc_rows`
+	var/recorded_shared_status_rows
 
 /datum/controller/subsystem/replays/Initialize()
 	if(start_attempted)
@@ -94,6 +98,8 @@ SUBSYSTEM_DEF(replays)
 	library = SSreplays.library
 	default_screens = SSreplays.default_screens
 	windows_to_resend = SSreplays.windows_to_resend
+	recorded_mc_rows = SSreplays.recorded_mc_rows
+	recorded_shared_status_rows = SSreplays.recorded_shared_status_rows
 	gliding_end_noted = SSreplays.gliding_end_noted
 	if(library)
 		watch_gliding()
@@ -763,6 +769,7 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 	REPLAY_CALL(replay_default_screen, depth, atoms)
 
 /// Records a change of a window. `what` is one of `REPLAY_WINDOW_*` and decides what the last three arguments are.
+/// The number 0 as the viewer makes a window of nobody. A library that doesn't know such windows only counts a bad call.
 /// The log format keeps every window on the staff track.
 /datum/replay_library/proc/add_window(client/viewer, window_id, what, name, text, extra)
 	REPLAY_CALL(replay_window, viewer, window_id, what, name, text, extra)

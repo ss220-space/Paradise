@@ -126,6 +126,8 @@
 	QDEL_LIST(SSreplays.default_screens)
 	SSreplays.default_screens = list()
 	SSreplays.windows_to_resend = null
+	SSreplays.recorded_mc_rows = null
+	SSreplays.recorded_shared_status_rows = null
 	QDEL_NULL(library)
 	return ..()
 
@@ -960,6 +962,16 @@
 	var/list/tgui_open_uis = list()
 	/// The last recorded page of each browser window by its id
 	var/list/recorded_browsers
+	/// The mob the client plays
+	var/mob/mob
+	/// The window of the stat panel
+	var/datum/tgui_window/stat_panel
+	/// The open tab of the stat panel
+	var/stat_tab
+	/// The tabs the stat panel has
+	var/list/panel_tabs = list()
+	/// The names of the last recorded rows of the status tab
+	var/recorded_status_rows
 
 /// Stands in for an admin datum
 /datum/replay_test_holder
@@ -1008,6 +1020,8 @@
 		if(window)
 			qdel(window)
 	viewer.client = null
+	viewer.mob = null
+	viewer.stat_panel = null
 	viewer.prefs = null
 	viewer.view_size = null
 	viewer.holder = null
@@ -1079,6 +1093,10 @@
 	SSreplays.record_map_control(viewer, 1)
 	SSreplays.record_browser(popup, viewer, "page")
 	SSreplays.record_window_closed(viewer, "book")
+	SSreplays.record_mc()
+	SSreplays.record_shared_status(list(list("name", "text")))
+	SSreplays.record_status(viewer, list(list("name", "text")))
+	SSreplays.record_status_hidden(viewer)
 	SSreplays.record_tgui_open(ui)
 	ui.window.recorded_parts = list()
 	SSreplays.record_tgui_update(ui.window, ui.get_payload(with_data = TRUE))
@@ -1439,7 +1457,8 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 	library.tick_answer = 1
 	SSreplays.record_browser(popup, viewer, viewer.recorded_browsers["book"][2])
 	var/list/calls = take_windows()
-	TEST_ASSERT(length(calls) == 1 && calls[1]["what"] == 2 && calls[1]["name"] == "Other title", "a page the log lost is not sent once")
+	// The first one hides the status tab
+	TEST_ASSERT(length(calls) == 2 && calls[2]["what"] == 2 && calls[2]["name"] == "Other title", "a page the log lost is not sent once")
 
 	close_window(viewer, "book")
 	take_windows()
@@ -1485,6 +1504,8 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 		ids[call_data["id"]] = TRUE
 		if(call_data["id"] == "recorder-test")
 			names += "[call_data["what"]] [call_data["name"]]"
+	// The status tab is only hidden, and its rows come with their next update
+	ids -= "status"
 	TEST_ASSERT_EQUAL(length(ids), 8, "wrong number of windows sent in one tick")
 	TEST_ASSERT_EQUAL(json_encode(names), json_encode(list("0 RecorderTest", "3 asset/mappings", "1 config", "1 data", "1 static")), "the TGUI window is not sent whole")
 	SSreplays.record_tick()
@@ -1560,6 +1581,297 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 /// View data that waits for its owner
 /datum/view_data/replay_test/New()
 	return
+
+/// Gives the viewer a stat panel. Its messages wait in the panel's queue until a test makes it ready
+/datum/unit_test/room_test/replays/windows/tabs
+	abstract_type = /datum/unit_test/room_test/replays/windows/tabs
+	/// Rows that `add_rows()` puts into the status tab of a mob
+	var/list/extra_rows = list()
+	/// How many times the game asked a mob for its rows
+	var/times_asked = 0
+	/// How many times the stat panels fired before the test
+	var/fires_before
+	/// The rows of the status tab that everybody had before the test
+	var/list/shared_before
+
+/datum/unit_test/room_test/replays/windows/tabs/New()
+	..()
+	fires_before = SSstatpanels.num_fires
+	shared_before = SSstatpanels.global_data
+	viewer.stat_tab = STATPANEL_STATUS
+	viewer.stat_panel = new /datum/tgui_window(viewer, "recorder-stat")
+	viewer.stat_panel.status = TGUI_WINDOW_LOADING
+
+/datum/unit_test/room_test/replays/windows/tabs/Destroy()
+	SSstatpanels.num_fires = fires_before
+	SSstatpanels.global_data = shared_before
+	SSstatpanels.mc_data = null
+	SSstatpanels.currentrun = list()
+	return ..()
+
+/// Gives the viewer another mob, whose status tab gets the rows of `extra_rows`.
+/datum/unit_test/room_test/replays/windows/tabs/proc/play_as(mob_type)
+	RETURN_TYPE(/mob)
+	var/mob/character = allocate(mob_type)
+	RegisterSignal(character, COMSIG_MOB_GET_STATUS_TAB_ITEMS, PROC_REF(add_rows))
+	viewer.mob = character
+	return character
+
+/// Adds `extra_rows` to the rows of a mob.
+/datum/unit_test/room_test/replays/windows/tabs/proc/add_rows(mob/source, list/items)
+	SIGNAL_HANDLER
+	times_asked++
+	items += extra_rows
+
+/// Lets the stat panels fire as the given one of their firings.
+/datum/unit_test/room_test/replays/windows/tabs/proc/fire_panels(number)
+	SSstatpanels.num_fires = number - 1
+	SSstatpanels.fire()
+
+/// Returns whether a call names nobody as the owner of the window. The library takes null for a client that has left.
+/datum/unit_test/room_test/replays/windows/tabs/proc/is_of_nobody(list/call_data)
+	return isnum(call_data["viewer"]) && call_data["viewer"] == 0
+
+/// Returns the recorded calls about windows, each as "client window what name", and forgets all calls.
+/datum/unit_test/room_test/replays/windows/tabs/proc/take_steps()
+	. = list()
+	for(var/list/call_data as anything in take_windows())
+		var/owner = is_of_nobody(call_data) ? "nobody" : (call_data["viewer"] == viewer ? "viewer" : "another")
+		. += "[owner] [call_data["id"]] [call_data["what"]] [call_data["name"]]"
+
+/// Checks that the last calls were exactly these, as `take_steps()` names them
+/datum/unit_test/room_test/replays/windows/tabs/proc/check_steps(list/expected, reason)
+	TEST_ASSERT_EQUAL(json_encode(take_steps()), json_encode(expected), reason)
+
+/// Checks that no call has one of the texts, anywhere
+/datum/unit_test/room_test/replays/windows/tabs/proc/check_secrets(list/calls, list/secrets)
+	TEST_ASSERT(length(calls), "there are no calls to look at")
+	for(var/list/call_data as anything in calls)
+		for(var/secret in secrets)
+			for(var/field in list("id", "name", "text", "extra"))
+				TEST_ASSERT_NOT(findtext(call_data[field], secret), "\"[secret]\" is in the [field] of the window [call_data["id"]]")
+
+/// The recorded MC tab has the rows of the real one in their order, with the state letters apart, and nothing gets an id for it
+/datum/unit_test/room_test/replays/windows/tabs/mc
+	/// The name of the subsystem that gets another one for the test
+	var/name_before
+
+/datum/unit_test/room_test/replays/windows/tabs/mc/Destroy()
+	if(name_before)
+		SSstatpanels.name = name_before
+	return ..()
+
+/datum/unit_test/room_test/replays/windows/tabs/mc/Run()
+	name_before = SSstatpanels.name
+	SSstatpanels.name = SSreplays.name
+	// Other code may have asked some of them for an id already, so they are taken away for the call
+	var/list/ids_before = list()
+	for(var/datum/thing as anything in Master.subsystems + list(GLOB, Master, Failsafe, config, GLOB.cameranet))
+		ids_before[thing] = thing.unique_datum_id
+		thing.unique_datum_id = null
+	SSreplays.record_mc()
+	var/ids_made = 0
+	for(var/datum/thing as anything in ids_before)
+		ids_made += !isnull(thing.unique_datum_id)
+		thing.unique_datum_id = ids_before[thing]
+	if(ids_made)
+		TEST_FAIL("the recorder asked [ids_made] objects of the MC tab for an id")
+	SSstatpanels.generate_mc_data()
+
+	var/list/calls = take_windows()
+	TEST_ASSERT_EQUAL(length(calls), 3, "the first MC tab is not a window, its rows and its data")
+	TEST_ASSERT(calls[1]["what"] == 0 && calls[1]["name"] == "mc" && isnull(calls[1]["text"]) && isnull(calls[1]["extra"]), "the window is not opened first, by its name alone")
+	TEST_ASSERT(calls[2]["what"] == 1 && calls[2]["name"] == "static", "the names of the rows don't come before the data")
+	TEST_ASSERT(calls[3]["what"] == 1 && calls[3]["name"] == "data", "the data doesn't come last")
+	for(var/list/call_data as anything in calls)
+		TEST_ASSERT(is_of_nobody(call_data) && call_data["id"] == "mc", "the MC tab belongs to somebody or has another id")
+
+	var/list/names = json_decode(calls[2]["text"])["rows"]
+	var/list/rows = json_decode(calls[3]["text"])
+	var/list/expected_names = list()
+	var/list/ids = list()
+	for(var/list/shown as anything in SSstatpanels.mc_data)
+		var/name = shown[1]
+		if(!name)
+			continue
+		var/expected = "[shown[2]]"
+		if(findtext(name, "\[") == 1)
+			expected = json_encode(list(copytext(name, 2, 3), expected))
+			name = copytext(name, 4)
+		if(name in expected_names)
+			name += " "
+		expected_names += name
+		var/value = rows[name]
+		if(name != "Server Time:") // The second can end between the two lists
+			TEST_ASSERT_EQUAL(islist(value) ? json_encode(value) : value, expected, "the row \"[name]\" has another text than the MC tab")
+		if(length(shown) > 2)
+			ids += shown[3]
+	TEST_ASSERT_EQUAL(json_encode(names), json_encode(expected_names), "the rows are not those of the MC tab in their order")
+	TEST_ASSERT_EQUAL(length(rows), length(names), "the data has other rows than the list of names")
+	TEST_ASSERT("[SSreplays.name] " in names, "a second row with the same name got none of its own")
+	check_secrets(calls, ids)
+
+	SSreplays.record_mc()
+	check_steps(list("nobody mc 1 data"), "the names of the rows are sent again although they are the same")
+	SSstatpanels.name = name_before
+	SSreplays.record_mc()
+	check_steps(list("nobody mc 1 static", "nobody mc 1 data"), "new names of rows are not sent before their data")
+
+/// The status tab reaches the library as the player sees it, but for empty rows, and the player gets what they always got
+/datum/unit_test/room_test/replays/windows/tabs/status/Run()
+	viewer.holder = allocate(/datum/replay_test_holder)
+	var/obj/item/wrench/wrench = allocate(/obj/item/wrench)
+	extra_rows = list(
+		list("Number", 1234567),
+		list("Fraction", 1.5),
+		list("Nothing", null),
+		list("Only a name"),
+		null,
+		list("", ""),
+		list("Thing", wrench),
+		list("Twice", "first"),
+		list("Twice", "second"),
+		list("Twice", "third"),
+		list("Heading", ""),
+	)
+	var/mob/living/carbon/human/character = play_as(/mob/living/carbon/human)
+	allocate(/obj/item/gps, character)
+	SSstatpanels.global_data = list(list("Shared", "text"), null, list("Shared too", "text"))
+	SSstatpanels.set_status_tab(viewer)
+	TEST_ASSERT_EQUAL(times_asked, 1, "the mob was not asked for its rows once")
+	var/list/items = character.get_status_tab_items()
+	var/message = TGUI_CREATE_MESSAGE("update_stat", list("global_data" = SSstatpanels.global_data, "mob_specific_data" = items))
+	TEST_ASSERT(length(viewer.stat_panel.message_queue) == 1 && viewer.stat_panel.message_queue[1] == message, "the player got another status tab because of the recorder")
+
+	var/list/calls = take_windows()
+	TEST_ASSERT_EQUAL(length(calls), 3, "the first status tab is not a window, its rows and its data")
+	TEST_ASSERT(calls[1]["what"] == 0 && calls[1]["name"] == "status" && isnull(calls[1]["text"]) && isnull(calls[1]["extra"]), "the window is not opened first, by its name alone")
+	for(var/list/call_data as anything in calls)
+		TEST_ASSERT(call_data["viewer"] == viewer && call_data["id"] == "status", "the player's rows belong to somebody else or have another id")
+	var/list/names = json_decode(calls[2]["text"])["rows"]
+	var/list/rows = json_decode(calls[3]["text"])
+	TEST_ASSERT_EQUAL(json_encode(names), json_encode(list("Number", "Fraction", "Nothing", "Only a name", "Thing", "Twice", "Twice ", "Twice  ", "Heading", "Намерение:", "Режим передвижения:", "GPS:")), "wrong rows")
+	TEST_ASSERT_EQUAL(length(rows), length(names), "the data has other rows than the list of names")
+	var/turf/place = get_turf(character)
+	var/list/expected = list("Number" = "1234567", "Fraction" = "1.5", "Nothing" = "", "Only a name" = "", "Thing" = "[wrench]", "Twice" = "first", "Twice " = "second", "Twice  " = "third", "Heading" = "", "Намерение:" = "[character.a_intent]", "GPS:" = "[COORD(place)]")
+	for(var/name, text in expected)
+		TEST_ASSERT_EQUAL(rows[name], text, "wrong value of the row \"[name]\"")
+	check_secrets(calls, list(viewer.holder.href_token, viewer.address, viewer.computer_id))
+
+	SSstatpanels.set_status_tab(viewer)
+	check_steps(list("viewer status 1 data"), "the names of the rows are sent again although they are the same")
+	extra_rows.Cut(1, 2)
+	SSstatpanels.set_status_tab(viewer)
+	check_steps(list("viewer status 1 static", "viewer status 1 data"), "the names are not sent before the data after a row went")
+
+	SSreplays.record_status(viewer, list())
+	calls = take_windows()
+	TEST_ASSERT_EQUAL(calls[length(calls)]["text"], "{}", "a tab without rows is not an empty object")
+	SSreplays.record_status(viewer, null)
+	calls = take_windows()
+	TEST_ASSERT(length(calls) == 1 && calls[1]["text"] == "{}", "a mob that returns no list is not recorded as one without rows")
+
+/// The recorder says once that the rows of a player are old: when the player looks at another tab and in the lobby, whose tab is never recorded
+/datum/unit_test/room_test/replays/windows/tabs/hidden/Run()
+	var/list/whole = list("viewer status 0 status", "viewer status 1 static", "viewer status 1 data")
+	SSstatpanels.global_data = list(list("Shared", "text"))
+	viewer.stat_panel.status = TGUI_WINDOW_READY
+	viewer.stat_tab = "MC"
+	SSstatpanels.immediate_send_stat_data(viewer)
+	check_steps(list(), "a status tab that nobody saw is hidden")
+	viewer.stat_tab = STATPANEL_STATUS
+	play_as(/mob/living/carbon/human)
+	SSstatpanels.immediate_send_stat_data(viewer)
+	check_steps(whole, "the tab is not recorded when the player opens it")
+	viewer.stat_tab = "MC"
+	SSstatpanels.immediate_send_stat_data(viewer)
+	SSstatpanels.immediate_send_stat_data(viewer)
+	check_steps(list("viewer status 5 "), "the tab is not hidden once when the player leaves it")
+	viewer.stat_tab = STATPANEL_STATUS
+	SSstatpanels.immediate_send_stat_data(viewer)
+	check_steps(whole, "a tab the player came back to is not whole, so the library can leave it hidden")
+
+	var/key = "RecorderLobbyKey"
+	extra_rows = list(list(key, "(Готов)"))
+	play_as(/mob/new_player)
+	SSstatpanels.immediate_send_stat_data(viewer)
+	SSstatpanels.immediate_send_stat_data(viewer)
+	var/list/calls = take_windows()
+	TEST_ASSERT(length(calls) == 1 && calls[1]["what"] == 5, "the rows of the character before are not hidden once in the lobby")
+	check_secrets(calls, list(key))
+	extra_rows = list()
+	play_as(/mob/living/carbon/human)
+	SSstatpanels.immediate_send_stat_data(viewer)
+	check_steps(whole, "the tab of a new character is not whole")
+
+/// Each window comes at its own firings, whoever looks, is sent whole again after the log lost it, and nothing is kept after the end
+/datum/unit_test/room_test/replays/windows/tabs/firing/Run()
+	GLOB.clients += viewer
+	GLOB.directory[viewer.ckey] = viewer
+	play_as(/mob/living/carbon/human)
+	viewer.stat_panel.status = TGUI_WINDOW_READY
+	viewer.stat_tab = "other"
+	var/both = SSstatpanels.mc_wait * SSstatpanels.status_wait
+	var/list/whole = list(
+		"nobody mc 0 mc",
+		"nobody mc 1 static",
+		"nobody mc 1 data",
+		"nobody status 0 status",
+		"nobody status 1 static",
+		"nobody status 1 data",
+	)
+	var/list/own = list("viewer status 0 status", "viewer status 1 static", "viewer status 1 data")
+
+	SSreplays.recording = FALSE
+	fire_panels(both)
+	SSstatpanels.set_status_tab(viewer)
+	SSstatpanels.immediate_send_stat_data(viewer)
+	check_steps(list(), "a tab reached the library while nothing is recorded")
+	check_forgotten("before the start")
+	SSreplays.recording = TRUE
+	SSreplays.paused = TRUE
+	fire_panels(both)
+	SSstatpanels.set_status_tab(viewer)
+	SSreplays.paused = FALSE
+	check_steps(list(), "the tabs are built in a pause")
+
+	fire_panels(both + 1)
+	check_steps(list(), "a tab is recorded at each firing")
+	fire_panels(both)
+	check_steps(whole, "the shared tabs are not recorded when nobody looks")
+	viewer.stat_tab = STATPANEL_STATUS
+	fire_panels(both)
+	check_steps(list("nobody mc 1 data", "nobody status 1 data") + own, "the player's own rows are not recorded beside the shared ones")
+	fire_panels(SSstatpanels.mc_wait)
+	check_steps(list("nobody mc 1 data"), "the MC tab doesn't have its own firings")
+	fire_panels(SSstatpanels.status_wait)
+	check_steps(list("nobody status 1 data", "viewer status 1 data"), "the status tabs don't have their own firings")
+
+	fire_panels(both)
+	for(var/list/call_data as anything in take_windows())
+		if(call_data["id"] == "status" && is_of_nobody(call_data))
+			var/list/rows = json_decode(call_data["text"])
+			for(var/list/item as anything in SSstatpanels.global_data)
+				if(item)
+					TEST_ASSERT_EQUAL(rows[item[1]], item[2], "the shared row \"[item[1]]\" has another text than the tab")
+
+	library.tick_answer = 1 | 4
+	SSreplays.record_tick()
+	library.tick_answer = 1
+	check_steps(list("viewer status 5 "), "the old rows of the player can stay in a log that had no room for another message")
+	fire_panels(both)
+	check_steps(whole + own, "the tabs are not whole after the log lost them")
+
+	library.tick_answer = 0
+	SSreplays.record_tick()
+	library.tick_answer = 1
+	check_forgotten("after the end")
+
+/// Checks that the recorder keeps nothing of any tab
+/datum/unit_test/room_test/replays/windows/tabs/firing/proc/check_forgotten(when)
+	TEST_ASSERT_NULL(SSreplays.recorded_mc_rows, "the names of the rows of the MC tab are kept [when]")
+	TEST_ASSERT_NULL(SSreplays.recorded_shared_status_rows, "the names of the shared rows are kept [when]")
+	TEST_ASSERT_NULL(viewer.recorded_status_rows, "the names of the player's rows are kept [when]")
 
 /// flick() reaches the library with its target and what it shows
 /datum/unit_test/room_test/replays/flicks/Run()

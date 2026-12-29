@@ -42,6 +42,12 @@ SUBSYSTEM_DEF(statpanels)
 		src.currentrun = GLOB.clients.Copy()
 		mc_data = null
 
+		if(REPLAY_RECORDING && !SSreplays.paused)
+			if(num_fires % mc_wait == 0)
+				SSreplays.record_mc()
+			if(num_fires % status_wait == 0)
+				SSreplays.record_shared_status(global_data)
+
 	var/list/currentrun = src.currentrun
 	while(length(currentrun))
 		var/client/target = currentrun[length(currentrun)]
@@ -84,10 +90,13 @@ SUBSYSTEM_DEF(statpanels)
 	if(!global_data) //statbrowser hasnt fired yet and we were called from immediate_send_stat_data()
 		return
 
+	var/list/own_items = target.mob?.get_status_tab_items()
 	target.stat_panel.send_message("update_stat", list(
 		global_data = global_data,
-		mob_specific_data = target.mob?.get_status_tab_items(),
+		mob_specific_data = own_items,
 	))
+	if(REPLAY_RECORDING && !SSreplays.paused)
+		SSreplays.record_status(target, own_items)
 
 /datum/controller/subsystem/statpanels/proc/set_MC_tab(client/target)
 	var/turf/eye_turf = get_turf(target.eye)
@@ -128,6 +137,9 @@ SUBSYSTEM_DEF(statpanels)
 
 ///immediately update the active statpanel tab of the target client
 /datum/controller/subsystem/statpanels/proc/immediate_send_stat_data(client/target)
+	if(REPLAY_RECORDING && target.stat_tab != STATPANEL_STATUS)
+		SSreplays.record_status_hidden(target)
+
 	if(!target.stat_panel.is_ready())
 		return FALSE
 

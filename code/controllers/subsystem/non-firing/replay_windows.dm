@@ -12,6 +12,12 @@
 #define REPLAY_BROWSERS_KEPT 32
 /// The key of the whole data in a window's kept texts of data, where a partial update has its joined keys
 #define REPLAY_WHOLE_DATA "whole data"
+/// The owner of a window that belongs to no client. A client that has left is null, so null can't mean this
+#define REPLAY_NOBODY 0
+/// The window id and the interface name of the MC tab
+#define REPLAY_MC_WINDOW "mc"
+/// The window id and the interface name of the status tab
+#define REPLAY_STATUS_WINDOW "status"
 /// The pattern of a tag after its name, with any `>` in its quoted values and any `<` that opens no tag. It takes a tag that never closes too: a pattern that can't fail never searches a text twice
 #define REPLAY_REST_OF_TAG @{"[^<>=]*(?:(?:=[ \t\r\n]*(?:"[^"]*"|'[^']*')?|<(?![a-z/!]))[^<>=]*)*>?"}
 
@@ -498,11 +504,145 @@
 	if(closed_id)
 		record_window_closed(viewer, closed_id)
 
-/// Lists every open window to be sent again after the log lost them. The clients' map controls are few and small, so they go at once.
+/**
+ * Records the MC tab for nobody in particular. Its rows are those of `/datum/controller/subsystem/statpanels/proc/generate_mc_data()`
+ * without the ids of their objects, as asking an object for its id makes one. A subsystem's row has its state letter apart from its name.
+ */
+/datum/controller/subsystem/replays/proc/record_mc()
+	// The names of the rows before the subsystems, as `rows` has them
+	var/static/list/first_names = list(
+		"CPU:",
+		"Map CPU:",
+		"Memory:",
+		"Virtual Memory:",
+		"Instances:",
+		"World Time:",
+		"Server Time:",
+		"Globals:",
+		"Byond:",
+		"Master Controller:",
+		"Failsafe Controller:",
+		"Configuration Controller:",
+	)
+	var/list/names = first_names.Copy()
+	var/list/rows = list(
+		"CPU:" = "[Master.formatcpu(world.cpu)]",
+		"Map CPU:" = "[Master.formatcpu(world.map_cpu)]",
+		"Memory:" = "[Master.format_memory(SSserver_maint.memory)]",
+		"Virtual Memory:" = "[Master.format_memory(SSserver_maint.virtual_memory)]",
+		"Instances:" = num2text(length(world.contents), 10),
+		"World Time:" = "[world.time]",
+		"Server Time:" = time_stamp(),
+		"Globals:" = "[GLOB.stat_entry()]",
+		"Byond:" = "(FPS:[world.fps]) (TickCount:[world.time / world.tick_lag]) (TickDrift:[round(Master.tickdrift, 1)]([round((Master.tickdrift / (world.time / world.tick_lag)) * 100, 0.1)]%)) (Internal Tick Usage: [round(MAPTICK_LAST_INTERNAL_TICK_USAGE, 0.1)]%)",
+		"Master Controller:" = "[Master.stat_entry()]",
+		"Failsafe Controller:" = "[Failsafe.stat_entry()]",
+		"Configuration Controller:" = "[config.stat_entry()]",
+	)
+	for(var/datum/controller/subsystem/sub_system as anything in Master.subsystems)
+		var/name = sub_system.name
+		while(!isnull(rows[name]))
+			name += " "
+		names += name
+		rows[name] = list("[sub_system.state_letter()]", "[sub_system.stat_entry()]")
+	names += "Camera Net"
+	rows["Camera Net"] = "Cameras: [length(GLOB.cameranet.cameras)] | Chunks: [length(GLOB.cameranet.chunks)]"
+	recorded_mc_rows = send_tab(REPLAY_NOBODY, REPLAY_MC_WINDOW, names, rows, recorded_mc_rows)
+
+/// Records the rows of the status tab that everybody has, given as the stat panel gets them.
+/datum/controller/subsystem/replays/proc/record_shared_status(list/items)
+	recorded_shared_status_rows = send_status(REPLAY_NOBODY, items, recorded_shared_status_rows)
+
+/**
+ * Records the rows of the status tab that belong to the viewer's character. In the lobby an admin's rows list the key of every player there,
+ * so a lobby tab is not recorded, and the rows of the character before are marked as old.
+ *
+ * Arguments:
+ * * client/viewer - whose tab it is
+ * * list/items - what `get_status_tab_items()` returned for the viewer's mob, or null
+ */
+/datum/controller/subsystem/replays/proc/record_status(client/viewer, list/items)
+	if(isnewplayer(viewer.mob))
+		record_status_hidden(viewer)
+		return
+	viewer.recorded_status_rows = send_status(viewer, items, viewer.recorded_status_rows)
+
+/**
+ * Records that the viewer's rows of the status tab are old from now on, if the log has any that look current. The next rows open the window
+ * anew: the library drops rows whose text didn't change, so with the same rows as before it would stay hidden.
+ */
+/datum/controller/subsystem/replays/proc/record_status_hidden(client/viewer)
+	if(!viewer.recorded_status_rows)
+		return
+	viewer.recorded_status_rows = null
+	library?.add_window(viewer, REPLAY_STATUS_WINDOW, REPLAY_WINDOW_HIDDEN, null, null, null)
+
+/**
+ * Sends rows of the status tab, without those that are empty. Returns what `send_tab()` does.
+ *
+ * Arguments:
+ * * client/viewer - whose rows they are, or `REPLAY_NOBODY` for those that everybody has
+ * * list/items - the rows as the stat panel gets them, each null or a list of a name and a value
+ * * sent_names - what this proc returned for the same window before, or null
+ */
+/datum/controller/subsystem/replays/proc/send_status(client/viewer, list/items, sent_names)
+	PRIVATE_PROC(TRUE)
+	var/list/names = list()
+	var/list/rows = list()
+	for(var/list/item as anything in items)
+		var/item_length = length(item)
+		if(!item_length)
+			continue
+		var/name = "[item[1]]"
+		// Some rows have only a name
+		var/value = item_length > 1 ? item[2] : null
+		if(!istext(value))
+			value = "[value]"
+		if(!name && !value)
+			continue
+		while(!isnull(rows[name]))
+			name += " "
+		names += name
+		rows[name] = value
+	return send_tab(viewer, REPLAY_STATUS_WINDOW, names, rows, sent_names)
+
+/**
+ * Sends the rows of a tab to the library, which writes those that changed. The window is opened first if the log doesn't have it.
+ * Returns the names as JSON, to be kept and given back the next time.
+ *
+ * Arguments:
+ * * client/viewer - whose tab it is, or `REPLAY_NOBODY`
+ * * window_id - the window
+ * * list/names - the names of the rows in their order
+ * * list/rows - the values by the names
+ * * sent_names - what this proc returned for the same window before, or null
+ */
+/datum/controller/subsystem/replays/proc/send_tab(client/viewer, window_id, list/names, list/rows, sent_names)
+	PRIVATE_PROC(TRUE)
+	. = json_encode(list("rows" = names))
+	if(!sent_names)
+		library?.add_window(viewer, window_id, REPLAY_WINDOW_OPEN, window_id, null, null)
+	if(. != sent_names)
+		library?.add_window(viewer, window_id, REPLAY_WINDOW_DATA, "static", ., null)
+	// An empty list becomes a JSON array
+	library?.add_window(viewer, window_id, REPLAY_WINDOW_DATA, "data", length(rows) ? json_encode(rows) : "{}", null)
+
+/// Forgets that the log has the tabs of the stat panel, so the next rows of each are sent with their window.
+/datum/controller/subsystem/replays/proc/forget_tabs()
+	PRIVATE_PROC(TRUE)
+	recorded_mc_rows = null
+	recorded_shared_status_rows = null
+	for(var/client/viewer as anything in GLOB.clients)
+		viewer.recorded_status_rows = null
+
+/// Lists every open window to be sent again after the log lost them. The tabs of the stat panel come with their next rows instead. The clients' map controls are few and small, so they go at once.
 /datum/controller/subsystem/replays/proc/queue_open_windows()
 	PRIVATE_PROC(TRUE)
 	windows_to_resend = list()
+	forget_tabs()
 	for(var/client/viewer as anything in GLOB.clients)
+		// The library asks for all windows when it had no room for one message too, and then the log still has the old rows
+		library?.add_window(viewer, REPLAY_STATUS_WINDOW, REPLAY_WINDOW_HIDDEN, null, null, null)
 		record_map_control(viewer, viewer.view_size?.zoom)
 		for(var/window_id in viewer.recorded_browsers)
 			windows_to_resend += list(list(viewer.ckey, window_id))
@@ -553,6 +693,7 @@
 /datum/controller/subsystem/replays/proc/forget_windows()
 	PRIVATE_PROC(TRUE)
 	windows_to_resend = null
+	forget_tabs()
 	for(var/client/viewer as anything in GLOB.clients)
 		viewer.recorded_browsers = null
 		for(var/window_id, value in viewer.tgui_windows)
@@ -566,5 +707,8 @@
 #undef REPLAY_WINDOWS_PER_TICK
 #undef REPLAY_WINDOW_TEXT_PER_TICK
 #undef REPLAY_BROWSERS_KEPT
+#undef REPLAY_NOBODY
+#undef REPLAY_MC_WINDOW
+#undef REPLAY_STATUS_WINDOW
 #undef REPLAY_REST_OF_TAG
 #undef REPLAY_WHOLE_DATA

@@ -152,6 +152,9 @@
 	/// The HTML windows the round recorder has open for this client, by window id: title, HTML and the UID the window reports its closing to
 	var/list/recorded_browsers
 
+	/// The names of the client's own rows of the status tab as the round recorder sent them last, a JSON text. Null while the log has none of this client that look current
+	var/recorded_status_rows
+
 	/// our current tab
 	var/stat_tab
 
