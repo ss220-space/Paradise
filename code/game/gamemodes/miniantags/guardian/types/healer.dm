@@ -163,7 +163,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/hostile/guardian/healer, Beacon, "Ус�
 	if(QDELETED(owner) || QDELETED(summoner) || (cast_on != owner && cast_on != summoner) || LAZYACCESS(owner.do_afters, src))
 		return FALSE
 	var/turf/caster_turf = get_turf(owner)
-	return caster_turf && (summoner in range(1, caster_turf))
+	return caster_turf && caster_turf.z == summoner.z && get_dist(caster_turf, summoner) <= 1
 
 /datum/action/cooldown/spell/guardian_quickmend/cast(atom/cast_on)
 	. = ..()
