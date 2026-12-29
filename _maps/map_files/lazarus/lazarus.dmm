@@ -338,6 +338,60 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/engineering/storage/tech)
+"aay" = (
+/obj/machinery/door/airlock/mining/glass{
+	name = "Cargo Office"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/turf/simulated/floor/plasteel{
+	icon_state = "darkyellowfull"
+	},
+/area/planetoid/lazarus/cargo/lobby)
+"aaz" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_cargo";
+	name = "Cargo Lockdown"
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/door/poddoor/preopen{
+	name = "Nexus Lockdown";
+	id_tag = "Nex_lockdown"
+	},
+/obj/machinery/door/airlock/mining/glass{
+	name = "Cargo Office";
+	req_access = list(31,50)
+	},
+/obj/effect/mapping_helpers/airlock/access/all/supply/cargo,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/storage)
+"aaA" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_cargo";
+	name = "Cargo Lockdown"
+	},
+/obj/machinery/door/poddoor/preopen{
+	name = "Nexus Lockdown";
+	id_tag = "Nex_lockdown"
+	},
+/obj/machinery/door/airlock/mining/glass{
+	name = "Cargo Office";
+	req_access = list(31,50)
+	},
+/obj/effect/mapping_helpers/airlock/access/all/supply/cargo,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/storage)
 "aaB" = (
 /obj/effect/decal/cleanable/dust,
 /obj/effect/decal/ants,
@@ -350,14 +404,147 @@
 	},
 /turf/simulated/floor/wood/fancy/birch,
 /area/planetoid/lazarus/abandoned_building/barracks)
+"aaC" = (
+/obj/machinery/door/firedoor,
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/obj/machinery/door/airlock/mining/glass{
+	name = "Cargo Office"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/cargo/lobby)
+"aaD" = (
+/obj/machinery/door/airlock/mining/glass{
+	name = "Cargo Office"
+	},
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/cargo/lobby)
+"aaE" = (
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/obj/machinery/door/firedoor,
+/obj/structure/disposalpipe/segment,
+/obj/machinery/door/airlock/mining/glass{
+	name = "Cargo Office";
+	req_access = list(31,50)
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkyellowfull"
+	},
+/area/planetoid/lazarus/cargo/lobby)
+"aaF" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/mining/glass{
+	name = "Cargo Office";
+	req_access = list(31,50)
+	},
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/turf/simulated/floor/plasteel{
+	icon_state = "darkyellowfull"
+	},
+/area/planetoid/lazarus/cargo/lobby)
+"aaG" = (
+/obj/machinery/door/airlock/mining/glass{
+	name = "Cargo Office"
+	},
+/obj/machinery/door/firedoor,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/supply/cargo,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/cargo/restroom)
+"aaH" = (
+/obj/machinery/door/airlock/mining{
+	name = "Mining Dock"
+	},
+/obj/machinery/door/firedoor,
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_cargo";
+	name = "Cargo Lockdown"
+	},
+/obj/effect/mapping_helpers/airlock/access/supply/mailsorting,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/sorting)
 "aaI" = (
 /obj/structure/vine,
 /turf/simulated/wall,
 /area/planetoid/lazarus/commons/storage/primary)
+"aaJ" = (
+/obj/structure/table/reinforced,
+/obj/machinery/door/firedoor,
+/obj/item/desk_bell{
+	anchored = 1;
+	pixel_x = 7;
+	pixel_y = 7
+	},
+/obj/machinery/door/window/brigdoor/northleft{
+	name = "Access Desk";
+	dir = 2
+	},
+/obj/effect/mapping_helpers/airlock/access/command/hop,
+/obj/machinery/door/poddoor/shutters/preopen{
+	dir = 2;
+	id_tag = "hopprivacy";
+	name = "Head of Personal Privacy Shutters"
+	},
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/command/office/hop)
 "aaK" = (
 /obj/structure/sign/poster/contraband/communist_state,
 /turf/simulated/wall,
 /area/planetoid/caves)
+"aaL" = (
+/obj/machinery/smartfridge,
+/obj/machinery/door/window/eastleft{
+	name = "Hydroponics Desk"
+	},
+/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/hydroponics)
+"aaM" = (
+/obj/structure/table/reinforced,
+/obj/machinery/door/window/eastleft{
+	name = "Kitchen Desk"
+	},
+/obj/effect/mapping_helpers/airlock/access/service/kitchen,
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/service/kitchen)
+"aaN" = (
+/obj/machinery/door/window/brigdoor/eastright{
+	name = "Isolation Desk"
+	},
+/obj/effect/mapping_helpers/airlock/access/medical/psychiatrist,
+/obj/structure/table/reinforced,
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/machinery/door/firedoor,
+/obj/item/paper/crumpled/bloody/lazarus/strange_records,
+/turf/simulated/floor/plasteel{
+	icon_state = "white"
+	},
+/area/planetoid/lazarus/medical/psych)
+"aaO" = (
+/obj/effect/spawner/window/reinforced,
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/medical/psych)
 "aaP" = (
 /obj/machinery/light{
 	dir = 8
@@ -368,12 +555,103 @@
 	icon_state = "darkbluealt"
 	},
 /area/planetoid/lazarus/nexus)
+"aaQ" = (
+/obj/machinery/door/airlock/highsecurity{
+	name = "AI Upload"
+	},
+/obj/machinery/door/firedoor,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/command/ai_upload,
+/turf/simulated/floor/plasteel/dark,
+/area/planetoid/lazarus/ai/upload/chamber)
+"aaR" = (
+/obj/machinery/door/airlock/highsecurity{
+	name = "AI Upload"
+	},
+/obj/machinery/door/firedoor,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/effect/landmark/navigate_destination/aiupload,
+/obj/effect/mapping_helpers/airlock/access/command/ai_upload,
+/turf/simulated/floor/plasteel/dark,
+/area/planetoid/lazarus/ai/upload/chamber)
+"aaS" = (
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/machinery/door/window/southright{
+	name = "Cryo Tank Storage";
+	req_access = list(5,24)
+	},
+/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/portable_atmospherics/canister/oxygen{
+	name = "Canister: \[O2] (CRYO)"
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/effect/mapping_helpers/airlock/access/mixed/medical_atmos,
+/turf/simulated/floor/plasteel{
+	dir = 5;
+	icon_state = "whiteblue"
+	},
+/area/planetoid/lazarus/medical/cloning)
+"aaT" = (
+/obj/structure/table/reinforced,
+/obj/machinery/door/window/eastleft{
+	name = "Genetics Desk";
+	dir = 2
+	},
+/obj/effect/mapping_helpers/airlock/access/medical/genetics,
+/obj/item/paper_bin,
+/obj/item/pen,
+/obj/machinery/door/firedoor,
+/obj/item/desk_bell{
+	anchored = 1;
+	pixel_x = 7;
+	pixel_y = 4
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_medi";
+	name = "Quarantine Lockdown"
+	},
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/science/genetics)
 "aaU" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
 /turf/simulated/floor/carpet/red,
 /area/planetoid/lazarus/commons/dorms)
+"aaV" = (
+/obj/structure/table/reinforced,
+/obj/effect/mapping_helpers/airlock/access/medical/chemistry,
+/obj/machinery/door/poddoor/shutters/preopen{
+	dir = 1;
+	id_tag = "Chemistry1";
+	name = "Chemistry Privacy Shutter"
+	},
+/obj/machinery/door/firedoor,
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "Biohazard_medi";
+	name = "Quarantine Lockdown"
+	},
+/obj/machinery/door/window/southright{
+	name = "Chemistry Desk"
+	},
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/medical/chemistry)
 "abg" = (
 /turf/simulated/wall/rust,
 /area/planetoid/caves/north_rnd_cave)
@@ -13821,19 +14099,6 @@
 	},
 /turf/simulated/floor/carpet/blue,
 /area/planetoid/lazarus/command/office/hop)
-"djS" = (
-/obj/machinery/smartfridge,
-/obj/machinery/door/window/eastleft{
-	name = "Hydroponics Desk"
-	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
-/obj/machinery/door/window/eastleft{
-	dir = 8;
-	name = "Hydroponics Desk"
-	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/hydroponics)
 "dki" = (
 /obj/structure/rack,
 /obj/item/circuitboard/aicore{
@@ -21492,31 +21757,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/planetoid/jungle/colony)
-"feP" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/firedoor,
-/obj/item/desk_bell{
-	anchored = 1;
-	pixel_x = 7;
-	pixel_y = 7
-	},
-/obj/machinery/door/window/westright{
-	dir = 1;
-	name = "Front Desk"
-	},
-/obj/machinery/door/window/brigdoor/northleft{
-	name = "Access Desk";
-	dir = 2
-	},
-/obj/effect/mapping_helpers/airlock/access/command/hop,
-/obj/machinery/door/poddoor/shutters/preopen{
-	dir = 2;
-	id_tag = "hopprivacy";
-	name = "Head of Personal Privacy Shutters"
-	},
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/command/office/hop)
 "feT" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
@@ -27106,12 +27346,6 @@
 /obj/item/clothing/under/solgov/elite,
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/north_eng_cave)
-"gzL" = (
-/obj/machinery/door/firedoor,
-/turf/simulated/floor/plasteel{
-	icon_state = "darkyellowfull"
-	},
-/area/planetoid/lazarus/cargo/lobby)
 "gzN" = (
 /obj/structure/railing/corner{
 	dir = 8
@@ -30372,26 +30606,6 @@
 "hqC" = (
 /turf/simulated/wall,
 /area/planetoid/lazarus/science/smes)
-"hqM" = (
-/obj/machinery/door/airlock/mining/glass{
-	name = "Cargo Office";
-	req_access = list(31,50)
-	},
-/obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/cargo/restroom)
 "hqS" = (
 /obj/structure/table/wood{
 	color = "#996633"
@@ -37578,26 +37792,6 @@
 "jix" = (
 /turf/simulated/wall,
 /area/planetoid/lazarus/security/customs)
-"jiC" = (
-/obj/structure/window/reinforced{
-	dir = 8
-	},
-/obj/machinery/door/window/southright{
-	name = "Cryo Tank Storage";
-	req_access = list(5,24)
-	},
-/obj/machinery/atmospherics/unary/portables_connector,
-/obj/machinery/portable_atmospherics/canister/oxygen{
-	name = "Canister: \[O2] (CRYO)"
-	},
-/obj/machinery/light{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	dir = 5;
-	icon_state = "whiteblue"
-	},
-/area/planetoid/lazarus/medical/cloning)
 "jiI" = (
 /obj/structure/table,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -39110,22 +39304,6 @@
 	icon_state = "white"
 	},
 /area/planetoid/lazarus/science/genetics)
-"jBS" = (
-/obj/machinery/door/airlock/highsecurity{
-	name = "AI Upload"
-	},
-/obj/effect/mapping_helpers/airlock/access/command/rd,
-/obj/machinery/door/firedoor,
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/effect/landmark/navigate_destination/aiupload,
-/turf/simulated/floor/plasteel/dark,
-/area/planetoid/lazarus/ai/upload/chamber)
 "jBX" = (
 /obj/structure/vine,
 /turf/simulated/wall/r_wall/coated,
@@ -45805,19 +45983,6 @@
 /mob/living/simple_animal/pet/dog/fox/Renault,
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/command/office/captain/bedroom)
-"liJ" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/multi_tile/glass{
-	name = "Cargo Bay"
-	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/cargo/lobby)
 "liK" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -51995,20 +52160,6 @@
 	},
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/lazarus/service/bar)
-"mNv" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/window/eastleft{
-	dir = 8;
-	name = "Hydroponics Desk"
-	},
-/obj/effect/mapping_helpers/airlock/access/service/hydroponics,
-/obj/machinery/door/window/eastleft{
-	name = "Kitchen Desk"
-	},
-/obj/effect/mapping_helpers/airlock/access/service/kitchen,
-/obj/machinery/door/firedoor,
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/service/kitchen)
 "mNx" = (
 /turf/simulated/floor/planetoid/desert/beachcorner2/directional/west,
 /area/planetoid/lakes/central)
@@ -53398,22 +53549,6 @@
 	icon_state = "fancy-wood-cherry"
 	},
 /area/planetoid/lazarus/command/office/hos)
-"nhP" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
-	},
-/obj/machinery/door/poddoor/preopen{
-	name = "Nexus Lockdown";
-	id_tag = "Nex_lockdown"
-	},
-/obj/machinery/door/airlock/mining/glass{
-	name = "Cargo Office";
-	req_access = list(31,50)
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/storage)
 "nhQ" = (
 /obj/effect/turf_decal{
 	dir = 1;
@@ -57177,31 +57312,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/command/bridge)
-"ojG" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/window/eastleft{
-	dir = 1;
-	name = "Genetics Desk"
-	},
-/obj/machinery/door/window/eastleft{
-	name = "Genetics Desk";
-	dir = 2
-	},
-/obj/effect/mapping_helpers/airlock/access/medical/genetics,
-/obj/item/paper_bin,
-/obj/item/pen,
-/obj/machinery/door/firedoor,
-/obj/item/desk_bell{
-	anchored = 1;
-	pixel_x = 7;
-	pixel_y = 4
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_medi";
-	name = "Quarantine Lockdown"
-	},
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/science/genetics)
 "ojL" = (
 /obj/structure/closet,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -60667,12 +60777,6 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/colony)
-"peH" = (
-/obj/effect/spawner/window/reinforced,
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/planetoid/lazarus/medical/psych)
 "peP" = (
 /obj/structure/table/wood/fancy/green,
 /obj/item/candle{
@@ -63361,24 +63465,6 @@
 	icon_state = "navybluealtstrip"
 	},
 /area/planetoid/lazarus/science/research/lobby)
-"pNT" = (
-/obj/machinery/door/window/brigdoor/eastright{
-	name = "Isolation Desk"
-	},
-/obj/machinery/door/window/brigdoor/westleft{
-	name = "Secure Desk"
-	},
-/obj/effect/mapping_helpers/airlock/access/medical/psychiatrist,
-/obj/structure/table/reinforced,
-/obj/structure/window/reinforced{
-	dir = 1
-	},
-/obj/machinery/door/firedoor,
-/obj/item/paper/crumpled/bloody/lazarus/strange_records,
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/planetoid/lazarus/medical/psych)
 "pOb" = (
 /obj/structure/table/reinforced,
 /obj/item/reagent_containers/spray/pepper{
@@ -64552,23 +64638,6 @@
 /obj/structure/decor/platform/ancient_temple/corner/directional/north,
 /turf/simulated/floor/ancient_temple,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
-"qen" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
-	},
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/door/poddoor/preopen{
-	name = "Nexus Lockdown";
-	id_tag = "Nex_lockdown"
-	},
-/obj/machinery/door/airlock/mining/glass{
-	name = "Cargo Office";
-	req_access = list(31,50)
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/storage)
 "qet" = (
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel{
@@ -68243,17 +68312,6 @@
 /obj/structure/vine,
 /turf/simulated/wall/cm/indestructible/rock,
 /area/planetoid/caves)
-"qZm" = (
-/obj/machinery/door/airlock/multi_tile/glass{
-	name = "Cargo Bay"
-	},
-/obj/effect/mapping_helpers/airlock/access/supply/cargo,
-/obj/machinery/door/firedoor,
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel{
-	icon_state = "darkyellowfull"
-	},
-/area/planetoid/lazarus/cargo/lobby)
 "qZE" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -82995,25 +83053,6 @@
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/engineering/break_room)
-"uGG" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/window/eastright{
-	dir = 1;
-	name = "Chemistry Desk"
-	},
-/obj/effect/mapping_helpers/airlock/access/medical/chemistry,
-/obj/machinery/door/poddoor/shutters/preopen{
-	dir = 1;
-	id_tag = "Chemistry1";
-	name = "Chemistry Privacy Shutter"
-	},
-/obj/machinery/door/firedoor,
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_medi";
-	name = "Quarantine Lockdown"
-	},
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/medical/chemistry)
 "uGM" = (
 /obj/machinery/camera{
 	c_tag = "Medbay South-East Outside";
@@ -88994,12 +89033,6 @@
 /obj/structure/flora/junglebush/large,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/west)
-"wgq" = (
-/obj/machinery/door/firedoor,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/cargo/lobby)
 "wgr" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/firstaid/regular,
@@ -90415,18 +90448,6 @@
 /obj/effect/hunter/ancient_temple/tile_edge,
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/east_rnd_cave)
-"wyV" = (
-/obj/machinery/door/airlock/mining{
-	name = "Mining Dock"
-	},
-/obj/effect/mapping_helpers/airlock/access/supply/mining,
-/obj/machinery/door/firedoor,
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "Biohazard_cargo";
-	name = "Cargo Lockdown"
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/cargo/sorting)
 "wyX" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -93309,21 +93330,6 @@
 "xhV" = (
 /turf/simulated/wall,
 /area/planetoid/lazarus/commons/serviceyard)
-"xhZ" = (
-/obj/machinery/door/airlock/highsecurity{
-	name = "AI Upload"
-	},
-/obj/effect/mapping_helpers/airlock/access/command/rd,
-/obj/machinery/door/firedoor,
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel/dark,
-/area/planetoid/lazarus/ai/upload/chamber)
 "xih" = (
 /obj/structure/sign/poster/official/religious{
 	pixel_y = -32
@@ -94438,25 +94444,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/security/prison/perma)
-"xvq" = (
-/obj/machinery/door/airlock/mining/glass{
-	name = "Cargo Office";
-	req_access = list(31,50)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "darkyellowfull"
-	},
-/area/planetoid/lazarus/cargo/lobby)
 "xvr" = (
 /obj/structure/table/wood,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -111349,9 +111336,9 @@ oSh
 oSh
 kpe
 kZq
-peH
+aaO
 vkt
-pNT
+aaN
 kZq
 pBB
 gcT
@@ -114459,7 +114446,7 @@ tSG
 tSG
 tSG
 xdu
-djS
+aaL
 tSG
 tSG
 tSG
@@ -116258,7 +116245,7 @@ geZ
 ylj
 geZ
 owZ
-mNv
+aaM
 geZ
 geZ
 amA
@@ -130374,7 +130361,7 @@ qOK
 dTx
 qOK
 jfH
-jiC
+aaS
 gkQ
 liG
 nDH
@@ -131915,7 +131902,7 @@ bKJ
 qOK
 dTx
 qOK
-ojG
+aaT
 qmm
 sDO
 lzh
@@ -133142,7 +133129,7 @@ whO
 whO
 whO
 whO
-xhZ
+aaQ
 whO
 whO
 whO
@@ -133656,7 +133643,7 @@ snr
 whO
 whO
 whO
-jBS
+aaR
 whO
 whO
 whO
@@ -134999,7 +134986,7 @@ gIe
 hqX
 xkh
 qOK
-uGG
+aaV
 qvA
 skQ
 cMF
@@ -137349,7 +137336,7 @@ udU
 wvb
 rvk
 eYt
-feP
+aaJ
 eSx
 joI
 bLR
@@ -141446,7 +141433,7 @@ svR
 upD
 oQi
 reb
-liJ
+aaC
 dDj
 kCw
 vAd
@@ -141703,7 +141690,7 @@ vbP
 wBy
 wSI
 fnQ
-wgq
+aaD
 pQP
 wHP
 tmb
@@ -142195,8 +142182,8 @@ qOK
 qOK
 aze
 rWp
-wyV
-wyV
+aaH
+aaH
 cOZ
 aEz
 pgz
@@ -142729,12 +142716,12 @@ daX
 ssu
 vuo
 dxK
-hqM
+aaG
 jCY
 tFe
 tFe
 tFe
-xvq
+aay
 tFe
 aFO
 yae
@@ -143244,7 +143231,7 @@ sjZ
 dxK
 sYN
 lyj
-qZm
+aaE
 lgv
 lgv
 wJM
@@ -143501,7 +143488,7 @@ dxK
 oiF
 iEI
 pSI
-gzL
+aaF
 dWy
 dWy
 vbn
@@ -144275,7 +144262,7 @@ lyc
 wqi
 gCY
 hdP
-qen
+aaz
 enB
 enB
 enB
@@ -144532,7 +144519,7 @@ lBg
 gCY
 lBg
 gCY
-nhP
+aaA
 enB
 enB
 enB

@@ -5,10 +5,11 @@
 	abstract_type = /obj/effect/mapping_helpers/airlock/access
 
 /obj/effect/mapping_helpers/airlock/access/payload(obj/machinery/door/airlock/airlock)
-	if(!istype(airlock))
+	if(!is_airlock(airlock) || !istype(airlock, /obj/machinery/door/window))
 		return
+
 	if(airlock.req_access != null)
-		log_world("[src] access at [AREACOORD(src)] failed to apply (cannot mix any/all access helpers: all existed, any failed)")
+		log_world("### MAP WARNING, [src] access at [AREACOORD(src)] failed to apply (cannot mix any/all access helpers: all existed, any failed)")
 		return
 
 	var/list/access_list = get_access()
