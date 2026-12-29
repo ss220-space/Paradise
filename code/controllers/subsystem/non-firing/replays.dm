@@ -54,6 +54,8 @@ SUBSYSTEM_DEF(replays)
 	var/library_type = /datum/replay_library
 	/// The library found by `Initialize()`, until `start_recording()` takes it
 	var/datum/replay_library/found_library
+	/// The note about the map control as JSON, made by `Initialize()`: reading the interface file can take tens of milliseconds, which a start in the middle of a round should not add
+	var/skin_note
 	/// Whether the end of the round is already in the log: the ticker reports it twice
 	var/round_end_noted = FALSE
 	/// The library that records, from a successful start until `Shutdown()`
@@ -77,6 +79,7 @@ SUBSYSTEM_DEF(replays)
 			log_world("Round recorder stays off: its library is not next to the server binary.")
 		return SS_INIT_NO_NEED
 	found_library = new_library
+	skin_note = json_encode(get_skin_note(file2text('interface/skin.dmf')))
 	return is_enabled ? SS_INIT_SUCCESS : SS_INIT_NO_NEED
 
 /datum/controller/subsystem/replays/Recover()
@@ -86,6 +89,7 @@ SUBSYSTEM_DEF(replays)
 	is_init_over = SSreplays.is_init_over
 	start_attempted = SSreplays.start_attempted
 	found_library = SSreplays.found_library
+	skin_note = SSreplays.skin_note
 	round_end_noted = SSreplays.round_end_noted
 	library = SSreplays.library
 	default_screens = SSreplays.default_screens
@@ -234,7 +238,7 @@ SUBSYSTEM_DEF(replays)
 /// Records what the library can't read from the engine and what was there before the start.
 /datum/controller/subsystem/replays/proc/record_present_state()
 	PRIVATE_PROC(TRUE)
-	library?.add_note(json_encode(get_skin_note(file2text('interface/skin.dmf'))), FALSE)
+	library?.add_note(skin_note, FALSE)
 	on_plane_offset_increase(SSmapping, -1, SSmapping.max_plane_offset)
 	for(var/client/viewer as anything in GLOB.clients)
 		record_map_control(viewer, viewer.view_size?.zoom)
@@ -489,7 +493,7 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
  * * target - what `to_chat()` was given: a client, a mob, a mind or a list of them
  * * list/client/audience - the clients found in `target`
  * * list/message_data - the message, as `to_chat()` builds it
- * * confidential - the sender's mark: `TRUE` for the staff track, or `CHAT_NOT_RECORDED`
+ * * confidential - the sender's mark, or null if there is none
  */
 /datum/controller/subsystem/replays/proc/record_chat(target, list/client/audience, list/message_data, confidential)
 	if(confidential == CHAT_NOT_RECORDED)
@@ -504,34 +508,25 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 	if(findtext(text, "href"))
 		text = cut_tag_links(text)
 	var/kind = message_data["type"]
-	library?.add_chat(everyone ? REPLAY_EVERYONE : audience, kind, text, is_html, is_staff_message(target, audience, kind, confidential))
+	library?.add_chat(everyone ? REPLAY_EVERYONE : audience, kind, text, is_html, get_chat_mark(target, kind, confidential))
 
 /**
- * Returns whether a chat message belongs on the staff track of the log and not on the one players may see.
- * When in doubt it does: most messages of admin tools have no type, so one without a type that only staff got counts as staff.
+ * Returns whom a chat message is for, one of `REPLAY_CHAT_*`. It is public only if its call says so, by the mark or by a type that players' messages have.
  *
  * Arguments:
  * * target - what `to_chat()` was given
- * * list/client/audience - the clients found in `target`
  * * kind - the chat tab, one of `MESSAGE_TYPE_*`, or null
- * * confidential - whether the sender marked the message as confidential
+ * * confidential - the sender's mark, or null if there is none
  */
-/datum/controller/subsystem/replays/proc/is_staff_message(target, list/client/audience, kind, confidential)
-	if(confidential)
-		return TRUE
+/datum/controller/subsystem/replays/proc/get_chat_mark(target, kind, confidential)
+	if(confidential || target == GLOB.admins)
+		return REPLAY_CHAT_STAFF
 	switch(kind)
 		if(MESSAGE_TYPE_ADMINPM, MESSAGE_TYPE_MENTORPM, MESSAGE_TYPE_ADMINCHAT, MESSAGE_TYPE_MENTORCHAT, MESSAGE_TYPE_DEVCHAT, MESSAGE_TYPE_EVENTCHAT, MESSAGE_TYPE_ADMINLOG, MESSAGE_TYPE_ATTACKLOG, MESSAGE_TYPE_DEBUG)
-			return TRUE
-	if(target == GLOB.clients)
-		return FALSE
-	if(target == GLOB.admins || !length(audience))
-		return TRUE
-	if(kind)
-		return FALSE
-	for(var/client/listener as anything in audience)
-		if(!listener.holder)
-			return FALSE
-	return TRUE
+			return REPLAY_CHAT_STAFF
+		if(MESSAGE_TYPE_SYSTEM, MESSAGE_TYPE_LOCALCHAT, MESSAGE_TYPE_RADIO, MESSAGE_TYPE_INFO, MESSAGE_TYPE_WARNING, MESSAGE_TYPE_DEADCHAT, MESSAGE_TYPE_OOC, MESSAGE_TYPE_COMBAT)
+			return REPLAY_CHAT_PUBLIC
+	return isnull(confidential) ? REPLAY_CHAT_UNMARKED : REPLAY_CHAT_PUBLIC
 
 /**
  * Records a click, a double click or a drag.
@@ -743,9 +738,9 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 /datum/replay_library/proc/tick(time, tick_usage)
 	return REPLAY_CALL(replay_tick, time, tick_usage)
 
-/// Records a chat message for a list of clients, or for everyone when `audience` is `REPLAY_EVERYONE`.
-/datum/replay_library/proc/add_chat(audience, kind, text, is_html, staff)
-	REPLAY_CALL(replay_chat, audience, kind, text, is_html, staff)
+/// Records a chat message for a list of clients, or for everyone when `audience` is `REPLAY_EVERYONE`. `mark` is one of `REPLAY_CHAT_*`.
+/datum/replay_library/proc/add_chat(audience, kind, text, is_html, mark)
+	REPLAY_CALL(replay_chat, audience, kind, text, is_html, mark)
 
 /// Records an input. `kind` is one of `REPLAY_INPUT_*`. The log format keeps every input on the staff track.
 /datum/replay_library/proc/add_input(kind, client/user, atom/target, turf/place, atom/over, obj/item/held, buttons, intent, icon_x, icon_y, screen, name, detail)

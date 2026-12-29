@@ -13,6 +13,14 @@
 /// A value for the `confidential` of `to_chat()`: the message tells a player's address or computer id, so the round recorder leaves it out
 #define CHAT_NOT_RECORDED 2
 
+// Whom a recorded chat message is for, numbered as the round recorder's library has them
+/// Players may read it in the recording
+#define REPLAY_CHAT_PUBLIC 0
+/// Only staff may read it
+#define REPLAY_CHAT_STAFF 1
+/// Nothing in its call says that it is public, so only staff may read it
+#define REPLAY_CHAT_UNMARKED 2
+
 // What the round recorder is told about a window, numbered as its log format has them
 #define REPLAY_WINDOW_OPEN 0
 #define REPLAY_WINDOW_DATA 1

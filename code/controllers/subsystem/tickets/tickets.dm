@@ -610,7 +610,7 @@ SUBSYSTEM_DEF(tickets)
 	popup.open()
 
 //Sends a message to the target safely. If the target left the server it won't throw a runtime. Also accepts lists of text
-/datum/controller/subsystem/tickets/proc/to_chat_safe(target, text, confidential = FALSE)
+/datum/controller/subsystem/tickets/proc/to_chat_safe(target, text, confidential)
 	if(!target)
 		return FALSE
 	if(islist(text))

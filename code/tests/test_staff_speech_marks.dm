@@ -115,6 +115,15 @@
 	end_line(by_staff)
 	check_marks(listener.shown, by_staff, "speech of an atom")
 
+	// Who carries a mob passes emotes on to it. Those who see an emote by themselves need a client.
+	var/mob/living/carbon/human/staff_speech_test_listener/carried = allocate(/mob/living/carbon/human/staff_speech_test_listener, listener)
+	listener.status_flags |= PASSEMOTES
+	start_line(by_staff)
+	speaker.custom_emote(EMOTE_VISIBLE, "проверяет эмоцию", ignore_cooldowns = TRUE)
+	end_line(by_staff)
+	listener.status_flags &= ~PASSEMOTES
+	check_marks(carried.shown, by_staff, "emote for a carried mob")
+
 	start_line(by_staff)
 	var/datum/language/binary = GLOB.all_languages[LANGUAGE_BINARY]
 	binary.broadcast(speaker, "Проверка канала")

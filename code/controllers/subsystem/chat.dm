@@ -66,7 +66,7 @@ SUBSYSTEM_DEF(chat)
 		if(MC_TICK_CHECK)
 			return
 
-/datum/controller/subsystem/chat/proc/queue(queue_target, list/message_data, confidential = FALSE)
+/datum/controller/subsystem/chat/proc/queue(queue_target, list/message_data, confidential)
 	var/list/client/recorded_audience = REPLAY_RECORDING ? list() : null
 	var/list/targets = islist(queue_target) ? queue_target : list(queue_target)
 	for(var/target in targets)
@@ -79,7 +79,7 @@ SUBSYSTEM_DEF(chat)
 	if(recorded_audience)
 		SSreplays.record_chat(queue_target, recorded_audience, message_data, confidential)
 
-/datum/controller/subsystem/chat/proc/send_immediate(send_target, list/message_data, confidential = FALSE)
+/datum/controller/subsystem/chat/proc/send_immediate(send_target, list/message_data, confidential)
 	var/list/client/recorded_audience = REPLAY_RECORDING ? list() : null
 	var/list/targets = islist(send_target) ? send_target : list(send_target)
 	for(var/target in targets)

@@ -110,6 +110,12 @@ class CheckStaffMessagesTest(unittest.TestCase):
                 self.assertEqual(find("\n" + source), [2])
                 self.assertEqual(find(source[:-1] + ", confidential = TRUE)"), [])
 
+    def test_receipt_needs_a_mark_and_can_be_public(self):
+        for text in ("Message transmitted.", "Сообщение передано."):
+            for mark, lines in (("null", [2]), ("confidential = is_secret", [2]), ("confidential = FALSE", []), ("confidential = TRUE", [])):
+                with self.subTest(text=text, mark=mark):
+                    self.assertEqual(find(f'\nto_chat(user, "{text}", {mark})'), lines)
+
     def test_message_after_a_mute_check_is_found(self):
         for source in AFTER_MUTE_CHECK:
             with self.subTest(source):

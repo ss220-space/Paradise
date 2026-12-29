@@ -1,6 +1,6 @@
 """Fail when a message or a sound between staff and players is not marked for the round recorder.
 
-The recorder writes a chat message to the track players may see, unless its type is a staff channel or it says `confidential`.
+The recorder writes a chat message to the track players may see if it has `confidential = FALSE` or the type of a player channel.
 It writes who hears a sound too, unless the sound is listed in its `get_quiet_sounds()`.
 A message with a player's address or computer id has to stay out of it, as not all staff may see these.
 A lost mark changes nothing in the game, so nothing but this check shows it.
@@ -24,12 +24,15 @@ STAFF_FILES = [
     "code/modules/requests/request_manager.dm",
     "code/modules/world_topic/adminmsg.dm",
 ]
-# A message with one of these texts carries what staff typed, answers a message to staff, or tells of an address or a mute, in any file
+# A message with one of these texts carries what staff typed, or tells of an address or a mute, in any file
 STAFF_TEXT_RE = re.compile(
-    r"message as follows|message ends|message transmitted|сообщение передано|\b(?:PM|message) from\b[^\"]*\badmin|\badmin\w* (?:PM|message)\b"
+    r"message as follows|message ends|\b(?:PM|message) from\b[^\"]*\badmin|\badmin\w* (?:PM|message)\b"
     r"|\bISP\b|\bsame IP\b|\[[^\[\]]*(?:\.address|\bcomputer_id|\blastKnownIP|\bisp|\ba_?ckey)\b|\((?:muted|мут)\)|\[muteunmute\]",
     re.IGNORECASE,
 )
+# This answers a message to staff. It is public only where its call says so, as for a captain who writes to Central Command
+RECEIPT_RE = re.compile(r"message transmitted|сообщение передано", re.IGNORECASE)
+PUBLIC_MARK_RE = re.compile(r"\bconfidential\s*=\s*FALSE\b")
 # A line with one of these checks is followed by the message that tells a player of a mute, unless it returns by itself
 MUTE_RE = re.compile(r"(?:(?<!!)\bcheck_mute\(|(?<!!)\badmin_mutes_assoc\[)(?![^\n]*\breturn\b)[^\n]*\n\s*$")
 # A text that staff put on a player's screen
@@ -87,7 +90,7 @@ TYPE_RE = re.compile(r"\bMESSAGE_TYPE_\w+")
 
 # Where the recorder lists the types of staff channels
 RECORDER_FILE = "code/controllers/subsystem/non-firing/replays.dm"
-STAFF_TYPES_RE = re.compile(r"/proc/is_staff_message\(.*?\bif\((MESSAGE_TYPE_[^)]*)\)", re.DOTALL)
+STAFF_TYPES_RE = re.compile(r"/proc/get_chat_mark\(.*?\bif\((MESSAGE_TYPE_[^)]*)\)", re.DOTALL)
 
 
 def print_error(message: str, filename: str, line_number: int):
@@ -176,7 +179,7 @@ def get_staff_types(source: str) -> set[str]:
 def find_unmarked(source: str, path: str, in_staff_file: bool, staff_types: set[str]) -> list[int]:
     """Return the line of each message that is between staff and players and isn't marked as such."""
     in_admin_file = ADMIN_FILES_RE.match(path.replace(os.sep, "/")) is not None
-    if not in_staff_file and not in_admin_file and not STAFF_TEXT_RE.search(source) and "mute" not in source:
+    if not in_staff_file and not in_admin_file and not STAFF_TEXT_RE.search(source) and not RECEIPT_RE.search(source) and "mute" not in source:
         return []
     lines = []
     source = COMMENT_RE.sub("", source)
@@ -186,7 +189,8 @@ def find_unmarked(source: str, path: str, in_staff_file: bool, staff_types: set[
             continue
         # Everyone reads these anyway
         is_for_everyone = re.match(r"\s*world\s*,", text) is not None
-        is_private = STAFF_TEXT_RE.search(text) or MUTE_RE.search(source[max(0, match.start() - 300):match.start()]) or (in_admin_file and (ADMIN_VALUE_RE.search(text) or BAN_RE.search(text)))
+        is_receipt = RECEIPT_RE.search(text) and not PUBLIC_MARK_RE.search(own)
+        is_private = STAFF_TEXT_RE.search(text) or is_receipt or MUTE_RE.search(source[max(0, match.start() - 300):match.start()]) or (in_admin_file and (ADMIN_VALUE_RE.search(text) or BAN_RE.search(text)))
         if in_staff_file or (is_private and not is_for_everyone):
             lines.append(source.count("\n", 0, match.start()) + 1)
     return lines
@@ -278,7 +282,7 @@ def main():
     quiet_sounds = set(SOUND_PATH_RE.findall("".join(QUIET_SOUNDS_RE.findall(recorder))))
     if not staff_types:
         failed = True
-        print_error("found no types of staff channels; did is_staff_message() change?", RECORDER_FILE, 1)
+        print_error("found no types of staff channels; did get_chat_mark() change?", RECORDER_FILE, 1)
     for path in sorted(glob.glob("code/**/*.dm", recursive=True)):
         with open(path, encoding="utf-8-sig", errors="replace") as file:
             source = file.read()

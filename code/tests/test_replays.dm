@@ -42,10 +42,10 @@
 		throw EXCEPTION(tick_error)
 	return tick_answer
 
-/datum/replay_library/test/add_chat(audience, kind, text, is_html, staff)
+/datum/replay_library/test/add_chat(audience, kind, text, is_html, mark)
 	if(audience != 1 && !length(audience))
 		CRASH("The library refuses a chat message without an audience")
-	calls += list(list("chat", "audience" = audience, "kind" = kind, "text" = text, "is_html" = is_html, "staff" = staff))
+	calls += list(list("chat", "audience" = audience, "kind" = kind, "text" = text, "is_html" = is_html, "mark" = mark))
 
 /datum/replay_library/test/add_input(kind, user, target, place, over, held, buttons, intent, icon_x, icon_y, screen, name, detail)
 	calls += list(list("input", "kind" = kind, "user" = user, "target" = target, "place" = place, "over" = over, "held" = held, "buttons" = buttons, "intent" = intent, "icon_x" = icon_x, "icon_y" = icon_y, "screen" = screen, "name" = name, "detail" = detail))
@@ -136,7 +136,7 @@
 			. = call_data
 	library.calls.Cut()
 
-/// Each staff channel goes to the staff track and each player channel doesn't, unless the audience is the staff list or unknown
+/// A message is public only by its type or by an explicit `confidential = FALSE`. A staff channel, a mark and the staff list go before both
 /datum/unit_test/room_test/replays/staff_channels/Run()
 	var/list/staff_kinds = list(
 		MESSAGE_TYPE_ADMINPM,
@@ -158,18 +158,17 @@
 		MESSAGE_TYPE_DEADCHAT,
 		MESSAGE_TYPE_OOC,
 		MESSAGE_TYPE_COMBAT,
-		null,
 	)
 	for(var/kind in staff_kinds)
 		to_chat(world, "recorder test", kind)
 		var/list/chat = take_chat("recorder test")
-		TEST_ASSERT(chat?["staff"], "a message of the staff channel [kind] is not staff")
+		TEST_ASSERT_EQUAL(chat?["mark"], REPLAY_CHAT_STAFF, "a message of the staff channel [kind] is not staff")
 		TEST_ASSERT_EQUAL(chat["kind"], kind, "the channel didn't reach the library")
 	for(var/kind in player_kinds)
 		to_chat(world, "recorder test", kind)
 		var/list/chat = take_chat("recorder test")
-		TEST_ASSERT_NOTNULL(chat, "a message of the channel [kind || "none"] didn't reach the library")
-		TEST_ASSERT_NOT(chat["staff"], "a message of the player channel [kind || "none"] is staff")
+		TEST_ASSERT_NOTNULL(chat, "a message of the channel [kind] didn't reach the library")
+		TEST_ASSERT_EQUAL(chat["mark"], REPLAY_CHAT_PUBLIC, "a message of the player channel [kind] is not public")
 		TEST_ASSERT_EQUAL(chat["audience"], 1, "a message for the world is not for everyone")
 
 	var/mob/target = allocate(/mob/living/carbon/human)
@@ -179,14 +178,14 @@
 	SSreplays.record_chat(target, list(client), list("html" = "recorder test"), FALSE)
 	var/list/audience = take_chat("recorder test")?["audience"]
 	TEST_ASSERT(length(audience) == 1 && audience[1] == client, "a message for one player lost its audience")
-	TEST_ASSERT_NOT(SSreplays.is_staff_message(target, list(client), null, FALSE), "a message for one player is staff")
-	var/datum/replay_test_client/admin_client = allocate(/datum/replay_test_client)
-	admin_client.holder = TRUE
-	TEST_ASSERT(SSreplays.is_staff_message(target, list(admin_client), null, FALSE), "a message without a type that only an admin got is not staff")
-	TEST_ASSERT_NOT(SSreplays.is_staff_message(target, list(admin_client), MESSAGE_TYPE_RADIO, FALSE), "a radio message an admin heard is staff")
-	TEST_ASSERT_NOT(SSreplays.is_staff_message(target, list(admin_client, client), null, FALSE), "a message a player got too is staff")
-	TEST_ASSERT(SSreplays.is_staff_message(GLOB.admins, list(client), null, FALSE), "a message for the staff list is not staff")
-	TEST_ASSERT(SSreplays.is_staff_message(target, list(), MESSAGE_TYPE_RADIO, FALSE), "a message with no known audience is not staff")
+	for(var/kind in staff_kinds + player_kinds + list(null, "unknown"))
+		TEST_ASSERT_EQUAL(SSreplays.get_chat_mark(target, kind, TRUE), REPLAY_CHAT_STAFF, "a confidential message of the channel [kind || "none"] is not staff")
+		TEST_ASSERT_EQUAL(SSreplays.get_chat_mark(GLOB.admins, kind, FALSE), REPLAY_CHAT_STAFF, "a message of the channel [kind || "none"] for the staff list is not staff")
+	for(var/kind in staff_kinds)
+		TEST_ASSERT_EQUAL(SSreplays.get_chat_mark(target, kind, FALSE), REPLAY_CHAT_STAFF, "`confidential = FALSE` makes the staff channel [kind] public")
+	for(var/kind in list(null, "unknown"))
+		TEST_ASSERT_EQUAL(SSreplays.get_chat_mark(target, kind, FALSE), REPLAY_CHAT_PUBLIC, "a message marked as public is not")
+		TEST_ASSERT_EQUAL(SSreplays.get_chat_mark(target, kind, null), REPLAY_CHAT_UNMARKED, "a message that nothing marks as public is not unmarked")
 
 /// `confidential` reaches the recorder from `to_chat()` through both of its paths and doesn't change the message
 /datum/unit_test/room_test/replays/confidential_chat
@@ -202,14 +201,19 @@
 	chat_was_initialized = SSchat.initialized
 	for(var/path in list("queued", "immediate"))
 		SSchat.initialized = path == "queued"
-		to_chat(world, "recorder [path]", MESSAGE_TYPE_INFO, confidential = TRUE)
-		var/list/marked = take_chat("recorder [path]")
-		to_chat(world, "recorder [path]", MESSAGE_TYPE_INFO)
-		var/list/plain = take_chat("recorder [path]")
-		TEST_ASSERT(marked?["staff"], "a confidential message lost its mark on the [path] path")
-		TEST_ASSERT_NOTNULL(plain, "a message on the [path] path didn't reach the library")
-		TEST_ASSERT_NOT(plain["staff"], "a plain message on the [path] path is staff")
-		TEST_ASSERT_EQUAL(marked["text"], plain["text"], "confidential changed the message on the [path] path")
+		to_chat(world, "recorder [path]", confidential = TRUE)
+		var/list/staff = take_chat("recorder [path]")
+		to_chat(world, "recorder [path]", confidential = FALSE)
+		var/list/public = take_chat("recorder [path]")
+		to_chat(world, "recorder [path]")
+		var/list/unmarked = take_chat("recorder [path]")
+		SStickets.to_chat_safe(world, "recorder [path]")
+		TEST_ASSERT_EQUAL(take_chat("recorder [path]")?["mark"], REPLAY_CHAT_UNMARKED, "a message of the tickets without a mark got one on the [path] path")
+		TEST_ASSERT_EQUAL(staff?["mark"], REPLAY_CHAT_STAFF, "a confidential message lost its mark on the [path] path")
+		TEST_ASSERT_NOTNULL(public, "a message on the [path] path didn't reach the library")
+		TEST_ASSERT_EQUAL(public["mark"], REPLAY_CHAT_PUBLIC, "a public message lost its mark on the [path] path")
+		TEST_ASSERT_EQUAL(unmarked?["mark"], REPLAY_CHAT_UNMARKED, "a message without a mark got one on the [path] path")
+		TEST_ASSERT_EQUAL(staff["text"], public["text"], "confidential changed the message on the [path] path")
 
 /// A message with an address or a computer id stays out of the recording on both paths
 /datum/unit_test/room_test/replays/confidential_chat/address/Run()
@@ -801,6 +805,7 @@
 	SSreplays.start_attempted = FALSE
 	SSreplays.library_type = /datum/replay_library/test
 	SSreplays.found_library = null
+	SSreplays.skin_note = null
 	var/init_answer = SSreplays.Initialize()
 	SSreplays.library_type = /datum/replay_library
 	TEST_ASSERT_EQUAL(init_answer, SS_INIT_NO_NEED, "the recorder reports an init with the config off")
@@ -850,13 +855,17 @@
 	TEST_ASSERT_EQUAL(library.calls[1][1], "start", "the library's first call is not the start")
 	var/is_noted = FALSE
 	var/is_end_noted = FALSE
+	var/is_skin_noted = FALSE
 	for(var/list/call_data as anything in library.calls)
 		if(call_data[1] == "note" && call_data["staff"])
 			var/list/note = json_decode(call_data["json"])
 			is_noted ||= note["kind"] == "started" && note["by"] == "recordertestadmin"
 		else if(call_data[1] == "note")
-			is_end_noted ||= json_decode(call_data["json"])["kind"] == "round_end"
+			var/kind = json_decode(call_data["json"])["kind"]
+			is_end_noted ||= kind == "round_end"
+			is_skin_noted ||= kind == "skin"
 	TEST_ASSERT(is_noted, "the log doesn't tell staff who started it")
+	TEST_ASSERT(is_skin_noted, "the log has no note about the map control")
 	TEST_ASSERT(is_end_noted, "a recording that starts after the end of the round doesn't say so")
 	TEST_ASSERT(SSreplays.get_start_refusal(), "an admin can start a recording that runs")
 	SSreplays.stop_by_admin()
