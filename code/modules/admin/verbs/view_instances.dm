@@ -1,5 +1,5 @@
 ADMIN_VERB(view_server_instances, R_DEBUG, "View Server Instances", "View the running server instances.", ADMIN_CATEGORY_DEBUG)
-	to_chat(user, span_bold("Server instances info"))
+	to_chat(user, span_bold("Server instances info"), confidential = TRUE)
 	var/datum/db_query/dbq1 = SSdbcore.NewQuery({"
 		SELECT server_id, key_name, key_value FROM instance_data_cache WHERE server_id IN
 		(SELECT server_id FROM instance_data_cache WHERE
@@ -22,5 +22,5 @@ ADMIN_VERB(view_server_instances, R_DEBUG, "View Server Instances", "View the ru
 		var/server_data = servers_outer[server]
 		var/players = text2num(server_data["playercount"])
 
-		to_chat(user, "<code>[server]</code> – [players] player[players == 1 ? "" : "s"] online.")
-	to_chat(user, "<i>Offline instances are not reported</i>")
+		to_chat(user, "<code>[server]</code> – [players] player[players == 1 ? "" : "s"] online.", confidential = TRUE)
+	to_chat(user, "<i>Offline instances are not reported</i>", confidential = TRUE)

@@ -57,12 +57,14 @@ Edit the shared rules in `AGENTS.md`. The `CLAUDE.md` files import them. See [ag
 
 Guides: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) (Russian), [`.github/guides/STYLE.md`](.github/guides/STYLE.md), [`.github/guides/AUTODOC.md`](.github/guides/AUTODOC.md), [`.github/guides/LOCALIZATION.md`](.github/guides/LOCALIZATION.md), [`.github/guides/OPTIMIZATION.md`](.github/guides/OPTIMIZATION.md) (Russian). Where a guide and a linter disagree, the linter wins.
 
-Conventions checked by [`check_grep2.py`](tools/ci/check_grep2.py), [`check_istype_macros.py`](tools/ci/check_istype_macros.py) and DreamChecker where their checks apply:
+Conventions checked by [`check_grep2.py`](tools/ci/check_grep2.py), [`check_istype_macros.py`](tools/ci/check_istype_macros.py), [`check_chat_marks.py`](tools/ci/check_chat_marks.py) and DreamChecker where their checks apply:
 - Tabs for indentation; no spaces for alignment after tabs.
 - No space between a keyword and its parenthesis: `if(x)`, `for(...)`, `while(...)`, `switch(...)`.
 - Absolute type and proc paths; no relative definitions.
 - `PROC_REF()` / `TYPE_PROC_REF()` / `GLOBAL_PROC_REF()` for callbacks; `to_chat(target, ...)` always with a target; `Initialize(mapload)` overrides take `mapload`; globals only through the `GLOBAL_*` macros ([`code/__DEFINES/__globals.dm`](code/__DEFINES/__globals.dm)); `var/static/list`, not `var/list/static`; lower-case balloon alerts without a trailing period; localization helpers only through their macros; `GAME_VERB()` / `ADMIN_VERB()` instead of manual `set name`/`set category`; em dashes (—) in Russian text.
 - Reuse a matching type-check macro from [`is_helpers.dm`](code/__DEFINES/is_helpers.dm).
+- `to_chat()` in a staff tool says whom the message is for: `confidential = TRUE` if only staff may read it, if staff wrote the text, or if it shows the key of a staff member, a ban, a mute, a ticket, a note or an address; `confidential = FALSE` if it is a text of the game for a player. A helper that sends both takes `confidential` as an argument. The type of a staff channel, such as `MESSAGE_TYPE_ADMINLOG`, says it too; a public type such as `MESSAGE_TYPE_INFO` doesn't.
+- The shared procs for speech, radio, emotes and visible messages give `confidential` in every line: public, unless staff wrote the text. A staff tool that makes an atom speak or act raises `staff_speech` of the atom before the call and lowers it afterwards, or passes `confidential = TRUE` to `atom_say()`; one that announces typed text passes it to `announce()`. A proc that hears speech asks `has_staff_text(message_pieces)`, and one that copies message pieces copies `staff_text`.
 
 Conventions that require judgment:
 - `Initialize()` instead of `New()` for atoms; `addtimer()` instead of `sleep()` or `spawn()`.

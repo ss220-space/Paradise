@@ -786,7 +786,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		if("eject_item") //Eject the item inside the destructive analyzer.
 			if(linked_destroy)
 				if(linked_destroy.busy)
-					to_chat(usr, span_danger("[DECLENT_RU_CAP(linked_destroy, NOMINATIVE)] занят!"))
+					to_chat(usr, span_danger("[DECLENT_RU_CAP(linked_destroy, NOMINATIVE)] занят!"), confidential = FALSE)
 
 				else if(linked_destroy.loaded_item)
 					linked_destroy.loaded_item.forceMove(linked_destroy.loc)
@@ -809,7 +809,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 		if("sync") //Sync the research holder with all the R&D consoles in the game that aren't sync protected.
 			if(!sync)
-				to_chat(usr, span_danger("Консоль не подключена к сети НИО!"))
+				to_chat(usr, span_danger("Консоль не подключена к сети НИО!"), confidential = FALSE)
 			else
 				add_wait_message("Синхронизация базы данных...", SYNC_RESEARCH_DELAY)
 				if(istype(src, /obj/machinery/computer/rdconsole/cargo))

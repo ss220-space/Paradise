@@ -126,7 +126,7 @@ GLOBAL_LIST_EMPTY(name_to_PDAs)
 		explode()
 	else
 		hidden_uplink.trigger(user)
-		to_chat(usr, "The PDA softly beeps.")
+		to_chat(usr, "The PDA softly beeps.", confidential = FALSE)
 		close(usr)
 	return TRUE
 

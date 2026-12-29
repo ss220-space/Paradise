@@ -77,7 +77,7 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 		return COMM_AUTHENTICATION_HEAD
 	else
 		if(message)
-			to_chat(user, span_warning("Доступ запрещён."))
+			to_chat(user, span_warning("Доступ запрещён."), confidential = FALSE)
 			playsound(src, SFX_BUTTON_DENIED, 20)
 		return COMM_AUTHENTICATION_NONE
 
@@ -98,14 +98,14 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 	if(..())
 		return
 	if(!is_secure_level(z))
-		to_chat(ui.user, span_warning("Удалённый сервер не отвечает на запросы: база данных вне зоны досягаемости."))
+		to_chat(ui.user, span_warning("Удалённый сервер не отвечает на запросы: база данных вне зоны досягаемости."), confidential = FALSE)
 		return
 
 	. = TRUE
 
 	if(action == "auth")
 		if(!ishuman(ui.user))
-			to_chat(ui.user, span_warning("Доступ запрещён."))
+			to_chat(ui.user, span_warning("Доступ запрещён."), confidential = FALSE)
 			playsound(src, SFX_BUTTON_DENIED, 20)
 			return FALSE
 		// Logout function.
@@ -127,7 +127,7 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 
 		if(ACCESS_CENT_COMMANDER in access)
 			if(!check_rights(R_ADMIN, FALSE, ui.user))
-				to_chat(ui.user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] гудит, разрешение Центрального командования не действительно."))
+				to_chat(ui.user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] гудит, разрешение Центрального командования не действительно."), confidential = FALSE)
 				return
 			authenticated = COMM_AUTHENTICATION_CENTCOM
 
@@ -137,7 +137,7 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 				return
 
 		if(authenticated == COMM_AUTHENTICATION_NONE)
-			to_chat(ui.user, span_warning("Доступ запрещён."))
+			to_chat(ui.user, span_warning("Доступ запрещён."), confidential = FALSE)
 		return
 
 	// All functions below this point require authentication.
@@ -151,58 +151,58 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 		if("newalertlevel")
 			var/code = text2num(params["level"])
 			if(isAI(ui.user) || isrobot(ui.user))
-				to_chat(ui.user, span_warning("Брандмауэры не позволяют вам изменить уровень угрозы."))
+				to_chat(ui.user, span_warning("Брандмауэры не позволяют вам изменить уровень угрозы."), confidential = FALSE)
 				return
 			else if(ADMIN_CHECK(ui.user))
 				if(code > SEC_LEVEL_GAMMA && !FULL_ADMIN_CHECK(ui.user))
-					to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для повышения уровня угрозы выше чем Гамма."))
+					to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для повышения уровня угрозы выше чем Гамма."), confidential = FALSE)
 					return
 				change_security_level(text2num(params["level"]), force = TRUE)
 				return
 			else if(!ishuman(ui.user))
-				to_chat(ui.user, span_warning("Протоколы безопасности не позволяют вам изменить уровень угрозы."))
+				to_chat(ui.user, span_warning("Протоколы безопасности не позволяют вам изменить уровень угрозы."), confidential = FALSE)
 				return
 
 			var/mob/living/carbon/human/H = ui.user
 			var/obj/item/card/id/I = H.get_id_card()
 			if(istype(I))
 				if((SSsecurity_level.get_current_level_as_number() > SEC_LEVEL_RED) && !(ACCESS_CENT_GENERAL in I.access)) //if gamma, epsilon or delta and no centcom access. Decline it
-					to_chat(ui.user, span_warning("Протоколы безопасности Центрального командования не позволяют вам изменить уровень угрозы."))
+					to_chat(ui.user, span_warning("Протоколы безопасности Центрального командования не позволяют вам изменить уровень угрозы."), confidential = FALSE)
 					return
 				if(ACCESS_HEADS in I.access)
 					change_security_level(text2num(params["level"]))
 				else
-					to_chat(ui.user, span_warning("Доступ запрещён."))
+					to_chat(ui.user, span_warning("Доступ запрещён."), confidential = FALSE)
 				setMenuState(ui.user, COMM_SCREEN_MAIN)
 			else
-				to_chat(ui.user, span_warning("Доступ запрещён."))
+				to_chat(ui.user, span_warning("Доступ запрещён."), confidential = FALSE)
 
 		if("announce")
 			if(is_authenticated(ui.user) >= COMM_AUTHENTICATION_CAPT)
 				if(message_cooldown > world.time)
-					to_chat(ui.user, span_warning("Пожалуйста, подождите, прежде чем сделать новое объявление."))
+					to_chat(ui.user, span_warning("Пожалуйста, подождите, прежде чем сделать новое объявление."), confidential = FALSE)
 					return
 				var/input = tgui_input_text(ui.user, "Пожалуйста, напишите своё сообщение экипажу станции.", "Приоритетное объявление", multiline = TRUE)
 				if(!input || message_cooldown > world.time || ..() || !(is_authenticated(ui.user) >= COMM_AUTHENTICATION_CAPT))
 					return
 				if(length(input) < COMM_MSGLEN_MINIMUM)
-					to_chat(ui.user, span_warning("Сообщение \"[input]\" слишком короткое. Минимальное число символов — [COMM_MSGLEN_MINIMUM]."))
+					to_chat(ui.user, span_warning("Сообщение \"[input]\" слишком короткое. Минимальное число символов — [COMM_MSGLEN_MINIMUM]."), confidential = FALSE)
 					return
-				announcer.announce(input)
+				announcer.announce(input, confidential = is_authenticated(ui.user) >= COMM_AUTHENTICATION_CENTCOM)
 				message_cooldown = world.time + 600 //One minute
 
 		if("callshuttle")
 			var/input = tgui_input_text(ui.user, "Пожалуйста, укажите причину вызова шаттла", "Причина вызова шаттла.","")
 			if(!input || ..() || !is_authenticated(ui.user))
 				return
-			call_shuttle_proc(ui.user, input)
+			call_shuttle_proc(ui.user, input, is_authenticated(ui.user) >= COMM_AUTHENTICATION_CENTCOM)
 			if(SSshuttle.emergency.timer)
 				post_status(STATUS_DISPLAY_TRANSFER_SHUTTLE_TIME)
 			setMenuState(ui.user, COMM_SCREEN_MAIN)
 
 		if("cancelshuttle")
 			if(isAI(ui.user) || isrobot(ui.user))
-				to_chat(ui.user, span_warning("Брандмауэры не позволяют вам отозвать шаттл."))
+				to_chat(ui.user, span_warning("Брандмауэры не позволяют вам отозвать шаттл."), confidential = FALSE)
 				return
 			var/response = tgui_alert(ui.user, "Вы уверены, что хотите отозвать шаттл?", "Подтверждение", list("Да", "Нет"))
 			if(response == "Да")
@@ -264,16 +264,16 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 		if("nukerequest")
 			if(is_authenticated(ui.user) >= COMM_AUTHENTICATION_CAPT)
 				if(centcomm_message_cooldown > world.time)
-					to_chat(ui.user, span_warning("Обработка массивов. Пожалуйста, подождите."))
+					to_chat(ui.user, span_warning("Обработка массивов. Пожалуйста, подождите."), confidential = FALSE)
 					return
 				var/input = tgui_input_text(ui.user, "Пожалуйста, укажите причину запроса кодов от устройства самоуничтожения. Злоупотребление системой запросов кодов недопустимо ни при каких обстоятельствах. Запрос не гарантирует ответа.", "Запрос кодов устройства самоуничтожения.")
 				if(isnull(input) || ..() || !(is_authenticated(ui.user) >= COMM_AUTHENTICATION_CAPT))
 					return
 				if(length(input) < COMM_CCMSGLEN_MINIMUM)
-					to_chat(ui.user, span_warning("Сообщение \"[input]\" слишком короткое. Минимальное число символов — [COMM_MSGLEN_MINIMUM]."))
+					to_chat(ui.user, span_warning("Сообщение \"[input]\" слишком короткое. Минимальное число символов — [COMM_MSGLEN_MINIMUM]."), confidential = FALSE)
 					return
 				Nuke_request(input, ui.user)
-				to_chat(ui.user, span_notice("Запрос отправлен."))
+				to_chat(ui.user, span_notice("Запрос отправлен."), confidential = FALSE)
 				add_game_logs("has requested the nuclear codes from Centcomm: [input]", usr)
 				GLOB.major_announcement.announce(
 					message = "Коды активации ядерной боеголовки на станции были запрошены [usr]. Решение о подтверждении или отклонении данного запроса будет отправлено в ближайшее время.",
@@ -286,17 +286,17 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 		if("MessageCentcomm")
 			if(is_authenticated(ui.user) >= COMM_AUTHENTICATION_CAPT)
 				if(centcomm_message_cooldown > world.time)
-					to_chat(ui.user, span_warning("Обработка массивов. Пожалуйста, подождите."))
+					to_chat(ui.user, span_warning("Обработка массивов. Пожалуйста, подождите."), confidential = FALSE)
 					return
 				var/input = tgui_input_text(ui.user, "Пожалуйста, выберите сообщение для передачи Центральному Командованию посредством квантовой запутанности. Имейте в виду, что этот процесс очень дорогостоящий, и злоупотребление этой системой крайне нежелательно. Передача не гарантирует ответа", "Сообщение на ЦК")
 				if(!input || ..() || !(is_authenticated(ui.user) == COMM_AUTHENTICATION_CAPT))
 					return
 				if(length(input) < COMM_CCMSGLEN_MINIMUM)
-					to_chat(ui.user, span_warning("Сообщение \"[input]\" слишком короткое. Минимальное число символов — [COMM_MSGLEN_MINIMUM]."))
+					to_chat(ui.user, span_warning("Сообщение \"[input]\" слишком короткое. Минимальное число символов — [COMM_MSGLEN_MINIMUM]."), confidential = FALSE)
 					return
 				Centcomm_announce(input, ui.user)
 				print_centcom_report(input, station_time_timestamp() + " Сообщение капитана")
-				to_chat(ui.user, "Сообщение передано.")
+				to_chat(ui.user, "Сообщение передано.", confidential = TRUE)
 				add_game_logs("has made a Centcomm announcement: [input]", ui.user)
 				centcomm_message_cooldown = world.time + 6000 // 10 minutes
 			setMenuState(ui.user, COMM_SCREEN_MAIN)
@@ -305,22 +305,22 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 		if("MessageSyndicate")
 			if((is_authenticated(ui.user) >= COMM_AUTHENTICATION_CAPT) && (obj_flags & EMAGGED))
 				if(centcomm_message_cooldown > world.time)
-					to_chat(ui.user, "Обработка массивов. Пожалуйста, подождите.")
+					to_chat(ui.user, "Обработка массивов. Пожалуйста, подождите.", confidential = FALSE)
 					return
 				var/input = tgui_input_text(ui.user, "Пожалуйста, выберите сообщение для передачи в \[АНОМАЛЬНЫЕ КОРДИНАТЫ МАРШРУТИЗАЦИИ\] посредством квантовой запутанности. Имейте в виду, что этот процесс очень дорогостоящий, и злоупотребление этой системой крайне нежелательно. Передача не гарантирует ответа.", "Отправить сообщение")
 				if(!input || ..() || !(is_authenticated(ui.user) == COMM_AUTHENTICATION_CAPT))
 					return
 				if(length(input) < COMM_CCMSGLEN_MINIMUM)
-					to_chat(ui.user, span_warning("Сообщение \"[input]\" слишком короткое. Минимальное число символов — [COMM_MSGLEN_MINIMUM]."))
+					to_chat(ui.user, span_warning("Сообщение \"[input]\" слишком короткое. Минимальное число символов — [COMM_MSGLEN_MINIMUM]."), confidential = FALSE)
 					return
 				Syndicate_announce(input, ui.user)
-				to_chat(ui.user, "Сообщение передано.")
+				to_chat(ui.user, "Сообщение передано.", confidential = TRUE)
 				add_game_logs("has made a Syndicate announcement: [input]", ui.user)
 				centcomm_message_cooldown = world.time + 10 MINUTES
 			setMenuState(ui.user, COMM_SCREEN_MAIN)
 
 		if("RestoreBackup")
-			to_chat(ui.user, "Данные маршрутизации восстановлены из резервной копии!")
+			to_chat(ui.user, "Данные маршрутизации восстановлены из резервной копии!", confidential = FALSE)
 			obj_flags &= ~EMAGGED
 			setMenuState(ui.user, COMM_SCREEN_MAIN)
 
@@ -328,25 +328,25 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 
 		if("send_to_cc_announcement_page")
 			if(!ADMIN_CHECK(ui.user))
-				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для отправки данного типа оповещений."))
+				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для отправки данного типа оповещений."), confidential = FALSE)
 				return
 			setMenuState(ui.user, COMM_SCREEN_ANNOUNCER)
 
 		if("make_other_announcement")
 			if(!FULL_ADMIN_CHECK(ui.user))
-				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для отправки данного типа оповещений."))
+				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для отправки данного типа оповещений."), confidential = FALSE)
 				return
 			SSadmin_verbs.dynamic_invoke_verb(ui.user, /datum/admin_verb/create_command_report)
 
 		if("dispatch_ert")
 			if(!ADMIN_CHECK(ui.user))
-				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для отправки ОБР."))
+				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для отправки ОБР."), confidential = FALSE)
 				return
 			ui.user.client.send_response_team()
 
 		if("send_nuke_codes")
 			if(!ADMIN_CHECK(ui.user))
-				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для отправки кодов аутентификации."))
+				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для отправки кодов аутентификации."), confidential = FALSE)
 				return
 			var/response = tgui_alert(ui.user, "Вы хотите просто отправить коды на консоль или объявить директиву 7-12? \
 			Директива предпочтительнее в случае, если коды даются на биоугрозу. \
@@ -363,7 +363,7 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 
 		if("move_gamma_armory")
 			if(!FULL_ADMIN_CHECK(ui.user))
-				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для отправки оружейного шаттла \"Гамма\"."))
+				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для отправки оружейного шаттла \"Гамма\"."), confidential = FALSE)
 				return
 			SSblackbox.record_feedback("tally", "admin_comms_console", 1, "Send Gamma Armory")
 			log_and_message_admins("moved the gamma armory")
@@ -372,19 +372,19 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 
 		if("toggle_ert_allowed")
 			if(!FULL_ADMIN_CHECK(ui.user))
-				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для запрета вызова ОБР."))
+				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для запрета вызова ОБР."), confidential = FALSE)
 				return
 			SSadmin_verbs.dynamic_invoke_verb(ui.user, /datum/admin_verb/toggle_ert_calling)
 
 		if("view_fax")
 			if(!ADMIN_CHECK(ui.user))
-				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для открытия факс панели."))
+				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для открытия факс панели."), confidential = FALSE)
 				return
 			SSadmin_verbs.dynamic_invoke_verb(ui.user, /datum/admin_verb/fax_panel)
 
 		if("make_cc_announcement")
 			if(!ADMIN_CHECK(ui.user))
-				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для отправки данного типа оповещений."))
+				to_chat(ui.user, span_warning("Вашего уровня доступа не хватает для отправки данного типа оповещений."), confidential = FALSE)
 				return
 			if(!params["classified"])
 				GLOB.major_announcement.announce(
@@ -392,7 +392,8 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 					new_title = ANNOUNCE_CCMSG_RU,
 					new_sound = SSstation.announcer.get_rand_report_sound(),
 					new_subtitle = params["subtitle"],
-					color_override = "blue"
+					color_override = "blue",
+					confidential = TRUE
 				)
 				print_command_report(params["text"], params["subtitle"])
 			else
@@ -589,11 +590,12 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 	else
 		menu_state=value
 
-/proc/call_shuttle_proc(mob/user, reason)
+/// Calls the emergency shuttle if `user` may. `confidential` is TRUE if a staff member wrote the reason.
+/proc/call_shuttle_proc(mob/user, reason, confidential = FALSE)
 	if(!check_shuttle_ability(user))
 		return
 
-	SSshuttle.requestEvac(user, reason)
+	SSshuttle.requestEvac(user, reason, confidential)
 	add_game_logs("has called the shuttle: [reason]", user)
 	message_admins("[key_name_admin(user)] has called the shuttle.")
 

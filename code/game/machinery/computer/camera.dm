@@ -329,7 +329,7 @@
 		return
 
 	var/msg = "[speaker.name] говор[PLUR_IT_YAT(speaker)]: \"[multilingual_to_message(message_pieces)]\""
-	atom_say(msg)
+	atom_say(msg, confidential = has_staff_text(message_pieces))
 
 /// Signal proc called of cameranet camera updates
 /obj/machinery/computer/security/telescreen/entertainment/proc/on_cameranet_camera_update(datum/source, obj/machinery/camera/cam)

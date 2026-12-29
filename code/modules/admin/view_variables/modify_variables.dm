@@ -133,7 +133,7 @@ GLOBAL_PROTECT(VVpixelmovement)
 		target_list[var_value] = assoc_value
 	if(target_object)
 		if(!target_object.vv_edit_var(objectvar, target_list))
-			to_chat(src, "Your edit was rejected by the object.")
+			to_chat(src, "Your edit was rejected by the object.", confidential = TRUE)
 			return
 	log_world("### ListVarEdit by [src]: [(target_object ? target_object.type : "/list")] [objectvar]: ADDED=[var_value]")
 	log_admin("[key_name(src)] modified [original_name]'s [objectvar]: ADDED=[html_encode("[var_value]")]")
@@ -394,7 +394,7 @@ GLOBAL_PROTECT(VVpixelmovement)
 				dir_text += DIR_NAME_ENG_WEST
 
 		if(dir_text)
-			to_chat(src, "If a direction, direction is: [dir_text]")
+			to_chat(src, "If a direction, direction is: [dir_text]", confidential = TRUE)
 
 	if(autodetect_class && default != VV_NULL)
 		if(default == VV_TEXT)

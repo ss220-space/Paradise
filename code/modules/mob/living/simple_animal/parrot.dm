@@ -869,17 +869,26 @@ GAME_VERB_PROC_DESC(/mob/living/simple_animal/parrot, perch_player, "Присе�
 
 /mob/living/simple_animal/parrot/hear_say(list/message_pieces, verb = "говор%(ит,ят)%", italics = 0, mob/speaker = null, sound/speech_sound, sound_vol, sound_frequency, use_voice = TRUE, is_whisper = FALSE)
 	if(speaker != src && prob(50))
-		parrot_hear(html_decode(multilingual_to_message(message_pieces)))
+		parrot_hear(html_decode(multilingual_to_message(message_pieces)), has_staff_text(message_pieces))
 	..()
 
 /mob/living/simple_animal/parrot/hear_radio(list/message_pieces, verb = "говор%(ит,ят)%", part_a, part_b, mob/speaker = null, hard_to_hear = 0, atom/follow_target, check_name_against)
 	if(speaker != src && prob(50))
-		parrot_hear(html_decode(multilingual_to_message(message_pieces)))
+		parrot_hear(html_decode(multilingual_to_message(message_pieces)), has_staff_text(message_pieces))
 	..()
 
-/mob/living/simple_animal/parrot/proc/parrot_hear(message)
+/**
+ * Lets the parrot learn a phrase that it may repeat later.
+ *
+ * Arguments:
+ * * message - The phrase
+ * * by_staff - TRUE if a staff member wrote it. From then on everything the parrot says counts as written by staff
+ */
+/mob/living/simple_animal/parrot/proc/parrot_hear(message, by_staff = FALSE)
 	if(!message || stat)
 		return
+	if(by_staff)
+		staff_speech++
 	speech_buffer.Add(message)
 
 /mob/living/simple_animal/parrot/proc/update_held_icon()

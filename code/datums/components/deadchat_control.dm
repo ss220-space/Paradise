@@ -207,7 +207,7 @@
 		if(QDELETED(src))
 			return
 
-		to_chat(user, span_notice("Deadchat can no longer control [parent]."))
+		to_chat(user, span_notice("Deadchat can no longer control [parent]."), confidential = TRUE)
 		log_admin("[key_name(user)] has removed deadchat control from [parent]")
 		message_admins(span_notice("[key_name(user)] has removed deadchat control from [parent]"))
 
