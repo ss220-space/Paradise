@@ -599,7 +599,6 @@ GLOBAL_VAR(bomb_set)
 	. = ..()
 	START_PROCESSING(SSobj, src)
 	AddElement(/datum/element/high_value_item)
-	AddElement(/datum/element/antagonist_critical_item, /datum/antagonist/nuclear_operative)
 	AddElement(/datum/element/bed_tuckable, mapload, 6, -4, 90)
 
 	if(!fake && !unrestricted)
