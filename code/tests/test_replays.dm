@@ -1386,6 +1386,15 @@
 	SSreplays.record_browser_closed_by_viewer(viewer, "null")
 	TEST_ASSERT_EQUAL(length(take_windows()), 0, "one of two windows that both fit was taken for closed")
 
+	viewer.holder = null
+	open_browser("library", "for players")
+	take_windows()
+	viewer.holder = allocate(/datum/replay_test_holder)
+	open_browser("library", "for staff")
+	calls = take_windows()
+	TEST_ASSERT(length(calls) == 1 && calls[1]["what"] == 4 && calls[1]["id"] == "library", "a window that is not recorded any more doesn't end in the log")
+	TEST_ASSERT_NULL(viewer.recorded_browsers?["library"], "the recorder keeps the page the viewer had before joining the staff")
+
 	for(var/i in 1 to 40)
 		open_browser("Paper[i]", "many")
 	TEST_ASSERT_EQUAL(length(viewer.recorded_browsers), 32, "the recorder keeps too many HTML windows")

@@ -416,6 +416,8 @@
 	var/window_id = "[popup.window_id]"
 	var/is_staff = !!viewer.holder
 	if(!is_recorded_window(window_id, is_staff, is_staff))
+		// It may be open in the log from when the viewer was no staff
+		record_window_closed(viewer, window_id)
 		return
 	html = cut_html_secrets(html, viewer)
 	var/datum/owner = popup.ref?.resolve()
