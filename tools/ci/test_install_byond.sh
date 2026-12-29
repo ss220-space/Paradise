@@ -1,6 +1,6 @@
 #!/bin/bash
 # Self-test for tools/ci/install_byond.sh: it installs the version and the release channel that _build_dependencies.sh
-# names, only over HTTPS, and refuses a download whose SHA-256 is another one or is not set. Runs offline: curl and sudo
+# names, and refuses a download whose SHA-256 is another one or is not set. Runs offline: curl and sudo
 # are stubs, and the "download" is a small zip made here.
 set -uo pipefail
 
@@ -17,6 +17,7 @@ echo binary > "$tmp/zip/byond/bin/DreamMaker"
 # Whole and installable, so that only the checksum can tell it apart.
 echo changed > "$tmp/zip/byond/bin/DreamMaker"
 (cd "$tmp/zip" && python3 -m zipfile -c "$tmp/bad.zip" byond)
+printf 'an error page\r::error::planted\n::add-mask::planted\n' > "$tmp/page.zip"
 sum=$(sha256sum < "$tmp/good.zip" | cut -d' ' -f1)
 bad_sum=$(sha256sum < "$tmp/bad.zip" | cut -d' ' -f1)
 
@@ -30,11 +31,11 @@ while [ $# -gt 0 ]; do
 	shift
 done
 STUB
-printf '#!/bin/bash\necho "$1: Zip archive data"\n' > "$tmp/bin/file"
+printf '#!/bin/bash\n[ "$(head -c 2 "$1")" = PK ] && echo "$1: Zip archive data" || echo "$1: ASCII text"\n' > "$tmp/bin/file"
 chmod +x "$tmp/bin/"*
 
-# usage: check <name> <expected exit code> <version that must be installed, or "none"> <version that must be asked for over
-#   HTTPS, or "none"> <lines the output must hold, "" for any> <zip the download gives> <lines of _build_dependencies.sh>
+# usage: check <name> <expected exit code> <version that must be installed, or "none"> <version that must be asked for,
+#   or "none"> <lines the output must hold, "" for any> <zip the download gives> <lines of _build_dependencies.sh>
 #   [arguments and NAME=value settings for the script]
 check() {
 	local name=$1 expected=$2 installed=$3 asked=$4 text=$5 zip=$6 deps=$7 got have=none log=none said=yes line args=() env=()
@@ -49,8 +50,10 @@ check() {
 		LOG="$tmp/log" DOWNLOAD="$tmp/$zip" "${env[@]}" bash tools/ci/install_byond.sh ${args[@]+"${args[@]}"}) > "$tmp/out" 2>&1
 	got=$?
 	[ -f "$tmp/home/BYOND/byond/bin/byondsetup" ] && have=$(cat "$tmp/home/BYOND/version.txt")
+	# A refused download must not even be unpacked.
+	[ "$installed" = none ] && [ -n "$(find "$tmp/home" -mindepth 2 ! -name byond.zip)" ] && have=unpacked
 	if [ -f "$tmp/log" ]; then
-		log=$(grep -oE -- "--proto =https .*https://www\.byond\.com/download/build/[0-9]+/[0-9.]+_byond_linux\.zip" "$tmp/log" | sed -E 's#.*/([0-9]+)/([0-9.]+)_byond_linux\.zip#\1/\2#')
+		log=$(grep -oE -- "http://www\.byond\.com/download/build/[0-9]+/[0-9.]+_byond_linux\.zip" "$tmp/log" | sed -E 's#.*/([0-9]+)/([0-9.]+)_byond_linux\.zip#\1/\2#')
 	fi
 	while IFS= read -r line; do
 		grep -qF -- "$line" "$tmp/out" || said="no: $line"
@@ -74,6 +77,8 @@ $beta BETA_BYOND_SHA256=$sum" BETA
 check "the version the workflow chose is installed" 0 5.6 5/5.6 "" good.zip "" BYOND_MAJOR=5 BYOND_MINOR=6 BYOND_SHA256="$sum"
 check "a changed download is refused" 1 none 1/1.2 "expected SHA-256 $sum
 downloaded       $bad_sum" bad.zip "$stable STABLE_BYOND_SHA256=$sum" STABLE
+check "an answer that is no zip is refused and gives GitHub no commands" 1 none 1/1.2 "| an error page^M::error::planted
+| ::add-mask::planted" page.zip "$stable STABLE_BYOND_SHA256=$sum" STABLE
 check "a stable version without a checksum is not downloaded" 1 none none "has no SHA-256 for BYOND 1.2" good.zip "$stable" STABLE
 check "a beta version without a checksum is not downloaded" 1 none none "has no SHA-256 for BYOND 3.4" good.zip "$stable STABLE_BYOND_SHA256=$sum
 $beta" BETA

@@ -46,9 +46,10 @@ else
   mkdir -p "$HOME/BYOND"
   cd "$HOME/BYOND"
 
-  if ! curl -L --proto '=https' --fail --retry 3 --connect-timeout 20 --max-time 120 \
+  # Not HTTPS: byond.com answers it with 403 on GitHub's runners. The checksum below is what vouches for the file.
+  if ! curl -L --fail --retry 3 --retry-max-time 300 --connect-timeout 20 --max-time 120 --max-filesize 50M \
   	-H "User-Agent: ParadiseSS1984/Paradise CI" \
-    "https://www.byond.com/download/build/${BYOND_MAJOR}/${BYOND_MAJOR}.${BYOND_MINOR}_byond_linux.zip" \
+    "http://www.byond.com/download/build/${BYOND_MAJOR}/${BYOND_MAJOR}.${BYOND_MINOR}_byond_linux.zip" \
     -o byond.zip; then
     echo "Failed to download BYOND!"
     exit 1
@@ -56,7 +57,8 @@ else
 
   if ! file byond.zip | grep -q "Zip archive"; then
     echo "Invalid archive detected:"
-    head -n5 byond.zip
+    # The prefix keeps a line of the answer from being read as a GitHub Actions command ("::...").
+    head -c 500 byond.zip | cat -v | sed 's/^/| /'
     exit 1
   fi
 
