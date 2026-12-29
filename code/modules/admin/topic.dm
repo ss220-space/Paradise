@@ -465,8 +465,13 @@
 			return
 
 		var/banfolder = href_list["unbanf"]
-		GLOB.banlist_savefile.cd = "/base/[banfolder]"
+		if(!enter_ban_folder(banfolder))
+			tgui_alert(usr, "This ban has already been lifted / does not exist.", "Error", list("Ok"))
+			unbanpanel()
+			return
+
 		var/key = GLOB.banlist_savefile["key"]
+		GLOB.banlist_savefile.cd = "/base"
 		if(tgui_alert(usr, "Are you sure you want to unban [key]?", "Confirmation", list("Yes", "No")) == "Yes")
 			if(RemoveBan(banfolder))
 				unbanpanel()
@@ -482,7 +487,11 @@
 		var/reason
 
 		var/banfolder = href_list["unbane"]
-		GLOB.banlist_savefile.cd = "/base/[banfolder]"
+		if(!enter_ban_folder(banfolder))
+			tgui_alert(usr, "This ban has already been lifted / does not exist.", "Error", list("Ok"))
+			unbanpanel()
+			return
+
 		var/reason2 = GLOB.banlist_savefile["reason"]
 		var/temp = GLOB.banlist_savefile["temp"]
 
@@ -512,16 +521,18 @@
 				duration = "Perma"
 				reason = tgui_input_text(usr, "Please state the reason", "Reason", reason2, multiline = TRUE, encode = FALSE)
 				if(!reason)	return
+			else
+				return
+
+		// It may have been lifted or have ended while the dialogs were open
+		if(!EditBan(banfolder, reason, temp, minutes, usr.ckey))
+			tgui_alert(usr, "This ban has already been lifted / does not exist.", "Error", list("Ok"))
+			unbanpanel()
+			return
 
 		log_admin("[key_name(usr)] edited [banned_key]'s ban. Reason: [reason] Duration: [duration]")
 		ban_unban_log_save("[key_name(usr)] edited [banned_key]'s ban. Reason: [reason] Duration: [duration]")
 		message_admins(span_notice("[key_name_admin(usr)] edited [banned_key]'s ban. Reason: [reason] Duration: [duration]"))
-		GLOB.banlist_savefile.cd = "/base/[banfolder]"
-		to_chat(GLOB.banlist_savefile["reason"], reason, confidential = TRUE)
-		to_chat(GLOB.banlist_savefile["temp"], temp, confidential = TRUE)
-		to_chat(GLOB.banlist_savefile["minutes"], minutes, confidential = TRUE)
-		to_chat(GLOB.banlist_savefile["bannedby"], usr.ckey, confidential = TRUE)
-		GLOB.banlist_savefile.cd = "/base"
 		unbanpanel()
 
 	/////////////////////////////////////new ban stuff

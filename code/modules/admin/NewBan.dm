@@ -122,11 +122,51 @@ GLOBAL_PROTECT(banlist_savefile) // Obvious reasons
 			add_note(ckey, "Banned for [minutes] minutes - [reason]", null, bannedby, 0)
 	return 1
 
+/**
+ * Opens the folder of a ban in the ban file. Reading from a folder that isn't there would make it, and with it a ban.
+ *
+ * Arguments:
+ * * foldername - The folder of the ban, its ckey and computer id together
+ *
+ * Returns FALSE and stays above the bans if the ban is no longer there.
+ */
+/proc/enter_ban_folder(foldername)
+	GLOB.banlist_savefile.cd = "/base"
+	if(!GLOB.banlist_savefile.dir.Find(foldername))
+		return FALSE
+
+	GLOB.banlist_savefile.cd = "/base/[foldername]"
+	return TRUE
+
+/**
+ * Changes a ban in the ban file.
+ *
+ * Arguments:
+ * * foldername - The folder of the ban, its ckey and computer id together
+ * * reason - The new reason
+ * * temp - TRUE if the ban ends by itself
+ * * minutes - When it ends, on the clock of GLOB.CMinutes
+ * * bannedby - The ckey of whoever changed it
+ *
+ * Returns FALSE and changes nothing if the ban is no longer there.
+ */
+/proc/EditBan(foldername, reason, temp, minutes, bannedby)
+	if(!enter_ban_folder(foldername))
+		return FALSE
+
+	GLOB.banlist_savefile["reason"] << reason
+	GLOB.banlist_savefile["temp"] << temp
+	GLOB.banlist_savefile["minutes"] << minutes
+	GLOB.banlist_savefile["bannedby"] << bannedby
+	GLOB.banlist_savefile.cd = "/base"
+	return TRUE
+
 /proc/RemoveBan(foldername)
 	var/key
 	var/id
 
 	GLOB.banlist_savefile.cd = "/base/[foldername]"
+
 	GLOB.banlist_savefile["key"] >> key
 	GLOB.banlist_savefile["id"] >> id
 	GLOB.banlist_savefile.cd = "/base"

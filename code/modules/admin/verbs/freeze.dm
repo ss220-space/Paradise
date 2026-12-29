@@ -45,7 +45,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(admin_freeze, R_ADMIN, "Freeze", /atom/movable)
 		SetSleeping(admin_prev_sleeping)
 		admin_prev_sleeping = null
 
-	to_chat(src, "<b><font color= red>You have been [frozen ? "frozen" : "unfrozen"] by [admin]</b></font>", confidential = TRUE)
+	to_chat(src, "<b><font color= red>You have been [frozen ? "frozen" : "unfrozen"] by [get_display_key(admin)]</b></font>", confidential = TRUE)
 	message_admins(span_notice("[key_name_admin(admin)] [frozen ? "froze" : "unfroze"] [key_name_admin(src)] [mech ? "in a [mech]" : ""]"))
 	log_admin("[key_name(admin)] [frozen ? "froze" : "unfroze"] [key_name(src)] [mech ? "in a [mech]" : ""]")
 	update_icons()

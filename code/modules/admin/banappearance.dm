@@ -60,7 +60,7 @@ GLOBAL_LIST_EMPTY(appearance_keylist)	//to store the keys
 
 /proc/appearance_savebanfile()
 	var/savefile/S=new("data/appearance_full.ban")
-	to_chat(S["keys[0]"], GLOB.appearance_keylist, confidential = TRUE)
+	S["keys[0]"] << GLOB.appearance_keylist
 
 /proc/appearance_unban(mob/M)
 	appearance_remove("[M.ckey]")
