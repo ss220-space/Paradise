@@ -114,7 +114,7 @@ ALL_AND_ANY_HELPER(science/xenoarcheology, "science", ACCESS_XENOARCH)
 ALL_AND_ANY_HELPER(science/netowrk, "science", ACCESS_NETWORK)
 
 // MARK: Engineering access helpers
-ALL_AND_ANY_HELPER(region/engineer, "engineer", get_region_accesses(REGION_RESEARCH))
+ALL_AND_ANY_HELPER(region/engineer, "engineer", get_region_accesses(REGION_ENGINEERING))
 ALL_AND_ANY_HELPER(engineer/engineer, "engineer", ACCESS_ENGINE)
 ALL_AND_ANY_HELPER(engineer/engineer_equipment, "eng_equipment", ACCESS_ENGINE_EQUIP)
 ALL_AND_ANY_HELPER(engineer/maint_tunnels, "maint_tunnels", ACCESS_MAINT_TUNNELS)
