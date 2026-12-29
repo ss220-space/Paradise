@@ -12,6 +12,20 @@
 /obj/item/shard,
 /turf/simulated/floor/plating/airless,
 /area/ruin/space/USSP_gorky17/collapsed/dinning)
+"ac" = (
+/obj/machinery/door/airlock/external{
+	frequency = 1511;
+	id_tag = "g17solars_solar_outer";
+	name = "Gorky17 Engineering External Access"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/solmaintsouth)
 "ad" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -30,6 +44,21 @@
 	icon_state = "dark"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/gate)
+"af" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/door/airlock/maintenance_hatch{
+	name = "Gorky17 engineering hatch"
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/ruin/space/USSP_gorky17/collapsed/engineering)
 "ag" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/shard{
@@ -50,12 +79,99 @@
 	dir = 1
 	},
 /area/ruin/space/USSP_gorky17/collapsed/check1)
+"ai" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/door/airlock/maintenance_hatch{
+	name = "Gorky17 engineering hatch"
+	},
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/engineering)
 "aj" = (
 /obj/machinery/atmospherics/pipe/simple/visible/universal{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/gate)
+"ak" = (
+/obj/machinery/door/airlock/external{
+	frequency = 1511;
+	id_tag = "g17solars_solar_inner";
+	name = "Gorky17 Engineering External Access"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/structure/cable,
+/obj/machinery/door/poddoor{
+	id_tag = "g17extlock";
+	layer = 3.3;
+	name = "Gorky17 exterior blast door"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/solmaintsouth)
+"al" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/machinery/door/airlock/maintenance_hatch{
+	name = "Gorky17 engineering hatch"
+	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/barricade/wooden/crude,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/ruin/space/USSP_gorky17/collapsed/solmaintsouth)
+"am" = (
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/external{
+	name = "Gorky17 docking airlock"
+	},
+/obj/machinery/door/poddoor{
+	id_tag = "g17extlock";
+	layer = 3.3;
+	name = "Gorky17 exterior blast door"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "rampbottom"
+	},
+/area/ruin/space/USSP_gorky17/collapsed/arrival)
+"an" = (
+/obj/machinery/door/airlock/security/glass{
+	name = "Gorky17 common"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/check1)
+"ao" = (
+/obj/machinery/door/airlock/security/glass{
+	name = "Gorky17 common"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	dir = 1
+	},
+/area/ruin/space/USSP_gorky17/collapsed/check1)
+"ap" = (
+/obj/machinery/door/airlock/security/glass{
+	name = "Gorky17 common"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/check1)
 "aq" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 6
@@ -99,6 +215,23 @@
 	dir = 1
 	},
 /area/ruin/space/USSP_gorky17/collapsed/check1)
+"au" = (
+/obj/structure/table/reinforced,
+/obj/machinery/door/window/brigdoor{
+	name = "Security Reception"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
+/obj/structure/cable,
+/obj/machinery/door/poddoor/shutters/preopen{
+	dir = 8;
+	id_tag = "g17arrivals";
+	name = "Gorky17 arrivals shutters"
+	},
+/obj/effect/decal/cleanable/dust,
+/turf/simulated/floor/plasteel{
+	dir = 1
+	},
+/area/ruin/space/USSP_gorky17/collapsed/check1)
 "av" = (
 /obj/structure/table/wood,
 /obj/item/paper_bin,
@@ -129,6 +262,26 @@
 /obj/item/clothing/shoes/jackboots,
 /turf/simulated/floor/carpet/airless,
 /area/ruin/space/USSP_gorky17/collapsed/dorms)
+"ay" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/machinery/door/airlock/security/glass{
+	name = "Gorky17 secure"
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	dir = 1
+	},
+/area/ruin/space/USSP_gorky17/collapsed/check1)
 "az" = (
 /obj/structure/cable,
 /obj/machinery/light/small{
@@ -141,6 +294,16 @@
 /obj/machinery/power/smes/vintage,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
+"aA" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/security/glass{
+	name = "Gorky17 secure"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	dir = 1
+	},
+/area/ruin/space/USSP_gorky17/collapsed/check1)
 "aB" = (
 /obj/structure/decorative_structures/corpse{
 	dir = 1;
@@ -167,6 +330,73 @@
 /obj/effect/decal/cleanable/fungus,
 /turf/simulated/wall/r_wall,
 /area/ruin/space/USSP_gorky17/collapsed/utility)
+"aG" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable,
+/obj/machinery/door/airlock/security/glass{
+	name = "Gorky17 common"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/check1)
+"aH" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable,
+/obj/machinery/door/airlock/security/glass{
+	name = "Gorky17 common"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	dir = 1
+	},
+/area/ruin/space/USSP_gorky17/collapsed/check1)
+"aI" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable,
+/obj/machinery/door/airlock/security/glass{
+	name = "Gorky17 secure"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	dir = 1
+	},
+/area/ruin/space/USSP_gorky17/collapsed/check1)
+"aJ" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/machinery/door/airlock/security/glass{
+	name = "Gorky17 common"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	dir = 1
+	},
+/area/ruin/space/USSP_gorky17/collapsed/common)
+"aK" = (
+/obj/machinery/door/airlock/security/glass{
+	name = "Gorky17 common"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/common)
 "aL" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/unary/vent_scrubber{
@@ -177,6 +407,59 @@
 	dir = 1
 	},
 /area/ruin/space/USSP_gorky17/collapsed/engineering)
+"aM" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/obj/machinery/door/airlock/maintenance_hatch{
+	name = "Gorky17 engineering hatch"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
+"aN" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/titanium/glass{
+	name = "Gorky17 med bay"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	dir = 1
+	},
+/area/ruin/space/USSP_gorky17/collapsed/medbay)
+"aO" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/external{
+	frequency = 1510;
+	id_tag = "g17solarn_solar_outer";
+	name = "Gorky17 Engineering External Access"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
+"aP" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/external{
+	frequency = 1510;
+	id_tag = "g17solarn_solar_inner";
+	name = "Gorky17 Engineering External Access"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 4
+	},
+/obj/machinery/door/poddoor{
+	id_tag = "g17extlock";
+	layer = 3.3;
+	name = "Gorky17 exterior blast door"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
 "aQ" = (
 /turf/simulated/floor/wood,
 /area/ruin/space/USSP_gorky17/collapsed/dorms)
@@ -185,6 +468,22 @@
 /obj/structure/cable,
 /turf/space,
 /area/ruin/space/USSP_gorky17/collapsed/solars)
+"aS" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/machinery/door/airlock/maintenance_hatch{
+	name = "Gorky17 engineering hatch"
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/medbay)
 "aT" = (
 /obj/structure/closet/secure_closet/personal/cabinet,
 /obj/item/clothing/suit/sovietcoat,
@@ -195,6 +494,26 @@
 /obj/item/clothing/head/soviethelmet,
 /turf/simulated/floor/wood,
 /area/ruin/space/USSP_gorky17/collapsed/dorms)
+"aU" = (
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable,
+/obj/machinery/door/airlock/public/glass{
+	name = "Gorky17 operating"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	icon_state = "white"
+	},
+/area/ruin/space/USSP_gorky17/collapsed/medbay)
+"aV" = (
+/obj/machinery/door/airlock/maintenance_hatch{
+	name = "Gorky17 engineering hatch"
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plasteel{
+	icon_state = "darkfull"
+	},
+/area/ruin/space/USSP_gorky17/collapsed/medbay)
 "aW" = (
 /obj/effect/decal/cleanable/dust,
 /obj/item/trash/spentcasing{
@@ -220,6 +539,26 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/gate)
+"aZ" = (
+/obj/structure/table,
+/obj/item/coin/silver,
+/obj/effect/spawner/lootdrop/maintenance,
+/obj/machinery/computer/id_upgrader/ussp/soldier{
+	name = "ID Upgrade Machine (Soldier)";
+	pixel_y = -28
+	},
+/obj/machinery/door/window/brigdoor{
+	dir = 8;
+	name = "Gorky17 rank console"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/officer,
+/obj/machinery/door/window/brigdoor{
+	name = "Gorky17 rank console"
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1
+	},
+/area/ruin/space/USSP_gorky17/collapsed/check2)
 "ba" = (
 /obj/machinery/mecha_part_fabricator/spacepod,
 /obj/machinery/light{
@@ -244,6 +583,15 @@
 	icon_state = "white"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/kitchen)
+"bc" = (
+/obj/machinery/door/airlock/multi_tile{
+	dir = 1;
+	name = "Gorky17 storage"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/gate)
 "bd" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -276,6 +624,20 @@
 	icon_state = "neutral"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/arrival)
+"bh" = (
+/obj/machinery/door/airlock/multi_tile/glass{
+	dir = 1;
+	name = "Gorky17 utility"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/utility)
 "bi" = (
 /obj/structure/table,
 /obj/machinery/computer/old_frame/locator,
@@ -323,6 +685,32 @@
 	icon_state = "dark"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/bridge)
+"bp" = (
+/obj/machinery/door/airlock/security{
+	name = "Gorky17 hangar airlock"
+	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/ruin/space/USSP_gorky17/collapsed/angar)
+"bq" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable,
+/obj/machinery/door/airlock/security{
+	name = "Gorky17 hangar airlock"
+	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/ruin/space/USSP_gorky17/collapsed/angar)
 "br" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
@@ -332,6 +720,16 @@
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/engineering)
+"bt" = (
+/obj/machinery/door/airlock/public/glass{
+	name = "Gorky17 hangar airlock"
+	},
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/ruin/space/USSP_gorky17/collapsed/angar)
 "bu" = (
 /obj/structure/cable,
 /obj/machinery/door/poddoor{
@@ -361,9 +759,83 @@
 	icon_state = "darkbluefull"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/bridge)
+"bw" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/obj/machinery/door/airlock/security/glass{
+	name = "Gorky17 gate operating"
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/gate)
+"bx" = (
+/obj/machinery/door/airlock/public/glass{
+	name = "Gorky17 kitchen airlock"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	icon_state = "white"
+	},
+/area/ruin/space/USSP_gorky17/collapsed/kitchen)
+"by" = (
+/obj/machinery/door/airlock/freezer{
+	name = "Gorky17 freezer airlock"
+	},
+/obj/structure/disposalpipe/segment,
+/obj/item/shard{
+	icon_state = "medium"
+	},
+/obj/effect/decal/cleanable/dust,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	icon_state = "white"
+	},
+/area/ruin/space/USSP_gorky17/collapsed/kitchen)
+"bz" = (
+/obj/machinery/door/airlock/freezer{
+	name = "Gorky17 freezer airlock"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plasteel{
+	icon_state = "white"
+	},
+/area/ruin/space/USSP_gorky17/collapsed/kitchen)
 "bA" = (
 /turf/simulated/wall/r_wall,
 /area/ruin/space/USSP_gorky17/collapsed/check1)
+"bB" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/machinery/door/airlock/maintenance/external{
+	name = "Gorky17 engineering"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/collapsed/utility)
 "bC" = (
 /obj/structure/table,
 /obj/structure/cable,
@@ -425,26 +897,6 @@
 	},
 /turf/simulated/floor/plating/damaged,
 /area/ruin/space/USSP_gorky17/collapsed/engineering)
-"bN" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/machinery/door/airlock/security/glass{
-	name = "Gorky17 secure";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	dir = 1
-	},
-/area/ruin/space/USSP_gorky17/collapsed/check1)
 "bO" = (
 /obj/machinery/door/airlock/public/glass,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -586,23 +1038,6 @@
 /obj/effect/decal/cleanable/blood,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/medbay)
-"ci" = (
-/obj/machinery/door/airlock/external{
-	frequency = 1511;
-	id_tag = "g17solars_solar_inner";
-	name = "Gorky17 Engineering External Access";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/atmospherics/pipe/simple/hidden,
-/obj/structure/cable,
-/obj/machinery/door/poddoor{
-	id_tag = "g17extlock";
-	layer = 3.3;
-	name = "Gorky17 exterior blast door"
-	},
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/solmaintsouth)
 "cj" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
@@ -747,16 +1182,6 @@
 /obj/structure/rack,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/gate)
-"cN" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/security/glass{
-	name = "Gorky17 secure";
-	req_access = list(122,123,124,125,126)
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1
-	},
-/area/ruin/space/USSP_gorky17/collapsed/check1)
 "cO" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -1705,17 +2130,6 @@
 	dir = 1
 	},
 /area/ruin/space/USSP_gorky17/collapsed/check2)
-"gd" = (
-/obj/structure/disposalpipe/segment,
-/obj/structure/cable,
-/obj/machinery/door/airlock/public/glass{
-	name = "Gorky17 operating";
-	req_access = list(122,123,124,125,126)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/ruin/space/USSP_gorky17/collapsed/medbay)
 "ge" = (
 /turf/simulated/wall/mineral/titanium/survival/pod,
 /area/ruin/space/USSP_gorky17/collapsed/mining)
@@ -2379,20 +2793,6 @@
 	icon_state = "dark"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/utility)
-"im" = (
-/obj/machinery/door/airlock/multi_tile/glass{
-	dir = 1;
-	name = "Gorky17 utility";
-	req_access = list(121,122,123,124,125,126)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/utility)
 "in" = (
 /obj/item/twohanded/required/kirbyplants,
 /turf/simulated/floor/plating/airless,
@@ -2423,16 +2823,6 @@
 	icon_state = "white"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/kitchen)
-"is" = (
-/obj/machinery/door/airlock/public/glass{
-	name = "Gorky17 hangar airlock";
-	req_access = list(124,125,126)
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/ruin/space/USSP_gorky17/collapsed/angar)
 "iu" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/decorative_structures/corpse{
@@ -2667,16 +3057,6 @@
 /obj/machinery/alarm/directional/south{
 	alarm_frequency = 1520;
 	req_access = list(122)
-	},
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
-"jC" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/cable,
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "Gorky17 engineering hatch";
-	req_access = list(122,123,124,125,126)
 	},
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
@@ -3374,20 +3754,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/mining)
-"lV" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/disposalpipe/segment,
-/obj/structure/cable,
-/obj/machinery/door/airlock/security/glass{
-	name = "Gorky17 common";
-	req_access = list(121,122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plasteel{
-	dir = 1
-	},
-/area/ruin/space/USSP_gorky17/collapsed/check1)
 "lW" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/railing{
@@ -3742,21 +4108,6 @@
 	icon_state = "dark"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/rnd)
-"ng" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/disposalpipe/segment,
-/obj/structure/cable,
-/obj/machinery/door/airlock/security{
-	name = "Gorky17 hangar airlock";
-	req_access = list(123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/welded,
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/ruin/space/USSP_gorky17/collapsed/angar)
 "nh" = (
 /obj/machinery/vending/snack,
 /turf/simulated/floor/plasteel{
@@ -4064,19 +4415,6 @@
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
-"on" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/disposalpipe/segment,
-/obj/structure/cable,
-/obj/machinery/door/airlock/security/glass{
-	name = "Gorky17 secure";
-	req_access = list(122,123,124,125,126)
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1
-	},
-/area/ruin/space/USSP_gorky17/collapsed/check1)
 "oo" = (
 /obj/machinery/photocopier,
 /turf/simulated/floor/plasteel{
@@ -4688,22 +5026,6 @@
 "qH" = (
 /turf/simulated/wall/r_wall/rust,
 /area/ruin/space/USSP_gorky17/collapsed/angar)
-"qJ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "Gorky17 engineering hatch";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/ruin/space/USSP_gorky17/collapsed/engineering)
 "qL" = (
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/gate)
@@ -4741,23 +5063,6 @@
 /obj/effect/decal/cleanable/blood,
 /turf/simulated/floor/plating/airless,
 /area/ruin/space/USSP_gorky17/collapsed/dinning)
-"qQ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "Gorky17 engineering hatch";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/medbay)
 "qS" = (
 /obj/machinery/cooker/deepfryer,
 /obj/machinery/camera/autoname{
@@ -5382,20 +5687,6 @@
 "sW" = (
 /turf/simulated/wall/r_wall,
 /area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
-"sX" = (
-/obj/machinery/door/airlock/external{
-	frequency = 1511;
-	id_tag = "g17solars_solar_outer";
-	name = "Gorky17 Engineering External Access";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/solmaintsouth)
 "sY" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/disposalpipe/broken{
@@ -6244,22 +6535,6 @@
 	icon_state = "dark"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/gate)
-"vW" = (
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/external{
-	name = "Gorky17 docking airlock";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/machinery/door/poddoor{
-	id_tag = "g17extlock";
-	layer = 3.3;
-	name = "Gorky17 exterior blast door"
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "rampbottom"
-	},
-/area/ruin/space/USSP_gorky17/collapsed/arrival)
 "vX" = (
 /obj/structure/table,
 /obj/machinery/light{
@@ -6315,20 +6590,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/common)
-"wf" = (
-/obj/machinery/door/airlock/freezer{
-	name = "Gorky17 freezer airlock";
-	req_access = list(121,122,123,124,125,126)
-	},
-/obj/structure/disposalpipe/segment,
-/obj/item/shard{
-	icon_state = "medium"
-	},
-/obj/effect/decal/cleanable/dust,
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/ruin/space/USSP_gorky17/collapsed/kitchen)
 "wh" = (
 /obj/structure/disposalpipe/segment{
 	dir = 5
@@ -6490,16 +6751,6 @@
 "wJ" = (
 /turf/simulated/floor/plating/damaged,
 /area/ruin/space/USSP_gorky17/collapsed/common)
-"wK" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/titanium/glass{
-	name = "Gorky17 med bay";
-	req_access = list(122,123,124,125,126)
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1
-	},
-/area/ruin/space/USSP_gorky17/collapsed/medbay)
 "wL" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
@@ -6696,33 +6947,11 @@
 /obj/item/storage/box/lights/mixed,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/engineering)
-"xs" = (
-/obj/machinery/door/airlock/security/glass{
-	name = "Gorky17 common";
-	req_access = list(121,122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	dir = 1
-	},
-/area/ruin/space/USSP_gorky17/collapsed/check1)
 "xt" = (
 /obj/effect/decal/cleanable/blood,
 /obj/effect/mob_spawn/ratdead,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/medbay)
-"xu" = (
-/obj/machinery/door/airlock/security{
-	name = "Gorky17 hangar airlock";
-	req_access = list(123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/welded,
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/ruin/space/USSP_gorky17/collapsed/angar)
 "xv" = (
 /obj/effect/decal/cleanable/blood,
 /obj/structure/sign/securearea{
@@ -7954,15 +8183,6 @@
 	icon_state = "neutral"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/arrival)
-"Bz" = (
-/obj/machinery/door/airlock/security/glass{
-	name = "Gorky17 common";
-	req_access = list(121,122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/check1)
 "BA" = (
 /obj/machinery/atmospherics/unary/tank/air/ninja,
 /turf/simulated/floor/plating,
@@ -7971,15 +8191,6 @@
 /obj/effect/decal/cleanable/glass,
 /turf/simulated/floor/plating/airless,
 /area/ruin/space/USSP_gorky17/collapsed/dinning)
-"BC" = (
-/obj/machinery/door/airlock/multi_tile{
-	dir = 1;
-	name = "Gorky17 storage";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/gate)
 "BG" = (
 /obj/structure/closet/secure_closet/personal/cabinet{
 	opened = 1
@@ -8952,25 +9163,6 @@
 	dir = 1
 	},
 /area/ruin/space/USSP_gorky17/collapsed/common)
-"EY" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/window/brigdoor{
-	dir = 8;
-	name = "Security Reception"
-	},
-/obj/effect/mapping_helpers/airlock/access/any/security/security,
-/obj/machinery/door/window/brigdoor,
-/obj/structure/cable,
-/obj/machinery/door/poddoor/shutters/preopen{
-	dir = 8;
-	id_tag = "g17arrivals";
-	name = "Gorky17 arrivals shutters"
-	},
-/obj/effect/decal/cleanable/dust,
-/turf/simulated/floor/plasteel{
-	dir = 1
-	},
-/area/ruin/space/USSP_gorky17/collapsed/check1)
 "EZ" = (
 /obj/machinery/door/poddoor/shutters{
 	id_tag = "g17hangar1";
@@ -9089,25 +9281,6 @@
 	icon_state = "dark"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/angar)
-"Fr" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "Gorky17 engineering hatch";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/welded,
-/obj/effect/decal/cleanable/dirt,
-/obj/structure/barricade/wooden/crude,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/ruin/space/USSP_gorky17/collapsed/solmaintsouth)
 "Fs" = (
 /obj/item/stack/cable_coil{
 	amount = 5
@@ -9290,14 +9463,6 @@
 	icon_state = "darkblue"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/bridge)
-"Ge" = (
-/obj/machinery/door/airlock/security/glass{
-	name = "Gorky17 common";
-	req_access = list(121,122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/common)
 "Gf" = (
 /obj/structure/lattice/catwalk,
 /turf/space,
@@ -9949,25 +10114,6 @@
 	},
 /turf/simulated/floor/plating/damaged,
 /area/ruin/space/USSP_gorky17/collapsed/engineering)
-"ID" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/external{
-	frequency = 1510;
-	id_tag = "g17solarn_solar_inner";
-	name = "Gorky17 Engineering External Access";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
-/obj/machinery/door/poddoor{
-	id_tag = "g17extlock";
-	layer = 3.3;
-	name = "Gorky17 exterior blast door"
-	},
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
 "IE" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
@@ -10733,26 +10879,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating/airless,
 /area/ruin/space/USSP_gorky17/collapsed/angar)
-"Lt" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/machinery/door/airlock/security/glass{
-	name = "Gorky17 common";
-	req_access = list(121,122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plasteel{
-	dir = 1
-	},
-/area/ruin/space/USSP_gorky17/collapsed/common)
 "Lu" = (
 /obj/structure/lattice,
 /obj/item/stack/cable_coil{
@@ -10819,15 +10945,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/common)
-"LK" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "Gorky17 engineering hatch";
-	req_access = list(122,123,124,125,126)
-	},
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/engineering)
 "LM" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/effect/decal/cleanable/dirt,
@@ -10949,14 +11066,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/gate)
-"Ml" = (
-/obj/machinery/door/airlock/security/glass{
-	name = "Gorky17 common";
-	req_access = list(121,122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/check1)
 "Mm" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -11679,25 +11788,6 @@
 	icon_state = "dark"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/utility)
-"OK" = (
-/obj/machinery/door/airlock/freezer{
-	name = "Gorky17 freezer airlock";
-	req_access = list(121,122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/ruin/space/USSP_gorky17/collapsed/kitchen)
 "OL" = (
 /obj/effect/decal/cleanable/blood/old,
 /turf/simulated/floor/plating/asteroid/airless,
@@ -12399,16 +12489,6 @@
 	icon_state = "darkyellow"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/engineering)
-"Rb" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "Gorky17 engineering hatch";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "darkfull"
-	},
-/area/ruin/space/USSP_gorky17/collapsed/medbay)
 "Rd" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/cable,
@@ -13073,20 +13153,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
-"TN" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/external{
-	frequency = 1510;
-	id_tag = "g17solarn_solar_outer";
-	name = "Gorky17 Engineering External Access";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/solmaintnorth)
 "TQ" = (
 /obj/structure/closet/wardrobe/coroner,
 /obj/item/autopsy_scanner,
@@ -13214,27 +13280,6 @@
 	icon_state = "darkred"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/gate)
-"UE" = (
-/obj/structure/table,
-/obj/item/coin/silver,
-/obj/effect/spawner/lootdrop/maintenance,
-/obj/machinery/computer/id_upgrader/ussp/soldier{
-	name = "ID Upgrade Machine (Soldier)";
-	pixel_y = -28
-	},
-/obj/machinery/door/window/brigdoor{
-	dir = 8;
-	name = "Gorky17 rank console"
-	},
-/obj/effect/mapping_helpers/airlock/access/any/ussp/officer,
-/obj/machinery/door/window/brigdoor{
-	name = "Gorky17 rank console"
-	},
-/obj/effect/mapping_helpers/airlock/access/any/ussp/officer,
-/turf/simulated/floor/plasteel{
-	dir = 1
-	},
-/area/ruin/space/USSP_gorky17/collapsed/check2)
 "UG" = (
 /obj/machinery/door/firedoor/border_only/closed{
 	dir = 4
@@ -13714,17 +13759,6 @@
 	dir = 1
 	},
 /area/ruin/space/USSP_gorky17/collapsed/engineering)
-"Wr" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/cable,
-/obj/machinery/door/airlock/security/glass{
-	name = "Gorky17 gate operating";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/gate)
 "Wt" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -13930,22 +13964,6 @@
 	},
 /turf/space,
 /area/ruin/space/USSP_gorky17/collapsed/solars)
-"Xj" = (
-/obj/machinery/door/airlock/public/glass{
-	name = "Gorky17 kitchen airlock";
-	req_access = list(121,122,123,124,125,126)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/ruin/space/USSP_gorky17/collapsed/kitchen)
 "Xk" = (
 /obj/structure/cable,
 /turf/simulated/floor/wood/airless,
@@ -13973,20 +13991,6 @@
 	icon_state = "darkbluefull"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/bridge)
-"Xs" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/machinery/door/airlock/maintenance/external{
-	name = "Gorky17 engineering";
-	req_access = list(122,123,124,125,126)
-	},
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/utility)
 "Xt" = (
 /obj/structure/cable,
 /obj/item/shard{
@@ -14462,18 +14466,6 @@
 	icon_state = "dark"
 	},
 /area/ruin/space/USSP_gorky17/collapsed/angar)
-"ZA" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/disposalpipe/segment,
-/obj/structure/cable,
-/obj/machinery/door/airlock/security/glass{
-	name = "Gorky17 common";
-	req_access = list(121,122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/collapsed/check1)
 "ZB" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/fluff/decemviri_spacepod_kit,
@@ -29015,7 +29007,7 @@ fB
 fB
 fB
 NV
-TN
+aO
 wa
 wZ
 BU
@@ -29419,7 +29411,7 @@ fB
 fB
 cC
 cC
-ID
+aP
 ol
 cC
 gK
@@ -31038,7 +31030,7 @@ yF
 uX
 Sh
 AU
-jC
+aM
 NK
 AK
 rb
@@ -31056,9 +31048,9 @@ lk
 KA
 eH
 eH
-vW
+am
 eH
-vW
+am
 eH
 eH
 vP
@@ -31849,11 +31841,11 @@ ov
 Ku
 GX
 py
-lV
+aH
 Rg
 Rg
 at
-ZA
+aG
 iF
 lQ
 oy
@@ -32035,7 +32027,7 @@ as
 HW
 tm
 wj
-Rb
+aV
 jk
 lC
 Hn
@@ -32446,7 +32438,7 @@ mk
 Et
 Ku
 Ku
-qQ
+aS
 Zf
 Zf
 bS
@@ -32665,13 +32657,13 @@ Ee
 UI
 UI
 Kq
-EY
+au
 Kq
 bA
 bA
-Ml
+ap
 mn
-Bz
+an
 oO
 xW
 VE
@@ -33061,12 +33053,12 @@ mN
 Ku
 ml
 LZ
-on
+aI
 YF
 Po
 UO
 Pd
-cN
+aA
 uI
 kd
 Kf
@@ -33454,7 +33446,7 @@ cn
 ep
 Wn
 sG
-gd
+aU
 WK
 Wu
 wA
@@ -33463,8 +33455,8 @@ GT
 ic
 ic
 Zf
-Ge
-Lt
+aK
+aJ
 UI
 UI
 mn
@@ -33473,13 +33465,13 @@ UI
 bA
 bA
 PD
-bN
+ay
 lo
 UI
 UI
-xs
+ao
 mn
-xs
+ao
 ET
 Ya
 No
@@ -33487,7 +33479,7 @@ XP
 gz
 LG
 pY
-LK
+ai
 SR
 Wp
 Oc
@@ -34270,7 +34262,7 @@ kq
 nI
 iI
 VP
-wK
+aN
 eP
 AI
 GX
@@ -34296,7 +34288,7 @@ Bq
 iD
 XP
 oO
-qJ
+af
 oO
 oO
 ET
@@ -35879,7 +35871,7 @@ BX
 ts
 ts
 aj
-BC
+bc
 BX
 qj
 YU
@@ -36112,7 +36104,7 @@ vg
 rk
 rk
 rk
-Fr
+al
 vg
 VI
 zQ
@@ -36280,7 +36272,7 @@ ts
 UB
 rQ
 Dz
-Wr
+bw
 aY
 Jn
 Mc
@@ -36921,9 +36913,9 @@ kv
 AF
 kv
 nm
-ci
+ak
 rO
-sX
+ac
 eo
 aR
 aR
@@ -37102,7 +37094,7 @@ Qg
 uU
 Pp
 Kx
-UE
+aZ
 Pp
 RD
 oq
@@ -40125,7 +40117,7 @@ SL
 gr
 hC
 hC
-is
+bt
 hC
 hC
 qH
@@ -40330,7 +40322,7 @@ Zz
 mq
 Zz
 Zz
-xu
+bp
 GX
 rR
 TC
@@ -40532,7 +40524,7 @@ Ma
 Cy
 bf
 bf
-ng
+bq
 Vp
 gT
 GX
@@ -40551,7 +40543,7 @@ rJ
 vb
 NH
 zq
-Xj
+bx
 qW
 tv
 rt
@@ -40734,19 +40726,19 @@ pC
 Zz
 mq
 Ix
-xu
+bp
 kw
 en
 bd
 fw
 Wz
 Wz
-Xs
+bB
 Wz
 fw
 vb
 NH
-OK
+bz
 NH
 pX
 NH
@@ -40938,7 +40930,7 @@ hC
 qH
 qH
 ga
-im
+bh
 Wz
 Wz
 YE
@@ -41154,7 +41146,7 @@ Iu
 eT
 bb
 eT
-wf
+by
 NX
 zV
 JA

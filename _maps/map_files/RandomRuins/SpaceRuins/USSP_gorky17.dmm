@@ -719,6 +719,20 @@
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/engineering)
+"bt" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/external{
+	frequency = 1510;
+	id_tag = "g17solarn_solar_outer";
+	name = "Gorky17 Engineering External Access"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/solmaintnorth)
 "bu" = (
 /obj/effect/spawner/window/reinforced,
 /obj/structure/cable,
@@ -738,6 +752,54 @@
 	icon_state = "darkbluefull"
 	},
 /area/ruin/space/USSP_gorky17/bridge)
+"bw" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/external{
+	frequency = 1510;
+	id_tag = "g17solarn_solar_inner";
+	name = "Gorky17 Engineering External Access"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 4
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "g17extlock";
+	name = "Gorky17 exterior lockdown"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/solmaintnorth)
+"bx" = (
+/obj/machinery/door/airlock/external{
+	frequency = 1511;
+	id_tag = "g17solars_solar_outer";
+	name = "Gorky17 Engineering External Access"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/solmaintsouth)
+"by" = (
+/obj/machinery/door/airlock/external{
+	frequency = 1511;
+	id_tag = "g17solars_solar_inner";
+	name = "Gorky17 Engineering External Access"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/structure/cable,
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "g17extlock";
+	name = "Gorky17 exterior lockdown"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/region/ussp,
+/turf/simulated/floor/plating,
+/area/ruin/space/USSP_gorky17/solmaintsouth)
 "bA" = (
 /turf/simulated/wall/r_wall,
 /area/ruin/space/USSP_gorky17/check1)
@@ -867,22 +929,6 @@
 	icon_state = "darkfull"
 	},
 /area/ruin/space/USSP_gorky17/medbay)
-"ci" = (
-/obj/machinery/door/airlock/external{
-	frequency = 1511;
-	id_tag = "g17solars_solar_inner";
-	name = "Gorky17 Engineering External Access";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/atmospherics/pipe/simple/hidden,
-/obj/structure/cable,
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "g17extlock";
-	name = "Gorky17 exterior lockdown"
-	},
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/solmaintsouth)
 "cj" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
@@ -4541,20 +4587,6 @@
 "sW" = (
 /turf/simulated/wall/r_wall,
 /area/ruin/space/USSP_gorky17/solmaintnorth)
-"sX" = (
-/obj/machinery/door/airlock/external{
-	frequency = 1511;
-	id_tag = "g17solars_solar_outer";
-	name = "Gorky17 Engineering External Access";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/solmaintsouth)
 "sZ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/unary/vent_scrubber{
@@ -7935,24 +7967,6 @@
 	icon_state = "white"
 	},
 /area/ruin/space/USSP_gorky17/kitchen)
-"ID" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/external{
-	frequency = 1510;
-	id_tag = "g17solarn_solar_inner";
-	name = "Gorky17 Engineering External Access";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "g17extlock";
-	name = "Gorky17 exterior lockdown"
-	},
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/solmaintnorth)
 "IF" = (
 /obj/machinery/kitchen_machine/oven,
 /obj/machinery/light/small,
@@ -10297,20 +10311,6 @@
 /obj/structure/rack,
 /obj/item/stack/marker_beacon/thirty{
 	icon_state = "markerrandom"
-	},
-/turf/simulated/floor/plating,
-/area/ruin/space/USSP_gorky17/solmaintnorth)
-"TN" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/external{
-	frequency = 1510;
-	id_tag = "g17solarn_solar_outer";
-	name = "Gorky17 Engineering External Access";
-	req_access = list(122,123,124,125,126)
-	},
-/obj/effect/mapping_helpers/airlock/locked,
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/solmaintnorth)
@@ -25910,7 +25910,7 @@ fB
 fB
 fB
 NV
-TN
+bt
 wa
 wZ
 BU
@@ -26314,7 +26314,7 @@ fB
 fB
 cC
 cC
-ID
+bw
 ol
 cC
 gK
@@ -33816,9 +33816,9 @@ kv
 kv
 kv
 nm
-ci
+by
 rO
-sX
+bx
 eo
 aR
 aR

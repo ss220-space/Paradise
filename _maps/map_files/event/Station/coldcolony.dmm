@@ -517,12 +517,13 @@
 /obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/coldcolony/ruin/syndie_outpost)
-"aaT" = (
+"aaU" = (
 /obj/structure/barricade/wooden/crude/snow{
 	layer = 3.3
 	},
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/maintenance/external,
+/obj/effect/mapping_helpers/airlock/access/any/service/janitor,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/medbay)
 "aaV" = (
@@ -103180,7 +103181,7 @@ rSb
 rSb
 rSb
 rSb
-aaT
+aaU
 auF
 aeR
 eSF
