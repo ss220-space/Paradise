@@ -31,7 +31,7 @@
 	category = SMITE_CATEGORY_DAMAGE
 
 /datum/smite/burn/apply_effect(mob/living/target, reason)
-	to_chat(target, span_userdanger("Вас охватывает пламя! Боги наказали вас за [reason]!"))
+	to_chat(target, span_userdanger("Вас охватывает пламя! Боги наказали вас за [reason]!"), confidential = TRUE)
 	flame_radius(1, get_turf(target))
 	target.adjustFireLoss(150)
 
@@ -70,7 +70,7 @@
 	category = SMITE_CATEGORY_DEATH
 
 /datum/smite/gib/apply_effect(mob/living/target, reason)
-	to_chat(target, span_userdanger("Невероятная сила разрывает вас изнутри! Боги наказали вас за [reason]!"))
+	to_chat(target, span_userdanger("Невероятная сила разрывает вас изнутри! Боги наказали вас за [reason]!"), confidential = TRUE)
 	target.gib(FALSE)
 
 // MARK: Dust
@@ -81,7 +81,7 @@
 	category = SMITE_CATEGORY_DEATH
 
 /datum/smite/dust/apply_effect(mob/living/target, reason)
-	to_chat(target, span_userdanger("Вы чувствуете... нет, вы ничего не чувствуете! Боги наказали вас за [reason]!"))
+	to_chat(target, span_userdanger("Вы чувствуете... нет, вы ничего не чувствуете! Боги наказали вас за [reason]!"), confidential = TRUE)
 	target.dust()
 
 // MARK: Brainloss
@@ -110,7 +110,7 @@
 		brain.max_damage -= damage
 
 	target.adjustBrainLoss(damage)
-	to_chat(target, span_userdanger("Вы чувствуете как ваши мозги плавятся! Боги наказали вас за [reason]!"))
+	to_chat(target, span_userdanger("Вы чувствуете как ваши мозги плавятся! Боги наказали вас за [reason]!"), confidential = TRUE)
 	logmsg = "[damage] brain damage."
 
 // MARK: Honk tumor
@@ -127,7 +127,7 @@
 	var/obj/item/organ/internal/organ = new /obj/item/organ/internal/honktumor
 	organ.insert(target)
 	to_chat(target, span_userdanger("Вы чувствуете как в вашем мозгу развивается нечто инородное. \
-									Нечто со вкусом банана. Боги наказали вас за [reason]!"))
+									Нечто со вкусом банана. Боги наказали вас за [reason]!"), confidential = TRUE)
 
 // MARK: Hallucinate (off)
 /datum/smite/hallucinate
@@ -137,7 +137,7 @@
 	category = SMITE_CATEGORY_CONTROL
 
 /datum/smite/hallucinate/apply_effect(mob/living/target, reason)
-	to_chat(target, span_userdanger("Вы чувствуете как в вашем мозгу развивается нечто инородное. Нечто со вкусом банана. Боги наказали вас за [reason]!"))
+	to_chat(target, span_userdanger("Вы чувствуете как в вашем мозгу развивается нечто инородное. Нечто со вкусом банана. Боги наказали вас за [reason]!"), confidential = TRUE)
 	var/time = tgui_input_number(usr, "Сколько секунд жертву будут преследовать галлюцинации?", "Время галлюцинаций", 0)
 	target.Hallucinate(time SECONDS)
 	target.last_hallucinator_log = "Hallucination smite"
@@ -150,7 +150,7 @@
 	category = SMITE_CATEGORY_CONTROL
 
 /datum/smite/cold/apply_effect(mob/living/target, reason)
-	to_chat(target, span_userdanger("Вы чувствуете как холод пронизывает ваше тело! Боги наказали вас за [reason]!"))
+	to_chat(target, span_userdanger("Вы чувствуете как холод пронизывает ваше тело! Боги наказали вас за [reason]!"), confidential = TRUE)
 	target.reagents.add_reagent(/datum/reagent/consumable/frostoil, 40)
 	target.reagents.add_reagent(/datum/reagent/consumable/drink/cold/ice, 40)
 
@@ -165,7 +165,7 @@
 	var/nutrition = tgui_input_number(usr, "Выберите значение насыщения, которое будет установленно у цели. ([NUTRITION_LEVEL_FULL] — сыт)", "Выбор насыщения", 0)
 	var/old_nutrition = target.nutrition
 	target.set_nutrition(nutrition)
-	to_chat(target, span_userdanger("Вы чувствуете [nutrition < old_nutrition ? "голод" : "что съели слишком много"]. Боги наказали вас за [reason]!"))
+	to_chat(target, span_userdanger("Вы чувствуете [nutrition < old_nutrition ? "голод" : "что съели слишком много"]. Боги наказали вас за [reason]!"), confidential = TRUE)
 
 // MARK: Cluwne
 /datum/smite/cluwne
@@ -175,7 +175,7 @@
 	category = SMITE_CATEGORY_TRANSFORMATION
 
 /datum/smite/cluwne/apply_effect(mob/living/carbon/human/target, reason)
-	to_chat(target, span_userdanger("Вы чувствуете как ваша сущность координально меняется. Боги наказали вас за [reason]!"))
+	to_chat(target, span_userdanger("Вы чувствуете как ваша сущность координально меняется. Боги наказали вас за [reason]!"), confidential = TRUE)
 	target.makeCluwne()
 	ADD_TRAIT(target, TRAIT_NO_CLONE, ADMIN_TRAIT)
 
@@ -200,7 +200,7 @@
 	ADD_TRAIT(evilcookie, TRAIT_NODROP, ADMIN_TRAIT)
 	target.drop_l_hand()
 	target.equip_to_slot_or_del(evilcookie, ITEM_SLOT_HAND_LEFT)
-	to_chat(target, span_userdanger("В ваших руках появляется печенье. По воле божьей, вы должны его съесть. Это наказание за [reason]!"))
+	to_chat(target, span_userdanger("В ваших руках появляется печенье. По воле божьей, вы должны его съесть. Это наказание за [reason]!"), confidential = TRUE)
 	logmsg = "an antidrop cookie with [reagent] units of [id]."
 
 // MARK: Hunter
@@ -247,8 +247,8 @@
 	newtraitormind.objectives += kill_objective
 	var/datum/antagonist/traitor/turf = new()
 	turf.give_objectives = FALSE
-	to_chat(newtraitormind.current, "[span_danger("ВНИМАНИЕ:")] [span_warning("Время отдать свой долг \"Синдикату\"!")]")
-	to_chat(newtraitormind.current, span_boldwarning("Цель: УБЕЙТЕ [target.real_name]. Сейчас находится в [get_area(target.loc)].</b>"))
+	to_chat(newtraitormind.current, "[span_danger("ВНИМАНИЕ:")] [span_warning("Время отдать свой долг \"Синдикату\"!")]", confidential = FALSE)
+	to_chat(newtraitormind.current, span_boldwarning("Цель: УБЕЙТЕ [target.real_name]. Сейчас находится в [get_area(target.loc)].</b>"), confidential = FALSE)
 	newtraitormind.add_antag_datum(turf)
 
 // MARK: Transform
@@ -267,7 +267,7 @@
 	if(target.mind)
 		target.mind.transfer_to(mob)
 	qdel(target)
-	to_chat(mob, span_userdanger("Вы чувствуете как ваша сущность координально меняется. Боги наказали вас за [reason]!"))
+	to_chat(mob, span_userdanger("Вы чувствуете как ваша сущность координально меняется. Боги наказали вас за [reason]!"), confidential = TRUE)
 	logmsg = "transformed into [mob]."
 
 // MARK: Honk tumor
@@ -286,7 +286,7 @@
 
 	ADD_TRAIT(clothing, TRAIT_NODROP, ADMIN_TRAIT)
 	target.equip_to_slot_or_del(clothing, slot)
-	to_chat(target, span_userdanger("[DECLENT_RU_CAP(clothing, NOMINATIVE)] возника[PLUR_ET_YUT(clothing)] из пустоты прилипа[PLUR_ET_YUT(clothing)] к вам. Боги наказали вас за [reason]!"))
+	to_chat(target, span_userdanger("[DECLENT_RU_CAP(clothing, NOMINATIVE)] возника[PLUR_ET_YUT(clothing)] из пустоты прилипа[PLUR_ET_YUT(clothing)] к вам. Боги наказали вас за [reason]!"), confidential = TRUE)
 	logmsg = "antidrop [clothing]."
 
 // MARK: Nugget
@@ -299,7 +299,7 @@
 /datum/smite/nugget/apply_effect(mob/living/target, reason)
 	target.Weaken(12 SECONDS, TRUE)
 	target.AdjustJitter(40 SECONDS)
-	to_chat(target, span_userdanger("Вы чувствуете резкую боль в руках и ногах! Что-то отрывает их от вашего тела! Боги наказали вас за [reason]!"))
+	to_chat(target, span_userdanger("Вы чувствуете резкую боль в руках и ногах! Что-то отрывает их от вашего тела! Боги наказали вас за [reason]!"), confidential = TRUE)
 	addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living/carbon/human, make_nugget)), 6 SECONDS)
 
 // MARK: Rod
@@ -332,7 +332,7 @@
 	var/mob/living/simple_animal/hostile/mob = new type(turf)
 	mob.GiveTarget(target)
 	mob.toggle_ai(AI_ON)
-	to_chat(target, span_userdanger("[DECLENT_RU_CAP(mob, NOMINATIVE)] появляется из воздуха! Боги наказали вас за [reason]!"))
+	to_chat(target, span_userdanger("[DECLENT_RU_CAP(mob, NOMINATIVE)] появляется из воздуха! Боги наказали вас за [reason]!"), confidential = TRUE)
 	logmsg = "summon angry [mob]."
 
 // MARK: HRP (off)
@@ -461,8 +461,8 @@
 /datum/smite/brainrot_braingamage/activate(mob/living/target, reason)
 	var/datum/component = target.GetComponent(/datum/component/brainrot_braingamage)
 	if(component)
-		to_chat(usr, span_warning("Старые ограничения сняты с грешника."))
-		to_chat(target, span_notice("Ваш мозг расслабляется. Вы снова можете нести бред без вреда для себя."))
+		to_chat(usr, span_warning("Старые ограничения сняты с грешника."), confidential = TRUE)
+		to_chat(target, span_notice("Ваш мозг расслабляется. Вы снова можете нести бред без вреда для себя."), confidential = FALSE)
 		qdel(component)
 		logmsg = "brainrot braindamage cure."
 		return
@@ -474,7 +474,7 @@
 		bad_words = string_to_list(bad_words_string)
 
 	target.AddComponent(/datum/component/brainrot_braingamage, damage, bad_words)
-	to_chat(target, span_userdanger("Ваш мозг напрягается. Вы чувствуете, что лучше больше не нести бред. Это кара за [reason]!"))
+	to_chat(target, span_userdanger("Ваш мозг напрягается. Вы чувствуете, что лучше больше не нести бред. Это кара за [reason]!"), confidential = TRUE)
 
 /datum/smite/brainrot_braingamage/proc/list_to_string(list/bad_words)
 	var/result = ""
@@ -502,7 +502,7 @@
 	to_chat(target, span_userdanger(
 		"Откуда-то сверху на вас пада[PLUR_ET_YUT(fallen)] [fallen.declent_ru(NOMINATIVE)]! \
 		Вам почему-то кажется, что это наказание за [reason]." \
-	))
+	), confidential = TRUE)
 
 // MARK: Jackboots
 /datum/smite/jackbots
@@ -549,7 +549,7 @@
 	to_chat(target, span_userdanger( \
 		"Ваши конечности немеют... По телу распространяется металлический холод... Это смерть? \
 		Нет. Хуже. Это [new_form.declent_ru(NOMINATIVE)]. Похоже что ваша новая форма — наказание за [reason]." \
-	))
+	), confidential = TRUE)
 	target.flash_eyes(2, TRUE)
 	new_form.obj_flags |= NODECONSTRUCT
 	var/mob/living/machinery_mind/machinery_mind = new(new_form)
@@ -578,12 +578,12 @@
 
 /datum/smite/headhit/apply_effect(mob/living/target, reason)
 	if(HAS_TRAIT_FROM(target, TRAIT_AIRLOCK_HIT, ADMIN_TRAIT))
-		to_chat(usr, span_notice("Старая кара снята."))
+		to_chat(usr, span_notice("Старая кара снята."), confidential = TRUE)
 		REMOVE_TRAIT(target, TRAIT_AIRLOCK_HIT, ADMIN_TRAIT)
 		return
 
 	ADD_TRAIT(target, TRAIT_AIRLOCK_HIT, ADMIN_TRAIT)
-	to_chat(target, span_userdanger("Вы чувствуете что стали на пару сантиметров выше. К чему бы это? Может это наказание за [reason]?"))
+	to_chat(target, span_userdanger("Вы чувствуете что стали на пару сантиметров выше. К чему бы это? Может это наказание за [reason]?"), confidential = TRUE)
 
 // MARK: Self Control
 /datum/smite/self_control
@@ -595,7 +595,7 @@
 /datum/smite/self_control/apply_effect(mob/living/target, reason)
 	var/obj/item/reagent_containers/food/snacks/watermelonslice/self_control_slice/self_control_watermelon = new()
 	target.put_in_any_hand_if_possible(self_control_watermelon)
-	to_chat(target, span_userdanger("Вы чувствуете, что в вашей руке появилась долька арбуза. Но что она значит?"))
+	to_chat(target, span_userdanger("Вы чувствуете, что в вашей руке появилась долька арбуза. Но что она значит?"), confidential = FALSE)
 
 // MARK: Admin smite proc
 ADMIN_VERB_ONLY_CONTEXT_MENU(admin_smite, R_ADMIN|R_EVENT, "Smite", /mob/living)

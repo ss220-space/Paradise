@@ -131,6 +131,7 @@
 	return CYBORG_RIDING_OFFSET_TALL
 
 /datum/robot_skin/noble_h
+	name = "Noble-H"
 	panelprefix = "Noble"
 	eye_prefix = "Noble-H"
 	required_permit = SEEK_PERMISSION

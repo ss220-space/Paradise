@@ -168,7 +168,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(cmd_admin_headset_message, R_EVENT, "Headset Messag
 
 	log_admin("[key_name(src)] replied to [key_name(H)]'s [sender] message with the message [input].")
 	message_admins("[key_name_admin(src)] replied to [key_name_admin(H)]'s [sender] message with: \"[input]\"")
-	to_chat(H, "<span class = specialnotice>Incoming priority transmission from [sender == "Syndicate" ? "your benefactor" : "Central Command"].  Message as follows[sender == "Syndicate" ? ", agent." : ":"]</span><span class = 'specialnotice'> [input]</span>")
+	to_chat(H, "<span class = specialnotice>Incoming priority transmission from [sender == "Syndicate" ? "your benefactor" : "Central Command"].  Message as follows[sender == "Syndicate" ? ", agent." : ":"]</span><span class = 'specialnotice'> [input]</span>", confidential = TRUE)
 
 	SEND_SOUND(H, sound('sound/effects/headset_message.ogg'))
 
@@ -273,7 +273,7 @@ ADMIN_VERB(toggle_antaghud_use, R_SERVER, "Toggle antagHUD usage", "Toggles anta
 			if(g.antagHUD)
 				g.antagHUD = FALSE						// Disable it on those that have it enabled
 				g.persistent_client?.antaghud_enabled = FALSE // We'll allow them to respawn
-				to_chat(g, span_danger("The Administrator has disabled AntagHUD."))
+				to_chat(g, span_danger("The Administrator has disabled AntagHUD."), confidential = FALSE)
 
 		CONFIG_SET(flag/allow_antag_hud, FALSE)
 		to_chat(user, span_danger("AntagHUD usage has been disabled."), confidential = TRUE)
@@ -281,7 +281,7 @@ ADMIN_VERB(toggle_antaghud_use, R_SERVER, "Toggle antagHUD usage", "Toggles anta
 	else
 		for(var/mob/dead/observer/g in user.get_ghosts())
 			if(!g.client.holder)						// Add the verb back for all non-admin ghosts
-				to_chat(g, span_boldnotice("The Administrator has enabled AntagHUD."))// Notify all observers they can now use AntagHUD
+				to_chat(g, span_boldnotice("The Administrator has enabled AntagHUD."), confidential = FALSE)// Notify all observers they can now use AntagHUD
 
 		CONFIG_SET(flag/allow_antag_hud, TRUE)
 		action = "enabled"
@@ -356,7 +356,7 @@ ADMIN_VERB(respawn_character, R_SPAWN, "Respawn Character", "Respawn a player th
 				//Now to give them their mind back.
 				G_found.mind.transfer_to(new_xeno)	//be careful when doing stuff like this! I've already checked the mind isn't in use
 				new_xeno.possess_by_player(G_found.key)
-				to_chat(new_xeno, "You have been fully respawned. Enjoy the game.")
+				to_chat(new_xeno, "You have been fully respawned. Enjoy the game.", confidential = FALSE)
 				log_and_message_admins(span_notice("has respawned [new_xeno.key] as a filthy xeno."))
 				return	//all done. The ghost is auto-deleted
 
@@ -585,7 +585,7 @@ ADMIN_VERB(list_open_jobs, R_ADMIN, "List free slots", "List available station j
 		for(var/datum/job/job in SSjobs.occupations)
 			to_chat(user, span_notice("[job.title]: [job.current_positions] / \
 			[job.total_positions == -1 ? "<b>UNLIMITED</b>" : job.total_positions] \
-			<b>([job.total_positions == -1 ? "UNLIMITED" : job.total_positions - job.current_positions])</b>"))
+			<b>([job.total_positions == -1 ? "UNLIMITED" : job.total_positions - job.current_positions])</b>"), confidential = TRUE)
 			if(job.total_positions != -1) // Only count position that isn't unlimited
 				currentpositiontally += job.current_positions
 				totalpositiontally += job.total_positions

@@ -4,7 +4,7 @@
 		return
 	if(!SSdbcore.IsConnected())
 		if(usr)
-			to_chat(usr, span_danger("Failed to establish database connection."))
+			to_chat(usr, span_danger("Failed to establish database connection."), confidential = TRUE)
 		return
 
 	if(!target_ckey)
@@ -33,7 +33,7 @@
 
 	if(!ckey_found)
 		if(usr)
-			to_chat(usr, span_redtext("[target_ckey] has not been seen before, you can only add notes to known players."))
+			to_chat(usr, span_redtext("[target_ckey] has not been seen before, you can only add notes to known players."), confidential = TRUE)
 		return
 
 	var/crew_number = 0
@@ -80,7 +80,7 @@
 	var/adminckey
 	if(!SSdbcore.IsConnected())
 		if(usr)
-			to_chat(usr, span_danger("Failed to establish database connection."))
+			to_chat(usr, span_danger("Failed to establish database connection."), confidential = TRUE)
 		return
 	if(!note_id)
 		return
@@ -114,7 +114,7 @@
 		return
 	if(!SSdbcore.IsConnected())
 		if(usr)
-			to_chat(usr, span_danger("Failed to establish database connection."))
+			to_chat(usr, span_danger("Failed to establish database connection."), confidential = TRUE)
 		return
 	if(!note_id)
 		return
@@ -201,7 +201,7 @@
 		if(!query_list_notes.warn_execute())
 			qdel(query_list_notes)
 			return
-		to_chat(usr, span_notice("Started regex note search for [search]. Please wait for results..."))
+		to_chat(usr, span_notice("Started regex note search for [search]. Please wait for results..."), confidential = TRUE)
 		message_admins("[usr.ckey] has started a note search with the following regex: [search] | CPU usage may be higher.")
 		while(query_list_notes.NextRow())
 			index_ckey = query_list_notes.item[1]
@@ -270,7 +270,7 @@
 
 ADMIN_VERB(notes_by_admin, R_PERMISSIONS, "Notes by admin", "Shows notes by admin ckey.", ADMIN_CATEGORY_MAIN)
 	if(!SSdbcore.IsConnected())
-		to_chat(user, span_warning("База данных не подключена"))
+		to_chat(user, span_warning("База данных не подключена"), confidential = TRUE)
 		return
 
 	var/ckey = tgui_input_text(user, "Введите сикей админа", "Заметки по сикею админа")

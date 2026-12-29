@@ -1495,7 +1495,7 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 					if(tgui_alert(user, "Вы хотите открыть страницу с информацией о выборе профессии в своём браузере?", "Выбор профессии", list("Да", "Нет")) == "Да")
 						user << link("[CONFIG_GET(string/wikiurl)]/index.php/Job_Selection_and_Assignment")
 				else
-					to_chat(user, span_danger("Данный URL-адрес отсутствует в конфигурации сервера."))
+					to_chat(user, span_danger("Данный URL-адрес отсутствует в конфигурации сервера."), confidential = FALSE)
 			if("random")
 				if(alternate_option == GET_RANDOM_JOB || alternate_option == BE_ASSISTANT)
 					alternate_option += 1
@@ -1657,7 +1657,7 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 							real_name = new_name
 							user.client << output(real_name, "title_browser:update_current_character")
 						else
-							to_chat(user, span_red("Недопустимое имя. Имя персонажа должно быть длиной от 2 до [MAX_NAME_LEN] символ[DECL_A_OV_OV(MAX_NAME_LEN)]. Допустимые символы: A-Z, a-z, А-Я, а-я, -, ' и ."))
+							to_chat(user, span_red("Недопустимое имя. Имя персонажа должно быть длиной от 2 до [MAX_NAME_LEN] символ[DECL_A_OV_OV(MAX_NAME_LEN)]. Допустимые символы: A-Z, a-z, А-Я, а-я, -, ' и ."), confidential = FALSE)
 
 				if("age")
 					var/list/age_list = get_age_limits(S, list(SPECIES_AGE_MIN, SPECIES_AGE_MAX))
@@ -1677,7 +1677,7 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 					var/datum/species/NS = GLOB.all_species[species]
 					if(!istype(NS)) //The species was invalid. Notify the user and fail out.
 						species = prev_species
-						to_chat(user, span_warning("Недопустимая раса. Выберите что-нибудь другое."))
+						to_chat(user, span_warning("Недопустимая раса. Выберите что-нибудь другое."), confidential = FALSE)
 						return
 					if(prev_species != species)
 						if(NS.has_gender && gender == PLURAL)
@@ -2568,9 +2568,9 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 				if("afk_watch")
 					if(!(toggles2 & PREFTOGGLE_2_AFKWATCH))
 						to_chat(user, span_notice("Ваш персонаж будет автоматические перемещён в криосон после [CONFIG_GET(number/auto_cryo_afk)] минут[DECL_Y_0_0(CONFIG_GET(number/auto_cryo_afk))]. \
-								После чего через [CONFIG_GET(number/auto_despawn_afk)] минут[DECL_U_Y_0(CONFIG_GET(number/auto_despawn_afk))] ваш персонаж будет удалён. Перед перемещением в криосон вы получите уведомление."))
+								После чего через [CONFIG_GET(number/auto_despawn_afk)] минут[DECL_U_Y_0(CONFIG_GET(number/auto_despawn_afk))] ваш персонаж будет удалён. Перед перемещением в криосон вы получите уведомление."), confidential = FALSE)
 					else
-						to_chat(user, span_notice("Автоматический переход в криосон выключен."))
+						to_chat(user, span_notice("Автоматический переход в криосон выключен."), confidential = FALSE)
 					toggles2 ^= PREFTOGGLE_2_AFKWATCH
 
 				if("UIcolor")

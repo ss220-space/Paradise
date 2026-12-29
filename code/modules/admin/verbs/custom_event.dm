@@ -11,10 +11,10 @@ ADMIN_VERB(change_custom_event, R_EVENT, "Change Custom Event", "Set a custom ev
 
 	GLOB.custom_event_msg = input
 
-	to_chat(world, "<h1 class='alert'>Custom Event</h1>")
-	to_chat(world, "<h2 class='alert'>A custom event is starting. OOC Info:</h2>")
-	to_chat(world, span_alert("[html_encode(GLOB.custom_event_msg)]"))
-	to_chat(world, "<br>")
+	to_chat(world, "<h1 class='alert'>Custom Event</h1>", confidential = FALSE)
+	to_chat(world, "<h2 class='alert'>A custom event is starting. OOC Info:</h2>", confidential = FALSE)
+	to_chat(world, span_alert("[html_encode(GLOB.custom_event_msg)]"), confidential = TRUE)
+	to_chat(world, "<br>", confidential = FALSE)
 
 // normal verb for players to view info
 GAME_VERB(/client, cmd_view_custom_event, "Информация об ивенте", VERB_CATEGORY_OOC)
@@ -23,10 +23,10 @@ GAME_VERB(/client, cmd_view_custom_event, "Информация об ивент�
 	if(!GLOB.custom_event_msg || GLOB.custom_event_msg == "")
 		custom_event_information += "There currently is no known custom event taking place."
 		custom_event_information += "Keep in mind: it is possible that an admin has not properly set this."
-		to_chat(src, boxed_message(custom_event_information.Join("<br>")))
+		to_chat(src, boxed_message(custom_event_information.Join("<br>")), confidential = FALSE)
 		return
 
 	custom_event_information += "<h1 class='alert'>Custom Event</h1>"
 	custom_event_information += "<h2 class='alert'>A custom event is taking place. OOC Info:</h2>"
 	custom_event_information += span_alert("[html_encode(GLOB.custom_event_msg)]")
-	to_chat(src, boxed_message(custom_event_information.Join("<br>")))
+	to_chat(src, boxed_message(custom_event_information.Join("<br>")), confidential = TRUE)

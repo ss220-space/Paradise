@@ -55,7 +55,7 @@ ADMIN_VERB(station_traits_panel, R_EVENT, "Modify Station Traits", ADMIN_VERB_NO
 				return TRUE
 
 			if(too_late_to_revert())
-				to_chat(usr, span_warning("Раунд уже начался, ивенты нельзя изменить!"))
+				to_chat(usr, span_warning("Раунд уже начался, ивенты нельзя изменить!"), confidential = TRUE)
 				return TRUE
 
 			if(!station_trait.can_revert)
@@ -71,7 +71,7 @@ ADMIN_VERB(station_traits_panel, R_EVENT, "Modify Station Traits", ADMIN_VERB_NO
 
 		if("setup_future_traits")
 			if(too_late_for_future_traits())
-				to_chat(usr, span_warning("Слишком поздно назначать трейты для следующего раунда!"))
+				to_chat(usr, span_warning("Слишком поздно назначать трейты для следующего раунда!"), confidential = TRUE)
 				return TRUE
 
 			var/list/new_future_traits = list()
@@ -81,7 +81,7 @@ ADMIN_VERB(station_traits_panel, R_EVENT, "Modify Station Traits", ADMIN_VERB_NO
 				var/datum/station_trait/station_trait_path = text2path(station_trait_text)
 				if(!ispath(station_trait_path, /datum/station_trait) || station_trait_path.abstract_type == station_trait_path)
 					stack_trace("[key_name(usr)] tried to set an invalid future station trait: [station_trait_text]")
-					to_chat(usr, span_warning("Неподходящий тип: [station_trait_text]"))
+					to_chat(usr, span_warning("Неподходящий тип: [station_trait_text]"), confidential = TRUE)
 					return TRUE
 
 				station_trait_names += station_trait_path.name
@@ -102,7 +102,7 @@ ADMIN_VERB(station_traits_panel, R_EVENT, "Modify Station Traits", ADMIN_VERB_NO
 
 		if("clear_future_traits")
 			if(!future_traits)
-				to_chat(usr, span_warning("Трейты станции для следующего раунда не заданы."))
+				to_chat(usr, span_warning("Трейты станции для следующего раунда не заданы."), confidential = TRUE)
 				return TRUE
 
 			var/message = "[key_name(usr)] has cleared the station traits for next round."

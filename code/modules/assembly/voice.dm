@@ -30,12 +30,21 @@
 		return
 
 	. = ..()
-	hear_input(M, multilingual_to_message(message_pieces), 0)
+	hear_input(M, multilingual_to_message(message_pieces), 0, has_staff_text(message_pieces))
 
 /obj/item/assembly/voice/hear_message(mob/living/M, msg)
-	hear_input(M, msg, 1)
+	hear_input(M, msg, 1, M?.is_staff_speech())
 
-/obj/item/assembly/voice/proc/hear_input(mob/living/M, msg, type)
+/**
+ * Records what is heard as the activation message, or compares it with that.
+ *
+ * Arguments:
+ * * M - Who is heard
+ * * msg - What is heard
+ * * type - 0 for speech, 1 for an audible emote
+ * * by_staff - TRUE if a staff member wrote it
+ */
+/obj/item/assembly/voice/proc/hear_input(mob/living/M, msg, type, by_staff = FALSE)
 	if(!isliving(M))
 		return
 
@@ -48,7 +57,11 @@
 		recorded = msg
 		recorded_type = type
 		listening = FALSE
+		if(by_staff)
+			T.staff_speech++
 		T.audible_message("[get_examine_icon(hearers(T))] beeps, \"Activation message is [type ? "the sound when one [recorded]" : "'[recorded]'."]\"")
+		if(by_staff)
+			T.staff_speech--
 	else if(findtext(msg, recorded) && type == recorded_type)
 		T.visible_message(span_warning("[get_examine_icon(viewers(T))] beeps!"))
 		pulse(0, M)

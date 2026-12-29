@@ -7,7 +7,7 @@
 /datum/buildmode_mode/save/show_help(mob/user)
 	to_chat(user, span_purple(boxed_message(
 		"[span_bold("Select corner")] -> Left Mouse Button on turf/obj/mob"))
-	)
+	, confidential = TRUE)
 
 /datum/buildmode_mode/save/change_settings(mob/user)
 	use_json = (tgui_alert(usr, "Would you like to use json (Default is \"Yes\")?", null, list("Yes", "No")) == "Yes")
@@ -25,4 +25,4 @@
 			// because #defines are for some reason our coding standard
 		var/our_map = GLOB.maploader.save_map(cornerA, cornerB, map_name, map_flags)
 		user << ftp(our_map) // send the map they've made! Or are stealing, whatever
-		to_chat(user, "Map saving complete! [our_map]")
+		to_chat(user, "Map saving complete! [our_map]", confidential = TRUE)

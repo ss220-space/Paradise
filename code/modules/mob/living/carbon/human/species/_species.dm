@@ -1624,7 +1624,10 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		//humi.clear_mood_event("hot")
 		//humi.add_mood_event("cold", /datum/mood_event/cold)
 		// Apply cold slow down
-		humi.add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/cold, multiplicative_slowdown = ((cold_level_1 - humi.bodytemperature) / COLD_SLOWDOWN_FACTOR))
+		if(coldmod * humi.physiology.cold_mod > 0)
+			humi.add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/cold, multiplicative_slowdown = ((cold_level_1 - humi.bodytemperature) / COLD_SLOWDOWN_FACTOR))
+		else
+			humi.remove_movespeed_modifier(/datum/movespeed_modifier/cold)
 		// Display alerts based how cold it is
 		// Can't be a switch due to http://www.byond.com/forum/post/2750423
 		if(bodytemp in cold_level_2 to cold_level_1)

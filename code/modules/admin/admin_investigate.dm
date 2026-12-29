@@ -67,10 +67,10 @@ ADMIN_VERB(investigate_show, R_ADMIN, "Investigate", "Browse various detailed lo
 					popup.set_content(WRAP_FILE(GLOB.world_href_log))
 					popup.open(FALSE)
 				else
-					to_chat(user, span_red("Error: admin_investigate: No href logfile found."))
+					to_chat(user, span_red("Error: admin_investigate: No href logfile found."), confidential = TRUE)
 					return
 			else
-				to_chat(user, span_red("Error: admin_investigate: Href Logging is not on."))
+				to_chat(user, span_red("Error: admin_investigate: Href Logging is not on."), confidential = TRUE)
 				return
 
 		else //general one-round-only stuff

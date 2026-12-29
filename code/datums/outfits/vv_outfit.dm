@@ -178,7 +178,7 @@
 	var/outfit_name = tgui_input_text(usr, "Enter the outfit name")
 	O.name = outfit_name
 	GLOB.custom_outfits += O
-	to_chat(usr, "Outfit registered, use select equipment to equip it.")
+	to_chat(usr, "Outfit registered, use select equipment to equip it.", confidential = TRUE)
 
 /datum/outfit/varedit/post_equip(mob/living/carbon/human/H, visualsOnly)
 	. = ..()
