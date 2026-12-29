@@ -480,6 +480,11 @@ SUBSYSTEM_DEF(garbage)
 					break
 		catch
 			continue
+
+#undef LIVE_HUNT_MAX_TYPES
+#undef LIVE_HUNT_TIMEOUT
+#undef PENDING_REFS_WE_EXPECT
+#undef LIVE_HUNT_MAX_CLIENT_CHECKS
 #endif
 
 /datum/controller/subsystem/garbage/proc/Queue(datum/D, level = GC_QUEUE_FILTER)
@@ -689,10 +694,3 @@ SUBSYSTEM_DEF(garbage)
 
 	//if(to_delete)
 	//	SSdemo.mark_destroyed(to_delete)
-
-#ifdef LIVE_REFERENCE_HUNT
-#undef LIVE_HUNT_MAX_TYPES
-#undef LIVE_HUNT_TIMEOUT
-#undef PENDING_REFS_WE_EXPECT
-#undef LIVE_HUNT_MAX_CLIENT_CHECKS
-#endif
