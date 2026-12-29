@@ -942,7 +942,6 @@
 			return
 		if(!mob.suiciding && !HAS_TRAIT(mob, TRAIT_NO_CLONE) && (!mob.mind || mob.mind?.is_revivable()))
 			var/time_dead = world.time - mob.timeofdeath
-			mob.visible_message(span_warning("[mob] ожива[PLUR_ET_YUT(mob)]!"))
 			var/update = NONE
 			update |= mob.take_overall_damage(rand(0, 15), rand(0, 15), updating_health = FALSE)
 			update |= mob.apply_damages(tox = rand(0, 15), clone = 50, updating_health = FALSE)
@@ -957,9 +956,13 @@
 				// 0% chance of necrosis within 1 minute of death
 				// 40% chance of necrosis after 20 minutes of death
 				necrotize_body(mob, necrosis_prob)
-			mob.update_revive(updating = TRUE, force = FALSE, defib_revive = TRUE)
-			mob.grab_ghost()
-			add_attack_logs(mob, mob, "Revived with strange reagent") //Yes, the logs say you revived yourself.
+			mob.update_revive(updating = TRUE, force = !mob.check_death_method(), defib_revive = TRUE)
+			if(mob.stat == DEAD)
+				mob.visible_message(span_warning("[mob] слегка вздрагива[PLUR_ET_YUT(mob)], но в остальном не реагиру[PLUR_ET_YUT(mob)]!"))
+			else
+				mob.visible_message(span_warning("[mob] ожива[PLUR_ET_YUT(mob)]!"))
+				mob.grab_ghost()
+				add_attack_logs(mob, mob, "Revived with strange reagent") //Yes, the logs say you revived yourself.
 	..()
 
 /proc/necrotize_body(mob/living/carbon/human/human, necrosis_prob)
