@@ -378,10 +378,12 @@
 	var/message = asset.get_serialized_url_mappings()
 	var/mappings = mappings_by_message[message] ||= json_encode(asset.get_url_mappings())
 	library?.add_window(window.client, window.id, REPLAY_WINDOW_OTHER, "asset/mappings", mappings, null)
+	LAZYSET(window.recorded_assets, asset, message)
 
 /// Records that a TGUI window closed or was hidden, and forgets its data. `what` is `REPLAY_WINDOW_CLOSED` or `REPLAY_WINDOW_HIDDEN`.
 /datum/controller/subsystem/replays/proc/record_tgui_end(datum/tgui_window/window, what)
 	window.recorded_parts = null
+	window.recorded_assets = null
 	window.recorded_for_players_only = FALSE
 	if(recording && window.client)
 		library?.add_window(window.client, window.id, what, null, null, null)
@@ -554,6 +556,7 @@
 		for(var/window_id, value in viewer.tgui_windows)
 			var/datum/tgui_window/window = value
 			window?.recorded_parts = null
+			window?.recorded_assets = null
 
 #undef REPLAY_WINDOWS_NEVER
 #undef REPLAY_WINDOWS_ALWAYS

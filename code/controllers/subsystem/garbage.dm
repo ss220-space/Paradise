@@ -471,6 +471,3 @@ SUBSYSTEM_DEF(garbage)
 			log_qdel("WARNING:[to_delete.type] is not returning a qdel hint. It is being placed in the queue. Further instances of this type will also be queued.")
 			trash.no_hint++
 			SSgarbage.Queue(to_delete)
-
-	//if(to_delete)
-	//	SSdemo.mark_destroyed(to_delete)

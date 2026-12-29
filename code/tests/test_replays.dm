@@ -1224,6 +1224,31 @@
 	TEST_ASSERT_EQUAL(data[1]["text"], json_encode(list("research" = "kept", "search_count" = 3)), "wrong data without the typed text")
 	close_tgui(ui)
 
+/// An asset with addresses that a test can change, which sends no files
+/datum/asset/replay_test
+
+/// A client can ask for the assets of its window again and again: only the first time and a change get into the log
+/datum/unit_test/room_test/replays/windows/assets_again/Run()
+	var/datum/asset/asset = get_asset_datum(/datum/asset/replay_test)
+	var/datum/tgui/ui = open_tgui()
+	take_windows()
+	for(var/i in 1 to 3)
+		ui.window.send_asset(asset)
+	TEST_ASSERT_EQUAL(length(take_windows()), 1, "the same addresses are not recorded once")
+	TEST_ASSERT_EQUAL(length(ui.window.message_queue), 3, "the client doesn't get its assets each time")
+	asset.cached_serialized_url_mappings = "other addresses"
+	ui.window.send_asset(asset)
+	asset.cached_serialized_url_mappings = null
+	TEST_ASSERT_EQUAL(length(take_windows()), 1, "changed addresses are not recorded")
+
+	ui.window.send_asset(asset)
+	SSreplays.record_tgui_open(ui)
+	take_windows()
+	ui.window.send_asset(asset)
+	TEST_ASSERT_EQUAL(length(take_windows()), 1, "the addresses are not recorded for a window that opens again")
+	close_tgui(ui)
+	TEST_ASSERT_EQUAL(length(take_windows()), 1, "the window is not closed in the log")
+
 /// A window that staff must not have in the recording is closed there when its viewer becomes staff, and the client still gets its data
 /datum/unit_test/room_test/replays/windows/became_staff/Run()
 	var/datum/tgui/ui = open_tgui("Newscaster")
@@ -1428,6 +1453,7 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 	var/datum/tgui/ui = open_tgui()
 	var/datum/asset/asset = get_asset_datum(/datum/asset/simple/namespaced/tgfont)
 	ui.window.sent_assets = list(asset)
+	SSreplays.record_tgui_asset(ui.window, asset)
 	ui.window.send_message("update", ui.get_payload(with_data = TRUE, with_static_data = TRUE))
 	ui.window.send_message("update", ui.get_payload())
 	for(var/i in 1 to 10)
@@ -1465,6 +1491,7 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 	library.tick_answer = 1
 	TEST_ASSERT_NULL(viewer.recorded_browsers, "HTML is kept after the recording ended")
 	TEST_ASSERT_NULL(ui.window.recorded_parts, "data of a window is kept after the recording ended")
+	TEST_ASSERT_NULL(ui.window.recorded_assets, "the assets of a window are kept after the recording ended")
 	close_tgui(ui)
 
 /// Each data is laid over the data before it, so whole and partial data are sent again after a loss, in their order

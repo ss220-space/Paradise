@@ -29,6 +29,8 @@
 
 	/// The parts of the window's data the round recorder has, as JSON text by part. The part "data" is a list of its whole and partial texts by their keys, the newest last. Null unless the window is open in the recording
 	var/list/recorded_parts
+	/// The address lists the round recorder has of the window's assets, as the messages made of them by asset. A client can ask for its assets as often as it likes, and the log doesn't grow by that
+	var/list/recorded_assets
 	/// Whether the round recorder has to stop when the window's viewer becomes staff
 	var/recorded_for_players_only = FALSE
 
@@ -55,6 +57,7 @@
 	client = null
 	message_queue = null
 	recorded_parts = null
+	recorded_assets = null
 	oversized_payloads = null
 	sent_assets = null
 	return ..()
@@ -320,7 +323,7 @@
 		var/datum/asset/spritesheet_batched/spritesheet = asset
 		send_message("asset/stylesheet", spritesheet.css_filename())
 	send_raw_message(asset.get_serialized_url_mappings())
-	if(recorded_parts && REPLAY_RECORDING)
+	if(recorded_parts && REPLAY_RECORDING && recorded_assets?[asset] != asset.get_serialized_url_mappings())
 		SSreplays.record_tgui_asset(src, asset)
 
 /**
