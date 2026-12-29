@@ -47,6 +47,7 @@ SUBSYSTEM_DEF(statpanels)
 				SSreplays.record_mc()
 			if(num_fires % status_wait == 0)
 				SSreplays.record_shared_status(global_data)
+				SSreplays.record_ranks()
 
 	var/list/currentrun = src.currentrun
 	while(length(currentrun))

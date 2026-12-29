@@ -18,6 +18,8 @@
 #define REPLAY_MC_WINDOW "mc"
 /// The window id and the interface name of the status tab
 #define REPLAY_STATUS_WINDOW "status"
+/// The window id and the interface name of the list of ranks
+#define REPLAY_RANKS_WINDOW "ranks"
 /// The pattern of a tag after its name, with any `>` in its quoted values and any `<` that opens no tag. It takes a tag that never closes too: a pattern that can't fail never searches a text twice
 #define REPLAY_REST_OF_TAG @{"[^<>=]*(?:(?:=[ \t\r\n]*(?:"[^"]*"|'[^']*')?|<(?![a-z/!]))[^<>=]*)*>?"}
 
@@ -509,7 +511,6 @@
  * without the ids of their objects, as asking an object for its id makes one. A subsystem's row has its state letter apart from its name.
  */
 /datum/controller/subsystem/replays/proc/record_mc()
-	// The names of the rows before the subsystems, as `rows` has them
 	var/static/list/first_names = list(
 		"CPU:",
 		"Map CPU:",
@@ -548,6 +549,47 @@
 	names += "Camera Net"
 	rows["Camera Net"] = "Cameras: [length(GLOB.cameranet.cameras)] | Chunks: [length(GLOB.cameranet.chunks)]"
 	recorded_mc_rows = send_tab(REPLAY_NOBODY, REPLAY_MC_WINDOW, names, rows, recorded_mc_rows)
+
+/**
+ * Records for every connected player the job, its department, the role of an antagonist and the rank among the staff, each an empty text if
+ * there is none. They belong to nobody in particular, so only staff can read them in a replay. A list that didn't change is not sent again.
+ */
+/datum/controller/subsystem/replays/proc/record_ranks()
+	var/static/list/departments
+	departments ||= get_job_departments()
+	var/list/ranks = list()
+	for(var/client/player as anything in GLOB.clients)
+		var/datum/mind/mind = player.mob?.mind
+		var/job = "[mind?.assigned_role]"
+		ranks[player.ckey] = list(job, "[departments[job]]", "[mind?.special_role]", "[player.holder?.rank]")
+	var/text = length(ranks) ? json_encode(ranks) : "{}"
+	if(text == recorded_ranks)
+		return
+	if(!recorded_ranks)
+		library?.add_window(REPLAY_NOBODY, REPLAY_RANKS_WINDOW, REPLAY_WINDOW_OPEN, REPLAY_RANKS_WINDOW, null, null)
+	recorded_ranks = text
+	library?.add_window(REPLAY_NOBODY, REPLAY_RANKS_WINDOW, REPLAY_WINDOW_DATA, "data", text, null)
+
+/// Returns the department of each job by the job's title. A job of several departments gets the one that comes last here.
+/datum/controller/subsystem/replays/proc/get_job_departments()
+	PRIVATE_PROC(TRUE)
+	. = list()
+	var/list/positions = list(
+		"command" = GLOB.command_positions,
+		"civilian" = GLOB.civilian_positions,
+		"silicon" = GLOB.nonhuman_positions,
+		"service" = GLOB.service_positions,
+		"supply" = GLOB.supply_positions,
+		"science" = GLOB.science_positions,
+		"engineering" = GLOB.engineering_positions,
+		"medical" = GLOB.medical_positions,
+		"security" = GLOB.security_positions,
+	)
+	for(var/department, titles in positions)
+		for(var/title in titles)
+			.[title] = department
+	for(var/title in list(JOB_TITLE_CAPTAIN, JOB_TITLE_HOP, JOB_TITLE_REPRESENTATIVE, JOB_TITLE_BLUESHIELD))
+		.[title] = "command"
 
 /// Records the rows of the status tab that everybody has, given as the stat panel gets them.
 /datum/controller/subsystem/replays/proc/record_shared_status(list/items)
@@ -631,6 +673,7 @@
 /datum/controller/subsystem/replays/proc/forget_tabs()
 	PRIVATE_PROC(TRUE)
 	recorded_mc_rows = null
+	recorded_ranks = null
 	recorded_shared_status_rows = null
 	for(var/client/viewer as anything in GLOB.clients)
 		viewer.recorded_status_rows = null
@@ -710,5 +753,6 @@
 #undef REPLAY_NOBODY
 #undef REPLAY_MC_WINDOW
 #undef REPLAY_STATUS_WINDOW
+#undef REPLAY_RANKS_WINDOW
 #undef REPLAY_REST_OF_TAG
 #undef REPLAY_WHOLE_DATA

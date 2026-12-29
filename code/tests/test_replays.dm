@@ -128,6 +128,7 @@
 	SSreplays.windows_to_resend = null
 	SSreplays.recorded_mc_rows = null
 	SSreplays.recorded_shared_status_rows = null
+	SSreplays.recorded_ranks = null
 	QDEL_NULL(library)
 	return ..()
 
@@ -977,6 +978,8 @@
 /datum/replay_test_holder
 	/// A token to look for in what is recorded
 	var/href_token = "recordertestadmintoken"
+	/// The rank to look for in the list of ranks
+	var/rank = "Recorder Test Rank"
 
 /// Stands in for a client's preferences and its view data
 /datum/replay_test_settings
@@ -1804,6 +1807,71 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 	SSstatpanels.immediate_send_stat_data(viewer)
 	check_steps(whole, "the tab of a new character is not whole")
 
+/// The list of ranks has the job, its department, the role and the staff rank of who is connected, belongs to nobody, and is sent only when it changes
+/datum/unit_test/room_test/replays/windows/tabs/ranks/Run()
+	var/list/before = GLOB.clients.Copy()
+	GLOB.clients.Cut()
+	SSreplays.record_ranks()
+	var/list/calls = take_windows()
+	GLOB.clients += before
+	TEST_ASSERT(length(calls) == 2 && calls[2]["text"] == "{}", "a list without players is not an empty object")
+
+	GLOB.clients += viewer
+	viewer.mob = null
+	SSreplays.record_ranks()
+	check_ranks(list("", "", "", ""), "a player without a mob")
+	var/mob/living/carbon/human/character = play_as(/mob/living/carbon/human)
+	SSreplays.record_ranks()
+	check_steps(list(), "the list is sent again although nothing changed")
+	character.mind = allocate(/datum/mind, viewer.ckey)
+	character.mind.assigned_role = JOB_TITLE_CHEMIST
+	SSreplays.record_ranks()
+	check_ranks(list(JOB_TITLE_CHEMIST, "medical", "", ""), "a job")
+	character.mind.special_role = SPECIAL_ROLE_TRAITOR
+	SSreplays.record_ranks()
+	check_ranks(list(JOB_TITLE_CHEMIST, "medical", SPECIAL_ROLE_TRAITOR, ""), "an antagonist")
+	viewer.holder = allocate(/datum/replay_test_holder)
+	SSreplays.record_ranks()
+	check_ranks(list(JOB_TITLE_CHEMIST, "medical", SPECIAL_ROLE_TRAITOR, viewer.holder.rank), "a player of the staff")
+	var/list/departments = list(
+		JOB_TITLE_CAPTAIN = "command",
+		JOB_TITLE_HOP = "command",
+		JOB_TITLE_REPRESENTATIVE = "command",
+		JOB_TITLE_BLUESHIELD = "command",
+		JOB_TITLE_HOS = "security",
+		JOB_TITLE_CMO = "medical",
+		JOB_TITLE_RD = "science",
+		JOB_TITLE_CHIEF_ENGINEER = "engineering",
+		JOB_TITLE_QUARTERMASTER = "supply",
+		JOB_TITLE_CLOWN = "service",
+		JOB_TITLE_CIVILIAN = "civilian",
+		JOB_TITLE_AI = "silicon",
+		JOB_TITLE_GENETICIST = "medical",
+		JOB_TITLE_MINING_MEDIC = "medical",
+		JOB_TITLE_MAGISTRATE = "security",
+		"No such job" = "",
+	)
+	for(var/job, department in departments)
+		character.mind.assigned_role = job
+		SSreplays.record_ranks()
+		check_ranks(list(job, department, SPECIAL_ROLE_TRAITOR, viewer.holder.rank), "the job [job]")
+	character.mind.assigned_role = 999
+	SSreplays.record_ranks()
+	check_ranks(list("999", "", SPECIAL_ROLE_TRAITOR, viewer.holder.rank), "a job that is a number")
+
+/datum/unit_test/room_test/replays/windows/tabs/ranks/Destroy()
+	viewer.mob?.mind = null
+	GLOB.clients -= viewer
+	return ..()
+
+/// Checks that the last call was the whole list, for nobody, with these ranks of the viewer
+/datum/unit_test/room_test/replays/windows/tabs/ranks/proc/check_ranks(list/expected, who)
+	var/list/calls = take_windows()
+	TEST_ASSERT(length(calls) == 1 && calls[1]["what"] == 1 && calls[1]["name"] == "data", "[who] is not one new list")
+	TEST_ASSERT(is_of_nobody(calls[1]) && calls[1]["id"] == "ranks", "the list with [who] belongs to somebody or has another id")
+	var/list/ranks = json_decode(calls[1]["text"])
+	TEST_ASSERT_EQUAL(json_encode(ranks[viewer.ckey]), json_encode(expected), "[who] has wrong ranks")
+
 /// Each window comes at its own firings, whoever looks, is sent whole again after the log lost it, and nothing is kept after the end
 /datum/unit_test/room_test/replays/windows/tabs/firing/Run()
 	GLOB.clients += viewer
@@ -1819,6 +1887,8 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 		"nobody status 0 status",
 		"nobody status 1 static",
 		"nobody status 1 data",
+		"nobody ranks 0 ranks",
+		"nobody ranks 1 data",
 	)
 	var/list/own = list("viewer status 0 status", "viewer status 1 static", "viewer status 1 data")
 
@@ -1871,6 +1941,7 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 /datum/unit_test/room_test/replays/windows/tabs/firing/proc/check_forgotten(when)
 	TEST_ASSERT_NULL(SSreplays.recorded_mc_rows, "the names of the rows of the MC tab are kept [when]")
 	TEST_ASSERT_NULL(SSreplays.recorded_shared_status_rows, "the names of the shared rows are kept [when]")
+	TEST_ASSERT_NULL(SSreplays.recorded_ranks, "the list of ranks is kept [when]")
 	TEST_ASSERT_NULL(viewer.recorded_status_rows, "the names of the player's rows are kept [when]")
 
 /// flick() reaches the library with its target and what it shows

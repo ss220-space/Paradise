@@ -72,6 +72,8 @@ SUBSYSTEM_DEF(replays)
 	var/recorded_mc_rows
 	/// The names of the rows of the status tab that everybody has, kept like `recorded_mc_rows`
 	var/recorded_shared_status_rows
+	/// The list of ranks as it was sent last, a JSON text. Null while the log has no such window
+	var/recorded_ranks
 
 /datum/controller/subsystem/replays/Initialize()
 	if(start_attempted)
@@ -100,6 +102,7 @@ SUBSYSTEM_DEF(replays)
 	windows_to_resend = SSreplays.windows_to_resend
 	recorded_mc_rows = SSreplays.recorded_mc_rows
 	recorded_shared_status_rows = SSreplays.recorded_shared_status_rows
+	recorded_ranks = SSreplays.recorded_ranks
 	gliding_end_noted = SSreplays.gliding_end_noted
 	if(library)
 		watch_gliding()
