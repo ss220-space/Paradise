@@ -277,14 +277,14 @@ GAME_VERB_DESC(/mob/living/simple_animal/borer, toggle_silence_inside_host, "Р�
 	if(!input)
 		return
 
-	to_chat(B, span_changeling("<i>[src] says:</i> [input]"))
+	to_chat(B, span_changeling("<i>[src] says:</i> [input]"), confidential = FALSE)
 	add_say_logs(src, input, B, "BORER")
 
 	for(var/M in GLOB.dead_mob_list)
 		if(isobserver(M))
-			to_chat(M, span_changeling("([ghost_follow_link(src, ghost = M)]) <i>Кортикальная связь <b>[src]</b>: [input]</i>"))
+			to_chat(M, span_changeling("([ghost_follow_link(src, ghost = M)]) <i>Кортикальная связь <b>[src]</b>: [input]</i>"), confidential = FALSE)
 
-	to_chat(src, span_changeling("<i>[src] says:</i> [input]"))
+	to_chat(src, span_changeling("<i>[src] says:</i> [input]"), confidential = FALSE)
 
 /mob/living/proc/trapped_mind_comm()
 	if(stat == DEAD)
@@ -302,14 +302,14 @@ GAME_VERB_DESC(/mob/living/simple_animal/borer, toggle_silence_inside_host, "Р�
 	if(!input)
 		return
 
-	to_chat(CB, span_changeling("<i>[B.truename] says:</i> [input]"))
+	to_chat(CB, span_changeling("<i>[B.truename] says:</i> [input]"), confidential = FALSE)
 	add_say_logs(B, input, CB, "BORER")
 
 	for(var/M in GLOB.dead_mob_list)
 		if(isobserver(M))
-			to_chat(M, span_changeling("([ghost_follow_link(src, ghost = M)]) <i>Кортикальная связь <b>[B]</b>: [input]</i>"))
+			to_chat(M, span_changeling("([ghost_follow_link(src, ghost = M)]) <i>Кортикальная связь <b>[B]</b>: [input]</i>"), confidential = FALSE)
 
-	to_chat(src, span_changeling("<i>[B.truename] says:</i> [input]"))
+	to_chat(src, span_changeling("<i>[B.truename] says:</i> [input]"), confidential = FALSE)
 
 /mob/living/simple_animal/borer/Life(seconds, times_fired)
 
