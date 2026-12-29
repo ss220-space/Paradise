@@ -10,7 +10,7 @@
 /// Whether the round is being recorded. Code outside the recorder checks this before it calls a `record_*` proc, or `recorded_parts` when a window ends
 #define REPLAY_RECORDING (SSreplays?.recording)
 
-/// A value for the `confidential` of `to_chat()`: the message tells a player's address or computer id, so the round recorder leaves it out
+/// A value for the `confidential` of `to_chat()`: the round recorder leaves the message out, because it tells a player's address or computer id or the key of a staff member
 #define CHAT_NOT_RECORDED 2
 
 // Whom a recorded chat message is for, numbered as the round recorder's library has them

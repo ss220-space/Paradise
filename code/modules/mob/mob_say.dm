@@ -69,7 +69,7 @@ GAME_VERB(/mob, me_verb, VERB_ME, VERB_CATEGORY_IC)
 		create_log(DEADCHAT_LOG, message)
 		return
 
-	say_dead_direct("[pick("жалуется", "стонет", "хнычет", "причитает", "рыдает", "ноет")], \"[span_message(message)]\"", src, confidential = FALSE)
+	say_dead_direct("[pick("жалуется", "стонет", "хнычет", "причитает", "рыдает", "ноет")], \"[span_message(message)]\"", src)
 	add_deadchat_logs(src, message)
 
 /**

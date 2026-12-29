@@ -58,6 +58,7 @@ SHOW_CALL = re.compile(rf"(?<![\w/])({'|'.join(SHOW_PROCS)})[ \t]*\(")
 SHARED_PROCS = (
     "hear_say", "hear_radio", "hear_sleep", "hear_holopad_talk", "relay_speech", "atom_say", "show_message", "visible_message", "audible_message",
     "runechat_emote", "manual_emote", "say_dead_direct", "send_to_observers", "relay_to_list_and_observers", "announce_message",
+    "cultist_commune", "clockwork_commune", "Communicate", "holopad_talk", "holopad_emote",
 )
 SHARED_HEAD = re.compile(rf"(?:/[\w/]+)?(?:/proc)?/(?:{'|'.join(SHARED_PROCS)})\(|/datum/language/(?:\w+/)*broadcast\(")
 
@@ -87,10 +88,11 @@ DEFINITION_HEAD = re.compile(r"^[/A-Za-z_]", re.MULTILINE)
 NAMED_ARGUMENT = re.compile(r"\s*(\w+)\s*=(?!=)(.*)", re.DOTALL)
 NOT_GIVEN = re.compile(r"[\s()]*(?:null[\s()]*)?")
 
-MESSAGE = ("{name}() with a message of staff doesn't say whom it is for: add `confidential = TRUE` if it is only for staff or staff wrote it, "
-    "`confidential = FALSE` if it is a text of the game for a player; of the types only those of staff channels say it, such as `MESSAGE_TYPE_ADMINLOG`")
+MESSAGE = ("{name}() with a message of staff doesn't say whom it is for: add `confidential = TRUE` if it is only for staff or staff wrote it to one player or a few, "
+    "`confidential = FALSE` if it is a text of the game for a player or everyone present gets it; of the types only those of staff channels say it, such as `MESSAGE_TYPE_ADMINLOG`")
 MESSAGE_REFERENCE = ("the callback of {name}() with a message of staff doesn't say whom it is for: call a proc that calls {name}() "
-    "with `confidential = TRUE` if it is only for staff or staff wrote it, `confidential = FALSE` if it is a text of the game for a player")
+    "with `confidential = TRUE` if it is only for staff or staff wrote it to one player or a few, `confidential = FALSE` if it is a text of the game for a player or "
+    "everyone present gets it")
 
 MESSAGE_SHARED = ("{name}() in a shared proc for speech and actions doesn't say whom the line is for: "
     "add `confidential = FALSE`, also when staff can make somebody say it")

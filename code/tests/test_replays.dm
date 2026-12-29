@@ -215,6 +215,38 @@
 		TEST_ASSERT_EQUAL(unmarked?["mark"], REPLAY_CHAT_UNMARKED, "a message without a mark got one on the [path] path")
 		TEST_ASSERT_EQUAL(staff["text"], public["text"], "confidential changed the message on the [path] path")
 
+/// A line that shows the key of a staff member reaches the recorder once, for everyone, with its text without the key
+/datum/unit_test/room_test/replays/staff_key/Run()
+	to_chat_with_staff_key(world, "recorder by TestStaffKey", "recorder\nby staff")
+	check_recorded("recorder<br>by staff")
+	send_ooc_announcement("recorder announcement", "TestStaffKey", play_sound = FALSE, recorded_title = "Test staff")
+	check_recorded("Test staff")
+	send_ooc_announcement("recorder announcement", "Test title", play_sound = FALSE)
+	check_recorded("Test title")
+
+	// Everything after the reboot message ends early once the reboot is delayed, so no check may come before that.
+	INVOKE_ASYNC(SSticker, TYPE_PROC_REF(/datum/controller/subsystem/ticker, reboot_helper), "recorder by TestStaffKey", null, 0.1 SECONDS, "recorder restart")
+	var/list/calls = library.calls
+	library.calls = list()
+	SSticker.delay_end = TRUE
+	sleep(0.5 SECONDS)
+	SSticker.delay_end = FALSE
+	library.calls = calls
+	check_recorded("recorder restart")
+
+	var/mob/target = allocate(/mob/living/carbon/human)
+	to_chat_with_staff_key(target, "recorder by TestStaffKey", "recorder by staff")
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "a line that nobody got reached the library")
+
+/// Checks that the library got one line, which is public, for everyone, holds `text` and doesn't show the key
+/datum/unit_test/room_test/replays/staff_key/proc/check_recorded(text)
+	TEST_ASSERT_EQUAL(length(library.calls), 1, "\"[text]\" was not recorded once")
+	var/list/chat = take_chat("recorder")
+	TEST_ASSERT(findtext(chat?["text"], text), "another text than \"[text]\" was recorded")
+	TEST_ASSERT_NOT(findtext(chat["text"], "TestStaffKey"), "the key of a staff member was recorded with \"[text]\"")
+	TEST_ASSERT_EQUAL(chat["mark"], REPLAY_CHAT_PUBLIC, "\"[text]\" is not public")
+	TEST_ASSERT_EQUAL(chat["audience"], 1, "\"[text]\" is not for everyone")
+
 /// A message with an address or a computer id stays out of the recording on both paths
 /datum/unit_test/room_test/replays/confidential_chat/address/Run()
 	chat_was_initialized = SSchat.initialized

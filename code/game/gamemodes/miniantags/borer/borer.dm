@@ -222,15 +222,15 @@
 
 /mob/living/simple_animal/borer/proc/Communicate(sended_message)
 	if(!host)
-		to_chat(src, "У вас нет носителя!")
+		to_chat(src, "У вас нет носителя!", confidential = FALSE)
 		return
 
 	if(stat)
-		to_chat(src, "Сейчас вы не в состоянии этого сделать.")
+		to_chat(src, "Сейчас вы не в состоянии этого сделать.", confidential = FALSE)
 		return
 
 	if(host.stat == DEAD)
-		to_chat(src, span_warning("Мозг носителя не способен воспринимать вас сейчас!"))
+		to_chat(src, span_warning("Мозг носителя не способен воспринимать вас сейчас!"), confidential = FALSE)
 		return
 
 	if(!sended_message) //If we use "say", it won't ask us to write the message twice.

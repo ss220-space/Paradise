@@ -574,7 +574,7 @@ SUBSYSTEM_DEF(ticker)
 			m = pick(memetips)
 
 	if(m)
-		to_chat(world, custom_boxed_message("purple_box", span_purple("<b>Совет раунда: </b>[html_encode(m)]")), confidential = !!selected_tip)
+		to_chat(world, custom_boxed_message("purple_box", span_purple("<b>Совет раунда: </b>[html_encode(m)]")), confidential = FALSE)
 
 /datum/controller/subsystem/ticker/proc/declare_completion()
 	GLOB.nologevent = TRUE //end of round murder and shenanigans are legal; there's no need to jam up  past this point.
@@ -755,9 +755,9 @@ SUBSYSTEM_DEF(ticker)
  * * reason - The text that everyone sees after the time to the reboot
  * * end_string - The state the round ended with, for the statistics
  * * delay - The time to the reboot; without it, the restart timeout of the config
- * * confidential - TRUE if the reason names a staff member
+ * * recorded_reason - The text that the recording of the round gets instead of a reason with the key of a staff member
  */
-/datum/controller/subsystem/ticker/proc/reboot_helper(reason, end_string, delay, confidential = FALSE)
+/datum/controller/subsystem/ticker/proc/reboot_helper(reason, end_string, delay, recorded_reason)
 	// Admins delayed round end. Just alert and dont bother with anything else.
 	if(delay_end)
 		to_chat(world, span_boldannounceooc("Администрация отложила окончание раунда."))
@@ -770,7 +770,11 @@ SUBSYSTEM_DEF(ticker)
 		// Use default restart timeout
 		delay = restart_timeout
 
-	to_chat(world, span_boldannounceooc("Перезагрузка мира через [delay/10] секунд[DECL_U_Y_0(delay/10)]. [reason]"), confidential = confidential)
+	var/reboot_text = "Перезагрузка мира через [delay/10] секунд[DECL_U_Y_0(delay/10)]."
+	if(!isnull(recorded_reason))
+		to_chat_with_staff_key(world, span_boldannounceooc("[reboot_text] [reason]"), span_boldannounceooc("[reboot_text] [recorded_reason]"))
+	else
+		to_chat(world, span_boldannounceooc("[reboot_text] [reason]"), confidential = FALSE)
 
 	real_reboot_time = world.time + delay
 	UNTIL(world.time > real_reboot_time) // Hold it here

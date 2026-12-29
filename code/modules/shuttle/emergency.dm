@@ -124,7 +124,7 @@
 
 	return ..()
 
-/obj/docking_port/mobile/emergency/request(obj/docking_port/stationary/S, coefficient=1, area/signalOrigin, reason, redAlert, confidential = FALSE)
+/obj/docking_port/mobile/emergency/request(obj/docking_port/stationary/S, coefficient=1, area/signalOrigin, reason, redAlert)
 	var/call_time = SSshuttle.emergencyCallTime * coefficient
 	switch(mode)
 		// The shuttle can not normally be called while "recalling", so
@@ -147,16 +147,14 @@
 			"Был вызван эвакуационный шаттл. [redAlert ? "Красный уровень угрозы подтверждён: отправлен приоритетный шаттл. " : "" ]Он прибудет в течение [timeLeft(600)] минут.[reason][SSshuttle.emergencyLastCallLoc ? "\n\nВызов шаттла отслежен. Результаты можно посмотреть на любой консоли связи." : "" ]",
 			new_title = ANNOUNCE_PRIORITY_RU,
 			new_sound = ANNOUNCER_SHUTTLECALLED,
-			color_override = "orange",
-			confidential = confidential
+			color_override = "orange"
 		)
 	else
 		GLOB.major_announcement.announce(
 			"Был вызван тра+нспортный шаттл. [redAlert ? "Красный уровень угрозы подтверждён: отправлен приоритетный шаттл. " : "" ]Он прибудет в течение [timeLeft(600)] минут.[reason]",
 			new_title = ANNOUNCE_PRIORITY_RU,
 			new_sound = ANNOUNCER_SHUTTLECALLED,
-			color_override = "orange",
-			confidential = confidential
+			color_override = "orange"
 		)
 
 /obj/docking_port/mobile/emergency/cancel(area/signalOrigin)

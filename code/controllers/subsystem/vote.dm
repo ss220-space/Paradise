@@ -116,7 +116,7 @@ SUBSYSTEM_DEF(vote)
 	)
 	log_vote("vote finalized", vote_log_data)
 	if(to_display)
-		to_chat(world, span_infoplain(vote_font("[to_display]")), confidential = current_vote.written_by_staff)
+		to_chat(world, span_infoplain(vote_font("[to_display]")), confidential = FALSE)
 	message_admins("Vote winner:\n [final_winner_string]")
 	// Finally, doing any effects on vote completion
 	current_vote.finalize_vote(final_winner)
@@ -235,9 +235,11 @@ SUBSYSTEM_DEF(vote)
 	var/to_display = current_vote.initiate_vote(vote_initiator_name, duration)
 
 	log_vote(to_display)
-	to_chat(world, custom_boxed_message("purple_box center", span_infoplain(vote_font("[span_bold(to_display)]<br>\
-		Кликните <a href='byond://winset?command=Голосования'><b>сюда</b></a> чтобы проголосовать.\n\
-		Время на голосование: [DisplayTimeText(duration)]."))), confidential = current_vote.written_by_staff || !!vote_initiator?.client?.holder)
+	if(vote_initiator?.client?.holder)
+		var/recorded_text = current_vote.initiate_vote("Администрация", duration)
+		to_chat_with_staff_key(world, get_start_message(to_display, duration), get_start_message(recorded_text, duration))
+	else
+		to_chat(world, get_start_message(to_display, duration), confidential = FALSE)
 
 	var/vote_title = "Голосование: [current_vote.override_question || current_vote.name]"
 	for(var/mob/voter as anything in GLOB.player_list)
@@ -251,6 +253,12 @@ SUBSYSTEM_DEF(vote)
 			ui_interact(voter)
 
 	return TRUE
+
+/// Returns the chat message about the start of a vote. `text` says which vote it is and who began it.
+/datum/controller/subsystem/vote/proc/get_start_message(text, duration)
+	return custom_boxed_message("purple_box center", span_infoplain(vote_font("[span_bold(text)]<br>\
+		Кликните <a href='byond://winset?command=Голосования'><b>сюда</b></a> чтобы проголосовать.\n\
+		Время на голосование: [DisplayTimeText(duration)].")))
 
 /**
  * Checks if we can start a vote.

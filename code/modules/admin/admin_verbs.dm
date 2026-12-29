@@ -578,7 +578,7 @@ ADMIN_VERB(man_up_in_list, R_ADMIN, "Man Up in List", "Tells to man up and deal 
 ADMIN_VERB(global_man_up, R_ADMIN, "Man Up Global", "Tells EVERYONE to man up and deal with it.", ADMIN_CATEGORY_FUN)
 	if(tgui_alert(user, "Вы уверены что хотите отправить глобальное сообщение?", "Подтверждение глобального Man Up", list("Да", "Нет")) == "Да")
 		for(var/mob/hearing_mob as anything in GLOB.player_list)
-			to_chat(hearing_mob, custom_boxed_message("blue_box center", span_notice("[span_fontsize4("<b>Man up.<br> Deal with it.</b>")]<br>Move on.")), confidential = TRUE)
+			to_chat(hearing_mob, custom_boxed_message("blue_box center", span_notice("[span_fontsize4("<b>Man up.<br> Deal with it.</b>")]<br>Move on.")), confidential = FALSE)
 			SEND_SOUND(hearing_mob, sound('sound/voice/manup1.ogg'))
 
 		log_admin("[key_name(user)] told everyone to man up and deal with it.")
@@ -740,6 +740,6 @@ ADMIN_VERB(set_admin_notice, R_SERVER, "Set Admin Notice", "Set an announcement 
 	else
 		message_admins("[key_name(user)] set the admin notice.")
 		log_admin("[key_name(user)] set the admin notice:\n[new_admin_notice]")
-		to_chat(world, span_adminnotice("<b>Admin Notice:</b>\n \t [new_admin_notice]"), confidential = TRUE)
+		to_chat(world, span_adminnotice("<b>Admin Notice:</b>\n \t [new_admin_notice]"), confidential = FALSE)
 	BLACKBOX_LOG_ADMIN_VERB("Set Admin Notice")
 	GLOB.admin_notice = new_admin_notice

@@ -396,7 +396,7 @@
 	if(GLOB.custom_event_msg && GLOB.custom_event_msg != "")
 		to_chat(src, span_alert("<h1>Специальный ивент</h1>"))
 		to_chat(src, span_alert("<h1>Происходит нестандартный ивент. OOC-информация:</h1>"))
-		to_chat(src, span_alert("[html_encode(GLOB.custom_event_msg)]"), confidential = TRUE)
+		to_chat(src, span_alert("[html_encode(GLOB.custom_event_msg)]"), confidential = FALSE)
 		to_chat(src, "<br>")
 
 	if(!winexists(src, "asset_cache_browser")) // The client is using a custom skin, tell them.

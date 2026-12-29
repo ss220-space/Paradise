@@ -104,7 +104,7 @@ ADMIN_VERB(cmd_admin_world_narrate, R_SERVER|R_EVENT, "Global Narrate", "Send a 
 		return
 
 	msg = admin_pencode_to_html(msg)
-	to_chat(world, "[msg]", confidential = TRUE)
+	to_chat(world, "[msg]", confidential = FALSE)
 	log_admin("GlobalNarrate: [key_name(user)] : [msg]")
 	message_admins(span_adminnotice("[key_name_admin(user)] Sent a global narrate"))
 	BLACKBOX_LOG_ADMIN_VERB("Global Narrate")
@@ -121,7 +121,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(cmd_admin_local_narrate, R_SERVER|R_EVENT, "Local N
 
 	msg = admin_pencode_to_html(msg)
 	for(var/mob/target in view(range, locale))
-		to_chat(target, msg, confidential = TRUE)
+		to_chat(target, msg, confidential = FALSE)
 
 	log_admin("LocalNarrate: [key_name(user)] at [AREACOORD(locale)]: [msg]")
 	message_admins(span_adminnotice("<b> LocalNarrate: [key_name_admin(user)] at [ADMIN_VERBOSEJMP(locale)]:</b> [msg]<br>"))
@@ -747,7 +747,7 @@ ADMIN_VERB(everyone_random, R_SERVER|R_EVENT, "Make Everyone Random", "Make ever
 	log_and_message_admins("has forced the players to have random appearances.")
 
 	if(notifyplayers == "Yes")
-		to_chat(world, span_adminnotice("Admin [user.key] has forced the players to have completely random identities!"), confidential = TRUE)
+		to_chat_with_staff_key(world, span_adminnotice("Admin [user.key] has forced the players to have completely random identities!"), span_adminnotice("An admin has forced the players to have completely random identities!"))
 
 	to_chat(user, "<i>Remember: you can always disable the randomness by using the verb again, assuming the round hasn't started yet</i>.", confidential = TRUE)
 

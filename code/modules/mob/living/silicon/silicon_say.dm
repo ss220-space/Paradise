@@ -80,7 +80,7 @@
 			M.hear_holopad_talk(message_pieces, genderize_decode(src, verb), src, H)
 		to_chat(src, span_gamesay("<i>Holopad transmitted, [span_name(real_name)] [span_message(message)]</i>"), confidential = FALSE)
 	else
-		to_chat(src, "No holopad connected.")
+		to_chat(src, "No holopad connected.", confidential = FALSE)
 		return
 	return TRUE
 
@@ -100,7 +100,7 @@
 
 		log_emote("(HPAD) [message]", src)
 	else //This shouldn't occur, but better safe then sorry.
-		to_chat(src, "No holopad connected.")
+		to_chat(src, "No holopad connected.", confidential = FALSE)
 		return
 	return TRUE
 

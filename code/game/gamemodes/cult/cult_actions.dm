@@ -27,7 +27,7 @@
 	if(!user || !message)
 		return
 	if(!user.can_speak())
-		to_chat(user, span_warning("You can't speak!"))
+		to_chat(user, span_warning("You can't speak!"), confidential = FALSE)
 		return
 
 	if(HAS_TRAIT(user, TRAIT_MUTE) ||HAS_MIND_TRAIT(user, TRAIT_MIMING)) //Under vow of silence/mute?
