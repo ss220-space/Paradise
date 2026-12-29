@@ -197,7 +197,7 @@
 /mob/living/simple_animal/hostile/mining_drone/OpenFire(atom/A)
 	if(QDELETED(A) || A == src || (A in contents))
 		return
-	if(QDELETED(stored_gun) || stored_gun.loc != src || CheckFriendlyFire(A))
+	if(QDELETED(stored_gun) || CheckFriendlyFire(A))
 		return
 	stored_gun.fast_fire(A, src)
 

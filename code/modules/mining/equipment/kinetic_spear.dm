@@ -456,6 +456,7 @@ Spear cores. Gives spear special abilities and quirks
 
 /obj/item/mining_spear_core/aoe_effect/charged_effect(mob/living/simple_animal/hostile/victim, obj/item/twohanded/mining_spear/spear, mob/living/user)
 	for(var/mob/living/simple_animal/hostile/hostile_animal in range(5, victim) - victim)
+		// TODO: Use mob biotypes for this fauna check once they are ported from tgstation.
 		if(!is_lavaland_fauna(hostile_animal) && !ismegafauna(hostile_animal))
 			continue
 		victim.Beam(hostile_animal, "tesla[rand(1,12)]", beam_color = charged_glow_color, time = 1.5 SECONDS)
