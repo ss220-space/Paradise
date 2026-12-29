@@ -204,7 +204,7 @@ ADMIN_VERB(one_click_antag, R_SERVER|R_EVENT, "Create Antagonist", "Auto-create 
 
 		for(var/I in 1 to numCultists)
 			H = pick(candidates)
-			to_chat(H, CULT_GREETING)
+			to_chat(H, CULT_GREETING, confidential = FALSE)
 			SSticker.mode.add_cultist(H.mind)
 			SSticker.mode.equip_cultist(H)
 			candidates.Remove(H)
@@ -234,7 +234,7 @@ ADMIN_VERB(one_click_antag, R_SERVER|R_EVENT, "Create Antagonist", "Auto-create 
 
 		for(var/I in 1 to numclocks)
 			H = pick(candidates)
-			to_chat(H, CLOCK_GREETING)
+			to_chat(H, CLOCK_GREETING, confidential = FALSE)
 			SSticker.mode.add_clocker(H.mind)
 			SSticker.mode.equip_clocker(H)
 			candidates.Remove(H)
@@ -431,7 +431,7 @@ ADMIN_VERB(one_click_antag, R_SERVER|R_EVENT, "Create Antagonist", "Auto-create 
 
 				newMember.possess_by_player(theghost.key)
 				teamOneMembers--
-				to_chat(newMember, "You are a member of the <font color = 'green'><b>GREEN</b></font> Thunderdome team! Gear up and help your team destroy the red team!")
+				to_chat(newMember, "You are a member of the <font color = 'green'><b>GREEN</b></font> Thunderdome team! Gear up and help your team destroy the red team!", confidential = FALSE)
 
 			if(L.name == "tdome2")
 				if(teamTwoMembers<=0)
@@ -453,7 +453,7 @@ ADMIN_VERB(one_click_antag, R_SERVER|R_EVENT, "Create Antagonist", "Auto-create 
 
 				newMember.possess_by_player(theghost.key)
 				teamTwoMembers--
-				to_chat(newMember, "You are a member of the <font color = 'red'><b>RED</b></font> Thunderdome team! Gear up and help your team destroy the green team!")
+				to_chat(newMember, "You are a member of the <font color = 'red'><b>RED</b></font> Thunderdome team! Gear up and help your team destroy the green team!", confidential = FALSE)
 	else
 		return 0
 	return 1

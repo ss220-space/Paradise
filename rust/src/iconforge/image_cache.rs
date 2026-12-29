@@ -280,6 +280,7 @@ pub fn icon_cache_clear() {
     DMI_DECODING.clear();
 }
 
+#[expect(clippy::disallowed_methods, reason = "read once, on the BYOND thread")]
 pub static ICON_ROOT: Lazy<PathBuf> = Lazy::new(|| std::env::current_dir().unwrap());
 
 /// Reads the world directory into `ICON_ROOT`. Call it on the BYOND thread (from a `byond_fn`)

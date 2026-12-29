@@ -10,7 +10,7 @@
 	to_chat(builder, span_purple(boxed_message(
 		"[span_bold("Создать копию выбранной цели")] -> ЛКМ на obj/turf/mob\n\
 		[span_bold("Выбрать цель для копирования")] -> ПКМ на obj/mob"))
-	)
+	, confidential = TRUE)
 
 /datum/buildmode_mode/copy/handle_click(user, params, obj/object)
 	var/list/modifiers = params2list(params)
@@ -22,5 +22,5 @@
 			log_admin("Build Mode: [key_name(user)] copied [stored] to [AREACOORD(object)]")
 	else if(LAZYACCESS(modifiers, RIGHT_CLICK))
 		if(ismovable(object)) // No copying turfs for now.
-			to_chat(user, span_notice("[object] set as template."))
+			to_chat(user, span_notice("[object] set as template."), confidential = TRUE)
 			stored = object

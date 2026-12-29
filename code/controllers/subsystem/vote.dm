@@ -116,7 +116,7 @@ SUBSYSTEM_DEF(vote)
 	)
 	log_vote("vote finalized", vote_log_data)
 	if(to_display)
-		to_chat(world, span_infoplain(vote_font("[to_display]")))
+		to_chat(world, span_infoplain(vote_font("[to_display]")), confidential = current_vote.written_by_staff)
 	message_admins("Vote winner:\n [final_winner_string]")
 	// Finally, doing any effects on vote completion
 	current_vote.finalize_vote(final_winner)
@@ -237,7 +237,7 @@ SUBSYSTEM_DEF(vote)
 	log_vote(to_display)
 	to_chat(world, custom_boxed_message("purple_box center", span_infoplain(vote_font("[span_bold(to_display)]<br>\
 		Кликните <a href='byond://winset?command=Голосования'><b>сюда</b></a> чтобы проголосовать.\n\
-		Время на голосование: [DisplayTimeText(duration)]."))))
+		Время на голосование: [DisplayTimeText(duration)]."))), confidential = current_vote.written_by_staff || !!vote_initiator?.client?.holder)
 
 	var/vote_title = "Голосование: [current_vote.override_question || current_vote.name]"
 	for(var/mob/voter as anything in GLOB.player_list)

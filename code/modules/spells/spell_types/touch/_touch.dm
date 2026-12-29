@@ -292,6 +292,11 @@
 /datum/action/cooldown/spell/touch/proc/on_hand_deleted(datum/source)
 	SIGNAL_HANDLER
 
+	if(source != attached_hand)
+		return
+
+	// remove_hand() skips a hand that is already being deleted, so the reference is cleared here.
+	attached_hand = null
 	remove_hand(reset_cooldown_after = TRUE)
 
 /**
