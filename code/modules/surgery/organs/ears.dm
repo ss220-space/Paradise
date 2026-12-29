@@ -52,21 +52,12 @@
 	. = ..()
 	// Do not apply with special flag, even if it would ultimately be redundant by new ears being hot-swapped in.
 	// This is so we don't trip signal_addtrait when hot-swapping ears, which could cause inappropriate behavior like nuking sound effects.
-	if(!special)
-		organ_owner.update_ear_deafness()
-
-/// Recomputes only the deafness source related to the absence of an ear organ.
-/mob/living/carbon/proc/update_ear_deafness()
-	if(get_organ_slot(INTERNAL_ORGAN_EARS))
-		REMOVE_TRAIT(src, TRAIT_DEAF, NO_EARS)
-	else
-		ADD_TRAIT(src, TRAIT_DEAF, NO_EARS)
-
-/mob/living/carbon/human/update_ear_deafness()
-	if(dna?.species?.hears_without_ears)
-		REMOVE_TRAIT(src, TRAIT_DEAF, NO_EARS)
-	else
-		..()
+	if(!special && !organ_owner.get_organ_slot(slot))
+		if(ishuman(organ_owner))
+			var/mob/living/carbon/human/human_owner = organ_owner
+			human_owner.setup_organless_effects(human_owner.dna.species)
+		else
+			ADD_TRAIT(organ_owner, TRAIT_DEAF, NO_EARS)
 
 /obj/item/organ/internal/ears/has_damage()
 	. = ..()

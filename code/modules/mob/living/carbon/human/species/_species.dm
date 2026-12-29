@@ -223,8 +223,6 @@
 	/// Defining lists of icon skin tones for species that have them.
 	var/alist/icon_skin_tones = alist()
 
-	/// Whether this species can hear without an ear organ.
-	var/hears_without_ears = FALSE
 	/// Determines internal organs that the species spawns with and which required-organ checks are conducted.
 	var/list/has_organ = list(
 		INTERNAL_ORGAN_HEART = /obj/item/organ/internal/heart,
@@ -408,7 +406,8 @@
 
 		new organ_path(target)
 
-	target.update_ear_deafness()
+	if(!target.get_organ_slot(INTERNAL_ORGAN_EARS))
+		target.setup_organless_effects(src)
 
 	// and now we need to recheck our limbs conditions
 	target.recalculate_limbs_status()

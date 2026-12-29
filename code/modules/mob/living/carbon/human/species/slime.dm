@@ -52,7 +52,6 @@ GLOBAL_LIST_EMPTY(slime_actions)
 
 	butt_sprite = "slime"
 
-	hears_without_ears = TRUE
 	has_organ = list(
 		INTERNAL_ORGAN_BRAIN = /obj/item/organ/internal/brain/slime,
 		INTERNAL_ORGAN_HEART = /obj/item/organ/internal/heart/slime,

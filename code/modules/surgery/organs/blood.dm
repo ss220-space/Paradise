@@ -105,12 +105,9 @@
 
 /// Adjusts blood volume without moving an already out-of-bounds volume towards a bound.
 /// The minimum limits losses and the maximum limits gains. Bleed mode scaling is human-specific.
-/mob/living/proc/AdjustBlood(amount = 0, bleed_mode_affect = FALSE, minimum = 0, maximum = null)
+/mob/living/proc/AdjustBlood(amount = 0, bleed_mode_affect = FALSE, minimum = 0, maximum = BLOOD_VOLUME_MAXIMUM)
 	if(HAS_TRAIT(src, TRAIT_NO_BLOOD))
 		return FALSE
-
-	if(isnull(maximum))
-		maximum = BLOOD_VOLUME_MAXIMUM
 
 	if(amount > 0)
 		amount = min(amount, max(0, maximum - blood_volume))
@@ -129,11 +126,11 @@
 
 	return TRUE
 
-/mob/living/carbon/human/AdjustBlood(amount = 0, bleed_mode_affect = FALSE, minimum = 0, maximum = null)
+/mob/living/carbon/human/AdjustBlood(amount = 0, bleed_mode_affect = FALSE, minimum = 0, maximum = max_blood)
 	if(bleed_mode_affect)
 		amount *= physiology.bleed_mod
 
-	return ..(amount, bleed_mode_affect, minimum, isnull(maximum) ? max_blood : maximum)
+	return ..(amount, bleed_mode_affect, minimum, maximum)
 
 /mob/living/proc/setBlood(amount)
 	if(HAS_TRAIT(src, TRAIT_NO_BLOOD))
