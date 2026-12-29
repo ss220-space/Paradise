@@ -6,6 +6,8 @@
 #define REPLAY_START_OK "ok"
 /// The answer of `replay_hide` when the log will not have the object
 #define REPLAY_HIDDEN 1
+/// The answer of `replay_pause` and `replay_resume` when the recording pauses or goes on
+#define REPLAY_SWITCHED 1
 /// How often the recorder looks whether players still see things glide from tile to tile
 #define REPLAY_GLIDING_INTERVAL (1 MINUTES)
 /// What the library's word on gliding begins with when things jump
@@ -40,8 +42,16 @@ SUBSYSTEM_DEF(replays)
 	init_stage = INITSTAGE_LAST
 	/// Whether the library takes calls now. Read through `REPLAY_RECORDING`
 	var/recording = FALSE
-	/// Whether `start_recording()` already ran. The library refuses a second start in one process
+	/// Whether an admin paused the recording. `recording` stays set: the library drops what the log must not have, and still takes what lasts
+	var/paused = FALSE
+	/// The ckey of the admin who ended the pause, until the log goes on and can take the note about it
+	var/resumed_by
+	/// Whether the Master said that all of init is over. Nothing can be recorded before
+	var/is_init_over = FALSE
+	/// Whether the library was already asked to start. It refuses a second start in one process
 	var/start_attempted = FALSE
+	/// The type of the library that `Initialize()` looks for
+	var/library_type = /datum/replay_library
 	/// The library found by `Initialize()`, until `start_recording()` takes it
 	var/datum/replay_library/found_library
 	/// Whether the end of the round is already in the log: the ticker reports it twice
@@ -58,17 +68,22 @@ SUBSYSTEM_DEF(replays)
 	var/list/windows_to_resend
 
 /datum/controller/subsystem/replays/Initialize()
-	if(start_attempted || !CONFIG_GET(flag/replays_enabled))
+	if(start_attempted)
 		return SS_INIT_NO_NEED
-	var/datum/replay_library/new_library = new
+	var/is_enabled = CONFIG_GET(flag/replays_enabled)
+	var/datum/replay_library/new_library = new library_type
 	if(!new_library.find_file())
-		log_world("Round recorder stays off: its library is not next to the server binary.")
+		if(is_enabled)
+			log_world("Round recorder stays off: its library is not next to the server binary.")
 		return SS_INIT_NO_NEED
 	found_library = new_library
-	return SS_INIT_SUCCESS
+	return is_enabled ? SS_INIT_SUCCESS : SS_INIT_NO_NEED
 
 /datum/controller/subsystem/replays/Recover()
 	recording = SSreplays.recording
+	paused = SSreplays.paused
+	resumed_by = SSreplays.resumed_by
+	is_init_over = SSreplays.is_init_over
 	start_attempted = SSreplays.start_attempted
 	found_library = SSreplays.found_library
 	round_end_noted = SSreplays.round_end_noted
@@ -86,6 +101,8 @@ SUBSYSTEM_DEF(replays)
 	if(!library)
 		return
 	recording = FALSE
+	paused = FALSE
+	resumed_by = null
 	deltimer(gliding_timer)
 	gliding_timer = null
 	forget_windows()
@@ -103,7 +120,7 @@ SUBSYSTEM_DEF(replays)
 	return status
 
 /datum/controller/subsystem/replays/stat_entry(msg)
-	return ..("[msg][recording ? "Recording" : "Off"]")
+	return ..("[msg][recording ? (paused ? "Paused" : "Recording") : "Off"]")
 
 /datum/controller/subsystem/replays/get_metrics()
 	. = ..()
@@ -124,13 +141,22 @@ SUBSYSTEM_DEF(replays)
 		return QDEL_HINT_LETMELIVE
 	return ..()
 
-/// Starts the recording if `Initialize()` found the library. Called once, when all of init is over. A failed start is logged and leaves the recorder off.
-/datum/controller/subsystem/replays/proc/start_recording()
-	if(start_attempted || IsAdminAdvancedProcCall())
+/**
+ * Starts the recording if `Initialize()` found the library. The round can have one start. A failed one is logged and leaves the recorder off.
+ *
+ * Arguments:
+ * * is_asked - whether an admin asked for it. Without it the config decides: the Master calls this when all of init is over
+ */
+/datum/controller/subsystem/replays/proc/start_recording(is_asked = FALSE)
+	if(IsAdminAdvancedProcCall())
+		return
+	if(!is_asked)
+		is_init_over = TRUE
+	if(start_attempted || !found_library)
+		return
+	if(!is_asked && !CONFIG_GET(flag/replays_enabled))
 		return
 	start_attempted = TRUE
-	if(!found_library)
-		return
 	var/datum/replay_library/new_library = found_library
 	found_library = null
 
@@ -283,6 +309,10 @@ SUBSYSTEM_DEF(replays)
 		return
 	if(answer & REPLAY_TICK_WINDOWS_LOST)
 		queue_open_windows()
+		if(!isnull(resumed_by))
+			add_admin_note("resumed", resumed_by)
+			resumed_by = null
+			note_past_end()
 	if(windows_to_resend)
 		resend_windows()
 
@@ -312,22 +342,124 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 	if(!REPLAY_RECORDING)
 		to_chat(user, span_warning("Запись раунда не идёт."), confidential = TRUE)
 		return
-	if(alert(user, "Остановить запись раунда? Возобновить её в этом раунде будет нельзя.", "Запись раунда", "Остановить", "Отмена") != "Остановить")
+	if(alert(user, "Остановить запись раунда? Возобновить её в этом раунде будет нельзя, для этого есть пауза.", "Запись раунда", "Остановить", "Отмена") != "Остановить")
 		return
 	if(!check_rights_client(R_SERVER, TRUE, user))
 		return
 	SSreplays.stop_by_admin(user)
 	BLACKBOX_LOG_ADMIN_VERB("Stop Round Recording")
 
+ADMIN_VERB(start_round_recording, R_SERVER, "Start Round Recording", "Starts the recording of this round, if it was not recorded before.", ADMIN_CATEGORY_SERVER)
+	var/refusal = SSreplays.get_start_refusal()
+	if(refusal)
+		to_chat(user, span_warning(refusal), confidential = TRUE)
+		return
+	if(alert(user, "Начать запись раунда? Игра может замереть примерно на секунду.", "Запись раунда", "Начать", "Отмена") != "Начать")
+		return
+	if(!check_rights_client(R_SERVER, TRUE, user))
+		return
+	SSreplays.start_by_admin(user)
+	BLACKBOX_LOG_ADMIN_VERB("Start Round Recording")
+
+ADMIN_VERB(pause_round_recording, R_SERVER, "Pause Round Recording", "Pauses the recording of this round. What happens in the pause is not recorded.", ADMIN_CATEGORY_SERVER)
+	if(!REPLAY_RECORDING || SSreplays.paused)
+		to_chat(user, span_warning(REPLAY_RECORDING ? "Запись раунда уже на паузе." : "Запись раунда не идёт."), confidential = TRUE)
+		return
+	if(alert(user, "Приостановить запись раунда? То, что произойдёт во время паузы, в запись не попадёт.", "Запись раунда", "Приостановить", "Отмена") != "Приостановить")
+		return
+	if(!check_rights_client(R_SERVER, TRUE, user))
+		return
+	SSreplays.pause_by_admin(user)
+	BLACKBOX_LOG_ADMIN_VERB("Pause Round Recording")
+
+ADMIN_VERB(resume_round_recording, R_SERVER, "Resume Round Recording", "Goes on with the paused recording of this round.", ADMIN_CATEGORY_SERVER)
+	if(!REPLAY_RECORDING || !SSreplays.paused)
+		to_chat(user, span_warning(REPLAY_RECORDING ? "Запись раунда не на паузе." : "Запись раунда не идёт."), confidential = TRUE)
+		return
+	if(alert(user, "Продолжить запись раунда? Игра может замереть примерно на секунду.", "Запись раунда", "Продолжить", "Отмена") != "Продолжить")
+		return
+	if(!check_rights_client(R_SERVER, TRUE, user))
+		return
+	SSreplays.resume_by_admin(user)
+	BLACKBOX_LOG_ADMIN_VERB("Resume Round Recording")
+
+/// Returns a text for the admin that tells why the recording can't start now, or null if it can.
+/datum/controller/subsystem/replays/proc/get_start_refusal()
+	if(recording)
+		return "Запись раунда уже идёт."
+	if(start_attempted)
+		return "Запись в этом раунде уже запускали, начать её заново нельзя."
+	if(!is_init_over)
+		return "Сервер ещё загружается."
+	if(!found_library)
+		return "Рядом с сервером нет библиотеки записи."
+	if(length(GLOB.staff_texts))
+		return "У игрока на экране текст от администрации, который не должен попасть в запись. Попробуйте позже."
+
+/// Starts the recording in a round that has none, for an admin who asked for it.
+/datum/controller/subsystem/replays/proc/start_by_admin(client/user)
+	var/refusal = get_start_refusal() // It can have changed while the admin was asked
+	if(refusal)
+		to_chat(user, span_warning(refusal), confidential = TRUE)
+		return
+	start_recording(is_asked = TRUE)
+	log_admin("[key_name(user)] [recording ? "started the round recorder" : "tried to start the round recorder, the server's log has the reason why it stays off"].")
+	if(recording)
+		add_admin_note("started", user?.ckey)
+		note_past_end()
+	message_admins("[key_name_admin(user)] [recording ? "начал(а) запись раунда." : "хотел(а) начать запись раунда, но она не началась. Причина в логе сервера."]")
+
+/// Pauses the recording for an admin who asked for it. The log stays open.
+/datum/controller/subsystem/replays/proc/pause_by_admin(client/user)
+	if(!recording || paused)
+		return
+	add_admin_note("paused", user?.ckey)
+	if(!call_switch(TRUE))
+		add_admin_note("pause_failed", user?.ckey)
+		message_admins("[key_name_admin(user)] хотел(а) приостановить запись раунда, но она продолжается.")
+		return
+	paused = TRUE
+	resumed_by = null
+	log_admin("[key_name(user)] paused the round recorder.")
+	message_admins("[key_name_admin(user)] приостановил(а) запись раунда.")
+
+/// Goes on with a paused recording for an admin who asked for it.
+/datum/controller/subsystem/replays/proc/resume_by_admin(client/user)
+	if(!recording || !paused)
+		return
+	if(!call_switch(FALSE))
+		message_admins("[key_name_admin(user)] хотел(а) продолжить запись раунда, но она остаётся на паузе.")
+		return
+	paused = FALSE
+	resumed_by = "[user?.ckey]"
+	log_admin("[key_name(user)] resumed the round recorder.")
+	message_admins("[key_name_admin(user)] продолжил(а) запись раунда.")
+
+/// Tells the library to pause (`TRUE`) or to go on (`FALSE`). Returns whether it did. If not, the admin log has the reason.
+/datum/controller/subsystem/replays/proc/call_switch(is_pause)
+	PRIVATE_PROC(TRUE)
+	var/reason = "there is no recording"
+	try
+		. = (is_pause ? library?.pause() : library?.resume()) == REPLAY_SWITCHED
+	catch(var/exception/error)
+		reason = "[error]"
+	if(!.)
+		log_admin("The round recorder's library didn't [is_pause ? "pause" : "resume"]: [reason]")
+
+/// Writes to the staff track of the log what an admin did to the recording. If the library refuses the note, the admin log says so.
+/datum/controller/subsystem/replays/proc/add_admin_note(kind, ckey)
+	PRIVATE_PROC(TRUE)
+	try
+		library?.add_note(json_encode(list("kind" = kind, "by" = ckey)), TRUE)
+	catch(var/exception/error)
+		log_admin("The round recorder's library didn't take the note \"[kind]\": [error]")
+
 /// Closes the log and turns the recorder off for the rest of the round, for an admin who asked for it. The round goes on.
 /datum/controller/subsystem/replays/proc/stop_by_admin(client/user)
 	if(!recording)
 		return
 	log_admin("[key_name(user)] stopped the round recorder.")
-	try
-		library?.add_note(json_encode(list("kind" = "stopped", "by" = user?.ckey)), TRUE)
-	catch(var/exception/error)
-		log_admin("The round recorder's library didn't take the note about its stop: [error]")
+	add_admin_note("stopped", user?.ckey)
 	var/status = Shutdown()
 	var/is_closed = safe_json_decode(status)?["state"] == "ended"
 	if(!is_closed)
@@ -498,7 +630,7 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 /// Writes the start and the end of the round to the log. The game mode is a secret of the round, so only the end names it.
 /datum/controller/subsystem/replays/proc/on_game_state_changed(datum/source, new_state)
 	SIGNAL_HANDLER
-	if(!recording)
+	if(!recording || paused || !isnull(resumed_by))
 		return
 	switch(new_state)
 		if(GAME_STATE_PLAYING)
@@ -506,8 +638,18 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 		if(GAME_STATE_FINISHED)
 			if(round_end_noted)
 				return
-			round_end_noted = TRUE
 			library?.add_note(json_encode(list("kind" = "round_end", "mode" = SSticker.mode?.name)), FALSE)
+			round_end_noted = TRUE
+
+/// Writes the end of the round to a log that could not take it when the round ended.
+/datum/controller/subsystem/replays/proc/note_past_end()
+	PRIVATE_PROC(TRUE)
+	if(SSticker.current_state != GAME_STATE_FINISHED)
+		return
+	try
+		on_game_state_changed(SSticker, GAME_STATE_FINISHED)
+	catch(var/exception/error)
+		log_admin("The round recorder's library didn't take the note about the end of the round: [error]")
 
 /**
  * Records a shuttle event. Everyone hears of the emergency shuttle, but the id of another one can give away an antagonist, so those are for staff.
@@ -618,6 +760,14 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 /datum/replay_library/proc/add_map_control(client/viewer, zoom, mode, icon_size)
 	REPLAY_CALL(replay_map_control, viewer, zoom, mode, icon_size)
 
+/// Stops recording until `resume()`. The log stays open. Returns `REPLAY_SWITCHED` if it did.
+/datum/replay_library/proc/pause()
+	return REPLAY_CALL(replay_pause)
+
+/// Goes on after `pause()`, from one of the next ticks. Returns `REPLAY_SWITCHED` if it will.
+/datum/replay_library/proc/resume()
+	return REPLAY_CALL(replay_resume)
+
 /// Returns the state and the counters of the recording as JSON text.
 /datum/replay_library/proc/status()
 	return REPLAY_CALL(replay_status)
@@ -640,6 +790,7 @@ ADMIN_VERB(stop_round_recording, R_SERVER, "Stop Round Recording", "Ends the rec
 #undef REPLAY_TICK_WINDOWS_LOST
 #undef REPLAY_START_OK
 #undef REPLAY_HIDDEN
+#undef REPLAY_SWITCHED
 #undef REPLAY_GLIDING_INTERVAL
 #undef REPLAY_GLIDING_OFF
 #undef REPLAY_EVERYONE

@@ -11,21 +11,30 @@
 	/// Whether the last start got an object whose icon is a file of the game
 	var/probe_has_icon = FALSE
 
+	/// What `start()` returns
+	var/start_answer = "ok"
 	/// What `add_note()` throws, if set
 	var/note_error
 	/// What `hide()` throws, if set
 	var/hide_error
 	/// What `hide()` returns
 	var/hide_answer = 1
+	/// What `pause()` and `resume()` return
+	var/switch_answer = 1
+	/// What `pause()` and `resume()` throw, if set
+	var/switch_error
 	/// What `status()` returns
 	var/status_answer = "{}"
 	/// What `stop()` returns
 	var/stop_answer = "{\"state\":\"ended\"}"
 
+/datum/replay_library/test/find_file()
+	return TRUE
+
 /datum/replay_library/test/start(log_path, header, max_mb, obj/probe_obj)
 	probe_has_icon = isfile(probe_obj.icon) && length("[probe_obj.icon]")
 	calls += list(list("start") + args)
-	return "ok"
+	return start_answer
 
 /datum/replay_library/test/tick(time, tick_usage)
 	ticks++
@@ -64,6 +73,18 @@
 /datum/replay_library/test/add_map_control(viewer, zoom, mode, icon_size)
 	calls += list(list("map_control", "viewer" = viewer, "zoom" = zoom, "mode" = mode, "icon_size" = icon_size))
 
+/datum/replay_library/test/pause()
+	calls += list(list("pause"))
+	if(switch_error)
+		throw EXCEPTION(switch_error)
+	return switch_answer
+
+/datum/replay_library/test/resume()
+	calls += list(list("resume"))
+	if(switch_error)
+		throw EXCEPTION(switch_error)
+	return switch_answer
+
 /datum/replay_library/test/status()
 	calls += list(list("status"))
 	return status_answer
@@ -89,12 +110,16 @@
 
 /datum/unit_test/room_test/replays/New()
 	..()
+	if(!SSreplays.is_init_over)
+		TEST_FAIL("the Master didn't tell the recorder that init is over")
 	library = new
 	SSreplays.library = library
 	SSreplays.recording = TRUE
 
 /datum/unit_test/room_test/replays/Destroy()
 	SSreplays.recording = FALSE
+	SSreplays.paused = FALSE
+	SSreplays.resumed_by = null
 	SSreplays.library = null
 	SSreplays.round_end_noted = FALSE
 	SSreplays.gliding_end_noted = FALSE
@@ -364,6 +389,91 @@
 	TEST_ASSERT_NOT(SSreplays.recording, "the recorder goes on after an admin stopped it")
 	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 3, "the admin log doesn't say that the log stayed open and has no note")
 
+/// An admin with the server right can pause the recording and go on with it. The log stays open and tells staff of both, of the second once the library records again
+/datum/unit_test/room_test/replays/paused_by_admin/Run()
+	for(var/verb_type in list(/datum/admin_verb/pause_round_recording, /datum/admin_verb/resume_round_recording, /datum/admin_verb/start_round_recording))
+		var/datum/admin_verb/switch_verb = SSadmin_verbs.admin_verbs_by_type[verb_type]
+		TEST_ASSERT_EQUAL(switch_verb?.permissions, R_SERVER, "[verb_type] needs another right")
+	var/lines_before = length(GLOB.admin_log)
+	SSreplays.resume_by_admin()
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "a recording that runs was resumed")
+	SSreplays.pause_by_admin()
+	SSreplays.pause_by_admin()
+	TEST_ASSERT(SSreplays.paused && SSreplays.recording && SSreplays.library == library, "a paused recorder let go of its library or isn't paused")
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "the pause is not in the admin log once")
+	TEST_ASSERT_EQUAL(length(library.calls), 2, "wrong number of calls for a pause")
+	var/list/note = library.calls[1]
+	TEST_ASSERT(note[1] == "note" && note["staff"] && json_decode(note["json"])["kind"] == "paused", "the log doesn't tell staff of the pause before it begins")
+	TEST_ASSERT_EQUAL(library.calls[2][1], "pause", "the library was not told to pause")
+
+	library.calls.Cut()
+	var/ticks_before = library.ticks
+	SSreplays.on_game_state_changed(SSticker, GAME_STATE_FINISHED)
+	TEST_ASSERT_NOT(SSreplays.round_end_noted, "the end of the round counts as told although the log is paused")
+	SSreplays.record_tick()
+	TEST_ASSERT_EQUAL(library.ticks, ticks_before + 1, "a paused library doesn't get its tick")
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "a paused log was told something")
+
+	SSreplays.resume_by_admin()
+	SSreplays.resume_by_admin()
+	TEST_ASSERT_NOT(SSreplays.paused, "the recorder is still paused")
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 2, "the end of the pause is not in the admin log once")
+	SSreplays.record_tick()
+	TEST_ASSERT_EQUAL(length(library.calls), 1, "the log was told something before it went on")
+	TEST_ASSERT_EQUAL(library.calls[1][1], "resume", "the library was not told to go on")
+	library.calls.Cut()
+	library.tick_answer = 5
+	SSreplays.record_tick()
+	SSreplays.record_tick()
+	library.tick_answer = 1
+	TEST_ASSERT_EQUAL(length(library.calls), 1, "the log was not told once who ended the pause")
+	note = library.calls[1]
+	TEST_ASSERT(note[1] == "note" && note["staff"] && json_decode(note["json"])["kind"] == "resumed", "the log doesn't tell staff who ended the pause")
+
+	SSreplays.pause_by_admin()
+	SSreplays.resume_by_admin()
+	library.calls.Cut()
+	var/state_before = SSticker.current_state
+	SSticker.current_state = GAME_STATE_FINISHED
+	SSreplays.on_game_state_changed(SSticker, GAME_STATE_FINISHED)
+	var/calls_before_picture = length(library.calls)
+	library.tick_answer = 5
+	library.note_error = "recorder test failure"
+	SSreplays.record_tick()
+	library.note_error = null
+	var/calls_with_error = length(library.calls)
+	SSreplays.resumed_by = "recordertestadmin"
+	SSreplays.record_tick()
+	library.tick_answer = 1
+	SSticker.current_state = state_before
+	TEST_ASSERT_EQUAL(calls_with_error, 0, "the library took a note that it refused")
+	TEST_ASSERT_EQUAL(calls_before_picture, 0, "the log was told of the end of the round before it went on")
+	TEST_ASSERT_EQUAL(length(library.calls), 2, "wrong number of notes after a pause in which the round ended")
+	note = library.calls[2]
+	TEST_ASSERT(!note["staff"] && json_decode(note["json"])["kind"] == "round_end", "a round that ended in a pause has no end in the log")
+
+	SSreplays.pause_by_admin()
+	SSreplays.Shutdown()
+	TEST_ASSERT_NOT(SSreplays.paused, "a recorder that is off is still paused")
+
+/// A library that doesn't pause or doesn't go on leaves the recorder as it was, and the admin log has the reason
+/datum/unit_test/room_test/replays/switch_refused/Run()
+	for(var/error in list(null, "recorder test failure"))
+		library.switch_error = error
+		library.switch_answer = 0
+		SSreplays.paused = FALSE
+		var/lines_before = length(GLOB.admin_log)
+		SSreplays.pause_by_admin()
+		TEST_ASSERT_NOT(SSreplays.paused, "the recorder says it is paused and its library goes on")
+		var/list/note = library.calls[length(library.calls)]
+		TEST_ASSERT(note[1] == "note" && note["staff"] && json_decode(note["json"])["kind"] == "pause_failed", "the log says it is paused and goes on")
+		TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "the refused pause is not in the admin log once")
+		SSreplays.paused = TRUE
+		SSreplays.resume_by_admin()
+		TEST_ASSERT(SSreplays.paused, "the recorder says it goes on and its library is paused")
+		TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 2, "the refused end of a pause is not in the admin log once")
+		TEST_ASSERT(!error || findtext(GLOB.admin_log[lines_before + 2], error), "the admin log doesn't tell why the pause goes on")
+
 /// A text on the screen that staff sent is hidden from the recorder before it says anything, and other ones are not
 /datum/unit_test/room_test/replays/staff_blurb/Run()
 	var/mob/target = allocate(/mob/living/carbon/human)
@@ -540,7 +650,6 @@
 
 	was_enabled = CONFIG_GET(flag/replays_enabled)
 	was_attempted = SSreplays.start_attempted
-	TEST_ASSERT(was_attempted, "init never came to the recorder")
 	SSreplays.library = null
 	var/mob_count = length(GLOB.mob_list)
 	for(var/enabled in list(FALSE, TRUE))
@@ -550,6 +659,7 @@
 		SSreplays.start_recording()
 		TEST_ASSERT_NOT(SSreplays.recording, "the recorder started without a library")
 		TEST_ASSERT_NULL(SSreplays.library, "the recorder kept a library that didn't start")
+		TEST_ASSERT_NOT(SSreplays.start_attempted, "a start without a library counts as one")
 		TEST_ASSERT_EQUAL(length(GLOB.mob_list), mob_count, "a probe mob was left behind")
 
 /// The window of the test below: it takes every action
@@ -597,18 +707,23 @@
 /datum/unit_test/room_test/replays/start
 	/// Whether the recorder tried to start before the test
 	var/was_attempted
+	/// The recorder's config flag before the test
+	var/was_enabled
 	/// The file made in the place of an earlier recording
 	var/earlier_log
 
 /datum/unit_test/room_test/replays/start/Destroy()
 	if(!isnull(was_attempted))
 		SSreplays.start_attempted = was_attempted
+		SSreplays.found_library = null
+		CONFIG_SET(flag/replays_enabled, was_enabled)
 	if(earlier_log)
 		fdel(earlier_log)
 	return ..()
 
-/// Starts the recorder with the test's library, stops it and returns the arguments of the start.
+/// Starts the recorder with the test's library as the Master does, stops it and returns the arguments of the start.
 /datum/unit_test/room_test/replays/start/proc/start_and_stop()
+	CONFIG_SET(flag/replays_enabled, TRUE)
 	SSreplays.recording = FALSE
 	SSreplays.library = null
 	SSreplays.found_library = library
@@ -633,6 +748,7 @@
 
 /datum/unit_test/room_test/replays/start/Run()
 	was_attempted = SSreplays.start_attempted
+	was_enabled = CONFIG_GET(flag/replays_enabled)
 	var/list/first_start = start_and_stop()
 	var/list/planes = json_decode(first_start[3])["planes"]
 	TEST_ASSERT(planes["range"] > 0 && planes["lowest"] < 0, "the header doesn't tell how planes are stacked")
@@ -656,6 +772,81 @@
 	var/list/second_start = start_and_stop()
 	TEST_ASSERT_NOTEQUAL(second_start[2], first_path, "a second recording got the path of the first one")
 	TEST_ASSERT_NOT(fexists(second_start[2]), "the path of the second log is taken")
+
+/// With the config off nothing is recorded until an admin asks for it, which works once in a round
+/datum/unit_test/room_test/replays/start/by_admin/Run()
+	was_attempted = SSreplays.start_attempted
+	was_enabled = CONFIG_GET(flag/replays_enabled)
+	CONFIG_SET(flag/replays_enabled, FALSE)
+	SSreplays.recording = FALSE
+	SSreplays.library = null
+	SSreplays.found_library = library
+	SSreplays.start_attempted = FALSE
+	SSreplays.library_type = /datum/replay_library/test
+	SSreplays.found_library = null
+	var/init_answer = SSreplays.Initialize()
+	SSreplays.library_type = /datum/replay_library
+	TEST_ASSERT_EQUAL(init_answer, SS_INIT_NO_NEED, "the recorder reports an init with the config off")
+	TEST_ASSERT(istype(SSreplays.found_library, /datum/replay_library/test), "with the config off the recorder doesn't keep the library it found")
+	SSreplays.found_library = library
+	GLOB.staff_texts.Cut() // Texts of other tests can still be there
+	SSreplays.start_recording()
+	TEST_ASSERT_NOT(SSreplays.recording, "a recording started with the config off")
+	TEST_ASSERT_EQUAL(length(library.calls), 0, "the library was called with the config off")
+	TEST_ASSERT_NULL(SSreplays.get_start_refusal(), "an admin can't start a recording in a round without one")
+
+	show_blurb(allocate(/mob/living/carbon/human), 0, "a")
+	TEST_ASSERT_NULL(SSreplays.get_start_refusal(), "a recording can't start while a player sees a text of the game")
+	show_blurb(allocate(/mob/living/carbon/human), 0, "a", is_from_staff = TRUE)
+	SSreplays.start_by_admin()
+	TEST_ASSERT(SSreplays.get_start_refusal() && !SSreplays.start_attempted, "a recording can start while a player sees a text from staff")
+	sleep(2 SECONDS)
+	TEST_ASSERT_NULL(SSreplays.get_start_refusal(), "a text from staff that is gone still keeps a recording from starting")
+
+	SSreplays.found_library = null
+	TEST_ASSERT(SSreplays.get_start_refusal(), "an admin can start a recording without a library")
+	SSreplays.found_library = library
+	SSreplays.is_init_over = FALSE
+	var/refusal = SSreplays.get_start_refusal()
+	SSreplays.is_init_over = TRUE
+	TEST_ASSERT(refusal, "an admin can start a recording before init is over")
+	var/mob/living/carbon/human/admin = allocate(/mob/living/carbon/human)
+	admin.key = "recordertestadmin"
+	var/lines_before = length(GLOB.admin_log)
+	library.start_answer = "recorder test failure"
+	SSreplays.start_by_admin(admin)
+	TEST_ASSERT_NOT(SSreplays.recording, "the recorder records although its library didn't start")
+	TEST_ASSERT(findtext(GLOB.admin_log[lines_before + 1], "tried to start the round recorder"), "the admin log doesn't tell that the start failed")
+	library.start_answer = "ok"
+	library.calls.Cut()
+	SSreplays.found_library = library
+	SSreplays.start_attempted = FALSE
+	lines_before = length(GLOB.admin_log)
+	var/state_before = SSticker.current_state
+	SSticker.current_state = GAME_STATE_FINISHED
+	SSreplays.start_by_admin(admin)
+	SSticker.current_state = state_before
+	admin.key = null // A mob with a key leaves a ghost when it is deleted
+	TEST_ASSERT(SSreplays.recording && SSreplays.library == library, "the recorder didn't start for an admin")
+	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "the start is not in the admin log once")
+	TEST_ASSERT(findtext(GLOB.admin_log[lines_before + 1], "started the round recorder"), "the admin log doesn't tell of the start")
+	TEST_ASSERT_EQUAL(library.calls[1][1], "start", "the library's first call is not the start")
+	var/is_noted = FALSE
+	var/is_end_noted = FALSE
+	for(var/list/call_data as anything in library.calls)
+		if(call_data[1] == "note" && call_data["staff"])
+			var/list/note = json_decode(call_data["json"])
+			is_noted ||= note["kind"] == "started" && note["by"] == "recordertestadmin"
+		else if(call_data[1] == "note")
+			is_end_noted ||= json_decode(call_data["json"])["kind"] == "round_end"
+	TEST_ASSERT(is_noted, "the log doesn't tell staff who started it")
+	TEST_ASSERT(is_end_noted, "a recording that starts after the end of the round doesn't say so")
+	TEST_ASSERT(SSreplays.get_start_refusal(), "an admin can start a recording that runs")
+	SSreplays.stop_by_admin()
+	library.calls.Cut()
+	SSreplays.found_library = library
+	SSreplays.start_by_admin()
+	TEST_ASSERT(!SSreplays.recording && !length(library.calls), "a round got a second recording")
 
 /// A shuttle that docks is written to the log
 /datum/unit_test/room_test/shuttle_dock_light/recorded
@@ -1036,7 +1227,7 @@
 	SSreplays.library = null
 	SSreplays.found_library = library
 	SSreplays.start_attempted = FALSE
-	SSreplays.start_recording()
+	SSreplays.start_recording(is_asked = TRUE)
 	var/list/parts = list()
 	for(var/list/call_data as anything in take_windows())
 		if(call_data["id"] == "recorder-test-2")

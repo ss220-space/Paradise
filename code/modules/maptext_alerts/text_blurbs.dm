@@ -50,6 +50,8 @@
 	if(is_from_staff && REPLAY_RECORDING && !SSreplays.hide_object(T))
 		qdel(T)
 		return FALSE
+	if(is_from_staff)
+		GLOB.staff_texts += T
 	. = TRUE // What the caller gets at the first sleep
 	T.screen_loc = screen_position
 	switch(text_alignment)
@@ -85,6 +87,7 @@
 	for(var/mob/M as anything in targets)
 		M.client?.screen -= T
 
+	GLOB.staff_texts -= T
 	qdel(T)
 
 /mob/proc/pain_blurb(message)
