@@ -68,7 +68,8 @@
 	. = ..()
 
 /// Resolves the mind shown by this panel, or null when it has been deleted.
-/datum/mind_panel/proc/resolve_mind()
+/datum/mind_panel/proc/resolve_mind() as /datum/mind
+	RETURN_TYPE(/datum/mind)
 	return mind_ref?.resolve()
 
 /// Opens the panel for an administrator. The round mode must already exist.
@@ -278,16 +279,20 @@
 	return list()
 
 /datum/mind_panel/proc/has_human_current()
-	return ishuman(resolve_mind()?.current)
+	var/datum/mind/mind = resolve_mind()
+	return ishuman(mind?.current)
 
 /datum/mind_panel/proc/has_ai_current()
-	return isAI(resolve_mind()?.current)
+	var/datum/mind/mind = resolve_mind()
+	return isAI(mind?.current)
 
 /datum/mind_panel/proc/has_silicon_current()
-	return issilicon(resolve_mind()?.current)
+	var/datum/mind/mind = resolve_mind()
+	return issilicon(mind?.current)
 
 /datum/mind_panel/proc/has_non_silicon_current()
-	return !issilicon(resolve_mind()?.current)
+	var/datum/mind/mind = resolve_mind()
+	return !issilicon(mind?.current)
 
 /datum/mind_panel/proc/has_any_current()
 	return TRUE
@@ -302,16 +307,20 @@
 	return is_type_in_typecache(mind?.current, devils_typecache)
 
 /datum/mind_panel/proc/has_space_dragon_current()
-	return istype(resolve_mind()?.current, /mob/living/simple_animal/hostile/space_dragon)
+	var/datum/mind/mind = resolve_mind()
+	return istype(mind?.current, /mob/living/simple_animal/hostile/space_dragon)
 
 /datum/mind_panel/proc/has_terror_spider_current()
-	return isterrorspider(resolve_mind()?.current)
+	var/datum/mind/mind = resolve_mind()
+	return isterrorspider(mind?.current)
 
 /datum/mind_panel/proc/has_swarmer_current()
-	return isswarmer(resolve_mind()?.current)
+	var/datum/mind/mind = resolve_mind()
+	return isswarmer(mind?.current)
 
 /datum/mind_panel/proc/has_alien_current()
-	return isalien(resolve_mind()?.current)
+	var/datum/mind/mind = resolve_mind()
+	return isalien(mind?.current)
 
 /// Builds a line from pre-made parts. Empty parts are discarded by the client.
 /datum/mind_panel/proc/line(list/parts)
@@ -342,7 +351,9 @@
 /datum/mind_panel/proc/is_role_pref_enabled(role)
 	if(!role)
 		return FALSE
-	var/list/be_special = resolve_mind()?.current?.client?.prefs?.be_special
+	var/datum/mind/mind = resolve_mind()
+	var/mob/mob_current = mind?.current
+	var/list/be_special = mob_current?.client?.prefs?.be_special
 	if(!islist(be_special))
 		return FALSE
 	return (role in be_special)

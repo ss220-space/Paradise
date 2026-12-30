@@ -700,25 +700,32 @@
 	return mode && ((mind in mode.wizards) || (mind in mode.apprentices))
 
 /datum/mind_panel/proc/is_changeling_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/changeling)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/changeling)
 
 /datum/mind_panel/proc/is_vampire_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/vampire)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/vampire)
 
 /datum/mind_panel/proc/is_nuclear_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/nuclear_operative)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/nuclear_operative)
 
 /datum/mind_panel/proc/is_traitor_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/traitor)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/traitor)
 
 /datum/mind_panel/proc/is_ninja_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/ninja)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/ninja)
 
 /datum/mind_panel/proc/is_thief_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/thief)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/thief)
 
 /datum/mind_panel/proc/is_malf_ai_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/malf_ai)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/malf_ai)
 
 /datum/mind_panel/proc/is_blob_active()
 	var/datum/mind/mind = resolve_mind()
@@ -739,17 +746,20 @@
 	return mode && (mind in mode.abductors)
 
 /datum/mind_panel/proc/is_vox_raider_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/vox_raider)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/vox_raider)
 
 /datum/mind_panel/proc/is_zombie_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/zombie)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/zombie)
 
 /datum/mind_panel/proc/is_devil_active()
 	var/datum/mind/mind = resolve_mind()
 	return mind && (mind.has_antag_datum(/datum/antagonist/devil) || mind.has_antag_datum(/datum/antagonist/sintouched))
 
 /datum/mind_panel/proc/is_space_dragon_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/space_dragon)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/space_dragon)
 
 /datum/mind_panel/proc/is_eventmisc_active()
 	var/datum/mind/mind = resolve_mind()
@@ -759,10 +769,13 @@
 	return mode && (mind in mode.eventmiscs)
 
 /datum/mind_panel/proc/is_terror_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/terror_spider)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/terror_spider)
 
 /datum/mind_panel/proc/is_swarmer_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/swarmer)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/swarmer)
 
 /datum/mind_panel/proc/is_xenomorph_active()
-	return resolve_mind()?.has_antag_datum(/datum/antagonist/xenomorph)
+	var/datum/mind/mind = resolve_mind()
+	return mind?.has_antag_datum(/datum/antagonist/xenomorph)
