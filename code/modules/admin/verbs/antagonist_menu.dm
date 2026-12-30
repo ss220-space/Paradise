@@ -291,7 +291,7 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
 		else
 			temp_list["antag_name"] = owner.name
 	temp_list["uid"] = target.UID()
-	temp_list["admin_z"] = !T || is_admin_level(T.z)
+	temp_list["admin_z"] = !turf || is_admin_level(turf.z)
 	critical_items += list(temp_list)
 
 /datum/ui_module/admin/antagonist_menu/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
