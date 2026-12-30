@@ -170,6 +170,7 @@
 	item_flags = NONE
 	flags_inv = parent_type::flags_inv|HIDEMASK|HIDENAME
 	visor_flags_cover = NONE
+	glasses_under_hat = FALSE
 	can_toggle = FALSE
 	actions_types = null
 	dog_fashion = null

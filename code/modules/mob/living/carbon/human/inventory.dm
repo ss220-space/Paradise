@@ -134,7 +134,10 @@
 		update_worn_glasses()
 
 	// Handle eyes shine
-	if(forced || check_item.flags_cover & HEADCOVERSEYES)
+	if(forced || \
+		(check_item.flags_cover & HEADCOVERSEYES) || \
+		(initial(check_item.flags_cover) & HEADCOVERSEYES) || \
+		(isclothing(check_item) && ((check_item.visor_flags_cover & HEADCOVERSEYES) || (initial(check_item.visor_flags_cover) & HEADCOVERSEYES))))
 		update_misc_effects()
 
 	update_hud_set()
