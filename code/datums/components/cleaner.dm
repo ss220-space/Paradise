@@ -64,6 +64,8 @@
 
 	if(isitem(source) && user.a_intent == INTENT_HARM)
 		return NONE
+	if(isitem(source) && target?.atom_storage?.insert_on_attack && !isrobot(user))
+		return NONE
 
 	var/call_wash = TRUE
 	var/give_xp = TRUE
