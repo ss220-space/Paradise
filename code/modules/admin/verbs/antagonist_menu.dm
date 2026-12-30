@@ -273,8 +273,8 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
  * * antagonists - Prepared antagonist data keyed by mind UID.
  */
 /datum/ui_module/admin/antagonist_menu/proc/add_critical_item(list/critical_items, atom/target, datum/mind/owner, fallback_type, list/antagonists)
-	var/turf/T = get_turf(target)
-	if(T && (T.z in GLOB.antagonist_critical_item_ignored_z))
+	var/turf/turf = get_turf(target)
+	if(turf && (turf.z in GLOB.antagonist_critical_item_ignored_z))
 		return
 	var/fallback_name = get_critical_item_fallback_name(fallback_type)
 	var/list/temp_list = list()
