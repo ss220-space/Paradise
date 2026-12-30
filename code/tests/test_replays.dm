@@ -1956,7 +1956,7 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 	play_as(/mob/living/carbon/human)
 	viewer.stat_panel.status = TGUI_WINDOW_READY
 	viewer.stat_tab = "other"
-	var/both = SSstatpanels.mc_wait * SSstatpanels.status_wait
+	var/both = SSstatpanels.recorded_mc_wait * SSstatpanels.status_wait
 	var/list/whole = list(
 		"nobody mc 0 mc",
 		"nobody mc 1 static",
@@ -1989,8 +1989,10 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 	viewer.stat_tab = STATPANEL_STATUS
 	fire_panels(both)
 	check_steps(list("nobody mc 1 data", "nobody status 1 data") + own, "the player's own rows are not recorded beside the shared ones")
-	fire_panels(SSstatpanels.mc_wait)
+	fire_panels(SSstatpanels.recorded_mc_wait)
 	check_steps(list("nobody mc 1 data"), "the MC tab doesn't have its own firings")
+	fire_panels(SSstatpanels.mc_wait)
+	check_steps(list(), "the MC tab is recorded as often as it is shown")
 	fire_panels(SSstatpanels.status_wait)
 	check_steps(list("nobody status 1 data", "viewer status 1 data"), "the status tabs don't have their own firings")
 

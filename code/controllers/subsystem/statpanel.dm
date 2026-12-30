@@ -15,6 +15,8 @@ SUBSYSTEM_DEF(statpanels)
 	var/status_wait = 6
 	/// How many subsystem fires between updates of the MC tab
 	var/mc_wait = 5
+	/// How many subsystem fires between records of the MC tab in the log of the round
+	var/recorded_mc_wait = 25
 	/// How many full runs this subsystem has completed. used for variable rate refreshes.
 	var/num_fires = 0
 
@@ -43,7 +45,7 @@ SUBSYSTEM_DEF(statpanels)
 		mc_data = null
 
 		if(REPLAY_RECORDING && !SSreplays.paused)
-			if(num_fires % mc_wait == 0)
+			if(num_fires % recorded_mc_wait == 0)
 				SSreplays.record_mc()
 			if(num_fires % status_wait == 0)
 				SSreplays.record_shared_status(global_data)
