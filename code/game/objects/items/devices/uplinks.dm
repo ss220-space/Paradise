@@ -35,9 +35,11 @@ GLOBAL_LIST_EMPTY(world_uplinks)
 	src.uplink_type = uplink_type ? uplink_type : src.uplink_type
 	uplink_items = get_uplink_items(src, generate_discounts = TRUE)
 	GLOB.world_uplinks += src
+	invalidate_antagonist_critical_items()
 
 /obj/item/uplink/Destroy()
 	GLOB.world_uplinks -= src
+	invalidate_antagonist_critical_items()
 	traitor = null
 	return ..()
 

@@ -4,6 +4,10 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
 /datum/ui_module/admin/antagonist_menu
 	name = "Antagonist Menu"
 	var/list/cached_data
+	/// Cached critical item entries served as static UI data.
+	var/list/cached_critical_items
+	/// TRUE when `cached_critical_items` must be rebuilt from the world lists.
+	var/critical_items_dirty = TRUE
 	COOLDOWN_DECLARE(cache_cooldown)
 
 /datum/ui_module/admin/antagonist_menu/ui_interact(mob/user, datum/tgui/ui)
@@ -18,6 +22,11 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
 		update_cached_data()
 		COOLDOWN_START(src, cache_cooldown, 1 SECONDS)
 	return cached_data
+
+/datum/ui_module/admin/antagonist_menu/ui_static_data(mob/user)
+	var/list/static_data = list()
+	static_data["critical_items"] = get_critical_items()
+	return static_data
 
 /datum/ui_module/admin/antagonist_menu/proc/update_cached_data()
 	cached_data = list()
@@ -127,12 +136,45 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
 		temp_list["max_health"] = player.maxHealth
 		cached_data["security"] += list(temp_list)
 
-	cached_data["critical_items"] = list()
-	collect_critical_items(cached_data)
+/**
+ * Returns the cached critical item list, rebuilding it when the item registry changed.
+ *
+ * Returns a list of UI entry lists for the critical items tab.
+ */
+/datum/ui_module/admin/antagonist_menu/proc/get_critical_items()
+	if(!critical_items_dirty && cached_critical_items)
+		return cached_critical_items
+	if(!cached_data)
+		update_cached_data()
+		COOLDOWN_START(src, cache_cooldown, 1 SECONDS)
+	cached_critical_items = list()
+	collect_critical_items(cached_critical_items, cached_data["antagonists"])
+	critical_items_dirty = FALSE
+	return cached_critical_items
 
-/datum/ui_module/admin/antagonist_menu/proc/collect_critical_items(list/cached_data)
-	var/list/critical_items = cached_data["critical_items"]
-	var/list/antagonists = cached_data["antagonists"]
+/**
+ * Marks the critical item cache stale and sends fresh static data to every open menu.
+ */
+/datum/ui_module/admin/antagonist_menu/proc/invalidate_critical_items()
+	critical_items_dirty = TRUE
+	update_static_data_for_all_viewers()
+
+/**
+ * Marks the critical item cache of an existing antagonist menu stale after the item registry changes.
+ */
+/proc/invalidate_antagonist_critical_items()
+	var/datum/ui_module/admin/antagonist_menu/menu = GLOB.admin_ui_modules[/datum/ui_module/admin/antagonist_menu]
+	if(menu)
+		menu.invalidate_critical_items()
+
+/**
+ * Fills `critical_items` with uplinks and registered critical items, deduplicated by UID.
+ *
+ * Arguments:
+ * * critical_items - List to append the entries to.
+ * * antagonists - Prepared antagonist data keyed by mind UID, used to resolve owners.
+ */
+/datum/ui_module/admin/antagonist_menu/proc/collect_critical_items(list/critical_items, list/antagonists)
 	var/list/seen_uids = list()
 	var/static/list/uplink_fallbacks = alist(
 		UPLINK_TYPE_TRAITOR = /datum/antagonist/traitor,
@@ -143,7 +185,7 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
 		if(QDELETED(uplink))
 			continue
 		var/atom/host = isitem(uplink.loc) ? uplink.loc : uplink
-		if(QDELETED(host) || !is_allowed_critical_uplink_host(host, uplink))
+		if(QDELETED(host))
 			continue
 		var/uid = host.UID()
 		if(seen_uids[uid])
@@ -168,15 +210,16 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
 			owner = get_critical_item_carrier_owner(item, antagonists)
 		add_critical_item(critical_items, item, owner, GLOB.antagonist_critical_item_fallback_types[item], antagonists)
 
-/datum/ui_module/admin/antagonist_menu/proc/is_allowed_critical_uplink_host(atom/host, obj/item/uplink/uplink)
-	if(!istype(host, /obj/item) || !uplink)
-		return FALSE
-	if(istype(host, /obj/item/pda) || istype(host, /obj/item/radio/headset))
-		return uplink.uplink_type == UPLINK_TYPE_TRAITOR
-	if(istype(host, /obj/item/radio/uplink/nuclear))
-		return uplink.uplink_type == UPLINK_TYPE_NUCLEAR
-	return FALSE
-
+/**
+ * Resolves the mind an uplink was issued to, falling back to its hidden traitor datum or its carrier.
+ *
+ * Arguments:
+ * * host - Item holding the uplink.
+ * * uplink - Uplink being resolved.
+ * * antagonists - Prepared antagonist data keyed by mind UID.
+ *
+ * Returns the owning mind, or null if none is found.
+ */
 /datum/ui_module/admin/antagonist_menu/proc/get_critical_uplink_owner(atom/host, obj/item/uplink/uplink, list/antagonists)
 	var/datum/mind/owner = uplink.issued_mind_ref?.resolve()
 	if(owner)
@@ -187,6 +230,13 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
 			return hidden_uplink.traitor.owner
 	return get_critical_item_carrier_owner(host, antagonists)
 
+/**
+ * Returns the mind of the living mob carrying an item, if that mind is listed among the antagonists.
+ *
+ * Arguments:
+ * * target - Item whose carrier is checked.
+ * * antagonists - Prepared antagonist data keyed by mind UID.
+ */
 /datum/ui_module/admin/antagonist_menu/proc/get_critical_item_carrier_owner(atom/target, list/antagonists)
 	var/mob/living/carrier = get(target, /mob/living)
 	var/datum/mind/carrier_mind = carrier?.mind
@@ -194,6 +244,14 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
 		return null
 	return carrier_mind
 
+/**
+ * Turns a fallback type into a display name: text is returned as is, an antagonist type path yields its initial name.
+ *
+ * Arguments:
+ * * fallback_type - Text, antagonist type path, or null.
+ *
+ * Returns the display name, or "—" when no fallback is available.
+ */
 /datum/ui_module/admin/antagonist_menu/proc/get_critical_item_fallback_name(fallback_type)
 	if(!fallback_type)
 		return "—"
@@ -204,6 +262,16 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
 		return initial(antag_type.name)
 	return "—"
 
+/**
+ * Appends a critical item entry to `critical_items` unless the item lies on an ignored z-level.
+ *
+ * Arguments:
+ * * critical_items - List to append the entry to.
+ * * target - Critical item atom.
+ * * owner - Mind that owns the item, or null.
+ * * fallback_type - Antagonist type used when the owner has no prepared antagonist data.
+ * * antagonists - Prepared antagonist data keyed by mind UID.
+ */
 /datum/ui_module/admin/antagonist_menu/proc/add_critical_item(list/critical_items, atom/target, datum/mind/owner, fallback_type, list/antagonists)
 	var/turf/T = get_turf(target)
 	if(T && (T.z in GLOB.antagonist_critical_item_ignored_z))
@@ -231,7 +299,8 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
 		return
 	switch(action)
 		if("refresh")
-			return TRUE
+			invalidate_critical_items()
+			return FALSE
 		if("show_player_panel")
 			var/datum/mind/mind = locateUID(params["mind_uid"])
 			if(QDELETED(mind.current))

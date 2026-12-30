@@ -173,6 +173,7 @@
 	var/mob/living/simple_animal/hostile/swarmer/mega/swarmer = new(spawn_loc)
 	swarmer.possess_by_player(selected.key)
 	swarmer.add_datum_if_not_exist()
+	set_antagonist_critical_item_owner(swarmer, swarmer.mind)
 
 	team.on_mega_swarmer_spawn(swarmer)
 	message_admins("[ADMIN_LOOKUPFLW(swarmer)] has been made into Mega-Swarmer (core spawn).")

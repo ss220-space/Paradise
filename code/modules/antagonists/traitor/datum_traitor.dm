@@ -296,6 +296,7 @@
 		hidden_uplink = new_uplink
 		hidden_uplink.traitor = src
 		new_uplink.issued_mind_ref = WEAKREF(owner)
+		invalidate_antagonist_critical_items()
 		target_radio.hidden_uplink = new_uplink
 		new_uplink.uplink_owner = "[traitor_mob.key]"
 		target_radio.traitor_frequency = freq
@@ -309,6 +310,7 @@
 		hidden_uplink = new_uplink
 		hidden_uplink.traitor = src
 		new_uplink.issued_mind_ref = WEAKREF(owner)
+		invalidate_antagonist_critical_items()
 		target_pda.hidden_uplink = new_uplink
 		new_uplink.uplink_owner = "[traitor_mob.key]"
 
