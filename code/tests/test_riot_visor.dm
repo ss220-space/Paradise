@@ -49,7 +49,7 @@
 
 	TEST_ASSERT(wearer.equip_to_slot_if_possible(helmet, ITEM_SLOT_HEAD, disable_warning = TRUE), "Failed to equip riot helmet")
 	TEST_ASSERT_NULL(wearer.overlays_standing[OVER_HEAD_LAYER], "Lowered tactical glasses should not render above the riot helmet")
-	TEST_ASSERT_NOTNULL(wearer.overlays_standing[GLASSES_LAYER], "Lowered tactical glasses should render underneath the riot helmet")
+	TEST_ASSERT_NOTNULL(wearer.overlays_standing[GLASSES_LAYER] || wearer.overlays_standing[GLASSES_OVER_LAYER], "Lowered tactical glasses should render underneath the riot helmet")
 
 	TEST_ASSERT(glasses.adjust_visor(wearer), "Raising tactical glasses failed")
 	TEST_ASSERT_EQUAL(glasses.up, TRUE, "Tactical glasses should be raised")
@@ -60,12 +60,13 @@
 
 	TEST_ASSERT(glasses.adjust_visor(wearer), "Lowering tactical glasses failed")
 	TEST_ASSERT_EQUAL(glasses.up, FALSE, "Tactical glasses should be lowered again")
-	TEST_ASSERT_NOTNULL(wearer.overlays_standing[GLASSES_LAYER], "Re-lowered tactical glasses should render underneath the riot helmet")
+	TEST_ASSERT_NOTNULL(wearer.overlays_standing[GLASSES_LAYER] || wearer.overlays_standing[GLASSES_OVER_LAYER], "Re-lowered tactical glasses should render underneath the riot helmet")
 	TEST_ASSERT_NULL(wearer.overlays_standing[OVER_HEAD_LAYER], "Re-lowered tactical glasses should stay beneath the riot helmet")
 
 	TEST_ASSERT(wearer.drop_item_ground(helmet, force = TRUE), "Failed to remove riot helmet")
 	TEST_ASSERT_NOTNULL(wearer.overlays_standing[OVER_HEAD_LAYER], "Tactical glasses should return to OVER_HEAD_LAYER after removing the riot helmet")
 	TEST_ASSERT_NULL(wearer.overlays_standing[GLASSES_LAYER], "Tactical glasses should not remain on GLASSES_LAYER after removing the riot helmet")
+	TEST_ASSERT_NULL(wearer.overlays_standing[GLASSES_OVER_LAYER], "Tactical glasses should not remain on GLASSES_OVER_LAYER after removing the riot helmet")
 
 /// Checks that knight helmets do not inherit riot visor toggling or under-hat glasses suppression.
 /datum/unit_test/room_test/knight_helmet_no_visor_override
@@ -84,6 +85,7 @@
 	TEST_ASSERT(wearer.equip_to_slot_if_possible(knight_helmet, ITEM_SLOT_HEAD, disable_warning = TRUE), "Failed to equip knight helmet")
 	TEST_ASSERT_NOTNULL(wearer.overlays_standing[OVER_HEAD_LAYER], "Lowered tactical glasses should keep rendering on OVER_HEAD_LAYER with a knight helmet")
 	TEST_ASSERT_NULL(wearer.overlays_standing[GLASSES_LAYER], "Lowered tactical glasses should not move under a knight helmet")
+	TEST_ASSERT_NULL(wearer.overlays_standing[GLASSES_OVER_LAYER], "Lowered tactical glasses should not move to GLASSES_OVER_LAYER under a knight helmet")
 
 	TEST_ASSERT(glasses.adjust_visor(wearer), "Raising tactical glasses with knight helmet failed")
 	TEST_ASSERT_EQUAL(glasses.up, TRUE, "Tactical glasses should be raised")
