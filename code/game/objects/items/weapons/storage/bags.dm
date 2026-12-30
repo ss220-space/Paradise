@@ -85,8 +85,19 @@
 			icon_state = "[initial(icon_state)]"
 	update_equipped_item(update_speedmods = FALSE)
 
-/// Prevents filling a trash bag that is stored inside another storage (except a holding backpack).
+/// Returns TRUE if the trash bag is worn in a mob's belt slot.
+/obj/item/storage/bag/trash/proc/is_worn_on_belt()
+	if(!ismob(loc))
+		return FALSE
+	var/mob/wearer = loc
+	return wearer.get_item_by_slot(ITEM_SLOT_BELT) == src
+
+/// Prevents filling a trash bag that is worn on the belt or stored inside another storage (except a holding backpack).
 /obj/item/storage/bag/trash/can_insert_into_storage(datum/storage/storage, obj/item/to_insert, mob/user, messages = TRUE)
+	if(is_worn_on_belt())
+		if(messages && user)
+			user.balloon_alert(user, "снимите пакет с пояса!")
+		return FALSE
 	if(loc?.atom_storage && !istype(loc, /obj/item/storage/backpack/holding))
 		if(messages && user)
 			user.balloon_alert(user, "сначала вытащите пакет!")
@@ -146,6 +157,9 @@
 	return NONE // So you can easily place trashbag on table or something else
 
 /obj/item/storage/bag/trash/proc/trashbag_interact(atom/target, mob/user)
+	if(is_worn_on_belt())
+		user.balloon_alert(user, "снимите пакет с пояса!")
+		return
 	var/turf/target_turf = get_turf(target)
 	var/success = FALSE
 	var/failure = FALSE

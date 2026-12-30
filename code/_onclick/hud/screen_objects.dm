@@ -233,6 +233,9 @@
 	master_ref = WEAKREF(new_master)
 
 /atom/movable/screen/storage/Click(location, control, params)
+	if(!isliving(usr) || isobserver(usr))
+		return TRUE
+
 	if(world.time <= usr.next_move)
 		return TRUE
 
@@ -256,6 +259,9 @@
 	return TRUE
 
 /atom/movable/screen/storage/mouse_drop_receive(obj/item/dropped, mob/user, params)
+	if(!user || !isliving(user) || isobserver(user))
+		return
+
 	var/datum/resolved = master_ref?.resolve()
 	if(!user || !resolved || !istype(dropped) || INCAPACITATED_IGNORING(user, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB) || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || ismecha(user.loc))
 		return

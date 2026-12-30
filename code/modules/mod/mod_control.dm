@@ -242,6 +242,8 @@
 	return ..()
 
 /obj/item/mod/control/on_strip_unequip(mob/source, mob/user, silent = FALSE)
+	if(!isliving(user) || isobserver(user))
+		return FALSE
 	if(isnull(user) || source == user || wearer != source)
 		return FALSE
 	var/static/list/strip_part_order = list(ITEM_SLOT_HEAD, ITEM_SLOT_GLOVES, ITEM_SLOT_FEET, ITEM_SLOT_CLOTH_OUTER)

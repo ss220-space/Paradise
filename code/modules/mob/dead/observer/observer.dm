@@ -28,6 +28,7 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	hud_type = /datum/hud/ghost
 	looting_icon_mode = LOOT_ICON_FLAT_ICON
 	shift_to_open_context_menu = FALSE
+	can_strip = FALSE
 	var/can_reenter_corpse
 	var/bootime = FALSE
 	var/started_as_observer //This variable is set to 1 when you enter the game as an observer.
@@ -121,6 +122,10 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	loc = location
 	. = ..()
 	abstract_move(location) //let ghost initialize properly, then off to spawn point
+
+/// Observers cannot use the strip menu.
+/mob/dead/observer/can_strip()
+	return FALSE
 
 /mob/dead/observer/Destroy()
 	handle_when_autoobserve_move()

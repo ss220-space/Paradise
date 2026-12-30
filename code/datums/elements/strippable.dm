@@ -39,6 +39,9 @@
 /datum/element/strippable/proc/mouse_drop_onto(datum/source, atom/over, mob/user)
 	SIGNAL_HANDLER
 
+	if(!isliving(user) || isobserver(user))
+		return
+
 	if(user == source)
 		return
 
@@ -275,6 +278,8 @@
 
 /// A utility function for `/datum/strippable_item`s to start unequipping an item from a mob.
 /proc/start_unequip_mob(obj/item/item, mob/source, mob/user, strip_delay)
+	if(!isliving(user) || isobserver(user))
+		return FALSE
 	if(!strip_delay)
 		strip_delay = item.strip_delay
 	if(!do_after(user, strip_delay, source))
@@ -286,6 +291,8 @@
 /// Returns TRUE if the item was actually dropped from the source, FALSE if the drop failed
 /// or `item.on_strip_unequip()` handled the attempt itself and the item stayed on the source.
 /proc/finish_unequip_mob(obj/item/item, mob/source, mob/user, silent)
+	if(!isliving(user) || isobserver(user))
+		return FALSE
 	if(item.on_strip_unequip(source, user, silent))
 		return FALSE
 

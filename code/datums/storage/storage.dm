@@ -400,6 +400,8 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	//stops you from putting stuff like off-hand thingy inside. Hologram storages can accept only hologram items
 	if(to_insert.item_flags & ABSTRACT)
 		return FALSE
+	if(user && (!isliving(user) || isobserver(user)))
+		return FALSE
 	if(!to_insert.can_enter_storage(parent, user))
 		return FALSE
 
@@ -543,6 +545,8 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
  * * messages - if TRUE, we will create balloon alerts for the user.
  */
 /datum/storage/proc/finish_insert(obj/item/to_insert, mob/user, override = FALSE, force = STORAGE_NOT_LOCKED, messages = TRUE)
+	if(user && (!isliving(user) || isobserver(user)))
+		return FALSE
 	if(ismob(to_insert.loc))
 		var/mob/item_carrier = to_insert.loc
 		if(!item_carrier.transfer_item_to_loc(to_insert, real_location, silent = TRUE)) // This allows has_unequipped() to be properly called.
