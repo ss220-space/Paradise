@@ -709,7 +709,7 @@ ADMIN_VERB(show_traitor_panel, R_ADMIN|R_MOD, "Show Traitor Panel", ADMIN_VERB_N
 	if(!istype(target_mob) && !istype(target_mind))
 		to_chat(user, "This can only be used on instances of type /mob and /mind", confidential = TRUE)
 		return
-	target_mind.edit_memory()
+	open_mind_panel(user.mob, target_mind)
 	BLACKBOX_LOG_ADMIN_VERB("Show Traitor Panel")
 
 ADMIN_VERB(toggle_guests, R_SERVER, "Toggle Guests", "Toggle the ability for guests to enter the game.", ADMIN_CATEGORY_TOGGLES)

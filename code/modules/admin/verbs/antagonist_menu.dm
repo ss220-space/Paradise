@@ -345,7 +345,7 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
 			if(QDELETED(mind))
 				to_chat(ui.user, span_warning("Нет разума!"), confidential = TRUE)
 				return
-			mind.edit_memory()
+			open_mind_panel(ui.user, mind)
 		if("vv")
 			ui.user.client.debug_variables(locateUID(params["uid"]), null)
 		if("obj_owner")

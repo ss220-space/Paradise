@@ -2731,7 +2731,7 @@
 				to_chat(usr, "This can only be used on instances of type /mob and /mind", confidential = TRUE)
 				return
 
-			mind.edit_memory()
+			open_mind_panel(usr, mind)
 			return
 
 		SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/show_traitor_panel, target)
