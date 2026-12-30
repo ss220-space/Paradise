@@ -130,6 +130,7 @@ jobs:
         run: |
           bash tools/ci/test_wait_i386_deps.sh
           # Deploy can test a commit from before some of these files.
+          [ ! -f tools/ci/test_install_byond.sh ] || bash tools/ci/test_install_byond.sh
           for test in tools/testmerge/test_*.py tools/deploy/test_*.py tools/dme/test_*.py; do
             [ ! -f "$test" ] || python "$test"
           done
