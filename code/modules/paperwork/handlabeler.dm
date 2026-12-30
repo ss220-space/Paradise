@@ -10,12 +10,12 @@
 
 /obj/item/hand_labeler/get_ru_names()
 	return alist(
-    	NOMINATIVE = "ручной этикетировщик",
-    	GENITIVE = "ручного этикетировщика",
-    	DATIVE = "ручному этикетировщику",
-    	ACCUSATIVE = "ручной этикетировщик",
-    	INSTRUMENTAL = "ручным этикетировщиком",
-    	PREPOSITIONAL = "ручном этикетировщике",
+		NOMINATIVE = "ручной этикетировщик",
+		GENITIVE = "ручного этикетировщика",
+		DATIVE = "ручному этикетировщику",
+		ACCUSATIVE = "ручной этикетировщик",
+		INSTRUMENTAL = "ручным этикетировщиком",
+		PREPOSITIONAL = "ручном этикетировщике",
 	)
 
 /obj/item/hand_labeler/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
