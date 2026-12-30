@@ -157,7 +157,7 @@
 	if(record_datum)
 		tts_seed = record_datum.tts_seed
 		atom_say_verb = record_datum.message_verb || "говорит"
-		atom_say("[record_datum.message]")
+		atom_say("[record_datum.message]", confidential = record_datum.staff_text)
 	else
 		tts_seed = initial(tts_seed)
 		atom_say_verb = "говорит"
@@ -294,6 +294,7 @@
 	piece.message = msg
 	piece.message_verb = "says"
 	piece.tts_seed = M.tts_seed
+	piece.staff_text = has_staff_text(message_pieces)
 
 	if(M.AmountStuttering())
 		piece.message_verb = "stammers"
@@ -312,6 +313,7 @@
 		piece.time = mytape.used_capacity
 		piece.speaker_name = M.name
 		piece.message = msg
+		piece.staff_text = M.is_staff_speech()
 		piece.message_verb = null
 		piece.tts_seed = initial(tts_seed)
 		mytape.storedinfo += piece
@@ -455,6 +457,8 @@ GAME_VERB_SRC(/obj/item/tape, wipe, view(1), "Стереть плёнку", VERB
  * Datum used to operate with message pieces.
  */
 /datum/tape_piece
+	/// Whether staff wrote the message, so that the chat lines with it are `confidential`.
+	var/staff_text = FALSE
 	var/time
 	var/speaker_name
 	var/message

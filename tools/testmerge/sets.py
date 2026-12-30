@@ -2,15 +2,16 @@
 
 A new set also needs:
 - its label in the repository, in the conditions of testmerge_approval.yml and in the exceptions of stale.yml;
-- in testmerge.yml: an option and the job `next`;
+- a job in testmerge.yml, after the set it is built on;
 - a branch option in deploy.yml and its name in SET_BRANCHES of tools/deploy/plan.py.
 
-Run by testmerge.yml to find the commit a set is built on.
+Run by testmerge_set.yml to find the commit a set is built on.
 
-Environment: GITHUB_REPOSITORY, GH_TOKEN, SET; GITHUB_OUTPUT is optional.
+Environment: GITHUB_REPOSITORY, GH_TOKEN, SET; BASE_SHA (the head that the base branch must have) and GITHUB_OUTPUT are optional.
 """
 
 import os
+import sys
 from typing import NamedTuple
 
 from gh import gh_api
@@ -62,6 +63,9 @@ def append_to(variable, text):
 
 def main():
     head, sha = find_base(os.environ["GITHUB_REPOSITORY"], named(os.environ["SET"]).base)
+    # A re-run of an old run has the approvals of the base that it built, and the branch may have moved since.
+    if os.environ.get("BASE_SHA") not in (None, "", head):
+        sys.exit("::error::The set below was built again after this run. Start a new run of the Testmerge Worker.")
     append_to("GITHUB_OUTPUT", f"head={head}\nsha={sha}")
 
 

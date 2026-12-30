@@ -91,7 +91,7 @@
 			. = TRUE
 		if("mass_apply")
 			if(!check_rights_for(usr.client, R_EVENT))
-				to_chat(usr, span_userdanger("Stay in your lane, jannie."))
+				to_chat(usr, span_userdanger("Stay in your lane, jannie."), confidential = TRUE)
 				return
 			var/target_path = text2path(params["path"])
 			if(!target_path)

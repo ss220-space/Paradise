@@ -20,7 +20,7 @@ ADMIN_VERB(ping_all_admins, R_ADMIN, "Ping all admins", "Ping all admins.", ADMI
 			admins_to_ping += C
 
 	if(length(admins_to_ping) < 2) // All by yourself?
-		to_chat(user, span_boldannounceooc("Нет других админов онлайн для пинга[de_admin_also == "Да" ? ", включая тех, кто находится в де-админе" : ""]!"))
+		to_chat(user, span_boldannounceooc("Нет других админов онлайн для пинга[de_admin_also == "Да" ? ", включая тех, кто находится в де-админе" : ""]!"), confidential = TRUE)
 		return
 
 	var/datum/say/asay = new(user.ckey, user.holder.rank, msg, world.timeofday)
@@ -29,5 +29,5 @@ ADMIN_VERB(ping_all_admins, R_ADMIN, "Ping all admins", "Ping all admins.", ADMI
 
 	for(var/client/C in admins_to_ping)
 		SEND_SOUND(C, sound('sound/misc/ping.ogg'))
-		to_chat(C, span_all_admin_ping("ALL ADMIN PING: [span_name(key_name(user, TRUE))] ([admin_jump_link(user.mob)]): [span_emojienabled(msg)]"))
-	to_chat(user, "[length(admins_to_ping)] клиентов пропинговано.")
+		to_chat(C, span_all_admin_ping("ALL ADMIN PING: [span_name(key_name(user, TRUE))] ([admin_jump_link(user.mob)]): [span_emojienabled(msg)]"), confidential = TRUE)
+	to_chat(user, "[length(admins_to_ping)] клиентов пропинговано.", confidential = TRUE)

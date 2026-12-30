@@ -3,7 +3,7 @@
 An approval is a commit status made by the worker's GitHub App, so it belongs to one commit, and nobody else can make one.
 Each set has its own approvals. Removing its label withdraws every approval made before that. Run by testmerge_approval.yml; see handle() for the events.
 
-Environment: GITHUB_REPOSITORY, GITHUB_EVENT_PATH, GH_TOKEN (a token of the app); GITHUB_OUTPUT is optional.
+Environment: GITHUB_REPOSITORY, GITHUB_EVENT_PATH, GH_TOKEN (a token of the app).
 """
 
 import json
@@ -11,7 +11,7 @@ import os
 import subprocess
 
 from gh import gh_api
-from sets import SETS, append_to, set_of
+from sets import SETS, set_of
 
 CANDIDATE_LABEL = "Testmerge Candidate"
 APP = "ss1984-testmerge"
@@ -75,6 +75,28 @@ def approved_commits(repo, testmerge_set, number):
     return approved
 
 
+def labelled_prs(repo, testmerge_set):
+    """Numbers of the open pull requests of the set, approved or not, in order."""
+    pages = gh_api(
+        f"repos/{repo}/issues", "--method", "GET", "--paginate", "--slurp",
+        "-f", f"labels={testmerge_set.label}", "-f", "state=open", "-F", "per_page=100",
+    )
+    return sorted(
+        issue["number"] for page in pages for issue in page
+        if "pull_request" in issue and set_of({label["name"] for label in issue["labels"]}) == testmerge_set
+    )
+
+
+def is_withdrawn(repo, testmerge_set, number, sha):
+    """Whether the set's label was removed after the approval of this commit, which may be gone from the pull request."""
+    pages = gh_api(f"repos/{repo}/commits/{sha}/statuses", "--method", "GET", "--paginate", "--slurp", "-F", "per_page=100")
+    approved = max((
+        status["description"].rsplit(" ", 1)[-1] for page in pages for status in page
+        if status["context"] == status_context(testmerge_set, number) and status["creator"] and status["creator"]["login"] == f"{APP}[bot]"
+    ), default="")
+    return approved <= last_withdrawal(repo, testmerge_set, number)
+
+
 def is_maintainer(repo, login):
     return gh_api(f"repos/{repo}/collaborators/{login}/permission")["user"]["permissions"]["maintain"]
 
@@ -100,7 +122,7 @@ def remove_label(repo, number, label):
 
 
 def handle(repo, event):
-    """Answers the event. Returns the set that it changes, or None."""
+    """Answers the event."""
     pr = event["pull_request"]
     number, sha = pr["number"], pr["head"]["sha"]
     labels = {label["name"] for label in pr["labels"]}
@@ -114,21 +136,21 @@ def handle(repo, event):
         if current and sha not in approved_commits(repo, current, number):
             add_label(repo, number, CANDIDATE_LABEL)
             print(f"#{number}: new commits wait for an approval")
-        return None
+        return
     if action == "unlabeled" and label in {one.label for one in SETS}:
         left = set_of(labels | {label})
         if left == current or pr["state"] != "open":
-            return None
+            return
         # The pull request may have an older approval, or none, for the set it is in now.
         if current and sha not in approved_commits(repo, current, number):
             add_label(repo, number, CANDIDATE_LABEL)
         print(f"#{number}: left {left.branch}")
-        return left
+        return
 
     set_label = action == "labeled" and current and label == current.label
     removed_candidate = action == "unlabeled" and label == CANDIDATE_LABEL and current
     if not set_label and not removed_candidate:
-        return None
+        return
 
     if is_maintainer(repo, login):
         # Somebody else may have set the label of an earlier set a moment ago, and the job that takes it off is still
@@ -145,19 +167,16 @@ def handle(repo, event):
         if CANDIDATE_LABEL in labels and gh_api(f"repos/{repo}/pulls/{number}")["head"]["sha"] == sha:
             remove_label(repo, number, CANDIDATE_LABEL)
         print(f"#{number}: {sha[:7]} approved for {current.branch}")
-        # Also when the approval was there: the run that stored it may have failed after that.
-        return current if pr["state"] == "open" else None
+        return
     if set_label:
         remove_label(repo, number, current.label)
     add_label(repo, number, CANDIDATE_LABEL)
     print(f"#{number}: only an admin or maintainer can approve")
-    return None
 
 
 def main():
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as file:
-        changed = handle(os.environ["GITHUB_REPOSITORY"], json.load(file))
-    append_to("GITHUB_OUTPUT", f"changed={changed.branch if changed else ''}")
+        handle(os.environ["GITHUB_REPOSITORY"], json.load(file))
 
 
 if __name__ == "__main__":

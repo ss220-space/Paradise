@@ -75,7 +75,7 @@
 		return
 
 	if(IsFrozen(A) && !is_admin(usr))
-		to_chat(usr, span_boldannounceooc("Interacting with admin-frozen players is not permitted."))
+		to_chat(usr, span_boldannounceooc("Interacting with admin-frozen players is not permitted."), confidential = FALSE)
 		return
 
 	if(SEND_SIGNAL(src, COMSIG_MOB_CLICKON, A, modifiers) & COMSIG_MOB_CANCEL_CLICKON)
