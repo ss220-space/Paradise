@@ -107,9 +107,7 @@
 
 	if(QDELETED(src))
 		return
-	// After the step, since a drift that it starts sets its own glide. A blocked step sets none, as that would hold up the drift.
 	if(movable_parent.loc != current)
-		// Steps begin on ticks, so the delay is rounded up to them
 		movable_parent.set_glide_size(DELAY_TO_GLIDE_SIZE(CEILING(vehicle_move_delay, world.tick_lag)))
 	handle_vehicle_layer(movable_parent.dir)
 	handle_vehicle_offsets(movable_parent.dir)
