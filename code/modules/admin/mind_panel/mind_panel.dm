@@ -1,13 +1,13 @@
 /**
  * Session datum behind the mind administration TGUI.
  *
- * A panel exists only while its window is open. It keeps the target mind and
- * the section selected by this administrator; the mind itself holds no
- * reference to it.
+ * A panel exists only while its window is open. It keeps a weak reference to
+ * the target mind and the section selected by this administrator; the mind
+ * itself holds no reference to it.
  */
 /datum/mind_panel
-	/// Mind shown by this panel.
-	var/datum/mind/mind
+	/// Weak reference to the mind shown by this panel.
+	var/datum/weakref/mind_ref
 	/// Identifier of the section currently sent to the client.
 	var/selected_section
 	/// Sections that can be shown for the current state of the mind, in display order.
@@ -59,12 +59,17 @@
 	if(!target)
 		qdel(src)
 		return
-	mind = target
+	mind_ref = WEAKREF(target)
 
 /datum/mind_panel/Destroy()
+	mind_ref = null
 	if(selected_section)
 		selected_section = null
 	. = ..()
+
+/// Resolves the mind shown by this panel, or null when it has been deleted.
+/datum/mind_panel/proc/resolve_mind()
+	return mind_ref?.resolve()
 
 /// Opens the panel for an administrator. The round mode must already exist.
 /proc/open_mind_panel(mob/user, datum/mind/target)
@@ -80,14 +85,23 @@
 /datum/mind_panel/ui_state(mob/user)
 	return ADMIN_STATE(R_ADMIN|R_MOD)
 
+/datum/mind_panel/ui_status(mob/user, datum/ui_state/state)
+	if(!resolve_mind())
+		return UI_CLOSE
+	return ..()
+
 /datum/mind_panel/ui_interact(mob/user, datum/tgui/ui)
+	if(!resolve_mind())
+		SStgui.close_uis(src)
+		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "MindPanel", "Mind Panel")
 		ui.open()
 
 /datum/mind_panel/ui_data(mob/user)
-	if(!mind || QDELETED(mind))
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
 		return list()
 
 	var/list/sections = get_available_sections()
@@ -115,7 +129,9 @@
 	. = ..()
 	if(.)
 		return
-	if(!mind || QDELETED(mind))
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		SStgui.close_uis(src)
 		return TRUE
 	if(!(action in allowed_actions))
 		return TRUE
@@ -191,6 +207,16 @@
 			ordered += list(section_data)
 	return ordered
 
+/**
+ * Returns the static section definitions in display order.
+ *
+ * Each definition is a list with an `id`, a `title`, an `available` proc ref
+ * that checks whether the section applies to the current mind, an optional
+ * `active` proc ref that highlights the section when the mind holds that role,
+ * and a `build` proc ref that produces the section contents.
+ *
+ * The list is built once and cached on the type; callers must not modify it.
+ */
 /datum/mind_panel/proc/get_section_definitions()
 	if(section_definitions)
 		return section_definitions
@@ -223,6 +249,18 @@
 	)
 	return section_definitions
 
+/**
+ * Ensures the selected section id refers to one of the available sections.
+ *
+ * Keeps the current `selected_section` if it is present in `sections`;
+ * otherwise falls back to the first available section, or to null when the
+ * list is empty, and stores that choice on the panel.
+ *
+ * Arguments:
+ * * sections - Available section entries returned by `get_available_sections()`.
+ *
+ * Returns the selected section id, or null when there are no sections.
+ */
 /datum/mind_panel/proc/ensure_selected_section(list/sections)
 	if(!selected_section)
 		selected_section = length(sections) ? sections[1]["id"] : null
@@ -240,38 +278,40 @@
 	return list()
 
 /datum/mind_panel/proc/has_human_current()
-	return ishuman(mind.current)
+	return ishuman(resolve_mind()?.current)
 
 /datum/mind_panel/proc/has_ai_current()
-	return isAI(mind.current)
+	return isAI(resolve_mind()?.current)
 
 /datum/mind_panel/proc/has_silicon_current()
-	return issilicon(mind.current)
+	return issilicon(resolve_mind()?.current)
 
 /datum/mind_panel/proc/has_non_silicon_current()
-	return !issilicon(mind.current)
+	return !issilicon(resolve_mind()?.current)
 
 /datum/mind_panel/proc/has_any_current()
 	return TRUE
 
 /datum/mind_panel/proc/has_blob_target()
-	return (isliving(mind.current) && mind.current.can_be_blob()) || isblobovermind(mind)
+	var/datum/mind/mind = resolve_mind()
+	return (isliving(mind?.current) && mind.current.can_be_blob()) || isblobovermind(mind)
 
 /datum/mind_panel/proc/has_devil_target()
+	var/datum/mind/mind = resolve_mind()
 	var/static/list/devils_typecache = typecacheof(list(/mob/living/carbon/human, /mob/living/carbon/true_devil, /mob/living/silicon/robot))
-	return is_type_in_typecache(mind.current, devils_typecache)
+	return is_type_in_typecache(mind?.current, devils_typecache)
 
 /datum/mind_panel/proc/has_space_dragon_current()
-	return istype(mind.current, /mob/living/simple_animal/hostile/space_dragon)
+	return istype(resolve_mind()?.current, /mob/living/simple_animal/hostile/space_dragon)
 
 /datum/mind_panel/proc/has_terror_spider_current()
-	return isterrorspider(mind.current)
+	return isterrorspider(resolve_mind()?.current)
 
 /datum/mind_panel/proc/has_swarmer_current()
-	return isswarmer(mind.current)
+	return isswarmer(resolve_mind()?.current)
 
 /datum/mind_panel/proc/has_alien_current()
-	return isalien(mind.current)
+	return isalien(resolve_mind()?.current)
 
 /// Builds a line from pre-made parts. Empty parts are discarded by the client.
 /datum/mind_panel/proc/line(list/parts)
@@ -302,7 +342,7 @@
 /datum/mind_panel/proc/is_role_pref_enabled(role)
 	if(!role)
 		return FALSE
-	var/list/be_special = mind.current?.client?.prefs?.be_special
+	var/list/be_special = resolve_mind()?.current?.client?.prefs?.be_special
 	if(!islist(be_special))
 		return FALSE
 	return (role in be_special)

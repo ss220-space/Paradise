@@ -330,8 +330,32 @@
 	for(var/datum/objective/objective in get_all_objectives())
 		remove_objective(objective, qdel_on_remove)
 
+/**
+ * Applies an action sent from the mind administration panel to this mind.
+ *
+ * Replaces the old `/datum/mind/Topic()` handler: `href_list` must contain
+ * exactly one prepared action key mapped to its argument, and the action is
+ * dispatched to the matching handler below. Unknown keys are ignored.
+ *
+ * Requires `R_ADMIN` for the calling client. The caller is responsible for
+ * checking that the action is allowed and for validating the action value
+ * before calling this proc; this proc re-checks the rights and validates
+ * referenced objects (objectives, contracts, items) against this mind.
+ *
+ * Changes the state of this mind and its mobs, antag datums and objectives
+ * according to the action: editing the assigned role or memory, adding,
+ * editing, deleting or completing objectives, granting or removing antagonist
+ * roles, giving or taking the uplink and its crystals, and following a
+ * critical item owned by this mind.
+ *
+ * Arguments:
+ * * href_list - Associative list with one action key and its value; action names match `allowed_actions` in `/datum/mind_panel`.
+ * * user - Admin mob that sent the action; its client must have `R_ADMIN`.
+ *
+ * Returns TRUE if the action was applied, FALSE if the user has no client or lacks `R_ADMIN`.
+ */
 /datum/mind/proc/admin_panel_action(list/href_list, mob/user)
-	if(!user?.client || !check_rights_client(R_ADMIN|R_MOD, FALSE, user.client))
+	if(!user?.client || !check_rights_client(R_ADMIN, FALSE, user.client))
 		return FALSE
 
 

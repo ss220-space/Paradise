@@ -765,6 +765,8 @@
 	w_class = WEIGHT_CLASS_TINY
 	/// If TRUE spellbook will not accept any refunds (demon's vial, morph's bottle etc.)
 	var/skip_refunds = FALSE
+	/// If TRUE the spellbook is tracked as an antagonist critical item.
+	var/tracks_critical_item = TRUE
 	var/uses = 10
 	var/temp = null
 	var/op = 1
@@ -803,7 +805,7 @@
 
 /obj/item/spellbook/Initialize(mapload)
 	. = ..()
-	if(!istype(src, /obj/item/spellbook/oneuse))
+	if(tracks_critical_item)
 		AddElement(/datum/element/antagonist_critical_item, "Wizard")
 	create_spellbook()
 
@@ -1007,6 +1009,7 @@
 	var/spellname_ru = "всякого"
 	var/used = 0
 	skip_refunds = TRUE
+	tracks_critical_item = FALSE
 	name = "spellbook of "
 	uses = 1
 	desc = "Эту шаблонную книгу заклинаний не должно было видеть ни одно живое существо..."

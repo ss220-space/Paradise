@@ -1,9 +1,15 @@
 /// Critical items owned by the mind, in the shape used by the mind panel.
 /datum/mind_panel/proc/build_critical_items()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	return get_mind_critical_items(mind)
 
 /// Objectives in a form the panel can render without parsing administrator HTML.
 /datum/mind_panel/proc/build_objectives()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	for(var/datum/objective/objective as anything in mind.get_all_objectives())
 		. += list(list(
@@ -14,6 +20,9 @@
 
 /// Uplink controls are shown only for minds that can have a syndicate uplink.
 /datum/mind_panel/proc/build_uplink(mob/user)
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	if(!ishuman(mind.current))
 		return .
@@ -30,8 +39,28 @@
 		else
 			parts += list(text_part("[suplink.uses] crystals"))
 	add_line(., parts)
+	if(suplink)
+		var/list/code_parts = build_uplink_code(suplink)
+		if(length(code_parts))
+			add_line(., code_parts)
+
+/// Returns the line parts with the passcode or frequency that unlocks the hidden uplink, or an empty list when there is none.
+/datum/mind_panel/proc/build_uplink_code(obj/item/uplink/hidden/uplink)
+	var/atom/holder = uplink.loc
+	if(is_pda(holder))
+		var/obj/item/pda/pda_holder = holder
+		if(pda_holder.lock_code)
+			return list(text_part("Uplink code: [pda_holder.lock_code]"))
+	else if(isradio(holder))
+		var/obj/item/radio/radio_holder = holder
+		if(radio_holder.traitor_frequency)
+			return list(text_part("Uplink frequency: [format_frequency(radio_holder.traitor_frequency)]"))
+	return list()
 
 /datum/mind_panel/proc/build_implant()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	var/mob/living/carbon/human/H = mind.current
 	if(isertmindshielded(H))
 		return list(line(list(
@@ -54,6 +83,9 @@
 	)))
 
 /datum/mind_panel/proc/build_revolution()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	var/mob/living/carbon/human/H = mind.current
 	. = list()
 	if(mind in SSticker.mode.head_revolutionaries)
@@ -84,6 +116,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_REV)))
 
 /datum/mind_panel/proc/build_cult()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	if(mind in SSticker.mode.cult)
 		add_line(., list(
@@ -100,6 +135,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_CULTIST)))
 
 /datum/mind_panel/proc/build_clockwork()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	if(mind in SSticker.mode.clockwork_cult)
 		add_line(., list(
@@ -116,6 +154,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_CLOCKER)))
 
 /datum/mind_panel/proc/build_siliclock()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	if(isrobot(mind.current))
 		if(mind in SSticker.mode.clockwork_cult)
@@ -133,6 +174,9 @@
 			add_line(., list(text_part("By making AI clocker, all its slave cyborgs will also become clockers! The process cannot be undone!", "danger")))
 
 /datum/mind_panel/proc/build_wizard()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	var/button_row = list(
 		button_part("To lair", "wizard", "lair"),
@@ -165,6 +209,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_WIZARD)))
 
 /datum/mind_panel/proc/build_changeling()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	var/datum/antagonist/changeling/cling = mind.has_antag_datum(/datum/antagonist/changeling)
 	if(cling)
@@ -183,6 +230,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_CHANGELING)))
 
 /datum/mind_panel/proc/build_vampire()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	var/datum/antagonist/vampire/vamp = mind.has_antag_datum(/datum/antagonist/vampire)
 	if(vamp)
@@ -245,6 +295,9 @@
 		add_line(., list(text_part("Enthralled:"), text_part("thrall", "muted"), text_part("NO", "muted")))
 
 /datum/mind_panel/proc/build_nuclear()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	if(mind.has_antag_datum(/datum/antagonist/nuclear_operative))
 		add_line(., list(
@@ -264,6 +317,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_OPERATIVE)))
 
 /datum/mind_panel/proc/build_shadowling()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	if(mind in SSticker.mode.shadows)
 		add_line(., list(
@@ -286,6 +342,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_SHADOWLING)))
 
 /datum/mind_panel/proc/build_abductor()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	if(mind in SSticker.mode.abductors)
 		add_line(., list(
@@ -299,6 +358,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_ABDUCTOR)))
 
 /datum/mind_panel/proc/build_ninja()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	var/datum/antagonist/ninja/ninja_datum = mind.has_antag_datum(/datum/antagonist/ninja)
 	if(ninja_datum)
@@ -319,6 +381,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_NINJA)))
 
 /datum/mind_panel/proc/build_devil()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	var/datum/antagonist/devil/devilinfo = mind.has_antag_datum(/datum/antagonist/devil)
 	if(devilinfo)
@@ -335,6 +400,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_DEVIL)))
 
 /datum/mind_panel/proc/build_space_dragon()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	if(mind.has_antag_datum(/datum/antagonist/space_dragon))
 		add_line(., list(text_part("SPACE DRAGON", "danger"), button_part("no", "space_dragon", "clear")))
@@ -342,11 +410,17 @@
 		add_line(., list(button_part("space dragon", "space_dragon", "space_dragon"), text_part("NO", "muted")))
 
 /datum/mind_panel/proc/build_eventmisc()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	if(mind in SSticker.mode.eventmiscs)
 		return list(line(list(text_part("YES", "success"), button_part("no", "eventmisc", "clear"))))
 	return list(line(list(button_part("Event Role", "eventmisc", "eventmisc"), text_part("NO", "muted"))))
 
 /datum/mind_panel/proc/build_blob()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	if(isblobinfected(mind))
 		add_line(., list(
@@ -372,6 +446,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_BLOB)))
 
 /datum/mind_panel/proc/build_terrors()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	var/datum/antagonist/terror_spider/spider_datum = mind.has_antag_datum(/datum/antagonist/terror_spider)
 	if(spider_datum)
@@ -381,6 +458,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_TERROR_SPIDER)))
 
 /datum/mind_panel/proc/build_swarmers()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	var/datum/antagonist/swarmer/swarmer_datum = mind.has_antag_datum(/datum/antagonist/swarmer)
 	if(swarmer_datum)
@@ -390,6 +470,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_SWARMER)))
 
 /datum/mind_panel/proc/build_xenomorphs()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	var/datum/antagonist/xenomorph/xeno_datum = mind.has_antag_datum(/datum/antagonist/xenomorph)
 	if(xeno_datum)
@@ -399,6 +482,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_ALIEN)))
 
 /datum/mind_panel/proc/build_traitor()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	var/datum/antagonist/traitor/traitor_datum = mind.has_antag_datum(/datum/antagonist/traitor)
 	if(traitor_datum)
@@ -420,6 +506,9 @@
 	add_line(., parts)
 
 /datum/mind_panel/proc/build_contractor(datum/antagonist/traitor/traitor_datum)
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	add_line(., list(text_part("contractor:")))
 	var/datum/antagonist/contractor/C = mind.has_antag_datum(/datum/antagonist/contractor)
@@ -479,6 +568,9 @@
 		add_line(., list(text_part("contractor", "muted"), text_part("NO", "muted")))
 
 /datum/mind_panel/proc/build_malf_ai()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	var/datum/antagonist/malf_ai/malf_datum = mind.has_antag_datum(/datum/antagonist/malf_ai)
 	if(malf_datum)
@@ -493,6 +585,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_MALF_AI)))
 
 /datum/mind_panel/proc/build_thief()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	var/datum/antagonist/thief/thief_datum = mind.has_antag_datum(/datum/antagonist/thief)
 	if(thief_datum)
@@ -507,6 +602,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_THIEF)))
 
 /datum/mind_panel/proc/build_silicon()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	var/mob/living/silicon/silicon = mind.current
 	add_line(., list(
@@ -537,6 +635,9 @@
 		))
 
 /datum/mind_panel/proc/build_vox_raider()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	if(mind.has_antag_datum(/datum/antagonist/vox_raider))
 		add_line(., list(text_part("VOX RAIDER", "danger"), button_part("Remove", "vox_raider", "clear")))
@@ -548,6 +649,9 @@
 	add_line(., list(text_part("Prefs:"), role_preference_part(ROLE_VOX_RAIDER)))
 
 /datum/mind_panel/proc/build_zombie()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return list()
 	. = list()
 	if(mind.has_antag_datum(/datum/antagonist/zombie))
 		add_line(., list(button_part("no", "zombie", "clear"), text_part("ZOMBIE", "danger")))
@@ -568,74 +672,97 @@
 
 /// Returns TRUE if the target mind currently holds the antagonist role, for highlighting its tab.
 /datum/mind_panel/proc/is_revolution_active()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return FALSE
 	var/datum/game_mode/mode = SSticker.mode
 	return mode && ((mind in mode.head_revolutionaries) || (mind in mode.revolutionaries))
 
 /datum/mind_panel/proc/is_cult_active()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return FALSE
 	var/datum/game_mode/mode = SSticker.mode
 	return mode && (mind in mode.cult)
 
 /datum/mind_panel/proc/is_clockwork_active()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return FALSE
 	var/datum/game_mode/mode = SSticker.mode
 	return mode && (mind in mode.clockwork_cult)
 
 /datum/mind_panel/proc/is_wizard_active()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return FALSE
 	var/datum/game_mode/mode = SSticker.mode
 	return mode && ((mind in mode.wizards) || (mind in mode.apprentices))
 
 /datum/mind_panel/proc/is_changeling_active()
-	return mind.has_antag_datum(/datum/antagonist/changeling)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/changeling)
 
 /datum/mind_panel/proc/is_vampire_active()
-	return mind.has_antag_datum(/datum/antagonist/vampire)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/vampire)
 
 /datum/mind_panel/proc/is_nuclear_active()
-	return mind.has_antag_datum(/datum/antagonist/nuclear_operative)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/nuclear_operative)
 
 /datum/mind_panel/proc/is_traitor_active()
-	return mind.has_antag_datum(/datum/antagonist/traitor)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/traitor)
 
 /datum/mind_panel/proc/is_ninja_active()
-	return mind.has_antag_datum(/datum/antagonist/ninja)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/ninja)
 
 /datum/mind_panel/proc/is_thief_active()
-	return mind.has_antag_datum(/datum/antagonist/thief)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/thief)
 
 /datum/mind_panel/proc/is_malf_ai_active()
-	return mind.has_antag_datum(/datum/antagonist/malf_ai)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/malf_ai)
 
 /datum/mind_panel/proc/is_blob_active()
-	return isblobinfected(mind) || isblobovermind(mind) || isblobminion(mind)
+	var/datum/mind/mind = resolve_mind()
+	return mind && (isblobinfected(mind) || isblobovermind(mind) || isblobminion(mind))
 
 /datum/mind_panel/proc/is_shadowling_active()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return FALSE
 	var/datum/game_mode/mode = SSticker.mode
 	return mode && ((mind in mode.shadows) || (mind in mode.shadowling_thralls))
 
 /datum/mind_panel/proc/is_abductor_active()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return FALSE
 	var/datum/game_mode/mode = SSticker.mode
 	return mode && (mind in mode.abductors)
 
 /datum/mind_panel/proc/is_vox_raider_active()
-	return mind.has_antag_datum(/datum/antagonist/vox_raider)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/vox_raider)
 
 /datum/mind_panel/proc/is_zombie_active()
-	return mind.has_antag_datum(/datum/antagonist/zombie)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/zombie)
 
 /datum/mind_panel/proc/is_devil_active()
-	return mind.has_antag_datum(/datum/antagonist/devil) || mind.has_antag_datum(/datum/antagonist/sintouched)
+	var/datum/mind/mind = resolve_mind()
+	return mind && (mind.has_antag_datum(/datum/antagonist/devil) || mind.has_antag_datum(/datum/antagonist/sintouched))
 
 /datum/mind_panel/proc/is_space_dragon_active()
-	return mind.has_antag_datum(/datum/antagonist/space_dragon)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/space_dragon)
 
 /datum/mind_panel/proc/is_eventmisc_active()
+	var/datum/mind/mind = resolve_mind()
+	if(!mind)
+		return FALSE
 	var/datum/game_mode/mode = SSticker.mode
 	return mode && (mind in mode.eventmiscs)
 
 /datum/mind_panel/proc/is_terror_active()
-	return mind.has_antag_datum(/datum/antagonist/terror_spider)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/terror_spider)
 
 /datum/mind_panel/proc/is_swarmer_active()
-	return mind.has_antag_datum(/datum/antagonist/swarmer)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/swarmer)
 
 /datum/mind_panel/proc/is_xenomorph_active()
-	return mind.has_antag_datum(/datum/antagonist/xenomorph)
+	return resolve_mind()?.has_antag_datum(/datum/antagonist/xenomorph)

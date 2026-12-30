@@ -18,6 +18,8 @@
 	var/god_punishment = 0 //used for diffrent abuse with bible (healing self is one of them)
 	var/last_used = 0
 	var/has_antimagic = TRUE
+	/// If TRUE the bible is tracked as an antagonist critical item.
+	var/tracks_critical_item = TRUE
 
 	/// Associative list of accociative lists of bible variants, used for the radial menu
 	var/static/list/bible_variants = list(
@@ -49,11 +51,12 @@
 
 /obj/item/storage/bible/Initialize(mapload)
 	. = ..()
-	if(!istype(src, /obj/item/storage/bible/copy))
+	if(tracks_critical_item)
 		AddElement(/datum/element/antagonist_critical_item)
 
 /obj/item/storage/bible/copy
 	has_antimagic = FALSE
+	tracks_critical_item = FALSE
 
 /obj/item/storage/bible/ComponentInitialize()
 	. = ..()
