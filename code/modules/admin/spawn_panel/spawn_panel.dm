@@ -244,7 +244,7 @@
 			SStgui.update_uis(src)
 
 		if(PRECISE_MODE_COPY)
-			to_chat(user, span_notice("Выбранный объект: [icon2html(target, user)] [span_bold("[target]")]"))
+			to_chat(user, span_notice("Выбранный объект: [icon2html(target, user)] [span_bold("[target]")]"), confidential = TRUE)
 			selected_atom = target.type
 			copied_type = "[target.type]"
 			selected_atom_icon = initial(target.icon)

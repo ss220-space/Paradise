@@ -8,7 +8,7 @@
 	var/atom/atom_to_spawn = spawn_params["selected_atom"]
 
 	if(!atom_to_spawn || (!ispath(atom_to_spawn, /obj) && !ispath(atom_to_spawn, /turf) && !ispath(atom_to_spawn, /mob)))
-		to_chat(user, span_warning("Некорректный тип для спавна."))
+		to_chat(user, span_warning("Некорректный тип для спавна."), confidential = TRUE)
 		return
 
 	var/amount = clamp(text2num(spawn_params["atom_amount"]), 1, ADMIN_SPAWN_CAP)
