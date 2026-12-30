@@ -29,6 +29,15 @@
 #define REPLAY_WINDOW_CLOSED 4
 #define REPLAY_WINDOW_HIDDEN 5
 
+// The kinds of sound that a viewer of a recording has a volume for. Sounds on other channels are voices, if their file is one, or "others"
+#define REPLAY_TRACK_VOICES "voices"
+#define REPLAY_TRACK_RADIO "radio"
+#define REPLAY_TRACK_ANNOUNCEMENTS "announcements"
+#define REPLAY_TRACK_MUSIC "music"
+#define REPLAY_TRACK_AMBIENCE "ambience"
+#define REPLAY_TRACK_ITEMS "items"
+#define REPLAY_TRACK_HEARTBEAT "heartbeat"
+
 /// Shows a flick and tells the round recorder about it. Called as `flick()`, through the macro below.
 /proc/replay_flick(value, target)
 	flick(value, target)

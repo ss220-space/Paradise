@@ -132,6 +132,18 @@
 	QDEL_NULL(library)
 	return ..()
 
+/// Returns the notes of this kind that everyone may read, and takes them out of the library's calls.
+/datum/unit_test/room_test/replays/proc/take_notes(kind)
+	. = list()
+	for(var/list/call_data as anything in library.calls.Copy())
+		if(call_data[1] != "note" || call_data["staff"] || !call_data["json"])
+			continue
+		var/list/note = json_decode(call_data["json"])
+		if(note["kind"] != kind)
+			continue
+		. += list(note)
+		library.calls -= list(call_data)
+
 /// Returns the arguments of the last `add_chat()` call and forgets all calls.
 /datum/unit_test/room_test/replays/proc/take_chat(text)
 	for(var/list/call_data in library.calls)
@@ -482,6 +494,7 @@
 	SSreplays.record_tick()
 	SSreplays.record_tick()
 	library.tick_answer = 1
+	TEST_ASSERT_EQUAL(length(take_notes("sound_channels")), 2, "the log was not told of the kinds of sound after each gap")
 	TEST_ASSERT_EQUAL(length(library.calls), 1, "the log was not told once who ended the pause")
 	note = library.calls[1]
 	TEST_ASSERT(note[1] == "note" && note["staff"] && json_decode(note["json"])["kind"] == "resumed", "the log doesn't tell staff who ended the pause")
@@ -504,6 +517,7 @@
 	SSticker.current_state = state_before
 	TEST_ASSERT_EQUAL(calls_with_error, 0, "the library took a note that it refused")
 	TEST_ASSERT_EQUAL(calls_before_picture, 0, "the log was told of the end of the round before it went on")
+	take_notes("sound_channels")
 	TEST_ASSERT_EQUAL(length(library.calls), 2, "wrong number of notes after a pause in which the round ended")
 	note = library.calls[2]
 	TEST_ASSERT(!note["staff"] && json_decode(note["json"])["kind"] == "round_end", "a round that ended in a pause has no end in the log")
@@ -983,6 +997,8 @@
 
 /// Stands in for a client's preferences and its view data
 /datum/replay_test_settings
+	/// As in the preferences: the volume by the number of a channel
+	var/list/volume_mixer
 	/// The zoom of the map
 	var/zoom = 2
 	/// How the map is scaled
@@ -1580,6 +1596,67 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 		TEST_ASSERT(library.calls[1]["viewer"] == viewer && library.calls[1]["mode"] == "blur", "[change] lost its viewer or mode")
 		TEST_ASSERT_EQUAL(library.calls[1]["zoom"], zoom, "[change] has a wrong zoom")
 	view.chief = null
+
+/// The log names the kind of sound of each channel that the volume mixer has, but for the general one, at the start and again after lost data
+/datum/unit_test/room_test/replays/windows/sound_channels/Run()
+	SSreplays.record_present_state()
+	var/list/notes = take_notes("sound_channels")
+	TEST_ASSERT_EQUAL(length(notes), 1, "wrong number of notes about the channels")
+	var/list/tracks = notes[1]["tracks"]
+	var/list/known = list(REPLAY_TRACK_VOICES, REPLAY_TRACK_RADIO, REPLAY_TRACK_ANNOUNCEMENTS, REPLAY_TRACK_MUSIC, REPLAY_TRACK_AMBIENCE, REPLAY_TRACK_ITEMS, REPLAY_TRACK_HEARTBEAT)
+	for(var/channel in CHANNEL_HIGHEST_AVAILABLE + 1 to CHANNEL_LOBBYMUSIC)
+		if(channel != CHANNEL_GENERAL && get_channel_name(channel))
+			TEST_ASSERT(tracks["[channel]"] in known, "channel [channel] has no kind of sound")
+	TEST_ASSERT_NULL(tracks["[CHANNEL_GENERAL]"], "the general channel has a kind")
+	TEST_ASSERT_EQUAL(tracks["[CHANNEL_TTS_LOCAL]"], REPLAY_TRACK_VOICES, "wrong kind of speech")
+	TEST_ASSERT_EQUAL(tracks["[CHANNEL_TTS_RADIO]"], REPLAY_TRACK_RADIO, "wrong kind of speech on the radio")
+	TEST_ASSERT_EQUAL(tracks["[CHANNEL_VOX]"], REPLAY_TRACK_ANNOUNCEMENTS, "wrong kind of the AI's announcements")
+	library.tick_answer = 1 | 4
+	SSreplays.record_tick()
+	library.tick_answer = 1
+	TEST_ASSERT_EQUAL(length(take_notes("sound_channels")), 1, "wrong number of notes about the channels after lost data")
+
+/// The log has a player's volume mixer from the start or the login on, again after a change and after lost data, and a library that refuses it stops nothing
+/datum/unit_test/room_test/replays/windows/volume_mixer/Run()
+	GLOB.clients += viewer
+	viewer.prefs.volume_mixer = list("[CHANNEL_TTS_RADIO]" = 20)
+	SSreplays.record_present_state()
+	check_mixer("at the start", 20)
+	viewer.prefs.volume_mixer["[CHANNEL_TTS_RADIO]"] = 70
+	SSreplays.record_volume_mixer(viewer)
+	check_mixer("after a change", 70)
+	library.tick_answer = 1 | 4
+	SSreplays.record_tick()
+	library.tick_answer = 1
+	check_mixer("after lost data", 70)
+	library.note_error = "recorder test failure"
+	SSreplays.record_volume_mixer(viewer)
+	library.note_error = null
+	viewer.prefs.volume_mixer = null
+	SSreplays.record_volume_mixer(viewer)
+	SSreplays.record_volume_mixer(null)
+	TEST_ASSERT_EQUAL(length(take_notes("volume_mixer")), 0, "a player without a mixer has one in the log")
+
+/// The log has a changed volume mixer also when it is saved together with all other preferences, which some callers do with the player's mob
+/datum/unit_test/room_test/replays/windows/volume_mixer/saved/Run()
+	var/datum/preferences/saved = allocate(/datum/preferences)
+	saved.parent = viewer
+	viewer.prefs.volume_mixer = list("[CHANNEL_TTS_RADIO]" = 35)
+	saved.save_volume_mixer()
+	check_mixer("after its own save", 35)
+	saved.volume_mixer_saving = "no timer"
+	saved.save_preferences(allocate(/mob/living/carbon/human))
+	check_mixer("after a save of everything", 35)
+	saved.save_preferences(viewer)
+	TEST_ASSERT_EQUAL(length(take_notes("volume_mixer")), 0, "a save without a change of the mixer is in the log")
+	saved.parent = null
+
+/// Fails unless the log was told once, for everyone, that the viewer has the radio at this volume.
+/datum/unit_test/room_test/replays/windows/volume_mixer/proc/check_mixer(when, volume)
+	var/list/notes = take_notes("volume_mixer")
+	TEST_ASSERT_EQUAL(length(notes), 1, "wrong number of volume mixers [when]")
+	TEST_ASSERT_EQUAL(notes[1]["ckey"], viewer.ckey, "the volume mixer [when] is not the viewer's")
+	TEST_ASSERT_EQUAL(notes[1]["volumes"]["[CHANNEL_TTS_RADIO]"], volume, "wrong volume [when]")
 
 /// View data that waits for its owner
 /datum/view_data/replay_test/New()

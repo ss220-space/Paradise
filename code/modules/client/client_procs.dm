@@ -310,6 +310,8 @@
 		GLOB.preferences_datums[ckey] = prefs
 	else
 		prefs.parent = src
+	if(REPLAY_RECORDING)
+		SSreplays.record_volume_mixer(src)
 
 	if(SSinput.initialized)
 		set_macros()

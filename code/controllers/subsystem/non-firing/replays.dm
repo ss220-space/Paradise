@@ -246,11 +246,12 @@ SUBSYSTEM_DEF(replays)
 
 /// Records what the library can't read from the engine and what was there before the start.
 /datum/controller/subsystem/replays/proc/record_present_state()
-	PRIVATE_PROC(TRUE)
 	library?.add_note(skin_note, FALSE)
 	on_plane_offset_increase(SSmapping, -1, SSmapping.max_plane_offset)
 	for(var/client/viewer as anything in GLOB.clients)
 		record_map_control(viewer, viewer.view_size?.zoom)
+	record_sound_channels()
+	record_volume_mixers()
 	for(var/datum/tgui/ui as anything in SStgui.all_uis.Copy())
 		if(recording && ui.window?.client)
 			record_open_tgui(ui)
@@ -322,6 +323,8 @@ SUBSYSTEM_DEF(replays)
 		return
 	if(answer & REPLAY_TICK_WINDOWS_LOST)
 		queue_open_windows()
+		record_sound_channels()
+		record_volume_mixers()
 		if(!isnull(resumed_by))
 			add_admin_note("resumed", resumed_by)
 			resumed_by = null
@@ -695,6 +698,48 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 	// The client names its mode by itself
 	var/mode = viewer.prefs?.zoom_mode
 	library?.add_map_control(viewer, zoom || 0, (mode in GLOB.zoom_modes) ? mode : "", 0)
+
+/// Writes to the log which kind of sound each channel with a fixed number has, so that a viewer can give each kind a volume of its own.
+/datum/controller/subsystem/replays/proc/record_sound_channels()
+	PRIVATE_PROC(TRUE)
+	var/static/list/tracks = list(
+		"[CHANNEL_LOBBYMUSIC]" = REPLAY_TRACK_MUSIC,
+		"[CHANNEL_ADMIN]" = REPLAY_TRACK_MUSIC,
+		"[CHANNEL_JUKEBOX]" = REPLAY_TRACK_MUSIC,
+		"[CHANNEL_JUSTICAR_ARK]" = REPLAY_TRACK_MUSIC,
+		"[CHANNEL_BOSS_MUSIC]" = REPLAY_TRACK_MUSIC,
+		"[CHANNEL_VOX]" = REPLAY_TRACK_ANNOUNCEMENTS,
+		"[CHANNEL_ANNOUNCER]" = REPLAY_TRACK_ANNOUNCEMENTS,
+		"[CHANNEL_HEARTBEAT]" = REPLAY_TRACK_HEARTBEAT,
+		"[CHANNEL_BUZZ]" = REPLAY_TRACK_AMBIENCE,
+		"[CHANNEL_AMBIENCE]" = REPLAY_TRACK_AMBIENCE,
+		"[CHANNEL_WEATHER]" = REPLAY_TRACK_AMBIENCE,
+		"[CHANNEL_TTS_LOCAL]" = REPLAY_TRACK_VOICES,
+		"[CHANNEL_TTS_RADIO]" = REPLAY_TRACK_RADIO,
+		"[CHANNEL_RADIO_NOISE]" = REPLAY_TRACK_RADIO,
+		"[CHANNEL_INTERACTION_SOUNDS]" = REPLAY_TRACK_ITEMS,
+	)
+	add_open_note(list("kind" = "sound_channels", "tracks" = tracks))
+
+/// Writes the volume mixers of all players to the log.
+/datum/controller/subsystem/replays/proc/record_volume_mixers()
+	PRIVATE_PROC(TRUE)
+	for(var/client/player as anything in GLOB.clients)
+		record_volume_mixer(player)
+
+/// Writes a player's volume mixer to the log. The volume of a recorded sound has it in it, and with this a viewer can take it out again.
+/datum/controller/subsystem/replays/proc/record_volume_mixer(client/player)
+	var/list/volumes = player?.prefs?.volume_mixer
+	if(length(volumes))
+		add_open_note(list("kind" = "volume_mixer", "ckey" = player.ckey, "volumes" = volumes))
+
+/// Writes a note that everyone may read to the log. A login or a tick must not fail because of one.
+/datum/controller/subsystem/replays/proc/add_open_note(list/note)
+	PRIVATE_PROC(TRUE)
+	try
+		library?.add_note(json_encode(note), FALSE)
+	catch(var/exception/error)
+		log_world("The round recorder's library didn't take the note [note["kind"]]: [error]")
 
 /// Makes the default screens for stacks deeper than the ones before and names their objects to the library.
 /datum/controller/subsystem/replays/proc/on_plane_offset_increase(datum/source, old_offset, new_offset)
