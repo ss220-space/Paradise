@@ -34,6 +34,12 @@ type Objective = {
   completed: boolean;
 };
 
+type CriticalItem = {
+  name: string;
+  uid: string;
+  admin_z: boolean;
+};
+
 type MindPanelData = {
   mind: {
     name: string;
@@ -49,6 +55,7 @@ type MindPanelData = {
   memory: string;
   objectives: Objective[];
   uplink: PanelLine[];
+  critical_items: CriticalItem[];
 };
 
 const toneColor = (tone?: string | null) => {
@@ -98,6 +105,35 @@ const LineList = ({ lines }: { lines: PanelLine[] }) => (
     ))}
   </>
 );
+
+const CriticalItemsSection = () => {
+  const { act, data } = useBackend<MindPanelData>();
+  return (
+    <Section title="Важные предметы">
+      {data.critical_items.length === 0 ? (
+        <Box color="label">Нет важных предметов.</Box>
+      ) : (
+        data.critical_items.map((item) => (
+          <Stack key={item.uid} align="center" mb={0.5}>
+            <Stack.Item grow>
+              <Box color={item.admin_z ? 'label' : undefined}>{item.name}</Box>
+            </Stack.Item>
+            <Stack.Item>
+              <Button
+                compact
+                onClick={() =>
+                  act('critical_item_follow', { value: item.uid })
+                }
+              >
+                FLW
+              </Button>
+            </Stack.Item>
+          </Stack>
+        ))
+      )}
+    </Section>
+  );
+};
 
 const ObjectivesSection = () => {
   const { act, data } = useBackend<MindPanelData>();
@@ -210,6 +246,8 @@ export const MindPanel = () => {
             </Section>
           </Stack.Item>
         </Stack>
+
+        <CriticalItemsSection />
 
         <Section
           title="Memory"

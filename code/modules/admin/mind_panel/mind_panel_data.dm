@@ -1,3 +1,7 @@
+/// Critical items owned by the mind, in the shape used by the mind panel.
+/datum/mind_panel/proc/build_critical_items()
+	return get_mind_critical_items(mind)
+
 /// Objectives in a form the panel can render without parsing administrator HTML.
 /datum/mind_panel/proc/build_objectives()
 	. = list()

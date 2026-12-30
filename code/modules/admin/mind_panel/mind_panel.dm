@@ -21,6 +21,7 @@
 		"obj_delete",
 		"obj_completed",
 		"obj_announce",
+		"critical_item_follow",
 		"select_section",
 		"implant",
 		"revolution",
@@ -106,6 +107,7 @@
 		"memory" = mind.memory,
 		"objectives" = build_objectives(),
 		"uplink" = build_uplink(user),
+		"critical_items" = build_critical_items(),
 	)
 	return data
 

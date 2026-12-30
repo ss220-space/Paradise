@@ -1,6 +1,3 @@
-/// Z-levels with test instances that should not be shown in the critical items list.
-GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
-
 /datum/ui_module/admin/antagonist_menu
 	name = "Antagonist Menu"
 	var/list/cached_data
@@ -175,92 +172,8 @@ GLOBAL_LIST_INIT(antagonist_critical_item_ignored_z, list(1, 2))
  * * antagonists - Prepared antagonist data keyed by mind UID, used to resolve owners.
  */
 /datum/ui_module/admin/antagonist_menu/proc/collect_critical_items(list/critical_items, list/antagonists)
-	var/list/seen_uids = list()
-	var/static/list/uplink_fallbacks = alist(
-		UPLINK_TYPE_TRAITOR = /datum/antagonist/traitor,
-		UPLINK_TYPE_NUCLEAR = /datum/antagonist/nuclear_operative,
-	)
-
-	for(var/obj/item/uplink/uplink as anything in GLOB.world_uplinks)
-		if(QDELETED(uplink))
-			continue
-		var/atom/host = isitem(uplink.loc) ? uplink.loc : uplink
-		if(QDELETED(host))
-			continue
-		var/uid = host.UID()
-		if(seen_uids[uid])
-			continue
-		seen_uids[uid] = TRUE
-		var/datum/mind/owner = get_critical_uplink_owner(host, uplink, antagonists)
-		add_critical_item(critical_items, host, owner, uplink_fallbacks[uplink.uplink_type], antagonists)
-
-	for(var/atom/item as anything in GLOB.antagonist_critical_items)
-		if(QDELETED(item))
-			continue
-		var/uid = item.UID()
-		if(seen_uids[uid])
-			continue
-		seen_uids[uid] = TRUE
-		var/datum/weakref/owner_ref = GLOB.antagonist_critical_items[item]
-		var/datum/mind/owner = owner_ref?.resolve()
-		if(!owner && istype(item, /obj/item/contractor_uplink))
-			var/obj/item/contractor_uplink/contractor_uplink = item
-			owner = contractor_uplink.hub?.owner
-		if(!owner)
-			owner = get_critical_item_carrier_owner(item, antagonists)
-		add_critical_item(critical_items, item, owner, GLOB.antagonist_critical_item_fallback_types[item], antagonists)
-
-/**
- * Resolves the mind an uplink was issued to, falling back to its hidden traitor datum or its carrier.
- *
- * Arguments:
- * * host - Item holding the uplink.
- * * uplink - Uplink being resolved.
- * * antagonists - Prepared antagonist data keyed by mind UID.
- *
- * Returns the owning mind, or null if none is found.
- */
-/datum/ui_module/admin/antagonist_menu/proc/get_critical_uplink_owner(atom/host, obj/item/uplink/uplink, list/antagonists)
-	var/datum/mind/owner = uplink.issued_mind_ref?.resolve()
-	if(owner)
-		return owner
-	if(istype(uplink, /obj/item/uplink/hidden))
-		var/obj/item/uplink/hidden/hidden_uplink = uplink
-		if(hidden_uplink.traitor?.owner)
-			return hidden_uplink.traitor.owner
-	return get_critical_item_carrier_owner(host, antagonists)
-
-/**
- * Returns the mind of the living mob carrying an item, if that mind is listed among the antagonists.
- *
- * Arguments:
- * * target - Item whose carrier is checked.
- * * antagonists - Prepared antagonist data keyed by mind UID.
- */
-/datum/ui_module/admin/antagonist_menu/proc/get_critical_item_carrier_owner(atom/target, list/antagonists)
-	var/mob/living/carrier = get(target, /mob/living)
-	var/datum/mind/carrier_mind = carrier?.mind
-	if(!carrier_mind || !antagonists[carrier_mind.UID()])
-		return null
-	return carrier_mind
-
-/**
- * Turns a fallback type into a display name: text is returned as is, an antagonist type path yields its initial name.
- *
- * Arguments:
- * * fallback_type - Text, antagonist type path, or null.
- *
- * Returns the display name, or "—" when no fallback is available.
- */
-/datum/ui_module/admin/antagonist_menu/proc/get_critical_item_fallback_name(fallback_type)
-	if(!fallback_type)
-		return "—"
-	if(istext(fallback_type))
-		return fallback_type
-	if(ispath(fallback_type, /datum/antagonist))
-		var/datum/antagonist/antag_type = fallback_type
-		return initial(antag_type.name)
-	return "—"
+	for(var/list/entry as anything in get_tracked_critical_items(antagonists))
+		add_critical_item(critical_items, entry["item"], entry["owner"], entry["fallback_type"], antagonists)
 
 /**
  * Appends a critical item entry to `critical_items` unless the item lies on an ignored z-level.

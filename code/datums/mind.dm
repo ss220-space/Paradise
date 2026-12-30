@@ -2105,6 +2105,20 @@
 				log_admin("[key_name(usr)] has given [key_name(current)] an uplink")
 				message_admins("[key_name_admin(usr)] has given [key_name_admin(current)] an uplink")
 
+	else if(href_list["critical_item_follow"])
+		var/datum/target = locateUID(href_list["critical_item_follow"])
+		if(QDELETED(target) || !istype(target, /atom/movable))
+			to_chat(user, span_warning("Предмет не найден."), confidential = TRUE)
+			return
+		var/atom/movable/item = target
+		if(!is_mind_critical_item(item, src))
+			to_chat(user, span_warning("Этот предмет не принадлежит этому разуму."), confidential = TRUE)
+			return
+		if(!get_turf(item))
+			to_chat(user, span_warning("Предмет не находится на карте."), confidential = TRUE)
+			return
+		user.client.admin_follow(item)
+
 	else if(href_list["obj_announce"])
 		var/list/messages = prepare_announce_objectives()
 		to_chat(current, custom_boxed_message("red_box center", messages.Join("<br>")), confidential = TRUE)
