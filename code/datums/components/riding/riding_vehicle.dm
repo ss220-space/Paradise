@@ -102,16 +102,15 @@
 	if(!Process_Spacemove(direction) || !isturf(movable_parent.loc))
 		return
 
-	var/driver_glide_size = initial(movable_parent.glide_size)
-	var/can_restore_glide = !movable_parent.no_gravity() || (override_allow_spacemove && !HAS_TRAIT(movable_parent, TRAIT_DRIFTING))
-	if(can_restore_glide && movable_parent.glide_size != driver_glide_size)
-		movable_parent.set_glide_size(driver_glide_size)
-
 	step(movable_parent, direction)
 	COOLDOWN_START(src, vehicle_move_cooldown, vehicle_move_delay)
 
 	if(QDELETED(src))
 		return
+	// After the step, since a drift that it starts sets its own glide. A blocked step sets none, as that would hold up the drift.
+	if(movable_parent.loc != current)
+		// Steps begin on ticks, so the delay is rounded up to them
+		movable_parent.set_glide_size(DELAY_TO_GLIDE_SIZE(CEILING(vehicle_move_delay, world.tick_lag)))
 	handle_vehicle_layer(movable_parent.dir)
 	handle_vehicle_offsets(movable_parent.dir)
 	return TRUE
