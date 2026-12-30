@@ -129,7 +129,8 @@
 		(initial(check_item.visor_flags_inv) & HIDEGLASSES) || \
 		(initial(check_item.visor_flags_inv_transparent) & HIDEGLASSES) || \
 		(initial(check_item.flags_inv) & HIDEGLASSES) || \
-		(initial(check_item.flags_inv_transparent) & HIDEGLASSES))
+		(initial(check_item.flags_inv_transparent) & HIDEGLASSES) || \
+		(istype(check_item, /obj/item/clothing/head) && check_item.glasses_under_hat))
 		update_worn_glasses()
 
 	// Handle eyes shine
