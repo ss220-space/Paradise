@@ -32,5 +32,5 @@
 	/obj/item/warp_cube, \
 	/obj/item/immortality_talisman, \
 	/obj/item/melee/spellblade/other, \
-	/obj/item/gun/projectile/shotgun/automatic/colossus \
+	/obj/item/gun/projectile/shotgun/automatic/colossus, \
 )
