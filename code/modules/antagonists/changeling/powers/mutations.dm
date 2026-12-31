@@ -94,8 +94,10 @@
 			span_warning("Вы слышите ужасный хруст и хлюпание органики!"),
 		)
 
-		qdel(user.wear_suit)
-		qdel(user.head)
+		if(istype(user.wear_suit, suit_type))
+			qdel(user.wear_suit)
+		if(istype(user.head, helmet_type))
+			qdel(user.head)
 		user.update_worn_oversuit()
 		user.update_worn_head()
 		user.update_hair()

@@ -25,7 +25,7 @@
 		if(!usr)
 			return
 		if(QDELETED(src))
-			to_chat(usr, span_notice("Mob doesn't exist anymore."))
+			to_chat(usr, span_notice("Mob doesn't exist anymore."), confidential = TRUE)
 			return
 
 		if(result)
@@ -44,11 +44,11 @@
 			return
 
 		if(QDELETED(src))
-			to_chat(usr, span_notice("Mob doesn't exist anymore."))
+			to_chat(usr, span_notice("Mob doesn't exist anymore."), confidential = TRUE)
 			return
 
 		if(locateUID(new_organ) in internal_organs)
-			to_chat(usr, span_notice("Mob already has that organ."))
+			to_chat(usr, span_notice("Mob already has that organ."), confidential = TRUE)
 			return
 		var/obj/item/organ/internal/organ = new new_organ
 		organ.insert(src)
@@ -62,14 +62,14 @@
 		var/obj/item/organ/internal/rem_organ = tgui_input_list(usr, "Please choose an organ to remove.", "Organ", internal_organs)
 
 		if(QDELETED(src))
-			to_chat(usr, span_notice("Mob doesn't exist anymore."))
+			to_chat(usr, span_notice("Mob doesn't exist anymore."), confidential = TRUE)
 			return
 
 		if(!(rem_organ in internal_organs))
-			to_chat(usr, span_notice("Mob does not have that organ."))
+			to_chat(usr, span_notice("Mob does not have that organ."), confidential = TRUE)
 			return
 
-		to_chat(usr, span_notice("Removed [rem_organ] from [src]."))
+		to_chat(usr, span_notice("Removed [rem_organ] from [src]."), confidential = TRUE)
 		rem_organ.remove(src)
 		message_admins("[key_name_admin(usr)] has removed the organ [rem_organ] from [key_name_admin(src)]")
 		log_admin("[key_name(usr)] has removed the organ [rem_organ] from [key_name(src)]")

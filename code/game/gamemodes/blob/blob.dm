@@ -200,11 +200,18 @@
 
 	addtimer(CALLBACK(src, PROC_REF(process_blob_stages)), STAGES_CALLBACK_TIME)
 
-/datum/game_mode/proc/show_warning(message)
+/**
+ * Sends a warning to every living blob.
+ *
+ * Arguments:
+ * * message - The text of the warning
+ * * confidential - TRUE if a staff member wrote the text
+ */
+/datum/game_mode/proc/show_warning(message, confidential = FALSE)
 	for(var/datum/mind/blob as anything in (blobs[BLOB_GROUP_INFECTED] + blobs[BLOB_GROUP_OFFSPRINGS]))
 		var/mob/living/blob_mob = blob.current
 		if(blob_mob && blob_mob.stat != DEAD)
-			to_chat(blob_mob, span_warning("[message]"))
+			to_chat(blob_mob, span_warning("[message]"), confidential = confidential)
 
 /datum/game_mode/proc/burst_blobs()
 	for(var/datum/mind/blob as anything in get_blobs_minds())

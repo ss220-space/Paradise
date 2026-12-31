@@ -257,7 +257,7 @@ SUBSYSTEM_DEF(dbcore)
  */
 /datum/controller/subsystem/dbcore/proc/NewQuery(sql_query, arguments)
 	if(IsAdminAdvancedProcCall())
-		to_chat(usr, span_boldannounceooc("DB query blocked: Advanced ProcCall detected."))
+		to_chat(usr, span_boldannounceooc("DB query blocked: Advanced ProcCall detected."), confidential = TRUE)
 		message_admins("[key_name(usr)] attempted to create a DB query via advanced proc-call")
 		log_and_message_admins("attempted to create a DB query via advanced proc-call")
 		return FALSE
@@ -573,12 +573,12 @@ SUBSYSTEM_DEF(dbcore)
 // Verb that lets admins force reconnect the DB
 ADMIN_VERB(reestablish_db_connection, R_ADMIN, "Reestablish DB Connection", "Force a reconnection to the database.", ADMIN_CATEGORY_DEBUG)
 	if(!CONFIG_GET(flag/sql_enabled))
-		to_chat(user, span_warning("The Database is not enabled in the server configuration!"))
+		to_chat(user, span_warning("The Database is not enabled in the server configuration!"), confidential = TRUE)
 		return
 
 	if(SSdbcore.IsConnected())
 		if(!check_rights_client(R_DEBUG|R_ADMIN, FALSE, user)) //we dont want coders to deal with db
-			to_chat(user, span_warning("The database is already connected! (Only those with +DEBUG can force a reconnection)"))
+			to_chat(user, span_warning("The database is already connected! (Only those with +DEBUG can force a reconnection)"), confidential = TRUE)
 			return
 
 		var/reconnect = alert(user, "The database is already connected! If you *KNOW* that this is incorrect, you can force a reconnection", "The database is already connected!", "Force Reconnect", "Cancel")

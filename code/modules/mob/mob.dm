@@ -161,12 +161,26 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
 	to_chat(usr,"Coordinates: [x],[y] \n")
 	atmos_scan(usr, location, silent = TRUE)
 
-/mob/proc/show_message(msg, type, alt_msg, alt_type, chat_message_type, avoid_highlighting = FALSE)
+/**
+ * Sends the mob a message about something it sees or hears.
+ *
+ * Arguments:
+ * * msg - The text of the message
+ * * type - `EMOTE_VISIBLE`, `EMOTE_AUDIBLE` or both; a mob that can't see or hear gets `alt_msg` instead
+ * * alt_msg - The text for a mob that can't perceive `msg`; without it, such a mob gets nothing
+ * * alt_type - The same as `type`, for `alt_msg`
+ * * chat_message_type - The type of the chat message
+ * * avoid_highlighting - Not used
+ * * confidential - TRUE if a staff member wrote the text, or if other players must not learn it
+ */
+/mob/proc/show_message(msg, type, alt_msg, alt_type, chat_message_type, avoid_highlighting = FALSE, confidential = FALSE)
 
 	if(!client)
 		return
 
 	msg = copytext_char(msg, 1, MAX_MESSAGE_LEN)
+
+	confidential ||= IsAdminAdvancedProcCall()
 
 	// Return TRUE if we sent the original msg, otherwise return FALSE
 	. = TRUE
@@ -191,9 +205,9 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
 	// Added voice muffling for Issue 41.
 	if(stat == UNCONSCIOUS)
 		if(type & EMOTE_AUDIBLE) //audio
-			to_chat(src, "<i>…Вам почти удаётся расслышать чьи-то слова…</i>", MESSAGE_TYPE_LOCALCHAT)
+			to_chat(src, "<i>…Вам почти удаётся расслышать чьи-то слова…</i>", MESSAGE_TYPE_LOCALCHAT, confidential = confidential)
 			return FALSE
-	to_chat(src, msg, chat_message_type)
+	to_chat(src, msg, chat_message_type, confidential = confidential)
 
 // Show a message to all mobs in sight of this one
 // This would be for visible actions by the src mob
@@ -213,9 +227,9 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
 		self_message = span_emote("<b>[declent_ru(NOMINATIVE)]</b> [self_message]") // May make more sense as "You do x"
 
 	if(visible_message_flags & ALWAYS_SHOW_SELF_MESSAGE)
-		to_chat(src, self_message, avoid_highlighting = block_self_highlight)
+		to_chat(src, self_message, avoid_highlighting = block_self_highlight, confidential = is_staff_speech())
 	else
-		show_message(self_message, EMOTE_VISIBLE, blind_message, EMOTE_AUDIBLE, avoid_highlighting = block_self_highlight)
+		show_message(self_message, EMOTE_VISIBLE, blind_message, EMOTE_AUDIBLE, avoid_highlighting = block_self_highlight, confidential = is_staff_speech())
 
 // Show a message to all mobs in sight of this atom
 // Use for objects performing visible actions
@@ -240,6 +254,7 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
 	if(visible_message_flags & EMOTE_MESSAGE)
 		message = span_emote("<b>[declent_ru(NOMINATIVE)]</b> [message]")
 
+	var/confidential = is_staff_speech()
 	for(var/mob/mob in hearers)
 		if(!mob.client)
 			continue
@@ -261,7 +276,7 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
 		if(!msg)
 			continue
 
-		mob.show_message(msg, msg_type, blind_message, EMOTE_AUDIBLE)
+		mob.show_message(msg, msg_type, blind_message, EMOTE_AUDIBLE, confidential = confidential)
 
 // Show a message to all mobs in earshot of this one
 // This would be for audible actions by the src mob
@@ -274,8 +289,9 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
 	if(hearing_distance)
 		range = hearing_distance
 	var/msg = message
+	var/confidential = is_staff_speech()
 	for(var/mob/M as anything in viewers(range, src))
-		M.show_message(msg, EMOTE_AUDIBLE, deaf_message, EMOTE_VISIBLE)
+		M.show_message(msg, EMOTE_AUDIBLE, deaf_message, EMOTE_VISIBLE, confidential = confidential)
 
 	// based on say code
 	var/omsg = replacetext(message, "<b>[DECLENT_RU_CAP(src, NOMINATIVE)]</b> ", "")
@@ -300,8 +316,9 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
 	var/range = 7
 	if(hearing_distance)
 		range = hearing_distance
+	var/confidential = is_staff_speech()
 	for(var/mob/M as anything in viewers(range, src))
-		M.show_message(message, EMOTE_AUDIBLE, deaf_message, EMOTE_VISIBLE)
+		M.show_message(message, EMOTE_AUDIBLE, deaf_message, EMOTE_VISIBLE, confidential = confidential)
 
 /mob/proc/findname(msg)
 	for(var/mob/M in GLOB.mob_list)
@@ -802,7 +819,7 @@ GAME_VERB(/mob, cancel_camera, "Сбросить позицию камеры", V
 	if(!user.can_strip || isliving(user) && user.mob_size <= MOB_SIZE_SMALL)
 		return // Stops pAI drones and small mobs (borers, parrots, crabs) from stripping people. --DZD
 	if(IsFrozen(src) && !is_admin(user))
-		to_chat(user, span_boldnotice("Interacting with admin-frozen players is not permitted."))
+		to_chat(user, span_boldnotice("Interacting with admin-frozen players is not permitted."), confidential = FALSE)
 		return
 	if(isLivingSSD(src) && user.client?.send_ssd_warning(src))
 		return
@@ -887,7 +904,7 @@ GAME_VERB(/mob, cancel_camera, "Сбросить позицию камеры", V
 
 GAME_VERB(/mob/dead/observer, respawn, "Стать животным", VERB_CATEGORY_GHOST)
 	if(jobban_isbanned(usr, ROLE_SENTIENT))
-		to_chat(usr, span_warning("Вам запрещено играть за разумных животных."))
+		to_chat(usr, span_warning("Вам запрещено играть за разумных животных."), confidential = TRUE)
 		return
 
 	if(!SSticker || SSticker.current_state < GAME_STATE_PLAYING)

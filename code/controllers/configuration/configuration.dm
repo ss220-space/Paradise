@@ -79,17 +79,17 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 	if(IsAdminAdvancedProcCall())
 		return
 	if(reload_in_progress)
-		to_chat(user, span_warning("Конфигурация уже перезагружается."))
+		to_chat(user, span_warning("Конфигурация уже перезагружается."), confidential = TRUE)
 		return
 	var/target_directory = world.params[OVERRIDE_CONFIG_DIRECTORY_PARAMETER] || directory
 	if(!fexists("[target_directory]/[CONFIG_ROOT_FILE]"))
-		to_chat(user, span_warning("Перезагрузка отменена: нет файла [target_directory]/[CONFIG_ROOT_FILE]. Текущие настройки сохранены."))
+		to_chat(user, span_warning("Перезагрузка отменена: нет файла [target_directory]/[CONFIG_ROOT_FILE]. Текущие настройки сохранены."), confidential = TRUE)
 		return
 	log_admin("[key_name(user)] is reloading the configuration from [target_directory].")
 	message_admins("[key_name_admin(user)] перезагружает конфигурацию с диска.")
 	var/loaded_fully = reload(target_directory)
 	if(isnull(loaded_fully))
-		to_chat(user, span_warning("Перезагрузка отменена, текущие настройки сохранены."))
+		to_chat(user, span_warning("Перезагрузка отменена, текущие настройки сохранены."), confidential = TRUE)
 		return
 	apply_config_to_world()
 	update_world_name()

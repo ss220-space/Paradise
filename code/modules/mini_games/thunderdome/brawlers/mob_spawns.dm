@@ -19,18 +19,18 @@
 	if(SSticker.current_state != GAME_STATE_PLAYING || !loc || !ghost_usable)
 		return
 	if(jobban_isbanned(user, banType))
-		to_chat(user, span_warning("You are jobanned!"))
+		to_chat(user, span_warning("You are jobanned!"), confidential = TRUE)
 		return
 	if(CONFIG_GET(flag/use_exp_restrictions) && min_hours)
 		if(user.client.get_exp_type_num(exp_type) < min_hours * 60 && !check_rights(R_ADMIN|R_MOD, FALSE, usr))
-			to_chat(user, span_warning("У вас недостаточно часов для игры на этой роли. Требуется набрать [min_hours] час[DECL_0_A_OV(min_hours)] типа [exp_type] для доступа к ней."))
+			to_chat(user, span_warning("У вас недостаточно часов для игры на этой роли. Требуется набрать [min_hours] час[DECL_0_A_OV(min_hours)] типа [exp_type] для доступа к ней."), confidential = FALSE)
 			return
 	var/mob_use_prefs = FALSE
 	var/_mob_species = FALSE
 	var/_mob_gender = FALSE
 	var/_mob_name = FALSE
 	if(!loc || !uses || QDELETED(src) || QDELETED(user))
-		to_chat(user, span_warning("The [name] is no longer usable!"))
+		to_chat(user, span_warning("The [name] is no longer usable!"), confidential = FALSE)
 		return
 	if(id_job == null)
 		add_game_logs("[user.ckey] became [mob_name]", user)

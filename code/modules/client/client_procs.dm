@@ -6,7 +6,7 @@
 #define MIN_CLIENT_VERSION 516 // Minimum byond major version required to play.
 									//I would just like the code ready should it ever need to be used.
 #define SUGGESTED_CLIENT_VERSION 516 // only integers (e.g: 513, 514) are useful here. This is the part BEFORE the ".", IE 513 out of 513.1536
-#define SUGGESTED_CLIENT_BUILD 1682 // only integers (e.g: 1536, 1539) are useful here. This is the part AFTER the ".", IE 1536 out of 513.1536
+#define SUGGESTED_CLIENT_BUILD 1694 // only integers (e.g: 1536, 1539) are useful here. This is the part AFTER the ".", IE 1536 out of 513.1536
 
 #define SSD_WARNING_TIMER 30 // cycles, not seconds, so 30=60s
 
@@ -361,7 +361,7 @@
 	INVOKE_ASYNC(src, PROC_REF(acquire_dpi))
 	if(ckey in GLOB.clientmessages)
 		for(var/message in GLOB.clientmessages[ckey])
-			to_chat(src, message)
+			to_chat(src, message, confidential = TRUE)
 		GLOB.clientmessages.Remove(ckey)
 
 	if(SSinput.initialized)
@@ -396,7 +396,7 @@
 	if(GLOB.custom_event_msg && GLOB.custom_event_msg != "")
 		to_chat(src, span_alert("<h1>Специальный ивент</h1>"))
 		to_chat(src, span_alert("<h1>Происходит нестандартный ивент. OOC-информация:</h1>"))
-		to_chat(src, span_alert("[html_encode(GLOB.custom_event_msg)]"))
+		to_chat(src, span_alert("[html_encode(GLOB.custom_event_msg)]"), confidential = TRUE)
 		to_chat(src, "<br>")
 
 	if(!winexists(src, "asset_cache_browser")) // The client is using a custom skin, tell them.

@@ -133,7 +133,7 @@ GAME_VERB_DESC(/mob, displayjobbans, "Текущие джоббаны", "Display
 		return
 	if(CONFIG_GET(flag/ban_legacy_system))
 		//using the legacy .txt ban system
-		to_chat(src, "The server is using the legacy ban system. Ask an administrator for help!")
+		to_chat(src, "The server is using the legacy ban system. Ask an administrator for help!", confidential = TRUE)
 
 	else
 		//using the SQL ban system
@@ -160,9 +160,9 @@ GAME_VERB_DESC(/mob, displayjobbans, "Текущие джоббаны", "Display
 			var/ackey = select_query.item[7]
 
 			if(bantype == "JOB_PERMABAN")
-				to_chat(src, span_warning("[bantype]: [job] - REASON: [reason], by [ackey]; [bantime]"))
+				to_chat(src, span_warning("[bantype]: [job] - REASON: [reason], by [ackey]; [bantime]"), confidential = TRUE)
 			else if(bantype == "JOB_TEMPBAN")
-				to_chat(src, span_warning("[bantype]: [job] - REASON: [reason], by [ackey]; [bantime]; [duration]; expires [expiration]"))
+				to_chat(src, span_warning("[bantype]: [job] - REASON: [reason], by [ackey]; [bantime]; [duration]; expires [expiration]"), confidential = TRUE)
 
 			is_actually_banned = TRUE
 
@@ -170,6 +170,6 @@ GAME_VERB_DESC(/mob, displayjobbans, "Текущие джоббаны", "Display
 
 		if(is_actually_banned)
 			if(CONFIG_GET(string/banappeals))
-				to_chat(src, span_warning("You can appeal the bans at: [CONFIG_GET(string/banappeals)]"))
+				to_chat(src, span_warning("You can appeal the bans at: [CONFIG_GET(string/banappeals)]"), confidential = TRUE)
 		else
-			to_chat(src, span_warning("You have no active jobbans!"))
+			to_chat(src, span_warning("You have no active jobbans!"), confidential = TRUE)

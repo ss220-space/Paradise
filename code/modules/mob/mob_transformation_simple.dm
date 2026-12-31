@@ -5,7 +5,7 @@
 /mob/proc/change_mob_type(new_type = null, turf/location = null, new_name = null as text, delete_old_mob = 0 as num, forcekey = 0)
 
 	if(isnewplayer(src))
-		to_chat(usr, span_warning("cannot convert players who have not entered yet."))
+		to_chat(usr, span_warning("cannot convert players who have not entered yet."), confidential = TRUE)
 		return
 
 	if(!new_type)
@@ -15,11 +15,11 @@
 		new_type = text2path(new_type)
 
 	if(!ispath(new_type))
-		to_chat(usr, "Invalid type path (new_type = [new_type]) in change_mob_type(). Contact a coder.")
+		to_chat(usr, "Invalid type path (new_type = [new_type]) in change_mob_type(). Contact a coder.", confidential = TRUE)
 		return
 
 	if(new_type == /mob/new_player)
-		to_chat(usr, span_warning("cannot convert into a new_player mob type."))
+		to_chat(usr, span_warning("cannot convert into a new_player mob type."), confidential = TRUE)
 		return
 
 	if(SEND_SIGNAL(src, COMSIG_PRE_MOB_CHANGED_TYPE) & COMPONENT_BLOCK_MOB_CHANGE)
@@ -32,7 +32,7 @@
 		M = new new_type( src.loc )
 
 	if(!M || !ismob(M))
-		to_chat(usr, "Type path is not a mob (new_type = [new_type]) in change_mob_type(). Contact a coder.")
+		to_chat(usr, "Type path is not a mob (new_type = [new_type]) in change_mob_type(). Contact a coder.", confidential = TRUE)
 		qdel(M)
 		return
 

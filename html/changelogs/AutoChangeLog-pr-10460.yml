@@ -1,0 +1,5 @@
+author: "Dimempers"
+delete-after: True
+changes:
+  - add: "Добавлена кошина. (PR #10460)"
+  - bugfix: "Шапочка деда мороза больше не закрывает бороду и маску (PR #10460)"

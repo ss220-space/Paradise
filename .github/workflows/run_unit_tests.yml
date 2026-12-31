@@ -2,6 +2,16 @@ name: Run SQL Validation + Unit Tests
 
 on:
   workflow_call:
+    inputs:
+      # The BYOND versions to test, a JSON list of STABLE and BETA.
+      byond:
+        required: true
+        type: string
+      # The commit to check out. Empty means the commit of the event.
+      ref:
+        required: false
+        type: string
+        default: ''
 
 jobs:
   unit_tests:
@@ -13,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        byondtype: ["STABLE", "BETA"]
+        byondtype: ${{ fromJSON(inputs.byond) }}
     steps:
       # rust_g and libbyond.so need 32-bit libraries; apt takes 25-40 s, so it runs while the job checks out and
       # downloads. tools/ci/wait_i386_deps.sh waits for it and installs again in the foreground if it fails or
@@ -24,7 +34,22 @@ jobs:
           nohup bash -c 'o="-o Acquire::http::Timeout=20"; p="libgcc-s1:i386 libcurl4:i386"; sudo dpkg --add-architecture i386 && { sudo timeout -k 10 30 apt-get $o update || true; } && sudo timeout -k 10 45 apt-get $o install -y --no-install-recommends --download-only $p && sudo timeout -k 10 120 apt-get install -y --no-install-recommends $p; echo $? > "$RUNNER_TEMP/i386-deps.rc"' < /dev/null > "$RUNNER_TEMP/i386-deps.log" 2>&1 &
           echo "I386_DEPS_PID=$!" >> "$GITHUB_ENV"
 
-      - uses: actions/checkout@v7
+      # A download from GitHub sometimes hangs until the job's limit, and git's own low-speed limit doesn't stop it.
+      # A step over its limit counts as failed, so the second step tries once more.
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v7
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Checkout, second try
+        if: steps.checkout.outcome == 'failure'
+        uses: actions/checkout@v7
+        timeout-minutes: 3
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Restore BYOND from Cache
         uses: ./.github/actions/restore_or_install_byond
@@ -32,9 +57,10 @@ jobs:
           release: ${{ matrix.byondtype }}
 
       - name: Download build outputs
+        timeout-minutes: 3
         uses: actions/download-artifact@v8
         with:
-          name: build-artifact-game-${{ matrix.byondtype }}
+          name: build-artifact-game-${{ matrix.byondtype }}-${{ inputs.ref || github.sha }}
           path: ./
 
       # The i386 install upgrades libc6, and needrestart then restarts mysql.service: let it finish first.

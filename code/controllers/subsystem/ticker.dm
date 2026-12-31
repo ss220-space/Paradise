@@ -574,7 +574,7 @@ SUBSYSTEM_DEF(ticker)
 			m = pick(memetips)
 
 	if(m)
-		to_chat(world, custom_boxed_message("purple_box", span_purple("<b>Совет раунда: </b>[html_encode(m)]")))
+		to_chat(world, custom_boxed_message("purple_box", span_purple("<b>Совет раунда: </b>[html_encode(m)]")), confidential = !!selected_tip)
 
 /datum/controller/subsystem/ticker/proc/declare_completion()
 	GLOB.nologevent = TRUE //end of round murder and shenanigans are legal; there's no need to jam up  past this point.
@@ -748,8 +748,16 @@ SUBSYSTEM_DEF(ticker)
 		GLOB.weighted_randomevent_locations[D] = D.viable_random_events.len
 		GLOB.weighted_mundaneevent_locations[D] = D.viable_mundane_events.len
 
-// Easy handler to make rebooting the world not a massive sleep in world/Reboot()
-/datum/controller/subsystem/ticker/proc/reboot_helper(reason, end_string, delay)
+/**
+ * Easy handler to make rebooting the world not a massive sleep in world/Reboot()
+ *
+ * Arguments:
+ * * reason - The text that everyone sees after the time to the reboot
+ * * end_string - The state the round ended with, for the statistics
+ * * delay - The time to the reboot; without it, the restart timeout of the config
+ * * confidential - TRUE if the reason names a staff member
+ */
+/datum/controller/subsystem/ticker/proc/reboot_helper(reason, end_string, delay, confidential = FALSE)
 	// Admins delayed round end. Just alert and dont bother with anything else.
 	if(delay_end)
 		to_chat(world, span_boldannounceooc("Администрация отложила окончание раунда."))
@@ -762,7 +770,7 @@ SUBSYSTEM_DEF(ticker)
 		// Use default restart timeout
 		delay = restart_timeout
 
-	to_chat(world, span_boldannounceooc("Перезагрузка мира через [delay/10] секунд[DECL_U_Y_0(delay/10)]. [reason]"))
+	to_chat(world, span_boldannounceooc("Перезагрузка мира через [delay/10] секунд[DECL_U_Y_0(delay/10)]. [reason]"), confidential = confidential)
 
 	real_reboot_time = world.time + delay
 	UNTIL(world.time > real_reboot_time) // Hold it here

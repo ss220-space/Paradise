@@ -102,7 +102,7 @@ GLOBAL_LIST_EMPTY(fake_pm_messages)
 		span_adminhelp(span_emojienabled("[message_text]<br>[reply_msg]")),
 		"boxed_message red_box" \
 	)
-	to_chat(target, full_message)
+	to_chat(target, full_message, confidential = TRUE)
 	SEND_SOUND(target, sound('sound/effects/adminhelp.ogg'))
 
 #undef BH_FAKE_PM_STRINGS

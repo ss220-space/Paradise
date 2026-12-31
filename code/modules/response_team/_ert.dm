@@ -10,15 +10,15 @@ ADMIN_VERB(dispatch_ert, R_EVENT, "Dispatch CentComm Response Team", "Send an Ce
 
 /client/proc/send_response_team()
 	if(!SSticker)
-		to_chat(usr, span_warning("Игра ещё не началась!"))
+		to_chat(usr, span_warning("Игра ещё не началась!"), confidential = TRUE)
 		return
 
 	if(SSticker.current_state == GAME_STATE_PREGAME)
-		to_chat(usr, span_warning("Раунд ещё не начался!"))
+		to_chat(usr, span_warning("Раунд ещё не начался!"), confidential = TRUE)
 		return
 
 	if(GLOB.send_emergency_team)
-		to_chat(usr, span_warning("Центральное командование уже направило Отряд Быстрого Реагирования!"))
+		to_chat(usr, span_warning("Центральное командование уже направило Отряд Быстрого Реагирования!"), confidential = TRUE)
 		return
 
 	var/datum/ui_module/ert_manager/ert_manager = new()
@@ -30,11 +30,11 @@ ADMIN_VERB(dispatch_ert, R_EVENT, "Dispatch CentComm Response Team", "Send an Ce
 		return FALSE
 
 	if(jobban_isbanned(src, ROLE_ERT))
-		to_chat(src, span_warning("У вас джоббан на роль бойца ОБР!"))
+		to_chat(src, span_warning("У вас джоббан на роль бойца ОБР!"), confidential = TRUE)
 		return FALSE
 
 	if(jobban_isbanned(src, JOB_TITLE_OFFICER) || jobban_isbanned(src, JOB_TITLE_CAPTAIN) || jobban_isbanned(src, JOB_TITLE_CYBORG))
-		to_chat(src, span_warning("Один из ваших джоббанов запрещает вам играть в ОБР!"))
+		to_chat(src, span_warning("Один из ваших джоббанов запрещает вам играть в ОБР!"), confidential = TRUE)
 		return FALSE
 
 	var/player_age_check = check_client_age(client, GLOB.responseteam_age)
