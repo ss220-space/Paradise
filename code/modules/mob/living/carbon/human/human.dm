@@ -842,11 +842,11 @@
 	if(!(l_ear || r_ear || head))
 		return
 
-	if((head && head?.item_flags & HEARING_PROTECTION_TOTAL) || (l_ear && l_ear?.item_flags & HEARING_PROTECTION_TOTAL) || (r_ear && r_ear?.item_flags & HEARING_PROTECTION_TOTAL))
+	if((head && head?.item_flags & BANGPROTECT_TOTAL) || (l_ear && l_ear?.item_flags & BANGPROTECT_TOTAL) || (r_ear && r_ear?.item_flags & BANGPROTECT_TOTAL))
 		return HEARING_PROTECTION_TOTAL
 
 	if((head && head?.item_flags & BANGPROTECT_MINOR) || (l_ear && l_ear?.item_flags & BANGPROTECT_MINOR) || (r_ear && r_ear?.item_flags & BANGPROTECT_MINOR))
-		return BANGPROTECT_MINOR
+		return HEARING_PROTECTION_MINOR
 
 /mob/living/carbon/human/abiotic(full_body = FALSE)
 	if(full_body && ((src.l_hand && !(src.l_hand.item_flags & ABSTRACT)) || (src.r_hand && !(src.r_hand.item_flags & ABSTRACT)) || (src.back || src.wear_mask || src.head || src.shoes || src.w_uniform || src.wear_suit || src.glasses || src.l_ear || src.r_ear || src.gloves)))

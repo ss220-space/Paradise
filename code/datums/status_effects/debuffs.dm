@@ -117,24 +117,28 @@
 
 /datum/status_effect/fang_exhaust/on_apply()
 	var/mob/living/simple_animal/new_owner = owner
+	var/list/updated_coeffs = new_owner.damage_coeff.Copy()
 
-	for(var/thing in new_owner.damage_coeff)
-		if(!new_owner.damage_coeff[thing])
+	for(var/damage_type, coefficient in new_owner.damage_coeff)
+		if(!coefficient)
 			continue
 
-		new_owner.damage_coeff[thing] *= modifier
+		updated_coeffs[damage_type] = coefficient * modifier
 
+	new_owner.damage_coeff = updated_coeffs
 	return ..()
 
 /datum/status_effect/fang_exhaust/on_remove()
 	var/mob/living/simple_animal/new_owner = owner
+	var/list/updated_coeffs = new_owner.damage_coeff.Copy()
 
-	for(var/thing in new_owner.damage_coeff)
-		if(!new_owner.damage_coeff[thing])
+	for(var/damage_type, coefficient in new_owner.damage_coeff)
+		if(!coefficient)
 			continue
 
-		new_owner.damage_coeff[thing] /= modifier
+		updated_coeffs[damage_type] = coefficient / modifier
 
+	new_owner.damage_coeff = updated_coeffs
 	return ..()
 
 // MARK: shadow_boxing
