@@ -7,10 +7,10 @@ GLOBAL_VAR_INIT(sent_clownsequritysquad, 0)
 
 /client/proc/honksquad()
 	if(!SSticker)
-		to_chat(src, "<font color='red'>Игра ещё не началась!</font>")
+		to_chat(src, "<font color='red'>Игра ещё не началась!</font>", confidential = TRUE)
 		return
 	if(world.time < 6000)
-		to_chat(src, "<font color='red'>Осталось [(6000-world.time)/10] секунд до того, как это может быть вызвано.</font>")
+		to_chat(src, "<font color='red'>Осталось [(6000-world.time)/10] секунд до того, как это может быть вызвано.</font>", confidential = TRUE)
 		return
 	if(tgui_alert(src, "Вы хотите отправить ХОНКсквад? После согласия это необратимо.", "Подтверждение", list("Да","Нет")) != "Да")
 		return
@@ -22,7 +22,7 @@ GLOBAL_VAR_INIT(sent_clownsequritysquad, 0)
 		GLOB.sent_honksquad += 1
 
 	if(GLOB.sent_honksquad > 1 && !is_security_clowns || GLOB.sent_clownsequritysquad > 1 && is_security_clowns)
-		to_chat(src, "<font color='red'>Планета Клоунов уже отправила ХОНКсквад.</font>")
+		to_chat(src, "<font color='red'>Планета Клоунов уже отправила ХОНКсквад.</font>", confidential = TRUE)
 		return
 	tgui_alert(src, "Этот 'режим' будет продолжаться до тех пор, пока не будут восстановлены надлежащий уровень ХОНКа. Также, при необходимости, можно вызвать эвакуационный шаттл через админские кнопки.")
 
@@ -57,7 +57,7 @@ GLOBAL_VAR_INIT(sent_clownsequritysquad, 0)
 			//So they don't forget their code or mission.
 			new_honksquad.mind.store_memory("<b>Миссия:</b> [span_warning("[input].")]")
 
-			to_chat(new_honksquad, span_notice("Вы [!honk_leader_selected ? "член" : "<b>ЛИДЕР</b>"] ХОНКсквада в подчинении Планеты Клоунов. Вас вызывают в случае крайне низкого уровня ХОНКа на объекте. Вы НЕ имеете права убивать.\nВаша текущая миссия: [span_danger("[input]")]"))
+			to_chat(new_honksquad, span_notice("Вы [!honk_leader_selected ? "член" : "<b>ЛИДЕР</b>"] ХОНКсквада в подчинении Планеты Клоунов. Вас вызывают в случае крайне низкого уровня ХОНКа на объекте. Вы НЕ имеете права убивать.\nВаша текущая миссия: [span_danger("[input]")]"), confidential = TRUE)
 
 			honksquad_number--
 

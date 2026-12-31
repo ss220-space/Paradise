@@ -36,7 +36,7 @@
 	if(carried_item)
 		pawn.visible_message(span_warning("[DECLENT_RU_CAP(pawn, NOMINATIVE)] выплевывает [carried_item.declent_ru(ACCUSATIVE)]."))
 		carried_item.forceMove(pawn.drop_location())
-		blackboard[BB_SIMPLE_CARRY_ITEM] = null
+		clear_blackboard_key(BB_SIMPLE_CARRY_ITEM)
 	UnregisterSignal(pawn, list(COMSIG_ATOM_ATTACK_HAND, COMSIG_ATOM_EXAMINE, COMSIG_CLICK_ALT, COMSIG_MOB_DEATH, COMSIG_GLOB_CARBON_THROW_THING, COMSIG_QDELETING))
 	return ..() //Run parent at end
 
@@ -76,13 +76,13 @@
 /datum/ai_controller/dog/proc/listen_throw_land(obj/item/thrown_thing, datum/thrownthing/throwing_datum)
 	SIGNAL_HANDLER
 
-	UnregisterSignal(thrown_thing, list(COMSIG_QDELETING, COMSIG_MOVABLE_THROW_LANDED))
+	UnregisterSignal(thrown_thing, COMSIG_MOVABLE_THROW_LANDED)
 	if(!istype(thrown_thing) || !isturf(thrown_thing.loc) || !pawn.can_see(thrown_thing, length = AI_DOG_VISION_RANGE))
 		return
 
 	current_movement_target = thrown_thing
-	blackboard[BB_FETCH_TARGET] = thrown_thing
-	blackboard[BB_FETCH_DELIVER_TO] = throwing_datum.thrower
+	set_blackboard_key(BB_FETCH_TARGET, thrown_thing)
+	set_blackboard_key(BB_FETCH_DELIVER_TO, throwing_datum.thrower?.resolve())
 	queue_behavior(/datum/ai_behavior/fetch)
 
 /// Someone's interacting with us by hand, see if they're being nice or mean
@@ -101,7 +101,7 @@
 			pawn.visible_message(span_warning("[DECLENT_RU_CAP(pawn, NOMINATIVE)] бросает [carried_item.declent_ru(ACCUSATIVE)] к ногам [user]!"))
 			// maybe have a dedicated proc for dropping things
 			carried_item.forceMove(get_turf(user))
-			blackboard[BB_SIMPLE_CARRY_ITEM] = null
+			clear_blackboard_key(BB_SIMPLE_CARRY_ITEM)
 
 /// Someone is being nice to us, let's make them a friend!
 /datum/ai_controller/dog/proc/befriend(mob/living/new_friend)
@@ -145,7 +145,7 @@
 
 	ol_yeller.visible_message(span_warning("[DECLENT_RU_CAP(ol_yeller, NOMINATIVE)] отпускает [carried_item.declent_ru(ACCUSATIVE)] из своей пасти..."))
 	carried_item.forceMove(ol_yeller.drop_location())
-	blackboard[BB_SIMPLE_CARRY_ITEM] = null
+	clear_blackboard_key(BB_SIMPLE_CARRY_ITEM)
 
 // next section is regarding commands
 
@@ -261,8 +261,8 @@
 				return
 			pawn.visible_message(span_notice("[DECLENT_RU_CAP(pawn, NOMINATIVE)] следует за указаниями [pointing_friend] и радостно гафкает!"))
 			current_movement_target = pointed_movable
-			blackboard[BB_FETCH_TARGET] = pointed_movable
-			blackboard[BB_FETCH_DELIVER_TO] = pointing_friend
+			set_blackboard_key(BB_FETCH_TARGET, pointed_movable)
+			set_blackboard_key(BB_FETCH_DELIVER_TO, pointing_friend)
 			if(living_pawn.buckled)
 				queue_behavior(/datum/ai_behavior/resist)//in case they are in bed or something
 			queue_behavior(/datum/ai_behavior/fetch)

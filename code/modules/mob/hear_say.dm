@@ -1,7 +1,16 @@
 #define EMPHASIS_LETTERS_REGEX "\[^\\+\\|_%\]"
 // At minimum every mob has a hear_say proc.
 
-/mob/proc/combine_message(list/message_pieces, atom/movable/speaker, always_stars = FALSE)
+/**
+ * Returns the text of a line as this mob hears it.
+ *
+ * Arguments:
+ * * message_pieces - The pieces of the line
+ * * speaker - Who says it
+ * * always_stars - TRUE if it is too hard to hear
+ * * by_staff - A pointer to whether staff wrote the line, or null. Becomes TRUE if this mob hears another phrase of an animal instead, and staff wrote that one
+ */
+/mob/proc/combine_message(list/message_pieces, atom/movable/speaker, always_stars = FALSE, by_staff)
 	var/iteration_count = 0
 	var/msg = ""
 	for(var/datum/multilingual_say_piece/SP in message_pieces)
@@ -26,6 +35,8 @@
 				var/mob/living/simple_animal/S = speaker
 				if(LAZYLEN(S.speak))
 					piece = pick(S.speak)
+					if(by_staff && S.is_staff_phrase(piece))
+						*by_staff = TRUE
 				else
 					piece = stars(piece)
 			else if(SP.speaking)
@@ -116,7 +127,7 @@
 			sound_vol *= 0.5
 
 	if(stat == UNCONSCIOUS)
-		hear_sleep(multilingual_to_message(message_pieces))
+		hear_sleep(multilingual_to_message(message_pieces), confidential = has_staff_text(message_pieces))
 		return 0
 
 	var/speaker_name = speaker.name
@@ -124,7 +135,8 @@
 		var/mob/living/carbon/human/H = speaker
 		speaker_name = H.GetVoice()
 
-	var/message_clean = apply_message_emphasis(combine_message(message_pieces, speaker))
+	var/confidential = has_staff_text(message_pieces)
+	var/message_clean = apply_message_emphasis(combine_message(message_pieces, speaker, by_staff = &confidential))
 	message_clean = replace_characters(message_clean, list("+"))
 	if(message_clean == "")
 		return
@@ -156,11 +168,11 @@
 		// INNATE is the flag for audible-emote-language, so we don't want to show an "x talks but you cannot hear them" message if it's set
 		// if(!language || !(language.flags & INNATE))
 		if(speaker == src)
-			to_chat(src, span_warning("Вы не слышите собственной речи!"))
+			to_chat(src, span_warning("Вы не слышите собственной речи!"), confidential = confidential)
 		else
-			to_chat(src, "[span_name(speaker.name)] что-то говор[PLUR_IT_YAT(speaker)], но вы ничего не слышите!")
+			to_chat(src, "[span_name(speaker.name)] что-то говор[PLUR_IT_YAT(speaker)], но вы ничего не слышите!", confidential = confidential)
 	else
-		to_chat(src, span_gamesay("[track][span_name(speaker_name)][speaker.GetAltName()] [verb_message(message_pieces, message, speaker, genderize_decode(speaker, verb))]"))
+		to_chat(src, span_gamesay("[track][span_name(speaker_name)][speaker.GetAltName()] [verb_message(message_pieces, message, speaker, genderize_decode(speaker, verb))]"), confidential = confidential)
 
 		// Create map text message
 		if(client?.prefs.toggles2 & PREFTOGGLE_2_RUNECHAT) // can_hear is checked up there on L99
@@ -180,10 +192,11 @@
 		return
 
 	if(stat == UNCONSCIOUS) //If unconscious or sleeping
-		hear_sleep(multilingual_to_message(message_pieces))
+		hear_sleep(multilingual_to_message(message_pieces), confidential = has_staff_text(message_pieces))
 		return
 
-	var/message_clean = combine_message(message_pieces, speaker, always_stars = hard_to_hear)
+	var/confidential = has_staff_text(message_pieces)
+	var/message_clean = combine_message(message_pieces, speaker, always_stars = hard_to_hear, by_staff = &confidential)
 	message_clean = replace_characters(message_clean, list("+"))
 
 	if(message_clean == "")
@@ -202,12 +215,12 @@
 
 	if(HAS_TRAIT(src, TRAIT_DEAF))
 		if(prob(20))
-			to_chat(src, span_warning("Ваша гарнитура вибрирует, но вы не слышите ни звука!"))
+			to_chat(src, span_warning("Ваша гарнитура вибрирует, но вы не слышите ни звука!"), confidential = confidential)
 	else
 		if(track)
-			to_chat(src, "[track] [part_a][speaker_name][part_b][message]</span></span>")
+			to_chat(src, "[track] [part_a][speaker_name][part_b][message]</span></span>", confidential = confidential)
 		else
-			to_chat(src, "[part_a][speaker_name][part_b][message]</span></span>")
+			to_chat(src, "[part_a][speaker_name][part_b][message]</span></span>", confidential = confidential)
 
 		if(client?.prefs.toggles2 & PREFTOGGLE_2_RUNECHAT)
 			if(speaker && get_turf(speaker))
@@ -232,7 +245,14 @@
 /mob/proc/handle_track(message, verb = "говор%(ит,ят)%", atom/movable/speaker = null, speaker_name, atom/follow_target, hard_to_hear)
 	return
 
-/mob/proc/hear_sleep(message)
+/**
+ * Lets an unconscious mob catch at most one word of what is said near it.
+ *
+ * Arguments:
+ * * message - What is said
+ * * confidential - TRUE if a staff member wrote the message
+ */
+/mob/proc/hear_sleep(message, confidential = FALSE)
 	var/heard = ""
 	if(prob(15))
 		message = strip_html_properly(message)
@@ -251,17 +271,18 @@
 	else
 		heard = span_gamesay("...<i>Вы едва слышите, как кто-то говорит</i>...")
 
-	to_chat(src, heard)
+	to_chat(src, heard, confidential = confidential)
 
 /mob/proc/hear_holopad_talk(list/message_pieces, verb = "говор%(ит,ят)%", atom/movable/speaker = null, obj/effect/overlay/holo_pad_hologram/H)
 	if(stat == UNCONSCIOUS)
-		hear_sleep(multilingual_to_message(message_pieces))
+		hear_sleep(multilingual_to_message(message_pieces), confidential = has_staff_text(message_pieces))
 		return
 
 	if(HAS_TRAIT(src, TRAIT_DEAF))
 		return
 
-	var/message_clean = combine_message(message_pieces, speaker)
+	var/confidential = has_staff_text(message_pieces)
+	var/message_clean = combine_message(message_pieces, speaker, by_staff = &confidential)
 	message_clean = replace_characters(message_clean, list("+"))
 
 	if(message_clean == "")
@@ -281,7 +302,7 @@
 	INVOKE_ASYNC(GLOBAL_PROC, /proc/tts_cast, H, src, message_tts, speaker.tts_seed, TRUE, SOUND_EFFECT_RADIO)
 
 	var/rendered = span_gamesay("[span_name(name)] [message]")
-	to_chat(src, rendered)
+	to_chat(src, rendered, confidential = confidential)
 
 /// Gets language for runechat message.
 /// Will return first found language if more than one is present, cause I have no time to remake this for now.
@@ -303,17 +324,12 @@
 	if(!speaker)
 		return speaker_name
 
-	if(!speaker.chat_color || speaker.chat_color_name != speaker.name)
+	if(!speaker.chat_window_color || speaker.chat_window_color_name != speaker_name)
 		var/list/components = generate_color_components(speaker_name)
-		speaker.chat_color = rgb(components[1], components[2], components[3])
-		speaker.chat_color_darkened = rgb(
-			max(components[1] - 23, 0),
-			max(components[2] - 23, 0),
-			max(components[3] - 23, 0)
-		)
-		speaker.chat_color_name = speaker.name
+		speaker.chat_window_color = rgb(components[1], components[2], components[3])
+		speaker.chat_window_color_name = speaker_name
 
-	return "<span style='color:[speaker.chat_color];'>[speaker_name]</span>"
+	return "<span style='color:[speaker.chat_window_color];'>[speaker_name]</span>"
 
 /// Generates RGB components from a name by sampling three characters.
 /atom/movable/proc/generate_color_components(name)

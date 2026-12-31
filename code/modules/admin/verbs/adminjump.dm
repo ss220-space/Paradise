@@ -50,7 +50,7 @@ ADMIN_VERB(jump_to_area, R_ADMIN, "Jump To Area", "Jumps to the specified area."
 				break top_level
 
 	if(isnull(drop_location))
-		to_chat(user, span_warning("No valid drop location found in the area!"))
+		to_chat(user, span_warning("No valid drop location found in the area!"), confidential = TRUE)
 		return
 
 	user.mob.abstract_move(drop_location)
@@ -78,7 +78,7 @@ ADMIN_VERB(jump_to_coord, R_ADMIN|R_DEBUG, "Jump To Coordinate", "Jump to a spec
 	VERB_ARG(cz, VERB_ARG_TYPE_NUM, VERB_ARG_SOURCE_INPUT)
 	var/turf/where_we_droppin = locate(cx, cy, cz)
 	if(isnull(where_we_droppin))
-		to_chat(user, span_warning("Invalid coordinates."))
+		to_chat(user, span_warning("Invalid coordinates."), confidential = TRUE)
 		return
 
 	user.mob.abstract_move(where_we_droppin)
@@ -178,7 +178,7 @@ ADMIN_VERB(jump_to_ruin, R_DEBUG, "Jump to Ruin", "Displays a list of all placed
 		names[name] = ruin_landmark
 
 	if(!length(names))
-		to_chat(user, "No ruins now!")
+		to_chat(user, "No ruins now!", confidential = TRUE)
 		return
 
 	var/ruinname = tgui_input_list(user, "Select ruin", "Jump to Ruin", names)

@@ -142,14 +142,6 @@
 			var/mob/living/dropped_living = dropped_mob
 			if(dropped_living.incorporeal_move)
 				return CHASM_NOT_DROPPING
-			if(ishuman(dropped_mob))
-				var/obj/item/wormhole_jaunter/jaunter = locate() in dropped_mob.get_all_contents()
-				if(jaunter)
-					var/turf/chasm = get_turf(dropped_mob)
-					var/fall_into_chasm = jaunter.chasm_react(dropped_mob)
-					if(!fall_into_chasm)
-						chasm.visible_message(span_boldwarning("[DECLENT_RU_CAP(dropped_mob, NOMINATIVE)] пада[PLUR_ET_YUT(dropped_mob)] в [chasm.declent_ru(ACCUSATIVE)]!")) //To freak out any bystanders
-					return fall_into_chasm ? CHASM_DROPPING : CHASM_NOT_DROPPING
 
 	return CHASM_DROPPING
 
@@ -169,6 +161,10 @@
 
 	if(falling_atoms[falling_ref] > 1)
 		return // We're already handling this
+
+	if((SEND_SIGNAL(dropped_thing, COMSIG_MOVABLE_CHASM_DROPPED, atom_parent) & COMPONENT_NO_CHASM_DROP) || QDELETED(dropped_thing))
+		falling_atoms -= falling_ref
+		return
 
 	if(below_turf)
 		if(HAS_TRAIT(dropped_thing, TRAIT_CHASM_DESTROYED))

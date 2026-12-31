@@ -87,9 +87,9 @@ ADMIN_VERB(reload_admins, R_SERVER, "Reload Admins", "Reloads all admins from th
 	BLACKBOX_LOG_ADMIN_VERB("Reload All Admins")
 
 ADMIN_VERB(print_jobban_old, R_ADMIN, "Print Jobban Log", "This spams all the active jobban entries for the current round to standard output.", ADMIN_CATEGORY_BAN)
-	to_chat(user, "<b>Jobbans active in this round.</b>")
+	to_chat(user, "<b>Jobbans active in this round.</b>", confidential = TRUE)
 	for(var/t in GLOB.jobban_keylist)
-		to_chat(user, "[t]")
+		to_chat(user, "[t]", confidential = TRUE)
 
 	message_admins("[key_name_admin(user)] has printed the jobban log")
 	log_admin("[key_name(user)] has printed the jobban log")
@@ -99,10 +99,10 @@ ADMIN_VERB(print_jobban_old_filter, R_ADMIN, "Search Jobban Log", "This searches
 	if(!filter)
 		return
 
-	to_chat(user, "<b>Jobbans active in this round.</b>")
+	to_chat(user, "<b>Jobbans active in this round.</b>", confidential = TRUE)
 	for(var/t in GLOB.jobban_keylist)
 		if(findtext(t, filter))
-			to_chat(user, "[t]")
+			to_chat(user, "[t]", confidential = TRUE)
 
 	message_admins("[key_name_admin(user)] has searched the jobban log for [filter]")
 	log_admin("[key_name(user)] has searched the jobban log for [filter]")
@@ -114,7 +114,7 @@ ADMIN_VERB(vv_by_ref, R_DEBUG, "VV by Ref", "Give this a ref string, and you wil
 
 	var/datum/thing = locate(ref_string)
 	if(!thing)
-		to_chat(user, span_warning("That ref string does not correspond to any datum."))
+		to_chat(user, span_warning("That ref string does not correspond to any datum."), confidential = TRUE)
 		return
 
 	user.debug_variables(thing)

@@ -155,7 +155,9 @@ GLOBAL_LIST_INIT(sm_gas_behavior, init_sm_gas())
 /// Start to emit radballs at a maximum of 30% chance per tick
 /datum/sm_gas/bz/extra_effects(obj/machinery/power/supermatter_crystal/sm)
 	if(sm.gas_percentage[/datum/gas/bz] > 0.4 && prob(30 * sm.gas_percentage[/datum/gas/bz]))
-		sm.fire_nuclear_particle()
+		var/turf/spawn_turf = get_turf(sm)
+		if(spawn_turf)
+			spawn_turf.fire_nuclear_particle()
 
 /datum/sm_gas/pluoxium
 	gas_path = /datum/gas/pluoxium

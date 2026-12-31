@@ -8,14 +8,14 @@ ADMIN_VERB(bluespace_artillery, R_ADMIN|R_EVENT, "Bluespace Artillery", "Выс�
 		return
 
 	if(GLOB.BSACooldown)
-		to_chat(user, "Подождите. Идет цикл перезарядки. Артиллерийские расчеты будут готовы через пять секунд!")
+		to_chat(user, "Подождите. Идет цикл перезарядки. Артиллерийские расчеты будут готовы через пять секунд!", confidential = TRUE)
 		return
 
 	GLOB.BSACooldown = 1
 	spawn(50)
 		GLOB.BSACooldown = 0
 
-	to_chat(target, "По вам попала блюспейс артиллерия!")
+	to_chat(target, "По вам попала блюспейс артиллерия!", confidential = FALSE)
 	log_admin("[key_name(target)] has been hit by Bluespace Artillery fired by [key_name(user)]")
 	message_admins("[key_name_admin(target)] has been hit by Bluespace Artillery fired by [key_name_admin(user)]")
 

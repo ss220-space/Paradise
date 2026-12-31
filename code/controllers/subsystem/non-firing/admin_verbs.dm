@@ -123,7 +123,7 @@ SUBSYSTEM_DEF(admin_verbs)
 		CRASH("Attempted to dynamically invoke admin verb '[verb_type]' that doesn't exist.")
 
 	if(!check_rights_client(verb_singleton.permissions, FALSE, admin))
-		to_chat(admin, span_adminnotice("You lack the permissions to do this."))
+		to_chat(admin, span_adminnotice("You lack the permissions to do this."), confidential = TRUE)
 		return
 
 	var/list/extra_args = args.Copy(3)
@@ -151,7 +151,7 @@ SUBSYSTEM_DEF(admin_verbs)
 		return
 
 	if(!isnull(admins_pending_subsytem_init)) // if the list exists we are still initializing
-		to_chat(admin, span_big(span_green("Admin Verbs are still initializing. Please wait and you will be automatically assigned your verbs when it is complete.")))
+		to_chat(admin, span_big(span_green("Admin Verbs are still initializing. Please wait and you will be automatically assigned your verbs when it is complete.")), confidential = TRUE)
 		admins_pending_subsytem_init |= list(admin.ckey)
 		return
 

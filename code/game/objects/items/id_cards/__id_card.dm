@@ -158,8 +158,8 @@
 
 /// Rebuilds the HTML content for the ID card.
 /obj/item/card/id/proc/RebuildHTML()
-	var/photo_front = "'data:image/png;base64,[icon2base64(icon(photo, dir = SOUTH))]'"
-	var/photo_side = "'data:image/png;base64,[icon2base64(icon(photo, dir = WEST))]'"
+	var/photo_front = "'data:image/png;base64,[icon2base64(icon(photo, dir = SOUTH, frame = 1))]'"
+	var/photo_side = "'data:image/png;base64,[icon2base64(icon(photo, dir = WEST, frame = 1))]'"
 
 	dat = {"<table><tr><td>
 	Имя: [registered_name]</a><br>

@@ -100,9 +100,9 @@ ADMIN_VERB(toggle_mentor_chat, R_ADMIN, "Toggle Mentor Chat", "Toggle whether me
 		if(!check_rights(R_MENTOR, FALSE, client.mob))
 			continue
 		if(enabling)
-			to_chat(client, "<b>Mentor chat has been enabled.</b> Use 'msay' to speak in it.")
+			to_chat(client, "<b>Mentor chat has been enabled.</b> Use 'msay' to speak in it.", confidential = TRUE)
 		else
-			to_chat(client, "<b>Mentor chat has been disabled.</b>")
+			to_chat(client, "<b>Mentor chat has been disabled.</b>", confidential = TRUE)
 
 	log_and_message_admins("toggled mentor chat [enabling ? "on" : "off"].")
 	BLACKBOX_LOG_ADMIN_VERB("Toggle MSay")

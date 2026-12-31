@@ -24,7 +24,7 @@ ADMIN_VERB(upload_jukebox_music, R_SOUNDS, "Jukebox Upload Music", "Загруз
 
 	log_and_message_admins("uploaded [clean_name] to the jukebox!")
 	SSblackbox.record_feedback("associative", "jukebox_upload", 1, list("round_id" = "[GLOB.round_id]", "uploader" = "[key_name_admin(user)]", "uploaded" = "[clean_name]"))
-	to_chat(user, span_notice("[clean_name] успешно загружен!"))
+	to_chat(user, span_notice("[clean_name] успешно загружен!"), confidential = TRUE)
 
 ADMIN_VERB(browse_jukebox_music, R_SOUNDS, "Jukebox Browse Music", "Просмотр музыкальных файлов для модерации.", ADMIN_CATEGORY_SERVER)
 	var/list/files = flist(CONFIG_JUKEBOX_SOUNDS)
@@ -33,7 +33,7 @@ ADMIN_VERB(browse_jukebox_music, R_SOUNDS, "Jukebox Browse Music", "Просмо
 		if(!IS_SOUND_FILE(thing))
 			files -= thing
 	if(!length(files))
-		to_chat(user, span_warning("Загруженных треков не найдено."))
+		to_chat(user, span_warning("Загруженных треков не найдено."), confidential = TRUE)
 		return
 
 	var/choice = tgui_input_list(user, "Выберите трек:", "Выбор музыки автомата", files)
