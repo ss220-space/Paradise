@@ -76,6 +76,9 @@ GAME_VERB(/client, ooc, VERB_OOC, VERB_CATEGORY_OOC)
 			if(prefs.toggles & PREFTOGGLE_MEMBER_PUBLIC)
 				display_colour = GLOB.member_ooc_colour
 
+	if(!CONFIG_GET(flag/disable_ooc_emoji))
+		msg = span_emojienabled("[msg]")
+
 	for(var/client/C in GLOB.clients)
 		if(C.prefs.toggles & PREFTOGGLE_CHAT_OOC)
 			var/display_name = key
@@ -103,8 +106,6 @@ GAME_VERB(/client, ooc, VERB_OOC, VERB_CATEGORY_OOC)
 					else
 						display_name = holder.fakekey
 
-			if(!CONFIG_GET(flag/disable_ooc_emoji))
-				msg = span_emojienabled("[msg]")
 			to_chat(C, span_ooc("<span style='color:[display_colour];'>[span_prefix("OOC: ")]<em>[display_name]:</em> [span_message(msg)]</span>"), confidential = !!(holder?.fakekey && (C.holder?.rights & R_ADMIN)))
 
 /proc/toggle_ooc()

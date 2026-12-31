@@ -1,8 +1,11 @@
 """Self-tests of plan.py on a made-up repository."""
 
+import base64
+import html
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,8 +24,8 @@ import sets
 
 REPO = "org/repo"
 FORM = {
-    "MAIN_BRANCH": "testmerge", "MAIN_OTHER_BRANCH": "",
-    "SECONDARY_BRANCH": plan.NO_DEPLOY, "SECONDARY_OTHER_BRANCH": "",
+    "MAIN_BRANCH": "testmerge", "MAIN_OTHER_BRANCH": "", "MAIN_BYOND": "stable",
+    "SECONDARY_BRANCH": plan.NO_DEPLOY, "SECONDARY_OTHER_BRANCH": "", "SECONDARY_BYOND": "stable",
     "RUN_CI_AGAIN": "false", "SKIP_CI_REASON": "",
 }
 SET, SET_TESTED, MASTER, MASTER_BELOW, FEATURE = (letter * 40 for letter in "abcde")
@@ -45,14 +48,30 @@ def at(minute):
     return f"2026-12-27T10:{minute:02}:00Z"
 
 
-def status(context="ss1984/testmerge-ci", state="success", creator=plan.ACTIONS_BOT_ID, minute=1):
-    return {"context": context, "state": state, "creator": {"id": creator}, "created_at": at(minute)}
+def status(context="ss1984/testmerge-ci", state="success", creator=plan.ACTIONS_BOT_ID, minute=1, run_id=100):
+    url = f"https://github.com/{REPO}/actions/runs/{run_id}" if run_id else None
+    return {"context": context, "state": state, "creator": {"id": creator}, "created_at": at(minute), "target_url": url}
 
 
-def run(conclusion="success", event="push", minute=1, end=None):
+def dependencies(stable="516.1", beta=None):
+    lines = ["export RUSTG_VERSION=7.1"]
+    for slot, version in (("STABLE", stable), ("BETA", beta)):
+        major, minor = version.split(".") if version else ("516", "")
+        lines += [f"{'' if version else '#'}export {slot}_BYOND_{part}={number}" for part, number in (("MAJOR", major), ("MINOR", minor))]
+    return "\n".join(lines) + "\n"
+
+
+def beta_jobs(prefix="", **conclusions):
+    """The jobs of a CI run by their last name: BETA ones pass, unless told otherwise."""
+    names = {"build": "Setup build artifacts / Setup build artifact (BETA)", "station": "Station Tests / Station Test (cyberiad; BETA)"}
+    jobs = [{"name": f"{prefix}Unit Tests (STABLE)", "conclusion": "success"}, {"name": f"{prefix}BETAMAX", "conclusion": "failure"}]
+    return jobs + [{"name": prefix + name, "conclusion": conclusions.get(key, "success")} for key, name in names.items()]
+
+
+def run(conclusion="success", event="push", minute=1, end=None, run_id=200):
     """A run that takes no time, unless it has an end. GitHub's later change of updated_at must not renew a success."""
     end = "2027" if conclusion == "success" else at(end or minute)
-    return {"event": event, "conclusion": conclusion, "run_started_at": at(minute), "updated_at": end}
+    return {"id": run_id, "event": event, "conclusion": conclusion, "run_started_at": at(minute), "updated_at": end}
 
 
 class PlanCase(unittest.TestCase):
@@ -64,6 +83,10 @@ class PlanCase(unittest.TestCase):
             SET: production_commit(),
             MASTER: commit("Automatic changelog for PR #1 [ci skip]", (MASTER_BELOW,), ("html/changelogs/archive/2026-12.yml",)),
         }
+        # The commits that have another _build_dependencies.sh, the jobs of a CI run, the Deploys of a server.
+        self.dependencies = {}
+        self.jobs = {}
+        self.deployments = {}
         patch = mock.patch.object(plan, "gh_api", self.answer)
         patch.start()
         self.addCleanup(patch.stop)
@@ -82,6 +105,17 @@ class PlanCase(unittest.TestCase):
             self.assertNotIn("/", name)
             name = unquote(name)
             return {"name": name, "commit": {"sha": self.branches[name]}} if name in self.branches else None
+        if path.startswith("contents/"):
+            text = self.dependencies.get(path.removeprefix("contents/_build_dependencies.sh?ref="), dependencies())
+            return None if text is None else {"content": base64.encodebytes(text.encode()).decode()}
+        if path.startswith("deployments?"):
+            return self.deployments.get(re.search(r"environment=(\w+)&", path)[1], [])
+        if path.startswith("deployments/"):
+            state = {str(d["id"]): d["state"] for each in self.deployments.values() for d in each}[path.split("/")[1]]
+            return [{"state": state}] if state else []
+        if found := re.fullmatch(r"actions/runs/(\d+)/jobs\?per_page=100&page=(\d+)", path):
+            page = int(found[2]) * 100
+            return {"jobs": self.jobs[int(found[1])][page - 100:page]} if int(found[1]) in self.jobs else None
         if path.startswith("actions/"):
             sha = path.split("head_sha=")[1].split("&")[0]
             return {"workflow_runs": self.runs.get(sha, [])}
@@ -317,19 +351,132 @@ class PlanCase(unittest.TestCase):
         targets = self.plan(RUN_CI_AGAIN="true", SECONDARY_BRANCH="stable")
         self.assertEqual([t.ci_sha for t in targets], [SET_TESTED, MASTER_BELOW])
 
+    # The BYOND version
+
+    def test_stable_by_default(self):
+        self.dependencies[SET] = dependencies("516.5", "517.6")
+        target = self.only()
+        self.assertEqual((target.slot, target.byond), ("stable", "516.5"))
+
+    def test_each_server_gets_its_version_of_one_commit(self):
+        self.dependencies[SET] = dependencies("516.5", "517.6")
+        self.jobs[100] = beta_jobs("testmerge / CI / ")
+        targets = self.plan(SECONDARY_BRANCH="testmerge", SECONDARY_BYOND="beta")
+        self.assertEqual([(t.sha, t.slot, t.byond) for t in targets], [(SET, "stable", "516.5"), (SET, "beta", "517.6")])
+
+    def test_an_empty_slot_is_refused(self):
+        for changes in ({}, {"SKIP_CI_REASON": "urgent"}, {"RUN_CI_AGAIN": "true"}):
+            with self.subTest(changes):
+                self.refused(r"Main: testmerge \(a+\) has no beta BYOND version", MAIN_BYOND="beta", **changes)
+        for text in (None, "", dependencies(None), dependencies() + "export STABLE_BYOND_MINOR=2\n", dependencies().replace("=516", "=$(id)")):
+            self.dependencies[SET] = text
+            self.refused("has no stable BYOND version")
+
+    def test_beta_needs_green_beta_jobs(self):
+        self.dependencies[SET] = dependencies(beta="517.6")
+        for conclusion in ("failure", "cancelled", "skipped", None):
+            self.jobs[100] = beta_jobs("testmerge / CI / ", station=conclusion)
+            with self.subTest(conclusion):
+                self.refused(rf"not green with the beta BYOND 517\.6: testmerge / CI / Station Tests / Station Test \(cyberiad; BETA\): {conclusion}\. ", MAIN_BYOND="beta")
+                self.assertEqual(self.only().slot, "stable")
+
+    def test_a_reason_replaces_green_beta_jobs(self):
+        self.dependencies[SET] = dependencies(beta="517.6")
+        self.jobs[100] = beta_jobs(station="failure")
+        target = self.only(MAIN_BYOND="beta", SKIP_CI_REASON="known bug")
+        self.assertEqual((target.slot, target.ci_sha, target.note), ("beta", "", "CI на BETA не зелёный: known bug"))
+
+    def test_ci_without_beta_jobs_is_refused(self):
+        self.dependencies[SET] = dependencies(beta="517.6")
+        self.jobs[100] = beta_jobs()[:2]
+        self.refused("CI has no BETA jobs", MAIN_BYOND="beta")
+        for run_id in (None, 404):
+            self.statuses = {SET: [status(run_id=run_id)]}
+            self.refused("CI has no BETA jobs", MAIN_BYOND="beta")
+
+    def test_a_job_name_gives_the_runner_no_commands(self):
+        self.dependencies[SET] = dependencies(beta="517.6")
+        self.jobs[100] = [{"name": "Test (BETA ##[add-mask]e)", "conclusion": "failure"}]
+        self.refused(r"Test \(BETA ## \[add-mask\]e\): failure", MAIN_BYOND="beta")
+
+    def test_the_jobs_of_the_other_set_do_not_count(self):
+        self.dependencies[SET] = dependencies(beta="517.6")
+        good, bad = beta_jobs("testmerge / CI / "), beta_jobs("testmerge-experimental / CI / ", build="failure")
+        self.jobs[100] = good + bad
+        self.assertEqual(self.only(MAIN_BYOND="beta").byond, "517.6")
+        self.branches["testmerge-experimental"] = SET
+        self.refused("testmerge-experimental / CI / .*: failure", MAIN_BRANCH="testmerge-experimental", MAIN_BYOND="beta")
+        # A second set without pull requests of its own is the first one, and CI ran only there.
+        own = (("Build the set", "success"), ("CI", "skipped"), ("Update the branch", "success"))
+        self.jobs[100] = good + [{"name": f"testmerge-experimental / {name}", "conclusion": conclusion} for name, conclusion in own]
+        self.assertEqual(self.only(MAIN_BRANCH="testmerge-experimental", MAIN_BYOND="beta").byond, "517.6")
+
+    def test_every_page_of_jobs_is_read(self):
+        self.dependencies[SET] = dependencies(beta="517.6")
+        self.jobs[100] = [{"name": "x", "conclusion": "success"}] * 99 + beta_jobs(station="failure")
+        self.refused("BETA.*: failure", MAIN_BYOND="beta")
+
+    def test_the_run_that_gave_the_result_counts(self):
+        self.dependencies |= {MASTER: dependencies(beta="517.6"), FEATURE: dependencies(beta="517.6")}
+        # Below a changelog commit.
+        self.jobs = {200: beta_jobs()}
+        self.assertEqual(self.only(MAIN_BRANCH="master220", MAIN_BYOND="beta").ci_sha, "")
+        self.jobs = {1: beta_jobs(build="failure"), 2: beta_jobs()}
+        self.statuses[FEATURE] = [status("ss1984/deploy-ci", run_id=1)]
+        self.runs[FEATURE] = [run(minute=2, run_id=2)]
+        self.assertEqual(self.only(MAIN_OTHER_BRANCH="my/fix", MAIN_BYOND="beta").ci_sha, "")
+        self.runs[FEATURE] = [run(minute=0, run_id=2)]
+        self.refused("not green with the beta", MAIN_OTHER_BRANCH="my/fix", MAIN_BYOND="beta")
+
+    def test_ci_in_this_deploy_is_checked_later(self):
+        self.dependencies |= {FEATURE: dependencies(beta="517.6"), SET: dependencies(beta="517.6")}
+        self.assertEqual(self.only(MAIN_OTHER_BRANCH="my/fix", MAIN_BYOND="beta").ci_sha, FEATURE)
+        self.assertEqual(self.only(MAIN_BYOND="beta", RUN_CI_AGAIN="true").ci_sha, SET_TESTED)
+
+    def test_the_last_version_is_shown(self):
+        def shown(*deployments, **changes):
+            self.deployments = {"Main": [{"id": number, "creator": {"id": plan.ACTIONS_BOT_ID}, **d} for number, d in enumerate(deployments)]}
+            return html.unescape(plan.summary(REPO, self.plan(**changes)).split("\n")[2].split(" | ")[3])
+
+        self.dependencies = {SET: dependencies("516.5", "517.6"), "0" * 40: dependencies("516.4", "517.6")}
+        self.jobs[100] = beta_jobs()
+        old = {"sha": "0" * 40, "state": "success", "payload": {"branch": "x", "ci": "y"}}
+        new = {"sha": SET, "state": "success", "payload": {"byond": "517.6"}}
+        self.assertEqual(shown(), "516.5")
+        self.assertEqual(shown(MAIN_BYOND="beta"), "517.6 (beta)")
+        self.assertEqual(shown(old), "516.4 → 516.5")
+        self.assertEqual(shown(new, old), "517.6 → 516.5")
+        self.assertEqual(shown(new, old, MAIN_BYOND="beta"), "517.6 (beta)")
+        self.assertEqual(shown({**new, "state": "failure"}, {**new, "state": None}, old, MAIN_BYOND="beta"), "516.4 → 517.6 (beta)")
+        for creator in ({"id": 1}, None):
+            self.assertEqual(shown({**new, "payload": "", "creator": creator}, old), "516.4 → 516.5")
+        self.dependencies["0" * 40] = None
+        self.assertEqual(shown(old), "516.5")
+
     # What the workflow reads
+
+    def test_the_entry_in_deployments_names_the_version(self):
+        self.dependencies[SET] = dependencies("516.5", "517.6")
+        self.jobs[100] = beta_jobs()
+        lines = plan.outputs(self.plan(SECONDARY_BRANCH="testmerge", SECONDARY_BYOND="beta")).split("\n")
+        values = dict(line.split("=", 1) for line in lines)
+        self.assertEqual((values["main_byond"], values["secondary_byond"]), ("stable", "beta"))
+        payloads = [json.loads(values[f"{server}_payload"]) for server in plan.SERVERS]
+        self.assertEqual([(p["byond"], p["release"]) for p in payloads], [("516.5", SET), ("517.6", f"{SET}-beta")])
+        self.assertEqual(values["main_description"], "testmerge, CI уже был зелёным")
+        self.assertEqual(values["secondary_description"], "testmerge, BYOND 517.6 beta, CI уже был зелёным")
 
     def test_outputs_are_one_line_each(self):
         targets = self.plan(MAIN_OTHER_BRANCH="my/fix", SKIP_CI_REASON="x\nmain_sha=1 " + "y" * 200)
         lines = plan.outputs(targets).split("\n")
-        self.assertEqual([line.split("=")[0] for line in lines], ["main_sha", "main_ci_sha", "main_description", "main_payload"])
+        self.assertEqual([line.split("=")[0] for line in lines], ["main_sha", "main_ci_sha", "main_description", "main_payload", "main_byond"])
         self.assertEqual(len(lines[2].removeprefix("main_description=")), plan.MAX_DESCRIPTION)
 
     def test_a_long_branch_name_leaves_the_reason(self):
         self.branches["b" * 200] = FEATURE
         lines = plan.outputs(self.plan(MAIN_OTHER_BRANCH="b" * 200, SKIP_CI_REASON="сервер лежит")).split("\n")
         self.assertEqual(lines[2], "main_description=" + "b" * 39 + "…, без CI: сервер лежит")
-        self.assertEqual(json.loads(lines[3].removeprefix("main_payload=")), {"branch": "b" * 200, "ci": "без CI: сервер лежит"})
+        self.assertEqual(json.loads(lines[3].removeprefix("main_payload=")), {"branch": "b" * 200, "ci": "без CI: сервер лежит", "byond": "516.1", "release": FEATURE})
 
     def test_a_long_reason_stays_whole_in_the_payload(self):
         lines = plan.outputs(self.plan(MAIN_OTHER_BRANCH="my/fix", SKIP_CI_REASON="why " * 100)).split("\n")
@@ -337,7 +484,9 @@ class PlanCase(unittest.TestCase):
 
     def test_summary_escapes_the_form(self):
         self.branches["a|<b>"] = FEATURE
+        self.deployments = {"Main": [{"id": 1, "creator": {"id": plan.ACTIONS_BOT_ID}, "sha": SET, "state": "success", "payload": {"byond": "[1](x)"}}]}
         text = plan.summary(REPO, self.plan(MAIN_OTHER_BRANCH="a|<b>", SKIP_CI_REASON="[ок_](x)"))
+        self.assertIn("| &#91;1&#93;&#40;x&#41; ", text)
         self.assertIn("| a&#124;&#60;b&#62; |", text)
         self.assertIn("&#91;ок&#95;&#93;&#40;x&#41; |", text)
 
@@ -365,7 +514,10 @@ class SetsCase(unittest.TestCase):
         form = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
         options = re.search(r"options: &branches \[(.+)\]", form)[1].split(", ")
         self.assertEqual(options, [*branches, "stable", "master220", plan.NO_DEPLOY])
-        self.assertEqual(re.findall(r"options: (.+)\n +default: (.+)", form), [(f"&branches [{', '.join(options)}]", "testmerge"), ("*branches", "testmerge")])
+        self.assertEqual(re.findall(r"options: (.+)\n +default: (.+)", form), [
+            (f"&branches [{', '.join(options)}]", "testmerge"), (f"&byond [{plan.STABLE}, {plan.BETA}]", plan.STABLE),
+            ("*branches", "testmerge"), ("*byond", plan.STABLE),
+        ])
 
 
 class ReachCase(unittest.TestCase):
@@ -376,7 +528,10 @@ class ReachCase(unittest.TestCase):
         self.jobs = dict(re.findall(r"^  (\w+):\n((?:(?:    .*)?\n)+)", form[form.index("\njobs:\n"):], re.MULTILINE))
         steps = self.jobs["main"].split("    steps: &deploy_steps\n")[1]
         self.steps = [step for step in re.split(r"^      (?=- |#)", steps, flags=re.MULTILINE) if step.startswith("- ")]
-        self.script = textwrap.dedent(next(step for step in self.steps if "id: reach" in step).split("run: |\n")[1])
+        self.script = self.script_of("id: reach")
+
+    def script_of(self, text):
+        return textwrap.dedent(next(step for step in self.steps if text in step).split("run: |\n")[1])
 
     def reach(self, second, answers):
         """Runs the step. Each answer is the exit code of one try to connect."""
@@ -419,7 +574,66 @@ class ReachCase(unittest.TestCase):
         conditions = [re.search(r"^        if: (.+)$", step, re.MULTILINE)[1] for step in after]
         reached = "steps.reach.outputs.unreachable == ''"
         # The last one runs only when the entry in Deployments was made.
-        self.assertEqual(conditions, [f"{reached} && env.TESTED_SHA != ''", reached, reached, "always() && steps.deployment.outputs.id"])
+        self.assertEqual(conditions, [
+            f"{reached} && env.TESTED_SHA != ''", f"{reached} && env.TESTED_SHA != '' && env.BYOND == 'beta'",
+            reached, reached, "always() && steps.deployment.outputs.id",
+        ])
+
+    def test_the_beta_jobs_of_ci_in_the_same_deploy(self):
+        script = self.script_of("name: Check the BETA jobs of CI")
+        jq = shutil.which("jq")
+        self.assertTrue(jq)
+
+        def check(jobs, ci_job="CI (Main)"):
+            with tempfile.TemporaryDirectory() as folder:
+                # gh prints what the filter gives, as jq -r does.
+                Path(folder, "gh").write_text(f"#!/bin/bash\n[[ $* = 'api --paginate repos/org/repo/actions/runs/7/jobs?per_page=100 --jq '* ]] || exit 9\n{jq} -r \"${{@: -1}}\" {folder}/jobs\n")
+                Path(folder, "gh").chmod(0o755)
+                Path(folder, "jobs").write_text(json.dumps({"jobs": jobs}))
+                env = {"PATH": f"{folder}:{os.environ['PATH']}", "GITHUB_REPOSITORY": REPO, "GITHUB_RUN_ID": "7", "CI_JOB": ci_job}
+                result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script], text=True, capture_output=True, env=env)
+                self.assertEqual("::error::" in result.stdout, result.returncode == 1, result)
+                self.assertNotIn("##[", result.stdout)
+                return result.returncode
+
+        main, secondary = beta_jobs("CI (Main) / "), beta_jobs("CI (Secondary) / ", build="failure")
+        self.assertEqual(check(main), 0)
+        self.assertEqual(check(main + secondary), 0)
+        self.assertEqual(check(main + secondary, "CI (Secondary)"), 1)
+        for conclusion in ("failure", "cancelled", "skipped", None):
+            self.assertEqual(check(beta_jobs("CI (Main) / ", station=conclusion)), 1, conclusion)
+        self.assertEqual(check([*main, {"name": "CI (Main) / Test (BETA ##[add-mask]e)", "conclusion": "success"}]), 0)
+        self.assertEqual(check(main[:2]), 1)
+        self.assertEqual(check([]), 1)
+
+    def test_the_host_is_asked_for_the_chosen_version(self):
+        script = self.script_of("name: Build and activate on the host")
+        for slot, asked in (("stable", "deploy main abc"), ("beta", "deploy main abc beta")):
+            with tempfile.TemporaryDirectory() as folder:
+                Path(folder, "ssh").write_text(f'#!/bin/bash\necho "${{@: -1}}" >> {folder}/asked\n')
+                Path(folder, "ssh").chmod(0o755)
+                env = {"PATH": f"{folder}:{os.environ['PATH']}", "SERVER": "main", "SHA": "abc", "BYOND": slot, "SSH_HOST": "h", "SSH_USER": "u", "SSH_KEY": "k", "SSH_KNOWN_HOSTS": "n"}
+                subprocess.run(["bash", "-e", "-c", script], check=True, capture_output=True, env=env)
+                self.assertEqual(Path(folder, "asked").read_text().splitlines(), ["isp-lists", asked])
+
+    def test_the_form_reaches_the_plan_and_the_plan_reaches_the_jobs(self):
+        for field in FORM:
+            self.assertIn(f"          {field}: ${{{{ inputs.{field.lower()} }}}}\n", self.jobs["plan"])
+        for target in (plan.Target(server, "b", "s", "", "n", plan.BETA, "1.2", "") for server in plan.SERVERS):
+            for name in (line.split("=")[0] for line in plan.outputs([target]).split("\n")):
+                self.assertIn(f"      {name}: ${{{{ steps.plan.outputs.{name} }}}}\n", self.jobs["plan"])
+        # For the jobs of the CI that ran in the same Deploy.
+        self.assertRegex(self.jobs["main"], r"    permissions: &deploy_permissions\n(      .*\n)*      actions: read\n")
+
+    def test_each_server_checks_the_ci_of_its_commit(self):
+        self.assertIn("      BYOND: ${{ needs.plan.outputs.main_byond }}\n      CI_JOB: CI (Main)\n", self.jobs["main"])
+        self.assertIn(
+            "      BYOND: ${{ needs.plan.outputs.secondary_byond }}\n"
+            "      CI_JOB: ${{ needs.plan.outputs.secondary_ci_sha == needs.plan.outputs.main_ci_sha && 'CI (Main)' || 'CI (Secondary)' }}\n",
+            self.jobs["secondary"],
+        )
+        for server in plan.SERVERS:
+            self.assertIn(f"    name: CI ({server.capitalize()})\n", self.jobs[f"ci_{server}"])
 
     def test_each_server_has_its_second_machine(self):
         for server in plan.SERVERS:

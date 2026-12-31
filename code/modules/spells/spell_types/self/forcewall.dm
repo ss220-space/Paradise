@@ -12,9 +12,13 @@
 	button_icon_state = "shield"
 	var/wall_type = /obj/effect/forcefield/wizard
 
+/// Returns the creator credited with the wall, independently of where it is cast.
+/datum/action/cooldown/spell/forcewall/proc/get_wall_caster(atom/cast_on)
+	return cast_on
+
 /datum/action/cooldown/spell/forcewall/cast(atom/cast_on)
 	. = ..()
-	new wall_type(get_turf(cast_on), cast_on)
+	new wall_type(get_turf(cast_on), get_wall_caster(cast_on))
 
 /datum/action/cooldown/spell/forcewall/greater
 	name = "Великий силовой барьер"
@@ -27,8 +31,9 @@
 
 /datum/action/cooldown/spell/forcewall/greater/cast(atom/cast_on)
 	. = ..()
-	new wall_type(get_step(cast_on, turn(cast_on.dir, 90)), cast_on) //Extra THICK
-	new wall_type(get_step(cast_on, turn(cast_on.dir, 270)), cast_on)
+	var/atom/wall_caster = get_wall_caster(cast_on)
+	new wall_type(get_step(cast_on, turn(cast_on.dir, 90)), wall_caster) //Extra THICK
+	new wall_type(get_step(cast_on, turn(cast_on.dir, 270)), wall_caster)
 
 /datum/action/cooldown/spell/forcewall/greater/noclothes
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
