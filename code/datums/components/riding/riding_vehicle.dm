@@ -107,6 +107,8 @@
 
 	if(QDELETED(src))
 		return
+	if(movable_parent.loc != current)
+		movable_parent.set_glide_size(DELAY_TO_GLIDE_SIZE(CEILING(vehicle_move_delay, world.tick_lag)))
 	handle_vehicle_layer(movable_parent.dir)
 	handle_vehicle_offsets(movable_parent.dir)
 	return TRUE
@@ -197,6 +199,15 @@
 /datum/component/riding/vehicle/car/handle_specials()
 	. = ..()
 	set_riding_offsets(RIDING_OFFSET_ALL, list(TEXT_NORTH = list(2, 20), TEXT_SOUTH = list(20, 23), TEXT_EAST = list(20, 27), TEXT_WEST = list(34, 10)))
+
+/datum/component/riding/vehicle/car/cat/handle_specials()
+	. = ..()
+	set_riding_offsets(RIDING_OFFSET_ALL, list(
+		TEXT_NORTH = list(0, 10),
+		TEXT_SOUTH = list(0, 10),
+		TEXT_EAST = list(0, 10),
+		TEXT_WEST = list(0, 10),
+	))
 
 /datum/component/riding/vehicle/wheelchair
 	vehicle_move_delay = 3

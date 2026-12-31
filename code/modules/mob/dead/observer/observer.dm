@@ -317,7 +317,9 @@ GAME_VERB_DESC(/mob/living, ghost, "Призрак", "Relinquish your life and e
 /mob/dead/observer/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
 	return TRUE
 
-/mob/dead/observer/Move(atom/newloc, direct = NONE, glide_size_override = DEFAULT_GLIDE_SIZE, update_dir = TRUE)
+/// Moves the ghost to `newloc`, or one tile towards `direct` without one, through anything on the way.
+/// A ghost can step every tick, so by default it glides the whole tile within one tick.
+/mob/dead/observer/Move(atom/newloc, direct = NONE, glide_size_override = MAX_GLIDE_SIZE, update_dir = TRUE)
 	// only update dir if we actually need it, so overlays won't spin on base sprites that don't have directions of their own
 	if(update_dir)
 		setDir(direct)
