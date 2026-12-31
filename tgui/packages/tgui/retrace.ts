@@ -3,12 +3,20 @@ import { escapeRegExp } from 'es-toolkit';
 
 const traceMaps: Record<string, Promise<TraceMap | undefined>> = {};
 
-function loadTraceMap(mapUrl: string): Promise<TraceMap | undefined> {
-  traceMaps[mapUrl] ??= fetch(mapUrl)
-    .then((response) => (response.ok ? response.json() : undefined))
-    .then((json) => (json ? new TraceMap(json) : undefined))
-    .catch(() => undefined);
-  return traceMaps[mapUrl];
+async function loadTraceMap(mapUrl: string): Promise<TraceMap | undefined> {
+  let traceMapPromise = traceMaps[mapUrl];
+  if (!traceMapPromise) {
+    traceMapPromise = fetch(mapUrl)
+      .then((response) => (response.ok ? response.json() : undefined))
+      .then((json) => (json ? new TraceMap(json) : undefined))
+      .catch(() => undefined);
+    traceMaps[mapUrl] = traceMapPromise;
+  }
+  const traceMap = await traceMapPromise;
+  if (!traceMap && traceMaps[mapUrl] === traceMapPromise) {
+    delete traceMaps[mapUrl];
+  }
+  return traceMap;
 }
 
 function compactSourcePath(source: string): string {

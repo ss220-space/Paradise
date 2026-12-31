@@ -435,6 +435,26 @@ export const TgFontTarget = new Juke.Target({
   executes: () => bun('./tgui/packages/tgfont', 'tgfont:build'),
 });
 
+const TGUI_OUTPUT_FILES = [
+  'tgui.bundle.css',
+  'tgui.bundle.js',
+  'tgui.bundle.js.map',
+  'tgui-vendor.bundle.js',
+  'tgui-vendor.bundle.js.map',
+  'tgui-interfaces.bundle.js',
+  'tgui-interfaces.bundle.js.map',
+  'tgui-panel.bundle.css',
+  'tgui-panel.bundle.js',
+  'tgui-panel.bundle.js.map',
+  'tgui-say.bundle.css',
+  'tgui-say.bundle.js',
+  'tgui-chat-dark.bundle.css',
+  'tgui-chat-dark.bundle.js',
+  'tgui-escape-menu.bundle.css',
+  'tgui-escape-menu.bundle.js',
+  'transparency_checkerboard.svg',
+];
+
 export const TguiTarget = new Juke.Target({
   dependsOn: [BunTarget, BiomeInstallTarget],
   inputs: [
@@ -443,14 +463,21 @@ export const TguiTarget = new Juke.Target({
     'tgui/**/package.json',
     'tgui/packages/**/*.+(js|cjs|ts|tsx|jsx|scss)',
   ],
-  outputs: ['tgui/public/*.bundle.*'],
+  outputs: TGUI_OUTPUT_FILES.map((name) => `tgui/public/${name}`),
   executes: async () => {
     // rspack overwrites bundles in place, and a server starting mid-build
     // would hash an empty file into the asset cache.
     const stagingDir = 'tgui/public/.build';
     Juke.rm(stagingDir, { recursive: true });
     await bun('./tgui', 'tgui:build', '--outputPath', 'public/.build');
-    for (const name of fs.readdirSync(stagingDir)) {
+    const stagedOutputs = new Set(fs.readdirSync(stagingDir));
+    for (const name of TGUI_OUTPUT_FILES) {
+      if (!stagedOutputs.has(name)) {
+        Juke.logger.error(`Rspack did not emit expected TGUI output '${name}'.`);
+        throw new Juke.ExitCode(1);
+      }
+    }
+    for (const name of stagedOutputs) {
       replaceBuildOutput(`${stagingDir}/${name}`, `tgui/public/${name}`);
     }
     Juke.rm(stagingDir, { recursive: true });
