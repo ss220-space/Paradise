@@ -32,7 +32,7 @@ describe('retraceStack', () => {
             version: 3,
             sources: ['webpack:///packages/tgui/Example.tsx'],
             names: [],
-            mappings: 'AAAA',
+            mappings: 'AAAA,KAAU',
           }),
         );
       },
@@ -53,8 +53,8 @@ describe('retraceStack', () => {
   });
 
   it('retries failed map loads and caches a successful retry', async () => {
-    const stack = `Error: test\n    at test (${bundleUrl}:1:1)`;
-    const retraced = `Error: test\n    at test (packages/tgui/Example.tsx:1:1)`;
+    const stack = `Error: test\n    at first (${bundleUrl}:1:5)\n    at second (${bundleUrl}:1:6)`;
+    const retraced = `Error: test\n    at first (packages/tgui/Example.tsx:1:1)\n    at second (packages/tgui/Example.tsx:1:11)`;
 
     expect(await retraceStack(stack)).toBe(stack);
     expect(await retraceStack(stack)).toBe(retraced);
