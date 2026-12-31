@@ -65,7 +65,9 @@ export const DME_NAME = 'paradise';
 
 Juke.chdir('../..', import.meta.url);
 
-const dependencies: Record<string, string> = await Bun.file('_build_dependencies.sh')
+const dependencies: Record<string, string> = await Bun.file(
+  '_build_dependencies.sh',
+)
   .text()
   .then(formatDeps)
   .catch((err) => {
@@ -87,7 +89,7 @@ function getCutterPath() {
 
 const cutter_path = getCutterPath();
 
-const define_params_file = 'data/last_define_params.json'
+const define_params_file = 'data/last_define_params.json';
 
 /**
  * The CLI defines and the compiler of a DM build. The compiler is not a juke
@@ -103,10 +105,10 @@ async function buildParameters(
 // Have the build parameters changed since the last successful build?
 async function buildParametersChanged(params: string): Promise<boolean> {
   const params_file = Bun.file(define_params_file);
-  if (!await params_file.exists()) {
+  if (!(await params_file.exists())) {
     return true;
   }
-  return await params_file.text() !== params;
+  return (await params_file.text()) !== params;
 }
 
 /**
@@ -232,11 +234,7 @@ export const DmMapsIncludeTarget = new Juke.Target({
 });
 
 export const BehaviorTreeCompilerTarget = new Juke.Target({
-  inputs: [
-    'code/**/*.bt.json',
-    'code/__DEFINES/**/*.dm',
-    'tools/build_bt.py',
-  ],
+  inputs: ['code/**/*.bt.json', 'code/__DEFINES/**/*.dm', 'tools/build_bt.py'],
   outputs: () => {
     return Juke.glob('code/**/*.bt.json').map((file) => {
       const rel = file.replace(/\.bt\.json$/, '');
@@ -259,7 +257,7 @@ export const DmTarget = new Juke.Target({
   ],
   dependsOn: ({ get }) => [
     get(DefineParameter).includes('ALL_MAPS') && DmMapsIncludeTarget,
-    !get(SkipIconCutter) && IconCutterTarget
+    !get(SkipIconCutter) && IconCutterTarget,
   ],
   inputs: [
     '_maps/map_files/generic/**',
@@ -276,7 +274,10 @@ export const DmTarget = new Juke.Target({
   outputs: async ({ get }) => {
     let params: string;
     try {
-      params = await buildParameters(get(DefineParameter), get(DmVersionParameter));
+      params = await buildParameters(
+        get(DefineParameter),
+        get(DmVersionParameter),
+      );
     } catch {
       // An unknown --dm-version throws here; executes() reports it as a target failure.
       return [];
@@ -290,7 +291,10 @@ export const DmTarget = new Juke.Target({
     // DreamDaemon looks for the .rsc under the .dmb's own base name, so the
     // pair is compiled under a temporary name and both files are renamed.
     const buildName = `${DME_NAME}.build`;
-    const params = await buildParameters(get(DefineParameter), get(DmVersionParameter));
+    const params = await buildParameters(
+      get(DefineParameter),
+      get(DmVersionParameter),
+    );
     // Fail before a long compile, not after it, when a server holds the outputs.
     assertOutputNotLocked(`${DME_NAME}.dmb`);
     assertOutputNotLocked(`${DME_NAME}.rsc`);
@@ -439,14 +443,7 @@ export const TguiTarget = new Juke.Target({
     'tgui/**/package.json',
     'tgui/packages/**/*.+(js|cjs|ts|tsx|jsx|scss)',
   ],
-  outputs: [
-    'tgui/public/tgui.bundle.css',
-    'tgui/public/tgui.bundle.js',
-    'tgui/public/tgui-panel.bundle.css',
-    'tgui/public/tgui-panel.bundle.js',
-    'tgui/public/tgui-say.bundle.css',
-    'tgui/public/tgui-say.bundle.js',
-  ],
+  outputs: ['tgui/public/*.bundle.*'],
   executes: async () => {
     // rspack overwrites bundles in place, and a server starting mid-build
     // would hash an empty file into the asset cache.
