@@ -826,7 +826,6 @@ Difficulty: Hard
 	maxHealth = 1500
 	icon_state = "shadow_bubblegum"
 	icon_living = "shadow_bubblegum"
-	enraged = FALSE // Follows Vazz, see shadow_set_difficulty().
 	true_spawn = FALSE
 	is_vazz_summon = TRUE
 	elimination = TRUE // No achievement or kill statistics.
@@ -867,7 +866,7 @@ Difficulty: Hard
 		return
 	summoner = new_summoner
 	faction = summoner.faction.Copy()
-	shadow_set_difficulty(summoner.enraged)
+	shadow_set_difficulty(summoner.enraged) // Follows Vazz, see shadow_set_difficulty().
 
 /mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/Destroy()
 	dismissed = TRUE
@@ -1035,7 +1034,6 @@ Difficulty: Hard
 
 /// The shadow's decoys: they look like it, trample only whom it may, and leave nothing behind when destroyed.
 /mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination/shadow
-	enraged = FALSE // An enraged Bubblegum's death leaves the bait chest and exit of its second life.
 	elimination = TRUE
 	is_vazz_summon = TRUE
 	var/mob/living/simple_animal/hostile/megafauna/vazz/summoner
