@@ -42,6 +42,8 @@ SUBSYSTEM_DEF(replays)
 	init_stage = INITSTAGE_LAST
 	/// Whether the library takes calls now. Read through `REPLAY_RECORDING`
 	var/recording = FALSE
+	/// The `world.time` of the last tick that the library took. It takes each tick once
+	var/recorded_at
 	/// Whether an admin paused the recording. `recording` stays set: the library drops what the log must not have, and still takes what lasts
 	var/paused = FALSE
 	/// The ckey of the admin who ended the pause, until the log goes on and can take the note about it
@@ -308,8 +310,10 @@ SUBSYSTEM_DEF(replays)
 		),
 	)
 
-/// Lets the library take one tick, and closes the log when the library ended it or fails. Only for `/world/Tick()`.
+/// Lets the library take one tick, and closes the log when the library ended it or fails. What changes after the call is in the log's next tick.
+/// Only for `/world/Tick()`, and for SSair in a tick in which it starts MILLA's threads.
 /datum/controller/subsystem/replays/proc/record_tick()
+	recorded_at = world.time
 	var/answer = NONE
 	var/failure
 	try

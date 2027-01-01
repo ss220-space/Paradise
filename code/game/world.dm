@@ -96,7 +96,7 @@ GLOBAL_LIST_EMPTY(world_topic_spam_prevention_handlers)
 GLOBAL_LIST_EMPTY(world_topic_handlers)
 
 /world/Tick()
-	if(REPLAY_RECORDING)
+	if(REPLAY_RECORDING && SSreplays.recorded_at != world.time)
 		SSreplays.record_tick()
 
 /world/Topic(T, addr, master, key)

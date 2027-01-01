@@ -4,6 +4,12 @@
 	var/list/calls = list()
 	/// How many times `tick()` was called
 	var/ticks = 0
+	/// The `world.time` of the last call of `tick()`
+	var/last_tick
+	/// How many times `tick()` was called again for the same tick
+	var/repeated_ticks = 0
+	/// How many times `tick()` was called by SSair before it started MILLA's threads
+	var/ticks_before_air = 0
 	/// What `tick()` returns: recording by default, as `/world/Tick()` runs while a test sleeps
 	var/tick_answer = 1
 	/// What `tick()` throws, if set
@@ -38,6 +44,11 @@
 
 /datum/replay_library/test/tick(time, tick_usage)
 	ticks++
+	if(time == last_tick)
+		repeated_ticks++
+	last_tick = time
+	if(SSair.state == SS_RUNNING && SSair.milla_idle)
+		ticks_before_air++
 	if(tick_error)
 		throw EXCEPTION(tick_error)
 	return tick_answer
@@ -131,6 +142,11 @@
 	SSreplays.recorded_ranks = null
 	QDEL_NULL(library)
 	return ..()
+
+/// Ends the tick as if the recorder hadn't taken it yet
+/datum/unit_test/room_test/replays/proc/end_tick()
+	SSreplays.recorded_at = null
+	world.Tick()
 
 /// Returns the notes of this kind that everyone may read, and takes them out of the library's calls.
 /datum/unit_test/room_test/replays/proc/take_notes(kind)
@@ -399,12 +415,34 @@
 	SSreplays.Shutdown()
 	TEST_ASSERT_EQUAL(length(library.calls), 1, "a stopped library was called")
 
+/// A tick in which MILLA's threads start is taken once, before they do
+/datum/unit_test/room_test/replays/tick_before_air/Run()
+	library.ticks_before_air = 0
+	library.repeated_ticks = 0
+	var/first_air_tick = SSair.milla_tick
+	var/ticks_before = library.ticks
+	var/deadline = world.time + 10 SECONDS
+	UNTIL(SSair.milla_tick >= first_air_tick + 3 || world.time > deadline)
+	TEST_ASSERT(SSair.milla_tick >= first_air_tick + 3, "MILLA did not start three ticks")
+	TEST_ASSERT_EQUAL(library.ticks_before_air, SSair.milla_tick - first_air_tick, "the recorder did not take each tick before MILLA's threads start")
+	TEST_ASSERT_EQUAL(library.repeated_ticks, 0, "a tick was taken twice")
+	TEST_ASSERT(library.ticks - ticks_before > library.ticks_before_air, "only the ticks with air work were taken")
+
+/// With the recorder off SSair doesn't call the library
+/datum/unit_test/room_test/replays/off_before_air/Run()
+	SSreplays.recording = FALSE
+	var/first_air_tick = SSair.milla_tick
+	var/deadline = world.time + 10 SECONDS
+	UNTIL(SSair.milla_tick >= first_air_tick + 2 || world.time > deadline)
+	TEST_ASSERT(SSair.milla_tick >= first_air_tick + 2, "MILLA did not start two ticks")
+	TEST_ASSERT_EQUAL(library.ticks_before_air, 0, "SSair called the library while the recorder is off")
+
 /// A library that fails in a tick is called no more, and the admins hear why the log ended
 /datum/unit_test/room_test/replays/failed_tick/Run()
 	var/lines_before = length(GLOB.admin_log)
 	library.tick_error = "recorder test failure"
 	SSreplays.record_tick()
-	world.Tick()
+	end_tick()
 	TEST_ASSERT_EQUAL(library.ticks, 1, "a library that failed got another tick")
 	TEST_ASSERT_NULL(SSreplays.library, "the recorder kept a library that failed")
 	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "the failure is not in the admin log once")
@@ -427,7 +465,7 @@
 	var/list/note = library.calls[1]
 	TEST_ASSERT(note[1] == "note" && note["staff"] && json_decode(note["json"])["kind"] == "stopped", "the log doesn't tell staff that an admin stopped it")
 	library.calls.Cut()
-	world.Tick()
+	end_tick()
 	to_chat(world, "recorder test")
 	TEST_ASSERT_EQUAL(length(library.calls), 0, "a stopped library was called")
 
@@ -685,7 +723,7 @@
 	library.tick_answer = 0
 	library.stop_answer = json_encode(list("state" = "ended", "reason" = "recorder test reason"))
 	SSreplays.record_tick()
-	world.Tick()
+	end_tick()
 	SSreplays.Shutdown()
 	TEST_ASSERT_EQUAL(length(GLOB.admin_log), lines_before + 1, "the early end is not in the admin log once")
 	TEST_ASSERT(findtext(GLOB.admin_log[lines_before + 1], "recorder test reason"), "the admin log doesn't tell why the log ended")
@@ -714,7 +752,7 @@
 	client.mob = null
 	to_chat(world, "recorder test")
 	flick("nothing", user)
-	world.Tick()
+	end_tick()
 	TEST_ASSERT_EQUAL(length(library.calls), 0, "the library was called while the recorder is off")
 	TEST_ASSERT_EQUAL(library.ticks, ticks_before, "the library got a tick while the recorder is off")
 
