@@ -90,6 +90,10 @@ class PlanCase(unittest.TestCase):
         patch = mock.patch.object(plan, "gh_api", self.answer)
         patch.start()
         self.addCleanup(patch.stop)
+        self.approvals = True
+        patch = mock.patch.object(plan, "approvals_required", lambda repo: self.approvals)
+        patch.start()
+        self.addCleanup(patch.stop)
         # Why a set must be built again, by branch and commit.
         self.outdated = {("testmerge", SET): "", ("testmerge-experimental", SET): ""}
         patch = mock.patch.object(plan, "outdated", lambda repo, branch, sha: self.outdated[branch, sha])
@@ -489,6 +493,25 @@ class PlanCase(unittest.TestCase):
         self.assertIn("| &#91;1&#93;&#40;x&#41; ", text)
         self.assertIn("| a&#124;&#60;b&#62; |", text)
         self.assertIn("&#91;ок&#95;&#93;&#40;x&#41; |", text)
+
+    def test_summary_says_that_approvals_are_off(self):
+        text = "Одобрения тестмерджей выключены"
+        self.assertNotIn(text, plan.summary(REPO, self.plan()))
+        self.approvals = False
+        self.assertIn(text, plan.summary(REPO, self.plan()))
+        self.assertIn(text, plan.summary(REPO, self.plan(SECONDARY_BRANCH="stable")))
+        self.assertNotIn(text, plan.summary(REPO, self.plan(MAIN_BRANCH="stable")))
+
+    def test_an_error_leaves_no_outputs(self):
+        # The servers' jobs would go on with them.
+        with tempfile.TemporaryDirectory() as folder:
+            files = {name: f"{folder}/{name}" for name in ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY")}
+            with (
+                mock.patch.dict("os.environ", FORM | files | {"GITHUB_REPOSITORY": REPO}),
+                mock.patch.object(plan, "approvals_required", side_effect=RuntimeError), self.assertRaises(RuntimeError),
+            ):
+                plan.main()
+            self.assertEqual(list(Path(folder).iterdir()), [])
 
     def test_main_writes_both_files(self):
         with tempfile.TemporaryDirectory() as folder:

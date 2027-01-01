@@ -246,12 +246,12 @@ class BuildSetTest(unittest.TestCase):
         self.assertEqual(self.build(first, second), ([1, 2], {}))
         self.assertEqual(re.findall(r'"(.)\.dm"', (self.tree / "paradise.dme").read_text()), ["a", "b", "c", "d"])
 
-    def run_main(self, testmerge_set, prs, base_approvals="{}", required=True):
+    def run_main(self, testmerge_set, prs, base_approvals="{}", required=True, require_all="false"):
         """Runs main on a clone, or on the set that the run before left there. Returns its outputs and its log."""
         if not self.tree.exists():
             self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
         output = self.origin.parent / "output"
-        env = {"GITHUB_REPOSITORY": "o/r", "SET": testmerge_set, "BASE_APPROVALS": base_approvals}
+        env = {"GITHUB_REPOSITORY": "o/r", "SET": testmerge_set, "BASE_APPROVALS": base_approvals, "REQUIRE_ALL": require_all}
         env |= {"GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(output.with_name("summary"))}
         log = io.StringIO()
         with (
@@ -262,7 +262,11 @@ class BuildSetTest(unittest.TestCase):
             mock.patch.object(build_set, "add_changelogs", wraps=build_set.add_changelogs) as self.add_changelogs,
             redirect_stdout(log),
         ):
-            build_set.main()
+            self.stopped = None
+            try:
+                build_set.main()
+            except SystemExit as error:
+                self.stopped = str(error)
         collect.assert_called_once_with("o/r", sets.named(testmerge_set), required)
         return dict(line.split("=", 1) for line in output.read_text().splitlines()), log.getvalue()
 
@@ -296,6 +300,24 @@ class BuildSetTest(unittest.TestCase):
         self.assertNotIn(text, (self.origin.parent / "summary").read_text("utf-8"))
         self.run_main("testmerge", [], required=False)
         self.assertIn(text, (self.origin.parent / "summary").read_text("utf-8"))
+
+    def test_stops_when_a_pull_request_is_left_out(self):
+        pr = self.pr(1, {"code/a.dm": "a1\n"})
+        red = self.pr(2, {"code/b.dm": "b2\n"}, ci_failed=True)
+        conflict = self.pr(3, {"code/a.dm": "a3\n"})
+        lines, _ = self.run_main("testmerge", [pr, red, conflict], require_all="true")
+        self.assertRegex(self.stopped, "^::error::testmerge is not built, .*: #2, #3\\. ")
+        # The summary and the comments need these.
+        self.assertEqual(lines["stopped"], "true")
+        self.assertEqual([one["number"] for one in json.loads(lines["result"])["skipped"]], [2, 3])
+        self.assertIn("пропущено 2", (self.origin.parent / "summary").read_text("utf-8"))
+
+    def test_does_not_stop_without_the_option_or_without_a_loss(self):
+        red = self.pr(1, {"code/b.dm": "b2\n"}, ci_failed=True)
+        ci_only = self.pr(2, {".github/workflows/ci.yml": "other\n"})
+        for prs, require_all in (([red], "false"), ([ci_only], "true"), ([], "true")):
+            lines, _ = self.run_main("testmerge", prs, require_all=require_all)
+            self.assertEqual((self.stopped, lines["stopped"]), (None, "false"))
 
     def test_testmerge_without_pull_requests_is_built_and_tested(self):
         lines, _ = self.run_main("testmerge", [])
@@ -490,14 +512,24 @@ class SetsTest(unittest.TestCase):
 
     def test_only_the_button_starts_the_worker(self):
         folder = Path(__file__).resolve().parents[2] / ".github/workflows"
-        self.assertIn("\non:\n  workflow_dispatch:\n\n", (folder / "testmerge.yml").read_text("utf-8"))
+        self.assertRegex((folder / "testmerge.yml").read_text("utf-8"), r"\non:\n  workflow_dispatch:\n    inputs:\n(      .*\n)+\n")
         self.assertIn("\non:\n  workflow_call:\n", (folder / "testmerge_set.yml").read_text("utf-8"))
 
     def test_the_set_gets_the_base_of_its_run(self):
         text = (Path(__file__).resolve().parents[2] / ".github/workflows/testmerge_set.yml").read_text("utf-8")
         self.assertIn("BASE_SHA: ${{ inputs.base_sha }}\n        run: python3 worker/tools/testmerge/sets.py\n", text)
-        self.assertIn("BASE_APPROVALS: ${{ inputs.base_approvals }}\n        run: python worker/tools/testmerge/build_set.py tree\n", text)
+        self.assertIn("BASE_APPROVALS: ${{ inputs.base_approvals }}\n          REQUIRE_ALL: ${{ inputs.require_all }}\n        run: python worker/tools/testmerge/build_set.py tree\n", text)
         self.assertIn("approvals:\n        value: ${{ jobs.build.outputs.approvals }}\n", text)
+
+    def test_who_reads_the_switch_and_what_keeps_a_stopped_set_back(self):
+        folder = Path(__file__).resolve().parents[2] / ".github/workflows"
+        worker, one_set = ((folder / name).read_text("utf-8") for name in ("testmerge.yml", "testmerge_set.yml"))
+        # The called workflow may not ask for more than its caller has.
+        self.assertRegex(worker, r"permissions: &set_permissions\n(      .*\n)*      actions: read\n")
+        build, publish = (re.search(rf"\n  {job}:\n(.*?)(?=\n\n  \S)", one_set, re.DOTALL)[1] for job in ("build", "publish"))
+        self.assertRegex(build, r"    permissions:\n(      .*\n)*      actions: read\n")
+        # A set without pull requests of its own that was stopped is the same as its base, and CI doesn't hold it back.
+        self.assertIn("needs.build.result == 'success' && needs.build.outputs.same_as_base == 'true'", publish)
 
     def test_the_next_set_starts_after_the_mark(self):
         text = (Path(__file__).resolve().parents[2] / ".github/workflows/testmerge_set.yml").read_text("utf-8")
@@ -554,7 +586,7 @@ class CommentTest(unittest.TestCase):
     SKIPPED = {"number": 2, "sha": "0123456789", "reason": "why"}
     MARKER = comment.marker("testmerge")
 
-    def run_main(self, result, comments, branch="testmerge", labels=None):
+    def run_main(self, result, comments, branch="testmerge", labels=None, stopped="false"):
         """Runs main with the given comments per pull request. Returns the write calls."""
         calls = []
         labels = [sets.named(branch).label] if labels is None else labels
@@ -569,7 +601,7 @@ class CommentTest(unittest.TestCase):
                 raise subprocess.CalledProcessError(1, "gh")
             calls.append((args[1], path, data and data["body"]))
 
-        env = {"GITHUB_REPOSITORY": "o/r", "SET": branch, "RESULT": json.dumps(result)}
+        env = {"GITHUB_REPOSITORY": "o/r", "SET": branch, "RESULT": json.dumps(result), "STOPPED": stopped}
         with mock.patch.dict(os.environ, env), mock.patch.object(comment, "gh_api", gh_api):
             try:
                 comment.main()
@@ -609,6 +641,19 @@ class CommentTest(unittest.TestCase):
             self.run_main({"merged": [2], "skipped": []}, {2: comments}),
             [("DELETE", "repos/o/r/issues/comments/7", None)],
         )
+
+    def test_a_stopped_build_only_tells_the_ones_left_out(self):
+        comments = {1: [self.old(self.MARKER)]}
+        self.assertEqual(
+            self.run_main({"merged": [1], "skipped": [self.SKIPPED]}, comments, stopped="true"),
+            [("POST", "repos/o/r/issues/2/comments", comment.comment_body("testmerge", "0123456789", "why"))],
+        )
+
+    def test_a_stopped_build_comments_only_from_the_default_branch(self):
+        text = (Path(__file__).resolve().parents[2] / ".github/workflows/testmerge_set.yml").read_text("utf-8")
+        self.assertIn("github.ref == 'refs/heads/master220' && needs.build.outputs.stopped == 'true')\n", text)
+        self.assertIn("      stopped: ${{ steps.build.outputs.stopped }}\n", text)
+        self.assertIn("          STOPPED: ${{ needs.build.outputs.stopped }}\n", text)
 
     def test_merged_loses_the_comment_of_another_set(self):
         comments = [self.old(comment.comment_body("testmerge-experimental", "0123456789", "why"))]

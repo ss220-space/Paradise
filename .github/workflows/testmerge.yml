@@ -3,9 +3,14 @@ name: 'Testmerge Worker'
 concurrency:
   group: testmerge
 
-# Only the button. The app trusts this file, also for the jobs of the workflow it calls.
+# Only the button, or Deploy, which presses it. The app trusts this file, also for the jobs of the workflow it calls.
 on:
   workflow_dispatch:
+    inputs:
+      require_all:
+        description: "Stop if a pull request is left out"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -29,6 +34,7 @@ jobs:
     uses: ./.github/workflows/testmerge_set.yml
     with:
       set: testmerge
+      require_all: ${{ inputs.require_all }}
 
   # A failure after the first set is ready, such as a comment that was not posted, doesn't stop this one.
   testmerge_experimental:
@@ -39,5 +45,6 @@ jobs:
     uses: ./.github/workflows/testmerge_set.yml
     with:
       set: testmerge-experimental
+      require_all: ${{ inputs.require_all }}
       base_sha: ${{ needs.testmerge.outputs.published_sha }}
       base_approvals: ${{ needs.testmerge.outputs.approvals }}

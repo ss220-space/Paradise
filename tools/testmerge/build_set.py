@@ -7,7 +7,7 @@ Usage: python build_set.py <tree>
 from a pull request must not run here.
 
 Environment: GITHUB_REPOSITORY, GH_TOKEN, SET, BASE_APPROVALS (the approvals output of the set below);
-GITHUB_OUTPUT and GITHUB_STEP_SUMMARY are optional.
+REQUIRE_ALL ("true" fails the build when a pull request is left out), GITHUB_OUTPUT and GITHUB_STEP_SUMMARY are optional.
 """
 
 import html
@@ -30,6 +30,8 @@ CI_CHECK_NAME = "Completion Gate"
 # written only by bots, and a broken one would stop the changelog script for the whole set.
 BASE_ONLY = (".github/workflows", "html/changelogs")
 MAX_LISTED_CONFLICTS = 5
+# The only reason that leaves nothing out of the game.
+NO_CHANGE = "ПР не меняет игру"
 # The reasons travel in an environment variable, which Linux limits to 128 KiB.
 MAX_NAME_LENGTH = 200
 SYMLINK_MODE = "120000"
@@ -126,7 +128,7 @@ def merge_pr(tree, base, pr, testmerge_set):
     if git(tree, "diff", "--cached", "--quiet", check=False).returncode == 0:
         git(tree, "reset", "--quiet", "--hard")
         base_set = "" if testmerge_set.base == TARGET_BRANCH else f" или в `{testmerge_set.base}`"
-        return f"ПР не меняет игру: его изменения уже есть в целевой ветке{base_set} либо касаются только CI."
+        return f"{NO_CHANGE}: его изменения уже есть в целевой ветке{base_set} либо касаются только CI."
     # The scripts that run after the merges could follow a link out of the tree.
     if any(line.split()[1] == SYMLINK_MODE for line in git(tree, "diff", "--cached", "--raw").stdout.splitlines()):
         git(tree, "reset", "--quiet", "--hard")
@@ -224,7 +226,15 @@ def main():
         testmerge_set.branch: {pr.number: {"commit": pr.sha, "merged": pr in merged} | unchecked for pr in prs if pr.approved},
     }
     append_to("GITHUB_OUTPUT", f"approvals={json.dumps(approvals)}")
+    left_out = ", ".join(f"#{pr.number}" for pr, reason in skipped if not reason.startswith(NO_CHANGE))
+    stop = os.environ.get("REQUIRE_ALL") == "true" and left_out
+    append_to("GITHUB_OUTPUT", f"stopped={str(bool(stop)).lower()}")
     append_to("GITHUB_STEP_SUMMARY", summary(repo, testmerge_set, base, sha, merged, skipped, required))
+    if stop:
+        sys.exit(
+            f"::error::{testmerge_set.branch} is not built, because these pull requests are left out: {left_out}. The reasons are in the summary. "
+            "Fix them or take their label off, or start again without \"Stop if a pull request is left out\"."
+        )
 
 
 if __name__ == "__main__":
