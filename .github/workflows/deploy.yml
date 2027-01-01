@@ -33,6 +33,15 @@ on:
         type: choice
         options: *byond
         default: stable
+      build_sets:
+        description: "Build the test-merge sets first (takes about 10 minutes)"
+        type: boolean
+        default: true
+      # The field of the Testmerge Worker.
+      require_all:
+        description: "Stop if a pull request is left out of a set"
+        type: boolean
+        default: true
       run_ci_again:
         description: "Run CI again, even on a commit that passed or failed it"
         type: boolean
@@ -45,8 +54,59 @@ permissions:
   contents: read
 
 jobs:
+  # It always runs: behind a skipped job, GitHub would skip the CI jobs too.
+  sets:
+    name: Build the test-merge sets
+    runs-on: ubuntu-24.04
+    # Another run of the worker may have to end first.
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      # Starts the Testmerge Worker.
+      actions: write
+      statuses: read
+      deployments: read
+    steps:
+      - &admins_only
+        name: Only repository admins
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          for user in "$ACTOR" "$TRIGGERING_ACTOR"; do
+            permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$user/permission" --jq .permission)
+            if [ "$permission" != admin ]; then
+              echo "::error::Only repository admins can deploy, and $user is not one."
+              exit 1
+            fi
+          done
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: |
+            tools/deploy
+            tools/testmerge
+          persist-credentials: false
+
+      - name: Build the sets that the form names
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_SETS: ${{ inputs.build_sets }}
+          REQUIRE_ALL: ${{ inputs.require_all }}
+          MAIN_BRANCH: ${{ inputs.main_branch }}
+          MAIN_OTHER_BRANCH: ${{ inputs.main_other_branch }}
+          MAIN_BYOND: ${{ inputs.main_byond }}
+          SECONDARY_BRANCH: ${{ inputs.secondary_branch }}
+          SECONDARY_OTHER_BRANCH: ${{ inputs.secondary_other_branch }}
+          SECONDARY_BYOND: ${{ inputs.secondary_byond }}
+          RUN_CI_AGAIN: ${{ inputs.run_ci_again }}
+          SKIP_CI_REASON: ${{ inputs.skip_ci_reason }}
+        run: python3 tools/deploy/build_sets.py
+
   plan:
     name: Check the form
+    needs: sets
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -70,20 +130,7 @@ jobs:
       secondary_payload: ${{ steps.plan.outputs.secondary_payload }}
       secondary_byond: ${{ steps.plan.outputs.secondary_byond }}
     steps:
-      - &admins_only
-        name: Only repository admins
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ACTOR: ${{ github.actor }}
-          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
-        run: |
-          for user in "$ACTOR" "$TRIGGERING_ACTOR"; do
-            permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$user/permission" --jq .permission)
-            if [ "$permission" != admin ]; then
-              echo "::error::Only repository admins can deploy, and $user is not one."
-              exit 1
-            fi
-          done
+      - *admins_only
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

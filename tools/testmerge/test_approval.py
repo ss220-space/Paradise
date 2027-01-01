@@ -141,6 +141,18 @@ class ApprovedCommitsTest(unittest.TestCase):
         self.assertEqual(repo.approved(), [])
 
 
+class SwitchTest(unittest.TestCase):
+    def test_only_a_workflow_disabled_by_hand_switches_approvals_off(self):
+        for state, required in (("active", True), ("disabled_inactivity", True), ("disabled_fork", True), ("disabled_manually", False)):
+            answers = {"repos/o/r/actions/workflows/testmerge_approval.yml": {"state": state}}
+            with mock.patch.object(approval, "gh_api", answers.__getitem__):
+                self.assertEqual(approval.approvals_required("o/r"), required, state)
+
+    def test_the_workflow_is_the_one_that_keeps_the_approvals(self):
+        text = (Path(__file__).resolve().parents[2] / ".github/workflows" / approval.WORKFLOW).read_text("utf-8")
+        self.assertIn("run: python3 tools/testmerge/approval.py\n", text)
+
+
 class HandleTest(unittest.TestCase):
     def test_maintainer_sets_testmerge(self):
         repo = Repo(["Testmerge Candidate", "Fix"])

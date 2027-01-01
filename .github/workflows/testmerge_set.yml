@@ -7,6 +7,10 @@ on:
       set:
         required: true
         type: string
+      # Fail before CI when a pull request of the set is left out.
+      require_all:
+        required: true
+        type: boolean
       # The outputs of the set that this one is built on.
       base_sha:
         required: false
@@ -47,6 +51,8 @@ jobs:
       checks: read
       # Approvals are commit statuses.
       statuses: read
+      # Approvals are off while their workflow is disabled.
+      actions: read
     env:
       # A merged .gitattributes must not start filters from the runner's system config, such as git-lfs.
       GIT_CONFIG_NOSYSTEM: 1
@@ -57,6 +63,8 @@ jobs:
       base_head: ${{ steps.base.outputs.head }}
       same_as_base: ${{ steps.build.outputs.same_as_base }}
       old_sha: ${{ steps.old.outputs.sha }}
+      # Also there when the build failed for this reason.
+      stopped: ${{ steps.build.outputs.stopped }}
     steps:
       - name: Check out the worker's tools
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -100,6 +108,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BASE_APPROVALS: ${{ inputs.base_approvals }}
+          REQUIRE_ALL: ${{ inputs.require_all }}
         run: python worker/tools/testmerge/build_set.py tree
 
       - name: Push the set for CI
@@ -232,7 +241,9 @@ jobs:
   comment:
     name: Comment on skipped pull requests
     needs: [build, publish]
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    if: >-
+      !cancelled() && (needs.publish.result == 'success' ||
+      github.ref == 'refs/heads/master220' && needs.build.outputs.stopped == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -248,4 +259,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RESULT: ${{ needs.build.outputs.result }}
+          STOPPED: ${{ needs.build.outputs.stopped }}
         run: python3 tools/testmerge/comment.py
