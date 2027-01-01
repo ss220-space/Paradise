@@ -1,0 +1,20 @@
+name: Trial of a job's time limit
+on:
+  push:
+    branches: [test/deploy-cancel]
+permissions: {}
+jobs:
+  limit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - id: build
+        run: |
+          echo "worker_run=77" >> "$GITHUB_OUTPUT"
+          sleep 300
+      - if: cancelled() && steps.build.outputs.worker_run != ''
+        env:
+          WORKER_RUN: ${{ steps.build.outputs.worker_run }}
+        run: echo "would stop run $WORKER_RUN"
+      - if: failure()
+        run: echo "counts as a failure"
