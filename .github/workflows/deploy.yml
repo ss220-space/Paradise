@@ -82,12 +82,26 @@ jobs:
             fi
           done
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
+      # A download from GitHub sometimes hangs until the job's limit, and git's own low-speed limit doesn't stop it.
+      # A step over its limit counts as failed, so the second step tries once more.
+      - &checkout
+        name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        timeout-minutes: 2
+        continue-on-error: true
+        with: &tools_only
           sparse-checkout: |
             tools/deploy
             tools/testmerge
           persist-credentials: false
+
+      - &checkout_again
+        name: Checkout, second try
+        if: steps.checkout.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        timeout-minutes: 2
+        with: *tools_only
 
       - name: Build the sets that the form names
         id: build
@@ -141,12 +155,9 @@ jobs:
     steps:
       - *admins_only
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          sparse-checkout: |
-            tools/deploy
-            tools/testmerge
-          persist-credentials: false
+      - *checkout
+
+      - *checkout_again
 
       - name: Choose the commits
         id: plan

@@ -10,6 +10,8 @@ from io import StringIO
 from pathlib import Path
 from unittest import mock
 
+import yaml
+
 import build_sets
 import plan
 
@@ -211,6 +213,27 @@ class WorkflowTest(unittest.TestCase):
         self.assertLess(stop, text.index("\n  plan:\n"))
         self.assertIn("WORKER_RUN: ${{ steps.build.outputs.worker_run }}", text[stop:])
         self.assertIn('--method POST --silent "repos/$GITHUB_REPOSITORY/actions/runs/$WORKER_RUN/cancel"', text[stop:])
+
+    def test_a_checkout_that_hangs_is_tried_once_more(self):
+        for file, pairs in (("deploy.yml", 2), ("testmerge_set.yml", 4)):
+            found = 0
+            for name, job in yaml.safe_load((WORKFLOWS / file).read_text("utf-8"))["jobs"].items():
+                steps = job.get("steps", [])
+                checkouts = [index for index, step in enumerate(steps) if step.get("uses", "").startswith("actions/checkout@")]
+                limits = 0
+                for first, second in zip(checkouts[::2], checkouts[1::2], strict=True):
+                    one, two = steps[first], steps[second]
+                    with self.subTest(file=file, job=name, step=first):
+                        self.assertEqual(second, first + 1)
+                        self.assertIs(one["continue-on-error"], True)
+                        self.assertNotIn("continue-on-error", two)
+                        self.assertEqual(two["if"], f"steps.{one['id']}.outcome == 'failure'")
+                        self.assertEqual((two["uses"], two["with"]), (one["uses"], one["with"]))
+                    limits += one["timeout-minutes"] + two["timeout-minutes"]
+                    found += 1
+                # Both tries have to fit into the job.
+                self.assertLess(limits, job.get("timeout-minutes", 360), name)
+            self.assertEqual(found, pairs, file)
 
     def test_who_may_deploy_and_what_deploy_may_do(self):
         text = (WORKFLOWS / "deploy.yml").read_text("utf-8")
