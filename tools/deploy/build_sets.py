@@ -4,7 +4,8 @@ The worker is a run of its own, so the workflow that holds the key for the host 
 the form doesn't ask for it, or when no server gets a set. Before the wait, the rest of the form is checked.
 
 Environment: GITHUB_REPOSITORY, GH_TOKEN, GITHUB_REF_NAME, GITHUB_SERVER_URL, the fields of the form (those of plan.py,
-BUILD_SETS, REQUIRE_ALL); GITHUB_STEP_SUMMARY is optional.
+BUILD_SETS, REQUIRE_ALL); GITHUB_OUTPUT and GITHUB_STEP_SUMMARY are optional.
+Output: worker_run, the id of the worker's run. Deploy stops that run when it is cancelled during the wait.
 """
 
 import os
@@ -67,6 +68,7 @@ def build_sets(repo, form):
         return
     make_plan(repo, form, sets_ready=False)
     run_id = start(repo, form["GITHUB_REF_NAME"], form["REQUIRE_ALL"])
+    append_to("GITHUB_OUTPUT", f"worker_run={run_id}")
     url = f"{form['GITHUB_SERVER_URL']}/{repo}/actions/runs/{run_id}"
     print(f"Waiting for {', '.join(branches)}: {url}", flush=True)
     append_to("GITHUB_STEP_SUMMARY", f"Набор собирает [этот запуск Testmerge Worker]({url}). В его сводке написано, какие ПР вошли.\n")

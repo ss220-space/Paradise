@@ -158,6 +158,18 @@ class BuildSetsTest(unittest.TestCase):
         with self.assertRaises(subprocess.CalledProcessError):
             self.run_it()
 
+    def test_the_run_is_named_before_the_wait(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(f"{folder}/output")
+
+            def first_look(path):
+                self.assertEqual(output.read_text("utf-8"), "worker_run=77\n")
+                return {"status": "completed"} if path == RUN else [{"jobs": jobs("testmerge")}]
+
+            self.looks = [first_look]
+            with mock.patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}):
+                self.run_it()
+
     def test_main_shows_the_run_and_the_error(self):
         self.looks = [("completed", [])]
         with tempfile.TemporaryDirectory() as folder:
@@ -191,6 +203,14 @@ class WorkflowTest(unittest.TestCase):
         form = re.findall(r"^          ([A-Z_]+): \$\{\{ inputs\.", sets, re.MULTILINE)
         self.assertEqual(set(form), set(FORM) - {"GITHUB_REF_NAME", "GITHUB_SERVER_URL"})
 
+    def test_a_cancelled_deploy_stops_its_worker_run(self):
+        text = (WORKFLOWS / "deploy.yml").read_text("utf-8")
+        build = text.index("\n        id: build\n")
+        stop = text.index("\n        if: cancelled() && steps.build.outputs.worker_run != ''\n")
+        self.assertLess(build, stop)
+        self.assertLess(stop, text.index("\n  plan:\n"))
+        self.assertIn("WORKER_RUN: ${{ steps.build.outputs.worker_run }}", text[stop:])
+        self.assertIn('--method POST --silent "repos/$GITHUB_REPOSITORY/actions/runs/$WORKER_RUN/cancel"', text[stop:])
 
     def test_who_may_deploy_and_what_deploy_may_do(self):
         text = (WORKFLOWS / "deploy.yml").read_text("utf-8")
