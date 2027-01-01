@@ -246,7 +246,7 @@ class BuildSetTest(unittest.TestCase):
         self.assertEqual(self.build(first, second), ([1, 2], {}))
         self.assertEqual(re.findall(r'"(.)\.dm"', (self.tree / "paradise.dme").read_text()), ["a", "b", "c", "d"])
 
-    def run_main(self, testmerge_set, prs, base_approvals="{}"):
+    def run_main(self, testmerge_set, prs, base_approvals="{}", required=True):
         """Runs main on a clone, or on the set that the run before left there. Returns its outputs and its log."""
         if not self.tree.exists():
             self.git("clone", "--quiet", str(self.origin), str(self.tree), cwd=self.origin.parent)
@@ -257,12 +257,13 @@ class BuildSetTest(unittest.TestCase):
         with (
             mock.patch.dict(os.environ, env),
             mock.patch.object(sys, "argv", ["build_set.py", str(self.tree)]),
+            mock.patch.object(build_set, "approvals_required", lambda repo: required),
             mock.patch.object(build_set, "collect_prs", return_value=prs) as collect,
             mock.patch.object(build_set, "add_changelogs", wraps=build_set.add_changelogs) as self.add_changelogs,
             redirect_stdout(log),
         ):
             build_set.main()
-        collect.assert_called_once_with("o/r", sets.named(testmerge_set))
+        collect.assert_called_once_with("o/r", sets.named(testmerge_set), required)
         return dict(line.split("=", 1) for line in output.read_text().splitlines()), log.getvalue()
 
     def test_main_reports_the_finished_set(self):
@@ -284,8 +285,17 @@ class BuildSetTest(unittest.TestCase):
         first = self.run_main("testmerge", [pr, red, waiting])[0]["approvals"]
         expected = {"testmerge": {"1": {"commit": pr.sha, "merged": True}, "2": {"commit": red.sha, "merged": False}}}
         self.assertEqual(json.loads(first), expected)
+        unchecked = json.loads(self.run_main("testmerge", [pr, red], required=False)[0]["approvals"])["testmerge"]
+        self.assertEqual([one.get("unchecked") for one in unchecked.values()], [True, True])
         second = self.run_main("testmerge-experimental", [], first)[0]["approvals"]
         self.assertEqual(json.loads(second), expected | {"testmerge-experimental": {}})
+
+    def test_the_summary_says_that_approvals_are_off(self):
+        text = "Одобрения выключены"
+        self.run_main("testmerge", [])
+        self.assertNotIn(text, (self.origin.parent / "summary").read_text("utf-8"))
+        self.run_main("testmerge", [], required=False)
+        self.assertIn(text, (self.origin.parent / "summary").read_text("utf-8"))
 
     def test_testmerge_without_pull_requests_is_built_and_tested(self):
         lines, _ = self.run_main("testmerge", [])
@@ -407,7 +417,7 @@ class CollectPrsTest(unittest.TestCase):
             mock.patch.object(approval, "gh_api", gh_api),
             mock.patch.object(build_set, "approved_commits", lambda repo, one, number: approved[number] if one == testmerge_set else []),
         ):
-            prs = build_set.collect_prs("o/r", testmerge_set)
+            prs = build_set.collect_prs("o/r", testmerge_set, True)
         self.assertEqual(prs, [
             PullRequest(3, "Title 3", "sha3", "author", "", "master220", False, False),
             PullRequest(9, "Title 9", "approved9", "author", "", "master220", True, True),
@@ -418,8 +428,11 @@ class CollectPrsTest(unittest.TestCase):
             mock.patch.object(approval, "gh_api", gh_api),
             mock.patch.object(build_set, "approved_commits", lambda repo, one, number: approved[number]),
         ):
-            prs = build_set.collect_prs("o/r", testmerge_set)
-        self.assertEqual([pr.number for pr in prs], [3, 7, 9])
+            prs = build_set.collect_prs("o/r", testmerge_set, True)
+            self.assertEqual([pr.number for pr in prs], [3, 7, 9])
+            # Number 7 has an approval of an older commit, and the others have none.
+            prs = build_set.collect_prs("o/r", testmerge_set, False)
+        self.assertEqual([(pr.sha, pr.approved) for pr in prs], [("sha3", True), ("sha7", True), ("sha9", True)])
 
 
 class SetsTest(unittest.TestCase):
@@ -633,7 +646,7 @@ class CommentTest(unittest.TestCase):
 class SummaryTest(unittest.TestCase):
     def test_escapes_titles(self):
         pr = PullRequest(1, "<img src=x> | a", "0123456789", login="author")
-        text = build_set.summary("o/r", sets.SETS[0], "b" * 40, "c" * 40, [pr], [build_set.Skipped(pr, "why")])
+        text = build_set.summary("o/r", sets.SETS[0], "b" * 40, "c" * 40, [pr], [build_set.Skipped(pr, "why")], True)
         self.assertNotIn("<img", text)
         self.assertEqual(text.count("&lt;img src=x&gt; &#124; a"), 2)
 

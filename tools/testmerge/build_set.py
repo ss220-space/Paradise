@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-from approval import approved_commits, labelled_prs
+from approval import approvals_required, approved_commits, labelled_prs
 from gh import gh_api
 from sets import TARGET_BRANCH, append_to, named
 
@@ -67,12 +67,12 @@ def ci_failed(check_runs):
     return max(finished, key=lambda run: run["completed_at"])["conclusion"] == "failure"
 
 
-def collect_prs(repo, testmerge_set):
-    """Open pull requests of the set, in order of number, each at its newest approved commit."""
+def collect_prs(repo, testmerge_set, required):
+    """Open pull requests of the set, in order of number, each at its newest approved commit, or at its head when no approval is required."""
     prs = []
     for number in labelled_prs(repo, testmerge_set):
         data = gh_api(f"repos/{repo}/pulls/{number}")
-        approved = approved_commits(repo, testmerge_set, number)
+        approved = approved_commits(repo, testmerge_set, number) if required else [data["head"]["sha"]]
         sha = approved[-1] if approved else data["head"]["sha"]
         checks = gh_api(f"repos/{repo}/commits/{sha}/check-runs", "--method", "GET", "-f", f"check_name={CI_CHECK_NAME}")
         prs.append(PullRequest(
@@ -176,7 +176,7 @@ def add_changelogs(tree, merged):
         git(tree, "commit", "--quiet", "--no-gpg-sign", "-m", "Automatic changelog generation for testmerge")
 
 
-def summary(repo, testmerge_set, base, sha, merged, skipped):
+def summary(repo, testmerge_set, base, sha, merged, skipped, required):
     def cell(text):
         return html.escape(text).replace("|", "&#124;").replace("\n", " ")
 
@@ -186,6 +186,8 @@ def summary(repo, testmerge_set, base, sha, merged, skipped):
     lines = [
         f"Набор `{testmerge_set.branch}` `{sha[:11]}` на `{testmerge_set.base}` `{base[:11]}`: вошло {len(merged)}, пропущено {len(skipped)}.", "",
     ]
+    if not required:
+        lines += ["Одобрения выключены: у каждого ПР взят последний коммит.", ""]
     if skipped:
         lines += ["| Пропущен | Причина |", "|---|---|"]
         lines += [f"| {link(pr)} | {cell(reason)} |" for pr, reason in skipped] + [""]
@@ -201,7 +203,8 @@ def main():
     testmerge_set = named(os.environ["SET"])
     base = git(tree, "rev-parse", "HEAD").stdout.strip()
 
-    prs = collect_prs(repo, testmerge_set)
+    required = approvals_required(repo)
+    prs = collect_prs(repo, testmerge_set, required)
     merged, skipped = build_set(tree, prs, testmerge_set)
     if merged or testmerge_set.base == TARGET_BRANCH:
         add_changelogs(tree, merged)
@@ -216,11 +219,12 @@ def main():
     }
     append_to("GITHUB_OUTPUT", f"result={json.dumps(result)}")
     # Of this set and the sets below it. The skipped ones are here too: this build has seen their approvals.
+    unchecked = {} if required else {"unchecked": True}
     approvals = json.loads(os.environ["BASE_APPROVALS"]) | {
-        testmerge_set.branch: {pr.number: {"commit": pr.sha, "merged": pr in merged} for pr in prs if pr.approved},
+        testmerge_set.branch: {pr.number: {"commit": pr.sha, "merged": pr in merged} | unchecked for pr in prs if pr.approved},
     }
     append_to("GITHUB_OUTPUT", f"approvals={json.dumps(approvals)}")
-    append_to("GITHUB_STEP_SUMMARY", summary(repo, testmerge_set, base, sha, merged, skipped))
+    append_to("GITHUB_STEP_SUMMARY", summary(repo, testmerge_set, base, sha, merged, skipped, required))
 
 
 if __name__ == "__main__":

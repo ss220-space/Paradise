@@ -47,6 +47,8 @@ jobs:
       checks: read
       # Approvals are commit statuses.
       statuses: read
+      # Approvals are off while their workflow is disabled.
+      actions: read
     env:
       # A merged .gitattributes must not start filters from the runner's system config, such as git-lfs.
       GIT_CONFIG_NOSYSTEM: 1

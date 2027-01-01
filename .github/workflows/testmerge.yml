@@ -18,6 +18,7 @@ jobs:
   testmerge:
     name: testmerge
     permissions: &set_permissions
+      actions: read
       contents: write
       pull-requests: write
       issues: read

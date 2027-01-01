@@ -29,11 +29,13 @@ class OutdatedTest(unittest.TestCase):
         self.open = {MAIN: {1: [OLD]}, EXPERIMENTAL: {}}
         self.merged = set()
         self.withdrawn = set()
+        self.required = True
         outdated.outdated.cache_clear()
         for name, stub in (
             ("gh_api", self.gh_api),
             ("labelled_prs", lambda repo, one: sorted(self.open[one])),
             ("is_withdrawn", lambda repo, one, number, sha: (one, number, sha) in self.withdrawn),
+            ("approvals_required", lambda repo: self.required),
             ("approved_commits", lambda repo, one, number: self.open[one][number]),
         ):
             patch = mock.patch.object(outdated, name, stub)
@@ -88,6 +90,36 @@ class OutdatedTest(unittest.TestCase):
         self.open[MAIN] = {1: [], 2: []}
         self.withdrawn = {(MAIN, 1, OLD)}
         self.assertEqual(self.reason(), "#1 was taken out")
+        self.required = False
+        outdated.outdated.cache_clear()
+        self.assertEqual(self.reason(), "")
+
+    def test_a_set_built_without_approvals_needs_them_to_be_off(self):
+        unchecked = MERGED | {"unchecked": True}
+        reason = "testmerge was built while approvals were off"
+        for recorded, branch, expected in (
+            ({"testmerge": {"1": unchecked}}, "testmerge", reason),
+            ({"testmerge": {"1": unchecked}, "testmerge-experimental": {}}, "testmerge-experimental", reason),
+            ({"testmerge": {"1": MERGED, "3": unchecked | {"merged": False}}}, "testmerge", ""),
+        ):
+            with self.subTest(recorded):
+                self.entries = [entry(recorded)]
+                # Number 1 is approved at this commit, and then merged.
+                for self.open[MAIN], self.merged in (({1: [OLD]}, set()), ({}, {1})):
+                    for self.required in (True, False):
+                        outdated.outdated.cache_clear()
+                        self.assertEqual(self.reason(branch), expected if self.required else "")
+
+    def test_without_approvals_only_what_left_the_set_counts(self):
+        self.required = False
+        self.open[MAIN] = {1: [OLD, NEW], 2: [OLD]}
+        self.assertEqual(self.reason(), "")
+        outdated.outdated.cache_clear()
+        self.open[MAIN] = {2: [OLD]}
+        self.assertEqual(self.reason(), "#1 was taken out")
+        outdated.outdated.cache_clear()
+        self.merged = {1}
+        self.assertEqual(self.reason(), "")
 
     def test_the_second_set_has_the_first_one_too(self):
         self.entries = [entry({"testmerge": {"1": MERGED}, "testmerge-experimental": {"2": MERGED}})]
