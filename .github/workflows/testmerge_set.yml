@@ -34,7 +34,7 @@ cache-mode: none
 env:
   # The name of the set is also its branch and its environment in Deployments.
   SET: ${{ inputs.set }}
-  # A download from GitHub that hangs ends after a minute, and actions/checkout tries it again. Without this it hangs until the job's limit.
+  # Git gives up on a server that stays silent for a minute. This misses some hangs, so the checkouts have limits of their own.
   GIT_HTTP_LOW_SPEED_LIMIT: 1000
   GIT_HTTP_LOW_SPEED_TIME: 60
 
@@ -66,8 +66,22 @@ jobs:
       # Also there when the build failed for this reason.
       stopped: ${{ steps.build.outputs.stopped }}
     steps:
+      # A download from GitHub sometimes hangs until the job's limit, and git's own low-speed limit doesn't always stop it.
+      # A step over its limit counts as failed, so the second step tries once more.
       - name: Check out the worker's tools
+        id: checkout_tools
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          path: worker
+          sparse-checkout: tools
+          persist-credentials: false
+
+      - name: Check out the worker's tools, second try
+        if: steps.checkout_tools.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        timeout-minutes: 2
         with:
           path: worker
           sparse-checkout: tools
@@ -80,8 +94,22 @@ jobs:
           BASE_SHA: ${{ inputs.base_sha }}
         run: python3 worker/tools/testmerge/sets.py
 
+      # The whole history: up to 140 s in December 2026.
       - name: Check out the base
+        id: checkout_base
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        timeout-minutes: 3
+        continue-on-error: true
+        with:
+          path: tree
+          ref: ${{ steps.base.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out the base, second try
+        if: steps.checkout_base.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        timeout-minutes: 4
         with:
           path: tree
           ref: ${{ steps.base.outputs.sha }}
@@ -153,7 +181,21 @@ jobs:
       sha: ${{ steps.push.outputs.sha }}
       finished_sha: ${{ steps.finish.outputs.sha }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          ref: ${{ needs.build.outputs.same_as_base == 'true' && needs.build.outputs.base_head || needs.build.outputs.sha }}
+          sparse-checkout: /paradise.dme
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Checkout, second try
+        if: steps.checkout.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        timeout-minutes: 2
         with:
           ref: ${{ needs.build.outputs.same_as_base == 'true' && needs.build.outputs.base_head || needs.build.outputs.sha }}
           sparse-checkout: /paradise.dme
@@ -250,7 +292,19 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          sparse-checkout: tools/testmerge
+          persist-credentials: false
+
+      - name: Checkout, second try
+        if: steps.checkout.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        timeout-minutes: 2
         with:
           sparse-checkout: tools/testmerge
           persist-credentials: false
