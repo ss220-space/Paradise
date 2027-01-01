@@ -1278,6 +1278,8 @@ GLOBAL_LIST_INIT(holy_areas, typecacheof(list(
 		return
 	. = stat
 	stat = new_stat
+	if(REPLAY_RECORDING)
+		SSreplays.record_state(src)
 	SEND_SIGNAL(src, COMSIG_MOB_STATCHANGE, new_stat, .)
 	if(.)
 		set_typing_indicator(FALSE)

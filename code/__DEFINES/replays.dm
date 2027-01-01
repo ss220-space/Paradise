@@ -29,6 +29,12 @@
 #define REPLAY_WINDOW_CLOSED 4
 #define REPLAY_WINDOW_HIDDEN 5
 
+// What the round recorder is told about a mob, numbered as its log format has them
+/// Conscious, unconscious or dead, as in `stat`
+#define REPLAY_VALUE_STATE 2
+/// The damage of each kind
+#define REPLAY_VALUE_DAMAGE 3
+
 // The kinds of sound that a viewer of a recording has a volume for. Sounds on other channels are voices, if their file is one, or "others"
 #define REPLAY_TRACK_VOICES "voices"
 #define REPLAY_TRACK_RADIO "radio"

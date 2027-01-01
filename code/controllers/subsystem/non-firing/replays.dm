@@ -2,6 +2,8 @@
 #define REPLAY_TICK_RECORDING (1<<0)
 /// `replay_tick` answer: the log lost all open windows, each one has to be sent whole again
 #define REPLAY_TICK_WINDOWS_LOST (1<<2)
+/// `replay_tick` answer: the log lacks the state and the damage of mobs, all have to be told again
+#define REPLAY_TICK_VALUES_LOST (1<<3)
 /// The answer of `replay_start` when the recording runs
 #define REPLAY_START_OK "ok"
 /// The answer of `replay_hide` when the log will not have the object
@@ -68,6 +70,8 @@ SUBSYSTEM_DEF(replays)
 	var/gliding_timer
 	/// Whether the game's log already says that things stopped gliding, which nothing undoes in a round
 	var/gliding_end_noted = FALSE
+	/// The living mobs whose damage may have changed since the last tick, as keys. Empty while nothing is recorded
+	var/list/changed_damage = list()
 	/// Open windows that wait to be sent whole again, each as a list of the viewer's ckey and the window's id
 	var/list/windows_to_resend
 	/// The names of the rows of the MC tab as they were sent last, a JSON text. Null while the log has no such window
@@ -102,6 +106,7 @@ SUBSYSTEM_DEF(replays)
 	round_end_noted = SSreplays.round_end_noted
 	library = SSreplays.library
 	default_screens = SSreplays.default_screens
+	changed_damage = SSreplays.changed_damage
 	windows_to_resend = SSreplays.windows_to_resend
 	recorded_mc_rows = SSreplays.recorded_mc_rows
 	recorded_shared_status_rows = SSreplays.recorded_shared_status_rows
@@ -119,6 +124,7 @@ SUBSYSTEM_DEF(replays)
 	recording = FALSE
 	paused = FALSE
 	resumed_by = null
+	changed_damage.Cut()
 	deltimer(gliding_timer)
 	gliding_timer = null
 	forget_windows()
@@ -315,6 +321,8 @@ SUBSYSTEM_DEF(replays)
 /// Only for `/world/Tick()`, and for SSair in a tick in which it starts MILLA's threads.
 /datum/controller/subsystem/replays/proc/record_tick()
 	recorded_at = world.time
+	if(length(changed_damage))
+		record_damage()
 	var/answer = NONE
 	var/failure
 	try
@@ -326,6 +334,8 @@ SUBSYSTEM_DEF(replays)
 		var/status = Shutdown()
 		report_early_end(failure || status)
 		return
+	if(answer & REPLAY_TICK_VALUES_LOST)
+		record_all_mobs()
 	if(answer & REPLAY_TICK_WINDOWS_LOST)
 		queue_open_windows()
 		record_sound_channels()
@@ -457,6 +467,7 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 		return
 	paused = TRUE
 	resumed_by = null
+	changed_damage.Cut()
 	log_admin("[key_name(user)] paused the round recorder.")
 	message_admins("[key_name_admin(user)] приостановил(а) запись раунда.")
 
@@ -655,6 +666,45 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 		detail,
 	)
 
+/// Records whether a mob is conscious, unconscious or dead now. The library reads the first state of each mob by itself. Staff data.
+/datum/controller/subsystem/replays/proc/record_state(mob/changed)
+	if(!paused)
+		library?.add_values(changed, REPLAY_VALUE_STATE, changed.stat)
+
+/// Has the damage of a mob told with the next tick, however often it changes until then
+/datum/controller/subsystem/replays/proc/queue_damage(mob/living/changed)
+	if(!paused)
+		changed_damage[changed] = TRUE
+
+/// Tells the library the damage of the mobs in `changed_damage`. It writes what differs. Staff data.
+/datum/controller/subsystem/replays/proc/record_damage()
+	PRIVATE_PROC(TRUE)
+	var/list/told = changed_damage
+	changed_damage = list()
+	for(var/mob/living/hurt as anything in told)
+		if(QDELETED(hurt))
+			continue
+		library?.add_values(
+			hurt,
+			REPLAY_VALUE_DAMAGE,
+			hurt.getBruteLoss(),
+			hurt.getFireLoss(),
+			hurt.getToxLoss(),
+			hurt.getOxyLoss(),
+			hurt.getCloneLoss(),
+			hurt.getStaminaLoss(),
+			hurt.getBrainLoss(),
+		)
+
+/// Tells the library the state of all living mobs, and their damage with the next tick
+/datum/controller/subsystem/replays/proc/record_all_mobs()
+	PRIVATE_PROC(TRUE)
+	for(var/mob/living/body as anything in GLOB.mob_living_list)
+		if(QDELETED(body))
+			continue
+		record_state(body)
+		queue_damage(body)
+
 /// Writes the start and the end of the round to the log. The game mode is a secret of the round, so only the end names it.
 /datum/controller/subsystem/replays/proc/on_game_state_changed(datum/source, new_state)
 	SIGNAL_HANDLER
@@ -817,6 +867,10 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 /datum/replay_library/proc/add_flick(target, value)
 	REPLAY_CALL(replay_flick, target, value)
 
+/// Records that from now on a mob has these values of a kind, one of `REPLAY_VALUE_*`. The log format keeps them on the staff track.
+/datum/replay_library/proc/add_values(mob/changed, kind, ...)
+	call_ext(file_path, "byond:replay_value")(arglist(args))
+
 /// Names the screen objects a viewer without a client uses for a map with `depth` levels below the viewed one.
 /datum/replay_library/proc/add_default_screen(depth, list/atoms)
 	REPLAY_CALL(replay_default_screen, depth, atoms)
@@ -859,6 +913,7 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 
 #undef REPLAY_TICK_RECORDING
 #undef REPLAY_TICK_WINDOWS_LOST
+#undef REPLAY_TICK_VALUES_LOST
 #undef REPLAY_START_OK
 #undef REPLAY_HIDDEN
 #undef REPLAY_SWITCHED

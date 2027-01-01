@@ -2,6 +2,8 @@
 /datum/replay_library/test
 	/// The calls so far, except `tick()`
 	var/list/calls = list()
+	/// The arguments of each call of `add_values()`, apart from `calls`: other mobs of the test world change too
+	var/list/values = list()
 	/// How many times `tick()` was called
 	var/ticks = 0
 	/// The `world.time` of the last call of `tick()`
@@ -84,6 +86,9 @@
 /datum/replay_library/test/add_map_control(viewer, zoom, mode, icon_size)
 	calls += list(list("map_control", "viewer" = viewer, "zoom" = zoom, "mode" = mode, "icon_size" = icon_size))
 
+/datum/replay_library/test/add_values(mob/changed, kind, ...)
+	values += list(args.Copy())
+
 /datum/replay_library/test/pause()
 	calls += list(list("pause"))
 	if(switch_error)
@@ -136,6 +141,7 @@
 	SSreplays.gliding_end_noted = FALSE
 	QDEL_LIST(SSreplays.default_screens)
 	SSreplays.default_screens = list()
+	SSreplays.changed_damage.Cut()
 	SSreplays.windows_to_resend = null
 	SSreplays.recorded_mc_rows = null
 	SSreplays.recorded_shared_status_rows = null
@@ -563,6 +569,84 @@
 	SSreplays.pause_by_admin()
 	SSreplays.Shutdown()
 	TEST_ASSERT_NOT(SSreplays.paused, "a recorder that is off is still paused")
+
+/// The log gets the state of a mob at once, and the damage of those that changed once a tick, brain damage too
+/datum/unit_test/room_test/replays/values
+
+/// Returns the values that the library was told of this kind for this mob as texts, and forgets all.
+/datum/unit_test/room_test/replays/values/proc/take_values(mob/whose, kind)
+	. = list()
+	for(var/list/told as anything in library.values)
+		if(told[1] == whose && told[2] == kind)
+			. += jointext(told.Copy(3), " ")
+	library.values.Cut()
+
+/datum/unit_test/room_test/replays/values/Run()
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	SSreplays.record_tick()
+	TEST_ASSERT_EQUAL(length(take_values(body, REPLAY_VALUE_DAMAGE)), 1, "the damage of a new mob was not told once")
+	SSreplays.record_tick()
+	TEST_ASSERT_EQUAL(length(take_values(body, REPLAY_VALUE_DAMAGE)), 0, "a mob that didn't change was told again")
+
+	body.adjustBruteLoss(12)
+	body.adjustToxLoss(3)
+	TEST_ASSERT_EQUAL(length(take_values(body, REPLAY_VALUE_DAMAGE)), 0, "damage was told before the tick")
+	SSreplays.record_tick()
+	var/list/told = take_values(body, REPLAY_VALUE_DAMAGE)
+	TEST_ASSERT_EQUAL(told.Join(","), "[body.getBruteLoss()] 0 [body.getToxLoss()] 0 0 0 0", "wrong damage after two changes in a tick")
+	TEST_ASSERT(body.getBruteLoss() > 0 && body.getToxLoss() > 0, "the mob was not hurt")
+
+	body.adjustFireLoss(9)
+	body.adjustOxyLoss(4)
+	body.adjustCloneLoss(2)
+	body.adjustStaminaLoss(6)
+	var/list/harms = list(body.getBruteLoss(), body.getFireLoss(), body.getToxLoss(), body.getOxyLoss(), body.getCloneLoss(), body.getStaminaLoss(), body.getBrainLoss())
+	TEST_ASSERT_EQUAL(length(unique_list(harms)), length(harms), "two kinds of damage are equal: [harms.Join(" ")]")
+	SSreplays.record_tick()
+	told = take_values(body, REPLAY_VALUE_DAMAGE)
+	TEST_ASSERT_EQUAL(told.Join(","), harms.Join(" "), "a kind of damage is at the place of another")
+
+	SSreplays.changed_damage.Cut()
+	body.adjustBrainLoss(5, updating_health = FALSE)
+	SSreplays.record_tick()
+	told = take_values(body, REPLAY_VALUE_DAMAGE)
+	TEST_ASSERT(length(told) == 1 && findtext(told[1], " [body.getBrainLoss()]", -3), "brain damage was not told: [told.Join(",")]")
+	body.setBrainLoss(0, updating_health = FALSE)
+	TEST_ASSERT(SSreplays.changed_damage[body], "a brain that was healed waits for no tick")
+	library.values.Cut()
+
+	body.set_stat(UNCONSCIOUS)
+	body.set_stat(UNCONSCIOUS)
+	TEST_ASSERT_EQUAL(json_encode(take_values(body, REPLAY_VALUE_STATE)), "\[\"[UNCONSCIOUS]\"]", "the state was not told once")
+
+	library.tick_answer = 9
+	SSreplays.record_tick()
+	library.tick_answer = 1
+	TEST_ASSERT_EQUAL(length(take_values(body, REPLAY_VALUE_STATE)), 1, "the state was not told again when the log lost it")
+	SSreplays.record_tick()
+	TEST_ASSERT_EQUAL(length(take_values(body, REPLAY_VALUE_DAMAGE)), 1, "the damage was not told again when the log lost it")
+
+	body.adjustBruteLoss(1)
+	SSreplays.pause_by_admin()
+	TEST_ASSERT_EQUAL(length(SSreplays.changed_damage), 0, "a pause keeps mobs")
+	body.adjustBruteLoss(1)
+	TEST_ASSERT_EQUAL(length(SSreplays.changed_damage), 0, "a mob is put on the list in a pause")
+	library.values.Cut()
+	body.set_stat(body.stat == CONSCIOUS ? UNCONSCIOUS : CONSCIOUS)
+	TEST_ASSERT_EQUAL(length(take_values(body, REPLAY_VALUE_STATE)), 0, "a state is told in a pause")
+	SSreplays.resume_by_admin()
+
+	body.adjustBruteLoss(1)
+	qdel(body)
+	library.values.Cut()
+	SSreplays.record_tick()
+	TEST_ASSERT_EQUAL(length(take_values(body, REPLAY_VALUE_DAMAGE)), 0, "a deleted mob was told")
+
+	var/mob/living/carbon/human/other = allocate(/mob/living/carbon/human)
+	TEST_ASSERT(SSreplays.changed_damage[other], "a new mob waits for no tick")
+	SSreplays.Shutdown()
+	other.adjustBruteLoss(1)
+	TEST_ASSERT_EQUAL(length(SSreplays.changed_damage), 0, "a recorder that is off keeps mobs")
 
 /// A library that doesn't pause or doesn't go on leaves the recorder as it was, and the admin log has the reason
 /datum/unit_test/room_test/replays/switch_refused/Run()
