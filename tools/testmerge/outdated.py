@@ -2,7 +2,7 @@
 
 from functools import cache
 
-from approval import approved_commits, is_withdrawn, labelled_prs
+from approval import approvals_required, approved_commits, is_withdrawn, labelled_prs
 from gh import gh_api
 from sets import named
 
@@ -18,13 +18,15 @@ def recorded_approvals(repo, branch, sha):
     return None
 
 
-def changes(repo, testmerge_set, recorded):
-    """What was approved or withdrawn in the set since the build with the recorded approvals."""
+def changes(repo, testmerge_set, recorded, required):
+    """What was approved or withdrawn in the set since the build with the recorded approvals. Without approvals, only what left the set."""
     labelled = labelled_prs(repo, testmerge_set)
     # The set has no code of the ones it skipped, so they can leave it.
     built = {int(number): approval["commit"] for number, approval in recorded.items() if approval["merged"]}
+    if required and any(approval.get("unchecked") for approval in recorded.values() if approval["merged"]):
+        return [f"{testmerge_set.branch} was built while approvals were off"]
     found = []
-    for number in labelled:
+    for number in labelled if required else ():
         approved = approved_commits(repo, testmerge_set, number)
         if approved and approved[-1] != recorded.get(str(number), {}).get("commit"):
             found.append(f"#{number} was approved at {approved[-1][:7]}")
@@ -44,4 +46,5 @@ def outdated(repo, branch, sha):
     recorded = recorded_approvals(repo, branch, sha)
     if recorded is None:
         return "its approvals are not recorded"
-    return ", ".join(change for name, approvals in recorded.items() for change in changes(repo, named(name), approvals))
+    required = approvals_required(repo)
+    return ", ".join(change for name, approvals in recorded.items() for change in changes(repo, named(name), approvals, required))

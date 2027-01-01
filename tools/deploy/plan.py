@@ -1,6 +1,6 @@
 """Decides what a Deploy does: which commit each server gets, and which commits CI has to test first.
 
-A test-merge set is refused when a pull request was approved or taken out after the set was built.
+A test-merge set is refused when a pull request was approved or taken out after the set was built (tools/testmerge/outdated.py).
 
 The form names the BYOND version by its slot, stable or beta; the number is in _build_dependencies.sh of the commit. The
 beta slot needs green BETA jobs, which CI itself does not wait for.
@@ -23,6 +23,7 @@ from urllib.parse import quote
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "testmerge"))
 
+from approval import approvals_required
 from outdated import outdated
 
 SERVERS = ("main", "secondary")
@@ -207,20 +208,28 @@ def plan_server(repo, server, branch, slot, run_again, skip_reason):
     return target(sha, "CI запущен в этом Deploy")
 
 
-def make_plan(repo, form):
-    run_again = form["RUN_CI_AGAIN"] == "true"
-    skip_reason = " ".join(form["SKIP_CI_REASON"].split())
-    if run_again and skip_reason:
-        raise Refused("Choose one: run CI again, or deploy without it.")
-    targets = []
+def chosen(form):
+    """The servers that get a build: the server, its branch and its BYOND slot."""
     for server in SERVERS:
         field = server.upper()
         branch = form[f"{field}_OTHER_BRANCH"].strip() or form[f"{field}_BRANCH"]
         if branch != NO_DEPLOY:
-            targets.append(plan_server(repo, server, branch, form[f"{field}_BYOND"], run_again, skip_reason))
-    if not targets:
+            yield server, branch, form[f"{field}_BYOND"]
+
+
+def make_plan(repo, form, sets_ready=True):
+    """What each server gets. Before the sets are built, sets_ready=False checks only the rest of the form."""
+    run_again = form["RUN_CI_AGAIN"] == "true"
+    skip_reason = " ".join(form["SKIP_CI_REASON"].split())
+    if run_again and skip_reason:
+        raise Refused("Choose one: run CI again, or deploy without it.")
+    servers = list(chosen(form))
+    if not servers:
         raise Refused("No server is chosen.")
-    return targets
+    return [
+        plan_server(repo, server, branch, slot, run_again, skip_reason)
+        for server, branch, slot in servers if sets_ready or branch not in SET_BRANCHES
+    ]
 
 
 def shorten(text, length):
@@ -257,6 +266,8 @@ def summary(repo, targets):
         if target.last_byond not in ("", target.byond):
             byond = f"{target.last_byond} → {byond}"
         lines.append(f"| {target.server.capitalize()} | {cell(target.branch)} | {commit} | {cell(byond)} | {cell(target.note)} |")
+    if any(target.branch in SET_BRANCHES for target in targets) and not approvals_required(repo):
+        lines += ["", "**Одобрения тестмерджей выключены:** в наборе могут быть коммиты, которые никто не смотрел."]
     return "\n".join(lines) + "\n\nСервер перейдёт на новую сборку со следующего раунда."
 
 
@@ -267,16 +278,23 @@ def append_to(variable, text):
             file.write(text + "\n")
 
 
+def as_error(error):
+    """A workflow command that shows the error."""
+    # The text holds a branch name from the form: one line, so it can't start another workflow command.
+    text = str(error).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    return f"::error::{text}"
+
+
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     try:
         targets = make_plan(repo, os.environ)
+        text = summary(repo, targets)
     except Refused as error:
-        # The text holds a branch name from the form: one line, so it can't start another workflow command.
-        text = str(error).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-        sys.exit(f"::error::{text}")
+        sys.exit(as_error(error))
+    # Last: the servers' jobs go by the outputs alone, also when this job fails after them.
+    append_to("GITHUB_STEP_SUMMARY", text)
     append_to("GITHUB_OUTPUT", outputs(targets))
-    append_to("GITHUB_STEP_SUMMARY", summary(repo, targets))
 
 
 if __name__ == "__main__":
