@@ -92,6 +92,7 @@ SUBSYSTEM_DEF(replays)
 
 /datum/controller/subsystem/replays/Recover()
 	recording = SSreplays.recording
+	recorded_at = SSreplays.recorded_at
 	paused = SSreplays.paused
 	resumed_by = SSreplays.resumed_by
 	is_init_over = SSreplays.is_init_over
