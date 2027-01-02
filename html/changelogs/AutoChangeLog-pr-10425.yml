@@ -1,4 +1,0 @@
-author: "saizenlow"
-delete-after: True
-changes:
-  - bugfix: "Снятие органической брони генокрада больше не уничтожает обычную экипировку. (PR #10425)"

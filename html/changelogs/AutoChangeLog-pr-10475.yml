@@ -1,4 +1,0 @@
-author: "Bizzonium"
-delete-after: True
-changes:
-  - bugfix: "В сообщении о заморозке администратором снова видно его имя. (PR #10475)"

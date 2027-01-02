@@ -1,4 +1,0 @@
-author: "saizenlow"
-delete-after: True
-changes:
-  - bugfix: "Ядовитый клык крушителя больше не увеличивает получаемый урон у других существ. (PR #10451)"

@@ -1,4 +1,0 @@
-author: "NightDawnFox"
-delete-after: True
-changes:
-  - bugfix: "Светошумовые гранаты (и другие источники временной потери слуха) теперь снова работают (PR #10379)"
