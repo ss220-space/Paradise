@@ -745,3 +745,37 @@ GAME_VERB_DESC(/client, silence_current_midi, "Заглушить MIDI", "Заг
 	enable_message = "Теперь цвет интерфейса хранилища зависит от цвета инвентаря."
 	disable_message = "Теперь цвет интерфейса хранилища не зависит от цвета инвентаря."
 	blackbox_message = "Toggle storage colorfy"
+
+/datum/preference_toggle/toggle_particle_weather
+	name = "Погода частицами"
+	description = "Переключение способа отображения погодных эффектов между частицами, и заготовленными анимациями."
+	preftoggle_bitflag = PREFTOGGLE_3_PARTICLE_WEATHER
+	preftoggle_toggle = PREFTOGGLE_TOGGLE3
+	preftoggle_category = PREFTOGGLE_CATEGORY_GENERAL
+	enable_message = "Теперь погода будет работать через частицы."
+	disable_message = "Теперь погода будет работать через заготовленные анимации."
+	blackbox_message = "Переключение визуализации погоды на частицы"
+
+/// Re-applies the particle weather pref to everything that renders weather for this client: every weather plane
+/// master, the particle plates, and the tiled overlays on the impacted areas.
+/// Takes the client whose pref was just written; returns nothing and does nothing without a hud.
+/datum/preference_toggle/toggle_particle_weather/set_toggles(client/user)
+	. = ..()
+	var/datum/hud/our_hud = user?.mob?.hud_used
+	if(!our_hud || !our_hud.master_groups[PLANE_GROUP_MAIN])
+		return
+
+	for(var/atom/movable/screen/plane_master/rendering_plate/particle_weather/weather_plate as anything in our_hud.get_true_plane_masters(RENDER_PLANE_PARTICLE_WEATHER))
+		weather_plate.update_state()
+	for(var/atom/movable/screen/plane_master/rendering_plate/particle_weather/weather_plate as anything in our_hud.get_true_plane_masters(RENDER_PLANE_EMISSIVE_PARTICLE_WEATHER))
+		weather_plate.update_state()
+
+	for(var/atom/movable/screen/plane_master/weather/weather_plate as anything in our_hud.get_true_plane_masters(WEATHER_PLANE))
+		weather_plate.update_state()
+	for(var/atom/movable/screen/plane_master/weather/particle/particle_plate as anything in our_hud.get_true_plane_masters(PARTICLE_WEATHER_PLANE))
+		particle_plate.update_state()
+	for(var/atom/movable/screen/plane_master/weather_glow/glow_plate as anything in our_hud.get_true_plane_masters(WEATHER_GLOW_PLANE))
+		glow_plate.update_state()
+
+	for(var/datum/weather/W in SSweather.processing)
+		W.update_areas()

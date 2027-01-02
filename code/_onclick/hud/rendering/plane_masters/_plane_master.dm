@@ -71,13 +71,14 @@ INITIALIZE_IMMEDIATE(/atom/movable/screen/plane_master)
 	real_plane = plane
 	update_offset()
 
+	if(start_hidden)
+		hide_plane(home?.our_hud?.mymob)
+
 	if(!set_home(home))
 		return INITIALIZE_HINT_QDEL
 
 	if(!documentation && !(istype(src, /atom/movable/screen/plane_master) || istype(src, /atom/movable/screen/plane_master/rendering_plate)))
 		stack_trace("Plane master created without a description. Document how your thing works so people will know in future, and we can display it in the debug menu")
-	if(start_hidden)
-		hide_plane(home.our_hud?.mymob)
 	generate_render_relays()
 
 /atom/movable/screen/plane_master/Destroy()

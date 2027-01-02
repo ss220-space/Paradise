@@ -220,7 +220,7 @@
 	return
 
 /datum/ritual/ashwalker/summon_ashstorm/do_ritual(mob/living/carbon/invoker, list/invokers, list/used_things)
-	SSweather.run_weather(/datum/weather/ash_storm)
+	SSweather.run_weather(/datum/weather/particle/ash_storm)
 	message_admins("[key_name(invoker)] accomplished ashstorm ritual and summoned ashstorm")
 
 	return RITUAL_SUCCESSFUL

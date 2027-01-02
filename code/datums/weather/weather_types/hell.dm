@@ -25,8 +25,11 @@
 
 	area_type = /area
 	protected_areas = list(/area/space)
+	use_glow = FALSE
 
 	immunity_type = TRAIT_WEATHER_IMMUNE
+
+	weather_flags = WEATHER_INDOORS
 
 	self_fire = TRUE
 
@@ -34,11 +37,15 @@
 	var/static/list/possible_modes = list(LAVA_MODE = 10, PORTAL_MODE = 5, METEOR_MODE = 10, EMPTY_MODE = 50)
 	var/static/music = 'sound/music/dies_irae.ogg'
 
-/datum/weather/hell/telegraph()
-	. = ..()
+/datum/weather/hell/telegraph(list/weather_data)
+	. = ..(weather_data)
+	// No areas means the telegraph aborted; no evac, no transformations, no turfs for a storm that never runs.
+	if(!.)
+		return FALSE
 	SSshuttle.emergency.request(null, coefficient = 0.3)
 	transform_mobs()
 	affected_turfs_list = generate_turf_list()
+	return TRUE
 
 /datum/weather/hell/proc/transform_mobs()
 	var/list/devils
@@ -120,13 +127,15 @@
 		if(!is_station_level(z) && !is_admin_level(z) && !is_reserved_level(z))
 			continue
 		SEND_SOUND(player, sound(
-				music,
-				channel = CHANNEL_BOSS_MUSIC,
-				volume = player?.client?.prefs?.get_channel_volume(CHANNEL_BOSS_MUSIC) || 50,
-				repeat = TRUE
-			))
+			music,
+			channel = CHANNEL_BOSS_MUSIC,
+			volume = player?.client?.prefs?.get_channel_volume(CHANNEL_BOSS_MUSIC) || 50,
+			repeat = TRUE
+		))
 
 /datum/weather/hell/fire()
+	if(!length(affected_turfs_list))
+		return
 	switch(pickweight(possible_modes))
 		if(LAVA_MODE)
 			prosses_turfs(PROC_REF(run_lava), TURF_LAVA_COUNT)

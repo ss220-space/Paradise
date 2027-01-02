@@ -207,6 +207,102 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 	. = ..()
 	add_filter("specular_mask", 1, alpha_mask_filter(render_source = OFFSET_RENDER_TARGET(SPECULAR_MASK_RENDER_TARGET, offset)))
 
+/// Renders the shared screen-space particle weather holder (rain drops, ash, etc) for the client's current z level.
+/// The weather mask filter cuts the particles so they only show over impacted areas.
+/atom/movable/screen/plane_master/rendering_plate/particle_weather
+	name = "Particle Weather Plate"
+	documentation = "Renders the shared per-z particle weather holder in screen space. Masked by the weather mask so drops do not draw over unaffected areas."
+	plane = RENDER_PLANE_PARTICLE_WEATHER
+	start_hidden = TRUE
+	critical = PLANE_CRITICAL_DISPLAY
+
+/atom/movable/screen/plane_master/rendering_plate/particle_weather/Initialize(mapload, datum/hud/hud_owner, datum/plane_master_group/home, offset)
+	. = ..()
+	add_filter("weather_mask", 1, alpha_mask_filter(render_source = OFFSET_RENDER_TARGET(WEATHER_MASK_RENDER_TARGET, offset)))
+
+/atom/movable/screen/plane_master/rendering_plate/particle_weather/set_home(datum/plane_master_group/home)
+	. = ..()
+	if(!.)
+		return
+	home.AddComponent(/datum/component/hide_weather_planes, src)
+	RegisterSignal(home, COMSIG_GROUP_HUD_CHANGED, PROC_REF(hud_changed))
+	hud_changed(null, null, home.our_hud)
+
+/// Rebinds the z/eye/refresh listeners when this plate gains a different hud, then re-resolves which weather
+/// holder it should display.
+/// Called with the signal arguments of [COMSIG_GROUP_HUD_CHANGED]; `old_hud` and `new_hud` may be null.
+/atom/movable/screen/plane_master/rendering_plate/particle_weather/proc/hud_changed(datum/source, datum/hud/old_hud, datum/hud/new_hud)
+	SIGNAL_HANDLER
+	if(old_hud)
+		UnregisterSignal(old_hud, list(COMSIG_HUD_Z_CHANGED, COMSIG_HUD_EYE_CHANGED))
+		if(old_hud.mymob)
+			UnregisterSignal(old_hud.mymob, COMSIG_MOB_HUD_REFRESHED)
+	if(new_hud)
+		RegisterSignal(new_hud, COMSIG_HUD_Z_CHANGED, PROC_REF(update_state))
+		RegisterSignal(new_hud, COMSIG_HUD_EYE_CHANGED, PROC_REF(update_state))
+		if(new_hud.mymob)
+			RegisterSignal(new_hud.mymob, COMSIG_MOB_HUD_REFRESHED, PROC_REF(update_state))
+	update_state()
+
+/// Points this plate's `vis_contents` at the shared weather holder for the viewer's current z level, or clears
+/// it when the client disabled particle weather or nothing applies to that level.
+/// Runs on a pref change, a z/eye move and a full hud rebuild; cheap enough for all three, and safe to call
+/// with no client attached.
+/atom/movable/screen/plane_master/rendering_plate/particle_weather/proc/update_state(datum/source)
+	SIGNAL_HANDLER
+	var/mob/viewer = home?.our_hud?.mymob
+	if(!viewer)
+		return
+	var/client/viewer_client = viewer.canon_client
+	if(!viewer_client)
+		return
+
+	if(!client_wants_particle_weather(viewer_client))
+		vis_contents.Cut()
+		return
+
+	if(!SSmapping.initialized || !length(SSweather.z_particles))
+		vis_contents.Cut()
+		return
+
+	var/turf/eye_turf = get_turf(viewer_client.eye || viewer)
+	if(!eye_turf)
+		return
+
+	var/list/stack_levels = SSmapping.get_connected_levels(eye_turf)
+	if(!length(stack_levels) || offset >= length(stack_levels))
+		vis_contents.Cut()
+		return
+
+	var/our_z = stack_levels[offset + 1]
+	if(!our_z || GET_Z_PLANE_OFFSET(our_z) != offset)
+		vis_contents.Cut()
+		return
+
+	var/alist/holders_by_plane = SSweather.z_particles[our_z]
+	vis_contents.Cut()
+	if(!isnull(holders_by_plane))
+		var/obj/effect/abstract/weather_holder/z_level/holder = holders_by_plane[plane]
+		if(holder)
+			vis_contents += holder
+
+/// Re-resolves the displayed holder whenever the plate is shown to a new mob, since the previous viewer's
+/// z level and preferences no longer apply.
+/atom/movable/screen/plane_master/rendering_plate/particle_weather/show_to(mob/mymob)
+	. = ..()
+	if(.)
+		update_state()
+
+/// Emissive secondary plate for glowing weather embers; rendered onto the emissive plane as well.
+/atom/movable/screen/plane_master/rendering_plate/particle_weather/emissive
+	name = "Emissive Particle Weather Plate"
+	documentation = "Secondary particle weather plate for glowing weather embers, additionally rendered onto the emissive plane."
+	plane = RENDER_PLANE_EMISSIVE_PARTICLE_WEATHER
+
+/atom/movable/screen/plane_master/rendering_plate/particle_weather/emissive/Initialize(mapload, datum/hud/hud_owner, datum/plane_master_group/home, offset)
+	. = ..()
+	add_relay_to(GET_NEW_PLANE(EMISSIVE_PLANE, offset), relay_color = GLOB.emissive_color)
+
 ///Contains all lighting objects
 /atom/movable/screen/plane_master/rendering_plate/lighting
 	name = "Lighting plate"

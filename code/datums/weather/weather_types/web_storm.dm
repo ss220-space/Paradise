@@ -10,8 +10,9 @@
 	weather_duration_lower = 30 SECONDS
 	weather_duration_upper = 1 MINUTES
 	overlay_layer = MOB_LAYER
-	overlay_plane = GAME_PLANE
+	overlay_planes = list(GAME_PLANE)
 	weather_sound = 'sound/creatures/terrorspiders/queen_shriek.ogg'
+	use_glow = FALSE
 
 	end_duration = 10 SECONDS
 	end_message = span_notice_alt("Поток паутины прекращается.")
@@ -21,12 +22,16 @@
 
 	immunity_type = TRAIT_WEATHER_IMMUNE
 
+	weather_flags = WEATHER_INDOORS
+
 	self_fire = TRUE
 	var/turfs_per_tick = 40
 	var/list/affected_turfs_list = list()
 
-/datum/weather/web_storm/telegraph()
-	. = ..()
+/datum/weather/web_storm/telegraph(list/weather_data)
+	. = ..(weather_data)
+	if(!.)
+		return FALSE
 	status_alarm(TRUE)
 	GLOB.major_announcement.announce(
 		message = "Зафиксирована сигнатура Императрицы Ужаса на борту станции [station_name()]. Запущено глубокое сканирование.",
@@ -34,15 +39,12 @@
 		new_sound = 'sound/effects/siren-spooky.ogg'
 	)
 
-	if(!.)
-		return
-	for(var/area/area as anything in impacted_areas)
-		for(var/turf/turf in area.get_turfs_from_all_zlevels())
-			if(is_space_or_openspace(turf) || turf.density)
-				continue
-			affected_turfs_list += turf
+	affected_turfs_list = generate_turf_list()
+	return TRUE
 
 /datum/weather/web_storm/fire()
+	if(!length(affected_turfs_list))
+		return
 	var/list/turfs = list()
 	for(var/i = 1; i < turfs_per_tick; i++)
 		var/turf = pick(affected_turfs_list)
@@ -51,7 +53,8 @@
 	affected_turfs_list -= turfs
 
 /datum/weather/web_storm/end()
-	if(..())
+	. = ..()
+	if(!.)
 		return
 	if(!SSticker || !SSticker.mode)
 		return

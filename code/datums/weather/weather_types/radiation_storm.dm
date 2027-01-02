@@ -11,10 +11,19 @@
 	weather_duration_lower = 600
 	weather_color = "green"
 	weather_sound = 'sound/announcer/bloblarm.ogg'
+	use_glow = FALSE
 
 	end_duration = 100
 	end_message = span_notice_alt("The air seems to be cooling off again.")
 	var/pre_maint_all_access
+	/// TRUE while a deferred revoke is pending, so a repeated end() cannot arm a second timer.
+	var/revoke_scheduled = FALSE
+	/// Id of the pending deferred revoke, so Destroy() can cancel it when the storm is deleted early.
+	var/revoke_timer
+	/// TRUE if this storm opened maintenance access and therefore owes the world a revoke.
+	/// Kept apart from [pre_maint_all_access] so a later normal finish cannot revoke access that was
+	/// already open before the storm started.
+	var/opened_maint_access = FALSE
 	area_type = /area
 	protected_areas = list(
 		/area/station/maintenance,
@@ -35,6 +44,8 @@
 
 	immunity_type = TRAIT_RADSTORM_IMMUNE
 
+	weather_flags = (WEATHER_MOBS | WEATHER_INDOORS)
+
 	/// Chance we get a negative mutation, if we fail we get a positive one
 	var/negative_mutation_chance = 90
 	/// Chance we mutate
@@ -44,21 +55,25 @@
 /datum/weather/rad_storm/endless
 	weather_duration_upper = 10 HOURS
 
-/datum/weather/rad_storm/telegraph()
-	..()
+/datum/weather/rad_storm/telegraph(list/weather_data)
+	. = ..(weather_data)
+	if(!.)
+		return FALSE
 	status_alarm(TRUE)
 	pre_maint_all_access = SSmapping.maint_all_access
 	if(SSmapping.maint_all_access)
-		return
+		return TRUE
 
+	opened_maint_access = TRUE
 	SSmapping.make_maint_all_access()
+	return TRUE
 
-/datum/weather/rad_storm/can_weather_act(mob/living/mob_to_check)
+/datum/weather/rad_storm/can_weather_act_mob(mob/living/mob_to_check)
 	if(!prob(40))
 		return FALSE
 	return ..()
 
-/datum/weather/rad_storm/weather_act(mob/living/living)
+/datum/weather/rad_storm/weather_act_mob(mob/living/living)
 	if(!prob(mutate_chance))
 		return
 
@@ -87,22 +102,55 @@
 	mutant.check_genes(MUTCHK_FORCED)
 
 /datum/weather/rad_storm/end()
-	if(..())
+	. = ..()
+	if(!.)
 		return
 
-	status_alarm(FALSE)
 	if(pre_maint_all_access)
 		GLOB.minor_announcement.announce(
 			message = "Радиационная угроза миновала. Пожалуйста, вернитесь на свои рабочие места. Доступ к дверям будет немедленно восстановлен.",
 			new_title = ANNOUNCE_ANOMALY_RU
 		)
+		opened_maint_access = FALSE
 		return
 
 	GLOB.minor_announcement.announce(
 		message = "Радиационная угроза миновала. Пожалуйста, вернитесь на свои рабочие места.",
 		new_title = ANNOUNCE_ANOMALY_RU
 	)
-	addtimer(CALLBACK(SSmapping, TYPE_PROC_REF(/datum/controller/subsystem/mapping, revoke_maint_all_access)), 10 SECONDS) // Bit of time to get out / break into somewhere.
+	schedule_revoke()
+
+/// A storm removed early still owes the revoke, but unlike a normal finish it cannot wait out the
+/// grace period, so close the access before the base cleanup runs.
+/datum/weather/rad_storm/Destroy()
+	if(revoke_timer)
+		deltimer(revoke_timer)
+		revoke_timer = null
+	revoke_maint_access()
+	return ..()
+
+/// Defers the access revoke once. The timer is kept apart from [revert_effects], which the base
+/// end() and Destroy() call for immediate cleanup.
+/datum/weather/rad_storm/proc/schedule_revoke()
+	if(revoke_scheduled || !opened_maint_access)
+		return
+	revoke_scheduled = TRUE
+	revoke_timer = addtimer(CALLBACK(src, PROC_REF(revoke_maint_access)), 10 SECONDS, TIMER_UNIQUE|TIMER_STOPPABLE)
+
+/// Restores maintenance access, and only if this storm is the one that opened it. Access that was
+/// already open when the storm started stays open, as someone else requested it.
+/datum/weather/rad_storm/proc/revoke_maint_access()
+	revoke_timer = null
+	revoke_scheduled = FALSE
+	if(!opened_maint_access)
+		return
+	opened_maint_access = FALSE
+	SSmapping.revoke_maint_all_access()
+
+/// Only clears the alarm. The base end() and Destroy() both call this, but the access is handed
+/// back by [schedule_revoke] after a normal finish and immediately by [Destroy] on early deletion.
+/datum/weather/rad_storm/revert_effects()
+	status_alarm(FALSE)
 
 /datum/weather/rad_storm/proc/status_alarm(active)	//Makes the status displays show the radiation warning for those who missed the announcement.
 	if(active)
