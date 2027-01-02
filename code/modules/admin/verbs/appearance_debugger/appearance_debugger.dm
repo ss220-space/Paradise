@@ -46,8 +46,8 @@
 
 /datum/appearance_debugger/proc/get_appearance_data(atom/appearance_owner)
 	var/mutable_appearance/target = appearance_owner
-	var/owner_uid = appearance_owner.UID()
 	if (isatom(appearance_owner))
+		var/owner_uid = appearance_owner.UID()
 		target = appearance_cache["[owner_uid]"] || new /mutable_appearance(appearance_owner.appearance)
 		appearance_cache["[owner_uid]"] = target
 		if (!fake_vis["[owner_uid]"] && (ismovable(appearance_owner) || isturf(appearance_owner)))
