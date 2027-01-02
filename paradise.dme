@@ -3432,6 +3432,7 @@
 #include "code\modules\mob\living\carbon\carbon_vv.dm"
 #include "code\modules\mob\living\carbon\death.dm"
 #include "code\modules\mob\living\carbon\give.dm"
+#include "code\modules\mob\living\carbon\hand_gestures.dm"
 #include "code\modules\mob\living\carbon\init_signals.dm"
 #include "code\modules\mob\living\carbon\inventory.dm"
 #include "code\modules\mob\living\carbon\life.dm"
