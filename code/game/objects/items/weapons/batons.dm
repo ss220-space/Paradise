@@ -588,7 +588,10 @@
 	if(iscarbon(target))
 		target.shock_internal_organs(33)
 
-	addtimer(CALLBACK(src, PROC_REF(apply_stun_effect_end), target), knockdown_delay_time)
+	if(knockdown_delay_time > 0)
+		addtimer(CALLBACK(src, PROC_REF(apply_stun_effect_end), target), knockdown_delay_time)
+	else
+		apply_stun_effect_end(target)
 
 /// After the initial stun period, we check to see if the target needs to have the stun applied.
 /obj/item/melee/baton/security/proc/apply_stun_effect_end(mob/living/target)
@@ -712,3 +715,100 @@
 	do_teleport(target, target_turf, 15)
 	user.investigate_log("[key_name_log(user)] teleprodded [key_name_log(target)] from [COORD(target_turf)] to [COORD(target)].", INVESTIGATE_TELEPORTATION)
 
+/obj/item/melee/baton/security/flayerprod
+	name = "swarmprod"
+	desc = "Механическая масса, которой можно кого-то оглушить."
+	icon_state = "swarmprod"
+	base_icon_state = "swarmprod"
+	item_state = "swarmprod"
+	w_class = WEIGHT_CLASS_BULKY
+	flags = ABSTRACT
+	active = TRUE
+	cell = /obj/item/stock_parts/cell/flayerprod
+	var/radio_disable_time = 8 SECONDS
+	/// Whether a successful hit silences the target. Enabled by the level 2 upgrade.
+	var/mute_on_hit = FALSE
+
+/obj/item/melee/baton/security/flayerprod/get_ru_names()
+	return alist(
+		NOMINATIVE = "свармпрод",
+		GENITIVE = "свармпрода",
+		DATIVE = "свармпроду",
+		ACCUSATIVE = "свармпрод",
+		INSTRUMENTAL = "свармпродом",
+		PREPOSITIONAL = "свармпроде",
+	)
+
+/obj/item/melee/baton/security/flayerprod/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
+	START_PROCESSING(SSobj, src)
+
+/obj/item/melee/baton/security/flayerprod/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	return ..()
+
+/obj/item/melee/baton/security/flayerprod/process()
+	if(!QDELETED(cell))
+		if(cell.charge >= cell_hit_cost && !active)
+			active = TRUE
+
+/obj/item/melee/baton/security/flayerprod/update_icon_state()
+	return
+
+/obj/item/melee/baton/security/flayerprod/screwdriver_act(mob/living/user, obj/item/I)
+	return
+
+/obj/item/melee/baton/security/flayerprod/attack_self(mob/user)
+	return
+
+/obj/item/melee/baton/security/flayerprod/baton_effect(mob/living/target, mob/living/user, stun_override)
+	. = ..()
+	if(.)
+		disable_radio(target)
+
+/obj/item/melee/baton/security/flayerprod/additional_effects_non_cyborg(mob/living/carbon/target, mob/living/user)
+	. = ..()
+	if(!. || !mute_on_hit)
+		return
+	target.AdjustSilence(5 SECONDS, bound_upper = 10 SECONDS)
+
+/obj/item/melee/baton/security/flayerprod/proc/enable_parry()
+	if(GetComponent(/datum/component/parry))
+		return
+	AddComponent(/datum/component/parry, \
+		_stamina_constant = 2, \
+		_stamina_coefficient = 0.7, \
+		_parryable_attack_types = ALL_ATTACK_TYPES, \
+		_parry_cooldown = (7 / 3) SECONDS, \
+		_requires_activation = FALSE, \
+	)
+	var/datum/component/parry/parry = GetComponent(/datum/component/parry)
+	if(!parry || !isliving(loc))
+		return
+	var/mob/living/holder = loc
+	if(holder.l_hand == src || holder.r_hand == src)
+		parry.equipped(src, holder, ITEM_SLOT_HANDS)
+
+/obj/item/melee/baton/security/flayerprod/proc/disable_parry()
+	var/datum/component/parry/parry = GetComponent(/datum/component/parry)
+	if(!parry)
+		return
+	if(isliving(loc))
+		var/mob/living/holder = loc
+		if(holder.l_hand == src || holder.r_hand == src)
+			parry.dropped(src, holder)
+	parry.RemoveComponent()
+
+/obj/item/melee/baton/security/flayerprod/proc/disable_radio(mob/living/L)
+	for(var/obj/item/radio/radio in L.contents)
+		addtimer(CALLBACK(src, PROC_REF(enable_radio), radio), radio_disable_time, TIMER_UNIQUE | TIMER_OVERRIDE | TIMER_STOPPABLE | TIMER_DELETE_ME)
+		radio.set_on(FALSE)
+		L.visible_message(
+			span_warning("[DECLENT_RU_CAP(radio, NOMINATIVE)] жужжит и отключается!"),
+		)
+
+/obj/item/melee/baton/security/flayerprod/proc/enable_radio(obj/item/radio/R)
+	if(QDELETED(R))
+		return
+	R.set_on(TRUE)
