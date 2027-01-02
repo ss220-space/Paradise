@@ -316,9 +316,9 @@
 	name = "labor camp blast door"
 	},
 /obj/machinery/door/airlock/security/glass{
-	name = "Labor Camp Shuttle Cockpit";
-	req_access = list(2)
+	name = "Labor Camp Shuttle Cockpit"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
 "be" = (
@@ -445,9 +445,9 @@
 /area/mine/laborcamp)
 "bA" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Labor Camp Backroom";
-	req_access = list(2)
+	name = "Labor Camp Backroom"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -476,9 +476,9 @@
 /area/mine/maintenance)
 "bL" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Labor Camp Monitoring";
-	req_access = list(2)
+	name = "Labor Camp Monitoring"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -488,9 +488,9 @@
 "bM" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance{
-	name = "Labor Camp Maintenance";
-	req_access = list(2)
+	name = "Labor Camp Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /turf/simulated/floor/plating,
 /area/mine/laborcamp)
 "bO" = (
@@ -1110,9 +1110,9 @@
 /area/mine/living_quarters)
 "ej" = (
 /obj/machinery/door/airlock/maintenance{
-	name = "Mining Station Maintenance";
-	req_access = list(48)
+	name = "Mining Station Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/machinery/atmospherics/pipe/simple/visible/universal{
 	dir = 4
 	},
@@ -1670,9 +1670,9 @@
 "gu" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "laborcamp_away";
-	name = "Labor Camp Airlock";
-	req_access = list(2)
+	name = "Labor Camp Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
@@ -3678,9 +3678,9 @@
 	glass = 1;
 	id_tag = "mining_away";
 	name = "Mining Shuttle Airlock";
-	opacity = 0;
-	req_access = list(48)
+	opacity = 0
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /turf/simulated/floor/plasteel,
 /area/mine/production)
 "rg" = (
@@ -3766,9 +3766,9 @@
 /area/mine/laborcamp)
 "rV" = (
 /obj/machinery/door/airlock/mining{
-	name = "Mining Station Storage";
-	req_access = list(48)
+	name = "Mining Station Storage"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -4563,9 +4563,9 @@
 /obj/machinery/door/airlock/external/glass{
 	frequency = 1379;
 	id_tag = "mining_inner";
-	name = "Mining External Airlock";
-	req_access = list(54)
+	name = "Mining External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining_station,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1379;
@@ -4804,9 +4804,9 @@
 "yT" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/mining/glass{
-	name = "Mining Station EVA";
-	req_access = list(54)
+	name = "Mining Station EVA"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining_station,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -5079,9 +5079,9 @@
 "AQ" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/maintenance{
-	name = "Mining Station Communications";
-	req_access = list(48)
+	name = "Mining Station Communications"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -5873,9 +5873,9 @@
 /obj/machinery/door/airlock/external/glass{
 	frequency = 1379;
 	id_tag = "mining_outer";
-	name = "Mining External Airlock";
-	req_access = list(54)
+	name = "Mining External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining_station,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	frequency = 1379;
@@ -5902,9 +5902,9 @@
 	glass = 1;
 	id_tag = "mining_away";
 	name = "Mining Shuttle Airlock";
-	opacity = 0;
-	req_access = list(48)
+	opacity = 0
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
 "Gu" = (
@@ -6555,9 +6555,9 @@
 /area/mine/laborcamp)
 "Ky" = (
 /obj/machinery/door/airlock/maintenance{
-	name = "Garbage Lavaland Collector";
-	req_access = list(48)
+	name = "Garbage Lavaland Collector"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/structure/disposalpipe/segment,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
@@ -6768,9 +6768,9 @@
 	glass = 1;
 	id_tag = "mining_away";
 	name = "Mining Shuttle Airlock";
-	opacity = 0;
-	req_access = list(48)
+	opacity = 0
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /turf/simulated/floor/plasteel,
 /area/mine/production)
 "Mf" = (
@@ -8055,9 +8055,9 @@
 	glass = 1;
 	id_tag = "mining_away";
 	name = "Mining Shuttle Airlock";
-	opacity = 0;
-	req_access = list(48)
+	opacity = 0
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
 "Vb" = (
@@ -8535,9 +8535,9 @@
 "XN" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "laborcamp_away";
-	name = "Labor Camp Airlock";
-	req_access = list(2)
+	name = "Labor Camp Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
 "XW" = (

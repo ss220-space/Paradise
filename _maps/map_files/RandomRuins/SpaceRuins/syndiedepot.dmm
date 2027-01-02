@@ -454,17 +454,17 @@
 /area/syndicate_depot/core)
 "bq" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "sst_away";
-	req_access = list(150)
+	id_tag = "sst_away"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/syndicate_depot/core)
 "br" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "sst_away";
-	req_access = list(150)
+	id_tag = "sst_away"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/syndicate_depot/outer)
@@ -573,9 +573,9 @@
 	protected = 0
 	},
 /obj/machinery/door/airlock/external{
-	id_tag = "sst_away";
-	req_access = list(150)
+	id_tag = "sst_away"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

@@ -85,9 +85,9 @@
 "aC" = (
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/hatch{
-	name = "NVT Argos";
-	req_access = list(101)
+	name = "NVT Argos"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -247,9 +247,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_outer";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -287,9 +287,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_outer";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	frequency = 1331;
@@ -531,9 +531,9 @@
 /obj/machinery/door/window/brigdoor{
 	color = "#22aab7";
 	dir = 8;
-	icon_state = "rightsecure";
-	req_access = list(101)
+	icon_state = "rightsecure"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/carpet/black,
 /area/shuttle/administration)
 "oI" = (
@@ -624,9 +624,9 @@
 /obj/machinery/door/airlock/centcom{
 	id_tag = "adminshuttle";
 	name = "Medbay";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/effect/turf_decal/stripes/black{
 	dir = 8
 	},
@@ -790,9 +790,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_inner";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1331;
@@ -820,9 +820,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_inner";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -897,9 +897,9 @@
 /obj/machinery/door/airlock/centcom{
 	id_tag = "adminshuttle";
 	name = "Workshop";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -1057,9 +1057,9 @@
 /obj/machinery/door/airlock/centcom{
 	id_tag = "adminshuttle";
 	name = "Bridge";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/effect/turf_decal/stripes/black{
 	dir = 8
 	},

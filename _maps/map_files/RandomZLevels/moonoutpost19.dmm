@@ -550,9 +550,9 @@
 "bs" = (
 /obj/machinery/door/window{
 	dir = 1;
-	name = "Gateway Access";
-	req_access = list(150)
+	name = "Gateway Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/structure/cable,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -728,10 +728,10 @@
 "bQ" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/highsecurity{
-	locked = 1;
-	name = "Gateway";
-	req_access = list(150)
+	name = "Gateway"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/syndicateoutpost)
 "bR" = (
@@ -1067,9 +1067,9 @@
 "cx" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/engineering{
-	name = "Power Maintenance";
-	req_access = list(150)
+	name = "Power Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cy" = (
@@ -2448,9 +2448,8 @@
 	icon = 'icons/effects/blood.dmi';
 	icon_state = "tracks"
 	},
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "fu" = (
@@ -3242,9 +3241,9 @@
 /area/moonoutpost19/mo19research)
 "gU" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Security Post";
-	req_access = list(271)
+	name = "Security Post"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4651,9 +4650,9 @@
 /area/moonoutpost19/mo19research)
 "ka" = (
 /obj/machinery/door/airlock/research/glass{
-	name = "Research Storage";
-	req_access = list(271)
+	name = "Research Storage"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4703,9 +4702,9 @@
 "ki" = (
 /obj/machinery/door/airlock/research{
 	id_tag = "";
-	name = "Research Division";
-	req_access = list(271)
+	name = ";Research Division"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -6077,10 +6076,10 @@
 "nQ" = (
 /obj/machinery/door/airlock{
 	id_tag = "awaydorm3";
-	locked = 1;
 	name = "Dorm 3";
 	opacity = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	germ_level = 20
 	},
@@ -6397,9 +6396,9 @@
 /area/moonoutpost19/mo19arrivals)
 "oE" = (
 /obj/machinery/door/airlock{
-	name = "Kitchen Cold Room";
-	req_access = list(271)
+	name = "Kitchen Cold Room"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -6428,9 +6427,9 @@
 "oH" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock{
-	name = "Kitchen";
-	req_access = list(271)
+	name = "Kitchen"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6565,9 +6564,8 @@
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "pe" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "pg" = (

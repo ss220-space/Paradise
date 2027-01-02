@@ -90,9 +90,9 @@
 /area/shuttle/escape)
 "ay" = (
 /obj/machinery/door/airlock/command/glass{
-	name = "Escape Shuttle Cockpit";
-	req_access = list(19)
+	name = "Escape Shuttle Cockpit"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/shuttle,
 /area/shuttle/escape)
 "aA" = (
@@ -307,9 +307,9 @@
 /area/shuttle/escape)
 "db" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Escape Shuttle Cell";
-	req_access = list(63)
+	name = "Escape Shuttle Cell"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check,
 /area/shuttle/escape)
 "ev" = (

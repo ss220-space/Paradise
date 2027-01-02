@@ -193,9 +193,8 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/space/gasthelizards/viewzone)
 "gy" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/maintenance_hatch,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/ruin/space/gasthelizards/viewzone)
@@ -463,9 +462,9 @@
 "sa" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/external{
-	id_tag = "gtl_engi_ext";
-	locked = 1
+	id_tag = "gtl_engi_ext"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/gasthelizards/engineering)
 "so" = (
@@ -570,9 +569,9 @@
 /obj/structure/table/reinforced,
 /obj/item/storage/fancy/donut_box,
 /obj/machinery/door/window/brigdoor/northleft{
-	dir = 2;
-	req_access = list(271)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 2;
 	id_tag = "gtl_control"
@@ -600,9 +599,9 @@
 /obj/machinery/door/airlock/highsecurity{
 	heat_proof = 1;
 	id_tag = "gtl";
-	locked = 1;
 	name = "Gas Chamber"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/gasthelizards/viewzone)
 "BF" = (
@@ -629,9 +628,8 @@
 /obj/effect/decal/cleanable/blood{
 	pixel_y = 13
 	},
-/obj/machinery/door/window/brigdoor/northleft{
-	req_access = list(271)
-	},
+/obj/machinery/door/window/brigdoor/northleft,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -850,9 +848,9 @@
 /area/ruin/space/gasthelizards/jail)
 "Kx" = (
 /obj/machinery/door/window/brigdoor/northleft{
-	dir = 4;
-	req_access = list(271)
+	dir = 4
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/flasher_button{
 	id = "gtl_c1";
 	name = "Flasher Control";
@@ -871,9 +869,9 @@
 /area/ruin/space/gasthelizards/jail)
 "KL" = (
 /obj/machinery/door/window/brigdoor/northleft{
-	dir = 4;
-	req_access = list(271)
+	dir = 4
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -910,15 +908,14 @@
 "LE" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/external/glass{
-	id_tag = "gtl_engi_int";
-	locked = 1
+	id_tag = "gtl_engi_int"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/gasthelizards/engineering)
 "LJ" = (
-/obj/machinery/door/airlock/hatch{
-	req_access = list(271)
-	},
+/obj/machinery/door/airlock/hatch,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1252,9 +1249,9 @@
 /area/ruin/space/gasthelizards/engineering)
 "XR" = (
 /obj/machinery/door/airlock/public{
-	id_tag = "gtl_control_airlock";
-	req_access = list(271)
+	id_tag = "gtl_control_airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

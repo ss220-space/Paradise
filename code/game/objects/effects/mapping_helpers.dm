@@ -108,7 +108,7 @@
 /obj/effect/mapping_helpers/airlock
 	layer = DOOR_HELPER_LAYER
 	late = TRUE
-	var/list/blacklist = list(/obj/machinery/door/firedoor, /obj/machinery/door/poddoor)
+	var/list/blacklist = list(/obj/machinery/door/firedoor, /obj/machinery/door/poddoor, /obj/machinery/door/morgue)
 
 /obj/effect/mapping_helpers/airlock/Initialize(mapload)
 	. = ..()
@@ -157,6 +157,31 @@
 	airlock.update_appearance(UPDATE_ICON)
 	return ..()
 
+/obj/effect/mapping_helpers/airlock/disable
+	name = "airlock disable ai helper"
+	icon_state = "airlock_ai_disable_helper"
+
+/obj/effect/mapping_helpers/airlock/disable/payload(obj/machinery/door/airlock/airlock)
+	if(!istype(airlock) || airlock.aiDisabledIdScanner)
+		log_world("### MAP WARNING, [src] at [AREACOORD(src)] tried to disable id [airlock] but it's already disabled!")
+		return
+
+	airlock.aiDisabledIdScanner = TRUE
+	return ..()
+
+/obj/effect/mapping_helpers/airlock/welded
+	name = "airlock welded helper"
+	icon_state = "airlock_welded_helper"
+
+/obj/effect/mapping_helpers/airlock/welded/payload(obj/machinery/door/airlock/airlock)
+	if(airlock.welded)
+		log_world("### MAP WARNING, [src] at [AREACOORD(src)] tried to make [airlock] welded but it's already welded closed!")
+		return
+
+	airlock.welded = TRUE
+	airlock.update_appearance(UPDATE_ICON)
+	return ..()
+
 /obj/effect/mapping_helpers/no_lava
 	icon_state = "no_lava"
 
@@ -197,6 +222,11 @@
 	. = ..()
 	var/obj/structure/table/to_flip = locate(/obj/structure/table) in get_turf(src)
 	if(to_flip)
+		if(to_flip.flipped)
+			log_world("### MAP WARNING, [src] flip at [AREACOORD(src)] failed to apply (already flipped!)")
+			qdel(src)
+			return
+
 		to_flip.flip(dir, throw_around = FALSE) //subsytems aren't ready for things go flying
 	qdel(src)
 

@@ -2294,9 +2294,8 @@
 	},
 /area/awaymission/arrivalblock)
 "gS" = (
-/obj/machinery/door/airlock/external{
-	welded = 1
-	},
+/obj/machinery/door/airlock/external,
+/obj/effect/mapping_helpers/airlock/welded,
 /turf/simulated/floor/plating,
 /area/awaymission/arrivalblock)
 "gT" = (
@@ -3407,9 +3406,8 @@
 /turf/simulated/floor/plating,
 /area/awaymission/arrivalblock)
 "ko" = (
-/obj/machinery/door/airlock/external{
-	welded = 1
-	},
+/obj/machinery/door/airlock/external,
+/obj/effect/mapping_helpers/airlock/welded,
 /turf/simulated/floor/plasteel,
 /area/awaymission/arrivalblock)
 "kp" = (

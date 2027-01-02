@@ -1,0 +1,1 @@
+/obj/machinery/door/@SUBTYPES {welded=1} : /obj/machinery/door/@SUBTYPES{@OLD; welded=@SKIP}, /obj/effect/mapping_helpers/airlock/welded

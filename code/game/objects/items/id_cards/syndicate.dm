@@ -371,6 +371,12 @@
 /obj/item/card/id/syndicate/anyone
 	anyone = TRUE
 
+/obj/item/card/id/syndicate/pirate
+	initial_access = list(ACCESS_SYNDICATE, ACCESS_TRADE_SOL, ACCESS_AWAY02, ACCESS_AWAY03, ACCESS_AWAY04, ACCESS_JANITOR)
+
+/obj/item/card/id/syndicate/anyone/pirate
+	initial_access = list(ACCESS_TRADE_SOL, ACCESS_AWAY02, ACCESS_AWAY03, ACCESS_JANITOR)
+
 /obj/item/card/id/syndicate/vox
 	name = "vox data card"
 	icon_state = "data"

@@ -2,9 +2,9 @@
 "aa" = (
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/hatch{
-	name = "NHV Asclepius";
-	req_access = list(101)
+	name = "NHV Asclepius"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -261,9 +261,9 @@
 /obj/machinery/door/airlock/centcom{
 	id_tag = "adminshuttle";
 	name = "Bridge";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/effect/turf_decal/stripes/black{
 	dir = 8
 	},
@@ -282,9 +282,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_inner";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -447,9 +447,9 @@
 /area/shuttle/administration)
 "cu" = (
 /obj/machinery/door/airlock/hatch{
-	name = "NHV Asclepius";
-	req_access = list(101)
+	name = "NHV Asclepius"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "dark"
@@ -605,9 +605,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_inner";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1331;
@@ -676,9 +676,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_outer";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	frequency = 1331;
@@ -744,9 +744,9 @@
 /area/shuttle/administration)
 "AE" = (
 /obj/machinery/door/airlock/shuttle/glass{
-	name = "Operating Room";
-	req_access = list(45)
+	name = "Operating Room"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/medical/surgery,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"
@@ -945,9 +945,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_outer";
-	name = "Ship External Access";
-	req_access = list(101)
+	name = "Ship External Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "podfloor_dark"

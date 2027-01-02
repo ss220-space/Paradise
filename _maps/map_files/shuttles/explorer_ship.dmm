@@ -2,6 +2,13 @@
 "a" = (
 /turf/space,
 /area/space)
+"b" = (
+/obj/machinery/door/airlock/command/glass{
+	name = "Space Expedition Storage"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/command/eva,
+/turf/simulated/floor/pod/dark,
+/area/shuttle/explorer_ship)
 "d" = (
 /obj/structure/shuttle/engine/heater{
 	dir = 4;
@@ -199,9 +206,9 @@
 	},
 /obj/machinery/door/window/westright{
 	name = "Mechanic's Desk";
-	req_access = list(70);
 	dir = 4
 	},
+/obj/effect/mapping_helpers/airlock/access/any/engineer/mechanic,
 /turf/simulated/floor/plasteel{
 	icon_state = "warning";
 	dir = 9
@@ -225,13 +232,6 @@
 	dir = 5;
 	icon_state = "darkyellowaltstrip"
 	},
-/area/shuttle/explorer_ship)
-"B" = (
-/obj/machinery/door/airlock/command/glass{
-	name = "Space Expedition Storage";
-	req_access = list(18,48,70)
-	},
-/turf/simulated/floor/pod/dark,
 /area/shuttle/explorer_ship)
 "C" = (
 /obj/item/gps/ruin{
@@ -313,9 +313,8 @@
 /turf/simulated/floor/plasteel/dark,
 /area/shuttle/explorer_ship)
 "Q" = (
-/obj/machinery/door/airlock/hatch{
-	req_access = list(70)
-	},
+/obj/machinery/door/airlock/hatch,
+/obj/effect/mapping_helpers/airlock/access/any/engineer/mechanic,
 /turf/simulated/floor/pod/light,
 /area/shuttle/explorer_ship)
 "R" = (
@@ -438,7 +437,7 @@ Q
 k
 k
 l
-B
+b
 g
 g
 g

@@ -1,4 +1,30 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/machinery/door/airlock/external,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plating/airless{
+	icon = 'icons/turf/shuttle/floors.dmi';
+	icon_state = "floor13";
+	name = "floor"
+	},
+/area/template_noop)
+"ab" = (
+/obj/machinery/door/airlock/external,
+/obj/structure/barricade/wooden,
+/obj/structure/fans/tiny,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plating,
+/area/ruin/unpowered)
+"ac" = (
+/obj/effect/turf_decal/arrows/black{
+	dir = 4
+	},
+/obj/machinery/door/airlock/external,
+/obj/structure/barricade/wooden,
+/obj/structure/fans/tiny,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plating,
+/area/ruin/unpowered)
 "ad" = (
 /mob/living/simple_animal/hostile/carp{
 	desc = "Very lonely and shy space carp.";
@@ -8,6 +34,20 @@
 	},
 /turf/template_noop,
 /area/template_noop)
+"ae" = (
+/obj/structure/closet/secure_closet{
+	name = "Quartermaster closet";
+	req_access = list(128)
+	},
+/obj/item/clothing/suit/sovietcoat/officer,
+/obj/item/clothing/head/sovietofficerhat,
+/obj/item/clothing/under/sovietofficer,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/shoes/combat/commando,
+/obj/item/radio/headset/alt/soviet,
+/obj/item/card/id/ussp_security/qm,
+/turf/simulated/floor/plating,
+/area/ruin/unpowered)
 "af" = (
 /obj/item/clothing/shoes/jackboots,
 /obj/item/clothing/head/sovietsidecap,
@@ -19,6 +59,100 @@
 	},
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
+"ag" = (
+/obj/structure/barricade/wooden,
+/obj/machinery/door/airlock{
+	name = "dining room"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plating,
+/area/ruin/unpowered)
+"ah" = (
+/obj/structure/barricade/wooden,
+/obj/machinery/door/airlock/mining{
+	name = "Quartermaster"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/disposalpipe/segment,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plasteel,
+/area/ruin/unpowered)
+"ai" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/barricade/wooden,
+/obj/machinery/door/airlock/security{
+	name = "Barracks"
+	},
+/obj/structure/disposalpipe/segment,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plasteel,
+/area/ruin/unpowered)
+"aj" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/door/airlock/security{
+	name = "Barracks"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plating,
+/area/ruin/unpowered)
+"ak" = (
+/obj/structure/barricade/wooden,
+/obj/machinery/door/airlock/engineering{
+	name = "Engineering storage room"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/disposalpipe/segment,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plating,
+/area/ruin/unpowered)
+"al" = (
+/obj/structure/barricade/wooden,
+/obj/machinery/door/airlock{
+	name = "Toilet"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plasteel,
+/area/ruin/unpowered)
+"am" = (
+/obj/machinery/door/airlock{
+	id_tag = "toilet1";
+	name = "Toilet"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plasteel,
+/area/ruin/unpowered)
+"an" = (
+/obj/machinery/door/airlock/mining{
+	name = "Quartermaster"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plating/airless{
+	icon = 'icons/turf/shuttle/floors.dmi';
+	icon_state = "floor13";
+	name = "floor"
+	},
+/area/template_noop)
 "aD" = (
 /obj/structure/table/wood,
 /obj/item/reagent_containers/food/snacks/pickles{
@@ -346,17 +480,6 @@
 /obj/item/storage/belt/utility,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
-"gw" = (
-/obj/machinery/door/airlock/mining{
-	name = "Quartermaster";
-	req_access = list(128,121)
-	},
-/turf/simulated/floor/plating/airless{
-	icon = 'icons/turf/shuttle/floors.dmi';
-	icon_state = "floor13";
-	name = "floor"
-	},
-/area/template_noop)
 "gx" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -658,23 +781,6 @@
 /obj/structure/curtain/open/shower,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
-"kR" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/door/airlock/security{
-	name = "Barracks";
-	req_access = list(128,121)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/ruin/unpowered)
 "kZ" = (
 /obj/structure/chair/wood{
 	dir = 1
@@ -724,9 +830,9 @@
 "me" = (
 /obj/structure/barricade/wooden,
 /obj/machinery/door/airlock/mining{
-	name = "Quartermaster";
-	req_access = list(128)
+	name = "Quartermaster"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plating,
@@ -737,25 +843,6 @@
 	pixel_x = 32
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/unpowered)
-"mk" = (
-/obj/structure/closet/secure_closet{
-	name = "Quartermaster closet";
-	req_access = list(128)
-	},
-/obj/item/card/id/ussp_security{
-	access = list(128,121);
-	name = "USSP Quartermaster ID card";
-	rank = "Soviet Quartermaster";
-	registered_name = "unset"
-	},
-/obj/item/clothing/suit/sovietcoat/officer,
-/obj/item/clothing/head/sovietofficerhat,
-/obj/item/clothing/under/sovietofficer,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/shoes/combat/commando,
-/obj/item/radio/headset/alt/soviet,
-/turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "mr" = (
 /obj/structure/rack,
@@ -992,16 +1079,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
-"qd" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/universal{
-	dir = 4
-	},
-/obj/machinery/door/airlock/engineering{
-	name = "Engineering storage room";
-	req_access = list(128,121)
-	},
-/turf/simulated/floor/plating,
-/area/ruin/unpowered)
 "qH" = (
 /obj/structure/coatrack,
 /turf/simulated/floor/plasteel,
@@ -1109,23 +1186,6 @@
 	pixel_y = -2
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/unpowered)
-"sq" = (
-/obj/structure/barricade/wooden,
-/obj/machinery/door/airlock{
-	name = "dining room";
-	req_access = list(128,121)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "ss" = (
 /obj/structure/chair/wood{
@@ -1304,14 +1364,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
-"vX" = (
-/obj/machinery/door/airlock{
-	id_tag = "toilet1";
-	name = "Toilet";
-	req_access = list(128,121)
-	},
-/turf/simulated/floor/plasteel,
-/area/ruin/unpowered)
 "wt" = (
 /obj/structure/chair/sofa/corner{
 	dir = 1
@@ -1390,14 +1442,6 @@
 	pixel_y = 6
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/unpowered)
-"xM" = (
-/obj/machinery/door/airlock/external{
-	req_access = list(128,121)
-	},
-/obj/structure/barricade/wooden,
-/obj/structure/fans/tiny,
-/turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "xQ" = (
 /obj/effect/decal/cleanable/dirt,
@@ -1529,14 +1573,6 @@
 	},
 /turf/simulated/floor/indestructible/asteroid,
 /area/ruin/unpowered)
-"AJ" = (
-/obj/structure/barricade/wooden,
-/obj/machinery/door/airlock{
-	name = "Toilet";
-	req_access = list(128,121)
-	},
-/turf/simulated/floor/plasteel,
-/area/ruin/unpowered)
 "AL" = (
 /obj/effect/mine/dnascramble,
 /obj/structure/punji_sticks,
@@ -1597,17 +1633,6 @@
 "Bu" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/wall/r_wall/rust,
-/area/ruin/unpowered)
-"Bw" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/barricade/wooden,
-/obj/machinery/door/airlock/security{
-	name = "Barracks";
-	req_access = list(128,121)
-	},
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "Bx" = (
 /obj/effect/turf_decal/stripes/line{
@@ -1695,17 +1720,6 @@
 	on = 1
 	},
 /turf/simulated/floor/plating,
-/area/ruin/unpowered)
-"CA" = (
-/obj/structure/barricade/wooden,
-/obj/machinery/door/airlock/mining{
-	name = "Quartermaster";
-	req_access = list(128,121)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "CD" = (
 /obj/effect/decal/cleanable/dirt,
@@ -2087,16 +2101,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
-"JR" = (
-/obj/machinery/door/airlock/external{
-	req_access = list(128,121)
-	},
-/turf/simulated/floor/plating/airless{
-	icon = 'icons/turf/shuttle/floors.dmi';
-	icon_state = "floor13";
-	name = "floor"
-	},
-/area/template_noop)
 "Kg" = (
 /obj/effect/turf_decal/delivery,
 /obj/structure/closet/crate/large,
@@ -2163,17 +2167,6 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/table/reinforced,
 /obj/machinery/juicer,
-/turf/simulated/floor/plating,
-/area/ruin/unpowered)
-"KU" = (
-/obj/effect/turf_decal/arrows/black{
-	dir = 4
-	},
-/obj/machinery/door/airlock/external{
-	req_access = list(128,121)
-	},
-/obj/structure/barricade/wooden,
-/obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "Lh" = (
@@ -2320,9 +2313,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/engineering{
-	name = "Engineering storage room";
-	req_access = list(128)
+	name = "Engineering storage room"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "Mu" = (
@@ -2677,17 +2670,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
-"Tk" = (
-/obj/structure/barricade/wooden,
-/obj/machinery/door/airlock/engineering{
-	name = "Engineering storage room";
-	req_access = list(128,121)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plating,
-/area/ruin/unpowered)
 "Tn" = (
 /obj/machinery/atmospherics/binary/pump{
 	dir = 8;
@@ -2789,9 +2771,8 @@
 "TQ" = (
 /obj/effect/mine/sound/bwoink,
 /obj/structure/barricade/wooden,
-/obj/machinery/door/airlock/vault{
-	req_access = list(128)
-	},
+/obj/machinery/door/airlock/vault,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plating,
@@ -3571,7 +3552,7 @@ gE
 er
 Ec
 rv
-gw
+an
 rv
 rv
 Mi
@@ -3877,8 +3858,8 @@ wy
 wy
 wy
 pI
-JR
-JR
+aa
+aa
 pI
 kg
 kg
@@ -4117,8 +4098,8 @@ Zx
 Zx
 Zx
 FU
-xM
-xM
+ab
+ab
 FU
 Zx
 Zx
@@ -4297,8 +4278,8 @@ Hp
 Av
 FU
 FU
-KU
-KU
+ac
+ac
 FU
 kn
 Zx
@@ -4353,7 +4334,7 @@ Zx
 FU
 FU
 FU
-vX
+am
 FU
 TU
 QN
@@ -4414,7 +4395,7 @@ FU
 Op
 qY
 Op
-AJ
+al
 zd
 WT
 ZK
@@ -4714,7 +4695,7 @@ kZ
 nm
 BT
 sC
-Bw
+ai
 zu
 zu
 KA
@@ -4772,7 +4753,7 @@ XZ
 FU
 TU
 XZ
-kR
+aj
 FU
 FU
 Op
@@ -5309,7 +5290,7 @@ FU
 dA
 eq
 zd
-mk
+ae
 TU
 WT
 LI
@@ -5435,7 +5416,7 @@ ol
 sW
 xc
 BJ
-CA
+ah
 CD
 fU
 ZK
@@ -5446,7 +5427,7 @@ aQ
 WT
 YJ
 zu
-Tk
+ak
 mS
 Wh
 Wa
@@ -5569,7 +5550,7 @@ FU
 FU
 Mq
 TU
-qd
+Mq
 FU
 FU
 Zx
@@ -5617,7 +5598,7 @@ FU
 FU
 FU
 XZ
-sq
+ag
 XZ
 FU
 TU

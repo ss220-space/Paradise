@@ -166,6 +166,12 @@
 	GLOB.poi_list -= src
 	. = ..()
 
+/obj/item/card/id/warden/pirate
+	name = "Laboratory ID"
+	desc = "ID Card."
+	access = list(ACCESS_AWAY02)
+	registered_name = "Access Card"
+
 /obj/item/card/id/lawyer
 	icon_state = "IAA"
 	item_state = "iaa-id"

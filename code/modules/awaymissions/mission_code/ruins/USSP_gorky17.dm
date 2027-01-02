@@ -434,6 +434,10 @@ GAME_VERB_SRC(/obj/machinery/computer/id_upgrader/ussp, set_name, oview(1), "Ð’Ð
 	assignment = "Soviet Tourist"
 	rank = "Soviet Tourist"
 
+/obj/item/card/id/gorky17/graveyard
+	name = "key card"
+	access = list(ACCESS_DEVIL)
+
 /obj/item/card/id/gorky17/conscript
 	access = list(ACCESS_MAINT_TUNNELS, ACCESS_USSP_TOURIST, ACCESS_USSP_CONSCRIPT)
 	assignment = "Soviet Conscript"

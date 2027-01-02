@@ -93,9 +93,9 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/airlock/bananium{
-	name = "Clown's Office";
-	req_access = list(46)
+	name = "Clown's Office"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -104,9 +104,9 @@
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/window/eastright{
 	name = "Mime Delivery";
-	req_access = list(46);
 	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /turf/simulated/floor/plasteel{
 	icon_state = "tranquillite"
 	},
@@ -223,9 +223,9 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/airlock/tranquillite{
-	name = "Mime's Office";
-	req_access = list(46)
+	name = "Mime's Office"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -300,9 +300,9 @@
 "J" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/window/eastright{
-	name = "Clown Delivery";
-	req_access = list(46)
+	name = "Clown Delivery"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/service/theatre,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},

@@ -234,9 +234,9 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/external{
 	id_tag = "whiteshipinnerairlock2";
-	locked = 1;
 	name = "External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/mineral/titanium/airless,
 /area/shuttle/abandoned)
 "eC" = (
@@ -278,9 +278,9 @@
 "fM" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "whiteshipouterairlock1";
-	locked = 1;
 	name = "External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/decal/cleanable/blood/tracks,
 /turf/simulated/floor/mineral/titanium,
 /area/shuttle/abandoned)
@@ -925,9 +925,9 @@
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/external{
 	id_tag = "whiteshipbackairlock2";
-	locked = 1;
 	name = "External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/shuttle/abandoned)
 "ut" = (
@@ -1564,9 +1564,9 @@
 "IA" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "whiteshipouterairlock2";
-	locked = 1;
 	name = "External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/mineral/titanium/airless,
 /area/shuttle/abandoned)
 "IV" = (
@@ -1857,9 +1857,9 @@
 	},
 /obj/machinery/door/airlock/command{
 	id_tag = "whiteshipbridgeairlock";
-	locked = 1;
 	name = "Medical Shuttle Bridge airlock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkbluefull"

@@ -198,9 +198,9 @@
 /area/ruin/unpowered)
 "CZ" = (
 /obj/machinery/door/airlock/public/glass{
-	light_power = 0;
-	locked = 1
+	light_power = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/carpet/black,
 /area/ruin/unpowered)
 "DL" = (
@@ -209,9 +209,8 @@
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "Et" = (
-/obj/machinery/door/airlock/public/glass{
-	locked = 1
-	},
+/obj/machinery/door/airlock/public/glass,
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
@@ -321,9 +320,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "exit_outer";
-	locked = 1;
 	name = "Arrivals External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/machinery/access_button{
 	command = "cycle_exterior";
 	frequency = 1379;
@@ -442,9 +441,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "exit_inner";
-	locked = 1;
 	name = "Arrivals External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/ruin/powered)
 "TW" = (

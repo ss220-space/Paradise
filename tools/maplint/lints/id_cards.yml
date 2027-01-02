@@ -1,0 +1,7 @@
+/obj/item/card/id:
+  banned_variables:
+    - access
+
+/obj/item/card/id/syndicate:
+  banned_variables:
+    - initial_access

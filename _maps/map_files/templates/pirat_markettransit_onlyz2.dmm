@@ -1,4 +1,34 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/item/clothing/shoes/jackboots,
+/obj/item/clothing/under/pirate,
+/obj/item/clothing/under/pirate_rags,
+/obj/item/clothing/glasses/eyepatch,
+/obj/item/clothing/glasses/sunglasses,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/head/bandana,
+/obj/item/clothing/suit/pirate_black,
+/obj/structure/closet{
+	icon_state = "syndicate"
+	},
+/obj/item/storage/backpack,
+/obj/item/radio/headset/syndicate/alt/syndteam{
+	name = "headset"
+	},
+/obj/item/card/id/syndicate/anyone/pirate,
+/turf/simulated/floor/indestructible/plating,
+/area/ruin/space/pirate_base/black_market)
+"ab" = (
+/obj/structure/rack,
+/obj/item/card/id/syndicate/anyone/pirate,
+/obj/item/card/id/syndicate/anyone/pirate,
+/obj/item/card/id/syndicate/anyone/pirate,
+/obj/item/card/id/syndicate/anyone/pirate,
+/turf/simulated/floor/indestructible/plating{
+	icon_state = "dark";
+	icon = 'icons/turf/floors.dmi'
+	},
+/area/ruin/space/pirate_base/black_market)
 "af" = (
 /obj/structure/rack{
 	name = "rack 30k"
@@ -134,9 +164,9 @@
 	pixel_y = 20
 	},
 /obj/machinery/door/window/brigdoor{
-	req_access = list(165);
 	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission4,
 /turf/simulated/floor/indestructible/plating{
 	icon_state = "dark";
 	icon = 'icons/turf/floors.dmi'
@@ -181,9 +211,9 @@
 "hm" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
-	req_access = list(165);
 	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission4,
 /obj/item/paper_bin,
 /obj/item/pen,
 /turf/simulated/floor/indestructible/plating{
@@ -305,25 +335,6 @@
 "mV" = (
 /turf/simulated/floor/indestructible/plating,
 /area/ruin/space/pirate_base/black_market)
-"nN" = (
-/obj/structure/rack,
-/obj/item/card/id/syndicate/anyone{
-	initial_access = list(160,161,162,26)
-	},
-/obj/item/card/id/syndicate/anyone{
-	initial_access = list(160,161,162,26)
-	},
-/obj/item/card/id/syndicate/anyone{
-	initial_access = list(160,161,162,26)
-	},
-/obj/item/card/id/syndicate/anyone{
-	initial_access = list(160,161,162,26)
-	},
-/turf/simulated/floor/indestructible/plating{
-	icon_state = "dark";
-	icon = 'icons/turf/floors.dmi'
-	},
-/area/ruin/space/pirate_base/black_market)
 "oH" = (
 /obj/machinery/door/poddoor/shutters{
 	id_tag = "piratereinf_shutters";
@@ -400,9 +411,9 @@
 "rc" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
-	req_access = list(165);
 	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission4,
 /turf/simulated/floor/indestructible/plating{
 	icon_state = "dark";
 	icon = 'icons/turf/floors.dmi'
@@ -798,9 +809,9 @@
 /area/ruin/space/pirate_base/black_market)
 "Ju" = (
 /obj/machinery/door/window/brigdoor{
-	req_access = list(165);
 	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission4,
 /turf/simulated/floor/indestructible/plating{
 	icon_state = "dark";
 	icon = 'icons/turf/floors.dmi'
@@ -842,9 +853,9 @@
 /area/ruin/space/pirate_base/black_market)
 "Ky" = (
 /obj/machinery/door/airlock/hatch/syndicate{
-	name = "Syndicate Base";
-	req_access = list(165)
+	name = "Syndicate Base"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission4,
 /turf/simulated/floor/indestructible/plating{
 	icon_state = "dark";
 	icon = 'icons/turf/floors.dmi'
@@ -1006,27 +1017,6 @@
 	icon = 'icons/turf/floors.dmi'
 	},
 /area/ruin/space/pirate_base/black_market)
-"PK" = (
-/obj/item/clothing/shoes/jackboots,
-/obj/item/clothing/under/pirate,
-/obj/item/clothing/under/pirate_rags,
-/obj/item/clothing/glasses/eyepatch,
-/obj/item/clothing/glasses/sunglasses,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/head/bandana,
-/obj/item/clothing/suit/pirate_black,
-/obj/structure/closet{
-	icon_state = "syndicate"
-	},
-/obj/item/storage/backpack,
-/obj/item/card/id/syndicate/anyone{
-	initial_access = list(160,161,162,26)
-	},
-/obj/item/radio/headset/syndicate/alt/syndteam{
-	name = "headset"
-	},
-/turf/simulated/floor/indestructible/plating,
-/area/ruin/space/pirate_base/black_market)
 "Qe" = (
 /turf/simulated/wall/indestructible{
 	icon_state = "iron12"
@@ -1038,9 +1028,7 @@
 	},
 /area/ruin/space/pirate_base/black_market)
 "QM" = (
-/obj/item/card/id/syndicate{
-	initial_access = list(150,160,161,162,165,26)
-	},
+/obj/item/card/id/syndicate/pirate,
 /obj/structure/closet{
 	icon_state = "syndicate"
 	},
@@ -1301,7 +1289,7 @@ Xz
 mV
 qY
 rC
-PK
+aa
 vx
 iA
 hk
@@ -1361,7 +1349,7 @@ Xz
 mV
 mV
 rC
-PK
+aa
 ps
 iA
 AK
@@ -1421,7 +1409,7 @@ Xz
 mV
 mV
 rC
-PK
+aa
 ps
 iA
 Nt
@@ -1481,7 +1469,7 @@ rF
 mV
 mV
 rC
-PK
+aa
 ps
 iA
 Sj
@@ -1542,7 +1530,7 @@ mV
 mV
 rC
 gu
-PK
+aa
 Xz
 Xz
 Xz
@@ -1632,7 +1620,7 @@ mV
 mV
 rC
 gu
-PK
+aa
 Xz
 Xz
 Xz
@@ -1641,7 +1629,7 @@ Xz
 Qe
 Ms
 Pw
-nN
+ab
 Qe
 UJ
 UJ
@@ -1722,7 +1710,7 @@ mV
 mV
 rC
 gu
-PK
+aa
 Xz
 Xz
 Xz
@@ -1812,7 +1800,7 @@ mV
 mV
 rC
 gu
-PK
+aa
 Xz
 Xz
 Xz

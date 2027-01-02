@@ -16,6 +16,12 @@
 	icon_state = "router_dir"
 	},
 /area/shuttle/escape)
+"ac" = (
+/obj/machinery/door/airlock/hatch,
+/obj/structure/fans/tiny,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
+/turf/simulated/floor/shuttle/objective_check,
+/area/shuttle/escape)
 "ad" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/marker_beacon{
@@ -215,13 +221,6 @@
 	},
 /turf/simulated/floor/mineral/titanium/blue,
 /area/shuttle/escape)
-"aW" = (
-/obj/machinery/door/airlock/hatch{
-	req_access = 63
-	},
-/obj/structure/fans/tiny,
-/turf/simulated/floor/shuttle/objective_check,
-/area/shuttle/escape)
 "aX" = (
 /obj/structure/chair/comfy/shuttle/dark{
 	dir = 1
@@ -255,9 +254,9 @@
 /area/shuttle/escape)
 "bc" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Escape Shuttle Cell";
-	req_access = list(63)
+	name = "Escape Shuttle Cell"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check,
 /area/shuttle/escape)
 "bd" = (
@@ -270,9 +269,9 @@
 /area/shuttle/escape)
 "bf" = (
 /obj/machinery/door/airlock/command/glass{
-	name = "Escape Shuttle Cockpit";
-	req_access = list(19)
+	name = "Escape Shuttle Cockpit"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/mineral/titanium/blue,
 /area/shuttle/escape)
 "bh" = (
@@ -432,9 +431,8 @@
 /turf/simulated/wall/mineral/plastitanium,
 /area/shuttle/escape)
 "pO" = (
-/obj/machinery/door/airlock/command/glass{
-	req_access = list(19)
-	},
+/obj/machinery/door/airlock/command/glass,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "dark"
@@ -447,9 +445,8 @@
 /turf/simulated/floor/mineral/titanium/blue,
 /area/shuttle/escape)
 "qo" = (
-/obj/machinery/door/airlock/vault{
-	req_access = list(19)
-	},
+/obj/machinery/door/airlock/vault,
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "dark"
@@ -485,9 +482,8 @@
 	},
 /area/shuttle/escape)
 "GD" = (
-/obj/machinery/door/airlock/vault{
-	req_access = list(63)
-	},
+/obj/machinery/door/airlock/vault,
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/shuttle/objective_check,
 /area/shuttle/escape)
 "Lj" = (
@@ -546,7 +542,7 @@ aE
 aG
 aG
 aG
-aW
+ac
 aG
 bh
 aG

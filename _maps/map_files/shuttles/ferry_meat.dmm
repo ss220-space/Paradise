@@ -158,9 +158,9 @@
 /area/shuttle/transport)
 "x" = (
 /obj/machinery/door/airlock/freezer{
-	name = "Meat tadeship backroom";
-	req_access = list(28)
+	name = "Meat tadeship backroom"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},

@@ -10,9 +10,9 @@
 "ag" = (
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock";
-	name = "Emergency Shuttle Airlock";
-	req_access = list(2)
+	name = "Emergency Shuttle Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/brig,
 /turf/simulated/floor/shuttle,
 /area/shuttle/escape)
 "ah" = (
@@ -283,9 +283,9 @@
 /area/shuttle/escape)
 "aR" = (
 /obj/machinery/door/airlock/command/glass{
-	name = "Cockpit";
-	req_access = list(19)
+	name = "Cockpit"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/shuttle,
 /area/shuttle/escape)
 "aS" = (
@@ -380,16 +380,16 @@
 /area/shuttle/escape)
 "bh" = (
 /obj/machinery/door/airlock/command{
-	name = "Emergency Recovery Airlock";
-	req_access = list(19)
+	name = "Emergency Recovery Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/shuttle,
 /area/shuttle/escape)
 "bj" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Brig";
-	req_access = list(63)
+	name = "Brig"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},

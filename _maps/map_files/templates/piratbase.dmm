@@ -4,10 +4,9 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/security_maint)
 "ab" = (
-/obj/machinery/door/airlock/security{
-	req_access = list(161);
-	welded = 1
-	},
+/obj/machinery/door/airlock/security,
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -300,9 +299,9 @@
 /area/ruin/space/pirate_base/lab_maint)
 "aY" = (
 /obj/machinery/door/airlock/maintenance{
-	name = "Prison maintenance";
-	req_access = list(162)
+	name = "Prison maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission3,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/prison_maint)
@@ -420,9 +419,9 @@
 "bu" = (
 /obj/machinery/door/airlock/hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/fans/tiny,
 /obj/machinery/door/poddoor{
 	id_tag = "arrivalspirat_blast"
@@ -534,9 +533,9 @@
 "bP" = (
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/telecomms)
@@ -671,11 +670,11 @@
 "ck" = (
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	locked = 1;
-	req_access = list(160);
-	welded = 1
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/barricade/wooden,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/telecomms)
@@ -889,9 +888,9 @@
 	icon_state = "tracks"
 	},
 /obj/machinery/door/window/brigdoor{
-	dir = 2;
-	req_access = list(161)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -1110,11 +1109,10 @@
 /turf/simulated/floor/plating,
 /area/shuttle/pirate_corvette)
 "dB" = (
-/obj/machinery/door/airlock/maintenance{
-	locked = 1;
-	req_access = list(160);
-	welded = 1
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/barricade/wooden/crude{
 	layer = 3.5;
 	max_integrity = 150;
@@ -1139,9 +1137,9 @@
 /obj/structure/cable/layer1,
 /obj/machinery/door/airlock/hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/prison_solar)
 "dG" = (
@@ -1317,9 +1315,9 @@
 /area/shuttle/pirate_corvette)
 "ek" = (
 /obj/machinery/door/airlock/research{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1448,9 +1446,9 @@
 /area/ruin/space/pirate_base/observ)
 "eI" = (
 /obj/machinery/door/airlock/medical{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/lab_medical)
 "eL" = (
@@ -1589,13 +1587,7 @@
 /obj/item/gps{
 	tracking = 0
 	},
-/obj/item/card/id{
-	access = list(160,26);
-	assignment = "Pirate";
-	desc = "A card used to determine access across.";
-	name = "Pirate ID";
-	registered_name = "Pirate"
-	},
+/obj/item/card/id/pirate,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkblue"
@@ -1978,12 +1970,7 @@
 	},
 /mob/living/simple_animal/hostile/zombie/whiteship/fast,
 /obj/effect/decal/cleanable/dirt,
-/obj/item/card/id/warden{
-	access = list(161);
-	desc = "ID Card.";
-	name = "Laboratory ID";
-	registered_name = "Access Card"
-	},
+/obj/item/card/id/warden/pirate,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "cafeteria"
@@ -2214,11 +2201,11 @@
 /area/ruin/space/pirate_base/kitchen)
 "hj" = (
 /obj/machinery/door/airlock/medical{
-	aiControlDisabled = 1;
-	locked = 1;
-	req_access = list(161);
-	welded = 1
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -2589,9 +2576,9 @@
 /obj/machinery/door/airlock/centcom{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	opacity = 1;
-	req_access = list(160)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -2756,10 +2743,10 @@
 /obj/machinery/door/airlock/external{
 	aiControlDisabled = 1;
 	id_tag = "securitysolarbolts";
-	locked = 1;
-	req_access = list(160);
 	use_power = 0
 	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/fans/tiny,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plating,
@@ -2806,9 +2793,9 @@
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/external{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "rightpirat_blast"
 	},
@@ -3216,9 +3203,9 @@
 /area/ruin/space/pirate_base/lab_hall)
 "kA" = (
 /obj/machinery/door/airlock/research/glass{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -3498,10 +3485,10 @@
 /obj/structure/cable/layer1,
 /obj/machinery/door/airlock/external{
 	aiControlDisabled = 1;
-	id_tag = "prisonsolarbolts";
-	locked = 1;
-	req_access = list(160)
+	id_tag = "prisonsolarbolts"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/prison_solar)
@@ -4176,9 +4163,9 @@
 "nW" = (
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/lab_maint)
 "nY" = (
@@ -4673,9 +4660,9 @@
 /obj/machinery/door/airlock/hatch{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	name = "Storage";
-	req_access = list(160)
+	name = "Storage"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -4951,9 +4938,9 @@
 	req_access = list(160)
 	},
 /obj/machinery/door/window/brigdoor{
-	dir = 2;
-	req_access = list(160)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /turf/simulated/floor/pod/light,
 /area/ruin/space/pirate_base/observ)
 "qA" = (
@@ -5832,9 +5819,9 @@
 /obj/effect/decal/cleanable/dust,
 /obj/machinery/door/airlock/hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/prison_solar)
 "ty" = (
@@ -5912,9 +5899,9 @@
 /obj/machinery/door/airlock/hatch{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	name = "Bridge";
-	req_access = list(160)
+	name = "Bridge"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -5960,9 +5947,9 @@
 /obj/structure/cable/layer1,
 /obj/machinery/door/airlock/hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/security_maint)
 "tO" = (
@@ -6475,9 +6462,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plating,
@@ -6538,9 +6525,9 @@
 /area/ruin/space/pirate_base/virus_lab)
 "wb" = (
 /obj/machinery/door/airlock/medical/glass{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6644,9 +6631,9 @@
 "wy" = (
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/disposalpipe/segment,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -7176,9 +7163,9 @@
 /area/ruin/space/pirate_base/prison_solar)
 "ym" = (
 /obj/machinery/door/airlock/research/glass{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitepurplecorner"
@@ -7227,9 +7214,9 @@
 /obj/machinery/door/airlock/external{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	id_tag = "leftpirat_airlock";
-	req_access = list(160)
+	id_tag = "leftpirat_airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "leftpirat_blast"
 	},
@@ -7292,9 +7279,9 @@
 "yB" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/research/glass{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "whitepurple"
@@ -7400,10 +7387,10 @@
 "zg" = (
 /obj/machinery/door/airlock/external{
 	aiControlDisabled = 1;
-	id_tag = "labsolarbolts";
-	locked = 1;
-	req_access = list(160)
+	id_tag = "labsolarbolts"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/fans/tiny,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plating,
@@ -7541,9 +7528,9 @@
 /area/ruin/space/pirate_base/security_maint)
 "zI" = (
 /obj/machinery/door/window/brigdoor{
-	dir = 1;
-	req_access = list(161)
+	dir = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "prisonxeno_blast"
 	},
@@ -7887,9 +7874,9 @@
 	aiControlDisabled = 1;
 	hackProof = 1;
 	name = "Storage";
-	opacity = 1;
-	req_access = list(160)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /turf/simulated/floor/plasteel,
 /area/ruin/space/pirate_base/security_medical)
 "AQ" = (
@@ -8357,9 +8344,9 @@
 "Cm" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
-	dir = 8;
-	req_access = list(161)
+	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/item/paper_bin,
 /obj/item/pen,
 /turf/simulated/floor/plasteel{
@@ -8645,9 +8632,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -8718,11 +8705,10 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/atmos)
 "Dp" = (
-/obj/machinery/door/airlock/maintenance{
-	locked = 1;
-	req_access = list(162);
-	welded = 1
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission3,
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/barricade/wooden/crude{
 	layer = 3.5;
 	max_integrity = 150;
@@ -8791,12 +8777,7 @@
 "DA" = (
 /obj/structure/table,
 /obj/item/folder/yellow,
-/obj/item/card/id/warden{
-	access = list(161);
-	desc = "ID Card.";
-	name = "Laboratory ID";
-	registered_name = "Access Card"
-	},
+/obj/item/card/id/warden/pirate,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -9296,9 +9277,9 @@
 /obj/machinery/door/airlock/centcom{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	opacity = 1;
-	req_access = list(160)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -9645,9 +9626,9 @@
 "Gl" = (
 /obj/machinery/door/airlock/mining{
 	aiControlDisabled = 1;
-	name = "airlock";
-	req_access = list(161)
+	name = "airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -9741,9 +9722,8 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/security_maint)
 "GF" = (
-/obj/machinery/door/airlock/command/glass{
-	req_access = list(160)
-	},
+/obj/machinery/door/airlock/command/glass,
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -9863,13 +9843,7 @@
 /area/ruin/space/pirate_base/lab_maint)
 "Hb" = (
 /obj/structure/table/wood/fancy,
-/obj/item/card/id{
-	access = list(160,161,162,26);
-	assignment = "Pirate";
-	desc = "A card used to determine access across.";
-	name = "Pirate ID";
-	registered_name = "Pirate"
-	},
+/obj/item/card/id/pirate,
 /obj/structure/cable,
 /obj/item/pen,
 /turf/simulated/floor/wood,
@@ -9892,9 +9866,9 @@
 /area/shuttle/pirate_corvette)
 "He" = (
 /obj/machinery/door/window/brigdoor{
-	dir = 2;
-	req_access = list(161)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -9974,12 +9948,7 @@
 	},
 /area/ruin/space/pirate_base/arrivals)
 "Hu" = (
-/obj/item/card/id/warden{
-	access = list(161);
-	desc = "ID Card.";
-	name = "Laboratory ID";
-	registered_name = "Access Card"
-	},
+/obj/item/card/id/warden/pirate,
 /obj/effect/decal/remains/human,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/ruin/unpowered)
@@ -10025,9 +9994,9 @@
 	icon_state = "tracks"
 	},
 /obj/machinery/door/window/brigdoor{
-	dir = 1;
-	req_access = list(161)
+	dir = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -10088,9 +10057,9 @@
 "HV" = (
 /obj/machinery/door/airlock/highsecurity{
 	heat_proof = 1;
-	name = "Incinerator";
-	req_access = list(161)
+	name = "Incinerator"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/engine,
 /area/ruin/space/pirate_base/lab_maint)
@@ -10128,9 +10097,9 @@
 	aiControlDisabled = 1;
 	hackProof = 1;
 	name = "External airlock";
-	opacity = 1;
-	req_access = list(160)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/effect/turf_decal/caution/stand_clear,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -10311,9 +10280,9 @@
 	aiControlDisabled = 1;
 	hackProof = 1;
 	name = "Security";
-	opacity = 1;
-	req_access = list(160)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 2;
 	id_tag = "midpoint_shut";
@@ -10749,9 +10718,9 @@
 /area/space)
 "JN" = (
 /obj/machinery/door/airlock/glass{
-	name = "Prison";
-	req_access = list(162)
+	name = "Prison"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission3,
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -10767,9 +10736,9 @@
 /obj/machinery/door/airlock/centcom{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	opacity = 1;
-	req_access = list(160)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -11107,9 +11076,9 @@
 /area/ruin/space/pirate_base/lab_hall)
 "KX" = (
 /obj/machinery/door/window/brigdoor{
-	dir = 2;
-	req_access = list(160)
+	dir = 2
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -11401,9 +11370,9 @@
 /obj/machinery/door/airlock/highsecurity{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	heat_proof = 1;
-	req_access = list(161)
+	heat_proof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -11577,9 +11546,9 @@
 	},
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/laboratory)
 "MP" = (
@@ -11825,9 +11794,9 @@
 /obj/machinery/door/airlock/highsecurity{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	heat_proof = 1;
-	req_access = list(161)
+	heat_proof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -11996,9 +11965,9 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /turf/simulated/floor/pod/light,
 /area/ruin/space/pirate_base/security_maint)
 "Op" = (
@@ -12019,9 +11988,9 @@
 /obj/machinery/door/airlock/centcom{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	opacity = 1;
-	req_access = list(160)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /turf/simulated/floor/pod,
 /area/ruin/space/pirate_base/security_atrium)
 "Ou" = (
@@ -12261,9 +12230,9 @@
 /obj/machinery/door/airlock/centcom{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	opacity = 1;
-	req_access = list(160)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -12477,9 +12446,9 @@
 "PN" = (
 /obj/machinery/door/airlock/hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -12496,9 +12465,9 @@
 /obj/structure/cable/layer1,
 /obj/machinery/door/airlock/hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "prisonresearch"
 	},
@@ -12651,9 +12620,8 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/mining)
 "Qq" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(162)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission3,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/prison_solar)
@@ -12663,9 +12631,9 @@
 /area/ruin/space/pirate_base/security_atrium)
 "Qu" = (
 /obj/machinery/door/airlock/research/glass{
-	aiControlDisabled = 1;
-	req_access = list(161)
+	aiControlDisabled = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "whitepurple"
@@ -13150,9 +13118,9 @@
 /obj/machinery/door/airlock/medical/glass{
 	aiControlDisabled = 1;
 	density = 0;
-	icon_state = "open";
-	req_access = list(160)
+	icon_state = "open"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -13352,10 +13320,10 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	locked = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/lab_maint)
 "SG" = (
@@ -13621,9 +13589,8 @@
 	},
 /area/ruin/space/pirate_base/virology)
 "TC" = (
-/obj/machinery/door/airlock/medical/glass{
-	req_access = list(160)
-	},
+/obj/machinery/door/airlock/medical/glass,
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -13781,9 +13748,9 @@
 /obj/machinery/door/airlock/highsecurity{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	heat_proof = 1;
-	req_access = list(161)
+	heat_proof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -14041,9 +14008,9 @@
 "UZ" = (
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -14364,9 +14331,9 @@
 "Wf" = (
 /obj/machinery/door/airlock/hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -14538,9 +14505,8 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/space/pirate_base/virology)
 "WG" = (
-/obj/machinery/door/airlock/maintenance{
-	req_access = list(162)
-	},
+/obj/machinery/door/airlock/maintenance,
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission3,
 /obj/structure/barricade/wooden/crude{
 	layer = 3.5;
 	max_integrity = 150;
@@ -14558,9 +14524,9 @@
 "WJ" = (
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/cable/layer1,
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -14581,9 +14547,9 @@
 "WN" = (
 /obj/machinery/door/airlock/hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/lab_solar)
@@ -14627,9 +14593,9 @@
 	aiControlDisabled = 1;
 	hackProof = 1;
 	name = "Black Market";
-	opacity = 1;
-	req_access = list(160)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -14651,9 +14617,9 @@
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/lab_solar)
 "Xa" = (
@@ -14851,9 +14817,9 @@
 "Xx" = (
 /obj/machinery/door/airlock/external{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(160)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /turf/simulated/floor/plating,
 /area/shuttle/pirate_corvette)
 "Xy" = (
@@ -15224,9 +15190,9 @@
 "YJ" = (
 /obj/machinery/door/airlock/maintenance_hatch{
 	aiControlDisabled = 1;
-	hackProof = 1;
-	req_access = list(161)
+	hackProof = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -15368,9 +15334,8 @@
 /turf/simulated/floor/wood,
 /area/ruin/space/pirate_base/kitchen)
 "Zf" = (
-/obj/machinery/door/window/northleft{
-	req_access = list(160)
-	},
+/obj/machinery/door/window/northleft,
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/machinery/shower/directional/south,
 /turf/simulated/floor/plasteel{
 	icon_state = "cmo"
@@ -15470,9 +15435,9 @@
 "Zz" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
-	dir = 8;
-	req_access = list(161)
+	dir = 8
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission2,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkred"
@@ -15529,9 +15494,9 @@
 /obj/machinery/door/airlock/hatch{
 	aiControlDisabled = 1;
 	hackProof = 1;
-	name = "Medical bay";
-	req_access = list(160)
+	name = "Medical bay"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/sol_traders,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel,
 /area/shuttle/pirate_corvette)

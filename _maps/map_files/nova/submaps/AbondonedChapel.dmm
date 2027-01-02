@@ -1,4 +1,35 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "burn";
+	name = "Blast Door"
+	},
+/obj/machinery/door/airlock/highsecurity{
+	heat_proof = 1;
+	name = "Waste Incinerator"
+	},
+/obj/structure/disposalpipe/segment,
+/obj/effect/mapping_helpers/airlock/access/all/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/all/medical/virology,
+/turf/simulated/floor/engine,
+/area/station/maintenance/incinerator)
+"ab" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/machinery/door/airlock/highsecurity{
+	heat_proof = 1;
+	name = "Waste Incinerator"
+	},
+/obj/effect/landmark/navigate_destination/incinerator,
+/obj/effect/mapping_helpers/airlock/access/all/engineer/atmospherics,
+/obj/effect/mapping_helpers/airlock/access/all/medical/virology,
+/turf/simulated/floor/engine,
+/area/station/maintenance/incinerator)
 "al" = (
 /obj/machinery/constructable_frame/machine_frame,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -704,19 +735,6 @@
 	icon_state = "darkblue"
 	},
 /area/station/maintenance/server)
-"yV" = (
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "burn";
-	name = "Blast Door"
-	},
-/obj/machinery/door/airlock/highsecurity{
-	heat_proof = 1;
-	name = "Waste Incinerator";
-	req_access = list(12,24,39)
-	},
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/engine,
-/area/station/maintenance/incinerator)
 "zp" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/engine,
@@ -730,22 +748,6 @@
 "As" = (
 /obj/item/trash/plate,
 /obj/item/toy/figure/clown,
-/turf/simulated/floor/engine,
-/area/station/maintenance/incinerator)
-"Bd" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/machinery/door/airlock/highsecurity{
-	heat_proof = 1;
-	name = "Waste Incinerator";
-	req_access = list(12,24,39)
-	},
-/obj/effect/landmark/navigate_destination/incinerator,
 /turf/simulated/floor/engine,
 /area/station/maintenance/incinerator)
 "Be" = (
@@ -1020,9 +1022,9 @@
 /obj/machinery/door/airlock/multi_tile{
 	dir = 1;
 	glass = 1;
-	name = "Abandoned Server Room";
-	welded = 1
+	name = "Abandoned Server Room"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/structure/barricade/wooden,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -1139,9 +1141,9 @@
 /obj/machinery/door/airlock/multi_tile{
 	dir = 1;
 	glass = 1;
-	name = "Abandoned Server Room";
-	welded = 1
+	name = "Abandoned Server Room"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/structure/barricade/wooden,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -1775,7 +1777,7 @@ No
 HF
 li
 NJ
-yV
+aa
 Zu
 IM
 MC
@@ -1940,7 +1942,7 @@ No
 No
 Ih
 rx
-Bd
+ab
 oc
 Tq
 hi

@@ -20,10 +20,57 @@
 	icon_state = "darkbrown"
 	},
 /area/shuttle/transport)
+"c" = (
+/obj/machinery/door/window/brigdoor{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
+/turf/simulated/floor/plasteel{
+	dir = 6;
+	icon_state = "whiteyellow"
+	},
+/area/shuttle/transport)
+"d" = (
+/obj/machinery/door/window/brigdoor{
+	dir = 8
+	},
+/turf/simulated/floor/shuttle,
+/area/shuttle/transport)
 "e" = (
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "darkbrown"
+	},
+/area/shuttle/transport)
+"f" = (
+/obj/machinery/door/airlock/shuttle{
+	id_tag = "s_docking_airlock"
+	},
+/obj/structure/fans/tiny,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
+/turf/simulated/floor{
+	icon_state = "dark"
+	},
+/area/shuttle/transport)
+"g" = (
+/obj/machinery/door/airlock/shuttle{
+	id_tag = "s_docking_airlock"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/storage,
+/turf/simulated/floor{
+	icon_state = "dark"
+	},
+/area/shuttle/transport)
+"h" = (
+/obj/structure/table/reinforced,
+/obj/machinery/door/window/brigdoor,
+/obj/structure/window/reinforced{
+	pixel_y = -4
+	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/cargo,
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "whiteyellow"
 	},
 /area/shuttle/transport)
 "i" = (
@@ -76,19 +123,6 @@
 	dir = 3
 	},
 /area/shuttle/transport)
-"p" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/window/brigdoor{
-	req_access = list(31,105,63)
-	},
-/obj/structure/window/reinforced{
-	pixel_y = -4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "whiteyellow"
-	},
-/area/shuttle/transport)
 "s" = (
 /obj/effect/turf_decal/delivery/white/hollow,
 /obj/structure/closet/crate/engineering,
@@ -103,17 +137,6 @@
 /area/shuttle/transport)
 "u" = (
 /turf/simulated/floor/shuttle,
-/area/shuttle/transport)
-"v" = (
-/obj/machinery/door/window/brigdoor,
-/obj/machinery/door/window/brigdoor{
-	dir = 8;
-	req_access = list(31,105,63)
-	},
-/turf/simulated/floor/plasteel{
-	dir = 6;
-	icon_state = "whiteyellow"
-	},
 /area/shuttle/transport)
 "x" = (
 /obj/effect/turf_decal/delivery/white/hollow,
@@ -188,29 +211,10 @@
 	icon_state = "whiteyellow"
 	},
 /area/shuttle/transport)
-"Q" = (
-/obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(31,105,63)
-	},
-/turf/simulated/floor{
-	icon_state = "dark"
-	},
-/area/shuttle/transport)
 "S" = (
 /obj/structure/window/full/shuttle,
 /obj/structure/grille,
 /turf/simulated/floor/shuttle/plating,
-/area/shuttle/transport)
-"T" = (
-/obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(31,105,63)
-	},
-/obj/structure/fans/tiny,
-/turf/simulated/floor{
-	icon_state = "dark"
-	},
 /area/shuttle/transport)
 "U" = (
 /turf/simulated/floor/plasteel{
@@ -236,7 +240,7 @@
 (1,1,1) = {"
 a
 a
-T
+f
 a
 a
 "}
@@ -285,7 +289,7 @@ S
 (8,1,1) = {"
 z
 o
-Q
+g
 D
 z
 "}
@@ -299,15 +303,15 @@ S
 (10,1,1) = {"
 z
 P
-p
-v
+h
+c
 z
 "}
 (11,1,1) = {"
 z
 u
 u
-u
+d
 z
 "}
 (12,1,1) = {"

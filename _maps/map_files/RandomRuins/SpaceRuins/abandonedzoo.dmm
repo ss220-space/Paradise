@@ -129,9 +129,9 @@
 "kQ" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/highsecurity{
-	name = "Bio Containment";
-	req_access = list(47)
+	name = "Bio Containment"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -272,9 +272,9 @@
 "vl" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/highsecurity{
-	name = "Bio Containment";
-	req_access = list(47)
+	name = "Bio Containment"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/science/research,
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},

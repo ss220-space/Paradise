@@ -289,9 +289,9 @@
 /area/deathmatch)
 "ka" = (
 /obj/machinery/door/window/brigdoor/southleft{
-	dir = 1;
-	req_access = list(63)
+	dir = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1043,9 +1043,8 @@
 	},
 /area/deathmatch)
 "Fk" = (
-/obj/machinery/door/airlock/security/glass{
-	locked = 1
-	},
+/obj/machinery/door/airlock/security/glass,
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkredfull"
 	},

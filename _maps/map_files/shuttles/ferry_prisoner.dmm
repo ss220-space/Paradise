@@ -5,7 +5,14 @@
 	},
 /turf/simulated/floor/shuttle/plating,
 /area/shuttle/transport)
-"b" = (
+"c" = (
+/obj/machinery/door/airlock/shuttle{
+	id_tag = "s_docking_airlock"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
+/turf/simulated/floor/shuttle/objective_check,
+/area/shuttle/transport)
+"d" = (
 /obj/docking_port/mobile{
 	dir = 8;
 	dwidth = 2;
@@ -19,9 +26,9 @@
 	},
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(104,106,63,19)
+	id_tag = "s_docking_airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/sec_doors,
 /turf/simulated/floor/shuttle,
 /area/shuttle/transport)
 "e" = (
@@ -55,13 +62,6 @@
 /area/shuttle/transport)
 "i" = (
 /obj/structure/bed,
-/turf/simulated/floor/shuttle/objective_check,
-/area/shuttle/transport)
-"j" = (
-/obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(104,106,63,19)
-	},
 /turf/simulated/floor/shuttle/objective_check,
 /area/shuttle/transport)
 "k" = (
@@ -204,7 +204,7 @@ U
 (6,1,1) = {"
 U
 W
-j
+c
 U
 U
 "}
@@ -246,7 +246,7 @@ U
 (12,1,1) = {"
 U
 p
-b
+d
 p
 U
 "}

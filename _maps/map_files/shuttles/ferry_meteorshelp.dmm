@@ -5,6 +5,14 @@
 	},
 /turf/simulated/floor/shuttle/plating,
 /area/shuttle/transport)
+"b" = (
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/shuttle{
+	id_tag = "s_docking_airlock"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
+/turf/simulated/floor/plasteel,
+/area/shuttle/transport)
 "c" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 1
@@ -13,7 +21,7 @@
 	icon_state = "brown"
 	},
 /area/shuttle/transport)
-"d" = (
+"e" = (
 /obj/docking_port/mobile{
 	dir = 8;
 	dwidth = 2;
@@ -27,9 +35,9 @@
 	},
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(32,101,19)
+	id_tag = "s_docking_airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
 /turf/simulated/floor/plasteel,
 /area/shuttle/transport)
 "l" = (
@@ -138,14 +146,6 @@
 	},
 /turf/simulated/floor/mech_bay_recharge_floor,
 /area/shuttle/transport)
-"I" = (
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/shuttle{
-	id_tag = "s_docking_airlock";
-	req_access = list(32,101,19)
-	},
-/turf/simulated/floor/plasteel,
-/area/shuttle/transport)
 "J" = (
 /obj/item/stack/sheet/metal{
 	amount = 50
@@ -218,7 +218,7 @@
 (1,1,1) = {"
 a
 a
-I
+b
 a
 a
 "}
@@ -295,7 +295,7 @@ l
 (12,1,1) = {"
 l
 W
-d
+e
 W
 l
 "}

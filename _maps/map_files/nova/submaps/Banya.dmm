@@ -240,9 +240,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/engineering{
-	name = "Alternate Construction Area";
-	welded = 1
+	name = "Alternate Construction Area"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/structure/barricade/wooden,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/consarea)
@@ -1021,9 +1021,9 @@
 /area/station/maintenance/abandonedclub)
 "AP" = (
 /obj/machinery/door/airlock/engineering{
-	name = "Alternate Construction Area";
-	welded = 1
+	name = "Alternate Construction Area"
 	},
+/obj/effect/mapping_helpers/airlock/welded,
 /obj/structure/barricade/wooden,
 /turf/simulated/floor/plating,
 /area/station/maintenance/consarea)

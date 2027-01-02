@@ -4,6 +4,18 @@
 /obj/item/restraints/handcuffs/manacles,
 /turf/simulated/floor/plating,
 /area/ruin/space/graveyard/church)
+"ab" = (
+/obj/machinery/door/airlock/wood{
+	security_level = 6;
+	doorClose = null;
+	doorDeni = null;
+	doorOpen = null
+	},
+/obj/effect/mapping_helpers/airlock/access/any/others/devil,
+/turf/simulated/floor/plasteel{
+	icon_state = "lightdark"
+	},
+/area/ruin/space/graveyard/church)
 "aj" = (
 /obj/effect/turf_decal{
 	dir = 1;
@@ -491,9 +503,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
-/obj/item/card/id/gorky17{
-	name = "Key card";
-	access = list(666);
+/obj/item/card/id/gorky17/graveyard{
 	layer = 2.7
 	},
 /turf/simulated/floor/carpet/black,
@@ -962,9 +972,7 @@
 	icon_state = "revive";
 	color = "red"
 	},
-/obj/item/card/id/gorky17{
-	name = "Key card";
-	access = list(666);
+/obj/item/card/id/gorky17/graveyard{
 	layer = 2.7
 	},
 /obj/item/clothing/suit/hooded/chaplain_hoodie/no_name,
@@ -1878,18 +1886,6 @@
 	},
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/carpet/red,
-/area/ruin/space/graveyard/church)
-"RV" = (
-/obj/machinery/door/airlock/wood{
-	security_level = 6;
-	req_access = list(666);
-	doorClose = null;
-	doorDeni = null;
-	doorOpen = null
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "lightdark"
-	},
 /area/ruin/space/graveyard/church)
 "RX" = (
 /obj/effect/turf_decal{
@@ -3131,7 +3127,7 @@ Bw
 zV
 vN
 WS
-RV
+ab
 So
 WS
 vA
@@ -3896,7 +3892,7 @@ qA
 zV
 vN
 So
-RV
+ab
 So
 WS
 cG

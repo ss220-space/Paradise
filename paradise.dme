@@ -1603,6 +1603,7 @@
 #include "code\game\objects\obj_vv.dm"
 #include "code\game\objects\objs.dm"
 #include "code\game\objects\structures.dm"
+#include "code\game\objects\effects\access_helpres.dm"
 #include "code\game\objects\effects\alien_acid.dm"
 #include "code\game\objects\effects\bump_teleporter.dm"
 #include "code\game\objects\effects\effects.dm"

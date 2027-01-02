@@ -73,6 +73,13 @@
 	access = get_absolutely_all_accesses()
 	. = ..()
 
+/obj/item/card/id/pirate
+	name = "Pirate ID"
+	registered_name = "Pirate"
+	desc = "A card used to determine access across."
+	access = list(ACCESS_TRADE_SOL, ACCESS_AWAY02, ACCESS_AWAY03, ACCESS_JANITOR)
+	assignment = "Pirate"
+
 /obj/item/card/id/lifetime
 	name = "Lifetime ID Card"
 	desc = "Модифицированная ID-карта, которую выдают лишь тем людям, что посвятили свои жизни высшим интересам \"Нанотрейзен\". Она сияет голубым."

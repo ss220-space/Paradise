@@ -249,9 +249,9 @@
 "aN" = (
 /obj/machinery/door/airlock{
 	id_tag = "awaydormE1";
-	name = "Executive Dorm 1";
-	req_access = list(271)
+	name = "Executive Dorm 1"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/carpet,
 /area/awaymission/UO71/plaza)
 "aO" = (
@@ -510,9 +510,9 @@
 "bB" = (
 /obj/machinery/door/airlock{
 	id_tag = "awaydormE2";
-	name = "Executive Dorm 2";
-	req_access = list(271)
+	name = "Executive Dorm 2"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/carpet,
 /area/awaymission/UO71/plaza)
 "bC" = (
@@ -878,9 +878,9 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock{
 	id_tag = "awaydorm1";
-	name = "Dorm 1";
-	req_access = list(271)
+	name = "Dorm 1"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/plaza)
 "cN" = (
@@ -1183,9 +1183,9 @@
 /area/awaymission/UO71/plaza)
 "dx" = (
 /obj/machinery/door/airlock/security{
-	name = "Security Checkpoint";
-	req_access = list(271)
+	name = "Security Checkpoint"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/plaza)
 "dy" = (
@@ -1251,9 +1251,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/public/glass{
-	name = "Hydroponics";
-	req_access = list(271)
+	name = "Hydroponics"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/plaza)
 "dH" = (
@@ -1291,9 +1291,9 @@
 /area/awaymission/UO71/plaza)
 "dL" = (
 /obj/machinery/door/airlock/maintenance{
-	name = "Security Checkpoint Maintenance";
-	req_access = list(271)
+	name = "Security Checkpoint Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/awaymission/UO71/plaza)
 "dP" = (
@@ -1327,9 +1327,9 @@
 "dU" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/public/glass{
-	name = "Hydroponics";
-	req_access = list(271)
+	name = "Hydroponics"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/plaza)
 "dV" = (
@@ -1376,9 +1376,9 @@
 	base_state = "right";
 	dir = 8;
 	icon_state = "right";
-	name = "Security Checkpoint";
-	req_access = list(271)
+	name = "Security Checkpoint"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -1462,9 +1462,9 @@
 /obj/item/folder/red,
 /obj/machinery/door/window/southleft{
 	dir = 8;
-	name = "Security Checkpoint";
-	req_access = list(271)
+	name = "Security Checkpoint"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/plaza)
 "el" = (
@@ -1724,9 +1724,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/maintenance{
-	name = "Hydroponics Maintenance";
-	req_access = list(271)
+	name = "Hydroponics Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/awaymission/UO71/plaza)
 "eR" = (
@@ -1856,9 +1856,9 @@
 /obj/machinery/door/firedoor,
 /obj/machinery/door/window/eastleft{
 	dir = 1;
-	name = "Hydroponics Desk";
-	req_access = list(271)
+	name = "Hydroponics Desk"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1980,9 +1980,9 @@
 /area/awaymission/UO71/centralhall)
 "fB" = (
 /obj/machinery/door/airlock/maintenance{
-	name = "Kitchen Maintenance";
-	req_access = list(271)
+	name = "Kitchen Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/awaymission/UO71/centralhall)
 "fC" = (
@@ -2088,9 +2088,9 @@
 /area/awaymission/UO71/centralhall)
 "fS" = (
 /obj/machinery/door/airlock{
-	name = "Kitchen Cold Room";
-	req_access = list(271)
+	name = "Kitchen Cold Room"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -2644,9 +2644,9 @@
 "hm" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/public/glass{
-	name = "Kitchen";
-	req_access = list(271)
+	name = "Kitchen"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -2930,9 +2930,9 @@
 /obj/structure/cable,
 /obj/machinery/door/window{
 	dir = 2;
-	name = "Gateway Chamber";
-	req_access = list(271)
+	name = "Gateway Chamber"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/effect/landmark/awaystart,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -3326,9 +3326,9 @@
 	name = "UO71 Sealed Facility"
 	},
 /obj/machinery/door/airlock/research{
-	name = "Gateway Observation";
-	req_access = list(271)
+	name = "Gateway Observation"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -3439,9 +3439,9 @@
 /area/awaymission/UO71/centralhall)
 "jv" = (
 /obj/machinery/door/window/southright{
-	name = "Bar Door";
-	req_access = list(271)
+	name = "Bar Door"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
@@ -3469,9 +3469,9 @@
 /obj/machinery/door/firedoor,
 /obj/structure/disposalpipe/segment,
 /obj/machinery/door/airlock{
-	name = "Kitchen";
-	req_access = list(271)
+	name = "Kitchen"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
@@ -3553,9 +3553,9 @@
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock/research{
-	name = "Research Lab";
-	req_access = list(271)
+	name = "Research Lab"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -3726,9 +3726,9 @@
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/machinery/door/airlock/command{
-	name = "Gateway";
-	req_access = list(271)
+	name = "Gateway"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/gateway)
 "ke" = (
@@ -4017,9 +4017,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/research{
-	name = "Research Division Access";
-	req_access = list(271)
+	name = "Research Division Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel/hight_cap{
 	dir = 4;
 	icon_state = "whitepurplecorner"
@@ -4055,9 +4055,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/research{
-	name = "Research Division Access";
-	req_access = list(271)
+	name = "Research Division Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4342,9 +4342,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/research{
-	name = "Research Division Access";
-	req_access = list(271)
+	name = "Research Division Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4418,9 +4418,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/research{
-	name = "Research Division Access";
-	req_access = list(271)
+	name = "Research Division Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -4551,9 +4551,9 @@
 /area/awaymission/UO71/science)
 "lZ" = (
 /obj/machinery/door/airlock/research{
-	name = "Research Division Access";
-	req_access = list(271)
+	name = "Research Division Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4676,9 +4676,9 @@
 /area/awaymission/UO71/gateway)
 "mq" = (
 /obj/machinery/door/airlock/research{
-	name = "Research Lab";
-	req_access = list(271)
+	name = "Research Lab"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -4699,9 +4699,9 @@
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock/command{
-	name = "Research Director's Office";
-	req_access = list(271)
+	name = "Research Director's Office"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "cafeteria"
@@ -4841,9 +4841,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/command{
-	name = "Gateway";
-	req_access = list(271)
+	name = "Gateway"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/door/poddoor{
 	id_tag = "UO71_Start";
 	name = "UO71 Sealed Facility"
@@ -4928,9 +4928,9 @@
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock/maintenance{
-	name = "Research Maintenance";
-	req_access = list(271)
+	name = "Research Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plating,
 /area/awaymission/UO71/science)
@@ -5417,9 +5417,9 @@
 	base_state = "right";
 	dir = 4;
 	icon_state = "right";
-	name = "Chem Testing";
-	req_access = list(271)
+	name = "Chem Testing"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/structure/window/reinforced{
 	dir = 1
 	},
@@ -5438,9 +5438,9 @@
 /area/awaymission/UO71/eng)
 "od" = (
 /obj/machinery/door/airlock/research{
-	name = "Research Lab";
-	req_access = list(271)
+	name = "Research Lab"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -5985,9 +5985,9 @@
 /area/awaymission/UO71/science)
 "pc" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Security Office";
-	req_access = list(271)
+	name = "Security Office"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -6360,9 +6360,9 @@
 /area/awaymission/UO71/science)
 "qc" = (
 /obj/machinery/door/airlock/command{
-	name = "Server Room";
-	req_access = list(271)
+	name = "Server Room"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6413,9 +6413,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/maintenance{
-	name = "Research Maintenance";
-	req_access = list(271)
+	name = "Research Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/effect/mapping_helpers/turfs/damage,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -6573,9 +6573,9 @@
 "qz" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/engineering/glass{
-	name = "SMES Room";
-	req_access = list(271)
+	name = "SMES Room"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/awaymission/UO71/eng)
 "qA" = (
@@ -6875,9 +6875,9 @@
 /area/awaymission/UO71/science)
 "rj" = (
 /obj/machinery/door/airlock/command/glass{
-	name = "Server Room";
-	req_access = list(271)
+	name = "Server Room"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 4
 	},
@@ -8016,9 +8016,9 @@
 /area/awaymission/UO71/bridge)
 "tO" = (
 /obj/machinery/door/airlock/command{
-	name = "Bridge";
-	req_access = list(271)
+	name = "Bridge"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/door/poddoor{
 	id_tag = "UO71_Bridge";
 	name = "Bridge Lockdown Door"
@@ -8254,9 +8254,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/maintenance{
-	name = "Research Maintenance";
-	req_access = list(271)
+	name = "Research Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -8405,9 +8405,9 @@
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/airlock/engineering{
-	name = "Engineering Foyer";
-	req_access = list(271)
+	name = "Engineering Foyer"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/eng)
 "uH" = (
@@ -8579,9 +8579,9 @@
 /area/awaymission/UO71/eng)
 "uZ" = (
 /obj/machinery/door/airlock/medical{
-	name = "Medical";
-	req_access = list(271)
+	name = "Medical"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitehall"
@@ -8653,18 +8653,18 @@
 /area/awaymission/UO71/eng)
 "vj" = (
 /obj/machinery/door/airlock/security/glass{
-	name = "Security Office";
-	req_access = list(271)
+	name = "Security Office"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/eng)
 "vk" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/engineering{
-	name = "Engineering";
-	req_access = list(271)
+	name = "Engineering"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/visible/universal,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/eng)
@@ -9131,9 +9131,9 @@
 "wr" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/engineering{
-	name = "Engineering";
-	req_access = list(271)
+	name = "Engineering"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/eng)
 "ws" = (
@@ -9191,9 +9191,9 @@
 /area/awaymission/UO71/bridge)
 "wA" = (
 /obj/machinery/door/airlock/maintenance{
-	name = "Mining Maintenance";
-	req_access = list(271)
+	name = "Mining Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plating,
 /area/awaymission/UO71/mining)
 "wB" = (
@@ -9201,18 +9201,18 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/airlock/mining/glass{
-	name = "Mining Foyer";
-	req_access = list(271)
+	name = "Mining Foyer"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/mining)
 "wC" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock/mining/glass{
-	name = "Mining Foyer";
-	req_access = list(271)
+	name = "Mining Foyer"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/mining)
 "wD" = (
@@ -9468,9 +9468,9 @@
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
 /obj/machinery/door/airlock/command/glass{
-	name = "Chief Engineer";
-	req_access = list(271)
+	name = "Chief Engineer"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -9784,9 +9784,9 @@
 "xR" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock/external{
-	name = "Mining External Airlock";
-	req_access = list(271)
+	name = "Mining External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -9860,9 +9860,9 @@
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/airlock/mining{
-	name = "Processing Area";
-	req_access = list(271)
+	name = "Processing Area"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -9871,9 +9871,9 @@
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock/mining{
-	name = "Processing Area";
-	req_access = list(271)
+	name = "Processing Area"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/mining)
 "yb" = (
@@ -10093,9 +10093,9 @@
 	dir = 4
 	},
 /obj/machinery/door/airlock/mining/glass{
-	name = "Mining EVA";
-	req_access = list(271)
+	name = "Mining EVA"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/mining)
@@ -10159,9 +10159,9 @@
 /area/awaymission/UO71/queen)
 "yO" = (
 /obj/machinery/door/airlock/external{
-	name = "Mining External Airlock";
-	req_access = list(271)
+	name = "Mining External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/queen)
@@ -10188,9 +10188,9 @@
 /area/awaymission/UO71/mining)
 "yS" = (
 /obj/machinery/door/airlock/external{
-	name = "Mining External Airlock";
-	req_access = list(271)
+	name = "Mining External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/queen)
 "yT" = (
@@ -10339,9 +10339,9 @@
 /area/awaymission/UO71/loot)
 "zx" = (
 /obj/machinery/door/airlock/external{
-	name = "Strange Airlock";
-	req_access = list(271)
+	name = "Strange Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/door/poddoor{
 	id_tag = "UO71_Caves";
 	name = "Caves Lockdown Door"
@@ -10529,9 +10529,9 @@
 /area/awaymission/UO71/plaza)
 "GY" = (
 /obj/machinery/door/airlock/engineering{
-	name = "Engineering Maintenance";
-	req_access = list(271)
+	name = "Engineering Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /obj/machinery/atmospherics/pipe/simple/visible/universal,
 /turf/simulated/floor/plating,
 /area/awaymission/UO71/science)

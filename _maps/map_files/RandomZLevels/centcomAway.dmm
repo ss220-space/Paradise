@@ -42,9 +42,8 @@
 /turf/simulated/floor/plating,
 /area/awaymission/centcom_away/maint)
 "ah" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	req_access = list(101)
-	},
+/obj/machinery/door/airlock/maintenance_hatch,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -819,9 +818,8 @@
 /turf/simulated/floor/plating,
 /area/awaymission/centcom_away/maint)
 "cA" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	req_access = list(101)
-	},
+/obj/machinery/door/airlock/maintenance_hatch,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/shuttle/plating,
 /area/awaymission/centcom_away/hangar)
 "cB" = (
@@ -835,9 +833,8 @@
 /turf/simulated/wall,
 /area/awaymission/centcom_away/maint)
 "cE" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	req_access = list(101)
-	},
+/obj/machinery/door/airlock/maintenance_hatch,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/plating,
 /area/awaymission/centcom_away/maint)
 "cF" = (
@@ -1236,9 +1233,9 @@
 "dT" = (
 /obj/machinery/door/window/northright{
 	dir = 4;
-	name = "Security Desk";
-	req_access = list(103)
+	name = "Security Desk"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/medical,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor2"
 	},
@@ -1254,9 +1251,8 @@
 /turf/simulated/floor/plating,
 /area/awaymission/centcom_away/cafe)
 "dX" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	req_access = list(101)
-	},
+/obj/machinery/door/airlock/maintenance_hatch,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/plating,
 /area/awaymission/centcom_away/cafe)
 "dY" = (
@@ -1847,9 +1843,9 @@
 /area/awaymission/centcom_away/courtroom)
 "fR" = (
 /obj/machinery/door/airlock/hatch{
-	name = "Cockpit";
-	req_access = list(109)
+	name = "Cockpit"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/specops,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor3"
 	},
@@ -2258,9 +2254,9 @@
 /area/awaymission/centcom_away/general)
 "he" = (
 /obj/machinery/door/airlock/engineering{
-	name = "Engineering Access";
-	req_access = list(10)
+	name = "Engineering Access"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/engineer/engineer,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/awaymission/centcom_away/general)
@@ -2648,9 +2644,9 @@
 /area/awaymission/centcom_away/hangar)
 "iq" = (
 /obj/machinery/door/airlock/engineering/glass{
-	name = "Engineering";
-	req_access = list(32)
+	name = "Engineering"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/engineer/construction,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/centcom_away/general)
@@ -2727,9 +2723,9 @@
 "iC" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Centcom Security";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/carpet,
 /area/awaymission/centcom_away/courtroom)
 "iD" = (
@@ -3002,9 +2998,8 @@
 /turf/simulated/wall/r_wall,
 /area/awaymission/centcom_away/hangar)
 "js" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	req_access = list(101)
-	},
+/obj/machinery/door/airlock/maintenance_hatch,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/awaymission/centcom_away/maint)
@@ -3092,9 +3087,9 @@
 /area/awaymission/centcom_away/general)
 "jH" = (
 /obj/machinery/door/airlock/command/glass{
-	name = "Bridge";
-	req_access = list(19)
+	name = "Bridge"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/command/heads,
 /turf/simulated/floor/plating,
 /area/awaymission/centcom_away/general)
 "jI" = (
@@ -3134,9 +3129,9 @@
 "jN" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Centcom Security";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -3247,9 +3242,9 @@
 "kc" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Special Operations";
-	opacity = 1;
-	req_access = list(103)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/medical,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -3261,9 +3256,8 @@
 /turf/simulated/floor/plating,
 /area/awaymission/centcom_away/hangar)
 "ke" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	req_access = list(101)
-	},
+/obj/machinery/door/airlock/maintenance_hatch,
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/plating,
 /area/awaymission/centcom_away/general)
 "kf" = (
@@ -3297,9 +3291,9 @@
 "kk" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Centcom Security";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -3646,9 +3640,9 @@
 "lj" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Centcom Security";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -3871,9 +3865,9 @@
 "lP" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Thunderdome Administration";
-	opacity = 1;
-	req_access = list(102)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/living,
 /turf/simulated/floor/plating,
 /area/awaymission/centcom_away/general)
 "lQ" = (
@@ -5211,9 +5205,9 @@
 "pF" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Thunderdome";
-	opacity = 1;
-	req_access = list(101)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/general,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -5298,9 +5292,9 @@
 "pR" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Thunderdome Administration";
-	opacity = 1;
-	req_access = list(102)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/centcomm/living,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "redyellowfull"

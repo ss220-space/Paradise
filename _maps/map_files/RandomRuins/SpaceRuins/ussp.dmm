@@ -40,13 +40,39 @@
 /obj/effect/mob_spawn/mousedead,
 /turf/simulated/floor/plasteel,
 /area/derelict/dock)
+"ai" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/shuttle{
+	name = "Central Annex"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/turf/simulated/floor/plasteel,
+/area/derelict/arrival)
 "aj" = (
 /obj/item/shard,
 /turf/space,
 /area/space)
+"ak" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/shuttle{
+	name = "Central Annex"
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel,
+/area/derelict/dining)
 "al" = (
 /turf/simulated/wall/mineral/titanium,
 /area/derelict/bridge)
+"am" = (
+/obj/machinery/door/airlock/glass{
+	name = "Hydroponics"
+	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
+/turf/simulated/floor/plasteel{
+	icon_state = "green"
+	},
+/area/derelict/garden)
 "an" = (
 /obj/structure/grille,
 /obj/structure/window/full/shuttle,
@@ -123,6 +149,19 @@
 	icon_state = "darkblue"
 	},
 /area/derelict/bridge)
+"aw" = (
+/obj/machinery/door/airlock/public/glass{
+	name = "Mess Hall"
+	},
+/obj/machinery/door/poddoor/impassable{
+	id_tag = "ruslock";
+	layer = 3;
+	name = "Central Annex Lockdown"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "bar"
+	},
+/area/derelict/dining)
 "ax" = (
 /obj/machinery/camera{
 	c_tag = "Лобби 4";
@@ -134,6 +173,18 @@
 	icon_state = "caution"
 	},
 /area/derelict/engineer_area)
+"ay" = (
+/obj/machinery/door/airlock/glass{
+	name = "Hydroponics"
+	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "green"
+	},
+/area/derelict/garden)
 "az" = (
 /obj/item/paper/djstation{
 	info = "<b>Август 28, 2532</b><hr><small>Наш пост прослушки передал несколько тревожных сообщений об активности ТСФ в секторе. Хотя перехваченные сообщения говорят о том, что это просто исследовательская работа, я не могу отделаться от ощущения, что эти упрямые ублюдки всё таки нас разыскали.<br><br> Капитан уверяет меня, что волноваться не о чем, но мне трудно воспринимать всерьез человека, параноидальное относящегося к двери душа с электроприводом.<br><br><i>- Офицер Связи Восток</i></small>";
@@ -319,6 +370,20 @@
 	icon_state = "darkblue"
 	},
 /area/derelict/bridge)
+"aS" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/public/glass{
+	name = "Mess Hall"
+	},
+/obj/machinery/door/poddoor/impassable{
+	id_tag = "ruslock";
+	layer = 3;
+	name = "Central Annex Lockdown"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "bar"
+	},
+/area/derelict/dining)
 "aT" = (
 /obj/machinery/vending/sovietsoda,
 /turf/simulated/floor/plasteel{
@@ -425,6 +490,17 @@
 	icon_state = "darkblue"
 	},
 /area/derelict/bridge)
+"bi" = (
+/obj/machinery/door/airlock/glass{
+	name = "Hydroponics"
+	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "green"
+	},
+/area/derelict/garden)
 "bj" = (
 /obj/item/paper/djstation{
 	desc = "Записка испачкана чернильными пятнами, сильный и дрожащий почерк, нацарапанный по ней, едва различим.";
@@ -471,6 +547,27 @@
 	icon_state = "darkblue"
 	},
 /area/derelict/bridge)
+"bm" = (
+/obj/machinery/door/airlock/glass{
+	name = "Hydroponics"
+	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "green"
+	},
+/area/derelict/garden)
+"bn" = (
+/obj/machinery/door/airlock/public/glass{
+	name = "Mess Hall"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/turf/simulated/floor/plasteel{
+	icon_state = "bar"
+	},
+/area/derelict/dining)
 "bo" = (
 /obj/effect/spawner/lootdrop/spentcasing/pistol,
 /turf/simulated/floor/plasteel,
@@ -519,6 +616,13 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/carpet,
 /area/derelict/bridge)
+"bu" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/shuttle{
+	name = "Central Annex"
+	},
+/turf/simulated/floor/plasteel,
+/area/derelict/dock)
 "bv" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
@@ -532,6 +636,27 @@
 	icon_state = "dark"
 	},
 /area/derelict/bridge)
+"bx" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/shuttle{
+	name = "Central Annex"
+	},
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel,
+/area/derelict/rnd)
+"by" = (
+/obj/machinery/door/airlock/external{
+	name = "External Airlock"
+	},
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
+/turf/simulated/floor/plasteel,
+/area/derelict/rnd)
 "bz" = (
 /obj/structure/chair/comfy/brown{
 	dir = 4
@@ -579,6 +704,14 @@
 	icon_state = "darkblue"
 	},
 /area/derelict/bridge)
+"bE" = (
+/obj/machinery/door/airlock/external{
+	name = "External Airlock"
+	},
+/obj/structure/cable,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
+/turf/simulated/floor/engine,
+/area/derelict/annex)
 "bF" = (
 /obj/machinery/light/spot{
 	dir = 1
@@ -602,6 +735,13 @@
 	icon_state = "darkredcorners"
 	},
 /area/derelict/security)
+"bH" = (
+/obj/machinery/door/airlock/external{
+	name = "External Airlock"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
+/turf/simulated/floor/engine,
+/area/derelict/annex)
 "bI" = (
 /obj/structure/table/wood,
 /obj/item/storage/ashtray/glass{
@@ -636,6 +776,18 @@
 	icon_state = "wood"
 	},
 /area/derelict/bridge)
+"bL" = (
+/obj/machinery/door/airlock/external{
+	name = "External Airlock"
+	},
+/obj/machinery/door/poddoor/impassable{
+	id_tag = "ruslock";
+	layer = 3;
+	name = "Central Annex Lockdown"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
+/turf/simulated/floor/plasteel,
+/area/derelict/engineer_area)
 "bM" = (
 /obj/structure/chair/office/dark,
 /turf/simulated/floor/plasteel{
@@ -673,6 +825,18 @@
 	icon_state = "darkblue"
 	},
 /area/derelict/bridge)
+"bQ" = (
+/obj/structure/cable,
+/obj/machinery/door/poddoor/impassable{
+	id_tag = "ruslock";
+	layer = 3;
+	name = "Central Annex Lockdown"
+	},
+/obj/machinery/door/airlock/shuttle{
+	name = "Central Annex"
+	},
+/turf/simulated/floor/plasteel,
+/area/derelict/engineer_area)
 "bR" = (
 /obj/structure/curtain/open,
 /obj/structure/toilet/directional/north,
@@ -842,6 +1006,29 @@
 	icon_state = "darkred"
 	},
 /area/derelict/security)
+"co" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/shuttle{
+	name = "Central Annex"
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel,
+/area/derelict/church)
+"cp" = (
+/obj/machinery/door/airlock/science{
+	name = "Science Wing"
+	},
+/obj/machinery/door/poddoor/impassable{
+	id_tag = "ruslock";
+	layer = 3;
+	name = "Central Annex Lockdown"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "purple"
+	},
+/area/derelict/rnd)
 "cq" = (
 /turf/simulated/wall/mineral/titanium,
 /area/derelict/security)
@@ -871,6 +1058,22 @@
 /obj/item/flag/ussp,
 /turf/simulated/floor/carpet,
 /area/derelict/bridge)
+"cu" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/science{
+	name = "Science Wing"
+	},
+/obj/machinery/door/poddoor/impassable{
+	id_tag = "ruslock";
+	layer = 3;
+	name = "Central Annex Lockdown"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "purple"
+	},
+/area/derelict/rnd)
 "cv" = (
 /obj/machinery/light/spot,
 /obj/item/flag/ussp,
@@ -951,6 +1154,17 @@
 	icon_state = "wood"
 	},
 /area/derelict/bridge)
+"cF" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/engineering{
+	name = "Engineering Wing"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "caution"
+	},
+/area/derelict/engineer_area)
 "cG" = (
 /obj/structure/closet/crate/can,
 /obj/effect/spawner/lootdrop/maintenance/double,
@@ -1005,31 +1219,55 @@
 /obj/structure/sign/securearea,
 /turf/simulated/wall/mineral/titanium,
 /area/derelict/security)
-"cO" = (
-/obj/structure/curtain/open/shower,
-/obj/machinery/shower/directional/west,
-/obj/structure/window/reinforced{
-	dir = 1
+"cN" = (
+/obj/machinery/door/airlock/engineering{
+	name = "Engineering Wing"
 	},
-/obj/machinery/door/window{
-	name = "electrically operated shower door";
-	req_access = list(300)
-	},
-/obj/effect/decal/remains/human{
-	desc = "This guy seemed to have died in terrible way! Half his remains are dust.";
-	name = "Human remains"
-	},
-/obj/effect/decal/cleanable/dirt,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
 /turf/simulated/floor/plasteel{
-	icon_state = "showroomfloor"
+	dir = 4;
+	icon_state = "caution"
 	},
-/area/derelict/bridge)
+/area/derelict/engineer_area)
+"cO" = (
+/obj/machinery/door/airlock/shuttle{
+	name = "Dormitories"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "wood"
+	},
+/area/derelict/crew_quarters)
 "cP" = (
 /obj/machinery/light/small,
 /turf/simulated/floor/plasteel{
 	icon_state = "wood"
 	},
 /area/derelict/bridge)
+"cQ" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/science{
+	name = "Science Wing"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
+/turf/simulated/floor/plasteel{
+	icon_state = "purple"
+	},
+/area/derelict/rnd)
+"cR" = (
+/obj/structure/cable,
+/obj/machinery/door/poddoor/impassable{
+	id_tag = "ruslock";
+	layer = 3;
+	name = "Central Annex Lockdown"
+	},
+/obj/machinery/door/airlock/command/glass{
+	name = "Command Wing"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/command,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/derelict/engineer_area)
 "cS" = (
 /obj/structure/grille,
 /obj/structure/window/full/shuttle,
@@ -1103,6 +1341,16 @@
 "db" = (
 /turf/simulated/floor/plasteel,
 /area/derelict/crew_quarters)
+"dc" = (
+/obj/machinery/door/airlock/science{
+	name = "Science Wing"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "purple"
+	},
+/area/derelict/rnd)
 "dd" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -1118,9 +1366,8 @@
 	},
 /area/derelict/security)
 "df" = (
-/obj/machinery/door/window/westleft{
-	req_access = list(128)
-	},
+/obj/machinery/door/window/westleft,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "darkred"
@@ -1258,6 +1505,16 @@
 	icon_state = "blue"
 	},
 /area/derelict/crew_quarters)
+"dy" = (
+/obj/machinery/door/airlock/medical/glass{
+	name = "Medical Wing"
+	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/medical,
+/turf/simulated/floor/plasteel/airless{
+	icon_state = "white"
+	},
+/area/derelict/med)
 "dz" = (
 /obj/machinery/washing_machine,
 /obj/effect/decal/cleanable/dirt,
@@ -1346,12 +1603,15 @@
 /turf/simulated/floor/plating,
 /area/derelict/crew_quarters)
 "dI" = (
-/obj/machinery/door/airlock/shuttle{
-	name = "Dormitories";
-	req_access = list(128,129,130,131)
+/obj/structure/cable,
+/obj/machinery/door/airlock/engineering{
+	name = "Engineering Wing"
 	},
-/turf/simulated/floor/plasteel,
-/area/derelict/crew_quarters)
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
+/turf/simulated/floor/plasteel{
+	icon_state = "caution"
+	},
+/area/derelict/engineer_area)
 "dJ" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -1395,6 +1655,28 @@
 /obj/item/clothing/under/soviet,
 /turf/simulated/floor/plasteel,
 /area/derelict/crew_quarters)
+"dO" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/medical/glass{
+	name = "Medical Wing"
+	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/medical,
+/turf/simulated/floor/plasteel/airless{
+	icon_state = "white"
+	},
+/area/derelict/med)
+"dP" = (
+/obj/machinery/door/airlock/medical/glass{
+	name = "Medical Wing"
+	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/medical,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "rampbottom"
+	},
+/area/derelict/med)
 "dQ" = (
 /obj/machinery/recharger,
 /obj/structure/table/reinforced,
@@ -1435,6 +1717,18 @@
 	icon_state = "darkred"
 	},
 /area/derelict/security)
+"dV" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/medical/glass{
+	name = "Medical Wing"
+	},
+/obj/effect/mapping_helpers/airlock/welded,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/medical,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "rampbottom"
+	},
+/area/derelict/med)
 "dW" = (
 /turf/simulated/wall/mineral/titanium,
 /area/derelict/annex)
@@ -1495,6 +1789,15 @@
 	icon_state = "darkred"
 	},
 /area/derelict/security)
+"eg" = (
+/obj/machinery/door/airlock/security/glass{
+	name = "Security Wing"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plasteel{
+	icon_state = "ramptop"
+	},
+/area/derelict/security)
 "eh" = (
 /obj/machinery/light/spot{
 	dir = 1
@@ -1524,14 +1827,25 @@
 	},
 /area/derelict/engineer_area)
 "ek" = (
-/obj/machinery/door/airlock/shuttle{
-	name = "Dormitories";
-	req_access = list(128,129,130,131)
+/obj/machinery/door/airlock/engineering{
+	name = "Engineering Wing"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/engineer,
 /turf/simulated/floor/plasteel{
-	icon_state = "wood"
+	dir = 1;
+	icon_state = "caution"
 	},
-/area/derelict/crew_quarters)
+/area/derelict/engineer_area)
+"el" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/security/glass{
+	name = "Security Wing"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plasteel{
+	icon_state = "ramptop"
+	},
+/area/derelict/security)
 "em" = (
 /obj/structure/chair/stool,
 /obj/effect/decal/remains/human{
@@ -1560,21 +1874,12 @@
 	},
 /area/derelict/security)
 "ep" = (
-/obj/structure/window/reinforced{
-	dir = 1
+/obj/machinery/door/airlock/hatch{
+	name = "Storage Bay"
 	},
-/obj/machinery/door/window/westleft{
-	req_access = list(128,129,130,131)
-	},
-/obj/structure/sign/poster/contraband/red_rum{
-	pixel_y = -32
-	},
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/cleanable/dust,
-/turf/simulated/floor/plasteel{
-	icon_state = "darkred"
-	},
-/area/derelict/security)
+/obj/effect/mapping_helpers/airlock/locked,
+/turf/simulated/floor/plasteel,
+/area/derelict/common)
 "eq" = (
 /obj/structure/window/reinforced{
 	dir = 1
@@ -1755,6 +2060,21 @@
 	},
 /turf/simulated/floor/plating,
 /area/derelict/rnd)
+"eM" = (
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/machinery/door/window/westleft,
+/obj/structure/sign/poster/contraband/red_rum{
+	pixel_y = -32
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/dust,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plasteel{
+	icon_state = "darkred"
+	},
+/area/derelict/security)
 "eN" = (
 /obj/structure/table,
 /obj/item/storage/bag/tray{
@@ -1779,15 +2099,14 @@
 /turf/simulated/floor/plasteel,
 /area/derelict/rnd)
 "eQ" = (
-/obj/machinery/door/airlock/science{
-	name = "Science Wing";
-	req_access = list(128,129,130,131)
+/obj/machinery/door/airlock/hatch{
+	name = "Storage Bay"
 	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "purple"
-	},
-/area/derelict/rnd)
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
+/turf/simulated/floor/plasteel,
+/area/derelict/common)
 "eR" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -1810,15 +2129,15 @@
 	},
 /area/derelict/engineer_area)
 "eU" = (
-/obj/machinery/door/airlock/engineering{
-	name = "Engineering Wing";
-	req_access = list(128,129,130,131)
+/obj/machinery/door/airlock/hatch{
+	name = "Storage Bay"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "caution"
+	icon_state = "hydrofloor"
 	},
-/area/derelict/engineer_area)
+/area/derelict/common)
 "eV" = (
 /obj/machinery/power/terminal{
 	dir = 1
@@ -1852,6 +2171,15 @@
 	icon_state = "caution"
 	},
 /area/derelict/engineer_area)
+"eZ" = (
+/obj/machinery/door/airlock/hatch{
+	name = "Storage Bay"
+	},
+/obj/effect/mapping_helpers/airlock/locked,
+/turf/simulated/floor/plasteel{
+	icon_state = "hydrofloor"
+	},
+/area/derelict/common)
 "fa" = (
 /obj/structure/grille,
 /obj/structure/window/full/shuttle,
@@ -1934,15 +2262,15 @@
 /turf/simulated/floor/plasteel,
 /area/derelict/engineer_area)
 "fl" = (
+/obj/machinery/door/airlock/public/glass{
+	name = "Eastern Annex"
+	},
 /obj/structure/cable,
-/obj/machinery/door/airlock/science{
-	name = "Science Wing";
-	req_access = list(128,129,130,131)
-	},
 /turf/simulated/floor/plasteel{
-	icon_state = "purple"
+	dir = 1;
+	icon_state = "rampbottom"
 	},
-/area/derelict/rnd)
+/area/derelict/church)
 "fm" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
@@ -1951,6 +2279,15 @@
 	icon_state = "darkblue"
 	},
 /area/derelict/engineer_area)
+"fn" = (
+/obj/machinery/door/airlock/public/glass{
+	name = "Eastern Annex"
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "rampbottom"
+	},
+/area/derelict/church)
 "fo" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -1960,17 +2297,31 @@
 /area/derelict/engineer_area)
 "fp" = (
 /obj/structure/cable,
-/obj/machinery/door/airlock/engineering{
-	name = "Engineering Wing";
-	req_access = list(128,129,130,131)
+/obj/machinery/door/morgue,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/derelict/church)
+"fq" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/public/glass{
+	name = "Eastern Annex"
 	},
 /turf/simulated/floor/plasteel{
-	icon_state = "caution"
+	icon_state = "stage_stairs"
 	},
-/area/derelict/engineer_area)
+/area/derelict/church)
 "fr" = (
 /turf/simulated/wall/mineral/titanium,
 /area/derelict/dock)
+"fs" = (
+/obj/machinery/door/airlock/public/glass{
+	name = "Eastern Annex"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "stage_stairs"
+	},
+/area/derelict/church)
 "ft" = (
 /obj/structure/closet/crate/can,
 /obj/item/paper/crumpled{
@@ -2158,6 +2509,25 @@
 	icon_state = "caution"
 	},
 /area/derelict/engineer_area)
+"fQ" = (
+/obj/structure/curtain/open/shower,
+/obj/machinery/shower/directional/west,
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/machinery/door/window{
+	name = "electrically operated shower door"
+	},
+/obj/effect/decal/remains/human{
+	desc = "This guy seemed to have died in terrible way! Half his remains are dust.";
+	name = "Human remains"
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
+/turf/simulated/floor/plasteel{
+	icon_state = "showroomfloor"
+	},
+/area/derelict/bridge)
 "fR" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -2173,6 +2543,21 @@
 	icon_state = "caution"
 	},
 /area/derelict/engineer_area)
+"fT" = (
+/obj/structure/cable,
+/obj/machinery/door/poddoor/impassable{
+	id_tag = "ruslockcom";
+	layer = 3;
+	name = "Bridge Lockdown"
+	},
+/obj/machinery/door/airlock/command/glass{
+	name = "Command Wing"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/command,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/derelict/bridge)
 "fU" = (
 /obj/item/spentcasing,
 /turf/simulated/floor/plasteel{
@@ -2197,6 +2582,15 @@
 	icon_state = "wood"
 	},
 /area/derelict/crew_quarters)
+"fX" = (
+/obj/machinery/door/airlock/command/glass{
+	name = "Command Wing"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/command,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/derelict/bridge)
 "fY" = (
 /obj/structure/table/reinforced,
 /obj/item/paper/djstation{
@@ -2231,16 +2625,21 @@
 	},
 /area/derelict/rnd)
 "gb" = (
-/obj/machinery/door/window/eastleft{
-	locked = 1;
-	req_access = list(131)
-	},
+/obj/machinery/door/window/eastleft,
+/obj/effect/mapping_helpers/airlock/locked,
+/obj/effect/mapping_helpers/airlock/access/any/ussp/scientist,
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "purple"
 	},
 /area/derelict/rnd)
+"gc" = (
+/obj/machinery/door/airlock/shuttle{
+	name = "Dormitories"
+	},
+/turf/simulated/floor/plasteel,
+/area/derelict/crew_quarters)
 "gd" = (
 /turf/simulated/floor/plasteel{
 	dir = 6;
@@ -2681,25 +3080,6 @@
 	},
 /turf/simulated/wall/mineral/titanium,
 /area/derelict/security)
-"hu" = (
-/obj/machinery/door/airlock/security/glass{
-	name = "Security Wing";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "ramptop"
-	},
-/area/derelict/security)
-"hv" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/security/glass{
-	name = "Security Wing";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "ramptop"
-	},
-/area/derelict/security)
 "hw" = (
 /obj/structure/sink/directional/west,
 /obj/structure/sign/nosmoking_1{
@@ -2749,28 +3129,9 @@
 	icon_state = "caution"
 	},
 /area/derelict/engineer_area)
-"hE" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/public/glass{
-	name = "Eastern Annex";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "stage_stairs"
-	},
-/area/derelict/church)
 "hF" = (
 /obj/structure/sign/barsign,
 /turf/simulated/wall/mineral/titanium,
-/area/derelict/church)
-"hH" = (
-/obj/machinery/door/airlock/public/glass{
-	name = "Eastern Annex";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "stage_stairs"
-	},
 /area/derelict/church)
 "hI" = (
 /obj/structure/closet/crate{
@@ -3246,37 +3607,6 @@
 	icon_state = "brown"
 	},
 /area/derelict/dock)
-"iW" = (
-/obj/machinery/door/airlock/science{
-	name = "Science Wing";
-	req_access = list(128,129,130,131)
-	},
-/obj/machinery/door/poddoor/impassable{
-	id_tag = "ruslock";
-	layer = 3;
-	name = "Central Annex Lockdown"
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "purple"
-	},
-/area/derelict/rnd)
-"iX" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/science{
-	name = "Science Wing";
-	req_access = list(128,129,130,131)
-	},
-/obj/machinery/door/poddoor/impassable{
-	id_tag = "ruslock";
-	layer = 3;
-	name = "Central Annex Lockdown"
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "purple"
-	},
-/area/derelict/rnd)
 "iY" = (
 /obj/structure/lattice,
 /obj/item/stack/ore/iron,
@@ -3294,27 +3624,6 @@
 /obj/structure/lattice,
 /turf/space,
 /area/derelict/annex)
-"jb" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/engineering{
-	name = "Engineering Wing";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "caution"
-	},
-/area/derelict/engineer_area)
-"jc" = (
-/obj/machinery/door/airlock/engineering{
-	name = "Engineering Wing";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "caution"
-	},
-/area/derelict/engineer_area)
 "jd" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -3575,14 +3884,6 @@
 	icon_state = "derelict16"
 	},
 /area/derelict/dock)
-"kb" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/shuttle{
-	name = "Central Annex";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel,
-/area/derelict/dock)
 "kc" = (
 /obj/structure/cable,
 /obj/machinery/light/small{
@@ -3606,20 +3907,6 @@
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/simulated/floor/plasteel,
 /area/derelict/dock)
-"kg" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/shuttle{
-	name = "Central Annex";
-	req_access = list(128,129,130,131)
-	},
-/obj/effect/decal/cleanable/blood/tracks{
-	dir = 4
-	},
-/obj/effect/decal/cleanable/blood/tracks{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel,
-/area/derelict/rnd)
 "kh" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/blood/tracks{
@@ -3671,14 +3958,6 @@
 	icon_state = "redblue"
 	},
 /area/derelict/rnd)
-"kl" = (
-/obj/machinery/door/airlock/external{
-	name = "External Airlock";
-	req_access = list(128,129,130,131)
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel,
-/area/derelict/rnd)
 "km" = (
 /obj/structure/window/reinforced,
 /obj/structure/window/reinforced{
@@ -3686,13 +3965,6 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
-/area/derelict/annex)
-"kn" = (
-/obj/machinery/door/airlock/external{
-	name = "External Airlock";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/engine,
 /area/derelict/annex)
 "ko" = (
 /obj/item/stack/ore/iron,
@@ -3721,18 +3993,6 @@
 	icon_state = "hydrofloor"
 	},
 /area/derelict/common)
-"kt" = (
-/obj/machinery/door/airlock/external{
-	name = "External Airlock";
-	req_access = list(128,129,130,131)
-	},
-/obj/machinery/door/poddoor/impassable{
-	id_tag = "ruslock";
-	layer = 3;
-	name = "Central Annex Lockdown"
-	},
-/turf/simulated/floor/plasteel,
-/area/derelict/engineer_area)
 "ku" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/stripes/line{
@@ -3750,31 +4010,9 @@
 	icon_state = "rampbottom"
 	},
 /area/derelict/engineer_area)
-"kx" = (
-/obj/structure/cable,
-/obj/machinery/door/poddoor/impassable{
-	id_tag = "ruslock";
-	layer = 3;
-	name = "Central Annex Lockdown"
-	},
-/obj/machinery/door/airlock/shuttle{
-	name = "Central Annex";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel,
-/area/derelict/engineer_area)
 "ky" = (
 /obj/structure/cable,
 /obj/machinery/light/small,
-/turf/simulated/floor/plasteel,
-/area/derelict/church)
-"kz" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/shuttle{
-	name = "Central Annex";
-	req_access = list(128,129,130,131)
-	},
-/obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/derelict/church)
 "kA" = (
@@ -3819,15 +4057,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "wood"
-	},
-/area/derelict/church)
-"kG" = (
-/obj/structure/cable,
-/obj/machinery/door/morgue{
-	name = "Confession Booth"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
 	},
 /area/derelict/church)
 "kI" = (
@@ -4106,29 +4335,6 @@
 /obj/structure/sign/botany,
 /turf/simulated/wall/mineral/titanium,
 /area/derelict/garden)
-"lA" = (
-/obj/machinery/door/airlock/glass{
-	name = "Hydroponics";
-	req_access = list(128,129,130,131);
-	welded = 1
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "green"
-	},
-/area/derelict/garden)
-"lB" = (
-/obj/machinery/door/airlock/glass{
-	name = "Hydroponics";
-	req_access = list(128,129,130,131);
-	welded = 1
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "green"
-	},
-/area/derelict/garden)
 "lD" = (
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/engine/vacuum,
@@ -4138,16 +4344,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/derelict/common)
-"lF" = (
-/obj/machinery/door/airlock/public/glass{
-	locked = 1;
-	name = "Mess Hall";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "bar"
-	},
-/area/derelict/dining)
 "lG" = (
 /obj/machinery/light/spot{
 	dir = 4
@@ -4470,32 +4666,9 @@
 	},
 /turf/space,
 /area/space)
-"mH" = (
-/obj/machinery/door/airlock/medical/glass{
-	name = "Medical Wing";
-	req_access = list(128,129,130,131);
-	welded = 1
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "rampbottom"
-	},
-/area/derelict/med)
 "mI" = (
 /obj/structure/sign/medbay/greencross,
 /turf/simulated/wall/shuttle,
-/area/derelict/med)
-"mJ" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/medical/glass{
-	name = "Medical Wing";
-	req_access = list(128,129,130,131);
-	welded = 1
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "rampbottom"
-	},
 /area/derelict/med)
 "mK" = (
 /obj/structure/sign/directions/medical,
@@ -4529,16 +4702,6 @@
 	icon_state = "bar"
 	},
 /area/derelict/dining)
-"mQ" = (
-/obj/machinery/door/airlock/public/glass{
-	name = "Eastern Annex";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "rampbottom"
-	},
-/area/derelict/church)
 "mR" = (
 /obj/structure/closet/emcloset,
 /obj/effect/decal/cleanable/dirt,
@@ -5028,18 +5191,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel/airless,
 /area/derelict/garden)
-"ot" = (
-/obj/machinery/door/airlock/glass{
-	name = "Hydroponics";
-	req_access = list(128,129,130,131);
-	welded = 1
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "green"
-	},
-/area/derelict/garden)
 "ou" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dust,
@@ -5051,21 +5202,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
-	},
-/area/derelict/dining)
-"ow" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/public/glass{
-	name = "Mess Hall";
-	req_access = list(128,129,130,131)
-	},
-/obj/machinery/door/poddoor/impassable{
-	id_tag = "ruslock";
-	layer = 3;
-	name = "Central Annex Lockdown"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "bar"
 	},
 /area/derelict/dining)
 "ox" = (
@@ -5164,30 +5300,6 @@
 	icon_state = "green"
 	},
 /area/derelict/garden)
-"oM" = (
-/obj/machinery/door/airlock/glass{
-	name = "Hydroponics";
-	req_access = list(128,129,130,131);
-	welded = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "green"
-	},
-/area/derelict/garden)
-"oO" = (
-/obj/machinery/door/airlock/public/glass{
-	name = "Mess Hall";
-	req_access = list(128,129,130,131)
-	},
-/obj/machinery/door/poddoor/impassable{
-	id_tag = "ruslock";
-	layer = 3;
-	name = "Central Annex Lockdown"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "bar"
-	},
-/area/derelict/dining)
 "oP" = (
 /obj/structure/table/wood,
 /obj/item/deck/cards/black,
@@ -5337,28 +5449,9 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/derelict/church)
-"pl" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/shuttle{
-	name = "Central Annex";
-	req_access = list(128,129,130,131)
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel,
-/area/derelict/dining)
 "pm" = (
 /obj/structure/sign/poster/contraband/random,
 /turf/simulated/wall/mineral/titanium,
-/area/derelict/common)
-"pn" = (
-/obj/machinery/door/airlock/hatch{
-	locked = 1;
-	name = "Storage Bay";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "hydrofloor"
-	},
 /area/derelict/common)
 "po" = (
 /obj/effect/decal/cleanable/ash,
@@ -5749,15 +5842,6 @@
 	icon_state = "redfull"
 	},
 /area/derelict/arrival)
-"qx" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/shuttle{
-	locked = 1;
-	name = "Central Annex";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel,
-/area/derelict/arrival)
 "qy" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "redfull"
@@ -5782,17 +5866,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/derelict/common)
-"qD" = (
-/obj/structure/cable,
-/obj/machinery/door/airlock/medical/glass{
-	name = "Medical Wing";
-	req_access = list(128,129,130,131);
-	welded = 1
-	},
-/turf/simulated/floor/plasteel/airless{
-	icon_state = "white"
-	},
-/area/derelict/med)
 "qE" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dust,
@@ -5828,31 +5901,11 @@
 	icon_state = "redfull"
 	},
 /area/derelict/arrival)
-"qJ" = (
-/obj/machinery/door/airlock/hatch{
-	locked = 1;
-	name = "Storage Bay";
-	req_access = list(128,129,130,131)
-	},
-/obj/effect/decal/cleanable/dirt,
-/obj/structure/cable,
-/turf/simulated/floor/plasteel,
-/area/derelict/common)
 "qK" = (
 /obj/structure/chair/stool,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/derelict/common)
-"qL" = (
-/obj/machinery/door/airlock/medical/glass{
-	name = "Medical Wing";
-	req_access = list(128,129,130,131);
-	welded = 1
-	},
-/turf/simulated/floor/plasteel/airless{
-	icon_state = "white"
-	},
-/area/derelict/med)
 "qM" = (
 /obj/structure/chair/stool,
 /turf/simulated/floor/plasteel,
@@ -5925,14 +5978,6 @@
 /obj/structure/flora/ausbushes/ywflowers,
 /turf/simulated/floor/grass,
 /area/derelict/arrival)
-"qW" = (
-/obj/machinery/door/airlock/hatch{
-	locked = 1;
-	name = "Storage Bay";
-	req_access = list(128,129,130,131)
-	},
-/turf/simulated/floor/plasteel,
-/area/derelict/common)
 "qX" = (
 /obj/item/solar_assembly,
 /obj/structure/spider/stickyweb,
@@ -6394,9 +6439,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "rus_inner_1";
-	locked = 1;
 	name = "External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/derelict/arrival)
 "sc" = (
@@ -6437,9 +6482,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "rus_outer_1";
-	locked = 1;
 	name = "External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plating,
 /area/derelict/arrival)
 "sg" = (
@@ -6794,14 +6839,6 @@
 	icon_state = "bar"
 	},
 /area/derelict/dining)
-"xF" = (
-/obj/machinery/door/airlock/external{
-	name = "External Airlock";
-	req_access = list(128,129,130,131)
-	},
-/obj/structure/cable,
-/turf/simulated/floor/engine,
-/area/derelict/annex)
 "xN" = (
 /obj/machinery/light/spot{
 	dir = 8
@@ -6872,17 +6909,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel/airless,
 /area/space/nearstation)
-"yY" = (
-/obj/machinery/door/airlock/public/glass{
-	name = "Eastern Annex";
-	req_access = list(128,129,130,131)
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "rampbottom"
-	},
-/area/derelict/church)
 "za" = (
 /obj/item/flag/ussp,
 /turf/simulated/floor/plasteel{
@@ -7416,9 +7442,9 @@
 "Fj" = (
 /obj/machinery/door/airlock/hatch{
 	desc = "A sturdy armoury door. If you listen closely, you can barely make out a soviet marching tune coming from the other side of the door.";
-	name = "Armoury";
-	req_access = list(128)
+	name = "Armoury"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /obj/effect/decal/cleanable/blood/tracks,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -7493,9 +7519,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "rus_inner_2";
-	locked = 1;
 	name = "External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/derelict/church)
@@ -7590,9 +7616,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "rus_outer_2";
-	locked = 1;
 	name = "External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/derelict/church)
@@ -7612,9 +7638,9 @@
 "Jd" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/command/glass{
-	name = "Command Wing";
-	req_access = list(128)
+	name = "Command Wing"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7713,15 +7739,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/derelict/church)
-"KE" = (
-/obj/machinery/door/airlock/command/glass{
-	name = "Command Wing";
-	req_access = list(128,129)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/derelict/bridge)
 "KK" = (
 /obj/structure/table_frame,
 /turf/simulated/floor/plasteel/airless,
@@ -7970,9 +7987,9 @@
 /area/derelict/security)
 "OP" = (
 /obj/machinery/door/airlock/command/glass{
-	name = "Command Wing";
-	req_access = list(128)
+	name = "Command Wing"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/ussp/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "wood"
 	},
@@ -8267,17 +8284,6 @@
 	icon_state = "white"
 	},
 /area/derelict/med)
-"TC" = (
-/obj/machinery/door/airlock/hatch{
-	locked = 1;
-	name = "Storage Bay";
-	req_access = list(128,129,130,131)
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "hydrofloor"
-	},
-/area/derelict/common)
 "TR" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dust,
@@ -8465,21 +8471,6 @@
 	icon_state = "floorscorched2"
 	},
 /area/derelict/bridge)
-"VZ" = (
-/obj/structure/cable,
-/obj/machinery/door/poddoor/impassable{
-	id_tag = "ruslock";
-	layer = 3;
-	name = "Central Annex Lockdown"
-	},
-/obj/machinery/door/airlock/command/glass{
-	name = "Command Wing";
-	req_access = list(128,129)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/derelict/engineer_area)
 "Wo" = (
 /obj/structure/cable,
 /obj/item/shard{
@@ -8539,21 +8530,6 @@
 /obj/structure/window/reinforced,
 /turf/simulated/floor/plating,
 /area/derelict/church)
-"XK" = (
-/obj/structure/cable,
-/obj/machinery/door/poddoor/impassable{
-	id_tag = "ruslockcom";
-	layer = 3;
-	name = "Bridge Lockdown"
-	},
-/obj/machinery/door/airlock/command/glass{
-	name = "Command Wing";
-	req_access = list(128,129)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/derelict/bridge)
 "Yb" = (
 /obj/machinery/light/spot{
 	dir = 1
@@ -13691,7 +13667,7 @@ dL
 gr
 gL
 dn
-hu
+eg
 hK
 lv
 UI
@@ -13703,7 +13679,7 @@ vU
 jo
 vU
 iw
-mH
+dP
 mU
 nj
 Tr
@@ -13935,7 +13911,7 @@ LP
 PL
 fC
 PL
-hv
+el
 hL
 hZ
 zG
@@ -13947,7 +13923,7 @@ zG
 zG
 zG
 DB
-mJ
+dV
 zv
 lJ
 lJ
@@ -14307,7 +14283,7 @@ ac
 ac
 fr
 fr
-kb
+bu
 fr
 fr
 fr
@@ -14537,7 +14513,7 @@ do
 Ci
 do
 ee
-ep
+eM
 cq
 cq
 OL
@@ -15161,7 +15137,7 @@ ac
 ac
 Md
 Md
-kg
+bx
 Md
 AE
 ac
@@ -15525,11 +15501,11 @@ hw
 hN
 eP
 ad
-iW
+cp
 js
 kj
 kW
-lA
+bi
 OR
 mh
 XA
@@ -15551,8 +15527,8 @@ tk
 tk
 qh
 qs
-qD
-qL
+dO
+dy
 tk
 ro
 tk
@@ -15627,7 +15603,7 @@ xN
 TR
 al
 cD
-cO
+fQ
 al
 al
 ag
@@ -15647,11 +15623,11 @@ fj
 fj
 fj
 fj
-iX
+cu
 ju
 sm
 kX
-lB
+bm
 tD
 mi
 my
@@ -16015,7 +15991,7 @@ ie
 Md
 Md
 Md
-kl
+by
 Md
 AE
 AE
@@ -16625,7 +16601,7 @@ ac
 ac
 dW
 dW
-xF
+bE
 dW
 ii
 ac
@@ -16856,8 +16832,8 @@ ac
 Md
 Md
 et
-eQ
-fl
+dc
+cQ
 fL
 ge
 Md
@@ -16881,8 +16857,8 @@ ac
 AE
 AE
 AE
-ot
-oM
+ay
+am
 lz
 AE
 AE
@@ -17090,14 +17066,14 @@ bw
 bw
 bw
 bt
-XK
+fT
 cT
 dj
 cT
 cT
 dj
 cT
-VZ
+cR
 ei
 ev
 eS
@@ -17129,14 +17105,14 @@ ou
 ov
 oW
 PR
-pl
+ak
 Jl
 pB
 qE
 Jl
 qb
 qE
-qx
+ai
 qH
 qE
 rj
@@ -17344,8 +17320,8 @@ ac
 Vq
 Vq
 Vq
-eU
-fp
+ek
+dI
 Vq
 Vq
 Vq
@@ -17369,8 +17345,8 @@ ac
 Oo
 Oo
 Oo
-ow
-oO
+aS
+aw
 Oo
 Oo
 Oo
@@ -17601,7 +17577,7 @@ sp
 ac
 dW
 dW
-kn
+bH
 dW
 dW
 ac
@@ -17818,7 +17794,7 @@ al
 al
 al
 al
-KE
+fX
 al
 al
 al
@@ -18211,7 +18187,7 @@ ij
 Vq
 Vq
 Vq
-kt
+bL
 Vq
 Oo
 Oo
@@ -18575,11 +18551,11 @@ hC
 hQ
 fk
 fk
-jb
+cF
 jE
 CI
 lg
-lF
+bn
 jj
 mn
 mn
@@ -18697,11 +18673,11 @@ hD
 hR
 VU
 VA
-jc
+cN
 jF
 fk
 lh
-lF
+bn
 Me
 Hb
 mo
@@ -18723,8 +18699,8 @@ yg
 yg
 yg
 yg
-qJ
-qW
+eQ
+ep
 yg
 yg
 yg
@@ -19065,7 +19041,7 @@ ac
 ac
 Vq
 Vq
-kx
+bQ
 Vq
 Oo
 ac
@@ -19168,7 +19144,7 @@ aV
 da
 db
 db
-dI
+gc
 pI
 aV
 aV
@@ -19290,7 +19266,7 @@ cJ
 oG
 db
 oG
-dI
+gc
 db
 oG
 aV
@@ -19691,7 +19667,7 @@ yg
 Ex
 kr
 Gu
-TC
+eU
 lE
 lE
 jd
@@ -19782,7 +19758,7 @@ db
 db
 db
 wY
-ek
+cO
 eD
 fb
 eD
@@ -19813,7 +19789,7 @@ bB
 ng
 kr
 ng
-pn
+eZ
 px
 HX
 Ht
@@ -19919,7 +19895,7 @@ ac
 ac
 SK
 SK
-kz
+co
 SK
 SK
 ac
@@ -20157,7 +20133,7 @@ Od
 CB
 eG
 Od
-hE
+fq
 hS
 lY
 iJ
@@ -20291,7 +20267,7 @@ tS
 lX
 ms
 hS
-yY
+fl
 Gu
 kr
 MF
@@ -20523,7 +20499,7 @@ gp
 gH
 gW
 BC
-hH
+fs
 Wq
 rE
 iL
@@ -20535,7 +20511,7 @@ WV
 rE
 hU
 hU
-mQ
+fn
 ng
 ng
 bB
@@ -20895,7 +20871,7 @@ SK
 SK
 SK
 SK
-kG
+fp
 SK
 SK
 Gs

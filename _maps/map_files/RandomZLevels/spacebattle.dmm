@@ -263,9 +263,9 @@
 "aO" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance{
-	locked = 1;
 	panel_open = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
 	},
@@ -1409,9 +1409,9 @@
 /area/awaymission/spacebattle/syndicate4)
 "er" = (
 /obj/machinery/door/airlock/highsecurity/red{
-	id = "GATE";
-	req_access = list(150)
+	id = "GATE"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /obj/machinery/door/poddoor/impassable{
 	id_tag = "GATE";
 	layer = 2.8
@@ -1800,9 +1800,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "SB1_outer";
-	locked = 1;
 	name = "external Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/pod/dark,
 /area/awaymission/spacebattle/hallway3)
 "fQ" = (
@@ -2146,9 +2146,9 @@
 /area/awaymission/spacebattle/syndicate7)
 "gM" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "right_inner";
-	locked = 1
+	id_tag = "right_inner"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -3922,9 +3922,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "SB1_inner";
-	locked = 1;
 	name = "External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/pod/dark,
 /area/awaymission/spacebattle/hallway3)
 "mB" = (
@@ -4023,9 +4023,9 @@
 "mR" = (
 /obj/machinery/door/airlock{
 	id_tag = "toiletS1";
-	locked = 1;
 	name = "Toilet"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/decal/cleanable/blood/tracks{
 	basecolor = "#030303";
 	desc = "It's black and greasy. Looks like Beepsky made another mess.";
@@ -4386,9 +4386,9 @@
 "nV" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/highsecurity{
-	locked = 1;
 	name = "Cargo Bay"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/sec_storage)
 "nX" = (
@@ -5199,9 +5199,9 @@
 "qQ" = (
 /obj/machinery/door/window/eastright{
 	dir = 2;
-	name = "Kitchen";
-	req_access = list(28)
+	name = "Kitchen"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/service/kitchen,
 /turf/simulated/floor/plasteel/freezer,
 /area/awaymission/spacebattle/kitchen)
 "qR" = (
@@ -5271,9 +5271,8 @@
 /turf/simulated/floor/plasteel/freezer,
 /area/awaymission/spacebattle/freezing)
 "rb" = (
-/obj/machinery/door/airlock/external{
-	locked = 1
-	},
+/obj/machinery/door/airlock/external,
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
@@ -5970,9 +5969,9 @@
 /obj/structure/window/reinforced,
 /obj/machinery/door/window{
 	dir = 1;
-	name = "Secure Armory";
-	req_access = list(1)
+	name = "Secure Armory"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/item/clothing/head/helmet,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -6402,10 +6401,10 @@
 	},
 /obj/machinery/door/airlock/mining/glass{
 	glass = 0;
-	locked = 1;
 	name = "Cargo Bay";
 	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/landmark/awaymissions/spacebattle/mine_spawner{
 	faction = "syndicate";
 	id = "QM"
@@ -7322,9 +7321,8 @@
 /turf/simulated/floor/plasteel/freezer,
 /area/awaymission/spacebattle/freezing)
 "yo" = (
-/obj/machinery/door/airlock/external/glass{
-	locked = 1
-	},
+/obj/machinery/door/airlock/external/glass,
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/hallway12)
 "yq" = (
@@ -8593,9 +8591,9 @@
 /area/awaymission/spacebattle/hallway5)
 "Cv" = (
 /obj/machinery/door/airlock/external{
-	id_tag = "left_inner";
-	locked = 1
+	id_tag = "left_inner"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -9275,9 +9273,9 @@
 /area/awaymission/spacebattle/living)
 "ED" = (
 /obj/machinery/door/airlock/security{
-	name = "Armory";
-	req_access = list(271)
+	name = "Armory"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/others/away_mission1,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/cruiser)
 "EE" = (
@@ -9936,9 +9934,9 @@
 /obj/structure/window/reinforced,
 /obj/machinery/door/window{
 	dir = 1;
-	name = "Secure Armory";
-	req_access = list(1)
+	name = "Secure Armory"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -9992,9 +9990,9 @@
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "SB1_inner";
-	locked = 1;
 	name = "External Access"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/pod/dark,
 /area/awaymission/spacebattle/hallway3)
 "GV" = (
@@ -11533,9 +11531,9 @@
 /area/space)
 "LL" = (
 /obj/machinery/door/airlock/highsecurity{
-	locked = 1;
 	name = "Cargo Bay"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/sec_storage)
 "LM" = (
@@ -11600,9 +11598,9 @@
 /obj/structure/fans/tiny,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "syndicate_elite";
-	name = "Front Hull Door";
-	req_access = list(150)
+	name = "Front Hull Door"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/syndicate/general,
 /turf/simulated/floor/shuttle/plating,
 /area/awaymission/spacebattle/turret1)
 "LX" = (
@@ -11775,9 +11773,9 @@
 "Mx" = (
 /obj/machinery/door/airlock/mining/glass{
 	name = "Quartermaster";
-	opacity = 1;
-	req_access = list(41)
+	opacity = 1
 	},
+/obj/effect/mapping_helpers/airlock/access/any/command/qm,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/sec_storage)
@@ -13978,9 +13976,9 @@
 /obj/structure/window/reinforced,
 /obj/machinery/door/window{
 	dir = 1;
-	name = "Secure Armory";
-	req_access = list(1)
+	name = "Secure Armory"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/security/security,
 /obj/item/ammo_box/magazine/enforcer/lethal,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -13993,9 +13991,9 @@
 "Tz" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance{
-	locked = 1;
 	panel_open = 1
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
 	},
@@ -15788,9 +15786,9 @@
 /area/awaymission/spacebattle/bridge)
 "ZK" = (
 /obj/machinery/door/airlock/external{
-	id = "1ShipLock";
-	locked = 1
+	id = "1ShipLock"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},

@@ -120,9 +120,9 @@
 /area/lavaland/surface/outdoors/necropolis)
 "bw" = (
 /obj/machinery/door/airlock/maintenance{
-	name = "Mining Station Communications";
-	req_access = list(48)
+	name = "Mining Station Communications"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -2171,9 +2171,9 @@
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/visible/universal,
 /obj/machinery/door/airlock/maintenance{
-	name = "Mining Station Maintenance";
-	req_access = list(48)
+	name = "Mining Station Maintenance"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/mine/production)
@@ -2190,9 +2190,8 @@
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
 "rP" = (
-/obj/machinery/door/airlock/external/glass{
-	req_access = list(48)
-	},
+/obj/machinery/door/airlock/external/glass,
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/mine/living_quarters)
@@ -3034,9 +3033,9 @@
 /area/lavaland/surface/outdoors/necropolis)
 "zY" = (
 /obj/machinery/door/airlock/external/glass{
-	name = "Mining External Airlock";
-	req_access = list(54)
+	name = "Mining External Airlock"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining_station,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/mine/eva)
@@ -5458,9 +5457,9 @@
 /area/mine/production)
 "ZO" = (
 /obj/machinery/door/airlock/mining/glass{
-	name = "Mining Station EVA";
-	req_access = list(54)
+	name = "Mining Station EVA"
 	},
+/obj/effect/mapping_helpers/airlock/access/any/supply/mining_station,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,

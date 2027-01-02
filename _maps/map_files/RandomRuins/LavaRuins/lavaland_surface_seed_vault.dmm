@@ -8,9 +8,9 @@
 "c" = (
 /obj/machinery/door/airlock/external{
 	frequency = 1385;
-	id_tag = "seed_vault_inner";
-	locked = 1
+	id_tag = "seed_vault_inner"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel/freezer,
 /area/ruin/powered/seedvault)
@@ -171,17 +171,17 @@
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/external{
 	frequency = 1385;
-	id_tag = "seed_vault_outer";
-	locked = 1
+	id_tag = "seed_vault_outer"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /turf/simulated/floor/plasteel/freezer,
 /area/ruin/powered/seedvault)
 "A" = (
 /obj/machinery/door/airlock/external{
 	frequency = 1385;
-	id_tag = "seed_vault_outer";
-	locked = 1
+	id_tag = "seed_vault_outer"
 	},
+/obj/effect/mapping_helpers/airlock/locked,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel/freezer,
 /area/ruin/powered/seedvault)
