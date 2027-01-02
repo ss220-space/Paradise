@@ -64,6 +64,9 @@
 			visible_message(span_warning("Шипастые усики жадно подтаскивают тело [H.declent_ru(GENITIVE)] и разрывают его на куски, окропляя кровью растущие яйца."))
 			playsound(get_turf(src),'sound/magic/demon_consume.ogg', 100, TRUE)
 			for(var/obj/item/W in H)
+				// Deleting the chest deletes the other limbs, and dropping a deleted limb would put it back on the ground, where it can't be garbage collected
+				if(QDELETED(W))
+					continue
 				if(!H.drop_item_ground(W))
 					qdel(W)
 			if(ismegafauna(H))

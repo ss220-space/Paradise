@@ -480,6 +480,9 @@ Difficulty: Hard
 
 /mob/living/simple_animal/hostile/megafauna/hierophant/devour(mob/living/L)
 	for(var/obj/item/W in L)
+		// Deleting the chest deletes the other limbs, and dropping a deleted limb would put it back on the ground, where it can't be garbage collected
+		if(QDELETED(W))
+			continue
 		if(!L.drop_item_ground(W))
 			qdel(W)
 	visible_message(span_hierophant_warning("\"[pick(kill_phrases)]\""))

@@ -184,6 +184,9 @@ type ByondType = {
    * Maps icons to their ref
    */
   iconRefMap: Record<string, string | undefined>;
+
+   /** Bundle URL to source map URL. Only set on CDN servers, since maps are fetched after a crash. */
+   sourceMaps?: Record<string, string>;
 };
 
 /**
