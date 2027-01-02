@@ -205,9 +205,6 @@ GLOBAL_LIST_INIT(adjacent_direction_lookup, generate_adjacent_directions())
 
 	SEND_SIGNAL(src, COMSIG_ATOM_SMOOTHED_ICON)
 
-	//if(isturf(A))
-	//	SSdemo.mark_turf(A)
-
 /atom/proc/bitmask_smooth()
 	var/new_junction = NONE
 

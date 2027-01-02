@@ -110,6 +110,8 @@
 
 			var/datum/admins/admin = GLOB.admin_datums[ckey]
 			admin.rank = rank
+			if(REPLAY_RECORDING)
+				SSreplays.on_rights_changed(GLOB.directory[ckey])
 			log_and_message_admins("sets [rank] rank to [ckey].")
 			return TRUE
 

@@ -51,8 +51,11 @@
 // than doing it the normal way.
 // To ensure this is correct, this is unit tested in tgui_create_message.
 /// Creates a message packet for sending via output()
-#define TGUI_CREATE_MESSAGE(type, payload) ( \
-	"%7b%22type%22%3a%22[type]%22%2c%22payload%22%3a[url_encode(json_encode(payload))]%7d" \
+#define TGUI_CREATE_MESSAGE(type, payload) TGUI_CREATE_MESSAGE_FROM_JSON(type, json_encode(payload))
+
+/// Creates the same message packet from a payload that is JSON text already
+#define TGUI_CREATE_MESSAGE_FROM_JSON(type, json) ( \
+	"%7b%22type%22%3a%22[type]%22%2c%22payload%22%3a[url_encode(json)]%7d" \
 )
 
 /// Pre-encoded TGUI message for verbs/focus with null payload, used in the Tab macro.

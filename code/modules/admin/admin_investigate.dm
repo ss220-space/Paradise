@@ -12,6 +12,8 @@
 		source += " ([source_mob.ckey ? source_mob.ckey : "*no key*"])"
 
 	WRITE_FILE(file, "[time_stamp()] [UID()] ([x],[y],[z]) || [source] [message]<br>")
+	if(REPLAY_TAKES_LOGS && subject != INVESTIGATE_HALLUCINATIONS)
+		SSreplays.record_log(subject, message, src)
 
 ADMIN_VERB(investigate_show, R_ADMIN, "Investigate", "Browse various detailed logs.", ADMIN_CATEGORY_GAME)
 	var/list/investigates = list(

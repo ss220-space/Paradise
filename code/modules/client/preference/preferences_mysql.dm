@@ -100,6 +100,8 @@
 	if(volume_mixer_saving)
 		deltimer(volume_mixer_saving)
 		volume_mixer_saving = null
+		if(REPLAY_RECORDING)
+			SSreplays.on_volume_mixer_changed(parent)
 
 	var/datum/db_query/query = SSdbcore.NewQuery({"UPDATE [format_table_name("player")]
 				SET
@@ -831,6 +833,8 @@
 	//save_volume_mixer is called with a timer, the client may no longer be there.
 	if(isnull(parent))
 		return
+	if(REPLAY_RECORDING)
+		SSreplays.on_volume_mixer_changed(parent)
 
 	var/datum/db_query/update_query = SSdbcore.NewQuery(
 		"UPDATE [format_table_name("player")] SET volume_mixer=:volume_mixer WHERE ckey=:ckey",

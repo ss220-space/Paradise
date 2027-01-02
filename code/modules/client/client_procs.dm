@@ -196,6 +196,9 @@
 			return FALSE
 		if(NAMEOF(src, key))
 			return FALSE
+		// With these a player could hide from the game and not from the recording
+		if(NAMEOF(src, recorded_key), NAMEOF(src, recorded_key_refused))
+			return FALSE
 		if(NAMEOF(src, view))
 			view_size.setDefault(var_value)
 			return TRUE
@@ -299,6 +302,9 @@
 	if(holder)
 		GLOB.admins += src
 		holder.owner = src
+	// Before anything can sleep: a tick in between would record the real key of who hides
+	if(REPLAY_RECORDING)
+		SSreplays.update_hiding(src, tells_again = FALSE)
 
 	// We have a holder. Inform the relevant places
 	INVOKE_ASYNC(src, PROC_REF(announce_join))
@@ -310,6 +316,8 @@
 		GLOB.preferences_datums[ckey] = prefs
 	else
 		prefs.parent = src
+	if(REPLAY_RECORDING)
+		SSreplays.record_volume_mixer(src)
 
 	if(SSinput.initialized)
 		set_macros()
@@ -396,7 +404,7 @@
 	if(GLOB.custom_event_msg && GLOB.custom_event_msg != "")
 		to_chat(src, span_alert("<h1>Специальный ивент</h1>"))
 		to_chat(src, span_alert("<h1>Происходит нестандартный ивент. OOC-информация:</h1>"))
-		to_chat(src, span_alert("[html_encode(GLOB.custom_event_msg)]"), confidential = TRUE)
+		to_chat(src, span_alert("[html_encode(GLOB.custom_event_msg)]"), confidential = FALSE)
 		to_chat(src, "<br>")
 
 	if(!winexists(src, "asset_cache_browser")) // The client is using a custom skin, tell them.
@@ -761,7 +769,7 @@
 
 	//Log all the alts
 	if(length(related_accounts_cid))
-		log_admin("[key_name(src)] alts:[jointext(related_accounts_cid, " - ")]")
+		log_admin("[key_name(src)] alts:[jointext(related_accounts_cid, " - ")]", is_recorded = !SSreplays?.is_big_brother(ckey))
 
 	var/watchreason = check_watchlist(ckey)
 	if(watchreason)
@@ -886,14 +894,14 @@
 		var/detailsurl = CONFIG_GET(string/ipintel_detailsurl) ? "(<a href='[CONFIG_GET(string/ipintel_detailsurl)][address]'>IP Info</a>)" : ""
 		if(CONFIG_GET(flag/ipintel_whitelist))
 			spawn(40) // This is necessary because without it, they won't see the message, and addtimer cannot be used because the timer system may not have initialized yet
-				message_admins(span_adminnotice("IPIntel: [key_name_admin(src)] on IP [address] was rejected. [detailsurl]"))
+				message_admins_unrecorded(span_adminnotice("IPIntel: [key_name_admin(src)] on IP [address] was rejected. [detailsurl]"))
 				var/blockmsg = "<b>Ошибка: обнаружен прокси-сервер или VPN. Использование прокси-сервера или VPN не разрешено. Пожалуйста, отключите их перед повторным подключением.</b>"
 				if(CONFIG_GET(string/banappeals))
 					blockmsg += "\nЕсли вы не используете прокси-сервер или VPN, или у вас нет другого выбора, кроме как использовать их, пожалуйста, запросите белый список: [CONFIG_GET(string/banappeals)]"
 				to_chat(src, blockmsg, confidential = TRUE)
 				qdel(src)
 		else
-			message_admins(span_adminnotice("IPIntel: [key_name_admin(src)] on IP [address] is likely to be using a Proxy/VPN. [detailsurl]"))
+			message_admins_unrecorded(span_adminnotice("IPIntel: [key_name_admin(src)] on IP [address] is likely to be using a Proxy/VPN. [detailsurl]"))
 
 /client/proc/check_forum_link()
 	if(!CONFIG_GET(string/forum_link_url) || !prefs || prefs.fuid)
@@ -1183,6 +1191,9 @@
 	var/ab = FALSE
 	var/list/modifiers = params2list(params)
 
+	if(REPLAY_RECORDING)
+		SSreplays.record_pointer(REPLAY_INPUT_CLICK, src, object, location, null, modifiers)
+
 	var/button_clicked = LAZYACCESS(modifiers, BUTTON)
 
 	var/dragged = LAZYACCESS(modifiers, DRAG)
@@ -1241,6 +1252,11 @@
 
 	SEND_SIGNAL(src, COMSIG_CLIENT_CLICK, object, location, control, params, usr)
 
+	..()
+
+/client/DblClick(atom/object, atom/location, control, params)
+	if(REPLAY_RECORDING)
+		SSreplays.record_pointer(REPLAY_INPUT_DOUBLE_CLICK, src, object, location, null, params2list(params))
 	..()
 
 /client/proc/generate_clickcatcher()

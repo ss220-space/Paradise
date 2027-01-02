@@ -6,8 +6,6 @@
 
 /datum/station_goal
 	var/name = "Generic Goal"
-	/// Whether a staff member wrote the name and the report.
-	var/is_written_by_staff = FALSE
 	var/weight = 1 //In case of multiple goals later.
 	var/required_crew = 10
 	var/list/gamemode_blacklist = list()
@@ -35,7 +33,6 @@
 		message = "Поступила приоритетная директива \"Нанотрейзен\". Отправлены подробности проекта \"[html_decode(name)]\".",
 		new_title = ANNOUNCE_PRIORITY_RU,
 		new_sound = SSstation.announcer.get_rand_report_sound(),
-		confidential = is_written_by_staff,
 	)
 	print_command_report("<div style='text-align:center;'><img src = ntlogo.png>" + "<h3>[directive]</h3></div><hr>" + get_report(), "[directive]", FALSE, src)
 

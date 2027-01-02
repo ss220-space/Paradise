@@ -186,10 +186,10 @@ GLOBAL_PROTECT(geoip_ckey_updated)
 		return
 
 	var/msg = "[holder] connected from ([country], [regionName], [city]) using ISP: ([isp]) with IP: ([ip]) Proxy: ([proxy])"
-	log_admin(msg)
+	log_admin(msg, is_recorded = FALSE)
 	if(SSticker.current_state > GAME_STATE_STARTUP && !(client.ckey in GLOB.geoip_ckey_updated))
 		GLOB.geoip_ckey_updated |= client.ckey
-		message_admins(msg)
+		message_admins_unrecorded(msg)
 
 	if(proxy != "true")
 		return

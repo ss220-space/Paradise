@@ -355,6 +355,10 @@ SUBSYSTEM_DEF(air)
 		resumed = 0
 		currentpart = SSAIR_MILLA_TICK
 
+	// While MILLA's threads run, every read from memory costs the recorder several times as much
+	if(currentpart == SSAIR_MILLA_TICK && REPLAY_RECORDING)
+		SSreplays.record_tick()
+
 	if(currentpart == SSAIR_MILLA_TICK)
 		timer = TICK_USAGE_REAL
 

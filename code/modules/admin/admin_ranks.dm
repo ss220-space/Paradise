@@ -191,6 +191,8 @@ GLOBAL_PROTECT(admin_sql_retry_timer)
 		if(sql_retry)
 			log_admin("The admins were loaded from the database on retry [GLOB.admin_sql_retries].")
 			message_admins("Список админов загружен из базы данных после сбоя.")
+	if(REPLAY_RECORDING)
+		SSreplays.on_all_rights_changed()
 
 	#ifdef TESTING
 	var/msg = "Admins Built:\n"

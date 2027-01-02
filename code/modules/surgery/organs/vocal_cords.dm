@@ -108,7 +108,7 @@ GLOBAL_DATUM_INIT(multispin_words, /regex, regex("like a record baby|как пл
 		if(iscarbon(m))
 			var/mob/living/carbon/C = m
 			if(C.get_organ_slot(INTERNAL_ORGAN_RESONATOR))
-				to_chat(C, msg, confidential = has_staff_text(message_pieces))
+				to_chat(C, msg, confidential = FALSE)
 
 //Colossus drop, forces the listeners to obey certain commands
 /obj/item/organ/internal/vocal_cords/colossus

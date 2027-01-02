@@ -2,12 +2,21 @@ GLOBAL_VAR_INIT(BSACooldown, 0)
 GLOBAL_VAR_INIT(nologevent, 0)
 
 ////////////////////////////////
+/// Sends a notice, as HTML, to the admins who read the admin log in their chat.
 /proc/message_admins(msg)
+	send_admin_notice(msg, TRUE)
+
+/// As `message_admins()`, for a notice that tells a player's address or computer id. The round recorder leaves it out, as staff who may not see these can read a recording.
+/proc/message_admins_unrecorded(msg)
+	send_admin_notice(msg, CHAT_NOT_RECORDED)
+
+/// Sends a notice to the admins who read the admin log in their chat. `confidential` is passed on to `to_chat()`.
+/proc/send_admin_notice(msg, confidential)
 	msg = "<span class=\"admin\"><span class=\"prefix\">ADMIN LOG:</span> <span class=\"message\">[msg]</span></span>"
 	for(var/client/C in GLOB.admins)
 		if(R_ADMIN & C.holder.rights)
 			if(C.prefs && !(C.prefs.toggles & PREFTOGGLE_CHAT_NO_ADMINLOGS))
-				to_chat(C, msg, MESSAGE_TYPE_ADMINLOG, confidential = TRUE)
+				to_chat(C, msg, MESSAGE_TYPE_ADMINLOG, confidential = confidential)
 
 /proc/msg_admin_attack(text, loglevel)
 	if(!GLOB.nologevent)
@@ -391,7 +400,7 @@ ADMIN_VERB(restart_server, R_SERVER, "Reboot World", "Restarts the world immedia
 				// These are pasted each time so that they dont false send if reboot is cancelled
 				log_and_message_admins("has initiated a server restart of type [result]")
 				SSticker.delay_end = FALSE // We arent delayed anymore
-				SSticker.reboot_helper(init_by, "admin reboot - by [user.key] [user.holder.fakekey ? "(stealth)" : ""]", delay * 10, confidential = TRUE)
+				SSticker.reboot_helper(init_by, "admin reboot - by [user.key] [user.holder.fakekey ? "(stealth)" : ""]", delay * 10, recorded_reason = "Initiated by Admin.")
 
 			if("Hard Restart")
 				log_and_message_admins("has initiated a server restart of type [result]")
@@ -415,7 +424,7 @@ ADMIN_VERB(end_round, R_SERVER, "End Round", "Instantly ends the round and bring
 
 	log_and_message_admins("has admin ended the round[announcement ? " with message: '[announcement]'" : ""]")
 	if(announcement)
-		to_chat(world, span_warning("<big><b>[announcement]</b></big>"), confidential = TRUE)
+		to_chat(world, span_warning("<big><b>[announcement]</b></big>"), confidential = FALSE)
 	SSticker.force_ending = TRUE
 	BLACKBOX_LOG_ADMIN_VERB("End Round")
 	SSticker.mode_result = "admin ended"
@@ -431,7 +440,7 @@ ADMIN_VERB(announce, R_ADMIN, "Announce", "Announce your desires to the world.",
 	message = handle_emojis(message)
 	message = replacetext(message, "\n", "<br>") // required since we're putting it in a <p> tag
 	log_admin("Announce: [key_name(user)] : [message]")
-	send_ooc_announcement(message, user.holder.fakekey ? "Администрация" : user.key, play_sound = 'sound/effects/adminhelp.ogg', confidential = TRUE)
+	send_ooc_announcement(message, user.holder.fakekey ? "Администрация" : user.key, play_sound = 'sound/effects/adminhelp.ogg', recorded_title = "Администрация")
 	BLACKBOX_LOG_ADMIN_VERB("Announce")
 
 ADMIN_VERB(toggle_ooc, R_ADMIN, "Toggle OOC", "Toggle the OOC channel on or off.", ADMIN_CATEGORY_TOGGLES)

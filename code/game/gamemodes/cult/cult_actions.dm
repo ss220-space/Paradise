@@ -26,9 +26,8 @@
 /datum/action/innate/cult/comm/proc/cultist_commune(mob/living/user, message)
 	if(!user || !message)
 		return
-	var/confidential = user.is_staff_speech()
 	if(!user.can_speak())
-		to_chat(user, span_warning("You can't speak!"))
+		to_chat(user, span_warning("You can't speak!"), confidential = FALSE)
 		return
 
 	if(HAS_TRAIT(user, TRAIT_MUTE) ||HAS_MIND_TRAIT(user, TRAIT_MIMING)) //Under vow of silence/mute?
@@ -49,9 +48,9 @@
 		my_message = span_cultspeech("<b>[(isconstruct(user) ? "Construct" : isshade(user) ? "" : "Acolyte")] [user.real_name]:</b> [message]")
 	for(var/mob/M in GLOB.player_list)
 		if(iscultist(M))
-			to_chat(M, my_message, confidential = confidential)
+			to_chat(M, my_message, confidential = FALSE)
 		else if((M in GLOB.dead_mob_list) && !isnewplayer(M))
-			to_chat(M, span_cultspeech(" <a href='byond://?src=[M.UID()];follow=[user.UID()]'>(F)</a> [my_message] "), confidential = confidential)
+			to_chat(M, span_cultspeech(" <a href='byond://?src=[M.UID()];follow=[user.UID()]'>(F)</a> [my_message] "), confidential = FALSE)
 
 	add_say_logs(user, message, language = "CULT")
 
@@ -67,13 +66,12 @@
 	var/my_message
 	if(!message)
 		return
-	var/confidential = user.is_staff_speech()
 	my_message = span_cultlarge("The [user.name]: [message]")
 	for(var/mob/M in GLOB.player_list)
 		if(iscultist(M))
-			to_chat(M, my_message, confidential = confidential)
+			to_chat(M, my_message, confidential = FALSE)
 		else if((M in GLOB.dead_mob_list) && !isnewplayer(M))
-			to_chat(M, span_cultspeech(" <a href='byond://?src=[M.UID()];follow=[user.UID()]'>(F)</a> [my_message] "), confidential = confidential)
+			to_chat(M, span_cultspeech(" <a href='byond://?src=[M.UID()];follow=[user.UID()]'>(F)</a> [my_message] "), confidential = FALSE)
 
 //Objectives
 /datum/action/innate/cult/check_progress

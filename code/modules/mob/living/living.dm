@@ -1,6 +1,8 @@
 /mob/living/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/movetype_handler)
+	if(REPLAY_RECORDING)
+		SSreplays.queue_damage(src)
 	register_init_signals()
 	var/datum/atom_hud/data/human/medical/advanced/medhud = GLOB.huds[DATA_HUD_MEDICAL_ADVANCED]
 	medhud.add_atom_to_hud(src)
@@ -650,6 +652,8 @@
 /mob/living/proc/set_health(new_value)
 	. = health
 	health = new_value
+	if(REPLAY_RECORDING)
+		SSreplays.queue_damage(src)
 
 /mob/living/proc/updatehealth(reason = "none given", should_log = FALSE)
 	if(HAS_TRAIT(src, TRAIT_GODMODE))

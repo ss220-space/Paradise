@@ -36,7 +36,8 @@ ADMIN_VERB(dsay, R_ADMIN|R_MOD, "DSay", "Speak to the dead.", ADMIN_CATEGORY_GAM
 	var/prefix = "[stafftype] ([user.key])"
 	if(user.holder.fakekey)
 		prefix = "Administrator"
-	say_dead_direct("[span_name(prefix)] says, [span_message("\"[msg]\"")]", confidential = TRUE)
+	var/said = "says, [span_message("\"[msg]\"")]"
+	say_dead_direct("[span_name(prefix)] [said]", recorded_message = "[span_name("Administrator")] [said]")
 
 	BLACKBOX_LOG_ADMIN_VERB("Dsay")
 

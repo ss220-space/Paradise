@@ -23,12 +23,12 @@
 			return say_dead(message)
 
 		var/mob/living/simple_animal/borer/B = loc
-		to_chat(src, "Вы тихо шепчете, \"[message]\"", confidential = is_staff_speech())
-		to_chat(B.host, span_alien("<i>Пленённый разум [src] шепчет, \"[message]\"</i>"), confidential = is_staff_speech())
+		to_chat(src, "Вы тихо шепчете, \"[message]\"", confidential = FALSE)
+		to_chat(B.host, span_alien("<i>Пленённый разум [src] шепчет, \"[message]\"</i>"), confidential = FALSE)
 
 		for(var/mob/M in GLOB.mob_list)
 			if(M.mind && isobserver(M))
-				to_chat(M, "<i>Thought-speech, <b>[src]</b> -> <b>[B.truename]:</b> [message]</i>", confidential = is_staff_speech())
+				to_chat(M, "<i>Thought-speech, <b>[src]</b> -> <b>[B.truename]:</b> [message]</i>", confidential = FALSE)
 
 /mob/living/captive_brain/say_understands(mob/other, datum/language/speaking = null)
 	var/mob/living/simple_animal/borer/B = loc
@@ -221,17 +221,16 @@
 	return ..()
 
 /mob/living/simple_animal/borer/proc/Communicate(sended_message)
-	var/confidential = is_staff_speech()
 	if(!host)
-		to_chat(src, "У вас нет носителя!")
+		to_chat(src, "У вас нет носителя!", confidential = FALSE)
 		return
 
 	if(stat)
-		to_chat(src, "Сейчас вы не в состоянии этого сделать.")
+		to_chat(src, "Сейчас вы не в состоянии этого сделать.", confidential = FALSE)
 		return
 
 	if(host.stat == DEAD)
-		to_chat(src, span_warning("Мозг носителя не способен воспринимать вас сейчас!"))
+		to_chat(src, span_warning("Мозг носителя не способен воспринимать вас сейчас!"), confidential = FALSE)
 		return
 
 	if(!sended_message) //If we use "say", it won't ask us to write the message twice.
@@ -243,14 +242,14 @@
 	if(src && !QDELETED(src) && !QDELETED(host))
 		var/say_string = (docile) ? "оскорбляет" :"заявляет"
 		if(host)
-			to_chat(host, span_changeling("<i>[truename] [say_string]:</i> [sended_message]"), confidential = confidential)
+			to_chat(host, span_changeling("<i>[truename] [say_string]:</i> [sended_message]"), confidential = FALSE)
 			add_say_logs(src, sended_message, host, "BORER")
 
 			for(var/M in GLOB.dead_mob_list)
 				if(isobserver(M))
-					to_chat(M, span_changeling("([ghost_follow_link(src, ghost = M)]) <i>Кортикальная связь <b>[truename]</b>: [sended_message]</i>"), confidential = confidential)
+					to_chat(M, span_changeling("([ghost_follow_link(src, ghost = M)]) <i>Кортикальная связь <b>[truename]</b>: [sended_message]</i>"), confidential = FALSE)
 
-		to_chat(src, span_changeling("<i>[truename] [say_string]:</i> [sended_message]"), confidential = confidential)
+		to_chat(src, span_changeling("<i>[truename] [say_string]:</i> [sended_message]"), confidential = FALSE)
 		talk_to_borer_action.Grant(host)
 
 GAME_VERB_DESC(/mob/living/simple_animal/borer, toggle_silence_inside_host, "Разрешить говорить носителю", "Toggle whether you will be able to say audible messages while inside your host.", VERB_CATEGORY_BORER)

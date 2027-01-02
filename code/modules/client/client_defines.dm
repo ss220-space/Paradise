@@ -149,6 +149,18 @@
 	/// datum wrapper for client view
 	var/datum/view_data/view_size
 
+	/// The HTML windows the round recorder has open for this client, by window id: title, HTML and the UID the window reports its closing to
+	var/list/recorded_browsers
+
+	/// The names of the client's own rows of the status tab as the round recorder sent them last, a JSON text. Null while the log has none of this client that look current
+	var/recorded_status_rows
+
+	/// The false key that the round recorder was told for this client, `REPLAY_LEFT_OUT` or `REPLAY_UNNAMED` if its log doesn't have the client, null if it has the client as it is
+	var/recorded_key
+
+	/// Whether the round recorder's library refused `recorded_key`, so that it has to be told again
+	var/recorded_key_refused = FALSE
+
 	/// our current tab
 	var/stat_tab
 

@@ -35,6 +35,8 @@
 	addiction_list = null
 	if(my_atom && my_atom.reagents == src)
 		my_atom.reagents = null
+		if(SSreplays?.takes_chemicals && !QDELETED(my_atom))
+			SSreplays.changed_chemicals[src] = TRUE
 	my_atom = null
 	return ..()
 
@@ -643,6 +645,8 @@
 			del_reagent(R.type)
 		else
 			total_volume += R.volume
+	if(SSreplays?.takes_chemicals)
+		SSreplays.changed_chemicals[src] = TRUE
 	return FALSE
 
 /datum/reagents/proc/clear_reagents()

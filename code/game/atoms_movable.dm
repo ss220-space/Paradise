@@ -121,8 +121,6 @@
 	/// We do it like this to prevent people trying to mutate them and to save memory on holding the lists ourselves
 	var/spatial_grid_key
 
-	/// Last location of the atom for demo recording purposes
-	var/atom/demo_last_loc
 	/// How far (in pixels) should this atom scatter when created/dropped/etc. Does not apply to mapped-in items.
 	var/scatter_distance = 0
 
@@ -825,7 +823,6 @@
 		else if(new_turf && !old_turf)
 			SSspatial_grid.enter_cell(src, new_turf)
 
-	//SSdemo.mark_dirty(src)
 	return TRUE
 
 /**

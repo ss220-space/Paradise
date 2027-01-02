@@ -133,6 +133,8 @@ ADMIN_VERB(stealth_mode, R_ADMIN, "Stealth Mode", "Toggle stealth.", ADMIN_CATEG
 			holder.fakekey = new_key
 			user.createStealthKey()
 		log_and_message_admins("has turned stealth mode [holder.fakekey ? "ON with fake key: [holder.fakekey]" : "OFF"]")
+		if(REPLAY_RECORDING)
+			SSreplays.on_rights_changed(user)
 	BLACKBOX_LOG_ADMIN_VERB("Stealth Mode")
 
 ADMIN_VERB(big_brother, R_PERMISSIONS, "Big Brother Mode", "Toggle Big Brother mode.", ADMIN_CATEGORY_MAIN)
@@ -153,7 +155,12 @@ ADMIN_VERB(big_brother, R_PERMISSIONS, "Big Brother Mode", "Toggle Big Brother m
 				user.mob.invisibility = INVISIBILITY_BIG_BROTHER
 				user.mob.see_invisible = SEE_INVISIBLE_BIG_BROTHER
 			user.createStealthKey()
+			if(REPLAY_RECORDING)
+				SSreplays.on_rights_changed(user)
 		log_admin("[key_name(user)] has turned BB mode [holder.fakekey ? "ON" : "OFF"]", TRUE)
+		// The recorder keeps the line above for those with permission rights as long as it has the user in this mode
+		if(REPLAY_RECORDING)
+			SSreplays.on_rights_changed(user)
 		BLACKBOX_LOG_ADMIN_VERB("Big Brother Mode")
 
 #define SMALL_BOMB "Маленькая бомба (1, 2, 3, 3)"
@@ -381,7 +388,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(make_sound, R_SOUNDS, "Make Sound", /obj)
 	if(!message)
 		return
 	for(var/mob/viewer in hearers(target))
-		viewer.show_message(admin_pencode_to_html(message), 2, confidential = TRUE)
+		viewer.show_message(admin_pencode_to_html(message), 2, confidential = FALSE)
 	log_and_message_admins("made [target] at [AREACOORD(target)] make a sound")
 	BLACKBOX_LOG_ADMIN_VERB("Make Sound")
 
@@ -395,7 +402,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(object_say, R_EVENT, "Object Say", /obj)
 	var/message = tgui_input_text(user, "What do you want the message to be?", "Make Sound", encode = FALSE)
 	if(!message)
 		return
-	speaker.atom_say(message, confidential = TRUE)
+	speaker.atom_say(message)
 	log_admin("[key_name(user)] made [speaker] at [AREACOORD(speaker)] say \"[message]\"")
 	message_admins(span_adminnotice("[key_name_admin(user)] made [speaker] at [AREACOORD(speaker)]. say \"[message]\""))
 	BLACKBOX_LOG_ADMIN_VERB("Object Say")
@@ -578,7 +585,7 @@ ADMIN_VERB(man_up_in_list, R_ADMIN, "Man Up in List", "Tells to man up and deal 
 ADMIN_VERB(global_man_up, R_ADMIN, "Man Up Global", "Tells EVERYONE to man up and deal with it.", ADMIN_CATEGORY_FUN)
 	if(tgui_alert(user, "Вы уверены что хотите отправить глобальное сообщение?", "Подтверждение глобального Man Up", list("Да", "Нет")) == "Да")
 		for(var/mob/hearing_mob as anything in GLOB.player_list)
-			to_chat(hearing_mob, custom_boxed_message("blue_box center", span_notice("[span_fontsize4("<b>Man up.<br> Deal with it.</b>")]<br>Move on.")), confidential = TRUE)
+			to_chat(hearing_mob, custom_boxed_message("blue_box center", span_notice("[span_fontsize4("<b>Man up.<br> Deal with it.</b>")]<br>Move on.")), confidential = FALSE)
 			SEND_SOUND(hearing_mob, sound('sound/voice/manup1.ogg'))
 
 		log_admin("[key_name(user)] told everyone to man up and deal with it.")
@@ -594,6 +601,47 @@ ADMIN_VERB(toggle_advanced_interaction, R_ADMIN, "Toggle Advanced Admin Interact
 ADMIN_VERB(show_watchlist, R_ADMIN, "Show Watchlist", "Show the watchlist.", ADMIN_CATEGORY_MAIN)
 	user.watchlist_show()
 
+/// The least multiplier of the time that each character of an admin's alert takes
+#define ALERT_SPEED_MIN 0.1
+/// The greatest multiplier of the time that each character of an admin's alert takes
+#define ALERT_SPEED_MAX 5
+
+/**
+ * Returns the speed multiplier that an admin typed for an alert, held between `ALERT_SPEED_MIN` and `ALERT_SPEED_MAX`, or null if the text is no number.
+ *
+ * Arguments:
+ * * typed_text - what the admin typed
+ */
+/proc/get_alert_speed(typed_text)
+	var/static/regex/number_format = regex(@"^[+-]?(\d+\.?\d*|\.\d+)$")
+	typed_text = trim(typed_text)
+	if(!number_format.Find(typed_text))
+		return null
+	return clamp(text2num(typed_text), ALERT_SPEED_MIN, ALERT_SPEED_MAX)
+
+/**
+ * Shows an admin's alert on a player's screen and tells the logs and the admins about it.
+ * An alert that the round recorder can't leave out of the recording is not shown, and the admin hears so. Returns whether it was shown.
+ *
+ * Arguments:
+ * * user - the admin who sends it
+ * * mob/target - the player's mob
+ * * message - the text of the alert
+ * * color - the colour of the text
+ * * speed - the multiplier of the time each character takes
+ * * is_default - whether the text is the standard one, which the logs don't repeat
+ */
+/proc/send_admin_alert(user, mob/target, message, color = COLOR_RED, speed = 1, is_default = FALSE)
+	. = show_blurb(target, 15, message, null, "center", "center", color, null, null, speed, is_from_staff = TRUE)
+	var/alert = is_default ? "a default admin alert to [key_name(target)]" : "an admin alert to [key_name(target)] with custom message \"[message]\""
+	if(.)
+		log_admin("[key_name(user)] sent [alert].")
+		message_admins("[key_name(user)] sent [alert].")
+		return
+	to_chat(user, span_warning("Сообщение не показано игроку: его не удалось исключить из записи раунда. Причина указана в логе администраторов."), confidential = TRUE)
+	log_admin("[key_name(user)] tried to send [alert], but it was not shown.")
+	message_admins("Сообщение администратора [key_name(user)] не показано игроку [key_name(target)]: его не удалось исключить из записи раунда.")
+
 ADMIN_VERB(cmd_admin_alert_message, R_ADMIN, "Send Alert Message", ADMIN_VERB_NO_DESCRIPTION, ADMIN_CATEGORY_HIDDEN)
 	VERB_ARG_TYPED(about_to_be_banned, VERB_ARG_TYPE_OBJ, VERB_ARG_SOURCE_WORLD, /mob)
 	if(!ismob(about_to_be_banned))
@@ -606,9 +654,7 @@ ADMIN_VERB(cmd_admin_alert_message, R_ADMIN, "Send Alert Message", ADMIN_VERB_NO
 		return
 
 	if(custom_message == default_message)
-		show_blurb(about_to_be_banned, 15, custom_message, null, "center", "center", COLOR_RED, null, null, 1)
-		log_admin("[key_name(user)] sent a default admin alert to [key_name(about_to_be_banned)].")
-		message_admins("[key_name(user)] sent a default admin alert to [key_name(about_to_be_banned)].")
+		send_admin_alert(user, about_to_be_banned, custom_message, is_default = TRUE)
 		return
 
 	custom_message = strip_html(custom_message, 500)
@@ -617,21 +663,25 @@ ADMIN_VERB(cmd_admin_alert_message, R_ADMIN, "Send Alert Message", ADMIN_VERB_NO
 	if(isnull(message_color))
 		return
 
+	var/speed_mult = 1
 	var/speed_choice = tgui_alert(user, "Изменить скорость отображения сообщения? (Нет — стандартная скорость)", null, list("Да", "Нет"))
 	if(speed_choice == "Да")
-		var/speed_input = tgui_input_text(user, "Введите множитель скорости (0.5 — в 2 раза быстрее, 2 — в 2 раза медленнее):", "Скорость", encode = FALSE)
+		var/speed_input = tgui_input_text(user, "Введите множитель скорости от [ALERT_SPEED_MIN] до [ALERT_SPEED_MAX] (0.5 — в 2 раза быстрее, 2 — в 2 раза медленнее):", "Скорость", max_length = 10, encode = FALSE)
 		if(!speed_input)
 			return
-		var/speed_mult = text2num(speed_input)
-		show_blurb(about_to_be_banned, 15, custom_message, null, "center", "center", message_color, null, null, speed_mult)
-	else if(speed_choice == "Нет")
-		show_blurb(about_to_be_banned, 15, custom_message, null, "center", "center", message_color, null, null, 1)
-	else
+		speed_mult = get_alert_speed(speed_input)
+		if(isnull(speed_mult))
+			to_chat(user, span_warning("Сообщение не отправлено: множитель скорости должен быть числом, например 0.5."), confidential = TRUE)
+			return
+	else if(speed_choice != "Нет")
 		return
 
-	log_admin("[key_name(user)] sent an admin alert to [key_name(about_to_be_banned)] with custom message \"[custom_message]\".")
-	message_admins("[key_name(user)] sent an admin alert to [key_name(about_to_be_banned)] with custom message \"[custom_message]\".")
+	if(!send_admin_alert(user, about_to_be_banned, custom_message, message_color, speed_mult))
+		return
 	BLACKBOX_LOG_ADMIN_VERB("Send Alert Message")
+
+#undef ALERT_SPEED_MIN
+#undef ALERT_SPEED_MAX
 
 ADMIN_VERB(cmd_admin_alert_message_in_list, R_ADMIN, "Send Alert Message in List", "Send an admin alert to player.", ADMIN_CATEGORY_MAIN)
 	var/mob/about_to_be_banned = tgui_input_list(user, "Please, select a player!", "Send Alert Message", GLOB.mob_list)
@@ -697,6 +747,6 @@ ADMIN_VERB(set_admin_notice, R_SERVER, "Set Admin Notice", "Set an announcement 
 	else
 		message_admins("[key_name(user)] set the admin notice.")
 		log_admin("[key_name(user)] set the admin notice:\n[new_admin_notice]")
-		to_chat(world, span_adminnotice("<b>Admin Notice:</b>\n \t [new_admin_notice]"), confidential = TRUE)
+		to_chat(world, span_adminnotice("<b>Admin Notice:</b>\n \t [new_admin_notice]"), confidential = FALSE)
 	BLACKBOX_LOG_ADMIN_VERB("Set Admin Notice")
 	GLOB.admin_notice = new_admin_notice

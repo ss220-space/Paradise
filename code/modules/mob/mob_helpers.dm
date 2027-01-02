@@ -445,10 +445,9 @@ GAME_VERB(/mob/living, mob_sleep, "Спать", VERB_CATEGORY_IC)
  * Arguments:
  * * message - The text after the name of the speaker
  * * subject - The mob that speaks; without it the message has no name
- * * confidential - TRUE if a staff member wrote the message. What staff see is marked confidential in any case, because it shows the key
+ * * recorded_message - The text that the recording of the round gets instead of a message with the key of a staff member
  */
-/proc/say_dead_direct(message, mob/subject = null, confidential = FALSE)
-	confidential ||= IsAdminAdvancedProcCall()
+/proc/say_dead_direct(message, mob/subject = null, recorded_message = null)
 	var/name
 	var/keyname
 	if(subject?.client)
@@ -486,7 +485,13 @@ GAME_VERB(/mob/living, mob_sleep, "Спать", VERB_CATEGORY_IC)
 				else 										// Everyone else (dead people who didn't ghost yet, etc.)
 					lname = name
 				lname = "[span_name("[lname]")] "
-			to_chat(M, span_deadsay("[follow][lname][message]"), confidential = confidential || check_rights(R_ADMIN|R_MOD, FALSE, M))
+			var/rendered = span_deadsay("[follow][lname][message]")
+			if(check_rights(R_ADMIN|R_MOD, FALSE, M)) // Their line shows the key of the speaker
+				to_chat(M, rendered, confidential = TRUE)
+			else if(!isnull(recorded_message))
+				to_chat_with_staff_key(M, rendered, span_deadsay("[follow][lname][recorded_message]"))
+			else
+				to_chat(M, rendered, confidential = FALSE)
 
 /proc/notify_ghosts(message, ghost_sound = null, enter_link = null, title = null, atom/source = null, image/alert_overlay = null, flashwindow = TRUE, action = NOTIFY_JUMP) //Easy notification of ghosts.
 	for(var/mob/dead/observer/ghost in GLOB.player_list)

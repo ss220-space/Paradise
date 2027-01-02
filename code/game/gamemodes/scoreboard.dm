@@ -193,6 +193,8 @@ GLOBAL_VAR(scoreboard) // Variable to save the scoreboard string once it's been 
 
 	for(var/i in laws_change_info)
 		WRITE_LOG(GLOB.world_game_log, "LAWS: [i][GLOB.log_end]")
+		if(REPLAY_TAKES_LOGS)
+			SSreplays.record_log("LAWS", i)
 
 /datum/scoreboard/proc/save_silicon_laws(mob/living/silicon/silicon, mob/changer, additional_info = "", log_all_laws = FALSE)
 	if(!CONFIG_GET(flag/log_game) || !istype(silicon) || !silicon.laws)

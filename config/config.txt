@@ -781,9 +781,15 @@ ENABLE_MULTI_INSTANCE
 ## Default: youtube.com/watch,youtu.be/,soundcloud.com/,bandcamp.com/track/
 #REQUEST_INTERNET_ALLOWED youtube.com/watch,youtu.be/,soundcloud.com/,bandcamp.com/track/
 
-## Enable the replay demo recording subsystem
+## Record the round to a binary log in its log folder with the roundtape library (libroundtape.so or roundtape.dll next to the server binary).
+## The log holds staff data. Without the library the recorder stays off.
+## With the library in place, an admin with the right HOST can start the recording of one round even when this is off.
 ## Default: off
-#DEMOS_ENABLED
+#REPLAYS_ENABLED
+
+## Size in MiB at which the recorder ends its log
+## Default: 4096
+#REPLAYS_MAX_MB 4096
 
 ### INITIALIZATION SETTINGS ###
 ## This section contains settings directly affecting initializing progress. Uncomment these to make your world load faster.

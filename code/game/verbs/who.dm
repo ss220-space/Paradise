@@ -7,6 +7,8 @@ GAME_VERB(/client, who, "Список игроков", VERB_CATEGORY_OOC)
 
 	var/list/lines = list()
 	var/columns_per_row = DEFAULT_WHO_CELLS_PER_ROW
+	// Whether the list shows somebody in Big Brother Mode, whom not all who read a recording may know of
+	var/shows_big_brother = FALSE
 
 	if(holder)
 		if(check_rights(R_ADMIN, FALSE) && isobserver(src.mob)) //If they have +ADMIN and are a ghost they can see players IC names and statuses.
@@ -17,6 +19,7 @@ GAME_VERB(/client, who, "Список игроков", VERB_CATEGORY_OOC)
 			for(var/client/client in GLOB.clients)
 				if(client.holder && client.holder.big_brother && !check_rights(R_PERMISSIONS, FALSE)) // need PERMISSIONS to see BB
 					continue
+				shows_big_brother ||= client.holder?.big_brother
 
 				var/entry = "\t[client.key]"
 				if(client.holder && client.holder.fakekey)
@@ -59,6 +62,7 @@ GAME_VERB(/client, who, "Список игроков", VERB_CATEGORY_OOC)
 			for(var/client/client in GLOB.clients)
 				if(client.holder && client.holder.big_brother && !check_rights(R_PERMISSIONS, FALSE)) // need PERMISSIONS to see BB
 					continue
+				shows_big_brother ||= client.holder?.big_brother
 
 				var/entry = "[client.key]"
 				if(client.holder && client.holder.fakekey)
@@ -88,21 +92,24 @@ GAME_VERB(/client, who, "Список игроков", VERB_CATEGORY_OOC)
 
 	msg += span_bold("Всего в сети: [length(lines)]")
 
-	to_chat(src, fieldset_block(span_bold("Игроков онлайн"), span_infoplain(msg), "boxed_message"), type = MESSAGE_TYPE_INFO, confidential = !!holder)
+	var/confidential = shows_big_brother ? CHAT_NOT_RECORDED : !!holder
+	to_chat(src, fieldset_block(span_bold("Игроков онлайн"), span_infoplain(msg), "boxed_message"), type = MESSAGE_TYPE_INFO, confidential = confidential)
 
 GAME_VERB(/client, adminwho, "Список админов", ADMIN_CATEGORY_TICKETS)
 
 	var/list/adminwho_data = generate_adminwho_string()
 	var/header = adminwho_data["has_admins"] ? "В сети" : "Нет никого в сети"
 
-	to_chat(src, fieldset_block(span_bold(header), adminwho_data["body"], "boxed_message"), type = MESSAGE_TYPE_INFO, confidential = !!holder)
+	var/confidential = adminwho_data["shows_big_brother"] ? CHAT_NOT_RECORDED : !!holder
+	to_chat(src, fieldset_block(span_bold(header), adminwho_data["body"], "boxed_message"), type = MESSAGE_TYPE_INFO, confidential = confidential)
 
 /// Builds the adminwho body, split into admin / mentor / developer sections.
-/// Returns an assoc list with "body" (ready-to-display string) and "has_admins" (TRUE if any admin is online).
+/// Returns an assoc list with "body" (ready-to-display string), "has_admins" (TRUE if any admin is online) and "shows_big_brother" (TRUE if the body has an admin whom others don't see).
 /client/proc/generate_adminwho_string()
 	var/list/adminmsg = list()
 	var/list/mentormsg = list()
 	var/list/devmsg = list()
+	var/shows_big_brother = FALSE
 
 	for(var/client/staffer in GLOB.admins)
 		var/list/line = list()
@@ -130,6 +137,7 @@ GAME_VERB(/client, adminwho, "Список админов", ADMIN_CATEGORY_TICKE
 			if(staffer?.holder?.big_brother && !check_rights(R_PERMISSIONS, FALSE)) // Normal admins can't see Big Brother
 				continue
 
+			shows_big_brother ||= staffer?.holder?.big_brother
 			adminmsg += jointext(line, "")
 
 		else if(check_rights(R_MENTOR|R_MOD, FALSE, staffer.mob)) // Is this client a mentor or moderator?
@@ -149,6 +157,7 @@ GAME_VERB(/client, adminwho, "Список админов", ADMIN_CATEGORY_TICKE
 	return list(
 		"body" = jointext(final_message, ""),
 		"has_admins" = length(adminmsg) > 0,
+		"shows_big_brother" = shows_big_brother,
 	)
 
 /// Builds a single titled adminwho section, or an empty string when there are no entries.

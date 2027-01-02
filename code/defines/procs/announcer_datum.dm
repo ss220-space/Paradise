@@ -45,7 +45,7 @@ GLOBAL_DATUM_INIT(major_announcement, /datum/announcer, new(config_type = /datum
 	config = config_type ? new config_type : new
 
 // TODO: Make new_sound+new_sound2 a list to clean things up more
-/// Announces a message to everyone who can hear it. `confidential` is TRUE if a staff member wrote the text.
+/// Announces a message to everyone who can hear it.
 /datum/announcer/proc/announce(
 		message,
 		new_title = null,
@@ -54,11 +54,9 @@ GLOBAL_DATUM_INIT(major_announcement, /datum/announcer, new(config_type = /datum
 		msg_language,
 		new_sound2 = null,
 		new_subtitle = null,
-		color_override = null,
-		confidential = FALSE
+		color_override = null
 	)
 
-	confidential ||= IsAdminAdvancedProcCall()
 	if(!new_sound)
 		new_sound = SSstation.announcer.get_rand_alert_sound()
 	else if(SSstation.announcer.event_sounds[new_sound])
@@ -89,7 +87,7 @@ GLOBAL_DATUM_INIT(major_announcement, /datum/announcer, new(config_type = /datum
 		color_override
 	)
 
-	announce_message(formatted_message, garbled_formatted_message, receivers, garbled_receivers, message_sound, confidential = confidential)
+	announce_message(formatted_message, garbled_formatted_message, receivers, garbled_receivers, message_sound)
 
 	var/datum/feed_message/feed_message = new
 	feed_message.author = author ? author : "Новости станции"
@@ -131,8 +129,8 @@ GLOBAL_DATUM_INIT(major_announcement, /datum/announcer, new(config_type = /datum
 
 	return list(receivers, garbled_receivers)
 
-/// Shows and reads an announcement to those who understand it, and the garbled one to the others. `confidential` is TRUE if a staff member wrote the text.
-/datum/announcer/proc/announce_message(message, garbled_message, receivers, garbled_receivers, message_sound, confidential = FALSE)
+/// Shows and reads an announcement to those who understand it, and the garbled one to the others.
+/datum/announcer/proc/announce_message(message, garbled_message, receivers, garbled_receivers, message_sound)
 	var/tts_seed = "Glados"
 	if(length(GLOB.ai_list))
 		var/mob/living/silicon/ai/AI = pick(GLOB.ai_list)
@@ -142,10 +140,10 @@ GLOBAL_DATUM_INIT(major_announcement, /datum/announcer, new(config_type = /datum
 	message = replace_characters(message, list("+"))
 	garbled_message = replace_characters(garbled_message, list("+"))
 	for(var/mob/mob in receivers)
-		to_chat(mob, message, MESSAGE_TYPE_WARNING, confidential = confidential)
+		to_chat(mob, message, MESSAGE_TYPE_WARNING, confidential = FALSE)
 		INVOKE_ASYNC(GLOBAL_PROC, /proc/tts_cast, null, mob, message_tts, tts_seed, FALSE, SOUND_EFFECT_NONE, TTS_TRAIT_RATE_MEDIUM, message_sound)
 	for(var/mob/mob in garbled_receivers)
-		to_chat(mob, garbled_message, MESSAGE_TYPE_WARNING, confidential = confidential)
+		to_chat(mob, garbled_message, MESSAGE_TYPE_WARNING, confidential = FALSE)
 		INVOKE_ASYNC(GLOBAL_PROC, /proc/tts_cast, null, mob, garbled_message_tts, tts_seed, FALSE, SOUND_EFFECT_NONE, TTS_TRAIT_RATE_MEDIUM, message_sound)
 
 /datum/announcer/proc/format(message, title, subtitle = null, color_override = null)

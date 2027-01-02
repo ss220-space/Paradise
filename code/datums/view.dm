@@ -45,15 +45,21 @@
 		SEND_SIGNAL(chief.mob, COMSIG_VIEWDATA_UPDATE, getView())
 
 /datum/view_data/proc/assertFormat()//T-Pose
+	if(REPLAY_RECORDING)
+		SSreplays.record_map_control(chief, 0)
 	winset(chief, SKIN_MAPWINDOW_MAP, "zoom=0")
 	zoom = 0
 
 /datum/view_data/proc/resetFormat()//Cuck
 	zoom = /*chief?.prefs.read_preference(/datum/preference/numeric/pixel_size) */ chief?.prefs.zoom
+	if(REPLAY_RECORDING)
+		SSreplays.record_map_control(chief, zoom)
 	winset(chief, SKIN_MAPWINDOW_MAP, "zoom=[zoom]")
 	chief?.attempt_auto_fit_viewport() // If you change zoom mode, fit the viewport
 
 /datum/view_data/proc/setZoomMode()
+	if(REPLAY_RECORDING)
+		SSreplays.record_map_control(chief, zoom)
 	winset(chief, SKIN_MAPWINDOW_MAP, "zoom-mode=[/*chief?.prefs.read_preference(/datum/preference/choiced/scaling_method)*/ chief?.prefs.zoom_mode]")
 
 /datum/view_data/proc/isZooming()
