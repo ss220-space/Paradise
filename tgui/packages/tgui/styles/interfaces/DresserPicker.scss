@@ -1,0 +1,19 @@
+// Keep the full label beneath the accessory preview.
+.DresserPicker__style {
+  vertical-align: top;
+
+  .ImageButton__container {
+    min-width: 120px;
+  }
+
+  .ImageButton__image {
+    border-color: transparent;
+  }
+
+  .ImageButton__content {
+    min-height: 3em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    align-content: center;
+  }
+}

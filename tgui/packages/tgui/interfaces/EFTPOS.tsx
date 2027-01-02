@@ -29,8 +29,8 @@ export const EFTPOS = (props: unknown) => {
     <Window width={800} height={300}>
       <Window.Content>
         <Box italic>
-          This terminal is {machine_name}. Report this code when contacting
-          Nanotrasen IT Support.
+          Этот терминал: {machine_name}. Сообщите этот код при обращении в
+          техподдержку "Нанотрейзен".
         </Box>
         {transaction_locked ? <LockedView /> : <UnlockedView />}
       </Window.Content>
@@ -47,21 +47,21 @@ const LockedView = (props: unknown) => {
     transaction_paid,
   } = data;
   return (
-    <Section title="Current Transaction" mt={1}>
+    <Section title="Текущий платёж" mt={1}>
       <LabeledList>
-        <LabeledList.Item label="Transaction Purpose">
+        <LabeledList.Item label="Назначение платежа">
           {transaction_purpose}
         </LabeledList.Item>
-        <LabeledList.Item label="Value">
+        <LabeledList.Item label="Сумма">
           {/* Ternary required otherwise the 0 is offset weirdly */}
           {transaction_amount ? transaction_amount : '0'}
         </LabeledList.Item>
-        <LabeledList.Item label="Linked Account">
-          {linked_account ? linked_account : 'None'}
+        <LabeledList.Item label="Счёт получателя">
+          {linked_account ? linked_account : 'Не привязан'}
         </LabeledList.Item>
-        <LabeledList.Item label="Actions">
+        <LabeledList.Item label="Действия">
           <Button icon="unlock" onClick={() => act('toggle_lock')}>
-            {transaction_paid ? 'Reset' : 'Reset (Auth required)'}
+            {transaction_paid ? 'Завершить' : 'Сбросить (нужен код)'}
           </Button>
         </LabeledList.Item>
       </LabeledList>
@@ -70,8 +70,8 @@ const LockedView = (props: unknown) => {
           ------
         </Button>
         {transaction_paid
-          ? 'This transaction has been processed successfully '
-          : 'Swipe your card to finish this transaction.'}
+          ? 'Платёж успешно проведён.'
+          : 'Проведите ID-картой, чтобы совершить платёж.'}
       </NoticeBox>
     </Section>
   );
@@ -81,14 +81,14 @@ const UnlockedView = (props: unknown) => {
   const { act, data } = useBackend<UnlockedViewData>();
   const { transaction_purpose, transaction_amount, linked_account } = data;
   return (
-    <Section title="Transation Settings" mt={1}>
+    <Section title="Настройки платежа" mt={1}>
       <LabeledList>
-        <LabeledList.Item label="Transaction Purpose">
+        <LabeledList.Item label="Назначение платежа">
           <Button icon="edit" onClick={() => act('trans_purpose')}>
             {transaction_purpose}
           </Button>
         </LabeledList.Item>
-        <LabeledList.Item label="Value">
+        <LabeledList.Item label="Сумма">
           <Button
             // Ternary required otherwise the 0 is offset weirdly
             icon="edit"
@@ -97,24 +97,24 @@ const UnlockedView = (props: unknown) => {
             {transaction_amount ? transaction_amount : '0'}
           </Button>
         </LabeledList.Item>
-        <LabeledList.Item label="Linked Account">
+        <LabeledList.Item label="Счёт получателя">
           <Button icon="edit" onClick={() => act('link_account')}>
-            {linked_account ? linked_account : 'None'}
+            {linked_account ? linked_account : 'Не привязан'}
           </Button>
         </LabeledList.Item>
-        <LabeledList.Item label="Actions">
+        <LabeledList.Item label="Действия">
           <Button icon="lock" onClick={() => act('toggle_lock')}>
-            Lock in new transaction
+            Подтвердить платёж
           </Button>
           <Button icon="key" onClick={() => act('change_code')}>
-            Change access code
+            Изменить код доступа
           </Button>
           <Button
-            tooltip="Requires Captain, HoP or CC access"
+            tooltip="Требуется доступ капитана, главы персонала или ЦентКома"
             icon="sync-alt"
             onClick={() => act('reset')}
           >
-            Reset access code
+            Сбросить код доступа
           </Button>
         </LabeledList.Item>
       </LabeledList>

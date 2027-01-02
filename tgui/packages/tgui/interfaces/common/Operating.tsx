@@ -9,6 +9,8 @@ type OperatingProps = {
    * The name of the machine
    */
   name: string;
+  /** Optional localized processing message. */
+  message?: string;
 };
 
 /**
@@ -16,7 +18,7 @@ type OperatingProps = {
  * @property {OperatingProps} props
  */
 export const Operating = (props: OperatingProps) => {
-  const { operating, name } = props;
+  const { operating, name, message } = props;
   if (operating) {
     return (
       <Dimmer>
@@ -24,7 +26,7 @@ export const Operating = (props: OperatingProps) => {
           <Flex.Item bold color="silver" textAlign="center">
             <Icon name="spinner" spin size={4} mb="15px" />
             <br />
-            The {name} is processing...
+            {message ?? `The ${name} is processing...`}
           </Flex.Item>
         </Flex>
       </Dimmer>

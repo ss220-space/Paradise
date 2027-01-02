@@ -22,21 +22,21 @@ export const DestinationTagger = (_props: unknown) => {
               selected={tabName === 'station'}
               onClick={() => setTab('station')}
             >
-              Station Taggers
+              Станция
             </Tabs.Tab>
             <Tabs.Tab
               key="CC Taggers"
               selected={tabName === 'centcomm'}
               onClick={() => setTab('centcomm')}
             >
-              CC Taggers
+              Центком
             </Tabs.Tab>
             <Tabs.Tab
               key="Corp Taggers"
               selected={tabName === 'corp'}
               onClick={() => setTab('corp')}
             >
-              Corp Taggers
+              Корпорации
             </Tabs.Tab>
           </Tabs>
           {tabName === 'station' ? (
@@ -73,7 +73,7 @@ export const DestinationTaggerStation = (_props: unknown) => {
   return (
     <Section title="TagMaster 4.0" textAlign="center">
       <NoticeBox textAlign="center" style={{ fontStyle: 'normal' }}>
-        Destination: {selected_destination.name ?? 'None'}
+        Назначение: {selected_destination.name ?? 'Не выбрано'}
       </NoticeBox>
       <Box>
         <Flex wrap="wrap" align="start" justify="center">
@@ -111,7 +111,7 @@ export const DestinationTaggerCC = (props) => {
   return (
     <Section title="CCTagMaster 1.1" textAlign="center">
       <NoticeBox textAlign="center" style={{ fontStyle: 'normal' }}>
-        Destination: {selected_centcom_id ?? 'None'}
+        Назначение: {selected_centcom_id ?? 'Не выбрано'}
       </NoticeBox>
       <Box>
         <Flex wrap="wrap" align="start" justify="center">

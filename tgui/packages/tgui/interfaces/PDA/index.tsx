@@ -150,6 +150,20 @@ const PDAHeader = () => {
 
   const [pressed, setPressed] = useState(false);
 
+  const headerButtonStyle = {
+    minWidth: 0,
+    margin: 0,
+    padding: '0.35rem 0.5rem',
+    whiteSpace: 'normal',
+    lineHeight: 1.35,
+    overflowWrap: 'anywhere',
+  } as const;
+  const headerContentStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    minWidth: 0,
+  } as const;
+
   return (
     <Box>
       <Box
@@ -233,57 +247,80 @@ const PDAHeader = () => {
         </Box>
       </Box>
 
-      {/* MAIN HEADER */}
       <Box
         style={{
           display: 'grid',
-          gridTemplateColumns: 'auto auto 1fr auto auto',
-          alignItems: 'center',
-          gap: '0.5rem',
+          gridTemplateColumns:
+            cartridge_name && request_cartridge_name
+              ? 'repeat(2, minmax(0, 1fr))'
+              : 'minmax(0, 1fr)',
+          alignItems: 'stretch',
+          gap: '0.4rem',
           padding: '0.6rem 0.75rem',
+          borderBottom: '1px solid var(--color-border)',
         }}
       >
-        <Button
-          icon={idInserted ? 'id-card' : 'id-card-o'}
-          color={idInserted ? 'good' : 'bad'}
-          onClick={() => act('Authenticate')}
-        >
-          {idInserted ? idLink : 'No ID'}
-        </Button>
-
-        <Icon name={app?.icon || 'cube'} style={{ color: '#6496c8' }} />
-
         <Box
-          bold
-          minWidth={0}
           style={{
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
+            gridColumn: '1 / -1',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            minWidth: 0,
           }}
         >
-          {app?.name || 'PDA'}
+          <Icon name={app?.icon || 'cube'} style={{ color: '#6496c8' }} />
+          <Box bold minWidth={0} style={{ overflowWrap: 'anywhere' }}>
+            {app?.name || 'КПК'}
+          </Box>
         </Box>
+
+        <Button
+          fluid
+          icon={idInserted ? 'id-card' : 'id-card-o'}
+          color={idInserted ? 'good' : 'bad'}
+          textAlign="left"
+          tooltip={idInserted ? 'Извлечь ID-карту' : 'Вставить ID-карту'}
+          style={{ ...headerButtonStyle, gridColumn: '1 / -1' }}
+          innerStyle={headerContentStyle}
+          onClick={() => act('Authenticate')}
+        >
+          <Box minWidth={0}>{idInserted ? idLink : 'Нет ID-карты'}</Box>
+        </Button>
 
         {cartridge_name ? (
           <Button
+            fluid
             icon="sd-card"
             color="transparent"
-            tooltip={`Eject: ${cartridge_name}`}
+            textAlign="left"
+            tooltip={`Извлечь: ${cartridge_name}`}
+            style={{
+              ...headerButtonStyle,
+              border: '1px solid var(--color-border)',
+            }}
+            innerStyle={headerContentStyle}
             onClick={() => act('Eject')}
           >
-            {cartridge_name}
+            <Box minWidth={0}>{cartridge_name}</Box>
           </Button>
         ) : null}
 
         {request_cartridge_name ? (
           <Button
+            fluid
             icon="sd-card"
             color="transparent"
-            tooltip={`Eject: ${request_cartridge_name}`}
+            textAlign="left"
+            tooltip={`Извлечь: ${request_cartridge_name}`}
+            style={{
+              ...headerButtonStyle,
+              border: '1px solid var(--color-border)',
+            }}
+            innerStyle={headerContentStyle}
             onClick={() => act('Eject_Request')}
           >
-            {request_cartridge_name}
+            <Box minWidth={0}>{request_cartridge_name}</Box>
           </Button>
         ) : null}
       </Box>
@@ -322,7 +359,7 @@ const PDAFooter = () => {
         }}
         onClick={() => act('Back')}
       >
-        Back
+        Назад
       </Button>
 
       <Button
@@ -340,7 +377,7 @@ const PDAFooter = () => {
         }}
         onClick={() => act('Home')}
       >
-        Home
+        Главная
       </Button>
 
       <Button

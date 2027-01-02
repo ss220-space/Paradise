@@ -9,6 +9,25 @@
 	var/list/holographic_items = list()
 	var/damaged = 0
 	var/last_change = 0
+	/// Area type of the last successfully loaded program, for the control display.
+	var/current_program_type
+	/// Valid program IDs and their source areas, including the legacy shutdown action.
+	var/static/list/program_sources = list(
+		"emptycourt" = /area/holodeck/source_emptycourt,
+		"boxingcourt" = /area/holodeck/source_boxingcourt,
+		"basketball" = /area/holodeck/source_basketball,
+		"thunderdomecourt" = /area/holodeck/source_thunderdomecourt,
+		"beach" = /area/holodeck/source_beach,
+		"desert" = /area/holodeck/source_desert,
+		"space" = /area/holodeck/source_space,
+		"picnicarea" = /area/holodeck/source_picnicarea,
+		"snowfield" = /area/holodeck/source_snowfield,
+		"theatre" = /area/holodeck/source_theatre,
+		"meetinghall" = /area/holodeck/source_meetinghall,
+		"knightarena" = /area/holodeck/source_knightarena,
+		"turnoff" = /area/holodeck/source_plating,
+		"wildlifecarp" = /area/holodeck/source_wildlife,
+	)
 
 	light_color = LIGHT_COLOR_CYAN
 
@@ -17,147 +36,85 @@
 
 /obj/machinery/computer/HolodeckControl/attack_hand(mob/user as mob)
 	if(..())
-		return 1
+		return TRUE
+	ui_interact(user)
 
-	user.set_machine(src)
-	var/dat = ""
+/obj/machinery/computer/HolodeckControl/ui_interact(mob/user, datum/tgui/ui = null)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "HolodeckControl", "Управление голопалубой")
+		ui.open()
 
-	dat += "<b>Holodeck Control System</b><br>"
-	dat += "<hr>Current Loaded Programs:<br>"
+/obj/machinery/computer/HolodeckControl/ui_static_data(mob/user)
+	var/list/available_programs = list()
+	for(var/program_id in program_sources)
+		var/area_type = program_sources[program_id]
+		if(locate(area_type))
+			available_programs += program_id
+	return list("available_programs" = available_programs)
 
-	dat += "<a href='byond://?src=[UID()];emptycourt=1'>((Empty Court))</a><br>"
-	dat += "<a href='byond://?src=[UID()];boxingcourt=1'>((Boxing Court))</a><br>"
-	dat += "<a href='byond://?src=[UID()];basketball=1'>((Basketball Court))</br><br>"
-	dat += "<a href='byond://?src=[UID()];thunderdomecourt=1'>((Thunderdome Court))</a><br>"
-	dat += "<a href='byond://?src=[UID()];beach=1'>((Beach))</a><br>"
-	dat += "<a href='byond://?src=[UID()];desert=1'>((Desert))</a><br>"
-	dat += "<a href='byond://?src=[UID()];space=1'>((Space))</a><br>"
-	dat += "<a href='byond://?src=[UID()];picnicarea=1'>((Picnic Area))</a><br>"
-	dat += "<a href='byond://?src=[UID()];snowfield=1'>((Snow Field))</a><br>"
-	dat += "<a href='byond://?src=[UID()];theatre=1'>((Theatre))</a><br>"
-	dat += "<a href='byond://?src=[UID()];meetinghall=1'>((Meeting Hall))</a><br>"
-	dat += "<a href='byond://?src=[UID()];knightarena=1'>((Knight Arena))</a><br>"
-//		dat += "<a href='byond://?src=[UID()];turnoff=1'>((Shutdown System))</a><br>"
+/obj/machinery/computer/HolodeckControl/ui_data(mob/user)
+	var/current_program
+	if(active && current_program_type)
+		for(var/program_id in program_sources)
+			if(program_sources[program_id] == current_program_type)
+				current_program = program_id
+				break
+	return list(
+		"current_program" = current_program,
+		"linked" = !!linkedholodeck,
+		"active" = active,
+		"damaged" = damaged,
+		"recalibrating" = world.time < last_change + 25,
+		"emagged" = !!(obj_flags & EMAGGED),
+		"can_override" = issilicon(user),
+	)
 
-	dat += "Please ensure that only holographic weapons are used in the holodeck if a combat simulation has been loaded.<br>"
-
-	if(obj_flags & EMAGGED)
-/*			dat += "<a href='byond://?src=[UID()];burntest=1'>(<span style='color: red;' color=red>Begin Atmospheric Burn Simulation</span>)</a><br>"
-		dat += "Ensure the holodeck is empty before testing.<br>"
-		dat += "<br>"*/
-		dat += "<a href='byond://?src=[UID()];wildlifecarp=1'>(<font color=red>Begin Wildlife Simulation</font>)</a><br>"
-		dat += "Ensure the holodeck is empty before testing.<br>"
-		dat += "<br>"
-		if(issilicon(user))
-			dat += "<a href='byond://?src=[UID()];AIoverride=1'>(<font color=green>Re-Enable Safety Protocols?</font>)</a><br>"
-		dat += "Safety Protocols are <font color=red> DISABLED </font><br>"
-	else
-		if(issilicon(user))
-			dat += "<a href='byond://?src=[UID()];AIoverride=1'>(<font color=red>Override Safety Protocols?</font>)</a><br>"
-		dat += "<br>"
-		dat += "Safety Protocols are <font color=green> ENABLED </font><br>"
-
-	var/datum/browser/popup = new(user, "holodeck_computer", name, 400, 500)
-	popup.set_content(dat)
-	popup.open(TRUE)
-	onclose(user, "holodeck_computer")
-	return
+/obj/machinery/computer/HolodeckControl/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	if(..())
+		return TRUE
+	if(usr != ui.user || ui_status(usr, state) != UI_INTERACTIVE)
+		return FALSE
+	return handle_control_action(action, usr)
 
 /obj/machinery/computer/HolodeckControl/Topic(href, href_list)
 	if(..())
-		return 1
+		return TRUE
 
-	if(href_list["emptycourt"])
-		target = locate(/area/holodeck/source_emptycourt)
-		if(target)
-			loadProgram(target)
-
-	else if(href_list["boxingcourt"])
-		target = locate(/area/holodeck/source_boxingcourt)
-		if(target)
-			loadProgram(target)
-
-	else if(href_list["basketball"])
-		target = locate(/area/holodeck/source_basketball)
-		if(target)
-			loadProgram(target)
-
-	else if(href_list["thunderdomecourt"])
-		target = locate(/area/holodeck/source_thunderdomecourt)
-		if(target)
-			loadProgram(target)
-
-	else if(href_list["beach"])
-		target = locate(/area/holodeck/source_beach)
-		if(target)
-			loadProgram(target)
-
-	else if(href_list["desert"])
-		target = locate(/area/holodeck/source_desert)
-		if(target)
-			loadProgram(target)
-
-	else if(href_list["space"])
-		target = locate(/area/holodeck/source_space)
-		if(target)
-			loadProgram(target)
-
-	else if(href_list["picnicarea"])
-		target = locate(/area/holodeck/source_picnicarea)
-		if(target)
-			loadProgram(target)
-
-	else if(href_list["snowfield"])
-		target = locate(/area/holodeck/source_snowfield)
-		if(target)
-			loadProgram(target)
-
-	else if(href_list["theatre"])
-		target = locate(/area/holodeck/source_theatre)
-		if(target)
-			loadProgram(target)
-
-	else if(href_list["meetinghall"])
-		target = locate(/area/holodeck/source_meetinghall)
-		if(target)
-			loadProgram(target)
-
-	else if(href_list["knightarena"])
-		target = locate(/area/holodeck/source_knightarena)
-		if(target)
-			loadProgram(target)
-
-	else if(href_list["turnoff"])
-		target = locate(/area/holodeck/source_plating)
-		if(target)
-			loadProgram(target)
-/*
-	else if(href_list["burntest"])
-		if(!emagged)	return
-		target = locate(/area/holodeck/source_burntest)
-		if(target)
-			loadProgram(target)
-*/
-	else if(href_list["wildlifecarp"])
-		if(!(obj_flags & EMAGGED))
+	for(var/program_id in program_sources)
+		if(href_list[program_id])
+			if(handle_control_action(program_id, usr))
+				SStgui.update_uis(src)
 			return
-		target = locate(/area/holodeck/source_wildlife)
-		if(target)
-			loadProgram(target)
 
-	else if(href_list["AIoverride"])
-		if(!issilicon(usr))	return
+	if(href_list["AIoverride"] && handle_control_action("AIoverride", usr))
+		SStgui.update_uis(src)
+
+/// Executes a whitelisted program or the silicon-only safety override.
+/obj/machinery/computer/HolodeckControl/proc/handle_control_action(action, mob/user)
+	if(action == "AIoverride")
+		if(!issilicon(user))
+			return FALSE
 		obj_flags ^= EMAGGED
 		if(obj_flags & EMAGGED)
-			message_admins("[key_name_admin(usr)] overrode the holodeck's safeties")
-			add_game_logs("overrode the holodeck's safeties", usr)
+			message_admins("[key_name_admin(user)] overrode the holodeck's safeties")
+			add_game_logs("overrode the holodeck's safeties", user)
 		else
-			message_admins("[key_name_admin(usr)] restored the holodeck's safeties")
-			add_game_logs("restored the holodeck's safeties", usr)
+			message_admins("[key_name_admin(user)] restored the holodeck's safeties")
+			add_game_logs("restored the holodeck's safeties", user)
+	else
+		var/area_type = program_sources[action]
+		if(!area_type || !linkedholodeck)
+			return FALSE
+		if(action == "wildlifecarp" && !(obj_flags & EMAGGED))
+			return FALSE
+		target = locate(area_type)
+		if(!target)
+			return FALSE
+		loadProgram(target)
 
-	add_fingerprint(usr)
-	updateUsrDialog()
-	return
+	add_fingerprint(user)
+	return TRUE
 
 /obj/machinery/computer/HolodeckControl/attackby(obj/item/I, mob/user, params)
 	return ATTACK_CHAIN_BLOCKED
@@ -168,7 +125,7 @@
 		return FALSE
 	obj_flags |= EMAGGED
 	playsound(get_turf(src), SFX_SPARKS, 75, TRUE)
-	updateUsrDialog()
+	SStgui.update_uis(src)
 	if(user)
 		to_chat(user, span_warning("Вы многократно увеличиваете мощность проекторов с помощью секвенсора и перезаписываете протоколы безопасности."))
 		to_chat(user, span_danger("Внимание. Протоколы автоматического отключения и дематериализации повреждены. Пожалуйста, свяжитесь с инженерным отделом \"Нанотрейзен\" и воздержитесь от использования симулятора."))
@@ -250,6 +207,7 @@
 	if(toggleOn)
 		var/area/targetsource = locate(/area/holodeck/source_emptycourt)
 		holographic_items = targetsource.copy_contents_to(linkedholodeck)
+		current_program_type = targetsource.type
 		active = 1
 	else
 		for(var/item in holographic_items)
@@ -281,6 +239,7 @@
 		qdel(C)
 
 	holographic_items = A.copy_contents_to(linkedholodeck, TRUE)
+	current_program_type = A.type
 
 	if(obj_flags & EMAGGED)
 		for(var/obj/item/holo/H in linkedholodeck)

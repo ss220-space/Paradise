@@ -1,0 +1,35 @@
+// Product labels can wrap without moving the image controls into the text.
+.Vending__wide-product {
+  vertical-align: top;
+
+  .ImageButton__container {
+    min-width: 120px;
+  }
+
+  .ImageButton__image {
+    border-color: transparent;
+  }
+
+  .ImageButton__content {
+    min-height: 3em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    align-content: center;
+  }
+
+  // Keep the description control over the image when the label wraps.
+  .ImageButton__buttons:not(.ImageButton__buttons--alt) {
+    top: 46px;
+    bottom: auto;
+    right: var(--border-thickness-tiny);
+    justify-content: space-between;
+  }
+
+  .ImageButton__buttons--alt {
+    min-width: 100%;
+  }
+}
+
+.Vending__wide-list .ImageButton__content {
+  min-width: 0;
+}

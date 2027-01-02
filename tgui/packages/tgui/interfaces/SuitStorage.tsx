@@ -25,7 +25,7 @@ export const SuitStorage = (_props: unknown) => {
   const { data } = useBackend<SuitStorageData>();
   const { uv } = data;
   return (
-    <Window width={402} height={268}>
+    <Window width={480} height={310}>
       <Window.Content className="Layout__content--flexColumn">
         {!!uv && (
           <Dimmer backgroundColor="black" opacity={0.85}>
@@ -33,7 +33,7 @@ export const SuitStorage = (_props: unknown) => {
               <Flex.Item bold textAlign="center" mb={2}>
                 <Icon name="spinner" spin={1} size={4} mb={4} />
                 <br />
-                Disinfection of contents in progress...
+                Выполняется дезинфекция содержимого...
               </Flex.Item>
             </Flex>
           </Dimmer>
@@ -50,7 +50,7 @@ const StoredItems = (_props: unknown) => {
   const { helmet, suit, magboots, mask, storage, open, locked } = data;
   return (
     <Section
-      title="Stored Items"
+      title="Содержимое"
       flexGrow
       buttons={
         <>
@@ -59,7 +59,7 @@ const StoredItems = (_props: unknown) => {
             disabled={open}
             onClick={() => act('toggle_lock')}
           >
-            {locked ? 'Unlock' : 'Lock'}
+            {locked ? 'Разблокировать' : 'Заблокировать'}
           </Button>
           <Button
             icon={open ? 'times-circle' : 'expand'}
@@ -67,7 +67,7 @@ const StoredItems = (_props: unknown) => {
             disabled={locked}
             onClick={() => act('toggle_open')}
           >
-            {open ? 'Close unit' : 'Open unit'}
+            {open ? 'Закрыть шкаф' : 'Открыть шкаф'}
           </Button>
         </>
       }
@@ -76,32 +76,32 @@ const StoredItems = (_props: unknown) => {
         <LabeledList>
           <ItemRow
             object={helmet}
-            label="Helmet"
-            missingText="helmet"
+            label="Шлем"
+            missingText="шлема"
             eject="dispense_helmet"
           />
           <ItemRow
             object={suit}
-            label="Suit"
-            missingText="suit"
+            label="Скафандр"
+            missingText="скафандра"
             eject="dispense_suit"
           />
           <ItemRow
             object={magboots}
-            label="Magboots"
-            missingText="magboots"
+            label="Магбутсы"
+            missingText="магбутсов"
             eject="dispense_magboots"
           />
           <ItemRow
             object={mask}
-            label="Breathmask"
-            missingText="mask"
+            label="Дыхательная маска"
+            missingText="маски"
             eject="dispense_mask"
           />
           <ItemRow
             object={storage}
-            label="Storage"
-            missingText="storage item"
+            label="Доп. отсек"
+            missingText="предмета"
             eject="dispense_storage"
           />
         </LabeledList>
@@ -120,7 +120,7 @@ const StoredItems = (_props: unknown) => {
               mb={3}
             />
             <br />
-            {locked ? 'The unit is locked.' : 'The unit is closed.'}
+            {locked ? 'Шкаф заблокирован.' : 'Шкаф закрыт.'}
           </Flex.Item>
         </Flex>
       )}
@@ -147,7 +147,7 @@ const ItemRow = (props: ItemRowProps) => {
           </Button>
         ) : (
           <Box color="silver" bold>
-            No {missingText} found.
+            Нет {missingText}.
           </Box>
         )}
       </Box>
@@ -166,7 +166,7 @@ const Disinfect = (_props: unknown) => {
         disabled={data.locked}
         onClick={() => act('cook')}
       >
-        Start Disinfection Cycle
+        Начать дезинфекцию
       </Button>
     </Section>
   );

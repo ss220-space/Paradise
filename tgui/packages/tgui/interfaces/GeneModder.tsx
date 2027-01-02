@@ -67,7 +67,7 @@ const Genes = (props: unknown) => {
 
   return (
     <Section
-      title="Genes"
+      title="Гены"
       fill
       scrollable
       buttons={
@@ -76,7 +76,7 @@ const Genes = (props: unknown) => {
           icon="arrow-circle-down"
           onClick={() => act('insert')}
         >
-          Insert Gene from Disk
+          Вставить ген с дискеты
         </Button>
       }
     >
@@ -100,7 +100,7 @@ const MissingSeed = (props: unknown) => {
         >
           <Icon name="leaf" size={5} mb="10px" />
           <br />
-          The plant DNA manipulator is missing a seed.
+          Вставьте образец растения.
         </Stack.Item>
       </Stack>
     </Section>
@@ -130,7 +130,7 @@ const Storage = (props: unknown) => {
         <Button
           ml="3px"
           icon="pen"
-          tooltip="Name Variant"
+          tooltip="Назвать сорт"
           onClick={() => act('variant_name')}
         />
       </Stack.Item>
@@ -139,7 +139,7 @@ const Storage = (props: unknown) => {
     show_seed = (
       <Stack.Item>
         <Button ml={3.3} onClick={() => act('eject_seed')}>
-          None
+          Нет
         </Button>
       </Stack.Item>
     );
@@ -148,14 +148,16 @@ const Storage = (props: unknown) => {
   if (has_disk) {
     show_disk = disk.name;
   } else {
-    show_disk = 'None';
+    show_disk = 'Нет';
   }
 
   return (
-    <Section title="Storage">
+    <Section title="Отсеки">
       <LabeledList>
-        <LabeledList.Item label="Plant Sample">{show_seed}</LabeledList.Item>
-        <LabeledList.Item label="Data Disk">
+        <LabeledList.Item label="Образец растения">
+          {show_seed}
+        </LabeledList.Item>
+        <LabeledList.Item label="Дискета">
           <Stack.Item>
             <Button ml={3.3} onClick={() => act('eject_disk')}>
               {show_disk}
@@ -172,7 +174,7 @@ const CoreGenes = (props: unknown) => {
   const { disk, core_genes } = data;
 
   return (
-    <Collapsible key="Core Genes" title="Core Genes" open>
+    <Collapsible key="Core Genes" title="Основные гены" open>
       {core_genes.map((gene) => (
         <Stack key={gene.id} py="2px" className="candystripe">
           <Stack.Item width="100%" ml="2px">
@@ -184,7 +186,7 @@ const CoreGenes = (props: unknown) => {
               icon="save"
               onClick={() => act('extract', { id: gene.id })}
             >
-              Extract
+              Извлечь
             </Button>
           </Stack.Item>
           <Stack.Item>
@@ -193,7 +195,7 @@ const CoreGenes = (props: unknown) => {
               icon="arrow-circle-down"
               onClick={() => act('replace', { id: gene.id })}
             >
-              Replace
+              Заменить
             </Button>
           </Stack.Item>
         </Stack>
@@ -206,7 +208,7 @@ const CoreGenes = (props: unknown) => {
               icon="arrow-circle-down"
               onClick={() => act('bulk_replace_core')}
             >
-              Replace All
+              Заменить все
             </Button>
           </Stack.Item>
         </Stack>
@@ -221,7 +223,7 @@ const ReagentGenes = (props: unknown) => {
 
   return (
     <OtherGenes
-      title="Reagent Genes"
+      title="Гены веществ"
       gene_set={reagent_genes}
       do_we_show={has_reagent}
     />
@@ -234,7 +236,7 @@ const TraitGenes = (props: unknown) => {
 
   return (
     <OtherGenes
-      title="Trait Genes"
+      title="Гены признаков"
       gene_set={trait_genes}
       do_we_show={has_trait}
     />
@@ -266,7 +268,7 @@ const OtherGenes = (props: OtherGenesProps) => {
                 icon="save"
                 onClick={() => act('extract', { id: gene.id })}
               >
-                Extract
+                Извлечь
               </Button>
             </Stack.Item>
             <Stack.Item>
@@ -274,13 +276,13 @@ const OtherGenes = (props: OtherGenesProps) => {
                 icon="times"
                 onClick={() => act('remove', { id: gene.id })}
               >
-                Remove
+                Удалить
               </Button>
             </Stack.Item>
           </Stack>
         ))
       ) : (
-        <Stack.Item>No Genes Detected</Stack.Item>
+        <Stack.Item>Гены не обнаружены</Stack.Item>
       )}
     </Collapsible>
   );

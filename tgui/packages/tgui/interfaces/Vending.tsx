@@ -14,6 +14,7 @@ import { createSearch } from 'tgui-core/string';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 import { getLayoutState, LAYOUT, LayoutToggle } from './common/LayoutToggle';
+import '../styles/interfaces/Vending.scss';
 
 type VendingData = {
   all_products_free: boolean;
@@ -43,8 +44,9 @@ type ProductRecord = {
   ref: string;
   category: string;
   colorable: boolean;
-  icon?: string;
-  icon_state?: string;
+  preview_icon?: string;
+  preview_icon_state?: string;
+  image?: string;
 };
 
 type UserData = {
@@ -111,7 +113,7 @@ export const Vending = (_props: unknown) => {
   );
 
   return (
-    <Window width={431} height={635}>
+    <Window width={560} height={635}>
       <Window.Content>
         <Stack fill vertical>
           {!all_products_free && (
@@ -242,12 +244,12 @@ const ProductDisplay = (props: ProductDisplayProps) => {
             return true;
           }
         })
-        .map((product, i) => (
+        .map((product) => (
           <Product
-            key={i}
+            key={product.ref}
             fluid={toggleLayout === LAYOUT.List}
             product={product}
-            productStock={stock[product.name]}
+            productStock={stock[product.ref] ?? 0}
           />
         ))}
     </Section>
@@ -273,9 +275,9 @@ const Product = (props) => {
 
   const baseProps = {
     base64: product.image,
-    dmIcon: product.icon,
-    dmIconState: product.icon_state,
-    asset: ['vending32x32', product.path],
+    dmIcon: product.preview_icon,
+    dmIconState: product.preview_icon_state,
+    fallbackIcon: 'box',
     disabled: disabled,
     tooltipPosition: 'bottom',
     buttons: colorable && (
@@ -304,20 +306,24 @@ const Product = (props) => {
 };
 
 const ProductGrid = (props) => {
-  const { product, remaining, ...baseProps } = props;
+  const { product, remaining, buttons, ...baseProps } = props;
   const { ...priceProps } = props;
 
   return (
     <ImageButton
       {...baseProps}
+      className="Vending__wide-product"
       buttons={
-        <Button
-          width="22px"
-          color="transparent"
-          icon="info"
-          tooltip={product.desc}
-          tooltipPosition="top"
-        />
+        <>
+          <Button
+            width="22px"
+            color="transparent"
+            icon="info"
+            tooltip={product.desc}
+            tooltipPosition="top"
+          />
+          {buttons}
+        </>
       }
       tooltip={`${product.name}`}
       buttonsAlt={
@@ -341,15 +347,32 @@ const ProductList = (props) => {
   const { ...priceProps } = props;
 
   return (
-    <ImageButton {...baseProps} tooltip={product.desc} fluid imageSize={64}>
+    <ImageButton
+      {...baseProps}
+      className="Vending__wide-list"
+      tooltip={product.desc}
+      fluid
+      imageSize={36}
+    >
       <Stack textAlign={'right'} fontSize={1} align="center">
-        <Stack.Item grow textAlign={'left'}>
+        <Stack.Item
+          grow
+          textAlign={'left'}
+          style={{ minWidth: 0, overflowWrap: 'anywhere' }}
+        >
           {product.name}
         </Stack.Item>
-        <Stack.Item width={10} color={'lightgray'}>
+        <Stack.Item
+          width={9}
+          color={'lightgray'}
+          style={{ whiteSpace: 'nowrap' }}
+        >
           <b>{remaining}</b> в наличии
         </Stack.Item>
-        <Stack.Item width={6} style={{ marginRight: !colorable ? '32px' : '' }}>
+        <Stack.Item
+          width={5}
+          style={{ marginRight: colorable ? undefined : '32px' }}
+        >
           <ProductPrice {...priceProps} />
         </Stack.Item>
       </Stack>
