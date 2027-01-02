@@ -558,11 +558,34 @@
 
 /obj/item/grenade/chem_grenade/cleaner
 	payload_name = "cleaner"
-	desc = "BLAM!-brand foaming space cleaner. In a special applicator for rapid cleaning of wide areas."
+	desc = "Пенящийся космочист марки \"БАБАХ!\". Одно применение — и целый участок пола покрыт чистящей пеной."
 	icon_state = "cleaner"
 	stage = GRENADE_READY
 	/// The chemical used to clean things
 	var/cleaning_chem = /datum/reagent/space_cleaner
+
+/obj/item/grenade/chem_grenade/cleaner/get_ru_names()
+	return alist(
+		NOMINATIVE = "граната с космочистом",
+		GENITIVE = "гранаты с космочистом",
+		DATIVE = "гранате с космочистом",
+		ACCUSATIVE = "гранату с космочистом",
+		INSTRUMENTAL = "гранатой с космочистом",
+		PREPOSITIONAL = "гранате с космочистом",
+	)
+
+/// Only use the cleaner declensions while the grenade has its payload and remains ready.
+/obj/item/grenade/chem_grenade/cleaner/get_ru_names_cached()
+	if(!payload_name || nadeassembly || stage != GRENADE_READY)
+		return null
+	return ..()
+
+/// Rebuild custom label declensions after the parent updates the grenade name.
+/obj/item/grenade/chem_grenade/cleaner/update_name(updates)
+	. = ..()
+	ru_names = null
+	if(label && get_ru_names_cached())
+		set_ru_names_suffix(label)
 
 /obj/item/grenade/chem_grenade/cleaner/Initialize(mapload)
 	. = ..()
@@ -582,15 +605,45 @@
 	desc = "Внутри этой гранаты находятся наниты \"Синдиката\" с чёрного рынка, которые поглощают всё, с чем сталкиваются. Органы, одежда, пульты, люди. Ничто не в безопасности.<br>Теперь с новым пенящимся аппликатором!"
 	cleaning_chem = /datum/reagent/admin_cleaner/all
 
+/obj/item/grenade/chem_grenade/cleaner/everything/get_ru_names()
+	return alist(
+		NOMINATIVE = "граната с всепоглощающими нанитами",
+		GENITIVE = "гранаты с всепоглощающими нанитами",
+		DATIVE = "гранате с всепоглощающими нанитами",
+		ACCUSATIVE = "гранату с всепоглощающими нанитами",
+		INSTRUMENTAL = "гранатой с всепоглощающими нанитами",
+		PREPOSITIONAL = "гранате с всепоглощающими нанитами",
+	)
+
 /obj/item/grenade/chem_grenade/cleaner/object
 	payload_name = "object dissolving"
 	desc = "Внутри этой гранаты находятся наниты \"Синдиката\" с чёрного рынка, которые, как ни странно, поглощают только предметы, оставляя живых существ и более крупные машины в покое.<br>Теперь с новым пенообразующим аппликатором!"
 	cleaning_chem = /datum/reagent/admin_cleaner/item
 
+/obj/item/grenade/chem_grenade/cleaner/object/get_ru_names()
+	return alist(
+		NOMINATIVE = "граната с нанитами для утилизации предметов",
+		GENITIVE = "гранаты с нанитами для утилизации предметов",
+		DATIVE = "гранате с нанитами для утилизации предметов",
+		ACCUSATIVE = "гранату с нанитами для утилизации предметов",
+		INSTRUMENTAL = "гранатой с нанитами для утилизации предметов",
+		PREPOSITIONAL = "гранате с нанитами для утилизации предметов",
+	)
+
 /obj/item/grenade/chem_grenade/cleaner/organic
 	payload_name = "organic dissolving"
 	desc = "Внутри этой гранаты находятся наниты \"Синдиката\" с чёрного рынка, которые жаждут живых существ и их органов, кремниевых или органических, мёртвых или живых.<br>Теперь с новым пенящимся аппликатором!"
 	cleaning_chem = /datum/reagent/admin_cleaner/organic
+
+/obj/item/grenade/chem_grenade/cleaner/organic/get_ru_names()
+	return alist(
+		NOMINATIVE = "граната с нанитами для утилизации организмов",
+		GENITIVE = "гранаты с нанитами для утилизации организмов",
+		DATIVE = "гранате с нанитами для утилизации организмов",
+		ACCUSATIVE = "гранату с нанитами для утилизации организмов",
+		INSTRUMENTAL = "гранатой с нанитами для утилизации организмов",
+		PREPOSITIONAL = "гранате с нанитами для утилизации организмов",
+	)
 
 /obj/item/grenade/chem_grenade/teargas
 	payload_name = "teargas"

@@ -13,6 +13,7 @@
 
 /obj/structure/toilet
 	name = "toilet"
+	gender = MALE
 	desc = "Унитаз марки НТ-451. Предназначен для смыва мелких отходов. Выглядит необычайно чистым."
 	icon = 'icons/obj/watercloset.dmi'
 	icon_state = "toilet00"
@@ -302,7 +303,7 @@ MAPPING_DIRECTIONAL_HELPERS_CUSTOM(/obj/structure/toilet/bluespace, SHIFTING_TOI
 	. = ..()
 	if(secret_type)
 		var/obj/item/secret = new secret_type(src)
-		secret.desc += " It's a secret!"
+		secret.desc += " Это секрет!"
 		w_items += secret.w_class
 
 MAPPING_DIRECTIONAL_HELPERS_CUSTOM(/obj/structure/toilet/secret, SHIFTING_TOILET, -SHIFTING_TOILET, 0, 0)
@@ -330,6 +331,16 @@ MAPPING_DIRECTIONAL_HELPERS_CUSTOM(/obj/structure/toilet/secret, SHIFTING_TOILET
 	desc = "Поговаривают, что 7 веков назад у каждого арабского шейха был такой унитаз. Им явно кто-то пользовался..."
 	icon_state = "gold_toilet00"
 
+/obj/structure/toilet/golden_toilet/get_ru_names()
+	return alist(
+		NOMINATIVE = "золотой унитаз",
+		GENITIVE = "золотого унитаза",
+		DATIVE = "золотому унитазу",
+		ACCUSATIVE = "золотой унитаз",
+		INSTRUMENTAL = "золотым унитазом",
+		PREPOSITIONAL = "золотом унитазе",
+	)
+
 /obj/structure/toilet/golden_toilet/update_icon_state()
 	. = ..()
 	icon_state = "gold_toilet[open][cistern]"
@@ -341,6 +352,16 @@ MAPPING_DIRECTIONAL_HELPERS_CUSTOM(/obj/structure/toilet/golden_toilet, SHIFTING
 	desc = "Престижное седалище для престижной персоны. Судя по форме, был идеально подготовлен под седальное место Капитана."
 	icon_state = "captain_toilet00"
 
+/obj/structure/toilet/captain_toilet/get_ru_names()
+	return alist(
+		NOMINATIVE = "унитаз капитана",
+		GENITIVE = "унитаза капитана",
+		DATIVE = "унитазу капитана",
+		ACCUSATIVE = "унитаз капитана",
+		INSTRUMENTAL = "унитазом капитана",
+		PREPOSITIONAL = "унитазе капитана",
+	)
+
 /obj/structure/toilet/captain_toilet/update_icon_state()
 	. = ..()
 	icon_state = "captain_toilet[open][cistern]"
@@ -349,10 +370,21 @@ MAPPING_DIRECTIONAL_HELPERS_CUSTOM(/obj/structure/toilet/captain_toilet, SHIFTIN
 
 /obj/structure/urinal
 	name = "urinal"
-	desc = "The HU-452, an experimental urinal."
+	gender = MALE
+	desc = "Экспериментальный писсуар модели HU-452."
 	icon = 'icons/obj/watercloset.dmi'
 	icon_state = "urinal"
 	anchored = TRUE
+
+/obj/structure/urinal/get_ru_names()
+	return alist(
+		NOMINATIVE = "писсуар",
+		GENITIVE = "писсуара",
+		DATIVE = "писсуару",
+		ACCUSATIVE = "писсуар",
+		INSTRUMENTAL = "писсуаром",
+		PREPOSITIONAL = "писсуаре",
+	)
 
 /obj/structure/urinal/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
 	. = ..()
@@ -360,13 +392,13 @@ MAPPING_DIRECTIONAL_HELPERS_CUSTOM(/obj/structure/toilet/captain_toilet, SHIFTIN
 		return FALSE
 	var/mob/living/victim = grabbed_thing
 	if(victim.loc != get_turf(src))
-		to_chat(grabber, span_warning("[victim] needs to be on [src]!"))
+		to_chat(grabber, span_warning("[DECLENT_RU_CAP(victim, NOMINATIVE)] долж[GEND_EN_NA_NO_NY(victim)] находиться у писсуара!"))
 		return FALSE
 	add_fingerprint(grabber)
 	playsound(loc, 'sound/effects/bang.ogg', 25, TRUE)
 	victim.visible_message(
-		span_danger("[grabber] slams [victim.name] into [src]!"),
-		span_userdanger("[grabber] slams you into [src]!"),
+		span_danger("[grabber] бь[PLUR_ET_YUT(grabber)] [victim.declent_ru(ACCUSATIVE)] о писсуар!"),
+		span_userdanger("[grabber] бь[PLUR_ET_YUT(grabber)] Вас о писсуар!"),
 	)
 	victim.adjustBruteLoss(8)
 	return TRUE
@@ -376,20 +408,20 @@ MAPPING_DIRECTIONAL_HELPERS_CUSTOM(/obj/structure/toilet/captain_toilet, SHIFTIN
 	if(!I.tool_use_check(user, 0))
 		return
 	if(anchored)
-		user.visible_message(span_notice("[user] begins disconnecting [src]..."), span_notice("You begin to disconnect [src]..."))
+		user.visible_message(span_notice("[user] начина[PLUR_ET_YUT(user)] отсоединять [declent_ru(ACCUSATIVE)]."), span_notice("Вы начинаете отсоединять [declent_ru(ACCUSATIVE)]..."))
 		if(I.use_tool(src, user, 40, volume = I.tool_volume))
 			if(!loc || !anchored)
 				return
-			user.visible_message(span_notice("[user] disconnects [src]!"), span_notice("You disconnect [src]!"))
+			user.visible_message(span_notice("[user] отсоединя[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]."), span_notice("Вы отсоединяете [declent_ru(ACCUSATIVE)]."))
 			set_anchored(FALSE)
 			pixel_x = 0
 			pixel_y = 0
 	else
-		user.visible_message(span_notice("[user] begins connecting [src]..."), span_notice("You begin to connect [src]..."))
+		user.visible_message(span_notice("[user] начина[PLUR_ET_YUT(user)] подключать [declent_ru(ACCUSATIVE)]."), span_notice("Вы начинаете подключать [declent_ru(ACCUSATIVE)]..."))
 		if(I.use_tool(src, user, 40, volume = I.tool_volume))
 			if(!loc || anchored)
 				return
-			user.visible_message(span_notice("[user] connects [src]!"), span_notice("You connect [src]!"))
+			user.visible_message(span_notice("[user] подключа[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]."), span_notice("Вы подключаете [declent_ru(ACCUSATIVE)]."))
 			set_anchored(TRUE)
 			pixel_x = 0
 			pixel_y = 32
@@ -417,14 +449,14 @@ MAPPING_DIRECTIONAL_HELPERS_CUSTOM(/obj/structure/toilet/captain_toilet, SHIFTIN
 #define SHOWER_MODE_COUNT 3
 
 GLOBAL_ALIST_INIT(shower_mode_descriptions, alist(
-	SHOWER_MODE_UNTIL_EMPT = "run until empty",
-	SHOWER_MODE_TIMED = "run for 15 seconds or until empty",
-	SHOWER_MODE_FOREVER = "keep running forever and auto turn back on",
+	SHOWER_MODE_UNTIL_EMPTY = "работать до опустошения бака",
+	SHOWER_MODE_TIMED = "работать не дольше 15 секунд и выключиться, если бак опустеет",
+	SHOWER_MODE_FOREVER = "работать без ограничения времени и включаться снова после пополнения",
 ))
 
 /obj/machinery/shower
 	name = "shower"
-	desc = "The HS-451. Installed in the 2550s by the Nanotrasen Hygiene Division."
+	desc = "Душ модели HS-451. Установлен отделом гигиены \"Нанотрейзен\" в 2550-х годах."
 	icon = 'icons/obj/watercloset.dmi'
 	icon_state = "shower"
 	anchored = TRUE
@@ -452,6 +484,16 @@ GLOBAL_ALIST_INIT(shower_mode_descriptions, alist(
 	var/mode = SHOWER_MODE_UNTIL_EMPTY
 	/// How far to shift the sprite when placing.
 	var/pixel_shift = SHIFTING_SHOWER
+
+/obj/machinery/shower/get_ru_names()
+	return alist(
+		NOMINATIVE = "душ",
+		GENITIVE = "душа",
+		DATIVE = "душу",
+		ACCUSATIVE = "душ",
+		INSTRUMENTAL = "душем",
+		PREPOSITIONAL = "душе",
+	)
 
 /obj/machinery/shower/Initialize(mapload, newdir)
 	. = ..()
@@ -491,11 +533,11 @@ GLOBAL_ALIST_INIT(shower_mode_descriptions, alist(
 
 /obj/machinery/shower/examine(mob/user)
 	. = ..()
-	. += span_notice("It looks like the thermostat has an adjustment screw.")
+	. += span_notice("На термостате виден регулировочный винт.")
 	if(has_water_reclaimer)
-		. += span_notice("A water recycler is installed. It looks like you could pry it out.")
-	. += span_notice("The auto shut-off is programmed to [GLOB.shower_mode_descriptions[mode]].")
-	. += span_notice("[reagents.total_volume]/[reagents.maximum_volume] liquids remaining.")
+		. += span_notice("Внутри установлен регенератор воды. Его можно поддеть и вынуть.")
+	. += span_notice("Режим работы: [GLOB.shower_mode_descriptions[mode]].")
+	. += span_notice("Запас жидкости: [reagents.total_volume] из [reagents.maximum_volume] ед.")
 
 MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/shower, (16), (16))
 
@@ -503,10 +545,21 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/shower, (16), (16))
 
 /obj/effect/mist
 	name = "mist"
+	gender = MALE
 	icon = 'icons/obj/watercloset.dmi'
 	icon_state = "mist"
 	layer = FLY_LAYER
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
+/obj/effect/mist/get_ru_names()
+	return alist(
+		NOMINATIVE = "пар",
+		GENITIVE = "пара",
+		DATIVE = "пару",
+		ACCUSATIVE = "пар",
+		INSTRUMENTAL = "паром",
+		PREPOSITIONAL = "паре",
+	)
 
 /obj/machinery/shower/attack_hand(mob/user)
 	. = ..()
@@ -515,21 +568,30 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/shower, (16), (16))
 
 	intended_on = !intended_on
 	if(!update_actually_on(intended_on))
-		balloon_alert(user, "[src] is dry!")
+		balloon_alert(user, "нет воды!")
 		return FALSE
 
-	balloon_alert(user, "turned [intended_on ? "on" : "off"]")
+	balloon_alert(user, "душ [intended_on ? "включён" : "выключен"]")
 	return TRUE
+
+/// Returns the thermostat setting shown to players.
+/obj/machinery/shower/proc/get_temperature_label()
+	switch(current_temperature)
+		if(SHOWER_FREEZING)
+			return "ледяная"
+		if(SHOWER_BOILING)
+			return "кипяток"
+	return "обычная"
 
 /obj/machinery/shower/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/analyzer))
 		add_fingerprint(user)
-		to_chat(user, span_notice("The water temperature seems to be [current_temperature]."))
+		to_chat(user, span_notice("Режим температуры воды: [get_temperature_label()]."))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 	return ..()
 
 /obj/machinery/shower/wrench_act(mob/user, obj/item/I)
-	to_chat(user, span_notice("You begin to adjust the temperature valve with [I]."))
+	to_chat(user, span_notice("Вы начинаете регулировать температуру воды с помощью [I.declent_ru(GENITIVE)]."))
 	if(I.use_tool(src, user, 5 SECONDS))
 		switch(current_temperature)
 			if(SHOWER_NORMAL)
@@ -540,8 +602,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/shower, (16), (16))
 				current_temperature = SHOWER_NORMAL
 
 		user.visible_message(
-			span_notice("[user] adjusts the shower with [I]."),
-			span_notice("You adjust [src] to [current_temperature] temperature."),
+			span_notice("[user] регулиру[PLUR_ET_YUT(user)] душ с помощью [I.declent_ru(GENITIVE)]."),
+			span_notice("Вы устанавливаете температуру воды: [get_temperature_label()]."),
 		)
 		add_hiddenprint(user)
 	handle_mist()
@@ -550,19 +612,19 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/shower, (16), (16))
 /obj/machinery/shower/welder_act(mob/user, obj/item/I)
 	. = TRUE
 	if(actually_on)
-		to_chat(user, span_warning("Turn [src] off before you attempt to cut it loose."))
+		to_chat(user, span_warning("Перед демонтажем выключите душ."))
 		return
 	if(!I.tool_use_check(user, 0))
 		return
 	user.visible_message(
-		span_notice("[user] begins slicing [src] free..."),
-		span_notice("You begin slicing [src] free..."),
-		span_italics("You hear welding."),
+		span_notice("[user] начина[PLUR_ET_YUT(user)] срезать крепления душа..."),
+		span_notice("Вы начинаете срезать крепления душа..."),
+		span_italics("Слышно шипение сварки."),
 	)
 	if(I.use_tool(src, user, 4 SECONDS, volume = I.tool_volume))
 		user.visible_message(
-			span_notice("[user] cuts [src] loose!"),
-			span_notice("You cut [src] loose!>"),
+			span_notice("[user] среза[PLUR_ET_YUT(user)] крепления душа."),
+			span_notice("Вы срезаете крепления душа."),
 		)
 		var/obj/item/mounted/shower/shower = new /obj/item/mounted/shower(get_turf(user))
 		transfer_prints_to(shower, TRUE)
@@ -576,7 +638,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/shower, (16), (16))
 	tool.play_tool_sound(src)
 	mode = (mode + 1) % SHOWER_MODE_COUNT
 	begin_processing()
-	to_chat(user, span_notice("You change the shower's auto shut-off mode to [GLOB.shower_mode_descriptions[mode]]."))
+	to_chat(user, span_notice("Вы меняете режим работы душа: [GLOB.shower_mode_descriptions[mode]]."))
 	return TRUE
 
 /obj/machinery/shower/update_overlays()
@@ -760,11 +822,11 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/shower, (16), (16))
 		var/mob/living/carbon/C = M
 
 		if(current_temperature == SHOWER_FREEZING)
-			to_chat(C, span_warning("The water is freezing!"))
+			to_chat(C, span_warning("Вода ледяная!"))
 
 		else if(current_temperature == SHOWER_BOILING)
 			C.adjustFireLoss(5)
-			to_chat(C, span_danger("The water is searing!"))
+			to_chat(C, span_danger("Вода обжигает!"))
 
 #undef SHOWER_FREEZING
 #undef SHOWER_FREEZING_TEMP
@@ -783,12 +845,29 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/shower, (16), (16))
 
 /obj/item/bikehorn/rubberducky
 	name = "rubber ducky"
-	desc = "Rubber ducky you're so fine, you make bathtime lots of fuuun. Rubber ducky I'm awfully fooooond of yooooouuuu~"	//thanks doohl
+	gender = FEMALE
+	desc = "С резиновой уточкой даже станционный душ превращается в праздник."	//thanks doohl
 	icon = 'icons/obj/watercloset.dmi'
 	icon_state = "rubberducky"
 	item_state = "rubberducky"
 	honk_sounds = list('sound/items/squeaktoy.ogg' = 1)
 	attack_verb = list("квакнул", "пискнул")
+
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
+/obj/item/bikehorn/rubberducky/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/bikehorn/rubberducky/get_ru_names()
+	return alist(
+		NOMINATIVE = "резиновая уточка",
+		GENITIVE = "резиновой уточки",
+		DATIVE = "резиновой уточке",
+		ACCUSATIVE = "резиновую уточку",
+		INSTRUMENTAL = "резиновой уточкой",
+		PREPOSITIONAL = "резиновой уточке",
+	)
 
 /obj/item/bikehorn/rubberducky/captain
 	name = "уточка-капитан"
@@ -796,11 +875,22 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/shower, (16), (16))
 	icon_state = "captain_rubberducky"
 	item_state = "captain_rubberducky"
 
+/obj/item/bikehorn/rubberducky/captain/get_ru_names()
+	return alist(
+		NOMINATIVE = "уточка-капитан",
+		GENITIVE = "уточки-капитана",
+		DATIVE = "уточке-капитану",
+		ACCUSATIVE = "уточку-капитана",
+		INSTRUMENTAL = "уточкой-капитаном",
+		PREPOSITIONAL = "уточке-капитане",
+	)
+
 /obj/structure/sink
 	name = "sink"
+	gender = FEMALE
 	icon = 'icons/obj/watercloset.dmi'
 	icon_state = "sink"
-	desc = "A sink used for washing one's hands and face."
+	desc = "Раковина, в которой можно вымыть руки и умыться."
 	anchored = TRUE
 	layer = ABOVE_WINDOW_LAYER
 	var/busy = 0	//Something's being washed at the moment
@@ -815,6 +905,16 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/shower, (16), (16))
 	///Units of water to reclaim per second
 	var/reclaim_rate = 0.5
 
+/obj/structure/sink/get_ru_names()
+	return alist(
+		NOMINATIVE = "раковина",
+		GENITIVE = "раковины",
+		DATIVE = "раковине",
+		ACCUSATIVE = "раковину",
+		INSTRUMENTAL = "раковиной",
+		PREPOSITIONAL = "раковине",
+	)
+
 MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK))
 
 /obj/structure/sink/Initialize(mapload)
@@ -827,25 +927,25 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK
 /obj/structure/sink/examine(mob/user)
 	. = ..()
 	if(has_water_reclaimer)
-		. += span_notice("A water recycler is installed. It looks like you could pry it out.")
-	. += span_notice("[reagents.total_volume]/[reagents.maximum_volume] liquids remaining.")
+		. += span_notice("Внутри установлен регенератор воды. Его можно поддеть и вынуть.")
+	. += span_notice("Запас жидкости: [reagents.total_volume] из [reagents.maximum_volume] ед.")
 
 /obj/structure/sink/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	. = NONE
 	if(isnull(held_item))
-		context[SCREENTIP_CONTEXT_LMB] = "Wash hands"
+		context[SCREENTIP_CONTEXT_LMB] = "Помыть руки"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(is_reagent_container(held_item) && held_item.is_refillable() && !held_item.reagents.holder_full())
-		context[SCREENTIP_CONTEXT_LMB] = "Fill container"
+		context[SCREENTIP_CONTEXT_LMB] = "Наполнить ёмкость"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(istype(held_item, /obj/item/mop) || astype(held_item, /obj/item/rag)?.blood_level == 0)
-		context[SCREENTIP_CONTEXT_LMB] = "Wet mop"
+		context[SCREENTIP_CONTEXT_LMB] = "Намочить швабру"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(!user.a_intent != INTENT_HARM || (held_item.item_flags & NOBLUDGEON))
-		context[SCREENTIP_CONTEXT_LMB] = "Clean item"
+		context[SCREENTIP_CONTEXT_LMB] = "Вымыть предмет"
 		return CONTEXTUAL_SCREENTIP_SET
 
 /obj/structure/sink/attack_hand(mob/user)
@@ -856,7 +956,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK
 	if(!Adjacent(user))
 		return
 	if(!anchored)
-		to_chat(user, span_warning("[src] isn't connected, wrench it into position first!"))
+		to_chat(user, span_warning("Сначала закрепите и подключите раковину гаечным ключом."))
 		return
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
@@ -864,11 +964,11 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK
 		if(user.hand)
 			temp = H.bodyparts_by_name[BODY_ZONE_PRECISE_L_HAND]
 		if(temp && !temp.is_usable())
-			to_chat(user, span_notice("You try to move your [temp.name], but cannot!"))
+			to_chat(user, span_notice("Вы пытаетесь пошевелить рукой, но она Вас не слушается!"))
 			return
 
 	if(busy)
-		to_chat(user, span_notice("Someone's already washing here."))
+		to_chat(user, span_notice("Здесь уже кто-то моется."))
 		return
 	var/washing_face = FALSE
 	if(user.zone_selected in list(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_EYES, BODY_ZONE_PRECISE_MOUTH))
@@ -900,7 +1000,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK
 	else if(ishuman(user))
 		var/mob/living/carbon/human/human_user = user
 		if(!human_user.wash_hands(CLEAN_WASH))
-			to_chat(user, span_warning("Your hands are covered by something!"))
+			to_chat(user, span_warning("У Вас чем-то закрыты руки!"))
 			return
 	else
 		user.wash_tg(CLEAN_WASH)
@@ -912,11 +1012,11 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK
 	add_fingerprint(user)
 
 	if(!anchored)
-		to_chat(user, span_warning("The [name] isn't connected, wrench it into position first."))
+		to_chat(user, span_warning("Сначала закрепите и подключите раковину гаечным ключом."))
 		return ATTACK_CHAIN_PROCEED
 
 	if(busy)
-		to_chat(user, span_warning("Someone's already washing here."))
+		to_chat(user, span_warning("Здесь уже кто-то моется."))
 		return ATTACK_CHAIN_PROCEED
 
 	if(istype(I, /obj/item/toy/waterballoon))
@@ -931,24 +1031,24 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK
 	if(is_reagent_container(I))
 		var/obj/item/reagent_containers/container = I
 		if(!reagents.total_volume)
-			to_chat(user, span_notice("\The [src] is dry."))
+			to_chat(user, span_notice("В раковине нет воды."))
 			return ATTACK_CHAIN_PROCEED
 		if(container.is_refillable())
 			if(!container.reagents.holder_full())
 				reagents.trans_to(container, container.amount_per_transfer_from_this)
 				START_PROCESSING(SSobj, src)
-				to_chat(user, span_notice("You fill [container] from [src]."))
+				to_chat(user, span_notice("Вы наполняете [container.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
 				return ATTACK_CHAIN_PROCEED_SUCCESS
-			to_chat(user, span_notice("\The [container] is full."))
+			to_chat(user, span_notice("В ёмкости больше нет места."))
 			return ATTACK_CHAIN_PROCEED
 
 	if(istype(I, /obj/item/mop) || astype(I, /obj/item/rag)?.blood_level == 0)
 		if(!reagents.total_volume)
-			to_chat(user, span_notice("\The [src] is dry."))
+			to_chat(user, span_notice("В раковине нет воды."))
 			return ATTACK_CHAIN_PROCEED
 		reagents.trans_to(I, 5)
 		START_PROCESSING(SSobj, src)
-		to_chat(user, span_notice("You wet [I] in [src]."))
+		to_chat(user, span_notice("Вы смачиваете [I.declent_ru(ACCUSATIVE)] в воде."))
 		playsound(loc, 'sound/effects/slosh.ogg', 25, TRUE)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
@@ -981,7 +1081,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK
 		if(can_rotate)
 			choices += ROTATE_CHOICE
 
-	var/response = tgui_input_list(user, "What do you want to do?", "[src]", choices)
+	var/response = tgui_input_list(user, "Что Вы хотите сделать?", "[declent_ru(NOMINATIVE)]", choices)
 	if(!Adjacent(user) || !response)	//moved away or cancelled
 		return
 	switch(response)
@@ -993,18 +1093,18 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK
 			if(wateract)
 				I.water_act(20, COLD_WATER_TEMPERATURE, src)
 		if(DISCONNECT_CHOICE)
-			user.visible_message(span_notice("[user] starts disconnecting [src]."), span_notice("You begin disconnecting [src]..."))
+			user.visible_message(span_notice("[user] начина[PLUR_ET_YUT(user)] отсоединять [declent_ru(ACCUSATIVE)]."), span_notice("Вы начинаете отсоединять [declent_ru(ACCUSATIVE)]..."))
 			if(I.use_tool(src, user, 40, volume = I.tool_volume))
 				if(!loc || !anchored)
 					return
-				user.visible_message(span_notice("[user] disconnects [src]!"), span_notice("You disconnect [src]!"))
+				user.visible_message(span_notice("[user] отсоединя[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]."), span_notice("Вы отсоединяете [declent_ru(ACCUSATIVE)]."))
 				set_anchored(FALSE)
 		if(CONNECT_CHOICE)
-			user.visible_message(span_notice("[user] starts connecting [src]."), span_notice("You begin connecting [src]..."))
+			user.visible_message(span_notice("[user] начина[PLUR_ET_YUT(user)] подключать [declent_ru(ACCUSATIVE)]."), span_notice("Вы начинаете подключать [declent_ru(ACCUSATIVE)]..."))
 			if(I.use_tool(src, user, 40, volume = I.tool_volume))
 				if(!loc || anchored)
 					return
-				user.visible_message(span_notice("[user] connects [src]!"), span_notice("You connect [src]!"))
+				user.visible_message(span_notice("[user] подключа[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]."), span_notice("Вы подключаете [declent_ru(ACCUSATIVE)]."))
 				set_anchored(TRUE)
 		if(ROTATE_CHOICE)
 			var/list/dir_choices = list("Север" = NORTH, "Восток" = EAST, "Юг" = SOUTH, "Запад" = WEST)
@@ -1045,6 +1145,16 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink, (SHIFTING_SINK), (SHIFTING_SINK
 	name = "kitchen sink"
 	icon_state = "sink_alt"
 
+/obj/structure/sink/kitchen/get_ru_names()
+	return alist(
+		NOMINATIVE = "кухонная мойка",
+		GENITIVE = "кухонной мойки",
+		DATIVE = "кухонной мойке",
+		ACCUSATIVE = "кухонную мойку",
+		INSTRUMENTAL = "кухонной мойкой",
+		PREPOSITIONAL = "кухонной мойке",
+	)
+
 /obj/structure/sink/kitchen/update_icon_state()
 	. = ..()
 	if(dir == NORTH || dir == SOUTH)
@@ -1056,6 +1166,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink/kitchen, (SHIFTING_SINK_KITCHEN)
 
 /obj/structure/sink/puddle	//splishy splashy ^_^
 	name = "puddle"
+	gender = MALE
 	desc = "Неглубокий водоём с мутноватой водой. Идеален для мытья рук, полива грядок и философских размышлений о том, кто в нём купался до вас."
 	icon_state = "puddle"
 	can_move = 0
@@ -1132,10 +1243,21 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink/kitchen, (SHIFTING_SINK_KITCHEN)
 
 /obj/item/mounted/shower
 	name = "shower fixture"
-	desc = "A self-adhering shower fixture. Simply stick to a wall, no plumber needed!"
+	gender = FEMALE
+	desc = "Душевая лейка с самоклеящимся креплением. Просто прислоните её к стене. Сантехник не понадобится!"
 	icon = 'icons/obj/watercloset.dmi'
 	icon_state = "shower"
 	item_state = "buildpipe"
+
+/obj/item/mounted/shower/get_ru_names()
+	return alist(
+		NOMINATIVE = "душевая лейка",
+		GENITIVE = "душевой лейки",
+		DATIVE = "душевой лейке",
+		ACCUSATIVE = "душевую лейку",
+		INSTRUMENTAL = "душевой лейкой",
+		PREPOSITIONAL = "душевой лейке",
+	)
 
 /obj/item/mounted/shower/do_build(turf/on_wall, mob/user)
 	var/obj/machinery/shower/shower = new(get_turf(user), get_dir(user, on_wall))
@@ -1144,38 +1266,69 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sink/kitchen, (SHIFTING_SINK_KITCHEN)
 
 /obj/item/bathroom_parts
 	name = "toilet in a box"
-	desc = "An entire toilet in a box, straight from Space Sweden. It has an unpronounceable name."
+	gender = MALE
+	desc = "Всё для сборки унитаза в одной коробке прямиком из Космической Швеции. Название модели невозможно выговорить."
 	icon = 'icons/obj/storage/boxes.dmi'
 	icon_state = "largebox"
 	w_class = WEIGHT_CLASS_BULKY
 	var/result = /obj/structure/toilet
-	var/result_name = "toilet"
+	var/result_name = "унитаз"
+
+/obj/item/bathroom_parts/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор для сборки унитаза",
+		GENITIVE = "набора для сборки унитаза",
+		DATIVE = "набору для сборки унитаза",
+		ACCUSATIVE = "набор для сборки унитаза",
+		INSTRUMENTAL = "набором для сборки унитаза",
+		PREPOSITIONAL = "наборе для сборки унитаза",
+	)
 
 /obj/item/bathroom_parts/urinal
 	name = "urinal in a box"
 	result = /obj/structure/urinal
-	result_name = "urinal"
+	result_name = "писсуар"
+
+/obj/item/bathroom_parts/urinal/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор для сборки писсуара",
+		GENITIVE = "набора для сборки писсуара",
+		DATIVE = "набору для сборки писсуара",
+		ACCUSATIVE = "набор для сборки писсуара",
+		INSTRUMENTAL = "набором для сборки писсуара",
+		PREPOSITIONAL = "наборе для сборки писсуара",
+	)
 
 /obj/item/bathroom_parts/sink
 	name = "sink in a box"
 	result = /obj/structure/sink
-	result_name = "sink"
+	result_name = "раковина"
+
+/obj/item/bathroom_parts/sink/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор для сборки раковины",
+		GENITIVE = "набора для сборки раковины",
+		DATIVE = "набору для сборки раковины",
+		ACCUSATIVE = "набор для сборки раковины",
+		INSTRUMENTAL = "набором для сборки раковины",
+		PREPOSITIONAL = "наборе для сборки раковины",
+	)
 
 /obj/item/bathroom_parts/Initialize(mapload)
 	. = ..()
-	desc = "An entire [result_name] in a box, straight from Space Sweden. It has an [pick("unpronounceable", "overly accented", "entirely gibberish", "oddly normal-sounding")] name."
+	desc = "[DECLENT_RU_CAP(src, NOMINATIVE)] прямиком из Космической Швеции. Название модели [pick("невозможно выговорить", "пестрит диакритическими знаками", "похоже на набор букв", "на удивление легко произнести")]."
 
 /obj/item/bathroom_parts/attack_self(mob/user)
 	var/turf/T = get_turf(user)
 	if(!T)
-		to_chat(user, span_warning("You can't build that here!"))
+		to_chat(user, span_warning("Здесь ничего не собрать!"))
 		return
 	if(result in T.contents)
-		to_chat(user, span_warning("There's already \an [result_name] here."))
+		to_chat(user, span_warning("Здесь уже есть [result_name]."))
 		return
-	user.visible_message(span_notice("[user] begins assembling a new [result_name]."), span_notice("You begin assembling a new [result_name]."))
+	user.visible_message(span_notice("[user] вскрыва[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] и приступа[PLUR_ET_YUT(user)] к сборке."), span_notice("Вы вскрываете [declent_ru(ACCUSATIVE)] и приступаете к сборке."))
 	if(do_after(user, 3 SECONDS, user))
-		user.visible_message(span_notice("[user] finishes building a new [result_name]!"), span_notice("You finish building a new [result_name]!"))
+		user.visible_message(span_notice("[user] заканчива[PLUR_ET_YUT(user)] сборку. Готово: [result_name]!"), span_notice("Вы заканчиваете сборку. Готово: [result_name]!"))
 		var/obj/structure/S = new result(T)
 		S.set_anchored(FALSE)
 		S.dir = user.dir

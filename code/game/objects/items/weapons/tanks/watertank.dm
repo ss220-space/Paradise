@@ -45,7 +45,7 @@
 		//Detach the nozzle into the user's hands
 		if(!user.put_in_hands(noz))
 			on = 0
-			to_chat(user, span_notice("You need a free hand to hold the mister."))
+			to_chat(user, span_notice("Чтобы взять насадку, нужна свободная рука."))
 			return
 		noz.loc = user
 	else
@@ -85,7 +85,7 @@
 // watertank object will likely lead to weird behaviour or runtimes.
 /obj/item/reagent_containers/spray/mister
 	name = "water mister"
-	desc = "A mister nozzle attached to a water tank."
+	desc = "Распылитель на шланге ранцевого бака."
 	icon = 'icons/obj/watertank.dmi'
 	icon_state = "mister"
 	item_state = "mister"
@@ -95,6 +95,16 @@
 	volume = 500
 
 	var/obj/item/watertank/tank
+
+/obj/item/reagent_containers/spray/mister/get_ru_names()
+	return alist(
+		NOMINATIVE = "распылитель для полива",
+		GENITIVE = "распылителя для полива",
+		DATIVE = "распылителю для полива",
+		ACCUSATIVE = "распылитель для полива",
+		INSTRUMENTAL = "распылителем для полива",
+		PREPOSITIONAL = "распылителе для полива",
+	)
 
 /obj/item/reagent_containers/spray/mister/Initialize(mapload)
 	if(!check_tank_exists(loc, usr, src))
@@ -113,7 +123,7 @@
 
 /obj/item/reagent_containers/spray/mister/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
-	to_chat(user, span_notice("The mister snaps back onto the watertank."))
+	to_chat(user, span_notice("Насадка возвращается на крепление бака."))
 	tank.on = 0
 	loc = tank
 
@@ -138,9 +148,20 @@
 
 //Janitor tank
 /obj/item/watertank/janitor
-	desc = "A janitorial watertank backpack with nozzle to clean dirt and graffiti."
+	gender = MALE
+	desc = "Ранцевый бак с распылителем космочиста. Отмывает грязь и граффити."
 	icon_state = "waterbackpackjani"
 	item_state = "waterbackpackjani"
+
+/obj/item/watertank/janitor/get_ru_names()
+	return alist(
+		NOMINATIVE = "ранцевый бак уборщика",
+		GENITIVE = "ранцевого бака уборщика",
+		DATIVE = "ранцевому баку уборщика",
+		ACCUSATIVE = "ранцевый бак уборщика",
+		INSTRUMENTAL = "ранцевым баком уборщика",
+		PREPOSITIONAL = "ранцевом баке уборщика",
+	)
 
 /obj/item/watertank/janitor/Initialize(mapload)
 	. = ..()
@@ -148,17 +169,28 @@
 
 /obj/item/reagent_containers/spray/mister/janitor
 	name = "janitor spray nozzle"
-	desc = "A janitorial spray nozzle attached to a watertank, designed to clean up large messes."
+	gender = FEMALE
+	desc = "Насадка на шланге ранцевого бака. С таким напором можно отмыть целый коридор."
 	icon_state = "misterjani"
 	item_state = "misterjani"
 	amount_per_transfer_from_this = 5
+
+/obj/item/reagent_containers/spray/mister/janitor/get_ru_names()
+	return alist(
+		NOMINATIVE = "моющая насадка",
+		GENITIVE = "моющей насадки",
+		DATIVE = "моющей насадке",
+		ACCUSATIVE = "моющую насадку",
+		INSTRUMENTAL = "моющей насадкой",
+		PREPOSITIONAL = "моющей насадке",
+	)
 
 /obj/item/watertank/janitor/make_noz()
 	return new /obj/item/reagent_containers/spray/mister/janitor(src)
 
 /obj/item/reagent_containers/spray/mister/janitor/attack_self(mob/user)
 	amount_per_transfer_from_this = (amount_per_transfer_from_this == 10 ? 5 : 10)
-	to_chat(user, span_notice("You [amount_per_transfer_from_this == 10 ? "remove" : "fix"] the nozzle. You'll now use [amount_per_transfer_from_this] units per spray."))
+	to_chat(user, span_notice("Вы [amount_per_transfer_from_this == 10 ? "снимаете" : "закрепляете"] наконечник. Расход за одно распыление: [amount_per_transfer_from_this] ед."))
 
 //ATMOS FIRE FIGHTING BACKPACK
 

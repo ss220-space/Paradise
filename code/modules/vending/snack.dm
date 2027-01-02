@@ -44,10 +44,10 @@
 
 /obj/machinery/vending/snack/get_ru_names()
 	return alist(
-		NOMINATIVE = "торговый автомат Getmore Chocolate Corp",
-		GENITIVE = "торгового автомата Getmore Chocolate Corp",
-		DATIVE = "торговому автомату Getmore Chocolate Corp",
-		ACCUSATIVE = "торговый автомат Getmore Chocolate Corp",
-		INSTRUMENTAL = "торговым автоматом Getmore Chocolate Corp",
-		PREPOSITIONAL = "торговом автомате Getmore Chocolate Corp",
+		NOMINATIVE = "автомат закусок Getmore",
+		GENITIVE = "автомата закусок Getmore",
+		DATIVE = "автомату закусок Getmore",
+		ACCUSATIVE = "автомат закусок Getmore",
+		INSTRUMENTAL = "автоматом закусок Getmore",
+		PREPOSITIONAL = "автомате закусок Getmore",
 	)

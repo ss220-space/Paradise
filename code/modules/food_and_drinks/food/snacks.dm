@@ -2,7 +2,7 @@
 //Food items that are eaten normally and don't leave anything behind.
 /obj/item/reagent_containers/food/snacks
 	name = "snack"
-	desc = "yummy"
+	desc = "Выглядит аппетитно."
 	icon = 'icons/obj/food/food.dmi'
 	icon_state = null
 	var/bitecount = 0
@@ -60,7 +60,7 @@
 /obj/item/reagent_containers/food/snacks/attack_self(mob/user)
 	if(!opened)
 		opened = TRUE
-		to_chat(user, span_notice("You open the [src]."))
+		to_chat(user, span_notice("Вы открываете [declent_ru(ACCUSATIVE)]."))
 		update_icon(UPDATE_ICON_STATE)
 	else
 		return ..()
@@ -72,19 +72,19 @@
 	. = ATTACK_CHAIN_PROCEED
 
 	if(!opened)
-		to_chat(user, span_warning("You need to open the [src]!"))
+		to_chat(user, span_warning("Сначала откройте [declent_ru(ACCUSATIVE)]!"))
 		return .
 
 	if(reagents && !reagents.total_volume)	//Shouldn't be needed but it checks to see if it has anything left in it.
-		to_chat(user, span_warning("None of [src] left, oh no!"))
+		to_chat(user, span_warning("Здесь больше нечего есть!"))
 		qdel(src)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	if(!get_location_accessible(target, BODY_ZONE_PRECISE_MOUTH))
 		if(target == user)
-			to_chat(user, span_warning("Your face is obscured."))
+			to_chat(user, span_warning("Ваш рот закрыт."))
 		else
-			to_chat(user, span_warning("[target]'s face is obscured."))
+			to_chat(user, span_warning("Рот [target.declent_ru(GENITIVE)] закрыт."))
 		return .
 
 	if(!target.eat(src, user))
@@ -102,15 +102,15 @@
 	if(in_range(user, src))
 		if(bitecount > 0)
 			if(bitecount==1)
-				. += span_notice("[src] was bitten by someone!")
+				. += span_notice("Кто-то уже откусил кусочек!")
 			else if(bitecount<=3)
-				. += span_notice("[src] was bitten [bitecount] times!")
+				. += span_notice("Следов укусов: [bitecount].")
 			else
-				. += span_notice("[src] was bitten multiple times!")
+				. += span_notice("Заметны многочисленные следы укусов!")
 
 /obj/item/reagent_containers/food/snacks/attackby(obj/item/I, mob/user, params)
 	if(is_pen(I))
-		rename_interactive(user, I, use_prefix = FALSE, prompt = "What would you like to name this dish?")
+		rename_interactive(user, I, use_prefix = FALSE, prompt = "Как назвать это блюдо?")
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	if(isstorage(I))
@@ -119,15 +119,17 @@
 	if(istype(I, /obj/item/kitchen/utensil))
 		var/obj/item/kitchen/utensil/utensil = I
 		if(length(utensil.contents) >= utensil.max_contents)
-			to_chat(user, span_warning("You cannot fit anything else on your [utensil.name]."))
+			to_chat(user, span_warning("На [utensil.declent_ru(PREPOSITIONAL)] уже нет места."))
 			return ATTACK_CHAIN_PROCEED
 		user.visible_message(
-			span_notice("[user] scoops up some [name] with [utensil]."),
-			span_notice("You scoop up some [name] with [utensil]!"),
+			span_notice("[user] набира[PLUR_ET_YUT(user)] немного [declent_ru(GENITIVE)] на [utensil.declent_ru(ACCUSATIVE)]."),
+			span_notice("Вы набираете немного [declent_ru(GENITIVE)] на [utensil.declent_ru(ACCUSATIVE)]."),
 		)
 		bitecount++
 		var/obj/item/reagent_containers/food/snacks/collected = new type(utensil)
 		collected.name = name
+		collected.ru_names = ru_names?.Copy()
+		collected.gender = gender
 		collected.reagents.remove_any(collected.reagents.total_volume)
 		collected.trash = null
 		utensil.update_icon(UPDATE_OVERLAYS)
@@ -167,17 +169,17 @@
 		var/mob/living/simple_animal/pet/dog/dog = target_mob
 		dog.changeNext_move(CLICK_CD_MELEE)
 		if(world.time < (dog.last_eaten + 300))
-			to_chat(dog, span_notice("You are too full to try eating [src] right now."))
+			to_chat(dog, span_notice("Вы слишком сыты, чтобы съесть [declent_ru(ACCUSATIVE)]."))
 			return
 		if(bitecount >= 4)
-			dog.visible_message("[dog] [pick("burps from enjoyment", "yaps for more", "woofs twice", "looks at the area where [src] was")].",span_notice("You swallow up the last part of [src]."))
+			dog.visible_message("[dog] [pick("довольно отрыгивает", "лает, требуя добавки", "дважды гавкает", "смотрит туда, где только что лежала еда")].",span_notice("Вы проглатываете последний кусочек."))
 			playsound(loc,'sound/items/eatfood.ogg', rand(10,50), TRUE)
 			dog.adjustHealth(-10)
 			dog.last_eaten = world.time
 			dog.taste(reagents)
 			qdel(src)
 			return
-		dog.visible_message("[dog] takes a bite of [src].",span_notice("You take a bite of [src]."))
+		dog.visible_message("[dog] откусывает кусочек [declent_ru(GENITIVE)].",span_notice("Вы откусываете немного [declent_ru(GENITIVE)]."))
 		playsound(loc,'sound/items/eatfood.ogg', rand(10,50), TRUE)
 		bitecount++
 		dog.last_eaten = world.time
@@ -188,32 +190,32 @@
 		return ..()
 
 	var/mob/living/simple_animal/mouse/mouse = target_mob
-	to_chat(mouse, span_notice("You nibble away at [src]."))
+	to_chat(mouse, span_notice("Вы грызёте [declent_ru(ACCUSATIVE)]."))
 	if(prob(50))
-		mouse.visible_message("[mouse] nibbles away at [src].", "")
+		mouse.visible_message("[mouse] грызёт [declent_ru(ACCUSATIVE)].", "")
 	mouse.adjustHealth(-2)
 	mouse.taste(reagents)
 
 /obj/item/reagent_containers/food/snacks/sliceable/examine(mob/user)
 	. = ..()
-	. += span_notice("<b>Alt-click</b> to put something small inside.")
+	. += span_notice("<b>Alt+ЛКМ</b>: спрятать внутри небольшой предмет.")
 
 /obj/item/reagent_containers/food/snacks/sliceable/click_alt(mob/living/user)
 	var/obj/item/I = user.get_active_hand()
 	if(!I)
 		return NONE
 	if(I.w_class > WEIGHT_CLASS_SMALL)
-		to_chat(user, span_warning("You cannot fit [I] in [src]!"))
+		to_chat(user, span_warning("В [declent_ru(PREPOSITIONAL)] не хватает места для [I.declent_ru(GENITIVE)]!"))
 		return CLICK_ACTION_BLOCKING
 	var/newweight = GetTotalContentsWeight() + I.GetTotalContentsWeight() + I.w_class
 	if(newweight > MAX_WEIGHT_CLASS)
 		// Nope, no bluespace slice food
-		to_chat(user, span_warning("You cannot fit [I] in [src]!"))
+		to_chat(user, span_warning("В [declent_ru(PREPOSITIONAL)] не хватает места для [I.declent_ru(GENITIVE)]!"))
 		return CLICK_ACTION_BLOCKING
 	if(!user.drop_transfer_item_to_loc(I, src))
-		to_chat(user, span_warning("You cannot slip [I] inside [src]!"))
+		to_chat(user, span_warning("Не удалось спрятать [I.declent_ru(ACCUSATIVE)] внутри."))
 		return CLICK_ACTION_BLOCKING
-	to_chat(user, span_warning("You slip [I] inside [src]."))
+	to_chat(user, span_warning("Вы прячете [I.declent_ru(ACCUSATIVE)] внутри."))
 	total_w_class += I.w_class
 	add_fingerprint(user)
 	return CLICK_ACTION_SUCCESS
@@ -225,7 +227,7 @@
 		return .
 
 	if(!isturf(loc))
-		to_chat(user, span_warning("You cannot slice [src] [ismob(loc) ? "in inventory" : "in [loc]"]."))
+		to_chat(user, span_warning("Здесь нельзя нарезать [declent_ru(ACCUSATIVE)]."))
 		return .
 
 	var/static/list/acceptable_surfaces = typecacheof(list(
@@ -239,21 +241,21 @@
 			acceptable = TRUE
 			break
 	if(!acceptable)
-		to_chat(user, span_warning("You cannot slice [src] here! You need a table or at least a tray to do it."))
+		to_chat(user, span_warning("Чтобы нарезать [declent_ru(ACCUSATIVE)], нужен стол или хотя бы поднос."))
 		return .
 
 	. |= ATTACK_CHAIN_BLOCKED_ALL
 	var/slices_lost = 0
 	if(istype(I, /obj/item/kitchen/knife) || istype(I, /obj/item/scalpel))
 		user.visible_message(
-			span_notice("[user] slices [src] with [I]."),
-			span_notice("You have sliced [src]."),
+			span_notice("[user] нареза[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] с помощью [I.declent_ru(GENITIVE)]."),
+			span_notice("Вы нарезали [declent_ru(ACCUSATIVE)]."),
 		)
 	else
 		slices_lost = rand(1, min(1, round(slices_num / 2)))
 		user.visible_message(
-			span_notice("[user] crudely slices [src] with [I]."),
-			span_notice("You have crudely sliced [src]."),
+			span_notice("[user] неровно реж[PLUR_ET_UT(user)] [declent_ru(ACCUSATIVE)] с помощью [I.declent_ru(GENITIVE)]."),
+			span_notice("Вы кое-как нарезали [declent_ru(ACCUSATIVE)]."),
 		)
 	var/reagents_per_slice = reagents.total_volume / slices_num
 	for(var/i = 1 to (slices_num - slices_lost))
@@ -295,10 +297,20 @@
 
 /obj/item/reagent_containers/food/snacks/badrecipe
 	name = "burned mess"
-	desc = "Someone should be demoted from chef for this."
+	desc = "За такое впору лишить повара должности."
 	icon_state = "badrecipe"
 	filling_color = "#211F02"
 	list_reagents = list(/datum/reagent/questionmark = 30)
+
+/obj/item/reagent_containers/food/snacks/badrecipe/get_ru_names()
+	return alist(
+		NOMINATIVE = "подгоревшее месиво",
+		GENITIVE = "подгоревшего месива",
+		DATIVE = "подгоревшему месиву",
+		ACCUSATIVE = "подгоревшее месиво",
+		INSTRUMENTAL = "подгоревшим месивом",
+		PREPOSITIONAL = "подгоревшем месиве",
+	)
 
 /obj/item/reagent_containers/food/snacks/badrecipe/Initialize(mapload)
 	. = ..()
@@ -310,9 +322,20 @@
 
 /obj/item/reagent_containers/food/snacks/cereal
 	name = "box of cereal"
-	desc = "A box of cereal."
+	gender = FEMALE
+	desc = "Коробка готовых хлопьев."
 	icon_state = "cereal_box"
 	list_reagents = list(/datum/reagent/consumable/nutriment = 3)
+
+/obj/item/reagent_containers/food/snacks/cereal/get_ru_names()
+	return alist(
+		NOMINATIVE = "коробка хлопьев",
+		GENITIVE = "коробки хлопьев",
+		DATIVE = "коробке хлопьев",
+		ACCUSATIVE = "коробку хлопьев",
+		INSTRUMENTAL = "коробкой хлопьев",
+		PREPOSITIONAL = "коробке хлопьев",
+	)
 
 /obj/item/reagent_containers/food/snacks/deepfryholder
 	name = "Deep Fried Foods Holder Obj"

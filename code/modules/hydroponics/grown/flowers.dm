@@ -1,10 +1,12 @@
 // Poppy
 /obj/item/seeds/poppy
 	name = "pack of poppy seeds"
-	desc = "These seeds grow into poppies."
+	packet_contents = "семян мака"
+	desc = "Из этих семян вырастает мак."
 	icon_state = "seed-poppy"
 	species = "poppy"
 	plantname = "Poppy Plants"
+	plant_name_ru = "мак"
 	product = /obj/item/reagent_containers/food/snacks/grown/poppy
 	endurance = 10
 	maturation = 8
@@ -19,7 +21,8 @@
 /obj/item/reagent_containers/food/snacks/grown/poppy
 	seed = /obj/item/seeds/poppy
 	name = "poppy"
-	desc = "Long-used as a symbol of rest, peace, and death."
+	gender = MALE
+	desc = "Издавна служит символом покоя, мира и смерти."
 	icon_state = "poppy"
 	slot_flags = ITEM_SLOT_HEAD
 	filling_color = "#FF6347"
@@ -27,13 +30,25 @@
 	tastes = list("poppy" = 1)
 	distill_reagent = /datum/reagent/consumable/ethanol/vermouth
 
+/obj/item/reagent_containers/food/snacks/grown/poppy/get_ru_names()
+	return alist(
+		NOMINATIVE = "мак",
+		GENITIVE = "мака",
+		DATIVE = "маку",
+		ACCUSATIVE = "мак",
+		INSTRUMENTAL = "маком",
+		PREPOSITIONAL = "маке",
+	)
+
 // Lily
 /obj/item/seeds/lily
 	name = "pack of lily seeds"
-	desc = "These seeds grow into lilies."
+	packet_contents = "семян лилии"
+	desc = "Из этих семян вырастает лилия."
 	icon_state = "seed-lily"
 	species = "lily"
 	plantname = "Lily Plants"
+	plant_name_ru = "лилия"
 	growing_icon = 'icons/obj/hydroponics/growing_flowers.dmi'
 	icon_grow = "lily-grow"
 	icon_dead = "lily-dead"
@@ -49,19 +64,32 @@
 /obj/item/reagent_containers/food/snacks/grown/lily
 	seed = /obj/item/seeds/lily
 	name = "lily"
-	desc = "A beautiful white flower with rich symbolism. The lily is said to represent love and affection as well as purity and innocence in some cultures."
+	gender = FEMALE
+	desc = "Красивый белый цветок. В одних культурах символизирует нежность и любовь, в других — чистоту и невинность."
 	icon_state = "lily"
 	slot_flags = ITEM_SLOT_HEAD
 	tastes = list("lily" = 1)
 	filling_color = "#FFA500"
 
+/obj/item/reagent_containers/food/snacks/grown/lily/get_ru_names()
+	return alist(
+		NOMINATIVE = "лилия",
+		GENITIVE = "лилии",
+		DATIVE = "лилии",
+		ACCUSATIVE = "лилию",
+		INSTRUMENTAL = "лилией",
+		PREPOSITIONAL = "лилии",
+	)
+
 // Geranium
 /obj/item/seeds/geranium
 	name = "pack of geranium seeds"
-	desc = "These seeds grow into geranium."
+	packet_contents = "семян герани"
+	desc = "Из этих семян вырастает герань."
 	icon_state = "seed-geranium"
 	species = "geranium"
 	plantname = "Geranium Plants"
+	plant_name_ru = "герань"
 	growing_icon = 'icons/obj/hydroponics/growing_flowers.dmi'
 	icon_grow = "geranium-grow"
 	icon_dead = "geranium-dead"
@@ -78,19 +106,32 @@
 /obj/item/reagent_containers/food/snacks/grown/geranium
 	seed = /obj/item/seeds/geranium
 	name = "geranium"
-	desc = "A cluster of small purple geranium flowers. They symbolize happiness, good health, wishes and friendship and are generally associated with positive emotions."
+	gender = FEMALE
+	desc = "Кисть мелких фиолетовых цветков. Герань дарят в знак дружбы и с пожеланиями здоровья и счастья."
 	icon_state = "geranium"
 	slot_flags = ITEM_SLOT_HEAD
 	tastes = list("geranium" = 1)
 	filling_color = "#008B8B"
 
+/obj/item/reagent_containers/food/snacks/grown/geranium/get_ru_names()
+	return alist(
+		NOMINATIVE = "герань",
+		GENITIVE = "герани",
+		DATIVE = "герани",
+		ACCUSATIVE = "герань",
+		INSTRUMENTAL = "геранью",
+		PREPOSITIONAL = "герани",
+	)
+
 // Forget-me-not
 /obj/item/seeds/geranium/forgetmenot
 	name = "pack of forget-me-not seeds"
-	desc = "These seeds grow into forget-me-not"
+	packet_contents = "семян незабудки"
+	desc = "Из этих семян вырастает незабудка."
 	icon_state = "seed-forget_me_not"
 	species = "forget_me_not"
 	plantname = "Forget-me-not Plants"
+	plant_name_ru = "незабудка"
 	icon_grow = "forget_me_not-grow"
 	icon_dead = "forget_me_not-dead"
 	icon_harvest = "forget_me_not-harvest"
@@ -99,18 +140,30 @@
 
 /obj/item/reagent_containers/food/snacks/grown/geranium/forgetmenot
 	name = "forget-me-not"
-	desc = "A clump of small blue flowers, they are primarily associated with rememberance, respect and loyalty."
+	desc = "Крохотные голубые цветки символизируют память, уважение и верность."
 	icon_state = "forget_me_not"
 	tastes = list("forget-me-not" = 1)
 	filling_color = "#4466ff"
 
+/obj/item/reagent_containers/food/snacks/grown/geranium/forgetmenot/get_ru_names()
+	return alist(
+		NOMINATIVE = "незабудка",
+		GENITIVE = "незабудки",
+		DATIVE = "незабудке",
+		ACCUSATIVE = "незабудку",
+		INSTRUMENTAL = "незабудкой",
+		PREPOSITIONAL = "незабудке",
+	)
+
 // Moonlight
 /obj/item/seeds/moonlight
 	name = "pack of moonlight seeds"
-	desc = "These seeds grow into moonlight."
+	packet_contents = "семян лунного света"
+	desc = "Из этих семян вырастает лунный свет."
 	icon_state = "seed-moonlight"
 	species = "moonlight"
 	plantname = "Moonlight Plants"
+	plant_name_ru = "лунный свет"
 	product = /obj/item/reagent_containers/food/snacks/grown/moonlight
 	lifespan = 45
 	endurance = 40
@@ -124,20 +177,33 @@
 /obj/item/reagent_containers/food/snacks/grown/moonlight
 	seed = /obj/item/seeds/moonlight
 	name = "moonlight"
-	desc = "A beautiful sparkling flower."
+	gender = MALE
+	desc = "Красивый мерцающий цветок."
 	origin_tech = "biotech=4"
 	icon_state = "moonlight"
 	tastes = list("moonlin" = 1)
 	filling_color = "#46fdfd"
 	slot_flags = ITEM_SLOT_HEAD
 
+/obj/item/reagent_containers/food/snacks/grown/moonlight/get_ru_names()
+	return alist(
+		NOMINATIVE = "лунный свет",
+		GENITIVE = "лунного света",
+		DATIVE = "лунному свету",
+		ACCUSATIVE = "лунный свет",
+		INSTRUMENTAL = "лунным светом",
+		PREPOSITIONAL = "лунном свете",
+	)
+
 // Harebell
 /obj/item/seeds/harebell
 	name = "pack of harebell seeds"
-	desc = "These seeds grow into pretty little flowers."
+	packet_contents = "семян колокольчика"
+	desc = "Из этих семян вырастают изящные маленькие колокольчики."
 	icon_state = "seed-harebell"
 	species = "harebell"
 	plantname = "Harebells"
+	plant_name_ru = "колокольчик"
 	product = /obj/item/reagent_containers/food/snacks/grown/harebell
 	lifespan = 100
 	endurance = 20
@@ -153,7 +219,8 @@
 /obj/item/reagent_containers/food/snacks/grown/harebell
 	seed = /obj/item/seeds/harebell
 	name = "harebell"
-	desc = "\"I'll sweeten thy sad grave: thou shalt not lack the flower that's like thy face, pale primrose, nor the azured hare-bell, like thy veins; no, nor the leaf of eglantine, whom not to slander, out-sweeten'd not thy breath.\""
+	gender = MALE
+	desc = "Нежный голубой цветок на тонком стебле. Поэты сравнивали цвет его лепестков с голубизной вен."
 	icon_state = "harebell"
 	slot_flags = ITEM_SLOT_HEAD
 	filling_color = "#E6E6FA"
@@ -161,13 +228,25 @@
 	bitesize_mod = 3
 	distill_reagent = /datum/reagent/consumable/ethanol/vermouth
 
+/obj/item/reagent_containers/food/snacks/grown/harebell/get_ru_names()
+	return alist(
+		NOMINATIVE = "колокольчик",
+		GENITIVE = "колокольчика",
+		DATIVE = "колокольчику",
+		ACCUSATIVE = "колокольчик",
+		INSTRUMENTAL = "колокольчиком",
+		PREPOSITIONAL = "колокольчике",
+	)
+
 // Sunflower
 /obj/item/seeds/sunflower
 	name = "pack of sunflower seeds"
-	desc = "These seeds grow into sunflowers."
+	packet_contents = "семян подсолнечника"
+	desc = "Из этих семян вырастает подсолнечник."
 	icon_state = "seed-sunflower"
 	species = "sunflower"
 	plantname = "Sunflowers"
+	plant_name_ru = "подсолнечник"
 	product = /obj/item/grown/sunflower
 	endurance = 20
 	production = 2
@@ -182,7 +261,8 @@
 /obj/item/grown/sunflower // FLOWER POWER!
 	seed = /obj/item/seeds/sunflower
 	name = "sunflower"
-	desc = "It's beautiful! A certain person might beat you to death if you trample these."
+	gender = MALE
+	desc = "Красавец! Только не вздумайте топтать подсолнухи: кое-кто за это до смерти забьёт."
 	icon_state = "sunflower"
 	damtype = "fire"
 	slot_flags = ITEM_SLOT_HEAD
@@ -190,18 +270,30 @@
 	throw_speed = 1
 	throw_range = 3
 
+/obj/item/grown/sunflower/get_ru_names()
+	return alist(
+		NOMINATIVE = "подсолнечник",
+		GENITIVE = "подсолнечника",
+		DATIVE = "подсолнечнику",
+		ACCUSATIVE = "подсолнечник",
+		INSTRUMENTAL = "подсолнечником",
+		PREPOSITIONAL = "подсолнечнике",
+	)
+
 /obj/item/grown/sunflower/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
-	to_chat(target, "<font color='green'><b> [user] smacks you with a sunflower!</font><font color='yellow'><b>FLOWER POWER<b></font>")
-	to_chat(user, "<font color='green'>Your sunflower's </font><font color='yellow'><b>FLOWER POWER</b></font><font color='green'>strikes [target]</font>")
+	to_chat(target, "[span_notice("[user] ударя[PLUR_ET_YUT(user)] Вас подсолнухом!")] [span_boldnotice("СИЛА ЦВЕТОВ!")]")
+	to_chat(user, "Вы бьёте [target.declent_ru(ACCUSATIVE)] подсолнухом. [span_boldnotice("СИЛА ЦВЕТОВ!")]")
 	return ATTACK_CHAIN_PROCEED_SUCCESS
 
 // Moonflower
 /obj/item/seeds/sunflower/moonflower
 	name = "pack of moonflower seeds"
-	desc = "These seeds grow into moonflowers."
+	packet_contents = "семян луноцвета"
+	desc = "Из этих семян вырастает луноцвет."
 	icon_state = "seed-moonflower"
 	species = "moonflower"
 	plantname = "Moonflowers"
+	plant_name_ru = "луноцвет"
 	icon_grow = "moonflower-grow"
 	product = /obj/item/reagent_containers/food/snacks/grown/moonflower
 	mutatelist = list()
@@ -211,7 +303,8 @@
 /obj/item/reagent_containers/food/snacks/grown/moonflower
 	seed = /obj/item/seeds/sunflower/moonflower
 	name = "moonflower"
-	desc = "Store in a location at least 50 yards away from werewolves."
+	gender = MALE
+	desc = "Хранить не ближе пятидесяти ярдов от оборотней."
 	icon_state = "moonflower"
 	slot_flags = ITEM_SLOT_HEAD
 	filling_color = "#E6E6FA"
@@ -219,13 +312,25 @@
 	tastes = list("moonflower" = 1)
 	distill_reagent = /datum/reagent/consumable/ethanol/absinthe  //It's made from flowers.
 
+/obj/item/reagent_containers/food/snacks/grown/moonflower/get_ru_names()
+	return alist(
+		NOMINATIVE = "луноцвет",
+		GENITIVE = "луноцвета",
+		DATIVE = "луноцвету",
+		ACCUSATIVE = "луноцвет",
+		INSTRUMENTAL = "луноцветом",
+		PREPOSITIONAL = "луноцвете",
+	)
+
 // Novaflower
 /obj/item/seeds/sunflower/novaflower
 	name = "pack of novaflower seeds"
-	desc = "These seeds grow into novaflowers."
+	packet_contents = "семян цветка сверхновой"
+	desc = "Из этих семян вырастает цветок сверхновой."
 	icon_state = "seed-novaflower"
 	species = "novaflower"
 	plantname = "Novaflowers"
+	plant_name_ru = "цветок сверхновой"
 	icon_grow = "novaflower-grow"
 	product = /obj/item/grown/novaflower
 	mutatelist = list()
@@ -235,7 +340,8 @@
 /obj/item/grown/novaflower
 	seed = /obj/item/seeds/sunflower/novaflower
 	name = "novaflower"
-	desc = "These beautiful flowers have a crisp smokey scent, like a summer bonfire."
+	gender = MALE
+	desc = "Лепестки пахнут дымом летнего костра."
 	icon_state = "novaflower"
 	damtype = "fire"
 	slot_flags = ITEM_SLOT_HEAD
@@ -243,6 +349,16 @@
 	throw_speed = 1
 	throw_range = 3
 	attack_verb = list("обжарил", "опалил", "ужалил")
+
+/obj/item/grown/novaflower/get_ru_names()
+	return alist(
+		NOMINATIVE = "цветок сверхновой",
+		GENITIVE = "цветка сверхновой",
+		DATIVE = "цветку сверхновой",
+		ACCUSATIVE = "цветок сверхновой",
+		INSTRUMENTAL = "цветком сверхновой",
+		PREPOSITIONAL = "цветке сверхновой",
+	)
 
 /obj/item/grown/novaflower/add_juice()
 	..()
@@ -253,7 +369,7 @@
 	if(!ATTACK_CHAIN_SUCCESS_CHECK(.))
 		return .
 
-	to_chat(target, span_danger("You are lit on fire from the intense heat of the [name]!"))
+	to_chat(target, span_danger("Вы вспыхиваете от жара [declent_ru(GENITIVE)]!"))
 	target.adjust_fire_stacks(seed.potency / 20)
 	if(target.IgniteMob())
 		add_attack_logs(user, target, "set on fire", ATKLOG_FEW)
@@ -264,22 +380,24 @@
 	if(force > 0)
 		force -= rand(1, (force / 3) + 1)
 	else
-		to_chat(usr, span_warning("All the petals have fallen off the [name] from violent whacking!"))
+		to_chat(usr, span_warning("От ударов с [declent_ru(GENITIVE)] осыпались все лепестки!"))
 		usr.temporarily_remove_item_from_inventory(src)
 		qdel(src)
 
 /obj/item/grown/novaflower/pickup(mob/living/carbon/human/user)
 	. = ..()
 	if(!user.gloves)
-		to_chat(user, span_danger("The [name] burns your bare hand!"))
+		to_chat(user, span_danger("Вы обожгли голую руку о [declent_ru(ACCUSATIVE)]!"))
 		user.adjustFireLoss(rand(1, 5))
 //Shavel
 /obj/item/seeds/shavel
 	name = "pack of shavel seeds"
-	desc = "These seeds grow into shavel."
+	packet_contents = "семян щавеля"
+	desc = "Из этих семян вырастает щавель."
 	icon_state = "seed-shavel"
 	species = "shavel"
 	plantname = "Shavel Plants"
+	plant_name_ru = "щавель"
 	product = /obj/item/reagent_containers/food/snacks/grown/shavel
 	lifespan = 60
 	endurance = 65
@@ -296,19 +414,32 @@
 /obj/item/reagent_containers/food/snacks/grown/shavel
 	seed = /obj/item/seeds/shavel
 	name = "shavel"
-	desc = "A shavel leaf."
+	gender = MALE
+	desc = "Свежий лист щавеля."
 	origin_tech = "biotech=2"
 	icon_state = "shavel"
 	tastes = list("sour weed" = 1)
 	filling_color = "#177025"
 
+/obj/item/reagent_containers/food/snacks/grown/shavel/get_ru_names()
+	return alist(
+		NOMINATIVE = "лист щавеля",
+		GENITIVE = "листа щавеля",
+		DATIVE = "листу щавеля",
+		ACCUSATIVE = "лист щавеля",
+		INSTRUMENTAL = "листом щавеля",
+		PREPOSITIONAL = "листе щавеля",
+	)
+
 //Red flower
 /obj/item/seeds/redflower
 	name = "pack of red flower seeds"
-	desc = "These seeds grow into red flowers"
+	packet_contents = "семян красного цветка"
+	desc = "Из этих семян вырастает красный цветок."
 	icon_state = "seed-redflower"
 	species = "redflower"
 	plantname = "Red flowers"
+	plant_name_ru = "красный цветок"
 	product = /obj/item/reagent_containers/food/snacks/grown/redflower
 	growing_icon = 'icons/obj/hydroponics/growing_flowers.dmi'
 	icon_dead = "redflower-dead"
@@ -324,19 +455,32 @@
 /obj/item/reagent_containers/food/snacks/grown/redflower
 	seed = /obj/item/seeds/redflower
 	name = "red flower"
-	desc = "Beautiful red flower."
+	gender = MALE
+	desc = "Яркий красный цветок."
 	icon_state = "redflower"
 	filling_color = "#FF6347"
 	bitesize_mod = 3
 	tastes = list("flower" = 1)
 
+/obj/item/reagent_containers/food/snacks/grown/redflower/get_ru_names()
+	return alist(
+		NOMINATIVE = "красный цветок",
+		GENITIVE = "красного цветка",
+		DATIVE = "красному цветку",
+		ACCUSATIVE = "красный цветок",
+		INSTRUMENTAL = "красным цветком",
+		PREPOSITIONAL = "красном цветке",
+	)
+
 //Flowerlamp
 /obj/item/seeds/flowerlamp
 	name = "pack of flowerlamp seeds"
-	desc = "These seeds grow into flowerlamp"
+	packet_contents = "семян цветка-лампы"
+	desc = "Из этих семян вырастает цветок-лампа."
 	icon_state = "seed-flowerlamp"
 	species = "flowerlamp"
 	plantname = "Flowerlamp"
+	plant_name_ru = "цветок-лампа"
 	product = /obj/item/reagent_containers/food/snacks/grown/flowerlamp
 	growing_icon = 'icons/obj/hydroponics/growing_flowers.dmi'
 	icon_dead = "flowerlamp-dead"
@@ -352,19 +496,32 @@
 /obj/item/reagent_containers/food/snacks/grown/flowerlamp
 	seed = /obj/item/seeds/flowerlamp
 	name = "flowerlamp"
-	desc = "Beautiful flowerlamp."
+	gender = MALE
+	desc = "Цветок, похожий на маленький светильник."
 	icon_state = "flowerlamp"
 	filling_color = "#FF6347"
 	bitesize_mod = 3
 	tastes = list("flower" = 1)
 
+/obj/item/reagent_containers/food/snacks/grown/flowerlamp/get_ru_names()
+	return alist(
+		NOMINATIVE = "цветок-лампа",
+		GENITIVE = "цветка-лампы",
+		DATIVE = "цветку-лампе",
+		ACCUSATIVE = "цветок-лампу",
+		INSTRUMENTAL = "цветком-лампой",
+		PREPOSITIONAL = "цветке-лампе",
+	)
+
 //White Carnation
 /obj/item/seeds/carnation
 	name = "pack of white carnation seeds"
-	desc = "These seeds grow into white carnation"
+	packet_contents = "семян белой гвоздики"
+	desc = "Из этих семян вырастает белая гвоздика."
 	icon_state = "seed-whitecarnation"
 	species = "whitecarnation"
 	plantname = "white carnation"
+	plant_name_ru = "белая гвоздика"
 	product = /obj/item/reagent_containers/food/snacks/grown/whitecarnation
 	growing_icon = 'icons/obj/hydroponics/growing_flowers.dmi'
 	icon_dead = "whitecarnation-dead"
@@ -381,19 +538,32 @@
 /obj/item/reagent_containers/food/snacks/grown/whitecarnation
 	seed = /obj/item/seeds/carnation
 	name = "white carnation"
-	desc = "Beautiful white carnation."
+	gender = FEMALE
+	desc = "Гвоздика с белыми лепестками."
 	icon_state = "whitecarnation"
 	filling_color = "#FF6347"
 	bitesize_mod = 3
 	tastes = list("flower" = 1)
 
+/obj/item/reagent_containers/food/snacks/grown/whitecarnation/get_ru_names()
+	return alist(
+		NOMINATIVE = "белая гвоздика",
+		GENITIVE = "белой гвоздики",
+		DATIVE = "белой гвоздике",
+		ACCUSATIVE = "белую гвоздику",
+		INSTRUMENTAL = "белой гвоздикой",
+		PREPOSITIONAL = "белой гвоздике",
+	)
+
 //Red carnation
 /obj/item/seeds/carnation/red
 	name = "pack of red carnation seeds"
-	desc = "These seeds grow into red carnation"
+	packet_contents = "семян красной гвоздики"
+	desc = "Из этих семян вырастает красная гвоздика."
 	icon_state = "seed-redcarnation"
 	species = "redcarnation"
 	plantname = "red carnation"
+	plant_name_ru = "красная гвоздика"
 	product = /obj/item/reagent_containers/food/snacks/grown/redcarnation
 	icon_dead = "redcarnation-dead"
 	icon_harvest = "redcarnation-harvest"
@@ -403,19 +573,32 @@
 /obj/item/reagent_containers/food/snacks/grown/redcarnation
 	seed = /obj/item/seeds/carnation/red
 	name = "red carnation"
-	desc = "Beautiful red carnation."
+	gender = FEMALE
+	desc = "Гвоздика с красными лепестками."
 	icon_state = "redcarnation"
 	filling_color = "#FF6347"
 	bitesize_mod = 3
 	tastes = list("flower" = 1)
 
+/obj/item/reagent_containers/food/snacks/grown/redcarnation/get_ru_names()
+	return alist(
+		NOMINATIVE = "красная гвоздика",
+		GENITIVE = "красной гвоздики",
+		DATIVE = "красной гвоздике",
+		ACCUSATIVE = "красную гвоздику",
+		INSTRUMENTAL = "красной гвоздикой",
+		PREPOSITIONAL = "красной гвоздике",
+	)
+
 //White tulp
 /obj/item/seeds/tulp
 	name = "pack of white tulp seeds"
-	desc = "These seeds grow into white tulp"
+	packet_contents = "семян белого тюльпана"
+	desc = "Из этих семян вырастает белый тюльпан."
 	icon_state = "seed-whitetulp"
 	species = "whitetulp"
 	plantname = "white tulp"
+	plant_name_ru = "белый тюльпан"
 	product = /obj/item/reagent_containers/food/snacks/grown/whitetulp
 	growing_icon = 'icons/obj/hydroponics/growing_flowers.dmi'
 	icon_dead = "whitetulp-dead"
@@ -432,19 +615,32 @@
 /obj/item/reagent_containers/food/snacks/grown/whitetulp
 	seed = /obj/item/seeds/tulp
 	name = "white tulp"
-	desc = "Beautiful white tulp."
+	gender = MALE
+	desc = "Тюльпан с белыми лепестками."
 	icon_state = "whitetulp"
 	filling_color = "#FF6347"
 	bitesize_mod = 3
 	tastes = list("flower" = 1)
 
+/obj/item/reagent_containers/food/snacks/grown/whitetulp/get_ru_names()
+	return alist(
+		NOMINATIVE = "белый тюльпан",
+		GENITIVE = "белого тюльпана",
+		DATIVE = "белому тюльпану",
+		ACCUSATIVE = "белый тюльпан",
+		INSTRUMENTAL = "белым тюльпаном",
+		PREPOSITIONAL = "белом тюльпане",
+	)
+
 //Yellow tulp
 /obj/item/seeds/tulp/yellow
 	name = "pack of yellow tulp seeds"
-	desc = "These seeds grow into yellow tulp"
+	packet_contents = "семян жёлтого тюльпана"
+	desc = "Из этих семян вырастает жёлтый тюльпан."
 	icon_state = "seed-yellowtulp"
 	species = "yellowtulp"
 	plantname = "yellow tulp"
+	plant_name_ru = "жёлтый тюльпан"
 	product = /obj/item/reagent_containers/food/snacks/grown/yellowtulp
 	icon_dead = "yellowtulp-dead"
 	icon_harvest = "yellowtulp-harvest"
@@ -454,19 +650,32 @@
 /obj/item/reagent_containers/food/snacks/grown/yellowtulp
 	seed = /obj/item/seeds/tulp/yellow
 	name = "yellow tulp"
-	desc = "Beautiful yellow tulp."
+	gender = MALE
+	desc = "Тюльпан с жёлтыми лепестками."
 	icon_state = "yellowtulp"
 	filling_color = "#FF6347"
 	bitesize_mod = 3
 	tastes = list("flower" = 1)
 
+/obj/item/reagent_containers/food/snacks/grown/yellowtulp/get_ru_names()
+	return alist(
+		NOMINATIVE = "жёлтый тюльпан",
+		GENITIVE = "жёлтого тюльпана",
+		DATIVE = "жёлтому тюльпану",
+		ACCUSATIVE = "жёлтый тюльпан",
+		INSTRUMENTAL = "жёлтым тюльпаном",
+		PREPOSITIONAL = "жёлтом тюльпане",
+	)
+
 //Pink tulp
 /obj/item/seeds/tulp/pink
 	name = "pack of pink tulp seeds"
-	desc = "These seeds grow into pink tulp"
+	packet_contents = "семян розового тюльпана"
+	desc = "Из этих семян вырастает розовый тюльпан."
 	icon_state = "seed-pinktulp"
 	species = "pinktulp"
 	plantname = "pink tulp"
+	plant_name_ru = "розовый тюльпан"
 	product = /obj/item/reagent_containers/food/snacks/grown/pinktulp
 	icon_dead = "pinktulp-dead"
 	icon_harvest = "pinktulp-harvest"
@@ -476,19 +685,32 @@
 /obj/item/reagent_containers/food/snacks/grown/pinktulp
 	seed = /obj/item/seeds/tulp/pink
 	name = "pink tulp"
-	desc = "Beautiful pink tulp."
+	gender = MALE
+	desc = "Тюльпан с розовыми лепестками."
 	icon_state = "pinktulp"
 	filling_color = "#FF6347"
 	bitesize_mod = 3
 	tastes = list("flower" = 1)
 
+/obj/item/reagent_containers/food/snacks/grown/pinktulp/get_ru_names()
+	return alist(
+		NOMINATIVE = "розовый тюльпан",
+		GENITIVE = "розового тюльпана",
+		DATIVE = "розовому тюльпану",
+		ACCUSATIVE = "розовый тюльпан",
+		INSTRUMENTAL = "розовым тюльпаном",
+		PREPOSITIONAL = "розовом тюльпане",
+	)
+
 //Chamomile
 /obj/item/seeds/chamomile
 	name = "pack of chamomile seeds"
-	desc = "These seeds grow into chamomile"
+	packet_contents = "семян ромашки"
+	desc = "Из этих семян вырастает ромашка."
 	icon_state = "seed-chamomile"
 	species = "chamomile"
 	plantname = "chamomile"
+	plant_name_ru = "ромашка"
 	product = /obj/item/reagent_containers/food/snacks/grown/chamomile
 	growing_icon = 'icons/obj/hydroponics/growing_flowers.dmi'
 	icon_dead = "chamomile-dead"
@@ -505,19 +727,32 @@
 /obj/item/reagent_containers/food/snacks/grown/chamomile
 	seed = /obj/item/seeds/chamomile
 	name = "chamomile"
-	desc = "Beautiful chamomile."
+	gender = FEMALE
+	desc = "Нежная ромашка с белыми лепестками."
 	icon_state = "chamomile"
 	filling_color = "#FF6347"
 	bitesize_mod = 3
 	tastes = list("flower" = 1)
 
+/obj/item/reagent_containers/food/snacks/grown/chamomile/get_ru_names()
+	return alist(
+		NOMINATIVE = "ромашка",
+		GENITIVE = "ромашки",
+		DATIVE = "ромашке",
+		ACCUSATIVE = "ромашку",
+		INSTRUMENTAL = "ромашкой",
+		PREPOSITIONAL = "ромашке",
+	)
+
 //Red chamomile
 /obj/item/seeds/chamomile/red
 	name = "pack of red chamomile seeds"
-	desc = "These seeds grow into red chamomile"
+	packet_contents = "семян красной ромашки"
+	desc = "Из этих семян вырастает красная ромашка."
 	icon_state = "seed-redchamomile"
 	species = "redchamomile"
 	plantname = "red chamomile"
+	plant_name_ru = "красная ромашка"
 	product = /obj/item/reagent_containers/food/snacks/grown/redchamomile
 	icon_dead = "redchamomile-dead"
 	icon_harvest = "redchamomile-harvest"
@@ -527,19 +762,32 @@
 /obj/item/reagent_containers/food/snacks/grown/redchamomile
 	seed = /obj/item/seeds/chamomile/red
 	name = "red chamomile"
-	desc = "Beautiful red chamomile."
+	gender = FEMALE
+	desc = "Ромашка с красными лепестками."
 	icon_state = "redchamomile"
 	filling_color = "#FF6347"
 	bitesize_mod = 3
 	tastes = list("flower" = 1)
 
+/obj/item/reagent_containers/food/snacks/grown/redchamomile/get_ru_names()
+	return alist(
+		NOMINATIVE = "красная ромашка",
+		GENITIVE = "красной ромашки",
+		DATIVE = "красной ромашке",
+		ACCUSATIVE = "красную ромашку",
+		INSTRUMENTAL = "красной ромашкой",
+		PREPOSITIONAL = "красной ромашке",
+	)
+
 //White rose
 /obj/item/seeds/rose
 	name = "pack of white rose seeds"
-	desc = "These seeds grow into white rose"
+	packet_contents = "семян белой розы"
+	desc = "Из этих семян вырастает белая роза."
 	icon_state = "seed-whiterose"
 	species = "whiterose"
 	plantname = "white rose"
+	plant_name_ru = "белая роза"
 	product = /obj/item/reagent_containers/food/snacks/grown/whiterose
 	growing_icon = 'icons/obj/hydroponics/growing_flowers.dmi'
 	icon_dead = "whiterose-dead"
@@ -557,19 +805,32 @@
 /obj/item/reagent_containers/food/snacks/grown/whiterose
 	seed = /obj/item/seeds/rose
 	name = "white rose"
-	desc = "Beautiful white rose."
+	gender = FEMALE
+	desc = "Роза с белыми лепестками."
 	icon_state = "whiterose"
 	filling_color = "#FF6347"
 	bitesize_mod = 3
 	tastes = list("flower" = 1)
 
+/obj/item/reagent_containers/food/snacks/grown/whiterose/get_ru_names()
+	return alist(
+		NOMINATIVE = "белая роза",
+		GENITIVE = "белой розы",
+		DATIVE = "белой розе",
+		ACCUSATIVE = "белую розу",
+		INSTRUMENTAL = "белой розой",
+		PREPOSITIONAL = "белой розе",
+	)
+
 //Red rose
 /obj/item/seeds/rose/red
 	name = "pack of red rose seeds"
-	desc = "These seeds grow into red rose"
+	packet_contents = "семян красной розы"
+	desc = "Из этих семян вырастает красная роза."
 	icon_state = "seed-redrose"
 	species = "redrose"
 	plantname = "red rose"
+	plant_name_ru = "красная роза"
 	product = /obj/item/reagent_containers/food/snacks/grown/redrose
 	icon_dead = "redrose-dead"
 	icon_harvest = "redrose-harvest"
@@ -580,8 +841,19 @@
 /obj/item/reagent_containers/food/snacks/grown/redrose
 	seed = /obj/item/seeds/rose/red
 	name = "red rose"
-	desc = "Beautiful red rose."
+	gender = FEMALE
+	desc = "Роза с красными лепестками."
 	icon_state = "redrose"
 	filling_color = "#FF6347"
 	bitesize_mod = 3
 	tastes = list("flower" = 1)
+
+/obj/item/reagent_containers/food/snacks/grown/redrose/get_ru_names()
+	return alist(
+		NOMINATIVE = "красная роза",
+		GENITIVE = "красной розы",
+		DATIVE = "красной розе",
+		ACCUSATIVE = "красную розу",
+		INSTRUMENTAL = "красной розой",
+		PREPOSITIONAL = "красной розе",
+	)

@@ -109,7 +109,7 @@
 	category = list(PRINTER_CATEGORY_INITIAL, BIOGEN_CUBES)
 
 /datum/design/ez_nut
-	name = "E-Z-Nutrient"
+	name = "И-ЗИ-Нутриент"
 	id = "ez_nut"
 	build_type = BIOGENERATOR
 	materials = list(MAT_BIOMASS = 10)
@@ -117,7 +117,7 @@
 	category = list(PRINTER_CATEGORY_INITIAL, BIOGEN_CHEMICALS)
 
 /datum/design/l4z_nut
-	name = "Left 4 Zed"
+	name = "Лефт-Фо-Зед"
 	id = "l4z_nut"
 	build_type = BIOGENERATOR
 	materials = list(MAT_BIOMASS = 20)
@@ -125,7 +125,7 @@
 	category = list(PRINTER_CATEGORY_INITIAL, BIOGEN_CHEMICALS)
 
 /datum/design/rh_nut
-	name = "Robust Harvest"
+	name = "Робаст-Харвест"
 	id = "rh_nut"
 	build_type = BIOGENERATOR
 	materials = list(MAT_BIOMASS = 25)
@@ -133,7 +133,7 @@
 	category = list(PRINTER_CATEGORY_INITIAL, BIOGEN_CHEMICALS)
 
 /datum/design/weed_killer
-	name = "Weed Killer"
+	name = "Атразин"
 	id = "weed_killer"
 	build_type = BIOGENERATOR
 	materials = list(MAT_BIOMASS = 50)
@@ -141,7 +141,7 @@
 	category = list(PRINTER_CATEGORY_INITIAL, BIOGEN_CHEMICALS)
 
 /datum/design/pest_spray
-	name = "Pest Killer"
+	name = "Пестицид"
 	id = "pest_spray"
 	build_type = BIOGENERATOR
 	materials = list(MAT_BIOMASS = 50)

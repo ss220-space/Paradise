@@ -1,10 +1,12 @@
 // Soybeans
 /obj/item/seeds/soya
 	name = "pack of soybean seeds"
-	desc = "These seeds grow into soybean plants."
+	packet_contents = "семян сои"
+	desc = "Из этих семян вырастает соя."
 	icon_state = "seed-soybean"
 	species = "soybean"
 	plantname = "Soybean Plants"
+	plant_name_ru = "соя"
 	product = /obj/item/reagent_containers/food/snacks/grown/soybeans
 	maturation = 4
 	production = 4
@@ -20,21 +22,33 @@
 /obj/item/reagent_containers/food/snacks/grown/soybeans
 	seed = /obj/item/seeds/soya
 	name = "soybeans"
-	desc = "It's pretty bland, but oh the possibilities..."
 	gender = PLURAL
+	desc = "Сами по себе пресноваты, но сколько у них применений!"
 	icon_state = "soybeans"
 	filling_color = "#F0E68C"
 	bitesize_mod = 2
 	tastes = list("soy" = 1)
 	wine_power = 0.2
 
+/obj/item/reagent_containers/food/snacks/grown/soybeans/get_ru_names()
+	return alist(
+		NOMINATIVE = "соевые бобы",
+		GENITIVE = "соевых бобов",
+		DATIVE = "соевым бобам",
+		ACCUSATIVE = "соевые бобы",
+		INSTRUMENTAL = "соевыми бобами",
+		PREPOSITIONAL = "соевых бобах",
+	)
+
 // Koibean
 /obj/item/seeds/soya/koi
 	name = "pack of koibean seeds"
-	desc = "These seeds grow into koibean plants."
+	packet_contents = "семян кои-бобов"
+	desc = "Из этих семян вырастают кои-бобы."
 	icon_state = "seed-koibean"
 	species = "koibean"
 	plantname = "Koibean Plants"
+	plant_name_ru = "кои-бобы"
 	product = /obj/item/reagent_containers/food/snacks/grown/koibeans
 	potency = 10
 	mutatelist = list()
@@ -44,20 +58,33 @@
 /obj/item/reagent_containers/food/snacks/grown/koibeans
 	seed = /obj/item/seeds/soya/koi
 	name = "koibean"
-	desc = "Something about these seems fishy."
+	gender = MALE
+	desc = "В этом бобе есть что-то рыбное."
 	icon_state = "koibeans"
 	filling_color = "#F0E68C"
 	bitesize_mod = 2
 	tastes = list("koi" = 1)
 	wine_power = 0.4
 
+/obj/item/reagent_containers/food/snacks/grown/koibeans/get_ru_names()
+	return alist(
+		NOMINATIVE = "кои-боб",
+		GENITIVE = "кои-боба",
+		DATIVE = "кои-бобу",
+		ACCUSATIVE = "кои-боб",
+		INSTRUMENTAL = "кои-бобом",
+		PREPOSITIONAL = "кои-бобе",
+	)
+
 // Olives
 /obj/item/seeds/soya/olive
 	name = "pack of olives seeds"
-	desc = "These seeds grow into olive plants."
+	packet_contents = "семян оливы"
+	desc = "Из этих семян вырастает олива."
 	icon_state = "seed-olive"
 	species = "olives"
 	plantname = "Olive Plants"
+	plant_name_ru = "олива"
 	product = /obj/item/reagent_containers/food/snacks/grown/olive
 	icon_grow = "olives-grow"
 	icon_dead = "olives-dead"
@@ -68,17 +95,30 @@
 /obj/item/reagent_containers/food/snacks/grown/olive
 	seed = /obj/item/seeds/soya/olive
 	name = "olives"
-	desc = "Hate it or like it..."
+	gender = PLURAL
+	desc = "Их либо любят, либо терпеть не могут."
 	icon_state = "olives"
 	filling_color = "#161220"
 	tastes = list("olive" = 1)
 
+/obj/item/reagent_containers/food/snacks/grown/olive/get_ru_names()
+	return alist(
+		NOMINATIVE = "оливки",
+		GENITIVE = "оливок",
+		DATIVE = "оливкам",
+		ACCUSATIVE = "оливки",
+		INSTRUMENTAL = "оливками",
+		PREPOSITIONAL = "оливках",
+	)
+
 /obj/item/seeds/soya/olive/charc
 	name = "pack of charcolives seeds"
-	desc = "These seeds grow into charcolive plants."
+	packet_contents = "семян угольной оливы"
+	desc = "Из этих семян вырастает угольная олива."
 	icon_state = "seed-charcolive"
 	species = "charcolives"
 	plantname = "Charcolive Plants"
+	plant_name_ru = "угольная олива"
 	product = /obj/item/reagent_containers/food/snacks/grown/olive/charc
 	icon_grow = "charcolives-grow"
 	icon_dead = "charcolives-dead"
@@ -88,6 +128,17 @@
 /obj/item/reagent_containers/food/snacks/grown/olive/charc
 	seed = /obj/item/seeds/soya/olive/charc
 	name = "charcolives"
+	desc = "Оливки с угольно-чёрной мякотью."
 	icon_state = "charcolives"
 	filling_color = "#000000"
 	tastes = list("charcoal" = 1)
+
+/obj/item/reagent_containers/food/snacks/grown/olive/charc/get_ru_names()
+	return alist(
+		NOMINATIVE = "угольные оливки",
+		GENITIVE = "угольных оливок",
+		DATIVE = "угольным оливкам",
+		ACCUSATIVE = "угольные оливки",
+		INSTRUMENTAL = "угольными оливками",
+		PREPOSITIONAL = "угольных оливках",
+	)

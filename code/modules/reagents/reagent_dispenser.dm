@@ -65,13 +65,35 @@
 //Dispensers
 /obj/structure/reagent_dispensers/watertank
 	name = "water tank"
-	desc = "A water tank."
+	gender = MALE
+	desc = "Бак для хранения воды."
+
+/// Only use generic declensions for types keeping this initial name; named variants keep their own names.
+/obj/structure/reagent_dispensers/watertank/get_ru_names()
+	return alist(
+		NOMINATIVE = "бак с водой",
+		GENITIVE = "бака с водой",
+		DATIVE = "баку с водой",
+		ACCUSATIVE = "бак с водой",
+		INSTRUMENTAL = "баком с водой",
+		PREPOSITIONAL = "баке с водой",
+	)
 
 /obj/structure/reagent_dispensers/watertank/high
 	name = "high-capacity water tank"
-	desc = "A highly-pressurized water tank made to hold gargantuan amounts of water.."
+	desc = "Бак повышенной ёмкости для хранения огромных запасов воды под давлением."
 	icon_state = "water_high_tank" //I was gonna clean my room...
 	tank_volume = 100000
+
+/obj/structure/reagent_dispensers/watertank/high/get_ru_names()
+	return alist(
+		NOMINATIVE = "бак с водой повышенной ёмкости",
+		GENITIVE = "бака с водой повышенной ёмкости",
+		DATIVE = "баку с водой повышенной ёмкости",
+		ACCUSATIVE = "бак с водой повышенной ёмкости",
+		INSTRUMENTAL = "баком с водой повышенной ёмкости",
+		PREPOSITIONAL = "баке с водой повышенной ёмкости",
+	)
 
 /obj/structure/reagent_dispensers/holywatertank
 	name = "holy water tank"
@@ -270,23 +292,34 @@
 
 /obj/structure/reagent_dispensers/water_cooler
 	name = "liquid cooler"
-	desc = "A machine that dispenses liquid to drink."
+	desc = "Раздаёт напитки. Бумажный стаканчик можно взять тут же."
+	gender = MALE
 	icon_state = "water_cooler"
 	anchored = TRUE
 	tank_volume = 500
 	var/paper_cups = 25 //Paper cups left from the cooler
 
+/obj/structure/reagent_dispensers/water_cooler/get_ru_names()
+	return alist(
+		NOMINATIVE = "кулер",
+		GENITIVE = "кулера",
+		DATIVE = "кулеру",
+		ACCUSATIVE = "кулер",
+		INSTRUMENTAL = "кулером",
+		PREPOSITIONAL = "кулере",
+	)
+
 /obj/structure/reagent_dispensers/water_cooler/examine(mob/user)
 	. = ..()
 	if(get_dist(user, src) <= 2)
-		. += span_notice("There are [paper_cups ? paper_cups : "no"] paper cups left.")
+		. += span_notice("[paper_cups ? "Бумажных стаканчиков осталось: [paper_cups]." : "Бумажные стаканчики закончились."]")
 
 /obj/structure/reagent_dispensers/water_cooler/attack_hand(mob/living/user)
 	if(!paper_cups)
-		to_chat(user, span_warning("There aren't any cups left!"))
+		to_chat(user, span_warning("Стаканчики закончились!"))
 		return
 	add_fingerprint(user)
-	user.visible_message(span_notice("[user] takes a cup from [src]."), span_notice("You take a paper cup from [src]."))
+	user.visible_message(span_notice("[user] бер[PLUR_YOT_UT(user)] бумажный стаканчик из [declent_ru(GENITIVE)]."), span_notice("Вы берёте бумажный стаканчик из [declent_ru(GENITIVE)]."))
 	var/obj/item/reagent_containers/cup/glass/sillycup/S = new(get_turf(src))
 	user.put_in_hands(S, ignore_anim = FALSE)
 	paper_cups--
@@ -299,10 +332,21 @@
 
 /obj/structure/reagent_dispensers/beerkeg
 	name = "beer keg"
-	desc = "Beer is liquid bread, it's good for you..."
+	desc = "Пиво — жидкий хлеб. Значит, полезно..."
+	gender = FEMALE
 	icon_state = "beer"
 	reagent_id = /datum/reagent/consumable/ethanol/beer
 	var/has_lid = TRUE
+
+/obj/structure/reagent_dispensers/beerkeg/get_ru_names()
+	return alist(
+		NOMINATIVE = "пивная бочка",
+		GENITIVE = "пивной бочки",
+		DATIVE = "пивной бочке",
+		ACCUSATIVE = "пивную бочку",
+		INSTRUMENTAL = "пивной бочкой",
+		PREPOSITIONAL = "пивной бочке",
+	)
 
 /obj/structure/reagent_dispensers/beerkeg/blob_act(obj/structure/blob/B)
 	explosion(loc, devastation_range = 0, heavy_impact_range = 3, light_impact_range = 5, flash_range = 7, flame_range = 10, cause = "[src.name] got blobbed")
@@ -320,19 +364,35 @@
 /obj/structure/reagent_dispensers/beerkeg/attack_hand(mob/user)
 	add_fingerprint(user)
 	if(has_lid)
-		to_chat(usr, span_notice("You take the lid off [src]."))
+		to_chat(usr, span_notice("Вы снимаете крышку с [declent_ru(GENITIVE)]."))
 		remove_lid()
 	else
-		to_chat(usr, span_notice("You put the lid on [src]."))
+		to_chat(usr, span_notice("Вы накрываете [declent_ru(ACCUSATIVE)] крышкой."))
 		add_lid()
 
 /obj/structure/reagent_dispensers/beerkeg/nuke
 	name = "Nanotrasen-brand nuclear fission explosive"
-	desc = "One of the more successful achievements of the Nanotrasen Corporate Warfare Division, their nuclear fission explosives are renowned for being cheap \
-	to produce and devestatingly effective. Signs explain that though this is just a model, every Nanotrasen station is equipped with one, just in case. \
-	All Captains carefully guard the disk needed to detonate them - at least, the sign says they do. There seems to be a tap on the back."
+	desc = "Одна из самых удачных разработок военного подразделения \"Нанотрейзен\": дёшево и разрушительно. \
+	Табличка заверяет, что это всего лишь макет, но на каждой станции на всякий случай есть настоящая бомба. \
+	Каждый капитан тщательно охраняет диск для её активации. Если верить табличке. А сзади, похоже, торчит кран."
 	icon = 'icons/obj/stationobjs.dmi'
 	icon_state = "nuclearbomb0"
+
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
+/obj/structure/reagent_dispensers/beerkeg/nuke/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/structure/reagent_dispensers/beerkeg/nuke/get_ru_names()
+	return alist(
+		NOMINATIVE = "ядерная бомба \"Нанотрейзен\"",
+		GENITIVE = "ядерной бомбы \"Нанотрейзен\"",
+		DATIVE = "ядерной бомбе \"Нанотрейзен\"",
+		ACCUSATIVE = "ядерную бомбу \"Нанотрейзен\"",
+		INSTRUMENTAL = "ядерной бомбой \"Нанотрейзен\"",
+		PREPOSITIONAL = "ядерной бомбе \"Нанотрейзен\"",
+	)
 
 /obj/structure/reagent_dispensers/virusfood
 	name = "virus food dispenser"
@@ -344,12 +404,23 @@
 
 /obj/structure/reagent_dispensers/spacecleanertank
 	name = "space cleaner refiller"
-	desc = "Refills space cleaner bottles."
+	gender = FEMALE
+	desc = "Позволяет заправлять бутылки с космическим очистителем."
 	icon_state = "cleaner_wall"
 	anchored = TRUE
 	density = FALSE
 	tank_volume = 5000
 	reagent_id = /datum/reagent/space_cleaner
+
+/obj/structure/reagent_dispensers/spacecleanertank/get_ru_names()
+	return alist(
+		NOMINATIVE = "заправочная станция космического очистителя",
+		GENITIVE = "заправочной станции космического очистителя",
+		DATIVE = "заправочной станции космического очистителя",
+		ACCUSATIVE = "заправочную станцию космического очистителя",
+		INSTRUMENTAL = "заправочной станцией космического очистителя",
+		PREPOSITIONAL = "заправочной станции космического очистителя",
+	)
 
 /obj/structure/reagent_dispensers/fueltank/chem
 	icon_state = "fuel_wall"

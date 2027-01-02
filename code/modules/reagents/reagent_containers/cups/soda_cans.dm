@@ -564,6 +564,10 @@
 		PREPOSITIONAL = "ёмкости для стандартного напитка",
 	)
 
+/// Adds the printed drink label to every grammatical case of the container name.
+/obj/item/reagent_containers/cup/soda_cans/bottler/proc/set_drink_label(label)
+	set_ru_names_suffix(" \"[label]\"")
+
 /obj/item/reagent_containers/cup/soda_cans/bottler/glass_bottle
 	name = "glass bottle"
 	desc = "Стеклянная бутылка, подходящая для напитков."
@@ -597,7 +601,7 @@
 
 /obj/item/reagent_containers/cup/soda_cans/bottler/metal_can
 	name = "metal can"
-	desc = "A metal can suitable for beverages."
+	desc = "Металлическая банка для напитков."
 	icon_state = "metal_can"
 
 /obj/item/reagent_containers/cup/soda_cans/bottler/metal_can/get_ru_names()

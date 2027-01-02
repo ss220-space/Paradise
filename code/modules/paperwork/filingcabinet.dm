@@ -10,20 +10,52 @@
  */
 /obj/structure/filingcabinet
 	name = "filing cabinet"
-	desc = "A large cabinet with drawers."
+	desc = "Большой шкаф с выдвижными ящиками для документов."
+	gender = MALE
 	icon = 'icons/obj/bureaucracy.dmi'
 	icon_state = "filing_cabinet"
 	density = TRUE
 	anchored = TRUE
 	var/opened = FALSE
 
+/obj/structure/filingcabinet/get_ru_names()
+	return alist(
+		NOMINATIVE = "картотечный шкаф",
+		GENITIVE = "картотечного шкафа",
+		DATIVE = "картотечному шкафу",
+		ACCUSATIVE = "картотечный шкаф",
+		INSTRUMENTAL = "картотечным шкафом",
+		PREPOSITIONAL = "картотечном шкафе",
+	)
+
 /obj/structure/filingcabinet/chestdrawer
 	name = "chest drawer"
+	desc = "Невысокий комод с выдвижными ящиками."
 	icon_state = "chest_drawer"
+
+/obj/structure/filingcabinet/chestdrawer/get_ru_names()
+	return alist(
+		NOMINATIVE = "комод",
+		GENITIVE = "комода",
+		DATIVE = "комоду",
+		ACCUSATIVE = "комод",
+		INSTRUMENTAL = "комодом",
+		PREPOSITIONAL = "комоде",
+	)
 
 /obj/structure/filingcabinet/chestdrawer/autopsy
 	name = "autopsy reports drawer"
-	desc = "A large drawer for holding autopsy reports."
+	desc = "Вместительный ящик для хранения протоколов вскрытия."
+
+/obj/structure/filingcabinet/chestdrawer/autopsy/get_ru_names()
+	return alist(
+		NOMINATIVE = "ящик для протоколов вскрытия",
+		GENITIVE = "ящика для протоколов вскрытия",
+		DATIVE = "ящику для протоколов вскрытия",
+		ACCUSATIVE = "ящик для протоколов вскрытия",
+		INSTRUMENTAL = "ящиком для протоколов вскрытия",
+		PREPOSITIONAL = "ящике для протоколов вскрытия",
+	)
 
 /obj/structure/filingcabinet/filingcabinet	//not changing the path to avoid unecessary map issues, but please don't name stuff like this in the future -Pete
 	icon_state = "tall_cabinet"
@@ -52,7 +84,7 @@
 	if(is_type_in_typecache(I, allowed_to_store))
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
-		to_chat(user, span_notice("You put [I] into [src]."))
+		to_chat(user, span_notice("Вы кладёте [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
 		opened = TRUE
 		update_icon(UPDATE_ICON_STATE)
 		sleep(0.5 SECONDS)
@@ -61,7 +93,7 @@
 		updateUsrDialog()
 		return ATTACK_CHAIN_BLOCKED_ALL
 
-	to_chat(user, span_warning("You cannot put [I] into [src]!"))
+	to_chat(user, span_warning("[I.declent_ru(ACCUSATIVE)] сюда не положить!"))
 	return ATTACK_CHAIN_PROCEED
 
 /obj/structure/filingcabinet/wrench_act(mob/living/user, obj/item/I)
@@ -77,7 +109,7 @@
 
 /obj/structure/filingcabinet/attack_hand(mob/user)
 	if(!length(contents))
-		to_chat(user, span_notice("[src] is empty."))
+		to_chat(user, span_notice("Внутри пусто."))
 		return
 
 	add_fingerprint(user)
@@ -86,7 +118,7 @@
 	for(var/obj/item/P in src)
 		dat += "<tr><td><a href='byond://?src=[UID()];retrieve=[P.UID()]'>[P.name]</a></td></tr>"
 	dat += "</table></center>"
-	var/datum/browser/popup = new(user, "filingcabinet", name, 350, 300)
+	var/datum/browser/popup = new(user, "filingcabinet", DECLENT_RU_CAP(src, NOMINATIVE), 350, 300)
 	popup.set_content(dat)
 	popup.open(FALSE)
 
@@ -105,9 +137,9 @@
 			I.loc = loc
 			if(prob(25))
 				step_rand(I)
-			to_chat(user, span_notice("You pull \a [I] out of [src] at random."))
+			to_chat(user, span_notice("Вы наугад вытаскиваете [I.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
 			return
-	to_chat(user, span_notice("You find nothing in [src]."))
+	to_chat(user, span_notice("В [declent_ru(PREPOSITIONAL)] ничего нет."))
 
 /obj/structure/filingcabinet/Topic(href, href_list)
 	if(href_list["retrieve"])
@@ -232,7 +264,7 @@ GLOBAL_LIST_EMPTY(employmentContracts)
 
 /obj/structure/filingcabinet/employment/attack_hand(mob/user)
 	if(cooldown)
-		to_chat(user, span_warning("[src] is jammed, give it a few seconds."))
+		to_chat(user, span_warning("Ящик заело. Подождите несколько секунд."))
 	else
 		if(!populated)
 			add_fingerprint(user)

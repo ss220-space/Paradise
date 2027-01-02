@@ -47,7 +47,7 @@
 	data["idInserted"] = (id ? TRUE : FALSE)
 	data["idLink"] = (id ? "[id.registered_name], [id.assignment]" : "--------")
 
-	data["cartridge_name"] = cartridge ? cartridge.name : ""
+	data["cartridge_name"] = cartridge ? cartridge.declent_ru(NOMINATIVE) : ""
 	data["request_cartridge_name"] = request_cartridge ? request_cartridge.name : ""
 	data["stationTime"] = station_time_timestamp()
 

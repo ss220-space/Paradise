@@ -67,15 +67,32 @@
 
 /obj/item/shield/riot/roman
 	name = "roman shield"
-	desc = "Bears an inscription on the inside: <i>\"Romanes venio domus\"</i>."
+	gender = MALE
+	desc = "На внутренней стороне надпись: <i>\"Romanes venio domus\"</i>."
 	icon_state = "roman_shield"
 	item_state = "roman_shield"
 	materials = list(MAT_METAL=8500)
 	obj_integrity = 380
 	max_integrity = 380
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
+/obj/item/shield/riot/roman/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/shield/riot/roman/get_ru_names()
+	return alist(
+		NOMINATIVE = "римский щит",
+		GENITIVE = "римского щита",
+		DATIVE = "римскому щиту",
+		ACCUSATIVE = "римский щит",
+		INSTRUMENTAL = "римским щитом",
+		PREPOSITIONAL = "римском щите",
+	)
+
 /obj/item/shield/riot/roman/fake
-	desc = "Bears an inscription on the inside: <i>\"Romanes venio domus\"</i>. It appears to be a bit flimsy."
+	desc = "На внутренней стороне надпись: <i>\"Romanes venio domus\"</i>. На вид щит довольно хлипкий."
 	armor = list(melee = 0, bullet = 0, laser = 0, energy = 0, bomb = 0, bio = 0, fire = 0, acid = 0)
 
 /obj/item/shield/riot/roman/fake/add_parry_component()

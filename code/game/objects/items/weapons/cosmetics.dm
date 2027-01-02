@@ -1,11 +1,37 @@
 /obj/item/lipstick
 	name = "red lipstick"
-	desc = "A generic brand of lipstick."
+	gender = FEMALE
+	desc = "Обычная губная помада."
 	icon_state = "lipstick"
 	w_class = WEIGHT_CLASS_TINY
 	var/colour = "red"
 	var/open = FALSE
 	var/static/list/lipstick_colors
+
+/obj/item/lipstick/get_ru_names()
+	return get_shade_ru_names(initial(colour))
+
+/// Builds the six Russian case forms for the current shade.
+/obj/item/lipstick/proc/get_shade_ru_names(shade)
+	var/static/alist/shades = alist(
+		"black" = "чёрного",
+		"white" = "белого",
+		"red" = "красного",
+		"green" = "зелёного",
+		"blue" = "синего",
+		"purple" = "фиолетового",
+		"jade" = "нефритового",
+		"lime" = "салатового",
+	)
+	var/suffix = shades[shade] ? " [shades[shade]] цвета" : ""
+	return alist(
+		NOMINATIVE = "губная помада[suffix]",
+		GENITIVE = "губной помады[suffix]",
+		DATIVE = "губной помаде[suffix]",
+		ACCUSATIVE = "губную помаду[suffix]",
+		INSTRUMENTAL = "губной помадой[suffix]",
+		PREPOSITIONAL = "губной помаде[suffix]",
+	)
 
 /obj/item/lipstick/Initialize(mapload)
 	. = ..()
@@ -56,6 +82,7 @@
 	. = ..()
 	colour = pick(lipstick_colors)
 	name = "[colour] lipstick"
+	ru_names = get_shade_ru_names(colour)
 
 /obj/item/lipstick/update_icon_state()
 	. = ..()
@@ -81,17 +108,17 @@
 		return .
 
 	if(!ishuman(target) || !target.get_organ(BODY_ZONE_HEAD))
-		to_chat(user, span_notice("Where are the lips on that?"))
+		to_chat(user, span_notice("А где здесь губы?"))
 		return .
 
 	if(target.lip_style)	// If they already have lipstick on
-		to_chat(user, span_notice("You need to wipe off the old lipstick first!"))
+		to_chat(user, span_notice("Сначала сотрите прежнюю помаду!"))
 		return .
 
 	if(target == user)
 		user.visible_message(
-			span_notice("[user] does [user.p_their()] lips with [src]."),
-			span_notice("You take a moment to apply [src]. Perfect!"),
+			span_notice("[user] крас[PLUR_IT_YAT(user)] губы [declent_ru(INSTRUMENTAL)]."),
+			span_notice("Вы красите губы. Прекрасно!"),
 		)
 		target.lip_style = "lipstick"
 		target.lip_color = lipstick_colors[colour]
@@ -99,15 +126,15 @@
 		return .|ATTACK_CHAIN_SUCCESS
 
 	user.visible_message(
-		span_warning("[user] begins to do [target]'s lips with [src]."),
-		span_notice("You begin to apply [src]."),
+		span_warning("[user] начина[PLUR_ET_YUT(user)] красить губы [target.declent_ru(GENITIVE)]."),
+		span_notice("Вы начинаете наносить помаду."),
 	)
 	if(!do_after(user, 2 SECONDS, target))
 		return .
 
 	user.visible_message(
-		span_notice("[user] does [target]'s lips with [src]."),
-		span_notice("You apply [src] to [target]."),
+		span_notice("[user] крас[PLUR_IT_YAT(user)] губы [target.declent_ru(GENITIVE)]."),
+		span_notice("Вы наносите [declent_ru(ACCUSATIVE)] на губы [target.declent_ru(GENITIVE)]."),
 	)
 	target.lip_style = "lipstick"
 	target.lip_color = lipstick_colors[colour]
@@ -116,11 +143,22 @@
 
 /obj/item/razor
 	name = "electric razor"
-	desc = "The latest and greatest power razor born from the science of shaving."
+	gender = FEMALE
+	desc = "Новейшая электробритва — вершина науки о бритье."
 	icon_state = "razor"
 	flags = CONDUCT
 	w_class = WEIGHT_CLASS_TINY
 	usesound = 'sound/items/welder2.ogg'
+
+/obj/item/razor/get_ru_names()
+	return alist(
+		NOMINATIVE = "электробритва",
+		GENITIVE = "электробритвы",
+		DATIVE = "электробритве",
+		ACCUSATIVE = "электробритву",
+		INSTRUMENTAL = "электробритвой",
+		PREPOSITIONAL = "электробритве",
+	)
 
 /obj/item/razor/attack(mob/living/carbon/human/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	if(!ishuman(target) || (user.zone_selected != BODY_ZONE_PRECISE_MOUTH && user.zone_selected != BODY_ZONE_HEAD))
@@ -134,25 +172,25 @@
 	var/datum/robolimb/robohead = GLOB.all_robolimbs[head.model]
 	if(user.zone_selected == BODY_ZONE_PRECISE_MOUTH)
 		if(!get_location_accessible(target, BODY_ZONE_PRECISE_MOUTH))
-			to_chat(user, span_warning("The mask is in the way."))
+			to_chat(user, span_warning("Маска мешает бритью."))
 			return .
 		//If the target is of a species that can have prosthetic heads, but the head doesn't support human hair 'wigs'...
 		if((head.dna.species.bodyflags & ALL_RPARTS) && robohead?.is_monitor)
-			to_chat(user, span_warning("You find yourself disappointed at the appalling lack of facial hair."))
+			to_chat(user, span_warning("К Вашему разочарованию, на лице нет волос."))
 			return .
 		if(head.f_style == "Shaved")
-			to_chat(user, span_notice("Already clean-shaven."))
+			to_chat(user, span_notice("Лицо уже гладко выбрито."))
 			return .
 		if(target == user) //shaving yourself
 			user.visible_message(
-				span_notice("[user] starts to shave [user.p_their()] facial hair with [src]."),
-				span_notice("You take a moment shave your facial hair with [src]."),
+				span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] брить своё лицо."),
+				span_notice("Вы начинаете бриться электробритвой."),
 			)
 			if(!do_after(user, 5 SECONDS * toolspeed, target, category = DA_CAT_TOOL) || QDELETED(head))
 				return .
 			user.visible_message(
-				span_notice(">[user] shaves [user.p_their()] facial hair clean with [src]."),
-				span_notice("You finish shaving with [src]. Fast and clean!"),
+				span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] выбрива[PLUR_ET_YUT(user)] лицо начисто."),
+				span_notice("Вы заканчиваете бриться. Быстро и чисто!"),
 			)
 			head.f_style = "Shaved"
 			target.update_fhair()
@@ -160,14 +198,14 @@
 			return .|ATTACK_CHAIN_SUCCESS
 
 		user.visible_message(
-			span_danger("[user] tries to shave [target]'s facial hair with [src]."),
-			span_warning("You start shaving [target]'s facial hair."),
+			span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] пыта[PLUR_ET_YUT(user)]ся сбрить волосы на лице [target.declent_ru(GENITIVE)]."),
+			span_warning("Вы начинаете брить лицо [target.declent_ru(GENITIVE)]."),
 		)
 		if(!do_after(user, 5 SECONDS * toolspeed, target, category = DA_CAT_TOOL) || QDELETED(head))
 			return .
 		user.visible_message(
-			span_danger("[user] shaves off [target]'s facial hair with [src]."),
-			span_notice("You shave [target]'s facial hair clean off."),
+			span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] сбрива[PLUR_ET_YUT(user)] волосы на лице [target.declent_ru(GENITIVE)]."),
+			span_notice("Вы начисто сбриваете волосы на лице [target.declent_ru(GENITIVE)]."),
 		)
 		head.f_style = "Shaved"
 		target.update_fhair()
@@ -175,28 +213,28 @@
 		return .|ATTACK_CHAIN_SUCCESS
 
 	if(!get_location_accessible(target, BODY_ZONE_HEAD))
-		to_chat(user, span_warning("The headgear is in the way."))
+		to_chat(user, span_warning("Головной убор мешает бритью."))
 		return .
 
 	if((head.dna.species.bodyflags & ALL_RPARTS) && robohead?.is_monitor)
-		to_chat(user, span_warning("You find yourself disappointed at the appalling lack of hair."))
+		to_chat(user, span_warning("К Вашему разочарованию, на голове нет волос."))
 		return .
 	if(head.h_style == "Bald" || head.h_style == "Balding Hair" || head.h_style == "Skinhead")
-		to_chat(user, span_notice("There is not enough hair left to shave..."))
+		to_chat(user, span_notice("На голове слишком мало волос для бритья..."))
 		return .
 	if(!(target.dna.species.bodyflags & HAS_HAIR))
-		to_chat(user, span_warning("Your razor isn't going to cut through that."))
+		to_chat(user, span_warning("Электробритва с этим не справится."))
 		return .
 	if(target == user)
 		user.visible_message(
-			span_warning("[user] starts to shave [user.p_their()] head with [src]."),
-			span_warning("You start to shave your head with [src]."),
+			span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] брить голову."),
+			span_warning("Вы начинаете брить голову электробритвой."),
 		)
 		if(!do_after(user, 5 SECONDS * toolspeed, target, category = DA_CAT_TOOL) || QDELETED(head))
 			return .
 		user.visible_message(
-			span_notice("[user] shaves [user.p_their()] head with [src]."),
-			span_notice("You finish shaving with [src]."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] выбрива[PLUR_ET_YUT(user)] голову."),
+			span_notice("Вы заканчиваете брить голову."),
 		)
 		head.h_style = "Skinhead"
 		target.update_hair()
@@ -204,14 +242,14 @@
 		return .|ATTACK_CHAIN_SUCCESS
 
 	user.visible_message(
-		span_danger("[user] tries to shave [target]'s head with [src]!"),
-		span_warning("You start shaving [target]'s head."),
+		span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] пыта[PLUR_ET_YUT(user)]ся побрить голову [target.declent_ru(GENITIVE)]!"),
+		span_warning("Вы начинаете брить голову [target.declent_ru(GENITIVE)]."),
 	)
 	if(!do_after(user, 5 SECONDS * toolspeed, target, category = DA_CAT_TOOL) || QDELETED(head))
 		return .
 	user.visible_message(
-		span_danger("[user] shaves [target]'s head bald with [src]!"),
-		span_warning("You shave [target]'s head bald."),
+		span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] бре[PLUR_ET_YUT(user)] наголо [target.declent_ru(ACCUSATIVE)]!"),
+		span_warning("Вы бреете [target.declent_ru(ACCUSATIVE)] наголо."),
 	)
 	head.h_style = "Skinhead"
 	target.update_hair()

@@ -40,12 +40,12 @@
 
 /obj/machinery/vending/hydronutrients/get_ru_names()
 	return alist(
-		NOMINATIVE = "торговый автомат NutriMax",
-		GENITIVE = "торгового автомата NutriMax",
-		DATIVE = "торговому автомату NutriMax",
-		ACCUSATIVE = "торговый автомат NutriMax",
-		INSTRUMENTAL = "торговым автоматом NutriMax",
-		PREPOSITIONAL = "торговом автомате NutriMax",
+		NOMINATIVE = "автомат удобрений NutriMax",
+		GENITIVE = "автомата удобрений NutriMax",
+		DATIVE = "автомату удобрений NutriMax",
+		ACCUSATIVE = "автомат удобрений NutriMax",
+		INSTRUMENTAL = "автоматом удобрений NutriMax",
+		PREPOSITIONAL = "автомате удобрений NutriMax",
 	)
 
 /obj/machinery/vending/hydronutrients/centcom

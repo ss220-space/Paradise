@@ -42,7 +42,7 @@
 
 	if(iscrayon(I))
 		add_fingerprint(user)
-		var/new_color = tgui_input_color(user, "Choose Color")
+		var/new_color = tgui_input_color(user, "Выберите цвет")
 		if(isnull(new_color))
 			return ATTACK_CHAIN_PROCEED
 		color = new_color
@@ -56,15 +56,15 @@
 		return
 	CALCULATE_SKILL_MOD(user, CONSTRUCTING_SPEED_MOD, construction_mod)
 	if(anchored)
-		user.visible_message(span_warning("[user] unscrews [src] from the floor."), span_notice("You start to unscrew [src] from the floor..."), "You hear rustling noises.")
+		user.visible_message(span_warning("[user] откручива[PLUR_ET_YUT(user)] крепления занавески."), span_notice("Вы начинаете откручивать крепления занавески..."), "Слышен шелест.")
 		if(I.use_tool(src, user, 5 SECONDS * construction_mod, volume = I.tool_volume) && anchored)
 			set_anchored(FALSE)
-			to_chat(user, span_notice("You unscrew [src] from the floor."))
+			to_chat(user, span_notice("Вы откручиваете крепления занавески."))
 	else
-		user.visible_message(span_warning("[user] screws [src] to the floor."), span_notice("You start to screw [src] to the floor..."), "You hear rustling noises.")
+		user.visible_message(span_warning("[user] прикручива[PLUR_ET_YUT(user)] крепления занавески к полу."), span_notice("Вы начинаете прикручивать крепления занавески к полу..."), "Слышен шелест.")
 		if(I.use_tool(src, user, 5 SECONDS * construction_mod, volume = I.tool_volume) && !anchored)
 			set_anchored(TRUE)
-			to_chat(user, span_notice("You screw [src] to the floor."))
+			to_chat(user, span_notice("Вы прикручиваете крепления занавески к полу."))
 
 /obj/structure/curtain/wirecutter_act(mob/user, obj/item/I)
 	if(anchored)
@@ -95,8 +95,19 @@
 
 /obj/structure/curtain/open/shower
 	name = "shower curtain"
+	gender = FEMALE
 	color = "#ACD1E9"
 	alpha = 200
+
+/obj/structure/curtain/open/shower/get_ru_names()
+	return alist(
+		NOMINATIVE = "занавеска для душа",
+		GENITIVE = "занавески для душа",
+		DATIVE = "занавеске для душа",
+		ACCUSATIVE = "занавеску для душа",
+		INSTRUMENTAL = "занавеской для душа",
+		PREPOSITIONAL = "занавеске для душа",
+	)
 
 /obj/structure/curtain/open/shower/anchored
 	anchored = TRUE

@@ -30,10 +30,20 @@
 	dog_fashion = null
 
 /obj/item/tank/internals/oxygen/red
-	desc = "A tank of oxygen, this one is red."
+	desc = "Красный кислородный баллон."
 	icon_state = "oxygen_fr"
 	tank_holder_icon_state = "holder_oxygen_fr"
 	dog_fashion = null
+
+/obj/item/tank/internals/oxygen/red/get_ru_names()
+	return alist(
+		NOMINATIVE = "красный баллон кислорода",
+		GENITIVE = "красного баллона кислорода",
+		DATIVE = "красному баллону кислорода",
+		ACCUSATIVE = "красный баллон кислорода",
+		INSTRUMENTAL = "красным баллоном кислорода",
+		PREPOSITIONAL = "красном баллоне кислорода",
+	)
 
 /obj/item/tank/internals/oxygen/empty/populate_gas()
 	return
@@ -138,7 +148,7 @@
  */
 /obj/item/tank/internals/emergency_oxygen
 	name = "emergency oxygen tank"
-	desc = "Used for emergencies. Contains very little oxygen, so try to conserve it until you actually need it."
+	desc = "Предназначен для чрезвычайных ситуаций. Кислорода в нём совсем немного, поэтому берегите запас."
 	icon_state = "emergency"
 	tank_holder_icon_state = "holder_emergency"
 	slot_flags = ITEM_SLOT_BELT
@@ -146,6 +156,19 @@
 	force = 4
 	distribute_pressure = TANK_DEFAULT_RELEASE_PRESSURE
 	volume = 3 //Tiny. Real life equivalents only have 21 breaths of oxygen in them. They're EMERGENCY tanks anyway -errorage (dangercon 2011)
+
+/// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
+/obj/item/tank/internals/emergency_oxygen/get_ru_names()
+	if(initial(name) != /obj/item/tank/internals/emergency_oxygen::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "аварийный баллон кислорода",
+		GENITIVE = "аварийного баллона кислорода",
+		DATIVE = "аварийному баллону кислорода",
+		ACCUSATIVE = "аварийный баллон кислорода",
+		INSTRUMENTAL = "аварийным баллоном кислорода",
+		PREPOSITIONAL = "аварийном баллоне кислорода",
+	)
 
 /obj/item/tank/internals/emergency_oxygen/populate_gas()
 	air_contents.set_gas(/datum/gas/oxygen, (10 * ONE_ATMOSPHERE) * volume / (R_IDEAL_GAS_EQUATION * T20C))
@@ -155,9 +178,23 @@
 
 /obj/item/tank/internals/emergency_oxygen/engi
 	name = "extended-capacity emergency oxygen tank"
+	desc = "Аварийный баллон повышенной ёмкости."
 	icon_state = "emergency_engi"
 	tank_holder_icon_state = "holder_emergency_engi"
 	volume = 6 // should last 24 minutes if full
+
+/// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
+/obj/item/tank/internals/emergency_oxygen/engi/get_ru_names()
+	if(initial(name) != /obj/item/tank/internals/emergency_oxygen/engi::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "аварийный баллон кислорода увеличенной ёмкости",
+		GENITIVE = "аварийного баллона кислорода увеличенной ёмкости",
+		DATIVE = "аварийному баллону кислорода увеличенной ёмкости",
+		ACCUSATIVE = "аварийный баллон кислорода увеличенной ёмкости",
+		INSTRUMENTAL = "аварийным баллоном кислорода увеличенной ёмкости",
+		PREPOSITIONAL = "аварийном баллоне кислорода увеличенной ёмкости",
+	)
 
 /obj/item/tank/internals/emergency_oxygen/engi/empty/populate_gas()
 	return

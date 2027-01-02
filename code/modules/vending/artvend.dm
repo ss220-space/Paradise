@@ -23,7 +23,7 @@
 	default_premium_price = PAYCHECK_LOWER * 0.5
 	product_categories = list(
 		list(
-			"name" = "Картины",
+			"name" = "Холсты и рамы",
 			"icon" = "palette",
 			"products" = list(
 				/obj/item/paint_palette = 3,
@@ -73,10 +73,10 @@
 
 /obj/machinery/vending/artvend/get_ru_names()
 	return alist(
-		NOMINATIVE = "торговый автомат ArtVend",
-		GENITIVE = "торгового автомата ArtVend",
-		DATIVE = "торговому автомату ArtVend",
-		ACCUSATIVE = "торговый автомат ArtVend",
-		INSTRUMENTAL = "торговым автоматом ArtVend",
-		PREPOSITIONAL = "торговом автомате ArtVend",
+		NOMINATIVE = "автомат художественных принадлежностей ArtVend",
+		GENITIVE = "автомата художественных принадлежностей ArtVend",
+		DATIVE = "автомату художественных принадлежностей ArtVend",
+		ACCUSATIVE = "автомат художественных принадлежностей ArtVend",
+		INSTRUMENTAL = "автоматом художественных принадлежностей ArtVend",
+		PREPOSITIONAL = "автомате художественных принадлежностей ArtVend",
 	)

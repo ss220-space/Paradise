@@ -2,10 +2,12 @@
 
 /obj/item/seeds/replicapod
 	name = "pack of replica pod seeds"
-	desc = "These seeds grow into replica pods. They say these are used to harvest humans."
+	packet_contents = "семян боба-репликанта"
+	desc = "Из этих семян вырастают бобы-репликанты. Говорят, с них можно собрать урожай людей."
 	icon_state = "seed-replicapod"
 	species = "replicapod"
 	plantname = "Replica Pod"
+	plant_name_ru = "боб-репликант"
 	product = /mob/living/carbon/human/diona //verrry special -- Urist
 	lifespan = 50
 	endurance = 8
@@ -30,13 +32,13 @@
 		add_fingerprint(user)
 		var/obj/item/reagent_containers/syringe/syringe = I
 		if(contains_sample)
-			to_chat(user, span_warning("The seeds already contain a genetic sample."))
+			to_chat(user, span_warning("В семенах уже есть генетический образец."))
 			return ATTACK_CHAIN_PROCEED
 		if(!syringe.reagents.total_volume)
-			to_chat(user, span_warning("The [syringe.name] is empty."))
+			to_chat(user, span_warning("В шприце ничего нет."))
 			return ATTACK_CHAIN_PROCEED
 		if(!syringe.mode != 1)	// inject
-			to_chat(user, span_warning("The [syringe.name] should be in inject mode."))
+			to_chat(user, span_warning("Сначала переведите шприц в режим введения."))
 			return ATTACK_CHAIN_PROCEED
 		for(var/datum/reagent/blood/sample in syringe.reagents.reagent_list)
 			if(!sample.data["mind"] || !sample.data["cloneable"])
@@ -55,9 +57,9 @@
 			contains_sample = TRUE
 			break
 		if(!contains_sample)
-			to_chat(user, span_warning("The seeds reject the sample."))
+			to_chat(user, span_warning("Семена отторгают образец."))
 			return ATTACK_CHAIN_PROCEED
-		to_chat(user, span_notice("You have injected the contents of the syringe into the seeds."))
+		to_chat(user, span_notice("Вы ввели содержимое шприца в семена."))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	return ..()
@@ -65,7 +67,7 @@
 /obj/item/seeds/replicapod/get_analyzer_text()
 	var/text = ..()
 	if(contains_sample)
-		text += "\n It contains a blood sample!"
+		text += "\n Внутри есть образец крови!"
 	return text
 
 /obj/item/seeds/replicapod/harvest(mob/user = usr) //now that one is fun -- Urist

@@ -14,6 +14,7 @@
 
 /obj/machinery/computer/cryopod
 	name = "cryogenic oversight console"
+	gender = FEMALE
 	desc = "Интерфейс управления системой контроля за криогенным хранилищем."
 	icon = 'icons/obj/machines/cryogenic2.dmi'
 	icon_state = "cellconsole"
@@ -40,6 +41,23 @@
 	var/storage_name = "Cryogenic Oversight Control"
 	var/allow_items = 1
 
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
+/obj/machinery/computer/cryopod/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
+/obj/machinery/computer/cryopod/get_ru_names()
+	return alist(
+		NOMINATIVE = "консоль управления криохранилищем",
+		GENITIVE = "консоли управления криохранилищем",
+		DATIVE = "консоли управления криохранилищем",
+		ACCUSATIVE = "консоль управления криохранилищем",
+		INSTRUMENTAL = "консолью управления криохранилищем",
+		PREPOSITIONAL = "консоли управления криохранилищем",
+	)
+
 /obj/machinery/computer/cryopod/Initialize(mapload)
 	. = ..()
 	for(var/T in GLOB.potential_theft_objectives + GLOB.potential_theft_objectives_hard + GLOB.potential_theft_objectives_medium /*+ GLOB.potential_theft_objectives_collect*/)
@@ -63,7 +81,7 @@
 /obj/machinery/computer/cryopod/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "CryopodConsole", name)
+		ui = new(user, src, "CryopodConsole", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/machinery/computer/cryopod/ui_data(mob/user)
@@ -99,7 +117,7 @@
 	add_fingerprint(user)
 
 	if(!allowed(user))
-		to_chat(user, span_warning("Access Denied."))
+		to_chat(user, span_warning("Доступ запрещён."))
 		return
 
 	if(!allow_items)
@@ -112,14 +130,14 @@
 
 			var/obj/item/item = locateUID(params["item"])
 			if(!item|| item.loc != src)
-				to_chat(user, span_notice("[item] is no longer in storage."))
+				to_chat(user, span_notice("Этого предмета больше нет в хранилище."))
 				return
 
-			visible_message(span_notice("[src] beeps happily as it dispenses [item]."))
+			visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] радостно пищит и выдаёт [item.declent_ru(ACCUSATIVE)]."))
 			dispense_item(item)
 
 		if("all_items")
-			visible_message(span_notice("[src] beeps happily as it dispenses the desired objects."))
+			visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] радостно пищит и выдаёт запрошенные предметы."))
 
 			for(var/list/frozen_item in frozen_items)
 				var/obj/item/item = locateUID(frozen_item["uid"])
@@ -131,6 +149,8 @@
 	var/list/item = list()
 	item["uid"] = I.UID()
 	item["name"] = I.name
+	if(I.declent_ru(NOMINATIVE) != I.name)
+		item["display_name"] = DECLENT_RU_CAP(I, NOMINATIVE)
 
 	frozen_items += list(item)
 	if(preserve_status == CRYO_OBJECTIVE)
@@ -152,10 +172,10 @@
 /obj/machinery/computer/cryopod/emag_act(mob/user, obj/item/card/emag/emag_card)
 	. = ..()
 	if(!length(objective_items))
-		visible_message(span_warning("The console buzzes in an annoyed manner."))
+		visible_message(span_warning("Консоль недовольно гудит."))
 		playsound(src, 'sound/machines/buzz-sigh.ogg', 30, TRUE)
 		return TRUE
-	visible_message(span_warning("The console sparks, and some items fall out!"))
+	visible_message(span_warning("Консоль искрит, и из неё выпадают предметы!"))
 	do_sparks(5, TRUE, src)
 	for(var/obj/item/I in objective_items)
 		dispense_item(I)
@@ -175,11 +195,23 @@
 // Decorative structures to go alongside cryopods.
 /obj/structure/cryofeed
 	name = "cryogenic feed"
-	desc = "A bewildering tangle of machinery and pipes."
+	gender = MALE
+	desc = "Замысловатое переплетение механизмов и труб."
 	icon = 'icons/obj/machines/cryogenic2.dmi'
 	icon_state = "cryo_rear"
 	anchored = TRUE
 	var/orient_right = FALSE // Flips the sprite.
+
+/// Delegate differently named variants to inherited declensions instead of forcing this fixed name.
+/obj/structure/cryofeed/get_ru_names()
+	return alist(
+		NOMINATIVE = "блок криогенной системы",
+		GENITIVE = "блока криогенной системы",
+		DATIVE = "блоку криогенной системы",
+		ACCUSATIVE = "блок криогенной системы",
+		INSTRUMENTAL = "блоком криогенной системы",
+		PREPOSITIONAL = "блоке криогенной системы",
+	)
 
 /obj/structure/cryofeed/right
 	orient_right = TRUE
@@ -195,7 +227,7 @@
 // Cryopods themselves.
 /obj/machinery/cryopod
 	name = "cryogenic freezer"
-	desc = "A man-sized pod for entering suspended animation."
+	desc = "Капсула в человеческий рост для погружения в анабиоз."
 	icon = 'icons/obj/machines/cryogenic2.dmi'
 	icon_state = "bodyscanner-open"
 	density = TRUE
@@ -206,10 +238,16 @@
 	var/occupied_icon_state = "bodyscanner"
 	var/on_store_message = "помещён в криохранилище."
 	var/on_store_name = "Система криохранения"
-	var/on_enter_occupant_message = "You feel cool air surround you. You go numb as your senses turn inward."
+	var/on_enter_occupant_message = "Вас окутывает прохладный воздух. Тело немеет, и ощущения постепенно притупляются."
 	var/allow_occupant_types = list(/mob/living/carbon/human)
 
 	var/mob/living/occupant = null       // Person waiting to be despawned.
+	/// Suffix added when the current occupant enters.
+	var/occupant_name_suffix
+	/// Original instance forms, before adding the occupant.
+	var/alist/unoccupied_ru_names
+	/// Localized name generated for the current occupant, separate from explicit renames.
+	var/alist/occupied_ru_names
 	// 15 minutes-ish safe period before being despawned.
 	var/time_till_despawn = 9000 // This is reduced by 90% if a player manually enters cryo
 	var/willing_time_divisor = 10
@@ -254,6 +292,12 @@
 	var/static/list/do_not_preserve_items = list (
 		/obj/item/mmi/robotic_brain
 	)
+
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
+/obj/machinery/cryopod/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
 
 /obj/machinery/cryopod/get_ru_names()
 	return alist(
@@ -488,12 +532,12 @@
 
 	QDEL_NULL(occupant)
 	update_icon(UPDATE_ICON_STATE)
-	name = initial(name)
+	clear_occupant_name()
 
 /obj/machinery/cryopod/proc/discard_occupant()
 	playsound(src, 'sound/machines/buzz-sigh.ogg', HALFWAY_SOUND_VOLUME, use_reverb = TRUE)
 	go_out()
-	balloon_alert_to_viewers("субъект отклонен")
+	balloon_alert_to_viewers("субъект отклонён")
 
 /obj/machinery/cryopod/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
 	. = ..()
@@ -501,13 +545,13 @@
 		return FALSE
 	var/mob/living/target = grabbed_thing
 	if(occupant)
-		to_chat(grabber, span_notice("[src] is in use."))
+		to_chat(grabber, span_notice("Хранилище занято."))
 		return FALSE
 	if(target.stat == DEAD)
-		to_chat(grabber, span_notice("Dead people can not be put into cryo."))
+		to_chat(grabber, span_notice("Погружать мёртвых в криосон нельзя."))
 		return FALSE
 	if(target.has_buckled_mobs()) //mob attached to us
-		to_chat(grabber, span_warning("[target] will not fit into the [src] because [target.p_they()] [target.p_have()] a slime latched onto [target.p_their()] head."))
+		to_chat(grabber, span_warning("Не удастся поместить [target.declent_ru(ACCUSATIVE)] в хранилище: на голове закрепился слайм."))
 		return FALSE
 	if(!check_occupant_allowed(target))
 		return FALSE
@@ -515,7 +559,7 @@
 	var/willing = null //We don't want to allow people to be forced into despawning.
 	time_till_despawn = initial(time_till_despawn)
 	if(target.client)
-		if(tgui_alert(target, "Would you like to enter long-term storage?", "Cryosleep", list("Yes", "No")) == "Yes")
+		if(tgui_alert(target, "Желаете отправиться в долговременное криохранение?", "Криосон", list("Да", "Нет")) == "Да")
 			if(!target || !grabber || grabber.pulling != target || !grabber.Adjacent(src))
 				return FALSE
 			willing = willing_time_divisor
@@ -525,9 +569,9 @@
 	if(!willing)
 		return FALSE
 
-	visible_message("[grabber] starts putting [target.name] into [src].")
+	visible_message("[DECLENT_RU_CAP(grabber, NOMINATIVE)] начина[PLUR_ET_YUT(grabber)] помещать [target.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)].")
 	if(!do_after(grabber, 2 SECONDS, target))
-		to_chat(grabber, span_notice("You stop putting [target] into the cryopod."))
+		to_chat(grabber, span_notice("Вы прекращаете помещать [target.declent_ru(ACCUSATIVE)] в хранилище."))
 		return FALSE
 
 	if(!target || !grabber || grabber.pulling != target || !grabber.Adjacent(src))
@@ -558,7 +602,7 @@
 	if(!isturf(user.loc) || !isturf(O.loc)) // are you in a container/closet/pod/etc?
 		return
 	if(occupant)
-		to_chat(user, span_boldnotice("The cryo pod is already occupied!"))
+		to_chat(user, span_boldnotice("Хранилище уже занято!"))
 		return
 
 	var/mob/living/L = O
@@ -566,15 +610,15 @@
 		return
 
 	if(L.stat == DEAD)
-		to_chat(user, span_notice("Dead people can not be put into cryo."))
+		to_chat(user, span_notice("Погружать мёртвых в криосон нельзя."))
 		return
 
 	if(!L.mind)
-		to_chat(user, span_notice("Catatonic people are not allowed into cryo."))
+		to_chat(user, span_notice("Нельзя отправлять в криосон тех, кто находится в кататонии."))
 		return
 
 	if(L.has_buckled_mobs()) //mob attached to us
-		to_chat(user, span_warning("[L] will not fit into [src] because [L.p_they()] [L.p_have()] a slime latched onto [L.p_their()] head."))
+		to_chat(user, span_warning("Не удастся поместить [L.declent_ru(ACCUSATIVE)] в хранилище: на голове закрепился слайм."))
 		return
 
 	INVOKE_ASYNC(src, TYPE_PROC_REF(/obj/machinery/cryopod, put_in), user, L)
@@ -584,7 +628,7 @@
 	time_till_despawn = initial(time_till_despawn)
 
 	if(L.client)
-		if(tgui_alert(L, "Would you like to enter cryosleep?", "Cryosleep", list("Yes", "No")) == "Yes")
+		if(tgui_alert(L, "Желаете погрузиться в криосон?", "Криосон", list("Да", "Нет")) == "Да")
 			if(!L)
 				return
 			willing = willing_time_divisor
@@ -593,21 +637,21 @@
 
 	if(willing)
 		if(!Adjacent(L) && !Adjacent(user))
-			to_chat(user, span_boldnotice("You're not close enough to [src]."))
+			to_chat(user, span_boldnotice("Вы слишком далеко от хранилища."))
 			return
 		if(L == user)
-			visible_message("[user] starts climbing into the cryo pod.")
+			visible_message("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] забираться в [declent_ru(ACCUSATIVE)].")
 		else
-			visible_message("[user] starts putting [L] into the cryo pod.")
+			visible_message("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] помещать [L.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)].")
 		if(do_after(user, 2 SECONDS, L))
 			if(!L)
 				return
 			if(occupant)
-				to_chat(user, span_boldnotice("[src] is in use."))
+				to_chat(user, span_boldnotice("Хранилище занято."))
 				return
 			take_occupant(L, willing)
 		else
-			to_chat(user, span_notice("You stop [L == user ? "climbing into the cryo pod." : "putting [L] into the cryo pod."]"))
+			to_chat(user, span_notice("Вы прекращаете [L == user ? "забираться в хранилище." : "помещать [L.declent_ru(ACCUSATIVE)] в хранилище."]"))
 
 /obj/machinery/cryopod/proc/take_occupant(mob/living/carbon/E, willing_factor = 1)
 	if(occupant)
@@ -617,10 +661,24 @@
 	E.forceMove(src)
 	time_till_despawn = initial(time_till_despawn) / willing_factor
 	to_chat(E, span_notice("[on_enter_occupant_message]"))
-	to_chat(E, span_boldnotice("If you ghost, log out or close your client now, your character will shortly be permanently removed from the round."))
+	to_chat(E, span_boldnotice("Если Вы сейчас станете призраком, выйдете из игры или закроете клиент, Ваш персонаж вскоре будет окончательно удалён из текущего раунда."))
 	occupant = E
 	update_icon(UPDATE_ICON_STATE)
-	name = "[name] ([occupant.name])"
+	var/datum/component/label/tag = GetComponent(/datum/component/label)
+	if(tag)
+		tag.remove_label()
+	occupant_name_suffix = " ([occupant.name])"
+	var/alist/names = ru_names || get_ru_names_cached()
+	unoccupied_ru_names = ru_names
+	if(length(names))
+		ru_names = names.Copy()
+		for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+			if(ru_names[case_id])
+				ru_names[case_id] += occupant_name_suffix
+		occupied_ru_names = ru_names
+	name += occupant_name_suffix
+	if(tag)
+		tag.apply_label()
 	time_entered = world.time
 	if(findtext("[E.key]","@",1,2))
 		var/FT = replacetext(E.key, "@", "")
@@ -639,7 +697,38 @@
 	occupant.forceMove(get_turf(src))
 	occupant = null
 	update_icon(UPDATE_ICON_STATE)
-	name = initial(name)
+	clear_occupant_name()
+
+/// Remove the label first so changing the occupant cannot affect its text or cached original forms.
+/obj/machinery/cryopod/proc/clear_occupant_name()
+	var/datum/component/label/tag = GetComponent(/datum/component/label)
+	if(tag)
+		tag.remove_label()
+
+	if(occupant_name_suffix)
+		name = strip_occupant_suffix(name)
+		if(ru_names == occupied_ru_names)
+			ru_names = unoccupied_ru_names
+		else if(length(ru_names))
+			ru_names = ru_names.Copy()
+			for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+				if(ru_names[case_id])
+					ru_names[case_id] = strip_occupant_suffix(ru_names[case_id])
+	else
+		name = initial(name)
+
+	occupant_name_suffix = null
+	unoccupied_ru_names = null
+	occupied_ru_names = null
+	if(tag)
+		tag.apply_label()
+
+/// Only remove our trailing suffix, never a matching substring inside another name.
+/obj/machinery/cryopod/proc/strip_occupant_suffix(current_name)
+	var/suffix_start = length(current_name) - length(occupant_name_suffix) + 1
+	if(suffix_start > 0 && copytext(current_name, suffix_start) == occupant_name_suffix)
+		return copytext(current_name, 1, suffix_start)
+	return current_name
 
 //Attacks/effects.
 /obj/machinery/cryopod/blob_act()
@@ -656,17 +745,38 @@
 	storage_name = "Robotic Storage Control"
 	allow_items = 0
 
+/obj/machinery/computer/cryopod/robot/get_ru_names()
+	return alist(
+		NOMINATIVE = "консоль робохранилища",
+		GENITIVE = "консоли робохранилища",
+		DATIVE = "консоли робохранилища",
+		ACCUSATIVE = "консоль робохранилища",
+		INSTRUMENTAL = "консолью робохранилища",
+		PREPOSITIONAL = "консоли робохранилища",
+	)
+
 /obj/machinery/cryopod/robot
 	name = "robotic storage unit"
-	desc = "A storage unit for robots."
+	gender = NEUTER
+	desc = "Капсула для хранения роботов."
 	icon = 'icons/obj/machines/robot_storage.dmi'
 	icon_state = "pod_0"
 	base_icon_state = "pod_0"
 	occupied_icon_state = "pod_1"
 	on_store_message = "помещён в робохранилище."
-	on_store_name = "Robotic Storage Oversight"
-	on_enter_occupant_message = "The storage unit broadcasts a sleep signal to you. Your systems start to shut down, and you enter low-power mode."
+	on_store_name = "Система робохранилища"
+	on_enter_occupant_message = "Хранилище передаёт Вам сигнал перехода в спящий режим. Ваши системы отключаются, и Вы переходите в режим низкого энергопотребления."
 	allow_occupant_types = list(/mob/living/silicon/robot)
+
+/obj/machinery/cryopod/robot/get_ru_names()
+	return alist(
+		NOMINATIVE = "робохранилище",
+		GENITIVE = "робохранилища",
+		DATIVE = "робохранилищу",
+		ACCUSATIVE = "робохранилище",
+		INSTRUMENTAL = "робохранилищем",
+		PREPOSITIONAL = "робохранилище",
+	)
 
 /obj/machinery/cryopod/robot/despawn_occupant()
 	var/mob/living/silicon/robot/R = occupant

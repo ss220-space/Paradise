@@ -4,7 +4,7 @@
 	desc = "Мощный смеситель, предназначенный для производства кондитерских изделий. Настоящий кошмар дантиста и лучший друг диабета."
 	icon = 'icons/obj/machines/cooking_machines.dmi'
 	icon_state = "candymaker_off"
-	cook_verbs = list("Wonderizing", "Scrumpdiddlyumptiousification", "Miracle-coating", "Flavorifaction")
+	cook_verbs = list("Творятся чудеса", "Вкуснятификация", "Покрывается чудесами", "Создаётся вкус")
 	recipe_type = RECIPE_CANDY
 	off_icon = "candymaker_off"
 	on_icon = "candymaker_on"

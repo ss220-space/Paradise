@@ -23,7 +23,8 @@
 
 /obj/item/cane
 	name = "cane"
-	desc = "A cane used by a true gentleman. Or a clown."
+	gender = FEMALE
+	desc = "Трость настоящего джентльмена. Или клоуна."
 	icon_state = "cane"
 	item_state = "stick"
 	flags = CONDUCT
@@ -31,6 +32,16 @@
 	throwforce = 7.0
 	materials = list(MAT_METAL=50)
 	attack_verb = list("огрел", "проучил")
+
+/obj/item/cane/get_ru_names()
+	return alist(
+		NOMINATIVE = "трость",
+		GENITIVE = "трости",
+		DATIVE = "трости",
+		ACCUSATIVE = "трость",
+		INSTRUMENTAL = "тростью",
+		PREPOSITIONAL = "трости",
+	)
 
 /obj/item/cane/is_crutch()
 	return 2

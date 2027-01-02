@@ -49,7 +49,7 @@ const seedFilter = (searchText: string) => {
     }
     if (parts.length === 1) {
       filters.push((seed: Seed) =>
-        `${seed.name} (${seed.variant})`
+        `${seed.name} (${seed.variant}) ${seed.raw_name ?? ''}`
           .toLocaleLowerCase()
           .includes(parts[0].toLocaleLowerCase()),
       );
@@ -131,6 +131,7 @@ type SeedExtractorData = {
 type Seed = {
   id: string;
   name: string;
+  raw_name?: string;
   variant: string;
   image: string;
   lifespan: number;

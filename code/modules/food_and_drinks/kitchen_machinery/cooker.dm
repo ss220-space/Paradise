@@ -96,6 +96,10 @@
 
 /obj/machinery/cooker/proc/changename(obj/item/name, obj/item/setme)
 	setme.name = "[name.name], [thiscooktype]"
+	setme.gender = name.gender
+	setme.ru_names = alist()
+	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+		setme.ru_names[case_id] = "[name.declent_ru(case_id)] ([thiscooktype])"
 	setme.desc = "[name.desc] [thiscooktype]."
 
 /obj/machinery/cooker/proc/putIn(obj/item/tocook, mob/chef)

@@ -3,25 +3,40 @@
 // MARK: Condiment container
 /obj/item/reagent_containers/condiment
 	name = "condiment container"
-	desc = "Just your average condiment container."
+	gender = FEMALE
+	desc = "Бутылка для приправ."
 	icon = 'icons/obj/food/containers.dmi'
 	icon_state = "emptycondiment"
 	container_type = OPENCONTAINER
 	possible_transfer_amounts = list(1, 5, 10, 15, 20, 25, 30, 50)
-	//Possible_states has the reagent id as key and a list of, in order, the icon_state, the name and the desc as values. Used in the on_reagent_change() to change names, descs and sprites.
+	/// Reagent type to icon state, English name, description, and (for bottles) Russian name suffix.
 	var/list/possible_states = list(
-		/datum/reagent/consumable/ketchup = list("ketchup", "ketchup bottle", "You feel more American already."),
-		/datum/reagent/consumable/capsaicin = list("hotsauce", "hotsauce bottle", "You can almost TASTE the stomach ulcers now!"),
-		/datum/reagent/consumable/enzyme = list("enzyme", "universal enzyme bottle", "Used in cooking various dishes"),
-		/datum/reagent/consumable/soysauce = list("soysauce", "soy sauce bottle", "A salty soy-based flavoring"),
-		/datum/reagent/consumable/frostoil = list("coldsauce", "coldsauce bottle", "Leaves the tongue numb in it's passage"),
-		/datum/reagent/consumable/sodiumchloride = list("saltshakersmall", "salt shaker", "Salt. From space oceans, presumably"),
-		/datum/reagent/consumable/blackpepper = list("peppermillsmall", "pepper mill", "Often used to flavor food or make people sneeze"),
-		/datum/reagent/consumable/cornoil = list("oliveoil", "corn oil bottle", "A delicious oil used in cooking. Made from corn"),
-		/datum/reagent/consumable/cornoil/oliveoil = list("oliveoil", "olive oil bottle", "A delicious oil used in cooking. Made from olives"),
-		/datum/reagent/consumable/sugar = list("emptycondiment", "sugar bottle", "Tasty spacey sugar!")
+		/datum/reagent/consumable/ketchup = list("ketchup", "ketchup bottle", "Сразу чувствуешь себя немножко американцем.", " с кетчупом"),
+		/datum/reagent/consumable/capsaicin = list("hotsauce", "hotsauce bottle", "От одного запаха уже горит желудок.", " с острым соусом"),
+		/datum/reagent/consumable/enzyme = list("enzyme", "universal enzyme bottle", "Универсальная добавка для самых разных блюд.", " с универсальным ферментом"),
+		/datum/reagent/consumable/soysauce = list("soysauce", "soy sauce bottle", "Солёный соус из соевых бобов.", " с соевым соусом"),
+		/datum/reagent/consumable/frostoil = list("coldsauce", "coldsauce bottle", "От него немеет язык.", " с ледяным соусом"),
+		/datum/reagent/consumable/sodiumchloride = list("saltshakersmall", "salt shaker", "Соль. Вероятно, из космического океана.", " с солью"),
+		/datum/reagent/consumable/blackpepper = list("peppermillsmall", "pepper mill", "Щепотка для аромата. Чуть больше — и все вокруг чихают.", " с перцем"),
+		/datum/reagent/consumable/cornoil = list("oliveoil", "corn oil bottle", "Ароматное кулинарное масло из кукурузы.", " с кукурузным маслом"),
+		/datum/reagent/consumable/cornoil/oliveoil = list("oliveoil", "olive oil bottle", "Ароматное кулинарное масло из оливок.", " с оливковым маслом"),
+		/datum/reagent/consumable/sugar = list("emptycondiment", "sugar bottle", "Сладкий космический сахар!", " с сахаром")
 	)
 	var/originalname = "condiment" //Can't use initial(name) for this. This stores the name set by condimasters.
+
+/obj/item/reagent_containers/condiment/get_ru_names()
+	return get_bottle_names()
+
+/// Returns the six case forms of a condiment bottle with its current contents label.
+/obj/item/reagent_containers/condiment/proc/get_bottle_names(suffix = "")
+	return alist(
+		NOMINATIVE = "бутылка[suffix]",
+		GENITIVE = "бутылки[suffix]",
+		DATIVE = "бутылке[suffix]",
+		ACCUSATIVE = "бутылку[suffix]",
+		INSTRUMENTAL = "бутылкой[suffix]",
+		PREPOSITIONAL = "бутылке[suffix]",
+	)
 
 /obj/item/reagent_containers/condiment/proc/try_eat(atom/target, mob/living/user)
 	if(!can_consume(target, user))
@@ -91,36 +106,45 @@
 			var/list/temp_list = possible_states[main_reagent]
 			icon_state = temp_list[1]
 			name = temp_list[2]
+			ru_names = get_bottle_names(temp_list[4])
 			desc = temp_list[3]
 
 		else
 			name = "[originalname] bottle"
+			ru_names = get_bottle_names(originalname == initial(originalname) ? " со смесью приправ" : " ([originalname])")
 			main_reagent = reagents.get_master_reagent_name()
 			if(reagents.reagent_list.len==1)
-				desc = "Looks like it is [lowertext(main_reagent)], but you are not sure."
+				desc = "Похоже, внутри [lowertext(main_reagent)], но Вы не уверены."
 			else
-				desc = "A mixture of various condiments. [lowertext(main_reagent)] is one of them."
+				desc = "Смесь разных приправ. Среди них — [lowertext(main_reagent)]."
 			icon_state = "mixedcondiments"
 	else
 		icon_state = "emptycondiment"
 		name = "condiment bottle"
-		desc = "An empty condiment bottle."
+		ru_names = get_bottle_names()
+		desc = "Пустая бутылка для приправ."
 
 // MARK: Container types
 /obj/item/reagent_containers/condiment/enzyme
 	name = "universal enzyme"
-	desc = "Used in cooking various dishes."
+	desc = "Фермент для приготовления самых разных блюд."
 	icon_state = "enzyme"
 	list_reagents = list(/datum/reagent/consumable/enzyme = 50)
 
+/obj/item/reagent_containers/condiment/enzyme/get_ru_names()
+	return get_bottle_names(" с универсальным ферментом")
+
 /obj/item/reagent_containers/condiment/sugar
 	name = "sugar bottle"
-	desc = "Tasty spacey sugar!"
+	desc = "Сладкий космический сахар!"
 	list_reagents = list(/datum/reagent/consumable/sugar = 50)
+
+/obj/item/reagent_containers/condiment/sugar/get_ru_names()
+	return get_bottle_names(" с сахаром")
 
 /obj/item/reagent_containers/condiment/saltshaker		//Seperate from above since it's a small shaker rather then
 	name = "salt shaker"											//	a large one.
-	desc = "Salt. From space oceans, presumably."
+	desc = "Соль. Вероятно, из космического океана."
 	icon_state = "saltshakersmall"
 	possible_transfer_amounts = list(1, 5, 20) //for clown turning the lid off
 	amount_per_transfer_from_this = 1
@@ -128,18 +152,29 @@
 	list_reagents = list(/datum/reagent/consumable/sodiumchloride = 20)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/saltshaker/get_ru_names()
+	return alist(
+		NOMINATIVE = "солонка",
+		GENITIVE = "солонки",
+		DATIVE = "солонке",
+		ACCUSATIVE = "солонку",
+		INSTRUMENTAL = "солонкой",
+		PREPOSITIONAL = "солонке",
+	)
+
 /obj/item/reagent_containers/condiment/saltshaker/suicide_act(mob/user)
-	user.visible_message(span_suicide("[user] begins to swap forms with the salt shaker! It looks like [user.p_theyre()] trying to commit suicide."))
+	user.visible_message(span_suicide("[user] меня[PLUR_ET_YUT(user)]ся обликом с солонкой! Похоже, это попытка самоубийства."))
 	var/newname = "[name]"
 	name = "[user.name]"
+	ru_names = alist()
 	user.name = newname
 	user.real_name = newname
-	desc = "Salt. From dead crew, presumably."
+	desc = "Соль. Вероятно, из почивших членов экипажа."
 	return BRUTELOSS
 
 /obj/item/reagent_containers/condiment/peppermill
 	name = "pepper mill"
-	desc = "Often used to flavor food or make people sneeze."
+	desc = "Свежемолотый перец придаёт блюдам аромат, а стоящим рядом — повод чихнуть."
 	icon_state = "peppermillsmall"
 	possible_transfer_amounts = list(1, 5, 20) //for clown turning the lid off
 	amount_per_transfer_from_this = 1
@@ -147,44 +182,109 @@
 	list_reagents = list(/datum/reagent/consumable/blackpepper = 20)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/peppermill/get_ru_names()
+	return alist(
+		NOMINATIVE = "мельница для перца",
+		GENITIVE = "мельницы для перца",
+		DATIVE = "мельнице для перца",
+		ACCUSATIVE = "мельницу для перца",
+		INSTRUMENTAL = "мельницей для перца",
+		PREPOSITIONAL = "мельнице для перца",
+	)
+
 /obj/item/reagent_containers/condiment/milk
 	name = "space milk"
-	desc = "It's milk. White and nutritious goodness!"
+	gender = MALE
+	desc = "Белое питательное молоко в картонной упаковке."
 	icon_state = "milk"
 	item_state = "carton"
 	list_reagents = list(/datum/reagent/consumable/drink/milk = 50)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/milk/get_ru_names()
+	return alist(
+		NOMINATIVE = "пакет молока",
+		GENITIVE = "пакета молока",
+		DATIVE = "пакету молока",
+		ACCUSATIVE = "пакет молока",
+		INSTRUMENTAL = "пакетом молока",
+		PREPOSITIONAL = "пакете молока",
+	)
+
 /obj/item/reagent_containers/condiment/flour
 	name = "flour sack"
-	desc = "A big bag of flour. Good for baking!"
+	gender = MALE
+	desc = "Большой мешок муки. Как раз для выпечки."
 	icon_state = "flour"
 	item_state = "flour"
 	list_reagents = list(/datum/reagent/consumable/flour = 30)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/flour/get_ru_names()
+	return alist(
+		NOMINATIVE = "мешок муки",
+		GENITIVE = "мешка муки",
+		DATIVE = "мешку муки",
+		ACCUSATIVE = "мешок муки",
+		INSTRUMENTAL = "мешком муки",
+		PREPOSITIONAL = "мешке муки",
+	)
+
 /obj/item/reagent_containers/condiment/soymilk
 	name = "soy milk"
-	desc = "It's soy milk. White and nutritious goodness!"
+	gender = MALE
+	desc = "Белое питательное молоко из соевых бобов."
 	icon_state = "soymilk"
 	item_state = "carton"
 	list_reagents = list(/datum/reagent/consumable/drink/milk/soymilk = 50)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/soymilk/get_ru_names()
+	return alist(
+		NOMINATIVE = "пакет соевого молока",
+		GENITIVE = "пакета соевого молока",
+		DATIVE = "пакету соевого молока",
+		ACCUSATIVE = "пакет соевого молока",
+		INSTRUMENTAL = "пакетом соевого молока",
+		PREPOSITIONAL = "пакете соевого молока",
+	)
+
 /obj/item/reagent_containers/condiment/rice
 	name = "rice sack"
-	desc = "A big bag of rice. Good for cooking!"
+	gender = MALE
+	desc = "Большой мешок риса. Хватит на целую кастрюлю плова."
 	icon_state = "rice"
 	item_state = "flour"
 	list_reagents = list(/datum/reagent/consumable/rice = 30)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/rice/get_ru_names()
+	return alist(
+		NOMINATIVE = "мешок риса",
+		GENITIVE = "мешка риса",
+		DATIVE = "мешку риса",
+		ACCUSATIVE = "мешок риса",
+		INSTRUMENTAL = "мешком риса",
+		PREPOSITIONAL = "мешке риса",
+	)
+
 /obj/item/reagent_containers/condiment/soysauce
 	name = "soy sauce"
-	desc = "A salty soy-based flavoring."
+	gender = MALE
+	desc = "Солёный соус из соевых бобов."
 	icon_state = "soysauce"
 	list_reagents = list(/datum/reagent/consumable/soysauce = 50)
 	possible_states = list()
+
+/obj/item/reagent_containers/condiment/soysauce/get_ru_names()
+	return alist(
+		NOMINATIVE = "соевый соус",
+		GENITIVE = "соевого соуса",
+		DATIVE = "соевому соусу",
+		ACCUSATIVE = "соевый соус",
+		INSTRUMENTAL = "соевым соусом",
+		PREPOSITIONAL = "соевом соусе",
+	)
 
 /obj/item/reagent_containers/condiment/syndisauce
 	name = "Chef Excellence's Special Sauce"
@@ -205,80 +305,167 @@
 //Tomato sauce
 /obj/item/reagent_containers/condiment/tomatosauce
 	name = "tomato sauce"
-	desc = "The father of all sauces. Tomatoes, a little spice and nothing extra."
+	gender = MALE
+	desc = "Томаты, немного специй и ничего лишнего."
 	icon_state = "tomatosauce"
 	list_reagents = list(/datum/reagent/consumable/tomatosauce = 50)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/tomatosauce/get_ru_names()
+	return alist(
+		NOMINATIVE = "томатный соус",
+		GENITIVE = "томатного соуса",
+		DATIVE = "томатному соусу",
+		ACCUSATIVE = "томатный соус",
+		INSTRUMENTAL = "томатным соусом",
+		PREPOSITIONAL = "томатном соусе",
+	)
+
 //Diablo sauce
 /obj/item/reagent_containers/condiment/diablosauce
 	name = "diablo sauce"
-	desc = "An ancient burning sauce, its recipe has hardly changed since its creation."
+	gender = MALE
+	desc = "Огненно-острый соус. Его рецепт почти не изменился с незапамятных времён."
 	icon_state = "diablosauce"
 	list_reagents = list(/datum/reagent/consumable/diablosauce = 50)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/diablosauce/get_ru_names()
+	return alist(
+		NOMINATIVE = "соус \"Диабло\"",
+		GENITIVE = "соуса \"Диабло\"",
+		DATIVE = "соусу \"Диабло\"",
+		ACCUSATIVE = "соус \"Диабло\"",
+		INSTRUMENTAL = "соусом \"Диабло\"",
+		PREPOSITIONAL = "соусе \"Диабло\"",
+	)
+
 //Cheese sauce
 /obj/item/reagent_containers/condiment/cheesesauce
 	name = "cheese sauce"
-	desc = "Cheese, cream and milk... maximum protein concentration!"
+	gender = MALE
+	desc = "Сыр, сливки и молоко. Более белковый соус трудно придумать."
 	icon_state = "cheesesauce"
 	list_reagents = list(/datum/reagent/consumable/cheesesauce = 50)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/cheesesauce/get_ru_names()
+	return alist(
+		NOMINATIVE = "сырный соус",
+		GENITIVE = "сырного соуса",
+		DATIVE = "сырному соусу",
+		ACCUSATIVE = "сырный соус",
+		INSTRUMENTAL = "сырным соусом",
+		PREPOSITIONAL = "сырном соусе",
+	)
+
 //Mushroom sauce
 /obj/item/reagent_containers/condiment/mushroomsauce
 	name = "mushroom sauce"
-	desc = "Creamy sauce with mushrooms, has a rather pungent smell."
+	gender = MALE
+	desc = "Сливочный соус с сильным грибным ароматом."
 	icon_state = "mushroomsauce"
 	list_reagents = list(/datum/reagent/consumable/mushroomsauce = 50)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/mushroomsauce/get_ru_names()
+	return alist(
+		NOMINATIVE = "грибной соус",
+		GENITIVE = "грибного соуса",
+		DATIVE = "грибному соусу",
+		ACCUSATIVE = "грибной соус",
+		INSTRUMENTAL = "грибным соусом",
+		PREPOSITIONAL = "грибном соусе",
+	)
+
 //Garlic sauce
 /obj/item/reagent_containers/condiment/garlicsauce
 	name = "garlic sauce"
-	desc = "A strong sauce with garlic, its smell punches the nose. Some crewmembers will probably hiss at you and walk away."
+	gender = MALE
+	desc = "Резкий запах чеснока пробивает нос. Некоторые коллеги при виде Вас зашипят и уйдут."
 	icon_state = "garlicsauce"
 	list_reagents = list(/datum/reagent/consumable/garlicsauce = 50)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/garlicsauce/get_ru_names()
+	return alist(
+		NOMINATIVE = "чесночный соус",
+		GENITIVE = "чесночного соуса",
+		DATIVE = "чесночному соусу",
+		ACCUSATIVE = "чесночный соус",
+		INSTRUMENTAL = "чесночным соусом",
+		PREPOSITIONAL = "чесночном соусе",
+	)
+
 //Custard
 /obj/item/reagent_containers/condiment/custard
 	name = "Custard"
-	desc = "Soft and sweet cream, used in confectionery."
+	gender = MALE
+	desc = "Нежный сладкий крем для выпечки и десертов."
 	icon_state = "custard"
 	list_reagents = list(/datum/reagent/consumable/custard = 50)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/custard/get_ru_names()
+	return alist(
+		NOMINATIVE = "заварной крем",
+		GENITIVE = "заварного крема",
+		DATIVE = "заварному крему",
+		ACCUSATIVE = "заварной крем",
+		INSTRUMENTAL = "заварным кремом",
+		PREPOSITIONAL = "заварном креме",
+	)
+
 //Herbs
 /obj/item/reagent_containers/condiment/herbs
 	name = "Herbs mix"
-	desc = "A mix of variouse herbs. Perfect for pizza!"
+	desc = "Смесь ароматных трав. Отлично подойдёт для пиццы."
 	icon_state = "herbs"
 	list_reagents = list(/datum/reagent/consumable/herbs = 50)
 	possible_states = list()
 
+/obj/item/reagent_containers/condiment/herbs/get_ru_names()
+	return alist(
+		NOMINATIVE = "смесь пряных трав",
+		GENITIVE = "смеси пряных трав",
+		DATIVE = "смеси пряных трав",
+		ACCUSATIVE = "смесь пряных трав",
+		INSTRUMENTAL = "смесью пряных трав",
+		PREPOSITIONAL = "смеси пряных трав",
+	)
+
 // MARK: Condiment pack
 /obj/item/reagent_containers/condiment/pack
 	name = "condiment pack"
-	desc = "A small plastic pack with condiments to put on your food."
+	gender = MALE
+	desc = "Маленький пластиковый пакетик с приправой."
 	icon_state = "condi_empty"
 	volume = 10
 	amount_per_transfer_from_this = 10
 	possible_transfer_amounts = list(10)
 	possible_states = list(
-		/datum/reagent/consumable/ketchup = list("condi_ketchup", "Ketchup", "You feel more American already."),
-		/datum/reagent/consumable/capsaicin = list("condi_hotsauce", "Hotsauce", "You can almost TASTE the stomach ulcers now!"),
-		/datum/reagent/consumable/soysauce = list("condi_soysauce", "Soy Sauce", "A salty soy-based flavoring"),
-		/datum/reagent/consumable/frostoil = list("condi_frostoil", "Coldsauce", "Leaves the tongue numb in it's passage"),
-		/datum/reagent/consumable/sodiumchloride = list("condi_salt", "Salt Shaker", "Salt. From space oceans, presumably"),
-		/datum/reagent/consumable/blackpepper = list("condi_pepper", "Pepper Mill", "Often used to flavor food or make people sneeze"),
-		/datum/reagent/consumable/cornoil = list("condi_cornoil", "Corn Oil", "A delicious oil used in cooking. Made from corn"),
-		/datum/reagent/consumable/cornoil/oliveoil = list("condi_oliveoil", "Olive Oil", "A delicious oil used in cooking. Made from olives"),
-		/datum/reagent/consumable/sugar = list("condi_sugar", "Sugar", "Tasty spacey sugar!"),
-		/datum/reagent/consumable/aspartame = list("condi_aspartame", "Aspartame", "The sweetness of a thousand sugars but none of the calories."),
-		/datum/reagent/consumable/drink/milk/cream = list("condi_creamer", "Creamer", "Better not think about what they're making this from."),
-		/datum/reagent/consumable/chocolate_sprinkle = list("condi_chocolate", "Chocolate sprinkle", "The amount of sugar that's already there wasn't enough for you?"),
+		/datum/reagent/consumable/ketchup = list("condi_ketchup", "Ketchup", "Сразу чувствуешь себя немножко американцем."),
+		/datum/reagent/consumable/capsaicin = list("condi_hotsauce", "Hotsauce", "От одного запаха уже горит желудок."),
+		/datum/reagent/consumable/soysauce = list("condi_soysauce", "Soy Sauce", "Солёный соус из соевых бобов."),
+		/datum/reagent/consumable/frostoil = list("condi_frostoil", "Coldsauce", "От него немеет язык."),
+		/datum/reagent/consumable/sodiumchloride = list("condi_salt", "Salt Shaker", "Соль. Вероятно, из космического океана."),
+		/datum/reagent/consumable/blackpepper = list("condi_pepper", "Pepper Mill", "Щепотка для аромата. Чуть больше — и все вокруг чихают."),
+		/datum/reagent/consumable/cornoil = list("condi_cornoil", "Corn Oil", "Ароматное кулинарное масло из кукурузы."),
+		/datum/reagent/consumable/cornoil/oliveoil = list("condi_oliveoil", "Olive Oil", "Ароматное кулинарное масло из оливок."),
+		/datum/reagent/consumable/sugar = list("condi_sugar", "Sugar", "Сладкий космический сахар!"),
+		/datum/reagent/consumable/aspartame = list("condi_aspartame", "Aspartame", "Слаще сахара и ни одной лишней калории."),
+		/datum/reagent/consumable/drink/milk/cream = list("condi_creamer", "Creamer", "Лучше не задумываться, из чего делают эти сливки."),
+		/datum/reagent/consumable/chocolate_sprinkle = list("condi_chocolate", "Chocolate sprinkle", "А разве сахара и так было мало?"),
+	)
+
+/obj/item/reagent_containers/condiment/pack/get_ru_names()
+	return alist(
+		NOMINATIVE = "пакетик приправы",
+		GENITIVE = "пакетика приправы",
+		DATIVE = "пакетику приправы",
+		ACCUSATIVE = "пакетик приправы",
+		INSTRUMENTAL = "пакетиком приправы",
+		PREPOSITIONAL = "пакетике приправы",
 	)
 
 /obj/item/reagent_containers/condiment/pack/try_eat(atom/target, mob/living/user)
@@ -288,14 +475,14 @@
 	//You can tear the bag open above food to put the condiments on it, obviously.
 	if(target.is_refillable() || istype(target, /obj/item/reagent_containers/food))
 		if(!reagents.total_volume)
-			to_chat(user, span_warning("Вы разрываете [declent_ru(ACCUSATIVE)], но внутри ничего нет!."))
+			to_chat(user, span_warning("Вы разрываете [declent_ru(ACCUSATIVE)], но внутри ничего нет!"))
 			qdel(src)
 			return
 		if(target.reagents.total_volume >= target.reagents.maximum_volume)
 			to_chat(user, span_warning("Вы разрываете [declent_ru(ACCUSATIVE)], но на [target.declent_ru(PREPOSITIONAL)] нет места!")) //Not sure if food can ever be full, but better safe than sorry.
 			qdel(src)
 			return
-		to_chat(user, span_notice("Вы разрываете [declent_ru(ACCUSATIVE)] над [target.declent_ru(PREPOSITIONAL)], высыпая содержимое."))
+		to_chat(user, span_notice("Вы разрываете [declent_ru(ACCUSATIVE)] над [target.declent_ru(INSTRUMENTAL)], высыпая содержимое."))
 		reagents.trans_to(target, amount_per_transfer_from_this)
 		qdel(src)
 		return ITEM_INTERACT_SUCCESS
@@ -309,9 +496,9 @@
 			var/list/temp_list = possible_states[main_reagent]
 			desc = temp_list[3]
 		else
-			desc = "A small condiment pack. The label says it contains [originalname]."
+			desc = "Маленький пакетик с приправой. На этикетке написано: [chem_master_made ? name : declent_ru(NOMINATIVE)]."
 	else
-		desc = "A small condiment pack. It is empty."
+		desc = "Пустой пакетик от приправы."
 
 /obj/item/reagent_containers/condiment/pack/update_icon_state()
 	. = ..()
@@ -362,11 +549,22 @@
 // Animal feed
 /obj/item/reagent_containers/condiment/animalfeed
 	name = "pet food package"
+	gender = MALE
 	desc = "Корм для домашних животных. Вы же точно не хотите это пробовать?.."
 	icon = 'icons/obj/pet_bowl.dmi'
 	icon_state = "pet_food"
 	volume = 80
 	list_reagents = list(/datum/reagent/consumable/animal_feed = 80)
+
+/obj/item/reagent_containers/condiment/animalfeed/get_ru_names()
+	return alist(
+		NOMINATIVE = "пакет корма для животных",
+		GENITIVE = "пакета корма для животных",
+		DATIVE = "пакету корма для животных",
+		ACCUSATIVE = "пакет корма для животных",
+		INSTRUMENTAL = "пакетом корма для животных",
+		PREPOSITIONAL = "пакете корма для животных",
+	)
 
 /obj/item/reagent_containers/condiment/animalfeed/on_reagent_change()
 	return

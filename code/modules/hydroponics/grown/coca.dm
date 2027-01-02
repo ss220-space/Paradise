@@ -1,9 +1,11 @@
 /obj/item/seeds/coca
 	name = "pack of coca bush"
-	desc = "This seed grows into coca bush."
+	packet_contents = "семян коки"
+	desc = "Из этих семян вырастает кокаиновый куст."
 	icon_state = "seed-coca"
 	species = "coca"
 	plantname = "Coca Bush"
+	plant_name_ru = "кокаиновый куст"
 	product = /obj/item/reagent_containers/food/snacks/grown/coca
 	lifespan = 50
 	endurance = 40
@@ -17,11 +19,22 @@
 /obj/item/reagent_containers/food/snacks/grown/coca
 	seed = /obj/item/seeds/coca
 	name = "coca leaves"
-	desc = "Looks inedible"
+	gender = PLURAL
+	desc = "На вид несъедобны."
 	icon_state = "coca"
 	filling_color = "#008000"
 	bitesize_mod = 2
 	tastes = list("coca extract" = 1)
+
+/obj/item/reagent_containers/food/snacks/grown/coca/get_ru_names()
+	return alist(
+		NOMINATIVE = "листья коки",
+		GENITIVE = "листьев коки",
+		DATIVE = "листьям коки",
+		ACCUSATIVE = "листья коки",
+		INSTRUMENTAL = "листьями коки",
+		PREPOSITIONAL = "листьях коки",
+	)
 
 /obj/item/coca_packet
 	name = "coca packet"

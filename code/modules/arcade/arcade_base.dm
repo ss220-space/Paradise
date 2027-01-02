@@ -23,16 +23,16 @@
 /obj/machinery/arcade/examine(mob/user)
 	. = ..()
 	if(freeplay)
-		. += span_notice("Someone enabled freeplay on this machine!")
+		. += span_notice("На этом автомате включён бесплатный режим!")
 	else
 		if(token_price)
-			. += "[src] costs [token_price] credits per play."
+			. += "Стоимость одной игры: [token_price] кредит[DECL_0_A_OV(token_price)]."
 		if(!tokens)
-			. += "[src] has no available play credits. Better feed the machine!"
+			. += "На автомате нет оплаченных игр. Внесите оплату!"
 		else if(tokens == 1)
-			. += "[src] has only 1 play credit left!"
+			. += "Осталась только одна оплаченная игра!"
 		else
-			. += "[src] has [tokens] play credits!"
+			. += "Оплаченных игр осталось: [tokens]."
 
 /obj/machinery/arcade/attack_hand(mob/user)
 	if(..())

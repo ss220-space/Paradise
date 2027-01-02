@@ -94,9 +94,20 @@
 
 /obj/item/cartridge/janitor
 	name = "CustodiPRO Cartridge"
-	desc = "The ultimate in clean-room design."
+	gender = MALE
+	desc = "Локатор уборщика показывает, где находятся швабры, вёдра, тележки и чистоботы."
 	icon_state = "cart-j"
 	programs = list(new/datum/data/pda/app/janitor)
+
+/obj/item/cartridge/janitor/get_ru_names()
+	return alist(
+		NOMINATIVE = "картридж \"Клининг-ПРО\"",
+		GENITIVE = "картриджа \"Клининг-ПРО\"",
+		DATIVE = "картриджу \"Клининг-ПРО\"",
+		ACCUSATIVE = "картридж \"Клининг-ПРО\"",
+		INSTRUMENTAL = "картриджем \"Клининг-ПРО\"",
+		PREPOSITIONAL = "картридже \"Клининг-ПРО\"",
+	)
 
 /obj/item/cartridge/lawyer
 	name = "P.R.O.V.E. Cartridge"
@@ -105,16 +116,40 @@
 
 /obj/item/cartridge/clown
 	name = "Honkworks 5.0"
+	gender = MALE
+	desc = "Картридж клоуна. Даже КПК иногда хочется похонкать."
 	icon_state = "cart-clown"
 	charges = 5
 	programs = list(new/datum/data/pda/utility/honk)
 	messenger_plugins = list(new/datum/data/pda/messenger_plugin/virus/clown)
 
+/obj/item/cartridge/clown/get_ru_names()
+	return alist(
+		NOMINATIVE = "картридж \"Хонкворкс 5.0\"",
+		GENITIVE = "картриджа \"Хонкворкс 5.0\"",
+		DATIVE = "картриджу \"Хонкворкс 5.0\"",
+		ACCUSATIVE = "картридж \"Хонкворкс 5.0\"",
+		INSTRUMENTAL = "картриджем \"Хонкворкс 5.0\"",
+		PREPOSITIONAL = "картридже \"Хонкворкс 5.0\"",
+	)
+
 /obj/item/cartridge/mime
 	name = "Gestur-O 1000"
+	gender = MALE
+	desc = "Картридж мима для розыгрышей в полной тишине."
 	icon_state = "cart-mi"
 	charges = 5
 	messenger_plugins = list(new/datum/data/pda/messenger_plugin/virus/mime)
+
+/obj/item/cartridge/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "картридж \"Жест-О 1000\"",
+		GENITIVE = "картриджа \"Жест-О 1000\"",
+		DATIVE = "картриджу \"Жест-О 1000\"",
+		ACCUSATIVE = "картридж \"Жест-О 1000\"",
+		INSTRUMENTAL = "картриджем \"Жест-О 1000\"",
+		PREPOSITIONAL = "картридже \"Жест-О 1000\"",
+	)
 
 /*
 /obj/item/cartridge/botanist

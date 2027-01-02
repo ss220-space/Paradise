@@ -69,25 +69,47 @@
 
 /obj/item/reagent_containers/food/snacks/shrimp
 	name = "shrimp"
-	desc = "A single raw shrimp."
+	gender = FEMALE
+	desc = "Одна сырая креветка."
 	icon = 'icons/obj/food/seafood.dmi'
 	icon_state = "shrimp_raw"
 	filling_color = "#FF1C1C"
 	list_reagents = list(/datum/reagent/consumable/nutriment/protein = 1)
 	bitesize = 1
 
+/obj/item/reagent_containers/food/snacks/shrimp/get_ru_names()
+	return alist(
+		NOMINATIVE = "сырая креветка",
+		GENITIVE = "сырой креветки",
+		DATIVE = "сырой креветке",
+		ACCUSATIVE = "сырую креветку",
+		INSTRUMENTAL = "сырой креветкой",
+		PREPOSITIONAL = "сырой креветке",
+	)
+
 /obj/item/reagent_containers/food/snacks/shrimp/Initialize(mapload)
 	. = ..()
-	desc = pick("Anyway, like I was sayin', shrimp is the fruit of the sea.", "You can barbecue it, boil it, broil it, bake it, saute it.")
+	desc = pick("Креветка — всеобщая любимица среди даров моря.", "Её варят, запекают, тушат, жарят на гриле или сковороде.")
 
 /obj/item/reagent_containers/food/snacks/feederfish
 	name = "feeder fish"
-	desc = "A tiny feeder fish. Sure doesn't look very filling..."
+	gender = FEMALE
+	desc = "Маленькая рыбка, которой кормят более крупных. Такой не наешься."
 	icon = 'icons/obj/food/seafood.dmi'
 	icon_state = "feederfish"
 	filling_color = "#FF1C1C"
 	list_reagents = list(/datum/reagent/consumable/nutriment/protein = 1)
 	bitesize = 1
+
+/obj/item/reagent_containers/food/snacks/feederfish/get_ru_names()
+	return alist(
+		NOMINATIVE = "кормовая рыбка",
+		GENITIVE = "кормовой рыбки",
+		DATIVE = "кормовой рыбке",
+		ACCUSATIVE = "кормовую рыбку",
+		INSTRUMENTAL = "кормовой рыбкой",
+		PREPOSITIONAL = "кормовой рыбке",
+	)
 
 /obj/item/fish
 	name = "fish"

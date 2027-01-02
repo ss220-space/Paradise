@@ -10,7 +10,7 @@
 
 /obj/machinery/bottler
 	name = "bottler unit"
-	desc = "A machine that combines ingredients and bottles the resulting beverages."
+	desc = "Смешивает ингредиенты и разливает готовый напиток по бутылкам или банкам."
 	icon = 'icons/obj/kitchen.dmi'
 	icon_state = "bottler_off"
 	density = TRUE
@@ -20,6 +20,16 @@
 	var/list/acceptable_items
 	var/list/containers = list("glass bottle" = 10, "plastic bottle" = 20, "metal can" = 25)
 	var/bottling = FALSE
+
+/obj/machinery/bottler/get_ru_names()
+	return alist(
+		NOMINATIVE = "автомат розлива",
+		GENITIVE = "автомата розлива",
+		DATIVE = "автомату розлива",
+		ACCUSATIVE = "автомат розлива",
+		INSTRUMENTAL = "автоматом розлива",
+		PREPOSITIONAL = "автомате розлива",
+	)
 
 /obj/machinery/bottler/Initialize(mapload)
 	. = ..()
@@ -49,7 +59,7 @@
 			var/obj/item/reagent_containers/food/snacks/snack = I
 			//This prevents us from using empty foods, should one occur due to some sort of error
 			if(snack.reagents && !snack.reagents.total_volume)
-				to_chat(user, span_warning("The [snack.name] is incompatible."))
+				to_chat(user, span_warning("Автомат не принимает [snack.declent_ru(ACCUSATIVE)]."))
 				return ATTACK_CHAIN_BLOCKED_ALL
 			if(!user.drop_transfer_item_to_loc(snack, src))
 				return ..()
@@ -59,11 +69,11 @@
 		if(istype(I, /obj/item/reagent_containers/cup/soda_cans))
 			var/obj/item/reagent_containers/cup/soda_cans/can = I
 			if(!can.reagents)
-				to_chat(user, span_warning("The [can.name] is incompatible."))
+				to_chat(user, span_warning("Автомат не принимает [can.declent_ru(ACCUSATIVE)]."))
 				return ATTACK_CHAIN_PROCEED
 			//This prevents us from using opened cans that still have something in them
 			if(can.canopened && can.reagents.total_volume)
-				to_chat(user, span_warning("Only unopened cans and bottles can be processed to ensure product integrity."))
+				to_chat(user, span_warning("Для приготовления напитков подходят только запечатанные банки и бутылки."))
 				return ATTACK_CHAIN_PROCEED
 			if(!user.drop_transfer_item_to_loc(can, src))
 				return ..()
@@ -97,7 +107,7 @@
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	//If it doesn't qualify in the above checks, we don't want it. Inform the person so they (ideally) stop trying to put the nuke disc in.
-	to_chat(user, span_warning("You aren't sure this is able to be processed by the machine."))
+	to_chat(user, span_warning("Похоже, для этого автомата такой предмет не подходит."))
 	return ATTACK_CHAIN_PROCEED
 
 /obj/machinery/bottler/wrench_act(mob/user, obj/item/I)
@@ -114,7 +124,7 @@
 	if(!O || !user)
 		return
 	if(slots[1] && slots[2] && slots[3])
-		to_chat(user, span_warning("[src] is full, please remove or process the contents first."))
+		to_chat(user, span_warning("Все лотки заняты. Извлеките ингредиенты или приготовьте напиток."))
 		return
 	var/slot_inserted = 0
 	for(var/i = 1, i <= length(slots), i++)
@@ -123,10 +133,10 @@
 			slot_inserted = i
 			break
 	if(!slot_inserted)
-		to_chat(user, span_warning("Something went wrong and the machine spits out [O]."))
+		to_chat(user, span_warning("Что-то пошло не так: автомат выплёвывает [O.declent_ru(ACCUSATIVE)]."))
 		O.forceMove(loc)
 	else
-		to_chat(user, span_notice("You load [O] into the [slot_inserted]\th ingredient tray."))
+		to_chat(user, span_notice("Вы кладёте [O.declent_ru(ACCUSATIVE)] в лоток №[slot_inserted]."))
 		O.forceMove(src)
 	updateUsrDialog()
 
@@ -138,13 +148,13 @@
 				O = slots[i]
 				O.forceMove(loc)
 				slots[i] = null
-		visible_message(span_notice("[src] beeps as it ejects the contents of all the ingredient trays."))
+		visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] пищит и выгружает содержимое всех лотков."))
 	else
 		if(slots[slot])		//ensures the tray actually has something to eject so we don't runtime on trying to reference null
 			O = slots[slot]
 			O.forceMove(loc)
 			slots[slot] = null
-			visible_message(span_notice("[src] beeps as it ejects [O.name] from the [slot]\th ingredient tray."))
+			visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] пищит и выдаёт [O.declent_ru(ACCUSATIVE)] из лотка №[slot]."))
 	updateUsrDialog()
 
 /obj/machinery/bottler/proc/recycle_container(obj/item/O)
@@ -177,11 +187,11 @@
 	if(con_type)
 		if(containers[con_type] < max_define)
 			containers[con_type]++
-			visible_message(span_notice("[src] whirs briefly as it prepares the container for reuse."))
+			visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] коротко жужжит, подготавливая тару к повторному использованию."))
 			qdel(O)
 			updateUsrDialog()
 		else
-			visible_message(span_warning("[src] cannot store any more cans at this time. Please fill some before recycling more."))
+			visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] не принимает тару: отсек заполнен. Сначала разлейте напитки."))
 			O.forceMove(loc)
 
 /obj/machinery/bottler/proc/process_sheets(obj/item/stack/sheet/S)
@@ -205,7 +215,7 @@
 		max_define = MAX_METAL
 		mat_ratio = RATIO_METAL
 	else
-		visible_message(span_warning("[src] rejects the unusable materials."))
+		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] возвращает неподходящий материал."))
 		return
 	var/missing
 	var/sheets_needed
@@ -217,12 +227,12 @@
 			sheets_needed += 1
 		sheets_to_use = min(sheets_needed, S.amount)
 	if(missing)
-		visible_message(span_notice("[src] shudders as it converts [sheets_to_use] [S.singular_name]\s into new [con_type]s."))
+		visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] с гулом перерабатывает материал в тару. Израсходовано листов: [sheets_to_use]."))
 		containers[con_type] += sheets_to_use * mat_ratio
 		containers[con_type] = min(containers[con_type], max_define)
 		S.use(sheets_to_use)
 	else
-		visible_message(span_warning("[src] rejects the [S] because it already is fully stocked with [con_type]s."))
+		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] возвращает материал: отсек для такой тары уже заполнен."))
 
 /obj/machinery/bottler/proc/select_recipe()
 	for(var/datum/bottler_recipe/recipe in available_recipes)
@@ -259,7 +269,7 @@
 /obj/machinery/bottler/proc/process_ingredients(container)
 	//stop if we have ZERO ingredients (what would you process?)
 	if(!slots[1] && !slots[2] && !slots[3])
-		visible_message(span_warning("There are no ingredients to process! Please insert some first."))
+		visible_message(span_warning("Лотки пусты! Сначала загрузите ингредиенты."))
 		return
 	//prep a container
 	var/obj/item/reagent_containers/cup/soda_cans/bottler/drink_container
@@ -276,31 +286,33 @@
 			drink_container = /obj/item/reagent_containers/cup/soda_cans/bottler/metal_can
 
 	if(!con_type)
-		visible_message(span_warning("Error 404: Drink Container Not Found."))
+		visible_message(span_warning("Ошибка 404: тара для напитка не найдена."))
 		return
 	if(!containers[con_type])
-		visible_message(span_warning("Error 503: Out of [con_type]s."))
+		visible_message(span_warning("Ошибка 503: выбранная тара закончилась."))
 		return
 	else
 		drink_container = new drink_container()
 		containers[con_type]--
 	//select and process a recipe based on inserted ingredients
-	visible_message(span_notice("[src] hums as it processes the ingredients..."))
+	visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] гудит, смешивая ингредиенты..."))
 	bottling = TRUE
 	update_icon(UPDATE_ICON_STATE)
 	var/datum/bottler_recipe/recipe_to_use = select_recipe()
 	if(!recipe_to_use)
 		//bad recipe, ruins the drink
-		var/contents = pick("thick goop", "pungent sludge", "unspeakable slurry", "gross-looking concoction", "eldritch abomination of liquids")
-		visible_message(span_warning("The [con_type] fills with \an [contents]..."))
+		var/contents = pick("густая жижа", "едкий осадок", "неописуемая бурда", "мерзкое на вид варево", "нечто жидкое и жуткое")
+		visible_message(span_warning("В [drink_container.declent_ru(PREPOSITIONAL)] булькает [contents]..."))
 		drink_container.reagents.add_reagent(pick(/datum/reagent/questionmark, /datum/reagent/toxic_slurry, /datum/reagent/consumable/meatslurry, /datum/reagent/glowing_slurry, /datum/reagent/fishwater), pick(30, 50))
 		drink_container.name = "Liquid Mistakes"
-		drink_container.desc = "WARNING: CONTENTS MAY BE AWFUL, DRINK AT OWN RISK."
+		drink_container.set_drink_label("Жидкая ошибка")
+		drink_container.desc = "ВНИМАНИЕ: за вкус содержимого никто не ручается. Пейте на свой страх и риск."
 	else
 		//good recipe, make it
-		visible_message(span_notice("The [con_type] fills with a delicious-looking beverage!"))
+		visible_message(span_notice("В [drink_container.declent_ru(ACCUSATIVE)] льётся аппетитный на вид напиток!"))
 		drink_container.reagents.add_reagent(recipe_to_use.result, 50)
 		drink_container.name = "[recipe_to_use.name]"
+		drink_container.set_drink_label(recipe_to_use.ru_name)
 		drink_container.desc = "[recipe_to_use.description]"
 	flick("bottler_on", src)
 	spawn(45)
@@ -331,65 +343,65 @@
 	//html ahoy
 	var/dat = {"<!DOCTYPE html><meta charset="UTF-8">"}
 	if(bottling)
-		dat = "<h2>Bottling in process, please wait...</h2>"
+		dat = "<h2>Идёт розлив, подождите...</h2>"
 	else
 		dat += "<table border='1' style='width:75%'>"
 		dat += "<tr>"
-		dat += "<th colspan='3'>Containers:</th>"
+		dat += "<th colspan='3'>Запас тары</th>"
 		dat += "</tr>"
 		dat += "<tr>"
-		dat += "<td>Glass Bottles: [containers["glass bottle"]]</td>"
-		dat += "<td>Plastic Bottles: [containers["plastic bottle"]]</td>"
-		dat += "<td>Metal Cans: [containers["metal can"]]</td>"
+		dat += "<td>Стеклянные бутылки: [containers["glass bottle"]]</td>"
+		dat += "<td>Пластиковые бутылки: [containers["plastic bottle"]]</td>"
+		dat += "<td>Металлические банки: [containers["metal can"]]</td>"
 		dat += "</tr>"
 		dat += "<tr>"
 		if(containers["glass bottle"])
-			dat += "<td><a href='byond://?src=[UID()];dispense=1'>Dispense</a></td>"
+			dat += "<td><a href='byond://?src=[UID()];dispense=1'>Выдать</a></td>"
 		else
-			dat += "<td>Out of stock</td>"
+			dat += "<td>Нет в наличии</td>"
 		if(containers["plastic bottle"])
-			dat += "<td><a href='byond://?src=[UID()];dispense=2'>Dispense</a></td>"
+			dat += "<td><a href='byond://?src=[UID()];dispense=2'>Выдать</a></td>"
 		else
-			dat += "<td>Out of stock</td>"
+			dat += "<td>Нет в наличии</td>"
 		if(containers["metal can"])
-			dat += "<td><a href='byond://?src=[UID()];dispense=3'>Dispense</a></td>"
+			dat += "<td><a href='byond://?src=[UID()];dispense=3'>Выдать</a></td>"
 		else
-			dat += "<td>Out of stock</td>"
+			dat += "<td>Нет в наличии</td>"
 		dat += "</tr>"
 		dat += "</table>"
 		dat += "<hr>"
 		dat += "<table border='1' style='width:75%'>"
 		dat += "<tr>"
-		dat += "<th colspan='4'>Ingredient Tray Contents:</th>"
+		dat += "<th colspan='4'>Лотки для ингредиентов</th>"
 		dat += "</tr>"
 
 		dat += "<tr>"
 		for(var/i = 1, i <= length(slots), i++)
 			var/obj/O = slots[i]
 			if(O)
-				dat += "<td>[icon2html(O, user)]<br>[O.name]</td>"
+				dat += "<td>[icon2html(O, user)]<br>[O.declent_ru(NOMINATIVE)]</td>"
 			else
-				dat += "<td>Tray Empty</td>"
+				dat += "<td>Пусто</td>"
 
 		if(slots[1] && slots[2] && slots[3])
-			dat += "<td><a href='byond://?src=[UID()];process=1'>Process Ingredients</a></td>"
+			dat += "<td><a href='byond://?src=[UID()];process=1'>Приготовить напиток</a></td>"
 		else
-			dat += "<td>Insufficient Ingredients</td>"
+			dat += "<td>Не хватает ингредиентов</td>"
 		dat += "</tr>"
 
 		dat += "<tr>"
 		for(var/i = 1, i <= length(slots), i++)
 			if(slots[i])
-				dat += "<td><a href='byond://?src=[UID()];eject=[i]'>Eject</a></td>"
+				dat += "<td><a href='byond://?src=[UID()];eject=[i]'>Извлечь</a></td>"
 			else
-				dat += "<td>N/A</td>"
-		dat += "<td><a href='byond://?src=[UID()];eject=0'>Eject All</a></td>"
+				dat += "<td>—</td>"
+		dat += "<td><a href='byond://?src=[UID()];eject=0'>Извлечь всё</a></td>"
 		dat += "</tr>"
 		dat += "</table>"
 		dat += "<hr>"
-		dat += "<p>Insert three ingredients and press process to create a beverage. You will be able to select a container for the beverage before processing begins.</p>"
-		dat += "<p>Inserting empty bottles and cans, as well as sheets of glass, plastic, or metal will restock the appropriate container supply.</p>"
-	var/datum/browser/popup = new(user, "bottler", "Bottler Menu", 575, 400)
+		dat += "<p>Загрузите три ингредиента и нажмите \"Приготовить напиток\". Перед началом розлива выберите тару.</p>"
+		dat += "<p>Чтобы пополнить запас тары, загрузите пустые бутылки и банки либо листы стекла, пластика или металла.</p>"
+	var/datum/browser/popup = new(user, "bottler", "Автомат розлива", 575, 400)
 	popup.set_content(dat)
 	popup.open()
 
@@ -403,8 +415,8 @@
 	usr.set_machine(src)
 
 	if(href_list["process"])
-		var/list/choices = list("Glass Bottle" = 1, "Plastic Bottle" = 2, "Metal Can" = 3)
-		var/selection = tgui_input_list(usr, "Select a container for your beverage", "Container", choices)
+		var/list/choices = list("Стеклянная бутылка" = 1, "Пластиковая бутылка" = 2, "Металлическая банка" = 3)
+		var/selection = tgui_input_list(usr, "Во что разлить напиток?", "Выбор тары", choices)
 		if(!selection)
 			return
 		else

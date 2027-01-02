@@ -122,6 +122,7 @@
 
 /obj/item/toy/balloon/long
 	name = "long balloon"
+	gender = MALE
 	desc = "Воздушный шарик, идеальный для скручивания в различные формы. Использованные блюспейс технологии позволили ему парить при любых условиях."
 	icon_state = "balloon_long"
 	w_class = WEIGHT_CLASS_NORMAL
@@ -142,6 +143,16 @@
 		list("yellow", "orange") = /obj/item/toy/balloon_animal/moth,
 		list("yellow", "purple") = /obj/item/toy/balloon_animal/lamp, // tg shit, change later
 		list("orange", "purple") = /obj/item/toy/balloon_animal/plasmaman,
+	)
+
+/obj/item/toy/balloon/long/get_ru_names()
+	return alist(
+		NOMINATIVE = "длинный воздушный шарик",
+		GENITIVE = "длинного воздушного шарика",
+		DATIVE = "длинному воздушному шарику",
+		ACCUSATIVE = "длинный воздушный шарик",
+		INSTRUMENTAL = "длинным воздушным шариком",
+		PREPOSITIONAL = "длинном воздушном шарике",
 	)
 
 /obj/item/toy/balloon/long/attackby(obj/item/attacking_item, mob/living/user, list/modifiers, list/attack_modifiers)

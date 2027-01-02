@@ -1,10 +1,21 @@
 /obj/structure/dresser
 	name = "dresser"
-	desc = "A nicely-crafted wooden dresser. It's filled with lots of undies."
+	desc = "Добротный деревянный комод, набитый нижним бельём."
+	gender = MALE
 	icon = 'icons/obj/stationobjs.dmi'
 	icon_state = "dresser"
 	density = TRUE
 	anchored = TRUE
+
+/obj/structure/dresser/get_ru_names()
+	return alist(
+		NOMINATIVE = "комод",
+		GENITIVE = "комода",
+		DATIVE = "комоду",
+		ACCUSATIVE = "комод",
+		INSTRUMENTAL = "комодом",
+		PREPOSITIONAL = "комоде",
+	)
 
 /obj/structure/dresser/attack_hand(mob/user as mob)
 	if(!Adjacent(user))//no tele-grooming

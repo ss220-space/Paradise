@@ -2,10 +2,12 @@
 
 /obj/item/seeds/kudzu
 	name = "pack of kudzu seeds"
-	desc = "These seeds grow into a weed that grows incredibly fast."
+	packet_contents = "семян кудзу"
+	desc = "Из этих семян вырастает сорняк, который разрастается с невероятной скоростью."
 	icon_state = "seed-kudzu"
 	species = "kudzu"
 	plantname = "Kudzu"
+	plant_name_ru = "кудзу"
 	product = /obj/item/reagent_containers/food/snacks/grown/kudzupod
 	genes = list(/datum/plant_gene/trait/repeated_harvest, /datum/plant_gene/trait/plant_type/weed_hardy)
 	lifespan = 20
@@ -22,7 +24,7 @@
 	return S
 
 /obj/item/seeds/kudzu/suicide_act(mob/user)
-	user.visible_message(span_suicide("[user] swallows the pack of kudzu seeds! It looks like [user.p_theyre()] trying to commit suicide.."))
+	user.visible_message(span_suicide("[user] проглатыва[PLUR_ET_YUT(user)] пакет семян кудзу! Похоже на попытку самоубийства."))
 	plant(user)
 	return BRUTELOSS
 
@@ -50,14 +52,14 @@
 
 /obj/item/seeds/kudzu/attack_self(mob/user)
 	if(plant(user))
-		to_chat(user, span_notice("You plant the kudzu. You monster."))
+		to_chat(user, span_notice("Вы посадили кудзу. Ну Вы и чудовище."))
 
 /obj/item/seeds/kudzu/get_analyzer_text()
 	var/text = ..()
 	var/text_string = ""
 	for(var/datum/spacevine_mutation/SM in mutations)
 		text_string += "[(text_string == "") ? "" : ", "][SM.name]"
-	text += "\n- Plant Mutations: [(text_string == "") ? "None" : text_string]"
+	text += "\n- Мутации растения: [(text_string == "") ? "нет" : text_string]"
 	return text
 
 /obj/item/seeds/kudzu/on_chem_reaction(datum/reagents/S)
@@ -102,9 +104,20 @@
 /obj/item/reagent_containers/food/snacks/grown/kudzupod
 	seed = /obj/item/seeds/kudzu
 	name = "kudzu pod"
-	desc = "<i>Pueraria Virallis</i>: An invasive species with vines that rapidly creep and wrap around whatever they contact."
+	gender = MALE
+	desc = "<i>Pueraria Virallis</i>. Лоза быстро расползается и обвивает всё, чего касается."
 	icon_state = "kudzupod"
 	filling_color = "#6B8E23"
 	bitesize_mod = 2
 	tastes = list("kudzu" = 1)
 	wine_power = 0.2
+
+/obj/item/reagent_containers/food/snacks/grown/kudzupod/get_ru_names()
+	return alist(
+		NOMINATIVE = "стручок кудзу",
+		GENITIVE = "стручка кудзу",
+		DATIVE = "стручку кудзу",
+		ACCUSATIVE = "стручок кудзу",
+		INSTRUMENTAL = "стручком кудзу",
+		PREPOSITIONAL = "стручке кудзу",
+	)

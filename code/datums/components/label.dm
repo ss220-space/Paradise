@@ -13,6 +13,10 @@
 	dupe_mode = COMPONENT_DUPE_UNIQUE_PASSARGS
 	/// The name of the label the player is applying to the parent.
 	var/label_name
+	/// The instance forms before labeling, including a null fallback to the type cache.
+	var/alist/previous_ru_names
+	/// Snapshot of the forms added by the label.
+	var/alist/labeled_ru_names
 
 /datum/component/label/Initialize(_label_name)
 	if(!isatom(parent))
@@ -78,26 +82,47 @@
 /// Applies a label to the name of the parent in the format of: "parent_name (label)"
 /datum/component/label/proc/apply_label()
 	var/atom/owner = parent
-	owner.name += " ([label_name])"
 	var/alist/names = owner.ru_names || owner.get_ru_names_cached()
+	owner.name += " ([label_name])"
 	if(!length(names))
+		previous_ru_names = null
+		labeled_ru_names = null
 		return
 
+	previous_ru_names = owner.ru_names
 	owner.ru_names = names.Copy()
 	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
-		owner.ru_names[case_id] += " ([label_name])"
+		if(owner.ru_names[case_id])
+			owner.ru_names[case_id] += " ([label_name])"
+	labeled_ru_names = owner.ru_names.Copy()
 
 /// Removes the label from the parent's name
 /datum/component/label/proc/remove_label()
 	var/atom/owner = parent
-	owner.name = replacetext(owner.name, "([label_name])", "") // Remove the label text from the parent's name, wherever it's located.
-	if(owner.ru_names)
+	owner.name = strip_label(owner.name)
+	var/unchanged = length(labeled_ru_names) && length(owner.ru_names) == length(labeled_ru_names)
+	if(unchanged)
 		for(var/case_id in NOMINATIVE to PREPOSITIONAL)
-			owner.ru_names[case_id] = replacetext(owner.ru_names[case_id], "([label_name])", "")
+			if(owner.ru_names[case_id] != labeled_ru_names[case_id])
+				unchanged = FALSE
+				break
 
-	owner.name = trim(owner.name) // Shave off any white space from the beginning or end of the parent's name.
-	if(!owner.ru_names)
-		return
+	if(unchanged)
+		owner.ru_names = previous_ru_names
+	else if(length(owner.ru_names))
+		// Preserve changes made by other code while the label was attached.
+		owner.ru_names = owner.ru_names.Copy()
+		for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+			if(owner.ru_names[case_id])
+				owner.ru_names[case_id] = strip_label(owner.ru_names[case_id])
 
-	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
-		owner.ru_names[case_id] = trim(owner.ru_names[case_id])
+	previous_ru_names = null
+	labeled_ru_names = null
+
+/// Remove one appended label, leaving matching text in the original name intact.
+/datum/component/label/proc/strip_label(current_name)
+	var/suffix = " ([label_name])"
+	var/position = findlasttextEx(current_name, suffix)
+	if(!position)
+		return current_name
+	return copytext(current_name, 1, position) + copytext(current_name, position + length(suffix))

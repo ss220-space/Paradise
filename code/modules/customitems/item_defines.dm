@@ -1447,13 +1447,23 @@ GAME_VERB_SRC(/obj/item/clothing/under/fluff/jane_sidsuit, toggle_zipper, usr, "
 
 /obj/item/bikehorn/fluff/pinkbikehorn //Xerdies: Squiddle Toodle
 	name = "Honkinator5000"
-	desc = "This horn may look ridiculous but is the new hot item for clowns in the Clown Empire. It has a fine print on its side reading: Property of Prince Honktertong the IV"
+	desc = "Нелепый на вид клаксон, последний писк моды в Клоунской империи. Сбоку мелкими буквами: \"Собственность принца Хонктертонга IV\"."
 	icon = 'icons/obj/custom_items.dmi'
 	lefthand_file = 'icons/mob/inhands/fluff_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/fluff_righthand.dmi'
 	honk_sounds = list('sound/items/teri_horn.ogg' = 1)
 	icon_state = "teri_horn"
 	item_state = "teri_horn"
+
+/obj/item/bikehorn/fluff/pinkbikehorn/get_ru_names()
+	return alist(
+		NOMINATIVE = "клаксон \"Хонкинатор-5000\"",
+		GENITIVE = "клаксона \"Хонкинатор-5000\"",
+		DATIVE = "клаксону \"Хонкинатор-5000\"",
+		ACCUSATIVE = "клаксон \"Хонкинатор-5000\"",
+		INSTRUMENTAL = "клаксоном \"Хонкинатор-5000\"",
+		PREPOSITIONAL = "клаксоне \"Хонкинатор-5000\"",
+	)
 
 /obj/item/clothing/accessory/medal/fluff/elo	//V-Force_Bomber: E.L.O.
 	name = "distinguished medal of loyalty and excellence"

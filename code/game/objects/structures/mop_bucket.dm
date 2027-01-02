@@ -1,6 +1,6 @@
 #define CART_HAS_MINIMUM_REAGENT_VOLUME !(reagents.total_volume < 1)
 /obj/structure/mopbucket
-	desc = "Fill it with water, but don't forget a mop!"
+	desc = "Наполните водой и не забудьте швабру!"
 	name = "mop bucket"
 	icon = 'icons/obj/janitor.dmi'
 	icon_state = "mopbucket"
@@ -10,6 +10,16 @@
 	var/amount_per_transfer_from_this = 5 //shit I dunno, adding this so syringes stop runtime erroring. --NeoFite
 	/// The icon used for the water overlay
 	var/water_icon = "mopbucket_water"
+
+/obj/structure/mopbucket/get_ru_names()
+	return alist(
+		NOMINATIVE = "ведро для швабры",
+		GENITIVE = "ведра для швабры",
+		DATIVE = "ведру для швабры",
+		ACCUSATIVE = "ведро для швабры",
+		INSTRUMENTAL = "ведром для швабры",
+		PREPOSITIONAL = "ведре для швабры",
+	)
 
 /obj/structure/mopbucket/Initialize(mapload)
 	. = ..()
@@ -31,20 +41,20 @@
 
 	if(istype(held_item, /obj/item/mop))
 		if(!mymop)
-			context[SCREENTIP_CONTEXT_LMB] = "Put [held_item]"
-		context[SCREENTIP_CONTEXT_RMB] = "Wet [held_item]"
+			context[SCREENTIP_CONTEXT_LMB] = "Поставить [held_item.declent_ru(ACCUSATIVE)]"
+		context[SCREENTIP_CONTEXT_RMB] = "Намочить [held_item.declent_ru(ACCUSATIVE)]"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(is_reagent_container(held_item))
-		context[SCREENTIP_CONTEXT_LMB] = "Fill mop bucket"
+		context[SCREENTIP_CONTEXT_LMB] = "Наполнить ведро"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(held_item?.tool_behaviour == TOOL_CROWBAR)
-		context[SCREENTIP_CONTEXT_LMB] = "Empty bucket"
+		context[SCREENTIP_CONTEXT_LMB] = "Опорожнить ведро"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(!held_item && mymop)
-		context[SCREENTIP_CONTEXT_LMB] = "Take [mymop]"
+		context[SCREENTIP_CONTEXT_LMB] = "Достать [mymop.declent_ru(ACCUSATIVE)]"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	return .
@@ -52,7 +62,7 @@
 /obj/structure/mopbucket/examine(mob/user)
 	. = ..()
 	if(in_range(user, src))
-		. += span_notice("[get_examine_icon(user)] [src] contains [reagents.total_volume] units of water left.")
+		. += span_notice("[get_examine_icon(user)] Остаток воды в ведре: [reagents.total_volume] ед.")
 
 /obj/structure/mopbucket/attackby(obj/item/weapon, mob/user, list/modifiers, list/attack_modifiers)
 	if(user.a_intent == INTENT_HARM || weapon.is_robot_module())
@@ -64,7 +74,7 @@
 
 	if(istype(weapon, /obj/item/mop))
 		if(mymop)
-			to_chat(user, span_notice("There is already [mymop] in [src]."))
+			to_chat(user, span_notice("В ведре уже стоит [mymop.declent_ru(NOMINATIVE)]."))
 			return ATTACK_CHAIN_BLOCKED_ALL
 		add_fingerprint(user)
 		if(!put_in_cart(weapon, user))
@@ -78,13 +88,13 @@
 /obj/structure/mop_bucket/attackby_secondary(obj/item/weapon, mob/user, list/modifiers, list/attack_modifiers)
 	if(istype(weapon, /obj/item/mop))
 		if(weapon.reagents.total_volume >= weapon.reagents.maximum_volume)
-			balloon_alert(user, "already soaked!")
+			balloon_alert(user, "швабра уже мокрая!")
 			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 		if(!CART_HAS_MINIMUM_REAGENT_VOLUME)
-			balloon_alert(user, "empty!")
+			balloon_alert(user, "ведро пусто!")
 			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 		reagents.trans_to(weapon, weapon.reagents.maximum_volume)
-		balloon_alert(user, "doused mop")
+		balloon_alert(user, "швабра намочена")
 		playsound(src, 'sound/effects/slosh.ogg', 25, vary = TRUE)
 
 	if(is_reagent_container(weapon) || istype(weapon, /obj/item/mop))
@@ -96,17 +106,17 @@
 /obj/structure/mopbucket/crowbar_act(mob/living/user, obj/item/I)
 	. = TRUE
 	if(!reagents || !reagents.total_volume)
-		to_chat(user, span_warning("The [name] is empty."))
+		to_chat(user, span_warning("Ведро пусто."))
 		return .
 	user.visible_message(
-		span_notice("[user] starts to empty [src]."),
-		span_notice("You start to empty [src]..."),
+		span_notice("[user] начина[PLUR_ET_YUT(user)] опорожнять ведро."),
+		span_notice("Вы начинаете опорожнять ведро..."),
 	)
 	if(!I.use_tool(src, user, 3 SECONDS, volume = I.tool_volume) || !reagents || !reagents.total_volume)
 		return .
 	user.visible_message(
-		span_notice("[user] empties the contents of [src] onto the floor."),
-		span_notice("You have emptied the contents of [src] onto the floor."),
+		span_notice("[user] вылива[PLUR_ET_YUT(user)] содержимое ведра на пол."),
+		span_notice("Вы выливаете содержимое ведра на пол."),
 	)
 	reagents.reaction(loc)
 	reagents.clear_reagents()
@@ -114,7 +124,7 @@
 /obj/structure/mopbucket/proc/put_in_cart(obj/item/I, mob/user)
 	. = user.drop_transfer_item_to_loc(I, src)
 	if(.)
-		to_chat(user, span_notice("You put [I] into [src]."))
+		to_chat(user, span_notice("Вы ставите [I.declent_ru(ACCUSATIVE)] в ведро."))
 
 /obj/structure/mopbucket/on_reagent_change()
 	update_icon(UPDATE_OVERLAYS)
@@ -143,7 +153,7 @@
 	if(mymop)
 		mymop.forceMove_turf()
 		user.put_in_hands(mymop, ignore_anim = FALSE)
-		to_chat(user, span_notice("You take [mymop] from [src]."))
+		to_chat(user, span_notice("Вы достаёте [mymop.declent_ru(ACCUSATIVE)] из ведра."))
 		mymop = null
 		update_icon(UPDATE_OVERLAYS)
 

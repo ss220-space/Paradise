@@ -11,3 +11,13 @@
 /obj/structure/reagent_dispensers/water_cooler/pizzaparty
 	name = "punch cooler"
 	reagent_id = /datum/reagent/consumable/ethanol/bacchus_blessing
+
+/obj/structure/reagent_dispensers/water_cooler/pizzaparty/get_ru_names()
+	return alist(
+		NOMINATIVE = "кулер с пуншем",
+		GENITIVE = "кулера с пуншем",
+		DATIVE = "кулеру с пуншем",
+		ACCUSATIVE = "кулер с пуншем",
+		INSTRUMENTAL = "кулером с пуншем",
+		PREPOSITIONAL = "кулере с пуншем",
+	)

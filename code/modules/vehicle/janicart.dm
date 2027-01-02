@@ -3,7 +3,8 @@
  */
 /obj/vehicle/ridden/janicart
 	name = "janicart (pimpin' ride)"
-	desc = "A brave janitor cyborg gave its life to produce such an amazing combination of speed and utility."
+	gender = FEMALE
+	desc = "Отважный робот-уборщик отдал жизнь за эту удивительно быструю и полезную машину."
 	icon_state = "pussywagon"
 	key_type = /obj/item/key/janitor
 	movedelay = 1
@@ -11,6 +12,16 @@
 	var/obj/item/storage/bag/trash/trash_bag
 	/// The installed upgrade, if present
 	var/obj/item/janiupgrade/installed_upgrade
+
+/obj/vehicle/ridden/janicart/get_ru_names()
+	return alist(
+		NOMINATIVE = "уборочная машина",
+		GENITIVE = "уборочной машины",
+		DATIVE = "уборочной машине",
+		ACCUSATIVE = "уборочную машину",
+		INSTRUMENTAL = "уборочной машиной",
+		PREPOSITIONAL = "уборочной машине",
+	)
 
 /obj/vehicle/ridden/janicart/Initialize(mapload)
 	. = ..()
@@ -31,24 +42,24 @@
 	. = ..()
 
 	if(istype(held_item, /obj/item/storage/bag/trash) && !trash_bag)
-		context[SCREENTIP_CONTEXT_LMB] = "Put [held_item]"
+		context[SCREENTIP_CONTEXT_LMB] = "Прикрепить [held_item.declent_ru(ACCUSATIVE)]"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(istype(held_item, /obj/item/janiupgrade) && !installed_upgrade)
-		context[SCREENTIP_CONTEXT_LMB] = "Install upgrade"
+		context[SCREENTIP_CONTEXT_LMB] = "Установить модуль"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(!held_item && trash_bag)
-		context[SCREENTIP_CONTEXT_LMB] = "Take bag"
+		context[SCREENTIP_CONTEXT_LMB] = "Снять мешок"
 		return CONTEXTUAL_SCREENTIP_SET
 
 	if(held_item?.tool_behaviour == TOOL_SCREWDRIVER && installed_upgrade)
-		context[SCREENTIP_CONTEXT_LMB] = "Uninstall upgrade"
+		context[SCREENTIP_CONTEXT_LMB] = "Снять модуль"
 		return CONTEXTUAL_SCREENTIP_SET
 
 
 	if(trash_bag && (!is_key(held_item) || is_key(inserted_key)))
-		context[SCREENTIP_CONTEXT_LMB] = "Put trash in"
+		context[SCREENTIP_CONTEXT_LMB] = "Выбросить мусор"
 		return CONTEXTUAL_SCREENTIP_SET
 
 
@@ -57,7 +68,7 @@
 /obj/vehicle/ridden/janicart/examine(mob/user)
 	. = ..()
 	if(installed_upgrade)
-		. += "It has been upgraded with [installed_upgrade], which can be removed with a screwdriver."
+		. += "На машине установлен [installed_upgrade.declent_ru(NOMINATIVE)]. Его можно снять отвёрткой."
 
 /obj/vehicle/ridden/janicart/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(user.a_intent == INTENT_HARM)
@@ -129,7 +140,18 @@
 
 /obj/item/janiupgrade
 	name = "floor buffer upgrade"
-	desc = "An upgrade for mobile janicarts."
+	gender = MALE
+	desc = "Насадка для полировки пола. Устанавливается на уборочную машину."
 	icon = 'icons/obj/vehicles/vehicles.dmi'
 	icon_state = "upgrade"
 	origin_tech = "materials=3;engineering=4"
+
+/obj/item/janiupgrade/get_ru_names()
+	return alist(
+		NOMINATIVE = "полировальный модуль",
+		GENITIVE = "полировального модуля",
+		DATIVE = "полировальному модулю",
+		ACCUSATIVE = "полировальный модуль",
+		INSTRUMENTAL = "полировальным модулем",
+		PREPOSITIONAL = "полировальном модуле",
+	)

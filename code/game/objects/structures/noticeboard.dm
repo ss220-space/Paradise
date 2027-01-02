@@ -3,12 +3,23 @@
 
 /obj/structure/noticeboard
 	name = "notice board"
-	desc = "A board for pinning important notices upon."
+	desc = "Доска, на которую прикалывают важные объявления."
+	gender = FEMALE
 	icon = 'icons/obj/stationobjs.dmi'
 	icon_state = "nboard"
 	anchored = TRUE
 	max_integrity = 150
 	var/notices = 0
+
+/obj/structure/noticeboard/get_ru_names()
+	return alist(
+		NOMINATIVE = "доска объявлений",
+		GENITIVE = "доски объявлений",
+		DATIVE = "доске объявлений",
+		ACCUSATIVE = "доску объявлений",
+		INSTRUMENTAL = "доской объявлений",
+		PREPOSITIONAL = "доске объявлений",
+	)
 
 /obj/structure/noticeboard/Initialize(mapload)
 	. = ..()
@@ -31,7 +42,7 @@
 		add_fingerprint(user)
 		notices++
 		update_icon(UPDATE_OVERLAYS)
-		to_chat(user, span_notice("You pin the paper to the noticeboard."))
+		to_chat(user, span_notice("Вы прикалываете лист к доске объявлений."))
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	return ..()
@@ -39,11 +50,11 @@
 /obj/structure/noticeboard/attack_hand(mob/user)
 	add_fingerprint(user)
 	var/list/dat = list()
-	dat += "<b>Noticeboard</b><br>"
+	dat += "<b>Доска объявлений</b><br>"
 	var/uid = UID()
 	for(var/obj/item/paper/P in src)
-		dat += "<a href='byond://?src=[uid];read=[P.UID()]'>[P.name]</a> <a href='byond://?src=[uid];write=[P.UID()]'>Write</a> <a href='byond://?src=[uid];remove=[P.UID()]'>Remove</a><br>"
-	var/datum/browser/popup = new(user, "noticeboard", "Notices")
+		dat += "<a href='byond://?src=[uid];read=[P.UID()]'>[P.get_paperwork_display_name()]</a> <a href='byond://?src=[uid];write=[P.UID()]'>Написать</a> <a href='byond://?src=[uid];remove=[P.UID()]'>Снять</a><br>"
+	var/datum/browser/popup = new(user, "noticeboard", "Объявления")
 	popup.set_content(dat.Join(""))
 	popup.open(TRUE)
 	onclose(user, "noticeboard")
@@ -52,7 +63,7 @@
 	. = TRUE
 	if(!I.use_tool(src, user, 1 SECONDS, volume = I.tool_volume))
 		return
-	to_chat(user, span_notice("You unfasten [src.name] with [I]."))
+	to_chat(user, span_notice("Вы снимаете [declent_ru(ACCUSATIVE)] при помощи [I.declent_ru(GENITIVE)]."))
 	new /obj/item/noticeboard(src.loc)
 	for(var/obj/item/paper/paper in src)
 		paper.forceMove_turf()
@@ -90,7 +101,7 @@
 				add_fingerprint(usr)
 				paper.show_content(usr, infolinks = TRUE)
 			else
-				to_chat(usr, span_notice("You'll need something to write with!"))
+				to_chat(usr, span_notice("Нечем писать!"))
 
 	if(href_list["read"])
 		var/obj/item/paper/paper = locateUID(href_list["read"])
@@ -100,33 +111,45 @@
 
 /obj/item/noticeboard
 	name = "notice board"
-	desc = "A board for pinning important notices upon."
+	desc = "Доска, на которую прикалывают важные объявления."
+	gender = FEMALE
 	icon = 'icons/obj/stationobjs.dmi'
 	icon_state = "nboard"
 	resistance_flags = FLAMMABLE
 
+/obj/item/noticeboard/get_ru_names()
+	return alist(
+		NOMINATIVE = "доска объявлений",
+		GENITIVE = "доски объявлений",
+		DATIVE = "доске объявлений",
+		ACCUSATIVE = "доску объявлений",
+		INSTRUMENTAL = "доской объявлений",
+		PREPOSITIONAL = "доске объявлений",
+	)
+
 /obj/item/noticeboard/screwdriver_act(mob/living/user, obj/item/I)
 	if(!isturf(user.loc))
 		return
-	var/direction = tgui_input_list(usr, "In which direction?", "Select direction.", list("North", "East", "South", "West", "Cancel"))
-	if(direction == "Cancel")
+	var/static/list/directions = list("Север" = NORTH, "Восток" = EAST, "Юг" = SOUTH, "Запад" = WEST, "Отмена" = NONE)
+	var/direction = tgui_input_list(usr, "С какой стороны закрепить доску?", "Установка доски", directions)
+	if(!directions[direction])
 		return
 	if(QDELETED(src))
 		return
 	if(!isturf(user.loc) || !Adjacent(user))
 		return
 	var/obj/structure/noticeboard/noticeboard = new(user.loc)
-	switch(direction)
-		if("North")
+	switch(directions[direction])
+		if(NORTH)
 			noticeboard.pixel_y = 32
-		if("East")
+		if(EAST)
 			noticeboard.pixel_x = 32
-		if("South")
+		if(SOUTH)
 			noticeboard.pixel_y = -32
-		if("West")
+		if(WEST)
 			noticeboard.pixel_x = -32
 	src.transfer_fingerprints_to(noticeboard)
-	to_chat(user, span_notice("You fasten [noticeboard.name] with your [I]."))
+	to_chat(user, span_notice("Вы закрепляете [noticeboard.declent_ru(ACCUSATIVE)] при помощи [I.declent_ru(GENITIVE)]."))
 	qdel(src)
 
 #undef MAX_ICON_STATES_FOR_NOTICES

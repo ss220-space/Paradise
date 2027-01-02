@@ -1,6 +1,7 @@
 /obj/item/folder
 	name = "folder"
-	desc = "A folder."
+	gender = FEMALE
+	desc = "Папка для документов."
 	icon = 'icons/obj/bureaucracy.dmi'
 	icon_state = "folder"
 	w_class = WEIGHT_CLASS_SMALL
@@ -9,6 +10,16 @@
 
 	lefthand_file = 'icons/mob/inhands/folder_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/folder_righthand.dmi'
+
+/obj/item/folder/get_ru_names()
+	return alist(
+		NOMINATIVE = "папка",
+		GENITIVE = "папки",
+		DATIVE = "папке",
+		ACCUSATIVE = "папку",
+		INSTRUMENTAL = "папкой",
+		PREPOSITIONAL = "папке",
+	)
 
 /obj/item/folder/IsContainedAtomAccessible(atom/contained, atom/movable/user)
 	return TRUE
@@ -20,19 +31,19 @@
 		A.emp_act(severity)
 
 /obj/item/folder/blue
-	desc = "A blue folder."
+	desc = "Синяя папка для документов."
 	icon_state = "folder_blue"
 
 /obj/item/folder/red
-	desc = "A red folder."
+	desc = "Красная папка для документов."
 	icon_state = "folder_red"
 
 /obj/item/folder/yellow
-	desc = "A yellow folder."
+	desc = "Жёлтая папка для документов."
 	icon_state = "folder_yellow"
 
 /obj/item/folder/white
-	desc = "A white folder."
+	desc = "Белая папка для документов."
 	icon_state = "folder_white"
 
 /obj/item/folder/update_overlays()
@@ -55,13 +66,13 @@
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
 		add_fingerprint(user)
-		to_chat(user, span_notice("You put [I] into [src]."))
+		to_chat(user, span_notice("Вы кладёте [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
 		update_icon(UPDATE_OVERLAYS)
 		updateUsrDialog()
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	if(user.a_intent != INTENT_HARM)
-		to_chat(user, span_warning("You cannot put [I] into [src]!"))
+		to_chat(user, span_warning("Нельзя положить [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]!"))
 		return ATTACK_CHAIN_PROCEED
 
 	return ..()
@@ -70,14 +81,14 @@
 	var/dat = ""
 
 	for(var/obj/item/paper/P in src)
-		dat += "<a href='byond://?src=[UID()];remove=[P.UID()]'>Remove</a> - <a href='byond://?src=[UID()];read=[P.UID()]'>[P.name]</a><br>"
+		dat += "<a href='byond://?src=[UID()];remove=[P.UID()]'>Извлечь</a> — <a href='byond://?src=[UID()];read=[P.UID()]'>[P.get_paperwork_display_name()]</a><br>"
 	for(var/obj/item/photo/Ph in src)
-		dat += "<a href='byond://?src=[UID()];remove=[Ph.UID()]'>Remove</a> - <a href='byond://?src=[UID()];look=[Ph.UID()]'>[Ph.name]</a><br>"
+		dat += "<a href='byond://?src=[UID()];remove=[Ph.UID()]'>Извлечь</a> — <a href='byond://?src=[UID()];look=[Ph.UID()]'>[Ph.get_paperwork_display_name()]</a><br>"
 	for(var/obj/item/paper_bundle/Pa in src)
-		dat += "<a href='byond://?src=[UID()];remove=[Pa.UID()]'>Remove</a> - <a href='byond://?src=[UID()];look=[Pa.UID()]'>[Pa.name]</a><br>"
+		dat += "<a href='byond://?src=[UID()];remove=[Pa.UID()]'>Извлечь</a> — <a href='byond://?src=[UID()];look=[Pa.UID()]'>[Pa.get_paperwork_display_name()]</a><br>"
 	for(var/obj/item/documents/doc in src)
-		dat += "<a href='byond://?src=[UID()];remove=[doc.UID()]'>Remove</a> - <a href='byond://?src=[UID()];look=[doc.UID()]'>[doc.name]</a><br>"
-	var/datum/browser/popup = new(user, "folder", name)
+		dat += "<a href='byond://?src=[UID()];remove=[doc.UID()]'>Извлечь</a> — <a href='byond://?src=[UID()];look=[doc.UID()]'>[doc.get_paperwork_display_name()]</a><br>"
+	var/datum/browser/popup = new(user, "folder", DECLENT_RU_CAP(src, NOMINATIVE))
 	popup.set_content(dat)
 	popup.open(TRUE)
 	onclose(user, "folder")
@@ -117,7 +128,17 @@
 
 /obj/item/folder/documents
 	name = "folder- 'TOP SECRET'"
-	desc = "A folder stamped \"Top Secret - Property of Nanotrasen Corporation. Unauthorized distribution is punishable by death.\""
+	desc = "Папка с грифом \"Совершенно секретно\" — собственность корпорации \"Нанотрейзен\". Несанкционированное распространение карается смертью."
+
+/obj/item/folder/documents/get_ru_names()
+	return alist(
+		NOMINATIVE = "папка \"Совершенно секретно\"",
+		GENITIVE = "папки \"Совершенно секретно\"",
+		DATIVE = "папке \"Совершенно секретно\"",
+		ACCUSATIVE = "папку \"Совершенно секретно\"",
+		INSTRUMENTAL = "папкой \"Совершенно секретно\"",
+		PREPOSITIONAL = "папке \"Совершенно секретно\"",
+	)
 
 /obj/item/folder/documents/Initialize(mapload)
 	. = ..()
@@ -126,7 +147,17 @@
 
 /obj/item/folder/syndicate
 	name = "folder- 'TOP SECRET'"
-	desc = "A folder stamped \"Top Secret - Property of The Syndicate.\""
+	desc = "Папка с грифом \"Совершенно секретно — собственность Синдиката\"."
+
+/obj/item/folder/syndicate/get_ru_names()
+	return alist(
+		NOMINATIVE = "папка \"Совершенно секретно\"",
+		GENITIVE = "папки \"Совершенно секретно\"",
+		DATIVE = "папке \"Совершенно секретно\"",
+		ACCUSATIVE = "папку \"Совершенно секретно\"",
+		INSTRUMENTAL = "папкой \"Совершенно секретно\"",
+		PREPOSITIONAL = "папке \"Совершенно секретно\"",
+	)
 
 /obj/item/folder/syndicate/red
 	icon_state = "folder_sred"
@@ -158,5 +189,5 @@
 	update_icon(UPDATE_OVERLAYS)
 
 /obj/item/folder/ussp
-	desc = "A folder with a hammer and sickle seal."
+	desc = "Папка с печатью в виде серпа и молота."
 	icon_state = "folder_ussp"

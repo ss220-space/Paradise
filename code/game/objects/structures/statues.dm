@@ -212,7 +212,19 @@
 
 /obj/structure/statue/gold/ce
 	name = "statue of the chief engineer"
+	gender = FEMALE
+	desc = "Очень ценная статуя, изготовленная из золота."
 	icon_state = "ce"
+
+/obj/structure/statue/gold/ce/get_ru_names()
+	return alist(
+		NOMINATIVE = "золотая статуя главного инженера",
+		GENITIVE = "золотой статуи главного инженера",
+		DATIVE = "золотой статуе главного инженера",
+		ACCUSATIVE = "золотую статую главного инженера",
+		INSTRUMENTAL = "золотой статуей главного инженера",
+		PREPOSITIONAL = "золотой статуе главного инженера",
+	)
 
 /obj/structure/statue/gold/rd
 	name = "statue of the research director"
@@ -289,13 +301,24 @@
 /obj/structure/statue/bananium
 	max_integrity = 300
 	material_drop_type = /obj/item/stack/sheet/mineral/bananium
-	desc = "A bananium statue with a small engraving:'HOOOOOOONK'."
+	desc = "Статуя из бананиума. На постаменте выгравировано: \"ХООООНК!\"."
 	abstract_type = /obj/structure/statue/bananium
 	var/spam_flag = 0
 
 /obj/structure/statue/bananium/clown
 	name = "statue of a clown"
+	gender = FEMALE
 	icon_state = "clown"
+
+/obj/structure/statue/bananium/clown/get_ru_names()
+	return alist(
+		NOMINATIVE = "статуя клоуна",
+		GENITIVE = "статуи клоуна",
+		DATIVE = "статуе клоуна",
+		ACCUSATIVE = "статую клоуна",
+		INSTRUMENTAL = "статуей клоуна",
+		PREPOSITIONAL = "статуе клоуна",
+	)
 
 /obj/structure/statue/bananium/Bumped(atom/movable/moving_atom)
 	honk()
@@ -322,6 +345,16 @@
 	desc = "Искусно слепленная статуя из бананиума, бананового сока и непонятного белого материала. Судя по его выдающейся улыбки, двум золотым гудкам в руках и наряду, он был лучшим стендапером и шутником на станции. Полное имя, к сожалению плохо читаемо и затерто, похоже кто-то явно завидовал его таланту."
 	icon_state = "clown_unique"
 
+/obj/structure/statue/bananium/clown/unique/get_ru_names()
+	return alist(
+		NOMINATIVE = "статуя великого Хонкера",
+		GENITIVE = "статуи великого Хонкера",
+		DATIVE = "статуе великого Хонкера",
+		ACCUSATIVE = "статую великого Хонкера",
+		INSTRUMENTAL = "статуей великого Хонкера",
+		PREPOSITIONAL = "статуе великого Хонкера",
+	)
+
 /obj/structure/statue/sandstone
 	max_integrity = 50
 	material_drop_type = /obj/item/stack/sheet/mineral/sandstone
@@ -346,12 +379,23 @@
 
 /obj/structure/statue/tranquillite/mime
 	name = "statue of a mime"
+	gender = FEMALE
 	icon_state = "mime"
 	interaction_flags_click = NEED_HANDS | ALLOW_RESTING
 
+/obj/structure/statue/tranquillite/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "статуя мима",
+		GENITIVE = "статуи мима",
+		DATIVE = "статуе мима",
+		ACCUSATIVE = "статую мима",
+		INSTRUMENTAL = "статуей мима",
+		PREPOSITIONAL = "статуе мима",
+	)
+
 /obj/structure/statue/tranquillite/mime/click_alt(mob/user)//has 4 dirs
 	if(anchored)
-		to_chat(user, span_warning("It is fastened to the floor!"))
+		to_chat(user, span_warning("Статуя прикреплена к полу!"))
 		return CLICK_ACTION_BLOCKING
 	setDir(turn(dir, 90))
 	return CLICK_ACTION_SUCCESS
@@ -360,6 +404,16 @@
 	name = "статуя гордости пантомимы"
 	desc = "Искусно слепленная статуя из транквилиума, если приглядеться, то на статую надета старая униформа мима, перекрашенная под текстуру транквилиума, а рот статуи заклеен скотчем. Похоже кто-то полностью отдавал себя искусству пантомимы. На груди виднеется медаль с еле различимой закрашенной надписью \"За Отвагу\", поверх которой написано \"За Военные Преступления\"."
 	icon_state = "mime_unique"
+
+/obj/structure/statue/tranquillite/mime/unique/get_ru_names()
+	return alist(
+		NOMINATIVE = "статуя гордости пантомимы",
+		GENITIVE = "статуи гордости пантомимы",
+		DATIVE = "статуе гордости пантомимы",
+		ACCUSATIVE = "статую гордости пантомимы",
+		INSTRUMENTAL = "статуей гордости пантомимы",
+		PREPOSITIONAL = "статуе гордости пантомимы",
+	)
 
 /obj/structure/statue/kidanstatue
 	name = "Obsidian Kidan warrior statue"
@@ -669,6 +723,12 @@
 	desc = "Серебряная статуя женщины в деловом костюме ТСФ. Орнаменты позолочены.\nНадпись на табличке:\nВ благодарность от руководителей Транс-Солнечной Федерации руководителю колонии по прозвищу \"Трава\" за помощь в основании колонии \"Лазарь\""
 	icon_state = "trava"
 	anchored = TRUE
+
+/// A renamed instance without explicit declensions must use its current name instead of cached type names.
+/obj/structure/statue/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
 
 /obj/structure/statue/get_ru_names()
 	return alist(

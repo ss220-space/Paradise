@@ -260,7 +260,8 @@
 
 /obj/item/melee/flyswatter
 	name = "flyswatter"
-	desc = "Useful for killing insects of all sizes."
+	gender = FEMALE
+	desc = "Прихлопывает насекомых любого размера."
 	icon_state = "flyswatter"
 	item_state = "flyswatter"
 	force = 1
@@ -270,6 +271,16 @@
 	w_class = WEIGHT_CLASS_SMALL
 	//Things in this list will be instantly splatted.  Flyman weakness is handled in the flyman species weakness proc.
 	var/list/strong_against
+
+/obj/item/melee/flyswatter/get_ru_names()
+	return alist(
+		NOMINATIVE = "мухобойка",
+		GENITIVE = "мухобойки",
+		DATIVE = "мухобойке",
+		ACCUSATIVE = "мухобойку",
+		INSTRUMENTAL = "мухобойкой",
+		PREPOSITIONAL = "мухобойке",
+	)
 
 /obj/item/melee/flyswatter/Initialize(mapload)
 	. = ..()
@@ -294,7 +305,7 @@
 	if(proximity_flag)
 		if(is_type_in_typecache(target, strong_against))
 			new /obj/effect/decal/cleanable/insectguts(target.drop_location())
-			to_chat(user, span_warning("You easily splat the [target]."))
+			to_chat(user, span_warning("Вы с лёгкостью прихлопываете [target.declent_ru(ACCUSATIVE)]."))
 			if(isliving(target))
 				var/mob/living/bug = target
 				bug.death(TRUE)

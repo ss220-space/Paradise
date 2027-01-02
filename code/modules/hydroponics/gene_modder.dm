@@ -1,6 +1,6 @@
 /obj/machinery/plantgenes
 	name = "plant DNA manipulator"
-	desc = "An advanced device designed to manipulate plant genetic makeup."
+	desc = "Прибор для изучения и изменения генетических свойств растений."
 	icon = 'icons/obj/hydroponics/equipment.dmi'
 	pass_flags = PASSTABLE
 	icon_state = "dnamod"
@@ -21,6 +21,16 @@
 	var/max_endurance = 10 // IMPT: ALSO AFFECTS LIFESPAN
 	var/min_weed_chance = 67
 	var/min_weed_rate = 10
+
+/obj/machinery/plantgenes/get_ru_names()
+	return alist(
+		NOMINATIVE = "манипулятор ДНК растений",
+		GENITIVE = "манипулятора ДНК растений",
+		DATIVE = "манипулятору ДНК растений",
+		ACCUSATIVE = "манипулятор ДНК растений",
+		INSTRUMENTAL = "манипулятором ДНК растений",
+		PREPOSITIONAL = "манипуляторе ДНК растений",
+	)
 
 /obj/machinery/plantgenes/Initialize(mapload)
 	. = ..()
@@ -125,14 +135,14 @@
 		if(!cleaning)
 			return ATTACK_CHAIN_PROCEED
 		user.visible_message(
-			span_notice("[user] starts to clean the ooze off the [src]."),
-			span_notice("You start to clean the ooze off the [src]."),
+			span_notice("[user] начина[PLUR_ET_YUT(user)] счищать слизь с [declent_ru(GENITIVE)]."),
+			span_notice("Вы начинаете счищать слизь с [declent_ru(GENITIVE)]."),
 		)
 		if(!do_after(user, 5 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL) || !(obj_flags & CMAGGED))
 			return ATTACK_CHAIN_PROCEED
 		user.visible_message(
-			span_notice("[user] cleans the ooze off [src]."),
-			span_notice("You clean the ooze off [src]."),
+			span_notice("[user] счища[PLUR_ET_YUT(user)] слизь с [declent_ru(GENITIVE)]."),
+			span_notice("Вы счистили слизь с [declent_ru(GENITIVE)]."),
 		)
 		obj_flags &= ~CMAGGED
 		return ATTACK_CHAIN_PROCEED_SUCCESS
@@ -150,25 +160,25 @@
 /obj/machinery/plantgenes/proc/add_seed(obj/item/seeds/new_seed, mob/user)
 	add_fingerprint(user)
 	if(seed)
-		to_chat(user, span_warning("A sample is already loaded into the machine!"))
+		to_chat(user, span_warning("В аппарат уже загружен образец!"))
 		return FALSE
 	if(!user.drop_item_ground(new_seed))
 		return FALSE
 	. = TRUE
 	insert_seed(new_seed)
-	to_chat(user, span_notice("You add [new_seed] to the machine."))
+	to_chat(user, span_notice("Вы загрузили [new_seed.declent_ru(ACCUSATIVE)] в аппарат."))
 	ui_interact(user)
 
 /obj/machinery/plantgenes/proc/add_disk(obj/item/disk/plantgene/new_disk, mob/user)
 	add_fingerprint(user)
 	if(disk)
-		to_chat(user, span_warning("A data disk is already loaded into the machine!"))
+		to_chat(user, span_warning("В аппарат уже вставлена дискета!"))
 		return FALSE
 	if(!user.drop_transfer_item_to_loc(new_disk, src))
 		return FALSE
 	. = TRUE
 	disk = new_disk
-	to_chat(user, span_notice("You add [new_disk] to the machine."))
+	to_chat(user, span_notice("Вы вставили [new_disk.declent_ru(ACCUSATIVE)] в аппарат."))
 	ui_interact(user)
 
 /obj/machinery/plantgenes/attack_hand(mob/user)
@@ -185,7 +195,7 @@
 /obj/machinery/plantgenes/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "GeneModder", name)
+		ui = new(user, src, "GeneModder", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/machinery/plantgenes/ui_data(mob/user)
@@ -206,7 +216,7 @@
 	if(seed)
 		data["seed"] = list(
 			"image" = "[path2assetID(seed)]",
-			"name" = seed.name,
+			"name" = seed.declent_ru(NOMINATIVE),
 			"variant" = seed.variant
 		)
 
@@ -238,11 +248,11 @@
 	data["disk"] = list()
 
 	if(disk)
-		var/disk_name = "Empty Disk"
+		var/disk_name = "Пустая дискета"
 		if(disk.gene)
 			disk_name = disk.gene.get_name()
 		if(disk.read_only)
-			disk_name = "[disk_name] (Read Only)"
+			disk_name = "[disk_name] (только чтение)"
 		var/can_insert = FALSE
 		if(seed)
 			can_insert = disk.gene?.can_add(seed)
@@ -300,23 +310,23 @@
 			// uses the default byond prompt, but it works
 
 		if("extract")
-			var/dat = "Are you sure you want to extract [target.get_name()] gene from the [seed]? The sample will be destroyed in process!"
+			var/dat = "Извлечь ген \"[target.get_name()]\" из [seed.declent_ru(GENITIVE)]? При извлечении образец будет уничтожен!"
 			if(istype(target, /datum/plant_gene/core))
 				var/datum/plant_gene/core/core_gene = target
 				var/genemod_var = core_gene.get_genemod_variable(src) // polymorphism my beloved
 
 				if((core_gene.use_max && core_gene.value < genemod_var) || (!core_gene.use_max && core_gene.value > genemod_var))
 					var/gene_name = lowertext(core_gene.name)
-					dat += " This device's extraction capabilities are currently limited to [genemod_var] [gene_name]. \
-							Target gene will be degraded to [genemod_var] [gene_name] on extraction."
+					dat += " Предел извлечения для характеристики \"[gene_name]\": [genemod_var]. \
+							При извлечении значение снизится до этого предела."
 
-			ui_modal_boolean(src, action, dat, yes_text = "Extract", no_text = "Cancel", delegate = PROC_REF(gene_extract))
+			ui_modal_boolean(src, action, dat, yes_text = "Извлечь", no_text = "Отмена", delegate = PROC_REF(gene_extract))
 
 		if("replace")
-			ui_modal_boolean(src, action, "Are you sure you want to replace [target.get_name()] gene with [disk.gene.get_name()]?", yes_text = "Replace", no_text = "Cancel", delegate = PROC_REF(gene_replace))
+			ui_modal_boolean(src, action, "Заменить ген \"[target.get_name()]\" на \"[disk.gene.get_name()]\"?", yes_text = "Заменить", no_text = "Отмена", delegate = PROC_REF(gene_replace))
 
 		if("remove")
-			ui_modal_boolean(src, action, "Are you sure you want to remove [target.get_name()] gene from the [seed]" , yes_text = "Remove", no_text = "Cancel", delegate = PROC_REF(gene_remove))
+			ui_modal_boolean(src, action, "Удалить ген \"[target.get_name()]\" из [seed.declent_ru(GENITIVE)]?" , yes_text = "Удалить", no_text = "Отмена", delegate = PROC_REF(gene_remove))
 
 		if("insert")
 			// this doesnt need a modal, its easy enough to just remove the inserted gene
@@ -418,6 +428,7 @@
 	if(copytext(seed.name, 1, 13) == "experimental")
 		return // Already modded name and icon
 	seed.name = "experimental " + seed.name
+	seed.apply_variant_name()
 	seed.icon_state = "seed-x"
 
 /*
@@ -426,11 +437,21 @@
 
 /obj/item/disk/plantgene
 	name = "plant data disk"
-	desc = "A disk for storing plant genetic data."
+	desc = "Дискета для хранения генетических данных растений."
 	icon_state = "datadisk_hydro"
 	materials = list(MAT_METAL=30, MAT_GLASS=10)
 	var/datum/plant_gene/gene
 	var/read_only = 0 //Well, it's still a floppy disk
+
+/obj/item/disk/plantgene/get_ru_names()
+	return alist(
+		NOMINATIVE = "дискета с генами растений",
+		GENITIVE = "дискеты с генами растений",
+		DATIVE = "дискете с генами растений",
+		ACCUSATIVE = "дискету с генами растений",
+		INSTRUMENTAL = "дискетой с генами растений",
+		PREPOSITIONAL = "дискете с генами растений",
+	)
 
 /obj/item/disk/plantgene/Initialize(mapload)
 	. = ..()
@@ -454,9 +475,9 @@
 
 		if(!cleaning)
 			return ATTACK_CHAIN_PROCEED
-		user.visible_message(span_notice("[user] starts to clean the ooze off the disc."), span_notice("You start to clean the ooze off the disk."))
+		user.visible_message(span_notice("[user] начина[PLUR_ET_YUT(user)] счищать слизь с дискеты."), span_notice("Вы начинаете счищать слизь с дискеты."))
 		if(do_after(user, 5 SECONDS, src))
-			user.visible_message(span_notice("[user] cleans the ooze off [src]."), span_notice("You clean the ooze off [src]."))
+			user.visible_message(span_notice("[user] счища[PLUR_ET_YUT(user)] слизь с [declent_ru(GENITIVE)]."), span_notice("Вы счистили слизь с [declent_ru(GENITIVE)]."))
 			obj_flags &= ~CMAGGED
 			update_appearance(UPDATE_NAME|UPDATE_DESC|UPDATE_ICON)
 	..()
@@ -469,11 +490,16 @@
 	. = ..()
 	if(obj_flags & CMAGGED)
 		name = "nuclear authentication disk"
+		ru_names = alist()
+		gender = /obj/item/disk/nuclear::gender
 		return
+	gender = initial(gender)
 	if(gene)
 		name = "[gene.get_name()] (Plant Data Disk)"
+		set_ru_names_suffix(" ([gene.get_name()])")
 	else
 		name = initial(name)
+		ru_names = null
 
 /obj/item/disk/plantgene/update_desc(updates = ALL)
 	. = ..()
@@ -502,7 +528,7 @@
 	if(obj_flags & CMAGGED)
 		return
 	read_only = !read_only
-	to_chat(user, span_notice("You flip the write-protect tab to [read_only ? "protected" : "unprotected"]."))
+	to_chat(user, span_notice("Вы [read_only ? "включили" : "отключили"] защиту от записи."))
 
 /obj/item/disk/plantgene/cmag_act(mob/user, obj/item/card/cmag/cmag_card)
 	. = ..()
@@ -516,7 +542,7 @@
 /obj/item/disk/plantgene/examine(mob/user)
 	. = ..()
 	if(!(obj_flags & CMAGGED))
-		. += "The write-protect tab is set to [read_only ? "protected" : "unprotected"]."
+		. += "Защита от записи [read_only ? "включена" : "отключена"]."
 		return
 	if((user.mind.assigned_role == "Captain" || user.mind.special_role == SPECIAL_ROLE_NUKEOPS) && (user.Adjacent(src)))
-		. += span_warning("... Wait. This isn't the nuclear authentication disk! It's a clever forgery!")
+		. += span_warning("Погодите... Это не диск ядерной аутентификации, а искусная подделка!")

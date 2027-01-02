@@ -5,7 +5,7 @@ import {
   NoticeBox,
   Section,
 } from 'tgui-core/components';
-import { toTitleCase } from 'tgui-core/string';
+import { decodeHtmlEntities, toTitleCase } from 'tgui-core/string';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
@@ -22,6 +22,7 @@ type Crew = {
 };
 
 type Item = {
+  display_name?: string;
   name: string;
   uid: string;
 };
@@ -90,7 +91,11 @@ const ItemList = (props: unknown) => {
               {frozen_items.map((item) => (
                 <LabeledList.Item
                   key={item.uid}
-                  label={replaceItemName(item.name)}
+                  label={
+                    item.display_name
+                      ? decodeHtmlEntities(item.display_name)
+                      : replaceItemName(item.name)
+                  }
                   buttons={
                     <Button
                       icon="arrow-down"

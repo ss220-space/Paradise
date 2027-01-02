@@ -94,12 +94,12 @@
 
 /obj/machinery/vending/hydroseeds/get_ru_names()
 	return alist(
-		NOMINATIVE = "торговый автомат MegaSeed Servitor",
-		GENITIVE = "торгового автомата MegaSeed Servitor",
-		DATIVE = "торговому автомату MegaSeed Servitor",
-		ACCUSATIVE = "торговый автомат MegaSeed Servitor",
-		INSTRUMENTAL = "торговым автоматом MegaSeed Servitor",
-		PREPOSITIONAL = "торговом автомате MegaSeed Servitor",
+		NOMINATIVE = "автомат семян MegaSeed Servitor",
+		GENITIVE = "автомата семян MegaSeed Servitor",
+		DATIVE = "автомату семян MegaSeed Servitor",
+		ACCUSATIVE = "автомат семян MegaSeed Servitor",
+		INSTRUMENTAL = "автоматом семян MegaSeed Servitor",
+		PREPOSITIONAL = "автомате семян MegaSeed Servitor",
 	)
 
 /obj/machinery/vending/hydroseeds/centcom

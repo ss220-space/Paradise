@@ -200,7 +200,11 @@ GLOBAL_LIST_EMPTY(organ_rott_overlay_icons)
 
 	var/obj/item/reagent_containers/food/snacks/organ/S = new
 	S.name = name
-	S.ru_names = ru_names
+	var/alist/names = ru_names
+	if(!names && name == initial(name))
+		names = get_ru_names_cached()
+	S.ru_names = names?.Copy()
+	S.gender = gender
 	S.desc = desc
 	S.icon = icon
 	S.icon_state = icon_state

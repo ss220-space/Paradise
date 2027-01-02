@@ -93,7 +93,7 @@
 		for(var/obj/item/O in contents)
 			if(!istype(O,i))
 				continue
-			processing_chamber+= "some <b>[O]</b><br>"
+			processing_chamber += "<b>[html_encode(DECLENT_RU_CAP(O, NOMINATIVE))]</b><br>"
 			break
 	if(!processing_chamber)
 		is_chamber_empty = 1
@@ -118,7 +118,7 @@
 		dat += "<a href='byond://?src=[UID()];action=juice'>Включить<br>"
 	if(beaker)
 		dat += "<a href='byond://?src=[UID()];action=detach'>Вытащить ёмкость<br>"
-	var/datum/browser/popup = new(user, "juicer", name, 400, 400)
+	var/datum/browser/popup = new(user, "juicer", DECLENT_RU_CAP(src, NOMINATIVE), 400, 400)
 	popup.set_content(dat)
 	popup.open(0)
 	onclose(user, "juicer")

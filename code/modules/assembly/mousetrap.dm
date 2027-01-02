@@ -16,8 +16,8 @@
 /obj/item/assembly/mousetrap/examine(mob/user)
 	. = ..()
 	if(armed)
-		. += span_warning("It looks like it's armed.")
-	. += span_notice("<b>Alt-Click</b> to hide it.")
+		. += span_warning("Похоже, пружина взведена.")
+	. += span_notice("Чтобы спрятать мышеловку, нажмите <b>Alt-ЛКМ</b>.")
 
 /obj/item/assembly/mousetrap/activate()
 	if(!..())
@@ -27,7 +27,7 @@
 	if(!armed && ishuman(usr))
 		var/mob/living/carbon/human/user = usr
 		if(!user.check_brain_for_complex_interactions() || HAS_TRAIT(user, TRAIT_CLUMSY) && prob(50))
-			to_chat(user, "Your hand slips, setting off the trigger.")
+			to_chat(user, "Рука соскальзывает, и мышеловка срабатывает.")
 			pulse(FALSE, user)
 
 	update_icon()
@@ -71,7 +71,7 @@
 
 	else if(ismouse(target) && target.stat != DEAD)
 		var/mob/living/simple_animal/mouse/mouse = target
-		visible_message(span_danger("SPLAT!"))
+		visible_message(span_danger("ХЛОП!"))
 		mouse.death()
 		mouse.splat(src)
 
@@ -83,16 +83,16 @@
 
 /obj/item/assembly/mousetrap/attack_self(mob/living/user)
 	if(!armed)
-		to_chat(user, span_notice("You arm [src]."))
+		to_chat(user, span_notice("Вы взводите [declent_ru(ACCUSATIVE)]."))
 	else
 		if(!user.check_brain_for_complex_interactions() || HAS_TRAIT(user, TRAIT_CLUMSY) && prob(50))
 			triggered(user, user.hand ? BODY_ZONE_PRECISE_L_HAND : BODY_ZONE_PRECISE_R_HAND)
 			user.visible_message(
-				span_warning("[user] accidentally sets off [src], breaking [user.p_their()] fingers."),
-				span_warning("You accidentally trigger [src]!"),
+				span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] случайно задева[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] и попада[PLUR_ET_YUT(user)] пальцами под пружину."),
+				span_warning("Вы случайно задеваете [declent_ru(ACCUSATIVE)]!"),
 			)
 			return
-		to_chat(user, span_notice("You disarm [src]."))
+		to_chat(user, span_notice("Вы разряжаете [declent_ru(ACCUSATIVE)]."))
 	armed = !armed
 	update_icon()
 	playsound(user.loc, 'sound/weapons/handcuffs.ogg', 30, TRUE, -3)
@@ -101,8 +101,8 @@
 	if(armed && (!user.check_brain_for_complex_interactions() || HAS_TRAIT(user, TRAIT_CLUMSY) && prob(50)))
 		triggered(user, user.hand ? BODY_ZONE_PRECISE_L_HAND : BODY_ZONE_PRECISE_R_HAND)
 		user.visible_message(
-			span_warning("[user] accidentally sets off [src], breaking [user.p_their()] fingers."),
-			span_warning("You accidentally trigger [src]!"),
+			span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] случайно задева[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] и попада[PLUR_ET_YUT(user)] пальцами под пружину."),
+			span_warning("Вы случайно задеваете [declent_ru(ACCUSATIVE)]!"),
 		)
 		return
 	..()
@@ -121,8 +121,8 @@
 		if(h_target.m_intent == MOVE_INTENT_RUN)
 			triggered(h_target)
 			h_target.visible_message(
-				span_warning("[h_target] accidentally steps on [src]."),
-				span_warning("You accidentally step on [src]!"),
+				span_warning("[DECLENT_RU_CAP(h_target, NOMINATIVE)] случайно наступа[PLUR_ET_YUT(h_target)] на [declent_ru(ACCUSATIVE)]."),
+				span_warning("Вы случайно наступаете на [declent_ru(ACCUSATIVE)]!"),
 			)
 	else if(ismouse(crossed) || crossed.density)	// For mousetrap grenades, set off by anything heavy
 		triggered(crossed)
@@ -130,8 +130,8 @@
 /obj/item/assembly/mousetrap/on_found(mob/finder)
 	if(armed)
 		finder.visible_message(
-			span_warning("[finder] accidentally sets off [src], breaking [finder.p_their()] fingers."),
-			span_warning("You accidentally trigger [src]!"),
+			span_warning("[DECLENT_RU_CAP(finder, NOMINATIVE)] случайно задева[PLUR_ET_YUT(finder)] [declent_ru(ACCUSATIVE)] и попада[PLUR_ET_YUT(finder)] пальцами под пружину."),
+			span_warning("Вы случайно задеваете [declent_ru(ACCUSATIVE)]!"),
 		)
 		triggered(finder, finder.hand ? BODY_ZONE_PRECISE_L_HAND : BODY_ZONE_PRECISE_R_HAND)
 		return TRUE	//end the search!
@@ -140,7 +140,7 @@
 /obj/item/assembly/mousetrap/hitby(atom/movable/AM, skipcatch, hitpush, blocked, datum/thrownthing/throwingdatum)
 	if(!armed)
 		return ..()
-	visible_message(span_warning("[src] is triggered by [AM]."))
+	visible_message(span_warning("От удара [AM.declent_ru(GENITIVE)] срабатывает [declent_ru(NOMINATIVE)]."))
 	triggered()
 
 /obj/item/assembly/mousetrap/armed
@@ -156,5 +156,5 @@
 		return
 
 	layer = TURF_LAYER + 0.2
-	to_chat(user, span_notice("You hide [src]."))
+	to_chat(user, span_notice("Вы прячете [declent_ru(ACCUSATIVE)]."))
 

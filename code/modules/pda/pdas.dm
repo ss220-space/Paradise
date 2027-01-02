@@ -44,7 +44,7 @@
 /obj/item/pda/clown
 	default_cartridge = /obj/item/cartridge/clown
 	icon_state = "pda-clown"
-	desc = "A portable microcomputer by Thinktronic Systems, LTD. The surface is coated with polytetrafluoroethylene and banana drippings."
+	desc = "Карманный компьютер Thinktronic Systems. Корпус покрыт политетрафторэтиленом и липкими следами банана."
 	ttone = "honk"
 
 /obj/item/pda/clown/ComponentInitialize()

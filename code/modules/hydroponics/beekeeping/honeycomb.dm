@@ -1,7 +1,8 @@
 
 /obj/item/reagent_containers/honeycomb
 	name = "honeycomb"
-	desc = "A hexagonal mesh of honeycomb."
+	gender = PLURAL
+	desc = "Восковые ячейки правильной шестиугольной формы."
 	icon = 'icons/obj/hydroponics/harvest.dmi'
 	icon_state = "honeycomb"
 	has_variable_transfer_amount = FALSE
@@ -12,6 +13,16 @@
 	list_reagents = list(/datum/reagent/consumable/honey = 5)
 	scatter_distance = 8
 	var/honey_color = ""
+
+/obj/item/reagent_containers/honeycomb/get_ru_names()
+	return alist(
+		NOMINATIVE = "медовые соты",
+		GENITIVE = "медовых сот",
+		DATIVE = "медовым сотам",
+		ACCUSATIVE = "медовые соты",
+		INSTRUMENTAL = "медовыми сотами",
+		PREPOSITIONAL = "медовых сотах",
+	)
 
 /obj/item/reagent_containers/honeycomb/Initialize(mapload)
 	. = ..()
@@ -32,6 +43,7 @@
 	var/datum/reagent/R = GLOB.chemical_reagents_list[reagent]
 	if(istype(R))
 		name = "honeycomb ([R.name])"
+		set_ru_names_suffix(" ([R.name])")
 		honey_color = R.color
 		reagents.add_reagent(R.type, 5)
 	else

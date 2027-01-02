@@ -7,6 +7,7 @@
 
 /obj/machinery/hydroponics
 	name = "hydroponics tray"
+	desc = "Лоток для выращивания растений с запасом воды и питательных веществ."
 	icon = 'icons/obj/hydroponics/equipment.dmi'
 	icon_state = "hydrotray"
 	density = TRUE
@@ -42,6 +43,16 @@
 	var/self_sustaining = FALSE //If the tray generates nutrients and water on its own
 	var/weed_pulling = FALSE
 	hud_possible = list (PLANT_NUTRIENT_HUD, PLANT_WATER_HUD, PLANT_STATUS_HUD, PLANT_HEALTH_HUD, PLANT_TOXIN_HUD, PLANT_PEST_HUD, PLANT_WEED_HUD)
+
+/obj/machinery/hydroponics/get_ru_names()
+	return alist(
+		NOMINATIVE = "гидропонный лоток",
+		GENITIVE = "гидропонного лотка",
+		DATIVE = "гидропонному лотку",
+		ACCUSATIVE = "гидропонный лоток",
+		INSTRUMENTAL = "гидропонным лотком",
+		PREPOSITIONAL = "гидропонном лотке",
+	)
 
 /obj/machinery/hydroponics/Initialize(mapload)
 	. = ..()
@@ -100,7 +111,7 @@
 /obj/machinery/hydroponics/constructable/crowbar_act(mob/user, obj/item/I)
 
 	if(using_irrigation)
-		to_chat(user, span_warning("Disconnect the hoses first!"))
+		to_chat(user, span_warning("Сначала отсоедините шланги!"))
 		return TRUE
 	if(default_deconstruction_crowbar(user, I, 1))
 		return TRUE
@@ -131,7 +142,7 @@
 		return
 
 	lid_closed = !lid_closed
-	to_chat(user, span_notice("You [lid_closed ? "close" : "open"] the tray's lid."))
+	to_chat(user, span_notice("Вы [lid_closed ? "закрываете" : "открываете"] крышку лотка."))
 	update_state()
 
 /obj/machinery/hydroponics/bullet_act(obj/projectile/Proj) //Works with the Somatoray to modify plant variables.
@@ -351,46 +362,46 @@
 	. = ..()
 	if(myseed)
 		if(myseed.variant)
-			. += span_notice("It has the [span_name("[myseed.variant]")] variant of [span_name("[myseed.plantname]")] planted.")
+			. += span_notice("Текущая культура: [span_name("[myseed.get_short_name()]")], сорт: [span_name("[myseed.variant]")].")
 		else
-			. += span_notice("It has [span_name("[myseed.plantname]")] planted.")
+			. += span_notice("Текущая культура: [span_name("[myseed.get_short_name()]")].")
 		if(hasHUD(user, EXAMINE_HUD_BOTANY) || isobserver(user))
 			. += myseed.get_analyzer_text()
-			. += span_notice("Weed: [weedlevel] / 10")
-			. += span_notice("Pest: [pestlevel] / 10")
-			. += span_notice("Toxicity: [toxic] / 100")
+			. += span_notice("Сорняки: [weedlevel] / 10")
+			. += span_notice("Вредители: [pestlevel] / 10")
+			. += span_notice("Токсичность: [toxic] / 100")
 		if(dead)
-			. += span_warning("It's dead!")
+			. += span_warning("Растение погибло!")
 		else if(harvest)
-			. += span_notice("It's ready to harvest.")
+			. += span_notice("Пора собирать урожай.")
 		else if(plant_health <= (myseed.endurance / 2))
-			. += span_warning("It looks unhealthy.")
+			. += span_warning("Растение выглядит нездоровым.")
 	else
-		. += span_notice("[src] is empty.")
+		. += span_notice("Здесь ничего не растёт.")
 
 	if(!self_sustaining)
-		. += span_notice("Water: [waterlevel] / [maxwater]")
-		. += span_notice("Nutrient: [nutrilevel] / [maxnutri]")
+		. += span_notice("Вода: [waterlevel] / [maxwater]")
+		. += span_notice("Питательные вещества: [nutrilevel] / [maxnutri]")
 		if(self_sufficiency_progress > 0)
 			var/percent_progress = round(self_sufficiency_progress * 100 / self_sufficiency_req)
-			. += span_notice("Treatment for self-sustenance are [percent_progress]% complete.")
+			. += span_notice("Подготовка к автономному росту завершена на [percent_progress]%.")
 	else
-		. += span_notice("It doesn't require any water or nutrients.")
+		. += span_notice("Полив и подкормка больше не нужны.")
 
 	if(weedlevel >= 5)
-		. += span_warning("[src] is filled with weeds!")
+		. += span_warning("Всё заросло сорняками!")
 	if(pestlevel >= 5)
-		. += span_warning("[src] is filled with tiny worms!")
+		. += span_warning("Повсюду кишат мелкие черви!")
 	. += "" // Empty line for readability.
 
 /obj/machinery/hydroponics/proc/weedinvasion() // If a weed growth is sufficient, this happens.
 	dead = 0
 	var/oldPlantName
 	if(myseed) // In case there's nothing in the tray beforehand
-		oldPlantName = myseed.plantname
+		oldPlantName = myseed.get_short_name()
 		QDEL_NULL(myseed)
 	else
-		oldPlantName = "empty tray"
+		oldPlantName = "пусто"
 	var/new_type
 	switch(rand(1,18))		// randomly pick predominative weed
 		if(16 to 18)
@@ -413,7 +424,7 @@
 	growth_rate = 1
 	adjustWeeds(-10) // Reset
 	adjustPests(-10) // Reset
-	visible_message(span_warning("The [oldPlantName] is overtaken by some [myseed.plantname]!"))
+	visible_message(span_warning("Место в [declent_ru(PREPOSITIONAL)] занимает новая культура: [myseed.get_short_name()]. Прежде здесь было: [oldPlantName]."))
 
 /obj/machinery/hydroponics/proc/make_grow()
 	if(!myseed || harvest || dead)
@@ -456,7 +467,7 @@
 	if(!myseed || dead)
 		return
 
-	var/oldPlantName = myseed.plantname
+	var/oldPlantName = myseed.get_short_name()
 	if(!length(myseed.mutatelist))
 		return
 
@@ -471,7 +482,7 @@
 
 	sleep(5) // Wait a while
 	update_state()
-	visible_message(span_warning("[oldPlantName] suddenly mutates into [myseed.plantname]!"))
+	visible_message(span_warning("Внезапная мутация! Было: [oldPlantName]. Стало: [myseed.get_short_name()]."))
 
 /obj/machinery/hydroponics/proc/mutateweed() // If the weeds gets the mutagent instead. Mind you, this pretty much destroys the old plant
 	if(weedlevel > 5)
@@ -482,9 +493,9 @@
 		growth_rate = 1
 		plant_hud_set_health()
 		adjustWeeds(-10) // Reset
-		visible_message(span_warning("The mutated weeds in [src] spawn some [myseed.plantname]!"))
+		visible_message(span_warning("Сорняки в [declent_ru(PREPOSITIONAL)] мутируют! Теперь здесь растёт [myseed.get_short_name()]."))
 	else
-		to_chat(usr, span_warning("The few weeds in [src] seem to react, but only for a moment..."))
+		to_chat(usr, span_warning("Немногочисленные сорняки в [declent_ru(PREPOSITIONAL)] на миг оживают..."))
 
 /obj/machinery/hydroponics/proc/plantdies() // OH NOES!!!!! I put this all in one function to make things easier
 	plant_health = 0
@@ -500,12 +511,12 @@
 	if(pestlevel > 5)
 		message_admins("[ADMIN_LOOKUPFLW(user)] caused spiderling pests to spawn in a hydro tray")
 		add_game_logs("caused spiderling pests to spawn in a hydro tray", user)
-		visible_message(span_warning("The pests seem to behave oddly..."))
+		visible_message(span_warning("Вредители ведут себя странно..."))
 		for(var/i in 1 to 3)
 			var/obj/structure/spider/spiderling/S = new(get_turf(src))
 			S.grow_as = /mob/living/simple_animal/hostile/poison/giant_spider/hunter
 	else
-		to_chat(user, span_warning("The pests seem to behave oddly, but quickly settle down..."))
+		to_chat(user, span_warning("Вредители ведут себя странно, но быстро успокаиваются..."))
 
 /obj/machinery/hydroponics/proc/applyChemicals(datum/reagents/S, mob/user)
 	if(myseed)
@@ -516,7 +527,7 @@
 		switch(rand(100))
 			if(91 to 100)
 				adjustHealth(-10)
-				to_chat(user, span_warning("The plant shrivels and burns."))
+				to_chat(user, span_warning("Растение сморщивается и сгорает."))
 			if(81 to 90)
 				mutatespecie()
 			if(66 to 80)
@@ -524,13 +535,13 @@
 			if(41 to 65)
 				mutate()
 			if(21 to 40)
-				to_chat(user, span_notice("The plants don't seem to react..."))
+				to_chat(user, span_notice("Растения, похоже, никак не реагируют..."))
 			if(11 to 20)
 				mutateweed()
 			if(1 to 10)
 				mutatepest(user)
 			else
-				to_chat(user, span_notice("Nothing happens..."))
+				to_chat(user, span_notice("Ничего не происходит..."))
 
 	// 2 or 1 units is enough to change the yield and other stats.// Can change the yield and other stats, but requires more than mutagen
 	else if(S.has_reagent(/datum/reagent/mutagen, 2) || S.has_reagent(/datum/reagent/radium, 5) || S.has_reagent(/datum/reagent/uranium, 5))
@@ -583,7 +594,7 @@
 		if(self_sufficiency_progress >= self_sufficiency_req)
 			become_self_sufficient()
 		else if(!self_sustaining)
-			to_chat(user, span_notice("[src] warms as it might on a spring day under a genuine Sun."))
+			to_chat(user, span_notice("От [declent_ru(GENITIVE)] веет теплом, как от земли весенним днём под настоящим солнцем."))
 
 	// Antitoxin binds shit pretty well. So the tox goes significantly down
 	if(S.has_reagent(/datum/reagent/medicine/charcoal, 1))
@@ -751,7 +762,7 @@
 			if(1   to 32)
 				mutatepest(user)
 			else
-				to_chat(user, span_warning("Nothing happens..."))
+				to_chat(user, span_warning("Ничего не происходит..."))
 
 /obj/machinery/hydroponics/attackby(obj/item/I, mob/user, params)
 	var/is_reagent_container = is_reagent_container(I)
@@ -767,19 +778,19 @@
 		if(is_syringe)
 			var/obj/item/reagent_containers/syringe/syringe = reagent_source
 			if(syringe.mode != 1)
-				to_chat(user, span_warning("You cannot get any extract out of this plant."))		//That. Gives me an idea...
+				to_chat(user, span_warning("Из этого растения не удаётся получить экстракт."))		//That. Gives me an idea...
 				return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 
 		if(!reagent_source.reagents.total_volume)
-			to_chat(user, span_warning("The [reagent_source.name] is empty."))
+			to_chat(user, span_warning("В [reagent_source.declent_ru(PREPOSITIONAL)] ничего нет."))
 			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 
 		if(iscup(reagent_source) && !reagent_source.is_open_container() && !reagent_source.is_drainable()) //if theres a LID then cannot transfer reagents.
-			to_chat(user, span_warning("You need to open [reagent_source] first."))
+			to_chat(user, span_warning("Сначала откройте [reagent_source.declent_ru(ACCUSATIVE)]."))
 			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 
 		var/list/trays = list(src)//makes the list just this in cases of syringes and compost etc
-		var/target = myseed ? myseed.plantname : name
+		var/target = myseed ? "растение \"[myseed.get_short_name()]\"" : declent_ru(ACCUSATIVE)
 		var/visi_msg = ""
 		var/irrigate = FALSE	//How am I supposed to irrigate pill contents?
 		var/transfer_amount
@@ -787,21 +798,21 @@
 		var/is_snack = istype(reagent_source, /obj/item/reagent_containers/food/snacks)
 		var/is_pill = ispill(reagent_source)
 		if(is_snack || is_pill)
-			visi_msg = "[user] composts [reagent_source], spreading it through the [target]"
+			visi_msg = "[user] внос[PLUR_IT_YAT(user)] компост из [reagent_source.declent_ru(GENITIVE)] под [target]"
 			transfer_amount = reagent_source.reagents.total_volume
 		else
 			transfer_amount = reagent_source.amount_per_transfer_from_this
 			if(is_syringe)
 				var/obj/item/reagent_containers/syringe/syringe = reagent_source
-				visi_msg = "[user] injects the [target] with [syringe]"
+				visi_msg = "[user] ввод[PLUR_IT_YAT(user)] раствор из [syringe.declent_ru(GENITIVE)] в [target]"
 				if(syringe.reagents.total_volume <= syringe.amount_per_transfer_from_this)
 					syringe.mode = 0
 			else if(istype(reagent_source, /obj/item/reagent_containers/spray))
-				visi_msg = "[user] sprays the [target] with [reagent_source]"
+				visi_msg = "[user] распыля[PLUR_ET_YUT(user)] содержимое [reagent_source.declent_ru(GENITIVE)] на [target]"
 				playsound(loc, 'sound/effects/spray3.ogg', 50, TRUE, -6)
 				irrigate = TRUE
 			else if(transfer_amount) // Droppers, cans, beakers, what have you.
-				visi_msg = "[user] uses [reagent_source] on the [target]"
+				visi_msg = "[user] обрабатыва[PLUR_ET_YUT(user)] [target] с помощью [reagent_source.declent_ru(GENITIVE)]"
 				irrigate = TRUE
 			// Beakers, bottles, buckets, etc.
 			if(reagent_source.is_drainable())
@@ -810,7 +821,7 @@
 		if(irrigate && transfer_amount > 30 && reagent_source.reagents.total_volume >= 30 && using_irrigation)
 			trays = FindConnected()
 			if(length(trays) > 1)
-				visi_msg += ", setting off the irrigation system"
+				visi_msg += "; срабатывает система орошения"
 
 		if(visi_msg)
 			visible_message(span_notice("[visi_msg]."))
@@ -842,13 +853,13 @@
 	if(istype(I, /obj/item/seeds) && !istype(I, /obj/item/seeds/sample))
 		add_fingerprint(user)
 		if(myseed)
-			to_chat(user, span_warning("The [name] already has [myseed] inside."))
+			to_chat(user, span_warning("Здесь уже посажена культура: [myseed.get_short_name()]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
 		if(istype(I, /obj/item/seeds/kudzu))
 			investigate_log("had Kudzu [span_warning("planted")] in it by [key_name_log(user)]", INVESTIGATE_BOTANY)
-		to_chat(user, span_notice("You have planted [I] into [src]."))
+		to_chat(user, span_notice("Вы сеете семена из [I.declent_ru(GENITIVE)] в [declent_ru(PREPOSITIONAL)]."))
 		set_seed(I, delete_old_seed = FALSE)
 		CALCULATE_SKILL_MOD(user, PLANT_GROWTH_RATE, skill_growth_rate)
 		growth_rate = skill_growth_rate
@@ -863,14 +874,14 @@
 	if(istype(I, /obj/item/cultivator))
 		add_fingerprint(user)
 		if(weed_pulling)
-			to_chat(user, span_warning("Someone is already uprooting the weeds."))
+			to_chat(user, span_warning("Кто-то уже пропалывает сорняки."))
 			return ATTACK_CHAIN_PROCEED
 		if(weedlevel <= 0)
-			to_chat(user, span_warning("The [name] is completely devoid of weeds! It doesn't need uprooting."))
+			to_chat(user, span_warning("Здесь нет сорняков. Прополка не нужна."))
 			return ATTACK_CHAIN_PROCEED
 		user.visible_message(
-			span_notice("[user] starts to uproot the weeds from [src]."),
-			span_notice("You start to uproot the weeds..."),
+			span_notice("[user] начина[PLUR_ET_YUT(user)] пропалывать сорняки в [declent_ru(PREPOSITIONAL)]."),
+			span_notice("Вы начинаете прополку..."),
 		)
 		weed_pulling = TRUE
 		CALCULATE_SKILL_MOD(user, HYDROPONIC_CULTIVATION_MOD, cultivation_skill_mod)
@@ -881,13 +892,13 @@
 		weed_pulling = FALSE
 		if(weedlevel > 0)
 			user.visible_message(
-				span_notice("[user] has stopped uprooting the weeds from [src]."),
-				span_notice("You have stopped uprooting the weeds."),
+				span_notice("[user] прекраща[PLUR_ET_YUT(user)] прополку."),
+				span_notice("Вы прекращаете прополку."),
 			)
 		else
 			user.visible_message(
-				span_notice("[user] has finished uprooting the weeds from [src]."),
-				span_notice("You have finished uprooting the weeds."),
+				span_notice("[user] заканчива[PLUR_ET_YUT(user)] прополку."),
+				span_notice("Вы закончили прополку."),
 			)
 		update_state()
 		return ATTACK_CHAIN_PROCEED_SUCCESS
@@ -905,11 +916,11 @@
 	if(istype(I, /obj/item/shovel/spade))
 		add_fingerprint(user)
 		if(!myseed && !weedlevel)
-			to_chat(user, span_warning("The [name] is completely empty."))
+			to_chat(user, span_warning("Здесь нечего выкапывать."))
 			return ATTACK_CHAIN_PROCEED
 		user.visible_message(
-			span_notice("[user] starts digging out [src]'s plants."),
-			span_notice("You start digging out [src]'s plants..."),
+			span_notice("[user] начина[PLUR_ET_YUT(user)] выкапывать растения из [declent_ru(GENITIVE)]."),
+			span_notice("Вы начинаете выкапывать растения из [declent_ru(GENITIVE)]..."),
 		)
 		I.play_tool_sound(src)
 		CALCULATE_SKILL_MOD(user, HYDROPONIC_CULTIVATION_MOD, shovel_skill_mod)
@@ -917,8 +928,8 @@
 			return ATTACK_CHAIN_PROCEED
 		I.play_tool_sound(src)
 		user.visible_message(
-			span_notice("[user] has dug out all the plants in [src]."),
-			span_notice("You have dug out all the plants in [src]."),
+			span_notice("[user] выкапыва[PLUR_ET_YUT(user)] все растения из [declent_ru(GENITIVE)]."),
+			span_notice("Вы выкопали все растения из [declent_ru(GENITIVE)]."),
 		)
 		if(myseed) //Could be that they're just using it as a de-weeder
 			age = 0
@@ -963,8 +974,8 @@
 		return
 	else if(wrenchable)
 		using_irrigation = !using_irrigation
-		user.visible_message(span_notice("[user] [using_irrigation ? "" : "dis"]connects [src]'s irrigation hoses."), \
-		span_notice("You [using_irrigation ? "" : "dis"]connect [src]'s irrigation hoses."))
+		user.visible_message(span_notice("[user] [using_irrigation ? "подсоединя" : "отсоединя"][PLUR_ET_YUT(user)] оросительные шланги [declent_ru(GENITIVE)]."), \
+		span_notice("Вы [using_irrigation ? "подсоединяете" : "отсоединяете"] оросительные шланги [declent_ru(GENITIVE)]."))
 		for(var/obj/machinery/hydroponics/h in range(1,src))
 			h.update_state()
 
@@ -974,30 +985,30 @@
 		return
 	if(wrenchable)
 		if(using_irrigation)
-			to_chat(user, span_warning("Disconnect the hoses first!"))
+			to_chat(user, span_warning("Сначала отсоедините шланги!"))
 			return
 
 		if(!anchored && !isinspace())
-			user.visible_message("[user] begins to wrench [src] into place.", span_notice("You begin to wrench [src] in place..."))
+			user.visible_message("[user] начина[PLUR_ET_YUT(user)] закреплять [declent_ru(ACCUSATIVE)].", span_notice("Вы начинаете закреплять [declent_ru(ACCUSATIVE)]..."))
 			if(I.use_tool(src, user, 20, volume = I.tool_volume))
 				if(anchored)
 					return
 				set_anchored(TRUE)
-				user.visible_message("[user] wrenches [src] into place.", \
-									span_notice("You wrench [src] in place."))
+				user.visible_message("[user] закрепля[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)].", \
+									span_notice("Вы закрепили [declent_ru(ACCUSATIVE)]."))
 		else if(anchored)
-			user.visible_message("[user] begins to unwrench [src].", \
-								span_notice("You begin to unwrench [src]..."))
+			user.visible_message("[user] начина[PLUR_ET_YUT(user)] откручивать крепления [declent_ru(GENITIVE)].", \
+								span_notice("Вы начинаете откручивать крепления [declent_ru(GENITIVE)]..."))
 			if(I.use_tool(src, user, 20, volume = I.tool_volume))
 				if(!anchored)
 					return
 				set_anchored(FALSE)
-				user.visible_message("[user] unwrenches [src].", \
-									span_notice("You unwrench [src]."))
+				user.visible_message("[user] откручива[PLUR_ET_YUT(user)] крепления [declent_ru(GENITIVE)].", \
+									span_notice("Вы открутили крепления [declent_ru(GENITIVE)]."))
 
 /obj/machinery/hydroponics/proc/attempt_harvest(mob/user)
 	if(lid_closed)
-		to_chat(user, span_warning("You can't reach the plant through the cover."))
+		to_chat(user, span_warning("Крышка мешает дотянуться до растения."))
 		return
 	if(harvest)
 		add_fingerprint(user)
@@ -1010,7 +1021,7 @@
 	else if(dead)
 		add_fingerprint(user)
 		dead = 0
-		to_chat(user, span_notice("You remove the dead plant from [src]."))
+		to_chat(user, span_notice("Вы убираете погибшее растение из [declent_ru(GENITIVE)]."))
 		QDEL_NULL(myseed)
 		update_state()
 		plant_hud_set_status()
@@ -1028,11 +1039,11 @@
 	harvest = 0
 	lastproduce = age
 	if(istype(myseed,/obj/item/seeds/replicapod))
-		to_chat(user, span_notice("You harvest from the [myseed.plantname]."))
+		to_chat(user, span_notice("Вы собираете урожай. Культура: [myseed.get_short_name()]."))
 	else if(myseed.getYield() <= 0)
-		to_chat(user, span_warning("You fail to harvest anything useful!"))
+		to_chat(user, span_warning("Ничего полезного собрать не удалось!"))
 	else
-		to_chat(user, span_notice("You harvest [myseed.getYield()] items from the [myseed.plantname]."))
+		to_chat(user, span_notice("Вы собираете урожай. Культура: [myseed.get_short_name()]. Собрано: [myseed.getYield()]."))
 	if(!myseed.get_gene(/datum/plant_gene/trait/repeated_harvest))
 		QDEL_NULL(myseed)
 		dead = 0
@@ -1075,7 +1086,7 @@
 	C.faction = list("plants")
 
 /obj/machinery/hydroponics/proc/become_self_sufficient() // Ambrosia Gaia effect
-	visible_message(span_boldnotice("[src] begins to glow with a beautiful light!"))
+	visible_message(span_boldnotice("[DECLENT_RU_CAP(src, NOMINATIVE)] начинает красиво светиться!"))
 	self_sustaining = TRUE
 	update_state()
 
@@ -1087,22 +1098,34 @@
 			user.adjust_nutrition(weedlevel * 15)
 			adjustWeeds(-10)
 			update_state()
-			visible_message(span_danger("[user] begins rooting through [src], ripping out weeds and eating them noisily."),span_danger("You begin rooting through [src], ripping out weeds and eating them noisily."))
+			visible_message(span_danger("[user] ро[PLUR_ET_YUT(user)]ся в [declent_ru(PREPOSITIONAL)], с шумом поедая вырванные сорняки."),span_danger("Вы роетесь в [declent_ru(PREPOSITIONAL)] и с шумом поедаете вырванные сорняки."))
 		else if(nutrilevel < 10)
 			user.adjust_nutrition(-((10 - nutrilevel) * 5))
 			adjustNutri(10)
 			update_state()
-			visible_message(span_danger("[user] secretes a trickle of green liquid from its tail, refilling [src]'s nutrient tray."),span_danger("You secrete a trickle of green liquid from your tail, refilling [src]'s nutrient tray."))
+			visible_message(span_danger("[user] выделя[PLUR_ET_YUT(user)] из хвоста зелёную жидкость, пополняя запас питательных веществ в [declent_ru(PREPOSITIONAL)]."),span_danger("Вы выделяете из хвоста зелёную жидкость, пополняя запас питательных веществ в [declent_ru(PREPOSITIONAL)]."))
 	else
 		return ..()
 
 ///////////////////////////////////////////////////////////////////////////////
 /obj/machinery/hydroponics/soil //Not actually hydroponics at all! Honk!
 	name = "soil"
+	gender = FEMALE
+	desc = "Участок рыхлой земли для посадки растений."
 	icon_state = "soil"
 	density = FALSE
 	use_power = NO_POWER_USE
 	wrenchable = 0
+
+/obj/machinery/hydroponics/soil/get_ru_names()
+	return alist(
+		NOMINATIVE = "грядка",
+		GENITIVE = "грядки",
+		DATIVE = "грядке",
+		ACCUSATIVE = "грядку",
+		INSTRUMENTAL = "грядкой",
+		PREPOSITIONAL = "грядке",
+	)
 
 /obj/machinery/hydroponics/soil/update_icon_state()
 	return // Has no hoses
@@ -1113,7 +1136,7 @@
 /obj/machinery/hydroponics/soil/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/shovel) && !istype(I, /obj/item/shovel/spade)) //Doesn't include spades because of uprooting plants
 		I.play_tool_sound(src)
-		to_chat(user, span_notice("You have cleared up [src]."))
+		to_chat(user, span_notice("Вы разровняли землю."))
 		qdel(src)
 		return ATTACK_CHAIN_BLOCKED_ALL
 	return ..()
@@ -1124,18 +1147,18 @@
 /obj/machinery/hydroponics/proc/send_plant_details(mob/user)
 	var/list/msg = list()
 	if(myseed)
-		msg += "*** <b>[myseed.plantname]</b> ***" //Carn: now reports the plants growing, not the seeds.
-		msg += "- Plant Age: [span_notice("[age]")]"
+		msg += "*** <b>[myseed.get_short_name()]</b> ***" //Carn: now reports the plants growing, not the seeds.
+		msg += "- Возраст растения: [span_notice("[age]")]"
 		var/list/text_string = myseed.get_analyzer_text()
 		if(text_string)
 			msg += text_string
 	else
-		msg += "<b>No plant found.</b>"
-	msg += "- Weed level: [span_notice("[weedlevel] / 10")]"
-	msg += "- Pest level: [span_notice("[pestlevel] / 10")]"
-	msg += "- Toxicity level: [span_notice("[toxic] / 100")]"
-	msg += "- Water level: [span_notice("[waterlevel] / [maxwater]")]"
-	msg += "- Nutrition level: [span_notice("[nutrilevel] / [maxnutri]")]"
+		msg += "<b>Растений не обнаружено.</b>"
+	msg += "- Сорняки: [span_notice("[weedlevel] / 10")]"
+	msg += "- Вредители: [span_notice("[pestlevel] / 10")]"
+	msg += "- Токсичность: [span_notice("[toxic] / 100")]"
+	msg += "- Вода: [span_notice("[waterlevel] / [maxwater]")]"
+	msg += "- Питательные вещества: [span_notice("[nutrilevel] / [maxnutri]")]"
 	to_chat(user, boxed_message(msg.Join("\n")))
 
 /obj/machinery/hydroponics/attack_ghost(mob/dead/observer/user)

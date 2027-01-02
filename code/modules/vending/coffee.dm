@@ -6,7 +6,7 @@
 		"В+ыпьем!",
 		"На здор+овье!",
 		"Не хот+ите гор+ячего с+упчику?",
-		"Я бы убил за ч+ашечку к+офе!",
+		"Я бы уб+ил за ч+ашечку к+офе!",
 		"Л+учшие з+ёрна в гал+актике.",
 		"Для вас — т+олько л+учшие нап+итки.",
 		"М-м-м-м… Ничт+о не сравн+ится с к+офе.",
@@ -45,12 +45,12 @@
 
 /obj/machinery/vending/coffee/get_ru_names()
 	return alist(
-		NOMINATIVE = "торговый автомат Solar's Best Hot Drinks",
-		GENITIVE = "торгового автомата Solar's Best Hot Drinks",
-		DATIVE = "торговому автомату Solar's Best Hot Drinks",
-		ACCUSATIVE = "торговый автомат Solar's Best Hot Drinks",
-		INSTRUMENTAL = "торговым автоматом Solar's Best Hot Drinks",
-		PREPOSITIONAL = "торговом автомате Solar's Best Hot Drinks",
+		NOMINATIVE = "автомат горячих напитков \"Лучшее от Солара\"",
+		GENITIVE = "автомата горячих напитков \"Лучшее от Солара\"",
+		DATIVE = "автомату горячих напитков \"Лучшее от Солара\"",
+		ACCUSATIVE = "автомат горячих напитков \"Лучшее от Солара\"",
+		INSTRUMENTAL = "автоматом горячих напитков \"Лучшее от Солара\"",
+		PREPOSITIONAL = "автомате горячих напитков \"Лучшее от Солара\"",
 	)
 
 /obj/machinery/vending/coffee/item_slot_check(mob/user, obj/item/I)

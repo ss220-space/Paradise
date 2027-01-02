@@ -480,7 +480,7 @@
 
 /obj/machinery/vending/department_clothesmate/cargo
 	name = "Departament Cargo ClothesMate"
-	desc = "Автомат-помощник по выдаче одежды Отд+ела снабжения."
+	desc = "Выдаёт сотрудникам отдела снабжения униформу, рабочую одежду и аксессуары."
 	icon_state = "clothes-dep-car_off"
 	screen_overlay = "clothes-dep-car"
 	broken_overlay = "clothes-dep-car_broken"
@@ -562,12 +562,12 @@
 
 /obj/machinery/vending/department_clothesmate/cargo/get_ru_names()
 	return alist(
-		NOMINATIVE = "торговый автомат Departament Cargo ClothesMate",
-		GENITIVE = "торгового автомата Departament Cargo ClothesMate",
-		DATIVE = "торговому автомату Departament Cargo ClothesMate",
-		ACCUSATIVE = "торговый автомат Departament Cargo ClothesMate",
-		INSTRUMENTAL = "торговым автоматом Departament Cargo ClothesMate",
-		PREPOSITIONAL = "торговом автомате Departament Cargo ClothesMate",
+		NOMINATIVE = "автомат одежды ClothesMate для отдела снабжения",
+		GENITIVE = "автомата одежды ClothesMate для отдела снабжения",
+		DATIVE = "автомату одежды ClothesMate для отдела снабжения",
+		ACCUSATIVE = "автомат одежды ClothesMate для отдела снабжения",
+		INSTRUMENTAL = "автоматом одежды ClothesMate для отдела снабжения",
+		PREPOSITIONAL = "автомате одежды ClothesMate для отдела снабжения",
 	)
 
 /obj/machinery/vending/department_clothesmate/law
@@ -657,24 +657,24 @@
 
 /obj/machinery/vending/department_clothesmate/service
 	name = "Departament Service ClothesMate"
-	desc = "Автомат-помощник по выдаче одежды Отдела обслуживания."
+	desc = "Выдаёт одежду сотрудникам сервисного отдела."
 	req_access = list()
 	products = list()
 	refill_canister = /obj/item/vending_refill/clothing/service
 
 /obj/machinery/vending/department_clothesmate/service/get_ru_names()
 	return alist(
-		NOMINATIVE = "торговый автомат Departament Service ClothesMate",
-		GENITIVE = "торгового автомата Departament Service ClothesMate",
-		DATIVE = "торговому автомату Departament Service ClothesMate",
-		ACCUSATIVE = "торговый автомат Departament Service ClothesMate",
-		INSTRUMENTAL = "торговым автоматом Departament Service ClothesMate",
-		PREPOSITIONAL = "торговом автомате Departament Service ClothesMate",
+		NOMINATIVE = "автомат одежды ClothesMate для сервисного отдела",
+		GENITIVE = "автомата одежды ClothesMate для сервисного отдела",
+		DATIVE = "автомату одежды ClothesMate для сервисного отдела",
+		ACCUSATIVE = "автомат одежды ClothesMate для сервисного отдела",
+		INSTRUMENTAL = "автоматом одежды ClothesMate для сервисного отдела",
+		PREPOSITIONAL = "автомате одежды ClothesMate для сервисного отдела",
 	)
 
 /obj/machinery/vending/department_clothesmate/service/chaplain
 	name = "Departament Service ClothesMate Chaplain"
-	desc = "Автомат-помощник по выдаче одежды для священнослужителей."
+	desc = "Выдаёт одежду и аксессуары для священнослужителей."
 	icon_state = "clothes-dep-car_off"
 	screen_overlay = "clothes-dep-car"
 	broken_overlay = "clothes-dep-car_broken"
@@ -742,17 +742,17 @@
 
 /obj/machinery/vending/department_clothesmate/service/chaplain/get_ru_names()
 	return alist(
-		NOMINATIVE = "торговый автомат Departament Service ClothesMate Chaplain",
-		GENITIVE = "торгового автомата Departament Service ClothesMate Chaplain",
-		DATIVE = "торговому автомату Departament Service ClothesMate Chaplain",
-		ACCUSATIVE = "торговый автомат Departament Service ClothesMate Chaplain",
-		INSTRUMENTAL = "торговым автоматом Departament Service ClothesMate Chaplain",
-		PREPOSITIONAL = "торговом автомате Departament Service ClothesMate Chaplain",
+		NOMINATIVE = "автомат одежды ClothesMate для священника",
+		GENITIVE = "автомата одежды ClothesMate для священника",
+		DATIVE = "автомату одежды ClothesMate для священника",
+		ACCUSATIVE = "автомат одежды ClothesMate для священника",
+		INSTRUMENTAL = "автоматом одежды ClothesMate для священника",
+		PREPOSITIONAL = "автомате одежды ClothesMate для священника",
 	)
 
 /obj/machinery/vending/department_clothesmate/service/botanical
 	name = "Departament Service ClothesMate Botanical"
-	desc = "Автомат-помощник по выдаче ботанической одежды."
+	desc = "Выдаёт униформу, рабочую одежду и аксессуары для ботаников."
 	req_access = list(ACCESS_HYDROPONICS)
 	refill_canister = /obj/item/vending_refill/clothing/service/botanical
 
@@ -822,10 +822,10 @@
 
 /obj/machinery/vending/department_clothesmate/service/botanical/get_ru_names()
 	return alist(
-		NOMINATIVE = "торговый автомат Departament Service ClothesMate Botanical",
-		GENITIVE = "торгового автомата Departament Service ClothesMate Botanical",
-		DATIVE = "торговому автомату Departament Service ClothesMate Botanical",
-		ACCUSATIVE = "торговый автомат Departament Service ClothesMate Botanical",
-		INSTRUMENTAL = "торговым автоматом Departament Service ClothesMate Botanical",
-		PREPOSITIONAL = "торговом автомате Departament Service ClothesMate Botanical",
+		NOMINATIVE = "автомат одежды ClothesMate для ботаников",
+		GENITIVE = "автомата одежды ClothesMate для ботаников",
+		DATIVE = "автомату одежды ClothesMate для ботаников",
+		ACCUSATIVE = "автомат одежды ClothesMate для ботаников",
+		INSTRUMENTAL = "автоматом одежды ClothesMate для ботаников",
+		PREPOSITIONAL = "автомате одежды ClothesMate для ботаников",
 	)

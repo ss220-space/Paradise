@@ -1,0 +1,27 @@
+/// A label must not suppress type declensions or leak into another instance.
+/datum/unit_test/room_test/service_label_names/Run()
+	var/obj/item/shield/riot/roman/shield = allocate(/obj/item/shield/riot/roman)
+	var/obj/item/shield/riot/roman/other = allocate(/obj/item/shield/riot/roman)
+	var/datum/component/label/tag = shield.AddComponent(/datum/component/label, "A")
+	TEST_ASSERT_EQUAL(shield.declent_ru(GENITIVE), "римского щита (A)", "Keep the localized case on a labeled shield")
+	TEST_ASSERT_EQUAL(other.declent_ru(GENITIVE), "римского щита", "Do not modify the type cache")
+	tag.remove_label()
+	qdel(tag)
+	TEST_ASSERT_NULL(shield.ru_names, "Restore the type cache fallback after removing the label")
+
+/// Occupant and label can contain identical text and have independent lifetimes.
+/datum/unit_test/room_test/service_cryopod_names/Run()
+	var/obj/machinery/cryopod/pod = allocate(/obj/machinery/cryopod)
+	var/mob/living/carbon/human/person = allocate(/mob/living/carbon/human)
+	person.name = "Тестер"
+	pod.take_occupant(person)
+	var/datum/component/label/tag = pod.AddComponent(/datum/component/label, person.name)
+	tag.remove_label()
+	qdel(tag)
+	TEST_ASSERT_EQUAL(pod.name, "[initial(pod.name)] (Тестер)", "Removing a matching label must preserve the occupant")
+	tag = pod.AddComponent(/datum/component/label, "A")
+	pod.go_out()
+	TEST_ASSERT_EQUAL(pod.declent_ru(NOMINATIVE), "криогенный морозильник (A)", "Keep the label after the occupant leaves")
+	tag.remove_label()
+	qdel(tag)
+	TEST_ASSERT_NULL(pod.ru_names, "Restore the unoccupied type cache fallback")

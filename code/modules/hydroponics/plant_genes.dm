@@ -65,7 +65,7 @@
 	stack_trace("A plant gene ([get_name()]) tried to get a genemod variable, but had no override.")
 
 /datum/plant_gene/core/lifespan
-	name = "Lifespan"
+	name = "Срок жизни"
 	value = 25
 
 /datum/plant_gene/core/lifespan/apply_stat(obj/item/seeds/S)
@@ -77,7 +77,7 @@
 	return modder.max_endurance // Yes, this is intended. It is used for both lifespan and endurance
 
 /datum/plant_gene/core/endurance
-	name = "Endurance"
+	name = "Выносливость"
 	value = 15
 
 /datum/plant_gene/core/endurance/apply_stat(obj/item/seeds/S)
@@ -89,7 +89,7 @@
 	return modder.max_endurance
 
 /datum/plant_gene/core/production
-	name = "Production Speed"
+	name = "Скорость плодоношения"
 	value = 6
 	use_max = TRUE
 
@@ -102,7 +102,7 @@
 	return modder.min_production
 
 /datum/plant_gene/core/yield
-	name = "Yield"
+	name = "Урожайность"
 	value = 3
 
 /datum/plant_gene/core/yield/apply_stat(obj/item/seeds/S)
@@ -115,7 +115,7 @@
 	return modder.max_yield
 
 /datum/plant_gene/core/potency
-	name = "Potency"
+	name = "Эффективность"
 	value = 10
 
 /datum/plant_gene/core/potency/apply_stat(obj/item/seeds/S)
@@ -127,7 +127,7 @@
 	return modder.max_potency
 
 /datum/plant_gene/core/weed_rate
-	name = "Weed Growth Rate"
+	name = "Скорость роста сорняков"
 	value = 1
 	use_max = TRUE
 
@@ -140,7 +140,7 @@
 	return modder.min_weed_rate
 
 /datum/plant_gene/core/weed_chance
-	name = "Weed Vulnerability"
+	name = "Уязвимость к сорнякам"
 	value = 5
 	use_max = TRUE
 
@@ -154,12 +154,12 @@
 
 // Reagent genes store reagent ID and reagent ratio. Amount of reagent in the plant = 1 + (potency * rate)
 /datum/plant_gene/reagent
-	name = "Nutriment"
+	name = "Питательное вещество"
 	var/reagent_id = /datum/reagent/consumable/nutriment
 	var/rate = 0.04
 
 /datum/plant_gene/reagent/get_name()
-	return "[name] production [rate*100]%"
+	return "Выработка: [name] ([rate*100]%)"
 
 /datum/plant_gene/reagent/proc/set_reagent(reag_id)
 	reagent_id = reag_id
@@ -263,17 +263,17 @@
 	// Allows the plant to be squashed when thrown or slipped on, leaving a colored mess and trash type item behind.
 	// Also splashes everything in target turf with reagents and applies other trait effects (teleporting, etc) to the target by on_squash.
 	// For code, see grown.dm
-	name = "Liquid Contents"
-	examine_line = span_notice_alt("It has a lot of liquid contents inside.")
+	name = "Жидкое содержимое"
+	examine_line = span_notice_alt("Внутри много жидкости.")
 	origin_tech = list(RESEARCH_TREE_BIOTECH = 5)
 	dangerous = TRUE
 
 /datum/plant_gene/trait/slip
 	// Makes plant slippery, unless it has a grown-type trash. Then the trash gets slippery.
 	// Applies other trait effects (teleporting, etc) to the target by on_slip.
-	name = "Slippery Skin"
+	name = "Скользкая кожица"
 	rate = 0.1
-	examine_line = span_notice_alt("It has a very slippery skin.")
+	examine_line = span_notice_alt("Кожица очень скользкая.")
 	dangerous = TRUE
 
 /datum/plant_gene/trait/slip/on_new(obj/item/reagent_containers/food/snacks/grown/our_plant)
@@ -299,7 +299,7 @@
 	// Generates sparks on squash.
 	// Small (potency*rate*5) chance to shock squish or slip target for(potency*rate*5) damage.
 	// Multiplies max charge by (rate*1000) when used in potato power cells.
-	name = "Electrical Activity"
+	name = "Электрическая активность"
 	rate = 0.2
 	origin_tech = list(RESEARCH_TREE_POWERSTORAGE = 5)
 	dangerous = TRUE
@@ -345,14 +345,14 @@
 				C.update_icon()
 				batteries_recharged = 1
 		if(batteries_recharged)
-			to_chat(target, span_notice("Your batteries are recharged!"))
+			to_chat(target, span_notice("Ваши батареи зарядились!"))
 
 /datum/plant_gene/trait/glow
 	// Makes plant glow. Makes plant in tray glow too.
 	// Adds (20+potency)*rate light range and potency*rate light_power to products.
-	name = "Bioluminescence"
+	name = "Биолюминесценция"
 	rate = 0.02
-	examine_line = span_notice_alt("It emits a soft glow.")
+	examine_line = span_notice_alt("От растения исходит мягкое свечение.")
 	trait_id = "glow"
 	var/glow_color = "#C3E381"
 
@@ -368,39 +368,39 @@
 	G.set_light_on(TRUE)
 
 /datum/plant_gene/trait/glow/blue
-	name = "Blue Bioluminescence"
+	name = "Синяя биолюминесценция"
 	glow_color = "#6699FF"
 
 /datum/plant_gene/trait/glow/purple
-	name = "Purple Bioluminescence"
+	name = "Фиолетовая биолюминесценция"
 	glow_color = "#b434df"
 
 /datum/plant_gene/trait/glow/yellow
-	name = "Yellow Bioluminescence"
+	name = "Жёлтая биолюминесценция"
 	glow_color = "#FFFF66"
 
 /datum/plant_gene/trait/glow/shadow
 	//makes plant emit slightly purple shadows
 	//adds -potency*rate light power to products
-	name = "Shadow Emission"
+	name = "Излучение тени"
 	glow_color = LIGHT_COLOR_PURPLE
 
 /datum/plant_gene/trait/glow/shadow/glow_power(obj/item/seeds/S)
 	return -max(S.potency*rate, 0.1)
 
 /datum/plant_gene/trait/glow/red
-	name = "Red Electrical Glow"
+	name = "Красное электрическое свечение"
 	glow_color = COLOR_RED_LIGHT
 
 /datum/plant_gene/trait/glow/berry
-	name = "Strong Bioluminescence"
+	name = "Яркая биолюминесценция"
 	rate = 0.04
 	glow_color = null
 
 /datum/plant_gene/trait/teleport
 	// Makes plant teleport people when squashed or slipped on.
 	// Teleport radius is calculated as max(round(potency*rate), 1)
-	name = "Bluespace Activity"
+	name = "Блюспейс-активность"
 	rate = 0.1
 	origin_tech = list(RESEARCH_TREE_BLUESPACE = 5)
 	dangerous = TRUE
@@ -433,20 +433,20 @@
 	if(do_teleport(C, T, teleport_radius))
 		add_attack_logs(C, T, "tele-slipped on [G](max radius: [teleport_radius])")
 		C.investigate_log("teleported from [COORD(T)] to [COORD(C)], slipping on [G](max radius: [teleport_radius])", INVESTIGATE_BOTANY)
-		to_chat(C, span_warning("You slip through spacetime!"))
+		to_chat(C, span_warning("Вы проскальзываете сквозь пространство и время!"))
 		if(prob(50))
 			do_teleport(G, T, teleport_radius)
 		else
 			new /obj/effect/decal/cleanable/molten_object(T) //Leave a pile of goo behind for dramatic effect...
 			qdel(G)
 	else
-		to_chat(C, span_warning("[src] sparks, and burns up!"))
+		to_chat(C, span_warning("Вспышка искр! Растение сгорает!"))
 		new /obj/effect/decal/cleanable/molten_object(T)
 		qdel(G)
 
 /datum/plant_gene/trait/noreact
 	// Makes plant reagents not react until squashed.
-	name = "Separated Chemicals"
+	name = "Разделение веществ"
 
 /datum/plant_gene/trait/noreact/on_new(obj/item/reagent_containers/food/snacks/grown/G)
 	..()
@@ -466,7 +466,7 @@
 
 /datum/plant_gene/trait/maxchem
 	// 2x to max reagents volume.
-	name = "Densified Chemicals"
+	name = "Концентрация веществ"
 	rate = 2
 
 /datum/plant_gene/trait/maxchem/on_new(obj/item/reagent_containers/food/snacks/grown/G)
@@ -474,7 +474,7 @@
 	G.reagents.maximum_volume *= rate
 
 /datum/plant_gene/trait/repeated_harvest
-	name = "Perennial Growth"
+	name = "Многолетний рост"
 
 /datum/plant_gene/trait/repeated_harvest/can_add(obj/item/seeds/S)
 	if(!..())
@@ -484,13 +484,13 @@
 	return TRUE
 
 /datum/plant_gene/trait/battery
-	name = "Capacitive Cell Production"
+	name = "Накопление заряда"
 
 /datum/plant_gene/trait/battery/on_attackby(obj/item/reagent_containers/food/snacks/grown/G, obj/item/I, mob/user)
 	if(iscoil(I))
 		var/obj/item/stack/cable_coil/C = I
 		if(C.use(5))
-			to_chat(user, span_notice("You add some cable to [G] and slide it inside the battery encasing."))
+			to_chat(user, span_notice("Вы прикрепляете кабель к [G.declent_ru(DATIVE)] и помещаете получившуюся ячейку в корпус батареи."))
 			var/obj/item/stock_parts/cell/potato/pocell = new /obj/item/stock_parts/cell/potato(user.loc)
 			pocell.icon_state = G.icon_state
 			pocell.maxcharge = G.seed.potency * 4
@@ -508,10 +508,10 @@
 
 			qdel(G)
 		else
-			to_chat(user, span_warning("You need five lengths of cable to make a [G] battery!"))
+			to_chat(user, span_warning("Для изготовления батареи из [G.declent_ru(GENITIVE)] нужны пять отрезков кабеля!"))
 
 /datum/plant_gene/trait/stinging
-	name = "Hypodermic Prickles"
+	name = "Полые шипы"
 	dangerous = TRUE
 
 /datum/plant_gene/trait/stinging/on_throw_impact(obj/item/reagent_containers/food/snacks/grown/G, atom/target)
@@ -525,14 +525,14 @@
 			var/fraction = min(injecting_amount/G.reagents.total_volume, 1)
 			G.reagents.reaction(L, REAGENT_INGEST, fraction)
 			G.reagents.trans_to(L, injecting_amount)
-			to_chat(target, span_danger("You are pricked by [G]!"))
+			to_chat(target, span_danger("Вы укололись о шипы [G.declent_ru(GENITIVE)]!"))
 			var/reglist = ""
 			for(var/datum/reagent/R in G.reagents.reagent_list)
 				reglist += "[R.name] [R.volume], "
 			target.investigate_log("got throw-pricked with [G]. [reglist]", INVESTIGATE_BOTANY)
 
 /datum/plant_gene/trait/smoke
-	name = "Gaseous Decomposition"
+	name = "Газообразование при распаде"
 	dangerous = TRUE
 
 /datum/plant_gene/trait/smoke/on_squash(obj/item/reagent_containers/food/snacks/grown/G, atom/target)
@@ -547,7 +547,7 @@
 	addtimer(CALLBACK(smoke, TYPE_PROC_REF(/datum/effect_system/fluid_spread/smoke/chem, start)), 1 * rand(1, 8), TIMER_STOPPABLE | TIMER_DELETE_ME)
 
 /datum/plant_gene/trait/fire_resistance // Lavaland
-	name = "Fire Resistance"
+	name = "Огнестойкость"
 
 /datum/plant_gene/trait/fire_resistance/apply_vars(obj/item/seeds/S)
 	if(!(S.resistance_flags & FIRE_PROOF))
@@ -562,10 +562,10 @@
 	trait_id = "plant_type"
 
 /datum/plant_gene/trait/plant_type/weed_hardy
-	name = "Weed Adaptation"
+	name = "Адаптация сорняка"
 
 /datum/plant_gene/trait/plant_type/fungal_metabolism
-	name = "Fungal Vitality"
+	name = "Жизнестойкость гриба"
 
 /datum/plant_gene/trait/plant_type/alien_properties
 	name ="?????"
@@ -578,7 +578,7 @@
  * Just like slippery skin, if we have a trash type this only functions on that. (Banana peels)
  */
 /datum/plant_gene/trait/plant_laughter
-	name = "Hallucinatory Feedback"
+	name = "Галлюциногенная обратная связь"
 	//description = "Makes sounds when people slip on it."
 	/// Sounds that play when this trait triggers
 	var/list/sounds = list('sound/items/SitcomLaugh1.ogg', 'sound/items/SitcomLaugh2.ogg', 'sound/items/SitcomLaugh3.ogg')
@@ -600,12 +600,12 @@
 /datum/plant_gene/trait/plant_laughter/proc/laughter(obj/item/our_plant, atom/target)
 	SIGNAL_HANDLER
 
-	target.audible_message(span_notice("[our_plant] lets out burst of laughter."))
+	target.audible_message(span_notice("Из [our_plant.declent_ru(GENITIVE)] раздаётся хохот."))
 	playsound(our_plant, pick(sounds), 100, FALSE, SHORT_RANGE_SOUND_EXTRARANGE)
 
 /// Holymelon's anti-magic trait. Charges based on potency.
 /datum/plant_gene/trait/anti_magic
-	name = "Anti-Magic Vacuoles"
+	name = "Антимагические вакуоли"
 	/// The amount of anti-magic blocking uses we have.
 	var/shield_uses = 1
 
@@ -623,11 +623,11 @@
 
 /// When the plant our gene is hosted in is drained of an anti-magic charge.
 /datum/plant_gene/trait/anti_magic/proc/drain_antimagic(mob/user, obj/item/our_plant)
-	to_chat(user, span_warning("[our_plant] hums slightly, and seems to decay a bit."))
+	to_chat(user, span_warning("От [our_plant.declent_ru(GENITIVE)] исходит слабый гул и запах гниения."))
 
 /// When the plant our gene is hosted in is drained of all of its anti-magic charges.
 /datum/plant_gene/trait/anti_magic/proc/expire(mob/user, obj/item/our_plant)
-	to_chat(user, span_warning("[our_plant] rapidly turns into ash!"))
+	to_chat(user, span_warning("От [our_plant.declent_ru(GENITIVE)] остаётся только пепел!"))
 	new /obj/effect/decal/cleanable/ash(our_plant.drop_location())
 	qdel(our_plant)
 

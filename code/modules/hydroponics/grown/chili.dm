@@ -1,10 +1,12 @@
 // Chili
 /obj/item/seeds/chili
 	name = "pack of chili seeds"
-	desc = "These seeds grow into chili plants. HOT! HOT! HOT!"
+	packet_contents = "семян перца чили"
+	desc = "Из этих семян вырастает перец чили. Жжётся! Жжётся!"
 	icon_state = "seed-chili"
 	species = "chili"
 	plantname = "Chili Plants"
+	plant_name_ru = "перец чили"
 	product = /obj/item/reagent_containers/food/snacks/grown/chili
 	lifespan = 20
 	maturation = 5
@@ -21,20 +23,33 @@
 /obj/item/reagent_containers/food/snacks/grown/chili
 	seed = /obj/item/seeds/chili
 	name = "chili"
-	desc = "It's spicy! Wait... IT'S BURNING ME!!"
+	gender = MALE
+	desc = "Острый! Постойте... ДА ОН ЖЖЁТСЯ!"
 	icon_state = "chilipepper"
 	filling_color = "#FF0000"
 	bitesize_mod = 2
 	tastes = list("chili" = 1)
 	wine_power = 0.2
 
+/obj/item/reagent_containers/food/snacks/grown/chili/get_ru_names()
+	return alist(
+		NOMINATIVE = "перец чили",
+		GENITIVE = "перца чили",
+		DATIVE = "перцу чили",
+		ACCUSATIVE = "перец чили",
+		INSTRUMENTAL = "перцем чили",
+		PREPOSITIONAL = "перце чили",
+	)
+
 // Ice Chili
 /obj/item/seeds/chili/ice
 	name = "pack of chilly pepper seeds"
-	desc = "These seeds grow into chilly pepper plants."
+	packet_contents = "семян ледяного перца"
+	desc = "Из этих семян вырастает ледяной перец."
 	icon_state = "seed-icepepper"
 	species = "chiliice"
 	plantname = "Chilly Pepper Plants"
+	plant_name_ru = "ледяной перец"
 	product = /obj/item/reagent_containers/food/snacks/grown/icepepper
 	lifespan = 25
 	maturation = 4
@@ -46,7 +61,8 @@
 /obj/item/reagent_containers/food/snacks/grown/icepepper
 	seed = /obj/item/seeds/chili/ice
 	name = "chilly pepper"
-	desc = "It's a mutant strain of chili"
+	gender = MALE
+	desc = "Мутировавшая разновидность перца чили."
 	icon_state = "icepepper"
 	filling_color = "#0000CD"
 	bitesize_mod = 2
@@ -54,13 +70,25 @@
 	tastes = list("chilly" = 1)
 	wine_power = 0.3
 
+/obj/item/reagent_containers/food/snacks/grown/icepepper/get_ru_names()
+	return alist(
+		NOMINATIVE = "ледяной перец",
+		GENITIVE = "ледяного перца",
+		DATIVE = "ледяному перцу",
+		ACCUSATIVE = "ледяной перец",
+		INSTRUMENTAL = "ледяным перцем",
+		PREPOSITIONAL = "ледяном перце",
+	)
+
 // Ghost Chili
 /obj/item/seeds/chili/ghost
 	name = "pack of ghost chili seeds"
-	desc = "These seeds grow into a chili said to be the hottest in the galaxy."
+	packet_contents = "семян призрачного перца"
+	desc = "Говорят, из этих семян вырастает самый острый перец в галактике."
 	icon_state = "seed-chilighost"
 	species = "chilighost"
 	plantname = "Ghost Chili Plants"
+	plant_name_ru = "призрачный перец"
 	product = /obj/item/reagent_containers/food/snacks/grown/ghost_chili
 	endurance = 10
 	maturation = 10
@@ -73,10 +101,21 @@
 /obj/item/reagent_containers/food/snacks/grown/ghost_chili
 	seed = /obj/item/seeds/chili/ghost
 	name = "ghost chili"
-	desc = "It seems to be vibrating gently."
+	gender = MALE
+	desc = "Кажется, он слегка вибрирует."
 	icon_state = "ghostchilipepper"
 	filling_color = "#F8F8FF"
 	bitesize_mod = 4
 	origin_tech = "biotech=4;magnets=5"
 	tastes = list("ghost chili" = 1)
 	wine_power = 0.5
+
+/obj/item/reagent_containers/food/snacks/grown/ghost_chili/get_ru_names()
+	return alist(
+		NOMINATIVE = "призрачный перец",
+		GENITIVE = "призрачного перца",
+		DATIVE = "призрачному перцу",
+		ACCUSATIVE = "призрачный перец",
+		INSTRUMENTAL = "призрачным перцем",
+		PREPOSITIONAL = "призрачном перце",
+	)

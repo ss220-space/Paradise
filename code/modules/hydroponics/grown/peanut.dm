@@ -1,10 +1,12 @@
 // Peanuts
 /obj/item/seeds/peanuts
 	name = "pack of peanut seeds"
-	desc = "These seeds grow into peanuts."
+	packet_contents = "семян арахиса"
+	desc = "Из этих семян вырастает арахис."
 	icon_state = "seed-potato"
 	species = "potato"
 	plantname = "Peanut Vines"
+	plant_name_ru = "арахис"
 	product = /obj/item/reagent_containers/food/snacks/grown/peanuts
 	lifespan = 30
 	maturation = 10
@@ -20,7 +22,17 @@
 /obj/item/reagent_containers/food/snacks/grown/peanuts
 	seed = /obj/item/seeds/peanuts
 	name = "patch of peanuts"
-	desc = "Best avoided if you have spess allergies."
+	gender = FEMALE
+	desc = "Если у Вас космическая аллергия, лучше пройти мимо."
 	icon_state = "peanuts"
 	tastes = list("peanut" = 1, "nuttiness" = 1)
-	gender = PLURAL
+
+/obj/item/reagent_containers/food/snacks/grown/peanuts/get_ru_names()
+	return alist(
+		NOMINATIVE = "горсть арахиса",
+		GENITIVE = "горсти арахиса",
+		DATIVE = "горсти арахиса",
+		ACCUSATIVE = "горсть арахиса",
+		INSTRUMENTAL = "горстью арахиса",
+		PREPOSITIONAL = "горсти арахиса",
+	)

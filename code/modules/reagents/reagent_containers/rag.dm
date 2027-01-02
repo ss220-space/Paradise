@@ -1,6 +1,7 @@
 /obj/item/rag
 	name = "damp rag"
-	desc = "For cleaning up messes, you suppose."
+	gender = FEMALE
+	desc = "Ею можно оттереть грязь."
 	w_class = WEIGHT_CLASS_TINY
 	icon = 'icons/obj/toy.dmi'
 	icon_state = "rag"
@@ -10,6 +11,16 @@
 	var/blood_level = 0
 	/// How many times has this rag been wrung out since last clean?
 	var/wrings = 0
+
+/obj/item/rag/get_ru_names()
+	return alist(
+		NOMINATIVE = "влажная тряпка",
+		GENITIVE = "влажной тряпки",
+		DATIVE = "влажной тряпке",
+		ACCUSATIVE = "влажную тряпку",
+		INSTRUMENTAL = "влажной тряпкой",
+		PREPOSITIONAL = "влажной тряпке",
+	)
 
 /obj/item/rag/Initialize(mapload)
 	. = ..()
@@ -23,21 +34,21 @@
 
 /obj/item/rag/examine(mob/user)
 	. = ..()
-	. += span_notice("Adding [/datum/reagent/water::name] or [/datum/reagent/space_cleaner::name] to it would make it a fair bit better at scrubbing.")
+	. += span_notice("Смочите тряпку водой или космочистом, и грязь будет оттираться легче.")
 	switch(blood_level)
 		if(1 to 4)
-			. += span_notice("The [name] is a bit dirty, but it should still be good for cleaning.")
+			. += span_notice("Тряпка слегка запачкана, но ещё годится для уборки.")
 		if(5 to 9)
-			. += span_warning("This [name] is dirty! But it still probably has a few wipes left in it.")
+			. += span_warning("Тряпка грязная! Ею ещё можно пару раз что-нибудь протереть.")
 		if(10 to INFINITY)
-			. += span_warning("This [name] is filthy! I couldn't clean a thing with it!")
+			. += span_warning("Тряпка настолько грязная, что больше ничего не отмоет.")
 
 /obj/item/rag/interact(mob/user)
 	. = ..()
 	if(loc != user || blood_level <= 4)
 		return
 
-	balloon_alert(user, "wringing out...")
+	balloon_alert(user, "отжимаете тряпку")
 	if(!do_after(user, (wrings + 2) * 1 SECONDS, src))
 		return
 
@@ -52,15 +63,15 @@
 /obj/item/rag/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(istype(tool, /obj/item/reagent_containers/spray))
 		if(tool.reagents.total_volume <= 0)
-			balloon_alert(user, "spray is empty!")
+			balloon_alert(user, "распылитель пуст!")
 			return ITEM_INTERACT_BLOCKING
 
 		if(reagents.holder_full())
-			balloon_alert(user, "[name] is full!")
+			balloon_alert(user, "тряпка уже пропитана!")
 			return ITEM_INTERACT_BLOCKING
 
 		tool.reagents.trans_to(reagents, tool.reagents.total_volume)
-		balloon_alert(user, "[name] spritzed")
+		balloon_alert(user, "тряпка смочена")
 		var/obj/item/reagent_containers/spray/spray = tool
 		playsound(src, spray.spray_sound, 33, TRUE, -6)
 		return ITEM_INTERACT_SUCCESS
@@ -78,7 +89,7 @@
 	holder.transfer_blood_dna(blood_DNA)
 
 /obj/item/rag/suicide_act(mob/living/user)
-	user.visible_message(span_suicide("[user] is smothering [user.p_them()]self with [src]! It looks like [user.p_theyre()] trying to commit suicide!"))
+	user.visible_message(span_suicide("[user] прижима[PLUR_ET_YUT(user)] тряпку к своему лицу и пыта[PLUR_ET_YUT(user)]ся задохнуться!"))
 	return OXYLOSS
 
 /obj/item/rag/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
@@ -90,12 +101,12 @@
 	var/log_object = "containing [reagentlist]"
 	if(!carbon_target.is_mouth_covered())
 		reagents.reaction(carbon_target, REAGENT_INGEST)
-		carbon_target.visible_message(span_danger("[user] smothers \the [carbon_target] with \the [src]!"), span_userdanger("[user] smothers you with \the [src]!"), span_hear("You hear some struggling and muffled cries of surprise."))
+		carbon_target.visible_message(span_danger("[user] прижима[PLUR_ET_YUT(user)] тряпку к лицу [carbon_target.declent_ru(GENITIVE)]!"), span_userdanger("[user] прижима[PLUR_ET_YUT(user)] тряпку к Вашему лицу!"), span_hear("Вы слышите звуки борьбы и сдавленные крики."))
 		add_attack_logs(user, carbon_target, "smothered [log_object]")
 	else
 		reagents.reaction(carbon_target, REAGENT_TOUCH)
 		reagents.clear_reagents()
-		carbon_target.visible_message(span_notice("[user] touches \the [carbon_target] with \the [src]."))
+		carbon_target.visible_message(span_notice("[user] каса[PLUR_ET_YUT(user)]ся [carbon_target.declent_ru(GENITIVE)] тряпкой."))
 		add_attack_logs(user, carbon_target, "touched [log_object]")
 	return ITEM_INTERACT_SUCCESS
 
@@ -117,7 +128,7 @@
 		// snowflakeeeee check to make it a bit more intuitive when cleaning the rag.
 		if(istype(atom_to_clean, /obj/structure/sink))
 			return CLEAN_BLOCKED|CLEAN_DONT_BLOCK_INTERACTION
-		atom_to_clean.balloon_alert(cleaner, "[name] is too dirty!")
+		atom_to_clean.balloon_alert(cleaner, "тряпка слишком грязная!")
 		return CLEAN_BLOCKED
 	if(loc == cleaner)
 		return CLEAN_ALLOWED
@@ -153,7 +164,7 @@
 		transfer_blood_dna(all_blood_dna)
 	update_appearance()
 	if(blood_level >= 10)
-		to_chat(cleaner, span_warning("[src] is too dirty to clean anything else! Wash it first!"))
+		to_chat(cleaner, span_warning("Этой тряпкой уже ничего не отмыть. Сначала прополощите её!"))
 	if(prob(10 * blood_level))
 		bloody_holder(cleaner)
 

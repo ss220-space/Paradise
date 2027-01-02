@@ -38,7 +38,7 @@
 
 /obj/machinery/seed_extractor
 	name = "seed extractor"
-	desc = "Extracts and bags seeds from produce."
+	desc = "Извлекает семена из плодов и расфасовывает их по пакетам."
 	icon = 'icons/obj/hydroponics/equipment.dmi'
 	icon_state = "sextractor"
 	density = TRUE
@@ -48,6 +48,16 @@
 	var/pile_count = 1 //used for tracking unique piles
 	var/seed_multiplier = 1
 	var/vend_amount = 1
+
+/obj/machinery/seed_extractor/get_ru_names()
+	return alist(
+		NOMINATIVE = "экстрактор семян",
+		GENITIVE = "экстрактора семян",
+		DATIVE = "экстрактору семян",
+		ACCUSATIVE = "экстрактор семян",
+		INSTRUMENTAL = "экстрактором семян",
+		PREPOSITIONAL = "экстракторе семян",
+	)
 
 /obj/machinery/seed_extractor/Initialize(mapload)
 	. = ..()
@@ -78,7 +88,7 @@
 		add_fingerprint(user)
 		var/obj/item/storage/bag/plants/bag = I
 		if(length(contents) >= max_seeds)
-			to_chat(user, span_warning("The [name]'s storage is full."))
+			to_chat(user, span_warning("Хранилище [declent_ru(GENITIVE)] заполнено."))
 			return ATTACK_CHAIN_PROCEED
 		var/loaded = 0
 		for(var/obj/item/seeds/seed in bag.contents)
@@ -88,26 +98,26 @@
 			seed.add_fingerprint(user)
 			add_seed(seed)
 		if(!loaded)
-			to_chat(user, span_warning("There are no seeds in [bag]."))
+			to_chat(user, span_warning("В [bag.declent_ru(PREPOSITIONAL)] нет семян."))
 			return ATTACK_CHAIN_PROCEED
-		to_chat(user, span_notice("You have transfered seeds from [bag] into [src]."))
+		to_chat(user, span_notice("Вы пересыпали семена из [bag.declent_ru(GENITIVE)] в [declent_ru(ACCUSATIVE)]."))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	if(istype(I, /obj/item/seeds))
 		add_fingerprint(user)
 		if(length(contents) >= max_seeds)
-			to_chat(user, span_warning("The [name] is full."))
+			to_chat(user, span_warning("В [declent_ru(PREPOSITIONAL)] больше нет места."))
 			return ATTACK_CHAIN_PROCEED
 		if(!add_seed(I, user))
 			return ..()
-		to_chat(user, span_notice("You have added [I] into the internal storage."))
+		to_chat(user, span_notice("Вы положили [I.declent_ru(ACCUSATIVE)] в хранилище."))
 		updateUsrDialog()
 		return ATTACK_CHAIN_BLOCKED_ALL
 
-	var/cached_name = I.name
+	var/cached_name = I.declent_ru(GENITIVE)
 	if(seedify(I, -1, src, user))
 		add_fingerprint(user)
-		to_chat(user, span_notice("You have extracted some seeds from the [cached_name]."))
+		to_chat(user, span_notice("Вы извлекли семена из [cached_name]."))
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	return ..()
@@ -136,7 +146,7 @@
 /obj/machinery/seed_extractor/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "SeedExtractor", name)
+		ui = new(user, src, "SeedExtractor", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 //Расширенный инвентарь и tgui
@@ -146,6 +156,7 @@
 
 /datum/seed_pile/extended/New(obj/item/seeds/O)
 	..(O.plantname, O.variant, O.lifespan, O.endurance, O.maturation, O.production, O.yield, O.potency)
+	display_name = O.get_short_name()
 
 	src.seeds += O
 
@@ -192,7 +203,7 @@
 
 	if(length(contents) >= max_seeds)
 		if(user)
-			to_chat(user, span_warning("The [name] is full."))
+			to_chat(user, span_warning("В [declent_ru(PREPOSITIONAL)] больше нет места."))
 		return FALSE
 
 	if(ismob(seed.loc))
@@ -212,6 +223,7 @@
 			return TRUE
 
 	var/datum/seed_pile/new_pile = new(seed.type, pile_count, seed.plantname, seed.variant, seed.lifespan, seed.endurance, seed.maturation, seed.production, seed.yield, seed.potency)
+	new_pile.display_name = seed.get_short_name()
 	pile_count++
 	piles += new_pile
 	if(seed.loc != src)
@@ -221,7 +233,7 @@
 /obj/machinery/seed_extractor/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "SeedExtractor", name)
+		ui = new(user, src, "SeedExtractor", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/machinery/seed_extractor/ui_data(mob/user)
@@ -234,7 +246,8 @@
 		var/list/seed_info = list(
 			"image" = path2assetID(O.path),
 			"id" = O.id,
-			"name" = O.name,
+			"name" = O.display_name,
+			"raw_name" = O.name,
 			"variant" = O.variant,
 			"lifespan" = O.lifespan,
 			"endurance" = O.endurance,
@@ -273,6 +286,8 @@
 	var/path
 	var/id
 	var/name = ""
+	/// Crop name shown in the UI, separate from the key used to group seeds.
+	var/display_name
 	var/variant = ""
 	var/lifespan = 0	//Saved stats
 	var/endurance = 0

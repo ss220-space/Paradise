@@ -313,7 +313,7 @@ GAME_VERB_SRC(/obj/machinery/gibber, eject, oview(1), "Опустошить мя
 		update_icon(UPDATE_OVERLAYS)
 
 /obj/machinery/gibber/pre_emagged
-	desc = "The name isn't descriptive enough? Safety lamp doesn't light!"
+	desc = "Вам недостаточно названия? Индикатор предохранителя не горит!"
 	obj_flags = parent_type::obj_flags|EMAGGED
 
 /* AUTOGIBBER */

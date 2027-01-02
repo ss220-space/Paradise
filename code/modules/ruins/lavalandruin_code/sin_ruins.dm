@@ -105,7 +105,17 @@
 // Pride
 /obj/structure/mirror/magic/pride //Pride's mirror: Used in the Pride ruin.
 	name = "pride's mirror"
-	desc = "Pride cometh before the..."
+	desc = "Гордыня предшествует..."
+
+/obj/structure/mirror/magic/pride/get_ru_names()
+	return alist(
+		NOMINATIVE = "зеркало гордыни",
+		GENITIVE = "зеркала гордыни",
+		DATIVE = "зеркалу гордыни",
+		ACCUSATIVE = "зеркало гордыни",
+		INSTRUMENTAL = "зеркалом гордыни",
+		PREPOSITIONAL = "зеркале гордыни",
+	)
 
 /obj/structure/mirror/magic/pride/curse(mob/user)
 	user.visible_message(

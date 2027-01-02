@@ -61,10 +61,11 @@
 
 /obj/item/reagent_containers/cup/glass/coffee_cup/small/coffee/experimentor
 	name = "cup of suspicious liquid"
+	gender = MALE
 	desc = "На боковой стороне крупными, едва заметными, чернилами напечатан символ химической опасности."
 	var/selected_reagent
 
-/obj/item/reagent_containers/cup/glass/coffee_cup/small/coffee/experimentor/small/get_ru_names()
+/obj/item/reagent_containers/cup/glass/coffee_cup/small/coffee/experimentor/get_ru_names()
 	return alist(
 		NOMINATIVE = "стаканчик подозрительной жидкости",
 		GENITIVE = "стаканчика подозрительной жидкости",

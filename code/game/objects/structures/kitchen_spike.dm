@@ -3,11 +3,22 @@
 
 /obj/structure/kitchenspike_frame
 	name = "meatspike frame"
+	gender = FEMALE
 	icon = 'icons/obj/kitchen.dmi'
 	icon_state = "spikeframe"
-	desc = "The frame of a meat spike."
+	desc = "На эту раму крепят крюки для разделки туш."
 	density = TRUE
 	max_integrity = 200
+
+/obj/structure/kitchenspike_frame/get_ru_names()
+	return alist(
+		NOMINATIVE = "рама мясного крюка",
+		GENITIVE = "рамы мясного крюка",
+		DATIVE = "раме мясного крюка",
+		ACCUSATIVE = "раму мясного крюка",
+		INSTRUMENTAL = "рамой мясного крюка",
+		PREPOSITIONAL = "раме мясного крюка",
+	)
 
 /obj/structure/kitchenspike_frame/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)
@@ -17,9 +28,9 @@
 		add_fingerprint(user)
 		var/obj/item/stack/rods/rods = I
 		if(!rods.use(4))
-			to_chat(user, span_warning("You need at least four rods to add the meat spikes."))
+			to_chat(user, span_warning("Чтобы установить крюки, нужно не меньше четырёх прутьев."))
 			return ATTACK_CHAIN_PROCEED
-		to_chat(user, span_notice("You add meat spikes to the frame."))
+		to_chat(user, span_notice("Вы крепите крюки к раме."))
 		var/obj/structure/kitchenspike/spikes = new(loc)
 		transfer_fingerprints_to(spikes)
 		spikes.add_fingerprint(user)
@@ -34,19 +45,30 @@
 		return .
 	add_fingerprint(user)
 	set_anchored(!anchored)
-	to_chat(user, span_notice("You [anchored ? "" : "un"]wrench [src] [anchored ? "into place" : "from the floor"]."))
+	to_chat(user, span_notice("Вы [anchored ? "прикручиваете раму к полу" : "откручиваете раму от пола"]."))
 
 /obj/structure/kitchenspike
 	name = "meat spike"
+	gender = MALE
 	icon = 'icons/obj/kitchen.dmi'
 	icon_state = "spike"
-	desc = "A spike for collecting meat from animals."
+	desc = "На этот крюк подвешивают туши для разделки."
 	density = TRUE
 	anchored = TRUE
 	buckle_lying = 0
 	can_buckle = TRUE
 	max_integrity = 250
 	buckle_lying = 180
+
+/obj/structure/kitchenspike/get_ru_names()
+	return alist(
+		NOMINATIVE = "мясной крюк",
+		GENITIVE = "мясного крюка",
+		DATIVE = "мясному крюку",
+		ACCUSATIVE = "мясной крюк",
+		INSTRUMENTAL = "мясным крюком",
+		PREPOSITIONAL = "мясном крюке",
+	)
 
 /obj/structure/kitchenspike/Destroy()
 	unbuckle_all_mobs(force = TRUE)
@@ -57,7 +79,7 @@
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing))
 		return FALSE
 	if(has_buckled_mobs())
-		to_chat(grabber, span_danger("The spike already has something on it, finish collecting its meat first!"))
+		to_chat(grabber, span_danger("Крюк занят! Сначала закончите разделку."))
 		return FALSE
 	if(!do_after(grabber, 12 SECONDS, src, NONE) || !grabber || !grabbed_thing || grabber.pulling != grabbed_thing)
 		return FALSE
@@ -65,20 +87,20 @@
 		return FALSE
 	add_fingerprint(grabber)
 	grabbed_thing.visible_message(
-		span_danger("[grabber] slams [grabbed_thing] onto the meat spike!"),
-		span_userdanger("[grabber] slams you onto the meat spike!"),
-		span_italics("You hear a squishy wet noise."),
+		span_danger("[grabber] насажива[PLUR_ET_YUT(grabber)] [grabbed_thing.declent_ru(ACCUSATIVE)] на мясной крюк!"),
+		span_userdanger("[grabber] насажива[PLUR_ET_YUT(grabber)] Вас на мясной крюк!"),
+		span_italics("Слышно влажное хлюпанье."),
 	)
 	return TRUE
 
 /obj/structure/kitchenspike/crowbar_act(mob/living/user, obj/item/I)
 	. = TRUE
 	if(has_buckled_mobs())
-		to_chat(user, span_warning("You can't do that while something's on the spike!"))
+		to_chat(user, span_warning("Сначала освободите крюк!"))
 		return .
 	if(!I.use_tool(src, user, 2 SECONDS, volume = 100) || has_buckled_mobs())
 		return .
-	to_chat(user, span_notice("You pry the spikes out of the frame."))
+	to_chat(user, span_notice("Вы вытаскиваете крюки из рамы."))
 	deconstruct(TRUE)
 
 /obj/structure/kitchenspike/proc/spike(mob/living/victim)
@@ -97,27 +119,27 @@
 /obj/structure/kitchenspike/user_unbuckle_mob(mob/living/target, mob/living/user)
 	if(target != user)
 		target.visible_message(
-			span_notice("[user] tries to pull [target] free of [src]!"),
-			span_notice("[user] is trying to pull you off [src], opening up fresh wounds!"),
-			span_italics("You hear a squishy wet noise."),
+			span_notice("[user] пыта[PLUR_ET_YUT(user)]ся снять [target.declent_ru(ACCUSATIVE)] с крюка!"),
+			span_notice("[user] пыта[PLUR_ET_YUT(user)]ся снять Вас с крюка, растравляя раны!"),
+			span_italics("Слышно влажное хлюпанье."),
 		)
 		if(!do_after(user, 30 SECONDS, src))
 			if(target?.buckled)
 				target.visible_message(
-					span_notice("[user] fails to free [target]!"),
-					span_notice("[user] fails to pull you off of [src].")
+					span_notice("[DECLENT_RU_CAP(user, DATIVE)] не удаётся освободить [target.declent_ru(ACCUSATIVE)]!"),
+					span_notice("[DECLENT_RU_CAP(user, DATIVE)] не удаётся снять Вас с крюка.")
 				)
 			return
 	else
 		target.visible_message(
-			span_warning("[target] struggles to break free from [src]!"),
-			span_notice("You struggle to break free from [src], exacerbating your wounds! (Stay still for two minutes.)"),
-			span_italics("You hear a wet squishing noise.."),
+			span_warning("[target] пыта[PLUR_ET_YUT(target)]ся сорваться с крюка!"),
+			span_notice("Вы пытаетесь сорваться с крюка и растравливаете раны! Не двигайтесь две минуты."),
+			span_italics("Слышно влажное хлюпанье."),
 		)
 		target.adjustBruteLoss(30)
 		if(!do_after(target, 2 MINUTES, src))
 			if(target?.buckled)
-				to_chat(target, span_warning("You fail to free yourself!"))
+				to_chat(target, span_warning("Вам не удалось освободиться!"))
 			return
 	return ..()
 

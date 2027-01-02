@@ -81,6 +81,7 @@
 
 /obj/item/cultivator/rake
 	name = "rake"
+	gender = PLURAL
 	desc = "Их используют, чтобы удалить сорняки или почесать спину."
 	icon_state = "rake"
 	toolspeed = 1
@@ -166,7 +167,8 @@
 /obj/item/scythe
 	icon_state = "scythe0"
 	name = "scythe"
-	desc = "A sharp and curved blade on a long fibremetal handle, this tool makes it easy to reap what you sow."
+	gender = FEMALE
+	desc = "Острое изогнутое лезвие на длинном фиброметаллическом древке. С такой косой легко пожинать плоды своих трудов."
 	force = 13
 	throwforce = 5
 	throw_range = 3
@@ -183,6 +185,16 @@
 	var/extend = 1
 	var/swiping = FALSE
 
+/obj/item/scythe/get_ru_names()
+	return alist(
+		NOMINATIVE = "коса",
+		GENITIVE = "косы",
+		DATIVE = "косе",
+		ACCUSATIVE = "косу",
+		INSTRUMENTAL = "косой",
+		PREPOSITIONAL = "косе",
+	)
+
 /obj/item/scythe/ComponentInitialize()
 	. = ..()
 	AddComponent( \
@@ -195,7 +207,7 @@
 	)
 
 /obj/item/scythe/suicide_act(mob/user)
-	user.visible_message(span_suicide("[user] is beheading [user.p_them()]self with the [name]! It looks like [user.p_theyre()] trying to commit suicide."))
+	user.visible_message(span_suicide("[user] занос[PLUR_IT_YAT(user)] над собой [declent_ru(ACCUSATIVE)]! Похоже на попытку самоубийства."))
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 		var/obj/item/organ/external/affecting = H.get_organ(BODY_ZONE_HEAD)
@@ -208,7 +220,7 @@
 	icon_state = "tscythe0"
 	item_state = null	//no sprite for folded version, like a tele-baton
 	name = "telescopic scythe"
-	desc = "A sharp and curved blade on a collapsable fibre metal handle, this tool is the pinnacle of covert reaping technology."
+	desc = "Острое изогнутое лезвие на складном фиброметаллическом древке. Вершина технологий скрытной жатвы."
 	force = 3
 	sharp = 0
 	w_class = WEIGHT_CLASS_SMALL
@@ -218,10 +230,20 @@
 	attack_verb = list("ударил", "ткнул")
 	hitsound = SFX_SWING_HIT
 
+/obj/item/scythe/tele/get_ru_names()
+	return alist(
+		NOMINATIVE = "телескопическая коса",
+		GENITIVE = "телескопической косы",
+		DATIVE = "телескопической косе",
+		ACCUSATIVE = "телескопическую косу",
+		INSTRUMENTAL = "телескопической косой",
+		PREPOSITIONAL = "телескопической косе",
+	)
+
 /obj/item/scythe/tele/attack_self(mob/user)
 	extend = !extend
 	if(extend)
-		to_chat(user, span_warning("With a flick of your wrist, you extend the scythe. It's reaping time!"))
+		to_chat(user, span_warning("Одним движением кисти Вы раскладываете косу. Пора на жатву!"))
 		slot_flags = ITEM_SLOT_BACK	//won't fit on belt, but can be worn on belt when extended
 		w_class = WEIGHT_CLASS_BULKY		//won't fit in backpacks while extended
 		force = 15		//slightly better than normal scythe damage
@@ -230,7 +252,7 @@
 		//Extend sound (blade unsheath)
 		playsound(src.loc, 'sound/weapons/blade_unsheath.ogg', 50, TRUE)	//Sound credit to Qat of Freesound.org
 	else
-		to_chat(user, span_notice("You collapse the scythe, folding it away for easy storage."))
+		to_chat(user, span_notice("Вы складываете косу, чтобы её было удобнее носить."))
 		slot_flags = ITEM_SLOT_BELT	//can be worn on belt again, but no longer makes sense to wear on the back
 		w_class = WEIGHT_CLASS_SMALL
 		force = 3

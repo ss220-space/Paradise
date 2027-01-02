@@ -82,14 +82,14 @@
 
 /obj/item/paper/examine(mob/user)
 	. = ..()
-	. += span_notice("<b>Alt-Click</b> the [initial(name)] with a pen in hand to rename it.")
+	. += span_notice("<b>Alt+ЛКМ</b> по [declent_ru(DATIVE)] с ручкой в активной руке, чтобы переименовать.")
 	if(user.is_literate())
 		if(in_range(user, src) || isobserver(user))
 			show_content(user)
 		else
-			. += span_notice("You have to go closer if you want to read it.")
+			. += span_notice("Подойдите ближе, чтобы прочитать.")
 	else
-		. += span_notice("You don't know how to read.")
+		. += span_notice("Вы не умеете читать.")
 
 /obj/item/paper/proc/show_content(mob/user, forceshow = FALSE, forcestars = FALSE, infolinks, view = TRUE, window_options, special_text = null)
 	var/datum/asset/assets = get_asset_datum(/datum/asset/simple/paper)
@@ -130,10 +130,10 @@
 
 /obj/item/paper/proc/rename(mob/user)
 	if(HAS_TRAIT(user, TRAIT_CLUMSY) && prob(50))
-		to_chat(user, span_warning("You cut yourself on the paper."))
+		to_chat(user, span_warning("Вы порезались о бумагу."))
 		return
 	if(!user.is_literate())
-		to_chat(user, span_notice("You don't know how to read."))
+		to_chat(user, span_notice("Вы не умеете читать."))
 		return
 	var/n_name = rename_interactive(user)
 	if(isnull(n_name))
@@ -478,7 +478,7 @@
 	if(is_pen(I) || iscrayon(I))
 		add_fingerprint(user)
 		if(!user.is_literate())
-			to_chat(user, span_warning("You don't know how to write!"))
+			to_chat(user, span_warning("Вы не умеете писать!"))
 			return ATTACK_CHAIN_PROCEED
 		var/obj/item/pen/multi/robopen/robopen = I
 		if(istype(I, /obj/item/pen/multi/robopen) && robopen.mode == 2)
@@ -495,7 +495,7 @@
 			to_chat(user, span_userdanger("You are totally unable to use the stamp. HONK!"))
 			return ATTACK_CHAIN_PROCEED
 		stamp(I)
-		to_chat(user, span_notice("You have stamped the paper with [I]."))
+		to_chat(user, span_notice("Вы ставите на бумаге оттиск [I.declent_ru(GENITIVE)]."))
 		playsound(user, 'sound/items/handling/standard_stamp.ogg', 50, TRUE)
 		return ATTACK_CHAIN_PROCEED
 
@@ -507,7 +507,7 @@
 	if(istype(I, /obj/item/paper/carbon))
 		var/obj/item/paper/carbon/carbon_paper = I
 		if(!carbon_paper.iscopy && !carbon_paper.copied)
-			to_chat(user, span_notice("Take off the carbon copy first."))
+			to_chat(user, span_notice("Сначала снимите копирку."))
 			return .
 
 	if(!joinable)
@@ -631,11 +631,33 @@
 
 /obj/item/paper/hydroponics
 	name = "Greetings from Billy Bob"
-	info = "<b>Hey fellow botanist!</b><br>\n<br>\nI didn't trust the station folk so I left<br>\na couple of weeks ago. But here's some<br>\ninstructions on how to operate things here.<br>\nYou can grow plants and each iteration they become<br>\nstronger, more potent and have better yield, if you<br>\nknow which ones to pick. Use your botanist's analyzer<br>\nfor that. You can turn harvested plants into seeds<br>\nat the seed extractor, and replant them for better stuff!<br>\nSometimes if the weed level gets high in the tray<br>\nmutations into different mushroom or weed species have<br>\nbeen witnessed. On the rare occassion even weeds mutate!<br>\n<br>\nEither way, have fun!<br>\n<br>\nBest regards,<br>\nBilly Bob Johnson.<br>\n<br>\nPS.<br>\nHere's a few tips:<br>\nIn nettles, potency = damage<br>\nIn amanitas, potency = deadliness + side effect<br>\nIn Liberty caps, potency = drug power + effect<br>\nIn chilis, potency = heat<br>\n<b>Nutrients keep mushrooms alive!</b><br>\n<b>Water keeps weeds such as nettles alive!</b><br>\n<b>All other plants need both.</b>"
+	gender = NEUTER
+	info = "<b>Привет, коллега-ботаник!</b><br>\n<br>\nЯ не доверял станционным жителям, поэтому пару недель назад ушёл. Но оставил Вам несколько советов по работе с оборудованием.<br>\n<br>\nРастения можно улучшать из поколения в поколение: они становятся крепче, эффективнее и дают больше урожая, если правильно выбирать экземпляры. В этом поможет анализатор ботаника. Из урожая можно получить семена в экстракторе и посадить их снова!<br>\n<br>\nКогда в лотке разрастаются сорняки, иногда наблюдались мутации в другие виды грибов или сорняков. В редких случаях сами сорняки тоже мутируют!<br>\n<br>\nВ любом случае, развлекайтесь!<br>\n<br>\nС уважением,<br>Билли Боб Джонсон.<br>\n<br>\nPS. Несколько советов:<br>У крапивы сила воздействия определяет урон.<br>У мухоморов — смертельность и побочные эффекты.<br>У псилоцибиновых грибов — силу действия и эффект.<br>У перца чили — остроту.<br><b>Грибам нужны питательные вещества!</b><br><b>Сорнякам вроде крапивы нужна вода!</b><br><b>Остальным растениям нужны и вода, и питание.</b>"
+
+/obj/item/paper/hydroponics/get_ru_names()
+	return alist(
+		NOMINATIVE = "письмо от Билли Боба",
+		GENITIVE = "письма от Билли Боба",
+		DATIVE = "письму от Билли Боба",
+		ACCUSATIVE = "письмо от Билли Боба",
+		INSTRUMENTAL = "письмом от Билли Боба",
+		PREPOSITIONAL = "письме от Билли Боба",
+	)
 
 /obj/item/paper/chef
 	name = "Cooking advice from Morgan Ramslay"
-	info = "Right, so you're wanting to learn how to feed the teeming masses of the station yeah?<br>\n<br>\nWell I was asked to write these tips to help you not burn all of your meals and prevent food poisonings.<br>\n<br>\nOkay first things first, making a humble ball of dough.<br>\n<br>\nCheck the lockers for a bag or two of flour and then find a glass cup or a beaker, something that can hold liquids. Next pour 15 units of flour into the container and then pour 10 units of water in as well. Hey presto! You've made a ball of dough, which can lead to many possibilities.<br>\n<br>\nAlso, before I forget, KEEP YOUR FOOD OFF THE DAMN FLOOR! Space ants love getting onto any food not on a table or kept away in a closed locker. You wouldn't believe how many injuries have resulted from space ants...<br>\n<br>\nOkay back on topic, let's make some cheese, just follow along with me here.<br>\n<br>\nLook in the lockers again for some milk cartons and grab another glass to mix with. Next look around for a bottle named 'Universal Enzyme' unless they changed the look of it, it should be a green bottle with a red label. Now pour 5 units of enzyme into a glass and 40 units of milk into the glass as well. In a matter of moments you'll have a whole wheel of cheese at your disposal.<br>\n<br>\nOkay now that you've got the ingredients, let's make a classic crewman food, cheese bread.<br>\n<br>\nMake another ball of dough, and cut up your cheese wheel with a knife or something else sharp such as a pair of wire cutters. Okay now look around for an oven in the kitchen and put 2 balls of dough and 2 cheese wedges into the oven and turn it on. After a few seconds a fresh and hot loaf of cheese bread will pop out. Lastly cut it into slices with a knife and serve.<br>\n<br>\nCongratulations on making it this far. If you haven't created a burnt mess of slop after following these directions you might just be on your way to becoming a master chef someday.<br>\n<br>\nBe sure to look up other recipes and bug the Head of Personnel if Botany isn't providing you with crops, wheat is your friend and lifeblood.<br>\n<br>\nGood luck in the kitchen, and try not to burn down the place.<br>\n<br>\n-Morgan Ramslay"
+	gender = PLURAL
+	info = "Итак, Вы хотите научиться кормить толпы голодных членов экипажа?<br>\n<br>\nМеня попросили написать пару советов, чтобы Вы меньше пережигали еду и не травили людей.<br>\n<br>\nНачнём с простого — шарика теста.<br>\n<br>\nПоищите в шкафчиках пакет-другой муки и найдите стеклянный или мерный стакан — любую ёмкость для жидкостей. Насыпьте 15 единиц муки и добавьте 10 единиц воды. Вуаля! У Вас получилось тесто, из которого можно приготовить много всего.<br>\n<br>\nИ чуть не забыл: <b>НЕ КЛАДИТЕ ЕДУ НА ПОЛ!</b> Космические муравьи любят забираться на любую еду, которую не оставили на столе или не убрали в закрытый шкафчик. Вы бы не поверили, сколько травм из-за них случалось...<br>\n<br>\nТеперь приготовим сыр. Следуйте моим советам.<br>\n<br>\nНайдите в шкафчиках пачки молока и возьмите ещё один стакан. Отыщите бутылку универсального фермента — если дизайн не изменился, она зелёная с красной этикеткой. Налейте 5 единиц фермента и 40 единиц молока в стакан. Через несколько мгновений у Вас будет целая головка сыра.<br>\n<br>\nКогда ингредиенты готовы, приготовим классическое блюдо для экипажа — сырный хлеб.<br>\n<br>\nСделайте ещё один шарик теста и нарежьте сыр ножом или другим острым предметом, например кусачками. Найдите духовку, положите в неё 2 шарика теста и 2 куска сыра, затем включите. Через несколько секунд получится свежая горячая буханка сырного хлеба. Нарежьте её ножом и подавайте.<br>\n<br>\nПоздравляю! Если после этих советов Вы не устроили горелое месиво, возможно, когда-нибудь станете настоящим шеф-поваром.<br>\n<br>\nИзучайте другие рецепты и надоедайте главе персонала, если ботаника не снабжает Вас урожаем. Пшеница — Ваш лучший друг.<br>\n<br>\nУдачи на кухне! И постарайтесь её не спалить.<br>\n<br>\n— Морган Рамслей"
+
+/obj/item/paper/chef/get_ru_names()
+	return alist(
+		NOMINATIVE = "советы Моргана Рамслея",
+		GENITIVE = "советов Моргана Рамслея",
+		DATIVE = "советам Моргана Рамслея",
+		ACCUSATIVE = "советы Моргана Рамслея",
+		INSTRUMENTAL = "советами Моргана Рамслея",
+		PREPOSITIONAL = "советах Моргана Рамслея",
+	)
 
 /obj/item/paper/djstation
 	name = "DJ Listening Outpost"

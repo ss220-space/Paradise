@@ -87,8 +87,19 @@
 
 /obj/item/kitchen/utensil/pfork
 	name = "plastic fork"
-	desc = "Yay, no washing up to do."
+	gender = FEMALE
+	desc = "Одноразовая вилка. По крайней мере, мыть не придётся."
 	icon_state = "pfork"
+
+/obj/item/kitchen/utensil/pfork/get_ru_names()
+	return alist(
+		NOMINATIVE = "пластиковая вилка",
+		GENITIVE = "пластиковой вилки",
+		DATIVE = "пластиковой вилке",
+		ACCUSATIVE = "пластиковую вилку",
+		INSTRUMENTAL = "пластиковой вилкой",
+		PREPOSITIONAL = "пластиковой вилке",
+	)
 
 /obj/item/kitchen/utensil/spoon
 	name = "spoon"
@@ -100,9 +111,20 @@
 
 /obj/item/kitchen/utensil/pspoon
 	name = "plastic spoon"
-	desc = "It's a plastic spoon. How dull."
+	gender = FEMALE
+	desc = "Обычная одноразовая ложка."
 	icon_state = "pspoon"
 	attack_verb = list("атаковал", "ткнул")
+
+/obj/item/kitchen/utensil/pspoon/get_ru_names()
+	return alist(
+		NOMINATIVE = "пластиковая ложка",
+		GENITIVE = "пластиковой ложки",
+		DATIVE = "пластиковой ложке",
+		ACCUSATIVE = "пластиковую ложку",
+		INSTRUMENTAL = "пластиковой ложкой",
+		PREPOSITIONAL = "пластиковой ложке",
+	)
 
 /obj/item/kitchen/utensil/spork
 	name = "spork"
@@ -112,9 +134,20 @@
 
 /obj/item/kitchen/utensil/pspork
 	name = "plastic spork"
-	desc = "It's a plastic spork. It's the fork side of the spoon!"
+	gender = FEMALE
+	desc = "Одноразовая ложка с зубцами вместо закруглённого края."
 	icon_state = "pspork"
 	attack_verb = list("атаковал", "ткнул")
+
+/obj/item/kitchen/utensil/pspork/get_ru_names()
+	return alist(
+		NOMINATIVE = "пластиковая виложка",
+		GENITIVE = "пластиковой виложки",
+		DATIVE = "пластиковой виложке",
+		ACCUSATIVE = "пластиковую виложку",
+		INSTRUMENTAL = "пластиковой виложкой",
+		PREPOSITIONAL = "пластиковой виложке",
+	)
 
 /*
  * Knives
@@ -255,19 +288,41 @@
 
 /obj/item/kitchen/knife/plastic
 	name = "plastic knife"
-	desc = "The bluntest of blades."
+	gender = MALE
+	desc = "Тупее этого лезвия ещё поискать."
 	icon_state = "pknife"
 	item_state = "knife"
 	sharp = 0
 	pickup_sound = 'sound/items/handling/pickup/bone_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/bone_drop.ogg'
 
+/obj/item/kitchen/knife/plastic/get_ru_names()
+	return alist(
+		NOMINATIVE = "пластиковый нож",
+		GENITIVE = "пластикового ножа",
+		DATIVE = "пластиковому ножу",
+		ACCUSATIVE = "пластиковый нож",
+		INSTRUMENTAL = "пластиковым ножом",
+		PREPOSITIONAL = "пластиковом ноже",
+	)
+
 /obj/item/kitchen/knife/ritual
 	name = "ritual knife"
-	desc = "The unearthly energies that once powered this blade are now dormant."
+	gender = MALE
+	desc = "Некогда клинок питали потусторонние силы. Теперь они дремлют."
 	icon = 'icons/obj/wizard.dmi'
 	icon_state = "render"
 	w_class = WEIGHT_CLASS_NORMAL
+
+/obj/item/kitchen/knife/ritual/get_ru_names()
+	return alist(
+		NOMINATIVE = "ритуальный нож",
+		GENITIVE = "ритуального ножа",
+		DATIVE = "ритуальному ножу",
+		ACCUSATIVE = "ритуальный нож",
+		INSTRUMENTAL = "ритуальным ножом",
+		PREPOSITIONAL = "ритуальном ноже",
+	)
 
 /obj/item/kitchen/knife/butcher
 	name = "butcher's cleaver"
@@ -326,16 +381,27 @@
 
 /obj/item/kitchen/knife/combat
 	name = "combat knife"
+	gender = MALE
 	icon_state = "combatknife"
 	item_state = "knife"
 	belt_icon = "combat_knife"
-	desc = "A military combat utility survival knife."
+	desc = "Армейский нож на все случаи жизни."
 	force = 20
 	throwforce = 20
 	origin_tech = "materials=3;combat=4"
 	attack_verb = list("полоснул", "уколол", "поранил", "порезал")
 	bayonet_suitable = TRUE
 	embed_chance = 90
+
+/obj/item/kitchen/knife/combat/get_ru_names()
+	return alist(
+		NOMINATIVE = "боевой нож",
+		GENITIVE = "боевого ножа",
+		DATIVE = "боевому ножу",
+		ACCUSATIVE = "боевой нож",
+		INSTRUMENTAL = "боевым ножом",
+		PREPOSITIONAL = "боевом ноже",
+	)
 
 /obj/item/kitchen/knife/combat/ComponentInitialize()
 	. = ..()
@@ -367,12 +433,22 @@
 
 /obj/item/kitchen/knife/combat/throwing
 	name = "throwing knife"
-	desc = "A well-sharpened black knife. Designed to be thrown. It is made from a single piece of metal. The markings are scratched.\nAn excellent solution for live problems and cake cutting."
+	desc = "Острый чёрный нож из цельного куска металла. Маркировка стёрта. Годится и для метания, и для нарезки торта."
 	icon_state = "throwingknife"
 	item_state = "throwingknife"
 	belt_icon = "survival_knife"
 	force = 15
 	throwforce = 15
+
+/obj/item/kitchen/knife/combat/throwing/get_ru_names()
+	return alist(
+		NOMINATIVE = "метательный нож",
+		GENITIVE = "метательного ножа",
+		DATIVE = "метательному ножу",
+		ACCUSATIVE = "метательный нож",
+		INSTRUMENTAL = "метательным ножом",
+		PREPOSITIONAL = "метательном ноже",
+	)
 
 /obj/item/kitchen/knife/combat/survival/bone
 	name = "bone dagger"
@@ -417,8 +493,18 @@
 	name = "cyborg knife"
 	icon = 'icons/obj/items_cyborg.dmi'
 	icon_state = "knife"
-	desc = "A cyborg-mounted plasteel knife. Extremely sharp and durable."
+	desc = "Острый и прочный пласталевый нож для установки на робота."
 	origin_tech = null
+
+/obj/item/kitchen/knife/combat/cyborg/get_ru_names()
+	return alist(
+		NOMINATIVE = "нож робота",
+		GENITIVE = "ножа робота",
+		DATIVE = "ножу робота",
+		ACCUSATIVE = "нож робота",
+		INSTRUMENTAL = "ножом робота",
+		PREPOSITIONAL = "ноже робота",
+	)
 
 /obj/item/kitchen/knife/combat/cyborg/mecha
 	force = 25
@@ -430,9 +516,10 @@
 
 /obj/item/kitchen/knife/carrotshiv
 	name = "carrot shiv"
+	gender = FEMALE
 	icon_state = "carrotshiv"
 	item_state = "carrotshiv"
-	desc = "Unlike other carrots, you should probably keep this far away from your eyes."
+	desc = "В отличие от обычной моркови, эту лучше держать подальше от глаз."
 	force = 8
 	throwforce = 12 //fuck git
 	materials = list()
@@ -442,11 +529,22 @@
 	pickup_sound = 'sound/items/handling/pickup/bone_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/bone_drop.ogg'
 
+/obj/item/kitchen/knife/carrotshiv/get_ru_names()
+	return alist(
+		NOMINATIVE = "морковная заточка",
+		GENITIVE = "морковной заточки",
+		DATIVE = "морковной заточке",
+		ACCUSATIVE = "морковную заточку",
+		INSTRUMENTAL = "морковной заточкой",
+		PREPOSITIONAL = "морковной заточке",
+	)
+
 /obj/item/kitchen/knife/glassshiv
 	name = "glass shiv"
+	gender = FEMALE
 	icon_state = "glass_shiv"
 	item_state = "knife"
-	desc = "A glass shard with some cloth wrapped around it"
+	desc = "Осколок стекла с обмотанной тряпкой рукоятью."
 	force = 7
 	throwforce = 8
 	materials = list(MAT_GLASS=MINERAL_MATERIAL_AMOUNT)
@@ -455,6 +553,16 @@
 	pickup_sound = 'sound/items/handling/pickup/bone_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/bone_drop.ogg'
 	var/size
+
+/obj/item/kitchen/knife/glassshiv/get_ru_names()
+	return alist(
+		NOMINATIVE = "стеклянная заточка",
+		GENITIVE = "стеклянной заточки",
+		DATIVE = "стеклянной заточке",
+		ACCUSATIVE = "стеклянную заточку",
+		INSTRUMENTAL = "стеклянной заточкой",
+		PREPOSITIONAL = "стеклянной заточке",
+	)
 
 /obj/item/kitchen/knife/glassshiv/Initialize(mapload, obj/item/shard/sh)
 	. = ..()
@@ -469,10 +577,20 @@
 
 /obj/item/kitchen/knife/glassshiv/plasma
 	name = "plasma glass shiv"
-	desc = "A plasma glass shard with some cloth wrapped around it"
+	desc = "Осколок плазменного стекла с обмотанной тряпкой рукоятью."
 	force = 9
 	throwforce = 11
 	materials = list(MAT_PLASMA = MINERAL_MATERIAL_AMOUNT * 0.5, MAT_GLASS = MINERAL_MATERIAL_AMOUNT)
+
+/obj/item/kitchen/knife/glassshiv/plasma/get_ru_names()
+	return alist(
+		NOMINATIVE = "плазменная заточка",
+		GENITIVE = "плазменной заточки",
+		DATIVE = "плазменной заточке",
+		ACCUSATIVE = "плазменную заточку",
+		INSTRUMENTAL = "плазменной заточкой",
+		PREPOSITIONAL = "плазменной заточке",
+	)
 
 /obj/item/kitchen/knife/ghostface_knife
 	name = "knife"
@@ -530,12 +648,23 @@
 
 /obj/item/kitchen/rollingpin
 	name = "rolling pin"
-	desc = "Used to knock out the Bartender."
+	gender = FEMALE
+	desc = "Годится для раскатки теста и для выяснения отношений с барменом."
 	icon_state = "rolling_pin"
 	force = 8.0
 	throwforce = 10.0
 	throw_speed = 3
 	attack_verb = list("ударил", "огрел")
+
+/obj/item/kitchen/rollingpin/get_ru_names()
+	return alist(
+		NOMINATIVE = "скалка",
+		GENITIVE = "скалки",
+		DATIVE = "скалке",
+		ACCUSATIVE = "скалку",
+		INSTRUMENTAL = "скалкой",
+		PREPOSITIONAL = "скалке",
+	)
 
 /* Trays moved to /obj/item/storage/bag */
 
@@ -545,7 +674,8 @@
 
 /obj/item/kitchen/mould
 	name = "generic candy mould"
-	desc = "You aren't sure what it's supposed to be."
+	gender = FEMALE
+	desc = "Не совсем понятно, какую фигурку отливают в этой форме."
 	icon_state = "mould"
 	force = 5
 	throwforce = 5
@@ -554,52 +684,143 @@
 	w_class = WEIGHT_CLASS_SMALL
 	attack_verb = list("ударил")
 
+/obj/item/kitchen/mould/get_ru_names()
+	return alist(
+		NOMINATIVE = "форма для конфет",
+		GENITIVE = "формы для конфет",
+		DATIVE = "форме для конфет",
+		ACCUSATIVE = "форму для конфет",
+		INSTRUMENTAL = "формой для конфет",
+		PREPOSITIONAL = "форме для конфет",
+	)
+
 /obj/item/kitchen/mould/bear
 	name = "bear-shaped candy mould"
-	desc = "It has the shape of a small bear imprinted into it."
+	desc = "В форме есть углубление в виде медвежонка."
 	icon_state = "mould_bear"
+
+/obj/item/kitchen/mould/bear/get_ru_names()
+	return alist(
+		NOMINATIVE = "форма для мармеладных мишек",
+		GENITIVE = "формы для мармеладных мишек",
+		DATIVE = "форме для мармеладных мишек",
+		ACCUSATIVE = "форму для мармеладных мишек",
+		INSTRUMENTAL = "формой для мармеладных мишек",
+		PREPOSITIONAL = "форме для мармеладных мишек",
+	)
 
 /obj/item/kitchen/mould/worm
 	name = "worm-shaped candy mould"
-	desc = "It has the shape of a worm imprinted into it."
+	desc = "В форме есть углубление в виде червячка."
 	icon_state = "mould_worm"
+
+/obj/item/kitchen/mould/worm/get_ru_names()
+	return alist(
+		NOMINATIVE = "форма для мармеладных червячков",
+		GENITIVE = "формы для мармеладных червячков",
+		DATIVE = "форме для мармеладных червячков",
+		ACCUSATIVE = "форму для мармеладных червячков",
+		INSTRUMENTAL = "формой для мармеладных червячков",
+		PREPOSITIONAL = "форме для мармеладных червячков",
+	)
 
 /obj/item/kitchen/mould/bean
 	name = "bean-shaped candy mould"
-	desc = "It has the shape of a bean imprinted into it."
+	desc = "Углубление в форме напоминает боб."
 	icon_state = "mould_bean"
+
+/obj/item/kitchen/mould/bean/get_ru_names()
+	return alist(
+		NOMINATIVE = "форма для конфет-бобов",
+		GENITIVE = "формы для конфет-бобов",
+		DATIVE = "форме для конфет-бобов",
+		ACCUSATIVE = "форму для конфет-бобов",
+		INSTRUMENTAL = "формой для конфет-бобов",
+		PREPOSITIONAL = "форме для конфет-бобов",
+	)
 
 /obj/item/kitchen/mould/ball
 	name = "ball-shaped candy mould"
-	desc = "It has a small sphere imprinted into it."
+	desc = "Форма для отливки маленьких конфет-шариков."
 	icon_state = "mould_ball"
+
+/obj/item/kitchen/mould/ball/get_ru_names()
+	return alist(
+		NOMINATIVE = "форма для круглых леденцов",
+		GENITIVE = "формы для круглых леденцов",
+		DATIVE = "форме для круглых леденцов",
+		ACCUSATIVE = "форму для круглых леденцов",
+		INSTRUMENTAL = "формой для круглых леденцов",
+		PREPOSITIONAL = "форме для круглых леденцов",
+	)
 
 /obj/item/kitchen/mould/cane
 	name = "cane-shaped candy mould"
-	desc = "It has the shape of a cane imprinted into it."
+	desc = "Углубление повторяет изгиб тросточки."
 	icon_state = "mould_cane"
+
+/obj/item/kitchen/mould/cane/get_ru_names()
+	return alist(
+		NOMINATIVE = "форма для леденцов-тросточек",
+		GENITIVE = "формы для леденцов-тросточек",
+		DATIVE = "форме для леденцов-тросточек",
+		ACCUSATIVE = "форму для леденцов-тросточек",
+		INSTRUMENTAL = "формой для леденцов-тросточек",
+		PREPOSITIONAL = "форме для леденцов-тросточек",
+	)
 
 /obj/item/kitchen/mould/cash
 	name = "cash-shaped candy mould"
-	desc = "It has the shape and design of fake money imprinted into it."
+	desc = "В форме виден оттиск игрушечной купюры."
 	icon_state = "mould_cash"
+
+/obj/item/kitchen/mould/cash/get_ru_names()
+	return alist(
+		NOMINATIVE = "форма для конфет-банкнот",
+		GENITIVE = "формы для конфет-банкнот",
+		DATIVE = "форме для конфет-банкнот",
+		ACCUSATIVE = "форму для конфет-банкнот",
+		INSTRUMENTAL = "формой для конфет-банкнот",
+		PREPOSITIONAL = "форме для конфет-банкнот",
+	)
 
 /obj/item/kitchen/mould/coin
 	name = "coin-shaped candy mould"
-	desc = "It has the shape of a coin imprinted into it."
+	desc = "В форме отчётливо виден оттиск монетки."
 	icon_state = "mould_coin"
+
+/obj/item/kitchen/mould/coin/get_ru_names()
+	return alist(
+		NOMINATIVE = "форма для шоколадных монет",
+		GENITIVE = "формы для шоколадных монет",
+		DATIVE = "форме для шоколадных монет",
+		ACCUSATIVE = "форму для шоколадных монет",
+		INSTRUMENTAL = "формой для шоколадных монет",
+		PREPOSITIONAL = "форме для шоколадных монет",
+	)
 
 /obj/item/kitchen/mould/loli
 	name = "sucker mould"
-	desc = "It has the shape of a sucker imprinted into it."
+	desc = "Круглая формочка с выемкой для палочки."
 	icon_state = "mould_loli"
+
+/obj/item/kitchen/mould/loli/get_ru_names()
+	return alist(
+		NOMINATIVE = "форма для леденцов на палочке",
+		GENITIVE = "формы для леденцов на палочке",
+		DATIVE = "форме для леденцов на палочке",
+		ACCUSATIVE = "форму для леденцов на палочке",
+		INSTRUMENTAL = "формой для леденцов на палочке",
+		PREPOSITIONAL = "форме для леденцов на палочке",
+	)
 
 /*
  * Sushi Mat
  */
 /obj/item/kitchen/sushimat
 	name = "Sushi Mat"
-	desc = "A wooden mat used for efficient sushi crafting."
+	gender = FEMALE
+	desc = "На этом деревянном коврике удобно сворачивать роллы."
 	icon_state = "sushi_mat"
 	force = 5
 	throwforce = 5
@@ -608,11 +829,22 @@
 	w_class = WEIGHT_CLASS_SMALL
 	attack_verb = list("закатил", "треснул")
 
+/obj/item/kitchen/sushimat/get_ru_names()
+	return alist(
+		NOMINATIVE = "циновка для суши",
+		GENITIVE = "циновки для суши",
+		DATIVE = "циновке для суши",
+		ACCUSATIVE = "циновку для суши",
+		INSTRUMENTAL = "циновкой для суши",
+		PREPOSITIONAL = "циновке для суши",
+	)
+
 /// circular cutter by Ume
 
 /obj/item/kitchen/cutter
 	name = "generic circular cutter"
-	desc = "A generic circular cutter for cookies and other things."
+	gender = FEMALE
+	desc = "Ею вырезают печенье и другие кружочки из теста."
 	icon_state = "circular_cutter"
 	force = 5
 	throwforce = 5
@@ -620,3 +852,13 @@
 	throw_range = 3
 	w_class = WEIGHT_CLASS_SMALL
 	attack_verb = list("ударил", "полоснул", "уколол")
+
+/obj/item/kitchen/cutter/get_ru_names()
+	return alist(
+		NOMINATIVE = "круглая выемка для теста",
+		GENITIVE = "круглой выемки для теста",
+		DATIVE = "круглой выемке для теста",
+		ACCUSATIVE = "круглую выемку для теста",
+		INSTRUMENTAL = "круглой выемкой для теста",
+		PREPOSITIONAL = "круглой выемке для теста",
+	)
