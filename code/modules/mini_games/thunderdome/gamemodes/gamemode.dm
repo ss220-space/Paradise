@@ -125,6 +125,7 @@
 		/obj/item/gun/energy/plasma_pistol = 2,
 		/obj/item/gun/energy/laser/scatter = 2,
 		/obj/item/gun/energy/bsg/prebuilt = 1,
+		/obj/item/gun/gauss = 1,
 		/obj/item/gun/magic/staff/spellblade = 1,
 		/obj/item/spellbook/oneuse/goliath_dash = 1,
 		/obj/item/spellbook/oneuse/forcewall = 1,

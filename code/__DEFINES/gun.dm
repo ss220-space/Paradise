@@ -133,6 +133,8 @@ GLOBAL_LIST_INIT(gun_module_slot_ru_name, list(
 #define CALIBER_ARROW "arrow"
 /// Used in Specter pistol
 #define CALIBER_SPECTER "specter"
+/// Used in the gauss rifle
+#define CALIBER_GAUSS "11-мм шарики"
 
 // Energy weapons
 /// Used in laser weapons
