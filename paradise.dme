@@ -2805,6 +2805,7 @@
 #include "code\modules\cargo\exports\sheets.dm"
 #include "code\modules\cargo\exports\supply_manifest.dm"
 #include "code\modules\client\client_defines.dm"
+#include "code\modules\client\client_delete_log.dm"
 #include "code\modules\client\client_procs.dm"
 #include "code\modules\client\client_vv.dm"
 #include "code\modules\client\geoip.dm"
