@@ -5,13 +5,20 @@
 /// Set of fields requested from ip-api.com. Named fields are more robust than a bitmask.
 #define GEOIP_API_FIELDS "status,message,country,countryCode,region,regionName,city,timezone,isp,mobile,proxy,query"
 
-GLOBAL_LIST_INIT(isp_blacklist, world.file2list("config/isp/isp_blacklist.txt"))
+GLOBAL_LIST_EMPTY(isp_blacklist)
 GLOBAL_PROTECT(isp_blacklist)
-GLOBAL_LIST_INIT(isp_whitelist, world.file2list("config/isp/isp_whitelist.txt"))
+GLOBAL_LIST_EMPTY(isp_whitelist)
 GLOBAL_PROTECT(isp_whitelist)
 
 GLOBAL_LIST_EMPTY(geoip_ckey_updated)
 GLOBAL_PROTECT(geoip_ckey_updated)
+
+/// Reads the ISP lists from the config folder `directory`. A missing file leaves its list empty.
+/proc/load_isp_lists(directory)
+	if(IsAdminAdvancedProcCall())
+		return
+	GLOB.isp_blacklist = world.file2list(config_file_path("isp_blacklist.txt", directory))
+	GLOB.isp_whitelist = world.file2list(config_file_path("isp_whitelist.txt", directory))
 
 /**
  * # GeoIP data
@@ -197,12 +204,12 @@ GLOBAL_PROTECT(geoip_ckey_updated)
 
 	var/reason = "Ваш IP определяется как прокси. Прокси запрещены на сервере. Обратитесь к администрации за разрешением. Client ISP: ([isp])"
 	AddBan(client.ckey, client.computer_id, reason, "SyndiCat", 0, 0, client.mob.lastKnownIP)
-	to_chat(client, span_danger(span_bigbold("You have been banned by SyndiCat.\nReason: [reason].")))
-	to_chat(client, span_red("This is a permanent ban."))
+	to_chat(client, span_danger(span_bigbold("You have been banned by SyndiCat.\nReason: [reason].")), confidential = TRUE)
+	to_chat(client, span_red("This is a permanent ban."), confidential = TRUE)
 	if(CONFIG_GET(string/banappeals))
-		to_chat(client, span_red("To try to resolve this matter head to [CONFIG_GET(string/banappeals)]"))
+		to_chat(client, span_red("To try to resolve this matter head to [CONFIG_GET(string/banappeals)]"), confidential = TRUE)
 	else
-		to_chat(client, span_red("No ban appeals URL has been set."))
+		to_chat(client, span_red("No ban appeals URL has been set."), confidential = TRUE)
 	ban_unban_log_save("SyndiCat has permabanned [client.ckey]. - Reason: [reason] - This is a permanent ban.")
 	log_admin("SyndiCat has banned [client.ckey].")
 	log_admin("Reason: [reason]")

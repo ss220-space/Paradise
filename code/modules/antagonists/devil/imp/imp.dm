@@ -19,6 +19,7 @@
 	atmos_requirements = null
 	faction = list("hell")
 	attacktext = "неистово терзает"
+	maxbodytemp = INFINITY
 	maxHealth = 200
 	health = 200
 	healable = FALSE
@@ -49,13 +50,6 @@
 	melee_damage_upper = 20
 	maxHealth = 300
 	health = 300
-
-/mob/living/simple_animal/imp/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 250, \
-		maxbodytemp = INFINITY, \
-	)
 
 /mob/living/simple_animal/imp/Initialize(mapload)
 	. = ..()

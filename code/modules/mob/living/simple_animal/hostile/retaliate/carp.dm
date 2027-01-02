@@ -7,6 +7,8 @@
 	icon_living = "magicarp"
 	icon_dead = "magicarp_dead"
 	icon_gib = "magicarp_gib"
+	maxbodytemp = 1500
+	minbodytemp = 0
 	tts_seed = "Peon"
 	turns_per_move = 5
 	butcher_results = list(/obj/item/reagent_containers/food/snacks/carpmeat = 2)
@@ -43,9 +45,3 @@
 		var/mob/living/carbon/human/H = target
 		H.apply_damage(carp_stamina_damage, STAMINA)
 
-/mob/living/simple_animal/hostile/retaliate/luu/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-		maxbodytemp = 1500, \
-	)

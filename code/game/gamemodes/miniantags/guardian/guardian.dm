@@ -22,6 +22,8 @@ GLOBAL_LIST_EMPTY(parasites)
 	attack_sound = 'sound/weapons/punch1.ogg'
 	atmos_requirements = null
 	attacktext = "бьёт"
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	maxHealth = INFINITY //The spirit itself is invincible
 	health = INFINITY
 	environment_smash = 0
@@ -71,13 +73,6 @@ GLOBAL_LIST_EMPTY(parasites)
 		REMOVE_TRAIT(summoner, TRAIT_CASTABLE_LOC, src.type)
 	GLOB.parasites -= src
 	return ..()
-
-/mob/living/simple_animal/hostile/guardian/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = INFINITY, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/guardian/med_hud_set_health()
 	if(summoner)
@@ -228,6 +223,7 @@ GLOBAL_LIST_EMPTY(parasites)
 	cooldown = world.time + 10
 
 /mob/living/simple_animal/hostile/guardian/proc/Communicate(message)
+	var/confidential = is_staff_speech()
 	var/input
 	if(!message)
 		input = tgui_input_text(src, "Введите сообщение для отправки вашему призывателю.", "Страж")
@@ -237,14 +233,14 @@ GLOBAL_LIST_EMPTY(parasites)
 		return
 
 	// Show the message to the host and to the guardian.
-	to_chat(summoner, span_alien("<i>[src]:</i> [input]"))
-	to_chat(src, span_alien("<i>[src]:</i> [input]"))
+	to_chat(summoner, span_alien("<i>[src]:</i> [input]"), confidential = confidential)
+	to_chat(src, span_alien("<i>[src]:</i> [input]"), confidential = confidential)
 	add_say_logs(src, input, summoner, "Guardian")
 
 	// Show the message to any ghosts/dead players.
 	for(var/mob/M in GLOB.dead_mob_list)
 		if(M?.client && M.stat == DEAD && !isnewplayer(M))
-			to_chat(M, span_alien("([ghost_follow_link(src, ghost = M)]) <i>Сообщение Стража <b>[src]</b>: [input]</i>"))
+			to_chat(M, span_alien("([ghost_follow_link(src, ghost = M)]) <i>Сообщение Стража <b>[src]</b>: [input]</i>"), confidential = confidential)
 
 /mob/living/simple_animal/hostile/guardian/proc/ToggleMode()
 	to_chat(src, span_danger("У вас нет другого режима!"))

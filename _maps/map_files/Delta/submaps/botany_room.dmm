@@ -1,4 +1,12 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"ai" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/obj/machinery/alarm/directional/south,
+/obj/structure/table/wood,
+/turf/simulated/floor/plasteel,
+/area/template_noop)
 "an" = (
 /obj/effect/decal/cleanable/blood,
 /turf/simulated/floor/plasteel{
@@ -16,17 +24,6 @@
 	},
 /obj/machinery/light/small,
 /turf/simulated/floor/plating,
-/area/station/maintenance/garden)
-"bi" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "whiteblue"
-	},
 /area/station/maintenance/garden)
 "bp" = (
 /obj/effect/decal/cleanable/dust,
@@ -60,18 +57,6 @@
 	dir = 5
 	},
 /obj/machinery/floodlight,
-/turf/simulated/floor/plating,
-/area/station/maintenance/garden)
-"dG" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 2
-	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "dL" = (
@@ -125,14 +110,6 @@
 	icon_state = "yellow"
 	},
 /area/station/maintenance/garden)
-"fL" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/machinery/power/apc/directional/south,
-/obj/structure/table/wood,
-/turf/simulated/floor/plasteel,
-/area/template_noop)
 "fO" = (
 /obj/item/plant_analyzer{
 	pixel_x = 7;
@@ -174,12 +151,6 @@
 	icon_state = "yellow"
 	},
 /area/station/maintenance/garden)
-"gN" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/grass,
-/area/station/maintenance/garden)
 "gX" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
@@ -202,6 +173,15 @@
 	},
 /turf/template_noop,
 /area/template_noop)
+"iv" = (
+/obj/machinery/door/airlock/maintenance{
+	name = "construction access"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/turf/simulated/floor/plating,
+/area/station/maintenance/garden)
 "iT" = (
 /obj/machinery/hydroponics/soil,
 /obj/item/reagent_containers/spray/pestspray,
@@ -295,28 +275,12 @@
 	},
 /turf/simulated/floor/grass,
 /area/station/maintenance/garden)
-"lw" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/grass,
-/area/station/maintenance/garden)
 "nc" = (
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitebluecorner"
 	},
 /area/station/maintenance/garden)
-"nf" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/obj/structure/table/wood,
-/obj/effect/mapping_helpers/table_flip,
-/turf/simulated/floor/plating,
-/area/template_noop)
 "nk" = (
 /obj/effect/spawner/random_spawners/rodent,
 /turf/simulated/floor/grass,
@@ -344,24 +308,6 @@
 	},
 /obj/effect/decal/cleanable/glass,
 /turf/simulated/floor/plating,
-/area/station/maintenance/garden)
-"pV" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/obj/machinery/alarm/directional/south,
-/obj/effect/turf_decal/stripes/line{
-	dir = 2
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "yellow"
-	},
-/area/station/maintenance/garden)
-"qb" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/grass,
 /area/station/maintenance/garden)
 "qn" = (
 /obj/machinery/light{
@@ -415,6 +361,13 @@
 /obj/structure/engineeringcart,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
+"sI" = (
+/obj/machinery/power/apc/directional/south,
+/obj/machinery/hydroponics/soil,
+/obj/effect/spawner/lootdrop/maintenance,
+/obj/structure/cable,
+/turf/simulated/floor/grass,
+/area/station/maintenance/garden)
 "sQ" = (
 /obj/machinery/firealarm/directional/south,
 /obj/machinery/hydroponics/soil,
@@ -448,32 +401,68 @@
 	icon_state = "whiteblue"
 	},
 /area/station/maintenance/garden)
+"uf" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/machinery/power/apc/directional/south,
+/obj/effect/mapping_helpers/turfs/burn,
+/obj/effect/mapping_helpers/turfs/burn,
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/machinery/power/apc/directional/south,
+/obj/effect/mapping_helpers/turfs/burn,
+/obj/effect/mapping_helpers/turfs/burn,
+/obj/structure/cable,
+/turf/simulated/floor/plating,
+/area/station/maintenance/garden)
 "uj" = (
 /obj/machinery/hydroponics/soil,
 /obj/item/seeds/tower,
 /turf/simulated/floor/grass,
-/area/station/maintenance/garden)
-"uA" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/obj/structure/holosign/barrier/atmos,
-/turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "uU" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/spawner/lootdrop/maintenance,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
-"vo" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
+"vl" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
 	},
-/obj/machinery/alarm/directional/south,
-/obj/effect/spawner/random_spawners/rodent,
+/obj/machinery/power/apc/directional/south,
+/obj/effect/decal/cleanable/dirt,
+/obj/item/crowbar,
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/machinery/power/apc/directional/south,
+/obj/effect/decal/cleanable/dirt,
+/obj/item/crowbar,
+/obj/structure/cable,
+/turf/simulated/floor/plasteel{
+	icon_state = "whiteblue"
+	},
+/area/station/maintenance/garden)
+"vn" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 6
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "whiteblue"
 	},
@@ -561,17 +550,11 @@
 	icon_state = "green"
 	},
 /area/template_noop)
-"yX" = (
-/obj/machinery/door/airlock/maintenance{
-	name = "construction access"
-	},
+"yV" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/barricade/wooden/crude,
-/obj/machinery/door/poddoor/shutters{
-	dir = 2;
-	id_tag = "botany_room_door"
-	},
+/obj/effect/spawner/random_barrier/possibly_welded_airlock,
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "zG" = (
@@ -588,6 +571,31 @@
 	dir = 1;
 	icon_state = "whiteblue"
 	},
+/area/station/maintenance/garden)
+"zH" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/machinery/power/apc/directional/south,
+/obj/structure/table/wood,
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/machinery/power/apc/directional/south,
+/obj/structure/table/wood,
+/obj/structure/cable,
+/turf/simulated/floor/plasteel,
+/area/template_noop)
+"zX" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/grass,
 /area/station/maintenance/garden)
 "An" = (
 /obj/machinery/constructable_frame/machine_frame,
@@ -609,14 +617,6 @@
 /obj/effect/decal/cleanable/glass,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
-"AI" = (
-/obj/machinery/door/airlock/maintenance{
-	name = "construction access"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/plating,
-/area/station/maintenance/garden)
 "BH" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/shard{
@@ -629,6 +629,12 @@
 "BQ" = (
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
+/area/station/maintenance/garden)
+"BR" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/turf/simulated/floor/grass,
 /area/station/maintenance/garden)
 "Cj" = (
 /obj/structure/lattice,
@@ -653,6 +659,18 @@
 	icon_state = "barber"
 	},
 /area/station/maintenance/garden)
+"Dx" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 6
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/obj/structure/table/wood,
+/obj/effect/mapping_helpers/table_flip,
+/obj/structure/cable,
+/turf/simulated/floor/plating,
+/area/template_noop)
 "Dy" = (
 /turf/simulated/wall/r_wall,
 /area/station/maintenance/garden)
@@ -666,12 +684,6 @@
 /obj/effect/spawner/lootdrop/maintenance,
 /obj/effect/spawner/random_spawners/cobweb_left_rare,
 /turf/simulated/floor/plating,
-/area/station/maintenance/garden)
-"Ek" = (
-/obj/machinery/power/apc/directional/south,
-/obj/machinery/hydroponics/soil,
-/obj/effect/spawner/lootdrop/maintenance,
-/turf/simulated/floor/grass,
 /area/station/maintenance/garden)
 "Ew" = (
 /obj/effect/decal/cleanable/dirt,
@@ -776,12 +788,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
-"JY" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/effect/spawner/random_barrier/possibly_welded_airlock,
-/turf/simulated/floor/plating,
-/area/station/maintenance/garden)
 "Kb" = (
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
@@ -791,6 +797,31 @@
 /obj/effect/map_effect/marker_helper/submap_def/delta/botany_room/slightly_worse,
 /turf/simulated/wall,
 /area/template_noop)
+"KP" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/machinery/power/apc/directional/south,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/machinery/power/apc/directional/south,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plasteel{
+	icon_state = "yellow"
+	},
+/area/station/maintenance/garden)
 "Lb" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/sign/poster/official/random{
@@ -805,17 +836,6 @@
 	icon_state = "wood-broken5"
 	},
 /area/station/maintenance/garden)
-"Lo" = (
-/obj/machinery/door/airlock/maintenance{
-	name = "construction access"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/barricade/wooden{
-	layer = 3.5
-	},
-/turf/simulated/floor/plating,
-/area/template_noop)
 "Lq" = (
 /turf/simulated/wall,
 /area/template_noop)
@@ -830,33 +850,10 @@
 /obj/effect/decal/cleanable/glass,
 /turf/simulated/floor/plating,
 /area/template_noop)
-"LV" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/machinery/power/apc/directional/south,
-/obj/effect/turf_decal/stripes/line{
-	dir = 2
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "yellow"
-	},
-/area/station/maintenance/garden)
 "Mi" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/blood/oil,
 /turf/simulated/floor/plating,
-/area/station/maintenance/garden)
-"Mm" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/machinery/power/apc/directional/south,
-/obj/effect/decal/cleanable/dirt,
-/obj/item/crowbar,
-/turf/simulated/floor/plasteel{
-	icon_state = "whiteblue"
-	},
 /area/station/maintenance/garden)
 "MB" = (
 /obj/effect/decal/cleanable/dirt,
@@ -881,15 +878,6 @@
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/garden)
 "Oh" = (
-/obj/effect/mapping_helpers/turfs/burn,
-/turf/simulated/floor/plating,
-/area/station/maintenance/garden)
-"OT" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/machinery/power/apc/directional/south,
-/obj/effect/mapping_helpers/turfs/burn,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
@@ -922,6 +910,12 @@
 	icon_state = "whiteblue"
 	},
 /area/station/maintenance/garden)
+"RY" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/grass,
+/area/station/maintenance/garden)
 "SJ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -946,14 +940,20 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
-"TV" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
+"TY" = (
+/obj/machinery/door/airlock/maintenance{
+	name = "construction access"
 	},
-/obj/machinery/alarm/directional/south,
-/obj/structure/table/wood,
-/turf/simulated/floor/plasteel,
-/area/template_noop)
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/barricade/wooden/crude,
+/obj/machinery/door/poddoor/shutters{
+	dir = 2;
+	id_tag = "botany_room_door"
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plating,
+/area/station/maintenance/garden)
 "Ul" = (
 /obj/structure/flora/ausbushes/ywflowers/hell,
 /turf/simulated/floor/grass,
@@ -985,6 +985,18 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
+"Vr" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/obj/machinery/alarm/directional/south,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "yellow"
+	},
+/area/station/maintenance/garden)
 "Vy" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 6
@@ -998,6 +1010,29 @@
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "yellow"
+	},
+/area/station/maintenance/garden)
+"VB" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 6
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plating,
+/area/station/maintenance/garden)
+"WI" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/obj/machinery/alarm/directional/south,
+/obj/effect/spawner/random_spawners/rodent,
+/turf/simulated/floor/plasteel{
+	icon_state = "whiteblue"
 	},
 /area/station/maintenance/garden)
 "WQ" = (
@@ -1026,6 +1061,15 @@
 /obj/effect/spawner/random_spawners/rodent,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
+"YN" = (
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/obj/structure/holosign/barrier/atmos,
+/obj/structure/cable,
+/turf/simulated/floor/plating,
+/area/station/maintenance/garden)
 "YV" = (
 /obj/machinery/hydroponics/soil,
 /turf/simulated/floor/grass,
@@ -1042,6 +1086,18 @@
 /obj/item/crowbar,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/garden)
+"Zs" = (
+/obj/machinery/door/airlock/maintenance{
+	name = "construction access"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/barricade/wooden{
+	layer = 3.5
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plating,
+/area/template_noop)
 "ZO" = (
 /obj/machinery/alarm/directional/south,
 /obj/item/storage/bag/plants/portaseeder,
@@ -1225,7 +1281,7 @@ qr
 Kb
 oq
 Ul
-qb
+RY
 fO
 nM
 qr
@@ -1248,7 +1304,7 @@ qr
 WQ
 Cj
 Vl
-OT
+uf
 Ho
 qr
 qr
@@ -1258,7 +1314,7 @@ Kb
 uj
 Ys
 ex
-Ek
+sI
 Ho
 qr
 qr
@@ -1280,8 +1336,8 @@ qr
 WQ
 WQ
 UN
-uA
-JY
+YN
+yV
 qr
 qr
 qr
@@ -1290,8 +1346,8 @@ eQ
 jC
 Uv
 le
-lw
-AI
+BR
+iv
 qr
 qr
 qr
@@ -1353,7 +1409,7 @@ qr
 Kb
 iT
 nk
-gN
+zX
 sQ
 Ho
 qr
@@ -1728,7 +1784,7 @@ qr
 Kb
 xe
 wg
-Mm
+vl
 Ho
 qr
 qr
@@ -1738,7 +1794,7 @@ qr
 Kb
 sk
 Mi
-LV
+KP
 Ho
 qr
 qr
@@ -1748,7 +1804,7 @@ qr
 qr
 qr
 qr
-fL
+zH
 Lq
 qr
 "}
@@ -1760,8 +1816,8 @@ qr
 Dy
 zG
 an
-bi
-AI
+vn
+iv
 qr
 qr
 qr
@@ -1770,8 +1826,8 @@ qr
 Dy
 rn
 dR
-dG
-yX
+VB
+TY
 qr
 qr
 qr
@@ -1780,8 +1836,8 @@ qr
 qr
 qr
 qr
-nf
-Lo
+Dx
+Zs
 qr
 "}
 (24,1,1) = {"
@@ -1792,7 +1848,7 @@ qr
 kV
 Tk
 BH
-vo
+WI
 Ho
 qr
 qr
@@ -1802,7 +1858,7 @@ qr
 Kb
 iY
 SJ
-pV
+Vr
 Ho
 qr
 qr
@@ -1812,7 +1868,7 @@ qr
 qr
 qr
 qr
-TV
+ai
 Lq
 qr
 "}

@@ -82,7 +82,7 @@ ADMIN_VERB(check_player_exp, R_ADMIN|R_MOD|R_MENTOR, "Check Player Playtime", "R
 
 /datum/admins/proc/cmd_mentor_show_exp_panel(client/C)
 	if(!C)
-		to_chat(usr, "ERROR: Client not found.")
+		to_chat(usr, "ERROR: Client not found.", confidential = TRUE)
 		return
 	if(!check_rights(R_ADMIN|R_MOD|R_MENTOR))
 		return

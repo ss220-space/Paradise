@@ -64,7 +64,7 @@
 
 	if(href_list["consent_rejected"])
 		client.tos_consent = FALSE
-		to_chat(usr, span_warning("Прежде чем присоединиться, вы должны согласиться с политикой конфиденциальности!"))
+		to_chat(usr, span_warning("Прежде чем присоединиться, вы должны согласиться с политикой конфиденциальности!"), confidential = FALSE)
 		var/datum/db_query/query = SSdbcore.NewQuery("REPLACE INTO [format_table_name("privacy")] (ckey, datetime, consent) VALUES (:ckey, Now(), 0)", list(
 			"ckey" = ckey
 		))
@@ -79,7 +79,7 @@
 
 	if(href_list["ready"])
 		if(!client.tos_consent)
-			to_chat(usr, span_warning("Прежде чем присоединиться, вы должны согласиться с политикой конфиденциальности!"))
+			to_chat(usr, span_warning("Прежде чем присоединиться, вы должны согласиться с политикой конфиденциальности!"), confidential = FALSE)
 			privacy_consent()
 			return FALSE
 		if(client.version_blocked)
@@ -88,20 +88,20 @@
 		if(CONFIG_GET(number/minimum_byondacc_age) && client.byondacc_age <= CONFIG_GET(number/minimum_byondacc_age))
 			if(!client.prefs.discord_id || (client.prefs.discord_id && length(client.prefs.discord_id) == 32))
 				client.prefs.load_preferences(client)
-				to_chat(usr, span_danger("Вам необходимо привязать ваш профиль в Discord к аккаунту!"))
-				to_chat(usr, span_warning("Нажмите на кнопку \"Привязка Discord\" во вкладке \"Special Verbs\", чтобы получить необходимые инструкции."))
+				to_chat(usr, span_danger("Вам необходимо привязать ваш профиль в Discord к аккаунту!"), confidential = FALSE)
+				to_chat(usr, span_warning("Нажмите на кнопку \"Привязка Discord\" во вкладке \"Special Verbs\", чтобы получить необходимые инструкции."), confidential = FALSE)
 				return FALSE
 		if(!is_used_species_available(client.prefs.species))
-			to_chat(usr, span_warning("Вы не можете играть за выбранную расу персонажа, так как она в данный момент недоступна для вас! Пожалуйста, выберите другую расу."))
+			to_chat(usr, span_warning("Вы не можете играть за выбранную расу персонажа, так как она в данный момент недоступна для вас! Пожалуйста, выберите другую расу."), confidential = FALSE)
 			return FALSE
 		if(CONFIG_GET(flag/tts_enabled))
 			if(!client.prefs.tts_seed)
-				to_chat(usr, span_danger("Пожалуйста, настройте голос вашего персонажа! Не забудьте сохранить изменения."))
+				to_chat(usr, span_danger("Пожалуйста, настройте голос вашего персонажа! Не забудьте сохранить изменения."), confidential = FALSE)
 				client.prefs.ShowChoices(src)
 				return FALSE
 			var/datum/tts_seed/seed = SStts.tts_seeds[client.prefs.tts_seed]
 			if(client.donator_level < seed.donator_level)
-				to_chat(usr, span_danger("К сожалению, выбранный вами голос персонажа больше не доступен на вашем текущем уровне подписки."))
+				to_chat(usr, span_danger("К сожалению, выбранный вами голос персонажа больше не доступен на вашем текущем уровне подписки."), confidential = FALSE)
 				client.prefs.ShowChoices(src)
 				return FALSE
 		ready = !ready
@@ -150,7 +150,7 @@
 
 	if(href_list["observe"])
 		if(!client.tos_consent)
-			to_chat(usr, span_warning("Прежде чем присоединиться, вы должны согласиться с политикой конфиденциальности!"))
+			to_chat(usr, span_warning("Прежде чем присоединиться, вы должны согласиться с политикой конфиденциальности!"), confidential = FALSE)
 			privacy_consent()
 			return FALSE
 		if(client.version_blocked)
@@ -159,11 +159,11 @@
 		if(CONFIG_GET(number/minimum_byondacc_age) && client.byondacc_age <= CONFIG_GET(number/minimum_byondacc_age))
 			if(!client.prefs.discord_id || (client.prefs.discord_id && length(client.prefs.discord_id) == 32))
 				client.prefs.load_preferences(client)
-				to_chat(usr, span_danger("Вам необходимо привязать ваш профиль в Discord к аккаунту!"))
-				to_chat(usr, span_warning("Нажмите на кнопку \"Привязка Discord\" во вкладке \"Special Verbs\", чтобы получить необходимые инструкции."))
+				to_chat(usr, span_danger("Вам необходимо привязать ваш профиль в Discord к аккаунту!"), confidential = FALSE)
+				to_chat(usr, span_warning("Нажмите на кнопку \"Привязка Discord\" во вкладке \"Special Verbs\", чтобы получить необходимые инструкции."), confidential = FALSE)
 				return FALSE
 		if(!SSticker || SSticker.current_state == GAME_STATE_STARTUP)
-			to_chat(usr, span_warning("Пожалуйста, подождите, пока сервер полностью запустится, прежде чем присоединяться!"))
+			to_chat(usr, span_warning("Пожалуйста, подождите, пока сервер полностью запустится, прежде чем присоединяться!"), confidential = FALSE)
 			return FALSE
 
 		if(tgui_alert(src,"Вы уверены что хотите стать наблюдателем?[(CONFIG_GET(flag/respawn_observer) ? "" : " Вы не сможете принять участие в этом раунде в качестве члена экипажа после этого!")]","Наблюдать", list("Да","Нет")) == "Да")
@@ -178,7 +178,7 @@
 			observer.started_as_observer = 1
 			close_spawn_windows()
 			var/obj/O = locate(/obj/effect/landmark/observer_start)
-			to_chat(src, span_notice("Телепортация."))
+			to_chat(src, span_notice("Телепортация."), confidential = FALSE)
 			observer.abstract_move(get_turf(O))
 			client.prefs.update_preview_icon(1)
 			observer.icon = client.prefs.preview_icon
@@ -201,7 +201,7 @@
 
 	if(href_list["late_join"])
 		if(!client.tos_consent)
-			to_chat(usr, span_warning("Прежде чем присоединиться, вы должны согласиться с политикой конфиденциальности!"))
+			to_chat(usr, span_warning("Прежде чем присоединиться, вы должны согласиться с политикой конфиденциальности!"), confidential = FALSE)
 			privacy_consent()
 			return FALSE
 		if(client.version_blocked)
@@ -210,23 +210,23 @@
 		if(CONFIG_GET(number/minimum_byondacc_age) && client.byondacc_age <= CONFIG_GET(number/minimum_byondacc_age))
 			if(!client.prefs.discord_id || (client.prefs.discord_id && length(client.prefs.discord_id) == 32))
 				client.prefs.load_preferences(client)
-				to_chat(usr, span_danger("Вам необходимо привязать ваш профиль в Discord к аккаунту!"))
-				to_chat(usr, span_warning("Нажмите на кнопку \"Привязка Discord\" во вкладке \"Special Verbs\", чтобы получить необходимые инструкции."))
+				to_chat(usr, span_danger("Вам необходимо привязать ваш профиль в Discord к аккаунту!"), confidential = FALSE)
+				to_chat(usr, span_warning("Нажмите на кнопку \"Привязка Discord\" во вкладке \"Special Verbs\", чтобы получить необходимые инструкции."), confidential = FALSE)
 				return FALSE
 		if(!SSticker || SSticker.current_state != GAME_STATE_PLAYING)
-			to_chat(usr, span_warning("Раунд либо ещё не готов, либо в данный момент уже завершён..."))
+			to_chat(usr, span_warning("Раунд либо ещё не готов, либо в данный момент уже завершён..."), confidential = FALSE)
 			return
 		if(!is_used_species_available(client.prefs.species))
-			to_chat(usr, span_warning("Вы не можете играть за выбранную расу персонажа, так как она в данный момент недоступна для вас! Пожалуйста, выберите другую расу."))
+			to_chat(usr, span_warning("Вы не можете играть за выбранную расу персонажа, так как она в данный момент недоступна для вас! Пожалуйста, выберите другую расу."), confidential = FALSE)
 			return
 		if(CONFIG_GET(flag/tts_enabled))
 			if(!client.prefs.tts_seed)
-				to_chat(usr, span_danger("Пожалуйста, настройте голос вашего персонажа! Не забудьте сохранить изменения."))
+				to_chat(usr, span_danger("Пожалуйста, настройте голос вашего персонажа! Не забудьте сохранить изменения."), confidential = FALSE)
 				client.prefs.ShowChoices(src)
 				return FALSE
 			var/datum/tts_seed/seed = SStts.tts_seeds[client.prefs.tts_seed]
 			if(client.donator_level < seed.donator_level)
-				to_chat(usr, span_danger("К сожалению, выбранный вами голос персонажа больше не доступен на вашем текущем уровне подписки."))
+				to_chat(usr, span_danger("К сожалению, выбранный вами голос персонажа больше не доступен на вашем текущем уровне подписки."), confidential = FALSE)
 				client.prefs.ShowChoices(src)
 				return FALSE
 		if(SSticker?.mode?.late_join(src))
@@ -242,14 +242,14 @@
 	if(href_list["SelectedJob"])
 
 		if(!GLOB.enter_allowed)
-			to_chat(usr, span_notice("Вход в игру невозможен из-за блокировки администрацией!"))
+			to_chat(usr, span_notice("Вход в игру невозможен из-за блокировки администрацией!"), confidential = FALSE)
 			return
 
 		if(client.prefs.toggles2 & PREFTOGGLE_2_RANDOMSLOT)
 			client.prefs.load_random_character_slot(client)
 
 		if(!is_used_species_available(client.prefs.species))
-			to_chat(usr, span_warning("Вы не можете играть за выбранную расу персонажа, так как она в данный момент недоступна для вас! Пожалуйста, выберите другую расу."))
+			to_chat(usr, span_warning("Вы не можете играть за выбранную расу персонажа, так как она в данный момент недоступна для вас! Пожалуйста, выберите другую расу."), confidential = FALSE)
 			return
 
 		//Prevents people rejoining as same character.
@@ -257,7 +257,7 @@
 			for(var/C in GLOB.human_names_list)
 				var/char_name = client.prefs.real_name
 				if(char_name == C)
-					to_chat (usr, span_danger("Уже существует персонаж с таким именем: <b>[C]</b>, пожалуйста, выберите другое имя."))
+					to_chat (usr, span_danger("Уже существует персонаж с таким именем: <b>[C]</b>, пожалуйста, выберите другое имя."), confidential = FALSE)
 					return
 		if(href_list["SelectedJob"] == JOB_TITLE_PRISONER)
 			client.prefs.spawnpoint = "Permabrig"
@@ -283,10 +283,10 @@
 	if(href_list["switch_server"])
 		var/selected_port = text2num(href_list["switch_server"])
 		if(selected_port == world.port)
-			to_chat(usr, span_warning("Вы уже подключены к данному серверу."))
+			to_chat(usr, span_warning("Вы уже подключены к данному серверу."), confidential = FALSE)
 			return
 
-		to_chat(usr, span_warning("Подключение к новому серверу..."))
+		to_chat(usr, span_warning("Подключение к новому серверу..."), confidential = FALSE)
 
 		// Formulate a connection URL
 		var/target = "byond://[world.internet_address]:[selected_port]"

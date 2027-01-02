@@ -39,8 +39,7 @@
 	if(chassis)
 		chassis.occupant_message(span_danger("The [src] is destroyed!"))
 		SEND_SOUND(chassis.occupant, sound(get_destroy_sound(), volume = 50))
-		detach(chassis)
-		chassis = null
+		unlink_chassis()
 	return ..()
 
 /obj/item/mecha_parts/mecha_equipment/proc/get_destroy_sound()
@@ -201,23 +200,48 @@
 	module_action.Grant(chassis.occupant, chassis, src)
 	chassis.module_actions[src] = module_action
 
+/**
+ * Removes the module from its chassis and moves it out.
+ *
+ * Arguments:
+ * * moveto - where the module goes; the chassis' turf if null.
+ *
+ * Returns TRUE if the module was moved out, FALSE if it can't be detached or has nowhere to go.
+ */
 /obj/item/mecha_parts/mecha_equipment/proc/detach(atom/moveto = null)
+	// No chassis check: syringe_gun/detach_act() already drops the upgrades while a dying mech loops over its equipment, and they still get their salvage roll.
 	if(!can_detach())
+		return FALSE
+	moveto = moveto || get_turf(chassis)
+	if(!moveto)
+		return FALSE
+	unlink_chassis()
+	// Not Move(): a dense object on the chassis' turf, such as the wreck it leaves, would block it and leave the module half detached.
+	return forceMove(moveto)
+
+/**
+ * Removes the module from every list and action of its chassis and clears `chassis`, without moving it.
+ * Never refused, even for an integrated module: a deleted module must not stay in a chassis' lists.
+ */
+/obj/item/mecha_parts/mecha_equipment/proc/unlink_chassis()
+	if(!chassis)
 		return
 	if(chassis.occupant)
 		remove_targeted_action()
 	detach_act()
-	moveto = moveto || get_turf(chassis)
-	if(Move(moveto))
-		chassis.equipment -= src
-		if(stored_in)
-			LAZYREMOVE(chassis.equipment_in_hands?[stored_in], src)
-			if(chassis.selected_equipment_in_hands[stored_in] == src)
-				chassis.selected_equipment_in_hands[stored_in] = null
-		chassis = null
-		stored_in = null
-		REMOVE_TRAIT(src, TRAIT_NODROP, MECHA_EQUIPMENT_TRAIT)
-		set_ready_state(TRUE)
+	chassis.equipment -= src
+	if(stored_in)
+		LAZYREMOVE(chassis.equipment_in_hands?[stored_in], src)
+		if(chassis.selected_equipment_in_hands[stored_in] == src)
+			chassis.selected_equipment_in_hands[stored_in] = null
+	var/datum/action/module_action = chassis.module_actions[src]
+	if(module_action)
+		chassis.module_actions -= src
+		qdel(module_action)
+	chassis = null
+	stored_in = null
+	REMOVE_TRAIT(src, TRAIT_NODROP, MECHA_EQUIPMENT_TRAIT)
+	set_ready_state(TRUE)
 
 /obj/item/mecha_parts/mecha_equipment/proc/detach_act()
 	return

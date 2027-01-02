@@ -56,16 +56,16 @@ GLOBAL_VAR_INIT(off_mob_spawns, FALSE)
 	if(GLOB.off_mob_spawns)
 		return
 	if(!uses)
-		to_chat(user, span_warning("This spawner is out of charges!"))
+		to_chat(user, span_warning("This spawner is out of charges!"), confidential = FALSE)
 		return
 	if(jobban_isbanned(user, banType))
-		to_chat(user, span_warning("You are jobanned!"))
+		to_chat(user, span_warning("You are jobanned!"), confidential = TRUE)
 		return
 	if(cannotPossess(user))
-		to_chat(user, span_warning("Upon using the antagHUD you forfeited the ability to join the round."))
+		to_chat(user, span_warning("Upon using the antagHUD you forfeited the ability to join the round."), confidential = FALSE)
 		return
 	if(!O.can_reenter_corpse)
-		to_chat(user, span_warning("You have forfeited the right to respawn."))
+		to_chat(user, span_warning("You have forfeited the right to respawn."), confidential = FALSE)
 		return
 	var/deathtime = world.time - O.timeofdeath
 	if(respawn_cooldown && deathtime < respawn_cooldown && O.started_as_observer == 0)
@@ -78,12 +78,12 @@ GLOBAL_VAR_INIT(off_mob_spawns, FALSE)
 		else if(deathtimeminutes > 1)
 			pluralcheck = " [deathtimeminutes] minutes and"
 		var/deathtimeseconds = round((deathtime - deathtimeminutes * 600) / 10,1)
-		to_chat(usr, "You have been dead for[pluralcheck] [deathtimeseconds] seconds.")
-		to_chat(usr, span_warning("You must wait [respawn_cooldown / 600] minutes to respawn as [mob_name]!"))
+		to_chat(usr, "You have been dead for[pluralcheck] [deathtimeseconds] seconds.", confidential = FALSE)
+		to_chat(usr, span_warning("You must wait [respawn_cooldown / 600] minutes to respawn as [mob_name]!"), confidential = FALSE)
 		return
 	if(CONFIG_GET(flag/use_exp_restrictions) && min_hours)
 		if(user.client.get_exp_type_num(exp_type) < min_hours * 60 && !check_rights(R_ADMIN|R_MOD, FALSE, usr))
-			to_chat(user, span_warning("У вас недостаточно часов для игры на этой роли. Требуется набрать [min_hours] часов типа [exp_type] для доступа к ней."))
+			to_chat(user, span_warning("У вас недостаточно часов для игры на этой роли. Требуется набрать [min_hours] часов типа [exp_type] для доступа к ней."), confidential = FALSE)
 			return
 	var/ghost_role = tgui_alert(user, "Become [mob_name]? (Warning, You can no longer be cloned!)", "Respawn", list("Yes","No"))
 	if(ghost_role != "Yes")
@@ -114,7 +114,7 @@ GLOBAL_VAR_INIT(off_mob_spawns, FALSE)
 			_mob_species = S.type
 
 	if(!loc || !uses || QDELETED(src) || QDELETED(user))
-		to_chat(user, span_warning("The [name] is no longer usable!"))
+		to_chat(user, span_warning("The [name] is no longer usable!"), confidential = FALSE)
 		return
 	if(id_job == null)
 		add_game_logs("[user.ckey] became [mob_name]", user)

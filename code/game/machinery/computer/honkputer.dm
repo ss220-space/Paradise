@@ -50,7 +50,7 @@
 				if(!input || !(usr in view(1,src)))
 					return
 				HONK_announce(input, usr)
-				to_chat(usr, "Message transmitted.")
+				to_chat(usr, "Message transmitted.", confidential = TRUE)
 				add_game_logs("has made a HONKplanet announcement: [input]", usr)
 				message_cooldown = 1
 				spawn(6000)//10 minute cooldown

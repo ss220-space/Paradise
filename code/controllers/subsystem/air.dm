@@ -127,6 +127,12 @@ SUBSYSTEM_DEF(air)
 
 	var/list/pipe_init_dirs_cache = list()
 
+	/// List of gas string -> initial MILLA air row of `/turf/proc/Initialize_Atmos`: the 21 gas amounts, then the string's temperature. Read-only once built.
+	var/list/initial_air_rows = list()
+
+	/// TRUE once the world pass of `setup_turfs()` has loaded every turf into MILLA. Until then, turfs skip their own MILLA setup, because that pass overwrites it.
+	var/turfs_loaded = FALSE
+
 /// A cost counter for resumable, repeating processes.
 /datum/resumable_cost_counter
 	var/last_complete_ms = 0
@@ -186,6 +192,7 @@ SUBSYSTEM_DEF(air)
 	in_milla_safe_code = TRUE
 	gas_reactions = init_gas_reactions()
 	setup_turfs()
+	turfs_loaded = TRUE
 	setup_atmos_machinery(SSmachines.get_by_type(/obj/machinery/atmospherics))
 	setup_pipenets(SSmachines.get_by_type(/obj/machinery/atmospherics))
 	atmos_handbooks_init()
@@ -202,6 +209,7 @@ SUBSYSTEM_DEF(air)
 	currentrun = SSair.currentrun
 	currentpart = SSair.currentpart
 	milla_idle = SSair.milla_idle
+	turfs_loaded = SSair.turfs_loaded
 	hotspots = SSair.hotspots
 	gas_reactions = SSair.gas_reactions
 	atmos_gen = SSair.atmos_gen
@@ -1042,7 +1050,7 @@ SUBSYSTEM_DEF(air)
 
 	log_debug(err)
 	var/msg = "MILLA has crashed. SSair will stop running, and all atmospherics will stop functioning. Every turf will report as full of breathable air, and all fires will be extinguished. Shuttle call highly recommended."
-	to_chat(GLOB.admins, span_boldannounceooc("[msg]"))
+	to_chat(GLOB.admins, span_boldannounceooc("[msg]"), confidential = TRUE)
 	log_world(msg)
 
 	// Disable firing.

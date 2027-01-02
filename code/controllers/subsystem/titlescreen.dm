@@ -1,5 +1,5 @@
 #define DEFAULT_TITLE_SCREEN_HTML_PATH 'html/title_screen.html'
-#define TITLE_SCREENS_LOCATION "config/title_screens/images/"
+#define TITLE_SCREENS_LOCATION "[global.config.directory]/title_screens/images/"
 
 SUBSYSTEM_DEF(title)
 	name = "Title Screen"

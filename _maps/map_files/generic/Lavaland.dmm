@@ -80,16 +80,6 @@
 "aq" = (
 /turf/simulated/wall,
 /area/mine/laborcamp)
-"ar" = (
-/obj/machinery/camera/labor_camp{
-	c_tag = "Labor Camp Bathroom";
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel/white,
-/area/mine/laborcamp)
 "as" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -97,13 +87,6 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
-	},
-/turf/simulated/floor/plasteel/white,
-/area/mine/laborcamp)
-"at" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
 	},
 /turf/simulated/floor/plasteel/white,
 /area/mine/laborcamp)
@@ -177,18 +160,6 @@
 	dir = 4;
 	icon_state = "brown"
 	},
-/area/mine/laborcamp)
-"aH" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/alarm/directional/south,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/obj/machinery/camera/labor_camp{
-	c_tag = "Labor Camp Storage";
-	dir = 1
-	},
-/turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
 "aJ" = (
 /obj/machinery/light/small,
@@ -376,18 +347,6 @@
 /obj/effect/spawner/window/reinforced/plasma,
 /turf/simulated/floor/plating,
 /area/mine/eva)
-"bh" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/structure/table,
-/obj/machinery/recharger,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "darkred"
-	},
-/area/mine/laborcamp/security)
 "bi" = (
 /obj/machinery/light/small{
 	dir = 4
@@ -553,14 +512,6 @@
 /area/mine/eva)
 "bG" = (
 /obj/effect/baseturf_helper/lava_land/surface,
-/turf/simulated/floor/plasteel,
-/area/mine/eva)
-"bH" = (
-/obj/machinery/holopad,
-/turf/simulated/floor/plasteel,
-/area/mine/eva)
-"bI" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel,
 /area/mine/eva)
 "bJ" = (
@@ -750,33 +701,6 @@
 	icon_state = "brown"
 	},
 /area/mine/eva)
-"ck" = (
-/obj/machinery/door/airlock/external{
-	frequency = 1379;
-	glass = 1;
-	id_tag = "mining_inner";
-	locked = 1;
-	name = "Mining External Airlock";
-	opacity = 0;
-	req_access = list(54)
-	},
-/obj/structure/fans/tiny,
-/turf/simulated/floor/plasteel,
-/area/mine/eva)
-"cl" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/production)
-"cm" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/machinery/holopad,
-/turf/simulated/floor/plasteel,
-/area/mine/production)
 "cn" = (
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -827,15 +751,6 @@
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "brown"
-	},
-/area/mine/production)
-"cx" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "purplecorner"
 	},
 /area/mine/production)
 "cy" = (
@@ -1000,15 +915,22 @@
 	icon_state = "darkyellow"
 	},
 /area/mine/living_quarters)
+"dg" = (
+/obj/structure/chair{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/item/cigbutt,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel/dark,
+/area/mine/laborcamp)
 "di" = (
 /obj/machinery/light/small{
 	dir = 1
 	},
 /obj/machinery/tcomms/relay/mining,
-/turf/simulated/floor/plasteel/dark,
-/area/mine/maintenance)
-"dj" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel/dark,
 /area/mine/maintenance)
 "dk" = (
@@ -1044,12 +966,6 @@
 "dq" = (
 /obj/machinery/atmospherics/pipe/manifold/visible/cyan{
 	dir = 1
-	},
-/turf/simulated/floor/plating,
-/area/mine/living_quarters)
-"dr" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
-	dir = 8
 	},
 /turf/simulated/floor/plating,
 /area/mine/living_quarters)
@@ -1117,12 +1033,6 @@
 	icon_state = "darkblue"
 	},
 /area/mine/living_quarters)
-"dD" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/mine/living_quarters)
 "dE" = (
 /obj/machinery/mineral/unloading_machine{
 	dir = 1;
@@ -1140,11 +1050,6 @@
 	anchored = 1
 	},
 /obj/structure/cable/layer1,
-/turf/simulated/floor/plating,
-/area/mine/living_quarters)
-"dH" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/components/binary/pump/on,
 /turf/simulated/floor/plating,
 /area/mine/living_quarters)
 "dI" = (
@@ -1169,10 +1074,6 @@
 	dir = 8;
 	icon_state = "purplecorner"
 	},
-/area/mine/production)
-"dM" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel,
 /area/mine/production)
 "dN" = (
 /obj/machinery/conveyor_switch/oneway{
@@ -1205,19 +1106,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/mine/maintenance)
-"dQ" = (
-/obj/machinery/door/airlock/external{
-	frequency = 1379;
-	glass = 1;
-	id_tag = "mining_outer";
-	locked = 1;
-	name = "Mining External Airlock";
-	opacity = 0;
-	req_access = list(54)
-	},
-/obj/structure/fans/tiny,
-/turf/simulated/floor/plasteel,
-/area/mine/eva)
 "dR" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock/medical/glass{
@@ -1300,14 +1188,6 @@
 	icon_state = "purplecorner"
 	},
 /area/mine/living_quarters)
-"ed" = (
-/obj/machinery/camera{
-	c_tag = "Crew Area Hallway West";
-	network = list("Mining Outpost")
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/turf/simulated/floor/plasteel,
-/area/mine/living_quarters)
 "ef" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
@@ -1332,18 +1212,6 @@
 	},
 /turf/simulated/floor/plasteel{
 	dir = 8;
-	icon_state = "brown"
-	},
-/area/mine/production)
-"ek" = (
-/obj/machinery/light{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
 	icon_state = "brown"
 	},
 /area/mine/production)
@@ -1403,14 +1271,6 @@
 "es" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/structure/cable,
-/turf/simulated/floor/plasteel,
-/area/mine/living_quarters)
-"et" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1
-	},
-/obj/structure/cable,
-/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
 "eu" = (
@@ -1498,12 +1358,6 @@
 	dir = 4;
 	icon_state = "brown"
 	},
-/area/mine/production)
-"eC" = (
-/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
-/obj/structure/cable,
-/obj/machinery/holopad,
-/turf/simulated/floor/plasteel,
 /area/mine/production)
 "eD" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -1601,13 +1455,6 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
-"eP" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel,
-/area/mine/production)
 "eQ" = (
 /obj/machinery/door/airlock/mining{
 	name = "Mining Station Storage";
@@ -1766,19 +1613,6 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
-"fp" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/living_quarters)
-"fr" = (
-/obj/structure/table,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/carpet,
-/area/mine/living_quarters)
 "ft" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -1837,13 +1671,6 @@
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
-	},
-/area/mine/living_quarters)
-"fE" = (
-/obj/machinery/holopad,
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "purple"
 	},
 /area/mine/living_quarters)
 "fG" = (
@@ -1905,16 +1732,6 @@
 	dir = 10;
 	icon_state = "brown"
 	},
-/area/mine/living_quarters)
-"fN" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/light{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
 "fO" = (
 /obj/machinery/door/airlock{
@@ -1986,14 +1803,6 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
-"fY" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "bar"
-	},
-/area/mine/living_quarters)
 "fZ" = (
 /obj/structure/chair{
 	dir = 4
@@ -2049,32 +1858,9 @@
 /obj/structure/curtain/open/shower,
 /turf/simulated/floor/plasteel/freezer,
 /area/mine/living_quarters)
-"gf" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "bar"
-	},
-/area/mine/living_quarters)
 "gg" = (
 /obj/structure/table,
 /obj/item/storage/box/donkpockets,
-/turf/simulated/floor/plasteel{
-	icon_state = "bar"
-	},
-/area/mine/living_quarters)
-"gi" = (
-/obj/machinery/camera{
-	c_tag = "Crew Area";
-	dir = 1;
-	network = list("Mining Outpost")
-	},
-/obj/machinery/computer/security/telescreen/entertainment{
-	pixel_y = -32
-	},
-/obj/machinery/light,
-/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -2171,17 +1957,6 @@
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
-"gv" = (
-/obj/machinery/door/airlock/external{
-	glass = 1;
-	id_tag = "mining_away";
-	name = "Mining Shuttle Airlock";
-	opacity = 0;
-	req_access = list(48)
-	},
-/obj/structure/fans/tiny,
-/turf/simulated/floor/plasteel,
-/area/mine/production)
 "gw" = (
 /obj/structure/stone_tile/slab/cracked{
 	dir = 5
@@ -2192,17 +1967,6 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/lava/lava_land_surface/lava_only,
 /area/lavaland/surface/outdoors)
-"gx" = (
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/external{
-	id_tag = "laborcamp_away2";
-	name = "Labor Camp Airlock"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/laborcamp)
 "gy" = (
 /obj/structure/stone_tile/cracked,
 /obj/structure/stone_tile{
@@ -2286,26 +2050,6 @@
 	icon_state = "brown"
 	},
 /area/mine/eva)
-"gI" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
-/obj/effect/baseturf_helper/lava_land/surface,
-/obj/machinery/holopad,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel/dark,
-/area/mine/maintenance)
-"gJ" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	dir = 4;
-	name = "scrubber outlet"
-	},
-/obj/structure/lattice/catwalk,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/mine/living_quarters)
 "gK" = (
 /obj/structure/lattice/catwalk,
 /obj/machinery/atmospherics/pipe/simple/visible{
@@ -2350,6 +2094,21 @@
 "hg" = (
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"hh" = (
+/obj/effect/decal/cleanable/cobweb2,
+/obj/structure/table,
+/obj/effect/decal/cleanable/dirt,
+/obj/item/toy/figure/assistant,
+/obj/machinery/light/small{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/turf/simulated/floor/wood{
+	icon_state = "wood-broken6"
+	},
+/area/mine/laborcamp)
 "hl" = (
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
@@ -2451,6 +2210,12 @@
 	},
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"hN" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/eva)
 "hQ" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "laborcamp_away";
@@ -2653,6 +2418,16 @@
 	icon_state = "clockwork_floor"
 	},
 /area/lavaland/surface/outdoors/necropolis)
+"iT" = (
+/obj/machinery/camera/labor_camp{
+	c_tag = "Labor Camp Bathroom";
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel/white,
+/area/mine/laborcamp)
 "iW" = (
 /obj/structure/stone_tile,
 /obj/structure/stone_tile/cracked{
@@ -2767,6 +2542,14 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"jn" = (
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/machinery/holopad,
+/turf/simulated/floor/plasteel,
+/area/mine/production)
 "jp" = (
 /obj/machinery/camera/labor_camp{
 	c_tag = "Labor Camp Breakroom";
@@ -3114,10 +2897,28 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"kO" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/tank/air{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "brown"
+	},
+/area/mine/laborcamp)
 "kR" = (
 /obj/structure/stone_tile/slab/cracked,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"kU" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "bar"
+	},
+/area/mine/living_quarters)
 "la" = (
 /obj/structure/table,
 /obj/item/paper_bin{
@@ -3222,6 +3023,18 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"ls" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 6
+	},
+/obj/effect/baseturf_helper/lava_land/surface,
+/obj/machinery/holopad,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel/dark,
+/area/mine/maintenance)
 "lt" = (
 /obj/structure/stone_tile,
 /obj/structure/stone_tile{
@@ -3297,16 +3110,6 @@
 /obj/structure/stone_tile/block,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"lM" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/machinery/firealarm/directional/west,
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "purple"
-	},
-/area/mine/production)
 "lP" = (
 /obj/structure/stone_tile/block/cracked{
 	dir = 4
@@ -3392,6 +3195,26 @@
 	},
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"me" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "laborcamp_away";
+	name = "Labor Camp Airlock";
+	req_access = list(2)
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
+"mf" = (
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "brown"
+	},
+/area/mine/production)
 "mh" = (
 /obj/structure/stone_tile/block/burnt{
 	dir = 4
@@ -3671,6 +3494,13 @@
 /obj/structure/table/reinforced/brass,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"nr" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plasteel,
+/area/mine/production)
 "nz" = (
 /obj/structure/stone_tile/block/cracked{
 	dir = 4
@@ -3713,6 +3543,18 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"nL" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/table,
+/obj/machinery/recharger,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "darkred"
+	},
+/area/mine/laborcamp/security)
 "nS" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -3791,15 +3633,6 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
-"on" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/living_quarters)
 "oq" = (
 /obj/structure/stone_tile/block/cracked{
 	dir = 8
@@ -3828,16 +3661,6 @@
 	icon_state = "purplecorner"
 	},
 /area/mine/living_quarters)
-"oA" = (
-/obj/effect/decal/cleanable/cobweb2,
-/obj/machinery/atmospherics/components/unary/tank/air{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "brown"
-	},
-/area/mine/laborcamp)
 "oD" = (
 /obj/structure/stone_tile/block{
 	dir = 1
@@ -3848,6 +3671,37 @@
 "oG" = (
 /turf/simulated/wall/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"oH" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/obj/structure/table,
+/obj/item/clothing/gloves/botanic_leather,
+/obj/item/reagent_containers/spray/pestspray,
+/obj/item/seeds/reishi,
+/obj/item/seeds/reishi,
+/obj/item/seeds/reishi,
+/obj/item/seeds/wheat{
+	pixel_x = -3;
+	pixel_y = -3
+	},
+/obj/item/seeds/wheat{
+	pixel_x = -3;
+	pixel_y = -3
+	},
+/obj/item/seeds/wheat{
+	pixel_x = -3;
+	pixel_y = -3
+	},
+/obj/item/seeds/aloe,
+/obj/item/seeds/aloe,
+/obj/item/seeds/aloe,
+/obj/item/seeds/comfrey,
+/obj/item/seeds/comfrey,
+/obj/item/seeds/comfrey,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "green"
+	},
+/area/mine/laborcamp)
 "oP" = (
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/wall/mineral/wood,
@@ -3948,6 +3802,12 @@
 /obj/structure/bookcase,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"po" = (
+/obj/structure/cable,
+/obj/machinery/power/apc/directional/north,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/turf/simulated/floor/plasteel/dark,
+/area/mine/maintenance)
 "pt" = (
 /obj/structure/stone_tile/block/cracked{
 	dir = 8
@@ -4063,12 +3923,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
-"qy" = (
-/obj/structure/cable,
-/obj/machinery/power/apc/directional/north,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/turf/simulated/floor/plasteel/dark,
-/area/mine/maintenance)
 "qA" = (
 /obj/machinery/camera/labor_camp{
 	c_tag = "Labor Camp Central 2"
@@ -4094,6 +3948,15 @@
 "qT" = (
 /turf/simulated/wall/rust,
 /area/mine/laborcamp)
+"qW" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
+	dir = 4;
+	name = "scrubber outlet"
+	},
+/obj/structure/lattice/catwalk,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/mine/laborcamp)
 "ri" = (
 /obj/structure/stone_tile/center/cracked,
 /obj/structure/stone_tile/surrounding/cracked{
@@ -4105,17 +3968,6 @@
 /obj/structure/stone_tile/surrounding/cracked,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"rj" = (
-/obj/structure/chair{
-	dir = 8
-	},
-/obj/effect/decal/cleanable/dirt,
-/obj/item/cigbutt,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel/dark,
-/area/mine/laborcamp)
 "ro" = (
 /obj/machinery/camera/labor_camp{
 	c_tag = "Labor Camp External";
@@ -4269,24 +4121,6 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/lava/lava_land_surface/lava_only,
 /area/lavaland/surface/outdoors)
-"sk" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/obj/structure/weightmachine/horizontalbar,
-/turf/simulated/floor/plasteel,
-/area/mine/laborcamp)
-"sr" = (
-/obj/machinery/camera/labor_camp{
-	c_tag = "Labor Camp Infirmary"
-	},
-/obj/effect/decal/cleanable/cobweb,
-/obj/machinery/alarm/directional/west,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "barber"
-	},
-/area/mine/laborcamp)
 "sv" = (
 /obj/structure/stone_tile/block{
 	dir = 8
@@ -4311,6 +4145,11 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/safe_cave)
+"sC" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/obj/structure/weightmachine/horizontalbar,
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "sE" = (
 /obj/structure/stone_tile,
 /obj/structure/stone_tile{
@@ -4328,6 +4167,12 @@
 /obj/machinery/door/airlock,
 /turf/simulated/floor/plasteel/white,
 /area/mine/laborcamp)
+"sG" = (
+/obj/machinery/atmospherics/components/unary/tank/air{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/mine/living_quarters)
 "sH" = (
 /obj/machinery/alarm/directional/north,
 /obj/machinery/computer/operating{
@@ -4338,6 +4183,16 @@
 	icon_state = "darkyellow"
 	},
 /area/mine/living_quarters)
+"sI" = (
+/obj/structure/chair{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel/dark,
+/area/mine/laborcamp)
 "sL" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 1
@@ -4388,6 +4243,19 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
+"sX" = (
+/obj/machinery/camera/labor_camp{
+	c_tag = "Labor Camp Infirmary"
+	},
+/obj/effect/decal/cleanable/cobweb,
+/obj/machinery/alarm/directional/west,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "barber"
+	},
+/area/mine/laborcamp)
 "tb" = (
 /obj/structure/stone_tile/slab/cracked,
 /mob/living/simple_animal/hostile/asteroid/goliath/beast/ancient,
@@ -4405,6 +4273,16 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"tl" = (
+/obj/effect/decal/cleanable/cobweb2,
+/obj/machinery/atmospherics/components/unary/tank/air{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "brown"
+	},
+/area/mine/laborcamp)
 "tp" = (
 /obj/structure/stone_tile/block{
 	dir = 8
@@ -4461,15 +4339,6 @@
 /obj/item/wirecutters/brass,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"tI" = (
-/obj/machinery/light/small{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel/freezer,
-/area/mine/living_quarters)
 "tJ" = (
 /obj/machinery/light/small,
 /turf/simulated/floor/plasteel{
@@ -4480,6 +4349,13 @@
 /obj/structure/ore_box,
 /turf/simulated/floor/plasteel,
 /area/mine/production)
+"tL" = (
+/obj/machinery/holopad,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "purple"
+	},
+/area/mine/living_quarters)
 "tT" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/manifold/visible/cyan{
@@ -4515,6 +4391,10 @@
 	icon_state = "brown"
 	},
 /area/mine/laborcamp)
+"uo" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel/dark,
+/area/mine/maintenance)
 "ur" = (
 /obj/structure/stone_tile/block{
 	dir = 8
@@ -4597,17 +4477,6 @@
 /obj/structure/stone_tile/center/cracked,
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"vn" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel,
-/area/mine/laborcamp)
-"vq" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/turf/simulated/floor/plasteel,
-/area/mine/living_quarters)
 "vu" = (
 /obj/machinery/seed_extractor,
 /obj/effect/decal/cleanable/dirt,
@@ -4672,6 +4541,12 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"vU" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/production)
 "vZ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -4865,16 +4740,6 @@
 "xu" = (
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"xx" = (
-/obj/machinery/light/small{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "brown"
-	},
-/area/mine/laborcamp)
 "xA" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -4892,25 +4757,6 @@
 /obj/structure/stone_tile/center,
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"xL" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	dir = 4;
-	name = "scrubber outlet"
-	},
-/obj/structure/lattice/catwalk,
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/mine/laborcamp)
-"xM" = (
-/obj/structure/chair{
-	dir = 8
-	},
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel/dark,
-/area/mine/laborcamp)
 "xR" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -5041,6 +4887,15 @@
 /obj/structure/table/reinforced/brass,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"yC" = (
+/obj/machinery/door/airlock/external/glass{
+	frequency = 1379;
+	id_tag = "mining_inner";
+	name = "Mining External Airlock";
+	req_access = list(54)
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/eva)
 "yK" = (
 /obj/structure/stone_tile/block{
 	dir = 1
@@ -5051,6 +4906,15 @@
 /obj/structure/stone_tile/cracked,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"yL" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "brown"
+	},
+/area/mine/laborcamp)
 "yN" = (
 /obj/structure/stone_tile/block/burnt{
 	dir = 4
@@ -5088,6 +4952,14 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"zj" = (
+/obj/machinery/door/airlock/external/glass{
+	req_access = list(48);
+	name = "Mining Shuttle Airlock";
+	id_tag = "mining_away"
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/production)
 "zo" = (
 /obj/structure/table,
 /obj/item/kitchen/utensil/fork,
@@ -5133,6 +5005,26 @@
 /obj/structure/bookcase,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"zw" = (
+/obj/structure/rack,
+/obj/item/storage/bag/ore,
+/obj/item/pickaxe/safety,
+/obj/item/flashlight/lantern,
+/obj/item/mining_scanner,
+/obj/effect/decal/cleanable/dirt,
+/obj/item/clothing/mask/breath,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/obj/item/clothing/head/beanie/orange,
+/obj/item/clothing/gloves/fingerless,
+/obj/item/clothing/shoes/workboots,
+/obj/item/clothing/suit/storage/hazardvest,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "brown"
+	},
+/area/mine/laborcamp)
 "zA" = (
 /obj/machinery/power/apc/directional/south,
 /obj/structure/cable,
@@ -5152,6 +5044,19 @@
 	},
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"zO" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/mine/living_quarters)
+"zT" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "Aa" = (
 /obj/structure/stone_tile/surrounding_tile/cracked{
 	dir = 1
@@ -5184,6 +5089,12 @@
 	},
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"Al" = (
+/obj/machinery/atmospherics/components/binary/pump/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "brown"
+	},
+/area/mine/laborcamp)
 "Aq" = (
 /obj/structure/stone_tile/block{
 	dir = 1
@@ -5211,14 +5122,6 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"AB" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/holopad,
-/turf/simulated/floor/plasteel,
-/area/mine/production)
 "AG" = (
 /obj/structure/stone_tile/center/burnt,
 /obj/structure/stone_tile/surrounding/cracked{
@@ -5290,6 +5193,16 @@
 	icon_state = "green"
 	},
 /area/mine/laborcamp)
+"Bk" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/living_quarters)
 "Bq" = (
 /obj/structure/ore_box,
 /obj/item/gps/ruin{
@@ -5301,6 +5214,14 @@
 	icon_state = "purplecorner"
 	},
 /area/mine/eva)
+"Br" = (
+/obj/machinery/camera{
+	c_tag = "Crew Area Hallway West";
+	network = list("Mining Outpost")
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/turf/simulated/floor/plasteel,
+/area/mine/living_quarters)
 "Bt" = (
 /obj/structure/stone_tile{
 	dir = 8
@@ -5362,36 +5283,12 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
-"Ch" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/obj/structure/table,
-/obj/item/clothing/gloves/botanic_leather,
-/obj/item/reagent_containers/spray/pestspray,
-/obj/item/seeds/reishi,
-/obj/item/seeds/reishi,
-/obj/item/seeds/reishi,
-/obj/item/seeds/wheat{
-	pixel_x = -3;
-	pixel_y = -3
+"BX" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
 	},
-/obj/item/seeds/wheat{
-	pixel_x = -3;
-	pixel_y = -3
-	},
-/obj/item/seeds/wheat{
-	pixel_x = -3;
-	pixel_y = -3
-	},
-/obj/item/seeds/aloe,
-/obj/item/seeds/aloe,
-/obj/item/seeds/aloe,
-/obj/item/seeds/comfrey,
-/obj/item/seeds/comfrey,
-/obj/item/seeds/comfrey,
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "green"
-	},
+/turf/simulated/floor/plasteel/white,
 /area/mine/laborcamp)
 "Ct" = (
 /obj/structure/stone_tile,
@@ -5455,21 +5352,6 @@
 /obj/effect/spawner/lootdrop/maintenance,
 /turf/simulated/floor/plasteel/white,
 /area/mine/laborcamp)
-"De" = (
-/obj/effect/decal/cleanable/cobweb2,
-/obj/structure/table,
-/obj/effect/decal/cleanable/dirt,
-/obj/item/toy/figure/assistant,
-/obj/machinery/light/small{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/turf/simulated/floor/wood{
-	icon_state = "wood-broken6"
-	},
-/area/mine/laborcamp)
 "Dk" = (
 /obj/structure/stone_tile/slab/cracked{
 	dir = 8
@@ -5477,6 +5359,12 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/safe_cave)
+"Dl" = (
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
+/obj/structure/cable,
+/obj/machinery/holopad,
+/turf/simulated/floor/plasteel,
+/area/mine/production)
 "Dr" = (
 /obj/structure/stone_tile,
 /obj/structure/stone_tile{
@@ -5599,20 +5487,15 @@
 	icon_state = "clockwork_floor"
 	},
 /area/lavaland/surface/outdoors/necropolis)
-"ES" = (
-/obj/effect/decal/cleanable/dirt,
+"Ff" = (
+/obj/item/radio/intercom/directional/east,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
+	dir = 1
 	},
-/turf/simulated/floor/plasteel,
-/area/mine/laborcamp)
-"Fe" = (
-/obj/structure/sink/directional/west,
-/obj/structure/mirror{
-	pixel_x = -28
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "purple"
 	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel/freezer,
 /area/mine/living_quarters)
 "Fn" = (
 /obj/structure/stone_tile/slab/cracked,
@@ -5639,6 +5522,14 @@
 /obj/structure/stone_tile,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"FJ" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
+	dir = 4;
+	name = "scrubber outlet"
+	},
+/obj/structure/lattice/catwalk,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/mine/living_quarters)
 "FL" = (
 /obj/structure/stone_tile/cracked,
 /obj/effect/mapping_helpers/no_lava,
@@ -5686,6 +5577,21 @@
 	icon_state = "brown"
 	},
 /area/mine/laborcamp)
+"FU" = (
+/obj/machinery/camera{
+	c_tag = "Crew Area";
+	dir = 1;
+	network = list("Mining Outpost")
+	},
+/obj/machinery/computer/security/telescreen/entertainment{
+	pixel_y = -32
+	},
+/obj/machinery/light,
+/obj/machinery/holopad,
+/turf/simulated/floor/plasteel{
+	icon_state = "bar"
+	},
+/area/mine/living_quarters)
 "FZ" = (
 /obj/structure/stone_tile/cracked{
 	dir = 1
@@ -5715,6 +5621,13 @@
 	},
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"Gh" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "Gi" = (
 /obj/machinery/light_switch/directional/north,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -5741,6 +5654,11 @@
 /obj/structure/stone_tile/cracked,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"Gl" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/components/binary/pump/on,
+/turf/simulated/floor/plating,
+/area/mine/living_quarters)
 "Gp" = (
 /obj/structure/sign/poster/contraband/clown,
 /turf/simulated/wall/rust,
@@ -5807,6 +5725,10 @@
 /obj/structure/stone_tile/slab/burnt,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"GT" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/turf/simulated/floor/plasteel,
+/area/mine/living_quarters)
 "GU" = (
 /obj/structure/stone_tile/block,
 /obj/structure/stone_tile{
@@ -5881,12 +5803,6 @@
 /obj/structure/stone_tile/center/cracked,
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"HA" = (
-/obj/machinery/atmospherics/components/binary/pump/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "brown"
-	},
-/area/mine/laborcamp)
 "HF" = (
 /obj/structure/extinguisher_cabinet/directional/north,
 /obj/structure/table,
@@ -5934,6 +5850,14 @@
 	},
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"HX" = (
+/obj/structure/sink/directional/west,
+/obj/structure/mirror{
+	pixel_x = -28
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel/freezer,
+/area/mine/living_quarters)
 "Ia" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
@@ -6093,6 +6017,15 @@
 	},
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"Je" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/living_quarters)
 "Jg" = (
 /obj/structure/stone_tile/block/burnt{
 	dir = 1
@@ -6220,6 +6153,15 @@
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
+/area/mine/living_quarters)
+"Kj" = (
+/obj/structure/bed,
+/obj/item/bedsheet/brown,
+/obj/machinery/alarm/directional/north,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/carpet,
 /area/mine/living_quarters)
 "Kl" = (
 /obj/structure/table,
@@ -6354,6 +6296,15 @@
 	},
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"LM" = (
+/obj/machinery/door/airlock/external/glass{
+	req_access = list(48);
+	name = "Mining Shuttle Airlock";
+	id_tag = "mining_away"
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel,
+/area/mine/production)
 "LO" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -6420,6 +6371,18 @@
 	},
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"LY" = (
+/obj/structure/chair{
+	dir = 8
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "darkred"
+	},
+/area/mine/laborcamp/security)
 "Mb" = (
 /obj/structure/stone_tile/surrounding_tile/cracked,
 /turf/simulated/floor/lava/lava_land_surface,
@@ -6474,6 +6437,18 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"ME" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/alarm/directional/south,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/obj/machinery/camera/labor_camp{
+	c_tag = "Labor Camp Storage";
+	dir = 1
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "MP" = (
 /obj/structure/stone_tile/block{
 	dir = 4
@@ -6483,6 +6458,16 @@
 	icon_state = "clockwork_floor"
 	},
 /area/lavaland/surface/outdoors/necropolis)
+"MS" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "laborcamp_away2";
+	name = "Labor Camp Airlock"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "MW" = (
 /obj/structure/extinguisher_cabinet/directional/north,
 /obj/machinery/shower/directional/east,
@@ -6676,6 +6661,16 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"OA" = (
+/obj/machinery/light/small{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "brown"
+	},
+/area/mine/laborcamp)
 "OE" = (
 /obj/structure/stone_tile/slab,
 /obj/structure/window/reinforced/clockwork{
@@ -6734,15 +6729,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/mine/living_quarters)
-"OU" = (
-/obj/structure/bed,
-/obj/item/bedsheet/brown,
-/obj/machinery/alarm/directional/north,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/carpet,
-/area/mine/living_quarters)
 "OW" = (
 /obj/structure/stone_tile/block{
 	dir = 4
@@ -6788,6 +6774,10 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/lava/lava_land_surface/lava_only,
 /area/lavaland/surface/outdoors)
+"Pk" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel,
+/area/mine/eva)
 "Pm" = (
 /turf/simulated/mineral/random/high_chance/volcanic,
 /area/lavaland/surface/outdoors/necropolis)
@@ -6860,6 +6850,14 @@
 /obj/effect/spawner/window/reinforced/plasma,
 /turf/simulated/floor/plating,
 /area/mine/living_quarters)
+"PW" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/holopad,
+/turf/simulated/floor/plasteel,
+/area/mine/production)
 "Qd" = (
 /obj/effect/mapping_helpers/no_lava,
 /obj/structure/flora/ausbushes/fullgrass/hell,
@@ -6871,6 +6869,15 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
+"Qp" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "purplecorner"
+	},
+/area/mine/production)
 "Qu" = (
 /obj/structure/stone_tile/slab,
 /obj/structure/window/reinforced/clockwork{
@@ -6929,26 +6936,17 @@
 /obj/item/storage/toolbox/brass,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"Rd" = (
-/obj/structure/rack,
-/obj/item/storage/bag/ore,
-/obj/item/pickaxe/safety,
-/obj/item/flashlight/lantern,
-/obj/item/mining_scanner,
-/obj/effect/decal/cleanable/dirt,
-/obj/item/clothing/mask/breath,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/item/clothing/head/beanie/orange,
-/obj/item/clothing/gloves/fingerless,
-/obj/item/clothing/shoes/workboots,
-/obj/item/clothing/suit/storage/hazardvest,
+"QW" = (
+/obj/machinery/optable,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/obj/item/tank/internals/anesthetic,
+/obj/item/clothing/mask/breath/medical,
+/obj/machinery/shower/directional/north,
 /turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "brown"
+	dir = 1;
+	icon_state = "darkblue"
 	},
-/area/mine/laborcamp)
+/area/mine/living_quarters)
 "Rf" = (
 /obj/structure/stone_tile/block/cracked{
 	dir = 4
@@ -6961,38 +6959,6 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"Rm" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/obj/structure/table,
-/obj/item/shovel/spade/wooden,
-/obj/item/cultivator/wooden,
-/obj/item/reagent_containers/cup/bottle/nutrient/ez,
-/obj/item/reagent_containers/cup/bottle/nutrient/ez,
-/obj/item/reagent_containers/cup/bottle/nutrient/ez,
-/obj/item/plant_analyzer,
-/obj/item/seeds/lavaland/fireblossom,
-/obj/machinery/light/small,
-/obj/machinery/camera/labor_camp{
-	c_tag = "Labor Camp Breakroom";
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "green"
-	},
-/area/mine/laborcamp)
-"Rp" = (
-/obj/machinery/optable,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/obj/item/tank/internals/anesthetic,
-/obj/item/clothing/mask/breath/medical,
-/obj/machinery/shower/directional/north,
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "darkblue"
-	},
-/area/mine/living_quarters)
 "Rq" = (
 /obj/structure/stone_tile/block,
 /obj/structure/stone_tile{
@@ -7022,6 +6988,10 @@
 /obj/structure/stone_tile/center/cracked,
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"Ry" = (
+/obj/machinery/holopad,
+/turf/simulated/floor/plasteel,
+/area/mine/eva)
 "RE" = (
 /obj/machinery/alarm/directional/south,
 /turf/simulated/floor/plasteel{
@@ -7054,16 +7024,16 @@
 	},
 /turf/simulated/floor/lava/lava_land_surface/lava_only,
 /area/lavaland/surface/outdoors)
-"Sd" = (
-/obj/item/radio/intercom/directional/east,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
+"Sh" = (
+/obj/machinery/door/airlock/external/glass{
+	frequency = 1379;
+	id_tag = "mining_outer";
+	name = "Mining External Airlock";
+	req_access = list(54)
 	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "purple"
-	},
-/area/mine/living_quarters)
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel,
+/area/mine/eva)
 "So" = (
 /obj/structure/stone_tile/cracked{
 	dir = 8
@@ -7125,6 +7095,15 @@
 /obj/structure/table/reinforced/brass,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"SN" = (
+/obj/machinery/light/small{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel/freezer,
+/area/mine/living_quarters)
 "ST" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 4
@@ -7138,6 +7117,10 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/safe_cave)
+"Tb" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel,
+/area/mine/production)
 "Tj" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/camera/labor_camp{
@@ -7166,16 +7149,12 @@
 	},
 /turf/simulated/floor/plasteel/freezer,
 /area/mine/living_quarters)
-"Ts" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/tank/air{
-	dir = 8
+"Tp" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
 	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "brown"
-	},
-/area/mine/laborcamp)
+/turf/simulated/floor/plasteel,
+/area/mine/living_quarters)
 "Tu" = (
 /obj/structure/stone_tile/block/cracked{
 	dir = 4
@@ -7240,6 +7219,14 @@
 /obj/item/clockwork/clockgolem_remains,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"TP" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "bar"
+	},
+/area/mine/living_quarters)
 "TV" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 1
@@ -7321,6 +7308,20 @@
 /obj/structure/table/reinforced/brass,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"UK" = (
+/obj/structure/table,
+/obj/effect/decal/cleanable/dirt,
+/obj/item/trash/tapetrash,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/obj/machinery/light/small{
+	dir = 4
+	},
+/turf/simulated/floor/wood{
+	icon_state = "wood-broken7"
+	},
+/area/mine/laborcamp)
 "UQ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -7368,15 +7369,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
-"Vt" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "brown"
-	},
-/area/mine/laborcamp)
 "Vv" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -7423,18 +7415,25 @@
 	icon_state = "darkredcorners"
 	},
 /area/mine/laborcamp/security)
-"VN" = (
-/obj/structure/table,
-/obj/effect/decal/cleanable/dirt,
-/obj/item/trash/tapetrash,
+"VM" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
+	dir = 1
 	},
-/obj/machinery/light/small{
-	dir = 4
+/obj/structure/table,
+/obj/item/shovel/spade/wooden,
+/obj/item/cultivator/wooden,
+/obj/item/reagent_containers/cup/bottle/nutrient/ez,
+/obj/item/reagent_containers/cup/bottle/nutrient/ez,
+/obj/item/reagent_containers/cup/bottle/nutrient/ez,
+/obj/item/plant_analyzer,
+/obj/item/seeds/lavaland/fireblossom,
+/obj/machinery/light/small,
+/obj/machinery/camera/labor_camp{
+	c_tag = "Labor Camp Breakroom";
+	dir = 1
 	},
-/turf/simulated/floor/wood{
-	icon_state = "wood-broken7"
+/turf/simulated/floor/plasteel{
+	icon_state = "green"
 	},
 /area/mine/laborcamp)
 "VO" = (
@@ -7496,12 +7495,6 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/lava/lava_land_surface/lava_only,
 /area/lavaland/surface/outdoors)
-"Ww" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/eva)
 "Wz" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 8
@@ -7688,6 +7681,13 @@
 	},
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"Yb" = (
+/obj/structure/table,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/carpet,
+/area/mine/living_quarters)
 "Yx" = (
 /obj/structure/stone_tile/slab,
 /obj/effect/mapping_helpers/no_lava,
@@ -7725,18 +7725,24 @@
 /obj/structure/closet/crate/necropolis/tendril,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"YV" = (
-/obj/structure/chair{
-	dir = 8
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+"YS" = (
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 1
 	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "darkred"
+/obj/structure/cable,
+/obj/machinery/holopad,
+/turf/simulated/floor/plasteel,
+/area/mine/living_quarters)
+"YX" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
 	},
-/area/mine/laborcamp/security)
+/obj/machinery/firealarm/directional/west,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "purple"
+	},
+/area/mine/production)
 "YY" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -12191,7 +12197,7 @@ iZ
 bO
 iZ
 iZ
-xL
+qW
 hl
 aj
 aj
@@ -12444,7 +12450,7 @@ aq
 gu
 aq
 aq
-Jj
+hQ
 hQ
 aq
 ty
@@ -12689,13 +12695,13 @@ ap
 ap
 qT
 Gp
-rj
+dg
 wh
-xM
+sI
 JV
 Xb
 tZ
-sr
+sX
 aP
 aq
 aZ
@@ -12955,11 +12961,11 @@ aq
 sP
 aQ
 aq
-gu
+me
 aq
 aq
 Jj
-hQ
+Jj
 aq
 rM
 sO
@@ -13219,7 +13225,7 @@ HJ
 Cy
 aq
 qb
-YV
+LY
 cG
 aj
 aj
@@ -13461,7 +13467,7 @@ qT
 NZ
 sF
 KE
-ar
+iT
 NG
 qT
 nS
@@ -13470,13 +13476,13 @@ CT
 Eq
 HK
 ug
-Vt
+yL
 xR
 JZ
 tJ
 aq
 Gi
-bh
+nL
 cG
 aj
 aj
@@ -13711,9 +13717,9 @@ an
 an
 an
 qT
-Ch
+oH
 sy
-Rm
+VM
 qT
 qT
 GD
@@ -13975,14 +13981,14 @@ qT
 Dd
 sF
 KE
-at
+BX
 ay
 aq
 FT
 JZ
 uL
 Tj
-ES
+Gh
 bk
 cy
 bn
@@ -14490,7 +14496,7 @@ aq
 Ss
 FO
 au
-Rd
+zw
 tZ
 LQ
 JZ
@@ -14512,7 +14518,7 @@ aj
 ab
 ab
 ab
-gJ
+FJ
 ab
 ab
 aj
@@ -14745,7 +14751,7 @@ NA
 NJ
 qT
 jB
-HA
+Al
 av
 sR
 YJ
@@ -14996,18 +15002,18 @@ an
 an
 an
 qT
-sk
+sC
 HS
-vn
+zT
 JZ
 iE
 tT
 WJ
 qw
-aH
+ME
 aq
 ap
-gx
+MS
 aq
 qT
 qT
@@ -15258,8 +15264,8 @@ Va
 pm
 mm
 aq
-oA
-Ts
+tl
+kO
 JQ
 oR
 aq
@@ -15287,7 +15293,7 @@ yR
 fk
 cM
 fo
-fE
+tL
 fL
 cM
 ab
@@ -15520,15 +15526,15 @@ qT
 aq
 qT
 qT
-xx
+OA
 DX
 aq
 uf
-VN
+UK
 aq
 Hi
 aq
-De
+hh
 Fp
 qT
 qT
@@ -15536,7 +15542,7 @@ qT
 qT
 aj
 cQ
-qy
+po
 dk
 cQ
 ea
@@ -15794,14 +15800,14 @@ aj
 aj
 cQ
 di
-gI
+ls
 dP
 dU
 eq
 eO
 eQ
 ft
-fp
+Tp
 fP
 cR
 ab
@@ -16050,7 +16056,7 @@ aj
 hl
 ad
 cQ
-dj
+uo
 uZ
 cQ
 gt
@@ -16310,12 +16316,12 @@ cQ
 Gu
 dz
 cQ
-ed
+Br
 Kb
 eM
 cM
 bb
-Sd
+Ff
 fX
 cM
 ai
@@ -16826,16 +16832,16 @@ dB
 cM
 fk
 EG
-on
+Je
 cM
-OU
-fr
+Kj
+Yb
 cM
-OU
-fr
+Kj
+Yb
 cM
-OU
-fr
+Kj
+Yb
 cM
 ab
 aj
@@ -17077,7 +17083,7 @@ aj
 aj
 hl
 cR
-Rp
+QW
 dc
 dC
 WO
@@ -17336,7 +17342,7 @@ hl
 cR
 LT
 de
-dD
+zO
 dR
 dZ
 es
@@ -17853,17 +17859,17 @@ cM
 cM
 cM
 Vx
-et
+YS
 eN
 gL
 fi
 pa
 pa
 fi
-fN
+Bk
 pa
 gA
-fp
+Tp
 cR
 ab
 aj
@@ -18111,7 +18117,7 @@ dF
 cM
 uc
 EG
-on
+Je
 cM
 cM
 cR
@@ -18372,7 +18378,7 @@ rV
 cM
 fx
 fz
-fY
+TP
 GI
 cM
 gc
@@ -18621,7 +18627,7 @@ aj
 cM
 cU
 OT
-dH
+Gl
 dS
 eb
 eu
@@ -18887,7 +18893,7 @@ eR
 fz
 fI
 ga
-gi
+FU
 cM
 cM
 Zf
@@ -19134,10 +19140,10 @@ aj
 hl
 cM
 cW
-dr
-dr
+sG
+sG
 cM
-vq
+GT
 Kb
 eT
 WO
@@ -19146,7 +19152,7 @@ fA
 gb
 RE
 cM
-Fe
+HX
 bo
 cM
 aj
@@ -19400,11 +19406,11 @@ vZ
 cM
 bd
 fz
-gf
+kU
 Xp
 cM
 IK
-tI
+SN
 cM
 aj
 aj
@@ -21956,7 +21962,7 @@ aj
 hl
 hl
 bJ
-gv
+LM
 bN
 hl
 hl
@@ -22470,7 +22476,7 @@ aj
 aj
 bN
 bN
-gv
+zj
 bN
 bN
 hl
@@ -22984,13 +22990,13 @@ hl
 bq
 fV
 eW
-cl
+vU
 eW
-cx
+Qp
 Jr
 fR
 cn
-lM
+YX
 dJ
 xA
 aN
@@ -23241,7 +23247,7 @@ hl
 bN
 bC
 bQ
-cm
+jn
 cY
 Uh
 cY
@@ -23250,8 +23256,8 @@ cY
 Uh
 cY
 Uh
-eC
-eP
+Dl
+nr
 fd
 bq
 hl
@@ -24267,7 +24273,7 @@ hl
 bg
 bu
 bY
-Ww
+hN
 bU
 eo
 bf
@@ -24524,7 +24530,7 @@ aj
 bg
 bu
 bY
-bH
+Ry
 bU
 uH
 bf
@@ -24781,7 +24787,7 @@ aj
 bf
 bu
 bG
-bI
+Pk
 bX
 eo
 bf
@@ -24789,9 +24795,9 @@ ad
 bq
 JC
 eW
-dM
+Tb
 dW
-AB
+PW
 eJ
 bq
 eX
@@ -25048,7 +25054,7 @@ HF
 eW
 JF
 dN
-ek
+mf
 eK
 bN
 fm
@@ -25296,7 +25302,7 @@ bf
 bf
 bf
 bg
-ck
+yC
 bg
 bf
 ai
@@ -26324,7 +26330,7 @@ hl
 hl
 bf
 bg
-dQ
+Sh
 bg
 bf
 hl

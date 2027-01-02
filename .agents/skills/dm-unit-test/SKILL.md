@@ -5,7 +5,7 @@ description: Use when adding or changing a unit test under code/tests, when a bu
 
 # Unit test
 
-Read `code/tests/AGENTS.md` first: it holds the rules (layout, `allocate()`, no leftover state, client stand-ins, `refcount()` baselines) and how tests run locally and in CI. This is the order of work.
+Read `code/tests/AGENTS.md` first: it holds the rules (layout, `allocate()`, no leftover state, `causes_sql_errors` for tests that make SQL fail, client stand-ins, `refcount()` baselines) and how tests run locally and in CI. This is the order of work.
 
 1. Write the test as its "Layout" and "Writing a test" sections say, including the `#include` in `code/tests/unit_tests.dm`.
 2. For a bug fix, verify that the regression test fails on the previous behavior and passes with the fix. Use an isolated checkout for the baseline if reverting would disturb other edits.

@@ -739,3 +739,8 @@
 
 /// Applied to an area, stops random power failures from affecting it
 #define TRAIT_AREA_BLOCK_POWER_FAIL "area_block_power_fail"
+
+#define TRAIT_BURNT_WINGS "burnt_wings"
+
+/// Moth wings are currently spread. Added/removed only by toggle_wings().
+#define TRAIT_WINGS_OPEN "wings_open"

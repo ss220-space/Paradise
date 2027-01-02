@@ -38,7 +38,7 @@ SUBSYSTEM_DEF(donations)
 		can_fire = FALSE
 		return SS_INIT_SUCCESS
 
-	donations_text = html_decode(file2text("[config.directory]/donations_text.txt"))
+	donations_text = html_decode(file2text(config_file_path("donations_text.txt")))
 	load_month_donations()
 	load_donators()
 	return SS_INIT_SUCCESS

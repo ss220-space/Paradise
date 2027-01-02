@@ -1,0 +1,7 @@
+<!-- Example. A server keeps its real terms in tos.local.txt beside this file; the game reads that copy when it exists. -->
+<h1>Добро пожаловать на сервер!</h1>
+
+Здесь сервер показывает свои условия и правила перед входом в игру.
+<br>
+<br>
+<a href="byond://winset?command=rules">Правила сервера</a>

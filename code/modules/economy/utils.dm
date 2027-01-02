@@ -89,14 +89,12 @@
 	return "$[num2septext(money)]"
 
 // Seperated from charge so they can reuse the code and also because there's many instances where a log will be made without actually making a transaction
-/datum/money_account/proc/makeTransactionLog(transaction_amount = 0, transaction_purpose, terminal_name = "", dest_name = UNKNOWN_STATUS_RUS, charging = TRUE, date = GLOB.current_date_string, time = "")
+/datum/money_account/proc/makeTransactionLog(transaction_amount = 0, transaction_purpose, terminal_name = "", dest_name = UNKNOWN_STATUS_RUS, charging = TRUE, date = GLOB.current_date_string, time = "", amount_override = null)
 	var/datum/transaction/T = new()
 	T.target_name = dest_name
 	T.purpose = transaction_purpose
-	if(!charging || transaction_amount == 0)
-		T.amount = "[transaction_amount]"
-	else
-		T.amount = "([transaction_amount])"
+	T.amount = charging ? -transaction_amount : transaction_amount
+	T.amount_override = amount_override
 
 	T.source_terminal = terminal_name
 	T.date = date

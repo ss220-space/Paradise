@@ -113,23 +113,23 @@ ADMIN_VERB(debug_nature_map_generator, R_DEBUG, "Test Nature Map Generator", "Te
 	var/endInput = tgui_input_text(user, "End turf of Map (X;Y;Z)", "Map Gen Settings", "[world.maxx];[world.maxy];[user.mob ? user.mob.z : 1]")
 	//maxx maxy and current z so that if you fuck up, you only fuck up one entire z level instead of the entire universe
 	if(!startInput || !endInput)
-		to_chat(user, "Missing Input")
+		to_chat(user, "Missing Input", confidential = TRUE)
 		return
 
 	var/list/startCoords = splittext(startInput, ";")
 	var/list/endCoords = splittext(endInput, ";")
 	if(!startCoords || !endCoords)
-		to_chat(user, "Invalid Coords")
-		to_chat(user, "Start Input: [startInput]")
-		to_chat(user, "End Input: [endInput]")
+		to_chat(user, "Invalid Coords", confidential = TRUE)
+		to_chat(user, "Start Input: [startInput]", confidential = TRUE)
+		to_chat(user, "End Input: [endInput]", confidential = TRUE)
 		return
 
 	var/turf/Start = locate(text2num(startCoords[1]),text2num(startCoords[2]),text2num(startCoords[3]))
 	var/turf/End = locate(text2num(endCoords[1]),text2num(endCoords[2]),text2num(endCoords[3]))
 	if(!Start || !End)
-		to_chat(user, "Invalid Turfs")
-		to_chat(user, "Start Coords: [startCoords[1]] - [startCoords[2]] - [startCoords[3]]")
-		to_chat(user, "End Coords: [endCoords[1]] - [endCoords[2]] - [endCoords[3]]")
+		to_chat(user, "Invalid Turfs", confidential = TRUE)
+		to_chat(user, "Start Coords: [startCoords[1]] - [startCoords[2]] - [startCoords[3]]", confidential = TRUE)
+		to_chat(user, "End Coords: [endCoords[1]] - [endCoords[2]] - [endCoords[3]]", confidential = TRUE)
 		return
 
 	var/static/list/clusters = list(
@@ -151,7 +151,7 @@ ADMIN_VERB(debug_nature_map_generator, R_DEBUG, "Test Nature Map Generator", "Te
 	var/theCluster = 0
 	if(moduleClusters != "None")
 		if(!clusters[moduleClusters])
-			to_chat(user, "Invalid Cluster Flags")
+			to_chat(user, "Invalid Cluster Flags", confidential = TRUE)
 			return
 		theCluster = clusters[moduleClusters]
 	else
@@ -161,9 +161,9 @@ ADMIN_VERB(debug_nature_map_generator, R_DEBUG, "Test Nature Map Generator", "Te
 		for(var/datum/mapGeneratorModule/M as anything in N.modules)
 			M.clusterCheckFlags = theCluster
 
-	to_chat(user, "Defining Region")
+	to_chat(user, "Defining Region", confidential = TRUE)
 	N.defineRegion(Start, End)
-	to_chat(user, "Region Defined")
-	to_chat(user, "Generating Region")
+	to_chat(user, "Region Defined", confidential = TRUE)
+	to_chat(user, "Generating Region", confidential = TRUE)
 	N.generate()
-	to_chat(user, "Generated Region")
+	to_chat(user, "Generated Region", confidential = TRUE)

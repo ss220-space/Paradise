@@ -111,6 +111,9 @@ GLOBAL_PROTECT(AdminProcCallHandler)
 		)
 		if((procname in self_deleting_procs) && isdatum(target) && !target.can_vv_delete())
 			return target
+		// The datum version deletes its argument, not itself; it exists in REFERENCE_TRACKING builds only.
+		if(procname == "qdel_and_find_ref_if_fail")
+			return admin_proccall_protected_argument(arguments)
 		// Every SSgarbage proc that takes a datum queues or hard-deletes it.
 		if(istype(target, /datum/controller/subsystem/garbage))
 			return admin_proccall_protected_argument(arguments)
@@ -330,7 +333,7 @@ GLOBAL_PROTECT(AdminProcCallSpamPrevention)
 	else if(target != world)
 		return call(target, procname)(arglist(arguments))
 	else
-		to_chat(usr, span_boldannounceooc("Call to world/proc/[procname] blocked: Advanced ProcCall detected."))
+		to_chat(usr, span_boldannounceooc("Call to world/proc/[procname] blocked: Advanced ProcCall detected."), confidential = TRUE)
 		message_admins("[key_name(usr)] attempted to call world/proc/[procname] with arguments: [english_list(arguments)]")
 		log_admin("[key_name(usr)] attempted to call world/proc/[procname] with arguments: [english_list(arguments)]l")
 

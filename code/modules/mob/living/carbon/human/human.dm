@@ -495,12 +495,16 @@
 				to_chat(src, span_warning("Вы чувствуете, как ваше сердце вновь бьётся!"))
 
 	if(!(flags & SHOCK_NO_HUMAN_ANIM))
-		electrocution_animation(4 SECONDS)
+		electrocution_animation(4 SECONDS, client_only = (flags & SHOCK_ILLUSION))
 
 	dna.species.spec_electrocute_act(src, shock_damage, source, siemens_coeff, flags, jitter_time, stutter_time, stun_duration)
 
-/// Turns a mob black, flashes a skeleton overlay. Just like a cartoon!
-/mob/living/carbon/human/proc/electrocution_animation(anim_duration)
+/// Flashes a skeleton overlay for the given duration, recoloring the mob only for a public animation.
+/mob/living/carbon/human/proc/electrocution_animation(anim_duration, client_only = FALSE)
+	if(client_only)
+		illusory_electrocution_animation(anim_duration)
+		return
+
 	var/mutable_appearance/zap_appearance
 
 	// If we have a species, we need to handle mutant parts and stuff
@@ -522,6 +526,16 @@
 
 	add_overlay(zap_appearance)
 	addtimer(CALLBACK(src, PROC_REF(end_electrocution_animation), zap_appearance), anim_duration)
+
+/mob/living/carbon/human/proc/illusory_electrocution_animation(anim_duration)
+	if(!client)
+		return
+
+	var/skeleton_state = dna?.species ? "electrocuted_base" : "electrocuted_generic"
+	var/image/skeleton = image('icons/mob/human.dmi', src, icon_state = skeleton_state, layer = ABOVE_MOB_LAYER)
+	skeleton.appearance_flags |= RESET_COLOR|KEEP_APART
+	SET_PLANE_EXPLICIT(skeleton, ABOVE_GAME_PLANE, src)
+	flick_overlay(skeleton, list(client), anim_duration)
 
 /mob/living/carbon/human/proc/end_electrocution_animation(mutable_appearance/zap_appearance)
 	remove_atom_colour(TEMPORARY_COLOUR_PRIORITY, COLOR_BLACK)
@@ -828,11 +842,11 @@
 	if(!(l_ear || r_ear || head))
 		return
 
-	if((head && head?.item_flags & HEARING_PROTECTION_TOTAL) || (l_ear && l_ear?.item_flags & HEARING_PROTECTION_TOTAL) || (r_ear && r_ear?.item_flags & HEARING_PROTECTION_TOTAL))
+	if((head && head?.item_flags & BANGPROTECT_TOTAL) || (l_ear && l_ear?.item_flags & BANGPROTECT_TOTAL) || (r_ear && r_ear?.item_flags & BANGPROTECT_TOTAL))
 		return HEARING_PROTECTION_TOTAL
 
 	if((head && head?.item_flags & BANGPROTECT_MINOR) || (l_ear && l_ear?.item_flags & BANGPROTECT_MINOR) || (r_ear && r_ear?.item_flags & BANGPROTECT_MINOR))
-		return BANGPROTECT_MINOR
+		return HEARING_PROTECTION_MINOR
 
 /mob/living/carbon/human/abiotic(full_body = FALSE)
 	if(full_body && ((src.l_hand && !(src.l_hand.item_flags & ABSTRACT)) || (src.r_hand && !(src.r_hand.item_flags & ABSTRACT)) || (src.back || src.wear_mask || src.head || src.shoes || src.w_uniform || src.wear_suit || src.glasses || src.l_ear || src.r_ear || src.gloves)))
@@ -1620,6 +1634,7 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 			break
 		if(target_human.stat == DEAD || HAS_TRAIT(target_human, TRAIT_FAKEDEATH))
 			break
+		var/health_before = target_human.health
 		target_human.heal_damage_type(15 + cpr_power * 5, OXY)
 		target_human.SetLoseBreath(0)
 		var/paralysis_reduction = (2 + cpr_power) SECONDS
@@ -1634,6 +1649,8 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 			add_attack_logs(src, target_human, "CPRed", ATKLOG_ALL)
 			cpr_logged = TRUE
 		target_human.try_cpr_status_cure(heal_skill_level)
+		if(target_human.health <= health_before)
+			break
 	if(!QDELETED(target_human))
 		target_human.receiving_cpr = FALSE
 	return TRUE
@@ -1777,8 +1794,10 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 	for(var/obj/item/organ/external/O as anything in bodyparts)
 		O.change_organ_icobase(new_icobase, new_deform, owner_sensitive) //Change the icobase/deform of all our organs. If owner_sensitive is set, that means the proc won't mess with frankenstein limbs.
 
+/// The key a worn item's data is saved under in a human's serialized `equip` list: text, so json_encode() keeps it.
+#define SERIALIZED_SLOT_KEY(slot) "[slot]"
+
 /mob/living/carbon/human/serialize()
-	// Currently: Limbs/organs only
 	var/list/data = ..()
 	var/list/limbs_list = list()
 	var/list/organs_list = list()
@@ -1809,11 +1828,13 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		organs_list[organ.name] = organ.serialize()
 
 	// Equipment
-	equip_list.len = SLOT_HUD_AMOUNT
-	for(var/i = 1, i < SLOT_HUD_AMOUNT, i++)
-		var/obj/item/thing = get_item_by_slot(i)
-		if(thing != null)
-			equip_list[i] = thing.serialize()
+	for(var/bit in 0 to SLOT_HUD_AMOUNT - 1)
+		var/slot = 1 << bit
+		var/obj/item/thing = get_item_by_slot(slot)
+		// Placeholders (a wielded item's offhand, two-ear headwear's off ear) are made again by the item they stand for
+		if(!thing || (thing.item_flags & ABSTRACT) || istype(thing, /obj/item/clothing/ears/offear))
+			continue
+		equip_list[SERIALIZED_SLOT_KEY(slot)] = thing.serialize()
 
 	return data
 
@@ -1859,27 +1880,29 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 
 	UpdateAppearance()
 
-	// De-serialize equipment
-	// #1: Jumpsuit
-	// #2: Outer suit
-	// #3+: Everything else
-	if(islist(equip_list[ITEM_SLOT_CLOTH_INNER]))
-		var/obj/item/clothing/C = list_to_object(equip_list[ITEM_SLOT_CLOTH_INNER], T)
-		equip_to_slot_if_possible(C, ITEM_SLOT_CLOTH_INNER)
-
-	if(islist(equip_list[ITEM_SLOT_CLOTH_OUTER]))
-		var/obj/item/clothing/C = list_to_object(equip_list[ITEM_SLOT_CLOTH_OUTER], T)
-		equip_to_slot_if_possible(C, ITEM_SLOT_CLOTH_OUTER)
-
-	for(var/i = 1, i < SLOT_HUD_AMOUNT, i++)
-		if(i == ITEM_SLOT_CLOTH_INNER || i == ITEM_SLOT_CLOTH_OUTER)
-			continue
-		if(islist(equip_list[i]))
-			var/obj/item/clothing/C = list_to_object(equip_list[i], T)
-			equip_to_slot_if_possible(C, i)
+	// The jumpsuit goes on first and the outer suit second: pockets, belt, ID and suit storage need them
+	var/list/slot_order = list(ITEM_SLOT_CLOTH_INNER, ITEM_SLOT_CLOTH_OUTER)
+	for(var/bit in 0 to SLOT_HUD_AMOUNT - 1)
+		slot_order |= 1 << bit
+	// The JSON comes from an admin: only keys that name a slot and entries that hold an item are used
+	if(islist(equip_list))
+		for(var/slot in slot_order)
+			var/list/item_data = equip_list[SERIALIZED_SLOT_KEY(slot)]
+			if(!islist(item_data))
+				continue
+			var/obj/item/item_path = text2path("[item_data["type"]]")
+			if(!ispath(item_path, /obj/item) || (initial(item_path.item_flags) & ABSTRACT) || ispath(item_path, /obj/item/clothing/ears/offear))
+				continue
+			var/obj/item/item = list_to_object(item_data, T)
+			equip_to_slot_if_possible(item, slot, qdel_on_fail = isnull(T), bypass_equip_delay_self = TRUE, bypass_obscured = TRUE, bypass_incapacitated = TRUE, disable_warning = TRUE, initial = TRUE)
+	// After the equipment, as when a dressed body takes new DNA: a gene that drops items (monkey) must see the saved ones.
+	// Forced, because the save already holds the gene state, which must not depend on activation chances or the body's resistances.
+	check_genes(MUTCHK_FORCED)
 	update_icons()
 
 	..()
+
+#undef SERIALIZED_SLOT_KEY
 
 /mob/living/carbon/human/adjust_nutrition(change, forced)
 	if(!forced && HAS_TRAIT(src, TRAIT_NO_HUNGER) && !isvampire(src))
@@ -2054,27 +2077,50 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 	else
 		remove_movespeed_modifier(/datum/movespeed_modifier/fractures)
 
-/mob/living/carbon/human/proc/update_fractures_workspeed()
-	var/static/list/possible_limbs = list(
-		BODY_ZONE_R_ARM,
+/// Refresh the fracture action-speed penalty after a successful change of active hand.
+/mob/living/carbon/human/swap_hand()
+	. = ..()
+	if(.)
+		update_fractures_workspeed()
+
+/// Sum unsplinted arm and hand fractures on the side selected by hand_selection.
+/mob/living/carbon/human/proc/get_fractures_workspeed_for_hand(hand_selection)
+	if(HAS_TRAIT(src, TRAIT_IGNORE_FRACTURE))
+		return 0
+
+	var/static/list/left_arm_zones = list(
 		BODY_ZONE_L_ARM,
 		BODY_ZONE_PRECISE_L_HAND,
+	)
+	var/static/list/right_arm_zones = list(
+		BODY_ZONE_R_ARM,
 		BODY_ZONE_PRECISE_R_HAND,
 	)
-
+	var/list/arm_zones = (hand_selection == ACTIVE_HAND_LEFT) ? left_arm_zones : right_arm_zones
 	var/modifier = 0
+	for(var/zone in arm_zones)
+		var/obj/item/organ/external/bodypart = bodyparts_by_name[zone]
+		if(isnull(bodypart) || !bodypart.has_fracture() || bodypart.is_splinted())
+			continue
+		modifier += bodypart.fracture.workspeed_mod
+	return modifier
 
-	if(!HAS_TRAIT(src, TRAIT_IGNORE_FRACTURE))
-		for(var/zone in possible_limbs)
-			var/obj/item/organ/external/bodypart = bodyparts_by_name[zone]
-			if(isnull(bodypart) || !bodypart.has_fracture() || bodypart.is_splinted())
-				continue
-			modifier += bodypart.fracture.workspeed_mod
-
+/mob/living/carbon/human/proc/update_fractures_workspeed()
+	var/modifier = get_fractures_workspeed_for_hand(hand)
 	if(modifier)
 		add_or_update_variable_actionspeed_modifier(/datum/actionspeed_modifier/fractures, multiplicative_slowdown = modifier)
 	else
 		remove_actionspeed_modifier(/datum/actionspeed_modifier/fractures)
+
+/// Replace the selected hand's fracture penalty when used_item is held in the other hand.
+/mob/living/carbon/human/get_item_actionspeed_adjustment(obj/item/used_item)
+	if(!used_item || used_item.loc != src || used_item != get_inactive_hand())
+		return 0
+	if(LAZYACCESS(actionspeed_mod_immunities, "[/datum/actionspeed_modifier/fractures]"))
+		return 0
+
+	var/datum/actionspeed_modifier/active_fracture = has_actionspeed_modifier(/datum/actionspeed_modifier/fractures)
+	return get_fractures_workspeed_for_hand(!hand) - (active_fracture?.multiplicative_slowdown || 0)
 
 /mob/living/carbon/human/proc/update_fractures_fall()
 	var/static/list/possible_limbs = list(
@@ -2322,3 +2368,32 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 	if(gloves?.resistance_flags & (UNACIDABLE | ACID_PROOF))
 		return TRUE
 	return ..()
+
+/// Toggles the moth's wings between spread and folded. Does nothing if the wings are burnt or the organ is missing.
+/mob/living/carbon/human/proc/toggle_wings()
+	if(has_burnt_wings())
+		return
+
+	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
+	if(!wing_organ)
+		return
+
+	if(wing_organ.body_accessory != body_accessory)
+		if(!istype(wing_organ.body_accessory, /datum/body_accessory/wing))
+			return
+		body_accessory = wing_organ.body_accessory
+		update_body()
+
+	if(istype(body_accessory, /datum/body_accessory/wing))
+		if(HAS_TRAIT(src, TRAIT_WINGS_OPEN))
+			REMOVE_TRAIT(src, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
+		else
+			ADD_TRAIT(src, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
+		update_wing_layer()
+
+/// TRUE if the moth's wings are currently burnt (burnt_wings effect present).
+/mob/living/carbon/human/proc/has_burnt_wings()
+	if(HAS_TRAIT(src, TRAIT_BURNT_WINGS))
+		return TRUE
+	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
+	return wing_organ && istype(wing_organ.body_accessory, /datum/body_accessory/wing/burnt_off)

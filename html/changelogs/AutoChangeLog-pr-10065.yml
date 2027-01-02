@@ -1,5 +1,0 @@
-author: "vovakons"
-delete-after: True
-changes:
-  - add: "Добавлен РПО Шмель. (PR #10065)"
-  - bugfix: "Исправлен баг с горением эффектов. (PR #10065)"

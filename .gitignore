@@ -16,7 +16,6 @@ Thumbs.db
 *.pyc
 data/
 !data/logs/.keep
-!data/mode.txt
 cfg/
 tmp/
 /cache/**/*
@@ -31,20 +30,10 @@ fast_paradise.dme
 !/.vscode/launch.json
 !/.vscode/tasks.json
 
-#ignore any files in config/, except those in subdirectories.
-/config/*
-!config/**/*/
-!config/admin_ranks.txt
-!config/donations_text.txt
-!config/emojis.txt
-!config/events.txt
-!config/game_modes.txt
-!config/jobs.txt
-!config/jobs_highpop.txt
-!config/logs.txt
-!config/maps.txt
-!config/motd.txt
-!config/votes.txt
+#config/ is tracked; each server keeps its own settings and secrets in config/overrides.txt,
+#and its own copy of a whole file as <name>.local.txt beside it (motd.local.txt replaces motd.txt)
+/config/overrides.txt
+/config/**/*.local.*
 
 # ignore cfg, an internal BYOND folder
 /cfg/*

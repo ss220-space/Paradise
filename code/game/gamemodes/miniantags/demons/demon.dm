@@ -14,6 +14,8 @@
 	atmos_requirements = null
 	faction = list(ROLE_DEMON)
 	attacktext = "неистово терзает"
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	maxHealth = 200
 	health = 200
 	environment_smash = ENVIRONMENT_SMASH_STRUCTURES
@@ -45,13 +47,6 @@
 	whisper_action.Grant(src)
 	addtimer(CALLBACK(src, PROC_REF(attempt_objectives)), 5 SECONDS)
 	ADD_TRAIT(src, TRAIT_WET_IMMUNITY, INNATE_TRAIT)
-
-/mob/living/simple_animal/demon/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = INFINITY, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/demon/Destroy()
 	if(mind)

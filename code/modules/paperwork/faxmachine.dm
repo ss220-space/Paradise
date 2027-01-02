@@ -213,7 +213,7 @@ GLOBAL_LIST_EMPTY(fax_blacklist)
 				if(ishuman(usr))
 					if(Adjacent(usr))
 						usr.put_in_hands(copyitem, ignore_anim = FALSE)
-				to_chat(usr, span_notice("Вы достаёте [copyitem.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
+				to_chat(usr, span_notice("Вы достаёте [copyitem.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."), confidential = FALSE)
 				copyitem = null
 			else
 				var/obj/item/I = usr.get_active_hand()
@@ -221,10 +221,10 @@ GLOBAL_LIST_EMPTY(fax_blacklist)
 					usr.drop_transfer_item_to_loc(I, src)
 					copyitem = I
 					playsound(loc, 'sound/machines/fax_send.ogg', 50, FALSE)
-					to_chat(usr, span_notice("Вы вставляете [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
+					to_chat(usr, span_notice("Вы вставляете [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."), confidential = FALSE)
 					flick(insert_anim, src)
 				else
-					to_chat(usr, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] может принять только бумагу, фото и их стопки."))
+					to_chat(usr, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] может принять только бумагу, фото и их стопки."), confidential = FALSE)
 					. = FALSE
 		if("rename") // rename the item that is currently in the fax machine
 			if(copyitem)
@@ -288,7 +288,7 @@ GLOBAL_LIST_EMPTY(fax_blacklist)
 			var/cooldown_seconds = cooldown_seconds()
 			if(cooldown_seconds > 0)
 				playsound(loc, 'sound/machines/buzz-sigh.ogg', 50, FALSE)
-				to_chat(usr, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] не сможет работать ещё [cooldown_seconds] секунд[numeric_ending(cooldown_seconds, "", "а", "ы")]."))
+				to_chat(usr, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] не сможет работать ещё [cooldown_seconds] секунд[numeric_ending(cooldown_seconds, "", "а", "ы")]."), confidential = FALSE)
 				return
 
 			if((destination in GLOB.admin_departments) || (destination in GLOB.hidden_admin_departments) || (destination in GLOB.hidden_ussp))
@@ -435,7 +435,7 @@ GAME_VERB_SRC(/obj/machinery/photocopier/faxmachine, eject_id, oview(1), "Дос
 	var/fax_sound = sound('sound/effects/adminhelp.ogg')
 	for(var/client/C in GLOB.admins)
 		if(check_rights(R_EVENT, FALSE, C.mob))
-			to_chat(C, msg)
+			to_chat(C, msg, confidential = TRUE)
 			if(C.prefs.sound & SOUND_ADMINHELP)
 				SEND_SOUND(C, fax_sound)
 

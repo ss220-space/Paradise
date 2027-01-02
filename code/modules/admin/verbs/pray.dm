@@ -6,7 +6,7 @@ GAME_VERB(/mob/living, pray, VERB_PRAY, VERB_CATEGORY_IC)
 
 	if(client)
 		if(check_mute(client.ckey, MUTE_PRAY))
-			to_chat(src, span_warning("You cannot pray (muted)."))
+			to_chat(src, span_warning("You cannot pray (muted)."), confidential = TRUE)
 			return
 		if(client.handle_spam_prevention(message, MUTE_PRAY, OOC_COOLDOWN))
 			return
@@ -35,10 +35,10 @@ GAME_VERB(/mob/living, pray, VERB_PRAY, VERB_CATEGORY_IC)
 	message = "<b><span style='color: [font_color];'>[prayer_type][deity ? " (to [deity])" : ""][HAS_TRAIT(src, TRAIT_HOLY) ? " (blessings: [mind.num_blessed])" : ""]:</span> [key_name(src, 1)] ([ADMIN_QUE(src,"?")]) ([ADMIN_PP(src,"PP")]) ([ADMIN_VV(src,"VV")]) ([ADMIN_TP(src,"TP")]) ([ADMIN_SM(src,"SM")]) ([admin_jump_link(src)]) ([ADMIN_SC(src,"SC")]) (<a href='byond://?_src_=holder;[HrefToken()];Bless=[UID()]'>BLESS</a>) (<a href='byond://?_src_=holder;[HrefToken()];Smite=[UID()]'>SMITE</a>):</b> [message]"
 	for(var/client/X in GLOB.admins)
 		if(check_rights(R_EVENT, FALSE, X.mob))
-			to_chat(X, "[span_notice("[icon2html(cross, X.mob)] [message]")]")
+			to_chat(X, "[span_notice("[icon2html(cross, X.mob)] [message]")]", confidential = TRUE)
 			if(X.prefs.sound & SOUND_PRAYERNOTIFY)
 				SEND_SOUND(X, sound('sound/items/PDA/ambicha4-short.ogg'))
-	to_chat(src, "Your prayers have been received by the gods.")
+	to_chat(src, "Your prayers have been received by the gods.", confidential = TRUE)
 
 	BLACKBOX_LOG_ADMIN_VERB("Pray")
 
@@ -48,7 +48,7 @@ GAME_VERB(/mob/living, pray, VERB_PRAY, VERB_CATEGORY_IC)
 	msg = "[span_boldnotice("<span style='color: orange;'>CENTCOMM: ")][key_name(Sender, 1)] ([ADMIN_PP(Sender,"PP")]) ([ADMIN_VV(Sender,"VV")]) ([ADMIN_TP(Sender,"TP")]) ([ADMIN_SM(Sender,"SM")]) ([admin_jump_link(Sender)]) ([ADMIN_BSA(Sender,"BSA")]) ([ADMIN_CENTCOM_REPLY(Sender,"RPLY")])):</span> [msg]"
 	for(var/client/X in GLOB.admins)
 		if(R_EVENT & X.holder.rights)
-			to_chat(X, msg)
+			to_chat(X, msg, confidential = TRUE)
 			if(X.prefs.sound & SOUND_ADMINHELP)
 				SEND_SOUND(X, sound('sound/effects/adminhelp.ogg'))
 
@@ -58,7 +58,7 @@ GAME_VERB(/mob/living, pray, VERB_PRAY, VERB_CATEGORY_IC)
 	msg = "[span_boldnotice("<span style='color: #DC143C;'>SYNDICATE: ")][key_name(Sender, 1)] ([ADMIN_PP(Sender,"PP")]) ([ADMIN_VV(Sender,"VV")]) ([ADMIN_TP(Sender,"TP")]) ([ADMIN_SM(Sender,"SM")]) ([admin_jump_link(Sender)]) ([ADMIN_BSA(Sender,"BSA")]) ([ADMIN_SYNDICATE_REPLY(Sender,"RPLY")]):</span> [msg]"
 	for(var/client/X in GLOB.admins)
 		if(check_rights(R_EVENT, FALSE, X.mob))
-			to_chat(X, msg)
+			to_chat(X, msg, confidential = TRUE)
 			if(X.prefs.sound & SOUND_ADMINHELP)
 				SEND_SOUND(X, sound('sound/effects/adminhelp.ogg'))
 
@@ -68,7 +68,7 @@ GAME_VERB(/mob/living, pray, VERB_PRAY, VERB_CATEGORY_IC)
 	msg = "[span_boldnotice("<span style='color: pink;'>HONK: ")][key_name(Sender, 1)] ([ADMIN_PP(Sender,"PP")]) ([ADMIN_VV(Sender,"VV")]) ([ADMIN_TP(Sender,"TP")]) ([ADMIN_SM(Sender,"SM")]) ([admin_jump_link(Sender)]) ([ADMIN_BSA(Sender,"BSA")]) (<a href='byond://?_src_=holder;[HrefToken()];HONKReply=[Sender.UID()]'>RPLY</a>):</span> [msg]"
 	for(var/client/X in GLOB.admins)
 		if(R_EVENT & X.holder.rights)
-			to_chat(X, msg)
+			to_chat(X, msg, confidential = TRUE)
 			if(X.prefs.sound & SOUND_ADMINHELP)
 				SEND_SOUND(X, sound('sound/effects/adminhelp.ogg'))
 
@@ -86,7 +86,7 @@ GAME_VERB(/mob/living, pray, VERB_PRAY, VERB_CATEGORY_IC)
 		msg += "<br>[span_adminnotice("<b>ВНИМАНИЕ: запрос ОБР не получил ответа в течении 15 минут!</b>")]"
 	for(var/client/X in GLOB.admins)
 		if(check_rights(R_ADMIN, FALSE, X.mob))
-			to_chat(X, msg)
+			to_chat(X, msg, confidential = TRUE)
 			if(X.prefs.sound & SOUND_ADMINHELP)
 				SEND_SOUND(X, sound('sound/effects/adminhelp.ogg'))
 
@@ -98,12 +98,12 @@ GAME_VERB(/mob/living, pray, VERB_PRAY, VERB_CATEGORY_IC)
 	msg = span_adminnotice("<b><span style='color: orange;'>NUKE CODE REQUEST: </span>[key_name(Sender)] ([ADMIN_PP(Sender,"PP")]) ([ADMIN_VV(Sender,"VV")]) ([ADMIN_TP(Sender,"TP")]) ([ADMIN_SM(Sender,"SM")]) ([admin_jump_link(Sender)]) ([ADMIN_BSA(Sender,"BSA")]) ([ADMIN_CENTCOM_REPLY(Sender,"RPLY")]):</b> [msg]")
 	for(var/client/X in GLOB.admins)
 		if(check_rights(R_EVENT, FALSE, X.mob))
-			to_chat(X, msg)
+			to_chat(X, msg, confidential = TRUE)
 			if(nuke_status == NUKE_MISSING)
-				to_chat(X, span_userdanger("The nuclear device is not on station!"))
+				to_chat(X, span_userdanger("The nuclear device is not on station!"), confidential = TRUE)
 			else
-				to_chat(X, span_adminnotice("<b>The nuke code is [nuke_code].</b>"))
+				to_chat(X, span_adminnotice("<b>The nuke code is [nuke_code].</b>"), confidential = TRUE)
 				if(nuke_status == NUKE_CORE_MISSING)
-					to_chat(X, span_userdanger("The nuclear device does not have a core, and will not arm!"))
+					to_chat(X, span_userdanger("The nuclear device does not have a core, and will not arm!"), confidential = TRUE)
 			if(X.prefs.sound & SOUND_ADMINHELP)
 				SEND_SOUND(X, sound('sound/effects/adminhelp.ogg'))

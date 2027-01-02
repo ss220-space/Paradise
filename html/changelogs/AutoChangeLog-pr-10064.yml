@@ -1,4 +1,0 @@
-author: "vovakons"
-delete-after: True
-changes:
-  - add: "Индикация активных камер. (PR #10064)"

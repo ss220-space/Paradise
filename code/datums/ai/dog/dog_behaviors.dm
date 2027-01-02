@@ -11,7 +11,7 @@
 	var/obj/item/fetch_thing = controller.blackboard[BB_FETCH_TARGET]
 
 	//either we can't pick it up, or we'd rather eat it, so stop trying.
-	if(fetch_thing.anchored || !isturf(fetch_thing.loc) || istype(fetch_thing, /obj/item/reagent_containers/food) || !living_pawn.Adjacent(fetch_thing))
+	if(!fetch_thing || fetch_thing.anchored || !isturf(fetch_thing.loc) || istype(fetch_thing, /obj/item/reagent_containers/food) || !living_pawn.Adjacent(fetch_thing))
 		finish_action(controller, FALSE)
 		return
 
@@ -24,8 +24,8 @@
 		var/obj/item/target = controller.blackboard[BB_FETCH_TARGET]
 		if(target)
 			controller.blackboard[BB_FETCH_IGNORE_LIST][WEAKREF(target)] = TRUE
-		controller.blackboard[BB_FETCH_TARGET] = null
-		controller.blackboard[BB_FETCH_DELIVER_TO] = null
+		controller.clear_blackboard_key(BB_FETCH_TARGET)
+		controller.clear_blackboard_key(BB_FETCH_DELIVER_TO)
 
 /// This is simply a behaviour to pick up a fetch target
 /datum/ai_behavior/simple_equip/perform(delta_time, datum/ai_controller/controller)
@@ -43,14 +43,16 @@
 
 /datum/ai_behavior/simple_equip/finish_action(datum/ai_controller/controller, success)
 	. = ..()
-	controller.blackboard[BB_FETCH_TARGET] = null
+	// Not a movement behavior, so the parent leaves the target the planning set.
+	controller.current_movement_target = null
+	controller.clear_blackboard_key(BB_FETCH_TARGET)
 
 /datum/ai_behavior/simple_equip/proc/pickup_item(datum/ai_controller/controller, obj/item/target)
 	var/atom/pawn = controller.pawn
 	drop_item(controller)
 	pawn.visible_message(span_notice("[pawn] берет [target.declent_ru(ACCUSATIVE)] в свою пасть."))
 	target.forceMove(pawn)
-	controller.blackboard[BB_SIMPLE_CARRY_ITEM] = target
+	controller.set_blackboard_key(BB_SIMPLE_CARRY_ITEM, target)
 	return TRUE
 
 /datum/ai_behavior/simple_equip/proc/drop_item(datum/ai_controller/controller)
@@ -61,7 +63,7 @@
 	var/atom/pawn = controller.pawn
 	pawn.visible_message(span_notice("[pawn] выплевывает [carried_item.declent_ru(ACCUSATIVE)]."))
 	carried_item.forceMove(get_turf(pawn))
-	controller.blackboard -= BB_SIMPLE_CARRY_ITEM
+	controller.clear_blackboard_key(BB_SIMPLE_CARRY_ITEM)
 	return TRUE
 
 /// This behavior involves dropping off a carried item to a specified person (or place)
@@ -79,7 +81,7 @@
 
 /datum/ai_behavior/deliver_item/finish_action(datum/ai_controller/controller, success)
 	. = ..()
-	controller.blackboard[BB_FETCH_DELIVER_TO] = null
+	controller.clear_blackboard_key(BB_FETCH_DELIVER_TO)
 
 /// Actually drop the fetched item to the target
 /datum/ai_behavior/deliver_item/proc/deliver_item(datum/ai_controller/controller)
@@ -95,7 +97,7 @@
 		controller.pawn.visible_message(span_notice("[controller.pawn] доставляет [carried_item.declent_ru(ACCUSATIVE)] к [return_target]."))
 
 	carried_item.forceMove(get_turf(return_target))
-	controller.blackboard -= BB_SIMPLE_CARRY_ITEM
+	controller.clear_blackboard_key(BB_SIMPLE_CARRY_ITEM)
 	return TRUE
 
 /// This behavior involves either eating a snack we can reach, or begging someone holding a snack

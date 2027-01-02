@@ -144,3 +144,7 @@
 #define PATTERN_RANDOM "random"
 /// Generate rainbow color turf decals
 #define PATTERN_RAINBOW "rainbow"
+
+/// Above this many pending removals, cannonize_contained_turfs_by_zlevel() filters the turf list in one pass.
+/// Below it, list subtraction is faster: it scans the list once per removed turf, but natively.
+#define CANNONIZE_ONE_PASS_MIN_REMOVALS 2048

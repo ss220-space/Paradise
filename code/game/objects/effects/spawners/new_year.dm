@@ -1,4 +1,5 @@
 /obj/effect/spawner/new_year
+	abstract_type = /obj/effect/spawner/new_year
 	layer = FLY_LAYER
 	plane = ABOVE_GAME_PLANE
 	icon = 'icons/effects/mapping_new_year.dmi'
@@ -8,7 +9,7 @@
 
 /obj/effect/spawner/new_year/Initialize(mapload)
 	. = ..()
-	if(GLOB.new_year_celebration)
+	if(GLOB.new_year_celebration && celebration_decorations)
 		new celebration_decorations(get_turf(src))
 
 	return INITIALIZE_HINT_QDEL

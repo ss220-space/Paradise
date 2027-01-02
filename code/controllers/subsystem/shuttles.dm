@@ -155,7 +155,8 @@ SUBSYSTEM_DEF(shuttle)
 	var/remaining = round((CONFIG_GET(number/shuttle_refuel_delay) - elapsed) / 10)
 	return remaining > 0 ? remaining : 0
 
-/datum/controller/subsystem/shuttle/proc/requestEvac(mob/user, call_reason)
+/// Calls the emergency shuttle and announces the reason. `confidential` is TRUE if a staff member wrote it.
+/datum/controller/subsystem/shuttle/proc/requestEvac(mob/user, call_reason, confidential = FALSE)
 	if(!emergency)
 		WARNING("requestEvac(): There is no emergency shuttle, but the shuttle was called. Using the backup shuttle instead.")
 		message_admins("requestEvac(): There is no emergency shuttle, but the shuttle was called. Using the backup shuttle instead.")
@@ -208,9 +209,9 @@ SUBSYSTEM_DEF(shuttle)
 		var/priority_time = emergencyCallTime * 0.5
 		if(world.time - emergency_sec_level_time < priority_time)
 			extra_minutes = 5
-		emergency.request(null, 0.5 + extra_minutes / (emergencyCallTime / 600), signal_origin, html_decode(emergency_reason), 1)
+		emergency.request(null, 0.5 + extra_minutes / (emergencyCallTime / 600), signal_origin, html_decode(emergency_reason), 1, confidential)
 	else
-		emergency.request(null, 1, signal_origin, html_decode(emergency_reason), 0)
+		emergency.request(null, 1, signal_origin, html_decode(emergency_reason), 0, confidential)
 
 	add_game_logs("has called the shuttle.", user)
 	message_admins("[key_name_admin(user)] has called the shuttle.")

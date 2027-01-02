@@ -106,7 +106,7 @@
 		update_icon(UPDATE_OVERLAYS)
 		var/atom/drop_loc = drop_location()
 		playsound(loc, 'sound/effects/anvil_start.ogg', 50)
-		if(!do_after(user, 7 SECONDS, src, max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("You stop forging."), category = DA_CAT_TOOL))
+		if(!do_after(user, 7 SECONDS, src, max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("Вы прекращаете ковку."), category = DA_CAT_TOOL))
 			forging = null
 			I.forceMove(drop_loc)
 			update_icon(UPDATE_OVERLAYS)
@@ -137,7 +137,7 @@
 		update_icon(UPDATE_OVERLAYS)
 		var/atom/drop_loc = drop_location()
 		playsound(loc, 'sound/effects/anvil_end.ogg', 50)
-		if(!do_after(user, 3 SECONDS, src, max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("You stop forging."), category = DA_CAT_TOOL))
+		if(!do_after(user, 3 SECONDS, src, max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("Вы прекращаете ковку."), category = DA_CAT_TOOL))
 			forging = null
 			parts.forceMove(drop_loc)
 			update_icon(UPDATE_OVERLAYS)

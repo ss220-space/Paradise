@@ -69,6 +69,17 @@
 /obj/item/stack/ore/tranquillite,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/ruin/unpowered)
+"ajj" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "ajs" = (
 /obj/machinery/door/airlock/syndicate/extmai,
 /turf/simulated/floor/plasteel{
@@ -129,6 +140,20 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"anq" = (
+/obj/machinery/light{
+	dir = 1;
+	on = 1
+	},
+/obj/effect/turf_decal/tile/neutral{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/obj/machinery/alarm/syndicate/directional/north,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/main/north)
 "anK" = (
 /obj/structure/cable,
 /obj/structure/mirror{
@@ -162,14 +187,32 @@
 /obj/item/stack/ore/bananium,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/ruin/unpowered)
-"apa" = (
-/obj/effect/turf_decal/stripes/line{
+"apb" = (
+/obj/machinery/atmospherics/components/binary/pump{
+	desc = "Переводит смесь из хранилища в трубы";
+	dir = 4;
+	name = "Из хранилища в трубы";
+	target_pressure = 101
+	},
+/obj/effect/turf_decal/tile/yellow{
 	dir = 8
 	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
+/obj/effect/turf_decal/tile/yellow{
+	dir = 1
 	},
-/obj/effect/turf_decal/stripes/line{
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
+"apw" = (
+/obj/machinery/atmospherics/components/binary/pump{
+	dir = 8;
+	on = 1
+	},
+/obj/effect/turf_decal/tile/yellow{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/yellow{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -263,12 +306,6 @@
 /area/space)
 "auB" = (
 /turf/simulated/mineral/diamond,
-/area/ruin/unpowered)
-"auQ" = (
-/mob/living/simple_animal/mouse/brown{
-	faction = list("neutral","syndicate")
-	},
-/turf/simulated/floor/plating/asteroid/airless,
 /area/ruin/unpowered)
 "avh" = (
 /obj/effect/spawner/random_spawners/syndicate/turret/external{
@@ -496,15 +533,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo)
-"aFb" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/obj/machinery/light,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/firing_range)
 "aFY" = (
 /obj/effect/turf_decal/tile/neutral{
 	dir = 4
@@ -523,10 +551,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/bar)
-"aGS" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/turf/simulated/floor/carpet/black,
-/area/syndicate/unpowered/syndicate_space_base/cryo)
 "aHr" = (
 /obj/effect/turf_decal/tile/neutral{
 	dir = 4
@@ -666,12 +690,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/north)
-"aPH" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/prison)
 "aPP" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -789,19 +807,6 @@
 /obj/item/clothing/under/mafia,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
-"aUQ" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment{
-	dir = 6
-	},
-/turf/simulated/floor/carpet/black,
-/area/syndicate/unpowered/syndicate_space_base/dormitories/cabin2)
 "aVe" = (
 /obj/effect/turf_decal/tile/neutral{
 	dir = 4
@@ -823,12 +828,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/bar)
-"aVx" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/carpet,
-/area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
 "aVJ" = (
 /obj/machinery/power/apc/syndicate/directional/north,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -938,14 +937,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/bar)
-"baO" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
+"aZD" = (
+/obj/machinery/shower/directional/north,
+/obj/structure/curtain/open/shower/security,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
-	icon_state = "dark"
+	icon_state = "darkredfull"
 	},
-/area/syndicate/unpowered/syndicate_space_base/teleporter/arrivals)
+/area/syndicate/unpowered/syndicate_space_base/prison)
 "bbi" = (
 /obj/effect/turf_decal/tile/green{
 	dir = 4
@@ -967,6 +966,13 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"bby" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/north)
 "bbL" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -1073,6 +1079,19 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/prison)
+"bfB" = (
+/obj/structure/bed/roller,
+/mob/living/carbon/human/lesser/monkey{
+	faction = list("neutral","syndicate")
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
 "bfK" = (
 /obj/structure/chair,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -1104,14 +1123,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_w)
-"bgD" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/main/west_arrivals)
 "bgT" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 1
@@ -1246,6 +1257,20 @@
 /obj/machinery/light/small,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
+"bpd" = (
+/obj/effect/turf_decal/tile/yellow{
+	dir = 1
+	},
+/obj/effect/turf_decal/tile/yellow{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/trinary/tvalve/flipped/bypass{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "brk" = (
 /obj/structure/curtain/open/shower,
 /obj/machinery/shower/directional/north,
@@ -1254,6 +1279,20 @@
 	icon_state = "freezerfloor"
 	},
 /area/syndicate/unpowered/syndicate_space_base/toilets)
+"brm" = (
+/obj/machinery/atmospherics/components/binary/pump/on{
+	desc = "Отправляет дыхательную смесь из трубы распространяться по станции через вентиляции";
+	name = "Дыхательную смесь на станцию";
+	target_pressure = 303.325
+	},
+/obj/effect/turf_decal/tile/yellow,
+/obj/effect/turf_decal/tile/yellow{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "brq" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 4
@@ -1309,6 +1348,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/surgery2)
+"bvB" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
+	dir = 4;
+	id = "syndie_base_mix_in"
+	},
+/obj/effect/turf_decal/stripes/box,
+/turf/simulated/floor/plating,
+/area/space/nearstation)
 "bvW" = (
 /obj/structure/table,
 /obj/item/taperecorder,
@@ -1320,26 +1367,6 @@
 /obj/machinery/door/airlock/syndicate/public{
 	name = "Shower"
 	},
-/turf/simulated/floor/plasteel{
-	icon_state = "freezerfloor"
-	},
-/area/syndicate/unpowered/syndicate_space_base/toilets)
-"bxs" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/structure/disposalpipe/junction/yjunction{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
-"bxV" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/obj/machinery/firealarm/syndicate/taipan/directional/south,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -1364,6 +1391,16 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/bar)
+"byZ" = (
+/obj/effect/turf_decal/tile/yellow,
+/obj/machinery/atmospherics/components/trinary/filter/co2{
+	dir = 1;
+	on = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "bAL" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 8
@@ -1482,6 +1519,22 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/armory/hallway)
+"bJt" = (
+/mob/living/carbon/human/lesser/monkey{
+	faction = list("neutral","syndicate")
+	},
+/obj/structure/bed,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/obj/machinery/light/small{
+	dir = 1
+	},
+/obj/item/bedsheet/medical,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "bLm" = (
 /obj/effect/turf_decal/tile/red,
 /obj/effect/turf_decal/tile/red{
@@ -1555,6 +1608,19 @@
 /obj/structure/cable,
 /turf/simulated/floor/engine,
 /area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
+"bMX" = (
+/obj/effect/turf_decal/tile/yellow,
+/obj/effect/turf_decal/tile/yellow{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/trinary/filter/flipped/none{
+	dir = 1;
+	on = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "bNk" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 8
@@ -1595,6 +1661,17 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo)
+"bQx" = (
+/obj/effect/turf_decal/tile/green{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "bQL" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 8
@@ -1675,35 +1752,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
-"bTa" = (
-/obj/effect/turf_decal/tile/yellow{
-	dir = 1
-	},
-/obj/effect/turf_decal/tile/yellow{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/portables_connector{
-	dir = 4
-	},
-/obj/machinery/portable_atmospherics/canister,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"bTU" = (
-/obj/effect/turf_decal/tile/yellow{
-	dir = 1
-	},
-/obj/effect/turf_decal/tile/yellow{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/trinary/tvalve/flipped/bypass{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "bUE" = (
 /obj/effect/turf_decal/tile/yellow{
 	dir = 4
@@ -1726,19 +1774,6 @@
 	icon_state = "darkredfull"
 	},
 /area/syndicate/unpowered/syndicate_space_base/prison)
-"bVV" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment{
-	dir = 6
-	},
-/turf/simulated/floor/wood,
-/area/syndicate/unpowered/syndicate_space_base/bar/storage)
 "bWv" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -1818,6 +1853,18 @@
 "bZx" = (
 /turf/simulated/floor/engine/air,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"bZy" = (
+/obj/machinery/light/small,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/alarm/syndicate/directional/south,
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/cargo/disposals)
 "bZX" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -1934,12 +1981,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
-"ceZ" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/engine,
-/area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
 "cfy" = (
 /turf/simulated/floor/engine/n2,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
@@ -2086,6 +2127,9 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/surgery2)
+"cnl" = (
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
+/area/ruin/unpowered)
 "cnJ" = (
 /obj/effect/turf_decal/tile/neutral{
 	dir = 4
@@ -2129,6 +2173,15 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/bar)
+"cqi" = (
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 4
+	},
+/obj/machinery/portable_atmospherics/pump,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "cql" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 8
@@ -2164,15 +2217,23 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/teleporter)
-"crQ" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
+"cqz" = (
+/obj/effect/turf_decal/tile/purple,
+/obj/effect/turf_decal/tile/blue{
+	dir = 1
 	},
+/obj/effect/turf_decal/tile/purple{
+	dir = 8
+	},
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 8
+	},
+/obj/structure/extinguisher_cabinet/directional/south,
+/obj/machinery/light,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/bar)
+/area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
 "csa" = (
 /obj/effect/turf_decal/tile/neutral{
 	dir = 4
@@ -2303,23 +2364,20 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/prison)
-"cAa" = (
-/obj/machinery/atmospherics/components/unary/portables_connector{
-	dir = 4
+"cAN" = (
+/obj/machinery/air_sensor/n2o{
+	id_tag = "syndie_base_n2o_sensor"
 	},
-/obj/machinery/portable_atmospherics/canister,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
+/turf/simulated/floor/engine/n20,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"cAD" = (
+"cBX" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/armory/hall_middle)
+/area/syndicate/unpowered/syndicate_space_base/medbay/surgery1)
 "cCi" = (
 /mob/living/simple_animal/mouse{
 	faction = list("neutral","syndicate")
@@ -2348,10 +2406,6 @@
 	icon_state = "tranquillite"
 	},
 /area/syndicate/unpowered/syndicate_space_base/kitchen/freezer)
-"cCS" = (
-/obj/item/key/snowmobile,
-/turf/simulated/floor/plating/ice,
-/area/ruin/unpowered)
 "cDJ" = (
 /obj/machinery/portable_atmospherics/canister/air{
 	anchored = 1
@@ -2390,6 +2444,13 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/north)
+"cJd" = (
+/obj/machinery/portable_atmospherics/canister/air,
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "cJo" = (
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/north)
@@ -2405,18 +2466,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/north)
-"cKv" = (
-/obj/machinery/atmospherics/components/unary/cryo_cell,
-/obj/effect/turf_decal/tile/blue{
-	dir = 4
-	},
-/obj/effect/turf_decal/tile/blue{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay)
 "cKA" = (
 /obj/structure/table,
 /obj/item/camera{
@@ -2446,6 +2495,13 @@
 	icon_state = "darkblue"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/morgue)
+"cLt" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/central)
 "cLB" = (
 /obj/structure/table/wood,
 /obj/machinery/bottler,
@@ -2615,15 +2671,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd)
-"cTj" = (
-/obj/machinery/light/small,
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "cTS" = (
 /obj/machinery/atmospherics/pipe/manifold/visible,
 /turf/simulated/floor/plasteel{
@@ -2650,6 +2697,25 @@
 	},
 /turf/simulated/floor/carpet/arcade,
 /area/syndicate/unpowered/syndicate_space_base/main/central_s)
+"cUV" = (
+/obj/effect/turf_decal/tile/yellow{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/yellow{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
+	desc = "Отправляет неотфильтрованный газ в космос";
+	dir = 8;
+	name = "Остатки газа в космос"
+	},
+/obj/structure/sign/poster/contraband/syndicate_pistol{
+	pixel_x = -32
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "cVa" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 9
@@ -2658,14 +2724,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay)
-"cWu" = (
-/obj/machinery/atmospherics/components/unary/thermomachine/heater{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "cXf" = (
 /obj/structure/chair/comfy/black,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -2678,18 +2736,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/bar)
-"cXt" = (
-/obj/machinery/atmospherics/components/trinary/filter/n2o{
-	dir = 1;
-	on = 1
-	},
-/obj/machinery/light{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "cXP" = (
 /obj/effect/turf_decal/tile/neutral{
 	dir = 4
@@ -2839,35 +2885,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"ddo" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/obj/effect/turf_decal/tile/neutral{
-	dir = 8
-	},
-/obj/effect/turf_decal/tile/neutral{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/teleporter)
-"ddI" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
-	external_pressure_bound = 0;
-	external_pressure_bound_default = 0;
-	frequency = 1441;
-	id_tag = "syndie_base_air_out";
-	internal_pressure_bound = 2000;
-	internal_pressure_bound_default = 2000;
-	on = 1;
-	pressure_checks = 2;
-	pressure_checks_default = 2;
-	releasing = 0
-	},
-/turf/simulated/floor/engine/air,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "dfJ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -2881,12 +2898,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
-"dfV" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	id = "syndie_base_air_in"
-	},
-/turf/simulated/floor/engine/air,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "dgl" = (
 /obj/structure/closet/firecloset,
 /obj/effect/turf_decal/tile/purple{
@@ -2914,46 +2925,46 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/armory/hall_middle)
-"dhS" = (
-/obj/machinery/atmospherics/components/unary/vent_pump{
-	external_pressure_bound = 0;
-	external_pressure_bound_default = 0;
-	frequency = 1441;
-	id_tag = "syndie_base_o2_out";
-	initialize_directions = 1;
-	internal_pressure_bound = 4000;
-	internal_pressure_bound_default = 4000;
-	name = "oxygen vent";
-	on = 1;
-	pressure_checks = 2;
-	pressure_checks_default = 2;
-	releasing = 0
-	},
-/turf/simulated/floor/engine/o2,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"djW" = (
+"dhu" = (
 /obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	id = "syndie_base_o2_in"
+	dir = 8;
+	id = "syndie_base_n2o_in"
 	},
-/turf/simulated/floor/engine/o2,
+/turf/simulated/floor/engine/n20,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"dkE" = (
-/obj/machinery/atmospherics/components/unary/vent_pump{
-	external_pressure_bound = 0;
-	external_pressure_bound_default = 0;
-	frequency = 1441;
-	id_tag = "syndie_base_n2_out";
-	initialize_directions = 1;
-	internal_pressure_bound = 4000;
-	internal_pressure_bound_default = 4000;
-	name = "n2 vent";
-	on = 1;
-	pressure_checks = 2;
-	pressure_checks_default = 2;
-	releasing = 0
+"dir" = (
+/obj/machinery/atmospherics/components/trinary/filter/n2{
+	dir = 8;
+	on = 1
 	},
-/turf/simulated/floor/engine/n2,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"diI" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/obj/machinery/firealarm/syndicate/taipan/directional/south,
+/turf/simulated/floor/plasteel{
+	icon_state = "freezerfloor"
+	},
+/area/syndicate/unpowered/syndicate_space_base/toilets)
+"dkM" = (
+/obj/machinery/atmospherics/components/binary/volume_pump,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "vault"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
+"dlH" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/main/central_s)
 "dms" = (
 /obj/structure/cable,
 /obj/machinery/light/small{
@@ -2974,12 +2985,17 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/armory/hall_middle)
-"dnE" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	id = "syndie_base_n2_in"
+"dnp" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
 	},
-/turf/simulated/floor/engine/n2,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
+/obj/structure/disposalpipe/junction/yjunction{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
 "dnW" = (
 /obj/effect/spawner/random_spawners/syndicate/layout/door{
 	name = "50pc falsewall 50pc wall";
@@ -3014,6 +3030,21 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd)
+"doW" = (
+/obj/machinery/atmospherics/components/binary/pump{
+	desc = "Подаёт дыхательную смесь для смешивания с другими газами";
+	name = "Дыхательная смесь в смеситель";
+	target_pressure = 101
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/green{
+	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
+	dir = 4;
+	name = "Труба фильтрации"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "dpA" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 1
@@ -3089,6 +3120,20 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/north)
+"dtO" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "dvV" = (
 /obj/structure/cable,
 /obj/machinery/door/firedoor,
@@ -3098,13 +3143,17 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/bar/storage)
-"dwq" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
+"dwm" = (
+/obj/effect/turf_decal/tile/green{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
-/obj/structure/cable,
-/turf/simulated/floor/wood,
-/area/syndicate/unpowered/syndicate_space_base/bar/storage)
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "dxq" = (
 /obj/structure/closet/crate,
 /obj/item/extinguisher,
@@ -3176,14 +3225,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/kitchen)
-"dAC" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd/restroom)
 "dBb" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 1
@@ -3222,6 +3263,14 @@
 /obj/structure/sign/examroom,
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/medbay/surgery1)
+"dDF" = (
+/obj/structure/extinguisher_cabinet/directional/east,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/janitorial)
 "dDV" = (
 /obj/structure/window/plastitanium,
 /obj/structure/grille,
@@ -3385,6 +3434,19 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/armory/hallway)
+"dKl" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment{
+	dir = 6
+	},
+/turf/simulated/floor/carpet/black,
+/area/syndicate/unpowered/syndicate_space_base/dormitories/cabin2)
 "dKq" = (
 /obj/effect/turf_decal/tile/brown{
 	dir = 8
@@ -3574,15 +3636,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"dSU" = (
-/obj/machinery/atmospherics/components/binary/volume_pump/on{
-	desc = "Возвращает газ после обработки в трубу смешивания";
-	name = "Выход газа после обработки"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "dTj" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	color = "#FFC0CB";
@@ -3614,12 +3667,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay)
-"dVg" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/engine,
-/area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
 "dVD" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -3708,6 +3755,11 @@
 /obj/structure/grille,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"dZP" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/obj/structure/cable,
+/turf/simulated/floor/carpet/black,
+/area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
 "dZU" = (
 /obj/effect/turf_decal/tile/neutral,
 /obj/effect/turf_decal/tile/neutral{
@@ -3777,13 +3829,6 @@
 	},
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"ebW" = (
-/obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/components/unary/portables_connector{
-	dir = 8
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "ech" = (
 /obj/structure/table/wood,
 /obj/item/camera_bug/syndicate,
@@ -3798,6 +3843,20 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
+"edR" = (
+/obj/structure/cable,
+/obj/effect/turf_decal/tile/yellow,
+/obj/effect/turf_decal/tile/yellow{
+	dir = 8
+	},
+/obj/machinery/portable_atmospherics/scrubber,
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "eef" = (
 /obj/machinery/door_control{
 	id = "Syndie_teleport";
@@ -3851,12 +3910,14 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/vault)
-"ekS" = (
-/obj/machinery/air_sensor/co2{
-	id_tag = "syndie_base_co2_sensor"
+"eje" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
 	},
-/turf/simulated/floor/engine/co2,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/cargo/storage)
 "elp" = (
 /obj/effect/turf_decal/tile/neutral{
 	dir = 4
@@ -3925,13 +3986,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/north)
-"enX" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/north)
 "eoO" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 4
@@ -3973,6 +4027,35 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/teleporter/arrivals)
+"eqR" = (
+/obj/machinery/flasher_button{
+	id = "syndie_cells";
+	layer = 4;
+	name = "Prison Flasher";
+	pixel_y = -20
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/obj/item/flag/syndi,
+/obj/machinery/computer/cryopod{
+	pixel_y = -32;
+	req_access = list(150)
+	},
+/turf/simulated/floor/carpet/black,
+/area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
+"ery" = (
+/obj/machinery/atmospherics/components/trinary/filter/n2o{
+	dir = 1;
+	on = 1
+	},
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "erP" = (
 /obj/structure/girder,
 /turf/simulated/floor/plating,
@@ -4054,6 +4137,12 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo)
+"ewP" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
+	id = "syndie_base_o2_in"
+	},
+/turf/simulated/floor/engine/o2,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "exT" = (
 /obj/effect/spawner/lootdrop/maintenance,
 /obj/structure/rack,
@@ -4168,15 +4257,12 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay)
-"eCU" = (
-/obj/effect/turf_decal/tile/neutral{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+"eDq" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/main/west)
+/area/syndicate/unpowered/syndicate_space_base/firing_range)
 "eDX" = (
 /obj/machinery/dna_scannernew,
 /obj/effect/turf_decal/tile/purple{
@@ -4280,15 +4366,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay)
-"eHY" = (
-/obj/machinery/atmospherics/components/trinary/filter/o2{
-	dir = 8;
-	on = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "eIb" = (
 /obj/structure/chair/comfy/brown{
 	dir = 4
@@ -4389,13 +4466,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/vault)
-"eMV" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	dir = 4;
-	id = "syndie_base_mix_in"
-	},
-/turf/simulated/floor/engine/insulated/vacuum,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "eNN" = (
 /obj/structure/grille,
 /obj/structure/window/plastitanium,
@@ -4405,21 +4475,6 @@
 	name = "Труба смешивания"
 	},
 /turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"eOx" = (
-/obj/machinery/atmospherics/components/binary/pump{
-	dir = 8;
-	on = 1
-	},
-/obj/effect/turf_decal/tile/yellow{
-	dir = 8
-	},
-/obj/effect/turf_decal/tile/yellow{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "eOB" = (
 /obj/effect/turf_decal/plaque,
@@ -4497,6 +4552,12 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/vault)
+"eUg" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
+	id = "syndie_base_n2_in"
+	},
+/turf/simulated/floor/engine/n2,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "eUj" = (
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
 	desc = "Труба хранит в себе набор газов для смешивания";
@@ -4560,6 +4621,12 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"eVB" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/carpet,
+/area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
 "eVZ" = (
 /obj/effect/turf_decal/tile/yellow{
 	dir = 4
@@ -4612,6 +4679,15 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
+"eXB" = (
+/obj/machinery/light/small,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "eXE" = (
 /obj/effect/turf_decal/tile/yellow{
 	dir = 4
@@ -4623,6 +4699,13 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"eYl" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "eZj" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -4712,6 +4795,12 @@
 /obj/structure/window/reinforced,
 /turf/simulated/floor/grass,
 /area/syndicate/unpowered/syndicate_space_base/medbay)
+"fbk" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
+	id = "syndie_base_air_in"
+	},
+/turf/simulated/floor/engine/air,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "fbL" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -4924,14 +5013,6 @@
 /obj/structure/closet/crate,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
-"fmj" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "fmu" = (
 /obj/machinery/r_n_d/circuit_imprinter{
 	icon_state = "syndie_circuit_imprinter"
@@ -5056,6 +5137,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/teleporter/arrivals)
+"fwS" = (
+/obj/machinery/atmospherics/components/trinary/mixer{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "fyP" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light/small{
@@ -5084,14 +5173,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/restroom)
-"fAo" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/bar)
 "fBd" = (
 /obj/effect/turf_decal/tile/brown{
 	dir = 1
@@ -5234,12 +5315,6 @@
 	},
 /turf/simulated/floor/engine/insulated/vacuum,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"fIY" = (
-/obj/machinery/air_sensor/o2{
-	id_tag = "syndie_base_o2_sensor"
-	},
-/turf/simulated/floor/engine/o2,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "fJM" = (
 /obj/effect/turf_decal/tile/brown{
 	dir = 4
@@ -5258,6 +5333,20 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo)
+"fJT" = (
+/obj/machinery/atmospherics/components/binary/pump{
+	on = 1;
+	target_pressure = 101
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/green{
+	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
+	dir = 4;
+	name = "Труба фильтрации"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "fKj" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/rack,
@@ -5266,17 +5355,6 @@
 /obj/random/tool,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
-"fKy" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay)
 "fLO" = (
 /obj/machinery/computer/general_air_control/large_tank_control{
 	input_tag = "syndie_base_mix_in";
@@ -5291,21 +5369,6 @@
 	name = "Труба фильтрации"
 	},
 /obj/effect/turf_decal/delivery,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"fMf" = (
-/obj/machinery/atmospherics/components/binary/pump{
-	desc = "Позволяет пропустить смесь не загружая её в хранилище";
-	name = "Смесь в обход хранилища";
-	target_pressure = 101
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/green{
-	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
-	dir = 4;
-	name = "Труба фильтрации"
-	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -5396,21 +5459,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_s)
-"fTn" = (
-/obj/machinery/atmospherics/components/binary/pump{
-	desc = "Подаёт дыхательную смесь для смешивания с другими газами";
-	name = "Дыхательная смесь в смеситель";
-	target_pressure = 101
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/green{
-	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
-	dir = 4;
-	name = "Труба фильтрации"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "fTp" = (
 /obj/machinery/computer/general_air_control/large_tank_control{
 	input_tag = "syndie_base_air_in";
@@ -5426,33 +5474,6 @@
 	name = "Труба фильтрации"
 	},
 /obj/effect/turf_decal/delivery,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"fTu" = (
-/obj/machinery/atmospherics/components/binary/pump{
-	target_pressure = 101
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/green{
-	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
-	dir = 4;
-	name = "Труба фильтрации"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"fTA" = (
-/obj/machinery/atmospherics/components/binary/pump{
-	on = 1;
-	target_pressure = 101
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/green{
-	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
-	dir = 4;
-	name = "Труба фильтрации"
-	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -5616,6 +5637,23 @@
 	icon_state = "darkpurple"
 	},
 /area/syndicate/unpowered/syndicate_space_base/teleporter/arrivals)
+"gas" = (
+/obj/machinery/atmospherics/components/unary/vent_pump{
+	external_pressure_bound = 0;
+	external_pressure_bound_default = 0;
+	frequency = 1441;
+	id_tag = "syndie_base_n2_out";
+	initialize_directions = 1;
+	internal_pressure_bound = 4000;
+	internal_pressure_bound_default = 4000;
+	name = "n2 vent";
+	on = 1;
+	pressure_checks = 2;
+	pressure_checks_default = 2;
+	releasing = 0
+	},
+/turf/simulated/floor/engine/n2,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "gaS" = (
 /obj/structure/cable,
 /obj/structure/chair/sofa/right{
@@ -5654,6 +5692,19 @@
 	icon_state = "darkblue"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/morgue)
+"geU" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/light/small{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/east)
 "gfn" = (
 /obj/item/twohanded/required/kirbyplants,
 /obj/effect/turf_decal/tile/green{
@@ -5800,14 +5851,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
-"gnt" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "gpB" = (
 /obj/effect/spawner/random_spawners/syndicate/loot/level2{
 	spawn_inside = /obj/structure/closet/crate
@@ -5951,22 +5994,18 @@
 /obj/structure/flora/ausbushes/ywflowers,
 /turf/simulated/floor/grass,
 /area/syndicate/unpowered/syndicate_space_base/botany)
-"gvH" = (
-/turf/simulated/wall/mineral/plastitanium/nodiagonal,
-/area/syndicate/unpowered/syndicate_space_base/kitchen/freezer)
-"gwa" = (
-/obj/machinery/light{
+"gtU" = (
+/obj/machinery/atmospherics/components/trinary/filter{
 	dir = 1;
 	on = 1
 	},
-/obj/effect/turf_decal/tile/neutral{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/main/north)
+/area/syndicate/unpowered/syndicate_space_base/engineering)
+"gvH" = (
+/turf/simulated/wall/mineral/plastitanium/nodiagonal,
+/area/syndicate/unpowered/syndicate_space_base/kitchen/freezer)
 "gwU" = (
 /obj/item/mop,
 /obj/item/soap/syndie,
@@ -6020,6 +6059,10 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/restroom)
+"gxB" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/turf/simulated/floor/carpet/black,
+/area/syndicate/unpowered/syndicate_space_base/cryo)
 "gxP" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 8
@@ -6093,6 +6136,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/teleporter)
+"gBg" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd/server)
 "gBm" = (
 /obj/structure/window/plasmareinforced{
 	color = "#FF0000";
@@ -6237,25 +6288,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay)
-"gEF" = (
-/obj/machinery/atmospherics/components/unary/vent_pump{
-	dir = 4;
-	external_pressure_bound = 0;
-	external_pressure_bound_default = 0;
-	frequency = 1441;
-	id_tag = "syndie_base_mix_out";
-	initialize_directions = 1;
-	internal_pressure_bound = 4000;
-	internal_pressure_bound_default = 4000;
-	layer = 2.4;
-	name = "mix vent";
-	on = 1;
-	pressure_checks = 2;
-	pressure_checks_default = 2;
-	releasing = 0
-	},
-/turf/simulated/floor/engine/insulated/vacuum,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "gEW" = (
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
 	desc = "Труба хранит в себе набор газов для смешивания";
@@ -6266,23 +6298,14 @@
 /obj/structure/grille,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"gGi" = (
-/obj/machinery/atmospherics/components/binary/pump{
-	desc = "Переводит смесь из хранилища в трубы";
-	dir = 4;
-	name = "Из хранилища в трубы";
-	target_pressure = 101
-	},
-/obj/effect/turf_decal/tile/yellow{
+"gFn" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
-	},
-/obj/effect/turf_decal/tile/yellow{
-	dir = 1
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
+/area/syndicate/unpowered/syndicate_space_base/armory/hall_middle)
 "gGQ" = (
 /obj/effect/turf_decal/tile/blue,
 /obj/effect/turf_decal/tile/blue{
@@ -6382,14 +6405,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"gJv" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "gKb" = (
 /obj/effect/decal/remains/human,
 /turf/simulated/floor/shuttle,
@@ -6402,6 +6417,17 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"gLJ" = (
+/obj/structure/window/plasmareinforced{
+	color = "#FF0000";
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "darkblue"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay/morgue)
 "gMi" = (
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
 	desc = "Труба хранит в себе набор газов для смешивания";
@@ -6422,14 +6448,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"gMI" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/cargo)
 "gNp" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
@@ -6464,6 +6482,10 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"gOk" = (
+/obj/item/key/snowmobile,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
+/area/ruin/unpowered)
 "gOR" = (
 /obj/item/clothing/head/rice_hat{
 	desc = "Welcome to the syndicate, motherfucker."
@@ -6473,18 +6495,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/rnd)
-"gPn" = (
-/obj/machinery/atmospherics/components/trinary/mixer{
-	dir = 8;
-	node1_concentration = 0.8;
-	node2_concentration = 0.2;
-	on = 1;
-	target_pressure = 4500
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "gQr" = (
 /obj/machinery/atmospherics/pipe/simple/visible/cyan{
 	desc = "Труба содержит дыхательную смесь для подачи на станцию";
@@ -6517,6 +6527,15 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/north)
+"gRH" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/obj/structure/sink/directional/east,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
 "gSm" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
@@ -6535,14 +6554,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"gTD" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay)
 "gTT" = (
 /obj/effect/spawner/random_spawners/syndicate/loot/level3{
 	spawn_inside = /obj/structure/closet/crate
@@ -6557,22 +6568,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo)
-"gUI" = (
-/obj/machinery/atmospherics/components/trinary/mixer/flipped{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"gVv" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
 "gWa" = (
 /obj/machinery/vending/wallmed/syndicate{
 	pixel_x = -30
@@ -6583,15 +6578,6 @@
 /obj/item/flag/syndi,
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
-"gWb" = (
-/obj/machinery/atmospherics/components/binary/pump{
-	dir = 8;
-	target_pressure = 101
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "gWc" = (
 /obj/effect/turf_decal/tile/yellow{
 	dir = 4
@@ -6606,25 +6592,6 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"gWp" = (
-/obj/machinery/atmospherics/components/unary/vent_pump{
-	dir = 8;
-	external_pressure_bound = 0;
-	external_pressure_bound_default = 0;
-	frequency = 1441;
-	id_tag = "syndie_base_n2o_out";
-	initialize_directions = 1;
-	internal_pressure_bound = 4000;
-	internal_pressure_bound_default = 4000;
-	layer = 2.4;
-	name = "n2o vent";
-	on = 1;
-	pressure_checks = 2;
-	pressure_checks_default = 2;
-	releasing = 0
-	},
-/turf/simulated/floor/engine/n20,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "gWA" = (
 /obj/structure/disposalpipe/segment{
@@ -6711,16 +6678,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/teleporter/arrivals)
-"hcK" = (
-/obj/effect/turf_decal/tile/red,
-/obj/effect/turf_decal/tile/red{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/kitchen)
 "hdv" = (
 /obj/structure/chair/office/light,
 /turf/simulated/floor/carpet,
@@ -6750,23 +6707,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay)
-"hex" = (
-/obj/machinery/flasher_button{
-	id = "syndie_cells";
-	layer = 4;
-	name = "Prison Flasher";
-	pixel_y = -20
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/obj/item/flag/syndi,
-/obj/machinery/computer/cryopod{
-	pixel_y = -32;
-	req_access = list(150)
-	},
-/turf/simulated/floor/carpet/black,
-/area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
 "hgH" = (
 /obj/effect/spawner/random_spawners/syndicate/turret/external{
 	pixel_y = -32;
@@ -6958,6 +6898,33 @@
 /obj/machinery/hydroponics/soil,
 /turf/simulated/floor/grass,
 /area/syndicate/unpowered/syndicate_space_base/botany)
+"hns" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/obj/effect/turf_decal/tile/neutral{
+	dir = 4
+	},
+/obj/effect/turf_decal/tile/neutral{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/teleporter)
+"hnw" = (
+/obj/machinery/atmospherics/components/binary/pump{
+	target_pressure = 101
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/green{
+	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
+	dir = 4;
+	name = "Труба фильтрации"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "hnJ" = (
 /obj/structure/window/reinforced,
 /obj/structure/flora/ausbushes/sparsegrass,
@@ -6973,6 +6940,19 @@
 /mob/living/simple_animal/pig,
 /turf/simulated/floor/grass,
 /area/syndicate/unpowered/syndicate_space_base/botany)
+"hpd" = (
+/obj/machinery/light{
+	dir = 1;
+	on = 1
+	},
+/obj/effect/turf_decal/stripes/end{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "darkfull"
+	},
+/area/syndicate/unpowered/syndicate_space_base/armory)
 "hpg" = (
 /obj/structure/window/reinforced,
 /turf/simulated/floor/grass,
@@ -6985,15 +6965,6 @@
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/kitchen/freezer)
-"hpM" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_regular_floor = "yellowsiding";
-	icon_state = "tranquillite"
 	},
 /area/syndicate/unpowered/syndicate_space_base/kitchen/freezer)
 "hpR" = (
@@ -7213,35 +7184,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd)
-"hxy" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/surgery2)
-"hyS" = (
-/obj/effect/turf_decal/tile/yellow,
-/obj/effect/turf_decal/tile/yellow{
-	dir = 8
-	},
-/obj/machinery/atmospherics/components/unary/thermomachine/heater{
-	dir = 1;
-	on = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"hzl" = (
-/obj/machinery/atmospherics/components/binary/pump{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "hzP" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -7251,14 +7193,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"hzR" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd)
 "hAg" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -7270,20 +7204,18 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
-"hBj" = (
-/obj/machinery/atmospherics/components/trinary/mixer/flipped,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
+"hAo" = (
+/obj/machinery/light/small{
+	dir = 1
 	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"hBN" = (
-/obj/machinery/atmospherics/components/trinary/mixer{
-	dir = 8
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
 	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
+/obj/structure/disposalpipe/segment{
+	dir = 4
 	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/east)
 "hBT" = (
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
 	desc = "Труба хранит в себе набор газов для смешивания";
@@ -7370,6 +7302,16 @@
 "hGD" = (
 /turf/simulated/floor/bluegrid/telecomms/mainframe/gcircuit,
 /area/syndicate/unpowered/syndicate_space_base/rnd/server)
+"hGQ" = (
+/obj/machinery/shower/directional/south,
+/obj/structure/curtain/open/shower/security,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkredfull"
+	},
+/area/syndicate/unpowered/syndicate_space_base/prison)
 "hHP" = (
 /obj/structure/grille,
 /obj/structure/window/plastitanium,
@@ -7545,16 +7487,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/teleporter/arrivals)
-"hVf" = (
-/obj/machinery/light/small,
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "darkblue"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/morgue)
 "hVh" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 8
@@ -7798,6 +7730,12 @@
 	icon_state = "tranquillite"
 	},
 /area/syndicate/unpowered/syndicate_space_base/kitchen/freezer)
+"ifZ" = (
+/obj/machinery/air_sensor/all{
+	id_tag = "syndie_base_air_sensor"
+	},
+/turf/simulated/floor/engine/air,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "ige" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 1
@@ -7901,39 +7839,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/kitchen)
-"iiy" = (
-/obj/machinery/light{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/portables_connector,
-/obj/machinery/portable_atmospherics/canister/oxygen{
-	name = "Canister: \[O2] (CRYO)"
-	},
-/obj/structure/window/reinforced{
-	color = "red";
-	dir = 8
-	},
-/obj/structure/window/reinforced{
-	color = "red";
-	dir = 4
-	},
-/obj/machinery/door/window/eastright{
-	color = "red";
-	dir = 2;
-	icon_state = "left";
-	name = "Cryo Tank Storage";
-	req_access = list(150)
-	},
-/obj/effect/turf_decal/tile/blue{
-	dir = 4
-	},
-/obj/effect/turf_decal/tile/blue{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay)
 "ijc" = (
 /obj/structure/extinguisher_cabinet/directional/west,
 /obj/machinery/door/airlock/syndicate/public/glass{
@@ -7975,6 +7880,15 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/torture_room)
+"ikz" = (
+/obj/structure/sign/clown{
+	pixel_y = 32
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "freezerfloor"
+	},
+/area/syndicate/unpowered/syndicate_space_base/toilets)
 "imP" = (
 /obj/machinery/cryopod/robot,
 /obj/effect/turf_decal/stripes/line{
@@ -8038,14 +7952,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
-"iqH" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd)
 "irQ" = (
 /obj/machinery/atmospherics/pipe/simple/visible/green{
 	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
@@ -8053,25 +7959,6 @@
 	name = "Труба фильтрации"
 	},
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"isw" = (
-/obj/effect/turf_decal/tile/yellow{
-	dir = 8
-	},
-/obj/effect/turf_decal/tile/yellow{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/binary/volume_pump/on{
-	desc = "Отправляет неотфильтрованный газ в космос";
-	dir = 8;
-	name = "Остатки газа в космос"
-	},
-/obj/structure/sign/poster/contraband/syndicate_pistol{
-	pixel_x = -32
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "isO" = (
 /obj/machinery/atmospherics/pipe/manifold/visible/green{
@@ -8102,6 +7989,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"itV" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/cargo)
 "iuP" = (
 /obj/machinery/atmospherics/pipe/manifold/visible/yellow{
 	dir = 4
@@ -8110,6 +8005,17 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"ivx" = (
+/obj/effect/turf_decal/tile/neutral{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/main/central_e)
 "ivP" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 1
@@ -8142,14 +8048,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"ixs" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/armory/hallway)
 "ixD" = (
 /obj/machinery/atmospherics/pipe/simple/visible/cyan{
 	desc = "Труба содержит дыхательную смесь для подачи на станцию";
@@ -8180,16 +8078,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"izQ" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment,
-/obj/machinery/firealarm/syndicate/taipan/directional/east,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/janitorial)
 "izX" = (
 /obj/item/storage/box/monkeycubes/farwacubes,
 /obj/item/storage/box/monkeycubes/neaeracubes,
@@ -8322,13 +8210,17 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo)
-"iFE" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	dir = 8;
-	id = "syndie_base_n2o_in"
+"iFG" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
 	},
-/turf/simulated/floor/engine/n20,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkredfull"
+	},
+/area/syndicate/unpowered/syndicate_space_base/prison)
 "iGM" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -8453,6 +8345,16 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/teleporter/arrivals)
+"iKV" = (
+/obj/machinery/light/small,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkblue"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay/morgue)
 "iKW" = (
 /obj/structure/chair/office/light,
 /obj/effect/turf_decal/stripes/line{
@@ -8481,25 +8383,6 @@
 	icon_state = "purplefull"
 	},
 /area/syndicate/unpowered/syndicate_space_base/janitorial)
-"iLI" = (
-/obj/structure/extinguisher_cabinet/directional/east,
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/janitorial)
-"iLX" = (
-/obj/effect/turf_decal/tile/neutral{
-	dir = 8
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/main/central_w)
 "iMj" = (
 /obj/machinery/light{
 	dir = 8
@@ -8518,6 +8401,14 @@
 "iOd" = (
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/space)
+"iOk" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd/restroom)
 "iOq" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -8762,31 +8653,19 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"iZU" = (
-/obj/machinery/atmospherics/components/binary/volume_pump,
+"iZr" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"jar" = (
-/obj/machinery/atmospherics/components/binary/pump{
-	desc = "Позволяет подать смесь в вентиляции станции";
-	name = "Подача смеси в систему вентиляции";
-	target_pressure = 101
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"jav" = (
-/obj/machinery/atmospherics/components/unary/portables_connector{
+/area/syndicate/unpowered/syndicate_space_base/main/central_s)
+"iZW" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 4
 	},
-/obj/machinery/portable_atmospherics/pump,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
+/obj/structure/lattice/catwalk,
+/turf/space,
+/area/space/nearstation)
 "jaQ" = (
 /obj/machinery/computer/mech_bay_power_console,
 /obj/effect/turf_decal/stripes/box,
@@ -8877,12 +8756,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"jeV" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "jfr" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/structure/cable/layer1,
@@ -8980,14 +8853,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/morgue)
-"jkY" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/teleporter/arrivals)
 "jkZ" = (
 /obj/machinery/power/apc/syndicate/directional/north,
 /obj/structure/cable,
@@ -9056,6 +8921,23 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/west_arrivals)
+"joU" = (
+/obj/effect/turf_decal/tile/yellow,
+/obj/effect/turf_decal/tile/yellow{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/yellow{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
+	desc = "Выкачивает углекислый газ и токсины со станции и отправляет на фильтрацию";
+	dir = 1;
+	name = "Из скрабберов в фильтрацию"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "jqz" = (
 /obj/structure/cable,
 /obj/machinery/door/firedoor,
@@ -9132,6 +9014,23 @@
 "juN" = (
 /turf/simulated/mineral/iron,
 /area/ruin/unpowered)
+"jvo" = (
+/obj/structure/cable,
+/obj/structure/table/reinforced,
+/obj/item/t_scanner,
+/obj/item/pipe_dispenser,
+/obj/effect/turf_decal/tile/yellow,
+/obj/effect/turf_decal/tile/yellow{
+	dir = 8
+	},
+/obj/item/multitool/ai_detect,
+/obj/item/storage/toolbox/syndicate,
+/obj/machinery/firealarm/syndicate/taipan/directional/south,
+/obj/item/storage/belt/chameleon,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "jvN" = (
 /turf/simulated/wall/mineral/plastitanium,
 /area/syndicate/unpowered/syndicate_space_base/teleporter/arrivals)
@@ -9296,25 +9195,12 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/kitchen)
-"jAQ" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/central)
 "jAT" = (
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
-"jBn" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/carpet,
-/area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
 "jBs" = (
 /obj/effect/turf_decal/tile/red,
 /obj/effect/turf_decal/tile/red{
@@ -9356,16 +9242,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/north)
-"jCP" = (
-/obj/effect/turf_decal/tile/red{
-	dir = 1
-	},
-/obj/effect/turf_decal/tile/red,
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/kitchen)
 "jDy" = (
 /obj/effect/turf_decal/tile/red,
 /obj/effect/turf_decal/tile/red{
@@ -9390,6 +9266,21 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/firing_range)
+"jDY" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
+	external_pressure_bound = 0;
+	external_pressure_bound_default = 0;
+	frequency = 1441;
+	id_tag = "syndie_base_air_out";
+	internal_pressure_bound = 2000;
+	internal_pressure_bound_default = 2000;
+	on = 1;
+	pressure_checks = 2;
+	pressure_checks_default = 2;
+	releasing = 0
+	},
+/turf/simulated/floor/engine/air,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "jEs" = (
 /obj/machinery/light{
 	dir = 8
@@ -9467,14 +9358,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
-"jIB" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd/server)
 "jIH" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/portable_atmospherics/canister/carbon_dioxide,
@@ -9482,6 +9365,20 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering/storage)
+"jIR" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "jJp" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/portable_atmospherics/canister/carbon_dioxide,
@@ -9516,6 +9413,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering/storage)
+"jKK" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/botany)
 "jMP" = (
 /obj/structure/disposalpipe/junction/yjunction{
 	dir = 2
@@ -9792,6 +9697,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"kai" = (
+/obj/machinery/atmospherics/components/trinary/mixer/flipped{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "kao" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 10
@@ -9828,25 +9741,19 @@
 /obj/random/tool,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
-"kdF" = (
-/obj/machinery/atmospherics/components/trinary/mixer{
-	dir = 1
+"kdt" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
 	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
 	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"kex" = (
-/obj/machinery/atmospherics/components/binary/pump{
-	desc = "Подаёт токсины для смешивания с другими газами";
-	dir = 8;
-	name = "Токсины (Плазма) в смеситель";
-	target_pressure = 101
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment{
+	dir = 6
 	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
+/turf/simulated/floor/wood,
+/area/syndicate/unpowered/syndicate_space_base/bar/storage)
 "kfa" = (
 /obj/machinery/power/apc/syndicate/directional/north,
 /obj/structure/cable,
@@ -9867,25 +9774,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"kfo" = (
-/obj/machinery/atmospherics/components/unary/vent_pump{
-	dir = 8;
-	external_pressure_bound = 0;
-	external_pressure_bound_default = 0;
-	frequency = 1441;
-	id_tag = "syndie_base_tox_out";
-	initialize_directions = 1;
-	internal_pressure_bound = 4000;
-	internal_pressure_bound_default = 4000;
-	layer = 2.4;
-	name = "plasma vent";
-	on = 1;
-	pressure_checks = 2;
-	pressure_checks_default = 2;
-	releasing = 0
-	},
-/turf/simulated/floor/engine/plasma,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "kfS" = (
 /turf/simulated/floor/engine/plasma,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
@@ -9901,15 +9789,6 @@
 "kgg" = (
 /obj/machinery/light/small{
 	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/torture_room)
-"kgB" = (
-/obj/effect/decal/cleanable/blood,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -9973,14 +9852,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
-"kmH" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/main/west_arrivals)
 "knW" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -9998,6 +9869,12 @@
 	},
 /turf/simulated/floor/engine,
 /area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
+"koA" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/central)
 "kpF" = (
 /obj/machinery/light{
 	dir = 4
@@ -10026,6 +9903,37 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
+"ksK" = (
+/obj/machinery/atmospherics/components/binary/pump{
+	desc = "Позволяет пропустить смесь не загружая её в хранилище";
+	name = "Смесь в обход хранилища";
+	target_pressure = 101
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/green{
+	desc = "Труба проводящая газ по фильтрам, где он перемещается в камеры хранения";
+	dir = 4;
+	name = "Труба фильтрации"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
+"ktx" = (
+/obj/effect/turf_decal/tile/yellow,
+/obj/effect/turf_decal/tile/yellow{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/trinary/filter/flipped/none{
+	dir = 1;
+	on = 1
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "kva" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plating,
@@ -10098,6 +10006,13 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/server)
+"kxe" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
+	dir = 8;
+	id = "syndie_base_tox_in"
+	},
+/turf/simulated/floor/engine/plasma,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "kxP" = (
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock";
@@ -10122,14 +10037,6 @@
 /obj/structure/barricade/wooden,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
-"kzL" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/botany)
 "kAg" = (
 /obj/machinery/conveyor_switch/oneway{
 	id = "SQMLoad2"
@@ -10279,6 +10186,15 @@
 /obj/structure/barricade/wooden,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
+"kFL" = (
+/obj/machinery/atmospherics/components/unary/thermomachine/heater/upgraded{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "vault"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "kHh" = (
 /obj/effect/turf_decal/tile/red,
 /obj/effect/turf_decal/tile/red{
@@ -10321,6 +10237,22 @@
 	},
 /turf/simulated/floor/shuttle,
 /area/space)
+"kIO" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/structure/cable,
+/turf/simulated/floor/wood,
+/area/syndicate/unpowered/syndicate_space_base/bar/storage)
+"kJQ" = (
+/obj/machinery/atmospherics/components/trinary/filter/o2{
+	dir = 8;
+	on = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "kJT" = (
 /obj/machinery/door/airlock/syndicate/public{
 	name = "Kitchen";
@@ -10367,27 +10299,18 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/north)
-"kLR" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/firing_range)
 "kLT" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/insulated,
 /turf/simulated/floor/engine,
 /area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
-"kMH" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
+"kOh" = (
+/obj/machinery/air_sensor/all{
+	id_tag = "syndie_base_mix_sensor"
 	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
+/turf/simulated/floor/engine/insulated/vacuum,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "kOB" = (
 /obj/machinery/light{
 	dir = 8
@@ -10396,25 +10319,6 @@
 /obj/machinery/power/apc/syndicate/directional/west,
 /obj/structure/disposalpipe/segment{
 	dir = 6
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering/storage)
-"kPa" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
-/obj/effect/turf_decal/stripes/corner,
-/obj/effect/turf_decal/stripes/corner{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment{
-	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -10488,31 +10392,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"kQJ" = (
-/obj/machinery/light,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/carpet/black,
-/area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
-"kSd" = (
-/obj/machinery/atmospherics/components/binary/volume_pump{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "kSe" = (
 /obj/machinery/atmospherics/meter,
 /obj/machinery/atmospherics/pipe/manifold4w/visible/cyan{
@@ -10533,14 +10412,23 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"kSm" = (
-/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
+"kSg" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
+/area/syndicate/unpowered/syndicate_space_base/teleporter/arrivals)
+"kSh" = (
+/obj/effect/turf_decal/tile/neutral{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/main/west)
 "kSo" = (
 /obj/machinery/atmospherics/pipe/manifold/visible/cyan{
 	desc = "Труба содержит дыхательную смесь для подачи на станцию";
@@ -10557,28 +10445,6 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"kSw" = (
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	desc = "Труба ведёт газ на фильтрацию";
-	name = "Труба на фильтрацию"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/binary/valve/open{
-	dir = 8
-	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -10674,6 +10540,18 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"kYZ" = (
+/obj/machinery/portable_atmospherics/canister/air,
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 1
+	},
+/obj/structure/window/plasmareinforced{
+	color = "#d70000";
+	dir = 4
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "kZC" = (
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
 	desc = "Труба хранит в себе набор газов для смешивания";
@@ -10709,14 +10587,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/armory/hallway)
-"laJ" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd/restroom)
 "laQ" = (
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
 	desc = "Труба хранит в себе набор газов для смешивания";
@@ -10801,13 +10671,6 @@
 	icon_state = "vault"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"leR" = (
-/obj/machinery/atmospherics/components/binary/circulator,
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "vault"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "lfa" = (
 /obj/machinery/r_n_d/destructive_analyzer{
 	icon_state = "syndie_d_analyzer"
@@ -10860,13 +10723,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
-"lhC" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "lhU" = (
 /obj/effect/turf_decal/tile/red,
 /obj/effect/turf_decal/tile/red{
@@ -10915,16 +10771,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
-"ljm" = (
-/obj/machinery/atmospherics/components/binary/circulator{
-	icon_state = "circ4-off";
-	side = 4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "vault"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "ljq" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 1
@@ -10940,12 +10786,24 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
-"ljI" = (
-/obj/machinery/atmospherics/components/binary/volume_pump,
-/turf/simulated/floor/plasteel{
+"ljM" = (
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
-	icon_state = "vault"
+	external_pressure_bound = 0;
+	external_pressure_bound_default = 0;
+	frequency = 1441;
+	id_tag = "syndie_base_n2o_out";
+	initialize_directions = 1;
+	internal_pressure_bound = 4000;
+	internal_pressure_bound_default = 4000;
+	layer = 2.4;
+	name = "n2o vent";
+	on = 1;
+	pressure_checks = 2;
+	pressure_checks_default = 2;
+	releasing = 0
 	},
+/turf/simulated/floor/engine/n20,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "ljW" = (
 /turf/simulated/floor/plasteel{
@@ -10966,25 +10824,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"llW" = (
+"llk" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/obj/structure/sink/directional/east,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
-"lmI" = (
-/obj/effect/turf_decal/tile/yellow,
-/obj/machinery/atmospherics/components/trinary/filter/co2{
-	dir = 1;
-	on = 1
+	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
+/area/syndicate/unpowered/syndicate_space_base/main/west_arrivals)
 "lmZ" = (
 /obj/machinery/portable_atmospherics/canister/toxins{
 	anchored = 1
@@ -11108,6 +10955,12 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/west_arrivals)
+"lpV" = (
+/obj/machinery/air_sensor/pl{
+	id_tag = "syndie_base_tox_sensor"
+	},
+/turf/simulated/floor/engine/plasma,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "lqF" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plating,
@@ -11197,22 +11050,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay)
-"ltC" = (
-/obj/effect/turf_decal/tile/yellow,
-/obj/effect/turf_decal/tile/yellow{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/trinary/filter/flipped/none{
-	dir = 1;
-	on = 1
-	},
-/obj/machinery/light{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "luk" = (
 /obj/effect/turf_decal/tile/green,
 /obj/effect/turf_decal/tile/blue{
@@ -11238,6 +11075,19 @@
 	icon_state = "purplefull"
 	},
 /area/syndicate/unpowered/syndicate_space_base/janitorial)
+"luW" = (
+/obj/machinery/light{
+	dir = 1;
+	on = 1
+	},
+/obj/effect/turf_decal/stripes/end{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "darkfull"
+	},
+/area/syndicate/unpowered/syndicate_space_base/armory)
 "luZ" = (
 /obj/effect/turf_decal/tile/green{
 	dir = 8
@@ -11272,19 +11122,6 @@
 /obj/structure/kitchenspike,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
-"lvu" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/light/small{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/east)
 "lvS" = (
 /obj/effect/turf_decal/tile/green{
 	dir = 8
@@ -11431,6 +11268,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/kitchen)
+"lBD" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd)
 "lCd" = (
 /obj/effect/turf_decal/tile/red,
 /obj/effect/turf_decal/tile/red{
@@ -11442,20 +11287,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/kitchen)
-"lCl" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/effect/turf_decal/tile/neutral{
-	dir = 4
-	},
-/obj/effect/turf_decal/tile/neutral{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/teleporter)
 "lCr" = (
 /obj/effect/turf_decal/tile/red,
 /obj/effect/turf_decal/tile/red{
@@ -11537,23 +11368,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering/storage)
-"lHD" = (
-/obj/effect/turf_decal/tile/yellow,
-/obj/effect/turf_decal/tile/yellow{
-	dir = 8
-	},
-/obj/effect/turf_decal/tile/yellow{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/binary/volume_pump/on{
-	desc = "Выкачивает углекислый газ и токсины со станции и отправляет на фильтрацию";
-	dir = 1;
-	name = "Из скрабберов в фильтрацию"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "lHU" = (
 /obj/effect/turf_decal/tile/yellow,
 /obj/effect/turf_decal/tile/yellow{
@@ -11563,20 +11377,15 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"lJt" = (
-/obj/machinery/atmospherics/components/binary/pump/on{
-	desc = "Отправляет дыхательную смесь из трубы распространяться по станции через вентиляции";
-	name = "Дыхательную смесь на станцию";
-	target_pressure = 303.325
-	},
-/obj/effect/turf_decal/tile/yellow,
-/obj/effect/turf_decal/tile/yellow{
-	dir = 8
+"lLh" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
+/area/syndicate/unpowered/syndicate_space_base/bar)
 "lML" = (
 /obj/effect/turf_decal/tile/yellow,
 /obj/effect/turf_decal/tile/yellow{
@@ -11598,6 +11407,14 @@
 "lNn" = (
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/rnd/restroom)
+"lNU" = (
+/obj/machinery/atmospherics/components/unary/thermomachine/heater{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "lOP" = (
 /obj/effect/turf_decal/tile/yellow,
 /obj/effect/turf_decal/tile/yellow{
@@ -11768,21 +11585,20 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"lYj" = (
-/obj/machinery/atmospherics/components/trinary/filter{
-	dir = 1;
-	on = 1
+"lVJ" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/engine,
+/area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
+"lZT" = (
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 1
 	},
 /turf/simulated/floor/plasteel{
-	icon_state = "dark"
+	dir = 4;
+	icon_state = "vault"
 	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"mag" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	dir = 8;
-	id = "syndie_base_tox_in"
-	},
-/turf/simulated/floor/engine/plasma,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "man" = (
 /obj/machinery/power/apc/syndicate/directional/south,
@@ -11802,14 +11618,6 @@
 /obj/structure/reagent_dispensers/fueltank,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
-"maC" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	dir = 4;
-	id = "syndie_base_mix_in"
-	},
-/obj/effect/turf_decal/stripes/box,
-/turf/simulated/floor/plating,
-/area/space/nearstation)
 "maI" = (
 /obj/structure/table/reinforced,
 /obj/item/reagent_containers/syringe/heparin{
@@ -11944,6 +11752,16 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/west_arrivals)
+"mdA" = (
+/obj/machinery/atmospherics/components/binary/pump{
+	desc = "Позволяет подать смесь в вентиляции станции";
+	name = "Подача смеси в систему вентиляции";
+	target_pressure = 101
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "mdI" = (
 /obj/structure/sign/custodian,
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
@@ -12137,29 +11955,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"mjj" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"mjU" = (
-/obj/machinery/atmospherics/components/binary/volume_pump{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "vault"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "mmh" = (
 /obj/machinery/light{
 	dir = 8
@@ -12274,14 +12069,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo)
-"msg" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/torture_room)
 "mtG" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/box/handcuffs{
@@ -12344,6 +12131,12 @@
 /obj/structure/sign/poster/contraband/revolver,
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
+"mwf" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "myh" = (
 /obj/structure/rack,
 /obj/item/mop,
@@ -12370,12 +12163,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/west)
-"mBV" = (
-/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd/server)
 "mDJ" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -12406,6 +12193,13 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/restroom)
+"mGM" = (
+/obj/machinery/light,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/carpet/black,
+/area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
 "mHV" = (
 /obj/machinery/light{
 	dir = 1;
@@ -12423,15 +12217,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo)
-"mIo" = (
-/obj/effect/turf_decal/tile/neutral{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/main/west)
 "mIC" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
@@ -12453,6 +12238,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/west)
+"mKg" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "mKn" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -12541,20 +12334,12 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/north)
-"mLz" = (
-/obj/machinery/light{
-	dir = 1;
-	on = 1
-	},
-/obj/effect/turf_decal/tile/neutral{
-	dir = 1
-	},
+"mMm" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on,
-/obj/machinery/alarm/syndicate/directional/north,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/main/north)
+/area/syndicate/unpowered/syndicate_space_base/armory/hallway)
 "mMp" = (
 /obj/structure/extinguisher_cabinet/directional/south,
 /obj/effect/turf_decal/delivery/hollow,
@@ -12661,6 +12446,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"mRZ" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/prison)
 "mSk" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -12783,15 +12576,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/armory/hall_middle)
-"mYg" = (
-/obj/machinery/atmospherics/components/unary/portables_connector{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "vault"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "mZI" = (
 /obj/machinery/computer/monitor{
 	name = "TEG monitoring console"
@@ -12799,15 +12583,6 @@
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"ncK" = (
-/obj/machinery/atmospherics/components/unary/portables_connector{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "vault"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "ncT" = (
@@ -12844,39 +12619,41 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/armory/hallway)
-"ndS" = (
-/obj/machinery/atmospherics/components/binary/pump{
-	desc = "Подаёт углекислый газ для смешивания с другими газами";
-	dir = 8;
-	name = "Углекислый газ (CO2) в смеситель";
-	target_pressure = 101
+"neL" = (
+/obj/structure/bed,
+/obj/machinery/light/small{
+	dir = 1
+	},
+/obj/item/bedsheet/medical,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/mob/living/carbon/human/lesser/monkey{
+	faction = list("neutral","syndicate")
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"neu" = (
-/obj/machinery/atmospherics/components/unary/vent_pump{
-	dir = 8;
-	external_pressure_bound = 0;
-	external_pressure_bound_default = 0;
-	frequency = 1441;
-	id_tag = "syndie_base_co2_out";
-	initialize_directions = 1;
-	internal_pressure_bound = 4000;
-	internal_pressure_bound_default = 4000;
-	layer = 2.4;
-	name = "syndie_base_co2 vent";
-	on = 1;
-	pressure_checks = 2;
-	pressure_checks_default = 2;
-	releasing = 0
-	},
-/turf/simulated/floor/engine/co2,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
+/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "neV" = (
 /turf/simulated/floor/engine/co2,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"nfb" = (
+/obj/structure/chair/office/dark{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment{
+	dir = 6
+	},
+/turf/simulated/floor/wood,
+/area/syndicate/unpowered/syndicate_space_base/dormitories/cabin1)
 "nfw" = (
 /obj/structure/extinguisher_cabinet/directional/west,
 /obj/machinery/optable,
@@ -13018,16 +12795,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/west_arrivals)
-"nmn" = (
-/obj/machinery/atmospherics/components/unary/vent_pump{
-	external_pressure_bound = 140;
-	external_pressure_bound_default = 140;
-	name = "server vent";
-	on = 1;
-	pressure_checks = 0
+"nmk" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
 	},
-/turf/simulated/floor/bluegrid/telecomms/mainframe/gcircuit,
-/area/syndicate/unpowered/syndicate_space_base/rnd/server)
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/teleporter/arrivals)
 "noY" = (
 /obj/machinery/door/airlock/syndicate/public/glass{
 	name = "Public airlock"
@@ -13134,6 +12909,14 @@
 /obj/item/gun/energy/gun/mini,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
+"ntA" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/main/west_arrivals)
 "ntG" = (
 /obj/effect/turf_decal/tile/neutral{
 	dir = 8
@@ -13236,12 +13019,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/west)
-"nxx" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
 "nxF" = (
 /obj/effect/turf_decal/tile/neutral{
 	dir = 8
@@ -13306,6 +13083,25 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/north)
+"nBC" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 6
+	},
+/obj/effect/turf_decal/stripes/corner,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering/storage)
 "nBV" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -13406,6 +13202,12 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_e)
+"nFf" = (
+/obj/machinery/atmospherics/components/unary/tank/air{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "nFo" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
@@ -13416,6 +13218,12 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_e)
+"nFK" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/prison)
 "nFN" = (
 /turf/simulated/wall/shuttle{
 	dir = 4;
@@ -13444,6 +13252,16 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_e)
+"nGq" = (
+/obj/structure/chair/office/dark{
+	dir = 8
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/structure/cable,
+/turf/simulated/floor/carpet/black,
+/area/syndicate/unpowered/syndicate_space_base/dormitories/cabin2)
 "nGu" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
@@ -13470,17 +13288,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"nIb" = (
-/obj/effect/turf_decal/tile/green{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "nIW" = (
 /obj/structure/cable/layer1,
 /obj/machinery/door/firedoor,
@@ -13584,6 +13391,12 @@
 	icon_state = "darkblue"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_w)
+"nMx" = (
+/obj/machinery/atmospherics/components/binary/volume_pump,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "nNq" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -13710,12 +13523,6 @@
 	},
 /turf/simulated/floor/engine/co2,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"nTq" = (
-/obj/machinery/air_sensor/all{
-	id_tag = "syndie_base_air_sensor"
-	},
-/turf/simulated/floor/engine/air,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "nUa" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 8
@@ -13731,23 +13538,6 @@
 	},
 /turf/simulated/floor/engine/co2,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"nWD" = (
-/obj/machinery/light{
-	dir = 4
-	},
-/obj/effect/turf_decal/tile/neutral{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/obj/structure/sign/directions/cargo{
-	pixel_x = 32
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/main/central_e)
 "nWS" = (
 /obj/machinery/computer/operating,
 /obj/effect/decal/cleanable/dirt,
@@ -13785,6 +13575,39 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/torture_room)
+"nYY" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/portables_connector,
+/obj/machinery/portable_atmospherics/canister/oxygen{
+	name = "Canister: \[O2] (CRYO)"
+	},
+/obj/structure/window/reinforced{
+	color = "red";
+	dir = 8
+	},
+/obj/structure/window/reinforced{
+	color = "red";
+	dir = 4
+	},
+/obj/machinery/door/window/eastright{
+	color = "red";
+	dir = 2;
+	icon_state = "left";
+	name = "Cryo Tank Storage";
+	req_access = list(150)
+	},
+/obj/effect/turf_decal/tile/blue{
+	dir = 4
+	},
+/obj/effect/turf_decal/tile/blue{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay)
 "nYZ" = (
 /obj/structure/cable,
 /obj/machinery/alarm/syndicate/directional/south,
@@ -13910,6 +13733,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/prison)
+"ogM" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd/server)
 "ohQ" = (
 /obj/machinery/light{
 	dir = 8
@@ -14002,6 +13833,15 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
+"olX" = (
+/obj/machinery/atmospherics/components/binary/pump{
+	dir = 8;
+	target_pressure = 101
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "omK" = (
 /obj/effect/turf_decal/tile/neutral{
 	dir = 8
@@ -14046,6 +13886,29 @@
 /obj/machinery/disposal,
 /obj/structure/disposalpipe/trunk{
 	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
+"ood" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/cargo)
+"ooV" = (
+/mob/living/simple_animal/hostile/skeleton/eskimo,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
+/area/ruin/unpowered)
+"opi" = (
+/obj/machinery/atmospherics/components/binary/pump{
+	desc = "Подаёт токсины для смешивания с другими газами";
+	dir = 8;
+	name = "Токсины (Плазма) в смеситель";
+	target_pressure = 101
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -14176,13 +14039,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
-"owu" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	dir = 8;
-	id = "syndie_base_co2_in"
-	},
-/turf/simulated/floor/engine/co2,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "owO" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
@@ -14279,6 +14135,19 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/bar)
+"oAt" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plasteel{
+	icon_regular_floor = "yellowsiding";
+	icon_state = "tranquillite"
+	},
+/area/syndicate/unpowered/syndicate_space_base/kitchen/freezer)
 "oAI" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 1
@@ -14297,6 +14166,26 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/telecomms)
+"oBD" = (
+/obj/effect/turf_decal/delivery/hollow,
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/obj/machinery/embedded_controller/radio/airlock/access_controller{
+	frequency = 1449;
+	id_tag = "syndicate_space_base_virology";
+	pixel_x = 25;
+	req_access = list(149);
+	tag_exterior_door = "syndicate_space_base_virology_exterior";
+	tag_interior_door = "syndicate_space_base_virology_interior"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "oBE" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 1
@@ -14414,12 +14303,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/central)
-"oGo" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/central)
 "oGS" = (
 /obj/effect/turf_decal/tile/purple,
 /obj/effect/turf_decal/tile/purple{
@@ -14436,6 +14319,11 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
+"oGW" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/cargo/disposals)
 "oHc" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -14573,22 +14461,6 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/main/north)
-"oMy" = (
-/obj/structure/chair/office/dark{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment{
-	dir = 6
-	},
-/turf/simulated/floor/wood,
-/area/syndicate/unpowered/syndicate_space_base/dormitories/cabin1)
 "oMA" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -14746,6 +14618,14 @@
 /obj/structure/sign/nosmoking_2,
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"oTA" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay/surgery1)
 "oTF" = (
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/closet/firecloset,
@@ -14819,14 +14699,11 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"oXL" = (
-/obj/machinery/atmospherics/components/trinary/filter/n2{
-	dir = 8;
-	on = 1
+"oXM" = (
+/obj/machinery/air_sensor/o2{
+	id_tag = "syndie_base_o2_sensor"
 	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
+/turf/simulated/floor/engine/o2,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "oYz" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -14890,6 +14767,16 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"pbi" = (
+/obj/machinery/atmospherics/components/unary/vent_pump{
+	external_pressure_bound = 140;
+	external_pressure_bound_default = 140;
+	name = "server vent";
+	on = 1;
+	pressure_checks = 0
+	},
+/turf/simulated/floor/bluegrid/telecomms/mainframe/gcircuit,
+/area/syndicate/unpowered/syndicate_space_base/rnd/server)
 "pbU" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
@@ -14925,17 +14812,6 @@
 	desc = "Труба ведёт газ на фильтрацию";
 	dir = 1;
 	name = "Труба на фильтрацию"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"peX" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -15004,11 +14880,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"phu" = (
-/obj/item/dnascrambler,
-/mob/living/simple_animal/hostile/winter/snowman/ranged,
-/turf/simulated/floor/plating/ice,
-/area/ruin/unpowered)
 "phR" = (
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
@@ -15053,6 +14924,26 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/torture_room)
+"pjA" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/bar)
+"pjG" = (
+/obj/machinery/atmospherics/components/unary/cryo_cell,
+/obj/effect/turf_decal/tile/blue{
+	dir = 4
+	},
+/obj/effect/turf_decal/tile/blue{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay)
 "pkb" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 1
@@ -15081,6 +14972,13 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/torture_room)
+"pkY" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/north)
 "plb" = (
 /obj/structure/grille{
 	layer = 2.8
@@ -15140,6 +15038,24 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/redgrid,
 /area/syndicate/unpowered/syndicate_space_base/telecomms)
+"plN" = (
+/obj/machinery/atmospherics/components/binary/volume_pump{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "pmg" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor{
@@ -15162,26 +15078,6 @@
 /obj/item/encryptionkey/syndicate,
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
-"pmZ" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_regular_floor = "yellowsiding";
-	icon_state = "tranquillite"
-	},
-/area/syndicate/unpowered/syndicate_space_base/kitchen/freezer)
-"pne" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/north)
 "pnU" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 1
@@ -15199,6 +15095,12 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
+/area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
+"pop" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/carpet,
 /area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
 "pow" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -15270,6 +15172,16 @@
 /obj/structure/sign/poster/contraband/energy_swords,
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/armory)
+"ppI" = (
+/obj/effect/turf_decal/tile/red{
+	dir = 1
+	},
+/obj/effect/turf_decal/tile/red,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/kitchen)
 "ppJ" = (
 /obj/structure/table/wood/fancy,
 /obj/random/plushie,
@@ -15278,15 +15190,6 @@
 	},
 /turf/simulated/floor/carpet,
 /area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
-"ppO" = (
-/obj/structure/sign/clown{
-	pixel_y = 32
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "freezerfloor"
-	},
-/area/syndicate/unpowered/syndicate_space_base/toilets)
 "pqo" = (
 /obj/structure/sign/poster/contraband/hacking_guide,
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
@@ -15308,19 +15211,6 @@
 /obj/structure/extinguisher_cabinet/directional/west,
 /turf/simulated/floor/wood,
 /area/syndicate/unpowered/syndicate_space_base/dormitories/cabin1)
-"pqQ" = (
-/obj/machinery/air_sensor/n2{
-	id_tag = "syndie_base_n2_sensor"
-	},
-/turf/simulated/floor/engine/n2,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
-"pri" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/structure/cable,
-/turf/simulated/floor/wood,
-/area/syndicate/unpowered/syndicate_space_base/dormitories/cabin1)
 "prH" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -15336,12 +15226,6 @@
 /obj/structure/chair/stool,
 /turf/simulated/floor/carpet/arcade,
 /area/syndicate/unpowered/syndicate_space_base/main/central_s)
-"psx" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/botany)
 "psO" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -15355,6 +15239,16 @@
 	},
 /turf/simulated/floor/wood,
 /area/syndicate/unpowered/syndicate_space_base/dormitories/cabin1)
+"ptl" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment,
+/obj/machinery/firealarm/syndicate/taipan/directional/east,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/janitorial)
 "ptx" = (
 /turf/simulated/wall/mineral/plastitanium,
 /area/syndicate/unpowered/syndicate_space_base/teleporter)
@@ -15376,6 +15270,14 @@
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/wood,
 /area/syndicate/unpowered/syndicate_space_base/dormitories/cabin1)
+"pub" = (
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "puK" = (
 /obj/effect/turf_decal/tile/neutral{
 	dir = 8
@@ -15419,14 +15321,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay)
-"pve" = (
-/obj/machinery/shower/directional/north,
-/obj/structure/curtain/open/shower/security,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "darkredfull"
-	},
-/area/syndicate/unpowered/syndicate_space_base/prison)
 "pvB" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -15466,6 +15360,20 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/main/north)
+"pxy" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/neutral{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/neutral{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/teleporter)
 "pxG" = (
 /obj/effect/decal/syndie_logo,
 /turf/simulated/floor/mineral/plastitanium/red,
@@ -15682,6 +15590,16 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
+"pIx" = (
+/obj/effect/turf_decal/tile/red,
+/obj/effect/turf_decal/tile/red{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/kitchen)
 "pIV" = (
 /obj/machinery/atmospherics/pipe/simple/visible/purple{
 	desc = "Труба ведёт газ на фильтрацию";
@@ -15873,19 +15791,6 @@
 /obj/effect/decal/cleanable/fungus,
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
-"pQm" = (
-/obj/structure/bed/roller,
-/mob/living/carbon/human/lesser/monkey{
-	faction = list("neutral","syndicate")
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
 "pQo" = (
 /obj/structure/chair/office/dark,
 /turf/simulated/floor/plasteel{
@@ -15974,6 +15879,28 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
+"pTO" = (
+/obj/machinery/atmospherics/pipe/simple/visible/purple{
+	desc = "Труба ведёт газ на фильтрацию";
+	name = "Труба на фильтрацию"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/binary/valve/open{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "pUa" = (
 /obj/structure/grille,
 /turf/space,
@@ -16066,18 +15993,13 @@
 /obj/machinery/photocopier/syndie,
 /turf/simulated/floor/redgrid,
 /area/syndicate/unpowered/syndicate_space_base/telecomms)
-"qcl" = (
-/obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/components/unary/portables_connector{
-	dir = 1
+"qby" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
+	dir = 4;
+	id = "syndie_base_mix_in"
 	},
-/obj/structure/window/plasmareinforced{
-	color = "#d70000";
-	dir = 4
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
+/turf/simulated/floor/engine/insulated/vacuum,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "qcK" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 6
@@ -16111,12 +16033,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
-"qdx" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/turf/simulated/floor/redgrid,
-/area/syndicate/unpowered/syndicate_space_base/telecomms)
 "qdy" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 4
@@ -16131,12 +16047,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/telecomms)
-"qdD" = (
-/obj/machinery/air_sensor/all{
-	id_tag = "syndie_base_mix_sensor"
-	},
-/turf/simulated/floor/engine/insulated/vacuum,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "qdH" = (
 /obj/structure/girder,
 /turf/simulated/floor/plating,
@@ -16160,19 +16070,6 @@
 /obj/item/ammo_box/magazine/m10mm,
 /obj/item/flashlight/seclite,
 /turf/simulated/floor/mineral/plastitanium,
-/area/syndicate/unpowered/syndicate_space_base/armory)
-"qga" = (
-/obj/machinery/light{
-	dir = 1;
-	on = 1
-	},
-/obj/effect/turf_decal/stripes/end{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "darkfull"
-	},
 /area/syndicate/unpowered/syndicate_space_base/armory)
 "qgk" = (
 /obj/structure/rack,
@@ -16442,6 +16339,12 @@
 	icon_state = "vault"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd)
+"qtA" = (
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd/server)
 "quM" = (
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/light,
@@ -16489,20 +16392,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"qvC" = (
-/obj/structure/cable,
-/obj/effect/turf_decal/tile/yellow,
-/obj/effect/turf_decal/tile/yellow{
-	dir = 8
-	},
-/obj/machinery/portable_atmospherics/scrubber,
-/obj/machinery/atmospherics/components/unary/portables_connector{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "qvR" = (
 /obj/machinery/light,
 /obj/structure/cable,
@@ -16515,23 +16404,10 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
-"qwm" = (
-/obj/structure/cable,
-/obj/structure/table/reinforced,
-/obj/item/t_scanner,
-/obj/item/pipe_dispenser,
-/obj/effect/turf_decal/tile/yellow,
-/obj/effect/turf_decal/tile/yellow{
-	dir = 8
-	},
-/obj/item/multitool/ai_detect,
-/obj/item/storage/toolbox/syndicate,
-/obj/machinery/firealarm/syndicate/taipan/directional/south,
-/obj/item/storage/belt/chameleon,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
+"qxl" = (
+/obj/vehicle/ridden/snowmobile/blue,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
+/area/ruin/unpowered)
 "qxq" = (
 /obj/effect/turf_decal/tile/yellow,
 /obj/effect/turf_decal/tile/yellow{
@@ -16561,6 +16437,21 @@
 /obj/item/areaeditor/permit/syndicate,
 /obj/item/stack/sheet/mineral/plasma/fifty,
 /obj/item/clothing/gloves/combat,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
+"qyP" = (
+/obj/effect/turf_decal/tile/yellow{
+	dir = 1
+	},
+/obj/effect/turf_decal/tile/yellow{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 4
+	},
+/obj/machinery/portable_atmospherics/canister,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -16630,14 +16521,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
-"qzY" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	dir = 8;
-	frequency = 1443;
-	req_access = list(156,159)
-	},
-/turf/simulated/floor/engine,
-/area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
 "qBi" = (
 /obj/machinery/light/small{
 	dir = 4
@@ -16663,6 +16546,15 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/torture_room)
+"qBJ" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_regular_floor = "yellowsiding";
+	icon_state = "tranquillite"
+	},
+/area/syndicate/unpowered/syndicate_space_base/kitchen/freezer)
 "qBR" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 1
@@ -16703,10 +16595,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/torture_room)
-"qCT" = (
-/mob/living/simple_animal/hostile/skeleton/eskimo,
-/turf/simulated/floor/plating/ice,
-/area/ruin/unpowered)
 "qDt" = (
 /obj/effect/turf_decal/tile/red,
 /obj/effect/turf_decal/tile/red{
@@ -16720,6 +16608,12 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/telecomms)
+"qDE" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/botany)
 "qDG" = (
 /obj/effect/turf_decal/tile/red,
 /obj/effect/turf_decal/tile/red{
@@ -16985,14 +16879,6 @@
 	},
 /turf/simulated/floor/mineral/plastitanium,
 /area/syndicate/unpowered/syndicate_space_base/armory)
-"qJP" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/prison)
 "qKo" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
@@ -17010,6 +16896,15 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/central)
+"qKO" = (
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/upgraded{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "vault"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "qLY" = (
 /obj/effect/decal/cleanable/fungus,
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
@@ -17023,6 +16918,17 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
+"qMr" = (
+/obj/machinery/atmospherics/components/binary/pump{
+	desc = "Подаёт углекислый газ для смешивания с другими газами";
+	dir = 8;
+	name = "Углекислый газ (CO2) в смеситель";
+	target_pressure = 101
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "qNe" = (
 /obj/item/twohanded/required/kirbyplants,
 /obj/effect/turf_decal/tile/neutral{
@@ -17162,22 +17068,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/armory/hallway)
-"qUr" = (
-/mob/living/carbon/human/lesser/monkey{
-	faction = list("neutral","syndicate")
-	},
-/obj/structure/bed,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/machinery/light/small{
-	dir = 1
-	},
-/obj/item/bedsheet/medical,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "qUv" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -17191,6 +17081,15 @@
 "qVf" = (
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
+"qVs" = (
+/obj/effect/turf_decal/stripes/line,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkfull"
+	},
+/area/syndicate/unpowered/syndicate_space_base/vault)
 "qVJ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
@@ -17214,22 +17113,6 @@
 	},
 /turf/simulated/floor/carpet/purple,
 /area/syndicate/unpowered/syndicate_space_base/cryo)
-"qWC" = (
-/obj/effect/turf_decal/tile/neutral{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/main/central_e)
-"qXf" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/obj/structure/cable,
-/turf/simulated/floor/carpet/black,
-/area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
 "qXz" = (
 /obj/machinery/optable,
 /obj/item/autopsy_scanner,
@@ -17326,6 +17209,25 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
+"rct" = (
+/obj/machinery/atmospherics/components/unary/vent_pump{
+	dir = 4;
+	external_pressure_bound = 0;
+	external_pressure_bound_default = 0;
+	frequency = 1441;
+	id_tag = "syndie_base_mix_out";
+	initialize_directions = 1;
+	internal_pressure_bound = 4000;
+	internal_pressure_bound_default = 4000;
+	layer = 2.4;
+	name = "mix vent";
+	on = 1;
+	pressure_checks = 2;
+	pressure_checks_default = 2;
+	releasing = 0
+	},
+/turf/simulated/floor/engine/insulated/vacuum,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "rdG" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -17379,6 +17281,15 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
+"rgl" = (
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 4
+	},
+/obj/machinery/portable_atmospherics/canister,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "rhJ" = (
 /obj/structure/chair/office/light{
 	dir = 4
@@ -17412,6 +17323,15 @@
 /obj/structure/cable,
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/main/north)
+"rju" = (
+/obj/machinery/atmospherics/components/binary/volume_pump{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "vault"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "rjw" = (
 /obj/structure/rack{
 	dir = 8;
@@ -17488,6 +17408,17 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
+"rnq" = (
+/obj/effect/turf_decal/tile/neutral{
+	dir = 8
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/main/central_w)
 "rnv" = (
 /obj/structure/closet/secure_closet/personal/cabinet,
 /obj/item/coin/iron,
@@ -17513,6 +17444,14 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/main/central_w)
+"roQ" = (
+/obj/machinery/atmospherics/components/trinary/mixer{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "rpt" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -17659,6 +17598,12 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
+"ruY" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
 "rvS" = (
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/chem_dispenser,
@@ -17682,14 +17627,6 @@
 	},
 /turf/simulated/floor/engine,
 /area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
-"rxN" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/cargo/storage)
 "ryd" = (
 /obj/machinery/door/airlock/hatch/syndicate{
 	damage_deflection = 75;
@@ -17725,6 +17662,15 @@
 /obj/structure/reagent_dispensers/fueltank,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
+"rBx" = (
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "vault"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "rBy" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 1
@@ -17762,21 +17708,6 @@
 /obj/vehicle/ridden/wheelchair,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
-"rDh" = (
-/obj/machinery/atmospherics/components/unary/thermomachine/freezer,
-/obj/effect/turf_decal/tile/blue{
-	dir = 1
-	},
-/obj/effect/turf_decal/tile/blue{
-	dir = 8
-	},
-/obj/effect/turf_decal/tile/blue{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay)
 "rEz" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 8
@@ -17932,6 +17863,13 @@
 	},
 /turf/simulated/floor/plating,
 /area/space/nearstation)
+"rKe" = (
+/obj/machinery/atmospherics/components/binary/circulator,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "vault"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "rLb" = (
 /obj/structure/window/plastitanium,
 /obj/structure/grille,
@@ -18028,11 +17966,14 @@
 /obj/machinery/suit_storage_unit/syndicate/comms,
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
-"rNx" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/obj/structure/cable,
-/turf/simulated/floor/carpet/black,
-/area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
+"rNk" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd)
 "rNL" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 1
@@ -18111,12 +18052,6 @@
 /obj/item/ammo_box/magazine/m556,
 /turf/simulated/floor/mineral/plastitanium,
 /area/syndicate/unpowered/syndicate_space_base/armory)
-"rRg" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/redgrid,
-/area/syndicate/unpowered/syndicate_space_base/telecomms)
 "rRs" = (
 /obj/structure/rack{
 	dir = 8;
@@ -18214,36 +18149,6 @@
 /obj/structure/extinguisher_cabinet/directional/west,
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/dormitories/cabin2)
-"rXL" = (
-/obj/structure/chair/office/dark{
-	dir = 8
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/structure/cable,
-/turf/simulated/floor/carpet/black,
-/area/syndicate/unpowered/syndicate_space_base/dormitories/cabin2)
-"rXR" = (
-/obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/light{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/obj/machinery/embedded_controller/radio/airlock/access_controller{
-	frequency = 1449;
-	id_tag = "syndicate_space_base_virology";
-	pixel_x = 25;
-	req_access = list(149);
-	tag_exterior_door = "syndicate_space_base_virology_exterior";
-	tag_interior_door = "syndicate_space_base_virology_interior"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "rXU" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -18254,6 +18159,13 @@
 "rXX" = (
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
+"rXY" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/structure/cable,
+/turf/simulated/floor/wood,
+/area/syndicate/unpowered/syndicate_space_base/dormitories/cabin1)
 "rZy" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -18376,12 +18288,6 @@
 /obj/machinery/power/apc/syndicate/directional/west,
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/cryo)
-"sfF" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/carpet/black,
-/area/syndicate/unpowered/syndicate_space_base/cryo)
 "sfH" = (
 /obj/effect/turf_decal/tile/neutral{
 	dir = 4
@@ -18430,6 +18336,20 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
+"shP" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay/surgery2)
+"sip" = (
+/obj/machinery/air_sensor/n2{
+	id_tag = "syndie_base_n2_sensor"
+	},
+/turf/simulated/floor/engine/n2,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "siy" = (
 /obj/effect/decal/cleanable/fungus,
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
@@ -18444,6 +18364,12 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
+"slu" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/turf/simulated/floor/carpet/black,
+/area/syndicate/unpowered/syndicate_space_base/cryo)
 "slw" = (
 /obj/structure/cable,
 /turf/simulated/floor/plating,
@@ -18466,6 +18392,21 @@
 /obj/structure/girder,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
+"smm" = (
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer,
+/obj/effect/turf_decal/tile/blue{
+	dir = 1
+	},
+/obj/effect/turf_decal/tile/blue{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/blue{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay)
 "smp" = (
 /obj/structure/barricade/wooden,
 /obj/machinery/door/airlock/syndicate/maintenance{
@@ -18557,6 +18498,15 @@
 "srB" = (
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
+"ssG" = (
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
+	desc = "Возвращает газ после обработки в трубу смешивания";
+	name = "Выход газа после обработки"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "ssU" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
@@ -18567,6 +18517,14 @@
 /obj/structure/cable,
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
+"stg" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd/restroom)
 "stV" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
@@ -18579,6 +18537,14 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
+"suK" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay)
 "svC" = (
 /obj/machinery/turretid/lethal{
 	ailock = 1;
@@ -18672,6 +18638,15 @@
 /obj/item/ammo_box/magazine/m12g,
 /turf/simulated/floor/mineral/plastitanium,
 /area/syndicate/unpowered/syndicate_space_base/armory)
+"sAf" = (
+/obj/effect/turf_decal/tile/neutral{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/main/west)
 "sAt" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
@@ -18860,6 +18835,19 @@
 /obj/effect/spawner/random_spawners/syndicate/loot,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
+"sLv" = (
+/obj/effect/turf_decal/tile/yellow,
+/obj/effect/turf_decal/tile/yellow{
+	dir = 8
+	},
+/obj/machinery/atmospherics/components/unary/thermomachine/heater{
+	dir = 1;
+	on = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "sLL" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 4
@@ -18986,6 +18974,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/prison)
+"sOt" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "sPv" = (
 /obj/effect/decal/cleanable/blood/gibs/xeno/down,
 /turf/simulated/floor/plating,
@@ -19027,6 +19023,15 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
+"sRk" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
 "sRp" = (
 /obj/machinery/disposal,
 /obj/effect/turf_decal/delivery/red,
@@ -19066,6 +19071,16 @@
 /obj/effect/decal/cleanable/fungus,
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/cargo/disposals)
+"sXL" = (
+/obj/effect/turf_decal/delivery/hollow,
+/obj/structure/sink/directional/west,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "sXX" = (
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/cargo/disposals)
@@ -19309,6 +19324,12 @@
 /obj/item/retractor,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
+"tit" = (
+/obj/machinery/atmospherics/components/trinary/mixer/flipped,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "tix" = (
 /obj/structure/disposalpipe/trunk,
 /obj/structure/disposaloutlet{
@@ -19343,6 +19364,23 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/surgery2)
+"tjU" = (
+/obj/machinery/atmospherics/components/unary/vent_pump{
+	external_pressure_bound = 0;
+	external_pressure_bound_default = 0;
+	frequency = 1441;
+	id_tag = "syndie_base_o2_out";
+	initialize_directions = 1;
+	internal_pressure_bound = 4000;
+	internal_pressure_bound_default = 4000;
+	name = "oxygen vent";
+	on = 1;
+	pressure_checks = 2;
+	pressure_checks_default = 2;
+	releasing = 0
+	},
+/turf/simulated/floor/engine/o2,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "tmf" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/machinery/smartfridge/secure/extract/syndie,
@@ -19999,18 +20037,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
-"tMv" = (
-/obj/machinery/light/small{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/east)
 "tMw" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -20039,6 +20065,25 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
+"tNh" = (
+/obj/machinery/atmospherics/components/unary/vent_pump{
+	dir = 8;
+	external_pressure_bound = 0;
+	external_pressure_bound_default = 0;
+	frequency = 1441;
+	id_tag = "syndie_base_tox_out";
+	initialize_directions = 1;
+	internal_pressure_bound = 4000;
+	internal_pressure_bound_default = 4000;
+	layer = 2.4;
+	name = "plasma vent";
+	on = 1;
+	pressure_checks = 2;
+	pressure_checks_default = 2;
+	releasing = 0
+	},
+/turf/simulated/floor/engine/plasma,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "tNs" = (
 /obj/effect/turf_decal/tile/green{
 	dir = 1
@@ -20056,19 +20101,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
-"tNu" = (
-/obj/machinery/light{
-	dir = 1;
-	on = 1
+"tNX" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
 	},
-/obj/effect/turf_decal/stripes/end{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
-	icon_state = "darkfull"
+	icon_state = "dark"
 	},
-/area/syndicate/unpowered/syndicate_space_base/armory)
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "tNZ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -20078,18 +20118,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
-"tOd" = (
-/obj/vehicle/ridden/snowmobile/blue,
-/turf/simulated/floor/plating/ice,
-/area/ruin/unpowered)
-"tON" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/main/central_s)
 "tOQ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -20329,6 +20357,13 @@
 	},
 /turf/simulated/floor/shuttle/plating,
 /area/space)
+"tVA" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
+	dir = 8;
+	id = "syndie_base_co2_in"
+	},
+/turf/simulated/floor/engine/co2,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "tVJ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -20376,14 +20411,6 @@
 	icon_state = "darkred"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_w)
-"tYh" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "tYk" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -20411,18 +20438,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/main/central_w)
-"tZH" = (
-/obj/effect/turf_decal/tile/neutral{
-	dir = 8
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/obj/machinery/alarm/syndicate/directional/south,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -20629,11 +20644,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/firing_range)
-"umP" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/cargo/disposals)
 "unb" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 1
@@ -20705,12 +20715,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
-"utl" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/armory/hallway)
 "utI" = (
 /obj/item/book/manual/nuclear,
 /obj/structure/table/reinforced,
@@ -20887,6 +20891,23 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/restroom)
+"uyu" = (
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/effect/turf_decal/tile/neutral{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/obj/structure/sign/directions/cargo{
+	pixel_x = 32
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/main/central_e)
 "uyx" = (
 /obj/item/stack/ore/plasma,
 /turf/simulated/floor/plating/asteroid/airless,
@@ -21041,6 +21062,15 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo)
+"uCp" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/cargo)
 "uCA" = (
 /obj/structure/barricade/wooden,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -21059,6 +21089,15 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
+"uDj" = (
+/obj/effect/turf_decal/stripes/line,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkfull"
+	},
+/area/syndicate/unpowered/syndicate_space_base/vault)
 "uDz" = (
 /obj/effect/spawner/lootdrop/maintenance/double,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -21304,6 +21343,17 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/prison)
+"uNo" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay)
 "uNV" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 8
@@ -21361,6 +21411,17 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/surgery1)
+"uPY" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "uQm" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -21511,6 +21572,15 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/server)
+"uXG" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/obj/machinery/light,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/firing_range)
 "uXK" = (
 /obj/machinery/door/airlock/syndicate/maintenance{
 	name = "Maintenance Airlock";
@@ -21559,6 +21629,14 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/east)
+"uZJ" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/armory/hallway)
 "vab" = (
 /obj/effect/turf_decal/tile/green{
 	dir = 1
@@ -21823,17 +21901,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
-"vkE" = (
-/obj/effect/turf_decal/tile/green{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "vla" = (
 /obj/structure/table/wood,
 /obj/structure/bedsheetbin,
@@ -21852,14 +21919,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/armory/hallway)
-"vmF" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/surgery1)
 "vmS" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
@@ -21934,14 +21993,6 @@
 "vps" = (
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
-"vry" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/surgery2)
 "vsT" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
@@ -22002,17 +22053,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
-"vuY" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 8
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "vvf" = (
 /turf/simulated/floor/carpet/arcade,
 /area/syndicate/unpowered/syndicate_space_base/main/central_s)
@@ -22051,18 +22091,17 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/surgery1)
-"vvR" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/main/central_s)
 "vxu" = (
 /obj/effect/turf_decal/tile/brown,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_s)
+"vxI" = (
+/obj/item/dnascrambler,
+/mob/living/simple_animal/hostile/winter/snowman/ranged,
+/turf/simulated/floor/plating/ice/icemoon_atmosphere,
+/area/ruin/unpowered)
 "vye" = (
 /obj/machinery/door/window/brigdoor{
 	color = "#d70000";
@@ -22147,16 +22186,6 @@
 "vzF" = (
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
-"vzU" = (
-/obj/effect/turf_decal/delivery/hollow,
-/obj/structure/sink/directional/west,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "vAX" = (
 /obj/effect/turf_decal/tile/green{
 	dir = 8
@@ -22209,6 +22238,18 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/firing_range)
+"vBR" = (
+/obj/effect/turf_decal/tile/neutral{
+	dir = 8
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/obj/machinery/alarm/syndicate/directional/south,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/main/central_w)
 "vCQ" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 8
@@ -22298,6 +22339,19 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo/storage)
+"vFp" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/machinery/floodlight,
+/obj/machinery/firealarm/syndicate/taipan/directional/south,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering/storage)
 "vGy" = (
 /obj/effect/turf_decal/tile/brown{
 	dir = 4
@@ -22484,6 +22538,14 @@
 /obj/machinery/vending/artvend,
 /turf/simulated/floor/carpet/arcade,
 /area/syndicate/unpowered/syndicate_space_base/main/central_s)
+"vRN" = (
+/obj/machinery/atmospherics/components/binary/pump{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "vSk" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/grille{
@@ -22499,6 +22561,22 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_s)
+"vUu" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
+"vUv" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
+	dir = 8;
+	frequency = 1443;
+	req_access = list(156,159)
+	},
+/turf/simulated/floor/engine,
+/area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
 "vUI" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -22536,22 +22614,6 @@
 	icon_state = "wood-broken3"
 	},
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
-"vXc" = (
-/obj/structure/bed,
-/obj/machinery/light/small{
-	dir = 1
-	},
-/obj/item/bedsheet/medical,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/mob/living/carbon/human/lesser/monkey{
-	faction = list("neutral","syndicate")
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "vXh" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -22659,6 +22721,18 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo/storage)
+"wbZ" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/cargo/storage)
+"wcd" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/turf/simulated/floor/redgrid,
+/area/syndicate/unpowered/syndicate_space_base/telecomms)
 "wcG" = (
 /obj/structure/disposalpipe/segment{
 	dir = 5
@@ -22680,12 +22754,6 @@
 /obj/item/stack/sheet/metal/fifty,
 /obj/item/stack/sheet/metal/fifty,
 /obj/structure/closet/crate/syndicate,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/cargo/storage)
-"wdo" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -22843,15 +22911,6 @@
 /obj/structure/flora/ausbushes/ppflowers,
 /turf/simulated/floor/grass,
 /area/syndicate/unpowered/syndicate_space_base/rnd/genetics)
-"wki" = (
-/obj/effect/turf_decal/stripes/line,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "darkfull"
-	},
-/area/syndicate/unpowered/syndicate_space_base/vault)
 "wlA" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 1
@@ -22899,15 +22958,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/surgery1)
-"wmd" = (
-/obj/machinery/atmospherics/components/unary/thermomachine/heater/upgraded{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "vault"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "wmf" = (
 /obj/machinery/optable,
 /obj/machinery/defibrillator_mount/loaded/directional/east,
@@ -23155,6 +23205,16 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
+"wtx" = (
+/obj/machinery/atmospherics/components/binary/circulator{
+	icon_state = "circ4-off";
+	side = 4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "vault"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "wtR" = (
 /obj/machinery/conveyor_switch/oneway{
 	id = "SQMLoad2"
@@ -23169,29 +23229,11 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo/storage)
-"wtW" = (
-/obj/machinery/shower/directional/south,
-/obj/structure/curtain/open/shower/security,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "darkredfull"
-	},
-/area/syndicate/unpowered/syndicate_space_base/prison)
 "wuo" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/restroom)
-"wvm" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/surgery1)
 "wvn" = (
 /obj/effect/turf_decal/delivery/hollow,
 /obj/item/storage/box/lights/mixed,
@@ -23199,6 +23241,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo/storage)
+"wvq" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/medbay/surgery2)
 "wvN" = (
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/spawner/lootdrop/maintenance/double,
@@ -23269,27 +23319,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/restroom)
-"wxN" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/armory/hall_middle)
-"wxP" = (
-/obj/effect/turf_decal/tile/yellow,
-/obj/effect/turf_decal/tile/yellow{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/trinary/filter/flipped/none{
-	dir = 1;
-	on = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "wyA" = (
 /obj/structure/rack{
 	dir = 8;
@@ -23417,13 +23446,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd)
-"wzO" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	dir = 4
-	},
-/obj/structure/lattice/catwalk,
-/turf/space,
-/area/space/nearstation)
 "wzT" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 5
@@ -23448,6 +23470,19 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/surgery1)
+"wAs" = (
+/obj/machinery/light{
+	dir = 1;
+	on = 1
+	},
+/obj/effect/turf_decal/tile/neutral{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/main/north)
 "wAW" = (
 /obj/structure/table/glass,
 /obj/effect/turf_decal/tile/blue{
@@ -23749,17 +23784,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
-"wLu" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "darkredfull"
-	},
-/area/syndicate/unpowered/syndicate_space_base/prison)
 "wLI" = (
 /obj/effect/turf_decal/tile/green{
 	dir = 1
@@ -23964,15 +23988,12 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/prison)
-"wRH" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
+"wRC" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
 	},
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/cargo)
+/turf/simulated/floor/engine,
+/area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
 "wRV" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
@@ -24021,12 +24042,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_s)
-"wSy" = (
-/obj/machinery/air_sensor/n2o{
-	id_tag = "syndie_base_n2o_sensor"
-	},
-/turf/simulated/floor/engine/n20,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "wSK" = (
 /turf/simulated/wall/shuttle{
 	dir = 4
@@ -24147,6 +24162,12 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/cargo/storage)
+"wWh" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/redgrid,
+/area/syndicate/unpowered/syndicate_space_base/telecomms)
 "wWi" = (
 /obj/effect/turf_decal/tile/brown{
 	dir = 8
@@ -24288,15 +24309,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo/storage)
-"xap" = (
-/obj/machinery/atmospherics/components/unary/thermomachine/freezer/upgraded{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "vault"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "xaP" = (
 /obj/effect/turf_decal/tile/brown,
 /obj/effect/turf_decal/tile/brown{
@@ -24310,9 +24322,11 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/rnd/testlab)
-"xbI" = (
-/turf/simulated/floor/plating/ice,
-/area/ruin/unpowered)
+"xbV" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/obj/structure/cable,
+/turf/simulated/floor/carpet/black,
+/area/syndicate/unpowered/syndicate_space_base/rnd/rd_office)
 "xds" = (
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/turf_decal/tile/brown{
@@ -24421,6 +24435,14 @@
 	icon_state = "darkfull"
 	},
 /area/syndicate/unpowered/syndicate_space_base/vault)
+"xgt" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/torture_room)
 "xgz" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -24590,6 +24612,12 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/vault)
+"xqf" = (
+/obj/machinery/air_sensor/co2{
+	id_tag = "syndie_base_co2_sensor"
+	},
+/turf/simulated/floor/engine/co2,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "xrd" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/effect/decal/cleanable/dirt,
@@ -24879,12 +24907,6 @@
 "xBc" = (
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/medbay/surgery1)
-"xCb" = (
-/obj/machinery/air_sensor/pl{
-	id_tag = "syndie_base_tox_sensor"
-	},
-/turf/simulated/floor/engine/plasma,
-/area/syndicate/unpowered/syndicate_space_base/engineering)
 "xCe" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 8
@@ -25120,15 +25142,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/vault)
-"xJY" = (
-/obj/effect/turf_decal/stripes/line,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "darkfull"
-	},
-/area/syndicate/unpowered/syndicate_space_base/vault)
 "xKl" = (
 /turf/simulated/mineral/titanium,
 /area/ruin/unpowered)
@@ -25161,19 +25174,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/cargo)
-"xMP" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/obj/machinery/floodlight,
-/obj/machinery/firealarm/syndicate/taipan/directional/south,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/engineering/storage)
 "xMT" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -25273,6 +25273,34 @@
 /obj/structure/girder,
 /turf/simulated/floor/plating,
 /area/space)
+"xPJ" = (
+/obj/effect/decal/cleanable/blood,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/torture_room)
+"xQw" = (
+/obj/machinery/atmospherics/components/unary/vent_pump{
+	dir = 8;
+	external_pressure_bound = 0;
+	external_pressure_bound_default = 0;
+	frequency = 1441;
+	id_tag = "syndie_base_co2_out";
+	initialize_directions = 1;
+	internal_pressure_bound = 4000;
+	internal_pressure_bound_default = 4000;
+	layer = 2.4;
+	name = "syndie_base_co2 vent";
+	on = 1;
+	pressure_checks = 2;
+	pressure_checks_default = 2;
+	releasing = 0
+	},
+/turf/simulated/floor/engine/co2,
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "xQR" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/mine/explosive,
@@ -25290,23 +25318,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay/morgue)
-"xST" = (
-/obj/effect/turf_decal/tile/purple,
-/obj/effect/turf_decal/tile/blue{
-	dir = 1
-	},
-/obj/effect/turf_decal/tile/purple{
-	dir = 8
-	},
-/obj/machinery/atmospherics/components/unary/portables_connector{
-	dir = 8
-	},
-/obj/structure/extinguisher_cabinet/directional/south,
-/obj/machinery/light,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd/chemistry)
 "xTi" = (
 /obj/machinery/crematorium{
 	id = "taipan";
@@ -25413,14 +25424,6 @@
 	icon_state = "darkfull"
 	},
 /area/syndicate/unpowered/syndicate_space_base/vault)
-"xVp" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/rnd/server)
 "xVF" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
@@ -25491,24 +25494,6 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay)
-"xYQ" = (
-/obj/machinery/light/small,
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/alarm/syndicate/directional/south,
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/cargo/disposals)
-"xZb" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
-	dir = 1
-	},
-/turf/simulated/floor/plating,
-/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "xZi" = (
 /obj/effect/turf_decal/tile/green{
 	dir = 8
@@ -25565,6 +25550,18 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd/server)
+"yaM" = (
+/obj/machinery/atmospherics/components/trinary/mixer{
+	dir = 8;
+	node1_concentration = 0.8;
+	node2_concentration = 0.2;
+	on = 1;
+	target_pressure = 4500
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/engineering)
 "yaU" = (
 /obj/effect/turf_decal/tile/brown,
 /obj/effect/turf_decal/tile/brown{
@@ -25621,6 +25618,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_s)
+"ycf" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "ycD" = (
 /obj/structure/window/plastitanium,
 /obj/structure/grille,
@@ -25644,14 +25649,6 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/sign/poster/contraband/rebels_unite{
 	pixel_y = 32
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate/unpowered/syndicate_space_base/cargo)
-"ydR" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -25715,6 +25712,14 @@
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/cargo)
+"yfH" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/syndicate/unpowered/syndicate_space_base/armory/hall_middle)
 "yfM" = (
 /obj/structure/window/reinforced{
 	color = "red"
@@ -25801,17 +25806,6 @@
 /obj/structure/girder,
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
-"yjO" = (
-/obj/structure/window/plasmareinforced{
-	color = "#FF0000";
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "darkblue"
-	},
-/area/syndicate/unpowered/syndicate_space_base/medbay/morgue)
 "ykG" = (
 /obj/structure/rack{
 	dir = 8;
@@ -49124,13 +49118,13 @@ xYq
 xYq
 xYq
 xQZ
-pve
+aZD
 beU
 bhs
 lvm
 bUM
 ifD
-wtW
+hGQ
 xQZ
 mEC
 mEC
@@ -49382,11 +49376,11 @@ xYq
 tix
 wcG
 wit
-wLu
+iFG
 uJM
 gtx
 sOi
-wLu
+iFG
 wit
 xQZ
 mEC
@@ -49883,7 +49877,7 @@ nXa
 kfY
 lnx
 maO
-kgB
+xPJ
 ngY
 nXt
 jiG
@@ -50127,7 +50121,7 @@ xYq
 alH
 vye
 pfa
-lCl
+hns
 man
 dpC
 egm
@@ -50153,11 +50147,11 @@ qBs
 qBs
 xQZ
 kTC
-aPH
+nFK
 gSm
 vfD
 bWI
-qJP
+mRZ
 wPZ
 wIW
 efG
@@ -50389,7 +50383,7 @@ dGN
 dou
 gao
 gZs
-baO
+kSg
 mDJ
 sGX
 csC
@@ -50397,7 +50391,7 @@ jiG
 khC
 loq
 mbk
-msg
+xgt
 nhY
 nYZ
 jiG
@@ -50903,7 +50897,7 @@ eWs
 dou
 gao
 gZs
-jkY
+nmk
 nBV
 ieW
 dpC
@@ -51155,7 +51149,7 @@ xYq
 alH
 gyw
 pfa
-ddo
+pxy
 pJk
 dpC
 elH
@@ -51682,7 +51676,7 @@ jsp
 jsp
 loW
 mbK
-bgD
+ntA
 dZU
 obu
 oAI
@@ -51943,13 +51937,13 @@ jsp
 dZU
 obu
 oBE
-rRg
+wWh
 qaB
 jbl
 rch
-rNx
+dZP
 ssU
-hex
+eqR
 raF
 aWZ
 rpt
@@ -51962,7 +51956,7 @@ xtE
 uvK
 xrd
 ocQ
-wki
+uDj
 uxE
 xtE
 uaS
@@ -52193,7 +52187,7 @@ oeA
 oeA
 oeA
 jsK
-kmH
+llk
 lsc
 mbY
 jsp
@@ -52213,7 +52207,7 @@ nkp
 uLj
 wKb
 pOu
-cAD
+yfH
 dgs
 xtE
 etw
@@ -52458,7 +52452,7 @@ nkT
 oay
 oCk
 poy
-qdx
+wcd
 qFL
 raF
 rQj
@@ -52727,7 +52721,7 @@ uor
 aXU
 wKb
 dDX
-wxN
+gFn
 wxm
 xtE
 xeV
@@ -52990,7 +52984,7 @@ xtE
 xgn
 xrI
 fGp
-xJY
+qVs
 uxE
 xtE
 uaS
@@ -53198,7 +53192,7 @@ pdd
 pdd
 jbN
 jbN
-auQ
+jbN
 jbN
 jbN
 aTW
@@ -53214,7 +53208,7 @@ mEC
 xYq
 oeA
 dri
-enX
+bby
 aOu
 gpB
 hkP
@@ -53476,9 +53470,9 @@ kKn
 cJo
 hlb
 hZj
-iLI
+dDF
 jvP
-izQ
+ptl
 luK
 mez
 mGn
@@ -53728,7 +53722,7 @@ mEC
 xYq
 bcw
 dsG
-pne
+pkY
 ftp
 ftp
 hkP
@@ -53751,9 +53745,9 @@ syk
 hFe
 ppt
 tTD
-utl
+mMm
 uMB
-ixs
+uZJ
 oVt
 wiT
 eyg
@@ -54255,9 +54249,9 @@ ftp
 mBn
 nrA
 odN
-oGo
+koA
 ppB
-qga
+luW
 qHv
 qHv
 qHv
@@ -54297,7 +54291,7 @@ mEC
 mEC
 mEC
 xtm
-qUr
+bJt
 qFx
 xtm
 xYq
@@ -54534,10 +54528,10 @@ xNO
 fyP
 xOn
 vVg
-fmj
+ycf
 xeL
 kvg
-jeV
+mwf
 jOB
 xmk
 xmk
@@ -54547,7 +54541,7 @@ xYq
 uaS
 mEC
 xYq
-maC
+bvB
 cmL
 xtm
 ylT
@@ -54555,7 +54549,7 @@ ylT
 ylT
 xtm
 tBm
-tYh
+mKg
 xtm
 xYq
 xYq
@@ -54784,9 +54778,9 @@ bdA
 bLE
 hNF
 qPk
-kLR
+eDq
 wNJ
-aFb
+uXG
 xNO
 oTI
 fZf
@@ -55018,17 +55012,17 @@ ftp
 gsv
 hoA
 idc
-psx
+qDE
 jxk
-kzL
+jKK
 lxf
 mfc
-mIo
+kSh
 ntG
 odN
-jAQ
+cLt
 pqo
-tNu
+hpd
 qKo
 qKo
 qKo
@@ -55571,7 +55565,7 @@ yez
 lfl
 lMT
 mqv
-vzU
+sXL
 mMp
 xtm
 oMB
@@ -55579,7 +55573,7 @@ qzR
 cGj
 uQm
 dQw
-nIb
+dwm
 pGE
 vOW
 uXW
@@ -55783,11 +55777,11 @@ aOu
 bmC
 clW
 cLB
-dwq
+kIO
 eBp
 clW
 gwU
-hpM
+qBJ
 ieL
 gvH
 jyb
@@ -56068,7 +56062,7 @@ uxk
 uOC
 olC
 wTW
-rDh
+smm
 wzT
 wNR
 jdd
@@ -56085,7 +56079,7 @@ yez
 gfn
 wTW
 gHM
-rXR
+oBD
 nvz
 xtm
 oWL
@@ -56093,7 +56087,7 @@ kFw
 cYR
 uQm
 ksA
-vkE
+bQx
 aTM
 edm
 vbe
@@ -56297,11 +56291,11 @@ aPP
 aCz
 clW
 cLW
-bVV
+kdt
 eFg
 clW
 gxm
-pmZ
+oAt
 ifN
 gvH
 cMm
@@ -56325,12 +56319,12 @@ tYm
 tfR
 bLX
 wTW
-cKv
+pjG
 cTS
 yez
 yez
 yez
-fKy
+uNo
 pOt
 yez
 yez
@@ -56565,15 +56559,15 @@ jzR
 iUU
 lyH
 cMm
-eCU
+sAf
 nwf
 ogn
 oIy
-pri
+rXY
 qhP
 ogn
 rms
-rXL
+nGq
 sDy
 rjD
 tyz
@@ -56582,7 +56576,7 @@ tYm
 mmK
 vla
 wTW
-iiy
+nYY
 cVa
 dUD
 lUt
@@ -57063,9 +57057,9 @@ mEC
 qjx
 xYq
 aAe
-ppO
+ikz
 aQP
-bxV
+diI
 aAe
 cMj
 dBb
@@ -57083,11 +57077,11 @@ mBn
 nxF
 ogn
 oJk
-oMy
+nfb
 qjC
 ogn
 rnz
-aUQ
+dKl
 sFi
 rjD
 tAt
@@ -57118,14 +57112,14 @@ vzF
 vzF
 xeL
 uUt
-xZb
+nFf
 xtm
 ylT
 ylT
 ylT
 xtm
 tYI
-tYh
+mKg
 xtm
 xYq
 xYq
@@ -57332,7 +57326,7 @@ eFD
 cMm
 cMm
 iRU
-jCP
+ppI
 kFm
 lzS
 cMm
@@ -57375,13 +57369,13 @@ oaf
 vzF
 ocy
 par
-qcl
+kYZ
 vzF
 mEC
 mEC
 xYq
 xtm
-vXc
+neL
 esH
 xtm
 mEC
@@ -57872,7 +57866,7 @@ xBc
 xBc
 pva
 xsN
-gTD
+suK
 vCQ
 wTW
 hhD
@@ -58103,7 +58097,7 @@ gCj
 hsZ
 ihL
 iUU
-hcK
+pIx
 kHh
 lCd
 cMm
@@ -58379,9 +58373,9 @@ mmK
 ams
 xBc
 uPl
-vmF
+cBX
 woZ
-wvm
+oTA
 woZ
 ple
 eHD
@@ -58608,7 +58602,7 @@ aAJ
 aHr
 aWd
 bDP
-crQ
+lLh
 cQv
 dKH
 eIm
@@ -58621,7 +58615,7 @@ cMm
 kJT
 lDw
 cMm
-mLz
+anq
 nzT
 ojp
 oLC
@@ -58633,7 +58627,7 @@ sci
 sHt
 rqL
 tEj
-tZH
+vBR
 xBc
 uQN
 vmS
@@ -59122,7 +59116,7 @@ aAJ
 aIJ
 aZa
 bDP
-fAo
+pjA
 cXP
 dOG
 eJl
@@ -59170,9 +59164,9 @@ lgP
 wwc
 wZl
 tYk
-nxx
+ruY
 lhA
-gVv
+vUu
 tYk
 pMj
 wwc
@@ -59392,7 +59386,7 @@ iXp
 iXp
 iXp
 iXp
-gwa
+wAs
 nDg
 ojp
 oMC
@@ -59404,7 +59398,7 @@ sdT
 sIU
 rqL
 tFr
-iLX
+rnq
 niS
 uRb
 vpa
@@ -59417,13 +59411,13 @@ xtB
 sFj
 xTi
 xZn
-yjO
+gLJ
 jVV
-hVf
+iKV
 sFj
 ojf
 kva
-lhC
+eYl
 bSZ
 tYk
 tYk
@@ -59433,7 +59427,7 @@ tYk
 tYk
 rRG
 qQC
-pQm
+bfB
 jSz
 ubJ
 wwc
@@ -59664,9 +59658,9 @@ mmK
 ams
 niS
 uRE
-vry
+shP
 cjh
-hxy
+wvq
 cjh
 dXh
 eHD
@@ -59903,8 +59897,8 @@ bDP
 oHY
 iXp
 jHw
-kPa
-xMP
+nBC
+vFp
 iXp
 mNm
 gRF
@@ -59937,7 +59931,7 @@ mfi
 mfi
 iVA
 lqF
-cTj
+eXB
 wwc
 wjB
 jiv
@@ -59947,7 +59941,7 @@ oZk
 pqs
 qdu
 qQC
-llW
+gRH
 dFj
 mtP
 wwc
@@ -60938,11 +60932,11 @@ mND
 nED
 okS
 oOV
-aGS
+gxB
 qqJ
 qVJ
 rtq
-sfF
+slu
 sMs
 okS
 tHJ
@@ -60977,18 +60971,18 @@ iRQ
 qQP
 rwj
 qnd
-bxs
+dnp
 ihn
 hqg
 vps
 wlE
 oIh
 oIh
-dVg
+wRC
 oIh
 oIh
 oIh
-dVg
+wRC
 oIh
 oIh
 efs
@@ -61181,11 +61175,11 @@ xYq
 qjx
 xYq
 aJC
-eMV
-qdD
-gEF
+qby
+kOh
+rct
 aJC
-wzO
+iZW
 iXp
 jJJ
 kQc
@@ -61218,18 +61212,18 @@ oLs
 qZH
 hHP
 rNL
-hzR
+lBD
 lso
 lso
-iqH
+rNk
 icx
 lNn
 eBo
-dAC
+iOk
 jaQ
 frs
 wuo
-laJ
+stg
 bQL
 dOc
 sxX
@@ -61462,11 +61456,11 @@ okS
 tIX
 oLs
 oLs
-vvR
+iZr
 vTr
 oLs
 wnM
-tON
+dlH
 wRV
 uJk
 aOE
@@ -61695,15 +61689,15 @@ bSk
 cxt
 dbX
 dbX
-eOx
+apw
 dbX
-gGi
+apb
 dbX
-isw
+cUV
 iYa
 jMT
 kQz
-lHD
+joU
 mhc
 mPF
 nFo
@@ -61711,7 +61705,7 @@ omK
 oQj
 pBo
 qqW
-qWC
+ivx
 rtW
 qqW
 sNL
@@ -61948,18 +61942,18 @@ mEC
 mEC
 mEC
 bbo
-bTa
-kSm
-kSm
+qyP
+pub
+pub
 dRV
 ePh
 fLO
 gHo
 hwB
 isO
-iZU
+nMx
 jOC
-kSd
+plN
 lHU
 fXY
 mPP
@@ -62005,18 +61999,18 @@ qli
 qVf
 rmS
 pvB
-kMH
+sRk
 iOq
 uix
 vps
 mSk
 oIh
 oIh
-ceZ
+lVJ
 oIh
 sPN
 oIh
-ceZ
+lVJ
 oIh
 oIh
 efs
@@ -62205,19 +62199,19 @@ mEC
 mEC
 mEC
 bbo
-bTU
+bpd
 cxQ
 dcj
-dSU
+ssG
 eQa
-fMf
+ksK
 gIq
 gMi
 itK
-jar
+mdA
 jSv
 kSe
-lJt
+brm
 mhm
 mQp
 nGu
@@ -62225,7 +62219,7 @@ onk
 oRY
 pCM
 mND
-nWD
+uyu
 ruD
 sfH
 mND
@@ -62264,14 +62258,14 @@ eWS
 pvB
 pvB
 pvB
-xST
+cqz
 vps
 oIh
 oIh
 oIh
 oIh
 oIh
-qzY
+vUv
 oIh
 oIh
 oIh
@@ -62463,18 +62457,18 @@ mEC
 mEC
 bbo
 bUE
-cWu
-cWu
+lNU
+lNU
 dTj
 eUj
 fPb
 gJt
-hzl
+vRN
 iuP
-iZU
+nMx
 jOC
 kSo
-hyS
+sLv
 aJC
 mQC
 dNE
@@ -62725,12 +62719,12 @@ cxQ
 dWh
 ePh
 fPr
-gJv
-gnt
+sOt
+tNX
 dRV
 dRV
 jTk
-kSw
+pTO
 lML
 aJC
 jOa
@@ -62977,8 +62971,8 @@ mEC
 mEC
 bbo
 bUE
-cAa
-cAa
+rgl
+rgl
 dWo
 ePh
 fPr
@@ -63014,12 +63008,12 @@ wUA
 wUA
 xEr
 wUA
-ydR
+ood
 wUA
 wUA
 wUA
 wUA
-ydR
+ood
 pwG
 dFY
 rXX
@@ -63234,16 +63228,16 @@ mEC
 mEC
 aJC
 bXE
-ltC
-wxP
+ktx
+bMX
 dXb
 eVf
 fQB
 gMi
 gMi
 iwR
-jav
-jav
+cqi
+cqi
 kVL
 lOP
 aJC
@@ -63288,8 +63282,8 @@ uAe
 ljq
 eyn
 uIk
-jIB
-xVp
+ogM
+gBg
 hCw
 uIk
 uIk
@@ -63539,7 +63533,7 @@ vtZ
 rXX
 wZS
 xkT
-jBn
+pop
 aDM
 xkT
 ppJ
@@ -63749,12 +63743,12 @@ mEC
 aJC
 bZx
 cCi
-ddI
+jDY
 dYm
 eVZ
-fTn
+doW
 gMi
-hBj
+tit
 izG
 gMi
 gMi
@@ -64006,7 +64000,7 @@ mEC
 aJC
 bZX
 cDJ
-nTq
+ifZ
 dZk
 eXE
 fTp
@@ -64053,7 +64047,7 @@ qeh
 rXX
 rIh
 xkT
-aVx
+eVB
 aDM
 xkT
 bHa
@@ -64263,7 +64257,7 @@ mEC
 aJC
 bZx
 bZx
-dfV
+fbk
 dZL
 eZT
 fRO
@@ -64280,7 +64274,7 @@ nKb
 oqp
 pcv
 pHe
-qvC
+edR
 aJC
 rAu
 pRp
@@ -64316,7 +64310,7 @@ oqE
 wCQ
 rEz
 uIk
-mBV
+qtA
 kwW
 uWU
 uIk
@@ -64523,21 +64517,21 @@ aJC
 aJC
 aJC
 fci
-fTu
+hnw
 gNJ
-hBN
+fwS
 ePh
 jeO
 ldS
 ldS
-xap
+qKO
 mjg
 mWv
 nKc
 dRV
 peh
 pIV
-qvC
+edR
 aJC
 rAB
 ska
@@ -64556,7 +64550,7 @@ xnO
 xxC
 xGv
 xUg
-wRH
+uCp
 xUu
 xUu
 xUu
@@ -64777,19 +64771,19 @@ mEC
 aJC
 cag
 cag
-dhS
+tjU
 eam
 fgi
-fTA
-gPn
+fJT
+yaM
 ePh
 ePh
 jeO
 jUw
-ljI
+dkM
 lTZ
-mjj
-peX
+dtO
+ajj
 nKz
 dRV
 pfY
@@ -64800,7 +64794,7 @@ rBd
 slg
 phR
 siy
-tMv
+hAo
 qzC
 uAG
 phR
@@ -64817,7 +64811,7 @@ wUA
 kAg
 wUA
 wUA
-gMI
+itV
 ccl
 iFe
 xLQ
@@ -64830,7 +64824,7 @@ dms
 oTR
 gWa
 qZj
-nmn
+pbi
 kCn
 qEl
 uIk
@@ -65034,7 +65028,7 @@ mEC
 aJC
 caN
 cEc
-fIY
+oXM
 dZk
 fgj
 fTB
@@ -65043,15 +65037,15 @@ ePh
 hBT
 jfr
 jVQ
-leR
+rKe
 lUw
-mjU
-mYg
+rju
+lZT
 nNq
 fFk
 pfY
 pMO
-qwm
+jvo
 aJC
 rDd
 slw
@@ -65062,9 +65056,9 @@ pRp
 uDz
 phR
 vGK
-wdo
+wbZ
 wtR
-rxN
+eje
 wYz
 vEL
 xkS
@@ -65081,11 +65075,11 @@ qeh
 rXX
 gxp
 iQQ
-qXf
+xbV
 huf
 iQQ
 kHw
-kQJ
+mGM
 qZj
 hGD
 pKJ
@@ -65291,10 +65285,10 @@ mEC
 aJC
 cag
 cag
-djW
+ewP
 eaX
 fgK
-eHY
+kJQ
 gQr
 ePh
 iAk
@@ -65344,7 +65338,7 @@ pmj
 faj
 vAZ
 qZj
-nmn
+pbi
 sGn
 rZH
 uIk
@@ -65551,16 +65545,16 @@ aJC
 aJC
 aJC
 fci
-fTu
+hnw
 gNJ
 hCO
 iAV
 lSP
 osG
-ljm
+wtx
 lVE
-mjU
-ncK
+rju
+rBx
 nNq
 mmh
 pfY
@@ -65805,19 +65799,19 @@ mEC
 aJC
 cfy
 cfy
-dkE
+gas
 eam
 fgi
-fTA
+fJT
 gRv
 dRV
 ePh
 jfH
 kao
-ljI
+dkM
 lTZ
-apa
-vuY
+jIR
+uPY
 nQK
 dRV
 pfY
@@ -65828,7 +65822,7 @@ qzC
 slU
 phR
 siy
-lvu
+geU
 pRp
 uAG
 phR
@@ -66062,7 +66056,7 @@ mEC
 aJC
 cfC
 cEw
-pqQ
+sip
 dZk
 eXE
 fTR
@@ -66072,7 +66066,7 @@ jeG
 jfH
 ljW
 ljW
-wmd
+kFL
 owO
 amD
 fdU
@@ -66319,10 +66313,10 @@ mEC
 aJC
 cfy
 cfy
-dnE
+eUg
 eaX
 fgK
-oXL
+dir
 ePh
 dRV
 aJC
@@ -66333,7 +66327,7 @@ pgU
 jGq
 ndo
 gHo
-lmI
+byZ
 phl
 dRV
 qzw
@@ -66582,11 +66576,11 @@ eXE
 fVO
 gHo
 hwB
-cXt
+ery
 hwB
 hwB
 hwB
-lYj
+gtU
 hwB
 ndD
 ePh
@@ -66837,15 +66831,15 @@ grh
 aJC
 fgj
 dRV
-gUI
+kai
 gMi
 fQB
 gMi
-kdF
+roQ
 gMi
 fQB
 gMi
-kdF
+roQ
 hCO
 ouo
 phR
@@ -67094,15 +67088,15 @@ dol
 ebx
 fhd
 dRV
-gWb
+olX
 hDF
 fPr
 dRV
-kex
+opi
 lku
 fPr
 dRV
-ndS
+qMr
 nSA
 ouo
 phR
@@ -67372,7 +67366,7 @@ iSH
 tsJ
 tRc
 umm
-xYQ
+bZy
 sXX
 xYq
 xYq
@@ -67862,20 +67856,20 @@ pME
 aJC
 aJC
 aJC
-ebW
+cJd
 aLr
 aJC
-gWp
-wSy
-iFE
+ljM
+cAN
+dhu
 aJC
-kfo
-xCb
-mag
+tNh
+lpV
+kxe
 aJC
-neu
-ekS
-owu
+xQw
+xqf
+tVA
 phR
 phR
 phR
@@ -67885,7 +67879,7 @@ phR
 maJ
 tti
 tSi
-umP
+oGW
 uIT
 sXX
 xYq
@@ -77981,8 +77975,8 @@ pdd
 pdd
 pdd
 aTW
-tOd
-xbI
+qxl
+cnl
 aTW
 pdd
 aTW
@@ -78237,10 +78231,10 @@ aTW
 pdd
 pdd
 aTW
-xbI
-cCS
-xbI
-xbI
+cnl
+gOk
+cnl
+cnl
 pdd
 pdd
 aTW
@@ -78494,10 +78488,10 @@ vBj
 aTW
 pdd
 pdd
-xbI
-xbI
-phu
-xbI
+cnl
+cnl
+vxI
+cnl
 aTW
 pdd
 aTW
@@ -78751,10 +78745,10 @@ vBj
 aTW
 pdd
 aTW
-xbI
-qCT
-xbI
-xbI
+cnl
+ooV
+cnl
+cnl
 aTW
 pdd
 aTW
@@ -79009,9 +79003,9 @@ vBj
 pdd
 pdd
 aTW
-xbI
-xbI
-xbI
+cnl
+cnl
+cnl
 aTW
 pdd
 aTW
@@ -79267,7 +79261,7 @@ aTW
 pdd
 pdd
 aTW
-xbI
+cnl
 aTW
 pdd
 pdd

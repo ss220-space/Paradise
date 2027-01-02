@@ -13,6 +13,7 @@
 	faction = list("neutral")
 	atmos_requirements = null
 	move_to_delay = 10
+	minbodytemp = 0
 	health = 125
 	maxHealth = 125
 	melee_damage_lower = 15
@@ -70,12 +71,6 @@
 /mob/living/simple_animal/hostile/mining_drone/Destroy()
 	QDEL_NULL(stored_gun)
 	return ..()
-
-/mob/living/simple_animal/hostile/mining_drone/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/mining_drone/emp_act(severity)
 	. = ..()

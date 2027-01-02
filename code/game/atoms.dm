@@ -27,6 +27,8 @@
 	var/germ_level = GERM_LEVEL_AMBIENT // The higher the germ level, the more germ on the atom.
 	var/simulated = TRUE //filter for actions - used by lighting overlays
 	var/atom_say_verb = "говорит"
+	/// How many staff tools make this atom say or do something right now. See is_staff_speech().
+	var/staff_speech = 0
 	/// What icon the mob uses for speechbubbles
 	var/bubble_icon = "default"
 	var/dont_save = FALSE // For atoms that are temporary by necessity - like lighting overlays
@@ -138,6 +140,10 @@
 	var/chat_color
 	/// A luminescence-shifted value of the last color calculated for chatmessage overlays
 	var/chat_color_darkened
+	/// Last name used to calculate the color of a speaker's name in the chat window. Used for caching.
+	var/chat_window_color_name
+	/// Last color calculated for a speaker's name in the chat window. Its brightness is not limited, so it can be too dark for text on the map.
+	var/chat_window_color
 
 	/**
 	 * Список склонений русского названия атома в разных грамматических падежах.
@@ -1227,15 +1233,33 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 /atom/proc/handle_atom_del(atom/A)
 	return
 
-/atom/proc/atom_say(message, use_tts = TRUE)
+/**
+ * Tells whether staff wrote what this atom says or does right now, so that its chat lines are `confidential`.
+ *
+ * A staff tool raises `staff_speech` before it makes the atom speak or act and lowers it afterwards. A proc call of an admin counts too.
+ * What is heard only later, such as over the radio, reads the `staff_text` of the message pieces instead.
+ */
+/atom/proc/is_staff_speech()
+	return staff_speech > 0 || IsAdminAdvancedProcCall()
+
+/**
+ * Makes the atom say something to everyone near it.
+ *
+ * Arguments:
+ * * message - What it says
+ * * use_tts - Whether the text is also read aloud
+ * * confidential - TRUE if a staff member wrote the message
+ */
+/atom/proc/atom_say(message, use_tts = TRUE, confidential = FALSE)
 	if(!message)
 		return
+	confidential ||= is_staff_speech()
 	var/message_tts = message
 	message = replace_characters(message, list("+"))
 
 	var/list/speech_bubble_hearers = list()
 	for(var/mob/M in get_hearers_in_view(7, src))
-		M.show_message(span_gamesay(span_name("[DECLENT_RU_CAP(src, NOMINATIVE)]") + " [pick(atom_say_verb)], \"[message]\""), 2, null, 1)
+		M.show_message(span_gamesay(span_name("[DECLENT_RU_CAP(src, NOMINATIVE)]") + " [pick(atom_say_verb)], \"[message]\""), 2, null, 1, confidential = confidential)
 		if(M.client)
 			speech_bubble_hearers += M.client
 

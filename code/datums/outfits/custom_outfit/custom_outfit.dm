@@ -1712,7 +1712,7 @@
 			continue
 		options[label] = implant_type
 	if(!length(options))
-		to_chat(user, span_warning("No implants found."))
+		to_chat(user, span_warning("No implants found."), confidential = TRUE)
 		return FALSE
 	var/choice = tgui_input_list(user, "Выберит имплант", "Custom Outfit", options)
 	if(QDELETED(src) || QDELETED(user))

@@ -15,6 +15,14 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/abandonedhangar)
+"ar" = (
+/obj/effect/decal/cleanable/dust,
+/obj/effect/spawner/lootdrop/maintenance,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/medroom)
 "az" = (
 /obj/structure/table,
 /obj/machinery/light/small,
@@ -181,6 +189,12 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/maintenance/abandonedhangar)
+"bX" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/pod/light,
+/area/station/maintenance/abandonedhangar)
 "bY" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -272,6 +286,15 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/maintenance/apmaint)
+"cT" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "barber"
+	},
+/area/station/maintenance/medroom)
 "cU" = (
 /obj/effect/spawner/random_spawners/wall_rusted_30,
 /turf/simulated/wall,
@@ -453,22 +476,6 @@
 	icon_state = "barber"
 	},
 /area/station/maintenance/medroom)
-"eo" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/pod/light,
-/area/station/maintenance/abandonedhangar)
-"er" = (
-/obj/item/twohanded/required/kirbyplants,
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/spawner/lootdrop/maintenance,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "barber"
-	},
-/area/station/maintenance/medroom)
 "ev" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dust,
@@ -553,6 +560,15 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "barber"
 	},
+/area/station/maintenance/medroom)
+"eP" = (
+/obj/item/radio/intercom/directional/north,
+/obj/item/paper,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 2
+	},
+/turf/simulated/floor/plasteel,
 /area/station/maintenance/medroom)
 "eR" = (
 /obj/structure/door_assembly/door_assembly_mai{
@@ -646,33 +662,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/apmaint)
-"fG" = (
-/obj/machinery/iv_drip,
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "barber"
-	},
-/area/station/maintenance/medroom)
-"fM" = (
-/obj/effect/turf_decal/tile/red{
-	dir = 1
-	},
-/obj/effect/turf_decal/tile/red{
-	dir = 4
-	},
-/obj/structure/table,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "whitehall"
-	},
-/area/station/maintenance/kitchen)
 "fS" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
@@ -796,19 +785,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/apmaint)
-"hP" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
-/obj/structure/cable,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	icon_state = "whitebluefull"
-	},
-/area/station/maintenance/medroom)
 "hS" = (
 /obj/effect/decal/cleanable/blood/drip{
 	pixel_y = 19
@@ -866,6 +842,13 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/abandonedhangar)
+"ii" = (
+/obj/effect/decal/cleanable/dust,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 2
+	},
+/turf/simulated/floor/plasteel/dark,
+/area/station/maintenance/medroom)
 "ik" = (
 /obj/effect/decal/cleanable/blood/drip{
 	pixel_y = 23;
@@ -937,13 +920,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/abandonedhangar)
-"iT" = (
-/obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 2
-	},
-/turf/simulated/floor/plasteel/dark,
-/area/station/maintenance/medroom)
 "jf" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -984,12 +960,6 @@
 	icon_state = "rampbottom";
 	dir = 4
 	},
-/area/station/maintenance/abandonedhangar)
-"jo" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/pod/light,
 /area/station/maintenance/abandonedhangar)
 "jp" = (
 /obj/machinery/light/small,
@@ -1078,22 +1048,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/maintenance/medroom)
-"kp" = (
-/obj/structure/table/wood,
-/obj/effect/turf_decal/siding/yellow{
-	dir = 1
-	},
-/obj/item/reagent_containers/condiment/saltshaker{
-	pixel_x = -3
-	},
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 2
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	icon_state = "redyellowfull"
-	},
-/area/station/maintenance/kitchen)
 "kv" = (
 /obj/structure/morgue,
 /obj/structure/sign/poster/official/random{
@@ -1180,6 +1134,22 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "redyellowfull"
+	},
+/area/station/maintenance/kitchen)
+"mc" = (
+/obj/effect/turf_decal/tile/red{
+	dir = 4
+	},
+/obj/effect/turf_decal/tile/red{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "whitehall"
 	},
 /area/station/maintenance/kitchen)
 "me" = (
@@ -1287,11 +1257,13 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel/dark,
 /area/station/maintenance/medroom)
-"nA" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+"nC" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
 /obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/pod/light,
-/area/station/maintenance/abandonedhangar)
+/turf/simulated/floor/plating,
+/area/station/maintenance/kitchen)
 "nF" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -1350,6 +1322,15 @@
 /obj/effect/map_effect/marker/mapmanip/submap/extract/nova/AbondonedMed,
 /turf/template_noop,
 /area/template_noop)
+"od" = (
+/obj/item/radio/intercom/directional/south,
+/obj/effect/decal/cleanable/blood/old,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel,
+/area/station/maintenance/medroom)
 "ok" = (
 /obj/machinery/door_control{
 	desc = "A remote control-switch for the pod doors.";
@@ -1440,16 +1421,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/pod/light,
 /area/station/maintenance/abandonedhangar)
-"pj" = (
-/obj/machinery/light/small{
-	dir = 4
-	},
-/obj/machinery/atmospherics/components/unary/portables_connector{
-	dir = 8
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel,
-/area/station/maintenance/apmaint)
 "pr" = (
 /obj/structure/table,
 /obj/item/storage/firstaid/doctor/empty{
@@ -1486,17 +1457,6 @@
 /obj/structure/bed/wicker,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
-/area/station/maintenance/medroom)
-"pF" = (
-/obj/structure/chair/comfy/teal,
-/obj/effect/spawner/random_spawners/cobweb_left_rare,
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 2
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "barber"
-	},
 /area/station/maintenance/medroom)
 "pL" = (
 /obj/structure/filingcabinet/chestdrawer/autopsy,
@@ -1821,13 +1781,6 @@
 	icon_state = "barber"
 	},
 /area/station/maintenance/medroom)
-"tj" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plating,
-/area/station/maintenance/kitchen)
 "tm" = (
 /obj/effect/spawner/random_spawners/wall_rusted_30,
 /obj/effect/map_effect/marker_helper/mapmanip/submap/edge{
@@ -1858,6 +1811,11 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/apmaint)
+"tx" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/pod/light,
+/area/station/maintenance/abandonedhangar)
 "tE" = (
 /obj/structure/table/reinforced,
 /obj/item/paper_bin{
@@ -2009,6 +1967,16 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/apmaint)
+"uW" = (
+/obj/machinery/iv_drip,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "barber"
+	},
+/area/station/maintenance/medroom)
 "vd" = (
 /obj/structure/barricade/wooden,
 /obj/machinery/door/firedoor,
@@ -2078,26 +2046,6 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plating,
 /area/station/maintenance/medroom)
-"vU" = (
-/obj/structure/table/wood,
-/obj/machinery/newscaster/directional/south,
-/obj/effect/turf_decal/siding/yellow,
-/obj/item/reagent_containers/condiment/saltshaker{
-	pixel_x = -3;
-	pixel_y = 11
-	},
-/obj/item/reagent_containers/condiment/peppermill{
-	pixel_x = 3;
-	pixel_y = 11
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/obj/effect/decal/cleanable/dust,
-/turf/simulated/floor/plasteel{
-	icon_state = "redyellowfull"
-	},
-/area/station/maintenance/kitchen)
 "vY" = (
 /obj/structure/sign/nosmoking_1{
 	pixel_y = 32
@@ -2146,15 +2094,6 @@
 	icon_state = "yellowcorner"
 	},
 /area/station/maintenance/abandonedhangar)
-"wQ" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "barber"
-	},
-/area/station/maintenance/medroom)
 "xd" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -2173,6 +2112,17 @@
 	},
 /obj/structure/falsewall,
 /turf/simulated/floor/plating,
+/area/station/maintenance/medroom)
+"xm" = (
+/obj/structure/chair/comfy/teal,
+/obj/effect/spawner/random_spawners/cobweb_left_rare,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 2
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "barber"
+	},
 /area/station/maintenance/medroom)
 "xo" = (
 /obj/structure/reagent_dispensers/watertank,
@@ -2339,6 +2289,14 @@
 	icon_state = "redyellowfull"
 	},
 /area/station/maintenance/kitchen)
+"yu" = (
+/obj/machinery/atmospherics/components/binary/pump{
+	dir = 8;
+	name = "Gas Pump"
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel,
+/area/station/maintenance/apmaint)
 "yI" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -2393,17 +2351,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/maintenance/abandonedhangar)
-"zl" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/spawner/lootdrop/maintenance,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/obj/structure/sign/poster/official/random{
-	pixel_y = -32
-	},
-/turf/simulated/floor/plasteel/dark,
-/area/station/maintenance/medroom)
 "zu" = (
 /turf/simulated/wall/shuttle,
 /area/station/maintenance/abandonedhangar)
@@ -2657,23 +2604,6 @@
 	icon_state = "yellow"
 	},
 /area/station/maintenance/abandonedhangar)
-"BW" = (
-/obj/machinery/atmospherics/components/binary/pump{
-	dir = 8;
-	name = "Gas Pump"
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel,
-/area/station/maintenance/apmaint)
-"Cg" = (
-/obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/components/unary/portables_connector{
-	dir = 4
-	},
-/obj/effect/decal/cleanable/blood/old,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel,
-/area/station/maintenance/medroom)
 "Ch" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light_construct{
@@ -2703,13 +2633,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/maintenance/apmaint)
-"CK" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 2
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/medroom)
 "CY" = (
 /obj/structure/closet,
 /obj/item/toy/crayon/spraycan,
@@ -2825,6 +2748,13 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "whitebluefull"
 	},
+/area/station/maintenance/medroom)
+"DE" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 2
+	},
+/turf/simulated/floor/plating,
 /area/station/maintenance/medroom)
 "DJ" = (
 /obj/structure/table,
@@ -3022,6 +2952,30 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/medroom)
+"FZ" = (
+/obj/item/twohanded/required/kirbyplants,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/spawner/lootdrop/maintenance,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "barber"
+	},
+/area/station/maintenance/medroom)
+"Gc" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/pod/light,
+/area/station/maintenance/abandonedhangar)
+"Gd" = (
+/obj/item/twohanded/required/kirbyplants,
+/obj/effect/decal/cleanable/dust,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 2
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/medroom)
 "Gk" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -3075,14 +3029,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/apmaint)
-"GH" = (
-/obj/effect/decal/cleanable/dust,
-/obj/effect/spawner/lootdrop/maintenance,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/medroom)
 "GJ" = (
 /obj/machinery/computer/slot_machine,
 /turf/simulated/floor/plasteel,
@@ -3115,13 +3061,6 @@
 	},
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plating,
-/area/station/maintenance/abandonedhangar)
-"Hj" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/pod/light,
 /area/station/maintenance/abandonedhangar)
 "Hp" = (
 /obj/structure/table,
@@ -3363,22 +3302,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/apmaint)
-"Jq" = (
-/obj/effect/turf_decal/tile/red{
-	dir = 4
-	},
-/obj/effect/turf_decal/tile/red{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "whitehall"
-	},
-/area/station/maintenance/kitchen)
 "Ju" = (
 /obj/effect/turf_decal/siding/yellow{
 	dir = 6
@@ -3391,15 +3314,6 @@
 	icon_state = "redyellowfull"
 	},
 /area/station/maintenance/kitchen)
-"JA" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "barber"
-	},
-/area/station/maintenance/medroom)
 "JE" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -3512,6 +3426,26 @@
 "KJ" = (
 /turf/simulated/wall/rust,
 /area/station/maintenance/apmaint)
+"KN" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 9
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel{
+	icon_state = "whitebluefull"
+	},
+/area/station/maintenance/medroom)
+"KU" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/pod/light,
+/area/station/maintenance/abandonedhangar)
 "La" = (
 /obj/structure/chair/sofa/left{
 	dir = 4
@@ -3551,15 +3485,6 @@
 	icon_state = "whitehall"
 	},
 /area/station/maintenance/kitchen)
-"Ll" = (
-/obj/item/radio/intercom/directional/south,
-/obj/effect/decal/cleanable/blood/old,
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel,
-/area/station/maintenance/medroom)
 "Lm" = (
 /obj/structure/shuttle/engine/propulsion,
 /obj/structure/window/reinforced{
@@ -4078,21 +4003,23 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/abandonedhangar)
-"RL" = (
-/obj/item/radio/intercom/directional/north,
-/obj/item/paper,
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 2
-	},
-/turf/simulated/floor/plasteel,
-/area/station/maintenance/medroom)
 "RU" = (
 /obj/structure/table,
 /obj/item/kitchen/knife/butcher,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/maintenance/kitchen)
+"RZ" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/spawner/lootdrop/maintenance,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/obj/structure/sign/poster/official/random{
+	pixel_y = -32
+	},
+/turf/simulated/floor/plasteel/dark,
+/area/station/maintenance/medroom)
 "Sb" = (
 /obj/machinery/door/airlock/maintenance_hatch{
 	welded = 1
@@ -4129,17 +4056,6 @@
 "Sw" = (
 /turf/simulated/wall,
 /area/station/maintenance/kitchen)
-"Sx" = (
-/obj/structure/table/wood,
-/obj/item/trash/sosjerky,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/obj/item/radio/intercom/directional/south,
-/turf/simulated/floor/plasteel{
-	icon_state = "redyellowfull"
-	},
-/area/station/maintenance/kitchen)
 "SB" = (
 /obj/structure/bed/wicker,
 /obj/effect/decal/cleanable/dirt,
@@ -4172,14 +4088,6 @@
 /obj/machinery/door/airlock/freezer,
 /turf/simulated/floor/plating,
 /area/station/maintenance/kitchen)
-"SR" = (
-/obj/item/twohanded/required/kirbyplants,
-/obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 2
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/medroom)
 "Td" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -4311,6 +4219,15 @@
 	icon_state = "rampbottom"
 	},
 /area/station/maintenance/abandonedhangar)
+"Ui" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "barber"
+	},
+/area/station/maintenance/medroom)
 "Ul" = (
 /obj/item/camera_assembly,
 /obj/structure/sign/poster/random{
@@ -4347,6 +4264,17 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/maintenance/apmaint)
+"UI" = (
+/obj/structure/table/wood,
+/obj/item/trash/sosjerky,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/obj/item/radio/intercom/directional/south,
+/turf/simulated/floor/plasteel{
+	icon_state = "redyellowfull"
+	},
+/area/station/maintenance/kitchen)
 "UP" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/medical,
@@ -4384,6 +4312,16 @@
 	icon_state = "whitebluefull"
 	},
 /area/station/maintenance/medroom)
+"UZ" = (
+/obj/machinery/light/small{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel,
+/area/station/maintenance/apmaint)
 "Vd" = (
 /obj/effect/decal/cleanable/glass,
 /obj/effect/decal/cleanable/dirt,
@@ -4438,6 +4376,23 @@
 	icon_state = "yellow"
 	},
 /area/station/maintenance/abandonedhangar)
+"VL" = (
+/obj/effect/turf_decal/tile/red{
+	dir = 1
+	},
+/obj/effect/turf_decal/tile/red{
+	dir = 4
+	},
+/obj/structure/table,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "whitehall"
+	},
+/area/station/maintenance/kitchen)
 "VV" = (
 /obj/machinery/vending/coffee,
 /obj/effect/decal/cleanable/cobweb,
@@ -4493,6 +4448,22 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plating,
 /area/station/maintenance/medroom)
+"WL" = (
+/obj/structure/table/wood,
+/obj/effect/turf_decal/siding/yellow{
+	dir = 1
+	},
+/obj/item/reagent_containers/condiment/saltshaker{
+	pixel_x = -3
+	},
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 2
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel{
+	icon_state = "redyellowfull"
+	},
+/area/station/maintenance/kitchen)
 "WM" = (
 /obj/structure/table/glass,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -4506,6 +4477,26 @@
 /obj/item/storage/belt/chef/artistred,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
+/area/station/maintenance/kitchen)
+"WU" = (
+/obj/structure/table/wood,
+/obj/machinery/newscaster/directional/south,
+/obj/effect/turf_decal/siding/yellow,
+/obj/item/reagent_containers/condiment/saltshaker{
+	pixel_x = -3;
+	pixel_y = 11
+	},
+/obj/item/reagent_containers/condiment/peppermill{
+	pixel_x = 3;
+	pixel_y = 11
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dust,
+/turf/simulated/floor/plasteel{
+	icon_state = "redyellowfull"
+	},
 /area/station/maintenance/kitchen)
 "WV" = (
 /obj/effect/map_effect/marker_helper/mapmanip/submap/edge{
@@ -4565,14 +4556,15 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/pod/dark,
 /area/station/maintenance/abandonedhangar)
-"Xv" = (
-/obj/item/twohanded/required/kirbyplants,
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	icon_state = "redyellowfull"
+"Xy" = (
+/obj/machinery/portable_atmospherics/canister/air,
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 4
 	},
-/area/station/maintenance/kitchen)
+/obj/effect/decal/cleanable/blood/old,
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel,
+/area/station/maintenance/medroom)
 "XG" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -4779,6 +4771,14 @@
 	},
 /turf/simulated/wall,
 /area/station/maintenance/abandonedhangar)
+"ZW" = (
+/obj/item/twohanded/required/kirbyplants,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel{
+	icon_state = "redyellowfull"
+	},
+/area/station/maintenance/kitchen)
 
 (1,1,1) = {"
 vj
@@ -4964,16 +4964,16 @@ vj
 vj
 Aq
 IL
-iT
+ii
 xY
 jV
 pA
 sO
 aW
 jE
-Ll
+od
 sO
-RL
+eP
 xG
 NA
 sO
@@ -5021,7 +5021,7 @@ WJ
 nt
 vR
 Ab
-zl
+RZ
 sO
 pE
 mJ
@@ -5180,24 +5180,24 @@ vj
 vj
 tU
 zS
-pF
+xm
 aV
 dm
 hu
 sO
-CK
+DE
 zV
 tG
 tG
 HB
-hP
-GH
+KN
+ar
 PQ
 vj
 vj
 iH
 kX
-nA
+tx
 YR
 yI
 Jl
@@ -5207,7 +5207,7 @@ YT
 rr
 rm
 bZ
-Hj
+KU
 qM
 ZA
 vj
@@ -5291,7 +5291,7 @@ sO
 fs
 en
 DV
-er
+FZ
 zS
 PQ
 tN
@@ -5399,13 +5399,13 @@ sO
 my
 vR
 OE
-fG
+uW
 Aq
 ig
 yo
 HO
 en
-wQ
+cT
 wi
 Zo
 PQ
@@ -5514,7 +5514,7 @@ Dz
 sO
 vY
 Ez
-JA
+Ui
 wi
 PQ
 vj
@@ -5629,7 +5629,7 @@ vj
 vj
 Yw
 JF
-eo
+Gc
 pf
 sA
 rP
@@ -5639,7 +5639,7 @@ rP
 ZE
 Vn
 zx
-jo
+bX
 or
 wt
 vj
@@ -5677,7 +5677,7 @@ vC
 eI
 sO
 GM
-Cg
+Xy
 sO
 vj
 vj
@@ -5720,7 +5720,7 @@ vj
 vj
 tU
 sO
-SR
+Gd
 TO
 dm
 Uo
@@ -6267,7 +6267,7 @@ Zg
 VV
 ln
 me
-Sx
+UI
 QB
 YL
 sT
@@ -6325,7 +6325,7 @@ cP
 WG
 Vo
 aA
-Jq
+mc
 Sw
 vj
 vj
@@ -6541,7 +6541,7 @@ WX
 LQ
 ht
 Dk
-fM
+VL
 Sw
 vj
 vj
@@ -6588,7 +6588,7 @@ Jb
 GZ
 Gk
 Zg
-Xv
+ZW
 Nf
 lY
 Fa
@@ -6750,13 +6750,13 @@ cd
 tU
 vJ
 lA
-kp
+WL
 AQ
 qS
-vU
+WU
 Sw
 Xd
-tj
+nC
 RU
 Sw
 vj
@@ -6822,7 +6822,7 @@ Iq
 bY
 Pf
 cU
-BW
+yu
 bt
 cU
 IK
@@ -6876,7 +6876,7 @@ GZ
 FJ
 Vx
 ag
-pj
+UZ
 GC
 ag
 Wj

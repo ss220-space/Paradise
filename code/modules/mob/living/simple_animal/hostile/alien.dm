@@ -18,6 +18,8 @@
 	obj_damage = 60
 	melee_damage_lower = 25
 	melee_damage_upper = 25
+	unsuitable_heat_damage = 10
+	minbodytemp = 0
 	attacktext = "кромсает"
 	speak_emote = list("шипит")
 	tts_seed = "Ladyvashj"
@@ -33,13 +35,6 @@
 	death_sound = 'sound/voice/hiss6.ogg'
 	deathmessage = "lets out a waning guttural screech, green blood bubbling from its maw..."
 	footstep_type = FOOTSTEP_MOB_CLAW
-
-/mob/living/simple_animal/hostile/alien/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		heat_damage = 20, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/alien/drone
 	name = "alien drone"

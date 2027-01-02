@@ -340,7 +340,7 @@
 	INVOKE_ASYNC(src, PROC_REF(play_begin_sound), user, target, tool)
 
 	if(tool)
-		speed_mod = tool.toolspeed * user.get_actionspeed_by_category(DA_CAT_SURGERY)
+		speed_mod = tool.toolspeed * user.get_actionspeed_by_category(DA_CAT_SURGERY, tool)
 
 	// Using an unoptimal tool slows down your surgery
 	var/implement_speed_mod = 1
@@ -356,7 +356,7 @@
 
 	SEND_SIGNAL(user, COMSIG_SURGERY_STEP_INIT, &step_time)
 
-	var/modded_time = slowdown_immune(user) ? step_time : (step_time * speed_mod)
+	var/modded_time = slowdown_immune(user) ? step_time : ACTION_DELAY_FLOOR(step_time, step_time * speed_mod)
 
 	if(implement_type)	// If this is set, we aren't in an allow_hand or allow_any_item step.
 		prob_success = allowed_tools[implement_type]

@@ -9,6 +9,7 @@
 	response_disarm = "pushes the"
 	response_harm = "hits the"
 	speed = 0
+	minbodytemp = 0
 	maxHealth = 250
 	health = 250
 	pass_flags = PASSFLAPS
@@ -30,12 +31,6 @@
 	gold_core_spawnable = HOSTILE_SPAWN
 	del_on_death = 1
 	AI_delay_max = 0.5 SECONDS
-
-/mob/living/simple_animal/hostile/mimic/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/mimic/emp_act(severity)
 	if(is_electronic)

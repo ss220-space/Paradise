@@ -199,7 +199,9 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	for(var/direction in GLOB.cardinal)
 		var/turf/new_turf = get_step(our_turf, direction)
 		var/obj/machinery/conveyor/valid = locate(/obj/machinery/conveyor) in new_turf
-		if(QDELETED(valid))
+		// A map template that loads during atom init runs LateInitialize() early, when a neighbor may have no list yet.
+		// Such a neighbor links both belts in its own LateInitialize().
+		if(QDELETED(valid) || !valid.neighbors)
 			continue
 		neighbors["[direction]"] = TRUE
 		valid.neighbors["[REVERSE_DIR(direction)]"] = TRUE

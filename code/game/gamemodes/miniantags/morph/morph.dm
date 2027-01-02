@@ -20,6 +20,7 @@
 
 	atmos_requirements = null
 
+	minbodytemp = 0
 	maxHealth = 150
 	health = 150
 	obj_damage = 50
@@ -114,12 +115,6 @@
 	reproduce_spell = null
 	GLOB.morphs_alive_list -= src
 	return ..()
-
-/mob/living/simple_animal/hostile/morph/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /**
  * This proc enables or disables morph reproducing ability

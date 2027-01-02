@@ -204,6 +204,7 @@
 	background_icon_state_active = "bg_vampire"
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
 	school = SCHOOL_SANGUINE
+	cooldown_time = 10 SECONDS
 	var/required_blood = 10
 
 /datum/action/cooldown/spell/pointed/pacify/create_new_handler()

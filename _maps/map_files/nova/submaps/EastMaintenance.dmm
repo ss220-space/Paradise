@@ -59,12 +59,11 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/carpet/black,
 /area/station/maintenance/abandonedoffices)
-"aC" = (
-/obj/item/twohanded/required/kirbyplants,
+"aF" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 4
+	dir = 1
 	},
-/turf/simulated/floor/plasteel/dark,
+/turf/simulated/floor/plating,
 /area/station/maintenance/abandonedoffices)
 "aL" = (
 /obj/effect/decal/cleanable/dirt,
@@ -104,15 +103,6 @@
 /obj/machinery/space_heater,
 /turf/simulated/floor/plating,
 /area/station/maintenance/starboard)
-"bj" = (
-/obj/structure/rack,
-/obj/item/clothing/mask/fakemoustache,
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	icon_state = "cafeteria"
-	},
-/area/station/commons/trading)
 "br" = (
 /obj/structure/flora/ausbushes/ywflowers,
 /turf/simulated/floor/indestructible/grass,
@@ -175,18 +165,6 @@
 	icon_state = "darkredcornersalt"
 	},
 /area/station/maintenance/starboard)
-"bN" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/obj/effect/decal/cleanable/dust,
-/obj/structure/sign/poster/official/random{
-	pixel_y = -32
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "cafeteria"
-	},
-/area/station/commons/trading)
 "bO" = (
 /obj/structure/window/reinforced,
 /obj/structure/table/glass,
@@ -256,6 +234,16 @@
 /obj/effect/spawner/random_spawners/rodent,
 /turf/simulated/floor/plating,
 /area/station/commons/trading)
+"dg" = (
+/obj/structure/closet/secure_closet/blueshield,
+/obj/item/taperecorder,
+/obj/item/stack/tape_roll,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/obj/item/shield/riot/tele,
+/turf/simulated/floor/carpet/royalblue,
+/area/station/command/office/blueshield)
 "di" = (
 /obj/item/chair,
 /obj/effect/decal/cleanable/dust,
@@ -324,14 +312,6 @@
 /obj/effect/spawner/random_spawners/rodent,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fore2)
-"eg" = (
-/obj/item/twohanded/required/kirbyplants,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 8
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel/dark,
-/area/station/maintenance/abandonedoffices)
 "ek" = (
 /obj/machinery/door/airlock/maintenance,
 /obj/structure/cable,
@@ -694,6 +674,16 @@
 	icon_state = "purple"
 	},
 /area/station/maintenance/fore2)
+"il" = (
+/obj/effect/decal/cleanable/dust,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "purplecorner"
+	},
+/area/station/maintenance/fore2)
 "im" = (
 /obj/structure/railing,
 /obj/effect/decal/cleanable/dirt,
@@ -828,11 +818,6 @@
 /obj/effect/decal/cleanable/dust,
 /obj/effect/spawner/lootdrop/spentcasing,
 /turf/simulated/floor/plating,
-/area/station/maintenance/abandonedoffices)
-"jJ" = (
-/obj/structure/table/glass,
-/obj/effect/spawner/lootdrop/maintenance,
-/turf/simulated/floor/carpet/blue,
 /area/station/maintenance/abandonedoffices)
 "ka" = (
 /obj/effect/decal/cleanable/dust,
@@ -996,6 +981,12 @@
 	icon_state = "tranquillite"
 	},
 /area/station/maintenance/backstage)
+"mt" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 4
+	},
+/turf/simulated/floor/carpet/red,
+/area/station/maintenance/backstage)
 "mE" = (
 /obj/structure/ladder,
 /turf/simulated/floor/plating,
@@ -1024,6 +1015,13 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/starboard)
+"mK" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/backstage)
 "ni" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/spiderling_remains,
@@ -1043,13 +1041,6 @@
 /obj/effect/spawner/random_spawners/blood_5,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fore2)
-"nR" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/backstage)
 "op" = (
 /obj/machinery/door/airlock/maintenance{
 	req_access = list(12)
@@ -1248,6 +1239,14 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/blood,
 /turf/simulated/floor/plating,
+/area/station/maintenance/abandonedoffices)
+"qq" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "neutral"
+	},
 /area/station/maintenance/abandonedoffices)
 "qY" = (
 /obj/item/paper,
@@ -1459,6 +1458,18 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/backstage)
+"tq" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dust,
+/obj/structure/sign/poster/official/random{
+	pixel_y = -32
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "cafeteria"
+	},
+/area/station/commons/trading)
 "tu" = (
 /obj/structure/rack,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -2195,6 +2206,16 @@
 /obj/item/flashlight/lamp,
 /turf/simulated/floor/plating,
 /area/station/maintenance/abandonedoffices)
+"BK" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "purplecorner"
+	},
+/area/station/maintenance/fore2)
 "BL" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 4
@@ -2386,6 +2407,17 @@
 	icon_state = "purple"
 	},
 /area/station/maintenance/fore2)
+"DE" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/obj/effect/decal/cleanable/dust,
+/obj/effect/decal/cleanable/blood/tracks{
+	layer = 3;
+	pixel_y = -10
+	},
+/turf/simulated/floor/wood{
+	icon_state = "fancy-wood-oak"
+	},
+/area/station/maintenance/abandonedoffices)
 "DG" = (
 /obj/machinery/photocopier,
 /obj/structure/window/reinforced,
@@ -2509,11 +2541,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/abandonedoffices)
-"Fj" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/obj/effect/decal/cleanable/dust,
-/turf/simulated/floor/plating,
-/area/station/maintenance/abandonedoffices)
 "Fs" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -2540,6 +2567,15 @@
 /obj/effect/spawner/random_spawners/wall_rusted_70,
 /turf/simulated/wall,
 /area/station/maintenance/fore2)
+"Fy" = (
+/obj/structure/rack,
+/obj/item/clothing/mask/fakemoustache,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel{
+	icon_state = "cafeteria"
+	},
+/area/station/commons/trading)
 "Fz" = (
 /obj/structure/closet/firecloset,
 /obj/effect/decal/cleanable/dirt,
@@ -2569,27 +2605,6 @@
 	},
 /turf/simulated/floor/carpet/royalblue,
 /area/station/command/office/blueshield)
-"FU" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "purplecorner"
-	},
-/area/station/maintenance/fore2)
-"FX" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
-/obj/effect/decal/cleanable/dust,
-/obj/effect/decal/cleanable/blood/tracks{
-	layer = 3;
-	pixel_y = -10
-	},
-/turf/simulated/floor/wood{
-	icon_state = "fancy-wood-oak"
-	},
-/area/station/maintenance/abandonedoffices)
 "FY" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -2604,6 +2619,13 @@
 "Ge" = (
 /turf/simulated/wall/rust,
 /area/station/maintenance/backstage)
+"Gf" = (
+/obj/item/twohanded/required/kirbyplants,
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel/dark,
+/area/station/maintenance/abandonedoffices)
 "Gj" = (
 /obj/structure/closet/wardrobe/black,
 /obj/structure/sign/poster/official/random{
@@ -2644,6 +2666,17 @@
 /area/station/maintenance/abandonedoffices)
 "GA" = (
 /obj/structure/chair/comfy/black{
+	dir = 4
+	},
+/turf/simulated/floor/carpet/blue,
+/area/station/maintenance/abandonedoffices)
+"GD" = (
+/obj/structure/table/glass,
+/obj/effect/spawner/lootdrop/maintenance,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
 /turf/simulated/floor/carpet/blue,
@@ -3020,16 +3053,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/fore2)
-"JW" = (
-/obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "purplecorner"
-	},
-/area/station/maintenance/fore2)
 "Ke" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -3071,6 +3094,14 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/carpet/black,
 /area/station/maintenance/abandonedoffices)
+"KA" = (
+/obj/item/twohanded/required/kirbyplants,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel/dark,
+/area/station/maintenance/abandonedoffices)
 "KB" = (
 /obj/structure/table/glass,
 /obj/item/paper_bin,
@@ -3081,16 +3112,6 @@
 /area/station/maintenance/abandonedoffices)
 "KM" = (
 /obj/structure/dresser,
-/turf/simulated/floor/carpet/royalblue,
-/area/station/command/office/blueshield)
-"KW" = (
-/obj/structure/closet/secure_closet/blueshield,
-/obj/item/taperecorder,
-/obj/item/stack/tape_roll,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/item/shield/riot/tele,
 /turf/simulated/floor/carpet/royalblue,
 /area/station/command/office/blueshield)
 "Ll" = (
@@ -3378,6 +3399,14 @@
 	icon_state = "cafeteria"
 	},
 /area/station/commons/trading)
+"Pk" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/obj/effect/landmark/start/blueshield,
+/obj/machinery/light,
+/turf/simulated/floor/carpet/royalblue,
+/area/station/command/office/blueshield)
 "Pr" = (
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plating,
@@ -3499,14 +3528,6 @@
 	icon_state = "rampbottom"
 	},
 /area/station/maintenance/backstage)
-"QR" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "neutral"
-	},
-/area/station/maintenance/abandonedoffices)
 "QW" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -3697,12 +3718,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fore2)
-"Tx" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/carpet/red,
-/area/station/maintenance/backstage)
 "TE" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -3806,6 +3821,11 @@
 /obj/item/folder/red,
 /turf/simulated/floor/carpet/blue,
 /area/station/maintenance/abandonedoffices)
+"UM" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
+/obj/effect/decal/cleanable/dust,
+/turf/simulated/floor/plating,
+/area/station/maintenance/abandonedoffices)
 "UR" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -3836,14 +3856,6 @@
 	icon_state = "wood-broken3"
 	},
 /area/station/maintenance/abandonedoffices)
-"Vi" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 8
-	},
-/obj/effect/landmark/start/blueshield,
-/obj/machinery/light,
-/turf/simulated/floor/carpet/royalblue,
-/area/station/command/office/blueshield)
 "Vl" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -4252,12 +4264,6 @@
 /obj/structure/chair/office/dark,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/carpet/black,
-/area/station/maintenance/abandonedoffices)
-"ZV" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/plating,
 /area/station/maintenance/abandonedoffices)
 "ZX" = (
 /obj/effect/spawner/random_spawners/wall_rusted_70,
@@ -6107,7 +6113,7 @@ uR
 Qz
 GM
 Jk
-JW
+il
 Si
 PQ
 Fb
@@ -6174,7 +6180,7 @@ hp
 GX
 El
 aS
-bN
+tq
 SU
 Sf
 co
@@ -6222,12 +6228,12 @@ Fb
 Fb
 kT
 wn
-aC
+Gf
 Ni
 Pr
 Ad
 eD
-jJ
+GD
 lf
 Xa
 ZX
@@ -6370,7 +6376,7 @@ Fb
 Fb
 Vp
 DG
-eg
+KA
 Pr
 TR
 zO
@@ -6392,7 +6398,7 @@ Fb
 Fb
 Fb
 Fb
-bj
+Fy
 Sx
 Sx
 Dn
@@ -6438,7 +6444,7 @@ Fb
 Fb
 Fb
 Fb
-KW
+dg
 QW
 vm
 Nx
@@ -6462,7 +6468,7 @@ Fb
 Fb
 Fb
 Fb
-KW
+dg
 QW
 vm
 Nx
@@ -6477,7 +6483,7 @@ co
 Qz
 CS
 hy
-FU
+BK
 DV
 xG
 PQ
@@ -6520,7 +6526,7 @@ Ec
 Sz
 AA
 rD
-QR
+qq
 fD
 rC
 rr
@@ -6588,7 +6594,7 @@ Fb
 Fb
 VA
 uM
-Vi
+Pk
 Nx
 Mk
 ZX
@@ -6612,7 +6618,7 @@ Fb
 Fb
 VA
 uM
-Vi
+Pk
 Nx
 SU
 SU
@@ -6742,7 +6748,7 @@ Ft
 Ft
 Ac
 tj
-Fj
+UM
 Jn
 BN
 dm
@@ -6880,7 +6886,7 @@ Fb
 Fb
 Fb
 Fb
-Tx
+mt
 SM
 hn
 lF
@@ -6904,7 +6910,7 @@ PQ
 PQ
 Fb
 Fb
-Tx
+mt
 SM
 hn
 lF
@@ -7028,7 +7034,7 @@ Fb
 Fb
 Fb
 Fb
-nR
+mK
 Xk
 Bj
 eF
@@ -7052,7 +7058,7 @@ pU
 XQ
 Fb
 Fb
-nR
+mK
 Xk
 Bj
 eF
@@ -7113,9 +7119,9 @@ ww
 jb
 zr
 YZ
-FX
+DE
 rq
-ZV
+aF
 uU
 XE
 vU

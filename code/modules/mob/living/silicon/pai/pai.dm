@@ -360,7 +360,7 @@
 
 	//check for custom_sprite
 	if(!custom_sprite)
-		var/file = file2text("config/custom_sprites.txt")
+		var/file = file2text(config_file_path("custom_sprites.txt"))
 		var/lines = splittext(file, "\n")
 
 		for(var/line in lines)

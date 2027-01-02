@@ -93,7 +93,7 @@ GLOBAL_LIST_INIT(possible_changeling_IDs, list("Alpha","Beta","Gamma","Delta","E
 	acquired_powers = list()
 	absorbed_languages = list()
 
-	store_dna(owner.current.dna.Clone())
+	store_dna(owner.current.dna.Clone(share_species = TRUE))
 
 	..()
 
@@ -403,7 +403,7 @@ GLOBAL_LIST_INIT(possible_changeling_IDs, list("Alpha","Beta","Gamma","Delta","E
  */
 /datum/antagonist/changeling/proc/absorb_dna(mob/living/carbon/user)
 	user.dna.real_name = user.real_name
-	store_dna(user.dna.Clone(), user.mind?.assigned_role)
+	store_dna(user.dna.Clone(share_species = TRUE), user.mind?.assigned_role)
 	add_new_languages(user.languages)
 	absorbed_count++
 	// Absorbing another changeling grants no bonus.

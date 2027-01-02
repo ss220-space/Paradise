@@ -175,13 +175,7 @@ log transactions
 
 		var/list/trx = list()
 		for(var/datum/transaction/T in authenticated_account.transaction_log)
-			trx[++trx.len] = list(
-				"date" = T.date,
-				"time" = T.time,
-				"target_name" = T.target_name,
-				"purpose" = T.purpose,
-				"amount" = T.amount,
-				"source_terminal" = T.source_terminal)
+			trx[++trx.len] = T.get_ui_data()
 		data["transaction_log"] = trx
 
 	return data

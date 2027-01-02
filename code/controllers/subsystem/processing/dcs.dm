@@ -20,7 +20,9 @@ PROCESSING_SUBSYSTEM_DEF(dcs)
 	. = elements_by_type[element_id]
 	if(. || !init_element)
 		return .
-	. = elements_by_type[element_id] = new eletype
+	var/datum/element/element = new eletype
+	element.datum_flags |= DF_SHARED_INSTANCE
+	. = elements_by_type[element_id] = element
 
 /**
  * Generates an id for bespoke elements when given the argument list.

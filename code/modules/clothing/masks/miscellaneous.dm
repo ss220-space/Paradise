@@ -713,6 +713,7 @@
 	item_state = "secscarf"
 	flags_inv = HIDENAME|HIDEFACIALHAIR
 	flags_cover = MASKCOVERSMOUTH
+	visor_flags_cover = MASKCOVERSMOUTH
 	can_toggle = TRUE
 	strip_delay = 20
 	put_on_delay = 20
@@ -822,3 +823,39 @@
 	COOLDOWN_START(src, use_cd, 2 SECONDS)
 	user.visible_message(span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] дует в свисток!"))
 	playsound(user, activate_sound, 70, TRUE)
+
+/obj/item/clothing/mask/rabbit_mask
+	name = "rabbit mask"
+	desc = "Слегка помятая маска зайца на резинке."
+	icon_state = "rabbit_mask"
+	item_state = "rabbit_mask"
+	flags_inv = HIDENAME
+	species_restricted = list("exclude", SPECIES_VULPKANIN, SPECIES_GREY, SPECIES_VOX, SPECIES_VOX_ARMALIS, "lesser form")
+
+/obj/item/clothing/mask/rabbit_mask/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска зайца",
+		GENITIVE = "маски зайца",
+		DATIVE = "маске зайца",
+		ACCUSATIVE = "маску зайца",
+		INSTRUMENTAL = "маской зайца",
+		PREPOSITIONAL = "маске зайца",
+	)
+
+/obj/item/clothing/mask/fox_mask
+	name = "fox mask"
+	desc = "Слегка помятая маска лиса на резинке."
+	icon_state = "fox_mask"
+	item_state = "fox_mask"
+	flags_inv = HIDENAME
+	species_restricted = list("exclude", SPECIES_VULPKANIN, SPECIES_GREY, SPECIES_VOX, SPECIES_VOX_ARMALIS, "lesser form")
+
+/obj/item/clothing/mask/fox_mask/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска лиса",
+		GENITIVE = "маски лиса",
+		DATIVE = "маске лиса",
+		ACCUSATIVE = "маску лиса",
+		INSTRUMENTAL = "маской лиса",
+		PREPOSITIONAL = "маске лиса",
+	)

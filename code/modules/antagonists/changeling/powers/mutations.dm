@@ -94,8 +94,10 @@
 			span_warning("Вы слышите ужасный хруст и хлюпание органики!"),
 		)
 
-		qdel(user.wear_suit)
-		qdel(user.head)
+		if(istype(user.wear_suit, suit_type))
+			qdel(user.wear_suit)
+		if(istype(user.head, helmet_type))
+			qdel(user.head)
 		user.update_worn_oversuit()
 		user.update_worn_head()
 		user.update_hair()
@@ -272,6 +274,8 @@
 	)
 
 /obj/item/melee/changeling/fleshy_maul/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
+	if(GLOB.pacifism_after_gt)
+		return
 	. = ..()
 
 	if(!proximity_flag)
@@ -290,6 +294,8 @@
 		playsound(src, 'sound/weapons/smash.ogg', 50, TRUE)
 
 	else if(ishuman(target))
+		if(ATTACK_CHAIN_CANCEL_CHECK(status))
+			return
 		var/mob/living/carbon/human/human = target
 		var/obj/item/organ/external/organ = human.get_organ(user.zone_selected)
 		organ.fracture()

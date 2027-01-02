@@ -17,6 +17,8 @@
 	response_help  = "pets"
 	response_disarm = "gently pushes aside"
 	response_harm   = "hits"
+	unsuitable_cold_damage = 10
+	unsuitable_heat_damage = 10
 	maxHealth = 200
 	health = 200
 	obj_damage = 60
@@ -35,13 +37,6 @@
 	footstep_type = FOOTSTEP_MOB_CLAW
 	AI_delay_max = 0.5 SECONDS
 	hud_type = /datum/hud/simple_animal/spider
-
-/mob/living/simple_animal/hostile/poison/giant_spider/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		heat_damage = 20, \
-		cold_damage = 20, \
-	)
 
 /mob/living/simple_animal/hostile/poison/giant_spider/Initialize(mapload)
 	. = ..()
@@ -318,3 +313,4 @@
 					fed--
 			busy = 0
 			stop_automated_movement = 0
+

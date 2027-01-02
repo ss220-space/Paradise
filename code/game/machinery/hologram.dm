@@ -475,7 +475,7 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 			holocall_to_update.user.hear_say(message_pieces, verb, speaker = speaker)
 
 	if(outgoing_call && speaker == outgoing_call.user)
-		outgoing_call.hologram.atom_say(multilingual_to_message(message_pieces))
+		outgoing_call.hologram.atom_say(multilingual_to_message(message_pieces), confidential = has_staff_text(message_pieces))
 
 /obj/machinery/holopad/proc/SetLightsAndPower()
 	var/total_users = LAZYLEN(masters) + LAZYLEN(holo_calls)

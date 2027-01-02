@@ -193,7 +193,7 @@
 		to_chat(O, span_warning("Upon using the antagHUD you forfeited the ability to join the round."))
 		return
 	if(jobban_isbanned(O, JOB_TITLE_CYBORG) || jobban_isbanned(O,"nonhumandept"))
-		to_chat(O, span_warning("You are job banned from this role."))
+		to_chat(O, span_warning("You are job banned from this role."), confidential = TRUE)
 		return
 	var/deathtime = world.time - O.timeofdeath
 	if(ROBOTIC_BRAIN_COOLDOWN && deathtime < ROBOTIC_BRAIN_COOLDOWN && O.started_as_observer == 0)
@@ -253,8 +253,7 @@
 	brainmob.forceMove(src)
 	brainmob.set_stat(CONSCIOUS)
 	brainmob.SetSilence(0)
-	brainmob.dna = new(brainmob)
-	brainmob.dna.species = new /datum/species/machine() // Else it will default to human. And we don't want to clone IRC humans now do we?
+	brainmob.dna = new /datum/dna(/datum/species/machine) // Else it will default to human. And we don't want to clone IRC humans now do we?
 	brainmob.dna.ResetSE()
 	brainmob.dna.ResetUI()
 	brainmob.remove_from_dead_mob_list()

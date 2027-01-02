@@ -22,6 +22,7 @@ ADMIN_VERB(atmos_debug, R_DEBUG, "Check Plumbing", "Verifies the integrity of th
 
 ADMIN_VERB_VISIBILITY(power_debug, ADMIN_VERB_VISIBLITY_FLAG_MAPPING_DEBUG)
 ADMIN_VERB(power_debug, R_DEBUG, "Check Power", "Verifies the integrity of the power network.", ADMIN_CATEGORY_MAPPING)
+
 	BLACKBOX_LOG_ADMIN_VERB("Check Power")
 	var/list/results = list()
 
@@ -58,12 +59,12 @@ ADMIN_VERB(teleport_interesting_turf, R_DEBUG|R_VIEWRUNTIMES, "Interesting Turf"
 	var/mob/user_mob = user.mob
 
 	if(!isobserver(user_mob))
-		to_chat(user, span_warning("You must be an observer to do this!"))
+		to_chat(user, span_warning("You must be an observer to do this!"), confidential = TRUE)
 		return
 
 	var/list/interesting_tile = get_random_interesting_tile()
 	if(!length(interesting_tile))
-		to_chat(user, span_notice("There are no interesting turfs. How interesting!"))
+		to_chat(user, span_notice("There are no interesting turfs. How interesting!"), confidential = TRUE)
 		return
 
 	var/turf/interesting_turf = interesting_tile[MILLA_INDEX_TURF]
@@ -93,7 +94,7 @@ ADMIN_VERB(visualize_interesting_turfs, R_DEBUG|R_VIEWRUNTIMES, "Visualize Inter
 
 	var/list/coords = get_interesting_atmos_tiles()
 	if(!length(coords))
-		to_chat(user, span_notice("There are no interesting turfs. How interesting!"))
+		to_chat(user, span_notice("There are no interesting turfs. How interesting!"), confidential = TRUE)
 		return
 
 	while(length(coords))
@@ -114,7 +115,7 @@ ADMIN_VERB(visualize_interesting_turfs, R_DEBUG|R_VIEWRUNTIMES, "Visualize Inter
 	zlevel_turf_indexes = sortAssoc(zlevel_turf_indexes)
 
 	for(var/key in zlevel_turf_indexes)
-		to_chat(user, span_notice("Z[key]: <b>[length(zlevel_turf_indexes["[key]"])] Interesting Turfs</b>"))
+		to_chat(user, span_notice("Z[key]: <b>[length(zlevel_turf_indexes["[key]"])] Interesting Turfs</b>"), confidential = TRUE)
 
 	var/z_to_view = tgui_input_number(user, "A list of z-levels their ITs has appeared in chat. Please enter a Z to visualise. Enter 0 to cancel.", "Selection", 0)
 
