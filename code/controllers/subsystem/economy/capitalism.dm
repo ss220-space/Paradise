@@ -73,8 +73,8 @@ SUBSYSTEM_DEF(capitalism)
 /// hold the unpaid accounts — we resume that queue instead of rebuilding to avoid double-paying
 /// anyone who already got their salary in the prior cycle.
 /datum/controller/subsystem/capitalism/proc/build_payment_run()
-	// Hysteresis: exiting default requires an EXTRA_MONEY buffer so we don't re-default next cycle.
-	if(default_status && payment_account.money >= EXTRA_MONEY)
+	// Hysteresis: exiting default requires a higher balance so we don't re-default next cycle.
+	if(default_status && payment_account.money >= EXTRA_MONEY + DEFAULT_RESUME_PAYROLLS * get_payroll_total())
 		default_status = FALSE
 		default_announce()
 		return
@@ -87,6 +87,19 @@ SUBSYSTEM_DEF(capitalism)
 
 	default_status = TRUE
 	default_announce()
+
+/// Returns the station's positive salary obligations for one full payment interval.
+/datum/controller/subsystem/capitalism/proc/get_payroll_total()
+	. = 0
+	for(var/datum/money_account/account as anything in GLOB.all_money_accounts)
+		if(QDELETED(account) || account == payment_account)
+			continue
+		var/datum/economy_process/payment/payment = account.payment_process
+		if(QDELETED(payment) || payment.queued_for_qdel || payment.source_account != payment_account || payment.target_account != account)
+			continue
+		var/paycheck = account.linked_job?.paycheck
+		if(paycheck)
+			. += max(0, paycheck * payment.modifier)
 
 /// Walks the current gamemode's station goals, paying out any that completed since the last fire.
 /datum/controller/subsystem/capitalism/proc/process_station_goals()
