@@ -108,6 +108,9 @@
 		if(stat & (NOPOWER|BROKEN))
 			to_chat(user, "[src] is offline and cannot take an AI at this time!")
 			return
+		if(occupant || (locate(/mob/living/silicon/ai) in src))
+			to_chat(user, span_warning("В терминал уже загружен ИИ."))
+			return
 		AI.forceMove(src)
 		occupant = AI
 		AI.control_disabled = TRUE

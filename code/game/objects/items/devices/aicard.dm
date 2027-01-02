@@ -8,16 +8,38 @@
 	item_flags = NOBLUDGEON
 	origin_tech = "programming=3;materials=3"
 	var/flush = null
-	var/mob/living/silicon/ai/AI
+
+/// Returns the AI physically contained in this card, if it has not been deleted.
+/obj/item/aicard/proc/get_stored_ai()
+	RETURN_TYPE(/mob/living/silicon/ai)
+	var/mob/living/silicon/ai/stored_ai = locate() in src
+	return QDELETED(stored_ai) ? null : stored_ai
 
 /obj/item/aicard/Destroy(force)
+	var/mob/living/silicon/ai/AI = get_stored_ai()
 	if(AI)
 		AI.ghostize(can_reenter_corpse = FALSE)
 		QDEL_NULL(AI)
 	return ..()
 
+/obj/item/aicard/Entered(atom/movable/arrived, atom/old_loc, list/atom/old_locs)
+	. = ..()
+	if(QDELETED(src) || QDELETED(arrived) || !isAI(arrived) || arrived.loc != src)
+		return
+	RegisterSignal(arrived, COMSIG_MOB_STATCHANGE, PROC_REF(on_ai_stat_change))
+	RegisterSignal(arrived, COMSIG_ATOM_UPDATE_ICON, PROC_REF(on_ai_icon_update))
+	update_appearance()
+
+/obj/item/aicard/Exited(atom/movable/gone, direction)
+	. = ..()
+	if(!isAI(gone) || gone.loc == src)
+		return
+	UnregisterSignal(gone, list(COMSIG_MOB_STATCHANGE, COMSIG_ATOM_UPDATE_ICON))
+	if(!QDELETED(src))
+		update_appearance()
+
 /obj/item/aicard/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
-	if(AI)
+	if(get_stored_ai())
 		if(upload_ai(interacting_with, user))
 			return ITEM_INTERACT_SUCCESS
 	else
@@ -27,38 +49,38 @@
 
 /// Tries to get an AI from the atom clicked
 /obj/item/aicard/proc/capture_ai(atom/from_what, mob/living/user)
-	from_what.transfer_ai(AI_TRANS_TO_CARD, user, null, src)
-	if(isnull(AI))
+	if(get_stored_ai())
 		return FALSE
-	update_appearance()
+	from_what.transfer_ai(AI_TRANS_TO_CARD, user, null, src)
+	var/mob/living/silicon/ai/AI = get_stored_ai()
+	if(!AI)
+		return FALSE
 	AI.cancel_camera()
-	RegisterSignal(AI, COMSIG_MOB_STATCHANGE, PROC_REF(on_ai_stat_change))
-	RegisterSignal(AI, COMSIG_ATOM_UPDATE_ICON, PROC_REF(on_ai_icon_update))
 	return TRUE
 
 /// Tries to upload the AI we have captured to the atom clicked
 /obj/item/aicard/proc/upload_ai(atom/to_what, mob/living/user)
-	var/mob/living/silicon/ai/old_ai = AI
-	to_what.transfer_ai(AI_TRANS_FROM_CARD, user, AI, src)
-	if(!isnull(AI))
+	var/mob/living/silicon/ai/old_ai = get_stored_ai()
+	if(!old_ai)
 		return FALSE
-	update_appearance()
+	to_what.transfer_ai(AI_TRANS_FROM_CARD, user, old_ai, src)
+	if(QDELETED(old_ai) || old_ai.loc == src || get_stored_ai())
+		return FALSE
 	old_ai.cancel_camera()
-	UnregisterSignal(old_ai, COMSIG_MOB_STATCHANGE)
-	UnregisterSignal(old_ai, COMSIG_ATOM_UPDATE_ICON)
 	return TRUE
 
-/obj/item/aicard/proc/on_ai_stat_change(datum/source, new_stat, old_stat)
+/obj/item/aicard/proc/on_ai_stat_change(mob/living/silicon/ai/source, new_stat, old_stat)
 	SIGNAL_HANDLER
-	if(new_stat == DEAD || old_stat == DEAD)
+	if(!QDELETED(src) && source.loc == src && (new_stat == DEAD || old_stat == DEAD))
 		update_appearance()
 
-/obj/item/aicard/proc/on_ai_icon_update(datum/source)
+/obj/item/aicard/proc/on_ai_icon_update(mob/living/silicon/ai/source)
 	SIGNAL_HANDLER
-	update_appearance()
+	if(!QDELETED(src) && source.loc == src)
+		update_appearance()
 
 /obj/item/aicard/update_icon_state()
-	var/mob/living/silicon/ai/AI = locate(/mob/living/silicon/ai) in src
+	var/mob/living/silicon/ai/AI = get_stored_ai()
 	if(AI)
 		if(AI.stat == DEAD)
 			icon_state = "aicard-404"
@@ -69,20 +91,20 @@
 
 /obj/item/aicard/update_overlays()
 	. = ..()
-	var/mob/living/silicon/ai/AI = locate(/mob/living/silicon/ai) in src
+	var/mob/living/silicon/ai/AI = get_stored_ai()
 	if(AI)
 		. += "aicard-on"
 
 /obj/item/aicard/update_name(updates = ALL)
 	. = ..()
-	var/mob/living/silicon/ai/AI = locate(/mob/living/silicon/ai) in src
+	var/mob/living/silicon/ai/AI = get_stored_ai()
 	if(AI)
 		name = "intelliCard - [AI.name]"
 	else
 		name = "intelliCard"
 
 /obj/item/aicard/proc/update_state()
-	var/mob/living/silicon/ai/AI = locate(/mob/living/silicon/ai) in src //AI is inside.
+	var/mob/living/silicon/ai/AI = get_stored_ai()
 	update_appearance(UPDATE_ICON|UPDATE_NAME)
 	if(AI)
 		AI.cancel_camera() //AI are forced to move when transferred, so do this whenver one is downloaded.
@@ -102,7 +124,7 @@
 /obj/item/aicard/ui_data(mob/user)
 	var/list/data = list()
 
-	var/mob/living/silicon/ai/AI = locate() in src
+	var/mob/living/silicon/ai/AI = get_stored_ai()
 	if(istype(AI))
 		data["has_ai"] = TRUE
 		data["name"] = AI.name
@@ -130,7 +152,7 @@
 	if(..())
 		return
 
-	var/mob/living/silicon/ai/AI = locate() in src
+	var/mob/living/silicon/ai/AI = get_stored_ai()
 	if(!istype(AI))
 		return
 
@@ -159,7 +181,7 @@
 	return TRUE
 
 /obj/item/aicard/proc/wipe_ai()
-	var/mob/living/silicon/ai/AI = locate() in src
+	var/mob/living/silicon/ai/AI = get_stored_ai()
 	flush = TRUE
 	AI.suiciding = TRUE
 	to_chat(AI, "Your core files are being wiped!")
@@ -172,13 +194,13 @@
 	flush = FALSE
 
 /obj/item/aicard/add_tape()
-	var/mob/living/silicon/ai/AI = locate() in src
+	var/mob/living/silicon/ai/AI = get_stored_ai()
 	if(!AI)
 		return
 	QDEL_NULL(AI.builtInCamera)
 
 /obj/item/aicard/remove_tape()
-	var/mob/living/silicon/ai/AI = locate() in src
+	var/mob/living/silicon/ai/AI = get_stored_ai()
 	if(!AI)
 		return
 	AI.builtInCamera = new(AI, list("SS13"), AI.name)

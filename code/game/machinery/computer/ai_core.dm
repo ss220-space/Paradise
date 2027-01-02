@@ -324,6 +324,9 @@ That prevents a few funky behaviors.
 		if(card.flush)
 			to_chat(user, span_boldannounceic("ERROR:") + "AI flush is in progress, cannot execute transfer protocol.")
 			return 0
+		if(interaction == AI_TRANS_TO_CARD && (locate(/mob/living/silicon/ai) in card))
+			to_chat(user, span_warning("В интеллект-карте уже находится ИИ."))
+			return 0
 	return 1
 
 /obj/structure/AIcore/transfer_ai(interaction, mob/user, mob/living/silicon/ai/AI, obj/item/aicard/card)
