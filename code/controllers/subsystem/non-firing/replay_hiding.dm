@@ -83,16 +83,22 @@
 	record_volume_mixer(player)
 	queue_renamed_client(player)
 
-/// Tells a library that just started who hides, and which ghosts still have the invisibility of Big Brother Mode: that one stays when the mode ends.
-/datum/controller/subsystem/replays/proc/record_present_hiding()
+/// Tells a library that is about to start who hides, and which ghosts still have the invisibility of Big Brother Mode: that one stays when the mode ends.
+/datum/controller/subsystem/replays/proc/tell_who_hides()
 	PRIVATE_PROC(TRUE)
-	note_hiding(TRUE)
 	for(var/ckey, player in GLOB.directory)
 		if(player)
 			update_hiding(player, tells_again = FALSE)
 	for(var/mob/dead/observer/ghost in GLOB.mob_list)
 		if(ghost.invisibility == INVISIBILITY_BIG_BROTHER)
 			call_to_hide(TYPE_PROC_REF(/datum/replay_library, hide), ghost)
+
+/// Writes to a log that just started that it is told who hides, and what `tell_who_hides()` could not write without a log.
+/datum/controller/subsystem/replays/proc/note_hiding_at_start()
+	PRIVATE_PROC(TRUE)
+	note_hiding(TRUE)
+	note_failed_hiding()
+	note_big_brothers()
 
 /**
  * Keeps the mob of a player who hides from telling who it is. A ghost that got the invisibility of Big Brother Mode leaves the log.
@@ -107,7 +113,8 @@
 	var/key = player.recorded_key
 	if(REPLAY_HAS_NO_NAME(key))
 		if(isnewplayer(body) || (isobserver(body) && body.invisibility == INVISIBILITY_BIG_BROTHER))
-			call_to_hide(TYPE_PROC_REF(/datum/replay_library, hide), body)
+			if(call_to_hide(TYPE_PROC_REF(/datum/replay_library, hide), body) && isnewplayer(body) && body.name == old_key)
+				body.name = player.key
 	else if(isnewplayer(body) && body.name == (old_key || player.key))
 		body.name = key || player.key
 
@@ -126,10 +133,10 @@
 	note_failed_hiding()
 	return FALSE
 
-/// Writes to the log that somebody could not be hidden, unless it says so already. In a pause the library drops notes, so the note waits for its end.
+/// Writes to the log that somebody could not be hidden, unless it says so already. Before the start there is no log, and in a pause the library drops notes, so the note waits for its end.
 /datum/controller/subsystem/replays/proc/note_failed_hiding()
 	PRIVATE_PROC(TRUE)
-	if(hiding_failed && !hiding_failure_noted && !paused && isnull(resumed_by))
+	if(recording && hiding_failed && !hiding_failure_noted && !paused && isnull(resumed_by))
 		hiding_failure_noted = note_hiding(FALSE)
 
 /// Writes to the log whether it is told of everybody who hides. Returns whether the library took the note.
@@ -141,7 +148,7 @@
 /// Writes to the log, for those with permission rights, who began or ended Big Brother Mode since the last call.
 /datum/controller/subsystem/replays/proc/note_big_brothers()
 	PRIVATE_PROC(TRUE)
-	if(!can_hide || paused || !isnull(resumed_by))
+	if(!recording || !can_hide || paused || !isnull(resumed_by))
 		return
 	var/list/present = list()
 	for(var/ckey, value in GLOB.directory)

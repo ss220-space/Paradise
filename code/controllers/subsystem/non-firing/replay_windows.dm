@@ -774,14 +774,16 @@
 			library?.add_window(viewer, window_id, REPLAY_WINDOW_DATA, part, text, null)
 			. += length(text)
 
-/// Drops the texts kept of open windows, when the recording is over.
+/// Drops the texts kept of open windows and who hides, when the recording is over or could not start.
 /datum/controller/subsystem/replays/proc/forget_windows()
 	PRIVATE_PROC(TRUE)
 	windows_to_resend = null
 	forget_tabs()
 	for(var/client/viewer as anything in GLOB.clients)
+		var/old_key = viewer.recorded_key
 		viewer.recorded_key = null
 		viewer.recorded_key_refused = FALSE
+		cover_mob(viewer, old_key)
 		viewer.recorded_browsers = null
 		for(var/window_id, value in viewer.tgui_windows)
 			var/datum/tgui_window/window = value

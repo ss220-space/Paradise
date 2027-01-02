@@ -64,7 +64,7 @@ SUBSYSTEM_DEF(replays)
 	var/skin_note
 	/// Whether the end of the round is already in the log: the ticker reports it twice
 	var/round_end_noted = FALSE
-	/// The library that records, from a successful start until `Shutdown()`
+	/// The library that records, from the start, which tells it who hides before it begins, until `Shutdown()`. A start that fails clears it
 	var/datum/replay_library/library
 	/// Plane masters of the default screens, one group for each number of levels below the viewed one. They live as long as the recording
 	var/list/datum/plane_master_group/hudless/default_screen/default_screens = list()
@@ -157,7 +157,6 @@ SUBSYSTEM_DEF(replays)
 	take_chemicals(NONE)
 	deltimer(gliding_timer)
 	gliding_timer = null
-	forget_windows()
 	UnregisterSignal(SSticker, COMSIG_TICKER_GAME_STATE_CHANGED)
 	UnregisterSignal(SSmapping, COMSIG_PLANE_OFFSET_INCREASE)
 	var/datum/replay_library/stopped_library = library
@@ -167,6 +166,7 @@ SUBSYSTEM_DEF(replays)
 		status = stopped_library.stop()
 	catch(var/exception/error)
 		status = json_encode(list("reason" = "[error]"))
+	forget_windows() // The library writes a last tick while it stops, and mobs in the lobby get their real names back here
 	QDEL_LIST(default_screens)
 	log_world("Round recorder stopped: [status]")
 	return status
@@ -218,6 +218,9 @@ SUBSYSTEM_DEF(replays)
 	try
 		probe_obj = new(null)
 		probe_mob = new(null)
+		// The picture that the start takes has everybody as the library knows them by then
+		library = new_library
+		tell_who_hides()
 		answer = new_library.start(
 			get_log_path(),
 			json_encode(get_header()),
@@ -234,10 +237,11 @@ SUBSYSTEM_DEF(replays)
 	qdel(probe_mob)
 
 	if(answer != REPLAY_START_OK)
+		library = null
+		forget_windows()
 		log_world("Round recorder stays off: [answer]")
 		return
 
-	library = new_library
 	recording = TRUE
 	RegisterSignal(SSticker, COMSIG_TICKER_GAME_STATE_CHANGED, PROC_REF(on_game_state_changed))
 	RegisterSignal(SSmapping, COMSIG_PLANE_OFFSET_INCREASE, PROC_REF(on_plane_offset_increase))
@@ -290,7 +294,7 @@ SUBSYSTEM_DEF(replays)
 		on_plane_offset_increase(SSmapping, -1, SSmapping.max_plane_offset)
 	catch(var/exception/error)
 		log_world("The round recorder's library didn't take how the map looks: [error]")
-	record_present_hiding()
+	note_hiding_at_start()
 	for(var/client/viewer as anything in GLOB.clients)
 		record_map_control(viewer, viewer.view_size?.zoom)
 	record_sound_channels()

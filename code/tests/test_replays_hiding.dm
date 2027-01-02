@@ -194,25 +194,136 @@
 	check_hiding(list("viewer as [HIDING_TEST_KEY]/[HIDING_TEST_CKEY]"), "at a login")
 	TEST_ASSERT_NOT(viewer.recorded_browsers || SSreplays.windows_to_resend, "a login lists windows to send again")
 
-/// A start tells of everybody who hides and of each ghost that the mode left invisible, before anything else with their name
-/datum/unit_test/room_test/replays/windows/hiding/start/Run()
+/// Starts the recorder with the test's library
+/datum/unit_test/room_test/replays/windows/hiding/start
+	abstract_type = /datum/unit_test/room_test/replays/windows/hiding/start
+	/// The `start_attempted` of the game's recorder
+	var/was_attempted
+
+/datum/unit_test/room_test/replays/windows/hiding/start/Destroy()
+	SSreplays.Shutdown()
+	SSreplays.start_attempted = was_attempted
+	SSreplays.found_library = null
+	return ..()
+
+/datum/unit_test/room_test/replays/windows/hiding/start/proc/start()
+	was_attempted = SSreplays.start_attempted
+	SSreplays.recording = FALSE
+	SSreplays.library = null
+	SSreplays.found_library = library
+	SSreplays.start_attempted = FALSE
+	library.calls.Cut()
+	SSreplays.start_recording(is_asked = TRUE)
+
+/// Returns the calls until the library started, and takes them out of its calls
+/datum/unit_test/room_test/replays/windows/hiding/start/proc/take_before_start()
+	. = list()
+	while(length(library.calls))
+		var/list/call_data = popleft(library.calls)
+		if(call_data[1] == "start")
+			return
+		. += list(call_data)
+	TEST_FAIL("the library was not started")
+
+/// Gives the viewer a mob in the lobby that is named as the engine does it
+/datum/unit_test/room_test/replays/windows/hiding/start/proc/enter_lobby()
+	var/mob/new_player/lobby = allocate(/mob/new_player)
+	lobby.name = viewer.key
+	viewer.mob = lobby
+	return lobby
+
+/// The picture that a start takes has nobody under a name that hides: the library knows of everybody by then, and of each ghost that the mode left invisible
+/datum/unit_test/room_test/replays/windows/hiding/start/told/Run()
 	connect_other("recorderother", "RecorderOther")
 	var/mob/dead/observer/ghost = allocate(/mob/dead/observer, allocate(/mob/living/carbon/human))
 	ghost.invisibility = INVISIBILITY_BIG_BROTHER
 	viewer.holder.fakekey = HIDING_TEST_KEY
-	SSreplays.record_present_state()
+	viewer.holder.big_brother = TRUE
+	start()
+	TEST_ASSERT(SSreplays.recording && SSreplays.library == library, "the recorder didn't start")
+	var/list/before = take_before_start()
+	var/list/after = library.calls
+	library.calls = before
+	TEST_ASSERT_EQUAL(length(before), 2, "the library got more than who hides before it had a log")
+	check_hiding(list("viewer as nobody/nobody", "hide [/mob/dead/observer]"), "before the start")
+	library.calls = after
+	var/list/heads = take_marked(REPLAY_NOTE_HEADS)
+	TEST_ASSERT_EQUAL(length(heads), 1, "the log doesn't say who is in Big Brother Mode at the start")
+	TEST_ASSERT(findtext(heads[1], "\"began\""), "a wrong note about Big Brother Mode at the start: [heads[1]]")
 	var/list/notes = take_marked(REPLAY_NOTE_PUBLIC)
 	TEST_ASSERT("{\"kind\":\"hiding\",\"told\":true}" in notes, "the log doesn't say that it is told who hides")
 	for(var/note in notes)
 		TEST_ASSERT_NOT(findtext(note, viewer.ckey), "a note at the start has the real ckey: [note]")
-	check_hiding(list("viewer as [HIDING_TEST_KEY]/[HIDING_TEST_CKEY]", "hide [/mob/dead/observer]"), "at the start")
+	check_hiding(list(), "after the start")
+
+/// Whom the library could not hide before the start is in the log as such, once it has one
+/datum/unit_test/room_test/replays/windows/hiding/start/refused/Run()
+	viewer.holder.fakekey = HIDING_TEST_KEY
+	library.hide_client_answer = null
+	start()
+	for(var/list/call_data as anything in take_before_start())
+		TEST_ASSERT_NOTEQUAL(call_data[1], "note", "the library got a note before it had a log")
+	TEST_ASSERT("{\"kind\":\"hiding\",\"told\":false}" in take_marked(REPLAY_NOTE_PUBLIC), "the log doesn't say that somebody could not be hidden at the start")
+
+/// After a start that failed nothing is left of it
+/datum/unit_test/room_test/replays/windows/hiding/start/failed/Run()
+	viewer.holder.fakekey = HIDING_TEST_KEY
+	library.start_answer = "recorder test failure"
+	var/mob/new_player/lobby = enter_lobby()
+	start()
+	var/name_after = lobby.name
+	viewer.mob = null
+	TEST_ASSERT_EQUAL(name_after, viewer.key, "a failed start keeps the false key as the name of a mob in the lobby")
+	TEST_ASSERT_NOT(SSreplays.recording || SSreplays.library, "the recorder kept a library that didn't start")
+	TEST_ASSERT_NULL(viewer.recorded_key, "a failed start keeps what the library knew of who hides")
+
+/// A library that has no log yet gets only who hides. The names of mobs in the lobby change with that, and a stop puts them back
+/datum/unit_test/room_test/replays/windows/hiding/start/lobby/Run()
+	viewer.holder.fakekey = HIDING_TEST_KEY
+	var/mob/new_player/lobby = enter_lobby()
+	start()
+	var/list/names = list()
+	for(var/list/call_data as anything in take_before_start())
+		names += call_data[1]
+	var/name_during = lobby.name
+	library.watched = lobby
+	SSreplays.stop_by_admin()
+	var/name_after = lobby.name
+	viewer.mob = null
+	TEST_ASSERT_EQUAL(json_encode(names), json_encode(list("hide_client")), "wrong calls before the library has a log")
+	TEST_ASSERT_EQUAL(name_during, HIDING_TEST_KEY, "the mob in the lobby has a wrong name while recording")
+	TEST_ASSERT_EQUAL(library.name_at_stop, HIDING_TEST_KEY, "the mob in the lobby has a wrong name in the last tick of the log")
+	TEST_ASSERT_EQUAL(name_after, viewer.key, "a stop keeps the false key as the name of a mob in the lobby")
+
+/// Who goes from Stealth Mode to Big Brother Mode in the lobby has their own name after it
+/datum/unit_test/room_test/replays/windows/hiding/start/lobby_left/Run()
+	viewer.holder.fakekey = HIDING_TEST_KEY
+	var/mob/new_player/lobby = enter_lobby()
+	start()
+	hide_as(HIDING_TEST_KEY, TRUE)
+	SSreplays.stop_by_admin()
+	var/name_after = lobby.name
+	viewer.mob = null
+	TEST_ASSERT_EQUAL(name_after, viewer.key, "the false key stays as the name of a mob in the lobby")
+
+/// A mob that the library still has in the log keeps the false key as its name
+/datum/unit_test/room_test/replays/windows/hiding/start/lobby_refused/Run()
+	viewer.holder.fakekey = HIDING_TEST_KEY
+	var/mob/new_player/lobby = enter_lobby()
+	start()
+	library.hide_answer = 0
+	hide_as(HIDING_TEST_KEY, TRUE)
+	var/name_during = lobby.name
+	viewer.mob = null
+	TEST_ASSERT_EQUAL(name_during, HIDING_TEST_KEY, "a mob that could not be hidden got the real key as its name")
 
 /// A library that takes nothing of how the map looks still gets everybody who hides, and a stop forgets them
-/datum/unit_test/room_test/replays/windows/hiding/broken_start/Run()
+/datum/unit_test/room_test/replays/windows/hiding/start/broken/Run()
 	viewer.holder.fakekey = HIDING_TEST_KEY
 	library.note_error = "recorder test failure"
-	SSreplays.record_present_state()
+	start()
 	library.note_error = null
+	TEST_ASSERT(SSreplays.recording, "a refused note kept the recorder from starting")
 	check_hiding(list("viewer as [HIDING_TEST_KEY]/[HIDING_TEST_CKEY]"), "at a start whose first note is refused")
 	viewer.recorded_key_refused = TRUE
 	SSreplays.stop_by_admin()
@@ -286,6 +397,7 @@
 	library.calls.Cut()
 	hide_as(HIDING_TEST_KEY, TRUE)
 	check_hiding(list("viewer as nobody/nobody", "hide [/mob/new_player]"), "for a mob in the lobby")
+	TEST_ASSERT_EQUAL(lobby.name, "Another name", "Big Brother Mode changed a name that is not a key")
 	viewer.mob = null
 
 /// The public list of ranks has the false ckey without a rank and never the real one, and comes in the tick of the change

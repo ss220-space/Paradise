@@ -45,6 +45,10 @@
 	var/status_answer = "{}"
 	/// What `stop()` returns
 	var/stop_answer = "{\"state\":\"ended\"}"
+	/// The mob whose name `stop()` reads, as the library does for the last tick
+	var/mob/watched
+	/// The name that `watched` had then
+	var/name_at_stop
 
 /datum/replay_library/test/find_file()
 	return TRUE
@@ -135,6 +139,8 @@
 
 /datum/replay_library/test/stop()
 	calls += list(list("stop"))
+	name_at_stop = watched?.name
+	watched = null
 	return stop_answer
 
 /// Stands in for a client: unit tests can't make one
