@@ -133,6 +133,8 @@ ADMIN_VERB(stealth_mode, R_ADMIN, "Stealth Mode", "Toggle stealth.", ADMIN_CATEG
 			holder.fakekey = new_key
 			user.createStealthKey()
 		log_and_message_admins("has turned stealth mode [holder.fakekey ? "ON with fake key: [holder.fakekey]" : "OFF"]")
+		if(REPLAY_RECORDING)
+			SSreplays.on_rights_changed(user)
 	BLACKBOX_LOG_ADMIN_VERB("Stealth Mode")
 
 ADMIN_VERB(big_brother, R_PERMISSIONS, "Big Brother Mode", "Toggle Big Brother mode.", ADMIN_CATEGORY_MAIN)
@@ -153,7 +155,12 @@ ADMIN_VERB(big_brother, R_PERMISSIONS, "Big Brother Mode", "Toggle Big Brother m
 				user.mob.invisibility = INVISIBILITY_BIG_BROTHER
 				user.mob.see_invisible = SEE_INVISIBLE_BIG_BROTHER
 			user.createStealthKey()
+			if(REPLAY_RECORDING)
+				SSreplays.on_rights_changed(user)
 		log_admin("[key_name(user)] has turned BB mode [holder.fakekey ? "ON" : "OFF"]", TRUE)
+		// The recorder keeps the line above for those with permission rights as long as it has the user in this mode
+		if(REPLAY_RECORDING)
+			SSreplays.on_rights_changed(user)
 		BLACKBOX_LOG_ADMIN_VERB("Big Brother Mode")
 
 #define SMALL_BOMB "Маленькая бомба (1, 2, 3, 3)"

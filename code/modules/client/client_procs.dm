@@ -196,6 +196,9 @@
 			return FALSE
 		if(NAMEOF(src, key))
 			return FALSE
+		// With these a player could hide from the game and not from the recording
+		if(NAMEOF(src, recorded_key), NAMEOF(src, recorded_key_refused))
+			return FALSE
 		if(NAMEOF(src, view))
 			view_size.setDefault(var_value)
 			return TRUE
@@ -299,6 +302,9 @@
 	if(holder)
 		GLOB.admins += src
 		holder.owner = src
+	// Before anything can sleep: a tick in between would record the real key of who hides
+	if(REPLAY_RECORDING)
+		SSreplays.update_hiding(src, tells_again = FALSE)
 
 	// We have a holder. Inform the relevant places
 	INVOKE_ASYNC(src, PROC_REF(announce_join))
@@ -763,7 +769,7 @@
 
 	//Log all the alts
 	if(length(related_accounts_cid))
-		log_admin("[key_name(src)] alts:[jointext(related_accounts_cid, " - ")]")
+		log_admin("[key_name(src)] alts:[jointext(related_accounts_cid, " - ")]", is_recorded = !SSreplays?.is_big_brother(ckey))
 
 	var/watchreason = check_watchlist(ckey)
 	if(watchreason)

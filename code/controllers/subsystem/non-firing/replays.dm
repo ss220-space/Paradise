@@ -10,8 +10,6 @@
 #define REPLAY_TICK_HOLDERS(answer) (((answer) >> 8) & 255)
 /// The answer of `replay_start` when the recording runs
 #define REPLAY_START_OK "ok"
-/// The answer of `replay_hide` when the log will not have the object
-#define REPLAY_HIDDEN 1
 /// The answer of `replay_pause` and `replay_resume` when the recording pauses or goes on
 #define REPLAY_SWITCHED 1
 /// How often the recorder looks whether players still see things glide from tile to tile
@@ -90,6 +88,18 @@ SUBSYSTEM_DEF(replays)
 	var/recorded_shared_status_rows
 	/// The list of ranks as it was sent last, a JSON text. Null while the log has no such window
 	var/recorded_ranks
+	/// The list of who is behind the false keys, kept like `recorded_ranks`
+	var/recorded_hidden
+	/// Whether the ranks are to be told with the next tick, as somebody's rights changed
+	var/ranks_changed = FALSE
+	/// Whether the library ever hid a player or showed one again
+	var/can_hide = FALSE
+	/// Whether the library ever failed to do so
+	var/hiding_failed = FALSE
+	/// Whether the log already says that it failed
+	var/hiding_failure_noted = FALSE
+	/// Those of whom the log says that they are in Big Brother Mode: their keys by their ckeys
+	var/list/noted_big_brothers = list()
 
 /datum/controller/subsystem/replays/Initialize()
 	if(start_attempted)
@@ -124,6 +134,12 @@ SUBSYSTEM_DEF(replays)
 	recorded_mc_rows = SSreplays.recorded_mc_rows
 	recorded_shared_status_rows = SSreplays.recorded_shared_status_rows
 	recorded_ranks = SSreplays.recorded_ranks
+	recorded_hidden = SSreplays.recorded_hidden
+	ranks_changed = SSreplays.ranks_changed
+	can_hide = SSreplays.can_hide
+	hiding_failed = SSreplays.hiding_failed
+	hiding_failure_noted = SSreplays.hiding_failure_noted
+	noted_big_brothers = SSreplays.noted_big_brothers
 	gliding_end_noted = SSreplays.gliding_end_noted
 	if(library)
 		watch_gliding()
@@ -269,8 +285,12 @@ SUBSYSTEM_DEF(replays)
 
 /// Records what the library can't read from the engine and what was there before the start.
 /datum/controller/subsystem/replays/proc/record_present_state()
-	library?.add_note(skin_note, FALSE)
-	on_plane_offset_increase(SSmapping, -1, SSmapping.max_plane_offset)
+	try
+		library?.add_note(skin_note, FALSE)
+		on_plane_offset_increase(SSmapping, -1, SSmapping.max_plane_offset)
+	catch(var/exception/error)
+		log_world("The round recorder's library didn't take how the map looks: [error]")
+	record_present_hiding()
 	for(var/client/viewer as anything in GLOB.clients)
 		record_map_control(viewer, viewer.view_size?.zoom)
 	record_sound_channels()
@@ -337,6 +357,8 @@ SUBSYSTEM_DEF(replays)
 	recorded_at = world.time
 	if(length(changed_damage))
 		record_damage()
+	if(ranks_changed)
+		record_changed_ranks()
 	var/answer = NONE
 	var/failure
 	try
@@ -359,6 +381,9 @@ SUBSYSTEM_DEF(replays)
 			add_admin_note("resumed", resumed_by)
 			resumed_by = null
 			note_past_end()
+			note_big_brothers()
+		hiding_failure_noted = FALSE // The log may have lost it
+		note_failed_hiding()
 	if(windows_to_resend)
 		resend_windows()
 
@@ -514,7 +539,7 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 /datum/controller/subsystem/replays/proc/add_admin_note(kind, ckey)
 	PRIVATE_PROC(TRUE)
 	try
-		library?.add_note(json_encode(list("kind" = kind, "by" = ckey)), TRUE)
+		library?.add_note(json_encode(list("kind" = kind, "by" = is_big_brother(ckey) ? null : ckey)), REPLAY_NOTE_STAFF)
 	catch(var/exception/error)
 		log_admin("The round recorder's library didn't take the note \"[kind]\": [error]")
 
@@ -620,10 +645,13 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 
 /// Records that `client/user` pressed (`REPLAY_INPUT_KEY_DOWN`) or released (`REPLAY_INPUT_KEY_UP`) the keys of a keybinding. `name` is the keybinding's name, never the keys.
 /datum/controller/subsystem/replays/proc/record_keybinding(kind, client/user, name)
-	send_input(kind, user, name = name)
+	if(!is_hiding_keybinding(user, name))
+		send_input(kind, user, name = name)
 
 /// Records an action of a TGUI window by its name. The action's parameters stay out: they hold what the player typed.
 /datum/controller/subsystem/replays/proc/record_ui_action(mob/user, datum/tgui/ui, action)
+	if(is_telltale_button(user.client, ui.interface))
+		return
 	var/atom/host = ui.src_object.ui_host(user)
 	send_input(REPLAY_INPUT_UI_ACTION, user.client, host, isatom(host) ? get_turf(host) : null, name = action, detail = ui.interface)
 
@@ -739,6 +767,8 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
  * Records what the game writes into one of its own logs. Staff data. Whether the config has that text log switched on makes no difference.
  * The library cuts addresses and computer ids out of the text, but a log that is meant to hold them must not come here.
  *
+ * A line that somebody in Big Brother Mode caused is only for those with permission rights, as in the game.
+ *
  * The procs that write the logs are called from everywhere, so a library without this call must not stop who called them. They check `REPLAY_TAKES_LOGS` first.
  *
  * Arguments:
@@ -751,6 +781,11 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 /datum/controller/subsystem/replays/proc/record_log(kind, text, who, whom, tells_health = FALSE)
 	if(!length("[text]"))
 		return
+	var/speaker_ckey = (ismob(who) || isclient(who)) ? who:ckey : null
+	for(var/ckey in list(speaker_ckey, usr?.ckey))
+		if(is_big_brother(ckey))
+			record_big_brother_log(ckey, kind, text)
+			return
 	who = get_logged_atom(who)
 	whom = get_logged_atom(whom)
 	var/list/told = list(kind, "[text]", who, whom, get_turf(who || whom))
@@ -859,10 +894,20 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 		record_volume_mixer(player)
 
 /// Writes a player's volume mixer to the log. The volume of a recorded sound has it in it, and with this a viewer can take it out again.
+/// Who hides has the volumes of a new player there: their own, in another recording too, would tell who they are.
 /datum/controller/subsystem/replays/proc/record_volume_mixer(client/player)
 	var/list/volumes = player?.prefs?.volume_mixer
-	if(length(volumes))
-		add_open_note(list("kind" = "volume_mixer", "ckey" = player.ckey, "volumes" = volumes))
+	var/ckey = length(volumes) ? get_recorded_ckey(player) : null
+	if(!ckey)
+		return
+	if(!isnull(get_recorded_key(player)))
+		volumes = GLOB.default_volume_mixer
+	add_open_note(list("kind" = "volume_mixer", "ckey" = ckey, "volumes" = volumes))
+
+/// Writes a changed volume mixer to the log. Who hides has none of their changes in it.
+/datum/controller/subsystem/replays/proc/on_volume_mixer_changed(client/player)
+	if(player && isnull(get_recorded_key(player)))
+		record_volume_mixer(player)
 
 /// Writes a note that everyone may read to the log. A login or a tick must not fail because of one.
 /datum/controller/subsystem/replays/proc/add_open_note(list/note)
@@ -931,13 +976,21 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 /datum/replay_library/proc/add_input(kind, client/user, atom/target, turf/place, atom/over, obj/item/held, buttons, intent, icon_x, icon_y, screen, name, detail)
 	REPLAY_CALL(replay_input, kind, user, target, place, over, held, buttons, intent, icon_x, icon_y, screen, name, detail)
 
-/// Records a round event, a JSON object with a text `kind`. One with `staff` stays out of what players may see.
-/datum/replay_library/proc/add_note(json, staff)
-	REPLAY_CALL(replay_note, json, staff)
+/// Records a round event, a JSON object with a text `kind`. `mark` is one of `REPLAY_NOTE_*`.
+/datum/replay_library/proc/add_note(json, mark)
+	REPLAY_CALL(replay_note, json, mark)
 
-/// Keeps an object out of the log until it is deleted: its look, its animations and its place on screens. Returns `REPLAY_HIDDEN` if the log will not have it.
+/// Keeps an object or a mob out of the log until it is deleted: its look, its animations and its place on screens. Returns `REPLAY_HIDDEN` if the log will not have it.
 /datum/replay_library/proc/hide(atom/movable/hidden)
 	return REPLAY_CALL(replay_hide, hidden)
+
+/// From now on the log has a client as another one with this key and ckey, or not at all if both are null. Returns `REPLAY_HIDDEN` if that holds for the whole tick.
+/datum/replay_library/proc/hide_client(client/hidden, key, ckey)
+	return REPLAY_CALL(replay_hide_client, hidden, key, ckey)
+
+/// From now on the log has a client as it is. Returns what `hide_client()` does.
+/datum/replay_library/proc/show_client(client/shown)
+	return REPLAY_CALL(replay_show_client, shown)
 
 /// Records a flick of an icon state or an icon.
 /datum/replay_library/proc/add_flick(target, value)
@@ -997,7 +1050,6 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 #undef REPLAY_TICK_TAKES_CHEMICALS
 #undef REPLAY_TICK_HOLDERS
 #undef REPLAY_START_OK
-#undef REPLAY_HIDDEN
 #undef REPLAY_SWITCHED
 #undef REPLAY_GLIDING_INTERVAL
 #undef REPLAY_GLIDING_OFF

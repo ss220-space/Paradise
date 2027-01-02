@@ -317,6 +317,8 @@ td, th {
 			if(!D)	return
 			GLOB.admin_datums -= adm_ckey
 			D.disassociate()
+			if(REPLAY_RECORDING)
+				SSreplays.on_rights_changed(GLOB.directory[adm_ckey])
 
 			update_rank_to_db(adm_ckey, PLAYER_RANK)
 			message_admins("[key_name_admin(usr)] удалил [adm_ckey] из списка админов")

@@ -101,7 +101,7 @@
 		deltimer(volume_mixer_saving)
 		volume_mixer_saving = null
 		if(REPLAY_RECORDING)
-			SSreplays.record_volume_mixer(parent)
+			SSreplays.on_volume_mixer_changed(parent)
 
 	var/datum/db_query/query = SSdbcore.NewQuery({"UPDATE [format_table_name("player")]
 				SET
@@ -834,7 +834,7 @@
 	if(isnull(parent))
 		return
 	if(REPLAY_RECORDING)
-		SSreplays.record_volume_mixer(parent)
+		SSreplays.on_volume_mixer_changed(parent)
 
 	var/datum/db_query/update_query = SSdbcore.NewQuery(
 		"UPDATE [format_table_name("player")] SET volume_mixer=:volume_mixer WHERE ckey=:ckey",

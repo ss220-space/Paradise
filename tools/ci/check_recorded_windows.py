@@ -35,6 +35,7 @@ VARIABLE_NAMES = {
     ("code/controllers/subsystem/tickets/tickets.dm", '"[ticket_system_name]detail"'): ["ADMINHELP_SYSTEM_NAME", "MENTORHELP_SYSTEM_NAME"],
     ("code/controllers/subsystem/tickets/tickets.dm", '"[ticket_system_name]userticketsdetail"'): ["ADMINHELP_SYSTEM_NAME", "MENTORHELP_SYSTEM_NAME"],
     ("code/modules/arcade/claw_game.dm", "window_name"): ['"Claw Game"'],
+    ("code/modules/tgui/tgui_input/text_input.dm", "interface"): ['"TextInputModal"', '"RequestInputModal"'],
     ("code/__HELPERS/stat_tracking.dm", '"[url_encode("stats:[text_ref(stats)]"'): ['"stats"'],
 }
 

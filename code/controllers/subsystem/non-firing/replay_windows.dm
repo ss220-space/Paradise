@@ -12,8 +12,6 @@
 #define REPLAY_BROWSERS_KEPT 32
 /// The key of the whole data in a window's kept texts of data, where a partial update has its joined keys
 #define REPLAY_WHOLE_DATA "whole data"
-/// The owner of a window that belongs to no client. A client that has left is null, so null can't mean this
-#define REPLAY_NOBODY 0
 /// The window id and the interface name of the MC tab
 #define REPLAY_MC_WINDOW "mc"
 /// The window id and the interface name of the status tab
@@ -62,6 +60,7 @@
 		"Newscaster" = REPLAY_WINDOWS_NOT_FOR_STAFF,
 		"NumberInputModal" = REPLAY_WINDOWS_NOT_FOR_STAFF,
 		"RankedListInputModal" = REPLAY_WINDOWS_NOT_FOR_STAFF,
+		"RequestInputModal" = REPLAY_WINDOWS_NOT_FOR_STAFF,
 		"TextInputModal" = REPLAY_WINDOWS_NOT_FOR_STAFF,
 		"AbandonedCrate" = REPLAY_WINDOWS_ALWAYS,
 		"AppearanceChanger" = REPLAY_WINDOWS_ALWAYS,
@@ -353,7 +352,7 @@
 	. -= list("client", "secret")
 	// In the lobby a player's mob is named after the account
 	var/list/user = config["user"]
-	if(user && ckey(user["name"]) == viewer.ckey)
+	if(user && (ckey(user["name"]) in list(viewer.ckey, get_recorded_ckey(viewer))))
 		user = user.Copy()
 		user["name"] = ""
 		.["user"] = user
@@ -369,6 +368,12 @@
 		if(. == values)
 			. = values.Copy()
 		. -= key
+
+/// Records the text that was sent with a box for requests, as `entry` of its data. The box still has to be open.
+/datum/controller/subsystem/replays/proc/record_request(datum/tgui_input_text/request/box, text)
+	for(var/datum/tgui/ui as anything in box.open_uis)
+		if(ui.window?.recorded_parts)
+			library?.add_window(ui.window.client, ui.window.id, REPLAY_WINDOW_DATA, "data", json_encode(list("entry" = text)), null)
 
 /// Records the stylesheet and the addresses a TGUI window got with an asset.
 /datum/controller/subsystem/replays/proc/record_tgui_asset(datum/tgui_window/window, datum/asset/asset)
@@ -552,16 +557,24 @@
 
 /**
  * Records for every connected player the job, its department, the role of an antagonist and the rank among the staff, each an empty text if
- * there is none. They belong to nobody in particular, so only staff can read them in a replay. A list that didn't change is not sent again.
+ * there is none. Who is in Stealth Mode stands there with the false key and without a rank, who is in Big Brother Mode not at all.
+ * The list belongs to nobody in particular. One that didn't change is not sent again.
  */
 /datum/controller/subsystem/replays/proc/record_ranks()
 	var/static/list/departments
 	departments ||= get_job_departments()
 	var/list/ranks = list()
 	for(var/client/player as anything in GLOB.clients)
+		update_hiding(player)
+		var/ckey = get_recorded_ckey(player)
+		if(!ckey)
+			continue
 		var/datum/mind/mind = player.mob?.mind
 		var/job = "[mind?.assigned_role]"
-		ranks[player.ckey] = list(job, "[departments[job]]", "[mind?.special_role]", "[player.holder?.rank]")
+		ranks[ckey] = list(job, "[departments[job]]", "[mind?.special_role]", isnull(get_recorded_key(player)) ? "[player.holder?.rank]" : "")
+	note_big_brothers()
+	note_failed_hiding()
+	record_hidden()
 	var/text = length(ranks) ? json_encode(ranks) : "{}"
 	if(text == recorded_ranks)
 		return
@@ -569,6 +582,17 @@
 		library?.add_window(REPLAY_NOBODY, REPLAY_RANKS_WINDOW, REPLAY_WINDOW_OPEN, REPLAY_RANKS_WINDOW, null, null)
 	recorded_ranks = text
 	library?.add_window(REPLAY_NOBODY, REPLAY_RANKS_WINDOW, REPLAY_WINDOW_DATA, "data", text, null)
+
+/// Records the ranks after somebody's rights changed. The tick must not fail because of it.
+/datum/controller/subsystem/replays/proc/record_changed_ranks()
+	PRIVATE_PROC(TRUE)
+	ranks_changed = FALSE
+	if(paused)
+		return
+	try
+		record_ranks()
+	catch(var/exception/error)
+		log_world("The round recorder's library didn't take the ranks: [error]")
 
 /// Returns the department of each job by the job's title. A job of several departments gets the one that comes last here.
 /datum/controller/subsystem/replays/proc/get_job_departments()
@@ -674,6 +698,7 @@
 	PRIVATE_PROC(TRUE)
 	recorded_mc_rows = null
 	recorded_ranks = null
+	recorded_hidden = null
 	recorded_shared_status_rows = null
 	for(var/client/viewer as anything in GLOB.clients)
 		viewer.recorded_status_rows = null
@@ -684,15 +709,29 @@
 	windows_to_resend = list()
 	forget_tabs()
 	for(var/client/viewer as anything in GLOB.clients)
+		if(REPLAY_HAS_NO_NAME(viewer.recorded_key))
+			continue
 		// The library asks for all windows when it had no room for one message too, and then the log still has the old rows
 		library?.add_window(viewer, REPLAY_STATUS_WINDOW, REPLAY_WINDOW_HIDDEN, null, null, null)
 		record_map_control(viewer, viewer.view_size?.zoom)
-		for(var/window_id in viewer.recorded_browsers)
+		queue_windows_of(viewer)
+
+/// Lists the open windows of one client to be sent again, but for the status tab.
+/datum/controller/subsystem/replays/proc/queue_windows_of(client/viewer)
+	PRIVATE_PROC(TRUE)
+	for(var/window_id in viewer.recorded_browsers)
+		windows_to_resend += list(list(viewer.ckey, window_id))
+	for(var/window_id, value in viewer.tgui_windows)
+		var/datum/tgui_window/window = value
+		if(window?.recorded_parts)
 			windows_to_resend += list(list(viewer.ckey, window_id))
-		for(var/window_id, value in viewer.tgui_windows)
-			var/datum/tgui_window/window = value
-			if(window?.recorded_parts)
-				windows_to_resend += list(list(viewer.ckey, window_id))
+
+/// Lists all windows of a client whom the log has under a new name from this tick on. The library drops what this tick told of their windows before the new name, rows of the status tab too.
+/datum/controller/subsystem/replays/proc/queue_renamed_client(client/viewer)
+	PRIVATE_PROC(TRUE)
+	LAZYINITLIST(windows_to_resend)
+	queue_windows_of(viewer)
+	windows_to_resend += list(list(viewer.ckey, REPLAY_STATUS_WINDOW))
 
 /// Sends listed windows again until the limits of one tick are reached.
 /datum/controller/subsystem/replays/proc/resend_windows()
@@ -712,6 +751,9 @@
 /datum/controller/subsystem/replays/proc/resend_window(client/viewer, window_id)
 	. = 0
 	if(!viewer)
+		return
+	if(window_id == REPLAY_STATUS_WINDOW)
+		viewer.recorded_status_rows = null
 		return
 	var/list/browser = viewer.recorded_browsers?[window_id]
 	if(browser)
@@ -738,6 +780,8 @@
 	windows_to_resend = null
 	forget_tabs()
 	for(var/client/viewer as anything in GLOB.clients)
+		viewer.recorded_key = null
+		viewer.recorded_key_refused = FALSE
 		viewer.recorded_browsers = null
 		for(var/window_id, value in viewer.tgui_windows)
 			var/datum/tgui_window/window = value
@@ -750,7 +794,6 @@
 #undef REPLAY_WINDOWS_PER_TICK
 #undef REPLAY_WINDOW_TEXT_PER_TICK
 #undef REPLAY_BROWSERS_KEPT
-#undef REPLAY_NOBODY
 #undef REPLAY_MC_WINDOW
 #undef REPLAY_STATUS_WINDOW
 #undef REPLAY_RANKS_WINDOW

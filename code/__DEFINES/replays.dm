@@ -24,6 +24,25 @@
 /// Nothing in its call says that it is public, so only staff may read it
 #define REPLAY_CHAT_UNMARKED 2
 
+// Who may read a note in a recording, numbered as the round recorder's library has them
+/// Everyone
+#define REPLAY_NOTE_PUBLIC 0
+/// Staff
+#define REPLAY_NOTE_STAFF 1
+/// Only those with permission rights
+#define REPLAY_NOTE_HEADS 2
+
+/// The answer of the library's calls that hide something when the log will not have it
+#define REPLAY_HIDDEN 1
+/// A key that stands for a player whom the recording does not have at all. No false key is an empty text
+#define REPLAY_LEFT_OUT ""
+/// The same for somebody in Stealth Mode whose false key gives no other name than their own. A key of this kind has no ckey
+#define REPLAY_UNNAMED "?"
+/// Whether the recording leaves out who has this recorded key
+#define REPLAY_HAS_NO_NAME(key) ((key) == REPLAY_LEFT_OUT || (key) == REPLAY_UNNAMED)
+/// The owner of a window that belongs to no client. A client that has left is null, so null can't mean this
+#define REPLAY_NOBODY 0
+
 // What the round recorder is told about a window, numbered as its log format has them
 #define REPLAY_WINDOW_OPEN 0
 #define REPLAY_WINDOW_DATA 1

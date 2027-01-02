@@ -92,6 +92,25 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 #define MAX_SAVE_SLOTS_MEMBER 30 // Save slots for BYOND members
 
 
+/// The volume mixer of a player who never changed it, indexed by channel as TEXT
+GLOBAL_LIST_INIT(default_volume_mixer, list(
+	"1016" = 100, // CHANNEL_GENERAL
+	"1024" = 100, // CHANNEL_LOBBYMUSIC
+	"1023" = 100, // CHANNEL_ADMIN
+	"1022" = 100, // CHANNEL_VOX
+	"1021" = 100, // CHANNEL_JUKEBOX
+	"1020" = 100, // CHANNEL_HEARTBEAT
+	"1019" = 100, // CHANNEL_BUZZ
+	"1018" = 100, // CHANNEL_AMBIENCE
+	"1017" = 100, // CHANNEL_WEATHER
+	"1014" = 50, // CHANNEL_TTS_LOCAL
+	"1013" = 20, // CHANNEL_TTS_RADIO
+	"1012" = 50, // CHANNEL_RADIO_NOISE
+	"1011" = 100, // CHANNEL_BOSS_MUSIC
+	"1010" = 100, // CHANNEL_INTERACTION_SOUNDS
+	"1009" = 40, // CHANNEL_ANNOUNCER
+))
+
 /datum/preferences
 	var/client/parent
 	//doohickeys for savefiles
@@ -238,23 +257,7 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 	var/saved = FALSE // Indicates whether the character comes from the database or not
 
 	/// Volume mixer, indexed by channel as TEXT (numerical indexes will not work). Volume goes from 0 to 100.
-	var/list/volume_mixer = list(
-		"1016" = 100, // CHANNEL_GENERAL
-		"1024" = 100, // CHANNEL_LOBBYMUSIC
-		"1023" = 100, // CHANNEL_ADMIN
-		"1022" = 100, // CHANNEL_VOX
-		"1021" = 100, // CHANNEL_JUKEBOX
-		"1020" = 100, // CHANNEL_HEARTBEAT
-		"1019" = 100, // CHANNEL_BUZZ
-		"1018" = 100, // CHANNEL_AMBIENCE
-		"1017" = 100, // CHANNEL_WEATHER
-		"1014" = 50, // CHANNEL_TTS_LOCAL
-		"1013" = 20, // CHANNEL_TTS_RADIO
-		"1012" = 50, // CHANNEL_RADIO_NOISE
-		"1011" = 100, // CHANNEL_BOSS_MUSIC
-		"1010" = 100, // CHANNEL_INTERACTION_SOUNDS
-		"1009" = 40, // CHANNEL_ANNOUNCER
-	)
+	var/list/volume_mixer
 	/// The volume mixer save timer handle. Used to debounce the DB call to save, to avoid spamming.
 	var/volume_mixer_saving = null
 
@@ -309,6 +312,7 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 
 /datum/preferences/New(client/C)
 	parent = C
+	volume_mixer = GLOB.default_volume_mixer.Copy()
 	b_type = pick(4;"O-", 36;"O+", 3;"A-", 28;"A+", 1;"B-", 20;"B+", 1;"AB-", 5;"AB+")
 	max_gear_slots = CONFIG_GET(number/max_loadout_points)
 

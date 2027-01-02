@@ -14,8 +14,9 @@
  * * multiline -  Bool that determines if the input box is much larger. Good for large messages, laws, etc.
  * * encode - Toggling this determines if input is filtered via html_encode. Setting this to FALSE gives raw input.
  * * timeout - The timeout of the textbox, after which the modal will close and qdel itself. Set to zero for no timeout.
+ * * box_type - The type of the textbox.
  */
-/proc/tgui_input_text(mob/user, message = "", title = "Окно ввода", default, max_length, multiline = FALSE, encode = TRUE, timeout = 0, ui_state = GLOB.always_state)
+/proc/tgui_input_text(mob/user, message = "", title = "Окно ввода", default, max_length, multiline = FALSE, encode = TRUE, timeout = 0, ui_state = GLOB.always_state, box_type = /datum/tgui_input_text)
 	if(!user)
 		user = usr
 
@@ -43,7 +44,7 @@
 			else
 				return input(user, message, title, default) as text|null
 
-	var/datum/tgui_input_text/text_input = new(user, message, title, default, max_length, multiline, encode, timeout, ui_state)
+	var/datum/tgui_input_text/text_input = new box_type(user, message, title, default, max_length, multiline, encode, timeout, ui_state)
 
 	text_input.ui_interact(user)
 	text_input.wait()
@@ -79,6 +80,8 @@
 	var/title
 	/// The TGUI UI state that will be returned in ui_state(). Default: always_state
 	var/datum/ui_state/state
+	/// The TGUI interface that shows the box
+	var/interface = "TextInputModal"
 
 /datum/tgui_input_text/New(mob/user, message, title, default, max_length, multiline, encode, timeout, ui_state)
 	src.default = default
@@ -107,7 +110,7 @@
 /datum/tgui_input_text/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "TextInputModal")
+		ui = new(user, src, interface)
 		ui.open()
 
 /datum/tgui_input_text/ui_close(mob/user)
@@ -165,3 +168,15 @@
 
 	var/converted_entry = encode ? html_encode(entry) : entry
 	src.entry = max_length ? trim(converted_entry, PREVENT_CHARACTER_TRIM_LOSS(max_length)) : converted_entry
+
+/**
+ * The box for what a character asks of Central Command or the Syndicate. Staff never write in one, so everybody may read its text in a
+ * recording of the round. Its interface has a name of its own, by which a recording tells it from all other boxes.
+ */
+/datum/tgui_input_text/request
+	interface = "RequestInputModal"
+
+/datum/tgui_input_text/request/set_entry(entry)
+	. = ..()
+	if(REPLAY_RECORDING && src.entry)
+		SSreplays.record_request(src, html_decode(src.entry))

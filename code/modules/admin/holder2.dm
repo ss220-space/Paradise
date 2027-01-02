@@ -74,6 +74,8 @@ GLOBAL_PROTECT(href_token)
 		owner.init_verbs() //re-initialize the verb list
 		GLOB.admins |= C
 		//owner.set_stat_panel()
+		if(REPLAY_RECORDING)
+			SSreplays.on_rights_changed(C)
 
 /datum/admins/proc/disassociate()
 	if(IsAdminAdvancedProcCall())
@@ -148,6 +150,8 @@ GLOBAL_PROTECT(href_token)
 	if(holder)
 		holder.disassociate()
 		qdel(holder)
+	if(REPLAY_RECORDING)
+		SSreplays.on_rights_changed(src)
 	if(isobserver(mob))
 		var/mob/dead/observer/observer = mob
 		observer.update_admin_actions()

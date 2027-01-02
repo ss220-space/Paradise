@@ -33,6 +33,10 @@
 	var/hide_error
 	/// What `hide()` returns
 	var/hide_answer = 1
+	/// What `hide_client()` and `show_client()` return
+	var/hide_client_answer = 1
+	/// What `hide_client()` and `show_client()` throw, if set
+	var/hide_client_error
 	/// What `pause()` and `resume()` return
 	var/switch_answer = 1
 	/// What `pause()` and `resume()` throw, if set
@@ -70,16 +74,28 @@
 /datum/replay_library/test/add_input(kind, user, target, place, over, held, buttons, intent, icon_x, icon_y, screen, name, detail)
 	calls += list(list("input", "kind" = kind, "user" = user, "target" = target, "place" = place, "over" = over, "held" = held, "buttons" = buttons, "intent" = intent, "icon_x" = icon_x, "icon_y" = icon_y, "screen" = screen, "name" = name, "detail" = detail))
 
-/datum/replay_library/test/add_note(json, staff)
+/datum/replay_library/test/add_note(json, mark)
 	if(note_error)
 		throw EXCEPTION(note_error)
-	calls += list(list("note", "json" = json, "staff" = staff))
+	calls += list(list("note", "json" = json, "staff" = mark))
 
 /datum/replay_library/test/hide(atom/movable/hidden)
 	if(hide_error)
 		throw EXCEPTION(hide_error)
 	calls += list(list("hide", "target" = hidden, "text" = hidden.maptext))
 	return hide_answer
+
+/datum/replay_library/test/hide_client(hidden, key, ckey)
+	calls += list(list("hide_client", "client" = hidden, "key" = key, "ckey" = ckey))
+	if(hide_client_error)
+		throw EXCEPTION(hide_client_error)
+	return hide_client_answer
+
+/datum/replay_library/test/show_client(shown)
+	calls += list(list("show_client", "client" = shown))
+	if(hide_client_error)
+		throw EXCEPTION(hide_client_error)
+	return hide_client_answer
 
 /datum/replay_library/test/add_flick(target, value)
 	calls += list(list("flick", "target" = target, "value" = value))
@@ -161,6 +177,12 @@
 	SSreplays.recorded_mc_rows = null
 	SSreplays.recorded_shared_status_rows = null
 	SSreplays.recorded_ranks = null
+	SSreplays.recorded_hidden = null
+	SSreplays.ranks_changed = FALSE
+	SSreplays.can_hide = FALSE
+	SSreplays.hiding_failed = FALSE
+	SSreplays.hiding_failure_noted = FALSE
+	SSreplays.noted_big_brothers = list()
 	QDEL_NULL(library)
 	return ..()
 
@@ -1378,6 +1400,8 @@
 	var/client
 	/// A ckey no player has
 	var/ckey = "recordertestckey"
+	/// The key of that ckey
+	var/key = "Recorder_Test_Ckey"
 	/// An address to look for in what is recorded
 	var/address = "203.0.113.77"
 	/// A computer id to look for in what is recorded
@@ -1406,6 +1430,10 @@
 	var/list/panel_tabs = list()
 	/// The names of the last recorded rows of the status tab
 	var/recorded_status_rows
+	/// The false key that the recorder was told
+	var/recorded_key
+	/// Whether the library refused it
+	var/recorded_key_refused = FALSE
 
 /// Stands in for an admin datum
 /datum/replay_test_holder
@@ -1413,6 +1441,10 @@
 	var/href_token = "recordertestadmintoken"
 	/// The rank to look for in the list of ranks
 	var/rank = "Recorder Test Rank"
+	/// The key of Stealth Mode or Big Brother Mode
+	var/fakekey
+	/// Whether the mode is Big Brother Mode
+	var/big_brother = FALSE
 
 /// Stands in for a client's preferences and its view data
 /datum/replay_test_settings
@@ -2069,6 +2101,16 @@ open("")"}, "a script of several lines kept a link, or more than that was cut")
 	saved.save_preferences(viewer)
 	TEST_ASSERT_EQUAL(length(take_notes("volume_mixer")), 0, "a save without a change of the mixer is in the log")
 	saved.parent = null
+
+/// Each player has a list of volumes of their own, and a new one the default ones
+/datum/unit_test/volume_mixer_of_each_player/Run()
+	var/datum/preferences/changed = allocate(/datum/preferences)
+	var/datum/preferences/other = allocate(/datum/preferences)
+	var/before = json_encode(GLOB.default_volume_mixer)
+	changed.volume_mixer["[CHANNEL_GENERAL]"] = 1
+	TEST_ASSERT_EQUAL(json_encode(other.volume_mixer), before, "a player changed the volumes of another one")
+	TEST_ASSERT_EQUAL(json_encode(GLOB.default_volume_mixer), before, "a player changed the default volumes")
+	TEST_ASSERT_EQUAL(json_encode(other.deserialize_volume_mixer(null)), before, "a player without saved volumes doesn't have the default ones")
 
 /// Fails unless the log was told once, for everyone, that the viewer has the radio at this volume.
 /datum/unit_test/room_test/replays/windows/volume_mixer/proc/check_mixer(when, volume)
