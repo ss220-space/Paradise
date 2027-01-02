@@ -540,6 +540,14 @@
 	icon_state = "blue"
 	},
 /area/awaymission/spacebattle/bridge)
+"bC" = (
+/obj/structure/table/reinforced,
+/obj/item/craft_blueprints/crossbow,
+/turf/simulated/floor/plasteel{
+	dir = 0;
+	icon_state = "blue"
+	},
+/area/awaymission/spacebattle/bridge)
 "bD" = (
 /obj/machinery/optable,
 /obj/item/tank/internals/anesthetic,
@@ -3241,6 +3249,7 @@
 "km" = (
 /obj/structure/rack,
 /obj/effect/turf_decal/delivery,
+/obj/random/blueprints,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/sec_storage)
 "kn" = (
@@ -5839,6 +5848,7 @@
 	health = 80;
 	maxHealth = 80
 	},
+/obj/random/blueprints,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor13"
 	},
@@ -8504,6 +8514,13 @@
 	icon_state = "blue"
 	},
 /area/awaymission/spacebattle/bridge)
+"Ce" = (
+/obj/structure/table/reinforced,
+/obj/random/blueprints,
+/turf/simulated/floor/shuttle{
+	icon_state = "floor4"
+	},
+/area/awaymission/spacebattle/syndicate1)
 "Cf" = (
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel{
@@ -9939,6 +9956,7 @@
 	name = "Secure Armory";
 	req_access = list(1)
 	},
+/obj/random/blueprints,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -10410,6 +10428,7 @@
 /area/awaymission/spacebattle/prhallway1)
 "Ik" = (
 /obj/structure/closet/crate/syndicate,
+/obj/random/blueprints,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor13"
 	},
@@ -11009,6 +11028,8 @@
 /obj/machinery/light/small{
 	dir = 8
 	},
+/obj/item/craft_blueprints/binoculars,
+/obj/structure/rack,
 /turf/simulated/floor/plating,
 /area/awaymission/spacebattle/turret9)
 "Kg" = (
@@ -14929,6 +14950,7 @@
 /area/awaymission/spacebattle/syndicate2)
 "WK" = (
 /obj/structure/rack,
+/obj/random/blueprints,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "yellow"
@@ -36514,7 +36536,7 @@ aZ
 aZ
 aZ
 aZ
-bg
+Ce
 bn
 aZ
 zG
@@ -48921,7 +48943,7 @@ zw
 yw
 Bd
 lr
-Zj
+bC
 Ht
 eH
 eH

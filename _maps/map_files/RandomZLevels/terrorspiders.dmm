@@ -698,6 +698,7 @@
 "ch" = (
 /obj/structure/table/wood,
 /obj/machinery/newscaster/directional/west,
+/obj/random/blueprints,
 /turf/simulated/floor/carpet,
 /area/awaymission/UO71/plaza)
 "ci" = (
@@ -4827,6 +4828,7 @@
 	pixel_y = -24;
 	req_access = list(271)
 	},
+/obj/random/blueprints,
 /turf/simulated/floor/plating,
 /area/awaymission/UO71/eng)
 "mL" = (
@@ -9728,6 +9730,7 @@
 "xM" = (
 /obj/structure/table/reinforced,
 /obj/item/folder/yellow,
+/obj/random/blueprints,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -10295,6 +10298,7 @@
 /area/awaymission/UO71/queen)
 "zn" = (
 /obj/structure/closet/secure_closet/personal/cabinet,
+/obj/item/craft_blueprints/crossbow,
 /turf/simulated/floor/carpet,
 /area/awaymission/UO71/loot)
 "zo" = (
@@ -10611,6 +10615,11 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/centralhall)
+"Mf" = (
+/obj/structure/table,
+/obj/random/blueprints,
+/turf/simulated/floor/plasteel,
+/area/awaymission/UO71/bridge)
 "Mh" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/public/glass{
@@ -19036,7 +19045,7 @@ fO
 fO
 fO
 sa
-sg
+Mf
 rr
 sa
 sa
