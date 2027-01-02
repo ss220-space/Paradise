@@ -1,6 +1,6 @@
 /obj/machinery/door
 	name = "door"
-	desc = "It opens and closes."
+	desc = "Оно открывается и закрывается. Фантастика!"
 	icon = 'icons/obj/doors/doorint.dmi'
 	icon_state = null
 	anchored = TRUE
@@ -48,6 +48,16 @@
 
 	/// How much this door reduces superconductivity to when closed.
 	var/superconductivity = DOOR_HEAT_TRANSFER_COEFFICIENT
+
+/obj/machinery/door/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлюз",
+		GENITIVE = "шлюза",
+		DATIVE = "шлюзу",
+		ACCUSATIVE = "шлюз",
+		INSTRUMENTAL = "шлюзом",
+		PREPOSITIONAL = "шлюзе",
+	)
 
 /obj/machinery/door/Initialize(mapload)
 	. = ..()
@@ -206,15 +216,15 @@
 			return FALSE
 
 	if(welded)
-		to_chat(user, span_warning("The door is welded."))
+		to_chat(user, span_warning("Шлюз заварен."))
 		return FALSE
 
 	if(locked)
-		to_chat(user, span_warning("The door is bolted."))
+		to_chat(user, span_warning("Шлюз заперт на болты."))
 		return FALSE
 
 	if(density)
-		visible_message(span_danger("[user] forces the door open!"))
+		visible_message(span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] вскрывает шлюз!"))
 		playsound(loc, SFX_SPARKS, 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 		open(TRUE)
 
@@ -285,9 +295,9 @@
 
 	if(!cleaning)
 		return
-	user.visible_message(span_notice("[user] starts to clean the ooze off the access panel."), span_notice("You start to clean the ooze off the access panel."))
+	user.visible_message(span_notice("[user.declent_ru(NOMINATIVE)] начина[PLUR_ET_YUT(user)] счищать слизь с панели доступа."), span_notice("Вы начинаете счищать слизь с панели доступа."))
 	if(do_after(user, 5 SECONDS, src))
-		user.visible_message(span_notice("[user] cleans the ooze off [src]."), span_notice("You clean the ooze off [src]."))
+		user.visible_message(span_notice("[user.declent_ru(NOMINATIVE)] счища[PLUR_ET_YUT(user)] слизь с [declent_ru(GENITIVE)]."), span_notice("Вы счищаете слизь с [declent_ru(GENITIVE)]."))
 		obj_flags &= ~CMAGGED
 
 /obj/machinery/door/attackby(obj/item/I, mob/user, params)
@@ -367,7 +377,7 @@
 			if(!density)
 				return
 			INVOKE_ASYNC(src, PROC_REF(do_animate), "deny")
-			to_chat(H, span_warning("The airlock speaker chuckles: 'What's wrong, pal? Lost your ID? Nyuk nyuk nyuk!'"))
+			to_chat(H, span_warning("Динамик шлюза хихикает: \"Что стряслось, приятель? Потерял ID-карту?!\""))
 			if(sound_ready)
 				playsound(loc, 'sound/machines/honkbot_evil_laugh.ogg', 25, TRUE, ignore_walls = FALSE)
 				soundcooldown() //Thanks, mechs
@@ -463,7 +473,7 @@
 
 /obj/machinery/door/proc/crush()
 	for(var/mob/living/L in get_turf(src))
-		L.visible_message(span_warning("[src] closes on [L], crushing [L.p_them()]!"), span_userdanger("[src] closes on you and crushes you!"))
+		L.visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] смыкается на [L.declent_ru(PREPOSITIONAL)], раздавливая [GEND_HIS_HER(L)]!"), span_userdanger("[DECLENT_RU_CAP(src, NOMINATIVE)] смыкается на вас и раздавливает вас!"))
 		if(isalien(L))  //For xenos
 			L.adjustBruteLoss(DOOR_CRUSH_DAMAGE * 1.5) //Xenos go into crit after aproximately the same amount of crushes as humans.
 			L.emote("roar")

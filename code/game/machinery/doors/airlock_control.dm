@@ -140,6 +140,16 @@
 	var/alert = 0
 	var/previousPressure
 
+/obj/machinery/airlock_sensor/get_ru_names()
+	return alist(
+		NOMINATIVE = "сенсор шлюза",
+		GENITIVE = "сенсора шлюза",
+		DATIVE = "сенсору шлюза",
+		ACCUSATIVE = "сенсор шлюза",
+		INSTRUMENTAL = "сенсором шлюза",
+		PREPOSITIONAL = "сенсоре шлюза",
+	)
+
 /obj/machinery/airlock_sensor/update_icon_state()
 	if(on)
 		if(alert)
@@ -224,6 +234,16 @@
 MAPPING_BUTTON_HELPERS(/obj/machinery/access_button, 25, 7)
 MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/access_button, 24, 24)
 
+/obj/machinery/access_button/get_ru_names()
+	return alist(
+		NOMINATIVE = "кнопка доступа",
+		GENITIVE = "кнопки доступа",
+		DATIVE = "кнопке доступа",
+		ACCUSATIVE = "кнопку доступа",
+		INSTRUMENTAL = "кнопкой доступа",
+		PREPOSITIONAL = "кнопке доступа",
+	)
+
 /obj/machinery/access_button/update_icon_state()
 	if(on)
 		icon_state = "access_button_standby"
@@ -234,7 +254,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/access_button, 24, 24)
 	if(wires & 2)
 		return ..(user)
 	else
-		to_chat(user, "Error, no route to host.")
+		to_chat(user, "Ошибка: нет маршрута к узлу.")
 
 /obj/machinery/access_button/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)
@@ -255,7 +275,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/access_button, 24, 24)
 	add_fingerprint(usr)
 
 	if(!allowed(user) && (wires & 1) && !user.can_advanced_admin_interact())
-		to_chat(user, span_warning("Access denied."))
+		to_chat(user, span_warning("Доступ запрещен."))
 		playsound(src, SFX_BUTTON_DENIED, 20)
 
 	else if(radio_connection)

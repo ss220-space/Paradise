@@ -10,6 +10,16 @@
 	var/can_cover_up = TRUE
 	var/can_build_on = TRUE
 
+/turf/space/openspace/get_ru_names()
+	return alist(
+		NOMINATIVE = "открытый космос",
+		GENITIVE = "открытого космоса",
+		DATIVE = "открытому космосу",
+		ACCUSATIVE = "открытый космос",
+		INSTRUMENTAL = "открытым космосом",
+		PREPOSITIONAL = "открытом космосе",
+	)
+
 /turf/space/openspace/Initialize(mapload)
 	. = ..()
 	if(!GET_TURF_BELOW(src))

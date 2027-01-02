@@ -8,6 +8,16 @@
 	buildstackamount = 2
 	item_chair = /obj/item/chair/plastic
 
+/obj/structure/chair/plastic/get_ru_names()
+	return alist(
+		NOMINATIVE = "складной пластиковый стул",
+		GENITIVE = "складного пластикового стула",
+		DATIVE = "складному пластиковому стулу",
+		ACCUSATIVE = "складной пластиковый стул",
+		INSTRUMENTAL = "складным пластиковым стулом",
+		PREPOSITIONAL = "складном пластиковом стуле",
+	)
+
 /obj/structure/chair/plastic/post_buckle_mob(mob/living/target)
 	target.add_offsets(type, z_add = 2)
 	. = ..()
@@ -30,7 +40,7 @@
 	if(!do_after(target, 6 SECONDS, show_progress = FALSE))
 		return
 
-	target.visible_message(span_warning("[DECLENT_RU_CAP(target, NOMINATIVE)] садится на пластиковый стул, и проламывает его своим весом!"))
+	target.visible_message(span_warning("[DECLENT_RU_CAP(target, NOMINATIVE)] сад[PLUR_IT_YAT(target)]ся на пластиковый стул, и проламывает его своим весом!"))
 	new /obj/effect/decal/cleanable/plastic(loc)
 	target.Knockdown(5 SECONDS)
 	target.emote("scream")
@@ -47,6 +57,16 @@
 	throw_range = 5
 	break_chance = 25
 	origin_type = /obj/structure/chair/plastic
+
+/obj/item/chair/plastic/get_ru_names()
+	return alist(
+		NOMINATIVE = "складной пластиковый стул",
+		GENITIVE = "складного пластикового стула",
+		DATIVE = "складному пластиковому стулу",
+		ACCUSATIVE = "складной пластиковый стул",
+		INSTRUMENTAL = "складным пластиковым стулом",
+		PREPOSITIONAL = "складном пластиковом стуле",
+	)
 
 /obj/effect/decal/cleanable/plastic
 	name = "пластиковые осколки"

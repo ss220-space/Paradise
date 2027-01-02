@@ -1,6 +1,6 @@
 /obj/structure/chair
 	name = "chair"
-	desc = "You sit in this. Either by will or force."
+	desc = "На этом сидят. По своей воле или по принуждению."
 	icon = 'icons/obj/chairs.dmi'
 	icon_state = "chair"
 	can_buckle = TRUE
@@ -17,6 +17,16 @@
 	var/propelled = FALSE // Check for fire-extinguisher-driven chairs
 	var/comfort = 0.3
 	var/flip_on_buckled_move = TRUE
+
+/obj/structure/chair/get_ru_names()
+	return alist(
+		NOMINATIVE = "стул",
+		GENITIVE = "стула",
+		DATIVE = "стулу",
+		ACCUSATIVE = "стул",
+		INSTRUMENTAL = "стулом",
+		PREPOSITIONAL = "стуле",
+	)
 
 /obj/structure/chair/narsie_act()
 	if(prob(20))
@@ -56,7 +66,7 @@
 	if(istype(I, /obj/item/assembly/shock_kit))
 		var/obj/item/assembly/shock_kit/shock_kit = I
 		if(!shock_kit.status)
-			to_chat(user, span_notice("The [shock_kit.name] is not ready to be attached!"))
+			to_chat(user, span_notice("[DECLENT_RU_CAP(shock_kit, NOMINATIVE)] ещё не готов к установке!"))
 			return ATTACK_CHAIN_PROCEED
 		if((loc == user && !user.can_unEquip(src)) || (I.loc == user && !user.can_unEquip(I)))
 			return ..()
@@ -78,7 +88,7 @@
 /obj/structure/chair/wrench_act(mob/user, obj/item/I)
 	. = TRUE
 	if(obj_flags & NODECONSTRUCT)
-		to_chat(user, span_warning("Try as you might, you can't figure out how to deconstruct [src]."))
+		to_chat(user, span_warning("Как ни старайся, вы не можете понять, как разобрать [declent_ru(ACCUSATIVE)]."))
 		return
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
@@ -95,13 +105,13 @@
 		return
 
 	if(flags & HOLOGRAM)
-		to_chat(user, span_notice("You try to pick up \the [src], but it fades away!"))
+		to_chat(user, span_notice("Вы пытаетесь поднять [declent_ru(ACCUSATIVE)], но [declent_ru(NOMINATIVE)] исчезает!"))
 		qdel(src)
 		return
 
 	user.visible_message(
-		span_notice("[user] grabs [src]."),
-		span_notice("You grab [src]."),
+		span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] хвата[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]."),
+		span_notice("Вы хватаете [declent_ru(ACCUSATIVE)]."),
 	)
 
 	var/new_chair = new item_chair(drop_location())
@@ -161,13 +171,23 @@
 
 /obj/structure/chair/wood
 	name = "wooden chair"
-	desc = "Old is never too old to not be in fashion."
+	desc = "Старое никогда не выходит из моды."
 	icon_state = "wooden_chair"
 	resistance_flags = FLAMMABLE
 	max_integrity = 70
 	buildstackamount = 3
 	buildstacktype = /obj/item/stack/sheet/wood
 	item_chair = /obj/item/chair/wood
+
+/obj/structure/chair/wood/get_ru_names()
+	return alist(
+		NOMINATIVE = "деревянный стул",
+		GENITIVE = "деревянного стула",
+		DATIVE = "деревянному стулу",
+		ACCUSATIVE = "деревянный стул",
+		INSTRUMENTAL = "деревянным стулом",
+		PREPOSITIONAL = "деревянном стуле",
+	)
 
 /obj/structure/chair/wood/narsie_act()
 	return
@@ -178,7 +198,7 @@
 
 /obj/structure/chair/comfy
 	name = "comfy chair"
-	desc = "It looks comfy."
+	desc = "Выглядит уютно."
 	icon_state = "comfychair"
 	color = rgb(255, 255, 255)
 	resistance_flags = FLAMMABLE
@@ -188,6 +208,16 @@
 	comfort = 0.6
 	var/image/armrest = null
 	flip_on_buckled_move = FALSE
+
+/obj/structure/chair/comfy/get_ru_names()
+	return alist(
+		NOMINATIVE = "уютное кресло",
+		GENITIVE = "уютного кресла",
+		DATIVE = "уютному креслу",
+		ACCUSATIVE = "уютное кресло",
+		INSTRUMENTAL = "уютным креслом",
+		PREPOSITIONAL = "уютном кресле",
+	)
 
 /obj/structure/chair/comfy/Initialize(mapload)
 	armrest = GetArmrest()
@@ -245,9 +275,19 @@
 
 /obj/structure/chair/comfy/shuttle
 	name = "shuttle seat"
-	desc = "A comfortable, secure seat. It has a more sturdy looking buckling system, for smoother flights."
+	desc = "Удобное и надёжное кресло. Ремни выглядят прочнее — для более плавных полётов."
 	icon_state = "shuttle_chair"
 	anchored = TRUE
+
+/obj/structure/chair/comfy/shuttle/get_ru_names()
+	return alist(
+		NOMINATIVE = "кресло шаттла",
+		GENITIVE = "кресла шаттла",
+		DATIVE = "креслу шаттла",
+		ACCUSATIVE = "кресло шаттла",
+		INSTRUMENTAL = "креслом шаттла",
+		PREPOSITIONAL = "кресле шаттла",
+	)
 
 /obj/structure/chair/comfy/shuttle/GetArmrest()
 	return mutable_appearance('icons/obj/chairs.dmi', "shuttle_chair_armrest", ABOVE_MOB_LAYER)
@@ -276,7 +316,7 @@
 		buckled_mob.Stuttering(12 SECONDS)
 		buckled_mob.take_organ_damage(10)
 		playsound(loc, 'sound/weapons/punch1.ogg', 50, TRUE, -1)
-		buckled_mob.visible_message(span_danger("[buckled_mob] crashed into [bumped_atom]!"))
+		buckled_mob.visible_message(span_danger("[DECLENT_RU_CAP(buckled_mob, NOMINATIVE)] врезал[GEND_SYA_AS_OS_IS(buckled_mob)] в [bumped_atom.declent_ru(ACCUSATIVE)]!"))
 
 /obj/structure/chair/office/light
 	icon_state = "officechair_white"
@@ -291,9 +331,19 @@
 
 /obj/structure/chair/stool
 	name = "stool"
-	desc = "Apply butt."
+	desc = "Приложите зад."
 	icon_state = "stool"
 	item_chair = /obj/item/chair/stool
+
+/obj/structure/chair/stool/get_ru_names()
+	return alist(
+		NOMINATIVE = "табурет",
+		GENITIVE = "табурета",
+		DATIVE = "табурету",
+		ACCUSATIVE = "табурет",
+		INSTRUMENTAL = "табуретом",
+		PREPOSITIONAL = "табурете",
+	)
 
 /obj/structure/chair/stool/post_buckle_mob(mob/living/target)
 	target.add_offsets(type, z_add = 4)
@@ -305,9 +355,19 @@
 
 /obj/structure/chair/stool/bar
 	name = "bar stool"
-	desc = "It has some unsavory stains on it..."
+	desc = "На нём есть какие-то неприглядные пятна..."
 	icon_state = "bar"
 	item_chair = /obj/item/chair/stool/bar
+
+/obj/structure/chair/stool/bar/get_ru_names()
+	return alist(
+		NOMINATIVE = "барный табурет",
+		GENITIVE = "барного табурета",
+		DATIVE = "барному табурету",
+		ACCUSATIVE = "барный табурет",
+		INSTRUMENTAL = "барным табуретом",
+		PREPOSITIONAL = "барном табурете",
+	)
 
 /obj/structure/chair/stool/bar/post_buckle_mob(mob/living/target)
 	target.add_offsets(type, z_add = 7)
@@ -319,7 +379,7 @@
 
 /obj/item/chair
 	name = "chair"
-	desc = "Bar brawl essential."
+	desc = "Неотъемлемый атрибут барной драки."
 	icon = 'icons/obj/chairs.dmi'
 	icon_state = "chair_toppled"
 	item_state = "chair"
@@ -335,6 +395,16 @@
 	var/break_chance = 5 //Likely hood of smashing the chair.
 	var/obj/structure/chair/origin_type = /obj/structure/chair
 
+/obj/item/chair/get_ru_names()
+	return alist(
+		NOMINATIVE = "стул",
+		GENITIVE = "стула",
+		DATIVE = "стулу",
+		ACCUSATIVE = "стул",
+		INSTRUMENTAL = "стулом",
+		PREPOSITIONAL = "стуле",
+	)
+
 /obj/item/chair/add_parry_component()
 	AddComponent(/datum/component/parry, _stamina_constant = 3, _stamina_coefficient = 0.6, _parryable_attack_types = UNARMED_ATTACK, _parry_cooldown = (2 / 3) SECONDS ) // 0.666667 seconds for 60% uptime.
 
@@ -346,11 +416,31 @@
 	origin_type = /obj/structure/chair/stool
 	break_chance = 0 //It's too sturdy.
 
+/obj/item/chair/stool/get_ru_names()
+	return alist(
+		NOMINATIVE = "табурет",
+		GENITIVE = "табурета",
+		DATIVE = "табурету",
+		ACCUSATIVE = "табурет",
+		INSTRUMENTAL = "табуретом",
+		PREPOSITIONAL = "табурете",
+	)
+
 /obj/item/chair/stool/bar
 	name = "bar stool"
 	icon_state = "bar_toppled"
 	item_state = "stool_bar"
 	origin_type = /obj/structure/chair/stool/bar
+
+/obj/item/chair/stool/bar/get_ru_names()
+	return alist(
+		NOMINATIVE = "барный табурет",
+		GENITIVE = "барного табурета",
+		DATIVE = "барному табурету",
+		ACCUSATIVE = "барный табурет",
+		INSTRUMENTAL = "барным табуретом",
+		PREPOSITIONAL = "барном табурете",
+	)
 
 /obj/item/chair/stool/bar/dark
 	icon_state = "bar_toppled_dark"
@@ -365,15 +455,15 @@
 		return
 	var/turf/T = get_turf(loc)
 	if(density || isopenspaceturf(T))
-		to_chat(user, span_warning("You need ground to plant this on!"))
+		to_chat(user, span_warning("Чтобы это поставить, нужна земля!"))
 		return
 
 	for(var/obj/A in get_turf(T))
 		if(istype(A, /obj/structure/chair))
-			to_chat(user, span_danger("There is already [A] here."))
+			user.balloon_alert(user, "нет места!")
 			return
 
-	user.visible_message(span_notice("[user] rights \the [src]."), span_notice("You right \the [src]."))
+	user.visible_message(span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] став[PLUR_IT_YAT(user)] [declent_ru(ACCUSATIVE)] на место."), span_notice("Вы ставите [declent_ru(ACCUSATIVE)] на место."))
 	var/obj/structure/chair/C = new origin_type(get_turf(loc))
 	transfer_fingerprints_to(C)
 	C.setDir(dir)
@@ -395,7 +485,7 @@
 	. = ..()
 	if(!ATTACK_CHAIN_SUCCESS_CHECK(.) || !prob(break_chance))
 		return .
-	user.visible_message(span_combatdanger("[user] smashes [src] to pieces against [target]."))
+	user.visible_message(span_combatdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] разбива[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] вдребезги о [target.declent_ru(ACCUSATIVE)]."))
 	if(iscarbon(target) && target.health < target.maxHealth * 0.5)
 		target.Knockdown(8 SECONDS)
 		target.Stuttering(12 SECONDS)
@@ -407,7 +497,7 @@
 	. = ..()
 	if(!ATTACK_CHAIN_SUCCESS_CHECK(.) || !prob(break_chance))
 		return .
-	user.visible_message(span_danger("[user] smashes [src] to pieces against [object]."))
+	user.visible_message(span_danger("[DECLENT_RU_CAP(user, NOMINATIVE)] разбива[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]  вдребезги о [object.declent_ru(ACCUSATIVE)]."))
 	if(smash())
 		. |= ATTACK_CHAIN_BLOCKED_ALL
 
@@ -422,6 +512,16 @@
 	materials = null
 	break_chance = 50
 
+/obj/item/chair/wood/get_ru_names()
+	return alist(
+		NOMINATIVE = "деревянный стул",
+		GENITIVE = "деревянного стула",
+		DATIVE = "деревянному стулу",
+		ACCUSATIVE = "деревянный стул",
+		INSTRUMENTAL = "деревянным стулом",
+		PREPOSITIONAL = "деревянном стуле",
+	)
+
 /obj/item/chair/wood/narsie_act()
 	return
 
@@ -432,7 +532,7 @@
 // Brass chair
 /obj/structure/chair/brass
 	name = "brass chair"
-	desc = "A spinny chair made of brass. It looks uncomfortable."
+	desc = "Вращающийся стул из латуни. Выглядит неудобным."
 	icon_state = "brass_chair"
 	max_integrity = 150
 	buildstacktype = /obj/item/stack/sheet/brass
@@ -440,6 +540,16 @@
 	comfort = 0.2
 	var/turns = 0
 	flip_on_buckled_move = FALSE
+
+/obj/structure/chair/brass/get_ru_names()
+	return alist(
+		NOMINATIVE = "латунное кресло",
+		GENITIVE = "латунного кресла",
+		DATIVE = "латунному креслу",
+		ACCUSATIVE = "латунное кресло",
+		INSTRUMENTAL = "латунным креслом",
+		PREPOSITIONAL = "латунном кресле",
+	)
 
 /obj/structure/chair/brass/Destroy()
 	STOP_PROCESSING(SSfastprocess, src)
@@ -459,26 +569,36 @@
 	add_fingerprint(user)
 	turns = 0
 	if(!(datum_flags & DF_ISPROCESSING))
-		user.visible_message(span_notice("[user] spins [src] around, and Ratvarian technology keeps it spinning FOREVER."), \
-		span_notice("Automated spinny chairs. The pinnacle of Ratvarian technology."))
+		user.visible_message(span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] раскручива[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)], и ратварская технология заставляет его вращаться ВЕЧНО."), \
+		span_notice("Автоматические вращающиеся стулья. Вершина ратварской технологии."))
 		START_PROCESSING(SSfastprocess, src)
 	else
-		user.visible_message(span_notice("[user] stops [src]'s uncontrollable spinning."), \
-		span_notice("You grab [src] and stop its wild spinning."))
+		user.visible_message(span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] останавлива[PLUR_ET_YUT(user)] неконтролируемое вращение [declent_ru(GENITIVE)]."), \
+		span_notice("Вы хватаете [declent_ru(ACCUSATIVE)] и останавливаете его бешеное вращение."))
 		STOP_PROCESSING(SSfastprocess, src)
 	return CLICK_ACTION_SUCCESS
 
 /obj/structure/chair/brass/fake
-	desc = "A spinny chair made of brass. It looks uncomfortable. Totally not magic!"
+	desc = "Вращающийся стул из латуни. Выглядит неудобным. Совсем не магия!"
 	buildstacktype = /obj/item/stack/sheet/brass_fake
 
 /obj/structure/chair/comfy/abductor
 	name = "alien chair"
-	desc = "Alien chair. It look strange but comfortable."
+	desc = "Инопланетный стул. Выглядит странно, но удобно."
 	icon_state = "alien_chair"
 	anchored = TRUE
 	max_integrity = 375
 	buildstacktype = /obj/item/stack/sheet/mineral/abductor
+
+/obj/structure/chair/comfy/abductor/get_ru_names()
+	return alist(
+		NOMINATIVE = "инопланетное кресло",
+		GENITIVE = "инопланетного кресла",
+		DATIVE = "инопланетному креслу",
+		ACCUSATIVE = "инопланетное кресло",
+		INSTRUMENTAL = "инопланетным креслом",
+		PREPOSITIONAL = "инопланетном кресле",
+	)
 
 /obj/structure/chair/comfy/abductor/GetArmrest()
 	return mutable_appearance('icons/obj/chairs.dmi', "alien_chair_armrest", ABOVE_MOB_LAYER)
@@ -508,8 +628,8 @@
 	. = ..()
 	if(!istype(target, /mob/living/simple_animal/mouse/wooly/rep))
 		target.visible_message(
-			span_warning("[target.declent_ru(NOMINATIVE)] слишком велик для [declent_ru(GENITIVE)]!"),
-			span_userdanger("[src] слишком мало для вас!"),
+			span_warning("[DECLENT_RU_CAP(target, NOMINATIVE)] слишком велик для [declent_ru(GENITIVE)]!"),
+			span_userdanger("[DECLENT_RU_CAP(src, NOMINATIVE)] слишком мало для вас!"),
 		)
 		return FALSE
 

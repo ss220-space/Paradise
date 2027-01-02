@@ -30,14 +30,14 @@
 		burnt = FALSE
 		make_tile = FALSE
 		if(user && !silent)
-			to_chat(user, span_notice("You remove the broken planks."))
+			to_chat(user, span_notice("Вы убираете сломанные доски."))
 	else
 		if(make_tile)
 			if(user && !silent)
-				to_chat(user, span_notice("You unscrew the planks."))
+				to_chat(user, span_notice("Вы откручиваете доски."))
 		else
 			if(user && !silent)
-				to_chat(user, span_warning("You forcefully pry off the planks, destroying them in the process."))
+				to_chat(user, span_warning("Вы с силой отрываете доски, разрушая их в процессе."))
 	return make_plating(make_tile, user)
 
 /turf/simulated/floor/wood/cold
@@ -122,6 +122,16 @@
 	barefootstep = FOOTSTEP_GRASS
 	clawfootstep = FOOTSTEP_GRASS
 
+/turf/simulated/floor/grass/get_ru_names()
+	return alist(
+		NOMINATIVE = "участок травы",
+		GENITIVE = "участка травы",
+		DATIVE = "участку травы",
+		ACCUSATIVE = "участок травы",
+		INSTRUMENTAL = "участком травы",
+		PREPOSITIONAL = "участке травы",
+	)
+
 /turf/simulated/floor/grass/Initialize(mapload)
 	. = ..()
 	update_icon()
@@ -138,21 +148,21 @@
 	if(istype(I, /obj/item/shovel))
 		add_fingerprint(user)
 		if((locate(/obj/structure/pit) in src))
-			to_chat(user, span_notice("Looks like someone dug here a pit!"))
+			to_chat(user, span_notice("Похоже, кто-то уже вырыл здесь яму!"))
 			return .
 
 		if(user.a_intent == INTENT_DISARM)
 			I.play_tool_sound(src)
-			to_chat(user, span_notice("You start digging..."))
+			to_chat(user, span_notice("Вы начинаете копать..."))
 			if(!do_after(user, 4 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL))
 				return .
 			I.play_tool_sound(src)
-			to_chat(user, span_notice("You have dug a pit."))
+			to_chat(user, span_notice("Вы вырыли яму."))
 			new /obj/structure/pit(src)
 			return .|ATTACK_CHAIN_SUCCESS
 
 		I.play_tool_sound(src)
-		to_chat(user, span_notice("You shovel the grass."))
+		to_chat(user, span_notice("Вы сгребаете траву."))
 		make_plating(FALSE)
 		new /obj/item/stack/ore/glass(src, 2) //Make some sand if you shovel grass
 		return .|ATTACK_CHAIN_BLOCKED_ALL
@@ -165,6 +175,16 @@
 /turf/simulated/floor/grass/airless
 	name = "grass patch airless"
 	initial_gas_mix = AIRLESS_ATMOS
+
+/turf/simulated/floor/grass/airless/get_ru_names()
+	return alist(
+		NOMINATIVE = "участок травы без воздуха",
+		GENITIVE = "участка травы без воздуха",
+		DATIVE = "участку травы без воздуха",
+		ACCUSATIVE = "участок травы без воздуха",
+		INSTRUMENTAL = "участком травы без воздуха",
+		PREPOSITIONAL = "участке травы без воздуха",
+	)
 
 /turf/simulated/floor/grass/jungle
 	icon_state = "jungle_grass1"
@@ -183,6 +203,16 @@
 	footstep = FOOTSTEP_CARPET
 	barefootstep = FOOTSTEP_CARPET_BAREFOOT
 	clawfootstep = FOOTSTEP_CARPET_BAREFOOT
+
+/turf/simulated/floor/carpet/get_ru_names()
+	return alist(
+		NOMINATIVE = "ковёр",
+		GENITIVE = "ковра",
+		DATIVE = "ковру",
+		ACCUSATIVE = "ковёр",
+		INSTRUMENTAL = "ковром",
+		PREPOSITIONAL = "ковре",
+	)
 
 /turf/simulated/floor/carpet/airless
 	initial_gas_mix = AIRLESS_ATMOS

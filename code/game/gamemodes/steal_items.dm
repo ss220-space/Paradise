@@ -356,7 +356,7 @@ GLOBAL_LIST_INIT(ungibbable_items_types, get_ungibbable_items_types())
 /datum/theft_objective/medium/space_rd
 	id = "space_rd"
 	typepath = /obj/item/mod/control/pre_equipped/research
-	name = "МЭК директора исследований"
+	name = "МЭК научного руководителя"
 	protected_jobs = list(JOB_TITLE_RD)
 
 /datum/theft_objective/medium/space_bs

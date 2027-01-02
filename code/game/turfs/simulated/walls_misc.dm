@@ -1,6 +1,6 @@
 /turf/simulated/wall/cult
 	name = "runed metal wall"
-	desc = "A cold metal wall engraved with indecipherable symbols. Studying them causes your head to pound."
+	desc = "Холодная металлическая стена, усеянная неразборчивыми символами. Их изучение заставляет голову гудеть."
 	icon = 'icons/turf/walls/cult_wall.dmi'
 	icon_state = "cult"
 	canSmoothWith = null
@@ -11,9 +11,19 @@
 	girder_type = /obj/structure/girder/cult
 	var/holy = FALSE
 
+/turf/simulated/wall/cult/get_ru_names()
+	return alist(
+		NOMINATIVE = "рунная металлическая стена",
+		GENITIVE = "рунной металлической стены",
+		DATIVE = "рунной металлической стене",
+		ACCUSATIVE = "рунную металлическую стену",
+		INSTRUMENTAL = "рунной металлической стеной",
+		PREPOSITIONAL = "рунной металлической стене",
+	)
+
 /turf/simulated/wall/cult_fake
 	name = "runed metal wall"
-	desc = "A cold metal wall engraved with indecipherable symbols. Studying them causes your head remember school. Oh no.."
+	desc = "Холодная металлическая стена, усеянная неразборчивыми символами. Их изучение заставляет вас вспомнить школу. О нет.."
 	icon = 'icons/turf/walls/cult_wall.dmi'
 	icon_state = "cult"
 	canSmoothWith = null
@@ -22,6 +32,16 @@
 	sheet_type = /obj/item/stack/sheet/runed_metal_fake
 	sheet_amount = 1
 	girder_type = /obj/structure/girder/cult_fake
+
+/turf/simulated/wall/cult_fake/get_ru_names()
+	return alist(
+		NOMINATIVE = "рунная металлическая стена",
+		GENITIVE = "рунной металлической стены",
+		DATIVE = "рунной металлической стене",
+		ACCUSATIVE = "рунную металлическую стену",
+		INSTRUMENTAL = "рунной металлической стеной",
+		PREPOSITIONAL = "рунной металлической стене",
+	)
 
 /turf/simulated/wall/cult/Initialize(mapload)
 	. = ..()
@@ -40,7 +60,17 @@
 
 /turf/simulated/wall/cult/artificer
 	name = "runed stone wall"
-	desc = "A cold stone wall engraved with indecipherable symbols. Studying them causes your head to pound."
+	desc = "Холодная каменная стена, усеянная неразборчивыми символами. Их изучение заставляет голову гудеть."
+
+/turf/simulated/wall/cult/artificer/get_ru_names()
+	return alist(
+		NOMINATIVE = "рунная каменная стена",
+		GENITIVE = "рунной каменной стены",
+		DATIVE = "рунной каменной стене",
+		ACCUSATIVE = "рунную каменную стену",
+		INSTRUMENTAL = "рунной каменной стеной",
+		PREPOSITIONAL = "рунной каменной стене",
+	)
 
 /turf/simulated/wall/cult/artificer/holy
 	name = "holy runed wall"
@@ -49,6 +79,16 @@
 	sheet_type = /obj/item/stack/sheet/metal
 	girder_type = /obj/structure/girder
 	holy = TRUE
+
+/turf/simulated/wall/cult/artificer/holy/get_ru_names()
+	return alist(
+		NOMINATIVE = "святая рунная стена",
+		GENITIVE = "святой рунной стены",
+		DATIVE = "святой рунной стене",
+		ACCUSATIVE = "святую рунную стену",
+		INSTRUMENTAL = "святой рунной стеной",
+		PREPOSITIONAL = "святой рунной стене",
+	)
 
 /turf/simulated/wall/cult/artificer/break_wall()
 	new /obj/effect/temp_visual/cult/turf(get_turf(src))
@@ -65,30 +105,60 @@
 
 /turf/simulated/wall/rust
 	name = "rusted wall"
-	desc = "A rusted metal wall."
+	desc = "Металлическая стена, покрытая ржавчиной."
 	icon = 'icons/turf/walls/rusty_wall.dmi'
 	icon_state = "rusty_wall-0"
 	base_icon_state = "rusty_wall"
 
+/turf/simulated/wall/rust/get_ru_names()
+	return alist(
+		NOMINATIVE = "ржавая стена",
+		GENITIVE = "ржавой стены",
+		DATIVE = "ржавой стене",
+		ACCUSATIVE = "ржавую стену",
+		INSTRUMENTAL = "ржавой стеной",
+		PREPOSITIONAL = "ржавой стене",
+	)
+
 /turf/simulated/wall/r_wall/rust
 	name = "rusted reinforced wall"
-	desc = "A huge chunk of rusted reinforced metal."
+	desc = "Огромный кусок ржавого укреплённого металла."
 	icon = 'icons/turf/walls/rusty_reinforced_wall.dmi'
 	icon_state = "rusty_reinforced_wall-0"
 	base_icon_state = "rusty_reinforced_wall"
 
+/turf/simulated/wall/r_wall/rust/get_ru_names()
+	return alist(
+		NOMINATIVE = "ржавая укреплённая стена",
+		GENITIVE = "ржавой укреплённой стены",
+		DATIVE = "ржавой укреплённой стене",
+		ACCUSATIVE = "ржавую укреплённую стену",
+		INSTRUMENTAL = "ржавой укреплённой стеной",
+		PREPOSITIONAL = "ржавой укреплённой стене",
+	)
+
 /turf/simulated/wall/r_wall/coated			//Coated for heat resistance
 	name = "coated reinforced wall"
-	desc = "A huge chunk of reinforced metal used to seperate rooms. It seems to have additional plating to protect against heat."
+	desc = "Огромный кусок укреплённого металла, используемый для разделения помещений. Похоже, у него есть дополнительная обшивка для защиты от жара."
 	icon = 'icons/turf/walls/coated_reinforced_wall.dmi'
 	max_temperature = INFINITY
 	icon_state = "coated_reinforced_wall-0"
 	base_icon_state = "coated_reinforced_wall"
 
+/turf/simulated/wall/r_wall/coated/get_ru_names()
+	return alist(
+		NOMINATIVE = "покрытая укреплённая стена",
+		GENITIVE = "покрытой укреплённой стены",
+		DATIVE = "покрытой укреплённой стене",
+		ACCUSATIVE = "покрытую укреплённую стену",
+		INSTRUMENTAL = "покрытой укреплённой стеной",
+		PREPOSITIONAL = "покрытой укреплённой стене",
+	)
+
 //Clockwork walls
 /turf/simulated/wall/clockwork
 	name = "clockwork wall"
-	desc = "A huge chunk of warm metal. The clanging of machinery emanates from within."
+	desc = "Огромный кусок тёплого металла. Изнутри доносится лязг механизмов."
 	icon_state = "clockwork_wall-0"
 	base_icon_state = "clockwork_wall"
 	icon = 'icons/turf/walls/clockwork_wall.dmi'
@@ -104,8 +174,18 @@
 	var/heated
 	var/obj/effect/clockwork/overlay/wall/realappearance
 
+/turf/simulated/wall/clockwork/get_ru_names()
+	return alist(
+		NOMINATIVE = "стена-шестерёнка",
+		GENITIVE = "стены-шестерёнки",
+		DATIVE = "стене-шестерёнке",
+		ACCUSATIVE = "стену-шестерёнку",
+		INSTRUMENTAL = "стеной-шестерёнкой",
+		PREPOSITIONAL = "стене-шестерёнке",
+	)
+
 /turf/simulated/wall/clockwork/fake
-	desc = "A huge chunk of warm metal. The clanging of machinery emanates in the corner of your eyes. Maybe just a wind..."
+	desc = "Огромный кусок тёплого металла. Лязг механизмов мерещится на краю зрения. Может, просто ветер..."
 	sheet_type = /obj/item/stack/sheet/brass_fake
 	girder_type = /obj/structure/clockwork/wall_gear/fake
 	baseturf = /turf/simulated/floor/clockwork/fake
@@ -152,13 +232,12 @@
 /turf/simulated/wall/clockwork/mech_melee_attack(obj/mecha/mech, obj/item/mecha_parts/mecha_equipment/selected_module = null)
 	..()
 	if(heated)
-		to_chat(mech.occupant, span_userdanger("The wall's intense heat completely reflects your [mech.name]'s attack!"))
+		to_chat(mech.occupant, span_userdanger("Сильный жар стены полностью отражает атаку вашего [mech.declent_ru(GENITIVE)]!"))
 		mech.take_damage(20, BURN)
 
 /turf/simulated/wall/clockwork/proc/turn_up_the_heat()
 	if(!heated)
-		name = "superheated [name]"
-		visible_message(span_warning("[src] sizzles with heat!"))
+		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] шипит от жара!"))
 		playsound(src, 'sound/machines/fryer/deep_fryer_emerge.ogg', 50, TRUE)
 		heated = TRUE
 		hardness = -100 //Lower numbers are tougher, so this makes the wall essentially impervious to smashing
@@ -166,7 +245,7 @@
 		animate(realappearance, color = "#FFC3C3", time = 5)
 	else
 		name = initial(name)
-		visible_message(span_notice("[src] cools down."))
+		visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] остывает."))
 		heated = FALSE
 		hardness = initial(hardness)
 		slicing_duration = initial(slicing_duration)

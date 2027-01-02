@@ -307,13 +307,13 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 
 	var/message = ""
 	if(wires.is_cut(WIRE_ELECTRIFY) && arePowerSystemsOn())
-		message = text("The electrification wire is cut - Door permanently electrified.")
+		message = text("Провод для подачи электричества перерезан — шлюз постоянно находится под напряжением.")
 		electrified_until = -1
 	else if(duration && !arePowerSystemsOn())
-		message = text("The door is unpowered - Cannot electrify the door.")
+		message = text("Шлюз обесточен — подать на него электричество невозможно.")
 		electrified_until = 0
 	else if(!duration && electrified_until != 0)
-		message = "The door is now un-electrified."
+		message = "Теперь шлюз обесточена."
 		electrified_until = 0
 	else if(duration)	//electrify door for the given duration seconds
 		if(user)
@@ -321,7 +321,7 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 			add_attack_logs(user, src, "Electrified", ATKLOG_ALL)
 		else
 			LAZYADD(shockedby, "\[[time_stamp()]\] - EMP)")
-		message = "The door is now electrified [duration == -1 ? "permanently" : "for [duration] second\s"]."
+		message = "Дверь теперь под напряжением [duration == -1 ? "навсегда" : "на секунд[DECL_U_Y_0(duration)]"]."
 		electrified_until = duration == -1 ? -1 : world.time + duration SECONDS
 		if(duration != -1)
 			electrified_timer = addtimer(CALLBACK(src, PROC_REF(electrify), 0), duration SECONDS, TIMER_UNIQUE | TIMER_STOPPABLE)
@@ -592,7 +592,7 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 		return
 
 	// reads from the airlock painter's `available paintjob` list. lets the player choose a paint option, or cancel painting
-	var/current_paintjob = tgui_input_list(user, "Paintjob for this airlock", "Customize", sort_list(painter.available_paint_jobs))
+	var/current_paintjob = tgui_input_list(user, "Покраска для этого шлюза", "Кастомизация", sort_list(painter.available_paint_jobs))
 	if(isnull(current_paintjob) || !in_range(src, user) || !painter.can_use(user)) // if the user clicked cancel on the popup, or moved away, or ran out of ink, return
 		return
 
@@ -601,7 +601,7 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 	var/obj/structure/door_assembly/assembly = initial(airlock.assemblytype)
 
 	if(airlock_material == "glass" && initial(assembly.noglass)) // prevents painting glass airlocks with a paint job that doesn't have a glass version, such as the freezer
-		to_chat(user, span_warning("This paint job can only be applied to non-glass airlocks."))
+		to_chat(user, span_warning("Эту покраску можно нанести только на шлюзы без стекла."))
 		return
 
 	// applies the user-chosen airlock's icon, overlays and assemblytype to the src airlock
@@ -619,38 +619,38 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 /obj/machinery/door/airlock/examine(mob/user)
 	. = ..()
 	if(obj_flags & EMAGGED)
-		. += span_warning("Its access panel is smoking slightly.")
+		. += span_warning("Панель доступа слегка дымится.")
 	if(obj_flags & CMAGGED)
-		. += span_warning("The access panel is coated in yellow ooze...")
+		. += span_warning("Панель доступа покрыта жёлтой слизью...")
 	if(note)
 		if(!in_range(user, src))
-			. += span_notice("There's a [note.name] pinned to the front. You can't [note_type() == "note" ? "read" : "see"] it from here.")
+			. += span_notice("Спереди прикреплён [note.declent_ru(NOMINATIVE)]. Отсюда [note_type() == "note" ? "его не прочитать" : "его не видно"].")
 		else
-			. += span_notice("There's a [note.name] pinned to the front...")
+			. += span_notice("Спереди прикреплён [note.declent_ru(NOMINATIVE)]...")
 			note.examine(user)
-			. += span_notice("Use an empty hand on the airlock on grab mode to remove [note.name].")
+			. += span_notice("Используйте пустую руку на шлюзе в режиме захвата, чтобы снять [note.declent_ru(ACCUSATIVE)].")
 
 	if(panel_open)
 		switch(security_level)
 			if(AIRLOCK_SECURITY_NONE)
-				. += span_notice("Its wires are exposed!")
+				. += span_notice("Провода оголены!")
 			if(AIRLOCK_SECURITY_METAL)
-				. += span_notice("Its wires are hidden behind a welded metal cover.")
+				. += span_notice("Провода скрыты за приваренной металлической крышкой.")
 			if(AIRLOCK_SECURITY_PLASTEEL_I_S)
-				. += span_notice("There is some shredded plasteel inside.")
+				. += span_notice("Внутри есть немного измельчённой пластали.")
 			if(AIRLOCK_SECURITY_PLASTEEL_I)
-				. += span_notice("Its wires are behind an inner layer of plasteel.")
+				. += span_notice("Провода находятся за внутренним слоем пластали.")
 			if(AIRLOCK_SECURITY_PLASTEEL_O_S)
-				. += span_notice("There is some shredded plasteel inside.")
+				. += span_notice("Внутри есть немного измельчённой пластали.")
 			if(AIRLOCK_SECURITY_PLASTEEL_O)
-				. += span_notice("There is a welded plasteel cover hiding its wires.")
+				. += span_notice("Провода скрыты за приваренной крышкой из пластали.")
 			if(AIRLOCK_SECURITY_PLASTEEL)
-				. += span_notice("There is a protective grille over its panel.")
+				. += span_notice("Панель прикрыта защитной решёткой.")
 	else if(security_level)
 		if(security_level == AIRLOCK_SECURITY_METAL)
-			. += span_notice("It looks a bit stronger.")
+			. += span_notice("Выглядит немного прочнее.")
 		else
-			. += span_notice("It looks very robust.")
+			. += span_notice("Выглядит очень крепким.")
 
 /obj/machinery/door/airlock/attack_ghost(mob/user)
 	if(panel_open)
@@ -707,7 +707,7 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 
 /obj/machinery/door/airlock/ui_status(mob/user, datum/ui_state/state)
 	if((aiControlDisabled == AICONTROLDISABLED_ON) && (isAI(user) || isrobot(user)))
-		to_chat(user, span_warning("AI control for \the [src] interface has been disabled."))
+		to_chat(user, span_warning("Управление ИИ для интерфейса [declent_ru(GENITIVE)] отключено."))
 		if(!canAIControl() && canAIHack())
 			hack(user)
 		return UI_CLOSE
@@ -717,43 +717,43 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 	set waitfor = 0
 	if(!aiHacking)
 		aiHacking = TRUE
-		to_chat(user, "Airlock AI control has been blocked. Beginning fault-detection.")
+		to_chat(user, "Управление шлюзом ИИ заблокировано. Начинается диагностика неисправностей.")
 		sleep(50)
 		if(canAIControl())
-			to_chat(user, "Alert cancelled. Airlock control has been restored without our assistance.")
+			to_chat(user, "Тревога отменена. Управление шлюзом восстановлено без нашей помощи.")
 			aiHacking = FALSE
 			return
 		else if(!canAIHack())
-			to_chat(user, "Connection lost! Unable to hack airlock.")
+			to_chat(user, "Соединение потеряно! Невозможно взломать шлюз.")
 			aiHacking = FALSE
 			return
-		to_chat(user, "Fault confirmed: airlock control wire disabled or cut.")
+		to_chat(user, "Неисправность подтверждена: провод управления шлюзом отключён или перерезан.")
 		sleep(20)
-		to_chat(user, "Attempting to hack into airlock. This may take some time.")
+		to_chat(user, "Попытка взлома шлюза. Это может занять некоторое время.")
 		sleep(200)
 		if(canAIControl())
-			to_chat(user, "Alert cancelled. Airlock control has been restored without our assistance.")
+			to_chat(user, "Тревога отменена. Управление шлюзом восстановлено без нашей помощи.")
 			aiHacking = FALSE
 			return
 		else if(!canAIHack())
-			to_chat(user, "Connection lost! Unable to hack airlock.")
+			to_chat(user, "Соединение потеряно! Невозможно взломать шлюз.")
 			aiHacking = FALSE
 			return
-		to_chat(user, "Upload access confirmed. Loading control program into airlock software.")
+		to_chat(user, "Доступ для загрузки подтверждён. Загрузка управляющей программы в ПО шлюза.")
 		sleep(170)
 		if(canAIControl())
-			to_chat(user, "Alert cancelled. Airlock control has been restored without our assistance.")
+			to_chat(user, "Тревога отменена. Управление шлюзом восстановлено без нашей помощи.")
 			aiHacking = FALSE
 			return
 		else if(!canAIHack())
-			to_chat(user, "Connection lost! Unable to hack airlock.")
+			to_chat(user, "Соединение потеряно! Невозможно взломать шлюз.")
 			aiHacking = FALSE
 			return
-		to_chat(user, "Transfer complete. Forcing airlock to execute program.")
+		to_chat(user, "Передача завершена. Принудительный запуск программы в шлюзе.")
 		sleep(50)
 		//disable blocked control
 		aiControlDisabled = AICONTROLDISABLED_BYPASS
-		to_chat(user, "Receiving control information from airlock.")
+		to_chat(user, "Получение управляющей информации от шлюза.")
 		sleep(10)
 		//bring up airlock dialog
 		aiHacking = FALSE
@@ -797,9 +797,9 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 
 	open(TRUE)
 	user.visible_message(
-		span_warning("[user] grabs the door with both hands and opens it with ease!"),
-		span_notice("You easily open depowered door."),
-		span_italics("You hear groaning metal..."),
+		span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] хвата[PLUR_ET_YUT(user)]ся за дверь обеими руками и легко её открывает!"),
+		span_notice("Вы легко открываете обесточенную дверь."),
+		span_italics("Вы слышите скрип металла..."),
 	)
 
 /obj/machinery/door/airlock/attack_animal(mob/user)
@@ -827,7 +827,7 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 		return
 	if(panel_open)
 		if(security_level)
-			to_chat(user, span_warning("Wires are protected!"))
+			to_chat(user, span_warning("Провода защищены!"))
 			return
 		add_fingerprint(user)
 		wires.Interact(user)
@@ -841,11 +841,11 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 		if((!H.check_brain_for_complex_interactions() || HAS_TRAIT(user, TRAIT_AIRLOCK_HIT)) && Adjacent(user))
 			playsound(loc, 'sound/effects/bang.ogg', 25, TRUE)
 			if(!istype(H.head, /obj/item/clothing/head/helmet))
-				visible_message(span_warning("[user] headbutts the airlock."))
+				visible_message(span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] бь[PLUR_YOT_YUT(user)]ся головой о шлюз!"))
 				H.Knockdown(10 SECONDS)
 				H.apply_damage(10, def_zone = BODY_ZONE_HEAD)
 			else
-				visible_message(span_warning("[user] headbutts the airlock. Good thing [user.p_theyre()] wearing a helmet."))
+				visible_message(span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] бь[PLUR_YOT_YUT(user)]ся головой о шлюз. Хорошо, что на н[GEND_EM_EI_EM_IH(user)]!"))
 			return TRUE
 	return FALSE
 
@@ -858,7 +858,7 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 
 	if(panel_open)
 		if(security_level)
-			to_chat(user, span_warning("Wires are protected!"))
+			to_chat(user, span_warning("Провода защищены!"))
 			return
 		wires.Interact(user)
 	else
@@ -870,16 +870,16 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 	if(ispulsedemon(user))
 		return TRUE
 	if((obj_flags & EMAGGED) || (obj_flags & CMAGGED))
-		to_chat(user, span_warning("Unable to interface: Internal error."))
+		to_chat(user, span_warning("Не удалось установить соединение: внутренняя ошибка."))
 		return FALSE
 	if(!canAIControl())
 		if(canAIHack())
 			hack(user)
 		else
 			if(isAllPowerLoss())
-				to_chat(user, span_warning("Unable to interface: Connection timed out."))
+				to_chat(user, span_warning("Не удалось установить соединение: истекло время ожидания."))
 			else
-				to_chat(user, span_warning("Unable to interface: Connection refused."))
+				to_chat(user, span_warning("Не удалось установить соединение: в соединении отказано."))
 		return FALSE
 	return TRUE
 
@@ -887,7 +887,7 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 	if(..())
 		return
 	if(!issilicon(usr) && !usr.can_admin_interact() && !usr.has_unlimited_silicon_privilege)
-		to_chat(usr, span_warning("Access denied. Only silicons may use this interface."))
+		to_chat(usr, span_warning("Доступ запрещён. Этим интерфейсом могут пользоваться только синтетические формы жизни.."))
 		return
 	if(!ai_control_check(usr))
 		return
@@ -898,39 +898,39 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 				loseMainPower()
 				update_icon()
 			else
-				to_chat(usr, span_warning("Main power is already offline."))
+				to_chat(usr, span_warning("Основное питание уже отключено."))
 				. = FALSE
 		if("disrupt-backup")
 			if(!backup_power_lost_until)
 				loseBackupPower()
 				update_icon()
 			else
-				to_chat(usr, span_warning("Backup power is already offline."))
+				to_chat(usr, span_warning("Резервное питание уже отключено."))
 		if("shock-restore")
 			electrify(0, usr, TRUE)
 		if("shock-temp")
 			if(wires.is_cut(WIRE_ELECTRIFY))
-				to_chat(usr, span_warning("The electrification wire is cut - Door permanently electrified."))
+				to_chat(usr, span_warning("Провод электрификации перерезан — дверь под напряжением навсегда."))
 				. = FALSE
 			else
 				//electrify door for 30 seconds
 				electrify(30, usr, TRUE)
 		if("shock-perm")
 			if(wires.is_cut(WIRE_ELECTRIFY))
-				to_chat(usr, span_warning("The electrification wire is cut - Cannot electrify the door."))
+				to_chat(usr, span_warning("Провод электрификации перерезан — невозможно подать напряжение на дверь."))
 				. = FALSE
 			else
 				electrify(-1, usr, TRUE)
 		if("idscan-toggle")
 			if(wires.is_cut(WIRE_IDSCAN))
-				to_chat(usr, span_warning("The IdScan wire has been cut - IdScan feature permanently disabled."))
+				to_chat(usr, span_warning("Провод сканирования ID перерезан — функция сканирования ID отключена навсегда."))
 				. = FALSE
 			else if(aiDisabledIdScanner)
 				aiDisabledIdScanner = FALSE
-				to_chat(usr, span_notice("IdScan feature has been enabled."))
+				to_chat(usr, span_notice("Функция сканирования ID включена."))
 			else
 				aiDisabledIdScanner = TRUE
-				to_chat(usr, span_notice("IdScan feature has been disabled."))
+				to_chat(usr, span_notice("Функция сканирования ID отключена."))
 		if("emergency-toggle")
 			toggle_emergency_status(usr)
 		if("bolt-toggle")
@@ -939,16 +939,16 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 			toggle_light(usr)
 		if("safe-toggle")
 			if(wires.is_cut(WIRE_SAFETY))
-				to_chat(usr, span_warning("The safety wire is cut - Cannot secure the door."))
+				to_chat(usr, span_warning("Провод безопасности перерезан — невозможно заблокировать дверь."))
 			else if(safe)
 				safe = FALSE
-				to_chat(usr, span_notice("The door safeties have been disabled."))
+				to_chat(usr, span_notice("Защита шлюза отключена."))
 			else
 				safe = TRUE
-				to_chat(usr, span_notice("The door safeties have been enabled."))
+				to_chat(usr, span_notice("Защита шлюза включена."))
 		if("speed-toggle")
 			if(wires.is_cut(WIRE_SPEED))
-				to_chat(usr, span_warning("The timing wire is cut - Cannot alter timing."))
+				to_chat(usr, span_warning("Провод тайминга перерезан — невозможно изменить тайминг."))
 			else if(normalspeed)
 				normalspeed = FALSE
 			else
@@ -960,10 +960,10 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 
 /obj/machinery/door/airlock/proc/open_close(mob/user)
 	if(welded)
-		to_chat(user, span_warning("The airlock has been welded shut!"))
+		to_chat(user, span_warning("Шлюз заварен!"))
 		return FALSE
 	else if(locked)
-		to_chat(user, span_warning("The door bolts are down!"))
+		to_chat(user, span_warning("Болты шлюза опущены!"))
 		return FALSE
 	else if(density)
 		return open()
@@ -972,35 +972,35 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 
 /obj/machinery/door/airlock/proc/toggle_light(mob/user)
 	if(wires.is_cut(WIRE_BOLT_LIGHT))
-		to_chat(user, span_warning("The bolt lights wire has been cut - The door bolt lights are permanently disabled."))
+		to_chat(user, span_warning("Провод подсветки болтов перерезан — подсветка болтов шлюза отключена навсегда."))
 	else if(lights)
 		lights = FALSE
-		to_chat(user, span_notice("The door bolt lights have been disabled."))
+		to_chat(user, span_notice("Подсветка болтов шлюза отключена."))
 	else if(!lights)
 		lights = TRUE
-		to_chat(user, span_notice("The door bolt lights have been enabled."))
+		to_chat(user, span_notice("Подсветка болтов шлюза включена."))
 	update_icon()
 
 /obj/machinery/door/airlock/proc/toggle_bolt(mob/user)
 	if(wires.is_cut(WIRE_DOOR_BOLTS))
-		to_chat(user, span_warning("The door bolt control wire has been cut - Door bolts permanently dropped."))
+		to_chat(user, span_warning("Провод управления засовами перерезан — засовы шлюза опущены навсегда."))
 		return
 
 	if(unlock()) // Trying to unbolt
-		to_chat(user, span_notice("The door bolts have been raised."))
+		to_chat(user, span_notice("Засовы шлюза подняты."))
 		return
 
 	if(lock()) // Trying to bolt
-		to_chat(user, span_notice("The door bolts have been dropped."))
+		to_chat(user, span_notice("Болты шлюза опущены."))
 		add_misc_logs(user, "Bolted [src]")
 		add_hiddenprint(user)
 
 /obj/machinery/door/airlock/proc/toggle_emergency_status(mob/user)
 	emergency = !emergency
 	if(emergency)
-		to_chat(user, span_notice("Emergency access has been enabled."))
+		to_chat(user, span_notice("Аварийный доступ включён."))
 	else
-		to_chat(user, span_notice("Emergency access has been disabled."))
+		to_chat(user, span_notice("Аварийный доступ отключён."))
 	update_icon()
 
 /obj/machinery/door/airlock/attackby(obj/item/I, mob/user, params)
@@ -1016,18 +1016,18 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 			add_fingerprint(user)
 			var/obj/item/stack/sheet/metal/metal = I
 			if(metal.get_amount() < 2)
-				to_chat(user, span_warning("You need at least two metal sheets to reinforce [src]."))
+				to_chat(user, span_warning("Вам нужно как минимум два листа металла, чтобы укрепить [declent_ru(ACCUSATIVE)]."))
 				return ATTACK_CHAIN_PROCEED
-			to_chat(user, span_notice("You start reinforcing [src]..."))
+			to_chat(user, span_notice("Вы начинаете укреплять [declent_ru(ACCUSATIVE)]..."))
 			CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 			if(!do_after(user, 2 SECONDS * metal.toolspeed * building_mod, src, category = DA_CAT_TOOL) || security_level != AIRLOCK_SECURITY_NONE || !panel_open || QDELETED(metal))
 				return ATTACK_CHAIN_PROCEED
 			if(!metal.use(2))
-				to_chat(user, span_warning("At some point during construction you lost some metal. Make sure you have two metal sheets before trying again."))
+				to_chat(user, span_warning("В какой-то момент строительства вы потеряли немного металла. Убедитесь, что у вас есть два листа металла, прежде чем пытаться снова."))
 				return ATTACK_CHAIN_PROCEED
 			user.visible_message(
-				span_notice("[user] reinforces [src] with metal."),
-				span_notice("You reinforce [src] with metal."),
+				span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] укрепля[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] металлом."),
+				span_notice("Вы укрепляете [declent_ru(ACCUSATIVE)] металлом."),
 			)
 			security_level = AIRLOCK_SECURITY_METAL
 			update_icon()
@@ -1037,18 +1037,18 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 			add_fingerprint(user)
 			var/obj/item/stack/sheet/plasteel/plasteel = I
 			if(plasteel.get_amount() < 2)
-				to_chat(user, span_warning("You need at least two plasteel sheets to reinforce [src]."))
+				to_chat(user, span_warning("Вам нужно как минимум два листа пластали, чтобы укрепить [declent_ru(ACCUSATIVE)]."))
 				return ATTACK_CHAIN_PROCEED
-			to_chat(user, span_notice("You start reinforcing [src]..."))
+			to_chat(user, span_notice("Вы начинаете укреплять [declent_ru(ACCUSATIVE)]..."))
 			CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
 			if(!do_after(user, 2 SECONDS * plasteel.toolspeed * building_mod, src, category = DA_CAT_TOOL) || security_level != AIRLOCK_SECURITY_NONE || !panel_open || QDELETED(plasteel))
 				return ATTACK_CHAIN_PROCEED
 			if(!plasteel.use(2))
-				to_chat(user, span_warning("At some point during construction you lost some plasteel. Make sure you have two plasteel sheets before trying again."))
+				to_chat(user, span_warning("В какой-то момент строительства вы потеряли немного пластали. Убедитесь, что у вас есть два листа пластали, прежде чем пытаться снова."))
 				return ATTACK_CHAIN_PROCEED
 			user.visible_message(
-				span_notice("[user] reinforces [src] with plasteel."),
-				span_notice("You reinforce [src] with plasteel."),
+				span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] укрепля[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] пласталью."),
+				span_notice("Вы укрепляете [declent_ru(ACCUSATIVE)] пласталью."),
 			)
 			security_level = AIRLOCK_SECURITY_PLASTEEL
 			modify_max_integrity(normal_integrity * AIRLOCK_INTEGRITY_MULTIPLIER)
@@ -1064,14 +1064,14 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 	if(istype(I, /obj/item/paper) || istype(I, /obj/item/photo))
 		add_fingerprint(user)
 		if(note)
-			to_chat(user, span_warning("There's already something pinned to this airlock! Use wirecutters or your hands to remove it."))
+			to_chat(user, span_warning("К этому шлюзу уже что-то прикреплено! Используйте кусачки или руки, чтобы снять это."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
 		add_misc_logs(user, "put [I] on", src)
 		user.visible_message(
-			span_notice("[user] pins [I] to [src]."),
-			span_notice("You pin [I] to [src]."),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] прикрепля[PLUR_ET_YUT(user)] [I.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)]."),
+			span_notice("Вы прикрепляете [I.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)]."),
 		)
 		note = I
 		update_icon()
@@ -1094,7 +1094,7 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 	if(!I.use_tool(src, user, 1 SECONDS * lockpick_mod, volume = I.tool_volume))
 		return
 	panel_open = !panel_open
-	to_chat(user, span_notice("You [panel_open ? "open":"close"] [src]'s maintenance panel."))
+	to_chat(user, span_notice("Вы [panel_open ? "открываете" : "закрываете"] техническую панель [declent_ru(GENITIVE)]."))
 	update_icon()
 
 /obj/machinery/door/airlock/crowbar_act(mob/user, obj/item/I)

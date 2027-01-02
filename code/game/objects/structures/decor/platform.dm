@@ -4,6 +4,16 @@
 	icon = 'icons/obj/structures/platforms.dmi'
 	icon_state = "ancient_platform"
 
+/obj/structure/decor/platform/ancient_temple/get_ru_names()
+	return alist(
+		NOMINATIVE = "каменная платформа",
+		GENITIVE = "каменной платформы",
+		DATIVE = "каменной платформе",
+		ACCUSATIVE = "каменную платформу",
+		INSTRUMENTAL = "каменной платформой",
+		PREPOSITIONAL = "каменной платформе",
+	)
+
 /obj/structure/decor/platform/ancient_temple/ComponentInitialize()
 	. = ..()
 	AddElement(/datum/element/climbable)

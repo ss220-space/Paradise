@@ -60,6 +60,7 @@
 #define DECL_J_YE_YE(num) declension_ru(num, "й", "е", "е")
 #define DECL_J_H_H(num) declension_ru(num, "й", "х", "х")
 #define DECL_YA_I_I(num) declension_ru(num, "я", "и", "и")
+#define DECL_YA_I_EY(num) declension_ru(num, "я", "и", "ей")
 #define DECL_U_Y_Y(num) declension_ru(num, "у", "ы", "ы")
 #define DECL_YEN_NO_NO(num) declension_ru(num, "ен", "но", "но")
 #define DECL_OJE_YH_YH(num) declension_ru(num, "ое", "ых", "ых")

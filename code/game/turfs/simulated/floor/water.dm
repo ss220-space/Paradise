@@ -1,7 +1,7 @@
 /turf/simulated/floor/water
 	name = "water"
 	gender = PLURAL
-	desc = "Shallow water."
+	desc = "Мелководье."
 	icon_state = "riverwater_motion"
 	baseturf = /turf/simulated/floor/water
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
@@ -41,6 +41,16 @@
 	var/exhaust_swimmer_prob = 30
 
 	var/datum/reagent/reagent_to_extract = /datum/reagent/water
+
+/turf/simulated/floor/water/get_ru_names()
+	return alist(
+		NOMINATIVE = "вода",
+		GENITIVE = "воды",
+		DATIVE = "воде",
+		ACCUSATIVE = "воду",
+		INSTRUMENTAL = "водой",
+		PREPOSITIONAL = "воде",
+	)
 
 /turf/simulated/floor/water/Initialize(mapload)
 	. = ..()
@@ -105,21 +115,41 @@
 
 /turf/simulated/floor/water/no_planet_atmos/deep
 	name = "deep water"
-	desc = "Less shallow water."
+	desc = "Вода поглубже."
 	icon_state = "deep_riverwater_motion"
 	immerse_overlay = "immerse_deep"
 	baseturf = /turf/simulated/floor/water/no_planet_atmos/deep
 	is_swimming_tile = TRUE
 
+/turf/simulated/floor/water/no_planet_atmos/deep/get_ru_names()
+	return alist(
+		NOMINATIVE = "глубокая вода",
+		GENITIVE = "глубокой воды",
+		DATIVE = "глубокой воде",
+		ACCUSATIVE = "глубокую воду",
+		INSTRUMENTAL = "глубокой водой",
+		PREPOSITIONAL = "глубокой воде",
+	)
+
 /turf/simulated/floor/water/no_planet_atmos/deep/lethal
 	name = "treacherous water"
-	desc = "Less shallow, very dangerous water. You feel like it would be a very bad idea to enter this water."
+	desc = "Не такая мелкая, очень опасная вода. Кажется, заходить в неё — очень плохая идея."
 	stamina_entry_cost = 25
 	ticking_stamina_cost = 15
 	exhaust_swimmer_prob = 100
 
+/turf/simulated/floor/water/no_planet_atmos/deep/lethal/get_ru_names()
+	return alist(
+		NOMINATIVE = "коварная вода",
+		GENITIVE = "коварной воды",
+		DATIVE = "коварной воде",
+		ACCUSATIVE = "коварную воду",
+		INSTRUMENTAL = "коварной водой",
+		PREPOSITIONAL = "коварной воде",
+	)
+
 /turf/simulated/floor/water/beach
-	desc = "Come on in, it's great!"
+	desc = "Заходи, тут отлично!"
 	icon = 'icons/turf/beach.dmi'
 	icon_state = "water"
 	base_icon_state = "water"
@@ -139,7 +169,7 @@
 /// Deep water drains stamina and starts drowning you
 /turf/simulated/floor/water/deep_beach
 	name = "deep water"
-	desc = "Don't forget your life jacket."
+	desc = "Не забудьте спасательный жилет."
 	immerse_overlay = "immerse_deep"
 	icon = 'icons/turf/beach.dmi'
 	icon_state = "deepwater"
@@ -148,9 +178,30 @@
 	//fishing_datum = /datum/fish_source/ocean
 	is_swimming_tile = TRUE
 
+/turf/simulated/floor/water/deep_beach/get_ru_names()
+	return alist(
+		NOMINATIVE = "глубокая вода",
+		GENITIVE = "глубокой воды",
+		DATIVE = "глубокой воде",
+		ACCUSATIVE = "глубокую воду",
+		INSTRUMENTAL = "глубокой водой",
+		PREPOSITIONAL = "глубокой воде",
+	)
+
 /turf/simulated/floor/water/deep_beach/lethal
 	name = "treacherous water"
-	desc = "You think entering this water would probably go extremely badly."
+	desc = "Думается, заходить в эту воду — крайне плохая затея."
+
+/turf/simulated/floor/water/deep_beach/lethal/get_ru_names()
+	return alist(
+		NOMINATIVE = "коварная вода",
+		GENITIVE = "коварной воды",
+		DATIVE = "коварной воде",
+		ACCUSATIVE = "коварную воду",
+		INSTRUMENTAL = "коварной водой",
+		PREPOSITIONAL = "коварной воде",
+	)
+
 
 /turf/simulated/floor/water/lavaland_atmos
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
@@ -222,7 +273,7 @@
 	return TRUE
 
 /turf/simulated/floor/water/beach/tizira
-	desc = "Shallow water. It somehow reminds you of lizardfolk."
+	desc = "Мелкая вода. Почему-то напоминает о ящеролюдях."
 	icon_state = "tizira_water"
 	base_icon_state = "tizira_water"
 	baseturf = /turf/simulated/floor/water/beach/tizira
@@ -235,9 +286,9 @@
 /turf/simulated/floor/water/hot_spring
 	name = "hot spring"
 	icon_state = "pool_1"
-	desc = "Water kept warm through some unknown heat source, possibly a geothermal heat source far underground. \
-		Whatever it is, it feels pretty damn nice to swim, and you can even catch a glimpse of \
-		the odd fish darting through the water."
+	desc = "Вода, согреваемая каким-то неизвестным источником тепла, возможно, геотермальным источником где-то глубоко под землёй. \
+		Что бы это ни было, плавать здесь чертовски приятно, и можно даже мельком увидеть \
+		странную рыбу, снующую в воде."
 	baseturf = /turf/simulated/floor/water/hot_spring
 	atmos_mode = ATMOS_MODE_SEALED
 	atmos_environment = null
@@ -245,6 +296,16 @@
 	immerse_overlay_alpha = 190
 	//fishing_datum = /datum/fish_source/hot_spring
 	reagent_to_extract = /datum/reagent/water/mineral
+
+/turf/simulated/floor/water/hot_spring/get_ru_names()
+	return alist(
+		NOMINATIVE = "горячий источник",
+		GENITIVE = "горячего источника",
+		DATIVE = "горячему источнику",
+		ACCUSATIVE = "горячий источник",
+		INSTRUMENTAL = "горячим источником",
+		PREPOSITIONAL = "горячем источнике",
+	)
 
 /turf/simulated/floor/water/hot_spring/Initialize(mapload)
 	. = ..()

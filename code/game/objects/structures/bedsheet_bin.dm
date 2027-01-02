@@ -6,7 +6,7 @@ LINEN BINS
 
 /obj/item/bedsheet
 	name = "bedsheet"
-	desc = "A surprisingly soft linen bedsheet."
+	desc = "Удивительно мягкое льняное одеяло."
 	icon_state = "sheet"
 	item_state = "sheet"
 	item_flags = NO_PIXEL_RANDOM_DROP
@@ -34,6 +34,16 @@ LINEN BINS
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/neck.dmi',
 	)
 
+/obj/item/bedsheet/get_ru_names()
+	return alist(
+		NOMINATIVE = "одеяло",
+		GENITIVE = "одеяла",
+		DATIVE = "одеялу",
+		ACCUSATIVE = "одеяло",
+		INSTRUMENTAL = "одеялом",
+		PREPOSITIONAL = "одеяле",
+	)
+
 /obj/item/bedsheet/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/bed_tuckable, mapload, 0, 0, 0)
@@ -55,7 +65,7 @@ LINEN BINS
 		var/obj/item/stack/sheet/cloth/cloth = new(drop_location(), 3)
 		transfer_fingerprints_to(cloth)
 		cloth.add_fingerprint(user)
-		to_chat(user, span_notice("You tear [src] up."))
+		to_chat(user, span_notice("Вы рвёте [declent_ru(ACCUSATIVE)] в клочья."))
 		qdel(src)
 		return ATTACK_CHAIN_BLOCKED_ALL
 	return ..()
@@ -63,26 +73,26 @@ LINEN BINS
 /obj/item/bedsheet/blue
 	icon_state = "sheetblue"
 	item_color = "blue"
-	dream_messages = list("blue")
-	nightmare_messages = list("vox blood")
+	dream_messages = list("синий")
+	nightmare_messages = list("кровь вокса")
 
 /obj/item/bedsheet/green
 	icon_state = "sheetgreen"
 	item_color = "green"
-	dream_messages = list("green")
-	nightmare_messages = list("unathi flesh")
+	dream_messages = list("зелёный")
+	nightmare_messages = list("плоть унатха")
 
 /obj/item/bedsheet/orange
 	icon_state = "sheetorange"
 	item_color = "orange"
-	dream_messages = list("orange")
-	nightmare_messages = list("exploding fruit")
+	dream_messages = list("оранжевый")
+	nightmare_messages = list("взрывающийся фрукт")
 
 /obj/item/bedsheet/purple
 	icon_state = "sheetpurple"
 	item_color = "purple"
-	dream_messages = list("purple")
-	nightmare_messages = list("Grey blood")
+	dream_messages = list("фиолетовый цвет")
+	nightmare_messages = list("кровь серого")
 
 /obj/item/bedsheet/patriot
 	name = "Zaza ambassador"
@@ -104,156 +114,316 @@ LINEN BINS
 
 /obj/item/bedsheet/rainbow
 	name = "rainbow bedsheet"
-	desc = "A multi_colored blanket.  It's actually several different sheets cut up and sewn together."
+	desc = "Разноцветное одеяло. На самом деле это несколько разных простыней, разрезанных и сшитых вместе."
 	icon_state = "sheetrainbow"
 	item_color = "rainbow"
-	dream_messages = list("red", "orange", "yellow", "green", "blue", "purple", "a rainbow")
-	nightmare_messages = list("green", "a cluwne", "fLoOr ClUwNe")
+	dream_messages = list("красный", "оранжевый", "жёлтый", "зелёный", "синий", "фиолетовый", "радуга")
+	nightmare_messages = list("зелёный", "клувн", "кЛуВн На ПоЛу")
+
+/obj/item/bedsheet/rainbow/get_ru_names()
+	return alist(
+		NOMINATIVE = "радужное одеяло",
+		GENITIVE = "радужного одеяла",
+		DATIVE = "радужному одеялу",
+		ACCUSATIVE = "радужное одеяло",
+		INSTRUMENTAL = "радужным одеялом",
+		PREPOSITIONAL = "радужном одеяле",
+	)
 
 /obj/item/bedsheet/red
 	icon_state = "sheetred"
 	item_color = "red"
-	dream_messages = list("red")
-	nightmare_messages = list("gibs")
+	dream_messages = list("красный")
+	nightmare_messages = list("мясные ошмётки")
 
 /obj/item/bedsheet/yellow
 	icon_state = "sheetyellow"
 	item_color = "yellow"
-	dream_messages = list("yellow")
-	nightmare_messages = list("locker full of banana peels")
+	dream_messages = list("жёлтый")
+	nightmare_messages = list("шкафчик, полный банановой кожуры")
 
 /obj/item/bedsheet/black
 	icon_state = "sheetblack"
 	item_color = "sheetblack"
-	dream_messages = list("black")
-	nightmare_messages = list("the void of space")
+	dream_messages = list("чёрный")
+	nightmare_messages = list("пустота космоса")
 
 /obj/item/bedsheet/mime
 	name = "mime's blanket"
-	desc = "A very soothing striped blanket.  All the noise just seems to fade out when you're under the covers in this."
+	desc = "Очень успокаивающее полосатое одеяло. Весь шум будто стихает, когда вы укрываетесь им с головой."
 	icon_state = "sheetmime"
 	item_color = "mime"
-	dream_messages = list("silence", "gestures", "a pale face", "a gaping mouth", "the mime")
-	nightmare_messages = list("honk", "laughter", "a prank", "a joke", "a smiling face", "the clown")
+	dream_messages = list("тишина", "жесты", "бледное лицо", "разверстый рот", "мим")
+	nightmare_messages = list("хонк", "смех", "розыгрыш", "шутка", "улыбающееся лицо", "клоун")
+
+/obj/item/bedsheet/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "мимский плед",
+		GENITIVE = "мимского пледа",
+		DATIVE = "мимскому пледу",
+		ACCUSATIVE = "мимский плед",
+		INSTRUMENTAL = "мимским пледом",
+		PREPOSITIONAL = "мимском пледе",
+	)
 
 /obj/item/bedsheet/clown
 	name = "clown's blanket"
-	desc = "A rainbow blanket with a clown mask woven in.  It smells faintly of bananas."
+	desc = "Радужное одеяло с вплетённой клоунской маской. Слегка пахнет бананами."
 	icon_state = "sheetclown"
 	item_color = "clown"
-	dream_messages = list("honk", "laughter", "a prank", "a joke", "a smiling face", "the clown")
-	nightmare_messages = list("silence", "gestures", "a pale face", "a gaping mouth", "the mime")
+	dream_messages = list("хонк", "смех", "розыгрыш", "шутка", "улыбающееся лицо", "клоун")
+	nightmare_messages = list("тишина", "жесты", "бледное лицо", "разверстый рот", "мим")
+
+/obj/item/bedsheet/clown/get_ru_names()
+	return alist(
+		NOMINATIVE = "клоунское одеяло",
+		GENITIVE = "клоунского одеяла",
+		DATIVE = "клоунскому одеялу",
+		ACCUSATIVE = "клоунское одеяло",
+		INSTRUMENTAL = "клоунским одеялом",
+		PREPOSITIONAL = "клоунском одеяле",
+	)
 
 /obj/item/bedsheet/captain
 	name = "captain's bedsheet."
-	desc = "It has a Nanotrasen symbol on it, and was woven with a revolutionary new kind of thread guaranteed to have 0.01% permeability for most non-chemical substances, popular among most modern captains."
+	desc = "На нём символ \"НаноТрейзен\"; оно соткано из революционно нового вида нитей, гарантированно имеющих 0,01% проницаемости для большинства нехимических веществ. Популярно среди большинства современных капитанов."
 	icon_state = "sheetcaptain"
 	item_color = "captain"
-	dream_messages = list("authority", "a golden ID", "sunglasses", "a green disc", "an antique gun", "the captain")
-	nightmare_messages = list("comdom", "clown with all access", "the syndicate")
+	dream_messages = list("власть", "золотой ID", "солнцезащитные очки", "зелёный диск", "антикварный пистолет", "капитан")
+	nightmare_messages = list("комдом", "клоун с полным доступом", "Синдикат")
+
+/obj/item/bedsheet/captain/get_ru_names()
+	return alist(
+		NOMINATIVE = "капитанский плед",
+		GENITIVE = "капитанского пледа",
+		DATIVE = "капитанскому пледу",
+		ACCUSATIVE = "капитанский плед",
+		INSTRUMENTAL = "капитанским пледом",
+		PREPOSITIONAL = "капитанском пледе",
+	)
 
 /obj/item/bedsheet/rd
 	name = "research director's bedsheet"
-	desc = "It appears to have a beaker emblem, and is made out of fire-resistant material, although it probably won't protect you in the event of fires you're familiar with every day."
+	desc = "Похоже, на нём эмблема колбы; оно сделано из огнестойкого материала, хотя вряд ли защитит вас от пожаров, с которыми вы сталкиваетесь каждый день."
 	icon_state = "sheetrd"
 	item_color = "director"
-	dream_messages = list("authority", "a silvery ID", "a bomb", "a mech", "a facehugger", "maniacal laughter", "the research director")
-	nightmare_messages = list("toxins full of plasma", "UPGRADE THE SLEEPERS", "rogue ai")
+	dream_messages = list("власть", "бомба", "мех", "лицехват", "безумный смех", "директор исследований")
+	nightmare_messages = list("токсины, полные плазмы", "УЛУЧШИТЕ СЛИПЕРЫ", "ИИ, гусь, смазка")
+
+/obj/item/bedsheet/rd/get_ru_names()
+	return alist(
+		NOMINATIVE = "одеяло научного руководителя",
+		GENITIVE = "одеяла научного руководителя",
+		DATIVE = "одеялу научного руководителя",
+		ACCUSATIVE = "одеяло научного руководителя",
+		INSTRUMENTAL = "одеялом научного руководителя",
+		PREPOSITIONAL = "одеяле научного руководителя",
+	)
 
 /obj/item/bedsheet/rd/royal_cape
 	name = "Royal Cape of the Liberator"
-	desc = "Majestic."
-	dream_messages = list("mining", "stone", "a golem", "freedom", "doing whatever")
+	desc = "Величественный."
+	dream_messages = list("шахта", "камень", "голем", "свобода", "делать что угодно")
+
+/obj/item/bedsheet/rd/royal_cape/get_ru_names()
+	return alist(
+		NOMINATIVE = "королевская мантия Освободителя",
+		GENITIVE = "королевской мантии Освободителя",
+		DATIVE = "королевской мантии Освободителя",
+		ACCUSATIVE = "королевскую мантию Освободителя",
+		INSTRUMENTAL = "королевской мантией Освободителя",
+		PREPOSITIONAL = "королевской мантии Освободителя",
+	)
 
 /obj/item/bedsheet/medical
 	name = "medical blanket"
-	desc = "It's a sterilized* blanket commonly used in the Medbay.  *Sterilization is voided if a virologist is present onboard the station."
+	desc = "Это стерилизованное* одеяло, часто используемое в медбее.<br> <i>*Стерилизация аннулируется, если на станции присутствует вирусолог.</i>"
 	icon_state = "sheetmedical"
 	item_state = "sheetmedical"
-	dream_messages = list("healing", "life", "surgery", "a doctor")
-	nightmare_messages = list("death", "no cryox", "cryo is off")
+	dream_messages = list("исцеление", "жизнь", "хирургия", "врач")
+	nightmare_messages = list("смерть", "клонирование", "криокапсула отключена")
+
+/obj/item/bedsheet/medical/get_ru_names()
+	return alist(
+		NOMINATIVE = "медицинское одеяло",
+		GENITIVE = "медицинского одеяла",
+		DATIVE = "медицинскому одеялу",
+		ACCUSATIVE = "медицинское одеяло",
+		INSTRUMENTAL = "медицинским одеялом",
+		PREPOSITIONAL = "медицинском одеяле",
+	)
 
 /obj/item/bedsheet/cmo
 	name = "chief medical officer's bedsheet"
-	desc = "It's a sterilized blanket that has a cross emblem.  There's some cat fur on it, likely from Runtime."
+	desc = "Это стерилизованное одеяло с эмблемой креста. На нём немного кошачьей шерсти — вероятно, от Рантайма."
 	icon_state = "sheetcmo"
 	item_state = "sheetcmo"
-	dream_messages = list("authority", "a silvery ID", "healing", "life", "surgery", "a cat", "the chief medical officer")
-	nightmare_messages = list("chemists making meth", "cryo it off", "where is the defib", "no biomass")
+	dream_messages = list("власть", "исцеление", "жизнь", "хирургия", "кот", "главный врач")
+	nightmare_messages = list("химики варят мет", "где дефибриллятор", "нет биомассы", "гипоспрей украли")
+
+/obj/item/bedsheet/cmo/get_ru_names()
+	return alist(
+		NOMINATIVE = "одеяло главного врача",
+		GENITIVE = "одеяла главного врача",
+		DATIVE = "одеялу главного врача",
+		ACCUSATIVE = "одеяло главного врача",
+		INSTRUMENTAL = "одеялом главного врача",
+		PREPOSITIONAL = "одеяле главного врача",
+	)
 
 /obj/item/bedsheet/hos
 	name = "head of security's bedsheet"
-	desc = "It is decorated with a shield emblem.  While crime doesn't sleep, you do, but you are still THE LAW!"
+	desc = "Оно украшено эмблемой щита. Преступность не спит, а вы — спите, но вы всё ещё ЗАКОН!"
 	icon_state = "sheethos"
 	item_color = "hosred"
-	dream_messages = list("authority", "a silvery ID", "handcuffs", "a baton", "a flashbang", "sunglasses", "the head of security")
-	nightmare_messages = list("the clown", "a toolbox", "sHiTcUrItY", "why did you put them in for 50 minutes")
+	dream_messages = list("власть", "наручники", "дубинка", "светошумовая граната", "солнцезащитные очки", "глава службы безопасности")
+	nightmare_messages = list("клоун", "ящик с инструментами", "щИтКуРы", "зачем вы посадили их на 50 минут")
+
+/obj/item/bedsheet/hos/get_ru_names()
+	return alist(
+		NOMINATIVE = "одеяло ГСБ",
+		GENITIVE = "одеяла ГСБ",
+		DATIVE = "одеялу ГСБ",
+		ACCUSATIVE = "одеяло ГСБ",
+		INSTRUMENTAL = "одеялом ГСБ",
+		PREPOSITIONAL = "одеяле ГСБ",
+	)
 
 /obj/item/bedsheet/hop
 	name = "head of personnel's bedsheet"
-	desc = "It is decorated with a key emblem.  For those rare moments when you can rest and cuddle with Ian without someone screaming for you over the radio."
+	desc = "Оно украшено эмблемой ключа. Для тех редких моментов, когда можно отдохнуть и пообниматься с Ианом, пока никто не орёт на вас по рации."
 	icon_state = "sheethop"
 	item_color = "hop"
-	dream_messages = list("authority", "a silvery ID", "obligation", "a computer", "an ID", "a corgi", "the head of personnel")
-	nightmare_messages = list("improper paperwork", "all access clown", "50 open clown slots", "dead ian")
+	dream_messages = list("власть", "обязанность", "компьютер", "ID", "корги", "глава персонала")
+	nightmare_messages = list("неправильные бумаги", "клоун с полным доступом", "50 открытых слотов клоуна", "мёртвый Иан")
+
+/obj/item/bedsheet/hop/get_ru_names()
+	return alist(
+		NOMINATIVE = "одеяло главы персонала",
+		GENITIVE = "одеяла главы персонала",
+		DATIVE = "одеялу главы персонала",
+		ACCUSATIVE = "одеяло главы персонала",
+		INSTRUMENTAL = "одеялом главы персонала",
+		PREPOSITIONAL = "одеяле главы персонала",
+	)
 
 /obj/item/bedsheet/ce
 	name = "chief engineer's bedsheet"
-	desc = "It is decorated with a wrench emblem.  It's highly reflective and stain resistant, so you don't need to worry about ruining it with oil."
+	desc = "Оно украшено эмблемой гаечного ключа. Оно сильно отражает свет и устойчиво к пятнам, так что можно не бояться испачкать его маслом."
 	icon_state = "sheetce"
 	item_color = "chief"
-	dream_messages = list("authority", "a silvery ID", "the engine", "power tools", "an APC", "a parrot", "the chief engineer")
-	nightmare_messages = list("forced airlock", "syndicate bomb", "explosion in research chem", "iT's LoOsE")
+	dream_messages = list("власть", "двигатель", "электроинструменты", "ЛКП", "попугай", "Поли", "главный инженер")
+	nightmare_messages = list("взломанный шлюз", "бомба Синдиката", "ОХ, БЛЯТЬ, ОНА СБЕЖАЛА!", "Instability")
+
+/obj/item/bedsheet/ce/get_ru_names()
+	return alist(
+		NOMINATIVE = "одеяло главного инженера",
+		GENITIVE = "одеяла главного инженера",
+		DATIVE = "одеялу главного инженера",
+		ACCUSATIVE = "одеяло главного инженера",
+		INSTRUMENTAL = "одеялом главного инженера",
+		PREPOSITIONAL = "одеяле главного инженера",
+	)
 
 /obj/item/bedsheet/qm
 	name = "quartermaster's bedsheet"
-	desc = "It is decorated with a crate emblem in silver lining.  It's rather tough, and just the thing to lie on after a hard day of pushing paper."
+	desc = "Оно украшено эмблемой ящика с серебряной окантовкой.  Довольно прочное — как раз то, на чём можно поваляться после тяжёлого дня бумажной работы."
 	icon_state = "sheetqm"
 	item_color = "qm"
-	dream_messages = list("a grey ID", "a shuttle", "a crate", "a sloth", "the quartermaster")
-	nightmare_messages = list("a bald person", "no points", "wheres the ore", "space carp")
+	dream_messages = list("шаттл", "ящик", "ленивец", "квартирмейстер", "деньги")
+	nightmare_messages = list("лысый человек в маске", "нет очков", "нет руда", "пеплоходцы", "заминированный аванпост")
+
+/obj/item/bedsheet/qm/get_ru_names()
+	return alist(
+		NOMINATIVE = "одеяло квартирмейстера",
+		GENITIVE = "одеяла квартирмейстера",
+		DATIVE = "одеялу квартирмейстера",
+		ACCUSATIVE = "одеяло квартирмейстера",
+		INSTRUMENTAL = "одеялом квартирмейстера",
+		PREPOSITIONAL = "одеяле квартирмейстера",
+	)
 
 /obj/item/bedsheet/brown
 	icon_state = "sheetbrown"
 	item_color = "cargo"
-	dream_messages = list("brown")
-	nightmare_messages = list("dead monkey")
+	dream_messages = list("коричневый")
+	nightmare_messages = list("мертвая мартышка")
 
 /obj/item/bedsheet/centcom
 	name = "centcom bedsheet"
-	desc = "Woven with advanced nanothread for warmth as well as being very decorated, essential for all officials."
+	desc = "Соткано из передовых нанонитей для тепла и богато украшено."
 	icon_state = "sheetcentcom"
 	item_color = "centcom"
-	dream_messages = list("a unique ID", "authority", "artillery", "an ending")
-	nightmare_messages = list("a butt fax")
+	dream_messages = list("власть", "артиллерия", "конец")
+	nightmare_messages = list("факс с жопой")
+
+/obj/item/bedsheet/centcom/get_ru_names()
+	return alist(
+		NOMINATIVE = "одеяло ЦК",
+		GENITIVE = "одеяла ЦК",
+		DATIVE = "одеялу ЦК",
+		ACCUSATIVE = "одеяло ЦК",
+		INSTRUMENTAL = "одеялом ЦК",
+		PREPOSITIONAL = "одеяле ЦК",
+	)
 
 /obj/item/bedsheet/syndie
 	name = "syndicate bedsheet"
-	desc = "It has a syndicate emblem and it has an aura of evil."
+	desc = "На нём эмблема Синдиката, и от него веет злом."
 	icon_state = "sheetsyndie"
 	item_color = "syndie"
-	dream_messages = list("a green disc", "a red crystal", "a glowing blade", "a wire-covered ID")
-	nightmare_messages = list("stunbaton", "taser", "lasers", "a toolbox")
+	dream_messages = list("зелёный диск", "красный кристалл", "светящийся клинок")
+	nightmare_messages = list("электрошоковая дубинка", "тазер", "лазеры", "ящик с инструментами")
+
+/obj/item/bedsheet/syndie/get_ru_names()
+	return alist(
+		NOMINATIVE = "одеяло синдиката",
+		GENITIVE = "одеяла синдиката",
+		DATIVE = "одеялу синдиката",
+		ACCUSATIVE = "одеяло синдиката",
+		INSTRUMENTAL = "одеялом синдиката",
+		PREPOSITIONAL = "одеяле синдиката",
+	)
 
 /obj/item/bedsheet/cult
 	name = "cultist's bedsheet"
-	desc = "You might dream of Nar'Sie if you sleep with this.  It seems rather tattered and glows of an eldritch presence."
+	desc = "Если уснуть под ним, вам может присниться Нар'Си. Оно довольно потрёпанное и светится потусторонним присутствием."
 	icon_state = "sheetcult"
 	item_color = "cult"
-	dream_messages = list("a tome", "a floating red crystal", "a glowing sword", "a bloody symbol", "a massive humanoid figure")
-	nightmare_messages = list("a tome", "a floating red crystal", "a glowing sword", "a bloody symbol", "a massive humanoid figure")
+	dream_messages = list("парящий красный кристалл", "светящийся меч", "кровавый символ", "огромная человекоподобная фигура")
+	nightmare_messages = list("парящий красный кристалл", "светящийся меч", "кровавый символ", "огромная человекоподобная фигура")
+
+/obj/item/bedsheet/cult/get_ru_names()
+	return alist(
+		NOMINATIVE = "культиское одеяло",
+		GENITIVE = "культиского одеяла",
+		DATIVE = "культискому одеялу",
+		ACCUSATIVE = "культиское одеяло",
+		INSTRUMENTAL = "культиским одеялом",
+		PREPOSITIONAL = "культиском одеяле",
+	)
 
 /obj/item/bedsheet/wiz
 	name = "wizard's bedsheet"
-	desc = "A special fabric enchanted with magic so you can have an enchanted night.  It even glows!"
+	desc = "Особая ткань, зачарованная магией, чтобы ночь была волшебной. Оно даже светится!"
 	icon_state = "sheetwiz"
 	item_color = "wiz"
-	dream_messages = list("a book", "an explosion", "lightning", "a staff", "a skeleton", "a robe", "magic")
-	nightmare_messages = list("a toolbox", "solars")
+	dream_messages = list("книга", "взрыв", "молния", "посох", "скелет", "мантия", "магия", "борода")
+	nightmare_messages = list("ящик с инструментами", "солнечные панели")
+
+/obj/item/bedsheet/wiz/get_ru_names()
+	return alist(
+		NOMINATIVE = "одеяло волшебника",
+		GENITIVE = "одеяла волшебника",
+		DATIVE = "одеялу волшебника",
+		ACCUSATIVE = "одеяло волшебника",
+		INSTRUMENTAL = "одеялом волшебника",
+		PREPOSITIONAL = "одеяле волшебника",
+	)
 
 /obj/structure/bedsheetbin
 	name = "linen bin"
-	desc = "A linen bin. It looks rather cosy."
+	desc = "Корзина для белья. Выглядит довольно уютно."
 	icon_state = "linenbin_full"
 	anchored = TRUE
 	resistance_flags = FLAMMABLE
@@ -262,14 +432,24 @@ LINEN BINS
 	var/list/sheets = list()
 	var/obj/item/hidden = null
 
+/obj/structure/bedsheetbin/get_ru_names()
+	return alist(
+		NOMINATIVE = "корзина для белья",
+		GENITIVE = "корзины для белья",
+		DATIVE = "корзине для белья",
+		ACCUSATIVE = "корзину для белья",
+		INSTRUMENTAL = "корзиной для белья",
+		PREPOSITIONAL = "корзине для белья",
+	)
+
 /obj/structure/bedsheetbin/examine(mob/user)
 	. = ..()
 	if(amount < 1)
-		. += span_notice("There are no bed sheets in the bin.")
+		. += span_notice("В корзине нет простыней.")
 	else if(amount == 1)
-		. += span_notice("There is one bed sheet in the bin.")
+		. += span_notice("В корзине одна простыня.")
 	else
-		. += span_notice("There are [amount] bed sheets in the bin.")
+		. += span_notice("В корзине [amount] простын[DECL_YA_I_EY(amount)].")
 
 /obj/structure/bedsheetbin/update_icon_state()
 	switch(amount)
@@ -298,7 +478,7 @@ LINEN BINS
 			return ..()
 		sheets += I
 		amount++
-		to_chat(user, span_notice("You put [I] into [src]."))
+		to_chat(user, span_notice("Вы кладёте [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	//make sure there's sheets to hide it among, make sure nothing else is hidden in there.
@@ -307,7 +487,7 @@ LINEN BINS
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
 		hidden = I
-		to_chat(user, span_notice("You hide [I] among the sheets."))
+		to_chat(user, span_notice("Вы прячете [I.declent_ru(ACCUSATIVE)] среди простыней."))
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	return ..()
@@ -326,11 +506,11 @@ LINEN BINS
 
 		B.forceMove_turf()
 		user.put_in_hands(B, ignore_anim = FALSE)
-		to_chat(user, span_notice("You take [B] out of [src]."))
+		to_chat(user, span_notice("Вы достаёте [B.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
 
 		if(hidden)
 			hidden.forceMove_turf()
-			to_chat(user, span_notice("[hidden] falls out of [B]!"))
+			to_chat(user, span_notice("[DECLENT_RU_CAP(hidden, NOMINATIVE)] выпадает из [B.declent_ru(GENITIVE)]!"))
 			hidden = null
 
 	add_fingerprint(user)
@@ -348,7 +528,7 @@ LINEN BINS
 			B = new /obj/item/bedsheet(loc)
 
 		B.loc = loc
-		to_chat(user, span_notice("You telekinetically remove [B] from [src]."))
+		to_chat(user, span_notice("Вы телекинетически извлекаете [B.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
 		update_icon(UPDATE_ICON_STATE)
 
 		if(hidden)

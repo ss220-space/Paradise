@@ -914,12 +914,22 @@
 
 /turf/simulated/mineral/ancient
 	name = "ancient rock"
-	desc = "A rare asteroid rock that appears to be resistant to all mining tools except pickaxes!"
+	desc = "Редкая астероидная порода, которая, похоже, устойчива ко всем горнодобывающим инструментам, кроме кирок!"
 	mine_time = 6 SECONDS
 	color = COLOR_ANCIENT_ROCK
 	layer = MAP_EDITOR_TURF_LAYER
 	should_reset_color = FALSE
 	baseturf = /turf/simulated/floor/plating/asteroid/ancient
+
+/turf/simulated/mineral/ancient/get_ru_names()
+	return alist(
+		NOMINATIVE = "древняя порода",
+		GENITIVE = "древней породы",
+		DATIVE = "древней породе",
+		ACCUSATIVE = "древнюю породу",
+		INSTRUMENTAL = "древней породой",
+		PREPOSITIONAL = "древней породе",
+	)
 
 /turf/simulated/mineral/ancient/blob_act(obj/structure/blob/attacking_blob)
 	if(prob(50))
@@ -940,10 +950,20 @@
 
 /turf/simulated/mineral/ancient/outer
 	name = "cold ancient rock"
-	desc = "A rare and dense asteroid rock that appears to be resistant to everything except diamond and sonic tools! Can not be used to create portals to hell."
+	desc = "Редкая и плотная астероидная порода, которая, похоже, устойчива ко всему, кроме алмазных и звуковых инструментов! Не может использоваться для создания порталов в ад."
 	mine_time = 15 SECONDS
 	color = COLOR_COLD_ANCIENT_ROCK
 	hardness = 3
+
+/turf/simulated/mineral/ancient/outer/get_ru_names()
+	return alist(
+		NOMINATIVE = "холодная древняя порода",
+		GENITIVE = "холодной древней породы",
+		DATIVE = "холодной древней породе",
+		ACCUSATIVE = "холодную древнюю породу",
+		INSTRUMENTAL = "холодной древней породой",
+		PREPOSITIONAL = "холодной древней породе",
+	)
 
 // Gibtonite
 /turf/simulated/mineral/gibtonite
@@ -971,8 +991,8 @@
 
 	. |= ATTACK_CHAIN_SUCCESS
 	user.visible_message(
-		span_notice("[user] holds [I] to [src]..."),
-		span_notice("You use [I] to locate where to cut off the chain reaction and attempt to stop it...")
+		span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] прикладывает [I.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)]..."),
+		span_notice("Вы используете [I.declent_ru(ACCUSATIVE)], чтобы определить, где прервать цепную реакцию, и пытаетесь её остановить...")
 	)
 	defuse()
 
@@ -981,9 +1001,9 @@
 		activated_overlay = mutable_appearance('icons/turf/smoothrocks.dmi', "rock_Gibtonite_active", ON_EDGED_TURF_LAYER)
 		add_overlay(activated_overlay)
 		name = "gibtonite deposit"
-		desc = "An active gibtonite reserve. Run!"
+		desc = "Активная залежь гибтонита. Бегите!"
 		stage = GIBTONITE_ACTIVE
-		visible_message(span_danger("There was gibtonite inside! It's going to explode!"))
+		visible_message(span_danger("Внутри был гибтонит! Сейчас взорвётся!"))
 		var/turf/bombturf = get_turf(src)
 
 		var/notify_admins = FALSE
@@ -1018,11 +1038,11 @@
 		cut_overlay(activated_overlay)
 		activated_overlay.icon_state = "rock_Gibtonite_inactive"
 		add_overlay(activated_overlay)
-		desc = "An inactive gibtonite reserve. The ore can be extracted."
+		desc = "Неактивная залежь гибтонита. Руду можно добыть."
 		stage = GIBTONITE_STABLE
 		if(det_time < 0)
 			det_time = 0
-		visible_message(span_notice("The chain reaction was stopped! The gibtonite had [det_time] reactions left till the explosion!"))
+		visible_message(span_notice("Цепная реакция остановлена! До взрыва гибтониту оставалось [det_time] секунд[DECL_A_Y_0(det_time)]!"))
 
 /turf/simulated/mineral/gibtonite/attempt_drill(mob/user, triggered_by_explosion = 0)
 	if(stage == GIBTONITE_UNSTRUCK && mineralAmt >= 1) //Gibtonite deposit is activated

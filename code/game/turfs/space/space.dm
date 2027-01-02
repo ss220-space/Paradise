@@ -84,6 +84,16 @@ GLOBAL_LIST_EMPTY(starlight)
 	//when this be added to vis_contents of something it be associated with something on clicking,
 	//important for visualisation of turf in openspace and interraction with openspace that show you turf.
 
+/turf/space/get_ru_names()
+	return alist(
+		NOMINATIVE = "космос",
+		GENITIVE = "космоса",
+		DATIVE = "космосу",
+		ACCUSATIVE = "космос",
+		INSTRUMENTAL = "космосом",
+		PREPOSITIONAL = "космосе",
+	)
+
 /turf/space/Initialize(mapload)
 	. = ..()
 	bound_air = space_gas
