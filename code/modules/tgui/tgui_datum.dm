@@ -109,6 +109,7 @@
 			strict_mode = TRUE,
 			assets = list(
 				get_asset_datum(/datum/asset/simple/tgui),
+				get_asset_datum(/datum/asset/simple/tgui_source_maps),
 			))
 	else
 		window.send_message("ping")
