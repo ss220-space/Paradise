@@ -123,7 +123,7 @@
 	var/pick_sex
 	pick_sex = pick(FEMALE, MALE)
 	var/nam = random_name(gender = pick_sex, species = pick_race)
-	var/cur_year = GLOB.game_year
+	var/cur_year = CURRENT_STATION_YEAR
 	var/born = cur_year - rand(5,150)
 	var/died = max(cur_year - rand(0,70),born)
 

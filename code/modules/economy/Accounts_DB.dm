@@ -28,7 +28,7 @@ GLOBAL_VAR(current_date_string)
 	// AA Todo: SSeconomy
 
 	if(!GLOB.current_date_string)
-		GLOB.current_date_string = "[time2text(world.timeofday, "DD Month")], [GLOB.game_year]"
+		GLOB.current_date_string = "[time2text(world.timeofday, "DD Month")], [CURRENT_STATION_YEAR]"
 
 	machine_id = "[station_name()] Acc. DB #[GLOB.num_financial_terminals++]"
 
