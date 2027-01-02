@@ -25,7 +25,7 @@
 	merge_type = /obj/item/stack/cable_coil // This is here to let its children merge between themselves
 	logistics_count_amount = TRUE
 	color = CABLE_HEX_COLOR_RED
-	desc = "A coil of power cable."
+	desc = "Моток силового кабеля."
 	w_class = WEIGHT_CLASS_SMALL
 	full_w_class = WEIGHT_CLASS_SMALL
 	throw_range = 5
@@ -57,6 +57,16 @@
 		CABLE_CRAFT_LAYER_THREE,
 		CABLE_CRAFT_CABLE_HUB,
 		CABLE_CRAFT_MULTIZ_CABLE_HUB,
+	)
+
+/obj/item/stack/cable_coil/get_ru_names()
+	return alist(
+		NOMINATIVE = "моток кабеля",
+		GENITIVE = "мотка кабеля",
+		DATIVE = "мотку кабеля",
+		ACCUSATIVE = "моток кабеля",
+		INSTRUMENTAL = "мотком кабеля",
+		PREPOSITIONAL = "мотке кабеля",
 	)
 
 /obj/item/stack/cable_coil/Initialize(mapload, new_amount, merge = TRUE, cable_color = null)

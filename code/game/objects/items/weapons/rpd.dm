@@ -12,7 +12,7 @@
 
 /obj/item/rpd
 	name = "rapid pipe dispenser"
-	desc = "This device can rapidly dispense atmospherics and disposals piping, manipulate loose piping, and recycle any detached pipes it is applied to."
+	desc = "Устройство для быстрой прокладки атмосферных и мусорных труб: позволяет работать с незакреплёнными трубами и перерабатывает отсоединённые трубы."
 	icon = 'icons/obj/tools.dmi'
 	icon_state = "rpd"
 	righthand_file = 'icons/mob/inhands/tools_righthand.dmi'
@@ -58,6 +58,16 @@
 		list("category" = "Scrubber", "pipemode" = RPD_SCRUBBERS_PIPING),
 		list("category" = "Devices", "pipemode" = RPD_DEVICES),
 		list("category" = "Heat exchange", "pipemode" = RPD_HEAT_PIPING))
+
+/obj/item/rpd/get_ru_names()
+	return alist(
+		NOMINATIVE = "трубоукладчик",
+		GENITIVE = "трубоукладчика",
+		DATIVE = "трубоукладчику",
+		ACCUSATIVE = "трубоукладчик",
+		INSTRUMENTAL = "трубоукладчиком",
+		PREPOSITIONAL = "трубоукладчике",
+	)
 
 /obj/item/rpd/Initialize(mapload)
 	. = ..()

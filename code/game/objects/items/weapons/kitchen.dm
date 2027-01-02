@@ -82,8 +82,18 @@
 
 /obj/item/kitchen/utensil/fork
 	name = "fork"
-	desc = "It's a fork. Sure is pointy."
+	desc = "Это вилка. Довольно-таки острая."
 	icon_state = "fork"
+
+/obj/item/kitchen/utensil/fork/get_ru_names()
+	return alist(
+		NOMINATIVE = "вилка",
+		GENITIVE = "вилки",
+		DATIVE = "вилке",
+		ACCUSATIVE = "вилку",
+		INSTRUMENTAL = "вилкой",
+		PREPOSITIONAL = "вилке",
+	)
 
 /obj/item/kitchen/utensil/pfork
 	name = "plastic fork"
@@ -92,11 +102,21 @@
 
 /obj/item/kitchen/utensil/spoon
 	name = "spoon"
-	desc = "It's a spoon. You can see your own upside-down face in it."
+	desc = "Это ложка. Вы можете увидеть в ней своё собственное перевёрнутое лицо."
 	icon_state = "spoon"
 	attack_verb = list("атаковал", "ткнул")
 	tool_behaviour = TOOL_MINING
 	toolspeed = 25 // Literally 25 times worse than the base pickaxe
+
+/obj/item/kitchen/utensil/spoon/get_ru_names()
+	return alist(
+		NOMINATIVE = "ложка",
+		GENITIVE = "ложки",
+		DATIVE = "ложке",
+		ACCUSATIVE = "ложку",
+		INSTRUMENTAL = "ложкой",
+		PREPOSITIONAL = "ложке",
+	)
 
 /obj/item/kitchen/utensil/pspoon
 	name = "plastic spoon"
@@ -106,9 +126,19 @@
 
 /obj/item/kitchen/utensil/spork
 	name = "spork"
-	desc = "It's a spork. Marvel at its innovative design."
+	desc = "Это ложко-вилка. Полюбуйтесь её инновационным дизайном."
 	icon_state = "spork"
 	attack_verb = list("атаковал", "ткнул")
+
+/obj/item/kitchen/utensil/spork/get_ru_names()
+	return alist(
+		NOMINATIVE = "ложка-вилка",
+		GENITIVE = "ложки-вилки",
+		DATIVE = "ложке-вилке",
+		ACCUSATIVE = "ложку-вилку",
+		INSTRUMENTAL = "ложкой-вилкой",
+		PREPOSITIONAL = "ложке-вилке",
+	)
 
 /obj/item/kitchen/utensil/pspork
 	name = "plastic spork"
@@ -122,7 +152,7 @@
 /obj/item/kitchen/knife
 	name = "kitchen knife"
 	icon_state = "knife"
-	desc = "A general purpose Chef's Knife made by SpaceCook Incorporated. Guaranteed to stay sharp for years to come."
+	desc = "Самозатачивающийся нож <b>Самурай Плюс</b>. Гарантированно останется острым долгие годы."
 	flags = CONDUCT
 	force = 10
 	w_class = WEIGHT_CLASS_SMALL
@@ -143,6 +173,16 @@
 	var/default_force
 	/// Same as above
 	var/default_throwforce
+
+/obj/item/kitchen/knife/get_ru_names()
+	return alist(
+		NOMINATIVE = "кухонный нож",
+		GENITIVE = "кухонного ножа",
+		DATIVE = "кухонному ножу",
+		ACCUSATIVE = "кухонный нож",
+		INSTRUMENTAL = "кухонным ножом",
+		PREPOSITIONAL = "кухонном ноже",
+	)
 
 /obj/item/kitchen/knife/Initialize(mapload)
 	. = ..()

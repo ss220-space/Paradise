@@ -176,11 +176,21 @@
 // MARK: Shaker
 /obj/item/reagent_containers/cup/glass/shaker
 	name = "shaker"
-	desc = "A metal shaker to mix drinks in."
+	desc = "Металлический шейкер, чтобы смешивать напитки."
 	icon_state = "shaker"
 	materials = list(MAT_METAL=1500)
 	volume = 100
 	is_glass = FALSE
+
+/obj/item/reagent_containers/cup/glass/shaker/get_ru_names()
+	return alist(
+		NOMINATIVE = "шейкер",
+		GENITIVE = "шейкера",
+		DATIVE = "шейкеру",
+		ACCUSATIVE = "шейкер",
+		INSTRUMENTAL = "шейкером",
+		PREPOSITIONAL = "шейкере",
+	)
 
 // MARK: Flasks
 /obj/item/reagent_containers/cup/glass/flask

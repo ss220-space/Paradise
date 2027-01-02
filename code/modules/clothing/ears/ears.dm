@@ -1,6 +1,6 @@
 /obj/item/clothing/ears/earmuffs
 	name = "earmuffs"
-	desc = "Protects your hearing from loud noises, and quiet ones as well."
+	desc = "Защищает уши от громких звуков, да и от тихих тоже."
 	icon_state = "earmuffs"
 	item_state = "earmuffs"
 	slot_flags_2 = ITEM_FLAG_TWOEARS
@@ -9,6 +9,16 @@
 	put_on_delay = 25
 	resistance_flags = FLAMMABLE
 	clothing_traits = list(TRAIT_DEAF)
+
+/obj/item/clothing/ears/earmuffs/get_ru_names()
+	return alist(
+		NOMINATIVE = "наушники",
+		GENITIVE = "наушников",
+		DATIVE = "наушникам",
+		ACCUSATIVE = "наушники",
+		INSTRUMENTAL = "наушниками",
+		PREPOSITIONAL = "наушниках",
+	)
 
 /obj/item/clothing/ears/earrings
 	name = "Earrings"

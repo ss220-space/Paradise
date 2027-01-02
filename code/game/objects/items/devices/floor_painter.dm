@@ -36,6 +36,16 @@
 		"warnwhitered", "warnwhiteorange", "warnwhiteblue", "warnwhitewhite", "warnwhitecamo", "blackfull", "brownoldfull", "escapefull",
 		"navyblue", "navybluecorners", "navybluefull", "darkgrey", "darkgreycamo", "darkgreynavyblue", "darkgreynavybluecorner")
 
+/obj/item/floor_painter/get_ru_names()
+	return alist(
+		NOMINATIVE = "покрасчик полов",
+		GENITIVE = "покрасчика полов",
+		DATIVE = "покрасчику полов",
+		ACCUSATIVE = "покрасчик полов",
+		INSTRUMENTAL = "покрасчиком полов",
+		PREPOSITIONAL = "покрасчике полов",
+	)
+
 /obj/item/floor_painter/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
 	if(!proximity_flag)
 		return

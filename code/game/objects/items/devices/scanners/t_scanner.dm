@@ -1,6 +1,6 @@
 /obj/item/t_scanner
 	name = "T-ray scanner"
-	desc = "A terahertz-ray emitter and scanner used to detect underfloor objects such as cables and pipes."
+	desc = "Излучатель и сканер терагерцового диапазона для обнаружения объектов под полом, таких как кабели и трубы."
 	gender = MALE
 	icon = 'icons/obj/device.dmi'
 	icon_state = "t-ray0"
@@ -14,6 +14,16 @@
 	toolbox_radial_menu_compatibility = TRUE
 	var/scan_range = 1
 	var/pulse_duration = 1 SECONDS
+
+/obj/item/t_scanner/get_ru_names()
+	return alist(
+		NOMINATIVE = "терагерцовый сканер",
+		GENITIVE = "терагерцового сканера",
+		DATIVE = "терагерцовому сканеру",
+		ACCUSATIVE = "терагерцовый сканер",
+		INSTRUMENTAL = "терагерцовым сканером",
+		PREPOSITIONAL = "терагерцовом сканере",
+	)
 
 /obj/item/t_scanner/extended_range
 	name = "T-ray сканер расширенной дальности"

@@ -97,9 +97,19 @@
 
 /obj/item/mounted/mirror
 	name = "mirror"
-	desc = "Some reflective glass ready to be hung on a wall. Don't break it!"
+	desc = "Отражающее стекло для стены. Не разбей — примета плохая!"
 	icon = 'icons/obj/watercloset.dmi'
 	icon_state = "mirror"
+
+/obj/item/mounted/mirror/get_ru_names()
+	return alist(
+		NOMINATIVE = "зеркало",
+		GENITIVE = "зеркала",
+		DATIVE = "зеркалу",
+		ACCUSATIVE = "зеркало",
+		INSTRUMENTAL = "зеркалом",
+		PREPOSITIONAL = "зеркале",
+	)
 
 /obj/item/mounted/mirror/do_build(turf/on_wall, mob/user)
 	var/obj/structure/mirror/M = new /obj/structure/mirror(get_turf(user), get_dir(on_wall, user), 1)

@@ -1,11 +1,21 @@
 /obj/item/ttsdevice
 	name = "TTS device"
-	desc = "A small device with a keyboard attached. Anything entered on the keyboard is played out the speaker."
+	desc = "Небольшое устройство с клавиатурой. Всё, что вводится с клавиатуры, воспроизводится через динамик."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "gangtool-purple"
 	w_class = WEIGHT_CLASS_SMALL
 	materials = list(MAT_METAL=200)
 	tts_seed = "Xenia"
+
+/obj/item/ttsdevice/get_ru_names()
+	return alist(
+		NOMINATIVE = "синтезатор речи",
+		GENITIVE = "синтезатора речи",
+		DATIVE = "синтезатору речи",
+		ACCUSATIVE = "синтезатор речи",
+		INSTRUMENTAL = "синтезатором речи",
+		PREPOSITIONAL = "синтезаторе речи",
+	)
 
 /obj/item/ttsdevice/Initialize(mapload)
 	. = ..()

@@ -15,7 +15,7 @@
  */
 /obj/item/clothing/head/welding
 	name = "welding helmet"
-	desc = "A head-mounted face cover designed to protect the wearer completely from space-arc eye."
+	desc = "Лицевая маска на голову, предназначенная для полной защиты от вспышек космической сварки."
 	icon_state = "welding"
 	base_icon_state = "welding"
 	flags_cover = HEADCOVERSEYES|HEADCOVERSMOUTH
@@ -50,6 +50,16 @@
 		SPECIES_WOLPIN = 'icons/mob/clothing/species/monkey/head.dmi',
 		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/head.dmi',
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
+	)
+
+/obj/item/clothing/head/welding/get_ru_names()
+	return alist(
+		NOMINATIVE = "сварочный шлем",
+		GENITIVE = "сварочного шлема",
+		DATIVE = "сварочному шлему",
+		ACCUSATIVE = "сварочный шлем",
+		INSTRUMENTAL = "сварочным шлемом",
+		PREPOSITIONAL = "сварочном шлеме",
 	)
 
 /obj/item/clothing/head/welding/ComponentInitialize()

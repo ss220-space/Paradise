@@ -2,7 +2,7 @@
 
 /obj/item/desk_bell
 	name = "desk bell"
-	desc = "The cornerstone of any customer service job. You feel an unending urge to ring it. It looks like it can be wrenched or screwdrivered."
+	desc = "Основа любой работы с клиентами. Рука так и тянется позвонить. Судя по виду, его можно прикрутить гаечным ключом или открутить отвёрткой."
 	icon = 'icons/obj/bureaucracy.dmi'
 	icon_state = "desk_bell"
 	interaction_flags_mouse_drop = NEED_HANDS
@@ -16,6 +16,16 @@
 	var/ring_cooldown_length = 0.5 SECONDS // This is here to protect against tinnitus.
 	/// The sound the bell makes
 	var/ring_sound = 'sound/machines/bell.ogg'
+
+/obj/item/desk_bell/get_ru_names()
+	return alist(
+		NOMINATIVE = "настольный звонок",
+		GENITIVE = "настольного звонка",
+		DATIVE = "настольному звонку",
+		ACCUSATIVE = "настольный звонок",
+		INSTRUMENTAL = "настольным звонком",
+		PREPOSITIONAL = "настольном звонке",
+	)
 
 /obj/item/desk_bell/attack_hand(mob/living/user)
 	if((item_flags & IN_INVENTORY) && ishuman(user))

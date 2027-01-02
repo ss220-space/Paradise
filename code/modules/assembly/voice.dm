@@ -1,6 +1,6 @@
 /obj/item/assembly/voice
 	name = "voice analyzer"
-	desc = "A small electronic device able to record a voice sample, and send a signal when that sample is repeated."
+	desc = "Небольшое электронное устройство, способное записывать образец голоса и отправлять сигнал при его повторении."
 	icon_state = "voice"
 	materials = list(MAT_METAL=500, MAT_GLASS=50)
 	var/listening = FALSE
@@ -9,6 +9,16 @@
 	var/only_noice = FALSE
 
 	bomb_name = "voice-activated bomb"
+
+/obj/item/assembly/voice/get_ru_names()
+	return alist(
+		NOMINATIVE = "анализатор голоса",
+		GENITIVE = "анализатора голоса",
+		DATIVE = "анализатору голоса",
+		ACCUSATIVE = "анализатор голоса",
+		INSTRUMENTAL = "анализатором голоса",
+		PREPOSITIONAL = "анализаторе голоса",
+	)
 
 /obj/item/assembly/voice/Initialize(mapload)
 	. = ..()
@@ -84,10 +94,20 @@
 
 /obj/item/assembly/voice/noise
 	name = "noise sensor"
-	desc = "A simple noise sensor that triggers on vocalizations other than speech."
+	desc = "Простой датчик шума, который срабатывает не только на речь, но и на вокализацию."
 	materials = list(MAT_METAL=100, MAT_GLASS=10)
 	bomb_name = "noise-activated bomb"
 	only_noice = TRUE
+
+/obj/item/assembly/voice/noise/get_ru_names()
+	return alist(
+		NOMINATIVE = "анализатор шума",
+		GENITIVE = "анализатора шума",
+		DATIVE = "анализатору шума",
+		ACCUSATIVE = "анализатор шума",
+		INSTRUMENTAL = "анализатором шума",
+		PREPOSITIONAL = "анализаторе шума",
+	)
 
 /obj/item/assembly/voice/noise/attack_self(mob/user)
 	return

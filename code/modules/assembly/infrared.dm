@@ -1,6 +1,6 @@
 /obj/item/assembly/infra
 	name = "infrared emitter"
-	desc = "Emits a visible or invisible beam and is triggered when the beam is interrupted."
+	desc = "Испускает видимый или невидимый луч и срабатывает при его пересечении."
 	icon_state = "infrared"
 	materials = list(MAT_METAL=1000, MAT_GLASS=500)
 	origin_tech = "magnets=2;materials=2"
@@ -16,6 +16,16 @@
 	var/turf/fire_location
 	var/emission_cycles = 0
 	var/emission_cap = 20
+
+/obj/item/assembly/infra/get_ru_names()
+	return alist(
+		NOMINATIVE = "инфракрасный излучатель",
+		GENITIVE = "инфракрасного излучателя",
+		DATIVE = "инфракрасному излучателю",
+		ACCUSATIVE = "инфракрасный излучатель",
+		INSTRUMENTAL = "инфракрасным излучателем",
+		PREPOSITIONAL = "инфракрасном излучателе",
+	)
 
 /obj/item/assembly/infra/Initialize(mapload)
 	. = ..()

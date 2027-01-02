@@ -339,7 +339,7 @@
 /obj/item/toy/crayon/spraycan
 	name = "Nanotrasen-brand Rapid Paint Applicator"
 	icon_state = "spraycan"
-	desc = "A metallic container containing tasty paint."
+	desc = "Металлический баллончик с вкусной краской."
 	/// Current state of the cap
 	var/capped = 1
 	/// List of icon_state and names for paint welding mask
@@ -352,6 +352,16 @@
 /obj/item/toy/crayon/spraycan/Initialize(mapload)
 	. = ..()
 	update_icon()
+
+/obj/item/toy/crayon/spraycan/get_ru_names()
+	return alist(
+		NOMINATIVE = "аэрозольный баллончик \"Нанотрейзен\"",
+		GENITIVE = "аэрозольного баллончика \"Нанотрейзен\"",
+		DATIVE = "аэрозольному баллончику \"Нанотрейзен\"",
+		ACCUSATIVE = "аэрозольный баллончик \"Нанотрейзен\"",
+		INSTRUMENTAL = "аэрозольным баллончиком \"Нанотрейзен\"",
+		PREPOSITIONAL = "аэрозольном баллончике \"Нанотрейзен\"",
+	)
 
 /obj/item/toy/crayon/spraycan/attack_self(mob/living/user as mob)
 	var/choice = tgui_input_list(user, "Spraycan options", , list("Toggle Cap", "Change Drawing", "Change Color"))
