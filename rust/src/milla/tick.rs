@@ -133,8 +133,10 @@ mod tests {
                 z_level.frozen = true;
                 z_level.get_tile_mut(0).thermal_energy = energy;
             }
+            let other = buffers.get_inactive();
             tick(&buffers).unwrap();
-            let active = buffers.get_active().read().unwrap();
+            assert!(std::ptr::eq(buffers.get_active(), other));
+            let active = other.read().unwrap();
             let z_level = active.0[0].read().unwrap();
             assert_eq!(z_level.get_tile(0).thermal_energy, energy);
         }
