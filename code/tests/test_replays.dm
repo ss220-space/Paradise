@@ -20,6 +20,8 @@
 	var/tick_answer = 1
 	/// What `tick()` throws, if set
 	var/tick_error
+	/// The reagent holders that the last `tick()` was given
+	var/list/holders
 	/// Whether the last start got an object whose icon is a file of the game
 	var/probe_has_icon = FALSE
 
@@ -48,8 +50,9 @@
 	calls += list(list("start") + args)
 	return start_answer
 
-/datum/replay_library/test/tick(time, tick_usage)
+/datum/replay_library/test/tick(time, tick_usage, list/given_holders)
 	ticks++
+	holders = given_holders.Copy()
 	if(time == last_tick)
 		repeated_ticks++
 	last_tick = time
@@ -151,6 +154,8 @@
 	QDEL_LIST(SSreplays.default_screens)
 	SSreplays.default_screens = list()
 	SSreplays.changed_damage.Cut()
+	SSreplays.takes_chemicals = FALSE
+	SSreplays.changed_chemicals.Cut()
 	SSreplays.log_failure_noted = FALSE
 	SSreplays.windows_to_resend = null
 	SSreplays.recorded_mc_rows = null
@@ -657,6 +662,87 @@
 	SSreplays.Shutdown()
 	other.adjustBruteLoss(1)
 	TEST_ASSERT_EQUAL(length(SSreplays.changed_damage), 0, "a recorder that is off keeps mobs")
+
+/// Changed reagent holders wait on a list only while the library reads them, and leave it once they are read
+/datum/unit_test/room_test/replays/chemicals
+	/// The answer of a library that takes chemicals and has read no holder
+	var/const/TAKES = 17
+	/// What to add to it for each holder that was read
+	var/const/HOLDER = 256
+
+/datum/unit_test/room_test/replays/chemicals/Run()
+	var/obj/item/reagent_containers/cup/beaker/beaker = allocate(/obj/item/reagent_containers/cup/beaker)
+	var/obj/item/reagent_containers/cup/beaker/other = allocate(/obj/item/reagent_containers/cup/beaker)
+	beaker.reagents.add_reagent(/datum/reagent/water, 10)
+	TEST_ASSERT_EQUAL(length(SSreplays.changed_chemicals), 0, "holders wait for a library that doesn't take them")
+	SSreplays.record_tick()
+	beaker.reagents.add_reagent(/datum/reagent/water, 10)
+	TEST_ASSERT_EQUAL(length(SSreplays.changed_chemicals), 0, "holders wait for an old library")
+
+	library.tick_answer = TAKES
+	SSreplays.record_tick()
+	SSreplays.changed_chemicals.Cut()
+	beaker.reagents.add_reagent(/datum/reagent/water, 10)
+	other.reagents.add_reagent(/datum/reagent/water, 5)
+	beaker.reagents.remove_reagent(/datum/reagent/water, 1)
+	check_waiting(list(beaker.reagents, other.reagents), "after changes")
+	SSreplays.record_tick()
+	check_holders(library.holders, list(beaker.reagents, other.reagents), "go to the library")
+	check_waiting(list(beaker.reagents, other.reagents), "after a tick that read none")
+	library.tick_answer = TAKES + HOLDER
+	SSreplays.record_tick()
+	check_waiting(list(other.reagents), "after a tick that read one")
+	library.tick_answer = TAKES + 2 * HOLDER
+	beaker.reagents.clear_reagents()
+	SSreplays.record_tick()
+	check_waiting(list(), "after a tick that read both")
+	TEST_ASSERT(SSreplays.takes_chemicals, "the recorder takes no holders any more")
+
+	// Its atom stays, so the log has to hear of it
+	library.tick_answer = TAKES
+	var/datum/reagents/deleted = beaker.reagents
+	qdel(deleted)
+	check_waiting(list(deleted), "after the holder of an atom was deleted")
+	SSreplays.changed_chemicals.Cut()
+	beaker.create_reagents(50)
+	deleted = beaker.reagents
+	qdel(beaker)
+	TEST_ASSERT(!SSreplays.changed_chemicals[deleted], "a holder that went with its atom waits")
+
+	// The library lost the log, or has too many of them
+	other.reagents.add_reagent(/datum/reagent/water, 5)
+	library.tick_answer = 1
+	SSreplays.record_tick()
+	check_waiting(list(), "after an answer without the bit")
+	other.reagents.add_reagent(/datum/reagent/water, 5)
+	check_waiting(list(), "while the library takes none")
+
+	library.tick_answer = TAKES
+	SSreplays.record_tick()
+	other.reagents.add_reagent(/datum/reagent/water, 5)
+	check_waiting(list(other.reagents), "once it takes them again")
+	SSreplays.pause_by_admin()
+	other.reagents.add_reagent(/datum/reagent/water, 5)
+	check_waiting(list(), "in a pause")
+	SSreplays.resume_by_admin()
+	SSreplays.record_tick()
+	other.reagents.remove_reagent(/datum/reagent/water, 5)
+	check_waiting(list(other.reagents), "after a pause")
+	SSreplays.Shutdown()
+	other.reagents.add_reagent(/datum/reagent/water, 5)
+	check_waiting(list(), "when the recorder is off")
+	TEST_ASSERT_EQUAL(other.reagents.get_reagent_amount(/datum/reagent/water), 25, "the recorder changed what is in a beaker")
+
+/datum/unit_test/room_test/replays/chemicals/proc/check_waiting(list/expected, when)
+	check_holders(SSreplays.changed_chemicals, expected, "wait [when]")
+
+/// Fails unless these holders are in the list, in this order. Those of other things of the test world don't count.
+/datum/unit_test/room_test/replays/chemicals/proc/check_holders(list/holders, list/expected, what)
+	var/list/found = list()
+	for(var/datum/reagents/holder as anything in holders)
+		if((holder in expected) || istype(holder.my_atom, /obj/item/reagent_containers/cup/beaker))
+			found += holder
+	TEST_ASSERT(found ~= expected, "[length(found)] holders instead of these [length(expected)] [what]")
 
 /// What the game writes into its logs is told with who and whom, whatever the switches of the text logs say
 /datum/unit_test/room_test/replays/game_log

@@ -4,6 +4,10 @@
 #define REPLAY_TICK_WINDOWS_LOST (1<<2)
 /// `replay_tick` answer: the log lacks the state and the damage of mobs, all have to be told again
 #define REPLAY_TICK_VALUES_LOST (1<<3)
+/// `replay_tick` answer: the library reads what is in the holders of `changed_chemicals`. Without it nobody takes any off that list
+#define REPLAY_TICK_TAKES_CHEMICALS (1<<4)
+/// The number of holders that the library has read, from a `replay_tick` answer
+#define REPLAY_TICK_HOLDERS(answer) (((answer) >> 8) & 255)
 /// The answer of `replay_start` when the recording runs
 #define REPLAY_START_OK "ok"
 /// The answer of `replay_hide` when the log will not have the object
@@ -72,6 +76,10 @@ SUBSYSTEM_DEF(replays)
 	var/gliding_end_noted = FALSE
 	/// The living mobs whose damage may have changed since the last tick, as keys. Empty while nothing is recorded
 	var/list/changed_damage = list()
+	/// Reagent holders whose contents may have changed, as keys, in the order of their first change. The library reads some of them with each tick
+	var/list/changed_chemicals = list()
+	/// Whether `/datum/reagents/proc/update_total()` puts holders on `changed_chemicals`. Only while the library takes them off again
+	var/takes_chemicals = FALSE
 	/// Whether the server's log already says that the library refuses lines of the game's logs
 	var/log_failure_noted = FALSE
 	/// Open windows that wait to be sent whole again, each as a list of the viewer's ckey and the window's id
@@ -109,6 +117,8 @@ SUBSYSTEM_DEF(replays)
 	library = SSreplays.library
 	default_screens = SSreplays.default_screens
 	changed_damage = SSreplays.changed_damage
+	changed_chemicals = SSreplays.changed_chemicals
+	takes_chemicals = SSreplays.takes_chemicals
 	log_failure_noted = SSreplays.log_failure_noted
 	windows_to_resend = SSreplays.windows_to_resend
 	recorded_mc_rows = SSreplays.recorded_mc_rows
@@ -128,6 +138,7 @@ SUBSYSTEM_DEF(replays)
 	paused = FALSE
 	resumed_by = null
 	changed_damage.Cut()
+	take_chemicals(NONE)
 	deltimer(gliding_timer)
 	gliding_timer = null
 	forget_windows()
@@ -329,7 +340,7 @@ SUBSYSTEM_DEF(replays)
 	var/answer = NONE
 	var/failure
 	try
-		answer = library?.tick(world.time, world.tick_usage)
+		answer = library?.tick(world.time, world.tick_usage, changed_chemicals)
 	catch(var/exception/error)
 		failure = json_encode(list("reason" = "[error]"))
 	if(!(answer & REPLAY_TICK_RECORDING))
@@ -337,6 +348,7 @@ SUBSYSTEM_DEF(replays)
 		var/status = Shutdown()
 		report_early_end(failure || status)
 		return
+	take_chemicals(answer)
 	if(answer & REPLAY_TICK_VALUES_LOST)
 		record_all_mobs()
 	if(answer & REPLAY_TICK_WINDOWS_LOST)
@@ -471,6 +483,7 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 	paused = TRUE
 	resumed_by = null
 	changed_damage.Cut()
+	take_chemicals(NONE)
 	log_admin("[key_name(user)] paused the round recorder.")
 	message_admins("[key_name_admin(user)] приостановил(а) запись раунда.")
 
@@ -699,6 +712,20 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 			hurt.getBrainLoss(),
 		)
 
+/**
+ * Takes the holders that the library has read off `changed_chemicals`, or all when it reads none. Then it finds the contents of all holders by itself later.
+ *
+ * Arguments:
+ * * answer - what `replay_tick` returned
+ */
+/datum/controller/subsystem/replays/proc/take_chemicals(answer)
+	PRIVATE_PROC(TRUE)
+	takes_chemicals = !!(answer & REPLAY_TICK_TAKES_CHEMICALS)
+	if(takes_chemicals)
+		changed_chemicals.Cut(1, REPLAY_TICK_HOLDERS(answer) + 1)
+	else
+		changed_chemicals.Cut()
+
 /// Tells the library the state of all living mobs, and their damage with the next tick
 /datum/controller/subsystem/replays/proc/record_all_mobs()
 	PRIVATE_PROC(TRUE)
@@ -892,9 +919,9 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 /datum/replay_library/proc/start(log_path, header, max_mb, obj/probe_obj, mob/probe_mob, image/probe_image, turf/probe_turf, list/quiet_sounds)
 	return REPLAY_CALL(replay_start, log_path, header, max_mb, probe_obj, probe_mob, probe_image, probe_turf, quiet_sounds)
 
-/// Takes one tick. Returns `REPLAY_TICK_*` bits.
-/datum/replay_library/proc/tick(time, tick_usage)
-	return REPLAY_CALL(replay_tick, time, tick_usage)
+/// Takes one tick, and reads the contents of the first of these reagent holders. Returns `REPLAY_TICK_*` bits. The log format keeps the contents on the staff track.
+/datum/replay_library/proc/tick(time, tick_usage, list/holders)
+	return REPLAY_CALL(replay_tick, time, tick_usage, holders)
 
 /// Records a chat message for a list of clients, or for everyone when `audience` is `REPLAY_EVERYONE`. `mark` is one of `REPLAY_CHAT_*`.
 /datum/replay_library/proc/add_chat(audience, kind, text, is_html, mark)
@@ -967,6 +994,8 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 #undef REPLAY_TICK_RECORDING
 #undef REPLAY_TICK_WINDOWS_LOST
 #undef REPLAY_TICK_VALUES_LOST
+#undef REPLAY_TICK_TAKES_CHEMICALS
+#undef REPLAY_TICK_HOLDERS
 #undef REPLAY_START_OK
 #undef REPLAY_HIDDEN
 #undef REPLAY_SWITCHED
