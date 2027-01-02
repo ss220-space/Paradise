@@ -768,3 +768,201 @@
 
 	if(desc)
 		. += desc
+
+// MARK: Colossus shotgun
+/obj/item/gun/projectile/shotgun/automatic/colossus
+	name = "\"Colossus\" reconstructed shotgun"
+	desc = "Автоматический дробовик, собранный Вазеком вокруг осколка павшего Колосса. Грубая, но рабочая сборка. \
+			В обычном режиме принимает картечь 12-го калибра; в режиме Колосса питается металлом и пласталью. \
+			Режим переключается альт-кликом по оружию."
+	icon_state = "colossus_shotgun"
+	item_state = "colossus_shotgun"
+	/// FALSE = Mode 1 (conventional 12g from the internal shot tube), TRUE = Mode 2 (metal / plasteel charges).
+	var/metal_mode = FALSE
+	/// Mode 2 charge pool. Per instance, fully separate from the tube's stored_ammo.
+	var/charges = 0
+	/// Hard cap of the Mode 2 charge pool.
+	var/max_charges = 12
+	/// Charges generated per consumed metal sheet.
+	var/charges_per_metal = 1
+	/// Charges generated per consumed plasteel sheet.
+	var/charges_per_plasteel = 2
+	/// Set while Mode 2 is between shots. Mode 2 shots do not update last_fired, so the base cooldown in gun_on_cooldown() cannot see them and the gun keeps its own flag.
+	var/bolt_on_cooldown = FALSE
+	fire_sound = 'sound/weapons/gunshots/1shotgun_auto.ogg'
+	recoil = GUN_RECOIL_HIGH
+	accuracy = GUN_ACCURACY_SHOTGUN
+	fire_delay = 0.4 SECONDS
+
+/obj/item/gun/projectile/shotgun/automatic/colossus/get_ru_names()
+	return alist(
+		NOMINATIVE = "реконструированный дробовик \"Колосс\"",
+		GENITIVE = "реконструированного дробовика \"Колосс\"",
+		DATIVE = "реконструированному дробовику \"Колосс\"",
+		ACCUSATIVE = "реконструированный дробовик \"Колосс\"",
+		INSTRUMENTAL = "реконструированным дробовиком \"Колосс\"",
+		PREPOSITIONAL = "реконструированном дробовике \"Колосс\"",
+	)
+
+/obj/item/gun/projectile/shotgun/automatic/colossus/add_deep_lore()
+	AddElement(/datum/element/examine_lore, \
+		lore = "Дробовик \"Колосс\" не сходил ни с одного конвейера. Оружие собрано Вазеком из обломка павшего Колосса \
+		и того, что нашлось под рукой, самодельных креплений и чужого терпения. \
+		Единственное аккуратное в этой сборке — вырезанная птичка и надпись... не забывай своих друзей. <br>\
+		<br>\
+		В обычном режиме это всё тот же дробовик: картечь 12-го калибра, тяжёлая отдача. \
+		Корпус при этом выцветает и бледнеет, словно металл ждёт совсем другой пищи.<br>\
+		<br>\
+		В режиме Колосса оружию не нужны кованые гильзы. Оно пожирает сырой сплав, металл и пласталь, \
+		и переплетает его в призрачные снаряды — те самые, какими некогда стрелял сам Колосс. \
+		Больше двенадцати зарядов осколок не удерживает. Чем платит за это сборка, Вазек не рассказывает."\
+	)
+
+/obj/item/gun/projectile/shotgun/automatic/colossus/examine(mob/user)
+	. = ..()
+	if(metal_mode)
+		. += span_notice("Режим Колосса: металл и пласталь. Заряды: [charges]/[max_charges].")
+	else
+		. += span_notice("Режим картечи 12-го калибра. Заряды Колосса: [charges]/[max_charges].")
+
+/obj/item/gun/projectile/shotgun/automatic/colossus/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	. = ..()
+	if(isnull(held_item) || held_item == src)
+		context[SCREENTIP_CONTEXT_ALT_LMB] = "Сменить режим"
+		. = CONTEXTUAL_SCREENTIP_SET
+
+// MARK: Colossus mode switch
+// click_alt, not attack_self: attack_self is already used by the base weapon.
+/obj/item/gun/projectile/shotgun/automatic/colossus/click_alt(mob/living/user)
+	var/static/shell_mode_name = "Режим Картечь"
+	var/static/colossus_mode_name = "Режим Колосса"
+	var/static/list/options
+	if(!options)
+		options = list()
+		options[shell_mode_name] = image(icon = 'icons/obj/weapons/projectile.dmi', icon_state = "pale_colossus_shotgun")
+		options[colossus_mode_name] = image(icon = 'icons/obj/weapons/projectile.dmi', icon_state = "colossus_shotgun")
+	var/choice = show_radial_menu(user, src, options, require_near = TRUE)
+	if(!choice)
+		return CLICK_ACTION_SUCCESS
+	metal_mode = (choice == colossus_mode_name)
+	playsound(src, 'sound/weapons/gun_interactions/selector.ogg', 100, TRUE)
+	balloon_alert(user, metal_mode ? "режим: металл и пласталь" : "режим: патроны 12 калибра")
+	update_icon()
+	if(ismob(loc))
+		var/mob/holder = loc
+		holder.update_held_items() // item_state depends on the mode
+	return CLICK_ACTION_SUCCESS
+
+// MARK: Colossus icon
+// No parent call: its skin, sawn-off and open-bolt suffixes do not exist for this gun.
+/obj/item/gun/projectile/shotgun/automatic/colossus/update_icon_state()
+	icon_state = metal_mode ? "colossus_shotgun" : "pale_colossus_shotgun"
+	item_state = icon_state
+
+// MARK: Colossus metal feed
+/obj/item/gun/projectile/shotgun/automatic/colossus/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	var/is_plasteel = istype(tool, /obj/item/stack/sheet/plasteel)
+	var/is_sheet = istype(tool, /obj/item/stack/sheet/metal) || is_plasteel
+	if(!metal_mode)
+		if(is_sheet)
+			balloon_alert(user, "сначала переключите режим")
+			return ITEM_INTERACT_BLOCKING
+		return ..() // Mode 1: everything else behaves exactly like the base weapon.
+	if(isammobox(tool) || isammocasing(tool)) // magazines, boxes, loose shells
+		balloon_alert(user, "режим колосса не принимает патроны")
+		return ITEM_INTERACT_BLOCKING
+	if(!is_sheet)
+		return ..()
+	var/obj/item/stack/sheet/material = tool
+	// Cyborg stacks are backed by the borg's energy store, not by real material.
+	if(material.is_cyborg)
+		balloon_alert(user, "киборгский материал не подходит")
+		return ITEM_INTERACT_BLOCKING
+	// Metal = 1 charge per sheet, plasteel = 2. Only whole sheets are consumed, and never more than the free space allows,
+	// so no material is lost past the cap.
+	var/per_sheet = is_plasteel ? charges_per_plasteel : charges_per_metal
+	var/free_charges = max_charges - charges
+	var/sheets_to_use = min(material.get_amount(), floor(free_charges / per_sheet))
+	if(sheets_to_use < 1)
+		balloon_alert(user, free_charges > 0 ? "нет места для целого листа" : "максимум: [max_charges] зарядов")
+		return ITEM_INTERACT_BLOCKING
+	if(!material.use(sheets_to_use))
+		return ITEM_INTERACT_BLOCKING
+	var/added_charges = sheets_to_use * per_sheet
+	charges += added_charges
+	playsound(src, 'sound/items/deconstruct.ogg', 50, TRUE)
+	balloon_alert(user, "добавлено: [declension_ru(added_charges, "[added_charges] заряд", "[added_charges] заряда", "[added_charges] зарядов")] ([charges]/[max_charges])")
+	return ITEM_INTERACT_SUCCESS
+
+// MARK: Colossus fire
+// The gun fires through start_fire (mouse-down), not afterattack/process_fire.
+// Mode 2 repeats the base start_fire early exits and fires a vazz_bolt, because the base firing path only knows chambered ammo.
+/obj/item/gun/projectile/shotgun/automatic/colossus/start_fire(datum/source, atom/object, turf/location, control, params, bypass_checks = FALSE)
+	if(!metal_mode)
+		return ..() // Mode 1: untouched base firing.
+	var/mob/living/user = gun_user
+	if(!user || !object || QDELETED(object) || object == src)
+		return
+	if(!static_gun && !user.is_in_active_hand(src))
+		return
+	if(is_screen_atom(object))
+		return
+	var/list/modifiers = params2list(params)
+	if(modifiers[SHIFT_CLICK] || modifiers[MIDDLE_CLICK] || modifiers[RIGHT_CLICK] || modifiers[ALT_CLICK] || modifiers[CTRL_CLICK])
+		return
+	if(user.in_throw_mode)
+		return
+	if(!user.loc?.allow_click())
+		return
+	if(HAS_TRAIT(src, TRAIT_GIVE_READY))
+		return
+	if(object.IsReachableBy(user, reach) && start_attack_chain_check(user, object)) // Dealt with by attack code
+		return
+	if(!HAS_TRAIT(user, TRAIT_BADASS) && weapon_weight == WEAPON_HEAVY && (user.get_inactive_hand() || !user.has_inactive_hand() || (user.pulling && user.pull_hand != PULL_WITHOUT_HANDS)))
+		balloon_alert(user, "нужны обе руки!")
+		return
+	if(gun_on_cooldown(user) || bolt_on_cooldown)
+		return TRUE
+	if(!can_trigger_gun(user))
+		return TRUE
+	if(HAS_TRAIT(user, TRAIT_PACIFISM) || GLOB.pacifism_after_gt)
+		balloon_alert(user, "вы не хотите причинять вред")
+		return TRUE
+	// A signal handler must not sleep. INVOKE_ASYNC runs the shot immediately, so everything checked above is still true when it starts.
+	INVOKE_ASYNC(src, PROC_REF(fire_colossus_bolt), object, user, modifiers)
+	return TRUE
+
+// In Mode 2 the chambered shell is irrelevant: the gun can shoot while it has charges.
+// Modules that veto shooting (COMSIG_GUN_CHECK_CAN_SHOOT) are still respected, as in the base can_shoot().
+/obj/item/gun/projectile/shotgun/automatic/colossus/can_shoot(mob/user)
+	if(!metal_mode)
+		return ..()
+	return charges > 0 && !(SEND_SIGNAL(src, COMSIG_GUN_CHECK_CAN_SHOOT, user) & GUN_CHECK_CANCEL_ATTACK)
+
+/obj/item/gun/projectile/shotgun/automatic/colossus/shoot_with_empty_chamber(mob/living/user)
+	if(!metal_mode || charges > 0) // With charges left, can_shoot() was vetoed by a module, which gets the base click.
+		return ..()
+	balloon_alert(user, "нет зарядов")
+	playsound(src, 'sound/weapons/gun_interactions/selector.ogg', 50, TRUE)
+
+/// Spends a charge and launches the bolt. start_fire has already checked everything that can refuse the shot.
+/obj/item/gun/projectile/shotgun/automatic/colossus/proc/fire_colossus_bolt(atom/target, mob/living/user, list/modifiers)
+	add_fingerprint(user)
+	charges--
+	var/obj/projectile/vazz_bolt/bolt = new(get_turf(src))
+	bolt.firer = user
+	bolt.fired_from = src
+	bolt.def_zone = user.zone_selected
+	bolt.preparePixelProjectile(target, user, modifiers)
+	bolt.fire()
+	SEND_SIGNAL(user, COMSIG_MOB_GUN_FIRE, src) // anti_juggling holds back other guns for fire_delay after this
+	playsound(src, fire_sound, 50, TRUE)
+	user.visible_message(
+		span_danger("[user] стреля[PLUR_ET_YUT(user)] из [declent_ru(GENITIVE)]!"),
+		span_danger("Вы стреляете из [declent_ru(GENITIVE)]!")
+	)
+	bolt_on_cooldown = TRUE
+	addtimer(CALLBACK(src, PROC_REF(end_bolt_cooldown)), fire_delay)
+
+/obj/item/gun/projectile/shotgun/automatic/colossus/proc/end_bolt_cooldown()
+	bolt_on_cooldown = FALSE

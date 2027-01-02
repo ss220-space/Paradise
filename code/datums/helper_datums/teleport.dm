@@ -171,8 +171,17 @@
 	else
 		return ..()
 
+/// Whether the origin or the destination lies under a bluespace storm (see BLUESPACE_INTERFERENCE).
+/datum/teleport/instant/science/proc/is_storm_interfered()
+	var/turf/origin = get_turf(teleatom)
+	var/turf/target = get_turf(destination)
+	return (origin && check_level_trait(origin.z, BLUESPACE_INTERFERENCE)) || (target && check_level_trait(target.z, BLUESPACE_INTERFERENCE))
+
 /datum/teleport/instant/science/setPrecision(aprecision, ignore_bluespace_interference)
 	..()
+	// A bluespace storm scrambles the signal at either end completely. Failing here makes do_teleport() return FALSE, like any other failed teleport.
+	if(!ignore_bluespace_interference && is_storm_interfered())
+		return FALSE
 	if(!is_admin_level(destination.z))
 		if(ignore_bluespace_interference)
 			return TRUE

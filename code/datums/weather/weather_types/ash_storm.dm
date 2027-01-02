@@ -64,7 +64,17 @@
 		if(END_STAGE)
 			GLOB.ash_storm_sounds -= weak_sounds
 
+/// Whether a supermassive ash storm owns this level, so that this one must not start on top of it.
+/datum/weather/ash_storm/proc/is_suppressed()
+	for(var/datum/weather/ash_storm/supermassive/other in SSweather.processing)
+		if(length(other.impacted_z_levels & impacted_z_levels))
+			return TRUE
+	return FALSE
+
 /datum/weather/ash_storm/telegraph()
+	if(is_suppressed())
+		// Nothing is started, but SSweather still treats the storm as handled and keeps the level in its cooldown cycle instead of dropping it for good.
+		return TRUE
 	. = ..()
 	if(.)
 		update_eligible_areas()

@@ -5,6 +5,8 @@
 	#define UNAFFECTED 0
 // Attributes (In text for the convenience of those using VV)
 	#define BLOCK_TELEPORT "Blocks Teleport"
+	/// A temporary bluespace storm over the level: science teleports (do_teleport) from or to it fail. Added and removed at runtime by weather, never mapped.
+	#define BLUESPACE_INTERFERENCE "Bluespace Interference"
 	/// Impedes with the casting of some spells
 	#define IMPEDES_MAGIC "Impedes Magic"
 	/// A level that indicates a main station level. Optimally on telecomms z-level.
