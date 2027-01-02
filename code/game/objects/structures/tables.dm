@@ -40,6 +40,9 @@
 	/// Can this table be flipped?
 	var/can_be_flipped = TRUE
 
+/obj/structure/table/get_dumping_location()
+	return get_turf(src)
+
 /obj/structure/table/ComponentInitialize()
 	. = ..()
 	make_climbable()

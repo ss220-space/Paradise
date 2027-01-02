@@ -61,7 +61,7 @@
 	to_chat(human, span_userdanger("Наниты в поясе наделяют вас навыками Корпоративного Дзюдо!"))
 	to_chat(human, span_danger("Вы можете найти комбинации во вкладке \"Боевые искусства\"."))
 
-/obj/item/storage/belt/security/judobelt/dropped(mob/user)
+/obj/item/storage/belt/security/judobelt/dropped(mob/user, slot, silent = FALSE)
 	..()
 	if(!ishuman(user))
 		return

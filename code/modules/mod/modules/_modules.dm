@@ -87,7 +87,7 @@
 	device = new device(src)
 	device.resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 	device.slot_flags = NONE
-	device.w_class = WEIGHT_CLASS_HUGE
+	device.update_weight_class(WEIGHT_CLASS_HUGE)
 	device.materials = null
 
 	ADD_TRAIT(device, TRAIT_NODROP, MODSUIT_TRAIT)

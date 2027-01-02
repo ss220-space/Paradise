@@ -144,13 +144,11 @@ GAME_VERB_HIDDEN(/mob, quick_equip, "quick-equip")
 		if(isstorage(back))
 			//Now, B represents a container we can insert I into.
 			var/obj/item/storage/backpack = back
-			if(backpack.can_be_inserted(I, stop_messages = TRUE))
-				backpack.handle_item_insertion(I, prevent_warning = TRUE)
+			if(backpack.atom_storage?.attempt_insert(I, src, override = TRUE, messages = FALSE))
 				return
 		if(ismodcontrol(back))
 			var/obj/item/mod/control/control = back
-			if(control.can_be_inserted(I, stop_messages = TRUE))
-				control.bag.handle_item_insertion(I, prevent_warning = TRUE)
+			if(control.bag?.atom_storage?.attempt_insert(I, src, override = TRUE, messages = FALSE))
 				return
 		var/turf/T = get_turf(src)
 		if(istype(T))
@@ -471,6 +469,7 @@ GAME_VERB_HIDDEN(/mob, quick_equip, "quick-equip")
 	I.forceMove(newloc)
 	I.dir = dir
 
+//for when the item will be immediately placed in a loc other than the ground
 /**
  * Used to drop an item (if it exists) to the ground.
  * Returns `TRUE` if item is successfully dropped.
@@ -518,9 +517,15 @@ GAME_VERB_HIDDEN(/mob, quick_equip, "quick-equip")
  * * 'silent' set to `TRUE` if you want to disable warning messages.
  */
 /mob/proc/transfer_item_to_loc(obj/item/I, atom/newloc, force = FALSE, invdrop = TRUE, silent = FALSE)
-	. = do_unEquip(I, force, newloc, FALSE, invdrop, silent)
+	if(!I)
+		return FALSE
+	if(!do_unEquip(I, force, newloc, FALSE, invdrop, silent))
+		return FALSE
+	if(QDELETED(I) || I.loc != newloc)
+		return FALSE
 	I.do_drop_animation(src)
 	I.dir = dir
+	return TRUE
 
 /**
  * Visibly unequips `I` but item is not moved and remains in `src`.
@@ -609,6 +614,9 @@ GAME_VERB_HIDDEN(/mob, quick_equip, "quick-equip")
 			to_chat(src, span_warning("Неведомая сила не позволяет Вам снять [I.name]."))
 		return FALSE
 
+	if(!force && !I.can_mob_unequip(src))
+		return FALSE
+
 	// Checking clothing obscuration
 	if(!force && (get_slot_by_item(I) & check_obscured_slots()))
 		if(!silent)
@@ -619,6 +627,17 @@ GAME_VERB_HIDDEN(/mob, quick_equip, "quick-equip")
 	if((SEND_SIGNAL(I, COMSIG_ITEM_PRE_UNEQUIP, force, newloc, no_move, invdrop, silent) & COMPONENT_ITEM_BLOCK_UNEQUIP) && !force)
 		return FALSE
 
+	return TRUE
+
+/mob/proc/putItemFromInventoryInHandIfPossible(obj/item/item, hand_id, force_removal = FALSE)
+	if(!put_in_hand_check(item, hand_id))
+		return FALSE
+	if(!temporarily_remove_item_from_inventory(item, force_removal))
+		return FALSE
+	item.remove_item_from_storage(src)
+	if(!put_in_hand(item, hand_id))
+		qdel(item)
+		CRASH("Assertion failure: putItemFromInventoryInHandIfPossible") //should never be possible
 	return TRUE
 
 /**

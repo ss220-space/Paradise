@@ -296,7 +296,7 @@
 			span_notice("You have packaged [item] using the wrapping paper."),
 		)
 		var/obj/item/smallDelivery/package = new(get_turf(target))	//Aaannd wrap it up!
-		package.w_class = item.w_class
+		package.update_weight_class(item.w_class)
 		package.wrapped = item
 		item.forceMove(package)
 		package.add_fingerprint(user)

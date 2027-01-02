@@ -694,7 +694,7 @@
 		ADD_TRAIT(item, TRAIT_NODROP, type)
 		item.resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 		item.slot_flags = NONE
-		item.w_class = WEIGHT_CLASS_HUGE
+		item.update_weight_class(WEIGHT_CLASS_HUGE)
 		item.materials = null
 		item.tool_enabled = TRUE
 	selected_item = pick(items_list)

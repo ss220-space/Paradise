@@ -112,6 +112,7 @@
 	new_core?.install(src)
 	update_speed()
 	RegisterSignal(src, COMSIG_ATOM_EXITED, PROC_REF(on_exit))
+	RegisterSignal(src, COMSIG_MOUSEDROP_ONTO, PROC_REF(on_mousedrop_onto))
 	for(var/obj/item/mod/module/module as anything in theme.inbuilt_modules)
 		module = new module(src)
 		install(module)
@@ -193,6 +194,13 @@
 		return
 	clean_up()
 
+/obj/item/mod/control/proc/on_mousedrop_onto(datum/source, atom/over_object, mob/user)
+	SIGNAL_HANDLER
+
+	if(istype(over_object, /atom/movable/screen/inventory/hand) && !can_mob_unequip(user))
+		return COMPONENT_CANCEL_MOUSEDROP_ONTO
+	return NONE
+
 /obj/item/mod/control/mouse_drop_dragged(atom/over_object, mob/user, src_location, over_location, params)
 	if(!iscarbon(user) || !over_object || ismecha(user.loc))
 		return
@@ -201,11 +209,8 @@
 	playsound(loc, SFX_RUSTLE, 50, TRUE, -5)
 
 	if(istype(over_object, /atom/movable/screen/inventory/hand))
-		for(var/obj/item/part as anything in get_parts())
-			if(part.loc != src)
-				balloon_alert(wearer, "сверните костюм!")
-				playsound(src, 'sound/machines/scanbuzz.ogg', 25, FALSE, SILENCED_SOUND_EXTRARANGE)
-				return
+		if(!can_mob_unequip(user))
+			return
 
 		if(carbon_mob.temporarily_remove_item_from_inventory(src, silent = TRUE))
 			carbon_mob.put_in_any_hand_if_possible(src, TRUE)
@@ -213,7 +218,7 @@
 
 	if(bag)
 		bag.forceMove(user)
-		bag.show_to(user)
+		bag.atom_storage?.show_contents(user)
 
 	add_fingerprint(carbon_mob)
 
@@ -223,6 +228,43 @@
 		return ..()
 	var/datum/action/item_action/mod/pinnable/pinned = action
 	give_item_action(action, pinned.pinner, slot_flags)
+
+/obj/item/mod/control/can_mob_unequip(mob/user)
+	if(user != wearer)
+		return ..()
+
+	for(var/obj/item/part as anything in get_parts())
+		if(part.loc != src)
+			balloon_alert(user, "детали развёрнуты!")
+			playsound(src, 'sound/machines/scanbuzz.ogg', 25, FALSE, SILENCED_SOUND_EXTRARANGE)
+			return FALSE
+
+	return ..()
+
+/obj/item/mod/control/on_strip_unequip(mob/source, mob/user, silent = FALSE)
+	if(!isliving(user) || isobserver(user))
+		return FALSE
+	if(isnull(user) || source == user || wearer != source)
+		return FALSE
+	var/static/list/strip_part_order = list(ITEM_SLOT_HEAD, ITEM_SLOT_GLOVES, ITEM_SLOT_FEET, ITEM_SLOT_CLOTH_OUTER)
+	for(var/slot_flag in strip_part_order)
+		var/obj/item/part = get_part_from_slot(slot_flag)
+		if(QDELETED(part) || part.loc == src)
+			continue
+		if(!retract_instant(user, part))
+			if(!silent)
+				balloon_alert(user, "не удалось свернуть!")
+				playsound(src, 'sound/machines/scanbuzz.ogg', 25, FALSE, SILENCED_SOUND_EXTRARANGE)
+			return TRUE
+		if(!silent)
+			source.visible_message(
+				span_notice("[user] сворачива[PLUR_ET_YUT(user)] [part.declent_ru(ACCUSATIVE)] в блок управления МЭК."),
+				span_warning("[user] сворачива[PLUR_ET_YUT(user)] с вас [part.declent_ru(ACCUSATIVE)]!"),
+			)
+			playsound(src, 'sound/mecha/mechmove03.ogg', 25, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+		add_attack_logs(user, source, "Stripping of MOD part [part]")
+		return TRUE
+	return FALSE
 
 /obj/item/mod/control/wrench_act(mob/living/user, obj/item/wrench)
 	if(..())
@@ -347,7 +389,9 @@
 		return ..()
 	if(bag && istype(attacking_item))
 		bag.forceMove(user)
-		bag.attackby(attacking_item, user, params)
+		var/bag_result = bag.attackby(attacking_item, user, params)
+		if(ATTACK_CHAIN_CANCEL_CHECK(bag_result) || (bag_result & ATTACK_CHAIN_NO_AFTERATTACK))
+			return bag_result
 
 	return ..()
 
@@ -358,7 +402,7 @@
 		if(!bag)
 			return
 		bag.forceMove(user)
-		bag.show_to(user)
+		bag.atom_storage?.show_contents(user)
 	else
 		..()
 
@@ -368,14 +412,14 @@
 	if(!ishuman(user) || !Adjacent(user) || user.incapacitated || !bag)
 		return
 	bag.forceMove(user)
-	bag.show_to(user)
+	bag.atom_storage?.show_contents(user)
 	playsound(loc, SFX_RUSTLE, 50, TRUE, -5)
 	add_fingerprint(user)
 	return CLICK_ACTION_SUCCESS
 
 /obj/item/mod/control/attack_ghost(mob/user)
 	if(isobserver(user) && bag)
-		bag.show_to(user)
+		bag.atom_storage?.show_contents(user)
 		return
 	return ..()
 
@@ -429,7 +473,7 @@
 	if(bag)
 		bag.emp_act(severity)
 
-/obj/item/mod/control/dropped(mob/user)
+/obj/item/mod/control/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
 	if(!wearer)
 		return
