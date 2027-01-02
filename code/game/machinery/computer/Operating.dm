@@ -120,7 +120,7 @@
 			occupantData["hasBlood"] = 1
 			occupantData["bloodLevel"] = round(occupant.blood_volume)
 			occupantData["bloodMax"] = H.max_blood
-			occupantData["bloodPercent"] = round(100*(occupant.blood_volume/H.max_blood), 0.01) //copy pasta ends here
+			occupantData["bloodPercent"] = round(H.get_blood_percent(), 0.01)
 
 			occupantData["bloodType"] = occupant.dna.blood_type
 		if(length(occupant.surgeries))

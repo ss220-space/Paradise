@@ -97,13 +97,15 @@
 	else
 		examine_list += span_notice("На [hat_wearer.declent_ru(ACCUSATIVE)] не надета шляпа.")
 
-/datum/component/hat_stabilizer/proc/get_worn_overlays(atom/movable/source, list/overlays, mutable_appearance/standing, isinhands, icon_file)
+/datum/component/hat_stabilizer/proc/get_worn_overlays(obj/item/mod/module/source, list/overlays, mutable_appearance/standing)
 	SIGNAL_HANDLER
-	if(isinhands)
-		return
 	if(!attached_hat)
 		return
-	var/mutable_appearance/worn_overlay = attached_hat.build_worn_icon(default_layer = OVER_HEAD_LAYER - 0.1, default_icon_file = attached_hat.onmob_sheets[ITEM_SLOT_HEAD_STRING])
+	var/mutable_appearance/worn_overlay = attached_hat.build_worn_icon(
+		default_layer = OVER_HEAD_LAYER - 0.1,
+		default_icon_file = attached_hat.onmob_sheets[ITEM_SLOT_HEAD_STRING],
+		wearer = source.mod?.wearer,
+	)
 	worn_overlay.appearance_flags |= RESET_COLOR
 	// loose hats are slightly angled
 	if(loose_hat)
@@ -120,7 +122,11 @@
 		return
 	if(!attached_hat)
 		return
-	var/mutable_appearance/worn_overlay = attached_hat.build_worn_icon(default_layer = OVER_HEAD_LAYER - 0.1, default_icon_file = attached_hat.onmob_sheets[ITEM_SLOT_HEAD_STRING])
+	var/mutable_appearance/worn_overlay = attached_hat.build_worn_icon(
+		default_layer = OVER_HEAD_LAYER - 0.1,
+		default_icon_file = attached_hat.onmob_sheets[ITEM_SLOT_HEAD_STRING],
+		wearer = source.loc,
+	)
 	for(var/mutable_appearance/overlay in worn_overlay.overlays)
 		overlay.layer = -OVER_HEAD_LAYER + 0.1
 	// loose hats are slightly angled

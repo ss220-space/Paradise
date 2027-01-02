@@ -1280,6 +1280,7 @@ GAME_VERB_SRC(/obj/item/clothing/under/fluff/jane_sidsuit, toggle_zipper, usr, "
 	desc = "Boots worn by the worshipers of Cthulhu. You see a name inscribed in blood on the inside: Hughe O'Splash"
 	icon = 'icons/obj/custom_items.dmi'
 	icon_state = "chronx_shoes"
+	post_init_icon_state = null
 	item_state = "chronx_shoes"
 	greyscale_config = null
 	greyscale_config_worn = null

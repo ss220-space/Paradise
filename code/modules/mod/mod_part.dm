@@ -33,17 +33,18 @@
 /datum/mod_part/proc/get_separate_worn_overlays(obj/item/source, list/overlays, mutable_appearance/standing, mutable_appearance/draw_target, isinhands, icon_file)
 	SIGNAL_HANDLER
 
-	if(!overslotting || sealed)
+	if(isinhands || !overslotting || sealed)
 		return
 
-	var/checked_slot = source.slot_flags
-	var/icon2use = part_item.onmob_sheets[slot_bitfield_to_slot_string(checked_slot)]
-	if(ismob(source.loc))
-		var/mob/as_mob = source.loc
-		checked_slot = as_mob.get_slot_by_item(source)
-		icon2use = part_item.sprite_sheets?[as_mob?.dna?.species.name] || part_item.onmob_sheets[slot_bitfield_to_slot_string(checked_slot)]
-
-	var/mutable_appearance/worn_overlay = overslotting.build_worn_icon(default_layer = -draw_target.layer + 0.1, default_icon_file = icon2use)
+	var/mob/living/carbon/wearer = source.loc
+	var/checked_slot = istype(wearer) ? wearer.get_slot_by_item(source) : source.slot_flags
+	var/slot_key = slot_bitfield_to_slot_string(checked_slot)
+	var/mutable_appearance/worn_overlay = overslotting.build_worn_icon(
+		default_layer = -draw_target.layer + 0.1,
+		default_icon_file = overslotting.onmob_sheets[slot_key],
+		use_item_state = checked_slot == ITEM_SLOT_GLOVES,
+		wearer = wearer,
+	)
 	for(var/mutable_appearance/overlay in worn_overlay.overlays)
 		overlay.layer = draw_target.layer + 0.1
 	overlays += worn_overlay

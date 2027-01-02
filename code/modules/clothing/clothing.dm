@@ -1412,9 +1412,7 @@ GAME_VERB_SRC(/obj/item/clothing/under, rollsuit, usr, "Сменить стил�
 		to_chat(owner, span_notice("Вы не можете изменить стиль этой одежды прямо сейчас!"))
 		return
 
-	var/icon/our_icon = onmob_sheets[ITEM_SLOT_CLOTH_INNER_STRING]
-	if(sprite_sheets?[owner.dna.species.name])
-		our_icon = sprite_sheets[owner.dna.species.name]
+	var/icon/our_icon = sprite_sheets?[owner.dna.species.name] || owner.dna.species.get_worn_sheet(onmob_sheets[ITEM_SLOT_CLOTH_INNER_STRING])
 
 	if(!icon_exists(our_icon, "[icon_state]_d_s"))
 		to_chat(owner, span_notice("Вы не можете изменить стиль этой одежды прямо сейчас!"))

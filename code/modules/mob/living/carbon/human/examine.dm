@@ -323,7 +323,7 @@
 	else if(nutrition >= NUTRITION_LEVEL_FAT)
 		msg += span_warning("[GEND_HE_SHE_CAP(src)] выгляд[PLUR_IT_YAT(src)] довольно полн[GEND_YM_OI_YM_YMI(src)].\n")
 
-	if(dna.species.can_be_pale && blood_volume < BLOOD_VOLUME_PALE && ((get_covered_bodyparts() & FULL_BODY) != FULL_BODY))
+	if(dna.species.can_be_pale && get_blood_percent() < BLOOD_PERCENT_PALE && ((get_covered_bodyparts() & FULL_BODY) != FULL_BODY))
 		msg += span_warning("У н[GEND_HIS_HER(src)] бледная кожа.\n")
 
 	if(HAS_TRAIT(src, TRAIT_PLAGUE_ZOMBIE)) //to tell plague zombies easier through clothing
@@ -375,11 +375,12 @@
 
 			if(examine_heal_skill_level >= SKILL_LEVEL_EXPERT)
 				if(!HAS_TRAIT(src, TRAIT_NO_BLOOD))
-					var/heal_blood_percent = round((blood_volume / BLOOD_VOLUME_NORMAL) * 100)
+					var/blood_percent = get_blood_percent()
+					var/heal_blood_percent = round(blood_percent)
 					var/heal_blood_text = "Уровень крови: [heal_blood_percent]%"
-					if(blood_volume <= BLOOD_VOLUME_OKAY)
+					if(blood_percent <= BLOOD_PERCENT_OKAY)
 						heal_blood_text = span_danger("Уровень крови: [heal_blood_percent]% (критический)")
-					else if(blood_volume <= BLOOD_VOLUME_SAFE)
+					else if(blood_percent <= BLOOD_PERCENT_SAFE)
 						heal_blood_text = span_warning("Уровень крови: [heal_blood_percent]% (низкий)")
 					msg += "[heal_blood_text]\n"
 
@@ -401,9 +402,9 @@
 
 	if(hasHUD(user, EXAMINE_HUD_MEDICAL) && !HAS_TRAIT(src, TRAIT_NO_BLOOD) && blood_volume < max_blood)
 		var/blood_volume_text
-		if(blood_volume >= BLOOD_VOLUME_PALE)
+		if(get_blood_percent() >= BLOOD_PERCENT_PALE)
 			blood_volume_text = span_warning("Пониженный уровень крови.")
-		else if(blood_volume >= BLOOD_VOLUME_BAD)
+		else if(get_blood_percent() >= BLOOD_PERCENT_BAD)
 			blood_volume_text = span_warning("Низкий уровень крови.")
 		else
 			blood_volume_text = span_warning("Критический уровень крови!")

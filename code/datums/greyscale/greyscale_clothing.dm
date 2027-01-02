@@ -12,6 +12,10 @@
 	name = "Worn Jumpsuit (Vox)"
 	icon_file = 'icons/mob/clothing/species/vox/uniform.dmi'
 
+/datum/greyscale_config/jumpsuit_worn/resomi
+	name = "Worn Jumpsuit (Resomi)"
+	icon_file = 'icons/mob/clothing/species/resomi/uniform.dmi'
+
 /datum/greyscale_config/jumpsuit_worn/drask
 	name = "Worn Jumpsuit (Drask)"
 	icon_file = 'icons/mob/clothing/species/drask/uniform.dmi'
@@ -51,6 +55,10 @@
 /datum/greyscale_config/jumpsuit_prison_worn/vox
 	name = "Worn Prison Jumpsuit (Vox)"
 	icon_file = 'icons/mob/clothing/species/vox/uniform.dmi'
+
+/datum/greyscale_config/jumpsuit_prison_worn/resomi
+	name = "Worn Prison Jumpsuit (Resomi)"
+	icon_file = 'icons/mob/clothing/species/resomi/uniform.dmi'
 
 /datum/greyscale_config/jumpsuit_prison_worn/drask
 	name = "Worn Prison Jumpsuit (Drask)"
@@ -102,6 +110,10 @@
 	name = "Worn Sneakers (Vox)"
 	icon_file = 'icons/mob/clothing/species/vox/shoes.dmi'
 
+/datum/greyscale_config/sneakers_worn/resomi
+	name = "Worn Sneakers (Resomi)"
+	icon_file = 'icons/mob/clothing/species/resomi/feet.dmi'
+
 /datum/greyscale_config/sneakers_worn/drask
 	name = "Worn Sneakers (Drask)"
 	icon_file = 'icons/mob/clothing/species/drask/shoes.dmi'
@@ -117,6 +129,10 @@
 /datum/greyscale_config/sneakers_orange_worn/vox
 	name = "Worn Orange Sneakers (Vox)"
 	icon_file = 'icons/mob/clothing/species/vox/shoes.dmi'
+
+/datum/greyscale_config/sneakers_orange_worn/resomi
+	name = "Worn Orange Sneakers (Resomi)"
+	icon_file = 'icons/mob/clothing/species/resomi/feet.dmi'
 
 /datum/greyscale_config/sneakers_orange_worn/monkey
 	name = "Worn Orange Sneakers (Monkey)"

@@ -103,6 +103,9 @@
 		return .
 	blood_reagent.reaction_turf(loc, amt * EXOTIC_BLEED_MULTIPLIER, dna.species.blood_color)
 
+/mob/living/proc/get_blood_percent()
+	return blood_volume * 100 / max_blood
+
 /mob/living/proc/AdjustBlood(amount = 0)
 	if(HAS_TRAIT(src, TRAIT_NO_BLOOD))
 		return FALSE
@@ -137,7 +140,8 @@
 	setBlood(initial(blood_volume))
 
 /mob/living/carbon/human/restore_blood()
-	setBlood(BLOOD_VOLUME_NORMAL)
+	setBlood(max_blood)
+	blood_regen_remainder = 0
 	bleed_rate = 0
 
 /****************************************************
@@ -148,7 +152,7 @@
 /mob/living/proc/transfer_blood_to(atom/movable/AM, amount, forced)
 	if(!blood_volume || !AM.reagents)
 		return 0
-	if(blood_volume < BLOOD_VOLUME_BAD && !forced)
+	if(get_blood_percent() < BLOOD_PERCENT_BAD && !forced)
 		return 0
 
 	if(blood_volume < amount)
@@ -173,7 +177,7 @@
 					C.reagents.add_reagent(/datum/reagent/toxin, amount * 0.5)
 					return 1
 
-			C.setBlood(min(C.blood_volume + round(amount, 0.1), BLOOD_VOLUME_NORMAL))
+			C.setBlood(min(C.blood_volume + round(amount, 0.1), C.max_blood))
 			return 1
 
 	AM.reagents.add_reagent(blood_type, amount, blood_data, bodytemperature)

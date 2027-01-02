@@ -102,6 +102,7 @@
 
 	/// How much blood the mob has
 	var/blood_volume = 0
+	var/max_blood = BLOOD_VOLUME_NORMAL
 	hud_possible = list(HEALTH_HUD,STATUS_HUD,SPECIALROLE_HUD,THOUGHT_HUD)
 
 	/// A list of all status effects the mob has

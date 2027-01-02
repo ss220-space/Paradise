@@ -25,21 +25,6 @@ const DAMAGE_LOCALIZATION_MAP = new Map([
   ['luam wings', 'Крылья луам'],
 ]);
 
-const BLOOD_TYPE_MAP = new Map([
-  ['Diona', 'Диона'],
-  ['Human', 'Человек'],
-  ['Drask', 'Драск'],
-  ['Grey', 'Грей'],
-  ['Vulpkanin', 'Вульпакин'],
-  ['Tajaran', 'Таяран'],
-  ['Skrell', 'Скрелл'],
-  ['Nian', 'Ниан'],
-  ['Unathi', 'Унатх'],
-  ['Kidan', 'Кидан'],
-  ['Wryn', 'Врин'],
-  ['Vox', 'Вокс'],
-]);
-
 type HealthanalyzerData = {
   scan_data: ScanData;
   scan_title: string;
@@ -106,7 +91,8 @@ type BloodData = {
   blood_volume: number;
   blood_percent: number;
   blood_type: string;
-  blood_species: string;
+  blood_species_name: string;
+  blood_status: 'low' | 'critical' | null;
 };
 
 type Disease = {
@@ -302,13 +288,12 @@ export const Healthanalyzer = (props: unknown) => {
 
                     {scan_data.bloodData && (
                       <LabeledList.Item label="Уровень крови">
-                        {scan_data.bloodData.blood_volume <= 501 &&
-                          scan_data.bloodData.blood_volume > 346 && (
-                            <span style={{ color: 'red', fontWeight: 'bold' }}>
-                              НИЗКИЙ{' '}
-                            </span>
-                          )}
-                        {scan_data.bloodData.blood_volume < 346 && (
+                        {scan_data.bloodData.blood_status === 'low' && (
+                          <span style={{ color: 'red', fontWeight: 'bold' }}>
+                            НИЗКИЙ{' '}
+                          </span>
+                        )}
+                        {scan_data.bloodData.blood_status === 'critical' && (
                           <span style={{ color: 'red', fontWeight: 'bold' }}>
                             КРИТИЧЕСКИЙ{' '}
                           </span>
@@ -316,7 +301,7 @@ export const Healthanalyzer = (props: unknown) => {
                         {scan_data.bloodData.blood_percent} %,{' '}
                         {scan_data.bloodData.blood_volume} u, тип:{' '}
                         {scan_data.bloodData.blood_type}, кровь расы:{' '}
-                        {BLOOD_TYPE_MAP.get(scan_data.bloodData.blood_species)}.
+                        {scan_data.bloodData.blood_species_name}.
                       </LabeledList.Item>
                     )}
 

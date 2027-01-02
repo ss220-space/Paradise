@@ -78,6 +78,24 @@
 /datum/interaction/proc/execute(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return
 
+/datum/interaction/request_pick_up
+	action = "Попроситься на ручки."
+
+/datum/interaction/request_pick_up/is_available(mob/living/carbon/human/user, mob/living/carbon/human/target, cached_checks)
+	return HAS_TRAIT(user, TRAIT_SMALL_MOB) && user.can_request_pick_up_from(target)
+
+/datum/interaction/request_pick_up/execute(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	user.offer_self_pick_up(target)
+
+/datum/interaction/jump_on_back
+	action = "Запрыгнуть на спину."
+
+/datum/interaction/jump_on_back/is_available(mob/living/carbon/human/user, mob/living/carbon/human/target, cached_checks)
+	return HAS_TRAIT(user, TRAIT_SMALL_MOB) && user.can_jump_on_back_of(target)
+
+/datum/interaction/jump_on_back/execute(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	INVOKE_ASYNC(user, TYPE_PROC_REF(/mob/living/carbon/human, try_jump_on_back), target)
+
 /datum/interaction/bow
 	action = "Отвесить поклон"
 

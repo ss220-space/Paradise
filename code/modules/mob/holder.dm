@@ -128,6 +128,158 @@
 
 	return H
 
+/obj/item/holder/humanoid
+	slot_flags = NONE
+	var/mob/living/carbon/human/passenger
+
+/obj/item/holder/humanoid/proc/take_passenger(mob/living/carbon/human/target)
+	passenger = target
+	target.pulledby?.stop_pulling()
+	target.stop_pulling()
+	target.forceMove(src)
+	RegisterSignals(target, list(
+		COMSIG_CARBON_APPLY_OVERLAY,
+		COMSIG_CARBON_REMOVE_OVERLAY,
+		COMSIG_HUMAN_REGENERATE_ICONS,
+		COMSIG_MOB_UPDATE_HELD_ITEMS,
+	), PROC_REF(queue_appearance_update))
+	update_passenger_appearance()
+
+/obj/item/holder/humanoid/proc/queue_appearance_update()
+	SIGNAL_HANDLER
+	addtimer(CALLBACK(src, PROC_REF(update_passenger_appearance)), 0, TIMER_UNIQUE)
+
+/obj/item/holder/humanoid/proc/update_passenger_appearance()
+	if(QDELETED(passenger))
+		return
+	name = passenger.name
+	desc = passenger.desc
+	icon = passenger.icon
+	icon_state = passenger.icon_state
+	copy_overlays(passenger, TRUE)
+	dir = SOUTH
+	var/mob/living/carbon/carrier = loc
+	if(istype(carrier) && carrier.is_in_hands(src))
+		carrier.update_held_items()
+
+/obj/item/holder/humanoid/build_worn_icon(
+	default_layer,
+	default_icon_file,
+	isinhands,
+	override_state,
+	override_file,
+	use_item_state,
+	mob/living/carbon/wearer = loc
+)
+	if(!isinhands || !iscarbon(loc))
+		return ..()
+	var/mob/living/carbon/carrier = loc
+	var/mutable_appearance/held = mutable_appearance(icon, icon_state, layer = -default_layer, appearance_flags = KEEP_TOGETHER)
+	held.overlays += overlays
+	held.transform = matrix().Scale(0.75, 0.75)
+	held.pixel_x = carrier.r_hand == src ? -5 : 5
+	held.pixel_z = 4
+	return held
+
+/obj/item/holder/humanoid/Exited(atom/movable/gone, direction)
+	. = ..()
+	if(gone == passenger && !QDELETED(src))
+		qdel(src)
+
+/obj/item/holder/humanoid/Destroy()
+	if(!QDELETED(passenger))
+		passenger.clear_alert("pickupable_container")
+		if(isstorage(loc) && passenger.s_active == loc)
+			passenger.s_active.close(passenger)
+		if(passenger.loc == src)
+			var/turf/ground = get_turf(src)
+			if(ground)
+				passenger.forceMove(ground)
+			else
+				passenger.move_to_null_space()
+	passenger = null
+	return ..()
+
+/obj/item/holder/humanoid/process()
+	if(QDELETED(passenger) || (isturf(loc) && !throwing))
+		qdel(src)
+
+/obj/item/holder/humanoid/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
+	. = ..()
+	if(ismob(old_loc))
+		var/mob/carrier = old_loc
+		if(!(locate(/obj/item/holder) in carrier) && !(locate(/mob/living/simple_animal/borer) in carrier))
+			carrier.status_flags &= ~PASSEMOTES
+	if(QDELETED(passenger))
+		return
+	if(isstorage(old_loc))
+		passenger.clear_alert("pickupable_container")
+		if(passenger.s_active == old_loc)
+			passenger.s_active.close(passenger)
+	if(isstorage(loc))
+		passenger.throw_alert("pickupable_container", /atom/movable/screen/alert/pickupable_container, new_master = loc)
+	else if(ismob(loc))
+		var/mob/carrier = loc
+		carrier.status_flags |= PASSEMOTES
+	else if(isturf(loc) && !throwing)
+		addtimer(CALLBACK(src, PROC_REF(release_if_dropped)), 0, TIMER_UNIQUE)
+
+/obj/item/holder/humanoid/proc/release_if_dropped()
+	if(isturf(loc) && !throwing)
+		qdel(src)
+
+/obj/item/holder/humanoid/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
+	. = ..()
+	if(QDELETED(src) || !isturf(loc))
+		return
+	var/mob/living/carbon/human/released = passenger
+	var/direction = throwingdatum?.init_dir
+	qdel(src)
+	if(direction && !QDELETED(released))
+		released.newtonian_move(direction)
+
+/obj/item/holder/humanoid/container_resist_act(mob/living/user)
+	if(user == passenger)
+		qdel(src)
+		user.set_resting(FALSE, instant = TRUE)
+
+/obj/item/holder/humanoid/drop_location()
+	return get_turf(src)
+
+/obj/item/holder/humanoid/can_enter_storage(obj/item/storage/container, mob/user)
+	return !contains(container) && container.accepts_small_humanoids() && ..()
+
+/obj/item/holder/humanoid/attack_hand(mob/user, pickupfireoverride = FALSE)
+	if(user == passenger)
+		return TRUE
+	return ..()
+
+/mob/proc/get_occupied_storage()
+	var/obj/item/holder/humanoid/holder = loc
+	if(istype(holder) && holder.passenger == src && isstorage(holder.loc))
+		return holder.loc
+
+/obj/item/storage/proc/accepts_small_humanoids()
+	var/static/list/restricted = typecacheof(list(
+		/obj/item/storage/backpack/holding,
+		/obj/item/storage/lockbox,
+		/obj/item/storage/secure,
+	))
+	for(var/atom/container = src, container && !isturf(container), container = container.loc)
+		if(is_type_in_typecache(container, restricted) || (ismob(container) && HAS_TRAIT(container, TRAIT_SMALL_MOB)))
+			return FALSE
+	return TRUE
+
+/obj/item/proc/contains_small_humanoid()
+	if(istype(src, /obj/item/holder/humanoid))
+		return TRUE
+	if(!isstorage(src))
+		return FALSE
+	for(var/obj/item/item in contents)
+		if(item.contains_small_humanoid())
+			return TRUE
+	return FALSE
+
 //Mob specific holders.
 
 /obj/item/holder/diona

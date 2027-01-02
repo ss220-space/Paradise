@@ -305,6 +305,14 @@
 /mob/living/DirectAccess(atom/target)
 	return ..() + get_all_contents()
 
+/mob/living/carbon/human/DirectAccess(atom/target)
+	. = ..()
+	var/obj/item/storage/container = get_occupied_storage()
+	if(container)
+		if(s_active == container)
+			. |= container.contents
+		. -= loc
+
 /atom/proc/AllowClick()
 	return FALSE
 

@@ -26,6 +26,7 @@
 
 	/// Icon for eyes.
 	var/eyes = "eyes_s"
+	var/eyes_icon = 'icons/mob/human_face.dmi'
 	/// A brief lore summary for use in the chargen screen.
 	var/blurb = "A completely nondescript species."
 	var/butt_sprite = "human"
@@ -147,6 +148,10 @@
 	var/bodyflags = 0
 
 	var/blood_color = BLOOD_COLOR_RED
+	var/max_blood = BLOOD_VOLUME_NORMAL
+	var/blood_regen_mod = 1
+	var/inhand_sprite_offset_y = 0
+	var/inhand_sprite_scale = 1
 	var/flesh_color = "#d1aa2e" //Gold.
 	var/single_gib_type = /obj/effect/decal/cleanable/blood/gibs
 	var/remains_type = /obj/effect/decal/remains/human //What sort of remains is left behind when the species dusts
@@ -318,6 +323,9 @@
 
 /datum/species/New()
 	unarmed = new unarmed_type()
+
+/datum/species/proc/get_worn_sheet(sheet, state = null)
+	return sheet
 
 /datum/species/proc/get_random_name(gender)
 	var/datum/language/species_language = GLOB.all_languages[language]
@@ -524,7 +532,7 @@
 		regenerate = FALSE
 		H.adjustBruteLoss(1)
 
-	if(regenerate && (H.blood_volume > BLOOD_VOLUME_REGENERATION) && HAS_TRAIT(H, TRAIT_HAS_REGENERATION) && (H.getBruteLoss() || H.getFireLoss()))
+	if(regenerate && (H.get_blood_percent() > BLOOD_PERCENT_REGENERATION) && HAS_TRAIT(H, TRAIT_HAS_REGENERATION) && (H.getBruteLoss() || H.getFireLoss()))
 		H.heal_overall_damage(0.1, 0.1)
 
 /**

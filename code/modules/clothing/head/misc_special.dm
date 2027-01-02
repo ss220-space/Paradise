@@ -304,9 +304,10 @@
 		return
 	previous_owner = user
 	var/obj/item/organ/external/head/head_organ = user.get_organ(BODY_ZONE_HEAD)
-	var/icon/new_look = icon('icons/mob/clothing/head.dmi', outer_state)
+	var/head_sheet = user.dna.species.get_worn_sheet(DEFAULT_ICON_HEAD)
+	var/icon/new_look = icon(head_sheet, outer_state)
 	new_look.Blend(head_organ.hair_colour, ICON_ADD)
-	new_look.Blend(icon('icons/mob/clothing/head.dmi', inner_state), ICON_OVERLAY)
+	new_look.Blend(icon(head_sheet, inner_state), ICON_OVERLAY)
 	set_onmob_sheet(ITEM_SLOT_HEAD_STRING, new_look)
 	user.update_worn_head()
 

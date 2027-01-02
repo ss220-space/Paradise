@@ -58,7 +58,7 @@
 	if(living_parent.body_position != STANDING_UP) // if we move while on the ground, the rider falls off
 		. = FALSE
 	// for piggybacks and (redundant?) borg riding, check if the rider is stunned/restrained
-	else if((ride_check_flags & RIDER_NEEDS_ARMS) && (HAS_TRAIT(rider, TRAIT_RESTRAINED) || INCAPACITATED_IGNORING(rider, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB)))
+	else if((ride_check_flags & (RIDER_NEEDS_ARMS|RIDER_SMALL_PIGGYBACK)) && (HAS_TRAIT(rider, TRAIT_RESTRAINED) || INCAPACITATED_IGNORING(rider, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB)))
 		. = FALSE
 	// for fireman carries, check if the ridden is stunned/restrained
 	else if((ride_check_flags & CARRIER_NEEDS_ARM) && (HAS_TRAIT(living_parent, TRAIT_RESTRAINED) || INCAPACITATED_IGNORING(living_parent, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB)))
@@ -178,9 +178,10 @@
 /datum/component/riding/creature/human/Initialize(mob/living/riding_mob, force = FALSE, ride_check_flags = NONE, potion_boost = FALSE)
 	. = ..()
 	var/mob/living/carbon/human/human_parent = parent
-	human_parent.add_movespeed_modifier(/datum/movespeed_modifier/human_carry)
+	if(!(ride_check_flags & RIDER_SMALL_PIGGYBACK))
+		human_parent.add_movespeed_modifier(/datum/movespeed_modifier/human_carry)
 
-	if(ride_check_flags & RIDER_NEEDS_ARMS) // piggyback
+	if(ride_check_flags & (RIDER_NEEDS_ARMS|RIDER_SMALL_PIGGYBACK))
 		human_parent.buckle_lying = 0
 		// the riding mob is made nondense so they don't bump into any dense atoms the carrier is pulling,
 		// since pulled movables are moved before buckled movables
@@ -207,7 +208,7 @@
 		return
 
 
-	if(ride_check_flags & RIDER_NEEDS_ARMS) // piggyback
+	if(ride_check_flags & (RIDER_NEEDS_ARMS|RIDER_SMALL_PIGGYBACK))
 		add_game_logs("started giving [rider] a piggyback ride.", living_parent)
 		add_game_logs("started piggyback riding [living_parent].", rider)
 	else if(ride_check_flags & CARRIER_NEEDS_ARM) // fireman
@@ -218,9 +219,16 @@
 /datum/component/riding/creature/human/vehicle_mob_unbuckle(datum/source, mob/living/former_rider, force = FALSE)
 	unequip_buckle_inhands(parent)
 	var/mob/living/carbon/human/H = parent
-	H.remove_movespeed_modifier(/datum/movespeed_modifier/human_carry)
+	if(!(ride_check_flags & RIDER_SMALL_PIGGYBACK))
+		H.remove_movespeed_modifier(/datum/movespeed_modifier/human_carry)
+	UnregisterSignal(former_rider, COMSIG_HUMAN_DISARM_HIT)
 	REMOVE_TRAIT(former_rider, TRAIT_UNDENSE, VEHICLE_TRAIT)
 	return ..()
+
+/datum/component/riding/creature/human/vehicle_mob_buckle(mob/living/ridden, mob/living/rider, force = FALSE)
+	. = ..()
+	if(ride_check_flags & RIDER_SMALL_PIGGYBACK)
+		RegisterSignal(rider, COMSIG_HUMAN_DISARM_HIT, PROC_REF(on_rider_disarmed))
 
 /// If the carrier shoves the person they're carrying, force the carried mob off
 /datum/component/riding/creature/human/proc/on_host_unarmed_melee(mob/living/source, atom/target, proximity, modifiers)
@@ -268,8 +276,22 @@
 	var/mob/living/carbon/human/H = parent
 	if(H.buckle_lying)
 		return list(TEXT_NORTH = list(0, 6), TEXT_SOUTH = list(0, 6), TEXT_EAST = list(0, 6), TEXT_WEST = list(0, 6))
-	else
-		return list(TEXT_NORTH = list(0, 6), TEXT_SOUTH = list(0, 6), TEXT_EAST = list(-6, 4), TEXT_WEST = list(6, 4))
+	var/y_offset_bonus = (ride_check_flags & RIDER_SMALL_PIGGYBACK) ? 4 : 0
+	return list(
+		TEXT_NORTH = list(0, 6 + y_offset_bonus),
+		TEXT_SOUTH = list(0, 6 + y_offset_bonus),
+		TEXT_EAST = list(-6, 4 + y_offset_bonus),
+		TEXT_WEST = list(6, 4 + y_offset_bonus),
+	)
+
+/datum/component/riding/creature/human/proc/on_rider_disarmed(mob/living/carbon/human/source)
+	SIGNAL_HANDLER
+	if(!HAS_TRAIT(source, TRAIT_SMALL_MOB))
+		return
+	if(source.buckled != parent)
+		return
+	if(prob(30))
+		force_dismount(source)
 
 /datum/component/riding/creature/human/force_dismount(mob/living/dismounted_rider)
 	var/atom/movable/AM = parent
