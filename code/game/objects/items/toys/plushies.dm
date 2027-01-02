@@ -10,6 +10,10 @@
 	var/poof_sound = 'sound/weapons/thudswoosh.ogg'
 	// used for custom plushie cuddles
 	var/list/cuddle_verb
+	/// Is the plushie currently cut open to access the stash?
+	var/cut_open = FALSE
+	/// Item hidden inside the plushie
+	var/obj/item/stored_item
 
 /obj/item/toy/plushie/Initialize(mapload)
 	. = ..()
@@ -45,6 +49,14 @@
 		target.reagents.add_reagent(/datum/reagent/hugs, 10)
 
 /obj/item/toy/plushie/attack_self(mob/user as mob)
+	if(stored_item && (QDELETED(stored_item) || stored_item.loc != src))
+		stored_item = null
+	if(cut_open && stored_item)
+		to_chat(user, span_notice("Вы вытряхиваете [stored_item.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
+		stored_item.forceMove(get_turf(loc))
+		stored_item = null
+		return TRUE
+
 	if(!COOLDOWN_FINISHED(src, cooldown))
 		return FALSE
 
@@ -59,6 +71,74 @@
 
 	COOLDOWN_START(src, cooldown, 2 SECONDS)
 	return TRUE
+
+/obj/item/toy/plushie/Destroy()
+	lose_hearing_sensitivity(ROUNDSTART_TRAIT)
+	QDEL_NULL(stored_item)
+	return ..()
+
+/obj/item/toy/plushie/examine(mob/user)
+	. = ..()
+	if(cut_open)
+		. += span_warning("Шов на [declent_ru(PREPOSITIONAL)] распорот.")
+
+/obj/item/toy/plushie/attackby(obj/item/attacking_item, mob/user, params)
+	if(attacking_item.sharp && !cut_open)
+		add_fingerprint(user)
+		if(cut_open)
+			balloon_alert(user, "уже распорото!")
+			return ATTACK_CHAIN_PROCEED
+		balloon_alert(user, "вспарываем шов...")
+		if(!attacking_item.use_tool(src, user, 3 SECONDS, volume = attacking_item.tool_volume) || cut_open)
+			return ATTACK_CHAIN_PROCEED
+		balloon_alert(user, "шов распорот")
+		cut_open = TRUE
+		become_hearing_sensitive(ROUNDSTART_TRAIT)
+		return ATTACK_CHAIN_PROCEED_SUCCESS
+
+	if(istype(attacking_item, /obj/item/stack/medical/suture))
+		add_fingerprint(user)
+		if(!cut_open)
+			balloon_alert(user, "нечего зашивать!")
+			return ATTACK_CHAIN_PROCEED
+		var/obj/item/stack/medical/suture/suture_stack = attacking_item
+		if(suture_stack.get_amount() < 1)
+			balloon_alert(user, "недостаточно ниток!")
+			return ATTACK_CHAIN_PROCEED
+		balloon_alert(user, "зашиваем...")
+		if(!do_after(user, 3 SECONDS, target = src) || !cut_open || !suture_stack.use(1))
+			return ATTACK_CHAIN_PROCEED
+		balloon_alert(user, "зашито")
+		cut_open = FALSE
+		if(!stored_item)
+			lose_hearing_sensitivity(ROUNDSTART_TRAIT)
+		return ATTACK_CHAIN_PROCEED_SUCCESS
+
+	if(cut_open)
+		add_fingerprint(user)
+		if(stored_item && !QDELETED(stored_item) && stored_item.loc == src)
+			balloon_alert(user, "внутри уже занято!")
+			return ATTACK_CHAIN_PROCEED
+		stored_item = null
+		if(attacking_item.w_class >= WEIGHT_CLASS_NORMAL)
+			balloon_alert(user, "слишком большое!")
+			return ATTACK_CHAIN_PROCEED
+		if(!user.drop_transfer_item_to_loc(attacking_item, src))
+			return ..()
+		if(QDELETED(attacking_item) || attacking_item.loc != src)
+			return ATTACK_CHAIN_BLOCKED_ALL
+		stored_item = attacking_item
+		to_chat(user, span_notice("Вы прячете [attacking_item.declent_ru(ACCUSATIVE)] внутрь [declent_ru(GENITIVE)]."))
+		return ATTACK_CHAIN_BLOCKED_ALL
+
+	return ..()
+
+/obj/item/toy/plushie/hear_talk(mob/speaker, list/message_pieces, verb)
+	. = ..()
+	if(QDELETED(stored_item) || stored_item.loc != src)
+		stored_item = null
+		return
+	stored_item.hear_talk(speaker, message_pieces, verb)
 
 /obj/random/plushie
 	name = "Random Plushie"
@@ -1185,6 +1265,8 @@
 	return TRUE
 
 /obj/item/toy/plushie/pig/attack_self(mob/user)
+	if(cut_open && stored_item)
+		return ..()
 	oink(user, "сжал[GEND_A_O_I(user)]")
 
 /obj/item/toy/plushie/pig/attack_hand(mob/user)
