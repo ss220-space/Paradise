@@ -462,7 +462,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/research)
 "bP" = (
-/obj/structure/filingcabinet/filingcabinet,
+/obj/structure/filingcabinet/white,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -3199,9 +3199,8 @@
 	},
 /area/awaymission/southblock)
 "jJ" = (
-/obj/structure/noticeboard{
-	dir = 1;
-	pixel_y = 32
+/obj/structure/noticeboard/directional/north{
+	dir = 1
 	},
 /obj/structure/chair{
 	dir = 8

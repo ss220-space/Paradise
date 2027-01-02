@@ -1,0 +1,83 @@
+/**
+  * @file
+  * @copyright 2020
+  * @author ThePotato97 (https://github.com/ThePotato97)
+  * @license ISC
+  */
+
+.Paper {
+	&__Stamp {
+		position: absolute;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	&__Page {
+		word-break: break-word;
+		word-wrap: break-word;
+
+		small,
+		span small,
+		td small,
+		center small {
+			font-size: 9px;
+			line-height: 1.15;
+		}
+
+		h3 {
+			color: #000000;
+			font-size: 15px;
+			margin: 4px 0;
+		}
+
+		hr {
+			border: 0;
+			border-top: 1px solid #444;
+			margin: 6px 0;
+		}
+
+		table {
+			width: 100%;
+			border-collapse: collapse;
+		}
+
+		td {
+			vertical-align: top;
+			padding: 2px 4px;
+		}
+
+		.paper-text {
+			input,
+			input:disabled {
+				position: relative;
+				display: inline-block;
+				border: none;
+				border-bottom: 1px solid #000000;
+				outline: none;
+				background-color: rgba(0, 0, 0, 0.05) !important;
+				padding: 0 4px;
+				margin-right: 2px;
+				line-height: 17px;
+				overflow: visible;
+			}
+
+			textarea {
+				width: 100% !important;
+				box-sizing: border-box;
+				resize: none !important;
+				border: 1px solid rgba(0, 0, 0, 0.3);
+				background-color: rgba(0, 0, 0, 0.05);
+				outline: none;
+				padding: 4px;
+				line-height: 17px;
+				overflow: hidden;
+			}
+
+			textarea:disabled {
+				border: 1px solid rgba(0, 0, 0, 0.3);
+				background-color: rgba(0, 0, 0, 0.05);
+				padding: 4px;
+			}
+		}
+	}
+}

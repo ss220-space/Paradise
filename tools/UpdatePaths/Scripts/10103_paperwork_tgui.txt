@@ -1,0 +1,36 @@
+/obj/item/paper/@SUBTYPES{info=@ANY} : /obj/item/paper/@SUBTYPES{@OLD;language=@SKIP;info_links=@SKIP;footer=@SKIP;info=@SKIP;default_raw_text=@OLD:info}
+/obj/item/paper/@SUBTYPES{language=@ANY} : /obj/item/paper/@SUBTYPES{@OLD;language=@SKIP}
+/obj/item/paper/@SUBTYPES{info_links=@ANY} : /obj/item/paper/@SUBTYPES{@OLD;info_links=@SKIP}
+/obj/item/paper/@SUBTYPES{footer=@ANY} : /obj/item/paper/@SUBTYPES{@OLD;footer=@SKIP}
+/obj/structure/filingcabinet/filingcabinet : /obj/structure/filingcabinet/white{@OLD}
+/obj/@SUBTYPES{icon='icons/obj/bureaucracy.dmi'} : /obj/@SUBTYPES{@OLD;icon='icons/obj/service/bureaucracy.dmi'}
+
+/obj/item/paper_bin/human : /obj/item/paper_bin{@OLD}
+/obj/item/paper_bin{amount=@ANY} : /obj/item/paper_bin{@OLD;amount=@SKIP;total_paper=@OLD:amount}
+/obj/item/paper_bin/@SUBTYPES{amount=@ANY} : /obj/item/paper_bin/@SUBTYPES{@OLD;amount=@SKIP;total_paper=@OLD:amount}
+/obj/item/paper_bin{papers=@ANY} : /obj/item/paper_bin{@OLD;papers=@SKIP}
+/obj/item/paper_bin/@SUBTYPES{papers=@ANY} : /obj/item/paper_bin/@SUBTYPES{@OLD;papers=@SKIP}
+/obj/item/paper_bin{letterhead_type=@ANY} : /obj/item/paper_bin{@OLD;letterhead_type=@SKIP}
+/obj/item/paper_bin/@SUBTYPES{letterhead_type=@ANY} : /obj/item/paper_bin/@SUBTYPES{@OLD;letterhead_type=@SKIP}
+
+/obj/structure/noticeboard{pixel_x=32} : /obj/structure/noticeboard/directional/east{@OLD;pixel_x=@SKIP}
+/obj/structure/noticeboard{pixel_x=-32} : /obj/structure/noticeboard/directional/west{@OLD;pixel_x=@SKIP}
+/obj/structure/noticeboard{pixel_y=32} : /obj/structure/noticeboard/directional/north{@OLD;pixel_y=@SKIP}
+/obj/structure/noticeboard{pixel_y=-32} : /obj/structure/noticeboard/directional/south{@OLD;pixel_y=@SKIP}
+/obj/structure/noticeboard{pixel_x=30} : /obj/structure/noticeboard/directional/east{@OLD;pixel_x=@SKIP}
+/obj/structure/noticeboard{pixel_x=-30} : /obj/structure/noticeboard/directional/west{@OLD;pixel_x=@SKIP}
+/obj/structure/noticeboard{pixel_y=30} : /obj/structure/noticeboard/directional/north{@OLD;pixel_y=@SKIP}
+/obj/structure/noticeboard{pixel_y=-30} : /obj/structure/noticeboard/directional/south{@OLD;pixel_y=@SKIP}
+/obj/structure/noticeboard{pixel_x=28} : /obj/structure/noticeboard/directional/east{@OLD;pixel_x=@SKIP}
+/obj/structure/noticeboard{pixel_x=-28} : /obj/structure/noticeboard/directional/west{@OLD;pixel_x=@SKIP}
+/obj/structure/noticeboard{pixel_y=28} : /obj/structure/noticeboard/directional/north{@OLD;pixel_y=@SKIP}
+/obj/structure/noticeboard{pixel_y=-28} : /obj/structure/noticeboard/directional/south{@OLD;pixel_y=@SKIP}
+/obj/structure/noticeboard{pixel_x=26} : /obj/structure/noticeboard/directional/east{@OLD;pixel_x=@SKIP}
+/obj/structure/noticeboard{pixel_x=-26} : /obj/structure/noticeboard/directional/west{@OLD;pixel_x=@SKIP}
+/obj/structure/noticeboard{pixel_y=26} : /obj/structure/noticeboard/directional/north{@OLD;pixel_y=@SKIP}
+/obj/structure/noticeboard{pixel_y=-26} : /obj/structure/noticeboard/directional/south{@OLD;pixel_y=@SKIP}
+/obj/structure/noticeboard{pixel_x=24} : /obj/structure/noticeboard/directional/east{@OLD;pixel_x=@SKIP}
+/obj/structure/noticeboard{pixel_x=-24} : /obj/structure/noticeboard/directional/west{@OLD;pixel_x=@SKIP}
+/obj/structure/noticeboard{pixel_y=24} : /obj/structure/noticeboard/directional/north{@OLD;pixel_y=@SKIP}
+/obj/structure/noticeboard{pixel_y=-24} : /obj/structure/noticeboard/directional/south{@OLD;pixel_y=@SKIP}
+

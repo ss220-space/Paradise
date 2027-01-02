@@ -31,18 +31,6 @@
 	desc = "Swipe a crew ID card to pay taxes."
 	transaction_purpose = "Payment for the glory of Nanotrasen!"
 
-/obj/item/paper/check
-	desc = "Printed by the financial terminal."
-	icon_state = "paper_eftpos"
-
-/obj/item/paper/check/update_icon_state()
-	return
-
-/obj/item/paper/check/click_alt(mob/living/carbon/human/user)
-	if(ishuman(user) && user.is_in_hands(src))
-		to_chat(user, span_warning("Paper is too small! You fail to fold [src] into the shape of a plane!"))
-		return CLICK_ACTION_BLOCKING
-
 /obj/item/eftpos/Initialize(mapload)
 	machine_name = "[station_name()]"
 	if(duty_mode)
@@ -59,26 +47,31 @@
 	num_check++
 	var/obj/item/paper/check/ch = new(drop_location())
 	ch.name = "Receipt: [machine_name]"
-	ch.info = {"<tt><b><big>Receipt No.[num_check]</big></b> <br>
-		-------------------------------------- <br>
-		<b>Transaction purpose:</b> [transaction_purpose] <br>
-		<b>Transaction amount:</b> [transaction_amount] <br>
-		<b>Recipient account:</b> [linked_account.owner_name] <br>
-		<b>Station time:</b> [station_time_timestamp()] <br>
-		-------------------------------------- <br>
-		This notice does not require a signature.</tt>"}
+	ch.add_raw_text(
+		"<h3>Receipt No.[num_check]</h3>\n---\n" + \
+		"<b>Transaction purpose:</b> [transaction_purpose]<br>" + \
+		"<b>Transaction amount:</b> [transaction_amount]<br>" + \
+		"<b>Recipient account:</b> [linked_account.owner_name]<br>" + \
+		"<b>Station time:</b> [station_time_timestamp()]\n---\n" + \
+		"<small>This notice does not require a signature.</small>",
+		font = "Courier New",
+	)
 	ch.stamp(/obj/item/stamp, TRUE, "<i>This paper has been stamped by the [machine_name].</i>")
+	ch.update_appearance()
 	user.put_in_hands(ch, ignore_anim = FALSE)
 
 /obj/item/eftpos/proc/print_reference(mob/user)
 	playsound(src, 'sound/goonstation/machines/printer_thermal.ogg', 50, TRUE)
 	var/obj/item/paper/check/ref = new(drop_location())
 	ref.name = "Reference: [machine_name]"
-	ref.info = {"<tt><b><big>EFTPOS Reference</big></b> <br>
-		-------------------------------------- <br>
-		<b>Access code:</b> [access_code] <br>
-		Do not lose or misplace this note.</tt>"}
+	ref.add_raw_text(
+		"<h3>EFTPOS Reference</h3>\n---\n" + \
+		"<b>Access code:</b> [access_code]<br>" + \
+		"<small>Do not lose or misplace this note.</small>",
+		font = "Courier New",
+	)
 	ref.stamp(/obj/item/stamp, TRUE, "<i>This paper has been stamped by the [machine_name].</i>")
+	ref.update_appearance()
 	user.put_in_hands(ref, ignore_anim = FALSE)
 
 /obj/item/eftpos/proc/reconnect_database()

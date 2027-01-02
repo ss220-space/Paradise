@@ -160,7 +160,7 @@ SUBSYSTEM_DEF(addition_goals)
 	print_report_on_console(goal.name, report_message, stamp = TRUE)
 
 /datum/controller/subsystem/addition_goals/proc/create_paper_content(title, message, ending = "")
-	return "<div style='text-align:center;'><img src=ntlogo.png><h3>[title]</h3></div><hr>[message]<hr><small><i>[ending]</i></small>"
+	return "<center>\[logo:ntlogo.png\]<h3>[title]</h3></center><hr>[message]<hr><small><i>[ending]</i></small>"
 
 /// Print report paper on all Addition goal consoles
 /datum/controller/subsystem/addition_goals/proc/print_report_on_console(title, message, stamp = FALSE)
@@ -169,7 +169,7 @@ SUBSYSTEM_DEF(addition_goals)
 			continue
 		var/obj/item/paper/paper = new (console.loc)
 		paper.name = "[title]"
-		paper.info = message
+		paper.add_raw_text(message)
 		if(stamp)
 			paper.stamp(/obj/item/stamp/centcom)
 

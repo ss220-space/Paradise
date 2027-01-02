@@ -681,6 +681,13 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, announcement, "Звуковое оп
 		if(target)
 			open_nearest_door(target)
 
+	if(href_list["show_paper_note"])
+		var/obj/item/paper/paper_note = locateUID(href_list["show_paper_note"])
+		if(!paper_note)
+			return
+
+		paper_note.show_through_camera(usr)
+
 /mob/living/silicon/ai/bullet_act(obj/projectile/Proj)
 	..(Proj)
 	return 2

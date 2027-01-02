@@ -1,45 +1,53 @@
 /obj/item/paper/carbon
+	name = "sheet of carbon"
 	icon_state = "paper_stack"
-	var/copied = 0
-	var/iscopy = 0
+	show_written_words = FALSE
+	var/copied = FALSE
+
+/obj/item/paper/carbon/can_be_bundled(mob/user)
+	return FALSE
 
 /obj/item/paper/carbon/update_icon_state()
-	if(iscopy)
-		if(info)
-			icon_state = "cpaper_words"
-			return
-		icon_state = "cpaper"
-	else if(copied)
-		if(info)
-			icon_state = "paper_words"
-			return
+	if(copied)
 		icon_state = "paper"
 	else
-		if(info)
-			icon_state = "paper_stack_words"
-			return
 		icon_state = "paper_stack"
+	if(get_total_length())
+		icon_state = "[icon_state]_words"
 
-GAME_VERB_SRC(/obj/item/paper/carbon, removecopy, usr, "Удалить копию", VERB_CATEGORY_HIDDEN)
+/obj/item/paper/carbon/examine()
+	. = ..()
+	if(copied)
+		return
+	. += span_notice("Right-click to tear off the carbon-copy (you must use both hands).")
 
-	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+/obj/item/paper/carbon/click_alt(mob/living/user)
+	if(!copied)
+		to_chat(user, span_notice("Take off the carbon copy first."))
+		return CLICK_ACTION_BLOCKING
+	return ..()
+
+/obj/item/paper/carbon/proc/removecopy(mob/living/user)
+	if(copied)
+		to_chat(user, span_notice("There are no more carbon copies attached to this paper!"))
 		return
 
-	if(copied == 0)
-		var/obj/item/paper/carbon/c = src
-		var/copycontents = html_decode(c.info)
-		var/obj/item/paper/carbon/copy = new /obj/item/paper/carbon (usr.loc)
-		copycontents = replacetext(copycontents, "<font face=\"[c.deffont]\" color=", "<font face=\"[c.deffont]\" nocolor=")	//state of the art techniques in action
-		copycontents = replacetext(copycontents, "<font face=\"[c.crayonfont]\" color=", "<font face=\"[c.crayonfont]\" nocolor=")	//This basically just breaks the existing color tag, which we need to do because the innermost tag takes priority.
-		copy.info += copycontents
-		copy.info += "</font>"
-		copy.name = "Copy - " + c.name
-		copy.fields = c.fields
-		copy.updateinfolinks()
-		to_chat(usr, span_notice("You tear off the carbon-copy!"))
-		c.copied = 1
-		copy.iscopy = 1
-		copy.update_icon()
-		c.update_icon()
-	else
-		to_chat(usr, "There are no more carbon copies attached to this paper!")
+	var/obj/item/paper/carbon/copy = copy(/obj/item/paper/carbon_copy, loc.drop_location(), FALSE)
+	copy.name = "\improper Copy - [name]"
+	to_chat(user, span_notice("You tear off the carbon-copy!"))
+	copied = TRUE
+	update_appearance()
+	user.put_in_hands(copy)
+
+/obj/item/paper/carbon/attack_hand_secondary(mob/user, list/modifiers)
+	. = ..()
+	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
+		return
+
+	if(loc == user && user.is_in_hands(src))
+		removecopy(user)
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	return .
+
+/obj/item/paper/carbon_copy
+	icon_state = "cpaper"
