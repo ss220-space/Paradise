@@ -369,11 +369,16 @@
 			. = values.Copy()
 		. -= key
 
-/// Records the text that was sent with a box for requests, as `entry` of its data. The box still has to be open.
+/// Records the text that was sent with a box for requests, as `entry` of its data. The box still has to be open. Ends the record of a box that is recorded for players only when its player has joined the staff.
 /datum/controller/subsystem/replays/proc/record_request(datum/tgui_input_text/request/box, text)
 	for(var/datum/tgui/ui as anything in box.open_uis)
-		if(ui.window?.recorded_parts)
-			library?.add_window(ui.window.client, ui.window.id, REPLAY_WINDOW_DATA, "data", json_encode(list("entry" = text)), null)
+		if(!ui.window?.recorded_parts)
+			continue
+		// The player may have joined the staff since the last update
+		if(ui.window.recorded_for_players_only && ui.window.client.holder)
+			record_tgui_end(ui.window, REPLAY_WINDOW_CLOSED)
+			continue
+		library?.add_window(ui.window.client, ui.window.id, REPLAY_WINDOW_DATA, "data", json_encode(list("entry" = text)), null)
 
 /// Records the stylesheet and the addresses a TGUI window got with an asset.
 /datum/controller/subsystem/replays/proc/record_tgui_asset(datum/tgui_window/window, datum/asset/asset)

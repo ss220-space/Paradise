@@ -677,6 +677,7 @@
 
 /// The box for requests to Central Command and the Syndicate has an interface of its own, and the log gets the text that was sent with it and with no other box
 /datum/unit_test/room_test/replays/windows/hiding/request/Run()
+	var/datum/admins/rights = viewer.holder
 	viewer.holder = null
 	for(var/box_type, interface in list(/datum/tgui_input_text = "TextInputModal", /datum/tgui_input_text/request = "RequestInputModal"))
 		var/datum/tgui_input_text/box = allocate(box_type, viewer, "message", "RequestInputModal", "", null, FALSE, TRUE, 0, GLOB.always_state)
@@ -693,6 +694,13 @@
 			TEST_ASSERT_EQUAL(length(library.calls), 1, "the text of a request is not recorded once")
 			TEST_ASSERT_EQUAL(json_decode(library.calls[1]["text"])["entry"], "Помогите <b>\"нам\"</b>", "the recorded text of a request is another one")
 			TEST_ASSERT(library.calls[1]["id"] == ui.window.id && library.calls[1]["name"] == "data", "the text of a request is not data of its box")
+			viewer.holder = rights
+			box.open_uis = list(ui)
+			box.set_entry("recorder staff")
+			box.open_uis = null
+			viewer.holder = null
+			TEST_ASSERT(length(library.calls) == 2 && library.calls[2]["what"] == REPLAY_WINDOW_CLOSED, "the text of somebody who joined the staff with the box open is recorded")
+			library.calls.Cut(2)
 			ui.window.recorded_parts = null // As of a box of staff, which the log doesn't have
 			box.open_uis = list(ui)
 			box.set_entry("recorder staff")

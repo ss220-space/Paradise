@@ -6,6 +6,8 @@
 	var/list/values = list()
 	/// The arguments of each call of `add_log()`, apart from `calls`: the rest of the game writes logs too
 	var/list/lines = list()
+	/// What `add_values()` throws, if set
+	var/value_error
 	/// What `add_log()` throws, if set
 	var/line_error
 	/// How many times `tick()` was called
@@ -114,6 +116,8 @@
 	calls += list(list("map_control", "viewer" = viewer, "zoom" = zoom, "mode" = mode, "icon_size" = icon_size))
 
 /datum/replay_library/test/add_values(mob/changed, kind, ...)
+	if(value_error)
+		throw EXCEPTION(value_error)
 	values += list(args.Copy())
 
 /datum/replay_library/test/add_log(kind, text, atom/who, atom/whom, turf/place, ...)
@@ -179,6 +183,7 @@
 	SSreplays.takes_chemicals = FALSE
 	SSreplays.changed_chemicals.Cut()
 	SSreplays.log_failure_noted = FALSE
+	SSreplays.values_failure_noted = FALSE
 	SSreplays.windows_to_resend = null
 	SSreplays.recorded_mc_rows = null
 	SSreplays.recorded_shared_status_rows = null
@@ -678,6 +683,15 @@
 	body.set_stat(body.stat == CONSCIOUS ? UNCONSCIOUS : CONSCIOUS)
 	TEST_ASSERT_EQUAL(length(take_values(body, REPLAY_VALUE_STATE)), 0, "a state is told in a pause")
 	SSreplays.resume_by_admin()
+
+	library.value_error = "recorder test failure"
+	body.adjustBruteLoss(1)
+	body.set_stat(body.stat == CONSCIOUS ? UNCONSCIOUS : CONSCIOUS)
+	var/ticks_before = library.ticks
+	SSreplays.record_tick()
+	TEST_ASSERT(SSreplays.recording && library.ticks == ticks_before + 1, "a library that refuses values got no tick")
+	TEST_ASSERT(SSreplays.values_failure_noted, "nothing says that the library refuses values")
+	library.value_error = null
 
 	body.adjustBruteLoss(1)
 	qdel(body)

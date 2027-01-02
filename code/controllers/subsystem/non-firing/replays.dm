@@ -80,6 +80,8 @@ SUBSYSTEM_DEF(replays)
 	var/takes_chemicals = FALSE
 	/// Whether the server's log already says that the library refuses lines of the game's logs
 	var/log_failure_noted = FALSE
+	/// Whether the server's log already says that the library refuses how mobs fare
+	var/values_failure_noted = FALSE
 	/// Open windows that wait to be sent whole again, each as a list of the viewer's ckey and the window's id
 	var/list/windows_to_resend
 	/// The names of the rows of the MC tab as they were sent last, a JSON text. Null while the log has no such window
@@ -130,6 +132,7 @@ SUBSYSTEM_DEF(replays)
 	changed_chemicals = SSreplays.changed_chemicals
 	takes_chemicals = SSreplays.takes_chemicals
 	log_failure_noted = SSreplays.log_failure_noted
+	values_failure_noted = SSreplays.values_failure_noted
 	windows_to_resend = SSreplays.windows_to_resend
 	recorded_mc_rows = SSreplays.recorded_mc_rows
 	recorded_shared_status_rows = SSreplays.recorded_shared_status_rows
@@ -717,7 +720,17 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 /// Records whether a mob is conscious, unconscious or dead now. The library reads the first state of each mob by itself. Staff data.
 /datum/controller/subsystem/replays/proc/record_state(mob/changed)
 	if(!paused)
-		library?.add_values(changed, REPLAY_VALUE_STATE, changed.stat)
+		record_values(changed, REPLAY_VALUE_STATE, changed.stat)
+
+/// Passes values of a mob on to the library, with the arguments of its `add_values()`. A library without this call must not stop a mob from dying.
+/datum/controller/subsystem/replays/proc/record_values(mob/changed, kind, ...)
+	PRIVATE_PROC(TRUE)
+	try
+		library?.add_values(arglist(args))
+	catch(var/exception/error)
+		if(!values_failure_noted)
+			values_failure_noted = TRUE
+			log_world("The round recorder's library doesn't take how mobs fare: [error]")
 
 /// Has the damage of a mob told with the next tick, however often it changes until then
 /datum/controller/subsystem/replays/proc/queue_damage(mob/living/changed)
@@ -732,7 +745,7 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 	for(var/mob/living/hurt as anything in told)
 		if(QDELETED(hurt))
 			continue
-		library?.add_values(
+		record_values(
 			hurt,
 			REPLAY_VALUE_DAMAGE,
 			hurt.getBruteLoss(),
