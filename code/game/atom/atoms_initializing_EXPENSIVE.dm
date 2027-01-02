@@ -22,8 +22,6 @@
 		GLOB._preloader.load(src)
 	. = ..()
 	attempt_init(arglist(args))
-	//if(SSdemo?.initialized)
-	//	SSdemo.mark_new(src)
 
 /**
  * The primary method that objects are setup in SS13 with

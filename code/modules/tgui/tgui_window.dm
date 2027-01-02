@@ -27,6 +27,13 @@
 
 	var/list/oversized_payloads = list()
 
+	/// The parts of the window's data the round recorder has, as JSON text by part. The part "data" is a list of its whole and partial texts by their keys, the newest last. Null unless the window is open in the recording
+	var/list/recorded_parts
+	/// The address lists the round recorder has of the window's assets, as the messages made of them by asset. A client can ask for its assets as often as it likes, and the log doesn't grow by that
+	var/list/recorded_assets
+	/// Whether the round recorder has to stop when the window's viewer becomes staff
+	var/recorded_for_players_only = FALSE
+
 /**
  * public
  *
@@ -49,6 +56,8 @@
 	client.tgui_windows[id] = null
 	client = null
 	message_queue = null
+	recorded_parts = null
+	recorded_assets = null
 	oversized_payloads = null
 	sent_assets = null
 	return ..()
@@ -224,11 +233,15 @@
 	if(!client)
 		return
 	if(can_be_suspended && can_be_suspended())
+		if(recorded_parts)
+			SSreplays.record_tgui_end(src, REPLAY_WINDOW_HIDDEN)
 		log_tgui(client, "[id]/close: suspending")
 		visible = FALSE
 		status = TGUI_WINDOW_READY
 		send_message("suspend")
 		return
+	if(recorded_parts)
+		SSreplays.record_tgui_end(src, REPLAY_WINDOW_CLOSED)
 	log_tgui(client, "[id]/close")
 	release_lock()
 	visible = FALSE
@@ -247,11 +260,15 @@
  * required type string Message type
  * required payload list Message payload
  * optional force bool Send regardless of the ready status.
+ * optional is_partial bool Whether the data of an update has only some of its keys.
  */
-/datum/tgui_window/proc/send_message(type, payload, force)
+/datum/tgui_window/proc/send_message(type, payload, force, is_partial = FALSE)
 	if(!client)
 		return
-	var/message = TGUI_CREATE_MESSAGE(type, payload)
+	var/message
+	if(recorded_parts && type == "update" && REPLAY_RECORDING)
+		message = SSreplays.record_tgui_update(src, payload, is_partial)
+	message ||= TGUI_CREATE_MESSAGE(type, payload)
 	// Place into queue if window is still loading
 	if(!force && status != TGUI_WINDOW_READY)
 		if(!message_queue)
@@ -306,6 +323,8 @@
 		var/datum/asset/spritesheet_batched/spritesheet = asset
 		send_message("asset/stylesheet", spritesheet.css_filename())
 	send_raw_message(asset.get_serialized_url_mappings())
+	if(recorded_parts && REPLAY_RECORDING && recorded_assets?[asset] != asset.get_serialized_url_mappings())
+		SSreplays.record_tgui_asset(src, asset)
 
 /**
  * private

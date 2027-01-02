@@ -42,8 +42,8 @@
 				return ATTACK_CHAIN_BLOCKED_ALL
 	return ..()
 
-/// Passes a message on to the mobs inside. `confidential` is TRUE if a staff member wrote the text.
-/obj/item/holder/proc/show_message(message, m_type, chat_message_type, confidential = FALSE)
+/// Passes a message on to the mobs inside. `confidential` is the same as for a mob.
+/obj/item/holder/proc/show_message(message, m_type, chat_message_type, confidential = null)
 	for(var/mob/living/M in contents)
 		M.show_message(message, m_type, chat_message_type, confidential = confidential)
 

@@ -188,14 +188,14 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 				if(length(input) < COMM_MSGLEN_MINIMUM)
 					to_chat(ui.user, span_warning("Сообщение \"[input]\" слишком короткое. Минимальное число символов — [COMM_MSGLEN_MINIMUM]."), confidential = FALSE)
 					return
-				announcer.announce(input, confidential = is_authenticated(ui.user) >= COMM_AUTHENTICATION_CENTCOM)
+				announcer.announce(input)
 				message_cooldown = world.time + 600 //One minute
 
 		if("callshuttle")
 			var/input = tgui_input_text(ui.user, "Пожалуйста, укажите причину вызова шаттла", "Причина вызова шаттла.","")
 			if(!input || ..() || !is_authenticated(ui.user))
 				return
-			call_shuttle_proc(ui.user, input, is_authenticated(ui.user) >= COMM_AUTHENTICATION_CENTCOM)
+			call_shuttle_proc(ui.user, input)
 			if(SSshuttle.emergency.timer)
 				post_status(STATUS_DISPLAY_TRANSFER_SHUTTLE_TIME)
 			setMenuState(ui.user, COMM_SCREEN_MAIN)
@@ -392,8 +392,7 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 					new_title = ANNOUNCE_CCMSG_RU,
 					new_sound = SSstation.announcer.get_rand_report_sound(),
 					new_subtitle = params["subtitle"],
-					color_override = "blue",
-					confidential = TRUE
+					color_override = "blue"
 				)
 				print_command_report(params["text"], params["subtitle"])
 			else
@@ -591,12 +590,12 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 	else
 		menu_state=value
 
-/// Calls the emergency shuttle if `user` may. `confidential` is TRUE if a staff member wrote the reason.
-/proc/call_shuttle_proc(mob/user, reason, confidential = FALSE)
+/// Calls the emergency shuttle if `user` may.
+/proc/call_shuttle_proc(mob/user, reason)
 	if(!check_shuttle_ability(user))
 		return
 
-	SSshuttle.requestEvac(user, reason, confidential)
+	SSshuttle.requestEvac(user, reason)
 	add_game_logs("has called the shuttle: [reason]", user)
 	message_admins("[key_name_admin(user)] has called the shuttle.")
 

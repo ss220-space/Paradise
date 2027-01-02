@@ -309,7 +309,7 @@
  * * reason - Reason for the poll
  */
 /proc/poll_candidates_with_veto(client/admin_client, max_slots, question, be_special_type, antag_age_check = FALSE, poll_time = 300, ignore_respawnability = FALSE, min_hours = FALSE, flashwindow = TRUE, check_antaghud = TRUE, source, role_cleanname, reason)
-	var/list/willing_ghosts = SSghost_spawns.poll_candidates(question, be_special_type, antag_age_check, poll_time, ignore_respawnability, min_hours, flashwindow, check_antaghud, source, role_cleanname, reason, confidential = TRUE)
+	var/list/willing_ghosts = SSghost_spawns.poll_candidates(question, be_special_type, antag_age_check, poll_time, ignore_respawnability, min_hours, flashwindow, check_antaghud, source, role_cleanname, reason)
 	var/list/selected_candidates = list()
 	if(!length(willing_ghosts))
 		return selected_candidates
@@ -382,7 +382,7 @@
 	)
 	switch(selection_method)
 		if("Случайно")
-			return SSghost_spawns.poll_candidates(question, be_special_type, antag_age_check, poll_time, ignore_respawnability, min_hours, flashwindow, check_antaghud, source, role_cleanname, reason, confidential = TRUE)
+			return SSghost_spawns.poll_candidates(question, be_special_type, antag_age_check, poll_time, ignore_respawnability, min_hours, flashwindow, check_antaghud, source, role_cleanname, reason)
 		if("С вето")
 			return poll_candidates_with_veto(admin_client, max_slots, question, be_special_type, antag_age_check, poll_time, ignore_respawnability, min_hours, flashwindow, check_antaghud, source, role_cleanname, reason)
 		if("Вручную")

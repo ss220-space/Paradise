@@ -43,7 +43,7 @@ ADMIN_VERB(play_sound, R_SOUNDS, "Play Global Sound", "Play a sound to all conne
 	var/show_song_title = tgui_alert(user, "Показать игрокам название композиции?", "Воспроизведение звука", list("Да", "Нет", "Отмена"))
 	switch(show_song_title)
 		if("Да")
-			to_chat(world, span_boldannounceooc(("Администратор включил: [sound]")), confidential = TRUE)
+			to_chat(world, span_boldannounceooc(("Администратор включил: [sound]")), confidential = FALSE)
 		if("Отмена")
 			return
 
@@ -164,12 +164,15 @@ ADMIN_VERB(play_web_sound, R_SOUNDS, "Play Internet Sound", "Play a given intern
 
 			var/credit_yourself = tgui_alert(user, "Показывать, кто запустил?", "Указывать себя?", list("Нет", "Да", "Отмена"))
 			var/list/announcement = list()
+			// For the recording of the round, which doesn't get the key of the staff member
+			var/list/recorded_announcement
 			switch(credit_yourself)
 				if("Да")
 					if(include_song_data == "Да")
 						announcement += "[span_bold(user.ckey)] запустил: [span_linkify(title_link)]"
 					else
 						announcement += "[span_bold(user.ckey)] запустил музыку."
+					recorded_announcement = list(include_song_data == "Да" ? "Администратор запустил: [span_linkify(title_link)]" : "Администратор запустил музыку.")
 				if("Нет")
 					if(include_song_data == "Да")
 						announcement += "Администратор запустил: [span_linkify(title_link)]"
@@ -177,8 +180,14 @@ ADMIN_VERB(play_web_sound, R_SOUNDS, "Play Internet Sound", "Play a given intern
 					return
 			if(credit)
 				announcement += "По запросу: [span_bold(credit)]"
+				recorded_announcement?.Add("По запросу: [span_bold(credit)]")
 			if(length(announcement))
-				to_chat(world, fieldset_block(span_bold("Сейчас играет: [span_bold(music_extra_data["title"])][music_extra_data["artist"] ? " — [span_bold(music_extra_data["artist"])]" : ""]"), jointext(announcement, "<br>"), "boxed_message"), confidential = TRUE)
+				var/song = span_bold("Сейчас играет: [span_bold(music_extra_data["title"])][music_extra_data["artist"] ? " — [span_bold(music_extra_data["artist"])]" : ""]")
+				var/message = fieldset_block(song, jointext(announcement, "<br>"), "boxed_message")
+				if(recorded_announcement)
+					to_chat_with_staff_key(world, message, fieldset_block(song, jointext(recorded_announcement, "<br>"), "boxed_message"))
+				else
+					to_chat(world, message, confidential = FALSE)
 
 			SSblackbox.record_feedback("nested tally", "played_url", 1, list("[user.ckey]", "[input]"))
 			log_admin("[key_name(user)] played web sound: [input][credit ? " (requested by [credit])" : ""]")

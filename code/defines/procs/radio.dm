@@ -53,9 +53,6 @@
 		message = Gibberish(message, 100)
 
 	var/list/message_pieces = message_to_multilingual(message)
-	if(IsAdminAdvancedProcCall())
-		for(var/datum/multilingual_say_piece/piece as anything in message_pieces)
-			piece.staff_text = TRUE
 	// Make us a message datum!
 	var/datum/tcomms_message/tcm = new
 	tcm.connection = connection

@@ -1229,8 +1229,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, control_integrated_radio, "Наст�
 	return src
 
 /mob/living/silicon/ai/proc/relay_speech(mob/living/M, list/message_pieces, verb)
-	var/confidential = has_staff_text(message_pieces)
-	var/message_clean = combine_message(message_pieces, M, by_staff = &confidential)
+	var/message_clean = combine_message(message_pieces, M)
 	message_clean = replace_characters(message_clean, list("+"))
 
 	var/message = verb_message(message_pieces, message_clean, M, genderize_decode(M, verb))
@@ -1240,7 +1239,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, control_integrated_radio, "Наст�
 	var/rendered = span_gamesay("<i>Relayed Speech: [span_name("[name_used]")] [message]</i>")
 	if(client?.prefs.toggles2 & PREFTOGGLE_2_RUNECHAT)
 		create_chat_message(M, message_clean, list("radio"))
-	show_message(rendered, 2, confidential = confidential)
+	show_message(rendered, 2, confidential = FALSE)
 
 /mob/living/silicon/ai/proc/malfhacked(obj/machinery/power/apc/apc)
 	malfhack = null

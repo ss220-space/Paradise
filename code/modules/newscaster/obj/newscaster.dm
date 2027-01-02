@@ -567,7 +567,7 @@
 					var/announcement = FC.get_announce_text(title)
 					// Announce it
 					for(var/obj/machinery/newscaster/NC as anything in GLOB.allNewscasters)
-						NC.alert_news(announcement, confidential = usr.can_admin_interact())
+						NC.alert_news(announcement)
 					// Redirect and eject photo
 					LAZYINITLIST(last_views[user_name])
 					last_views[user_name][FC.UID()] = world.time
@@ -703,16 +703,15 @@
  * Arguments:
  * * announcement - The message to say
  * * wanted_notice - Whether the alert is a wanted notice notification (overrides announcement)
- * * confidential - TRUE if a staff member wrote the announcement
  */
-/obj/machinery/newscaster/proc/alert_news(announcement, wanted_notice = FALSE, confidential = FALSE)
+/obj/machinery/newscaster/proc/alert_news(announcement, wanted_notice = FALSE)
 	if(!is_operational())
 		return
 	if(wanted_notice)
 		atom_say("Внимание! Объявлен розыск!")
 		playsound(loc, 'sound/machines/warning-buzzer.ogg', 75, TRUE)
 	else if(length(announcement))
-		atom_say("[announcement]!", confidential = confidential)
+		atom_say("[announcement]!")
 		if(!is_silent)
 			playsound(loc, 'sound/machines/twobeep.ogg', 75, TRUE)
 	else

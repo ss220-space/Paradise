@@ -569,9 +569,7 @@ GLOBAL_LIST_INIT(default_pirate_channels, list(
 	// Copy the message pieces so we can safely edit comms line without affecting the actual line
 	var/list/message_pieces_copy = list()
 	for(var/datum/multilingual_say_piece/S in message_pieces)
-		var/datum/multilingual_say_piece/piece_copy = new(S.speaking, S.message)
-		piece_copy.staff_text = S.staff_text
-		message_pieces_copy += piece_copy
+		message_pieces_copy += new /datum/multilingual_say_piece(S.speaking, S.message)
 
 	// Make us a message datum!
 	var/datum/tcomms_message/tcm = new

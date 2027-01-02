@@ -217,11 +217,11 @@
 				if(!ghost.client)
 					continue
 				if((ghost.client.prefs.toggles & PREFTOGGLE_CHAT_GHOSTSIGHT) && !(ghost in viewers(user_turf, null)))
-					ghost.show_message(span_emote("([ghost_follow_link(user, ghost)]) <b>[user]</b> [msg]"), chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = user.is_staff_speech())
+					ghost.show_message(span_emote("([ghost_follow_link(user, ghost)]) <b>[user]</b> [msg]"), chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = FALSE)
 
 		if(isobserver(user))
 			for(var/mob/dead/observer/ghost in viewers(user))
-				ghost.show_message(span_deadsay("[displayed_msg]"), EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = user.is_staff_speech())
+				ghost.show_message(span_deadsay("[displayed_msg]"), EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = FALSE)
 
 		else if((emote_type & (EMOTE_AUDIBLE|EMOTE_SOUND)) && user.mind && !HAS_MIND_TRAIT(user, TRAIT_MIMING))
 			user.audible_message(displayed_msg, deaf_message = span_emote("You see how <b>[user]</b> [msg]"))
@@ -302,10 +302,10 @@
 	for(var/mob/viewer in can_see)
 		if(viewer.status_flags & PASSEMOTES)
 			for(var/obj/item/holder/holder in viewer.contents)
-				holder.show_message(text, EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = user.is_staff_speech())
+				holder.show_message(text, EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = FALSE)
 
 			for(var/mob/living/mob in viewer.contents)
-				mob.show_message(text, EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = user.is_staff_speech())
+				mob.show_message(text, EMOTE_VISIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = FALSE)
 
 		if((isobserver(viewer) || viewer.stat == CONSCIOUS) && viewer.client?.prefs?.toggles2 & PREFTOGGLE_2_RUNECHAT)
 			viewer.create_chat_message(user, text, list("emote"))
@@ -624,7 +624,7 @@
 			if(!ghost.client)
 				continue
 			if(ghost.client.prefs.toggles & PREFTOGGLE_CHAT_GHOSTSIGHT && !(ghost in viewers(origin_turf, null)))
-				ghost.show_message("([ghost_follow_link(src, ghost)]) [ghost_text]", confidential = is_staff_speech())
+				ghost.show_message("([ghost_follow_link(src, ghost)]) [ghost_text]", confidential = FALSE)
 
 	visible_message(text)
 

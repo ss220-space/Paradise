@@ -347,10 +347,6 @@
 		turns_since_move = 0
 	return TRUE
 
-/// Returns whether staff wrote a phrase from `speak`.
-/mob/living/simple_animal/proc/is_staff_phrase(phrase)
-	return FALSE
-
 /mob/living/simple_animal/proc/handle_automated_speech(override)
 	set waitfor = FALSE
 	if(speak_chance)

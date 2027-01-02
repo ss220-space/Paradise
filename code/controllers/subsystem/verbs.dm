@@ -51,6 +51,9 @@ SUBSYSTEM_DEF(verbs)
 	if(!user_client)
 		return
 
+	if(REPLAY_RECORDING)
+		SSreplays.record_verb(user_client, target, meta.name)
+
 	var/list/structured_args = ____collect_verb_args(user_client, meta.name, meta.arguments, positional_args)
 	if(isnull(structured_args))
 		return

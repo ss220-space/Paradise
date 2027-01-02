@@ -1379,9 +1379,7 @@
 
 		var/speech = tgui_input_text(usr, "What will [key_name(M)] say?.", "Force speech", "", encode = FALSE)// Don't need to sanitize, since it does that in say(), we also trust our admins.
 		if(!speech)	return
-		M.staff_speech++
 		M.say(speech)
-		M.staff_speech--
 		speech = sanitize(speech) // Nah, we don't trust them
 		log_admin("[key_name(usr)] forced [key_name(M)] to say: [speech]")
 		message_admins(span_notice("[key_name_admin(usr)] forced [key_name_admin(M)] to say: [speech]"))
@@ -2471,8 +2469,7 @@
 			if(announce_to_crew)
 				GLOB.major_announcement.announce(
 					message = "[station_name()], к сожалению, в настоящее время мы не можем направить к вам отряд быстрого реагирования. Ваш запрос на ОБР был отклонен по следующим причинам:\n[reason]",
-					new_title = ANNOUNCE_ERT_UNAVAIL_RU,
-					confidential = TRUE
+					new_title = ANNOUNCE_ERT_UNAVAIL_RU
 				)
 				return
 
@@ -3089,8 +3086,7 @@
 				var/gravity_announce = tgui_input_text(usr, "Do you wish to make any global announcement?", "Announcement Text", encode = FALSE)
 				if(gravity_announce)
 					GLOB.minor_announcement.announce(
-						message = "[gravity_announce]",
-						confidential = TRUE
+						message = "[gravity_announce]"
 					)
 
 				SSblackbox.record_feedback("tally", "admin_secrets_fun_used", 1, "Gravity")
@@ -3519,7 +3515,7 @@
 		if(usr)
 			log_admin("[key_name(usr)] used secret [href_list["secretsfun"]]")
 			if(ok)
-				to_chat(world, text("<b>A secret has been activated by []!</b>", usr.key), confidential = TRUE)
+				to_chat_with_staff_key(world, "<b>A secret has been activated by [usr.key]!</b>", "<b>A secret has been activated!</b>")
 
 	else if(href_list["secretsadmin"])
 		if(!check_rights(R_ADMIN))
@@ -3619,7 +3615,7 @@
 		if(usr)
 			log_admin("[key_name(usr)] used secret [href_list["secretsadmin"]]")
 			if(ok)
-				to_chat(world, text("<b>A secret has been activated by []!</b>", usr.key), confidential = TRUE)
+				to_chat_with_staff_key(world, "<b>A secret has been activated by [usr.key]!</b>", "<b>A secret has been activated!</b>")
 
 	else if(href_list["secretscoder"])
 		if(!check_rights(R_DEBUG))
@@ -3694,7 +3690,6 @@
 			if(!description)
 				return
 			G.report_message = description
-			G.is_written_by_staff = TRUE
 		log_and_message_admins("created \"[G.name]\" station goal.")
 		SSticker.mode.station_goals += G
 		modify_goals()
@@ -3997,8 +3992,7 @@
 	GLOB.major_announcement.announce(
 		message = announcement,
 		new_title = "%STATION%",
-		new_subtitle = station_name(),
-		confidential = TRUE
+		new_subtitle = station_name()
 	)
 	if(playlightning)
 		sleep(20)

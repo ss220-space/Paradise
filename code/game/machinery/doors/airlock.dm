@@ -365,7 +365,6 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 	. = ..(UPDATE_ICON_STATE) // Sent after the icon_state is changed
 
 	set_airlock_overlays(state)
-	SSdemo.mark_dirty(src)
 
 /obj/machinery/door/airlock/update_icon_state()
 	return

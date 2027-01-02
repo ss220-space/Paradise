@@ -219,3 +219,44 @@
 /// This is mostly a proc so it can be overriden by popups, since they have unique behavior they want to do
 /datum/plane_master_group/hudless/show_plane(atom/movable/screen/plane_master/plane)
 	plane.show_to(our_mob)
+
+/// The planes a viewer of a recorded round draws with when it follows no player. The viewed level has offset 0
+/datum/plane_master_group/hudless/default_screen
+	/// How many levels below the viewed one the group has planes for
+	var/depth
+	/// Screen objects a mob would hold besides the planes: the backdrops of the light
+	var/list/atom/movable/screen/backdrops
+
+/datum/plane_master_group/hudless/default_screen/New(key, map = "", depth = 0)
+	src.depth = depth
+	return ..()
+
+/datum/plane_master_group/hudless/default_screen/Destroy()
+	. = ..()
+	QDEL_LIST(backdrops)
+
+/datum/plane_master_group/hudless/default_screen/build_plane_masters(starting_offset, ending_offset)
+	return ..(starting_offset, min(ending_offset, depth))
+
+/// Returns the plane masters, relays and backdrops a player without special sight would have on their screen.
+/datum/plane_master_group/hudless/default_screen/proc/get_objects()
+	// Hidden until an anomaly or a weather needs them. A recorded screen can't change later, and empty they draw nothing
+	var/static/list/late_planes = typecacheof(list(
+		/atom/movable/screen/plane_master/displacement,
+		/atom/movable/screen/plane_master/weather,
+	))
+	our_mob = new /mob/replay_probe(null)
+	show_hud()
+	. = list()
+	for(var/plane_key, value in plane_masters)
+		var/atom/movable/screen/plane_master/plane = value
+		if(plane.force_hidden && !late_planes[plane.type])
+			continue
+		. += plane
+		. += plane.relays
+	backdrops = list()
+	for(var/category, screen in our_mob.screens)
+		backdrops += screen
+	our_mob.screens = list()
+	. += backdrops
+	QDEL_NULL(our_mob)

@@ -171,16 +171,17 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
  * * alt_type - The same as `type`, for `alt_msg`
  * * chat_message_type - The type of the chat message
  * * avoid_highlighting - Not used
- * * confidential - TRUE if a staff member wrote the text, or if other players must not learn it
+ * * confidential - TRUE if other players must not learn the text. Without it, only what an admin sends with a proc call is confidential
  */
-/mob/proc/show_message(msg, type, alt_msg, alt_type, chat_message_type, avoid_highlighting = FALSE, confidential = FALSE)
+/mob/proc/show_message(msg, type, alt_msg, alt_type, chat_message_type, avoid_highlighting = FALSE, confidential = null)
 
 	if(!client)
 		return
 
 	msg = copytext_char(msg, 1, MAX_MESSAGE_LEN)
 
-	confidential ||= IsAdminAdvancedProcCall()
+	if(isnull(confidential))
+		confidential = IsAdminAdvancedProcCall()
 
 	// Return TRUE if we sent the original msg, otherwise return FALSE
 	. = TRUE
@@ -227,9 +228,9 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
 		self_message = span_emote("<b>[declent_ru(NOMINATIVE)]</b> [self_message]") // May make more sense as "You do x"
 
 	if(visible_message_flags & ALWAYS_SHOW_SELF_MESSAGE)
-		to_chat(src, self_message, avoid_highlighting = block_self_highlight, confidential = is_staff_speech())
+		to_chat(src, self_message, avoid_highlighting = block_self_highlight, confidential = FALSE)
 	else
-		show_message(self_message, EMOTE_VISIBLE, blind_message, EMOTE_AUDIBLE, avoid_highlighting = block_self_highlight, confidential = is_staff_speech())
+		show_message(self_message, EMOTE_VISIBLE, blind_message, EMOTE_AUDIBLE, avoid_highlighting = block_self_highlight, confidential = FALSE)
 
 // Show a message to all mobs in sight of this atom
 // Use for objects performing visible actions
@@ -254,7 +255,6 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
 	if(visible_message_flags & EMOTE_MESSAGE)
 		message = span_emote("<b>[declent_ru(NOMINATIVE)]</b> [message]")
 
-	var/confidential = is_staff_speech()
 	for(var/mob/mob in hearers)
 		if(!mob.client)
 			continue
@@ -276,7 +276,7 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
 		if(!msg)
 			continue
 
-		mob.show_message(msg, msg_type, blind_message, EMOTE_AUDIBLE, confidential = confidential)
+		mob.show_message(msg, msg_type, blind_message, EMOTE_AUDIBLE, confidential = FALSE)
 
 // Show a message to all mobs in earshot of this one
 // This would be for audible actions by the src mob
@@ -289,9 +289,8 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
 	if(hearing_distance)
 		range = hearing_distance
 	var/msg = message
-	var/confidential = is_staff_speech()
 	for(var/mob/M as anything in viewers(range, src))
-		M.show_message(msg, EMOTE_AUDIBLE, deaf_message, EMOTE_VISIBLE, confidential = confidential)
+		M.show_message(msg, EMOTE_AUDIBLE, deaf_message, EMOTE_VISIBLE, confidential = FALSE)
 
 	// based on say code
 	var/omsg = replacetext(message, "<b>[DECLENT_RU_CAP(src, NOMINATIVE)]</b> ", "")
@@ -316,9 +315,8 @@ GAME_VERB_PROC(/mob, Cell, "Cell", ADMIN_CATEGORY_DEBUG)
 	var/range = 7
 	if(hearing_distance)
 		range = hearing_distance
-	var/confidential = is_staff_speech()
 	for(var/mob/M as anything in viewers(range, src))
-		M.show_message(message, EMOTE_AUDIBLE, deaf_message, EMOTE_VISIBLE, confidential = confidential)
+		M.show_message(message, EMOTE_AUDIBLE, deaf_message, EMOTE_VISIBLE, confidential = FALSE)
 
 /mob/proc/findname(msg)
 	for(var/mob/M in GLOB.mob_list)

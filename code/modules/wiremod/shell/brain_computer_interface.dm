@@ -36,20 +36,14 @@
 	// Organs are put in nullspace, but this breaks circuit interactions
 	forceMove(target)
 
-/obj/item/organ/internal/cyberimp/brain/bci/atom_say(message, use_tts = TRUE, confidential = FALSE)
+/obj/item/organ/internal/cyberimp/brain/bci/atom_say(message)
 	if(!owner)
 		return ..()
 
 	// Otherwise say_dead will be called.
 	// It's intentional that a circuit for a dead person does not speak from the shell.
 	if(owner.stat != DEAD)
-		var/mob/speaker = owner
-		var/by_staff = confidential || is_staff_speech()
-		if(by_staff)
-			speaker.staff_speech++
-		. = speaker.say(message)
-		if(by_staff)
-			speaker.staff_speech--
+		return owner.say(message)
 
 
 /obj/item/organ/internal/cyberimp/brain/bci/proc/action_comp_registered(datum/source, obj/item/circuit_component/equipment_action/action_comp)
