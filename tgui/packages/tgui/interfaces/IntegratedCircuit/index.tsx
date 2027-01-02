@@ -23,6 +23,88 @@ export class IntegratedCircuit extends Component<
   IntegratedCircuitState
 > {
   timeUntilPortReleaseTimesOut: number = 0;
+  currentAct: any = null;
+  currentData: any = null;
+
+  pendingFileHandle: any = null;
+  lastHandledExportId: number | null = null;
+  fileInputRef: any = null;
+
+  handleExportClick = async () => {
+    const rawName = this.currentData?.display_name?.trim();
+    if (!rawName) {
+      this.currentAct?.('save_circuit');
+      return;
+    }
+    this.pendingFileHandle = null;
+    const filename = `${rawName}.json`;
+    try {
+      if ('showSaveFilePicker' in window) {
+        this.pendingFileHandle = await (window as any).showSaveFilePicker({
+          suggestedName: filename,
+          types: [
+            {
+              description: 'JSON Circuit',
+              accept: { 'application/json': ['.json'] },
+            },
+          ],
+        });
+      }
+    } catch (err: any) {
+      this.pendingFileHandle = null;
+      if (err?.name === 'AbortError') {
+        return;
+      }
+    }
+    this.currentAct?.('save_circuit');
+  };
+
+  writeExportedJson = async (jsonContent: string) => {
+    if (this.pendingFileHandle) {
+      const handle = this.pendingFileHandle;
+      this.pendingFileHandle = null;
+      const writable = await handle.createWritable();
+      await writable.write(jsonContent);
+      await writable.close();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(jsonContent);
+      this.currentAct?.('export_clipboard_status', { ok: 1 });
+    } catch {
+      this.currentAct?.('export_clipboard_status', { ok: 0 });
+    }
+  };
+
+  handleFileUpload = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const content = e.target?.result;
+      if (typeof content === 'string' && this.currentAct) {
+        const chunkSize = 400;
+        const total = Math.max(1, Math.ceil(content.length / chunkSize));
+        if (total > 150) {
+          return;
+        }
+        for (let i = 0; i < total; i++) {
+          if (i > 0) {
+            await new Promise((r) => setTimeout(r, 50));
+          }
+          this.currentAct('load_circuit_part', {
+            index: i + 1,
+            total,
+            part: content.slice(i * chunkSize, (i + 1) * chunkSize),
+          });
+        }
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  };
 
   constructor(props: unknown) {
     super(props);
@@ -58,7 +140,6 @@ export class IntegratedCircuit extends Component<
     this.handleDisplayLocation = this.handleDisplayLocation.bind(this);
   }
 
-  // Helper function to get an element's exact position
   getPosition(el): { x: number; y: number; color?: string } {
     let xPos = 0;
     let yPos = 0;
@@ -139,13 +220,11 @@ export class IntegratedCircuit extends Component<
     window.addEventListener('mousemove', this.handleDragging);
     window.addEventListener('mouseup', this.handlePortRelease);
   }
-
-  // mouse up called whilst over a port. This means we can check if selectedPort
-  // exists and do perform some actions if it does.
   handlePortUp(portIndex, componentId, port, isOutput, event) {
-    const { act, data: uiData } = useBackend<IntegratedCircuitData>();
+    const act = this.currentAct;
+    const uiData = this.currentData;
     const { selectedPort } = this.state;
-    if (!selectedPort) {
+    if (!selectedPort || !act || !uiData) {
       return;
     }
     if (selectedPort.is_output === isOutput) {
@@ -184,9 +263,6 @@ export class IntegratedCircuit extends Component<
     const input_port = input_comp.input_ports[input_port_id - 1];
     const output_comp = components[output_component_id - 1];
     const output_port = output_comp.output_ports[output_port_id - 1];
-    // Do not predict ports that do not match because there is no guarantee
-    // that they will properly match.
-    // TODO: Implement proper prediction for this
     if (!input_port || input_port.type !== output_port.type) {
       return;
     }
@@ -194,7 +270,10 @@ export class IntegratedCircuit extends Component<
   }
 
   handleDragging(event) {
-    const { data } = useBackend<IntegratedCircuitData>();
+    const data = this.currentData;
+    if (!data) {
+      return;
+    }
     const { screen_x, screen_y } = data;
     this.setState((state) => ({
       mouseX:
@@ -207,9 +286,6 @@ export class IntegratedCircuit extends Component<
   handlePortRelease(event) {
     window.removeEventListener('mouseup', this.handlePortRelease);
 
-    // This will let players release their mouse when dragging
-    // to stop connecting the port, whilst letting players
-    // click on the port to click and connect.
     if (this.timeUntilPortReleaseTimesOut > Date.now()) {
       return;
     }
@@ -219,12 +295,15 @@ export class IntegratedCircuit extends Component<
     });
 
     window.removeEventListener('mousemove', this.handleDragging);
+    window.removeEventListener('mouseup', this.handlePortRelease);
   }
 
   handlePortRightClick(portIndex, componentId, port, isOutput, event) {
-    const { act } = useBackend();
-
+    const act = this.currentAct;
     event.preventDefault();
+    if (!act) {
+      return;
+    }
     act('remove_connection', {
       component_id: componentId,
       is_input: !isOutput,
@@ -233,6 +312,9 @@ export class IntegratedCircuit extends Component<
   }
 
   handleZoomChange(newZoom) {
+    if (typeof newZoom !== 'number' || Number.isNaN(newZoom)) {
+      return;
+    }
     this.setState({
       zoom: newZoom,
     });
@@ -246,38 +328,33 @@ export class IntegratedCircuit extends Component<
   }
 
   componentDidMount() {
-    window.addEventListener('mousedown', this.handleMouseDown);
+    window.addEventListener('mousedown', this.handleMouseDown, true);
     window.addEventListener('mouseup', this.handleMouseUp);
   }
 
   componentWillUnmount() {
-    window.removeEventListener('mousedown', this.handleMouseDown);
+    window.removeEventListener('mousedown', this.handleMouseDown, true);
     window.removeEventListener('mouseup', this.handleMouseUp);
   }
 
   handleMouseDown(event) {
-    const { act, data } = useBackend<IntegratedCircuitData>();
-    const { examined_name } = data;
-    if (examined_name) {
+    const act = this.currentAct;
+    const data = this.currentData;
+    if (act && data?.examined_name) {
       act('remove_examined_component');
-    }
-
-    if (this.state.selectedPort) {
-      this.handlePortRelease(event);
     }
   }
 
   handleMouseUp(event) {
-    const { act } = useBackend();
+    const act = this.currentAct;
     const { backgroundX, backgroundY } = this.state;
-    if (backgroundX && backgroundY) {
+    if (act && backgroundX && backgroundY) {
       act('move_screen', {
         screen_x: backgroundX,
         screen_y: backgroundY,
       });
     }
   }
-
   onVarClickedSetter(event, variable) {
     this.handleVarClicked(event, variable, true);
   }
@@ -314,6 +391,7 @@ export class IntegratedCircuit extends Component<
     }
 
     this.setState({
+      selectedPort: null,
       draggingComponent: component,
       draggingVariable: variable.name,
       variableIsSetter: is_setter,
@@ -326,7 +404,7 @@ export class IntegratedCircuit extends Component<
   }
 
   handleVarDropped(event) {
-    const { act } = useBackend();
+    const act = this.currentAct;
     const {
       draggingVariable,
       variableIsSetter,
@@ -344,7 +422,7 @@ export class IntegratedCircuit extends Component<
     window.removeEventListener('mousemove', this.handleDragging);
     window.removeEventListener('mouseup', this.handleVarDropped);
 
-    if (event.defaultPrevented) {
+    if (event.defaultPrevented || !act) {
       return;
     }
 
@@ -361,6 +439,7 @@ export class IntegratedCircuit extends Component<
 
   handleMouseDownComponent(event, component) {
     this.setState({
+      selectedPort: null,
       draggingComponent: component,
     });
 
@@ -371,7 +450,7 @@ export class IntegratedCircuit extends Component<
   }
 
   handleComponentDropped(event) {
-    const { act } = useBackend();
+    const act = this.currentAct;
     const {
       draggingComponent,
       draggingComponentPos,
@@ -386,9 +465,10 @@ export class IntegratedCircuit extends Component<
     window.removeEventListener('mouseup', this.handleComponentDropped);
     window.removeEventListener('mousemove', this.handleDragging);
 
-    if (event.defaultPrevented) {
+    if (event.defaultPrevented || !act) {
       return;
     }
+
     const xPos = mouseX - (mouseX - (draggingComponentPos?.x || 0));
     const yPos = mouseY - (mouseY - (draggingComponentPos?.y || 0));
 
@@ -401,6 +481,12 @@ export class IntegratedCircuit extends Component<
 
   render() {
     const { act, data } = useBackend<IntegratedCircuitData>();
+    this.currentAct = act;
+    this.currentData = data;
+    if (data.export_data && data.export_data.id !== this.lastHandledExportId) {
+      this.lastHandledExportId = data.export_data.id;
+      this.writeExportedJson(data.export_data.json);
+    }
     const {
       components,
       display_name,
@@ -513,15 +599,31 @@ export class IntegratedCircuit extends Component<
                 onClick={() => act('toggle_grid_mode')}
               />
             </Stack.Item>
-            {!!is_admin && (
-              <Stack.Item>
-                <Button
-                  color="transparent"
-                  onClick={() => act('save_circuit')}
-                  icon="save"
-                />
-              </Stack.Item>
-            )}
+            <Stack.Item>
+              <Button
+                color="transparent"
+                tooltip="Экспортировать схему"
+                onClick={this.handleExportClick}
+                icon="save"
+              />
+            </Stack.Item>
+            <Stack.Item>
+              <input
+                ref={(el) => {
+                  this.fileInputRef = el;
+                }}
+                type="file"
+                accept=".json,application/json"
+                style={{ display: 'none' }}
+                onChange={this.handleFileUpload}
+              />
+              <Button
+                color="transparent"
+                tooltip="Импортировать схему"
+                onClick={() => this.fileInputRef?.click()}
+                icon="upload"
+              />
+            </Stack.Item>
           </Stack>
         }
       >
@@ -535,6 +637,34 @@ export class IntegratedCircuit extends Component<
             height="100%"
             backgroundImage={resolveAsset('grid_background.png')}
             imageWidth={900}
+            minimumZoom={0.25}
+            maximumZoom={2}
+            zoomIncrement={0.1}
+            zoomPadding={componentMenuOpen ? 300 : 0}
+            onMouseDown={(e) => {
+              if (this.state.selectedPort) {
+                this.handlePortRelease(e);
+              }
+              if (!e.altKey) {
+                e.stopPropagation();
+              }
+            }}
+            onWheel={(e) => {
+              if (e.deltaY === 0) {
+                return;
+              }
+              const buttons =
+                e.currentTarget.lastElementChild?.querySelectorAll(
+                  'button, .Button',
+                );
+              if (!buttons || buttons.length < 2) {
+                return;
+              }
+              const targetButton = (
+                e.deltaY < 0 ? buttons[1] : buttons[0]
+              ) as HTMLElement;
+              targetButton?.click();
+            }}
             onZoomChange={this.handleZoomChange}
             onBackgroundMoved={this.handleBackgroundMoved}
             initialLeft={screen_x}
@@ -572,6 +702,7 @@ export class IntegratedCircuit extends Component<
             )}
             <Connections connections={connections} />
           </InfinitePlane>
+
           {!!examined_name && (
             <CircuitInfo
               position="absolute"
@@ -594,15 +725,15 @@ export class IntegratedCircuit extends Component<
               width="50%"
               style={{
                 borderRadius: '0px 32px 0px 0px',
-                backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                backgroundColor: 'rgba(0, 0, 0, 0.75)',
                 userSelect: 'none',
               }}
             >
               <VariableMenu
                 variables={variables}
                 types={global_basic_types}
-                onClose={(event) => this.setState({ variableMenuOpen: false })}
-                onAddVariable={(name, type, listType, event) =>
+                onClose={() => this.setState({ variableMenuOpen: false })}
+                onAddVariable={(name, type, listType) =>
                   act('add_variable', {
                     variable_name: name,
                     variable_datatype: type,
@@ -628,7 +759,7 @@ export class IntegratedCircuit extends Component<
               height="100%"
               width="300px"
               style={{
-                backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                backgroundColor: 'rgba(0, 0, 0, 0.75)',
                 userSelect: 'none',
               }}
             >
@@ -636,7 +767,7 @@ export class IntegratedCircuit extends Component<
                 components={
                   (stored_designs && Object.keys(stored_designs)) || []
                 }
-                onClose={(event) => this.setState({ componentMenuOpen: false })}
+                onClose={() => this.setState({ componentMenuOpen: false })}
                 onMouseDownComponent={this.handleMouseDownComponent}
                 showAll={is_admin}
               />
