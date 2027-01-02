@@ -10,6 +10,9 @@
 /// Whether the round is being recorded. Code outside the recorder checks this before it calls a `record_*` proc, or `recorded_parts` when a window ends
 #define REPLAY_RECORDING (SSreplays?.recording)
 
+/// Whether the recording takes lines of the game's logs now. Code that writes a log checks this before it makes the text for `record_log()`
+#define REPLAY_TAKES_LOGS (REPLAY_RECORDING && !SSreplays.paused)
+
 /// A value for the `confidential` of `to_chat()`: the round recorder leaves the message out, because it tells a player's address or computer id or the key of a staff member
 #define CHAT_NOT_RECORDED 2
 

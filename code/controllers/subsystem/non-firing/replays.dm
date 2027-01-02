@@ -72,6 +72,8 @@ SUBSYSTEM_DEF(replays)
 	var/gliding_end_noted = FALSE
 	/// The living mobs whose damage may have changed since the last tick, as keys. Empty while nothing is recorded
 	var/list/changed_damage = list()
+	/// Whether the server's log already says that the library refuses lines of the game's logs
+	var/log_failure_noted = FALSE
 	/// Open windows that wait to be sent whole again, each as a list of the viewer's ckey and the window's id
 	var/list/windows_to_resend
 	/// The names of the rows of the MC tab as they were sent last, a JSON text. Null while the log has no such window
@@ -107,6 +109,7 @@ SUBSYSTEM_DEF(replays)
 	library = SSreplays.library
 	default_screens = SSreplays.default_screens
 	changed_damage = SSreplays.changed_damage
+	log_failure_noted = SSreplays.log_failure_noted
 	windows_to_resend = SSreplays.windows_to_resend
 	recorded_mc_rows = SSreplays.recorded_mc_rows
 	recorded_shared_status_rows = SSreplays.recorded_shared_status_rows
@@ -705,6 +708,52 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 		record_state(body)
 		queue_damage(body)
 
+/**
+ * Records what the game writes into one of its own logs. Staff data. Whether the config has that text log switched on makes no difference.
+ * The library cuts addresses and computer ids out of the text, but a log that is meant to hold them must not come here.
+ *
+ * The procs that write the logs are called from everywhere, so a library without this call must not stop who called them. They check `REPLAY_TAKES_LOGS` first.
+ *
+ * Arguments:
+ * * kind - the prefix of the line in the game's log, or the subject of an investigation
+ * * text - the line without the names and places of `who` and `whom`
+ * * who - who did it, or what an investigation is about. A client stands for its mob. Anything else than these and atoms is left out
+ * * whom - whom it was done to, the same
+ * * tells_health - whether the log gets the health of `whom`, if that is a living mob
+ */
+/datum/controller/subsystem/replays/proc/record_log(kind, text, who, whom, tells_health = FALSE)
+	if(!length("[text]"))
+		return
+	who = get_logged_atom(who)
+	whom = get_logged_atom(whom)
+	var/list/told = list(kind, "[text]", who, whom, get_turf(who || whom))
+	if(tells_health && isliving(whom))
+		var/mob/living/victim = whom
+		told += list(
+			victim.health,
+			victim.getBruteLoss(),
+			victim.getFireLoss(),
+			victim.getToxLoss(),
+			victim.getOxyLoss(),
+			victim.getCloneLoss(),
+			victim.getStaminaLoss(),
+			victim.getBrainLoss(),
+		)
+	try
+		library?.add_log(arglist(told))
+	catch(var/exception/error)
+		if(!log_failure_noted)
+			log_failure_noted = TRUE
+			log_world("The round recorder's library doesn't take the lines of the game's logs: [error]")
+
+/// Returns the atom that a line of the game's logs is about, or null if it has none.
+/datum/controller/subsystem/replays/proc/get_logged_atom(involved)
+	PRIVATE_PROC(TRUE)
+	if(isclient(involved))
+		var/client/player = involved
+		return player.mob
+	return isatom(involved) ? involved : null
+
 /// Writes the start and the end of the round to the log. The game mode is a secret of the round, so only the end names it.
 /datum/controller/subsystem/replays/proc/on_game_state_changed(datum/source, new_state)
 	SIGNAL_HANDLER
@@ -870,6 +919,10 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
 /// Records that from now on a mob has these values of a kind, one of `REPLAY_VALUE_*`. The log format keeps them on the staff track.
 /datum/replay_library/proc/add_values(mob/changed, kind, ...)
 	call_ext(file_path, "byond:replay_value")(arglist(args))
+
+/// Records a line of the game's own logs, and behind `place` the health and the damage of `whom`, if they are told. The log format keeps it on the staff track.
+/datum/replay_library/proc/add_log(kind, text, atom/who, atom/whom, turf/place, ...)
+	call_ext(file_path, "byond:replay_log")(arglist(args))
 
 /// Names the screen objects a viewer without a client uses for a map with `depth` levels below the viewed one.
 /datum/replay_library/proc/add_default_screen(depth, list/atoms)

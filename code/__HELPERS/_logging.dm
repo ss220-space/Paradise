@@ -33,11 +33,14 @@ GLOBAL_PROTECT(log_end)
 // don't use this for logging. We have add_type_logs() for this situation
 // you can look all the way down in this file for those procs
 
-/proc/log_admin(text, skip_glob = FALSE)
+/// With `is_recorded = FALSE` the round recorder doesn't get the text: for one that tells a player's address or computer id.
+/proc/log_admin(text, skip_glob = FALSE, is_recorded = TRUE)
 	if(!skip_glob)
 		GLOB.admin_log.Add(text)
 	if(CONFIG_GET(flag/log_admin))
 		WRITE_LOG(GLOB.world_game_log, "ADMIN: [text][GLOB.log_end]")
+	if(is_recorded && REPLAY_TAKES_LOGS)
+		SSreplays.record_log("ADMIN", text, usr)
 
 /proc/log_debug(text)
 	if(CONFIG_GET(flag/log_debug))
@@ -47,9 +50,12 @@ GLOBAL_PROTECT(log_end)
 		if(check_rights(R_DEBUG|R_VIEWRUNTIMES, FALSE, C.mob) && (C.prefs.toggles & PREFTOGGLE_CHAT_DEBUGLOGS))
 			to_chat(C, span_debug("DEBUG: [text]"), MESSAGE_TYPE_DEBUG, confidential = TRUE)
 
-/proc/log_game(text)
+/// `who` and `what` are only for the round recorder: whom the text is about, and the text without their name.
+/proc/log_game(text, mob/who, what = text)
 	if(CONFIG_GET(flag/log_game))
 		WRITE_LOG(GLOB.world_game_log, "GAME: [text][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("GAME", what, who)
 
 /proc/log_mapmanip(text)
 	if(!CONFIG_GET(flag/log_mapmanip))
@@ -59,10 +65,14 @@ GLOBAL_PROTECT(log_end)
 
 /proc/log_circuit(text)
 	WRITE_LOG(GLOB.circuit_log, "Integrated Circuit: [text][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("CIRCUIT", text, usr)
 
 /proc/log_vote(text)
 	if(CONFIG_GET(flag/log_vote))
 		WRITE_LOG(GLOB.world_game_log, "VOTE: [text][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("VOTE", text, null)
 
 /proc/log_access_in(client/new_client)
 	if(CONFIG_GET(flag/log_access))
@@ -84,42 +94,63 @@ GLOBAL_PROTECT(log_end)
 		var/message = "[key_name(last_mob)]"
 		WRITE_LOG(GLOB.world_game_log, "AFK: [message][GLOB.log_end]")
 
-/proc/log_say(text, mob/speaker)
+/// `listener` is only for the round recorder: the text log has it in the text.
+/proc/log_say(text, mob/speaker, atom/listener)
 	if(CONFIG_GET(flag/log_say))
 		WRITE_LOG(GLOB.world_game_log, "SAY: [speaker.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("SAY", html_decode(text), speaker, listener)
 
 /proc/log_whisper(text, mob/speaker)
 	if(CONFIG_GET(flag/log_whisper))
 		WRITE_LOG(GLOB.world_game_log, "WHISPER: [speaker.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("WHISPER", html_decode(text), speaker)
 
 /proc/log_ooc(text, client/user)
 	if(CONFIG_GET(flag/log_ooc))
 		WRITE_LOG(GLOB.world_game_log, "OOC: [user.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("OOC", html_decode(text), user)
 
 /proc/log_aooc(text, client/user)
 	if(CONFIG_GET(flag/log_ooc))
 		WRITE_LOG(GLOB.world_game_log, "AOOC: [user.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("AOOC", html_decode(text), user)
 
 /proc/log_looc(text, client/user)
 	if(CONFIG_GET(flag/log_ooc))
 		WRITE_LOG(GLOB.world_game_log, "LOOC: [user.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("LOOC", html_decode(text), user)
 
 /proc/log_emote(text, mob/speaker)
 	if(CONFIG_GET(flag/log_emote))
 		WRITE_LOG(GLOB.world_game_log, "EMOTE: [speaker.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("EMOTE", html_decode(text), speaker)
 
-/proc/log_attack(attacker, defender, message, newhp)
+/// `who` and `whom` are only for the round recorder: the atoms behind the two names.
+/proc/log_attack(attacker, defender, message, newhp, atom/who = attacker, atom/whom = defender)
 	if(CONFIG_GET(flag/log_attack))
 		WRITE_LOG(GLOB.world_game_log, "ATTACK: [attacker] against [defender]: [message] [newhp][GLOB.log_end]") //Seperate attack logs? Why?
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("ATTACK", (isatom(whom) || !defender) ? message : "[defender]: [message]", who, whom, tells_health = TRUE)
 
 /proc/log_conversion(text, mob/converting)
 	if(CONFIG_GET(flag/log_conversion))
 		WRITE_LOG(GLOB.world_game_log, "CONVERSION: [converting.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("CONVERSION", html_decode(text), converting)
 
 /proc/log_adminsay(text, mob/speaker)
 	if(CONFIG_GET(flag/log_adminchat))
 		WRITE_LOG(GLOB.world_game_log, "ADMINSAY: [speaker.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("ADMINSAY", html_decode(text), speaker)
 
+/// Not told to the round recorder: a refused link of a ban panel is logged whole, with the computer id in it.
 /proc/log_admin_private(text, mob/speaker)
 	if(CONFIG_GET(flag/log_adminchat))
 		WRITE_LOG(GLOB.world_game_log, "ADMINPRIVATE: [speaker.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
@@ -127,6 +158,8 @@ GLOBAL_PROTECT(log_end)
 /proc/log_ping_all_admins(text, mob/speaker)
 	if(CONFIG_GET(flag/log_adminchat))
 		WRITE_LOG(GLOB.world_game_log, "ALL ADMIN PING: [speaker.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("ALL ADMIN PING", html_decode(text), speaker)
 
 /proc/log_qdel(text)
 	WRITE_LOG(GLOB.world_qdel_log, "QDEL: [text][GLOB.log_end]")
@@ -137,18 +170,26 @@ GLOBAL_PROTECT(log_end)
 /proc/log_mentorsay(text, mob/speaker)
 	if(CONFIG_GET(flag/log_adminchat))
 		WRITE_LOG(GLOB.world_game_log, "MENTORSAY: [speaker.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("MENTORSAY", html_decode(text), speaker)
 
 /proc/log_ghostsay(text, mob/speaker)
 	if(CONFIG_GET(flag/log_say))
 		WRITE_LOG(GLOB.world_game_log, "DEADCHAT: [speaker.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("DEADCHAT", html_decode(text), speaker)
 
 /proc/log_devsay(text, mob/speaker)
 	if(CONFIG_GET(flag/log_adminchat))
 		WRITE_LOG(GLOB.world_game_log, "DEVSAY: [speaker.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("DEVSAY", html_decode(text), speaker)
 
 /proc/log_ghostemote(text, mob/speaker)
 	if(CONFIG_GET(flag/log_emote))
 		WRITE_LOG(GLOB.world_game_log, "DEADEMOTE: [speaker.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("DEADEMOTE", html_decode(text), speaker)
 
 /proc/log_adminwarn(text)
 	if(CONFIG_GET(flag/log_adminwarn))
@@ -157,10 +198,14 @@ GLOBAL_PROTECT(log_end)
 /proc/log_pda(text, mob/speaker)
 	if(CONFIG_GET(flag/log_pda))
 		WRITE_LOG(GLOB.world_game_log, "[speaker ? "PDA: [speaker.simple_info_line()]:" : "(No sender)"] [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("PDA", html_decode(text), speaker)
 
 /proc/log_chat(text, mob/speaker)
 	if(CONFIG_GET(flag/log_pda))
 		WRITE_LOG(GLOB.world_game_log, "CHAT: [speaker.simple_info_line()] [html_decode(text)][GLOB.log_end]")
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("CHAT", html_decode(text), speaker)
 
 /proc/log_misc(text)
 	WRITE_LOG(GLOB.world_game_log, "MISC: [text][GLOB.log_end]")
@@ -172,6 +217,8 @@ GLOBAL_PROTECT(log_end)
 		var/count = 1
 		for(var/datum/objective/objective in all_objectives)
 			WRITE_LOG(GLOB.world_game_log, "GAME: Objective #[count]: [objective.explanation_text][GLOB.log_end]")
+			if(REPLAY_TAKES_LOGS)
+				SSreplays.record_log("GAME", "Objective #[count] of [html_decode(Mind.key)]/[html_decode(Mind.name)]: [objective.explanation_text]", Mind.current)
 			count++
 		WRITE_LOG(GLOB.world_game_log, "GAME: End objective log for [html_decode(Mind.key)]/[html_decode(Mind.name)][GLOB.log_end]")
 
@@ -335,7 +382,7 @@ GLOBAL_PROTECT(log_end)
 	var/mob/living/alive = target
 	if(istype(alive))
 		newhp += "\[HP:[alive.health]:[alive.getOxyLoss()]-[alive.getToxLoss()]-[alive.getFireLoss()]-[alive.getBruteLoss()]-[alive.getStaminaLoss()]-[alive.getBrainLoss()]-[alive.getCloneLoss()]\]"
-	log_attack(user_str, target_str, what_done, newhp)
+	log_attack(user_str, target_str, what_done, newhp, user, target)
 
 	//Setting up log level of how important this log.
 	var/loglevel = ATKLOG_MOST
@@ -376,7 +423,7 @@ GLOBAL_PROTECT(log_end)
 	else
 		CRASH("Got non-mob variable [user] with arguments [what_said] [language] [target]")
 	actor.create_log(SAY_LOG, "[language ? "([language]) " : ""][what_said]", target)
-	log_say("[language ? "([language]) " : ""][what_said][target ? " to [target]" : null]", actor)
+	log_say("[language ? "([language]) " : ""][what_said][target ? " to [target]" : null]", actor, target)
 
 // Proc for conversion log creation
 // * user is who gets converted in something
@@ -400,9 +447,9 @@ GLOBAL_PROTECT(log_end)
 /proc/add_game_logs(text, mob/user)
 	if(user && istype(user))
 		user.create_log(GAME_LOG, text)
-		log_game(key_name_log(user)+" "+text)
+		log_game(key_name_log(user)+" "+text, user, text)
 	else
-		log_game(text)
+		log_game(text, user)
 
 // Proc for misc log creation
 // * user is the actor of this miserable log
@@ -412,6 +459,9 @@ GLOBAL_PROTECT(log_end)
 	if(istype(user))
 		user.create_log(MISC_LOG, what, target)
 	log_misc("[user ? "[user]: " : null][what][target ? " against [target]" : null]")
+	// Not in log_misc(), which also gets what other machines ask the server, with their addresses
+	if(REPLAY_TAKES_LOGS)
+		SSreplays.record_log("MISC", "[what][target ? " against [target]" : null]", user, target)
 // Proc for deadchat log creation
 // * user is the ghooost
 // * text that he whined after death

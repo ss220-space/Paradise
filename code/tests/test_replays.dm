@@ -4,6 +4,10 @@
 	var/list/calls = list()
 	/// The arguments of each call of `add_values()`, apart from `calls`: other mobs of the test world change too
 	var/list/values = list()
+	/// The arguments of each call of `add_log()`, apart from `calls`: the rest of the game writes logs too
+	var/list/lines = list()
+	/// What `add_log()` throws, if set
+	var/line_error
 	/// How many times `tick()` was called
 	var/ticks = 0
 	/// The `world.time` of the last call of `tick()`
@@ -89,6 +93,11 @@
 /datum/replay_library/test/add_values(mob/changed, kind, ...)
 	values += list(args.Copy())
 
+/datum/replay_library/test/add_log(kind, text, atom/who, atom/whom, turf/place, ...)
+	if(line_error)
+		throw EXCEPTION(line_error)
+	lines += list(args.Copy())
+
 /datum/replay_library/test/pause()
 	calls += list(list("pause"))
 	if(switch_error)
@@ -142,6 +151,7 @@
 	QDEL_LIST(SSreplays.default_screens)
 	SSreplays.default_screens = list()
 	SSreplays.changed_damage.Cut()
+	SSreplays.log_failure_noted = FALSE
 	SSreplays.windows_to_resend = null
 	SSreplays.recorded_mc_rows = null
 	SSreplays.recorded_shared_status_rows = null
@@ -647,6 +657,207 @@
 	SSreplays.Shutdown()
 	other.adjustBruteLoss(1)
 	TEST_ASSERT_EQUAL(length(SSreplays.changed_damage), 0, "a recorder that is off keeps mobs")
+
+/// What the game writes into its logs is told with who and whom, whatever the switches of the text logs say
+/datum/unit_test/room_test/replays/game_log
+	/// The values of the switches before the test, by their type
+	var/list/old_switches = list()
+
+/datum/unit_test/room_test/replays/game_log/Destroy()
+	usr = null
+	GLOB.geoip_ckey_updated -= "recordertestadmin"
+	for(var/switch_type in old_switches)
+		var/datum/config_entry/entry = global.config.entries_by_type[switch_type]
+		entry.config_entry_value = old_switches[switch_type]
+	return ..()
+
+/// Turns all switches of the text logs on or off.
+/datum/unit_test/room_test/replays/game_log/proc/switch_logs(value)
+	for(var/switch_type in list(
+		/datum/config_entry/flag/log_admin,
+		/datum/config_entry/flag/log_adminchat,
+		/datum/config_entry/flag/log_attack,
+		/datum/config_entry/flag/log_conversion,
+		/datum/config_entry/flag/log_emote,
+		/datum/config_entry/flag/log_game,
+		/datum/config_entry/flag/log_ooc,
+		/datum/config_entry/flag/log_pda,
+		/datum/config_entry/flag/log_say,
+		/datum/config_entry/flag/log_vote,
+		/datum/config_entry/flag/log_whisper,
+		/datum/config_entry/flag/log_world_output,
+	))
+		var/datum/config_entry/entry = global.config.entries_by_type[switch_type]
+		if(!(switch_type in old_switches))
+			old_switches[switch_type] = entry.config_entry_value
+		entry.config_entry_value = value
+
+/// Returns the lines with this text and forgets all.
+/datum/unit_test/room_test/replays/game_log/proc/take_lines(text)
+	. = list()
+	for(var/list/line as anything in library.lines)
+		if(findtext(line[2], text))
+			. += list(line)
+	library.lines.Cut()
+
+/// Fails unless there is one line with this text, and it has these arguments.
+/datum/unit_test/room_test/replays/game_log/proc/check_line(text, list/expected, what)
+	var/list/lines = take_lines(text)
+	TEST_ASSERT_EQUAL(length(lines), 1, "[what] was not told once")
+	var/list/line = lines[1]
+	TEST_ASSERT_EQUAL(length(line), length(expected), "[what] has another number of arguments")
+	for(var/i in 1 to length(expected))
+		TEST_ASSERT_EQUAL(line[i], expected[i], "argument [i] of [what] is wrong")
+
+/datum/unit_test/room_test/replays/game_log/Run()
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/victim = allocate(/mob/living/carbon/human)
+	var/turf/place = get_turf(body)
+	var/obj/item/thing = allocate(/obj/item/wrench)
+
+	// By what the procs that write the logs put before a line.
+	var/list/spoken = list(
+		"SAY" = GLOBAL_PROC_REF(log_say),
+		"WHISPER" = GLOBAL_PROC_REF(log_whisper),
+		"OOC" = GLOBAL_PROC_REF(log_ooc),
+		"AOOC" = GLOBAL_PROC_REF(log_aooc),
+		"LOOC" = GLOBAL_PROC_REF(log_looc),
+		"EMOTE" = GLOBAL_PROC_REF(log_emote),
+		"CONVERSION" = GLOBAL_PROC_REF(log_conversion),
+		"ADMINSAY" = GLOBAL_PROC_REF(log_adminsay),
+		"ALL ADMIN PING" = GLOBAL_PROC_REF(log_ping_all_admins),
+		"MENTORSAY" = GLOBAL_PROC_REF(log_mentorsay),
+		"DEADCHAT" = GLOBAL_PROC_REF(log_ghostsay),
+		"DEVSAY" = GLOBAL_PROC_REF(log_devsay),
+		"DEADEMOTE" = GLOBAL_PROC_REF(log_ghostemote),
+		"PDA" = GLOBAL_PROC_REF(log_pda),
+		"CHAT" = GLOBAL_PROC_REF(log_chat),
+	)
+	for(var/is_written in list(FALSE, TRUE))
+		switch_logs(is_written)
+		for(var/kind in spoken)
+			call(spoken[kind])("recorder &lt;test&gt;", body)
+			check_line("recorder", list(kind, "recorder <test>", body, null, place), "a line of [kind]")
+
+		add_attack_logs(body, victim, "recorder test hit")
+		check_line("recorder", list("ATTACK", "recorder test hit", body, victim, place, victim.health, 0, 0, 0, 0, 0, 0, 0), "an attack")
+		usr = body
+		log_admin("recorder test admin", skip_glob = TRUE)
+		check_line("recorder", list("ADMIN", "recorder test admin", body, null, place), "what an admin did")
+		log_vote("recorder test vote")
+		check_line("recorder", list("VOTE", "recorder test vote", null, null, null), "a vote")
+		log_circuit("recorder test circuit")
+		check_line("recorder", list("CIRCUIT", "recorder test circuit", body, null, place), "a circuit")
+		usr = null
+		add_game_logs("recorder test game", body)
+		check_line("recorder", list("GAME", "recorder test game", body, null, place), "a line of the game about somebody")
+		add_game_logs("recorder test game")
+		check_line("recorder", list("GAME", "recorder test game", null, null, null), "a line of the game about nobody")
+		add_game_logs("recorder test game", thing)
+		check_line("recorder", list("GAME", "recorder test game", thing, null, get_turf(thing)), "a line of the game about what is no mob")
+
+	// Each kind of damage in its own place.
+	victim.adjustBruteLoss(12)
+	victim.adjustFireLoss(9)
+	victim.adjustToxLoss(3)
+	victim.adjustOxyLoss(4)
+	victim.adjustCloneLoss(2)
+	victim.adjustStaminaLoss(6)
+	victim.adjustBrainLoss(5)
+	var/list/fares = list(victim.health, victim.getBruteLoss(), victim.getFireLoss(), victim.getToxLoss(), victim.getOxyLoss(), victim.getCloneLoss(), victim.getStaminaLoss(), victim.getBrainLoss())
+	TEST_ASSERT_EQUAL(length(unique_list(fares)), length(fares), "two of the numbers are equal: [fares.Join(" ")]")
+	add_attack_logs(body, list(victim), "recorder test hit")
+	check_line("recorder", list("ATTACK", "recorder test hit", body, victim, place) + fares, "an attack on somebody who is hurt")
+	add_attack_logs(body, thing, "recorder test hit")
+	check_line("recorder", list("ATTACK", "recorder test hit", body, thing, place), "an attack on a thing")
+	add_attack_logs(body, "a crowd", "recorder test hit")
+	check_line("recorder", list("ATTACK", "a crowd: recorder test hit", body, null, place), "an attack on a text")
+	add_attack_logs(body, null, "recorder test hit")
+	check_line("recorder", list("ATTACK", "recorder test hit", body, null, place), "an attack on nobody")
+	add_attack_logs(null, victim, "recorder test hit")
+	check_line("recorder", list("ATTACK", "recorder test hit", null, victim, get_turf(victim)) + fares, "an attack of nobody")
+	log_attack(body, victim, "recorder test hit")
+	check_line("recorder", list("ATTACK", "recorder test hit", body, victim, place) + fares, "an attack that is logged directly")
+
+	add_say_logs(body, "recorder test words", victim, "Gutter")
+	check_line("recorder", list("SAY", "(Gutter) recorder test words to [victim]", body, victim, place), "words for somebody")
+	add_misc_logs(body, "recorder test misc", thing)
+	check_line("recorder", list("MISC", "recorder test misc against [thing]", body, thing, place), "another line")
+	thing.investigate_log("recorder test wires", INVESTIGATE_WIRES)
+	check_line("recorder", list(INVESTIGATE_WIRES, "recorder test wires", thing, null, get_turf(thing)), "an investigation")
+
+	var/datum/mind/mind = new("recorder test key")
+	mind.current = body
+	mind.name = "Recorder Name"
+	var/datum/objective/survive/objective = new
+	mind.objectives += objective
+	library.lines.Cut()
+	log_antag_objectives(mind)
+	check_line("Objective #", list("GAME", "Objective #1 of recorder test key/Recorder Name: [objective.explanation_text]", body, null, place), "a goal")
+
+	var/datum/scoreboard/board = new
+	board.laws_change_info = list("recorder test law")
+	board.log_silicon_laws()
+	check_line("recorder", list("LAWS", "recorder test law", null, null, null), "a law")
+
+	// These can hold addresses, or are not about the round.
+	library.lines.Cut()
+	log_admin("recorder test address", skip_glob = TRUE, is_recorded = FALSE)
+	log_admin_private("recorder test link", body)
+	var/datum/http_response/response = allocate(/datum/http_response)
+	response.status_code = 200
+	response.body = json_encode(list("status" = "success", "country" = "recorder test country", "query" = "192.0.2.1"))
+	var/datum/geoip_data/geoip = allocate(/datum/geoip_data)
+	geoip.on_geoip_response(WEAKREF(allocate(/datum/recorder_test_admin)), response)
+	TEST_ASSERT(findtext(GLOB.admin_log[length(GLOB.admin_log)], "recorder test country"), "where a player connects from is not in the admin log")
+	log_misc("recorder test misc")
+	log_debug("recorder test debug")
+	log_world("recorder test world")
+	log_adminwarn("recorder test adminwarn")
+	log_runtime_txt("recorder test runtime")
+	log_href("recorder test href")
+	log_sql("recorder test sql")
+	log_config("recorder test config")
+	body.investigate_log("recorder test hallucination", INVESTIGATE_HALLUCINATIONS)
+	TEST_ASSERT_EQUAL(length(take_lines("recorder")), 0, "a log was told that the recording must not have")
+
+	switch_logs(FALSE) // Its text needs a mob
+	log_say("recorder test words", new /datum/replay_test_client)
+	check_line("recorder", list("SAY", "recorder test words", null, null, null), "a line about something that is no atom")
+
+	SSreplays.pause_by_admin()
+	library.lines.Cut()
+	for(var/kind in spoken)
+		call(spoken[kind])("recorder test words", body)
+	add_attack_logs(body, victim, "recorder test hit")
+	log_admin("recorder test admin", skip_glob = TRUE)
+	log_vote("recorder test vote")
+	log_circuit("recorder test circuit")
+	add_game_logs("recorder test game", body)
+	add_misc_logs(body, "recorder test misc")
+	thing.investigate_log("recorder test wires", INVESTIGATE_WIRES)
+	log_antag_objectives(mind)
+	board.log_silicon_laws()
+	TEST_ASSERT_EQUAL(length(library.lines), 0, "a line was told in a pause")
+	mind.current = null
+	qdel(mind)
+	qdel(board)
+	SSreplays.resume_by_admin()
+
+	// A library that doesn't know the call stops nobody, and the server's log doesn't fill up with it.
+	switch_logs(TRUE)
+	library.line_error = "recorder test line failure"
+	log_say("recorder test words", body)
+	log_say("recorder test words", body)
+	TEST_ASSERT_EQUAL(length(splittext(file2text(GLOB.world_game_log), library.line_error)), 2, "the server's log doesn't say once that lines are missing")
+	library.line_error = null
+	library.lines.Cut()
+	SSreplays.recording = FALSE
+	log_say("recorder test words", body)
+	TEST_ASSERT_EQUAL(length(library.lines), 0, "a line was told while nothing is recorded")
+	SSreplays.library = null
+	SSreplays.recording = TRUE
+	log_say("recorder test words", body)
 
 /// A library that doesn't pause or doesn't go on leaves the recorder as it was, and the admin log has the reason
 /datum/unit_test/room_test/replays/switch_refused/Run()

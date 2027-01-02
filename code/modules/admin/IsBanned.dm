@@ -114,7 +114,7 @@
 			var/bantime = query.item[8]
 			var/bantype = query.item[9]
 			if(wl_cid && computer_id && wl_cid == computer_id && pckey != ckey)
-				log_admin("Client [key] has banned CID ([computer_id]) but also exist in a ban whitelist - access allowed")
+				log_admin("Client [key] has banned CID ([computer_id]) but also exist in a ban whitelist - access allowed", is_recorded = FALSE)
 				continue
 			if(bantype == "ADMIN_PERMABAN" || bantype == "ADMIN_TEMPBAN")
 				//admin bans MUST match on ckey to prevent cid-spoofing attacks
