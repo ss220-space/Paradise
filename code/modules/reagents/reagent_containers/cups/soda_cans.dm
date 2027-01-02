@@ -585,6 +585,9 @@
 	icon_state = "plastic_bottle"
 	is_plastic = 1
 
+/obj/item/reagent_containers/cup/soda_cans/bottler/plastic_bottle/add_mixing_trait()
+	return
+
 /obj/item/reagent_containers/cup/soda_cans/bottler/plastic_bottle/get_ru_names()
 	return alist(
 		NOMINATIVE = "пластиковая бутылка",
