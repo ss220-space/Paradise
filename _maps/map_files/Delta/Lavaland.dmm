@@ -156,6 +156,11 @@
 	icon_state = "grimy"
 	},
 /area/mine/living_quarters)
+"aA" = (
+/obj/structure/stone_tile/slab,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "aB" = (
 /obj/machinery/door/airlock{
 	name = "Labor Camp Bathroom"
@@ -321,6 +326,10 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
+"bb" = (
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/mineral/random/volcanic/hard,
+/area/ruin/unpowered/ash_walkers)
 "be" = (
 /obj/structure/table,
 /obj/item/paper_bin{
@@ -458,6 +467,11 @@
 	icon_state = "bar"
 	},
 /area/mine/living_quarters)
+"bH" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/closet/crate/secure/mortar/mortar_shells/frag,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "bI" = (
 /obj/machinery/bodyscanner,
 /obj/structure/closet/gun_stand/fishingrod{
@@ -493,6 +507,11 @@
 	},
 /turf/simulated/floor/plating,
 /area/mine/laborcamp)
+"bN" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "bO" = (
 /obj/docking_port/stationary{
 	area_type = /area/lavaland/surface/outdoors;
@@ -528,6 +547,13 @@
 	icon_state = "grimy"
 	},
 /area/mine/living_quarters)
+"bU" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/stationary_machinegun/fixed{
+	dir = 4
+	},
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "bV" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
@@ -707,6 +733,12 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"cF" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/stone_tile/surrounding/burnt,
+/obj/structure/stone_tile/center/cracked,
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "cG" = (
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
@@ -843,12 +875,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
-"dg" = (
-/obj/structure/stone_tile/slab/cracked,
-/obj/structure/table/wood,
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "dh" = (
 /obj/machinery/atmospherics/binary/pump/on{
 	desc = "Отправляет дыхательную смесь из трубы распространяться по аванпосту через вентиляцию.";
@@ -969,6 +995,17 @@
 /obj/effect/turf_decal/stripes/line,
 /turf/simulated/floor/plating,
 /area/mine/production)
+"dC" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/stone_tile,
+/obj/structure/stone_tile/block/cracked{
+	dir = 8
+	},
+/obj/structure/stone_tile{
+	dir = 1
+	},
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "dD" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock{
@@ -1094,6 +1131,11 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
+"eg" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/flora/firebush,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "ei" = (
 /obj/structure/disposalpipe/junction/yjunction{
 	dir = 4
@@ -1319,6 +1361,18 @@
 	icon_state = "brown"
 	},
 /area/mine/laborcamp)
+"fe" = (
+/obj/structure/stone_tile/cracked{
+	dir = 4
+	},
+/obj/structure/stone_tile/cracked{
+	dir = 8
+	},
+/obj/structure/table/wood,
+/obj/effect/mapping_helpers/no_lava,
+/obj/item/twohanded/fishing_rod/tribal,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "ff" = (
 /obj/machinery/conveyor_switch/oneway{
 	id = "mining_internal";
@@ -1468,6 +1522,14 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"fD" = (
+/obj/item/stack/ore/glass/basalt,
+/obj/effect/mapping_helpers/no_lava,
+/obj/item/ammo_box/magazine/pkm/bp,
+/obj/item/ammo_box/magazine/pkm/bp,
+/obj/item/ammo_box/magazine/pkm/b32,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "fE" = (
 /obj/machinery/light{
 	dir = 8
@@ -1536,6 +1598,16 @@
 	},
 /turf/simulated/floor/plating,
 /area/mine/production)
+"fT" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 5
+	},
+/obj/structure/stone_tile/slab/cracked{
+	dir = 10
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "fU" = (
 /obj/structure/bed,
 /obj/item/bedsheet/brown,
@@ -1568,6 +1640,16 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
+"fY" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 5
+	},
+/obj/structure/stone_tile/slab/cracked{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "ge" = (
 /obj/structure/mirror{
 	pixel_y = -30
@@ -1682,16 +1764,6 @@
 	icon_state = "whitegreen"
 	},
 /area/mine/living_quarters)
-"gx" = (
-/obj/machinery/door/airlock/external{
-	id_tag = "laborcamp_away2";
-	name = "Labor Camp Airlock"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/laborcamp)
 "gy" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 4
@@ -1718,6 +1790,22 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"gB" = (
+/obj/effect/turf_decal/delivery/hollow,
+/obj/machinery/door/airlock/external{
+	frequency = null;
+	glass = 1;
+	locked = null;
+	name = "Mining External Airlock";
+	opacity = 0;
+	req_access = list(54)
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel,
+/area/mine/living_quarters)
+"gC" = (
+/turf/simulated/mineral/random/volcanic/hard,
+/area/ruin/unpowered/ash_walkers)
 "gF" = (
 /obj/structure/fans/tiny,
 /obj/effect/decal/cleanable/dirt,
@@ -1827,14 +1915,11 @@
 	icon_state = "clockwork_floor"
 	},
 /area/lavaland/surface/outdoors/necropolis)
-"hb" = (
-/obj/structure/stone_tile/cracked,
-/obj/structure/stone_tile/cracked{
-	dir = 8
-	},
+"gX" = (
 /obj/effect/mapping_helpers/no_lava,
+/obj/structure/closet/crate/secure/mortar/mortar_shells/flare,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
+/area/lavaland/surface/outdoors)
 "he" = (
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
@@ -1879,10 +1964,6 @@
 /obj/item/storage/toolbox/brass,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"hC" = (
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "hD" = (
 /obj/structure/stone_tile/surrounding,
 /obj/structure/closet/crate/necropolis/tendril,
@@ -2005,6 +2086,28 @@
 	icon_state = "brown"
 	},
 /area/mine/production)
+"il" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 5
+	},
+/obj/structure/stone_tile/slab/cracked{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
+"in" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/stone_tile/center,
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 4
+	},
+/obj/structure/stone_tile/surrounding_tile,
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 1
+	},
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "ip" = (
 /obj/structure/stone_tile/block/cracked{
 	dir = 8
@@ -2042,13 +2145,6 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"iv" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/fluff/ash_statue{
-	special_name = "лавовое озеро"
-	},
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "iw" = (
 /obj/structure/stone_tile/slab/cracked{
 	dir = 4
@@ -2117,16 +2213,6 @@
 /obj/structure/stone_tile/block/burnt,
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"iS" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 10
-	},
-/obj/structure/stone_tile/slab/cracked{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "iU" = (
 /obj/structure/stone_tile/block{
 	dir = 1
@@ -2292,6 +2378,11 @@
 /obj/structure/bookcase,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"jM" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/barricade/sandbags,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "jN" = (
 /obj/structure/stone_tile/block/cracked{
 	dir = 4
@@ -2355,6 +2446,12 @@
 "kg" = (
 /turf/simulated/mineral/random/high_chance/volcanic,
 /area/lavaland/surface/outdoors/necropolis)
+"ki" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/barricade/sandbags,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "kl" = (
 /obj/structure/stone_tile/surrounding/cracked,
 /obj/structure/stone_tile/center/cracked,
@@ -2446,6 +2543,11 @@
 "kG" = (
 /turf/simulated/wall,
 /area/mine/eva)
+"kI" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/flora/ausbushes/fullgrass/hell,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "kJ" = (
 /obj/structure/stone_tile/block{
 	dir = 1
@@ -2592,6 +2694,16 @@
 	},
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"lq" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 10
+	},
+/obj/structure/stone_tile/slab/cracked{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "lr" = (
 /obj/structure/stone_tile/cracked{
 	dir = 1
@@ -2701,6 +2813,18 @@
 	icon_state = "brown"
 	},
 /area/mine/production)
+"lK" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 10
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
+"lO" = (
+/obj/structure/stone_tile/cracked,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "lP" = (
 /obj/structure/stone_tile/slab,
 /obj/item/clockwork/fallen_armor,
@@ -2738,11 +2862,6 @@
 /obj/structure/stone_tile,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"lV" = (
-/obj/structure/stone_tile/cracked,
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "lW" = (
 /obj/structure/stone_tile/surrounding_tile/cracked{
 	dir = 8
@@ -2795,16 +2914,14 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/mine/production)
-"mf" = (
-/obj/machinery/power/apc/directional/north,
-/obj/structure/table,
-/obj/item/storage/toolbox/mechanical{
-	pixel_x = -2;
-	pixel_y = -1
+"mi" = (
+/obj/structure/stone_tile/cracked{
+	dir = 8
 	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel,
-/area/mine/eva)
+/obj/structure/stone_tile/cracked,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "mj" = (
 /obj/item/clothing/under/color/orange,
 /obj/effect/decal/cleanable/ash,
@@ -3203,6 +3320,11 @@
 	icon_state = "browncorner"
 	},
 /area/mine/living_quarters)
+"oe" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/flora/ausbushes/grassybush/hell,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "og" = (
 /obj/structure/closet/secure_closet/personal/mining,
 /obj/effect/turf_decal/delivery/hollow,
@@ -3211,6 +3333,10 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
+"oi" = (
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "ok" = (
 /obj/structure/stone_tile/slab/cracked,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
@@ -3231,14 +3357,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/mine/production)
-"oo" = (
-/obj/structure/stone_tile/cracked{
-	dir = 8
-	},
-/obj/structure/stone_tile/cracked,
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "op" = (
 /obj/structure/stone_tile/block,
 /obj/structure/stone_tile{
@@ -3278,14 +3396,7 @@
 	},
 /area/mine/laborcamp)
 "oB" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 5
-	},
-/obj/structure/stone_tile/slab/cracked{
-	dir = 10
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/turf/simulated/wall/mineral/wood,
 /area/ruin/unpowered/ash_walkers)
 "oG" = (
 /obj/structure/table,
@@ -3559,6 +3670,26 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
+"qh" = (
+/obj/structure/stone_tile/cracked,
+/obj/structure/stone_tile/cracked{
+	dir = 4
+	},
+/obj/structure/stone_tile/cracked{
+	dir = 8
+	},
+/obj/structure/table/wood,
+/obj/effect/mapping_helpers/no_lava,
+/obj/item/shovel/spade/wooden{
+	pixel_x = -2;
+	pixel_y = -8
+	},
+/obj/item/shovel/spade/wooden{
+	pixel_x = 6;
+	pixel_y = 1
+	},
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "qk" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -3588,6 +3719,9 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
+"qv" = (
+/turf/simulated/wall/indestructible/boss,
+/area/ruin/unpowered/ash_walkers)
 "qw" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/cigbutt,
@@ -3697,20 +3831,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/mine/production)
-"rg" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 5
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
-/area/ruin/unpowered/ash_walkers)
-"ri" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 10
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
-/area/ruin/unpowered/ash_walkers)
 "rj" = (
 /obj/structure/chair{
 	dir = 8
@@ -3728,13 +3848,17 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
-"rq" = (
-/obj/structure/stone_tile/cracked{
-	dir = 8
+"ro" = (
+/obj/effect/turf_decal/delivery/hollow,
+/obj/machinery/door/airlock/external{
+	glass = 1;
+	id_tag = "mining_away";
+	name = "Mining Shuttle Airlock";
+	opacity = 0;
+	req_access = list(48)
 	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
+/turf/simulated/floor/plasteel,
+/area/mine/production)
 "rr" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -3745,6 +3869,12 @@
 	icon_state = "wood-broken"
 	},
 /area/mine/laborcamp)
+"rt" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/barricade/sandbags,
+/obj/item/binoculars/range,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "rw" = (
 /obj/structure/stone_tile,
 /obj/structure/stone_tile{
@@ -3761,11 +3891,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
-"rM" = (
-/obj/structure/stone_tile/slab,
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "rP" = (
 /obj/structure/closet/secure_closet/personal/mining,
 /obj/effect/turf_decal/delivery/hollow,
@@ -3795,21 +3920,6 @@
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
-"rW" = (
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 4
-	},
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 1
-	},
-/obj/structure/stone_tile/surrounding_tile,
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 8
-	},
-/obj/structure/stone_tile/center,
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
-/area/ruin/unpowered/ash_walkers)
 "rZ" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "brown"
@@ -3838,6 +3948,13 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"si" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "sk" = (
 /obj/structure/stone_tile,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
@@ -3884,6 +4001,12 @@
 	icon_state = "clockwork_floor"
 	},
 /area/lavaland/surface/outdoors/necropolis)
+"sE" = (
+/obj/item/stack/ore/glass/basalt,
+/obj/effect/mapping_helpers/no_lava,
+/obj/effect/spawner/random_spawners/mine,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "sF" = (
 /obj/machinery/door/airlock,
 /turf/simulated/floor/plasteel/white,
@@ -4002,22 +4125,11 @@
 /obj/structure/window/reinforced/clockwork,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"tx" = (
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/wall/indestructible/boss,
-/area/ruin/unpowered/ash_walkers)
 "ty" = (
 /obj/structure/lattice/catwalk,
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/mine/laborcamp/security)
-"tz" = (
-/obj/structure/stone_tile/cracked{
-	dir = 4
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "tA" = (
 /obj/structure/stone_tile/surrounding,
 /obj/structure/stone_tile/center/cracked,
@@ -4147,6 +4259,13 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
+"um" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/stone_tile/slab/cracked{
+	dir = 5
+	},
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "un" = (
 /obj/structure/stone_tile/cracked{
 	dir = 8
@@ -4156,13 +4275,6 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
-"uo" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 10
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "ur" = (
 /obj/structure/closet/secure_closet/personal/mining,
 /obj/structure/sign/poster/random{
@@ -4203,6 +4315,11 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/mine/production)
+"uB" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/closet/crate/secure/mortar/mortar_shells/he,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "uF" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/camera{
@@ -4238,11 +4355,6 @@
 	},
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"uX" = (
-/obj/structure/stone_tile/slab/cracked,
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
-/area/ruin/unpowered/ash_walkers)
 "uZ" = (
 /obj/machinery/alarm/directional/north,
 /obj/machinery/suit_storage_unit/mining_medic,
@@ -4268,6 +4380,10 @@
 	icon_state = "brown"
 	},
 /area/mine/production)
+"vn" = (
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "vs" = (
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
@@ -4390,6 +4506,20 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/mine/production)
+"vT" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/stone_tile/center,
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 4
+	},
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 8
+	},
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 1
+	},
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "vZ" = (
 /obj/structure/table,
 /obj/item/pickaxe/safety,
@@ -4435,11 +4565,12 @@
 	},
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"wo" = (
-/obj/structure/stone_tile/slab/cracked,
+"wn" = (
+/obj/item/stack/ore/iron,
 /obj/effect/mapping_helpers/no_lava,
+/obj/structure/barricade/sandbags,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
+/area/lavaland/surface/outdoors)
 "wp" = (
 /obj/structure/stone_tile/block{
 	dir = 8
@@ -4463,6 +4594,11 @@
 /obj/structure/sign/restroom,
 /turf/simulated/wall,
 /area/mine/living_quarters)
+"wB" = (
+/obj/structure/stone_tile/slab/cracked,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "wD" = (
 /obj/effect/decal/remains/human,
 /obj/effect/mapping_helpers/no_lava,
@@ -4486,6 +4622,11 @@
 /obj/structure/stone_tile,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"wV" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/flora/ausbushes/genericbush/hell,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "wX" = (
 /obj/machinery/status_display,
 /turf/simulated/wall/r_wall,
@@ -4495,29 +4636,10 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
-"xa" = (
-/obj/structure/stone_tile/surrounding_tile,
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 8
-	},
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 1
-	},
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 4
-	},
-/obj/structure/stone_tile/center,
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
-/area/ruin/unpowered/ash_walkers)
 "xd" = (
 /obj/structure/stone_tile/block/cracked,
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"xe" = (
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
-/area/ruin/unpowered/ash_walkers)
 "xf" = (
 /obj/structure/stone_tile{
 	dir = 1
@@ -4566,6 +4688,12 @@
 	},
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"xq" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/flora/ausbushes/fullgrass/hell,
+/obj/structure/flora/ausbushes/fullgrass/hell,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "xr" = (
 /obj/effect/turf_decal/loading_area{
 	dir = 8
@@ -4581,23 +4709,16 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
-"xw" = (
-/obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/door/airlock/external/glass{
-	frequency = 1379;
-	id_tag = "mining_inner";
-	name = "Mining External Airlock";
-	req_access = list(54)
-	},
-/obj/machinery/access_button{
-	command = "cycle_interior";
-	frequency = 1379;
-	master_tag = "mining";
-	name = "interior access button";
-	pixel_y = 25
+"xu" = (
+/obj/machinery/door/airlock/external{
+	glass = 1;
+	id_tag = "mining_away";
+	name = "Mining Shuttle Airlock";
+	opacity = 0;
+	req_access = list(48)
 	},
 /turf/simulated/floor/plasteel,
-/area/mine/eva)
+/area/mine/living_quarters)
 "xx" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -4663,6 +4784,13 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/lava/lava_land_surface/lava_only,
 /area/lavaland/surface/outdoors)
+"xU" = (
+/obj/structure/stone_tile/cracked{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "xX" = (
 /obj/structure/stone_tile{
 	dir = 1
@@ -4852,6 +4980,26 @@
 	icon_state = "bar"
 	},
 /area/mine/living_quarters)
+"zb" = (
+/obj/machinery/power/apc/directional/north,
+/obj/structure/table,
+/obj/item/storage/toolbox/mechanical{
+	pixel_x = -2;
+	pixel_y = -1
+	},
+/obj/structure/cable,
+/obj/item/t_scanner/extended_range,
+/obj/item/t_scanner/extended_range,
+/obj/item/t_scanner/extended_range,
+/obj/item/t_scanner/extended_range,
+/obj/item/t_scanner/extended_range,
+/obj/item/t_scanner/extended_range,
+/obj/item/t_scanner/extended_range,
+/obj/item/t_scanner/extended_range,
+/obj/item/t_scanner/extended_range,
+/obj/item/t_scanner/extended_range,
+/turf/simulated/floor/plasteel,
+/area/mine/eva)
 "ze" = (
 /obj/structure/closet/secure_closet/personal/mining,
 /obj/effect/turf_decal/delivery/hollow,
@@ -4924,16 +5072,11 @@
 	icon_state = "wood-broken"
 	},
 /area/mine/laborcamp)
-"zu" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 8
-	},
-/obj/structure/stone_tile/slab/cracked{
-	dir = 10
-	},
+"zv" = (
 /obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
-/area/ruin/unpowered/ash_walkers)
+/obj/structure/mortar/fixed/up,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "zw" = (
 /obj/structure/stone_tile/slab/burnt,
 /obj/structure/fluff/drake_statue/falling{
@@ -5027,21 +5170,6 @@
 /obj/structure/bookcase,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"An" = (
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 1
-	},
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 4
-	},
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 8
-	},
-/obj/structure/stone_tile/surrounding_tile,
-/obj/structure/stone_tile/center,
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
-/area/ruin/unpowered/ash_walkers)
 "Au" = (
 /obj/item/stack/ore/iron,
 /obj/effect/mapping_helpers/no_lava,
@@ -5090,6 +5218,17 @@
 	},
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"AF" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/stone_tile/block/cracked{
+	dir = 8
+	},
+/obj/structure/stone_tile/cracked,
+/obj/structure/stone_tile{
+	dir = 1
+	},
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "AG" = (
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 8
@@ -5194,13 +5333,6 @@
 	icon_state = "brown"
 	},
 /area/mine/eva)
-"Bw" = (
-/obj/machinery/door/airlock/external{
-	id_tag = "laborcamp_away";
-	name = "Labor Camp Airlock"
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/laborcamp)
 "BA" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -5212,16 +5344,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/mine/production)
-"BB" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/stone_tile/slab/cracked{
-	dir = 10
-	},
-/obj/structure/stone_tile/cracked{
-	dir = 8
-	},
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "BD" = (
 /obj/structure/toilet/directional/west,
 /obj/machinery/light/small{
@@ -5238,9 +5360,12 @@
 	icon_state = "freezerfloor"
 	},
 /area/mine/living_quarters)
-"BM" = (
+"BK" = (
+/obj/structure/stone_tile/cracked,
+/obj/structure/stone_tile/cracked{
+	dir = 8
+	},
 /obj/effect/mapping_helpers/no_lava,
-/obj/structure/flora/ausbushes/grassybush/hell,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
 "BN" = (
@@ -5325,6 +5450,11 @@
 	},
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"Cs" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/closet/crate/secure/mortar/mortar_shells/incendiary,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "Ct" = (
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
@@ -5333,6 +5463,13 @@
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/lava/lava_land_surface/lava_only,
 /area/lavaland/surface/outdoors)
+"Cx" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 5
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "Cy" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -5390,26 +5527,6 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
-"CZ" = (
-/obj/structure/stone_tile/cracked,
-/obj/structure/stone_tile/cracked{
-	dir = 4
-	},
-/obj/structure/stone_tile/cracked{
-	dir = 8
-	},
-/obj/structure/table/wood,
-/obj/effect/mapping_helpers/no_lava,
-/obj/item/shovel/spade/wooden{
-	pixel_x = -2;
-	pixel_y = -8
-	},
-/obj/item/shovel/spade/wooden{
-	pixel_x = 6;
-	pixel_y = 1
-	},
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "Db" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -5440,12 +5557,6 @@
 	icon_state = "wood-broken6"
 	},
 /area/mine/laborcamp)
-"Dg" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/stone_tile/surrounding/burnt,
-/obj/structure/stone_tile/center/cracked,
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
-/area/ruin/unpowered/ash_walkers)
 "Dh" = (
 /obj/structure/stone_tile/slab/cracked,
 /mob/living/simple_animal/hostile/asteroid/goliath/beast/ancient,
@@ -5508,6 +5619,24 @@
 /obj/structure/stone_tile/surrounding_tile/cracked,
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"DZ" = (
+/obj/effect/turf_decal/delivery/hollow,
+/obj/machinery/door/airlock/external/glass{
+	frequency = 1379;
+	id_tag = "mining_outer";
+	name = "Mining External Airlock";
+	req_access = list(54)
+	},
+/obj/machinery/access_button{
+	command = "cycle_exterior";
+	frequency = 1379;
+	master_tag = "mining";
+	name = "exterior access button";
+	pixel_y = -25
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel,
+/area/mine/eva)
 "Ea" = (
 /obj/ash_walker_landmark,
 /turf/template_noop,
@@ -5544,9 +5673,6 @@
 /obj/item/wrench/brass,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"Ej" = (
-/turf/simulated/mineral/random/volcanic/hard,
-/area/ruin/unpowered/ash_walkers)
 "Ek" = (
 /obj/structure/cable,
 /obj/machinery/firealarm/directional/south,
@@ -5576,6 +5702,13 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/mine/living_quarters)
+"Ew" = (
+/obj/structure/stone_tile/slab/cracked,
+/obj/structure/table/wood,
+/obj/item/flashlight/lantern,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "EF" = (
 /obj/structure/stone_tile/block/burnt{
 	dir = 8
@@ -5841,25 +5974,18 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
-"Gb" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 8
-	},
-/obj/structure/stone_tile/slab/cracked{
-	dir = 10
-	},
-/obj/structure/stone_tile/cracked{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "Gd" = (
 /obj/item/clothing/shoes/color/orange/prison,
 /obj/effect/decal/cleanable/ash,
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"Ge" = (
+/obj/structure/stone_tile/slab/cracked,
+/obj/structure/bonfire,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "Gg" = (
 /obj/effect/rune{
 	color = "#DAA520";
@@ -5891,24 +6017,6 @@
 /obj/structure/bookcase,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"Gj" = (
-/obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/door/airlock/external/glass{
-	frequency = 1379;
-	id_tag = "mining_outer";
-	name = "Mining External Airlock";
-	req_access = list(54)
-	},
-/obj/machinery/access_button{
-	command = "cycle_exterior";
-	frequency = 1379;
-	master_tag = "mining";
-	name = "exterior access button";
-	pixel_y = -25
-	},
-/obj/structure/fans/tiny,
-/turf/simulated/floor/plasteel,
-/area/mine/eva)
 "Gp" = (
 /obj/structure/sign/poster/contraband/clown,
 /turf/simulated/wall/rust,
@@ -5937,10 +6045,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
-"Gv" = (
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/wall/mineral/wood,
-/area/ruin/unpowered/ash_walkers)
 "Gy" = (
 /obj/structure/stone_tile{
 	dir = 1
@@ -5968,14 +6072,25 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
-"GC" = (
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/mineral/random/volcanic/hard,
-/area/ruin/unpowered/ash_walkers)
 "GD" = (
 /obj/structure/sign/poster/contraband/lusty_xenomorph,
 /turf/simulated/wall,
 /area/mine/laborcamp)
+"GG" = (
+/obj/structure/stone_tile/surrounding_tile,
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 8
+	},
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 1
+	},
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 4
+	},
+/obj/structure/stone_tile/center,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "GJ" = (
 /obj/machinery/camera/labor_camp{
 	c_tag = "Labor Camp External";
@@ -6006,6 +6121,13 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
+"GO" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 10
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "GP" = (
 /obj/machinery/light{
 	dir = 8
@@ -6110,6 +6232,28 @@
 /obj/structure/closet/crate,
 /turf/simulated/floor/plasteel,
 /area/mine/production)
+"Hq" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 5
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
+"Hs" = (
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 1
+	},
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 4
+	},
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 8
+	},
+/obj/structure/stone_tile/surrounding_tile,
+/obj/structure/stone_tile/center,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "Ht" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -6124,6 +6268,13 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/mine/production)
+"Hx" = (
+/obj/structure/stone_tile/cracked{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "Hz" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 4
@@ -6191,12 +6342,6 @@
 	},
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"Ib" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/flora/ausbushes/fullgrass/hell,
-/obj/structure/flora/ausbushes/fullgrass/hell,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "Id" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -6204,6 +6349,21 @@
 	icon_state = "brown"
 	},
 /area/mine/eva)
+"If" = (
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 4
+	},
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 1
+	},
+/obj/structure/stone_tile/surrounding_tile,
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 8
+	},
+/obj/structure/stone_tile/center,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "Ih" = (
 /obj/structure/stone_tile/block,
 /turf/simulated/floor/lava/lava_land_surface,
@@ -6247,6 +6407,10 @@
 /obj/structure/chair/brass,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"Is" = (
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/wall/mineral/wood,
+/area/ruin/unpowered/ash_walkers)
 "Iu" = (
 /obj/structure/stone_tile/block{
 	dir = 1
@@ -6312,6 +6476,12 @@
 	icon_state = "green"
 	},
 /area/mine/laborcamp)
+"IO" = (
+/obj/item/stack/ore/iron,
+/obj/effect/mapping_helpers/no_lava,
+/obj/effect/spawner/random_spawners/mine,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "IZ" = (
 /obj/structure/disposaloutlet{
 	dir = 1
@@ -6366,9 +6536,11 @@
 /area/mine/production)
 "Jw" = (
 /obj/effect/mapping_helpers/no_lava,
-/obj/effect/mapping_helpers/no_lava,
+/obj/item/ammo_box/magazine/pkm/bp,
+/obj/item/ammo_box/magazine/pkm/bp,
+/obj/item/ammo_box/magazine/pkm/b32,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
+/area/lavaland/surface/outdoors)
 "Jy" = (
 /obj/structure/stone_tile/block/cracked{
 	dir = 8
@@ -6494,17 +6666,22 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
-"Kd" = (
+"Kc" = (
 /obj/effect/mapping_helpers/no_lava,
-/obj/structure/stone_tile/block/cracked{
+/obj/structure/stone_tile/slab/cracked{
+	dir = 10
+	},
+/obj/structure/stone_tile/cracked{
 	dir = 8
 	},
-/obj/structure/stone_tile/cracked,
-/obj/structure/stone_tile{
-	dir = 1
-	},
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
+"Ke" = (
+/obj/item/stack/ore/glass/basalt,
+/obj/effect/mapping_helpers/no_lava,
+/obj/effect/mine/explosive/lavaland,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "Ki" = (
 /obj/structure/stone_tile/cracked,
 /obj/structure/stone_tile{
@@ -6534,6 +6711,16 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
+"Kn" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 8
+	},
+/obj/structure/stone_tile/slab/cracked{
+	dir = 10
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "Kp" = (
 /obj/structure/stone_tile/block{
 	dir = 8
@@ -6658,21 +6845,6 @@
 	icon_state = "clockwork_floor"
 	},
 /area/lavaland/surface/outdoors/necropolis)
-"Li" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/flora/ausbushes/fullgrass/hell,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
-"Lj" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 4
-	},
-/obj/structure/stone_tile/slab/cracked{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "Lq" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 9
@@ -6758,6 +6930,23 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
+"LU" = (
+/obj/effect/turf_decal/delivery/hollow,
+/obj/machinery/door/airlock/external/glass{
+	frequency = 1379;
+	id_tag = "mining_inner";
+	name = "Mining External Airlock";
+	req_access = list(54)
+	},
+/obj/machinery/access_button{
+	command = "cycle_interior";
+	frequency = 1379;
+	master_tag = "mining";
+	name = "interior access button";
+	pixel_y = 25
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/eva)
 "LY" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -6779,17 +6968,10 @@
 	icon_state = "brown"
 	},
 /area/mine/eva)
-"Me" = (
-/obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/door/airlock/external{
-	glass = 1;
-	id_tag = "mining_away";
-	name = "Mining Shuttle Airlock";
-	opacity = 0;
-	req_access = list(48)
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/production)
+"Mc" = (
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/wall/indestructible/boss,
+/area/ruin/unpowered/ash_walkers)
 "Mf" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -6812,12 +6994,6 @@
 	icon_state = "green"
 	},
 /area/mine/laborcamp)
-"Ms" = (
-/obj/structure/stone_tile/slab/cracked,
-/obj/structure/bonfire,
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "Mw" = (
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
@@ -6993,19 +7169,24 @@
 	},
 /turf/simulated/floor/plasteel/white,
 /area/mine/laborcamp)
+"NI" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/stone_tile/center,
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 8
+	},
+/obj/structure/stone_tile/surrounding_tile,
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 1
+	},
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "NJ" = (
 /obj/structure/stone_tile/block{
 	dir = 4
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"NL" = (
-/obj/structure/stone_tile/block{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "NM" = (
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -7013,17 +7194,6 @@
 	icon_state = "bar"
 	},
 /area/mine/living_quarters)
-"NN" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/stone_tile,
-/obj/structure/stone_tile/block/cracked{
-	dir = 8
-	},
-/obj/structure/stone_tile{
-	dir = 1
-	},
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
-/area/ruin/unpowered/ash_walkers)
 "NV" = (
 /obj/item/stack/ore/plasma,
 /obj/effect/mapping_helpers/no_lava,
@@ -7080,6 +7250,11 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel/white,
 /area/mine/laborcamp)
+"Om" = (
+/obj/structure/stone_tile/slab/cracked,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "Or" = (
 /obj/structure/stone_tile/block{
 	dir = 4
@@ -7092,6 +7267,11 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
+"Ou" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/stone_tile/slab/cracked,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "Ov" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
@@ -7110,18 +7290,6 @@
 /obj/structure/stone_tile/surrounding/cracked,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"OE" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/stone_tile/center,
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 4
-	},
-/obj/structure/stone_tile/surrounding_tile,
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 1
-	},
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "OF" = (
 /obj/item/card/id/prisoner/random,
 /obj/effect/decal/cleanable/ash,
@@ -7165,18 +7333,6 @@
 /mob/living/simple_animal/hostile/asteroid/hivelord/legion/tendril,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"OV" = (
-/obj/structure/stone_tile/cracked{
-	dir = 4
-	},
-/obj/structure/stone_tile/cracked{
-	dir = 8
-	},
-/obj/structure/table/wood,
-/obj/effect/mapping_helpers/no_lava,
-/obj/item/twohanded/fishing_rod/tribal,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "OX" = (
 /obj/structure/stone_tile/surrounding_tile,
 /turf/simulated/floor/indestructible/boss{
@@ -7216,6 +7372,19 @@
 	},
 /turf/simulated/floor/plasteel/dark,
 /area/mine/maintenance)
+"Pk" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 8
+	},
+/obj/structure/stone_tile/slab/cracked{
+	dir = 10
+	},
+/obj/structure/stone_tile/cracked{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "Pn" = (
 /obj/structure/stone_tile/block,
 /obj/structure/stone_tile/block/cracked{
@@ -7342,20 +7511,6 @@
 /obj/structure/stone_tile/slab/burnt,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"Qj" = (
-/turf/simulated/wall/mineral/wood,
-/area/ruin/unpowered/ash_walkers)
-"Qm" = (
-/obj/structure/stone_tile/cracked,
-/obj/structure/stone_tile/burnt{
-	dir = 4
-	},
-/obj/structure/stone_tile/cracked{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "Qn" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 8
@@ -7378,11 +7533,28 @@
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
 /area/mine/laborcamp/security)
+"QH" = (
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 4
+	},
+/obj/structure/stone_tile/surrounding_tile,
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "QJ" = (
 /obj/structure/stone_tile,
 /obj/structure/stone_tile/cracked{
 	dir = 1
 	},
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
+"QK" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/effect/mapping_helpers/no_lava,
+/obj/effect/spawner/random_spawners/mine,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
 "QM" = (
@@ -7404,6 +7576,11 @@
 /obj/structure/stone_tile/block/cracked,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"QR" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/effect/mine/explosive/lavaland,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "QT" = (
 /turf/simulated/floor/plasteel{
 	dir = 10;
@@ -7447,16 +7624,6 @@
 	},
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"Rl" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 5
-	},
-/obj/structure/stone_tile/slab/cracked{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
-/area/ruin/unpowered/ash_walkers)
 "Rm" = (
 /obj/structure/stone_tile/surrounding_tile,
 /obj/structure/stone_tile/surrounding_tile{
@@ -7468,18 +7635,6 @@
 	},
 /turf/simulated/floor/lava/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"Rn" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/stone_tile/center,
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 8
-	},
-/obj/structure/stone_tile/surrounding_tile,
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 1
-	},
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "Ro" = (
 /obj/machinery/camera/labor_camp{
 	c_tag = "Labor Camp Infirmary"
@@ -7493,13 +7648,18 @@
 	icon_state = "barber"
 	},
 /area/mine/laborcamp)
-"Rv" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/stone_tile/block/burnt,
-/obj/structure/stone_tile/block/cracked{
-	dir = 1
+"Rx" = (
+/obj/structure/stone_tile/surrounding_tile{
+	dir = 4
 	},
-/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/obj/structure/stone_tile/slab/cracked{
+	dir = 10
+	},
+/obj/structure/stone_tile/slab/cracked{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
 "Ry" = (
 /obj/machinery/camera{
@@ -7565,6 +7725,16 @@
 /mob/living/simple_animal/hostile/asteroid/basilisk/watcher/magmawing,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"RR" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 5
+	},
+/obj/structure/stone_tile/slab/cracked{
+	dir = 10
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "RY" = (
 /obj/structure/stone_tile,
 /obj/structure/stone_tile{
@@ -7640,6 +7810,14 @@
 	icon_state = "darkblue"
 	},
 /area/mine/living_quarters)
+"Sq" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "laborcamp_away";
+	name = "Labor Camp Airlock";
+	req_access = list(2)
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "Ss" = (
 /obj/structure/rack,
 /obj/item/storage/bag/ore,
@@ -7711,16 +7889,6 @@
 /obj/item/twohanded/ratvarian_spear,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
-"SE" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 5
-	},
-/obj/structure/stone_tile/slab/cracked{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "SF" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
@@ -7758,31 +7926,25 @@
 	icon_state = "browncorner"
 	},
 /area/mine/production)
+"SL" = (
+/obj/structure/stone_tile/block{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
+"SS" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/stone_tile/block/burnt,
+/obj/structure/stone_tile/block/cracked{
+	dir = 1
+	},
+/turf/simulated/floor/lava/lava_land_surface/lava_only,
+/area/ruin/unpowered/ash_walkers)
 "ST" = (
 /obj/structure/fluff/drake_statue/falling,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"SW" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/stone_tile/slab/cracked{
-	dir = 5
-	},
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
-"SX" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/stone_tile/center,
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 4
-	},
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 8
-	},
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 1
-	},
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "SY" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/disposal,
@@ -7909,6 +8071,16 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
+"TQ" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "laborcamp_away2";
+	name = "Labor Camp Airlock"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "TS" = (
 /obj/structure/table,
 /obj/item/deck/cards,
@@ -8067,16 +8239,6 @@
 	icon_state = "browncorner"
 	},
 /area/mine/living_quarters)
-"Va" = (
-/obj/machinery/door/airlock/external{
-	glass = 1;
-	id_tag = "mining_away";
-	name = "Mining Shuttle Airlock";
-	opacity = 0;
-	req_access = list(48)
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/living_quarters)
 "Vb" = (
 /turf/simulated/floor/plasteel{
 	dir = 9;
@@ -8135,6 +8297,13 @@
 	icon_state = "brown"
 	},
 /area/mine/laborcamp)
+"Vu" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/stationary_machinegun/fixed{
+	dir = 1
+	},
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "Vw" = (
 /obj/structure/stone_tile/surrounding_tile,
 /obj/structure/stone_tile/surrounding_tile{
@@ -8218,11 +8387,6 @@
 	icon_state = "brown"
 	},
 /area/mine/laborcamp)
-"VP" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/flora/firebush,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "VQ" = (
 /obj/structure/stone_tile/block{
 	dir = 4
@@ -8258,14 +8422,13 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
-"VV" = (
-/turf/simulated/wall/indestructible/boss,
-/area/ruin/unpowered/ash_walkers)
-"VY" = (
-/obj/effect/mapping_helpers/no_lava,
-/obj/structure/flora/ausbushes/genericbush/hell,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
+"Wc" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "laborcamp_away";
+	name = "Labor Camp Airlock"
+	},
+/turf/simulated/floor/plasteel,
+/area/mine/laborcamp)
 "Wd" = (
 /obj/structure/stone_tile,
 /obj/structure/stone_tile{
@@ -8307,13 +8470,9 @@
 	icon_state = "brown"
 	},
 /area/mine/production)
-"Wk" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 5
-	},
-/obj/structure/stone_tile/slab/cracked{
-	dir = 10
-	},
+"Wn" = (
+/obj/structure/stone_tile/slab/cracked,
+/obj/structure/table/wood,
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
@@ -8380,6 +8539,11 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
+"WC" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/effect/spawner/random_spawners/mine,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "WE" = (
 /obj/structure/sign/poster/random{
 	pixel_x = -32;
@@ -8399,6 +8563,13 @@
 	icon_state = "bar"
 	},
 /area/mine/living_quarters)
+"WH" = (
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/fluff/ash_statue{
+	special_name = "лавовое озеро"
+	},
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "WI" = (
 /obj/structure/stone_tile/cracked,
 /obj/structure/stone_tile{
@@ -8435,13 +8606,6 @@
 	icon_state = "darkblue"
 	},
 /area/mine/living_quarters)
-"WT" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 5
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "WU" = (
 /obj/structure/stone_tile/block{
 	dir = 8
@@ -8454,13 +8618,6 @@
 	icon_state = "clockwork_floor"
 	},
 /area/lavaland/surface/outdoors/necropolis)
-"Xb" = (
-/obj/structure/stone_tile/slab/cracked,
-/obj/structure/table/wood,
-/obj/item/flashlight/lantern,
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "Xd" = (
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
@@ -8511,6 +8668,16 @@
 /mob/living/simple_animal/hostile/asteroid/hivelord/legion/tendril,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"Xo" = (
+/obj/structure/stone_tile/slab/cracked{
+	dir = 4
+	},
+/obj/structure/stone_tile/slab/cracked{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "Xu" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 1
@@ -8539,19 +8706,16 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
-"XD" = (
+"XO" = (
+/obj/structure/stone_tile/cracked{
+	dir = 8
+	},
+/obj/structure/stone_tile/cracked{
+	dir = 4
+	},
 /obj/effect/mapping_helpers/no_lava,
-/obj/structure/stone_tile/slab/cracked,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
-"XN" = (
-/obj/machinery/door/airlock/external{
-	id_tag = "laborcamp_away";
-	name = "Labor Camp Airlock";
-	req_access = list(2)
-	},
-/turf/simulated/floor/plasteel,
-/area/mine/laborcamp)
 "XW" = (
 /obj/structure/stone_tile/cracked{
 	dir = 4
@@ -8686,13 +8850,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
-"Yy" = (
-/obj/structure/stone_tile/slab/cracked{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "YA" = (
 /obj/structure/stone_tile/center,
 /obj/structure/stone_tile/surrounding_tile,
@@ -8704,16 +8861,6 @@
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
-"YD" = (
-/obj/structure/stone_tile/cracked{
-	dir = 8
-	},
-/obj/structure/stone_tile/cracked{
-	dir = 4
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "YF" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 4
@@ -8774,19 +8921,6 @@
 	icon_state = "brown"
 	},
 /area/mine/living_quarters)
-"YR" = (
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 4
-	},
-/obj/structure/stone_tile/slab/cracked{
-	dir = 10
-	},
-/obj/structure/stone_tile/slab/cracked{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "YU" = (
 /obj/structure/necropolis_gate/legion_gate,
 /obj/structure/necropolis_arch,
@@ -8877,6 +9011,17 @@
 /obj/structure/table/reinforced/brass,
 /turf/simulated/floor/indestructible/boss,
 /area/lavaland/surface/outdoors/necropolis)
+"Zs" = (
+/obj/structure/stone_tile/cracked,
+/obj/structure/stone_tile/burnt{
+	dir = 4
+	},
+/obj/structure/stone_tile/cracked{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
+/area/ruin/unpowered/ash_walkers)
 "Zx" = (
 /turf/template_noop,
 /area/lavaland/surface/outdoors/necropolis)
@@ -8905,17 +9050,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/mine/living_quarters)
-"ZO" = (
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 4
-	},
-/obj/structure/stone_tile/surrounding_tile,
-/obj/structure/stone_tile/surrounding_tile{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
 "ZQ" = (
 /obj/machinery/status_display,
 /turf/simulated/wall,
@@ -14042,11 +14176,11 @@ aq
 sP
 aQ
 aq
-XN
+Sq
 aq
 aq
-Bw
-Bw
+Wc
+Wc
 aq
 tL
 eV
@@ -16094,7 +16228,7 @@ qw
 Vf
 aq
 ap
-gx
+TQ
 aq
 qT
 qT
@@ -21499,7 +21633,7 @@ aj
 aj
 aj
 aj
-aj
+fw
 fw
 ai
 ai
@@ -21522,7 +21656,7 @@ aj
 Zf
 WO
 WO
-Va
+xu
 WO
 WO
 fw
@@ -21755,9 +21889,9 @@ aj
 aj
 aj
 aj
-fw
-fw
-ai
+WC
+WC
+WC
 Zf
 Zf
 WO
@@ -22012,9 +22146,9 @@ aj
 aj
 aj
 aj
-fw
-ai
-ai
+WC
+WC
+WC
 Zf
 az
 cp
@@ -22269,9 +22403,9 @@ fw
 aj
 aj
 aj
-fw
-fw
-ai
+WC
+WC
+WC
 Zf
 aI
 Db
@@ -22527,8 +22661,8 @@ aj
 aj
 aj
 aj
-fw
-fw
+WC
+WC
 WO
 aY
 Db
@@ -22784,8 +22918,8 @@ aj
 aj
 aj
 aj
-aj
-fw
+jM
+jM
 Zf
 bf
 Db
@@ -23041,7 +23175,7 @@ aj
 aj
 aj
 aj
-aj
+jM
 fw
 Zf
 bT
@@ -23298,8 +23432,8 @@ aj
 aj
 aj
 aj
-aj
-fw
+jM
+Vu
 Zf
 Zf
 Tg
@@ -23555,10 +23689,10 @@ aj
 aj
 aj
 aj
-aj
+jM
+fD
 fw
-fw
-Zf
+gB
 bs
 za
 de
@@ -23812,9 +23946,9 @@ aj
 aj
 aj
 aj
-aj
-aj
-fw
+jM
+jM
+jM
 Zf
 Zf
 Fe
@@ -24071,8 +24205,8 @@ aj
 aj
 aj
 aj
-ab
-ab
+WC
+WC
 Zf
 uZ
 zD
@@ -24092,7 +24226,7 @@ aj
 aR
 lC
 lC
-Me
+ro
 lC
 lC
 fw
@@ -24353,8 +24487,8 @@ Ht
 IJ
 aR
 aR
-fw
-fw
+WC
+WC
 aj
 aj
 aj
@@ -24610,7 +24744,7 @@ Ht
 qG
 Jm
 lC
-fw
+WC
 aj
 aj
 aj
@@ -24867,8 +25001,8 @@ FQ
 qG
 Uz
 lC
-fw
-fw
+WC
+WC
 aj
 aj
 aj
@@ -25099,7 +25233,7 @@ aj
 aj
 aj
 aj
-fw
+WC
 ai
 Zf
 Sm
@@ -25124,8 +25258,8 @@ Tq
 qG
 UK
 lC
-fw
-aj
+WC
+WC
 aj
 fw
 fw
@@ -25355,7 +25489,7 @@ aj
 aj
 aj
 aj
-fw
+WC
 ai
 ai
 Zf
@@ -25381,8 +25515,8 @@ BA
 Ce
 aR
 aR
-fw
-fw
+WC
+WC
 aj
 aj
 aj
@@ -25612,7 +25746,7 @@ aj
 aj
 aj
 aj
-fw
+WC
 aR
 aR
 aR
@@ -25639,8 +25773,8 @@ GV
 ZH
 ai
 ai
-fw
-fw
+WC
+WC
 aj
 aj
 aj
@@ -25869,7 +26003,7 @@ aj
 aj
 aj
 aj
-fw
+WC
 aR
 sQ
 Hu
@@ -25889,7 +26023,7 @@ GR
 QT
 Zp
 kG
-mf
+zb
 ZS
 fx
 co
@@ -25897,7 +26031,7 @@ ZH
 ZH
 ai
 ai
-fw
+WC
 aj
 aj
 fw
@@ -26126,7 +26260,7 @@ aj
 aj
 aj
 aj
-fw
+WC
 lh
 vS
 IZ
@@ -26153,8 +26287,8 @@ hM
 zI
 ZH
 ai
-fw
-fw
+WC
+WC
 aj
 aj
 fw
@@ -26383,7 +26517,7 @@ aj
 aj
 aj
 aj
-fw
+WC
 aR
 aR
 aR
@@ -26409,8 +26543,8 @@ RM
 xl
 zI
 GV
-fw
-fw
+WC
+WC
 aj
 aj
 aj
@@ -26640,16 +26774,16 @@ aj
 aj
 aj
 aj
-fw
-fw
+WC
+WC
 ai
 ai
-fw
-fw
-fw
-fw
-fw
-fw
+WC
+WC
+WC
+WC
+WC
+WC
 lC
 dB
 TH
@@ -26666,7 +26800,7 @@ TF
 BX
 BR
 GV
-fw
+WC
 aj
 aj
 aj
@@ -26899,14 +27033,14 @@ aj
 aj
 aj
 aj
-fw
+WC
 ai
-fw
+WC
 aj
 aj
 aj
 aj
-fw
+WC
 aR
 OG
 dR
@@ -26923,7 +27057,7 @@ kp
 zq
 zI
 GV
-fw
+WC
 aj
 aj
 aj
@@ -27156,14 +27290,14 @@ aj
 aj
 aj
 aj
-fw
-fw
+WC
+WC
 aj
 aj
 aj
 aj
 aj
-fw
+WC
 aR
 aR
 aR
@@ -27180,7 +27314,7 @@ Mf
 Bu
 jr
 ZH
-fw
+WC
 aj
 aj
 aj
@@ -27420,29 +27554,29 @@ aj
 aj
 aj
 aj
+WC
+jM
+jM
 fw
 fw
 fw
-fw
-fw
-fw
-fw
-fw
-fw
+gX
+uB
+Cs
 fw
 ZH
 ZH
 GV
-xw
+LU
 GV
 ZH
 ZH
-fw
+WC
 aj
 aj
 aj
 aj
-fw
+WC
 aj
 aj
 aj
@@ -27679,11 +27813,11 @@ aj
 aj
 aj
 aj
+jM
+Vu
 fw
-fw
-fw
-fw
-fw
+jM
+gX
 fw
 fw
 fw
@@ -27693,14 +27827,14 @@ PN
 Mw
 nr
 ZH
-fw
-fw
-fw
-fw
+WC
+WC
+WC
+WC
 aj
-fw
-fw
-fw
+WC
+WC
+WC
 aj
 aj
 aj
@@ -27935,29 +28069,29 @@ aj
 aj
 aj
 aj
+jM
+jM
+fD
 fw
+jM
+bH
+zv
 fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
+jM
 fw
 ZH
 Sj
 oS
 YX
 GV
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
+jM
+jM
+jM
+jM
+jM
+jM
+WC
+WC
 aj
 aj
 aj
@@ -28190,17 +28324,17 @@ aj
 aj
 aj
 aj
-fw
-fw
-fw
-fw
-fw
+WC
+QR
+jM
+jM
+jM
 iM
-fw
-fw
-fw
-fw
-fw
+jM
+rt
+jM
+jM
+jM
 fw
 ZH
 yG
@@ -28212,9 +28346,9 @@ fw
 fw
 fw
 fw
-fw
-fw
-fw
+jM
+WC
+WC
 aj
 aj
 aj
@@ -28447,11 +28581,11 @@ aj
 aj
 aj
 aj
-fw
-fw
-fw
-fw
-fw
+WC
+QR
+QR
+QR
+jM
 fw
 fw
 fw
@@ -28461,7 +28595,7 @@ fw
 fw
 ZH
 GV
-Gj
+DZ
 GV
 ZH
 fw
@@ -28469,9 +28603,9 @@ fw
 fw
 fw
 iM
-fw
-fw
-fw
+jM
+WC
+WC
 aj
 aj
 aj
@@ -28703,19 +28837,19 @@ aj
 aj
 aj
 aj
-fw
-fw
-fw
-fw
-fw
-fw
-fw
+WC
+QR
+WC
+WC
+QR
+jM
+jM
+ki
 UH
 UH
 UH
 UH
 UH
-UH
 fw
 fw
 fw
@@ -28726,9 +28860,9 @@ fw
 fw
 fw
 fw
-fw
-fw
-fw
+jM
+WC
+WC
 aj
 aj
 aj
@@ -28957,35 +29091,35 @@ fw
 aj
 aj
 aj
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
+WC
+WC
+WC
+WC
+WC
+QR
+WC
+QR
+QR
+QR
+ki
+ki
 UH
-UH
-UH
-UH
-rk
+bU
+fD
 fw
 fw
 fw
+bU
+fD
 fw
 fw
 fw
+bU
+Jw
 fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
+jM
+WC
+WC
 aj
 aj
 aj
@@ -29214,35 +29348,35 @@ fw
 aj
 aj
 aj
-fw
-fw
-fw
+WC
+WC
+WC
 ai
 ai
 ai
+WC
+QR
+WC
+QR
+QR
+jM
+wn
+jM
+jM
+jM
+jM
 fw
 fw
 fw
-fw
-fw
-fw
-Au
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-Au
-fw
-fw
-fw
+jM
+jM
+jM
+wn
+jM
+jM
+jM
 aj
-fw
+WC
 aj
 aj
 aj
@@ -29471,13 +29605,21 @@ fw
 fw
 aj
 aj
-fw
-fw
+WC
+WC
 ai
 ai
 ai
 ai
-ai
+WC
+WC
+QR
+WC
+WC
+QR
+QR
+QR
+QR
 fw
 fw
 fw
@@ -29485,19 +29627,11 @@ fw
 fw
 fw
 fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
+QR
+QR
+QR
+QR
+QR
 aj
 aj
 aj
@@ -29729,32 +29863,32 @@ aj
 aj
 aj
 aj
-fw
+WC
 ai
 ai
 ai
-ai
-ai
-ai
-ai
+WC
+WC
+WC
+WC
+QR
+WC
+WC
+WC
+WC
+WC
+fw
+jM
 fw
 fw
 fw
+jM
 fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-iM
-fw
+WC
+WC
+WC
+sE
+WC
 aj
 aj
 aj
@@ -29986,32 +30120,32 @@ fw
 aj
 aj
 aj
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+QR
+WC
+QR
 fw
 fw
-fw
-ai
-ai
-ai
-ai
-ai
-ai
+jM
+jM
+jM
+jM
+jM
 fw
 fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
+QR
+WC
+QR
+QR
 aj
 aj
 aj
@@ -30243,33 +30377,33 @@ fw
 fw
 aj
 aj
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
 fw
+QR
+QR
+Ke
+QR
+QR
+QR
+QR
 fw
-fw
-ai
-ai
-ai
-fw
-ai
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-iM
-fw
-fw
-fw
-ai
-ai
-ai
-fw
-fw
-fw
-fw
+WC
+WC
+WC
+WC
+WC
 aj
 aj
 aj
@@ -30498,35 +30632,35 @@ fw
 fw
 fw
 fw
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
 fw
 fw
+WC
+QK
+WC
+WC
+WC
+WC
+WC
 fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-fw
-ai
-ai
-fw
-UH
-fw
-fw
-fw
-ai
-ai
-ai
-ai
-ai
-fw
-fw
-fw
+WC
+WC
+WC
+WC
+WC
 aj
 aj
 aj
@@ -30766,24 +30900,24 @@ fw
 fw
 fw
 fw
+WC
+WC
+WC
 fw
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
 fw
-fw
-ai
-ai
-ai
-fw
-fw
-fw
-fw
-ai
-ai
-ai
-ai
-ai
-ai
-fw
-fw
+WC
+WC
+WC
+WC
+WC
 aj
 aj
 aj
@@ -31013,34 +31147,34 @@ fw
 fw
 fw
 ai
+WC
+fw
+fw
+WC
+WC
+WC
+WC
+WC
+WC
 fw
 fw
 fw
 fw
 fw
+WC
+WC
+WC
+WC
+WC
+WC
+WC
+WC
 fw
-fw
-fw
-fw
-fw
-fw
-fw
-ai
-ai
-ai
-ai
-ai
-fw
-fw
-fw
-ai
-ai
-ai
-ai
-ai
-ai
-fw
-fw
+WC
+WC
+WC
+WC
+WC
 aj
 aj
 aj
@@ -31271,34 +31405,34 @@ fw
 ai
 ai
 ai
-fw
-fw
-ai
-ai
-ai
-fw
-fw
-fw
+WC
 fw
 ai
 ai
 ai
+WC
+WC
+WC
+fw
+WC
+WC
+WC
 ai
 ai
 ai
 ai
+WC
+WC
+WC
+WC
+WC
 fw
 fw
-fw
-fw
-ai
-ai
-ai
-ai
-ai
-fw
-fw
-fw
+WC
+WC
+WC
+WC
+WC
 aj
 aj
 aj
@@ -31537,25 +31671,25 @@ ai
 ai
 ai
 fw
+WC
+WC
 ai
 ai
 ai
 ai
 ai
 ai
-ai
-ai
+WC
+WC
+WC
+WC
+WC
 fw
 fw
-fw
-ai
-ai
-ai
-ai
-ai
-ai
-fw
-fw
+WC
+WC
+WC
+WC
 aj
 aj
 aj
@@ -31784,18 +31918,9 @@ ai
 ai
 ai
 ai
+WC
 fw
-fw
-fw
-ai
-ai
-ai
-ai
-ai
-ai
-fw
-fw
-ai
+WC
 ai
 ai
 ai
@@ -31804,15 +31929,24 @@ ai
 ai
 fw
 fw
+ai
+ai
+ai
+ai
+ai
+ai
+ai
+WC
+WC
+WC
+WC
+WC
+WC
 fw
 fw
-ai
-ai
-ai
-ai
-ai
-fw
-fw
+WC
+WC
+WC
 aj
 aj
 aj
@@ -32040,20 +32174,12 @@ ai
 ai
 ai
 ai
+WC
+WC
 fw
-fw
-fw
-fw
+WC
 ai
 ai
-ai
-ai
-ai
-ai
-ai
-fw
-fw
-fw
 ai
 ai
 ai
@@ -32061,15 +32187,23 @@ ai
 ai
 fw
 fw
-Au
 fw
 ai
 ai
 ai
 ai
+ai
+WC
+WC
+IO
+WC
+WC
+WC
+WC
 fw
-fw
-fw
+WC
+WC
+WC
 aj
 aj
 aj
@@ -32321,8 +32455,8 @@ fw
 fw
 fw
 fw
-ai
-ai
+fw
+fw
 fw
 fw
 fw
@@ -63463,26 +63597,26 @@ aj
 ab
 ab
 ab
-hC
-hC
-hC
-hC
-hC
-hC
-hC
-Ej
-Ej
-Ej
-Ej
-Ej
-XD
-OE
-SW
-Ej
-Ej
-Ej
-Ej
-Ej
+vn
+vn
+vn
+vn
+vn
+vn
+vn
+gC
+gC
+gC
+gC
+gC
+Ou
+in
+um
+gC
+gC
+gC
+gC
+gC
 Vh
 Vh
 Vh
@@ -63720,26 +63854,26 @@ aj
 aj
 ab
 ab
-hC
-hC
-hC
-hC
-hC
-hC
-hC
-hC
-hC
-Gv
-Gv
-tx
-hC
-Li
-hC
-Ej
-Ej
-Ej
-Ej
-Ej
+vn
+vn
+vn
+vn
+vn
+vn
+vn
+vn
+vn
+Is
+Is
+Mc
+vn
+kI
+vn
+gC
+gC
+gC
+gC
+gC
 Vh
 Vh
 Vh
@@ -63977,26 +64111,26 @@ aj
 aj
 ab
 ab
-hC
-hC
-hC
-hC
-xe
-xe
-hC
-VP
-hC
-hC
-iv
-hC
-hC
-hC
-hC
-hC
-Qj
-VV
-Li
-Ej
+vn
+vn
+vn
+vn
+oi
+oi
+vn
+eg
+vn
+vn
+WH
+vn
+vn
+vn
+vn
+vn
+oB
+qv
+kI
+gC
 Vh
 Vh
 Vh
@@ -64234,26 +64368,26 @@ aj
 aj
 ab
 ab
-hC
-hC
-xe
-xe
-xe
-xe
-xe
-hC
-zu
-hC
-hC
-hC
-BM
-YD
-hC
-hC
-hC
-hC
-hC
-Ej
+vn
+vn
+oi
+oi
+oi
+oi
+oi
+vn
+Kn
+vn
+vn
+vn
+oe
+XO
+vn
+vn
+vn
+vn
+vn
+gC
 Vh
 Vh
 Vh
@@ -64491,26 +64625,26 @@ aj
 aj
 aj
 ab
-hC
-hC
-hC
-xe
-xe
-xe
-xe
-xe
-Rl
-VY
-hC
-oo
-hC
-xe
-xe
-hC
-VY
-hC
-hb
-Ej
+vn
+vn
+vn
+oi
+oi
+oi
+oi
+oi
+fY
+wV
+vn
+mi
+vn
+oi
+oi
+vn
+wV
+vn
+BK
+gC
 Vh
 Vh
 Vh
@@ -64748,26 +64882,26 @@ aj
 aj
 aj
 ab
-Rn
-VP
-hC
-hC
-xe
-xa
-xe
-xe
-xe
-xe
-hC
-Ib
-rg
-xe
-xe
-xe
-hC
-hC
-hC
-Ej
+NI
+eg
+vn
+vn
+oi
+GG
+oi
+oi
+oi
+oi
+vn
+xq
+Cx
+oi
+oi
+oi
+vn
+vn
+vn
+gC
 Vh
 Vh
 Vh
@@ -65005,26 +65139,26 @@ aj
 aj
 aj
 ab
-SW
-hC
-iS
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-uX
-hC
-hC
-Qm
+um
+vn
+lq
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+Om
+vn
+vn
+Zs
 Vh
 Vh
 Vh
@@ -65262,26 +65396,26 @@ aj
 aj
 aj
 ab
-XD
-hC
-hC
-Yy
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-hC
-hC
-hC
-iS
+Ou
+vn
+vn
+si
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+vn
+vn
+vn
+lq
 Vh
 Vh
 Vh
@@ -65519,26 +65653,26 @@ aj
 aj
 aj
 ab
-Ej
-Ej
-Li
-hC
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-hC
-hC
-hC
-WT
+gC
+gC
+kI
+vn
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+vn
+vn
+vn
+Hq
 Vh
 Vh
 Vh
@@ -65776,26 +65910,26 @@ aj
 aj
 ab
 ab
-Ej
-Ej
-VV
-hC
-hC
-ri
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-xe
-Wk
-hC
-VP
-Ej
+gC
+gC
+qv
+vn
+vn
+GO
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+oi
+fT
+vn
+eg
+gC
 Vh
 Vh
 Vh
@@ -66033,26 +66167,26 @@ aj
 aj
 ab
 ab
-Ej
-Ej
-VV
-VV
-hC
-xe
-xe
-xe
-xe
-NN
-xe
-xe
-xe
-rW
-xe
-xe
-hC
-hC
-hC
-Ej
+gC
+gC
+qv
+qv
+vn
+oi
+oi
+oi
+oi
+dC
+oi
+oi
+oi
+If
+oi
+oi
+vn
+vn
+vn
+gC
 Vh
 Vh
 Vh
@@ -66290,26 +66424,26 @@ aj
 ab
 ab
 ab
-Ej
-Ej
-Ej
-hC
-hC
-xe
-xe
-xe
-xe
-An
-xe
-xe
-xe
-xe
-xe
-hC
-hC
-hC
-Li
-Ej
+gC
+gC
+gC
+vn
+vn
+oi
+oi
+oi
+oi
+Hs
+oi
+oi
+oi
+oi
+oi
+vn
+vn
+vn
+kI
+gC
 Vh
 Vh
 Vh
@@ -66547,26 +66681,26 @@ aj
 ab
 ab
 ab
-Ej
-Ej
-Ej
-hC
-rq
-BM
-xe
-xe
-xe
-Rv
-xe
-xe
-xe
-xe
-hC
-hC
-Li
-tx
-Gv
-Gv
+gC
+gC
+gC
+vn
+xU
+oe
+oi
+oi
+oi
+SS
+oi
+oi
+oi
+oi
+vn
+vn
+kI
+Mc
+Is
+Is
 Vh
 Vh
 Vh
@@ -66804,26 +66938,26 @@ ab
 ab
 Vh
 ab
-Ej
-hC
-VV
-hC
-hC
-hC
-xe
-xe
-xe
-Kd
-xe
-xe
-xe
-Gb
-hC
-hC
-tx
-Gv
-CZ
-tx
+gC
+vn
+qv
+vn
+vn
+vn
+oi
+oi
+oi
+AF
+oi
+oi
+oi
+Pk
+vn
+vn
+Mc
+Is
+qh
+Mc
 Vh
 Vh
 Vh
@@ -67061,26 +67195,26 @@ Vh
 Vh
 Vh
 ab
-Ej
-VP
-hC
-hC
-hC
-hC
-hC
-xe
-xe
-oB
-xe
-xe
-xe
-Jw
-hC
-hC
-wo
-Yy
-tz
-Gv
+gC
+eg
+vn
+vn
+vn
+vn
+vn
+oi
+oi
+RR
+oi
+oi
+oi
+bN
+vn
+vn
+wB
+si
+Hx
+Is
 Vh
 Vh
 Vh
@@ -67318,26 +67452,26 @@ Vh
 Vh
 ab
 ab
-Ej
-hC
-hC
-hC
-hC
-hC
-hb
-BM
-xe
-Dg
-xe
-hC
-hC
-hC
-tx
-tx
-NL
-SE
-ZO
-tx
+gC
+vn
+vn
+vn
+vn
+vn
+BK
+oe
+oi
+cF
+oi
+vn
+vn
+vn
+Mc
+Mc
+SL
+il
+QH
+Mc
 Vh
 Vh
 Vh
@@ -67575,26 +67709,26 @@ ab
 ab
 ab
 ab
-Ej
-hC
-hC
-lV
-VY
-hC
-hC
-hC
-WT
-hC
-lV
-hC
-hC
-hC
-tx
-wo
-YR
-Ms
-rM
-tx
+gC
+vn
+vn
+lO
+wV
+vn
+vn
+vn
+Hq
+vn
+lO
+vn
+vn
+vn
+Mc
+wB
+Rx
+Ge
+aA
+Mc
 Vh
 Vh
 Vh
@@ -67832,26 +67966,26 @@ aj
 ab
 ab
 ab
-Ej
-Ej
-Qj
-hC
-hC
-hC
-hC
-hC
-hC
-VP
-hC
-hC
-rq
-hC
-Gv
-Gv
-dg
-uo
-Lj
-Gv
+gC
+gC
+oB
+vn
+vn
+vn
+vn
+vn
+vn
+eg
+vn
+vn
+xU
+vn
+Is
+Is
+Wn
+lK
+Xo
+Is
 Vh
 Vh
 Vh
@@ -68089,26 +68223,26 @@ aj
 aj
 ab
 ab
-Ej
-Ej
-Qj
-Qj
-hC
-Li
-Ej
-VV
-hC
-hC
-hC
-Qj
-hC
-Li
-GC
-Gv
-tx
-OV
-Xb
-Gv
+gC
+gC
+oB
+oB
+vn
+kI
+gC
+qv
+vn
+vn
+vn
+oB
+vn
+kI
+bb
+Is
+Mc
+fe
+Ew
+Is
 Vh
 Vh
 Vh
@@ -68346,26 +68480,26 @@ aj
 aj
 aj
 ab
-Ej
-Ej
-Ej
-Ej
-Ej
-Ej
-Ej
-Ej
-BB
-SX
-XD
-Ej
-Ej
-Ej
-Ej
-Ej
-tx
-tx
-Gv
-Gv
+gC
+gC
+gC
+gC
+gC
+gC
+gC
+gC
+Kc
+vT
+Ou
+gC
+gC
+gC
+gC
+gC
+Mc
+Mc
+Is
+Is
 Vh
 Vh
 Vh
