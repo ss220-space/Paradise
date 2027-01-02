@@ -9,8 +9,6 @@
 	var/name
 	/// If supplied, an override question will be displayed instead of the name of the vote.
 	var/override_question
-	/// Whether staff write the question and the choices of this vote.
-	var/written_by_staff = FALSE
 	/// The sound effect played to everyone when this vote is initiated.
 	var/vote_sound = 'sound/vox_fem/bloop.ogg'
 	/// The icon_state (in icons/mob/screen_alert.dmi) of the "vote is running" alert thrown to players.

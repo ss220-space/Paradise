@@ -39,6 +39,8 @@
  */
 /datum/keybinding/proc/down(client/user, turf/target, mousepos_x, mousepos_y)
 	SHOULD_CALL_PARENT(TRUE)
+	if(REPLAY_RECORDING)
+		SSreplays.record_keybinding(REPLAY_INPUT_KEY_DOWN, user, name)
 	return SEND_SIGNAL(user.mob, keybind_signal, target) & COMSIG_KB_ACTIVATED
 /**
  * Called when the client releases the keybind.
@@ -48,6 +50,8 @@
  */
 /datum/keybinding/proc/up(client/user, turf/target)
 	SHOULD_CALL_PARENT(TRUE)
+	if(REPLAY_RECORDING)
+		SSreplays.record_keybinding(REPLAY_INPUT_KEY_UP, user, name)
 	SEND_SIGNAL(user.mob, DEACTIVATE_KEYBIND(keybind_signal), target)
 	return FALSE
 

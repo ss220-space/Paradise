@@ -569,13 +569,7 @@
 		log_admin("[key_name_admin(src)] made [key_name_admin(current_robot)] say: [message]")
 		message_admins(span_notice("[key_name_admin(src)] made [key_name_admin(current_robot)] say: [message]"))
 		// don't sanitize again
-		var/mob/living/silicon/robot/speaker = current_robot
-		var/by_staff = is_staff_speech()
-		if(by_staff)
-			speaker.staff_speech++
-		speaker.say(message, null, FALSE, ignore_speech_problems, ignore_atmospherics, ignore_languages)
-		if(by_staff)
-			speaker.staff_speech--
+		current_robot.say(message, null, FALSE, ignore_speech_problems, ignore_atmospherics, ignore_languages)
 		return TRUE
 
 	var/message_mode = parse_message_mode(message, HEADSET_MODE)
@@ -603,8 +597,6 @@
 	if(!LAZYLEN(message_pieces))
 		. = FALSE
 		CRASH("Message failed to generate pieces. [message] - [json_encode(message_pieces)]")
-
-	mark_staff_text(message_pieces)
 
 	create_log(SAY_LOG, "[message_mode ? "([message_mode])" : ""] '[message]'")
 
@@ -634,7 +626,7 @@
 		var/msg = message
 		if(self_message && mob == src)
 			msg = self_message
-		mob.show_message(msg, EMOTE_VISIBLE, blind_message, EMOTE_AUDIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = is_staff_speech())
+		mob.show_message(msg, EMOTE_VISIBLE, blind_message, EMOTE_AUDIBLE, chat_message_type = MESSAGE_TYPE_LOCALCHAT, confidential = FALSE)
 
 /mob/living/simple_animal/demon/pulse_demon/proc/try_hijack_apc(obj/machinery/power/apc/A, remote = FALSE)
 	// one APC per pulse demon, one pulse demon per APC, no duplicate APCs

@@ -166,8 +166,6 @@
 		else
 			icon_state = "[base_state][density ? "" : "open"]"
 
-	//SSdemo.mark_dirty(src)
-
 /obj/machinery/door/window/open(forced=0)
 
 	if(operating) //doors can still open when emag-disabled

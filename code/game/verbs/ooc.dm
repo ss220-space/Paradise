@@ -227,6 +227,6 @@ GAME_VERB_DESC(/client, looc, VERB_LOOC, "Local OOC, seen only by those in view.
 //Checks admin notice
 GAME_VERB_DESC(/client, admin_notice, "Adminnotice", "Check the admin notice if it has been set", VERB_CATEGORY_OOC)
 	if(GLOB.admin_notice)
-		to_chat(src, "[span_boldnotice("Admin Notice:")]\n \t [GLOB.admin_notice]", confidential = TRUE)
+		to_chat(src, "[span_boldnotice("Admin Notice:")]\n \t [GLOB.admin_notice]", confidential = FALSE)
 	else
 		to_chat(src, span_notice("There are no admin notices at the moment."))

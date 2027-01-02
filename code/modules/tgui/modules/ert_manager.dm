@@ -117,8 +117,7 @@
 				message_announce += " Ваш запрос ОБР был отклонен по следующим причинам:\n[params["reason"]]"
 			GLOB.major_announcement.announce(
 				message = message_announce,
-				new_title = ANNOUNCE_ERT_UNAVAIL_RU,
-				confidential = !!params["reason"]
+				new_title = ANNOUNCE_ERT_UNAVAIL_RU
 			)
 		else
 			return FALSE

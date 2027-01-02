@@ -4,7 +4,6 @@
 /datum/vote/custom_vote
 	name = "Своё"
 	default_message = "Нажмите здесь, чтобы создать своё голосование."
-	written_by_staff = TRUE
 
 // Custom votes ares always accessible.
 /datum/vote/custom_vote/is_accessible_vote()

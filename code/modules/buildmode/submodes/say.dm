@@ -23,7 +23,7 @@
 		log_admin("Build Mode: [key_name(user)] made [object] at ([object.x],[object.y],[object.z] say [say].")
 		message_admins(span_notice("Build Mode: [key_name(user)] made [object] at ([object.x],[object.y],[object.z] say [say]."))
 		user.create_log(MISC_LOG, "Made [object] at ([object.x],[object.y],[object.z] say [say].")
-		object.atom_say(say, confidential = TRUE)
+		object.atom_say(say)
 	else if(LAZYACCESS(modifiers, RIGHT_CLICK))
 		var/emote = tgui_input_text(user, "Что должен сделать объект \"[object.declent_ru(NOMINATIVE)]\"?", "Какую эмоцию?")
 		if(isnull(emote))
@@ -31,6 +31,4 @@
 		log_admin("Build Mode: [key_name(user)] made [object] at ([object.x],[object.y],[object.z] emote *[emote].")
 		message_admins(span_notice("Build Mode: [key_name(user)] made [object] at ([object.x],[object.y],[object.z] emote *[emote]."))
 		user.create_log(MISC_LOG, "Made [object] at ([object.x],[object.y],[object.z] emote *[emote].")
-		object.staff_speech++
 		object.atom_emote(emote)
-		object.staff_speech--

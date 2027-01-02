@@ -246,8 +246,7 @@ GLOBAL_DATUM_INIT(requests, /datum/request_manager, new)
 				if(announce_to_crew)
 					GLOB.major_announcement.announce(
 						message = "[station_name()], к сожалению, в настоящее время мы не можем направить к вам отряд быстрого реагирования. Ваш запрос на ОБР был отклонен по следующим причинам:\n[reason]",
-						new_title = ANNOUNCE_ERT_UNAVAIL_RU,
-						confidential = TRUE
+						new_title = ANNOUNCE_ERT_UNAVAIL_RU
 					)
 					return
 

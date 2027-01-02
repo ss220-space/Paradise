@@ -189,7 +189,7 @@ GLOBAL_PROTECT(geoip_ckey_updated)
 	log_admin(msg)
 	if(SSticker.current_state > GAME_STATE_STARTUP && !(client.ckey in GLOB.geoip_ckey_updated))
 		GLOB.geoip_ckey_updated |= client.ckey
-		message_admins(msg)
+		message_admins_unrecorded(msg)
 
 	if(proxy != "true")
 		return
