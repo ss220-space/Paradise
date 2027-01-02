@@ -12,8 +12,10 @@
 #define INVISIBILITY_LIGHTING 20
 
 // Normal cult runes
-#define INVISIBILITY_RUNES 25
+#define INVISIBILITY_RUNES 24
 #define SEE_INVISIBLE_LIVING 25
+/// `see_invisible` of thermal vision observers, so mobs hidden by TRAIT_HIDE_FROM_THERMALS stay invisible to them.
+#define SEE_INVISIBLE_THERMALS 24
 
 #define SEE_INVISIBLE_LEVEL_ONE 35 //Used by some stuff in code. It's really poorly organized.
 

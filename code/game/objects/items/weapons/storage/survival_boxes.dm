@@ -123,6 +123,7 @@
 	new /obj/item/reagent_containers/hypospray/autoinjector/traneksam(src)
 	new /obj/item/reagent_containers/food/pill/initropidril(src)
 	new /obj/item/stack/medical/bruise_pack/military(src)
+	new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin(src)
 
 /obj/item/storage/box/survival/centcomofficer
 	name = "officer kit"

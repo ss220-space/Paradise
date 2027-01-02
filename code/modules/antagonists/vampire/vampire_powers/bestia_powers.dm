@@ -1791,23 +1791,30 @@
 	set_sight(initial(sight))
 	lighting_alpha = initial(lighting_alpha)
 	nightvision = initial(nightvision)
+	var/thermal_vision = FALSE
 
 	var/datum/antagonist/vampire/vamp = mind?.has_antag_datum(/datum/antagonist/vampire)
 	if(vamp)
 		if(vamp.get_ability(/datum/vampire_passive/xray))
 			add_sight(SEE_TURFS|SEE_MOBS|SEE_OBJS)
+			thermal_vision = TRUE
 			lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
 		else if(vamp.get_ability(/datum/vampire_passive/full))
 			add_sight(SEE_MOBS)
+			thermal_vision = TRUE
 			lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
 		else if(vamp.get_ability(/datum/vampire_passive/vision))
 			add_sight(SEE_MOBS)
+			thermal_vision = TRUE
 			lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE
 
 	if(client.eye != src)
 		var/atom/A = client.eye
 		if(A.update_remote_sight(src))
 			return
+
+	if(thermal_vision)
+		apply_thermal_sight_limits()
 
 	SEND_SIGNAL(src, COMSIG_MOB_UPDATE_SIGHT)
 	sync_lighting_plane_alpha()

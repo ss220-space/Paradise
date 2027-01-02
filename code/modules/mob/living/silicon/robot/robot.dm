@@ -2061,6 +2061,7 @@ GAME_VERB_DESC(/mob/living/silicon/robot, toggle_own_cover, "Блокировк�
 	if(sight_mode & SILICONTHERM)
 		add_sight(SEE_MOBS)
 		lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE
+		apply_thermal_sight_limits()
 
 	..()
 

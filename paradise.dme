@@ -4178,6 +4178,7 @@
 #include "code\modules\reagents\reagent_containers\rag.dm"
 #include "code\modules\reagents\reagent_containers\spray.dm"
 #include "code\modules\reagents\reagent_containers\syringes.dm"
+#include "code\modules\reagents\reagent_containers\tarkov_injectors.dm"
 #include "code\modules\reagents\reagent_containers\cups\_cup.dm"
 #include "code\modules\reagents\reagent_containers\cups\bottle.dm"
 #include "code\modules\reagents\reagent_containers\cups\coffee_cups.dm"
