@@ -7,6 +7,7 @@
 #define TOOL_WELDER "welder"
 #define TOOL_ANALYZER "analyzer"
 #define TOOL_MINING "mining"
+#define TOOL_ROLLINGPIN "rollingpin"
 
 // Surgery tools
 #define TOOL_RETRACTOR "retractor"

@@ -35,7 +35,7 @@ There is no excuse to do this wrong now that there is an example for you. --Fals
 		/obj/item/reagent_containers/food/snacks/grown/apple,
 		/obj/item/reagent_containers/food/snacks/grown/apple,
 	)
-	result = "apple-pocalypse"
+	result = /datum/reagent/consumable/drink/apple_pocalypse
 
 /datum/bottler_recipe/Berry_Banned2 // Berry_Banned2 must be first in recipes list, before Berry_Banned, since we are using poison berries specifically
 	name = "Berry Banned"
@@ -55,7 +55,7 @@ There is no excuse to do this wrong now that there is an example for you. --Fals
 		/obj/item/reagent_containers/food/snacks/grown/berries,
 		/obj/item/reagent_containers/food/snacks/grown/berries,
 	)
-	result = /datum/reagent/consumable/drink/apple_pocalypse
+	result = /datum/reagent/consumable/drink/berry_banned
 
 /datum/bottler_recipe/Blackeye_Brew
 	name = "Blackeye Brew"

@@ -4186,7 +4186,7 @@
 #include "code\modules\reagents\reagent_containers\cups\glassbottle.dm"
 #include "code\modules\reagents\reagent_containers\cups\mugs.dm"
 #include "code\modules\reagents\reagent_containers\cups\shotglass.dm"
-#include "code\modules\reagents\reagent_containers\cups\soda_cans.dm"
+#include "code\modules\reagents\reagent_containers\cups\soda.dm"
 #include "code\modules\recycling\belt-placer.dm"
 #include "code\modules\recycling\conveyor2.dm"
 #include "code\modules\recycling\disposal.dm"

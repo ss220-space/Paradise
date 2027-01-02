@@ -536,6 +536,7 @@
 	throwforce = 10.0
 	throw_speed = 3
 	attack_verb = list("ударил", "огрел")
+	tool_behaviour = TOOL_ROLLINGPIN
 
 /* Trays moved to /obj/item/storage/bag */
 

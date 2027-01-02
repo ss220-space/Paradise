@@ -5,11 +5,11 @@
 	var/obj/item/reagent_containers/cup/glass/drinkingglass/glass = allocate(/obj/item/reagent_containers/cup/glass/drinkingglass)
 	var/datum/reagents/holder = glass.reagents
 	// Chocolate milk is a subtype of milk and goes in first, as after a second pour of milk onto chocolate protein.
-	holder.flags |= REAGENT_NOREACT
+	holder.flags |= NO_REACT
 	holder.add_reagent(/datum/reagent/consumable/nutriment/protein, 8.75)
 	holder.add_reagent(/datum/reagent/consumable/drink/milk/chocolate_milk, 2)
 	holder.add_reagent(/datum/reagent/consumable/drink/milk, 4)
-	holder.flags &= ~REAGENT_NOREACT
+	holder.flags &= ~NO_REACT
 
 	holder.handle_reactions()
 

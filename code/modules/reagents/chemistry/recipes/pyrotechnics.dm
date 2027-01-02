@@ -7,9 +7,8 @@
 	mix_message = "The mixture explodes!"
 
 /datum/chemical_reaction/explosion_potassium/on_reaction(datum/reagents/holder, created_volume)
-	var/datum/effect_system/reagents_explosion/e = new()
-	e.set_up(round (created_volume/10, 1), holder.my_atom, 0, 0)
-	e.start()
+	var/datum/effect_system/reagents_explosion/e = new(holder.my_atom, round(created_volume / 10, 1))
+	e.start(holder.my_atom)
 	if(!iscarbon(holder.my_atom))
 		holder.clear_reagents()
 
@@ -62,9 +61,8 @@
 	result_amount = 2
 
 /datum/chemical_reaction/nitroglycerin/on_reaction(datum/reagents/holder, created_volume)
-	var/datum/effect_system/reagents_explosion/e = new()
-	e.set_up(round(created_volume/2, 1), holder.my_atom, 0, 0)
-	e.start()
+	var/datum/effect_system/reagents_explosion/e = new(holder.my_atom, round(created_volume / 2, 1))
+	e.start(holder.my_atom)
 	if(!iscarbon(holder.my_atom))
 		holder.clear_reagents()
 

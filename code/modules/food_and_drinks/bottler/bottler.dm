@@ -62,7 +62,7 @@
 				to_chat(user, span_warning("The [can.name] is incompatible."))
 				return ATTACK_CHAIN_PROCEED
 			//This prevents us from using opened cans that still have something in them
-			if(can.canopened && can.reagents.total_volume)
+			if(can.tape_color || can.fuse_color || (can.is_open_container() && can.reagents.total_volume))
 				to_chat(user, span_warning("Only unopened cans and bottles can be processed to ensure product integrity."))
 				return ATTACK_CHAIN_PROCEED
 			if(!user.drop_transfer_item_to_loc(can, src))
@@ -150,28 +150,23 @@
 /obj/machinery/bottler/proc/recycle_container(obj/item/O)
 	if(!O)
 		return
+	var/material
+	if(istype(O, /obj/item/trash/can))
+		var/obj/item/trash/can/crushed_can = O
+		material = crushed_can.container_material
+	else if(istype(O, /obj/item/reagent_containers/cup/soda_cans))
+		var/obj/item/reagent_containers/cup/soda_cans/can = O
+		material = can.container_material
 	var/con_type
 	var/max_define
-	if(istype(O, /obj/item/trash/can))
-		var/obj/item/trash/can/C = O
-		if(C.is_glass)
+	switch(material)
+		if(MAT_GLASS)
 			con_type = "glass bottle"
 			max_define = MAX_GLASS
-		else if(C.is_plastic)
+		if(MAT_PLASTIC)
 			con_type = "plastic bottle"
 			max_define = MAX_PLAST
-		else
-			con_type = "metal can"
-			max_define = MAX_METAL
-	else if(istype(O, /obj/item/reagent_containers/cup/soda_cans))
-		var/obj/item/reagent_containers/cup/soda_cans/C = O
-		if(C.is_glass)
-			con_type = "glass bottle"
-			max_define = MAX_GLASS
-		else if(C.is_plastic)
-			con_type = "plastic bottle"
-			max_define = MAX_PLAST
-		else
+		if(MAT_METAL)
 			con_type = "metal can"
 			max_define = MAX_METAL
 	if(con_type)
@@ -250,10 +245,9 @@
 			drink_container = /obj/item/reagent_containers/cup/soda_cans/bottler/metal_can
 	if(containers[con_type])
 		//empties aren't sealed, so let's open it quietly
-		drink_container = new drink_container()
-		drink_container.canopened = TRUE
-		drink_container.container_type |= OPENCONTAINER
-		drink_container.forceMove(loc)
+		drink_container = new drink_container(loc)
+		drink_container.add_container_flags(OPENCONTAINER)
+		drink_container.throwforce = 0
 		containers[con_type]--
 
 /obj/machinery/bottler/proc/process_ingredients(container)
