@@ -236,6 +236,9 @@
 	on = TRUE
 	icon_state = "filter_on-0"
 
+/obj/machinery/atmospherics/components/trinary/filter/atmos/none
+	filter_type = list()
+
 /obj/machinery/atmospherics/components/trinary/filter/atmos/n2
 	name = "nitrogen filter"
 	filter_type = list(/datum/gas/nitrogen = TRUE)
@@ -319,6 +322,9 @@
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped //This feels wrong, I know
 	icon_state = "filter_on-0_f"
 	flipped = TRUE
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/none
+	filter_type = list()
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2
 	name = "nitrogen filter"

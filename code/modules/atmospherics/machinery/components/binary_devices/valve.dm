@@ -181,3 +181,41 @@ It's like a regular ol' straight pipe, but you can turn it on and off.
 	if(COMPONENT_TRIGGERED_BY(close, port) && attached_valve.on)
 		attached_valve.set_open(FALSE)
 
+/obj/machinery/atmospherics/components/binary/valve/layer2
+	piping_layer = 2
+	icon_state = "mvalve_map-2"
+
+/obj/machinery/atmospherics/components/binary/valve/layer4
+	piping_layer = 4
+	icon_state = "mvalve_map-4"
+
+/obj/machinery/atmospherics/components/binary/valve/on
+	on = TRUE
+
+/obj/machinery/atmospherics/components/binary/valve/on/layer2
+	piping_layer = 2
+	icon_state = "mvalve_map-2"
+
+/obj/machinery/atmospherics/components/binary/valve/on/layer4
+	piping_layer = 4
+	icon_state = "mvalve_map-4"
+
+/obj/machinery/atmospherics/components/binary/valve/digital/layer2
+	piping_layer = 2
+	icon_state = "dvalve_map-2"
+
+/obj/machinery/atmospherics/components/binary/valve/digital/layer4
+	piping_layer = 4
+	icon_state = "dvalve_map-4"
+
+/obj/machinery/atmospherics/components/binary/valve/digital/on
+	on = TRUE
+
+/obj/machinery/atmospherics/components/binary/valve/digital/on/layer2
+	piping_layer = 2
+	icon_state = "dvalve_map-2"
+
+/obj/machinery/atmospherics/components/binary/valve/digital/on/layer4
+	piping_layer = 4
+	icon_state = "dvalve_map-4"
+
