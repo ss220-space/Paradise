@@ -160,12 +160,17 @@ GAME_VERB_DESC(/mob/living/simple_animal/hostile/guardian/healer, Beacon, "Ус�
 	summoner = null
 
 /datum/action/cooldown/spell/guardian_quickmend/is_valid_target(atom/cast_on)
-	return target == summoner
+	if(QDELETED(owner) || QDELETED(summoner) || (cast_on != owner && cast_on != summoner) || LAZYACCESS(owner.do_afters, src))
+		return FALSE
+	var/turf/caster_turf = get_turf(owner)
+	return caster_turf && caster_turf.z == summoner.z && get_dist(caster_turf, summoner) <= 1
 
 /datum/action/cooldown/spell/guardian_quickmend/cast(atom/cast_on)
 	. = ..()
 	to_chat(owner, "Проверка ран хозяина..")
-	if(do_after(owner, cast_time, summoner))
+	if(do_after(owner, cast_time, summoner, interaction_key = src, max_interact_count = 1))
+		if(QDELETED(src) || !is_valid_target(cast_on))
+			return FALSE
 		if(prob(chance_to_mend))
 			var/list/injures[] = list()
 			injures["bleedings"] = summoner.check_internal_bleedings() + summoner.check_arterial_bleedings()

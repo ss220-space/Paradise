@@ -354,6 +354,12 @@
 	var/obj/item/fake_item = new picked_item(null)
 
 	item_target.name = fake_item.name
+	if(isclothing(item_target))
+		var/alist/names = fake_item.ru_names || fake_item.get_ru_names_cached()
+		item_target.ru_names = names ? names.Copy() : alist()
+		// Labels append to every case, including otherwise missing forms.
+		for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+			item_target.ru_names[case_id] ||= fake_item.name
 	item_target.desc = fake_item.desc
 
 	item_target.icon = fake_item.icon

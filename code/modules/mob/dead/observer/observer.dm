@@ -736,7 +736,7 @@ GAME_VERB(/mob/dead/observer, view_manifest, "Манифест экипажа", 
 
 	do_observe_target = null
 	REMOVE_TRAIT(src, TRAIT_OBSERVING_INVENTORY, UNIQUE_TRAIT_SOURCE(src))
-	hud_used?.show_hud(hud_used?.hud_version, src)
+	hud_used?.show_hud(hud_used?.hud_version)
 
 /mob/dead/observer/proc/handle_when_autoobserve_sight_updated()
 	SIGNAL_HANDLER

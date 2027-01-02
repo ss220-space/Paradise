@@ -246,7 +246,7 @@ GLOBAL_LIST_EMPTY(parasites)
 	to_chat(src, span_danger("У вас нет другого режима!"))
 
 /mob/living/simple_animal/hostile/guardian/proc/ToggleLight()
-	set_light_on(!light_on)
+	set_light(l_on = !light_on)
 	if(light_on)
 		to_chat(src, span_notice("Вы активировали свет."))
 	else

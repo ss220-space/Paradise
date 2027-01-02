@@ -266,7 +266,7 @@ GLOBAL_LIST_INIT(blacklisted_pylon_turfs, typecacheof(list(
 	..()
 
 /obj/structure/cult/functional/pylon/process()
-	if(!anchored)
+	if(holy || !anchored)
 		return
 	if(is_station_level(z)) //Pylons only convert tiles on offstation bases to help hide onstation cults from meson users
 		return
