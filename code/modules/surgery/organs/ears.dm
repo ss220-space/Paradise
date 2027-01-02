@@ -52,8 +52,12 @@
 	. = ..()
 	// Do not apply with special flag, even if it would ultimately be redundant by new ears being hot-swapped in.
 	// This is so we don't trip signal_addtrait when hot-swapping ears, which could cause inappropriate behavior like nuking sound effects.
-	if(!special)
-		ADD_TRAIT(organ_owner, TRAIT_DEAF, NO_EARS)
+	if(!special && !organ_owner.get_organ_slot(slot))
+		if(ishuman(organ_owner))
+			var/mob/living/carbon/human/human_owner = organ_owner
+			human_owner.setup_organless_effects(human_owner.dna.species)
+		else
+			ADD_TRAIT(organ_owner, TRAIT_DEAF, NO_EARS)
 
 /obj/item/organ/internal/ears/has_damage()
 	. = ..()

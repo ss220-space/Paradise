@@ -524,7 +524,7 @@
 		if(amount > 0)
 			AdjustBlood(-5 * amount)
 		else
-			AdjustBlood(-amount)
+			AdjustBlood(-amount, maximum = BLOOD_VOLUME_NORMAL)
 
 	else if(!forced && HAS_TRAIT(src, TRAIT_TOXIMMUNE)) //Prevents toxin damage, but not healing
 		amount = min(amount, 0)

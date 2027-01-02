@@ -406,6 +406,9 @@
 
 		new organ_path(target)
 
+	if(!target.get_organ_slot(INTERNAL_ORGAN_EARS))
+		target.setup_organless_effects(src)
+
 	// and now we need to recheck our limbs conditions
 	target.recalculate_limbs_status()
 	// also we need to recheck for no scan trait, if the brain was changed

@@ -3,7 +3,7 @@
 	create_dna()
 
 	// This needs to be called very very early in human init (before organs / species are created at the minimum)
-	setup_organless_effects()
+	setup_organless_effects(get_species_prototype(new_species))
 
 	. = ..()
 
@@ -42,12 +42,12 @@
 	GLOB.interaction_panel.unregister_mob(src)
 	return ..()
 
-/// This proc is for holding effects applied when a mob is missing certain organs
-/// It is called very, very early in human init because all humans innately spawn with no organs and gain them during init
-/// Gaining said organs removes these effects
-/mob/living/carbon/human/proc/setup_organless_effects()
-	// And no ears, and get them via set species
-	ADD_TRAIT(src, TRAIT_DEAF, NO_EARS)
+/// Applies the missing-ear effect only if the species normally has ears.
+/mob/living/carbon/human/proc/setup_organless_effects(datum/species/species)
+	if(species.has_organ[INTERNAL_ORGAN_EARS])
+		ADD_TRAIT(src, TRAIT_DEAF, NO_EARS)
+	else
+		REMOVE_TRAIT(src, TRAIT_DEAF, NO_EARS)
 
 /mob/living/carbon/human/OpenCraftingMenu()
 	handcrafting.ui_interact(src)
