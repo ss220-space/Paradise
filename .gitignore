@@ -106,6 +106,10 @@ dmdoc/
 # AI assistants: local settings stay untracked; shared skills in .claude/skills are tracked
 .claude/*
 !.claude/skills/
+.codeassistant/
+
+# OpenCode configures
+.opencode/
 
 # dotenv
 .env

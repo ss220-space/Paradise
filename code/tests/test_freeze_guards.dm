@@ -22,16 +22,15 @@
 	if(cpr_passes >= FREEZE_GUARD_TEST_PASS_CAP)
 		adjustBruteLoss(-getBruteLoss())
 
-/// A spacepod that counts repair passes and reaches full health after too many, so a regression fails instead of hanging.
-/obj/spacepod/civilian/freeze_guard_test
+/// A spacepod that counts repair passes and reaches full integrity after too many, so a regression fails instead of hanging.
+/obj/spacepod/template/one_engine/civilian/freeze_guard_test
 	/// Repair passes done on this pod.
 	var/repair_passes = 0
 
-/obj/spacepod/civilian/freeze_guard_test/repair_damage(repair_amount)
-	. = ..()
+/obj/spacepod/template/one_engine/civilian/freeze_guard_test/repair_damage(repair_amount)
 	repair_passes++
 	if(repair_passes >= FREEZE_GUARD_TEST_PASS_CAP)
-		health = initial(health)
+		obj_integrity = max_integrity
 
 /// Checks that the cached actionspeed modifier shared by every mob refuses a var edit.
 /datum/unit_test/actionspeed_cached_modifier_refuses_varedit
@@ -124,37 +123,39 @@
 	// One pass heals 15 oxygen damage, so anything above 25 left means CPR stopped after the first pass.
 	TEST_ASSERT(patient.getOxyLoss() < 25, "CPR stopped while it was still healing, with [patient.getOxyLoss()] oxygen damage left")
 
-/// Checks that the spacepod repair loop ends after a pass that does not raise health.
+/// Checks that the spacepod repair loop ends after a pass that does not raise integrity.
 /datum/unit_test/room_test/spacepod_repair_without_progress_ends
 
 /datum/unit_test/room_test/spacepod_repair_without_progress_ends/Run()
 	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
-	var/obj/spacepod/civilian/freeze_guard_test/pod = allocate(/obj/spacepod/civilian/freeze_guard_test)
+	var/obj/spacepod/template/one_engine/civilian/freeze_guard_test/pod = allocate(/obj/spacepod/template/one_engine/civilian/freeze_guard_test)
 	var/obj/item/weldingtool/welder = allocate(/obj/item/weldingtool)
 	welder.toolspeed = 0
 	welder.requires_fuel = FALSE
 	welder.toggle_welder()
-	pod.health = 0
+	pod.obj_integrity = 0
+	pod.hatch_opened = TRUE
 
 	pod.welder_act(user, welder)
 	welder.toggle_welder(TRUE)
-	TEST_ASSERT_EQUAL(pod.repair_passes, 1, "The spacepod repair loop did not stop after a pass that did not raise health")
+	TEST_ASSERT_EQUAL(pod.repair_passes, 1, "The spacepod repair loop did not stop after a pass that did not raise integrity")
 
-/// Checks that the spacepod repair loop keeps going while each pass still raises health.
+/// Checks that the spacepod repair loop keeps going while each pass still raises integrity.
 /datum/unit_test/room_test/spacepod_repair_with_progress_continues
 
 /datum/unit_test/room_test/spacepod_repair_with_progress_continues/Run()
 	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
-	var/obj/spacepod/civilian/pod = allocate(/obj/spacepod/civilian)
+	var/obj/spacepod/template/one_engine/civilian/pod = allocate(/obj/spacepod/template/one_engine/civilian)
 	var/obj/item/weldingtool/welder = allocate(/obj/item/weldingtool)
 	welder.toolspeed = 0
 	welder.requires_fuel = FALSE
 	welder.toggle_welder()
-	var/full_health = pod.health
-	pod.health = full_health - 30
+	var/full_integrity = pod.obj_integrity
+	pod.obj_integrity = full_integrity - 30
+	pod.hatch_opened = TRUE
 
 	pod.welder_act(user, welder)
 	welder.toggle_welder(TRUE)
-	TEST_ASSERT_EQUAL(pod.health, full_health, "The spacepod repair stopped before full health")
+	TEST_ASSERT_EQUAL(pod.obj_integrity, full_integrity, "The spacepod repair stopped before full integrity")
 
 #undef FREEZE_GUARD_TEST_PASS_CAP
