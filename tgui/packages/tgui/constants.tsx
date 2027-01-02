@@ -1,3 +1,5 @@
+import { declensionRu } from 'common/l10n';
+
 // UI states, which are mirrored from the BYOND code.
 export const UI_INTERACTIVE = 2;
 export const UI_UPDATE = 1;
@@ -407,26 +409,27 @@ export const getGasFromPath = (gasPath: string): Gas | undefined => {
   }
 };
 
-export const timeAgo = (ref_time: number, now_time: number) => {
-  if (ref_time > now_time) {
-    return 'in the future';
-  }
+const relativeTimeText = (amount: number, forms: [string, string, string]) => {
+  const count = Math.round(amount);
+  return `${count} ${declensionRu(count, ...forms)} назад`;
+};
 
-  // deciseconds -> seconds
-  ref_time = ref_time / 10;
-  now_time = now_time / 10;
-
-  const diff = now_time - ref_time;
-  if (diff > 3600) {
-    const hours = Math.round(diff / 3600);
-    return `${hours} hour${hours === 1 ? '' : 's'} ago`;
-  } else if (diff > 60) {
-    const mins = Math.round(diff / 60);
-    return `${mins} minute${mins === 1 ? '' : 's'} ago`;
-  } else {
-    const secs = Math.round(diff);
-    return `${secs} second${secs === 1 ? '' : 's'} ago`;
+export const timeAgo = (refTime: number, nowTime: number) => {
+  // BYOND world time is in deciseconds.
+  const diff = (nowTime - refTime) / 10;
+  if (diff < 0) {
+    return 'в будущем';
   }
+  if (diff >= 86400) {
+    return relativeTimeText(diff / 86400, ['день', 'дня', 'дней']);
+  }
+  if (diff >= 3600) {
+    return relativeTimeText(diff / 3600, ['час', 'часа', 'часов']);
+  }
+  if (diff >= 60) {
+    return relativeTimeText(diff / 60, ['минуту', 'минуты', 'минут']);
+  }
+  return relativeTimeText(diff, ['секунду', 'секунды', 'секунд']);
 };
 
 export const JOBS_RU = {
