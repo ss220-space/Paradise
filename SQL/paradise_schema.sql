@@ -794,3 +794,16 @@ CREATE TABLE `achievement_metadata` (
 	`achievement_description` VARCHAR(512) COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
 	PRIMARY KEY (`achievement_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Table structure for table `ooc_bans`
+--
+DROP TABLE IF EXISTS `ooc_bans`;
+CREATE TABLE `ooc_bans` (
+	`ckey` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+	`adminckey` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+	`reason` mediumtext COLLATE utf8mb4_unicode_ci NOT NULL,
+	`bantime` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	PRIMARY KEY (`ckey`),
+	KEY `bantime` (`bantime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

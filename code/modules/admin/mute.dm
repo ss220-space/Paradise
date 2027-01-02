@@ -2,6 +2,9 @@
 GLOBAL_LIST_EMPTY(admin_mutes_assoc)
 
 /proc/check_mute(ckey, muteflag)
+	if(muteflag == MUTE_OOC && is_ooc_banned(ckey))
+		return TRUE
+
 	if(isnull(GLOB.admin_mutes_assoc[ckey]))
 		return FALSE
 

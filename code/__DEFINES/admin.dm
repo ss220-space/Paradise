@@ -11,6 +11,9 @@
 #define MUTE_INTERNET_REQUEST (1<<7)
 #define MUTE_ALL ALL
 
+/// Maximum ckey length accepted for OOC bans, matching the SQL schema column.
+#define OOC_BAN_CKEY_MAX_LENGTH 32
+
 /// Number of identical messages required before the spam-prevention will warn you to stfu
 #define SPAM_TRIGGER_WARNING 5
 /// Number of identical messages required before the spam-prevention will automute you
