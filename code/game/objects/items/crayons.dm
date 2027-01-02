@@ -391,7 +391,7 @@
 	if(iscarbon(target))
 		if(uses-10 > 0)
 			uses = uses - 10
-			var/mob/living/carbon/human/C = target
+			var/mob/living/carbon/C = target
 			user.visible_message(span_danger(" [user] sprays [src] into the face of [target]!"))
 			if(C.client)
 				C.EyeBlurry(6 SECONDS)
@@ -399,9 +399,8 @@
 				if(C.check_eye_prot() <= FLASH_PROTECTION_NONE) // no eye protection? ARGH IT BURNS.
 					C.Confused(6 SECONDS)
 					C.Weaken(6 SECONDS)
-			C.lip_style = "spray_face"
-			C.lip_color = colour
-			C.update_body()
+			if(ishuman(C) && C.get_bodypart(BODY_ZONE_HEAD) && !C.is_mouth_covered())
+				C.update_lips("spray_face", colour)
 	if(loc == user) //sound play only if it in user hands
 		playsound(user.loc, 'sound/effects/spray.ogg', 5, TRUE, 5)
 	return ..()

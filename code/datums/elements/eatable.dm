@@ -124,17 +124,20 @@
 	if(is_only_grab_intent && user.a_intent != INTENT_GRAB)
 		return FALSE
 
-	target.changeNext_move(CLICK_CD_MELEE)
+	user.changeNext_move(CLICK_CD_MELEE)
 	INVOKE_ASYNC(src, PROC_REF(try_eat_item), source, target, user)
 
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
 /datum/element/eatable/proc/try_eat_item(datum/source, mob/living/carbon/human/target, mob/user)
 	var/obj/item/item = source
+	if(QDELETED(item) || QDELETED(target) || QDELETED(user))
+		return FALSE
+	var/feeding_intent = user.a_intent
 	var/chat_message_to_user = "Вы кормите [target] [item.name]."
 	var/chat_message_to_target = "[user] покормил[GEND_A_O_I(user)] вас [item.declent_ru(INSTRUMENTAL)]."
 
-	switch(user.a_intent)
+	switch(feeding_intent)
 		if(INTENT_HELP, INTENT_GRAB)
 			if(target.nutrition >= NUTRITION_LEVEL_FULL)
 				chat_message_to_user = "В [target == user ? "вас" : target] больше не лезет [item.declent_ru(NOMINATIVE)]. [target == user ? "Вы" : target] наел[target == user ? "ись" : GEND_SYA_AS_OS_IS(target)]!"
@@ -145,14 +148,18 @@
 			chat_message_to_user = "В [target == user ? "вас" : target] больше не лезет. Но [target == user ? "вы" : user] насильно запихива[target == user ? "ете" : PLUR_ET_YUT(user)] [item.declent_ru(ACCUSATIVE)] в рот!"
 			if(target != user)
 				chat_message_to_target = "В ваш рот насильно запихивают [item.declent_ru(ACCUSATIVE)]!"
-			if(target.nutrition >= NUTRITION_LEVEL_FULL)
-				target.vomit(lost_nutrition = nutritional_value + 20)
-				target.adjustStaminaLoss(15)
 
 	if(target != user)
-		if(!forceFed(source, target, user, FALSE, NONE))
+		if(!forceFed(source, target, user, FALSE) || QDELETED(item) || QDELETED(target) || QDELETED(user))
+			return FALSE
+		if((feeding_intent == INTENT_HELP || feeding_intent == INTENT_GRAB) && target.nutrition >= NUTRITION_LEVEL_FULL)
 			return FALSE
 
+	if(feeding_intent == INTENT_HARM && target.nutrition >= NUTRITION_LEVEL_FULL)
+		target.vomit(lost_nutrition = nutritional_value + 20)
+		target.adjustStaminaLoss(15)
+
+	if(target != user)
 		to_chat(target, span_notice("[chat_message_to_target]"))
 		add_attack_logs(user, item, "Force Fed [target], item [item]")
 
@@ -193,7 +200,7 @@
 
 	if(!instant_application)
 		item.visible_message(span_warning("[user] пыта[PLUR_ET_YUT(user)]ся накормить [target], запихивая в рот [item.declent_ru(ACCUSATIVE)]."))
-		if(!do_after(user, 2 SECONDS, target, NONE))
+		if(!do_after(user, 2 SECONDS, target, NONE, interaction_key = source, max_interact_count = 1))
 			return FALSE
 
 	return TRUE

@@ -1281,10 +1281,10 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	else
 		result += "#000000"
 
-	if(lip_color && HAS_TRAIT(src, TRAIT_HAS_LIPS))
-		result += "[lip_color]"
+	if(lip_style && lip_color && HAS_TRAIT(src, TRAIT_HAS_LIPS))
+		result += "lips:[lip_style]:[lip_color]"
 	else
-		result += "#000000"
+		result += "lips:none"
 
 	for(var/limb_zone in dna.species.has_limbs)
 		var/obj/item/organ/external/part = bodyparts_by_name[limb_zone]
