@@ -477,8 +477,7 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	desc = "Эти обмотки, изготовленные из шкуры голиафа, подарят вашим ступням ощущение уюта и безопасности, оставаясь при этом дышащими и лёгкими."
 	icon_state = "footwraps_goliath"
 	item_state = "footwraps_goliath"
-	armor = list(MELEE = 10, BULLET = 10, LASER = 15, ENERGY = 5, BOMB = 10, BIO = 0, FIRE = 10, ACID = 0)
-	resistance_flags = FIRE_PROOF
+	armor = list(MELEE = 30, BULLET = 10, LASER = 5, ENERGY = 5, BOMB = 30, BIO = 0, FIRE = 30, ACID = 30)
 	paintable = FALSE
 
 /obj/item/clothing/shoes/footwraps/goliath/get_ru_names()
@@ -496,7 +495,7 @@ GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr,
 	desc = "Эти обмотки, изготовленные из шкуры пепельного дракона, обеспечат вам комфорт и безопасность ваших ног, оставаясь при этом лёгкими и дышащими."
 	icon_state = "footwraps_dragon"
 	item_state = "footwraps_dragon"
-	armor = list(MELEE = 10, BULLET = 10, LASER = 15, ENERGY = 10, BOMB = 0, BIO = 10, FIRE = 15, ACID = 0)
+	armor = list(MELEE = 40, BULLET = 20, LASER = 10, ENERGY = 5, BOMB = 50, BIO = 0, FIRE = 50, ACID = 50)
 	resistance_flags = FIRE_PROOF | ACID_PROOF
 	paintable = FALSE
 
