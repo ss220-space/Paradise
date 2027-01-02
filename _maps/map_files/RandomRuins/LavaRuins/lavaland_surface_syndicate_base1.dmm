@@ -1060,7 +1060,7 @@
 /turf/simulated/floor/engine/plasma,
 /area/ruin/unpowered/syndicate_lava_base/engineering)
 "cn" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/engine/plasma,
 /area/ruin/unpowered/syndicate_lava_base/engineering)
 "co" = (
@@ -1092,17 +1092,13 @@
 /area/ruin/unpowered/syndicate_lava_base/engineering)
 "cs" = (
 /obj/structure/cable,
-/obj/machinery/power/compressor{
-	comp_id = "syndie_lavaland_incineratorturbine";
-	dir = 1;
-	luminosity = 2
-	},
+/obj/machinery/power/turbine/inlet_compressor,
 /turf/simulated/floor/engine/insulated,
 /area/ruin/unpowered/syndicate_lava_base/engineering)
 "ct" = (
 /obj/structure/cable,
-/obj/machinery/power/turbine{
-	luminosity = 2
+/obj/machinery/power/turbine/core_rotor{
+	mapping_id = "syndie_lavaland_incineratorturbine"
 	},
 /turf/simulated/floor/engine/insulated,
 /area/ruin/unpowered/syndicate_lava_base/engineering)
@@ -5468,6 +5464,10 @@
 	},
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/ruin/unpowered/syndicate_lava_base/main)
+"QI" = (
+/obj/machinery/power/turbine/turbine_outlet,
+/turf/simulated/floor/engine/insulated,
+/area/ruin/unpowered/syndicate_lava_base/engineering)
 "RI" = (
 /turf/simulated/wall/mineral/plastitanium/coated,
 /area/ruin/unpowered/syndicate_lava_base/engineering)
@@ -7317,8 +7317,8 @@ RI
 bQ
 RI
 RI
+RI
 nf
-ab
 ab
 ab
 ab
@@ -7367,8 +7367,8 @@ bj
 cp
 cs
 ct
+QI
 cu
-ab
 ab
 ab
 ab
@@ -7417,8 +7417,8 @@ yd
 cq
 RI
 RI
+RI
 Am
-ab
 ab
 ab
 ab

@@ -128,7 +128,7 @@
 "amD" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1231,7 +1231,7 @@
 /area/syndicate/unpowered/syndicate_space_base/bar)
 "byZ" = (
 /obj/effect/turf_decal/tile/yellow,
-/obj/machinery/atmospherics/components/trinary/filter/co2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/co2{
 	dir = 1;
 	on = 1
 	},
@@ -1433,7 +1433,7 @@
 /obj/effect/turf_decal/tile/yellow{
 	dir = 4
 	},
-/obj/machinery/atmospherics/components/trinary/filter/flipped/none{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/none{
 	dir = 1;
 	on = 1
 	},
@@ -2637,7 +2637,7 @@
 /turf/simulated/floor/engine/n20,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "dir" = (
-/obj/machinery/atmospherics/components/trinary/filter/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/n2{
 	dir = 8;
 	on = 1
 	},
@@ -3628,7 +3628,7 @@
 /turf/simulated/floor/carpet/black,
 /area/syndicate/unpowered/syndicate_space_base/telecomms/agent_room)
 "ery" = (
-/obj/machinery/atmospherics/components/trinary/filter/n2o{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/n2o{
 	dir = 1;
 	on = 1
 	},
@@ -4051,7 +4051,7 @@
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "eQa" = (
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/yellow/visible,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -4165,7 +4165,7 @@
 	dir = 1
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold/cyan/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -4279,7 +4279,7 @@
 /obj/effect/turf_decal/tile/yellow{
 	dir = 1
 	},
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -4379,7 +4379,7 @@
 	dir = 1
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -4403,7 +4403,7 @@
 	dir = 1
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/green/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -5678,7 +5678,7 @@
 /area/syndicate/unpowered/syndicate_space_base/medbay/virology)
 "gIq" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -5813,7 +5813,7 @@
 	},
 /obj/effect/turf_decal/tile/yellow,
 /obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6443,7 +6443,7 @@
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/rnd)
 "hLs" = (
-/obj/machinery/portable_atmospherics/canister/sleeping_agent{
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide{
 	anchored = 1
 	},
 /turf/simulated/floor/engine/n20,
@@ -6485,7 +6485,7 @@
 	},
 /area/syndicate/unpowered/syndicate_space_base/medbay)
 "hOf" = (
-/obj/machinery/power/generator,
+/obj/machinery/power/thermoelectric_generator,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -7057,7 +7057,7 @@
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "isO" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/green/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7179,7 +7179,7 @@
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/green/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -8296,7 +8296,7 @@
 /obj/effect/turf_decal/stripes/corner{
 	dir = 1
 	},
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -8373,7 +8373,7 @@
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering/storage)
 "jJy" = (
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -8557,7 +8557,7 @@
 /area/syndicate/unpowered/syndicate_space_base/armory/hallway)
 "jVQ" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -8675,7 +8675,7 @@
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -8817,7 +8817,7 @@
 /obj/effect/turf_decal/tile/yellow{
 	dir = 4
 	},
-/obj/machinery/atmospherics/components/trinary/filter/flipped/none{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/none{
 	dir = 1;
 	on = 1
 	},
@@ -9105,7 +9105,7 @@
 /turf/simulated/floor/wood,
 /area/syndicate/unpowered/syndicate_space_base/bar/storage)
 "kJQ" = (
-/obj/machinery/atmospherics/components/trinary/filter/o2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/o2{
 	dir = 8;
 	on = 1
 	},
@@ -9221,7 +9221,7 @@
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "kSe" = (
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
@@ -9336,7 +9336,7 @@
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "kZC" = (
 /obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/disposalpipe/segment{
@@ -9578,7 +9578,7 @@
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/west_arrivals)
 "lmZ" = (
-/obj/machinery/portable_atmospherics/canister/toxins{
+/obj/machinery/portable_atmospherics/canister/plasma{
 	anchored = 1
 	},
 /turf/simulated/floor/engine/plasma,
@@ -10066,21 +10066,21 @@
 /area/space)
 "lEO" = (
 /obj/effect/turf_decal/delivery,
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering/storage)
 "lFN" = (
 /obj/effect/turf_decal/delivery,
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/machinery/light,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
 /area/syndicate/unpowered/syndicate_space_base/engineering/storage)
 "lGg" = (
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /obj/effect/turf_decal/delivery,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -10273,7 +10273,7 @@
 /area/syndicate/unpowered/syndicate_space_base/rnd/restroom)
 "lUw" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -11266,7 +11266,7 @@
 /area/syndicate/unpowered/syndicate_space_base/maintenance/south)
 "ndo" = (
 /obj/machinery/atmospherics/pipe/smart/simple/green/visible,
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -12510,7 +12510,7 @@
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/green/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -12527,7 +12527,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -14239,7 +14239,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/components/binary/valve/open{
+/obj/machinery/atmospherics/components/binary/valve/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -14665,7 +14665,7 @@
 	},
 /area/syndicate/unpowered/syndicate_space_base/rnd)
 "qtA" = (
-/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

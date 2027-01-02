@@ -5940,7 +5940,7 @@
 	},
 /area/awaymission/UO71/centralhall)
 "qr" = (
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "UO71_mair_out_meter";
 	layer = 3.3;
 	name = "Mixed Air Tank Out"
@@ -5950,7 +5950,7 @@
 /area/awaymission/UO71/eng)
 "qs" = (
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "UO71_mair_in_meter";
 	layer = 3.3;
 	name = "Mixed Air Tank In"
@@ -6024,7 +6024,7 @@
 	},
 /area/awaymission/UO71/science)
 "qC" = (
-/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6902,7 +6902,7 @@
 /area/awaymission/UO71/eng)
 "sH" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "UO71_dloop_atm_meter";
 	name = "Distribution Loop"
 	},
@@ -6923,7 +6923,7 @@
 /area/awaymission/UO71/eng)
 "sK" = (
 /obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	layer = 3.3
 	},
 /turf/simulated/wall,
@@ -7391,7 +7391,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/eng)
 "ud" = (
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "UO71_wloop_atm_meter";
 	name = "Waste Loop"
 	},
@@ -7572,12 +7572,12 @@
 /area/awaymission/UO71/centralhall)
 "uB" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/wall,
 /area/awaymission/UO71/eng)
 "uC" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/wall,
 /area/awaymission/UO71/eng)
 "uD" = (
@@ -7679,7 +7679,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/eng)
 "uN" = (
-/obj/machinery/atmospherics/components/trinary/filter/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/n2{
 	dir = 4;
 	on = 1
 	},
@@ -7731,7 +7731,7 @@
 	},
 /area/awaymission/UO71/eng)
 "uS" = (
-/obj/machinery/atmospherics/components/trinary/filter/o2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/o2{
 	dir = 4;
 	on = 1
 	},
@@ -7814,14 +7814,14 @@
 /turf/simulated/wall,
 /area/awaymission/UO71/eng)
 "vg" = (
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	layer = 3.3
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/green/visible,
 /turf/simulated/wall,
 /area/awaymission/UO71/eng)
 "vh" = (
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	layer = 3.3
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,

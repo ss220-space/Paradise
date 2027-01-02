@@ -6346,7 +6346,7 @@
 /area/moonoutpost19/mo19arrivals)
 "oO" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "oP" = (

@@ -1463,7 +1463,7 @@
 /area/construction/hallway)
 "Na" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
 "Ng" = (
@@ -1649,7 +1649,7 @@
 /obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
@@ -1677,7 +1677,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/commons/storage/primary)
 "SI" = (
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
@@ -1768,7 +1768,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "Vh" = (
-/obj/machinery/atmospherics/components/trinary/filter/flipped/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2{
 	on = 1;
 	name = "nitrogen filter"
 	},
@@ -1884,7 +1884,7 @@
 /turf/simulated/wall/r_wall,
 /area/station/hallway/primary/central)
 "XM" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "XO" = (

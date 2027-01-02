@@ -337,7 +337,7 @@
 "kX" = (
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /turf/simulated/floor/pod,
 /area/station/maintenance/abandonedwarehouse)
 "kY" = (

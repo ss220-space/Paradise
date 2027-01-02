@@ -1856,10 +1856,8 @@
 	},
 /area/awaymission/spacebattle/hallway8)
 "fZ" = (
-/obj/machinery/power/compressor{
-	comp_id = "incineratorturbine";
-	dir = 8;
-	luminosity = 2
+/obj/machinery/power/turbine/inlet_compressor{
+	dir = 8
 	},
 /obj/structure/window/plasmareinforced{
 	dir = 4
@@ -3216,10 +3214,8 @@
 	},
 /area/awaymission/spacebattle/syndicate3)
 "kp" = (
-/obj/machinery/power/compressor{
-	comp_id = "incineratorturbine";
-	dir = 8;
-	luminosity = 2
+/obj/machinery/power/turbine/inlet_compressor{
+	dir = 8
 	},
 /obj/structure/window/plasmareinforced{
 	dir = 4
@@ -4014,7 +4010,7 @@
 /area/awaymission/spacebattle/bridge)
 "mX" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /mob/living/simple_animal/hostile/syndicate/ranged/space/autogib/spacebattle,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
@@ -4921,7 +4917,7 @@
 	},
 /area/awaymission/spacebattle/syndicate2)
 "qj" = (
-/obj/machinery/atmospherics/components/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	dir = 1;
 	volume = 2000
 	},
@@ -6805,7 +6801,7 @@
 	},
 /area/awaymission/spacebattle/syndicate4)
 "wQ" = (
-/obj/machinery/atmospherics/components/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	dir = 1;
 	volume = 2000
 	},
@@ -7146,7 +7142,7 @@
 /turf/simulated/floor/plating/airless,
 /area/awaymission/spacebattle/hallway9)
 "ya" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/turf_decal/delivery/hollow/right,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/sec_storage)
@@ -8246,7 +8242,7 @@
 	},
 /area/space)
 "BF" = (
-/obj/machinery/atmospherics/components/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	volume = 2000
 	},
 /obj/structure/window/plasmareinforced{
@@ -9439,7 +9435,7 @@
 	},
 /area/awaymission/spacebattle/hallway10)
 "Fx" = (
-/obj/machinery/atmospherics/components/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	dir = 1;
 	volume = 2000
 	},
@@ -10169,10 +10165,8 @@
 	},
 /area/awaymission/spacebattle/prhallway4)
 "HQ" = (
-/obj/machinery/power/compressor{
-	comp_id = "incineratorturbine";
-	dir = 8;
-	luminosity = 2
+/obj/machinery/power/turbine/inlet_compressor{
+	dir = 8
 	},
 /obj/structure/window/plasmareinforced{
 	dir = 4
@@ -10559,7 +10553,7 @@
 /area/awaymission/spacebattle/prhallway1)
 "Jc" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -11268,7 +11262,7 @@
 /turf/simulated/floor/mineral/titanium,
 /area/awaymission/spacebattle/storage)
 "Ln" = (
-/obj/machinery/atmospherics/components/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	volume = 2000
 	},
 /obj/structure/window/plasmareinforced{
@@ -13696,10 +13690,8 @@
 /turf/space,
 /area/space)
 "Te" = (
-/obj/machinery/power/compressor{
-	comp_id = "incineratorturbine";
-	dir = 8;
-	luminosity = 2
+/obj/machinery/power/turbine/inlet_compressor{
+	dir = 8
 	},
 /obj/structure/window/plasmareinforced{
 	dir = 4
@@ -15093,7 +15085,7 @@
 	},
 /area/awaymission/spacebattle/hallway12)
 "XO" = (
-/obj/machinery/atmospherics/components/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	volume = 2000
 	},
 /obj/structure/window/plasmareinforced{

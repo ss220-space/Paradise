@@ -2387,7 +2387,7 @@
 "jB" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
 "jC" = (
@@ -6362,7 +6362,7 @@
 /area/mine/living_quarters)
 "OT" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
 /turf/simulated/floor/plating,
 /area/mine/living_quarters)

@@ -217,7 +217,7 @@
 /turf/simulated/floor/plating/airless,
 /area/awaymission/research)
 "aX" = (
-/obj/machinery/portable_atmospherics/canister/toxins{
+/obj/machinery/portable_atmospherics/canister/plasma{
 	stat = 1
 	},
 /turf/simulated/floor/shuttle/plating,
@@ -338,7 +338,7 @@
 /turf/simulated/wall/r_wall,
 /area/awaymission/research)
 "by" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/shuttle/plating,
 /area/awaymission/syndishuttle)
 "bz" = (
@@ -843,7 +843,7 @@
 	},
 /area/awaymission/research)
 "cR" = (
-/obj/machinery/portable_atmospherics/canister/toxins{
+/obj/machinery/portable_atmospherics/canister/plasma{
 	stat = 1
 	},
 /obj/effect/mapping_helpers/turfs/damage,
@@ -1341,7 +1341,7 @@
 	},
 /area/awaymission/research)
 "el" = (
-/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},

@@ -193,7 +193,7 @@
 "y" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light/small,
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/structure/window/plasmareinforced{
 	dir = 1
 	},

@@ -2007,7 +2007,7 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors/necropolis)
 "jd" = (
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/hidden,
 /obj/structure/cable,
@@ -8173,7 +8173,7 @@
 "Xm" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
 "Xn" = (

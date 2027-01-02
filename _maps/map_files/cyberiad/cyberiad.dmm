@@ -1533,7 +1533,7 @@
 /turf/space,
 /area/space)
 "anf" = (
-/obj/machinery/portable_atmospherics/scrubber/huge/stationary,
+/obj/machinery/portable_atmospherics/scrubber/huge,
 /obj/structure/window/reinforced{
 	dir = 1
 	},
@@ -14165,7 +14165,7 @@
 /turf/simulated/floor/carpet,
 /area/station/medical/psych)
 "cgg" = (
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /obj/effect/turf_decal/delivery,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -14866,7 +14866,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/science/storage)
 "cly" = (
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /obj/effect/turf_decal/delivery/green/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -18212,7 +18212,7 @@
 /area/station/maintenance/engineering)
 "cLK" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -18700,7 +18700,7 @@
 /area/station/hallway/secondary/entry/south)
 "cPs" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/cyan/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos/distribution)
 "cPC" = (
@@ -18752,7 +18752,7 @@
 	pixel_y = 4;
 	req_access = list(24)
 	},
-/obj/machinery/power/electrolyzer,
+/obj/machinery/electrolyzer,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
 "cPW" = (
@@ -18766,7 +18766,7 @@
 /area/station/ai/satellite/interior)
 "cQc" = (
 /obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos/distribution)
@@ -19551,7 +19551,7 @@
 /area/station/engineering/atmos)
 "cVR" = (
 /obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -19746,7 +19746,7 @@
 	},
 /area/station/engineering/atmos)
 "cXc" = (
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /turf/simulated/floor/engine/n20,
 /area/station/engineering/atmos)
 "cXg" = (
@@ -20162,7 +20162,7 @@
 /area/station/service/kitchen)
 "daO" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -20340,7 +20340,7 @@
 /area/station/maintenance/asmaint)
 "dcv" = (
 /obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
@@ -20396,7 +20396,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/turbine)
 "dda" = (
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/light{
 	dir = 4
 	},
@@ -20458,7 +20458,7 @@
 /area/station/engineering/atmos)
 "ddy" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "ddz" = (
@@ -20958,7 +20958,7 @@
 /area/station/maintenance/asmaint2)
 "dgg" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/cyan/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
 "dgk" = (
@@ -21480,7 +21480,7 @@
 "diZ" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/grille,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/wall/r_wall,
 /area/station/engineering/atmos)
 "dja" = (
@@ -22250,7 +22250,7 @@
 /turf/simulated/floor/wood,
 /area/station/commons/vacant_office)
 "dol" = (
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
@@ -26123,7 +26123,7 @@
 	name = "Atmospherics Deliveries";
 	req_access = list(24)
 	},
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/turf_decal/delivery/red/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -26352,7 +26352,7 @@
 	},
 /area/station/medical/virology/lab)
 "eND" = (
-/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom,
 /obj/item/radio/intercom/directional/north,
 /turf/simulated/floor/plasteel/dark,
 /area/station/science/server)
@@ -26390,7 +26390,7 @@
 	},
 /area/station/hallway/secondary/entry/lounge)
 "eOD" = (
-/obj/machinery/portable_atmospherics/scrubber/huge/stationary,
+/obj/machinery/portable_atmospherics/scrubber/huge,
 /obj/structure/window/reinforced,
 /turf/simulated/floor/plasteel,
 /area/station/security/prison/perma)
@@ -26902,7 +26902,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/apmaint)
 "eZg" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/engine/plasma,
 /area/station/engineering/atmos)
 "eZh" = (
@@ -28906,9 +28906,11 @@
 	},
 /area/station/medical/surgery/north)
 "fRw" = (
-/obj/machinery/power/turbine,
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/cable/layer1,
+/obj/machinery/power/turbine/core_rotor{
+	mapping_id = "incineratorturbine"
+	},
 /turf/simulated/floor/engine/insulated,
 /area/station/maintenance/turbine)
 "fRQ" = (
@@ -31823,7 +31825,7 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /obj/effect/turf_decal/delivery/green/hollow,
 /obj/machinery/door/window{
 	base_state = "right";
@@ -35161,7 +35163,7 @@
 "ihW" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plating,
 /area/station/maintenance/trading)
 "iio" = (
@@ -36280,7 +36282,7 @@
 /area/station/medical/patients_rooms)
 "iDd" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
@@ -37450,7 +37452,7 @@
 /area/station/hallway/secondary/exit/escape_pod)
 "jbH" = (
 /obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
@@ -41070,7 +41072,7 @@
 /area/station/engineering/engine)
 "kzl" = (
 /obj/effect/turf_decal/delivery,
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/station/science/storage)
@@ -42512,7 +42514,7 @@
 	},
 /area/station/security/prison/perma)
 "kZv" = (
-/obj/machinery/atmospherics/components/binary/valve/digital/open{
+/obj/machinery/atmospherics/components/binary/valve/digital/on{
 	desc = "Позволяет отключить подачу дыхательной смеси на станцию, не отключая саму закачку газа. (Например, если требуется подать только смесь из оранжевых труб)";
 	name = "Подача дыхательной смеси на станцию"
 	},
@@ -43007,7 +43009,7 @@
 /turf/simulated/wall,
 /area/station/engineering/atmos/distribution)
 "liJ" = (
-/obj/machinery/atmospherics/components/binary/valve/digital/open{
+/obj/machinery/atmospherics/components/binary/valve/digital/on{
 	name = "Nitrogen Outlet Valve"
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/green/visible,
@@ -44057,7 +44059,7 @@
 	},
 /area/station/commons/vacant_office)
 "lDf" = (
-/obj/machinery/atmospherics/components/trinary/filter/flipped/n2o{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2o{
 	name = "Gas filter (N2O tank)";
 	on = 1
 	},
@@ -44395,7 +44397,7 @@
 "lKD" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint2)
 "lKI" = (
@@ -48438,7 +48440,7 @@
 /turf/simulated/floor/plating,
 /area/station/science/xenobiology)
 "nqH" = (
-/obj/machinery/atmospherics/components/trinary/filter/flipped/co2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/co2{
 	name = "Gas filter (CO2 tank)";
 	on = 1
 	},
@@ -49088,7 +49090,7 @@
 /area/station/maintenance/apmaint)
 "nCa" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/tank/nitrous_oxide,
+/obj/machinery/atmospherics/components/tank/nitrous,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -50460,7 +50462,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plating,
 /area/station/maintenance/genetics)
 "ocj" = (
@@ -52818,7 +52820,7 @@
 /area/station/cargo/office)
 "pad" = (
 /obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -53009,7 +53011,7 @@
 	},
 /area/station/maintenance/trading)
 "pdL" = (
-/obj/machinery/atmospherics/components/binary/valve/digital/open{
+/obj/machinery/atmospherics/components/binary/valve/digital/on{
 	name = "Oxygen Outlet Valve"
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/green/visible,
@@ -54610,7 +54612,7 @@
 "pHE" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/machinery/atmospherics/pipe/smart/simple/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
@@ -57447,7 +57449,7 @@
 /area/station/medical/secondary)
 "qQY" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/purple/visible,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "wloop_atm_meter";
 	name = "Waste Loop"
 	},
@@ -60909,7 +60911,7 @@
 "skn" = (
 /obj/effect/turf_decal/stripes/white/line,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/cap/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/effect/landmark/start/prisoner,
 /turf/simulated/floor/plasteel,
 /area/station/security/prison/perma)
@@ -61096,10 +61098,7 @@
 /turf/simulated/floor/grass,
 /area/station/service/bar/atrium)
 "snh" = (
-/obj/machinery/power/compressor{
-	comp_id = "incineratorturbine";
-	dir = 1
-	},
+/obj/machinery/power/turbine/inlet_compressor,
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/engine/insulated,
@@ -62459,7 +62458,7 @@
 	},
 /area/station/security/customs)
 "sMS" = (
-/obj/machinery/atmospherics/components/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -64186,7 +64185,7 @@
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos/distribution)
 "tvh" = (
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/manifold/green/visible,
 /obj/item/radio/intercom/directional/west,
 /turf/simulated/floor/plasteel,
@@ -64768,7 +64767,7 @@
 /area/station/commons/storage/primary)
 "tGb" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos/distribution)
@@ -64886,7 +64885,7 @@
 "tIA" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/grille,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "mair_in_meter";
 	name = "Mixed Air Tank In"
 	},
@@ -65571,7 +65570,7 @@
 	},
 /area/station/service/bar/atrium)
 "tVe" = (
-/obj/machinery/atmospherics/components/trinary/filter/flipped/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2{
 	dir = 8;
 	name = "Gas filter (N2 tank)";
 	on = 1
@@ -68776,7 +68775,7 @@
 /area/station/maintenance/asmaint2)
 "vhY" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/turbine)
@@ -68908,7 +68907,7 @@
 /turf/simulated/floor/wood,
 /area/station/maintenance/apmaint)
 "vlb" = (
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/simple/yellow/hidden,
 /turf/simulated/wall/r_wall,
 /area/station/ai/satellite/atmos)
@@ -68962,7 +68961,7 @@
 	},
 /area/station/engineering/engine)
 "vlS" = (
-/obj/machinery/atmospherics/components/binary/valve/open{
+/obj/machinery/atmospherics/components/binary/valve/on{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -69051,7 +69050,7 @@
 	},
 /area/station/command/office/hop)
 "vnO" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/turf_decal/delivery/red/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -71476,7 +71475,7 @@
 /area/station/maintenance/asmaint)
 "wkz" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/visible,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	layer = 2;
 	pixel_x = 6
 	},
@@ -71607,7 +71606,7 @@
 "wlV" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible,
 /obj/machinery/alarm/directional/north,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "dloop_atm_meter";
 	name = "Distribution Loop"
 	},
@@ -73054,7 +73053,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/security/prison/perma)
 "wPO" = (
-/obj/machinery/atmospherics/components/trinary/filter/flipped/o2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/o2{
 	dir = 8;
 	name = "Gas filter (O2 tank)";
 	on = 1
@@ -73118,7 +73117,7 @@
 "wSK" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/grille,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "mair_out_meter";
 	name = "Mixed Air Tank Out"
 	},
@@ -73217,7 +73216,7 @@
 /area/station/maintenance/turbine)
 "wUn" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -74283,6 +74282,11 @@
 	},
 /turf/space,
 /area/station/engineering/mechanic_workshop)
+"xor" = (
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
+/obj/machinery/power/turbine/turbine_outlet,
+/turf/simulated/floor/engine/insulated,
+/area/station/maintenance/turbine)
 "xos" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/clothing/glasses/meson,
@@ -114160,7 +114164,7 @@ doE
 doE
 doE
 doE
-lTl
+doE
 lTl
 lTl
 lTl
@@ -114415,9 +114419,9 @@ ngU
 dlm
 dlm
 dlm
+dlm
 sza
 doE
-uTI
 uTI
 uTI
 uTI
@@ -114671,10 +114675,10 @@ jeZ
 cve
 snh
 fRw
+xor
 rtk
 guB
 doE
-uTI
 uTI
 uTI
 uTI
@@ -114929,9 +114933,9 @@ ddg
 dlm
 dlm
 dlm
+dlm
 sza
 doE
-uTI
 uTI
 uTI
 uTI
@@ -115188,7 +115192,7 @@ dmD
 doE
 doE
 doE
-uTI
+doE
 uTI
 uTI
 uTI

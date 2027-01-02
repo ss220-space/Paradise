@@ -6084,7 +6084,7 @@
 "qe" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "UO45_mair_out_meter";
 	layer = 3.3;
 	name = "Mixed Air Tank Out"
@@ -6096,7 +6096,7 @@
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "UO45_mair_in_meter";
 	layer = 3.3;
 	name = "Mixed Air Tank In"
@@ -6104,7 +6104,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
 "qg" = (
-/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7024,7 +7024,7 @@
 /area/awaymission/UO45/engineering)
 "sk" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "UO45_dloop_atm_meter";
 	name = "Distribution Loop"
 	},
@@ -7056,7 +7056,7 @@
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
 /obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	layer = 3.3
 	},
 /turf/simulated/floor/plating,
@@ -7541,7 +7541,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "tH" = (
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "UO45_wloop_atm_meter";
 	name = "Waste Loop"
 	},
@@ -7702,12 +7702,12 @@
 /area/awaymission/UO45/engineering)
 "ud" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/wall/r_wall,
 /area/awaymission/UO45/engineering)
 "ue" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/wall/r_wall,
 /area/awaymission/UO45/engineering)
 "uf" = (
@@ -7735,7 +7735,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "ui" = (
-/obj/machinery/atmospherics/components/trinary/filter/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/n2{
 	dir = 4;
 	on = 1
 	},
@@ -7808,7 +7808,7 @@
 	},
 /area/awaymission/UO45/engineering)
 "up" = (
-/obj/machinery/atmospherics/components/trinary/filter/o2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/o2{
 	dir = 4;
 	on = 1
 	},
@@ -7951,7 +7951,7 @@
 "uJ" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	layer = 3.3
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/green/visible,
@@ -7960,7 +7960,7 @@
 "uK" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	layer = 3.3
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,

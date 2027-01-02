@@ -536,7 +536,7 @@
 /area/coldcolony/malta/security/permahallway)
 "ajX" = (
 /obj/machinery/atmospherics/pipe/smart/simple/green/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -2615,7 +2615,7 @@
 /area/coldcolony/malta/resid_serv/crew_quarters/locker_toilet)
 "bbj" = (
 /obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -3076,7 +3076,7 @@
 /area/coldcolony/malta/medical/medbay)
 "blM" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	icon_state = "purplefull"
 	},
@@ -5342,7 +5342,7 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -7911,7 +7911,7 @@
 /area/coldcolony/malta/resid_serv/kitchen)
 "diM" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -10135,7 +10135,7 @@
 	},
 /area/coldcolony/malta/maintenance/kitchen)
 "egC" = (
-/obj/machinery/atmospherics/components/trinary/filter/n2o{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/n2o{
 	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
 	name = "Фильтр Оксида Азота (NO2)";
 	on = 1;
@@ -10779,7 +10779,7 @@
 	},
 /area/coldcolony/malta/engineering/chief)
 "ewS" = (
-/obj/machinery/atmospherics/components/tank/nitrous_oxide{
+/obj/machinery/atmospherics/components/tank/nitrous{
 	volume = 3000
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -10991,7 +10991,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/port/central)
 "eCV" = (
-/obj/machinery/portable_atmospherics/scrubber/huge/stationary,
+/obj/machinery/portable_atmospherics/scrubber/huge,
 /obj/effect/turf_decal/delivery/red/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -11981,7 +11981,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/power/electrolyzer,
+/obj/machinery/electrolyzer,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "caution"
@@ -12977,7 +12977,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -13729,7 +13729,7 @@
 /area/coldcolony/malta/security/prison/cell_block/A)
 "fOs" = (
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -21111,7 +21111,7 @@
 /turf/simulated/floor/wood/fancy/light,
 /area/coldcolony/malta/bridge/captain)
 "iVM" = (
-/obj/machinery/atmospherics/components/trinary/filter/co2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/co2{
 	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
 	name = "Фильтр Углекислого Газа (СO2)";
 	on = 1;
@@ -25531,7 +25531,7 @@
 /turf/simulated/floor/wood/cherry/cold,
 /area/coldcolony/ruin/abandoned_house)
 "kQr" = (
-/obj/machinery/atmospherics/components/trinary/filter/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/n2{
 	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
 	dir = 8;
 	name = "Фильтр Азота (N2)";
@@ -32437,7 +32437,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/shallway)
 "nMO" = (
-/obj/machinery/atmospherics/components/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	volume = 2000
 	},
 /turf/simulated/floor/plasteel{
@@ -33374,7 +33374,7 @@
 /area/coldcolony/malta/maintenance/research)
 "ohj" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/cyan/hidden,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
@@ -35535,7 +35535,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/locker_toilet)
 "pbO" = (
-/obj/machinery/atmospherics/components/tank/nitrous_oxide{
+/obj/machinery/atmospherics/components/tank/nitrous{
 	volume = 3000
 	},
 /obj/machinery/light{
@@ -36323,7 +36323,7 @@
 "ppN" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/directional/west,
-/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/server)
 "ppP" = (
@@ -40753,7 +40753,7 @@
 /area/ruin/unpowered/coldcolony_outside)
 "rod" = (
 /obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "caution"
@@ -46649,7 +46649,7 @@
 /area/coldcolony/malta/resid_serv/kitchen)
 "tNa" = (
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -46741,7 +46741,7 @@
 /turf/simulated/floor/wood/fancy/birch,
 /area/coldcolony/malta/bridge/vip)
 "tQt" = (
-/obj/machinery/atmospherics/components/trinary/filter/o2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/o2{
 	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
 	dir = 8;
 	name = "Фильтр Кислорода (O2)";
@@ -51146,7 +51146,7 @@
 	},
 /area/coldcolony/malta/bridge/vip)
 "vDz" = (
-/obj/machinery/power/generator,
+/obj/machinery/power/thermoelectric_generator,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "vault"
@@ -53293,7 +53293,7 @@
 /area/coldcolony/ruin/abandoned_banya)
 "wEi" = (
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "caution"
@@ -55189,7 +55189,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/hallway/cargo_escape/exit)
 "xpf" = (
-/obj/machinery/atmospherics/components/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	dir = 1;
 	volume = 2000
 	},
@@ -56978,7 +56978,7 @@
 /turf/simulated/floor/plating/asteroid/snow,
 /area/ruin/unpowered/coldcolony_outside)
 "ydu" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "caution"

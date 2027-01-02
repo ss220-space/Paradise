@@ -2647,7 +2647,7 @@
 /area/mine/lobby)
 "pL" = (
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/hidden,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},

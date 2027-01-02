@@ -1840,7 +1840,7 @@
 /area/planetoid/jungle/temple_outer)
 "ayF" = (
 /obj/effect/turf_decal/delivery/blue,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/visible/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -4163,7 +4163,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/spaceport/lz_sol)
 "bfY" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -5773,7 +5773,7 @@
 /area/planetoid/lazarus/security/lobby)
 "bzb" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/purple/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
@@ -8442,9 +8442,7 @@
 	layer = 3.2;
 	name = "Virology Shutters"
 	},
-/obj/machinery/atmospherics/pipe/cap/hidden{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/medical/virology/lab)
 "cfN" = (
@@ -9995,7 +9993,7 @@
 /area/planetoid/lazarus/maintenance/abandonedhangar)
 "czU" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/cyan/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "cAc" = (
@@ -10771,7 +10769,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/processing)
 "cLm" = (
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -12340,7 +12338,7 @@
 /area/planetoid/lazarus/maintenance/research/robotics)
 "dfk" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel/dark,
 /area/planetoid/lazarus/engineering/teg)
 "dfl" = (
@@ -18738,7 +18736,7 @@
 /area/planetoid/lazarus/hallway/primary/aft/south)
 "eQy" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/green/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -21410,7 +21408,7 @@
 /area/planetoid/lazarus/nexus)
 "fzF" = (
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -22061,7 +22059,7 @@
 	},
 /area/planetoid/lazarus/security/lobby)
 "fIF" = (
-/obj/machinery/atmospherics/components/trinary/filter/flipped/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2{
 	dir = 4
 	},
 /obj/structure/cable/layer1,
@@ -22136,7 +22134,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/water_purification)
 "fJP" = (
@@ -22953,7 +22951,7 @@
 	},
 /area/planetoid/lazarus/science/toxins/mixing)
 "fWa" = (
-/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom,
 /turf/simulated/floor/bluegrid/telecomms/mainframe,
 /area/planetoid/lazarus/science/server)
 "fWv" = (
@@ -25481,7 +25479,7 @@
 	},
 /area/planetoid/lazarus/service/chapel/morgue)
 "gDw" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "purplefull"
@@ -26706,7 +26704,7 @@
 /area/planetoid/lazarus/hallway/primary/aft/south)
 "gUu" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkbrowncorners"
@@ -26859,7 +26857,7 @@
 	},
 /area/planetoid/lazarus/service/library)
 "gWJ" = (
-/obj/machinery/atmospherics/components/binary/valve/digital/open{
+/obj/machinery/atmospherics/components/binary/valve/digital/on{
 	desc = "Позволяет отключить подачу дыхательной смеси на станцию, не отключая саму закачку газа. (Например, если требуется подать только смесь из оранжевых труб)";
 	dir = 4;
 	name = "Подача дыхательной смеси на станцию"
@@ -27971,7 +27969,7 @@
 	},
 /area/planetoid/lazarus/abandoned_building/weather_station)
 "hnh" = (
-/obj/machinery/portable_atmospherics/canister/toxins{
+/obj/machinery/portable_atmospherics/canister/plasma{
 	anchored = 1
 	},
 /turf/simulated/floor/engine/plasma,
@@ -28675,7 +28673,7 @@
 /area/planetoid/spaceport/escape_shuttle)
 "hvd" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -28869,7 +28867,7 @@
 /obj/structure/window/reinforced{
 	dir = 4
 	},
-/obj/machinery/atmospherics/components/trinary/filter/o2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/o2{
 	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
 	dir = 8;
 	name = "Фильтр Кислорода (O2)";
@@ -30841,7 +30839,7 @@
 /area/planetoid/jungle/west)
 "hXj" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/science/toxins/mixing)
 "hXn" = (
@@ -35468,7 +35466,7 @@
 	},
 /area/planetoid/lazarus/medical/virology/lab)
 "joZ" = (
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "dloop_atm_meter";
 	name = "Distribution Loop"
 	},
@@ -36828,7 +36826,7 @@
 	},
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whitepurple"
@@ -37436,7 +37434,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/nexus/maintenance)
 "jQE" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
@@ -40298,7 +40296,7 @@
 /area/planetoid/lazarus/abandoned_building/secpost)
 "kDZ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -41382,7 +41380,7 @@
 /area/planetoid/lazarus/medical/surgery/south)
 "kSY" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
@@ -41524,7 +41522,7 @@
 	},
 /area/planetoid/lazarus/security/customs)
 "kVn" = (
-/obj/machinery/portable_atmospherics/scrubber/huge/stationary,
+/obj/machinery/portable_atmospherics/scrubber/huge,
 /obj/effect/turf_decal/delivery/red/hollow,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -42787,7 +42785,7 @@
 	},
 /area/planetoid/lazarus/hallway/primary/aft/west)
 "llv" = (
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	dir = 6;
@@ -43515,7 +43513,7 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
-/obj/machinery/atmospherics/components/trinary/filter/flipped/co2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/co2{
 	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения.";
 	dir = 4;
 	name = "Фильтр Углекислого Газа (СO2).";
@@ -43965,7 +43963,7 @@
 	dir = 8
 	},
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -44644,7 +44642,7 @@
 /area/planetoid/lazarus/nexus)
 "lLG" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/purple/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
@@ -45774,7 +45772,7 @@
 /area/planetoid/lazarus/science/toxins/launch)
 "mcz" = (
 /obj/effect/turf_decal/delivery/red,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/visible/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -46057,7 +46055,7 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
-/obj/machinery/atmospherics/components/trinary/filter/flipped/n2o{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2o{
 	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
 	dir = 4;
 	name = "Фильтр Оксида Азота (NO2)";
@@ -47641,7 +47639,7 @@
 /area/planetoid/lazarus/command/office/ce)
 "mDt" = (
 /obj/machinery/atmospherics/pipe/smart/simple/green/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/structure/railing{
 	dir = 8
 	},
@@ -50632,7 +50630,7 @@
 "nxS" = (
 /obj/effect/mapping_helpers/atmos_build_spot,
 /obj/machinery/atmospherics/pipe/smart/simple/general/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel/dark,
 /area/planetoid/lazarus/engineering/teg)
 "nxZ" = (
@@ -53518,7 +53516,7 @@
 	},
 /area/planetoid/lazarus/service/chapel)
 "oou" = (
-/obj/machinery/power/electrolyzer,
+/obj/machinery/electrolyzer,
 /obj/effect/turf_decal/delivery/white/hollow,
 /obj/effect/turf_decal/stripes/corner{
 	dir = 1
@@ -55045,7 +55043,7 @@
 /area/planetoid/lazarus/security/hallway/armory)
 "oKm" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -57003,7 +57001,7 @@
 /obj/structure/window/reinforced{
 	dir = 4
 	},
-/obj/machinery/atmospherics/components/trinary/filter/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/n2{
 	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
 	name = "Фильтр Азота (N2)";
 	on = 1;
@@ -60796,7 +60794,7 @@
 /area/planetoid/lazarus/security/courtroom)
 "qng" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
@@ -61912,7 +61910,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/west_eng_cave)
 "qAc" = (
-/obj/machinery/atmospherics/components/trinary/filter/flipped/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2{
 	dir = 4
 	},
 /turf/simulated/floor/engine,
@@ -64369,7 +64367,7 @@
 	},
 /area/planetoid/lazarus/engineering/atmos)
 "rjR" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
@@ -67043,7 +67041,7 @@
 	name = "---Merge Conflict Marker---";
 	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/blue/hollow,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
@@ -68175,7 +68173,7 @@
 	},
 /area/planetoid/lazarus/science/toxins)
 "snc" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
@@ -69335,7 +69333,7 @@
 /area/planetoid/lazarus/commons/cabin/one)
 "sFZ" = (
 /obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -71325,7 +71323,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/security/medical)
 "tgr" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -73498,7 +73496,7 @@
 	},
 /area/planetoid/lazarus/service/chapel/office)
 "tLW" = (
-/obj/machinery/portable_atmospherics/scrubber/huge/stationary,
+/obj/machinery/portable_atmospherics/scrubber/huge,
 /obj/effect/turf_decal/delivery/red/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -74117,7 +74115,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/south)
 "tTx" = (
-/obj/machinery/portable_atmospherics/canister/sleeping_agent{
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide{
 	anchored = 1
 	},
 /turf/simulated/floor/engine/n20,
@@ -74245,7 +74243,7 @@
 /area/planetoid/lazarus/cargo/restroom)
 "tVc" = (
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
@@ -78368,7 +78366,7 @@
 /turf/simulated/floor/planetoid/grass/scorched3/sandedge/directional/west,
 /area/planetoid/jungle/orbital_strike)
 "uYr" = (
-/obj/machinery/atmospherics/fission_reactor/roundstart,
+/obj/machinery/fission_reactor/roundstart,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "uYs" = (
@@ -79310,7 +79308,7 @@
 	},
 /area/planetoid/lakes/east)
 "vlM" = (
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/yellow/visible,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -80513,7 +80511,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/abandonedhangar)
 "vDb" = (
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
@@ -86329,7 +86327,7 @@
 /area/planetoid/lazarus/maintenance/research/electrical)
 "xbc" = (
 /obj/machinery/atmospherics/pipe/smart/simple/green/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -89541,7 +89539,7 @@
 /area/planetoid/lazarus/medical/sleeper)
 "xUx" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/engineering/storage/secure)

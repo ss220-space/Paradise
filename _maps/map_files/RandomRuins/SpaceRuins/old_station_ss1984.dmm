@@ -1233,7 +1233,7 @@
 "fv" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/beta_atmos)
 "fw" = (
@@ -3097,7 +3097,7 @@
 /area/ruin/space/ancientstation/beta_atmos)
 "nv" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/trinary/filter/co2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/co2{
 	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
 	dir = 1;
 	name = "Фильтр Углекислого Газа (СO2)";
@@ -5848,7 +5848,7 @@
 /area/ruin/space/ancientstation/charlie_hydroroom)
 "zh" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/green/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plating/airless,
 /area/ruin/space/ancientstation/beta_atmos)
 "zi" = (
@@ -6811,7 +6811,7 @@
 "DE" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/beta_atmos)
 "DG" = (
@@ -7130,7 +7130,7 @@
 /area/ruin/space/ancientstation/hivebot)
 "EY" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/trinary/filter/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/n2{
 	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
 	dir = 1;
 	name = "Фильтр Азота (N2)";
@@ -7335,7 +7335,7 @@
 "FV" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/smart/manifold/yellow/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/beta_atmos)
 "FX" = (
@@ -9159,7 +9159,7 @@
 /area/template_noop)
 "NZ" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/trinary/filter/o2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/o2{
 	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
 	dir = 1;
 	name = "Фильтр Кислорода (O2)";
@@ -10181,7 +10181,7 @@
 /area/ruin/space/ancientstation/charlie_kitchen)
 "Sg" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/alarm/old/directional/east,
 /turf/simulated/floor/plating,
