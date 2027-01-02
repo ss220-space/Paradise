@@ -53,10 +53,10 @@ GLOBAL_DATUM_INIT(ghost_hud_panel, /datum/ui_module/ghost_hud_panel, new)
 
 		if("ahud_on")
 			if(!check_rights(R_ADMIN | R_MOD | R_MENTOR, FALSE))
-				to_chat(ghost, span_warning("У вас недостаточно прав для использования этой функции."))
+				to_chat(ghost, span_warning("У вас недостаточно прав для использования этой функции."), confidential = FALSE)
 				return FALSE
 			if(!CONFIG_GET(flag/allow_antag_hud) && !ghost.client.holder)
-				to_chat(ghost, span_warning("Администраторы отключили это для данного раунда."))
+				to_chat(ghost, span_warning("Администраторы отключили это для данного раунда."), confidential = FALSE)
 				return FALSE
 
 			var/datum/persistent_client/persistent = ghost.client?.persistent_client

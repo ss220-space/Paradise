@@ -96,6 +96,10 @@
 	wall_type = /obj/effect/forcefield/wizard/guardian
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
 
+/// Keep the guardian as the wall caster even when the spell is cast through its summoner.
+/datum/action/cooldown/spell/forcewall/greater/guardian/get_wall_caster(atom/cast_on)
+	return owner
+
 /obj/effect/forcefield/wizard/guardian
 	desc = "Непробиваемый барьер неизвестной сущности."
 	icon_state = "at_shield2"
@@ -103,6 +107,6 @@
 
 /obj/effect/forcefield/wizard/guardian/CanAllowThrough(atom/movable/mover, border_dir)
 	. = ..()
-	var/mob/living/simple_animal/hostile/guardian/guardian = mover
+	var/mob/living/simple_animal/hostile/guardian/guardian = caster_weakref?.resolve()
 	if(istype(guardian) && mover == guardian.summoner)
 		return TRUE

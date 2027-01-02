@@ -37,9 +37,41 @@ jobs:
     if: ( !contains(github.event.head_commit.message, '[ci skip]') )
     name: Start Gate
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      # The BYOND versions to test, as a JSON list for the matrices: STABLE, and BETA when _build_dependencies.sh sets one.
+      byond: ${{ steps.versions.outputs.byond }}
     steps:
-      - name: Mandatory Empty Step
-        run: exit 0
+      # A download from GitHub sometimes hangs until the job's limit, and git's own low-speed limit doesn't stop it.
+      # A step over its limit counts as failed, so the second step tries once more.
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v7
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout: _build_dependencies.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Checkout, second try
+        if: steps.checkout.outcome == 'failure'
+        uses: actions/checkout@v7
+        timeout-minutes: 3
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout: _build_dependencies.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Choose the BYOND versions
+        id: versions
+        run: |
+          source _build_dependencies.sh
+          versions='["STABLE"]'
+          if [ -n "${BETA_BYOND_MAJOR:-}" ] && [ -n "${BETA_BYOND_MINOR:-}" ]; then
+            versions='["STABLE", "BETA"]'
+          fi
+          echo "byond=$versions" | tee -a "$GITHUB_OUTPUT"
 
   run_linters:
     name: Run Linters
@@ -67,6 +99,7 @@ jobs:
     needs: start_gate
     uses: ./.github/workflows/setup_build_artifact_station_tests.yml
     with:
+      byond: ${{ needs.start_gate.outputs.byond }}
       ref: ${{ inputs.ref }}
 
   game_build_artifact:
@@ -74,22 +107,25 @@ jobs:
     needs: start_gate
     uses: ./.github/workflows/setup_build_artifact_unit_tests.yml
     with:
+      byond: ${{ needs.start_gate.outputs.byond }}
       ref: ${{ inputs.ref }}
 
   station_mapload_tests:
     name: Station Tests
-    needs: station_build_artifact
+    needs: [start_gate, station_build_artifact]
     uses: ./.github/workflows/perform_station_tests.yml
     with:
       stations: '["cyberiad", "delta", "nova", "lazarus"]'
       all_levels_station: cyberiad
+      byond: ${{ needs.start_gate.outputs.byond }}
       ref: ${{ inputs.ref }}
 
   unit_tests:
     name: SQL Validation + Unit Tests
-    needs: game_build_artifact
+    needs: [start_gate, game_build_artifact]
     uses: ./.github/workflows/run_unit_tests.yml
     with:
+      byond: ${{ needs.start_gate.outputs.byond }}
       ref: ${{ inputs.ref }}
 
   completion_gate:

@@ -84,7 +84,7 @@ GLOBAL_LIST_EMPTY(antagonist_teams)
 
 	var/name = tgui_input_list(user, "Choose a player to add to this team", "Add Team Member", valid_minds)
 	if(!name)
-		to_chat(user, span_warning("No suitable humanoid targets found!"))
+		to_chat(user, span_warning("No suitable humanoid targets found!"), confidential = TRUE)
 		return
 
 	var/datum/mind/new_member = valid_minds[name]
@@ -133,7 +133,7 @@ GLOBAL_LIST_EMPTY(antagonist_teams)
 		return
 
 	for(var/datum/mind/member as anything in members)
-		to_chat(member.current, "<font color='#d6000b'>[span_bold("Admin Team Message ([user.key]): ")][span_notice("[message]")]")
+		to_chat(member.current, "<font color='#d6000b'>[span_bold("Admin Team Message ([user.key]): ")][span_notice("[message]")]", confidential = TRUE)
 
 	message_admins("Team Message: [key_name(user)] -> '[name]' team. Message: [message]")
 	log_admin("Team Message: [key_name(user)] -> '[name]' team. Message: [message]")
@@ -221,7 +221,7 @@ GLOBAL_LIST_EMPTY(antagonist_teams)
  */
 /datum/admins/proc/check_teams()
 	if(!SSticker.HasRoundStarted())
-		to_chat(usr, span_warning("The game hasn't started yet!"))
+		to_chat(usr, span_warning("The game hasn't started yet!"), confidential = TRUE)
 		return
 
 	var/datum/browser/popup = new(usr, "teams", "Team List", 500, 500)

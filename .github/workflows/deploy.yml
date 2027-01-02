@@ -15,6 +15,11 @@ on:
       main_other_branch:
         description: "Main: another branch (replaces the choice above)"
         type: string
+      main_byond:
+        description: "Main: BYOND version (the numbers are in _build_dependencies.sh)"
+        type: choice
+        options: &byond [stable, beta]
+        default: stable
       secondary_branch:
         description: "Secondary: branch"
         type: choice
@@ -23,6 +28,20 @@ on:
       secondary_other_branch:
         description: "Secondary: another branch (replaces the choice above)"
         type: string
+      secondary_byond:
+        description: "Secondary: BYOND version"
+        type: choice
+        options: *byond
+        default: stable
+      build_sets:
+        description: "Build the test-merge sets first (takes about 10 minutes)"
+        type: boolean
+        default: true
+      # The field of the Testmerge Worker.
+      require_all:
+        description: "Stop if a pull request is left out of a set"
+        type: boolean
+        default: true
       run_ci_again:
         description: "Run CI again, even on a commit that passed or failed it"
         type: boolean
@@ -35,28 +54,18 @@ permissions:
   contents: read
 
 jobs:
-  plan:
-    name: Check the form
+  # It always runs: behind a skipped job, GitHub would skip the CI jobs too.
+  sets:
+    name: Build the test-merge sets
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    # Another run of the worker may have to end first.
+    timeout-minutes: 60
     permissions:
       contents: read
-      actions: read
+      # Starts the Testmerge Worker, and stops it when the Deploy is cancelled.
+      actions: write
       statuses: read
-      # For the approvals of a set.
       deployments: read
-      issues: read
-      pull-requests: read
-    outputs:
-      attempt: ${{ github.run_attempt }}
-      main_sha: ${{ steps.plan.outputs.main_sha }}
-      main_ci_sha: ${{ steps.plan.outputs.main_ci_sha }}
-      main_description: ${{ steps.plan.outputs.main_description }}
-      main_payload: ${{ steps.plan.outputs.main_payload }}
-      secondary_sha: ${{ steps.plan.outputs.secondary_sha }}
-      secondary_ci_sha: ${{ steps.plan.outputs.secondary_ci_sha }}
-      secondary_description: ${{ steps.plan.outputs.secondary_description }}
-      secondary_payload: ${{ steps.plan.outputs.secondary_payload }}
     steps:
       - &admins_only
         name: Only repository admins
@@ -73,12 +82,82 @@ jobs:
             fi
           done
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
+      # A download from GitHub sometimes hangs until the job's limit, and git's own low-speed limit doesn't stop it.
+      # A step over its limit counts as failed, so the second step tries once more.
+      - &checkout
+        name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        timeout-minutes: 2
+        continue-on-error: true
+        with: &tools_only
           sparse-checkout: |
             tools/deploy
             tools/testmerge
           persist-credentials: false
+
+      - &checkout_again
+        name: Checkout, second try
+        if: steps.checkout.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        timeout-minutes: 2
+        with: *tools_only
+
+      - name: Build the sets that the form names
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_SETS: ${{ inputs.build_sets }}
+          REQUIRE_ALL: ${{ inputs.require_all }}
+          MAIN_BRANCH: ${{ inputs.main_branch }}
+          MAIN_OTHER_BRANCH: ${{ inputs.main_other_branch }}
+          MAIN_BYOND: ${{ inputs.main_byond }}
+          SECONDARY_BRANCH: ${{ inputs.secondary_branch }}
+          SECONDARY_OTHER_BRANCH: ${{ inputs.secondary_other_branch }}
+          SECONDARY_BYOND: ${{ inputs.secondary_byond }}
+          RUN_CI_AGAIN: ${{ inputs.run_ci_again }}
+          SKIP_CI_REASON: ${{ inputs.skip_ci_reason }}
+        run: python3 tools/deploy/build_sets.py
+
+      # Otherwise the worker goes on without this Deploy, and the next Deploy waits for it.
+      - name: Stop the worker run that this Deploy started
+        if: cancelled() && steps.build.outputs.worker_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKER_RUN: ${{ steps.build.outputs.worker_run }}
+        run: gh api --method POST --silent "repos/$GITHUB_REPOSITORY/actions/runs/$WORKER_RUN/cancel"
+
+  plan:
+    name: Check the form
+    needs: sets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      statuses: read
+      # For the approvals of a set.
+      deployments: read
+      issues: read
+      pull-requests: read
+    outputs:
+      attempt: ${{ github.run_attempt }}
+      main_sha: ${{ steps.plan.outputs.main_sha }}
+      main_ci_sha: ${{ steps.plan.outputs.main_ci_sha }}
+      main_description: ${{ steps.plan.outputs.main_description }}
+      main_payload: ${{ steps.plan.outputs.main_payload }}
+      main_byond: ${{ steps.plan.outputs.main_byond }}
+      secondary_sha: ${{ steps.plan.outputs.secondary_sha }}
+      secondary_ci_sha: ${{ steps.plan.outputs.secondary_ci_sha }}
+      secondary_description: ${{ steps.plan.outputs.secondary_description }}
+      secondary_payload: ${{ steps.plan.outputs.secondary_payload }}
+      secondary_byond: ${{ steps.plan.outputs.secondary_byond }}
+    steps:
+      - *admins_only
+
+      - *checkout
+
+      - *checkout_again
 
       - name: Choose the commits
         id: plan
@@ -86,8 +165,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MAIN_BRANCH: ${{ inputs.main_branch }}
           MAIN_OTHER_BRANCH: ${{ inputs.main_other_branch }}
+          MAIN_BYOND: ${{ inputs.main_byond }}
           SECONDARY_BRANCH: ${{ inputs.secondary_branch }}
           SECONDARY_OTHER_BRANCH: ${{ inputs.secondary_other_branch }}
+          SECONDARY_BYOND: ${{ inputs.secondary_byond }}
           RUN_CI_AGAIN: ${{ inputs.run_ci_again }}
           SKIP_CI_REASON: ${{ inputs.skip_ci_reason }}
         run: python3 tools/deploy/plan.py
@@ -162,6 +243,7 @@ jobs:
     outputs: &reach_outputs
       unreachable: ${{ steps.reach.outputs.unreachable }}
     permissions: &deploy_permissions
+      actions: read
       deployments: write
       statuses: write
     environment: &host_access
@@ -178,6 +260,8 @@ jobs:
       DESCRIPTION: ${{ needs.plan.outputs.main_description }}
       # The whole branch name and reason: a description holds 140 characters.
       PAYLOAD: ${{ needs.plan.outputs.main_payload }}
+      BYOND: ${{ needs.plan.outputs.main_byond }}
+      CI_JOB: CI (Main)
     steps: &deploy_steps
       # A re-run of selected jobs keeps the old result of the plan job.
       - *admins_only
@@ -218,6 +302,21 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent \
             -f state=success -f context=ss1984/deploy-ci -f description="CI passed in a Deploy" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+      # CI passes when only its BETA jobs fail. plan.py checks them when CI ran earlier.
+      - name: Check the BETA jobs of CI
+        if: steps.reach.outputs.unreachable == '' && env.TESTED_SHA != '' && env.BYOND == 'beta'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jobs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select((.name | startswith(env.CI_JOB + " / ")) and (.name | test("\\bBETA\\b"))) | "\(.conclusion): \(.name)"')
+          # The commit can choose a part of the names, and the runner obeys "##[command]" anywhere in a line.
+          sed 's/##\[/## [/g' <<< "${jobs:-There are no BETA jobs.}"
+          if [ -z "$jobs" ] || grep -qv '^success: ' <<< "$jobs"; then
+            echo "::error::CI is not green with the beta BYOND. The server was not changed."
+            exit 1
+          fi
 
       - name: Create the entry in Deployments
         id: deployment
@@ -271,7 +370,8 @@ jobs:
           isp_lists=0
           on_host 5m isp-lists || isp_lists=$?
           build=0
-          on_host 45m "deploy $SERVER $SHA" || build=$?
+          if [ "$BYOND" = beta ]; then slot=" beta"; else slot=""; fi
+          on_host 45m "deploy $SERVER $SHA$slot" || build=$?
           printf '\n::%s::\n' "$marker"
 
           if [ "$isp_lists" != 0 ]; then
@@ -327,6 +427,8 @@ jobs:
       TESTED_SHA: ${{ needs.plan.outputs.secondary_ci_sha }}
       DESCRIPTION: ${{ needs.plan.outputs.secondary_description }}
       PAYLOAD: ${{ needs.plan.outputs.secondary_payload }}
+      BYOND: ${{ needs.plan.outputs.secondary_byond }}
+      CI_JOB: ${{ needs.plan.outputs.secondary_ci_sha == needs.plan.outputs.main_ci_sha && 'CI (Main)' || 'CI (Secondary)' }}
     steps: *deploy_steps
 
   secondary_second_machine:

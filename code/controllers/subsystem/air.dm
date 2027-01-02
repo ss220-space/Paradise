@@ -924,7 +924,7 @@ SUBSYSTEM_DEF(air)
 
 	log_debug(err)
 	var/msg = "MILLA has crashed. SSair will stop running, and all atmospherics will stop functioning. Every turf will report as full of breathable air, and all fires will be extinguished. Shuttle call highly recommended."
-	to_chat(GLOB.admins, span_boldannounceooc("[msg]"))
+	to_chat(GLOB.admins, span_boldannounceooc("[msg]"), confidential = TRUE)
 	log_world(msg)
 
 	// Disable firing.

@@ -25,7 +25,7 @@ ADMIN_VERB(outfit_manager, R_EVENT, "Outfit Manager", "View and edit outfits.", 
 /datum/admins/proc/delete_outfit(mob/admin,datum/outfit/O)
 	GLOB.custom_outfits -= O
 	qdel(O)
-	to_chat(admin,span_notice("Outfit deleted."))
+	to_chat(admin,span_notice("Outfit deleted."), confidential = TRUE)
 	outfit_manager(admin)
 
 /datum/admins/proc/load_outfit(mob/admin)
@@ -35,15 +35,15 @@ ADMIN_VERB(outfit_manager, R_EVENT, "Outfit Manager", "View and edit outfits.", 
 	var/filedata = WRAP_FILE2TEXT(outfit_file)
 	var/json = json_decode(filedata)
 	if(!json)
-		to_chat(admin,span_warning("JSON decode error."))
+		to_chat(admin,span_warning("JSON decode error."), confidential = TRUE)
 		return
 	var/otype = text2path(json["outfit_type"])
 	if(!ispath(otype,/datum/outfit))
-		to_chat(admin,span_warning("Malformed/Outdated file."))
+		to_chat(admin,span_warning("Malformed/Outdated file."), confidential = TRUE)
 		return
 	var/datum/outfit/O = new otype
 	if(!O.load_from(json))
-		to_chat(admin,span_warning("Malformed/Outdated file."))
+		to_chat(admin,span_warning("Malformed/Outdated file."), confidential = TRUE)
 		return
 	GLOB.custom_outfits += O
 	outfit_manager(admin)

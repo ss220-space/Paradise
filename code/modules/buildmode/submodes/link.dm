@@ -29,7 +29,7 @@
 	to_chat(user, span_purple(boxed_message(
 		"[span_bold("Select button to link")] -> Left Mouse Button on obj\n\
 		[span_bold("Link/unlink to selected button")] -> Right Mouse Button on obj"))
-	)
+	, confidential = TRUE)
 
 // FIXME: this probably would work better with something component-based
 /datum/buildmode_mode/link/handle_click(mob/user, params, obj/object)
@@ -51,7 +51,7 @@
 					return
 			if(P.id_tag == M.id && P.id_tag && P.id_tag != "")
 				P.id_tag = null
-				to_chat(user, "[P] unlinked.")
+				to_chat(user, "[P] unlinked.", confidential = TRUE)
 				speed_execute()
 				return
 			if(!M.normaldoorcontrol)
@@ -73,7 +73,7 @@
 					return
 			if(P.id_tag == M.id && P.id_tag && P.id_tag != "")
 				P.id_tag = null
-				to_chat(user, "[P] unlinked.")
+				to_chat(user, "[P] unlinked.", confidential = TRUE)
 				speed_execute()
 				return
 			if(M.normaldoorcontrol)
