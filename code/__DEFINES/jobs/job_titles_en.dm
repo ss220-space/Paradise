@@ -69,6 +69,10 @@
 #define JOB_TITLE_AI "AI"
 #define JOB_TITLE_CYBORG "Cyborg"
 
+// Lavaland
+#define JOB_TITLE_ASH_WALKER "Ash Walker"
+#define JOB_TITLE_ASH_WALKER_SHAMAN "Ash Walker Shaman"
+
 // Central Command
 #define JOB_TITLE_CCOFFICER "Nanotrasen Navy Officer"
 #define JOB_TITLE_CCFIELD "Nanotrasen Navy Field Officer"

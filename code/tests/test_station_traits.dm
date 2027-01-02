@@ -9,6 +9,8 @@
 			continue
 		if(initial(job.department) == STATION_DEPARTMENT_SILICON)
 			continue
+		if(initial(job.department) == STATION_DEPARTMENT_OTHER)
+			continue
 		//if((initial(job.job_flags) & STATION_TRAIT_JOB_FLAGS) == STATION_TRAIT_JOB_FLAGS)
 		//	continue
 		if(!(job in cyber_trait.job_to_cybernetic))

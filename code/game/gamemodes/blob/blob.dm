@@ -14,6 +14,7 @@
 	var/players_per_core = BLOB_PLAYERS_PER_CORE
 
 /datum/game_mode/blob/pre_setup()
+	restricted_jobs |= list(JOB_TITLE_ASH_WALKER, JOB_TITLE_ASH_WALKER_SHAMAN)
 	var/list/possible_blobs = get_players_for_role(ROLE_BLOB)
 
 	// stop setup if no possible traitors

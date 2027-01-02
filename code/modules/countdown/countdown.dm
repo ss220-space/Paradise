@@ -103,6 +103,16 @@
 		var/completion = round(clone_pod.get_completion())
 		return completion
 
+/obj/effect/countdown/ash_walker_egg
+	name = "ash walker egg countdown"
+	invisibility = INVISIBILITY_LEVEL_TWO
+
+/obj/effect/countdown/ash_walker_egg/get_value()
+	var/obj/effect/mob_spawn/human/ash_walker/egg = attached_to
+	if(!istype(egg))
+		return
+	return egg.get_incubation_seconds_left()
+
 /obj/effect/countdown/anomaly
 	name = "anomaly countdown"
 

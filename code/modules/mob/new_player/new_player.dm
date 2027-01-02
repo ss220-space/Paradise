@@ -313,6 +313,8 @@
 		return 0
 	if(!job.can_novice_play(client))
 		return 0
+	if(istype(job, /datum/job/ash_walker) && !job.check_custom_requirements(client))
+		return 0
 
 	if(CONFIG_GET(flag/assistant_limit))
 		if(job.title == JOB_TITLE_CIVILIAN)
@@ -361,7 +363,7 @@
 /mob/new_player/proc/random_job()
 	var/jobs_available = list()
 	for(var/datum/job/job in SSjobs.occupations)
-		if(job && IsJobAvailable(job.title) && !job.barred_by_disability(client) && job.check_custom_requirements(client))
+		if(job && job.allow_random_job && IsJobAvailable(job.title) && !job.barred_by_disability(client) && job.check_custom_requirements(client))
 			jobs_available += job.title
 	if(!length(jobs_available))
 		return FALSE
@@ -528,6 +530,8 @@
 #define ARRIVALS_ANNOUNCEMENT_COMPUTER "Уведомитель о прибытии"
 
 /mob/new_player/proc/AnnounceArrival(mob/living/carbon/human/character, rank, join_message)
+	if(!character.mind || character.mind.offstation_role)
+		return
 	if(SSticker.current_state == GAME_STATE_PLAYING)
 		var/ailist[] = list()
 		for(var/mob/living/silicon/ai/A in GLOB.alive_mob_list)
@@ -558,6 +562,8 @@
 	return message
 
 /proc/add_employment_contract(mob/living/carbon/human/employee)
+	if(employee.mind?.offstation_role)
+		return
 	for(var/obj/structure/filingcabinet/employment/cabinet as anything in GLOB.employmentCabinets)
 		if(cabinet.populated)
 			cabinet.addFile(employee)
@@ -619,6 +625,7 @@
 		STATION_DEPARTMENT_RU_MEDICAL = list(jobs = list(), titles = GLOB.medical_positions, color = "#99ffe6", colBreak = 1),
 		STATION_DEPARTMENT_RU_SCIENCE = list(jobs = list(), titles = GLOB.science_positions, color = "#e6b3e6"),
 		STATION_DEPARTMENT_RU_SUPPLY = list(jobs = list(), titles = GLOB.supply_positions, color = "#ead4ae"),
+		STATION_DEPARTMENT_RU_ASH_WALKER = list(jobs = list(), titles = list(JOB_TITLE_ASH_WALKER, JOB_TITLE_ASH_WALKER_SHAMAN), color = "#9e6b3f", colBreak = 1),
 	)
 	for(var/datum/job/job in SSjobs.occupations)
 		if(job && IsJobAvailable(job.title) && !job.barred_by_disability(client))

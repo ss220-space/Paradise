@@ -117,6 +117,10 @@
 #define COMSIG_ORGAN_IMPLANTED "organ_implanted"
 ///from [/obj/item/organ/internal/remove]:
 #define COMSIG_ORGAN_REMOVED "organ_removed"
+///from [/obj/item/organ/internal/brain/transfer_identity]: sent to the brain's owner before their mind is transferred into the brain.
+#define COMSIG_LIVING_PRE_BRAIN_TRANSFER "living_pre_brain_transfer"
+	/// Prevents the owner's mind from being transferred into the brain.
+	#define COMPONENT_CANCEL_BRAIN_TRANSFER (1<<0)
 ///from [/obj/item/organ/internal/cyberimp/mouth/translator/check_lang]
 #define COMSIG_LANG_PRE_ACT "check_language"
 	#define COMSIG_LANG_SECURED (1<<0)

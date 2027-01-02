@@ -6,6 +6,18 @@
 "ay" = (
 /turf/space,
 /area/space)
+"aD" = (
+/obj/structure/lavaland/ash_walker/no_starting_meat,
+/turf/simulated/floor/mineral/titanium/yellow,
+/area/fastload)
+"aE" = (
+/obj/effect/mob_spawn/human/ash_walker,
+/turf/simulated/floor/mineral/titanium/yellow,
+/area/fastload)
+"aF" = (
+/obj/effect/mob_spawn/human/ash_walker/shaman,
+/turf/simulated/floor/mineral/titanium/yellow,
+/area/fastload)
 "aJ" = (
 /obj/effect/landmark/spawner/late/crew,
 /turf/simulated/floor/mineral/titanium/blue,
@@ -32,7 +44,6 @@
 /obj/item/gun/projectile/automatic/pistol/enforcer,
 /obj/item/gun/projectile/automatic/pistol/enforcer/lethal,
 /obj/item/gun/projectile/automatic/pistol/m1911,
-/obj/item/gun/projectile/automatic/pistol/sp8,
 /obj/item/gun/projectile/automatic/pistol/stechkin,
 /turf/simulated/floor/mineral/titanium/purple,
 /area/fastload/purple)
@@ -11015,8 +11026,8 @@ vR
 vR
 vR
 vR
-vR
-vR
+aE
+aE
 vR
 vR
 vR
@@ -11082,8 +11093,8 @@ vR
 vR
 vR
 eX
-vR
-vR
+aD
+aF
 vR
 vR
 vR
@@ -11147,8 +11158,8 @@ vR
 vR
 vR
 vR
-vR
-vR
+aE
+aE
 vR
 vR
 vR

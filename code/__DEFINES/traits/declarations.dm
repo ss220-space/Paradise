@@ -53,6 +53,7 @@
 #define TRAIT_GODMODE "godmode"
 #define TRAIT_PACIFISM "pacifism"
 #define TRAIT_NO_DEATH "nodeath"
+#define TRAIT_CANNOT_GHOST "cannot_ghost"
 #define TRAIT_WATERBREATH "waterbreathing"
 #define TRAIT_BLOODCRAWL "bloodcrawl"
 #define TRAIT_BLOODCRAWL_EAT "bloodcrawl_eat"
