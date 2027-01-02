@@ -78,16 +78,19 @@
 /**
  * Handles stuff to update when a mob equips/unequips a headgear.
  */
-/mob/living/carbon/human/update_head(obj/item/clothing/head/check_item, forced = FALSE, toggle_off = FALSE)
+/mob/living/carbon/human/update_head(obj/item/check_item, forced = FALSE, toggle_off = FALSE)
 	check_item = check_item || head
 	if(!check_item)
 		return
 
-	if(forced || \
-		(check_item.flags_inv & HIDE_ALL_HAIR) || \
-		(initial(check_item.flags_inv) & HIDE_ALL_HAIR) || \
-		(check_item.visor_flags_inv & HIDE_ALL_HAIR) || \
-		(initial(check_item.visor_flags_inv) & HIDE_ALL_HAIR))
+	var/head_flags = check_item.flags_inv | initial(check_item.flags_inv)
+	var/head_transparent_flags = check_item.flags_inv_transparent | initial(check_item.flags_inv_transparent)
+	if(isclothing(check_item))
+		var/obj/item/clothing/clothing = check_item
+		head_flags |= clothing.visor_flags_inv | initial(clothing.visor_flags_inv)
+		head_transparent_flags |= clothing.visor_flags_inv_transparent | initial(clothing.visor_flags_inv_transparent)
+
+	if(forced || (head_flags & HIDE_ALL_HAIR))
 		update_hair()	//rebuild hair
 		update_fhair()
 		update_head_accessory()
@@ -101,35 +104,11 @@
 		if(forced || hat.vision_flags || hat.see_in_dark || !isnull(hat.lighting_alpha))
 			update_sight()
 
-	if(forced || \
-		(check_item.flags_inv & HIDEHEADSETS) || \
-		(check_item.flags_inv_transparent & HIDEHEADSETS) || \
-		(check_item.visor_flags_inv & HIDEHEADSETS) || \
-		(check_item.visor_flags_inv_transparent & HIDEHEADSETS) || \
-		(initial(check_item.visor_flags_inv) & HIDEHEADSETS) || \
-		(initial(check_item.visor_flags_inv_transparent) & HIDEHEADSETS) || \
-		(initial(check_item.flags_inv) & HIDEHEADSETS) || \
-		(initial(check_item.flags_inv_transparent) & HIDEHEADSETS))
+	if(forced || ((head_flags | head_transparent_flags) & HIDEHEADSETS))
 		update_worn_ears()
-	if(forced || \
-		(check_item.flags_inv & HIDEMASK) || \
-		(check_item.flags_inv_transparent & HIDEMASK) || \
-		(check_item.visor_flags_inv & HIDEMASK) || \
-		(check_item.visor_flags_inv_transparent & HIDEMASK) || \
-		(initial(check_item.visor_flags_inv) & HIDEMASK) || \
-		(initial(check_item.visor_flags_inv_transparent) & HIDEMASK) || \
-		(initial(check_item.flags_inv) & HIDEMASK) || \
-		(initial(check_item.flags_inv_transparent) & HIDEMASK))
+	if(forced || ((head_flags | head_transparent_flags) & HIDEMASK))
 		update_worn_mask()
-	if(forced || \
-		(check_item.flags_inv & HIDEGLASSES) || \
-		(check_item.flags_inv_transparent & HIDEGLASSES) || \
-		(check_item.visor_flags_inv & HIDEGLASSES) || \
-		(check_item.visor_flags_inv_transparent & HIDEGLASSES) || \
-		(initial(check_item.visor_flags_inv) & HIDEGLASSES) || \
-		(initial(check_item.visor_flags_inv_transparent) & HIDEGLASSES) || \
-		(initial(check_item.flags_inv) & HIDEGLASSES) || \
-		(initial(check_item.flags_inv_transparent) & HIDEGLASSES))
+	if(forced || ((head_flags | head_transparent_flags) & HIDEGLASSES))
 		update_worn_glasses()
 
 	// Handle eyes shine

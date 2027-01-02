@@ -105,6 +105,21 @@
 	return ..()
 
 /mob/living/silicon/proc/get_hat_overlay()
+	if(!inventory_head)
+		return
+
+	if(!hat_icon_state)
+		hat_icon_state = inventory_head.icon_state
+
+	if(isnull(hat_alpha))
+		hat_alpha = inventory_head.alpha
+
+	if(!hat_color)
+		hat_color = inventory_head.color
+
+	if(!hat_icon_file)
+		hat_icon_file = inventory_head.onmob_sheets[ITEM_SLOT_HEAD_STRING]
+
 	if(hat_icon_file && hat_icon_state)
 		var/image/borgI = image(hat_icon_file, hat_icon_state)
 		borgI.alpha = hat_alpha

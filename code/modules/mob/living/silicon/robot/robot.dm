@@ -1335,20 +1335,7 @@ GAME_VERB_DESC(/mob/living/silicon/robot, toggle_own_cover, "Блокировк�
 			add_overlay("[panelprefix]-openpanel -c")
 
 	if(inventory_head)
-		var/image/head_icon
-		if(!hat_icon_state)
-			hat_icon_state = inventory_head.icon_state
-
-		if(!hat_alpha)
-			hat_alpha = inventory_head.alpha
-
-		if(!hat_color)
-			hat_color = inventory_head.color
-
-		if(!hat_icon_file)
-			hat_icon_file = inventory_head.onmob_sheets[ITEM_SLOT_HEAD_STRING]
-
-		head_icon = get_hat_overlay()
+		var/image/head_icon = get_hat_overlay()
 
 		if(head_icon)
 			add_overlay(head_icon)
