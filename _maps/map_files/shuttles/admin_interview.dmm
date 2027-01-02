@@ -108,9 +108,7 @@
 	},
 /area/shuttle/administration)
 "iK" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_inner";
@@ -186,7 +184,7 @@
 /turf/simulated/floor/wood/fancy/cherry,
 /area/shuttle/administration)
 "me" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "navybluealt"
@@ -337,9 +335,7 @@
 	},
 /area/shuttle/administration)
 "rD" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/table/reinforced,
 /obj/item/paper_bin/nanotrasen,
 /obj/item/pen/fountain{
@@ -429,7 +425,7 @@
 /turf/simulated/wall/shuttle/onlyselfsmooth/nodiagonal,
 /area/shuttle/administration)
 "vo" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "navybluealtstrip"
@@ -448,7 +444,7 @@
 /area/shuttle/administration)
 "wl" = (
 /obj/structure/table/reinforced,
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/window/reinforced,
 /obj/machinery/computer/secure_data/laptop,
 /turf/simulated/floor/plasteel{
@@ -829,9 +825,7 @@
 /turf/simulated/floor/carpet/royalblack,
 /area/shuttle/administration)
 "RD" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "navybluealtstrip"

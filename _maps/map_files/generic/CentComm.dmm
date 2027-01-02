@@ -284,9 +284,7 @@
 /area/centcom/central_command_areas/bridge)
 "aej" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
 /area/shuttle/vox)
 "aeq" = (
@@ -1040,9 +1038,7 @@
 	},
 /area/centcom/syndicate_base/prison)
 "aAn" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1449,7 +1445,7 @@
 /turf/simulated/floor/mineral/gold/fancy,
 /area/centcom/vox_station)
 "aKz" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden,
+/obj/machinery/atmospherics/pipe/smart/manifold/general/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1714,9 +1710,7 @@
 	},
 /area/centcom/central_command_areas/zone/three)
 "aRd" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "darkgrey"
@@ -1932,9 +1926,7 @@
 	pixel_x = -25;
 	pixel_y = 25
 	},
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor13"
 	},
@@ -2018,9 +2010,7 @@
 	},
 /area/centcom/syndicate_base/control)
 "bcx" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_inner";
@@ -3587,13 +3577,6 @@
 	},
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
 /area/centcom/vox_station)
-"bVq" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
-/turf/simulated/floor/shuttle{
-	icon = 'icons/turf/floors.dmi';
-	icon_state = "darkgrey"
-	},
-/area/shuttle/administration)
 "bVt" = (
 /obj/machinery/door/poddoor/impassable/preopen{
 	id_tag = "ERT_Quarantine";
@@ -4621,7 +4604,7 @@
 	req_access = list(152)
 	},
 /obj/effect/mapping_helpers/airlock/locked,
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
 /area/shuttle/vox)
 "cuu" = (
@@ -6179,7 +6162,7 @@
 /turf/simulated/floor/plasteel/dark/nitrogen,
 /area/centcom/vox_station)
 "djc" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/item/flag/nt,
 /obj/machinery/light{
 	dir = 4
@@ -6685,9 +6668,7 @@
 /turf/simulated/floor/carpet,
 /area/centcom/central_command_areas/evacuation)
 "dvD" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/special_operations)
 "dvN" = (
@@ -7746,15 +7727,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/prison)
-"dXS" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 6
-	},
-/turf/simulated/floor/shuttle{
-	icon = 'icons/turf/floors.dmi';
-	icon_state = "darkgrey"
-	},
-/area/shuttle/administration)
 "dXY" = (
 /obj/effect/turf_decal/stripes/line{
 	icon = 'icons/turf/floors.dmi';
@@ -7780,15 +7752,6 @@
 	},
 /turf/simulated/floor/wood/cherry,
 /area/centcom/ninja/outside)
-"dYO" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "darkyellowalt"
-	},
-/area/centcom/syndicate_base/cargo)
 "dYT" = (
 /obj/effect/turf_decal/siding{
 	color = "#444444";
@@ -10325,14 +10288,6 @@
 	},
 /turf/simulated/floor/indestructible/snow,
 /area/centcom/ninja/outside)
-"feR" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 9
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "barber"
-	},
-/area/centcom/central_command_areas/zone/three)
 "feT" = (
 /obj/effect/turf_decal/box/white/corners{
 	dir = 4
@@ -10372,9 +10327,7 @@
 	},
 /area/centcom/central_command_areas/bridge)
 "fgq" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/one)
 "fgB" = (
@@ -15696,9 +15649,7 @@
 	locked = 1;
 	name = "Ship External Access"
 	},
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor13"
@@ -18118,9 +18069,7 @@
 	},
 /area/centcom/central_command_areas/supply)
 "iSn" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1331;
@@ -18260,7 +18209,7 @@
 /turf/simulated/floor/shuttle,
 /area/shuttle/pod_3)
 "iVW" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor13"
 	},
@@ -20671,7 +20620,7 @@
 	req_access = list(150)
 	},
 /obj/structure/fans/tiny,
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plating,
 /area/shuttle/syndicate)
 "jSd" = (
@@ -23485,7 +23434,7 @@
 	},
 /area/centcom/central_command_areas/supplypod/pod_storage)
 "lcq" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden,
+/obj/machinery/atmospherics/pipe/smart/manifold/general/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "barber"
 	},
@@ -24108,9 +24057,7 @@
 	},
 /area/centcom/central_command_areas/zone/three)
 "lrJ" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor13"
 	},
@@ -26066,7 +26013,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "dark"
@@ -27076,9 +27023,7 @@
 /turf/simulated/floor/grass,
 /area/centcom/central_command_areas/evacuation)
 "mDE" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "barber"
 	},
@@ -27427,9 +27372,7 @@
 /obj/item/radio/intercom/syndicate/directional/south,
 /obj/machinery/light/small,
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -29550,9 +29493,7 @@
 /obj/effect/turf_decal/stripes/corner{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -29701,9 +29642,7 @@
 	locked = 1;
 	name = "Ship External Access"
 	},
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/fans/tiny,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor13"
@@ -33429,7 +33368,7 @@
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/two)
 "puD" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -36251,9 +36190,7 @@
 	pixel_x = 23;
 	pixel_y = 25
 	},
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor13"
 	},
@@ -36639,14 +36576,6 @@
 	icon_state = "redfull"
 	},
 /area/centcom/central_command_areas/zone/three)
-"qPt" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "barber"
-	},
-/area/centcom/central_command_areas/zone/three)
 "qQa" = (
 /obj/item/twohanded/required/kirbyplants{
 	icon_state = "plant-22"
@@ -36842,7 +36771,7 @@
 /area/centcom/central_command_areas/special_operations)
 "qVP" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/manifold/hidden,
+/obj/machinery/atmospherics/pipe/smart/manifold/general/hidden,
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
 /area/shuttle/vox)
 "qWa" = (
@@ -37281,7 +37210,7 @@
 	},
 /area/centcom/syndicate_base/cargo)
 "reu" = (
-/obj/machinery/atmospherics/pipe/manifold4w/visible,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible,
 /obj/structure/disposalpipe/segment,
 /obj/effect/turf_decal/caution/stand_clear{
 	dir = 4
@@ -38266,14 +38195,6 @@
 	icon_state = "floor4"
 	},
 /area/shuttle/assault_pod)
-"rxl" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/syndicate_base/cargo)
 "rxm" = (
 /obj/item/reagent_containers/cup/beaker/waterbottle{
 	pixel_x = -10;
@@ -39251,9 +39172,7 @@
 	color = "#99ff99";
 	name = "table"
 	},
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/item/tank/internals/emergency_oxygen/double/ninja,
 /obj/machinery/embedded_controller/radio/airlock/airlock_controller{
 	frequency = 1331;
@@ -40604,9 +40523,7 @@
 	},
 /area/centcom/syndicate_base)
 "sAE" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkyellowalt"
@@ -42643,9 +42560,7 @@
 /area/centcom/syndicate_base/control)
 "tuf" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
 /area/shuttle/vox)
 "tuh" = (
@@ -42836,9 +42751,7 @@
 	pixel_x = -5;
 	pixel_y = -6
 	},
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 8
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/structure/noticeboard{
 	pixel_y = -30
 	},
@@ -44192,9 +44105,7 @@
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/central_command_areas/special_operations)
 "ubF" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/machinery/suit_storage_unit/standard_unit{
 	req_access = null
 	},
@@ -45490,9 +45401,7 @@
 	color = "#99ff99";
 	name = "table"
 	},
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/machinery/embedded_controller/radio/airlock/airlock_controller{
 	frequency = 1331;
 	id_tag = "ninja_airlock";
@@ -46745,9 +46654,7 @@
 /turf/simulated/floor/engine,
 /area/centcom/central_command_areas/special_operations)
 "vgu" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "syndie_cargo_left_shuttle_airlock_interior";
@@ -46798,7 +46705,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -46898,9 +46805,7 @@
 	dir = 1
 	},
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -47114,15 +47019,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/zone/three)
-"vow" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 6
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "darkyellowalt"
-	},
-/area/centcom/syndicate_base/cargo)
 "voT" = (
 /obj/structure/bed,
 /obj/item/bedsheet/mime,
@@ -48514,12 +48410,6 @@
 	icon_state = "bot"
 	},
 /area/shuttle/escape)
-"vVk" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/syndicate_base/cargo)
 "vVo" = (
 /obj/effect/turf_decal/stripes/asteroid/line{
 	dir = 8
@@ -50876,9 +50766,7 @@
 	},
 /area/shuttle/ninja)
 "xfD" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/light{
 	dir = 4
 	},
@@ -52160,9 +52048,7 @@
 	},
 /area/centcom/central_command_areas/prison)
 "xCR" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -55654,9 +55540,9 @@ ciV
 uMD
 mzr
 vWC
-dYO
-vVk
-vVk
+sAE
+aAn
+aAn
 aAn
 ciV
 gtw
@@ -58738,10 +58624,10 @@ ciV
 hTK
 uNG
 jkX
-vow
-vVk
-vVk
-rxl
+sAE
+aAn
+aAn
+aAn
 ciV
 xhG
 xhG
@@ -91646,9 +91532,9 @@ qyq
 qyq
 anE
 qyq
-dXS
+aRd
 djc
-bVq
+aRd
 aRd
 vtH
 qoS
@@ -92100,7 +91986,7 @@ ctv
 sBC
 onc
 ebk
-qPt
+mDE
 nWB
 nWB
 nWB
@@ -92357,7 +92243,7 @@ rlF
 ctG
 onc
 joB
-feR
+mDE
 nWB
 nWB
 nWB

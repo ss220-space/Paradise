@@ -3,3 +3,63 @@
 /obj/machinery/atmospherics/binary/@SUBTYPES : /obj/machinery/atmospherics/components/binary/@SUBTYPES{@OLD}
 /obj/machinery/atmospherics/components/unary/tank/@SUBTYPES : /obj/machinery/atmospherics/components/tank/@SUBTYPES{@OLD}
 /obj/machinery/atmospherics/components/tank/air/ninja : /obj/machinery/atmospherics/components/tank/air{@OLD}
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers : /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2
+/obj/machinery/atmospherics/pipe/manifold/visible/scrubbers : /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/visible/layer2
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers : /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2
+/obj/machinery/atmospherics/pipe/manifold4w/visible/scrubbers : /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/visible/layer2
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers : /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2
+/obj/machinery/atmospherics/pipe/simple/visible/scrubbers : /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/visible/layer2
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply: /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4
+/obj/machinery/atmospherics/pipe/manifold/visible/supply : /obj/machinery/atmospherics/pipe/smart/manifold/supply/visible/layer4
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply : /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4
+/obj/machinery/atmospherics/pipe/manifold4w/visible/supply : /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/visible/layer4
+/obj/machinery/atmospherics/pipe/simple/hidden/supply : /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4
+/obj/machinery/atmospherics/pipe/simple/visible/supply : /obj/machinery/atmospherics/pipe/smart/simple/supply/visible/layer4
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on : /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{@OLD}
+/obj/machinery/atmospherics/components/unary/vent_pump/on : /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{@OLD}
+/obj/machinery/atmospherics/pipe/cap/hidden/supply : /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers : /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2
+/obj/machinery/atmospherics/pipe/cap/hidden/supply : /obj/machinery/atmospherics/pipe/smart/simple/supply/visible/layer4
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers : /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/visible/layer2
+/obj/machinery/atmospherics/pipe/manifold/hidden/cyan: /obj/machinery/atmospherics/pipe/smart/manifold/cyan/hidden
+/obj/machinery/atmospherics/pipe/manifold/visible/cyan : /obj/machinery/atmospherics/pipe/smart/manifold/cyan/visible
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/cyan : /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden
+/obj/machinery/atmospherics/pipe/manifold4w/visible/cyan : /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible
+/obj/machinery/atmospherics/pipe/simple/hidden/cyan : /obj/machinery/atmospherics/pipe/smart/simple/cyan/hidden
+/obj/machinery/atmospherics/pipe/simple/visible/cyan : /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible
+/obj/machinery/atmospherics/pipe/manifold/hidden/green: /obj/machinery/atmospherics/pipe/smart/manifold/green/hidden
+/obj/machinery/atmospherics/pipe/manifold/visible/green : /obj/machinery/atmospherics/pipe/smart/manifold/green/visible
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/green : /obj/machinery/atmospherics/pipe/smart/manifold4w/green/hidden
+/obj/machinery/atmospherics/pipe/manifold4w/visible/green : /obj/machinery/atmospherics/pipe/smart/manifold4w/green/visible
+/obj/machinery/atmospherics/pipe/simple/hidden/green : /obj/machinery/atmospherics/pipe/smart/simple/green/hidden
+/obj/machinery/atmospherics/pipe/simple/visible/green : /obj/machinery/atmospherics/pipe/smart/simple/green/visible
+/obj/machinery/atmospherics/pipe/manifold/hidden/purple: /obj/machinery/atmospherics/pipe/smart/manifold/purple/hidden
+/obj/machinery/atmospherics/pipe/manifold/visible/purple : /obj/machinery/atmospherics/pipe/smart/manifold/purple/visible
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/purple : /obj/machinery/atmospherics/pipe/smart/manifold4w/purple/hidden
+/obj/machinery/atmospherics/pipe/manifold4w/visible/purple : /obj/machinery/atmospherics/pipe/smart/manifold4w/purple/visible
+/obj/machinery/atmospherics/pipe/simple/hidden/purple : /obj/machinery/atmospherics/pipe/smart/simple/purple/hidden
+/obj/machinery/atmospherics/pipe/simple/visible/purple : /obj/machinery/atmospherics/pipe/smart/simple/purple/visible
+/obj/machinery/atmospherics/pipe/manifold/hidden/red: /obj/machinery/atmospherics/pipe/smart/manifold/pink/hidden
+/obj/machinery/atmospherics/pipe/manifold/visible/red : /obj/machinery/atmospherics/pipe/smart/manifold/pink/visible
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/red : /obj/machinery/atmospherics/pipe/smart/manifold4w/pink/hidden
+/obj/machinery/atmospherics/pipe/manifold4w/visible/red : /obj/machinery/atmospherics/pipe/smart/manifold4w/pink/visible
+/obj/machinery/atmospherics/pipe/simple/hidden/red : /obj/machinery/atmospherics/pipe/smart/simple/pink/hidden
+/obj/machinery/atmospherics/pipe/simple/visible/red : /obj/machinery/atmospherics/pipe/smart/simple/pink/visible
+/obj/machinery/atmospherics/pipe/manifold/hidden/yellow: /obj/machinery/atmospherics/pipe/smart/manifold/yellow/hidden
+/obj/machinery/atmospherics/pipe/manifold/visible/yellow : /obj/machinery/atmospherics/pipe/smart/manifold/yellow/visible
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/yellow : /obj/machinery/atmospherics/pipe/smart/manifold4w/yellow/hidden
+/obj/machinery/atmospherics/pipe/manifold4w/visible/yellow : /obj/machinery/atmospherics/pipe/smart/manifold4w/yellow/visible
+/obj/machinery/atmospherics/pipe/simple/hidden/yellow : /obj/machinery/atmospherics/pipe/smart/simple/yellow/hidden
+/obj/machinery/atmospherics/pipe/simple/visible/yellow : /obj/machinery/atmospherics/pipe/smart/simple/yellow/visible
+/obj/machinery/atmospherics/pipe/manifold/hidden: /obj/machinery/atmospherics/pipe/smart/manifold/general/hidden
+/obj/machinery/atmospherics/pipe/manifold/visible : /obj/machinery/atmospherics/pipe/smart/manifold/general/visible
+/obj/machinery/atmospherics/pipe/manifold4w/hidden : /obj/machinery/atmospherics/pipe/smart/manifold4w/general/hidden
+/obj/machinery/atmospherics/pipe/manifold4w/visible : /obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible
+/obj/machinery/atmospherics/pipe/simple/hidden : /obj/machinery/atmospherics/pipe/smart/simple/general/hidden
+/obj/machinery/atmospherics/pipe/simple/visible : /obj/machinery/atmospherics/pipe/smart/simple/general/visible
+/obj/machinery/atmospherics/pipe/simple/insulated : /obj/machinery/atmospherics/pipe/smart/simple/general/visible
+/obj/machinery/atmospherics/pipe/simple/heat_exchanging/junction : /obj/machinery/atmospherics/pipe/heat_exchanging/junction{@OLD}
+/obj/machinery/atmospherics/pipe/simple/heat_exchanging : /obj/machinery/atmospherics/pipe/heat_exchanging/simple{@OLD}
+/obj/machinery/atmospherics/pipe/simple/hidden/universal : /obj/machinery/atmospherics/pipe/layer_manifold{@OLD}
+/obj/machinery/atmospherics/pipe/simple/visible/universal : /obj/machinery/atmospherics/pipe/layer_manifold/visible{@OLD}
+

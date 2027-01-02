@@ -88,9 +88,7 @@
 /area/ruin/space_prison)
 "aC" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/door/airlock/external,
 /turf/simulated/floor/plating,
 /area/ruin/space_prison)
@@ -189,9 +187,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space_prison)
 "aT" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/cable,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1

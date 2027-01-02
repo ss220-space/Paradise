@@ -611,7 +611,7 @@
 	},
 /area/syndicate_depot/core)
 "bN" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -705,7 +705,7 @@
 	},
 /area/syndicate_depot/core)
 "ca" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/effect/landmark{
 	dir = 4;
 	name = "syndi_depot_shield"
@@ -793,7 +793,7 @@
 /area/syndicate_depot/core)
 "cm" = (
 /obj/effect/spawner/random_spawners/syndicate/loot/level4,
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/closet/secure_closet/syndicate/depot/armory,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -851,17 +851,13 @@
 /area/syndicate_depot/core)
 "cv" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
 /area/syndicate_depot/core)
 "cx" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/effect/spawner/random_spawners/syndicate/layout/door/vault,
 /obj/effect/landmark{
 	name = "syndi_depot_shield"
@@ -870,18 +866,8 @@
 	icon_state = "dark"
 	},
 /area/syndicate_depot/core)
-"cy" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/syndicate_depot/core)
 "cz" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /mob/living/simple_animal/hostile/syndicate/melee/autogib/depot/armory,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -891,10 +877,8 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -903,18 +887,14 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
 /area/syndicate_depot/core)
 "cC" = (
 /obj/structure/sign/poster/contraband/revolver,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/effect/landmark{
 	name = "syndi_depot_shield"
 	},
@@ -1033,7 +1013,7 @@
 	dir = 1;
 	on = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -2392,7 +2372,7 @@ at
 at
 bY
 ck
-cy
+bN
 cK
 bY
 nG
@@ -2698,7 +2678,7 @@ aD
 aD
 aE
 aD
-cy
+bN
 aD
 nG
 at

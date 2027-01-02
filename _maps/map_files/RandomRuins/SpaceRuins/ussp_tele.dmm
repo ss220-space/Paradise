@@ -118,9 +118,7 @@
 	},
 /area/derelict/teleporter)
 "u" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plating/airless,
 /area/derelict/teleporter)
 "v" = (

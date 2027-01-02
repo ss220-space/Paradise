@@ -277,13 +277,6 @@
 "hy" = (
 /turf/simulated/floor/plating,
 /area/ae13/miner)
-"hV" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
-/obj/machinery/door/airlock/external,
-/turf/simulated/floor/plating,
-/area/ae13/hall)
 "ib" = (
 /obj/item/storage/belt/utility{
 	pixel_x = 6;
@@ -433,7 +426,7 @@
 /area/ae13/epicenter)
 "my" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plating/asteroid{
 	icon_state = "asteroidfloor";
 	name = "floor"
@@ -516,7 +509,7 @@
 /turf/simulated/floor/plating,
 /area/ae13/miner)
 "nX" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/door/airlock/external,
 /turf/simulated/floor/plating,
 /area/ae13/hall)
@@ -890,7 +883,7 @@
 /turf/simulated/floor/plating/asteroid/airless,
 /area/ae13/asteroid)
 "vy" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating/asteroid{
 	icon_state = "asteroidfloor";
@@ -954,7 +947,7 @@
 	},
 /area/ae13/command)
 "xp" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/spider/stickyweb,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -1475,9 +1468,7 @@
 /turf/simulated/floor/plating,
 /area/ae13/miner)
 "JN" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkblue"
@@ -5991,7 +5982,7 @@ Qg
 wK
 Tw
 FR
-hV
+nX
 wC
 JN
 yD
