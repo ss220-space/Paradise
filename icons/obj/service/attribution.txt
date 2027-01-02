@@ -1,0 +1,4 @@
+Paperwork, most of folder, pens and someo ther icons ported from /tg/station (commit d504d2c2d3, 2026-11-24).
+Repository: https://github.com/tgstation/tgstation
+License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+https://creativecommons.org/licenses/by-sa/3.0/

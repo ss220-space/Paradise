@@ -37,7 +37,7 @@
 		new_sound = SSstation.announcer.get_rand_report_sound(),
 		confidential = is_written_by_staff,
 	)
-	print_command_report("<div style='text-align:center;'><img src = ntlogo.png>" + "<h3>[directive]</h3></div><hr>" + get_report(), "[directive]", FALSE, src)
+	print_command_report("<center>\[logo:ntlogo.png\]<h3>[directive]</h3></center><hr>" + get_report(), "[directive]", FALSE, src)
 
 /datum/station_goal/proc/on_report()
 	//Additional unlocks/changes go here

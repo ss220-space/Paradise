@@ -37,7 +37,7 @@
 	},
 /area/shuttle/administration)
 "bQ" = (
-/obj/structure/filingcabinet/filingcabinet,
+/obj/structure/filingcabinet/white,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -314,9 +314,9 @@
 "rc" = (
 /obj/structure/table/wood/fancy/black,
 /obj/item/paper_bin/nanotrasen{
-	amount = 50;
 	pixel_x = -2;
-	pixel_y = 27
+	pixel_y = 27;
+	total_paper = 50
 	},
 /turf/simulated/floor/carpet/black,
 /area/shuttle/administration)
