@@ -212,6 +212,7 @@
 
 	var/obj/effect/rune/R = new rune(runeturf, keyword)
 	drawing_rune = FALSE
+	set_antagonist_critical_item_owner(R, H.mind)
 	if(narsie_rune)
 		for(var/obj/effect/rune/I in orange(1, R))
 			qdel(I)

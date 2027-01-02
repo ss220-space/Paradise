@@ -290,6 +290,7 @@
 
 /mob/living/simple_animal/hostile/swarmer/mega/Initialize(mapload)
 	. = ..()
+	AddElement(/datum/element/antagonist_critical_item, /datum/antagonist/swarmer/mega)
 	acp = new(src)
 	configure_acp()
 
@@ -346,6 +347,8 @@
 	if(mind && !mind.has_antag_datum(/datum/antagonist/swarmer/mega))
 		mind.add_antag_datum(/datum/antagonist/swarmer/mega, /datum/team/swarmer_team)
 	team = GLOB.antagonist_teams[/datum/team/swarmer_team]
+	if(mind)
+		set_antagonist_critical_item_owner(src, mind)
 
 /mob/living/simple_animal/hostile/swarmer/mega/Life(seconds, times_fired)
 	. = ..()

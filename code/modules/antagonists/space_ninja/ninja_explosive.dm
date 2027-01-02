@@ -24,6 +24,7 @@
 
 /obj/item/grenade/plastic/c4/ninja/Initialize(mapload)
 	. = ..()
+	AddElement(/datum/element/antagonist_critical_item, /datum/antagonist/ninja)
 	image_overlay = image('icons/obj/ninjaobjects.dmi', "[item_state]2")
 
 /obj/item/grenade/plastic/c4/ninja/Destroy()
@@ -47,6 +48,8 @@
 	if(!check_loc(detonator, TRUE)) // if its moved, deactivate the c4
 		var/obj/item/grenade/plastic/c4/ninja/new_c4 = new /obj/item/grenade/plastic/c4/ninja(target.loc)
 		new_c4.detonation_objective = detonation_objective
+		var/datum/weakref/owner_ref = GLOB.antagonist_critical_items[src]
+		set_antagonist_critical_item_owner(new_c4, owner_ref?.resolve())
 		to_chat(lanced_by, span_warning("Invalid location!"))
 		qdel(src)
 		return

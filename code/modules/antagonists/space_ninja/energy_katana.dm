@@ -36,6 +36,7 @@
 
 /obj/item/melee/energy_katana/Initialize(mapload)
 	. = ..()
+	AddElement(/datum/element/antagonist_critical_item, /datum/antagonist/ninja)
 	jaunt = new(src)
 	spark_system = new /datum/effect_system/spark_spread()
 	spark_system.set_up(5, 0, src)

@@ -1,6 +1,10 @@
 /datum/ui_module/admin/antagonist_menu
 	name = "Antagonist Menu"
 	var/list/cached_data
+	/// Cached critical item entries served as static UI data.
+	var/list/cached_critical_items
+	/// TRUE when `cached_critical_items` must be rebuilt from the world lists.
+	var/critical_items_dirty = TRUE
 	COOLDOWN_DECLARE(cache_cooldown)
 
 /datum/ui_module/admin/antagonist_menu/ui_interact(mob/user, datum/tgui/ui)
@@ -15,6 +19,11 @@
 		update_cached_data()
 		COOLDOWN_START(src, cache_cooldown, 1 SECONDS)
 	return cached_data
+
+/datum/ui_module/admin/antagonist_menu/ui_static_data(mob/user)
+	var/list/static_data = list()
+	static_data["critical_items"] = get_critical_items()
+	return static_data
 
 /datum/ui_module/admin/antagonist_menu/proc/update_cached_data()
 	cached_data = list()
@@ -124,12 +133,87 @@
 		temp_list["max_health"] = player.maxHealth
 		cached_data["security"] += list(temp_list)
 
+/**
+ * Returns the cached critical item list, rebuilding it when the item registry changed.
+ *
+ * Returns a list of UI entry lists for the critical items tab.
+ */
+/datum/ui_module/admin/antagonist_menu/proc/get_critical_items()
+	if(!critical_items_dirty && cached_critical_items)
+		return cached_critical_items
+	if(!cached_data)
+		update_cached_data()
+		COOLDOWN_START(src, cache_cooldown, 1 SECONDS)
+	cached_critical_items = list()
+	collect_critical_items(cached_critical_items, cached_data["antagonists"])
+	critical_items_dirty = FALSE
+	return cached_critical_items
+
+/**
+ * Marks the critical item cache stale and sends fresh static data to every open menu.
+ */
+/datum/ui_module/admin/antagonist_menu/proc/invalidate_critical_items()
+	critical_items_dirty = TRUE
+	update_static_data_for_all_viewers()
+
+/**
+ * Marks the critical item cache of an existing antagonist menu stale after the item registry changes.
+ */
+/proc/invalidate_antagonist_critical_items()
+	var/datum/ui_module/admin/antagonist_menu/menu = GLOB.admin_ui_modules[/datum/ui_module/admin/antagonist_menu]
+	if(menu)
+		menu.invalidate_critical_items()
+
+/**
+ * Fills `critical_items` with uplinks and registered critical items, deduplicated by UID.
+ *
+ * Arguments:
+ * * critical_items - List to append the entries to.
+ * * antagonists - Prepared antagonist data keyed by mind UID, used to resolve owners.
+ */
+/datum/ui_module/admin/antagonist_menu/proc/collect_critical_items(list/critical_items, list/antagonists)
+	for(var/list/entry as anything in get_tracked_critical_items(antagonists))
+		add_critical_item(critical_items, entry["item"], entry["owner"], entry["fallback_type"], antagonists)
+
+/**
+ * Appends a critical item entry to `critical_items` unless the item lies on an ignored z-level.
+ *
+ * Arguments:
+ * * critical_items - List to append the entry to.
+ * * target - Critical item atom.
+ * * owner - Mind that owns the item, or null.
+ * * fallback_type - Antagonist type used when the owner has no prepared antagonist data.
+ * * antagonists - Prepared antagonist data keyed by mind UID.
+ */
+/datum/ui_module/admin/antagonist_menu/proc/add_critical_item(list/critical_items, atom/target, datum/mind/owner, fallback_type, list/antagonists)
+	var/turf/turf = get_turf(target)
+	if(turf && (turf.z in GLOB.antagonist_critical_item_ignored_z))
+		return
+	var/fallback_name = get_critical_item_fallback_name(fallback_type)
+	var/list/temp_list = list()
+	temp_list["name"] = target.name ? target.name : target.declent_ru(NOMINATIVE)
+	temp_list["antag_name"] = "—"
+	temp_list["antag_type"] = fallback_name
+	if(owner)
+		var/list/antag_info = antagonists[owner.UID()]
+		if(antag_info)
+			temp_list["antag_name"] = antag_info["name"] ? antag_info["name"] : owner.name
+			var/list/antag_names = antag_info["antag_names"]
+			if(length(antag_names))
+				temp_list["antag_type"] = jointext(antag_names, ", ")
+		else
+			temp_list["antag_name"] = owner.name
+	temp_list["uid"] = target.UID()
+	temp_list["admin_z"] = !turf || is_admin_level(turf.z)
+	critical_items += list(temp_list)
+
 /datum/ui_module/admin/antagonist_menu/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
 		return
 	switch(action)
 		if("refresh")
-			return TRUE
+			invalidate_critical_items()
+			return FALSE
 		if("show_player_panel")
 			var/datum/mind/mind = locateUID(params["mind_uid"])
 			if(QDELETED(mind.current))
@@ -174,7 +258,7 @@
 			if(QDELETED(mind))
 				to_chat(ui.user, span_warning("Нет разума!"), confidential = TRUE)
 				return
-			mind.edit_memory()
+			open_mind_panel(ui.user, mind)
 		if("vv")
 			ui.user.client.debug_variables(locateUID(params["uid"]), null)
 		if("obj_owner")

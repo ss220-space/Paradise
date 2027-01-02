@@ -193,6 +193,7 @@
 	wizard_mob.equip_or_collect(new /obj/item/teleportation_scroll(wizard_mob), ITEM_SLOT_POCKET_RIGHT)
 	var/obj/item/spellbook/spellbook = new /obj/item/spellbook(wizard_mob)
 	spellbook.owner = wizard_mob
+	set_antagonist_critical_item_owner(spellbook, wizard_mob.mind)
 	wizard_mob.equip_or_collect(spellbook, ITEM_SLOT_HAND_LEFT)
 
 	wizard_mob.faction = list("wizard")

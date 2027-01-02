@@ -51,6 +51,7 @@
 	if(team.swarmer_core) // This would only happen on shitspawn
 		return INITIALIZE_HINT_QDEL
 
+	AddElement(/datum/element/antagonist_critical_item, /datum/antagonist/swarmer)
 	team.on_core_init(src)
 	if(!selection_classes)
 		generate_class_selection()
@@ -172,6 +173,7 @@
 	var/mob/living/simple_animal/hostile/swarmer/mega/swarmer = new(spawn_loc)
 	swarmer.possess_by_player(selected.key)
 	swarmer.add_datum_if_not_exist()
+	set_antagonist_critical_item_owner(swarmer, swarmer.mind)
 
 	team.on_mega_swarmer_spawn(swarmer)
 	message_admins("[ADMIN_LOOKUPFLW(swarmer)] has been made into Mega-Swarmer (core spawn).")

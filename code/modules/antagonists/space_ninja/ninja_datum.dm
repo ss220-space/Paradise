@@ -191,6 +191,7 @@
 	my_headset.set_listening(TRUE, actual_setting = TRUE)
 
 	my_katana = new
+	set_antagonist_critical_item_owner(my_katana, owner)
 	human_ninja.equip_to_slot(my_katana, ITEM_SLOT_BELT, initial = TRUE)
 
 	my_suit = new

@@ -73,6 +73,10 @@
 		PREPOSITIONAL = "контейнере для ядерного ядра",
 	)
 
+/obj/item/nuke_core_container/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/antagonist_critical_item, /datum/antagonist/traitor)
+
 /obj/item/nuke_core_container/Destroy()
 	QDEL_NULL(core)
 	return ..()

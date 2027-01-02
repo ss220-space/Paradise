@@ -25,6 +25,7 @@
 
 /obj/structure/blob/special/core/Initialize(mapload, client/new_overmind = null, offspring)
 	GLOB.blob_cores += src
+	AddElement(/datum/element/antagonist_critical_item, /datum/antagonist/blob_overmind)
 	if(SSticker?.mode?.blob_stage >= BLOB_STAGE_FIRST)
 		SSshuttle?.add_hostile_environment(src)
 	START_PROCESSING(SSobj, src)
@@ -40,6 +41,8 @@
 /obj/structure/blob/special/core/link_to_overmind(mob/camera/blob/owner_overmind)
 	. = ..()
 	owner_overmind.blob_core = src
+	if(owner_overmind.mind)
+		set_antagonist_critical_item_owner(src, owner_overmind.mind)
 
 /obj/structure/blob/special/core/Destroy(force)
 	GLOB.blob_cores -= src

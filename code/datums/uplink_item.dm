@@ -159,6 +159,10 @@
 	if(!spawned)
 		return .
 
+	if(buyer.mind)
+		for(var/atom/item as anything in spawned.get_all_contents())
+			set_antagonist_critical_item_owner(item, buyer.mind)
+
 	// Process refundable discount items
 	handle_discount_refund(spawned)
 

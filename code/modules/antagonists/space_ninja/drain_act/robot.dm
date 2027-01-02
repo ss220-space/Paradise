@@ -60,6 +60,7 @@
 		// Сreating our ninjaborg
 		var/mob/living/silicon/robot/syndicate/saboteur/ninja/ninja_borg
 		ninja_borg = new /mob/living/silicon/robot/syndicate/saboteur/ninja(get_turf(src))
+		set_antagonist_critical_item_owner(ninja_borg, ninja_mind)
 		// Initilize powercell
 		var/datum/robot_component/cell/cell_component = ninja_borg.components["power cell"]
 		var/obj/item/stock_parts/cell/borg_cell = get_cell(src)

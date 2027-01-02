@@ -383,10 +383,15 @@
 	var/item_path = null
 
 /datum/spellbook_entry/item/Buy(mob/living/carbon/human/user, obj/item/spellbook/book)
+	var/obj/item/purchased_item
 	if(spawn_on_floor == FALSE)
-		user.put_in_hands(new item_path)
+		purchased_item = new item_path()
+		user.put_in_hands(purchased_item)
 	else
-		new item_path(user.loc)
+		purchased_item = new item_path(user.loc)
+	purchased_item.AddElement(/datum/element/antagonist_critical_item, "Wizard")
+	if(user.mind)
+		set_antagonist_critical_item_owner(purchased_item, user.mind)
 	SSblackbox.record_feedback("tally", "wizard_spell_learned", 1, feedback_name || name)
 	return TRUE
 
@@ -760,6 +765,8 @@
 	w_class = WEIGHT_CLASS_TINY
 	/// If TRUE spellbook will not accept any refunds (demon's vial, morph's bottle etc.)
 	var/skip_refunds = FALSE
+	/// If TRUE the spellbook is tracked as an antagonist critical item.
+	var/tracks_critical_item = TRUE
 	var/uses = 10
 	var/temp = null
 	var/op = 1
@@ -798,6 +805,8 @@
 
 /obj/item/spellbook/Initialize(mapload)
 	. = ..()
+	if(tracks_critical_item)
+		AddElement(/datum/element/antagonist_critical_item, "Wizard")
 	create_spellbook()
 
 /obj/item/spellbook/magic_charge_act(mob/user)
@@ -880,6 +889,8 @@
 	if(!owner)
 		to_chat(user, span_notice("Вы привязываете книгу заклинаний к себе."))
 		owner = user
+		if(user.mind)
+			set_antagonist_critical_item_owner(src, user.mind)
 		return
 	if(user != owner)
 		to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] не признаёт вас своим владельцем и отказывается открываться!"))
@@ -998,6 +1009,7 @@
 	var/spellname_ru = "всякого"
 	var/used = 0
 	skip_refunds = TRUE
+	tracks_critical_item = FALSE
 	name = "spellbook of "
 	uses = 1
 	desc = "Эту шаблонную книгу заклинаний не должно было видеть ни одно живое существо..."
