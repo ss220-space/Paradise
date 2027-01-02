@@ -2,7 +2,7 @@
 
 /obj/item/clothing/neck/poncho
 	name = "classic poncho"
-	desc = "It can protect you from the scorching sun and save your strength in the desert. You can buy one of these for a fistful of credits."
+	desc = "Защищает от палящего солнца и помогает беречь силы в пустыне. Пригоршня кредитов — и оно Ваше."
 	icon_state = "classicponcho"
 	dying_key = DYE_REGISTRY_PONCHO
 	var/flipped = FALSE
@@ -23,6 +23,18 @@
 		SPECIES_DRACONOID =  'icons/mob/clothing/species/unathi/neck.dmi',
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/neck.dmi',
 		SPECIES_WRYN = 'icons/mob/clothing/species/wryn/neck.dmi',
+	)
+
+/obj/item/clothing/neck/poncho/get_ru_names()
+	if(initial(name) != /obj/item/clothing/neck/poncho::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "классическое пончо",
+		GENITIVE = "классического пончо",
+		DATIVE = "классическому пончо",
+		ACCUSATIVE = "классическое пончо",
+		INSTRUMENTAL = "классическим пончо",
+		PREPOSITIONAL = "классическом пончо",
 	)
 
 /obj/item/clothing/neck/poncho/update_icon_state()
@@ -52,10 +64,10 @@
 	if(!ishuman(user))
 		return
 	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		to_chat(user, span_warning("You can't do that right now!"))
+		to_chat(user, span_warning("Невозможно сделать это сейчас!"))
 		return
 	if(user.neck != src)
-		to_chat(user, span_warning("Poncho must be equipped before flipping!"))
+		to_chat(user, span_warning("Чтобы перекинуть пончо, сначала наденьте его!"))
 		return
 	flipped = !flipped
 	update_icon(UPDATE_ICON_STATE)
@@ -67,58 +79,148 @@
 
 /obj/item/clothing/neck/poncho/red
 	name = "red poncho"
-	desc = "It is a red dead color. It makes you look like a rascal."
+	desc = "Пончо цвета закатного солнца. Так и чувствуешь себя разбойником."
 	icon_state = "redponcho"
 	item_color = "red"
 
+/obj/item/clothing/neck/poncho/red/get_ru_names()
+	return alist(
+		NOMINATIVE = "красное пончо",
+		GENITIVE = "красного пончо",
+		DATIVE = "красному пончо",
+		ACCUSATIVE = "красное пончо",
+		INSTRUMENTAL = "красным пончо",
+		PREPOSITIONAL = "красном пончо",
+	)
+
 /obj/item/clothing/neck/poncho/orange
 	name = "orange poncho"
-	desc = "This one in particular is especially nice for fooling around in."
+	desc = "В таком пончо особенно приятно подурачиться."
 	icon_state = "orangeponcho"
 	item_color = "orange"
 
+/obj/item/clothing/neck/poncho/orange/get_ru_names()
+	return alist(
+		NOMINATIVE = "оранжевое пончо",
+		GENITIVE = "оранжевого пончо",
+		DATIVE = "оранжевому пончо",
+		ACCUSATIVE = "оранжевое пончо",
+		INSTRUMENTAL = "оранжевым пончо",
+		PREPOSITIONAL = "оранжевом пончо",
+	)
+
 /obj/item/clothing/neck/poncho/yellow
 	name = "yellow poncho"
-	desc = "A souvenir shop curio straight from New New Mexico. Hola, Amigo!"
+	desc = "Сувенир прямиком из Нового Нового Мехико. Привет, амиго!"
 	icon_state = "yellowponcho"
 	item_color = "yellow"
 
+/obj/item/clothing/neck/poncho/yellow/get_ru_names()
+	return alist(
+		NOMINATIVE = "жёлтое пончо",
+		GENITIVE = "жёлтого пончо",
+		DATIVE = "жёлтому пончо",
+		ACCUSATIVE = "жёлтое пончо",
+		INSTRUMENTAL = "жёлтым пончо",
+		PREPOSITIONAL = "жёлтом пончо",
+	)
+
 /obj/item/clothing/neck/poncho/green
 	name = "green poncho"
-	desc = "The lines on the cloth continue the mustache line quite well."
+	desc = "Узор на ткани очень удачно продолжает линию усов."
 	icon_state = "greenponcho"
 	item_color = "green"
 
+/obj/item/clothing/neck/poncho/green/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелёное пончо",
+		GENITIVE = "зелёного пончо",
+		DATIVE = "зелёному пончо",
+		ACCUSATIVE = "зелёное пончо",
+		INSTRUMENTAL = "зелёным пончо",
+		PREPOSITIONAL = "зелёном пончо",
+	)
+
 /obj/item/clothing/neck/poncho/blue
 	name = "blue poncho"
-	desc = "Every bounty hunter's modern day outfit. Well conceals holster, ammunition loadout, body armor, scabbard, a pair of handguns, sawed-off shotgun and grenades."
+	desc = "Современный наряд охотника за головами, скрывающий его снаряжение."
 	icon_state = "blueponcho"
 	item_color = "blue"
 
+/obj/item/clothing/neck/poncho/blue/get_ru_names()
+	return alist(
+		NOMINATIVE = "синее пончо",
+		GENITIVE = "синего пончо",
+		DATIVE = "синему пончо",
+		ACCUSATIVE = "синее пончо",
+		INSTRUMENTAL = "синим пончо",
+		PREPOSITIONAL = "синем пончо",
+	)
+
 /obj/item/clothing/neck/poncho/purple
 	name = "purple poncho"
-	desc = "The case when modern designers butchered the classics."
+	desc = "Когда современные дизайнеры решают испортить классику."
 	icon_state = "purpleponcho"
 	item_color = "purple"
 
+/obj/item/clothing/neck/poncho/purple/get_ru_names()
+	return alist(
+		NOMINATIVE = "фиолетовое пончо",
+		GENITIVE = "фиолетового пончо",
+		DATIVE = "фиолетовому пончо",
+		ACCUSATIVE = "фиолетовое пончо",
+		INSTRUMENTAL = "фиолетовым пончо",
+		PREPOSITIONAL = "фиолетовом пончо",
+	)
+
 /obj/item/clothing/neck/poncho/white
 	name = "white poncho"
-	desc = "An exact replica of the most famous gunfighter on the New Frontier. The one who was shot in a gunfight."
+	desc = "Точная копия пончо знаменитого стрелка Нового Фронтира. Того самого, что погиб в перестрелке."
 	icon_state = "whiteponcho"
 	item_color = "white"
 
+/obj/item/clothing/neck/poncho/white/get_ru_names()
+	return alist(
+		NOMINATIVE = "белое пончо",
+		GENITIVE = "белого пончо",
+		DATIVE = "белому пончо",
+		ACCUSATIVE = "белое пончо",
+		INSTRUMENTAL = "белым пончо",
+		PREPOSITIONAL = "белом пончо",
+	)
+
 /obj/item/clothing/neck/poncho/black
 	name = "black poncho"
-	desc = "Label states, \"Do not ride your horse faster than 88 miles per hour to avoid breaking the time loop.\""
+	desc = "На этикетке написано: \"Не разгоняйте лошадь быстрее 88 миль в час, иначе нарушите петлю времени\"."
 	icon_state = "blackponcho"
 	item_color = "black"
 
+/obj/item/clothing/neck/poncho/black/get_ru_names()
+	return alist(
+		NOMINATIVE = "чёрное пончо",
+		GENITIVE = "чёрного пончо",
+		DATIVE = "чёрному пончо",
+		ACCUSATIVE = "чёрное пончо",
+		INSTRUMENTAL = "чёрным пончо",
+		PREPOSITIONAL = "чёрном пончо",
+	)
+
 /obj/item/clothing/neck/poncho/ponchoshame
 	name = "poncho of shame"
-	desc = "Forced to live on your shameful acting as a fake Mexican, you and your poncho have grown inseperable. Literally."
+	desc = "Вы так долго притворялись мексиканцем, что стали с этим пончо неразлучны. Буквально."
 	icon_state = "ponchoshame"
 	item_color = "shame"
 	undyeable = TRUE
+
+/obj/item/clothing/neck/poncho/ponchoshame/get_ru_names()
+	return alist(
+		NOMINATIVE = "пончо позора",
+		GENITIVE = "пончо позора",
+		DATIVE = "пончо позора",
+		ACCUSATIVE = "пончо позора",
+		INSTRUMENTAL = "пончо позора",
+		PREPOSITIONAL = "пончо позора",
+	)
 
 /obj/item/clothing/neck/poncho/ponchoshame/Initialize(mapload)
 	. = ..()
@@ -130,22 +232,62 @@
 	icon_state = "secponcho"
 	item_color = "sec"
 
+/obj/item/clothing/neck/poncho/security/get_ru_names()
+	return alist(
+		NOMINATIVE = "корпоративное пончо",
+		GENITIVE = "корпоративного пончо",
+		DATIVE = "корпоративному пончо",
+		ACCUSATIVE = "корпоративное пончо",
+		INSTRUMENTAL = "корпоративным пончо",
+		PREPOSITIONAL = "корпоративном пончо",
+	)
+
 /obj/item/clothing/neck/poncho/mime
 	name = "black and white poncho"
-	desc = "The motley patterns unfold throughout the garment, forming the outline of a skull on the back."
+	desc = "Пёстрый узор образует очертания черепа на спине."
 	icon_state = "mimeponcho"
 	item_color = "mime"
 
+/obj/item/clothing/neck/poncho/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "чёрно-белое пончо",
+		GENITIVE = "чёрно-белого пончо",
+		DATIVE = "чёрно-белому пончо",
+		ACCUSATIVE = "чёрно-белое пончо",
+		INSTRUMENTAL = "чёрно-белым пончо",
+		PREPOSITIONAL = "чёрно-белом пончо",
+	)
+
 /obj/item/clothing/neck/poncho/rainbow
 	name = "multicolored poncho"
-	desc = "Popular among pacifists and other drug addicts."
+	desc = "Пользуется популярностью у пацифистов и прочих любителей расслабиться."
 	icon_state = "rainbowponcho"
 	item_color = "rainbow"
 
+/obj/item/clothing/neck/poncho/rainbow/get_ru_names()
+	return alist(
+		NOMINATIVE = "разноцветное пончо",
+		GENITIVE = "разноцветного пончо",
+		DATIVE = "разноцветному пончо",
+		ACCUSATIVE = "разноцветное пончо",
+		INSTRUMENTAL = "разноцветным пончо",
+		PREPOSITIONAL = "разноцветном пончо",
+	)
+
 /obj/item/clothing/neck/poncho/tactical
 	name = "tactical poncho"
-	desc = "A short and black poncho for some tactical operations in hot areas of space."
+	desc = "Короткое чёрное пончо для работы в жарких уголках космоса."
 	icon_state = "tacticalponcho"
 	item_color = "tactical"
 	sprite_sheets = list()
 	undyeable = TRUE
+
+/obj/item/clothing/neck/poncho/tactical/get_ru_names()
+	return alist(
+		NOMINATIVE = "тактическое пончо",
+		GENITIVE = "тактического пончо",
+		DATIVE = "тактическому пончо",
+		ACCUSATIVE = "тактическое пончо",
+		INSTRUMENTAL = "тактическим пончо",
+		PREPOSITIONAL = "тактическом пончо",
+	)

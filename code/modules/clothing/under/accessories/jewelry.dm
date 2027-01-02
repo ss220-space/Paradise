@@ -2,7 +2,8 @@
 
 /obj/item/clothing/accessory/necklace/gem
 	name = "gem necklace"
-	desc = "A simple necklace with a slot for gem."
+	gender = NEUTER
+	desc = "Простое ожерелье с гнездом для драгоценного камня."
 	icon = 'icons/obj/clothing/jewelry.dmi'
 	icon_state = "gem_necklace"
 	item_state = "gem_necklace"
@@ -16,12 +17,22 @@
 	light_on = FALSE
 	light_system = OVERLAY_LIGHT
 
+/obj/item/clothing/accessory/necklace/gem/get_ru_names()
+	return alist(
+		NOMINATIVE = "ожерелье",
+		GENITIVE = "ожерелья",
+		DATIVE = "ожерелью",
+		ACCUSATIVE = "ожерелье",
+		INSTRUMENTAL = "ожерельем",
+		PREPOSITIONAL = "ожерелье",
+	)
+
 /obj/item/clothing/accessory/necklace/gem/examine(mob/user)
 	. = ..()
 	if(!gem)
-		. += span_notice("It looks like there is no gem inside.")
+		. += span_notice("Похоже, драгоценный камень не вставлен.")
 	if(dragon_power)
-		. += span_notice("The necklace feels warm to touch.")
+		. += span_notice("Ожерелье тёплое на ощупь.")
 
 /obj/item/clothing/accessory/necklace/gem/attackby(obj/item/I, mob/user, params)
 	. = ..()
@@ -32,15 +43,15 @@
 	add_fingerprint(user)
 	var/obj/item/gem/new_gem = I
 	if(!new_gem.insertable)
-		to_chat(user, span_notice("You have no idea how to insert [new_gem] into [src]."))
+		to_chat(user, span_notice("Вы не понимаете, как вставить [new_gem.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
 		return .
 	if(gem)
-		to_chat(user, span_warning("The [name] already has [gem] inserted."))
+		to_chat(user, span_warning("В украшении уже есть [gem.declent_ru(NOMINATIVE)]."))
 		return .
 	if(!user.drop_transfer_item_to_loc(new_gem, src))
 		return .
 	. |= ATTACK_CHAIN_BLOCKED_ALL
-	to_chat(user, span_notice("You have carefully inserted [new_gem] into [src]."))
+	to_chat(user, span_notice("Вы осторожно вставляете [new_gem.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
 	gem = new_gem
 	update_state()
 
@@ -80,6 +91,7 @@
 	. = ..()
 	if(!gem)
 		name = initial(name)
+		ru_names = null
 		return .
 	switch(gem.type)
 		if(/obj/item/gem/ruby)
@@ -108,6 +120,9 @@
 			name = "draconic necklace"
 		else
 			name = initial(name)
+			ru_names = null
+			return .
+	set_ru_names_suffix(" с [gem.declent_ru(INSTRUMENTAL)]")
 
 /obj/item/clothing/accessory/necklace/gem/proc/update_state()
 	if(!gem)
@@ -177,7 +192,7 @@
 //bracers
 /obj/item/clothing/gloves/jewelry_bracers
 	name = "gem bracers"
-	desc = "A simple golden bracers with a slot for gems."
+	desc = "Простые золотые наручные браслеты с гнёздами для драгоценных камней."
 	icon = 'icons/obj/clothing/jewelry.dmi'
 	icon_state = "gem_bracers"
 	item_state = "gem_bracers"
@@ -188,10 +203,20 @@
 	transfer_prints = TRUE
 	cold_protection = HANDS
 
+/obj/item/clothing/gloves/jewelry_bracers/get_ru_names()
+	return alist(
+		NOMINATIVE = "браслеты",
+		GENITIVE = "браслетов",
+		DATIVE = "браслетам",
+		ACCUSATIVE = "браслеты",
+		INSTRUMENTAL = "браслетами",
+		PREPOSITIONAL = "браслетах",
+	)
+
 /obj/item/clothing/gloves/jewelry_bracers/examine(mob/user)
 	. = ..()
 	if(!gem)
-		. += span_notice("It looks like there is no gem inside.")
+		. += span_notice("Похоже, драгоценный камень не вставлен.")
 
 /obj/item/clothing/gloves/jewelry_bracers/attackby(obj/item/I, mob/user, params)
 	. = ..()
@@ -202,15 +227,15 @@
 	add_fingerprint(user)
 	var/obj/item/gem/new_gem = I
 	if(!new_gem.simple)
-		to_chat(user, span_notice("You have no idea how to insert [new_gem] into [src]."))
+		to_chat(user, span_notice("Вы не понимаете, как вставить [new_gem.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
 		return .
 	if(gem)
-		to_chat(user, span_warning("The [name] already has [gem] inserted."))
+		to_chat(user, span_warning("В украшении уже есть [gem.declent_ru(NOMINATIVE)]."))
 		return .
 	if(!user.drop_transfer_item_to_loc(new_gem, src))
 		return .
 	. |= ATTACK_CHAIN_BLOCKED_ALL
-	to_chat(user, span_notice("You carefully insert [new_gem] into [src]."))
+	to_chat(user, span_notice("Вы осторожно вставляете [new_gem.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
 	gem = new_gem
 	update_appearance(UPDATE_ICON_STATE|UPDATE_NAME)
 
@@ -242,6 +267,7 @@
 	. = ..()
 	if(!gem)
 		name = initial(name)
+		ru_names = null
 		return .
 	switch(gem.type)
 		if(/obj/item/gem/ruby)
@@ -254,4 +280,6 @@
 			name = "topaz bracers"
 		else
 			name = initial(name)
-
+			ru_names = null
+			return .
+	set_ru_names_suffix(" с [gem.declent_ru(INSTRUMENTAL)]")

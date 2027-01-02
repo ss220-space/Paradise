@@ -1,6 +1,6 @@
 /obj/item/clothing/accessory
 	name = "tie"
-	desc = "A neosilk clip-on tie."
+	desc = "Галстук из неошёлка на зажиме."
 	icon = 'icons/obj/clothing/ties.dmi'
 	icon_state = "bluetie"
 	item_state = ""	//no inhands
@@ -16,6 +16,18 @@
 	var/allow_duplicates = TRUE
 	/// Overlay used when the accessory is attached to the clothing.
 	var/mutable_appearance/acc_overlay
+
+/obj/item/clothing/accessory/get_ru_names()
+	if(initial(name) != /obj/item/clothing/accessory::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "галстук",
+		GENITIVE = "галстука",
+		DATIVE = "галстуку",
+		ACCUSATIVE = "галстук",
+		INSTRUMENTAL = "галстуком",
+		PREPOSITIONAL = "галстуке",
+	)
 
 /obj/item/clothing/accessory/Initialize(mapload)
 	. = ..()
@@ -159,22 +171,62 @@
 /obj/item/clothing/accessory/blue
 	name = "blue tie"
 
+/obj/item/clothing/accessory/blue/get_ru_names()
+	return alist(
+		NOMINATIVE = "синий галстук",
+		GENITIVE = "синего галстука",
+		DATIVE = "синему галстуку",
+		ACCUSATIVE = "синий галстук",
+		INSTRUMENTAL = "синим галстуком",
+		PREPOSITIONAL = "синем галстуке",
+	)
+
 /obj/item/clothing/accessory/red
 	name = "red tie"
 	icon_state = "redtie"
+
+/obj/item/clothing/accessory/red/get_ru_names()
+	return alist(
+		NOMINATIVE = "красный галстук",
+		GENITIVE = "красного галстука",
+		DATIVE = "красному галстуку",
+		ACCUSATIVE = "красный галстук",
+		INSTRUMENTAL = "красным галстуком",
+		PREPOSITIONAL = "красном галстуке",
+	)
 
 /obj/item/clothing/accessory/black
 	name = "black tie"
 	icon_state = "blacktie"
 
+/obj/item/clothing/accessory/black/get_ru_names()
+	return alist(
+		NOMINATIVE = "чёрный галстук",
+		GENITIVE = "чёрного галстука",
+		DATIVE = "чёрному галстуку",
+		ACCUSATIVE = "чёрный галстук",
+		INSTRUMENTAL = "чёрным галстуком",
+		PREPOSITIONAL = "чёрном галстуке",
+	)
+
 /obj/item/clothing/accessory/horrible
 	name = "horrible tie"
-	desc = "A neosilk clip-on tie. This one is disgusting."
+	desc = "Галстук из неошёлка на зажиме. Просто отвратительный."
 	icon_state = "horribletie"
+
+/obj/item/clothing/accessory/horrible/get_ru_names()
+	return alist(
+		NOMINATIVE = "ужасный галстук",
+		GENITIVE = "ужасного галстука",
+		DATIVE = "ужасному галстуку",
+		ACCUSATIVE = "ужасный галстук",
+		INSTRUMENTAL = "ужасным галстуком",
+		PREPOSITIONAL = "ужасном галстуке",
+	)
 
 /obj/item/clothing/accessory/waistcoat // No overlay
 	name = "waistcoat"
-	desc = "For some classy, murderous fun."
+	desc = "Для изысканного и смертоносного веселья."
 	icon_state = "waistcoat"
 	item_state = "waistcoat"
 
@@ -185,6 +237,16 @@
 		SPECIES_WOLPIN = 'icons/mob/clothing/species/monkey/suit.dmi',
 		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/suit.dmi',
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/suit.dmi',
+	)
+
+/obj/item/clothing/accessory/waistcoat/get_ru_names()
+	return alist(
+		NOMINATIVE = "жилет",
+		GENITIVE = "жилета",
+		DATIVE = "жилету",
+		ACCUSATIVE = "жилет",
+		INSTRUMENTAL = "жилетом",
+		PREPOSITIONAL = "жилете",
 	)
 
 /obj/item/clothing/accessory/stethoscope
@@ -821,70 +883,243 @@
 
 /obj/item/clothing/accessory/scarf // No overlay
 	name = "scarf"
-	desc = "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks."
+	desc = "Стильный шарф. Идеальный зимний аксессуар для ценителей моды и тех, кто не выносит холодного ветра."
 	dog_fashion = /datum/dog_fashion/head
+
+/// Returns null for custom scarf names without explicit instance forms.
+/obj/item/clothing/accessory/scarf/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/// Uses the standard scarf forms only for the base raw name; delegates other subtypes.
+/obj/item/clothing/accessory/scarf/get_ru_names()
+	if(initial(name) != /obj/item/clothing/accessory/scarf::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "шарф",
+		GENITIVE = "шарфа",
+		DATIVE = "шарфу",
+		ACCUSATIVE = "шарф",
+		INSTRUMENTAL = "шарфом",
+		PREPOSITIONAL = "шарфе",
+	)
 
 /obj/item/clothing/accessory/scarf/red
 	name = "red scarf"
 	icon_state = "redscarf"
 
+/// Six grammatical case forms for the red scarf.
+/obj/item/clothing/accessory/scarf/red/get_ru_names()
+	return alist(
+		NOMINATIVE = "красный шарф",
+		GENITIVE = "красного шарфа",
+		DATIVE = "красному шарфу",
+		ACCUSATIVE = "красный шарф",
+		INSTRUMENTAL = "красным шарфом",
+		PREPOSITIONAL = "красном шарфе",
+	)
+
 /obj/item/clothing/accessory/scarf/green
 	name = "green scarf"
 	icon_state = "greenscarf"
+
+/// Six grammatical case forms for the green scarf.
+/obj/item/clothing/accessory/scarf/green/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелёный шарф",
+		GENITIVE = "зелёного шарфа",
+		DATIVE = "зелёному шарфу",
+		ACCUSATIVE = "зелёный шарф",
+		INSTRUMENTAL = "зелёным шарфом",
+		PREPOSITIONAL = "зелёном шарфе",
+	)
 
 /obj/item/clothing/accessory/scarf/darkblue
 	name = "dark blue scarf"
 	icon_state = "darkbluescarf"
 
+/// Six grammatical case forms for the dark blue scarf.
+/obj/item/clothing/accessory/scarf/darkblue/get_ru_names()
+	return alist(
+		NOMINATIVE = "тёмно-синий шарф",
+		GENITIVE = "тёмно-синего шарфа",
+		DATIVE = "тёмно-синему шарфу",
+		ACCUSATIVE = "тёмно-синий шарф",
+		INSTRUMENTAL = "тёмно-синим шарфом",
+		PREPOSITIONAL = "тёмно-синем шарфе",
+	)
+
 /obj/item/clothing/accessory/scarf/purple
 	name = "purple scarf"
 	icon_state = "purplescarf"
+
+/// Six grammatical case forms for the purple scarf.
+/obj/item/clothing/accessory/scarf/purple/get_ru_names()
+	return alist(
+		NOMINATIVE = "фиолетовый шарф",
+		GENITIVE = "фиолетового шарфа",
+		DATIVE = "фиолетовому шарфу",
+		ACCUSATIVE = "фиолетовый шарф",
+		INSTRUMENTAL = "фиолетовым шарфом",
+		PREPOSITIONAL = "фиолетовом шарфе",
+	)
 
 /obj/item/clothing/accessory/scarf/yellow
 	name = "yellow scarf"
 	icon_state = "yellowscarf"
 
+/// Six grammatical case forms for the yellow scarf.
+/obj/item/clothing/accessory/scarf/yellow/get_ru_names()
+	return alist(
+		NOMINATIVE = "жёлтый шарф",
+		GENITIVE = "жёлтого шарфа",
+		DATIVE = "жёлтому шарфу",
+		ACCUSATIVE = "жёлтый шарф",
+		INSTRUMENTAL = "жёлтым шарфом",
+		PREPOSITIONAL = "жёлтом шарфе",
+	)
+
 /obj/item/clothing/accessory/scarf/orange
 	name = "orange scarf"
 	icon_state = "orangescarf"
+
+/// Six grammatical case forms for the orange scarf.
+/obj/item/clothing/accessory/scarf/orange/get_ru_names()
+	return alist(
+		NOMINATIVE = "оранжевый шарф",
+		GENITIVE = "оранжевого шарфа",
+		DATIVE = "оранжевому шарфу",
+		ACCUSATIVE = "оранжевый шарф",
+		INSTRUMENTAL = "оранжевым шарфом",
+		PREPOSITIONAL = "оранжевом шарфе",
+	)
 
 /obj/item/clothing/accessory/scarf/lightblue
 	name = "light blue scarf"
 	icon_state = "lightbluescarf"
 
+/// Six grammatical case forms for the light blue scarf.
+/obj/item/clothing/accessory/scarf/lightblue/get_ru_names()
+	return alist(
+		NOMINATIVE = "голубой шарф",
+		GENITIVE = "голубого шарфа",
+		DATIVE = "голубому шарфу",
+		ACCUSATIVE = "голубой шарф",
+		INSTRUMENTAL = "голубым шарфом",
+		PREPOSITIONAL = "голубом шарфе",
+	)
+
 /obj/item/clothing/accessory/scarf/white
 	name = "white scarf"
 	icon_state = "whitescarf"
+
+/// Six grammatical case forms for the white scarf.
+/obj/item/clothing/accessory/scarf/white/get_ru_names()
+	return alist(
+		NOMINATIVE = "белый шарф",
+		GENITIVE = "белого шарфа",
+		DATIVE = "белому шарфу",
+		ACCUSATIVE = "белый шарф",
+		INSTRUMENTAL = "белым шарфом",
+		PREPOSITIONAL = "белом шарфе",
+	)
 
 /obj/item/clothing/accessory/scarf/black
 	name = "black scarf"
 	icon_state = "blackscarf"
 
+/// Six grammatical case forms for the black scarf.
+/obj/item/clothing/accessory/scarf/black/get_ru_names()
+	return alist(
+		NOMINATIVE = "чёрный шарф",
+		GENITIVE = "чёрного шарфа",
+		DATIVE = "чёрному шарфу",
+		ACCUSATIVE = "чёрный шарф",
+		INSTRUMENTAL = "чёрным шарфом",
+		PREPOSITIONAL = "чёрном шарфе",
+	)
+
 /obj/item/clothing/accessory/scarf/zebra
 	name = "zebra scarf"
 	icon_state = "zebrascarf"
 
+/// Six grammatical case forms for the zebra-patterned scarf.
+/obj/item/clothing/accessory/scarf/zebra/get_ru_names()
+	return alist(
+		NOMINATIVE = "шарф с узором зебры",
+		GENITIVE = "шарфа с узором зебры",
+		DATIVE = "шарфу с узором зебры",
+		ACCUSATIVE = "шарф с узором зебры",
+		INSTRUMENTAL = "шарфом с узором зебры",
+		PREPOSITIONAL = "шарфе с узором зебры",
+	)
+
 /obj/item/clothing/accessory/scarf/christmas
 	name = "christmas scarf"
 	icon_state = "christmasscarf"
+
+/// Six grammatical case forms for the Christmas scarf.
+/obj/item/clothing/accessory/scarf/christmas/get_ru_names()
+	return alist(
+		NOMINATIVE = "рождественский шарф",
+		GENITIVE = "рождественского шарфа",
+		DATIVE = "рождественскому шарфу",
+		ACCUSATIVE = "рождественский шарф",
+		INSTRUMENTAL = "рождественским шарфом",
+		PREPOSITIONAL = "рождественском шарфе",
+	)
 
 //The three following scarves don't have the scarf subtype
 //This is because Ian can equip anything from that subtype
 //However, these 3 don't have corgi versions of their sprites
 /obj/item/clothing/accessory/stripedredscarf
 	name = "striped red scarf"
-	desc = "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks."
+	desc = "Стильный шарф. Идеальный зимний аксессуар для ценителей моды и тех, кто не выносит холодного ветра."
 	icon_state = "stripedredscarf"
+
+/// Six grammatical case forms for the striped red scarf.
+/obj/item/clothing/accessory/stripedredscarf/get_ru_names()
+	return alist(
+		NOMINATIVE = "красный полосатый шарф",
+		GENITIVE = "красного полосатого шарфа",
+		DATIVE = "красному полосатому шарфу",
+		ACCUSATIVE = "красный полосатый шарф",
+		INSTRUMENTAL = "красным полосатым шарфом",
+		PREPOSITIONAL = "красном полосатом шарфе",
+	)
 
 /obj/item/clothing/accessory/stripedgreenscarf
 	name = "striped green scarf"
-	desc = "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks."
+	desc = "Стильный шарф. Идеальный зимний аксессуар для ценителей моды и тех, кто не выносит холодного ветра."
 	icon_state = "stripedgreenscarf"
+
+/// Six grammatical case forms for the striped green scarf.
+/obj/item/clothing/accessory/stripedgreenscarf/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелёный полосатый шарф",
+		GENITIVE = "зелёного полосатого шарфа",
+		DATIVE = "зелёному полосатому шарфу",
+		ACCUSATIVE = "зелёный полосатый шарф",
+		INSTRUMENTAL = "зелёным полосатым шарфом",
+		PREPOSITIONAL = "зелёном полосатом шарфе",
+	)
 
 /obj/item/clothing/accessory/stripedbluescarf
 	name = "striped blue scarf"
-	desc = "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks."
+	desc = "Стильный шарф. Идеальный зимний аксессуар для ценителей моды и тех, кто не выносит холодного ветра."
 	icon_state = "stripedbluescarf"
+
+/// Six grammatical case forms for the striped blue scarf.
+/obj/item/clothing/accessory/stripedbluescarf/get_ru_names()
+	return alist(
+		NOMINATIVE = "синий полосатый шарф",
+		GENITIVE = "синего полосатого шарфа",
+		DATIVE = "синему полосатому шарфу",
+		ACCUSATIVE = "синий полосатый шарф",
+		INSTRUMENTAL = "синим полосатым шарфом",
+		PREPOSITIONAL = "синем полосатом шарфе",
+	)
 
 //Necklaces
 /obj/item/clothing/accessory/necklace
@@ -1173,11 +1408,28 @@
 
 /obj/item/clothing/accessory/petcollar
 	name = "pet collar"
-	desc = "The latest fashion accessory for your favorite pets!"
+	desc = "Последняя новинка моды для Ваших любимых питомцев!"
 	icon_state = "petcollar"
 	actions_types = list(/datum/action/item_action/accessory/petcollar)
 	var/tagname = null
 	var/obj/item/card/id/access_id
+
+/// Retains a custom collar name or tag unless explicit instance forms are supplied.
+/obj/item/clothing/accessory/petcollar/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/// Default six case forms for an unnamed pet collar.
+/obj/item/clothing/accessory/petcollar/get_ru_names()
+	return alist(
+		NOMINATIVE = "ошейник для питомца",
+		GENITIVE = "ошейника для питомца",
+		DATIVE = "ошейнику для питомца",
+		ACCUSATIVE = "ошейник для питомца",
+		INSTRUMENTAL = "ошейником для питомца",
+		PREPOSITIONAL = "ошейнике для питомца",
+	)
 
 /obj/item/clothing/accessory/petcollar/Destroy()
 	QDEL_NULL(access_id)

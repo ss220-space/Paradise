@@ -1,3 +1,6 @@
+/// Type-level Russian case forms are cached per concrete type; inherited lookups must guard against a subtype with a different initial name.
+/// On a mismatch, delegate to the parent if its forms may match, or return an empty alist to preserve the current name.
+/// Renamed instances without their own case forms must bypass the type cache to keep the changed name visible.
 /obj/item/clothing
 	name = "clothing"
 	integrity_failure = 80
@@ -501,7 +504,17 @@
 		span_warning("You snip the fingertips off [src]."),
 	)
 	clipped = TRUE
+	set_cut_name_suffix(" с обрезанными пальцами")
 	update_appearance()
+
+/// Adds the cut-state suffix to default localized names without replacing existing instance forms.
+/obj/item/clothing/proc/set_cut_name_suffix(suffix)
+	if(ru_names)
+		return
+	if(name == initial(name) && length(get_ru_names_cached()))
+		set_ru_names_suffix(suffix)
+	else
+		ru_names = alist()
 
 /obj/item/clothing/gloves/update_name(updates = ALL)
 	. = ..()
@@ -790,6 +803,7 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 		span_warning("You cut open the toes of [src]."),
 	)
 	cut_open = TRUE
+	set_cut_name_suffix(" с вырезами спереди")
 	update_appearance(UPDATE_NAME|UPDATE_DESC|UPDATE_ICON_STATE)
 
 /obj/item/clothing/shoes/attackby(obj/item/I, mob/user, params)
@@ -801,7 +815,7 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 			return ATTACK_CHAIN_PROCEED
 		silence_steps = TRUE
 		GetComponent(/datum/component/jackboots)?.ClearFromParent()
-		to_chat(user, span_notice("You tape the soles of [src] to silence your footsteps."))
+		to_chat(user, span_notice("Вы обматываете подошвы [declent_ru(GENITIVE)] изолентой, чтобы приглушить шаги."))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	if(istype(I, /obj/item/match) && loc == user)

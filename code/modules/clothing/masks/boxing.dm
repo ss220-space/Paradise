@@ -1,6 +1,6 @@
 /obj/item/clothing/mask/balaclava
 	name = "balaclava"
-	desc = "LOADSAMONEY"
+	desc = "МНОГО ДЕНЕГ!"
 	icon_state = "balaclava"
 	item_state = "balaclava"
 	can_toggle = TRUE
@@ -26,6 +26,16 @@
 		SPECIES_WRYN = 'icons/mob/clothing/species/wryn/mask.dmi',
 	)
 
+/obj/item/clothing/mask/balaclava/get_ru_names()
+	return alist(
+		NOMINATIVE = "балаклава",
+		GENITIVE = "балаклавы",
+		DATIVE = "балаклаве",
+		ACCUSATIVE = "балаклаву",
+		INSTRUMENTAL = "балаклавой",
+		PREPOSITIONAL = "балаклаве",
+	)
+
 /obj/item/clothing/mask/balaclava/ComponentInitialize()
 	. = ..()
 	AddElement(/datum/element/right_click_mapper/attack_self, "Поднять/Опустить [declent_ru(ACCUSATIVE)]")
@@ -35,7 +45,7 @@
 
 /obj/item/clothing/mask/luchador
 	name = "Luchador Mask"
-	desc = "Worn by robust fighters, flying high to defeat their foes!"
+	desc = "Такие маски носят крепкие бойцы, которые взмывают высоко в воздух, чтобы победить противников!"
 	icon_state = "luchag"
 	item_state = "luchag"
 	flags_inv = HIDENAME|HIDEHAIR
@@ -58,14 +68,46 @@
 		SPECIES_WRYN = 'icons/mob/clothing/species/wryn/mask.dmi',
 	)
 
+/obj/item/clothing/mask/luchador/get_ru_names()
+	if(initial(name) != /obj/item/clothing/mask/luchador::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "маска лучадора",
+		GENITIVE = "маски лучадора",
+		DATIVE = "маске лучадора",
+		ACCUSATIVE = "маску лучадора",
+		INSTRUMENTAL = "маской лучадора",
+		PREPOSITIONAL = "маске лучадора",
+	)
+
 /obj/item/clothing/mask/luchador/tecnicos
 	name = "Tecnicos Mask"
-	desc = "Worn by robust fighters who uphold justice and fight honorably."
+	desc = "Такие маски носят бойцы, которые защищают справедливость и сражаются честно."
 	icon_state = "luchador"
 	item_state = "luchador"
 
+/obj/item/clothing/mask/luchador/tecnicos/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска текнико",
+		GENITIVE = "маски текнико",
+		DATIVE = "маске текнико",
+		ACCUSATIVE = "маску текнико",
+		INSTRUMENTAL = "маской текнико",
+		PREPOSITIONAL = "маске текнико",
+	)
+
 /obj/item/clothing/mask/luchador/rudos
 	name = "Rudos Mask"
-	desc = "Worn by robust fighters who are willing to do anything to win."
+	desc = "Такие маски носят бойцы, готовые пойти на всё ради победы."
 	icon_state = "luchar"
 	item_state = "luchar"
+
+/obj/item/clothing/mask/luchador/rudos/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска рудо",
+		GENITIVE = "маски рудо",
+		DATIVE = "маске рудо",
+		ACCUSATIVE = "маску рудо",
+		INSTRUMENTAL = "маской рудо",
+		PREPOSITIONAL = "маске рудо",
+	)

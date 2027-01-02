@@ -248,10 +248,34 @@
 	. = ..()
 	H.head.desc = null
 	H.head.name = "SRT beret"
+	H.head.ru_names = alist(
+		NOMINATIVE = "берет SRT",
+		GENITIVE = "берета SRT",
+		DATIVE = "берету SRT",
+		ACCUSATIVE = "берет SRT",
+		INSTRUMENTAL = "беретом SRT",
+		PREPOSITIONAL = "берете SRT",
+	)
 	H.l_ear.desc = null
 	H.l_ear.name = "SRT bowman headset"
 	H.shoes.name = "SRT special shoes"
+	H.shoes.ru_names = alist(
+		NOMINATIVE = "специальные ботинки SRT",
+		GENITIVE = "специальных ботинок SRT",
+		DATIVE = "специальным ботинкам SRT",
+		ACCUSATIVE = "специальные ботинки SRT",
+		INSTRUMENTAL = "специальными ботинками SRT",
+		PREPOSITIONAL = "специальных ботинках SRT",
+	)
 	H.w_uniform.name = "SRT uniform"
+	H.w_uniform.ru_names = alist(
+		NOMINATIVE = "форма SRT",
+		GENITIVE = "формы SRT",
+		DATIVE = "форме SRT",
+		ACCUSATIVE = "форму SRT",
+		INSTRUMENTAL = "формой SRT",
+		PREPOSITIONAL = "форме SRT",
+	)
 
 /datum/outfit/admin/special_reaction_team/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	. = ..()
@@ -1227,7 +1251,23 @@
 	var/obj/item/clothing/suit/hooded/chaplain_hoodie/C = H.wear_suit
 	if(istype(C))
 		C.name = "dark lord robes"
+		C.ru_names = alist(
+			NOMINATIVE = "мантия тёмного лорда",
+			GENITIVE = "мантии тёмного лорда",
+			DATIVE = "мантии тёмного лорда",
+			ACCUSATIVE = "мантию тёмного лорда",
+			INSTRUMENTAL = "мантией тёмного лорда",
+			PREPOSITIONAL = "мантии тёмного лорда",
+		)
 		C.hood.name = "dark lord hood"
+		C.hood.ru_names = alist(
+			NOMINATIVE = "капюшон тёмного лорда",
+			GENITIVE = "капюшона тёмного лорда",
+			DATIVE = "капюшону тёмного лорда",
+			ACCUSATIVE = "капюшон тёмного лорда",
+			INSTRUMENTAL = "капюшоном тёмного лорда",
+			PREPOSITIONAL = "капюшоне тёмного лорда",
+		)
 
 	var/obj/item/card/id/I = H.wear_id
 	if(istype(I))
@@ -1257,7 +1297,23 @@
 	var/obj/item/clothing/suit/hooded/chaplain_hoodie/C = new(H.loc)
 	if(istype(C))
 		C.name = "ancient robes"
+		C.ru_names = alist(
+			NOMINATIVE = "древняя мантия",
+			GENITIVE = "древней мантии",
+			DATIVE = "древней мантии",
+			ACCUSATIVE = "древнюю мантию",
+			INSTRUMENTAL = "древней мантией",
+			PREPOSITIONAL = "древней мантии",
+		)
 		C.hood.name = "ancient hood"
+		C.hood.ru_names = alist(
+			NOMINATIVE = "древний капюшон",
+			GENITIVE = "древнего капюшона",
+			DATIVE = "древнему капюшону",
+			ACCUSATIVE = "древний капюшон",
+			INSTRUMENTAL = "древним капюшоном",
+			PREPOSITIONAL = "древнем капюшоне",
+		)
 		H.equip_to_slot_or_del(C, ITEM_SLOT_BACKPACK)
 
 	var/obj/item/card/id/I = H.wear_id

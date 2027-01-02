@@ -1,6 +1,6 @@
 /obj/item/clothing/gloves/combat
 	name = "combat gloves"
-	desc = "These tactical gloves are both insulated and offer melee protection."
+	desc = "Эти тактические перчатки защищают от поражения током и ударов в ближнем бою."
 	icon_state = "combat"
 	item_state = "swat_gl"
 	siemens_coefficient = 0
@@ -13,9 +13,21 @@
 	resistance_flags = NONE
 	armor = list(MELEE = 25, BULLET = 5, LASER = 5, ENERGY = 10, BOMB = 10, BIO = 0, FIRE = 70, ACID = 70)
 
+/obj/item/clothing/gloves/combat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/gloves/combat::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "боевые перчатки",
+		GENITIVE = "боевых перчаток",
+		DATIVE = "боевым перчаткам",
+		ACCUSATIVE = "боевые перчатки",
+		INSTRUMENTAL = "боевыми перчатками",
+		PREPOSITIONAL = "боевых перчатках",
+	)
+
 /obj/item/clothing/gloves/combat/riot
 	name = "riot gloves"
-	desc = "These riot gloves are both insulated and offer melee protection."
+	desc = "Эти противоударные перчатки защищают от поражения током и ударов в ближнем бою."
 	icon_state = "riotgloves"
 	item_state = "riotgloves"
 	sprite_sheets = list(
@@ -28,8 +40,18 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/gloves.dmi',
 	)
 
+/obj/item/clothing/gloves/combat/riot/get_ru_names()
+	return alist(
+		NOMINATIVE = "противоударные перчатки",
+		GENITIVE = "противоударных перчаток",
+		DATIVE = "противоударным перчаткам",
+		ACCUSATIVE = "противоударные перчатки",
+		INSTRUMENTAL = "противоударными перчатками",
+		PREPOSITIONAL = "противоударных перчатках",
+	)
+
 /obj/item/clothing/gloves/combat/swat
-	desc = "A pair of gloves made of the best reinforced materials. Protects against the effects of electricity, as well as partially acid and fire. Such gloves cost a fortune, you can say that wearing them, you literally have golden hands!"
+	desc = "Перчатки из высококачественных усиленных материалов. Защищают от поражения током и частично от кислоты и огня. Стоят целое состояние — можно сказать, что теперь у Вас буквально золотые руки!"
 	name = "SWAT gloves"
 	icon_state = "swat_gloves"
 	item_state = "nt_swat_gl"
@@ -45,11 +67,33 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/gloves.dmi',
 	)
 
+/obj/item/clothing/gloves/combat/swat/get_ru_names()
+	if(initial(name) != /obj/item/clothing/gloves/combat/swat::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "перчатки спецназа",
+		GENITIVE = "перчаток спецназа",
+		DATIVE = "перчаткам спецназа",
+		ACCUSATIVE = "перчатки спецназа",
+		INSTRUMENTAL = "перчатками спецназа",
+		PREPOSITIONAL = "перчатках спецназа",
+	)
+
 /obj/item/clothing/gloves/combat/swat/syndicate
-	desc = "A pair of gloves made of the best reinforced materials. Protects against the effects of electricity, as well as partially acid and fire. Show these NT pigs on your fingers who's the boss here!"
+	desc = "Перчатки из высококачественных усиленных материалов. Защищают от поражения током и частично от кислоты и огня. Покажите этим свиньям из НТ, кто здесь главный!"
 	name = "syndicate armored gloves"
 	icon_state = "syndicate_swat"
 	item_state = "syndicate_swat_gl"
+
+/obj/item/clothing/gloves/combat/swat/syndicate/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронированные перчатки Синдиката",
+		GENITIVE = "бронированных перчаток Синдиката",
+		DATIVE = "бронированным перчаткам Синдиката",
+		ACCUSATIVE = "бронированные перчатки Синдиката",
+		INSTRUMENTAL = "бронированными перчатками Синдиката",
+		PREPOSITIONAL = "бронированных перчатках Синдиката",
+	)
 
 /obj/item/clothing/gloves/color/black/razorgloves
 	name = "Razor gloves"

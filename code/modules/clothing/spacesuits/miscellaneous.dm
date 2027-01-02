@@ -3,7 +3,7 @@
 	name = "captain's space helmet"
 	icon_state = "capspace"
 	item_state = "capspacehelmet"
-	desc = "A special helmet designed for only the most fashionable of military figureheads."
+	desc = "Шлем, созданный для самых стильных военных руководителей."
 	flags_inv = HIDENAME
 	resistance_flags = ACID_PROOF
 	armor = list(MELEE = 40, BULLET = 50, LASER = 50, ENERGY = 40, BOMB = 50, BIO = 100, FIRE = 100, ACID = 100)
@@ -19,6 +19,16 @@
 		SPECIES_GREY = 'icons/mob/clothing/species/grey/helmet.dmi',
 	)
 
+/obj/item/clothing/head/helmet/space/capspace/get_ru_names()
+	return alist(
+		NOMINATIVE = "космический шлем капитана",
+		GENITIVE = "космического шлема капитана",
+		DATIVE = "космическому шлему капитана",
+		ACCUSATIVE = "космический шлем капитана",
+		INSTRUMENTAL = "космическим шлемом капитана",
+		PREPOSITIONAL = "космическом шлеме капитана",
+	)
+
 /obj/item/clothing/head/helmet/space/capspace/equipped(mob/living/carbon/human/user, slot, initial)
 	. = ..()
 
@@ -32,7 +42,7 @@
 
 /obj/item/clothing/suit/space/captain
 	name = "captain's space suit"
-	desc = "A bulky, heavy-duty piece of exclusive Nanotrasen armor. YOU are in charge!"
+	desc = "Громоздкая, прочная и эксклюзивная броня \"Нанотрейзен\". Вы здесь главный!"
 	icon_state = "caparmor"
 	item_state = "capspacesuit"
 	resistance_flags = ACID_PROOF
@@ -51,9 +61,19 @@
 	)
 
 	//Deathsquad space suit, not hardsuits because no flashlight!
+
+/obj/item/clothing/suit/space/captain/get_ru_names()
+	return alist(
+		NOMINATIVE = "скафандр капитана",
+		GENITIVE = "скафандра капитана",
+		DATIVE = "скафандру капитана",
+		ACCUSATIVE = "скафандр капитана",
+		INSTRUMENTAL = "скафандром капитана",
+		PREPOSITIONAL = "скафандре капитана",
+	)
 /obj/item/clothing/head/helmet/space/deathsquad
 	name = "deathsquad helmet"
-	desc = "That's not red paint. That's real blood."
+	desc = "Это не красная краска. Это настоящая кровь."
 	icon_state = "deathsquad"
 	item_state = "deathsquad"
 	armor = list(MELEE = 80, BULLET = 80, LASER = 50, ENERGY = 50, BOMB = 100, BIO = 100, FIRE = 100, ACID = 100)
@@ -66,9 +86,19 @@
 	strip_delay = 130
 	species_restricted = null
 
+/obj/item/clothing/head/helmet/space/deathsquad/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлем отряда смерти",
+		GENITIVE = "шлема отряда смерти",
+		DATIVE = "шлему отряда смерти",
+		ACCUSATIVE = "шлем отряда смерти",
+		INSTRUMENTAL = "шлемом отряда смерти",
+		PREPOSITIONAL = "шлеме отряда смерти",
+	)
+
 /obj/item/clothing/suit/space/deathsquad
 	name = "deathsquad suit"
-	desc = "A heavily armored, advanced space suit that protects against most forms of damage."
+	desc = "Современный тяжёлый бронированный скафандр, защищающий от большинства видов повреждений."
 	icon_state = "deathsquad"
 	item_state = "swat_suit"
 	allowed = list(/obj/item/gun,/obj/item/ammo_box,/obj/item/ammo_casing,/obj/item/melee/baton,/obj/item/restraints/handcuffs,/obj/item/tank/internals,/obj/item/kitchen/knife/combat)
@@ -87,9 +117,20 @@
 	)
 
 	//NEW SWAT suit
+
+/obj/item/clothing/suit/space/deathsquad/get_ru_names()
+	return alist(
+		NOMINATIVE = "скафандр отряда смерти",
+		GENITIVE = "скафандра отряда смерти",
+		DATIVE = "скафандру отряда смерти",
+		ACCUSATIVE = "скафандр отряда смерти",
+		INSTRUMENTAL = "скафандром отряда смерти",
+		PREPOSITIONAL = "скафандре отряда смерти",
+	)
 /obj/item/clothing/suit/space/swat
 	name = "SWAT armor"
-	desc = "Space-proof tactical SWAT armor."
+	gender = FEMALE
+	desc = "Тактическая броня спецназа, защищающая от космического вакуума."
 	icon_state = "heavy"
 	item_state = "swat_suit"
 	allowed = list(/obj/item/gun,/obj/item/ammo_box,/obj/item/ammo_casing,/obj/item/melee/baton,/obj/item/restraints/handcuffs,/obj/item/tank/internals,/obj/item/kitchen/knife/combat)
@@ -101,6 +142,16 @@
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/suit.dmi',
+	)
+
+/obj/item/clothing/suit/space/swat/get_ru_names()
+	return alist(
+		NOMINATIVE = "броня спецназа",
+		GENITIVE = "брони спецназа",
+		DATIVE = "броне спецназа",
+		ACCUSATIVE = "броню спецназа",
+		INSTRUMENTAL = "бронёй спецназа",
+		PREPOSITIONAL = "броне спецназа",
 	)
 
 /obj/item/clothing/head/helmet/space/deathsquad/beret
@@ -147,8 +198,18 @@
 
 /obj/item/clothing/head/helmet/space/deathsquad/beret/solgov
 	name = "Trans-Solar Federation commander's beret"
-	desc = "A camouflaged beret adorned with the star of the Trans-Solar Federation, worn by generals of the Trans-Solar Federation."
+	desc = "Камуфляжный берет со звездой Транс-Солнечной Федерации, который носят её генералы."
 	icon_state = "solgov_elite_beret"
+
+/obj/item/clothing/head/helmet/space/deathsquad/beret/solgov/get_ru_names()
+	return alist(
+		NOMINATIVE = "берет командира Транс-Солнечной Федерации",
+		GENITIVE = "берета командира Транс-Солнечной Федерации",
+		DATIVE = "берету командира Транс-Солнечной Федерации",
+		ACCUSATIVE = "берет командира Транс-Солнечной Федерации",
+		INSTRUMENTAL = "беретом командира Транс-Солнечной Федерации",
+		PREPOSITIONAL = "берете командира Транс-Солнечной Федерации",
+	)
 
 /obj/item/clothing/suit/space/deathsquad/officer
 	name = "officer jacket"
@@ -225,8 +286,19 @@
 
 /obj/item/clothing/suit/space/deathsquad/officer/solgov
 	name = "Trans-Solar Federation commander's jacket"
+	gender = FEMALE
 	icon_state = "solgovcommander"
 	item_state = "solgovcommander"
+
+/obj/item/clothing/suit/space/deathsquad/officer/solgov/get_ru_names()
+	return alist(
+		NOMINATIVE = "куртка командира Транс-Солнечной Федерации",
+		GENITIVE = "куртки командира Транс-Солнечной Федерации",
+		DATIVE = "куртке командира Транс-Солнечной Федерации",
+		ACCUSATIVE = "куртку командира Транс-Солнечной Федерации",
+		INSTRUMENTAL = "курткой командира Транс-Солнечной Федерации",
+		PREPOSITIONAL = "куртке командира Транс-Солнечной Федерации",
+	)
 
 /obj/item/clothing/suit/space/deathsquad/officer/syndie
 	icon_state = "jacket_syndie"
@@ -234,14 +306,24 @@
 
 /obj/item/clothing/suit/space/deathsquad/officer/syndie/runner
 	name = "Leather Syndicate Coat"
-	desc = "A long leather coat with real fur for elite syndicate operatives, agents and officers. You feel lonely while wear it..."
+	desc = "Длинное кожаное пальто с натуральным мехом для элитных оперативников, агентов и офицеров Синдиката. Вы чувствуете себя одиноко, когда носите его..."
 	icon_state = "bladerunner_coat"
 	item_state = "bladerunner_coat"
+
+/obj/item/clothing/suit/space/deathsquad/officer/syndie/runner/get_ru_names()
+	return alist(
+		NOMINATIVE = "кожаный плащ Синдиката",
+		GENITIVE = "кожаного плаща Синдиката",
+		DATIVE = "кожаному плащу Синдиката",
+		ACCUSATIVE = "кожаный плащ Синдиката",
+		INSTRUMENTAL = "кожаным плащом Синдиката",
+		PREPOSITIONAL = "кожаном плаще Синдиката",
+	)
 
 //Space santa outfit suit
 /obj/item/clothing/head/helmet/space/santahat
 	name = "Santa's hat"
-	desc = "Ho ho ho. Merrry X-mas!"
+	desc = "Хо-хо-хо! С праздником!"
 	icon_state = "santahat"
 
 	sprite_sheets = list(
@@ -259,6 +341,16 @@
 	dog_fashion = /datum/dog_fashion/head/santa
 	species_restricted = null
 
+/obj/item/clothing/head/helmet/space/santahat/get_ru_names()
+	return alist(
+		NOMINATIVE = "колпак Деда Мороза",
+		GENITIVE = "колпака Деда Мороза",
+		DATIVE = "колпаку Деда Мороза",
+		ACCUSATIVE = "колпак Деда Мороза",
+		INSTRUMENTAL = "колпаком Деда Мороза",
+		PREPOSITIONAL = "колпаке Деда Мороза",
+	)
+
 /obj/item/clothing/head/helmet/space/santahat/attack_self(mob/user as mob)
 	if(src.icon_state == "santahat")
 		src.icon_state = "santahat_beard"
@@ -271,7 +363,7 @@
 
 /obj/item/clothing/suit/space/santa
 	name = "Santa's suit"
-	desc = "Festive!"
+	desc = "Праздничный наряд!"
 	icon_state = "santa"
 	item_state = "santa"
 	slowdown = 0
@@ -288,10 +380,21 @@
 
 	species_restricted = null
 
+/obj/item/clothing/suit/space/santa/get_ru_names()
+	return alist(
+		NOMINATIVE = "костюм Деда Мороза",
+		GENITIVE = "костюма Деда Мороза",
+		DATIVE = "костюму Деда Мороза",
+		ACCUSATIVE = "костюм Деда Мороза",
+		INSTRUMENTAL = "костюмом Деда Мороза",
+		PREPOSITIONAL = "костюме Деда Мороза",
+	)
+
 //Space pirate outfit
 /obj/item/clothing/head/helmet/space/pirate
 	name = "pirate hat"
-	desc = "Yarr."
+	gender = FEMALE
+	desc = "Йо-хо-хо!"
 	icon_state = "pirate"
 	item_state = "pirate"
 	armor = list(MELEE = 30, BULLET = 50, LASER = 30,ENERGY = 15, BOMB = 30, BIO = 30, FIRE = 60, ACID = 75)
@@ -310,9 +413,19 @@
 	)
 	has_visor = TRUE
 
+/obj/item/clothing/head/helmet/space/pirate/get_ru_names()
+	return alist(
+		NOMINATIVE = "пиратская шляпа",
+		GENITIVE = "пиратской шляпы",
+		DATIVE = "пиратской шляпе",
+		ACCUSATIVE = "пиратскую шляпу",
+		INSTRUMENTAL = "пиратской шляпой",
+		PREPOSITIONAL = "пиратской шляпе",
+	)
+
 /obj/item/clothing/suit/space/pirate
 	name = "pirate coat"
-	desc = "Yarr."
+	desc = "Йо-хо-хо!"
 	icon_state = "pirate"
 	item_state = "pirate"
 	w_class = WEIGHT_CLASS_NORMAL
@@ -332,10 +445,20 @@
 
 	species_restricted = null
 
+/obj/item/clothing/suit/space/pirate/get_ru_names()
+	return alist(
+		NOMINATIVE = "пиратский плащ",
+		GENITIVE = "пиратского плаща",
+		DATIVE = "пиратскому плащу",
+		ACCUSATIVE = "пиратский плащ",
+		INSTRUMENTAL = "пиратским плащом",
+		PREPOSITIONAL = "пиратском плаще",
+	)
+
 //Paramedic EVA suit
 /obj/item/clothing/head/helmet/space/eva/paramedic
 	name = "Paramedic EVA helmet"
-	desc = "A brand new paramedic EVA helmet. It seems to mold to your head shape. Used for retrieving bodies in space."
+	desc = "Новый шлем, словно подстраивающийся под форму головы. Предназначен для эвакуации пострадавших из космоса."
 	icon_state = "paramedic-eva-helmet"
 	item_state = "paramedic-eva-helmet"
 	armor = list(melee = 0, bullet = 0, laser = 0, energy = 0, bomb = 0, bio = 100, fire = 50, acid = 65)
@@ -354,11 +477,21 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/helmet.dmi',
 	)
 
+/obj/item/clothing/head/helmet/space/eva/paramedic/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлем для ВКД парамедика",
+		GENITIVE = "шлема для ВКД парамедика",
+		DATIVE = "шлему для ВКД парамедика",
+		ACCUSATIVE = "шлем для ВКД парамедика",
+		INSTRUMENTAL = "шлемом для ВКД парамедика",
+		PREPOSITIONAL = "шлеме для ВКД парамедика",
+	)
+
 /obj/item/clothing/suit/space/eva/paramedic
 	name = "Paramedic EVA suit"
 	icon_state = "paramedic-eva"
 	item_state = "paramedic-eva"
-	desc = "A brand new paramedic EVA suit. The nitrile seems a bit too thin to be space proof. Used for retrieving bodies in space."
+	desc = "Новый костюм для ВКД парамедика. Нитрил кажется слишком тонким для защиты от вакуума. Предназначен для эвакуации пострадавших из космоса."
 	armor = list(melee = 0, bullet = 0, laser = 0, energy = 0, bomb = 0, bio = 100, fire = 50, acid = 65)
 	slowdown = 0.5
 	species_restricted = list("exclude", SPECIES_WRYN, "lesser form")
@@ -375,10 +508,20 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
 	)
 
+/obj/item/clothing/suit/space/eva/paramedic/get_ru_names()
+	return alist(
+		NOMINATIVE = "костюм для ВКД парамедика",
+		GENITIVE = "костюма для ВКД парамедика",
+		DATIVE = "костюму для ВКД парамедика",
+		ACCUSATIVE = "костюм для ВКД парамедика",
+		INSTRUMENTAL = "костюмом для ВКД парамедика",
+		PREPOSITIONAL = "костюме для ВКД парамедика",
+	)
+
 /obj/item/clothing/suit/space/eva
 	name = "EVA suit"
 	icon_state = "spacenew"
-	desc = "A lightweight space suit with the basic ability to protect the wearer from the vacuum of space during emergencies."
+	desc = "Лёгкий костюм для ВКД с базовой защитой от вакуума для чрезвычайных ситуаций."
 	armor = list(melee = 0, bullet = 0, laser = 0, energy = 0, bomb = 0, bio = 100, fire = 50, acid = 65)
 	species_restricted = list("exclude", SPECIES_WRYN, "lesser form")
 
@@ -392,10 +535,20 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
 	)
 
+/obj/item/clothing/suit/space/eva/get_ru_names()
+	return alist(
+		NOMINATIVE = "костюм для ВКД",
+		GENITIVE = "костюма для ВКД",
+		DATIVE = "костюму для ВКД",
+		ACCUSATIVE = "костюм для ВКД",
+		INSTRUMENTAL = "костюмом для ВКД",
+		PREPOSITIONAL = "костюме для ВКД",
+	)
+
 /obj/item/clothing/head/helmet/space/eva
 	name = "EVA helmet"
 	icon_state = "spacenew"
-	desc = "A lightweight space helmet with the basic ability to protect the wearer from the vacuum of space during emergencies."
+	desc = "Лёгкий космический шлем с базовой защитой от вакуума для чрезвычайных ситуаций."
 	armor = list(melee = 0, bullet = 0, laser = 0, energy = 0, bomb = 0, bio = 100, fire = 50, acid = 65)
 	flash_protect = FLASH_PROTECTION_NONE
 	species_restricted = list("exclude", SPECIES_WRYN, "lesser form")
@@ -411,11 +564,21 @@
 	)
 	has_visor = TRUE
 
+/obj/item/clothing/head/helmet/space/eva/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлем для ВКД",
+		GENITIVE = "шлема для ВКД",
+		DATIVE = "шлему для ВКД",
+		ACCUSATIVE = "шлем для ВКД",
+		INSTRUMENTAL = "шлемом для ВКД",
+		PREPOSITIONAL = "шлеме для ВКД",
+	)
+
 //Mime's Hardsuit
 /obj/item/clothing/head/helmet/space/eva/mime
 	name = "mime eva helmet"
 //	icon = 'spaceciv.dmi'
-	desc = ". . ."
+	desc = "Шлем для выхода мима в открытый космос. Без лишних слов."
 	icon_state = "spacemimehelmet"
 	item_state = "spacemimehelmet"
 	species_restricted = list("exclude", SPECIES_WRYN, "lesser form")
@@ -423,10 +586,20 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/helmet.dmi',
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/helmet.dmi')
 
+/obj/item/clothing/head/helmet/space/eva/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлем для ВКД мима",
+		GENITIVE = "шлема для ВКД мима",
+		DATIVE = "шлему для ВКД мима",
+		ACCUSATIVE = "шлем для ВКД мима",
+		INSTRUMENTAL = "шлемом для ВКД мима",
+		PREPOSITIONAL = "шлеме для ВКД мима",
+	)
+
 /obj/item/clothing/suit/space/eva/mime
 	name = "mime eva suit"
 //	icon = 'spaceciv.dmi'
-	desc = ". . ."
+	desc = "Костюм для ВКД, разработанный для мима. Без лишних слов."
 	icon_state = "spacemime_suit"
 	item_state = "spacemime_items"
 	species_restricted = list("exclude", SPECIES_WRYN, "lesser form")
@@ -434,10 +607,20 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/suit.dmi')
 
+/obj/item/clothing/suit/space/eva/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "костюм для ВКД мима",
+		GENITIVE = "костюма для ВКД мима",
+		DATIVE = "костюму для ВКД мима",
+		ACCUSATIVE = "костюм для ВКД мима",
+		INSTRUMENTAL = "костюмом для ВКД мима",
+		PREPOSITIONAL = "костюме для ВКД мима",
+	)
+
 /obj/item/clothing/head/helmet/space/eva/clown
 	name = "clown eva helmet"
 //	icon = 'spaceciv.dmi'
-	desc = "An EVA helmet specifically designed for the clown. SPESSHONK!"
+	desc = "Шлем для выхода клоуна в открытый космос. КОСМОХОНК!"
 	icon_state = "clownhelmet"
 	item_state = "clownhelmet"
 	species_restricted = list("exclude", SPECIES_WRYN, "lesser form")
@@ -445,10 +628,20 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/helmet.dmi',
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/helmet.dmi')
 
+/obj/item/clothing/head/helmet/space/eva/clown/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлем для ВКД клоуна",
+		GENITIVE = "шлема для ВКД клоуна",
+		DATIVE = "шлему для ВКД клоуна",
+		ACCUSATIVE = "шлем для ВКД клоуна",
+		INSTRUMENTAL = "шлемом для ВКД клоуна",
+		PREPOSITIONAL = "шлеме для ВКД клоуна",
+	)
+
 /obj/item/clothing/suit/space/eva/clown
 	name = "clown eva suit"
 //	icon = 'spaceciv.dmi'
-	desc = "An EVA suit specifically designed for the clown. SPESSHONK!"
+	desc = "Костюм для ВКД, разработанный для клоуна. КОСМОХОНК!"
 	icon_state = "spaceclown_suit"
 	item_state = "spaceclown_items"
 	species_restricted = list("exclude", SPECIES_WRYN, "lesser form")
@@ -456,11 +649,21 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/suit.dmi')
 
+/obj/item/clothing/suit/space/eva/clown/get_ru_names()
+	return alist(
+		NOMINATIVE = "костюм для ВКД клоуна",
+		GENITIVE = "костюма для ВКД клоуна",
+		DATIVE = "костюму для ВКД клоуна",
+		ACCUSATIVE = "костюм для ВКД клоуна",
+		INSTRUMENTAL = "костюмом для ВКД клоуна",
+		PREPOSITIONAL = "костюме для ВКД клоуна",
+	)
+
 //pirate-themed stuff
 /obj/item/clothing/suit/space/eva/pirate
 	name = "pirate EVA suit"
 	icon_state = "pirate_armor"
-	desc = "A lightweight pirate-themed EVA suit designed to protect from vacuum and those nasty lasers flying from the victims of pirate raid."
+	desc = "Лёгкий пиратский костюм для ВКД для защиты от вакуума и лазеров жертв пиратских набегов."
 	armor = list(melee = 10, bullet = 5, laser = 30, energy = 25, bomb = 0, bio = 100, fire = 50, acid = 65)
 	sprite_sheets = list(
 		SPECIES_UNATHI = 'icons/mob/clothing/species/unathi/suit.dmi',
@@ -474,10 +677,20 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/suit.dmi',
 	)
 
+/obj/item/clothing/suit/space/eva/pirate/get_ru_names()
+	return alist(
+		NOMINATIVE = "пиратский костюм для ВКД",
+		GENITIVE = "пиратского костюма для ВКД",
+		DATIVE = "пиратскому костюму для ВКД",
+		ACCUSATIVE = "пиратский костюм для ВКД",
+		INSTRUMENTAL = "пиратским костюмом для ВКД",
+		PREPOSITIONAL = "пиратском костюме для ВКД",
+	)
+
 /obj/item/clothing/head/helmet/space/eva/pirate
 	name = "pirate EVA helmet"
 	icon_state = "pirate_armor"
-	desc = "A lightweight pirate-themed space helmet with white skull on it designed to protect from vacuum and those nasty lasers flying from the victims of pirate raid."
+	desc = "Лёгкий космический шлем с белым черепом для защиты от вакуума и лазеров жертв пиратских набегов."
 	armor = list(melee = 10, bullet = 5, laser = 30, energy = 25, bomb = 0, bio = 100, fire = 50, acid = 65)
 	flash_protect = FLASH_PROTECTION_WELDER
 	sprite_sheets = list(
@@ -492,14 +705,44 @@
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/helmet.dmi',
 	)
 
+/obj/item/clothing/head/helmet/space/eva/pirate/get_ru_names()
+	return alist(
+		NOMINATIVE = "пиратский шлем для ВКД",
+		GENITIVE = "пиратского шлема для ВКД",
+		DATIVE = "пиратскому шлему для ВКД",
+		ACCUSATIVE = "пиратский шлем для ВКД",
+		INSTRUMENTAL = "пиратским шлемом для ВКД",
+		PREPOSITIONAL = "пиратском шлеме для ВКД",
+	)
+
 /obj/item/clothing/suit/space/eva/pirate/leader
 	name = "pirate leader EVA suit"
 	icon_state = "leader_armor"
-	desc = "A lightweight pirate-themed EVA suit designed to protect from vacuum and those nasty lasers flying from the victims of pirate raid. This one has a red markings."
+	desc = "Лёгкий пиратский костюм для ВКД с красными отметинами. Защищает от вакуума и лазеров жертв набегов."
 	armor = list(melee = 15, bullet = 10, laser = 35, energy = 30, bomb = 0, bio = 100, fire = 50, acid = 65)
+
+/obj/item/clothing/suit/space/eva/pirate/leader/get_ru_names()
+	return alist(
+		NOMINATIVE = "костюм для ВКД главаря пиратов",
+		GENITIVE = "костюма для ВКД главаря пиратов",
+		DATIVE = "костюму для ВКД главаря пиратов",
+		ACCUSATIVE = "костюм для ВКД главаря пиратов",
+		INSTRUMENTAL = "костюмом для ВКД главаря пиратов",
+		PREPOSITIONAL = "костюме для ВКД главаря пиратов",
+	)
 
 /obj/item/clothing/head/helmet/space/eva/pirate/leader
 	name = "pirate leader EVA helmet"
 	icon_state = "leader_armor"
-	desc = "A lightweight pirate-themed space helmet with red skull on it designed to protect from vacuum and those nasty lasers flying from the victims of pirate raid."
+	desc = "Лёгкий космический шлем с красным черепом для защиты от вакуума и лазеров жертв пиратских набегов."
 	armor = list(melee = 15, bullet = 10, laser = 35, energy = 30, bomb = 0, bio = 100, fire = 50, acid = 65)
+
+/obj/item/clothing/head/helmet/space/eva/pirate/leader/get_ru_names()
+	return alist(
+		NOMINATIVE = "шлем для ВКД главаря пиратов",
+		GENITIVE = "шлема для ВКД главаря пиратов",
+		DATIVE = "шлему для ВКД главаря пиратов",
+		ACCUSATIVE = "шлем для ВКД главаря пиратов",
+		INSTRUMENTAL = "шлемом для ВКД главаря пиратов",
+		PREPOSITIONAL = "шлеме для ВКД главаря пиратов",
+	)

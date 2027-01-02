@@ -1,6 +1,7 @@
 /obj/item/clothing/mask/muzzle
 	name = "muzzle"
-	desc = "To stop that awful noise."
+	gender = MALE
+	desc = "Чтобы прекратить этот ужасный шум."
 	icon_state = "muzzle"
 	item_state = "muzzle"
 	flags_cover = MASKCOVERSMOUTH
@@ -22,14 +23,26 @@
 		SPECIES_WRYN = 'icons/mob/clothing/species/wryn/mask.dmi',
 	)
 
+/obj/item/clothing/mask/muzzle/get_ru_names()
+	if(initial(name) != /obj/item/clothing/mask/muzzle::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "намордник",
+		GENITIVE = "намордника",
+		DATIVE = "наморднику",
+		ACCUSATIVE = "намордник",
+		INSTRUMENTAL = "намордником",
+		PREPOSITIONAL = "наморднике",
+	)
+
 // Clumsy folks can't take the mask off themselves.
 /obj/item/clothing/mask/muzzle/attack_hand(mob/user)
 	if(user.wear_mask == src && !user.IsAdvancedToolUser())
 		return 0
 	else if(security_lock && locked)
 		if(do_unlock(user))
-			visible_message(span_danger("[user] unlocks [user.p_their()] [src.name]."), \
-								span_userdanger("[user] unlocks [user.p_their()] [src.name]."))
+			visible_message(span_danger("[user] отпира[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]."), \
+								span_userdanger("[user] отпира[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]."))
 	..()
 	return 1
 
@@ -38,23 +51,23 @@
 		security_lock = FALSE
 		locked = FALSE
 		REMOVE_TRAIT(src, TRAIT_NODROP, MUZZLE_TRAIT)
-		desc += " This one appears to be broken."
+		desc += " Похоже, замок сломан."
 		return TRUE
 	else
 		return FALSE
 
 /obj/item/clothing/mask/muzzle/proc/do_unlock(mob/living/carbon/human/user)
 	if(istype(user.get_inactive_hand(), /obj/item/card/emag))
-		to_chat(user, span_warning("The lock vibrates as the card forces its locking system open."))
+		to_chat(user, span_warning("Замок вибрирует: карта принудительно открывает его."))
 		do_break()
 		return TRUE
 	else if(ACCESS_BRIG in user.get_access())
-		to_chat(user, span_warning("The muzzle unlocks with a click."))
+		to_chat(user, span_warning("Намордник отпирается со щелчком."))
 		locked = FALSE
 		REMOVE_TRAIT(src, TRAIT_NODROP, MUZZLE_TRAIT)
 		return TRUE
 
-	to_chat(user, span_warning("You must be wearing a security ID card or have one in your inactive hand to remove the muzzle."))
+	to_chat(user, span_warning("Чтобы снять намордник, нужна ID-карта с доступом в бриг (на Вас или в неактивной руке)."))
 	return FALSE
 
 /obj/item/clothing/mask/muzzle/proc/do_lock(mob/living/carbon/human/user)
@@ -66,7 +79,7 @@
 
 /obj/item/clothing/mask/muzzle/tapegag
 	name = "tape gag"
-	desc = "MHPMHHH!"
+	desc = "М-м-мх!"
 	icon_state = "tapegag"
 	item_state = null
 	w_class = WEIGHT_CLASS_TINY
@@ -91,6 +104,18 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/mask.dmi',
 	)
 
+/obj/item/clothing/mask/muzzle/tapegag/get_ru_names()
+	if(initial(name) != /obj/item/clothing/mask/muzzle/tapegag::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "кляп из клейкой ленты",
+		GENITIVE = "кляпа из клейкой ленты",
+		DATIVE = "кляпу из клейкой ленты",
+		ACCUSATIVE = "кляп из клейкой ленты",
+		INSTRUMENTAL = "кляпом из клейкой ленты",
+		PREPOSITIONAL = "кляпе из клейкой ленты",
+	)
+
 /obj/item/clothing/mask/muzzle/tapegag/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
 	if(slot != ITEM_SLOT_MASK)
@@ -110,9 +135,19 @@
 	radio_mute = TRUE
 	trashtype = /obj/item/trash/tapetrash/thick
 
+/obj/item/clothing/mask/muzzle/tapegag/thick/get_ru_names()
+	return alist(
+		NOMINATIVE = "толстый кляп из клейкой ленты",
+		GENITIVE = "толстого кляпа из клейкой ленты",
+		DATIVE = "толстому кляпу из клейкой ленты",
+		ACCUSATIVE = "толстый кляп из клейкой ленты",
+		INSTRUMENTAL = "толстым кляпом из клейкой ленты",
+		PREPOSITIONAL = "толстом кляпе из клейкой ленты",
+	)
+
 /obj/item/clothing/mask/muzzle/safety
 	name = "safety muzzle"
-	desc = "A muzzle designed to prevent biting."
+	desc = "Намордник, защищающий окружающих от укусов."
 	icon_state = "muzzle_secure"
 	item_state = "muzzle_secure"
 	mute = MUZZLE_MUTE_NONE
@@ -136,12 +171,34 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/mask.dmi',
 	)
 
+/obj/item/clothing/mask/muzzle/safety/get_ru_names()
+	if(initial(name) != /obj/item/clothing/mask/muzzle/safety::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "защитный намордник",
+		GENITIVE = "защитного намордника",
+		DATIVE = "защитному наморднику",
+		ACCUSATIVE = "защитный намордник",
+		INSTRUMENTAL = "защитным намордником",
+		PREPOSITIONAL = "защитном наморднике",
+	)
+
 /obj/item/clothing/mask/muzzle/safety/shock
 	name = "shock muzzle"
-	desc = "A muzzle designed to prevent biting.  This one is fitted with a behavior correction system."
+	desc = "Намордник, предотвращающий укусы. Оснащён системой коррекции поведения."
 	var/obj/item/assembly/trigger = null
 	origin_tech = "materials=1;engineering=1"
 	materials = list(MAT_METAL=500, MAT_GLASS=50)
+
+/obj/item/clothing/mask/muzzle/safety/shock/get_ru_names()
+	return alist(
+		NOMINATIVE = "электрошоковый намордник",
+		GENITIVE = "электрошокового намордника",
+		DATIVE = "электрошоковому наморднику",
+		ACCUSATIVE = "электрошоковый намордник",
+		INSTRUMENTAL = "электрошоковым намордником",
+		PREPOSITIONAL = "электрошоковом наморднике",
+	)
 
 /obj/item/clothing/mask/muzzle/safety/shock/Destroy()
 	. = ..()
@@ -151,7 +208,7 @@
 	if(issignaler(I) || istype(I, /obj/item/assembly/voice))
 		add_fingerprint(user)
 		if(trigger)
-			to_chat(user, span_warning("The [name] already has [trigger] attached."))
+			to_chat(user, span_warning("К [declent_ru(DATIVE)] уже подключено устройство: [trigger.declent_ru(NOMINATIVE)]."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
@@ -159,12 +216,12 @@
 		trigger.master = src
 		trigger.holder = src
 		proximity_monitor = new(src)
-		to_chat(user, span_notice("You have attached [I] to [src]."))
+		to_chat(user, span_notice("Вы подключаете [I.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)]."))
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	if(isassembly(I))
 		add_fingerprint(user)
-		to_chat(user, span_notice("The [I.name] will not fit in [src]. Perhaps a signaler or voice analyzer would?"))
+		to_chat(user, span_notice("[DECLENT_RU_CAP(I, NOMINATIVE)] не подходит. Попробуйте сигнальное устройство или анализатор голоса."))
 		return ATTACK_CHAIN_PROCEED
 
 	return ..()
@@ -175,7 +232,7 @@
 	. = TRUE
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
-	to_chat(user, span_notice("You remove [trigger] from [src]."))
+	to_chat(user, span_notice("Вы отсоединяете [trigger.declent_ru(ACCUSATIVE)] от [declent_ru(GENITIVE)]."))
 	trigger.forceMove(get_turf(user))
 	trigger.master = null
 	trigger.holder = null
@@ -194,7 +251,7 @@
 	var/mob/living/L = can_shock(loc)
 	if(!L)
 		return
-	to_chat(L, span_danger("You feel a sharp shock!"))
+	to_chat(L, span_danger("Вы чувствуете резкий удар током!"))
 	do_sparks(3, TRUE, L)
 
 	L.Weaken(10 SECONDS)
@@ -268,7 +325,8 @@
 
 /obj/item/clothing/mask/fakemoustache
 	name = "completely real moustache"
-	desc = "moustache is totally real."
+	gender = PLURAL
+	desc = "Усы совершенно настоящие."
 	icon_state = "fake-moustache"
 	flags_inv = HIDENAME
 	dog_fashion = /datum/dog_fashion/head/not_ian
@@ -290,6 +348,16 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/mask.dmi',
 	)
 
+/obj/item/clothing/mask/fakemoustache/get_ru_names()
+	return alist(
+		NOMINATIVE = "совершенно настоящие усы",
+		GENITIVE = "совершенно настоящих усов",
+		DATIVE = "совершенно настоящим усам",
+		ACCUSATIVE = "совершенно настоящие усы",
+		INSTRUMENTAL = "совершенно настоящими усами",
+		PREPOSITIONAL = "совершенно настоящих усах",
+	)
+
 /obj/item/clothing/mask/fakemoustache/ComponentInitialize()
 	. = ..()
 	AddElement(/datum/element/right_click_mapper/attack_self, "Изменить")
@@ -302,45 +370,88 @@
 		return TRUE
 
 /obj/item/clothing/mask/fakemoustache/proc/pontificate(mob/user)
-	user.visible_message(span_danger("\ [user] twirls [user.p_their()] moustache and laughs [pick("fiendishly","maniacally","diabolically","evilly")]!"))
+	user.visible_message(span_danger("[user] подкручива[PLUR_ET_YUT(user)] усы и [pick("злобно", "безумно", "дьявольски", "коварно")] хохоч[PLUR_ET_UT(user)]!"))
 
 //scarves (fit in in mask slot)
 
 /obj/item/clothing/mask/bluescarf
 	name = "blue neck scarf"
-	desc = "A blue neck scarf."
+	gender = MALE
+	desc = "Синий шейный шарф."
 	icon_state = "darkbluescarf"
 	item_state = "darkbluescarf"
 	flags_cover = MASKCOVERSMOUTH
 	gas_transfer_coefficient = 0.90
 
+/obj/item/clothing/mask/bluescarf/get_ru_names()
+	return alist(
+		NOMINATIVE = "синий шарф",
+		GENITIVE = "синего шарфа",
+		DATIVE = "синему шарфу",
+		ACCUSATIVE = "синий шарф",
+		INSTRUMENTAL = "синим шарфом",
+		PREPOSITIONAL = "синем шарфе",
+	)
+
 /obj/item/clothing/mask/redscarf
 	name = "red scarf"
-	desc = "A red and white checkered neck scarf."
+	gender = MALE
+	desc = "Красно-белый клетчатый шейный шарф."
 	icon_state = "redscarf"
 	item_state = "redscarf"
 	flags_cover = MASKCOVERSMOUTH
 	gas_transfer_coefficient = 0.90
 
+/obj/item/clothing/mask/redscarf/get_ru_names()
+	return alist(
+		NOMINATIVE = "красно-белый клетчатый шарф",
+		GENITIVE = "красно-белого клетчатого шарфа",
+		DATIVE = "красно-белому клетчатому шарфу",
+		ACCUSATIVE = "красно-белый клетчатый шарф",
+		INSTRUMENTAL = "красно-белым клетчатым шарфом",
+		PREPOSITIONAL = "красно-белом клетчатом шарфе",
+	)
+
 /obj/item/clothing/mask/greenscarf
 	name = "green scarf"
-	desc = "A green neck scarf."
+	gender = MALE
+	desc = "Зелёный шейный шарф."
 	icon_state = "greenscarf"
 	item_state = "greenscarf"
 	flags_cover = MASKCOVERSMOUTH
 	gas_transfer_coefficient = 0.90
 
+/obj/item/clothing/mask/greenscarf/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелёный шарф",
+		GENITIVE = "зелёного шарфа",
+		DATIVE = "зелёному шарфу",
+		ACCUSATIVE = "зелёный шарф",
+		INSTRUMENTAL = "зелёным шарфом",
+		PREPOSITIONAL = "зелёном шарфе",
+	)
+
 /obj/item/clothing/mask/pig
 	name = "pig mask"
-	desc = "A rubber pig mask."
+	desc = "Резиновая маска свиньи."
 	icon_state = "pig"
 	item_state = "pig"
 	flags_inv = HIDENAME|HIDEHAIR
 	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
 
+/obj/item/clothing/mask/pig/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска свиньи",
+		GENITIVE = "маски свиньи",
+		DATIVE = "маске свиньи",
+		ACCUSATIVE = "маску свиньи",
+		INSTRUMENTAL = "маской свиньи",
+		PREPOSITIONAL = "маске свиньи",
+	)
+
 /obj/item/clothing/mask/horsehead
 	name = "horse head mask"
-	desc = "A mask made of soft vinyl and latex, representing the head of a horse."
+	desc = "Маска в форме головы лошади из мягкого винила и латекса."
 	icon_state = "horsehead"
 	item_state = "horsehead"
 	flags_inv = HIDENAME|HIDEHAIR
@@ -356,6 +467,16 @@
 		SPECIES_WOLPIN = 'icons/mob/clothing/species/monkey/mask.dmi',
 		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/mask.dmi',
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/mask.dmi',
+	)
+
+/obj/item/clothing/mask/horsehead/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска лошадиной головы",
+		GENITIVE = "маски лошадиной головы",
+		DATIVE = "маске лошадиной головы",
+		ACCUSATIVE = "маску лошадиной головы",
+		INSTRUMENTAL = "маской лошадиной головы",
+		PREPOSITIONAL = "маске лошадиной головы",
 	)
 
 /obj/item/clothing/mask/horsehead/equipped(mob/user, slot, initial)
@@ -386,7 +507,7 @@
 
 /obj/item/clothing/mask/horsehead/change_speech_verb()
 	if(voicechange)
-		return pick("whinnies", "neighs", "says")
+		return pick("рж[PLUR_YOT_UT(loc)]", "фырка[PLUR_ET_YUT(loc)]", "говор[PLUR_IT_YAT(loc)]")
 
 /obj/item/clothing/mask/face
 	flags_inv = HIDENAME
@@ -394,93 +515,194 @@
 
 /obj/item/clothing/mask/face/rat
 	name = "rat mask"
-	desc = "A mask made of soft vinyl and latex, representing the head of a rat."
+	desc = "Маска из мягкого винила и латекса в виде головы крысы."
 	icon_state = "rat"
 	item_state = "rat"
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/head.dmi',
 	)
 
+/obj/item/clothing/mask/face/rat/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска крысы",
+		GENITIVE = "маски крысы",
+		DATIVE = "маске крысы",
+		ACCUSATIVE = "маску крысы",
+		INSTRUMENTAL = "маской крысы",
+		PREPOSITIONAL = "маске крысы",
+	)
+
 /obj/item/clothing/mask/face/fox
 	name = "fox mask"
-	desc = "A mask made of soft vinyl and latex, representing the head of a fox."
+	desc = "Маска из мягкого винила и латекса в виде головы лисы."
 	icon_state = "fox"
 	item_state = "fox"
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/head.dmi',
 	)
 
+/obj/item/clothing/mask/face/fox/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска лисы",
+		GENITIVE = "маски лисы",
+		DATIVE = "маске лисы",
+		ACCUSATIVE = "маску лисы",
+		INSTRUMENTAL = "маской лисы",
+		PREPOSITIONAL = "маске лисы",
+	)
+
 /obj/item/clothing/mask/face/bee
 	name = "bee mask"
-	desc = "A mask made of soft vinyl and latex, representing the head of a bee."
+	desc = "Маска из мягкого винила и латекса в виде головы пчелы."
 	icon_state = "bee"
 	item_state = "bee"
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/head.dmi',
 	)
 
+/obj/item/clothing/mask/face/bee/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска пчелы",
+		GENITIVE = "маски пчелы",
+		DATIVE = "маске пчелы",
+		ACCUSATIVE = "маску пчелы",
+		INSTRUMENTAL = "маской пчелы",
+		PREPOSITIONAL = "маске пчелы",
+	)
+
 /obj/item/clothing/mask/face/bear
 	name = "bear mask"
-	desc = "A mask made of soft vinyl and latex, representing the head of a bear."
+	desc = "Маска из мягкого винила и латекса в виде головы медведя."
 	icon_state = "bear"
 	item_state = "bear"
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/head.dmi',
 	)
 
+/obj/item/clothing/mask/face/bear/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска медведя",
+		GENITIVE = "маски медведя",
+		DATIVE = "маске медведя",
+		ACCUSATIVE = "маску медведя",
+		INSTRUMENTAL = "маской медведя",
+		PREPOSITIONAL = "маске медведя",
+	)
+
 /obj/item/clothing/mask/face/bat
 	name = "bat mask"
-	desc = "A mask made of soft vinyl and latex, representing the head of a bat."
+	desc = "Маска из мягкого винила и латекса в виде головы летучей мыши."
 	icon_state = "bat"
 	item_state = "bat"
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/head.dmi',
 	)
 
+/obj/item/clothing/mask/face/bat/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска летучей мыши",
+		GENITIVE = "маски летучей мыши",
+		DATIVE = "маске летучей мыши",
+		ACCUSATIVE = "маску летучей мыши",
+		INSTRUMENTAL = "маской летучей мыши",
+		PREPOSITIONAL = "маске летучей мыши",
+	)
+
 /obj/item/clothing/mask/face/raven
 	name = "raven mask"
-	desc = "A mask made of soft vinyl and latex, representing the head of a raven."
+	desc = "Маска из мягкого винила и латекса в виде головы ворона."
 	icon_state = "raven"
 	item_state = "raven"
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/head.dmi',
 	)
 
+/obj/item/clothing/mask/face/raven/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска ворона",
+		GENITIVE = "маски ворона",
+		DATIVE = "маске ворона",
+		ACCUSATIVE = "маску ворона",
+		INSTRUMENTAL = "маской ворона",
+		PREPOSITIONAL = "маске ворона",
+	)
+
 /obj/item/clothing/mask/face/jackal
 	name = "jackal mask"
-	desc = "A mask made of soft vinyl and latex, representing the head of a jackal."
+	desc = "Маска из мягкого винила и латекса в виде головы шакала."
 	icon_state = "jackal"
 	item_state = "jackal"
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/head.dmi',
 	)
 
+/obj/item/clothing/mask/face/jackal/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска шакала",
+		GENITIVE = "маски шакала",
+		DATIVE = "маске шакала",
+		ACCUSATIVE = "маску шакала",
+		INSTRUMENTAL = "маской шакала",
+		PREPOSITIONAL = "маске шакала",
+	)
+
 /obj/item/clothing/mask/face/tribal
 	name = "tribal mask"
-	desc = "A mask carved out of wood, detailed carefully by hand."
+	desc = "Маска, вырезанная из дерева и тщательно украшенная вручную."
 	icon_state = "bumba"
 	item_state = "bumba"
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/head.dmi',
 	)
 
+/obj/item/clothing/mask/face/tribal/get_ru_names()
+	return alist(
+		NOMINATIVE = "ритуальная маска",
+		GENITIVE = "ритуальной маски",
+		DATIVE = "ритуальной маске",
+		ACCUSATIVE = "ритуальную маску",
+		INSTRUMENTAL = "ритуальной маской",
+		PREPOSITIONAL = "ритуальной маске",
+	)
+
 /obj/item/clothing/mask/face/fawkes
 	name = "Guy Fawkes mask"
-	desc = "A mask designed to help you remember a specific date."
+	desc = "Маска помогает вспомнить одну определённую дату."
 	icon_state = "fawkes"
 	item_state = "fawkes"
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/head.dmi',
 	)
 
+/obj/item/clothing/mask/face/fawkes/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска Гая Фокса",
+		GENITIVE = "маски Гая Фокса",
+		DATIVE = "маске Гая Фокса",
+		ACCUSATIVE = "маску Гая Фокса",
+		INSTRUMENTAL = "маской Гая Фокса",
+		PREPOSITIONAL = "маске Гая Фокса",
+	)
+
 /obj/item/clothing/mask/gas/clown_hat/pennywise
 	name = "Pennywise Mask"
-	desc = "It's the eater of worlds, and of children."
+	gender = FEMALE
+	desc = "Пожиратель миров. И детей."
 	icon_state = "pennywise_mask"
 	item_state = "pennywise_mask"
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/head.dmi',
 		SPECIES_WRYN = 'icons/mob/clothing/species/wryn/mask.dmi',
+	)
+
+/obj/item/clothing/mask/gas/clown_hat/pennywise/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска Пеннивайза",
+		GENITIVE = "маски Пеннивайза",
+		DATIVE = "маске Пеннивайза",
+		ACCUSATIVE = "маску Пеннивайза",
+		INSTRUMENTAL = "маской Пеннивайза",
+		PREPOSITIONAL = "маске Пеннивайза",
 	)
 
 /obj/item/clothing/mask/gas/clown_hat/sweettooth
@@ -512,7 +734,8 @@
 
 /obj/item/clothing/mask/gas/clown_hat/rockso
 	name = "Rockso Mask"
-	desc = "THE ROCK AND ROLL CLOWN!"
+	gender = FEMALE
+	desc = "КЛОУН РОК-Н-РОЛЛЬЩИК!"
 	icon_state = "rocksomask"
 	item_state = "rocksomask"
 	sprite_sheets = list(
@@ -527,10 +750,20 @@
 		SPECIES_WRYN = 'icons/mob/clothing/species/wryn/mask.dmi',
 	)
 
+/obj/item/clothing/mask/gas/clown_hat/rockso/get_ru_names()
+	return alist(
+		NOMINATIVE = "маска Роксо",
+		GENITIVE = "маски Роксо",
+		DATIVE = "маске Роксо",
+		ACCUSATIVE = "маску Роксо",
+		INSTRUMENTAL = "маской Роксо",
+		PREPOSITIONAL = "маске Роксо",
+	)
+
 // Bandanas
 /obj/item/clothing/mask/bandana
 	name = "bandana"
-	desc = "A colorful bandana."
+	desc = "Разноцветная бандана."
 	icon_state = "bandbotany"
 	w_class = WEIGHT_CLASS_TINY
 	flags_cover = MASKCOVERSMOUTH
@@ -558,6 +791,18 @@
 	)
 	dying_key = DYE_REGISTRY_BANDANA
 
+/obj/item/clothing/mask/bandana/get_ru_names()
+	if(initial(name) != /obj/item/clothing/mask/bandana::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "бандана",
+		GENITIVE = "банданы",
+		DATIVE = "бандане",
+		ACCUSATIVE = "бандану",
+		INSTRUMENTAL = "банданой",
+		PREPOSITIONAL = "бандане",
+	)
+
 /obj/item/clothing/mask/bandana/ComponentInitialize()
 	. = ..()
 	AddElement(/datum/element/right_click_mapper/attack_self, "Поднять/Опустить [declent_ru(ACCUSATIVE)]")
@@ -580,61 +825,161 @@
 	name = "red bandana"
 	icon_state = "bandred"
 	item_color = "red"
-	desc = "It's a red bandana."
+	desc = "Красная бандана."
+
+/obj/item/clothing/mask/bandana/red/get_ru_names()
+	return alist(
+		NOMINATIVE = "красная бандана",
+		GENITIVE = "красной банданы",
+		DATIVE = "красной бандане",
+		ACCUSATIVE = "красную бандану",
+		INSTRUMENTAL = "красной банданой",
+		PREPOSITIONAL = "красной бандане",
+	)
 
 /obj/item/clothing/mask/bandana/blue
 	name = "blue bandana"
 	icon_state = "bandblue"
 	item_color = "blue"
-	desc = "It's a blue bandana."
+	desc = "Синяя бандана."
+
+/obj/item/clothing/mask/bandana/blue/get_ru_names()
+	return alist(
+		NOMINATIVE = "синяя бандана",
+		GENITIVE = "синей банданы",
+		DATIVE = "синей бандане",
+		ACCUSATIVE = "синюю бандану",
+		INSTRUMENTAL = "синей банданой",
+		PREPOSITIONAL = "синей бандане",
+	)
 
 /obj/item/clothing/mask/bandana/gold
 	name = "gold bandana"
 	icon_state = "bandgold"
 	item_color = "yellow"
-	desc = "It's a gold bandana."
+	desc = "Золотистая бандана."
+
+/obj/item/clothing/mask/bandana/gold/get_ru_names()
+	return alist(
+		NOMINATIVE = "золотистая бандана",
+		GENITIVE = "золотистой банданы",
+		DATIVE = "золотистой бандане",
+		ACCUSATIVE = "золотистую бандану",
+		INSTRUMENTAL = "золотистой банданой",
+		PREPOSITIONAL = "золотистой бандане",
+	)
 
 /obj/item/clothing/mask/bandana/green
 	name = "green bandana"
 	icon_state = "bandgreen"
 	item_color = "green"
-	desc = "It's a green bandana."
+	desc = "Зелёная бандана."
+
+/obj/item/clothing/mask/bandana/green/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелёная бандана",
+		GENITIVE = "зелёной банданы",
+		DATIVE = "зелёной бандане",
+		ACCUSATIVE = "зелёную бандану",
+		INSTRUMENTAL = "зелёной банданой",
+		PREPOSITIONAL = "зелёной бандане",
+	)
 
 /obj/item/clothing/mask/bandana/orange
 	name = "orange bandana"
 	icon_state = "bandorange"
 	item_color = "orange"
-	desc = "It's an orange bandana."
+	desc = "Оранжевая бандана."
+
+/obj/item/clothing/mask/bandana/orange/get_ru_names()
+	return alist(
+		NOMINATIVE = "оранжевая бандана",
+		GENITIVE = "оранжевой банданы",
+		DATIVE = "оранжевой бандане",
+		ACCUSATIVE = "оранжевую бандану",
+		INSTRUMENTAL = "оранжевой банданой",
+		PREPOSITIONAL = "оранжевой бандане",
+	)
 
 /obj/item/clothing/mask/bandana/purple
 	name = "purple bandana"
 	icon_state = "bandpurple"
 	item_color = "purple"
-	desc = "It's a purple bandana."
+	desc = "Фиолетовая бандана."
+
+/obj/item/clothing/mask/bandana/purple/get_ru_names()
+	return alist(
+		NOMINATIVE = "фиолетовая бандана",
+		GENITIVE = "фиолетовой банданы",
+		DATIVE = "фиолетовой бандане",
+		ACCUSATIVE = "фиолетовую бандану",
+		INSTRUMENTAL = "фиолетовой банданой",
+		PREPOSITIONAL = "фиолетовой бандане",
+	)
 
 /obj/item/clothing/mask/bandana/botany
 	name = "botany bandana"
-	desc = "It's a green bandana with some fine nanotech lining."
+	desc = "Зелёная бандана с тонкой подкладкой из наноматериалов."
+
+/obj/item/clothing/mask/bandana/botany/get_ru_names()
+	return alist(
+		NOMINATIVE = "бандана ботаника",
+		GENITIVE = "банданы ботаника",
+		DATIVE = "бандане ботаника",
+		ACCUSATIVE = "бандану ботаника",
+		INSTRUMENTAL = "банданой ботаника",
+		PREPOSITIONAL = "бандане ботаника",
+	)
 
 /obj/item/clothing/mask/bandana/skull
 	name = "skull bandana"
-	desc = "It's a black bandana with a skull pattern."
+	desc = "Чёрная бандана с рисунком черепа."
 	icon_state = "bandskull"
+
+/obj/item/clothing/mask/bandana/skull/get_ru_names()
+	return alist(
+		NOMINATIVE = "чёрная бандана с черепом",
+		GENITIVE = "чёрной банданы с черепом",
+		DATIVE = "чёрной бандане с черепом",
+		ACCUSATIVE = "чёрную бандану с черепом",
+		INSTRUMENTAL = "чёрной банданой с черепом",
+		PREPOSITIONAL = "чёрной бандане с черепом",
+	)
 
 /obj/item/clothing/mask/bandana/black
 	name = "black bandana"
 	icon_state = "bandblack"
 	item_color = "black"
-	desc = "It's a black bandana."
+	desc = "Чёрная бандана."
+
+/obj/item/clothing/mask/bandana/black/get_ru_names()
+	return alist(
+		NOMINATIVE = "чёрная бандана",
+		GENITIVE = "чёрной банданы",
+		DATIVE = "чёрной бандане",
+		ACCUSATIVE = "чёрную бандану",
+		INSTRUMENTAL = "чёрной банданой",
+		PREPOSITIONAL = "чёрной бандане",
+	)
 
 /obj/item/clothing/mask/bandana/durathread
 	name = "durathread bandana"
-	desc =  "A bandana made from durathread, you wish it would provide some protection to its wearer, but it's far too thin..."
+	desc = "Бандана из дюраткани. Хотелось бы верить, что она защищает, но ткань слишком тонкая."
 	icon_state = "banddurathread"
+
+/obj/item/clothing/mask/bandana/durathread/get_ru_names()
+	return alist(
+		NOMINATIVE = "бандана из дюраткани",
+		GENITIVE = "банданы из дюраткани",
+		DATIVE = "бандане из дюраткани",
+		ACCUSATIVE = "бандану из дюраткани",
+		INSTRUMENTAL = "банданой из дюраткани",
+		PREPOSITIONAL = "бандане из дюраткани",
+	)
 
 /obj/item/clothing/mask/false_cluwne_mask
 	name = "cursed clown mask"
-	desc = "This is a very, very odd looking mask."
+	desc = "Выглядит очень, очень странно."
 	icon = 'icons/goonstation/objects/clothing/mask.dmi'
 	icon_state = "cursedclown"
 	item_state = "cclown_hat"
@@ -646,9 +991,19 @@
 	clothing_flags = BLOCK_GAS_SMOKE_EFFECT | MASKINTERNALS | HIDEHEADHAIR
 	flags_cover = MASKCOVERSMOUTH
 
+/obj/item/clothing/mask/false_cluwne_mask/get_ru_names()
+	return alist(
+		NOMINATIVE = "проклятая клоунская маска",
+		GENITIVE = "проклятой клоунской маски",
+		DATIVE = "проклятой клоунской маске",
+		ACCUSATIVE = "проклятую клоунскую маску",
+		INSTRUMENTAL = "проклятой клоунской маской",
+		PREPOSITIONAL = "проклятой клоунской маске",
+	)
+
 /obj/item/clothing/mask/cursedclown
 	name = "cursed clown mask"
-	desc = "This is a very, very odd looking mask."
+	desc = "Выглядит очень, очень странно."
 	icon = 'icons/goonstation/objects/clothing/mask.dmi'
 	icon_state = "cursedclown"
 	item_state = "cclown_hat"
@@ -661,6 +1016,16 @@
 	clothing_flags = MASKINTERNALS
 	flags_cover = MASKCOVERSMOUTH
 
+/obj/item/clothing/mask/cursedclown/get_ru_names()
+	return alist(
+		NOMINATIVE = "проклятая клоунская маска",
+		GENITIVE = "проклятой клоунской маски",
+		DATIVE = "проклятой клоунской маске",
+		ACCUSATIVE = "проклятую клоунскую маску",
+		INSTRUMENTAL = "проклятой клоунской маской",
+		PREPOSITIONAL = "проклятой клоунской маске",
+	)
+
 /obj/item/clothing/mask/cursedclown/Initialize(mapload)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
@@ -670,12 +1035,12 @@
 
 	var/mob/living/carbon/human/H = user
 	if(istype(H) && slot == ITEM_SLOT_MASK)
-		to_chat(H, span_danger("[src] grips your face!"))
+		to_chat(H, span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] вцепляется в Ваше лицо!"))
 		if(H.mind && H.mind.assigned_role != "Cluwne")
 			H.makeCluwne()
 
 /obj/item/clothing/mask/cursedclown/suicide_act(mob/user)
-	user.visible_message(span_danger("[user] gazes into the eyes of [src]. [src] gazes back!"))
+	user.visible_message(span_danger("[user] заглядыва[PLUR_ET_YUT(user)] в глаза маски. Маска смотрит в ответ!"))
 	spawn(10)
 		if(user)
 			user.gib()
@@ -685,11 +1050,21 @@
 
 /obj/item/clothing/mask/gas/voice_modulator
 	name = "modified gas mask"
-	desc = "The usual gas mask for firefighters with attached voice change sensor."
+	desc = "Обычный пожарный противогаз с установленным устройством изменения голоса."
 	icon_state = "voice_modulator"
 	item_state = "voice_modulator"
 
 	var/obj/item/voice_changer/voice_modulator/voice_modulator
+
+/obj/item/clothing/mask/gas/voice_modulator/get_ru_names()
+	return alist(
+		NOMINATIVE = "модифицированный противогаз",
+		GENITIVE = "модифицированного противогаза",
+		DATIVE = "модифицированному противогазу",
+		ACCUSATIVE = "модифицированный противогаз",
+		INSTRUMENTAL = "модифицированным противогазом",
+		PREPOSITIONAL = "модифицированном противогазе",
+	)
 
 /obj/item/clothing/mask/gas/voice_modulator/Initialize(mapload)
 	. = ..()
@@ -702,13 +1077,14 @@
 
 /obj/item/clothing/mask/gas/voice_modulator/change_speech_verb()
 	if(voice_modulator.active)
-		return pick("modulates", "drones", "hums", "buzzes")
+		return pick("модулиру[PLUR_ET_YUT(loc)]", "гуд[PLUR_IT_YAT(loc)]", "мыч[PLUR_IT_AT(loc)]", "жужж[PLUR_IT_AT(loc)]")
 
 //sec scarf
 
 /obj/item/clothing/mask/secscarf
 	name = "security scarf"
-	desc = "Bleck security snood. Excellent replacement for a balaclava."
+	gender = MALE
+	desc = "Чёрный шарф-снуд службы безопасности. Отличная замена балаклаве."
 	icon_state = "secscarf"
 	item_state = "secscarf"
 	flags_inv = HIDENAME|HIDEFACIALHAIR
@@ -733,6 +1109,16 @@
 		SPECIES_WOLPIN = 'icons/mob/clothing/species/monkey/mask.dmi',
 		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/mask.dmi',
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/mask.dmi',
+	)
+
+/obj/item/clothing/mask/secscarf/get_ru_names()
+	return alist(
+		NOMINATIVE = "шарф службы безопасности",
+		GENITIVE = "шарфа службы безопасности",
+		DATIVE = "шарфу службы безопасности",
+		ACCUSATIVE = "шарф службы безопасности",
+		INSTRUMENTAL = "шарфом службы безопасности",
+		PREPOSITIONAL = "шарфе службы безопасности",
 	)
 
 /obj/item/clothing/mask/secscarf/ComponentInitialize()

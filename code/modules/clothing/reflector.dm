@@ -22,12 +22,12 @@
 
 /obj/item/clothing/gloves/reflector/get_ru_names()
 	return alist(
-		NOMINATIVE = "рефлекторные перчатки",
-		GENITIVE = "рефлекторных перчаток",
-		DATIVE = "рефлекторнным перчаткам",
-		ACCUSATIVE = "рефлекторнные перчатки",
-		INSTRUMENTAL = "рефлекторными перчатками",
-		PREPOSITIONAL = "рефлекторных перчатках",
+		NOMINATIVE = "отражающие перчатки",
+		GENITIVE = "отражающих перчаток",
+		DATIVE = "отражающим перчаткам",
+		ACCUSATIVE = "отражающие перчатки",
+		INSTRUMENTAL = "отражающими перчатками",
+		PREPOSITIONAL = "отражающих перчатках",
 	)
 
 /obj/item/clothing/gloves/reflector/IsReflect(def_zone)
@@ -38,6 +38,7 @@
 
 /obj/item/clothing/head/helmet/reflector
 	name = "reflector hat"
+	gender = FEMALE
 	desc = "Высокотехнологичная шляпа, изготовленная из светоотражающего материала, предназначена для отражения энергетических лучей. В неё встроен защитный визор, который обладает повышенной устойчивостью к кислотам."
 	icon_state = "reflector"
 	item_state = "reflectorhat"
@@ -67,12 +68,12 @@
 
 /obj/item/clothing/head/helmet/reflector/get_ru_names()
 	return alist(
-		NOMINATIVE = "рефлекторная шляпа",
-		GENITIVE = "рефлекторную шляпу",
-		DATIVE = "рефлекторной шляпе",
-		ACCUSATIVE = "рефлекторную шляпу",
-		INSTRUMENTAL = "рефлекторной шляпой",
-		PREPOSITIONAL = "рефлекторной шляпе",
+		NOMINATIVE = "отражающая шляпа",
+		GENITIVE = "отражающей шляпы",
+		DATIVE = "отражающей шляпе",
+		ACCUSATIVE = "отражающую шляпу",
+		INSTRUMENTAL = "отражающей шляпой",
+		PREPOSITIONAL = "отражающей шляпе",
 	)
 
 /obj/item/clothing/head/helmet/reflector/IsReflect(def_zone)
@@ -106,12 +107,12 @@
 
 /obj/item/clothing/shoes/reflector/get_ru_names()
 	return alist(
-		NOMINATIVE = "рефлекторные ботинки",
-		GENITIVE = "рефлекторных ботинок",
-		DATIVE = "рефлекторным ботинкам",
-		ACCUSATIVE = "рефлекторные ботинки",
-		INSTRUMENTAL = "рефлекторными ботинками",
-		PREPOSITIONAL = "рефлекторных ботинках",
+		NOMINATIVE = "отражающие ботинки",
+		GENITIVE = "отражающих ботинок",
+		DATIVE = "отражающим ботинкам",
+		ACCUSATIVE = "отражающие ботинки",
+		INSTRUMENTAL = "отражающими ботинками",
+		PREPOSITIONAL = "отражающих ботинках",
 	)
 
 /obj/item/clothing/shoes/reflector/IsReflect(def_zone)
@@ -122,6 +123,7 @@
 
 /obj/item/clothing/suit/armor/reflector
 	name = "reflector coat"
+	gender = NEUTER
 	desc = "Высокотехнологичное инновационное пальто, изготовленное из светоотражающего материала, предназначенное для отражения энергетических лучей. Сочетает в себе стиль и самые передовые технологии."
 	icon_state = "reflector"
 	item_state = "reflector"
@@ -148,12 +150,12 @@
 
 /obj/item/clothing/suit/armor/reflector/get_ru_names()
 	return alist(
-		NOMINATIVE = "рефлекторное пальто",
-		GENITIVE = "рефлекторное пальто",
-		DATIVE = "рефлекторному пальто",
-		ACCUSATIVE = "рефлекторное пальто",
-		INSTRUMENTAL = "рефлекторным пальто",
-		PREPOSITIONAL = "рефлекторном пальто",
+		NOMINATIVE = "отражающее пальто",
+		GENITIVE = "отражающего пальто",
+		DATIVE = "отражающему пальто",
+		ACCUSATIVE = "отражающее пальто",
+		INSTRUMENTAL = "отражающим пальто",
+		PREPOSITIONAL = "отражающем пальто",
 	)
 
 /obj/item/clothing/suit/armor/reflector/IsReflect(def_zone)

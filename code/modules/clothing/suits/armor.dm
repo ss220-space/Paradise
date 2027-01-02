@@ -36,27 +36,60 @@
 
 /obj/item/clothing/suit/armor/vest
 	name = "armor"
-	desc = "An armored vest that protects against some damage."
+	desc = "Бронежилет, способный выдержать некоторое количество повреждений."
 	icon_state = "armor"
 	item_state = "armor"
 	blood_overlay_type = "armor"
 	dog_fashion = /datum/dog_fashion/back
 
+/obj/item/clothing/suit/armor/vest/get_ru_names()
+	if(initial(name) != /obj/item/clothing/suit/armor/vest::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "бронежилет",
+		GENITIVE = "бронежилета",
+		DATIVE = "бронежилету",
+		ACCUSATIVE = "бронежилет",
+		INSTRUMENTAL = "бронежилетом",
+		PREPOSITIONAL = "бронежилете",
+	)
+
 /obj/item/clothing/suit/armor/vest/jacket
 	name = "military jacket"
-	desc = "An old military jacket, it has armoring."
+	gender = FEMALE
+	desc = "Старая военная куртка с защитной подкладкой."
 	icon_state = "militaryjacket"
 	item_state = "militaryjacket"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
+
+/obj/item/clothing/suit/armor/vest/jacket/get_ru_names()
+	return alist(
+		NOMINATIVE = "военная куртка",
+		GENITIVE = "военной куртки",
+		DATIVE = "военной куртке",
+		ACCUSATIVE = "военную куртку",
+		INSTRUMENTAL = "военной курткой",
+		PREPOSITIONAL = "военной куртке",
+	)
 
 /obj/item/clothing/suit/armor/vest/combat
 	name = "combat vest"
 	icon_state = "armor-combat"
 	item_state = "bulletproof"
 
+/obj/item/clothing/suit/armor/vest/combat/get_ru_names()
+	return alist(
+		NOMINATIVE = "боевой жилет",
+		GENITIVE = "боевого жилета",
+		DATIVE = "боевому жилету",
+		ACCUSATIVE = "боевой жилет",
+		INSTRUMENTAL = "боевым жилетом",
+		PREPOSITIONAL = "боевом жилете",
+	)
+
 /obj/item/clothing/suit/armor/vest/security
 	name = "security armor"
-	desc = "An armored vest that protects against some damage. This one has a clip for a holobadge."
+	desc = "Бронежилет, защищающий от некоторых повреждений. Имеет крепление для голографического жетона."
 	sprite_sheets = list(
 		SPECIES_PLASMAMAN = 'icons/mob/clothing/species/plasmaman/suit.dmi',
 		SPECIES_GREY = 'icons/mob/clothing/species/grey/suit.dmi',
@@ -67,6 +100,16 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/suit.dmi',
 	)
 	var/obj/item/clothing/accessory/holobadge/attached_badge
+
+/obj/item/clothing/suit/armor/vest/security/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронежилет СБ",
+		GENITIVE = "бронежилета СБ",
+		DATIVE = "бронежилету СБ",
+		ACCUSATIVE = "бронежилет СБ",
+		INSTRUMENTAL = "бронежилетом СБ",
+		PREPOSITIONAL = "бронежилете СБ",
+	)
 
 /obj/item/clothing/suit/armor/vest/security/ComponentInitialize()
 	. = ..()
@@ -82,7 +125,7 @@
 /obj/item/clothing/suit/armor/vest/security/update_desc(updates = ALL)
 	. = ..()
 	if(attached_badge)
-		desc = "An armored vest that protects against some damage. This one has [attached_badge] attached to it."
+		desc = "Бронежилет, защищающий от некоторых повреждений. На нём закреплён [attached_badge.declent_ru(NOMINATIVE)]."
 	else
 		desc = initial(desc)
 
@@ -119,20 +162,41 @@
 
 /obj/item/clothing/suit/armor/vest/blueshield
 	name = "blueshield security armor"
-	desc = "An armored vest with the badge of a Blueshield Lieutenant."
+	desc = "Бронежилет со знаком офицера \"Синий Щит\"."
 	icon_state = "blueshield"
 	item_state = "blueshield"
 
+/obj/item/clothing/suit/armor/vest/blueshield/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронежилет офицера \"Синий Щит\"",
+		GENITIVE = "бронежилета офицера \"Синий Щит\"",
+		DATIVE = "бронежилету офицера \"Синий Щит\"",
+		ACCUSATIVE = "бронежилет офицера \"Синий Щит\"",
+		INSTRUMENTAL = "бронежилетом офицера \"Синий Щит\"",
+		PREPOSITIONAL = "бронежилете офицера \"Синий Щит\"",
+	)
+
 /obj/item/clothing/suit/armor/vest/bloody
 	name = "bloodied security armor"
-	desc = "A vest drenched in the blood of Greytide. It has seen better days."
+	desc = "Жилет, залитый кровью серых комбинезонов. Видал лучшие дни."
 	icon_state = "bloody_armor"
 	item_state = "bloody_armor"
 	sprite_sheets = null
 
+/obj/item/clothing/suit/armor/vest/bloody/get_ru_names()
+	return alist(
+		NOMINATIVE = "окровавленный бронежилет СБ",
+		GENITIVE = "окровавленного бронежилета СБ",
+		DATIVE = "окровавленному бронежилету СБ",
+		ACCUSATIVE = "окровавленный бронежилет СБ",
+		INSTRUMENTAL = "окровавленным бронежилетом СБ",
+		PREPOSITIONAL = "окровавленном бронежилете СБ",
+	)
+
 /obj/item/clothing/suit/armor/secjacket
 	name = "security jacket"
-	desc = "A sturdy black jacket with reinforced fabric. Bears insignia of NT corporate security."
+	gender = FEMALE
+	desc = "Прочная чёрная куртка из усиленной ткани с эмблемой корпоративной службы безопасности."
 	icon_state = "secjacket_open"
 	item_state = "secjacket"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
@@ -142,13 +206,24 @@
 	ignore_suitadjust = FALSE
 	adjust_flavour = "unzip"
 
+/obj/item/clothing/suit/armor/secjacket/get_ru_names()
+	return alist(
+		NOMINATIVE = "куртка СБ",
+		GENITIVE = "куртки СБ",
+		DATIVE = "куртке СБ",
+		ACCUSATIVE = "куртку СБ",
+		INSTRUMENTAL = "курткой СБ",
+		PREPOSITIONAL = "куртке СБ",
+	)
+
 /obj/item/clothing/suit/armor/secjacket/ComponentInitialize()
 	. = ..()
 	AddElement(/datum/element/right_click_mapper/attack_self, "Открыть/Закрыть [declent_ru(ACCUSATIVE)]")
 
 /obj/item/clothing/suit/armor/hos
 	name = "armored coat"
-	desc = "A trench coat enhanced with a special alloy for some protection and style."
+	gender = NEUTER
+	desc = "Пальто, усиленное специальным сплавом ради защиты и стиля."
 	icon_state = "hos"
 	item_state = "hos"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS|LEGS
@@ -158,14 +233,43 @@
 	heat_protection = UPPER_TORSO|LOWER_TORSO|LEGS|ARMS
 	strip_delay = 80
 
+/obj/item/clothing/suit/armor/hos/get_ru_names()
+	if(initial(name) != /obj/item/clothing/suit/armor/hos::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "бронированное пальто",
+		GENITIVE = "бронированного пальто",
+		DATIVE = "бронированному пальто",
+		ACCUSATIVE = "бронированное пальто",
+		INSTRUMENTAL = "бронированным пальто",
+		PREPOSITIONAL = "бронированном пальто",
+	)
+
 /obj/item/clothing/suit/armor/hos/alt
 	name = "armored trenchoat"
-	desc = "A trenchcoat enhanced with a special lightweight kevlar. The epitome of tactical plainclothes."
+	gender = MALE
+	desc = "Плащ, усиленный лёгким кевларом. Воплощение тактической одежды гражданского покроя."
 	icon_state = "hostrench_open"
 	item_state = "hostrench_open"
 	flags_inv_transparent = HIDEJUMPSUIT
 	ignore_suitadjust = FALSE
 	adjust_flavour = "unbutton"
+
+/// Keeps the mapped Warden coat name instead of showing the standard armor case forms.
+/obj/item/clothing/suit/armor/hos/alt/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/clothing/suit/armor/hos/alt/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронированный тренч",
+		GENITIVE = "бронированного тренча",
+		DATIVE = "бронированному тренчу",
+		ACCUSATIVE = "бронированный тренч",
+		INSTRUMENTAL = "бронированным тренчем",
+		PREPOSITIONAL = "бронированном тренче",
+	)
 
 /obj/item/clothing/suit/armor/hos/alt/ComponentInitialize()
 	. = ..()
@@ -173,15 +277,27 @@
 
 /obj/item/clothing/suit/armor/hos/jensen
 	name = "armored trenchcoat"
-	desc = "A trenchcoat augmented with a special alloy for some protection and style."
+	gender = MALE
+	desc = "Тренч, усиленный специальным сплавом ради защиты и стиля."
 	icon_state = "jensencoat"
 	item_state = "jensencoat"
 	flags_inv_transparent = HIDEJUMPSUIT
 	sprite_sheets = null
 
+/obj/item/clothing/suit/armor/hos/jensen/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронированный тренч",
+		GENITIVE = "бронированного тренча",
+		DATIVE = "бронированному тренчу",
+		ACCUSATIVE = "бронированный тренч",
+		INSTRUMENTAL = "бронированным тренчем",
+		PREPOSITIONAL = "бронированном тренче",
+	)
+
 /obj/item/clothing/suit/armor/vest/warden
 	name = "Warden's armored jacket"
-	desc = "An armored jacket with silver rank pips and livery."
+	gender = FEMALE
+	desc = "Бронированная куртка с серебряными знаками различия."
 	icon_state = "warden_jacket"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
 	cold_protection = UPPER_TORSO|LOWER_TORSO|HANDS
@@ -190,14 +306,35 @@
 	resistance_flags = FLAMMABLE
 	dog_fashion = null
 
+/obj/item/clothing/suit/armor/vest/warden/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронированная куртка смотрителя",
+		GENITIVE = "бронированной куртки смотрителя",
+		DATIVE = "бронированной куртке смотрителя",
+		ACCUSATIVE = "бронированную куртку смотрителя",
+		INSTRUMENTAL = "бронированной курткой смотрителя",
+		PREPOSITIONAL = "бронированной куртке смотрителя",
+	)
+
 /obj/item/clothing/suit/armor/vest/warden/alt
 	name = "warden's jacket"
-	desc = "A navy-blue armored jacket with blue shoulder designations and '/Warden/' stitched into one of the chest pockets."
+	desc = "Тёмно-синяя бронированная куртка с синими погонами и надписью \"Warden\" на нагрудном кармане."
 	icon_state = "warden_jacket_alt"
+
+/obj/item/clothing/suit/armor/vest/warden/alt/get_ru_names()
+	return alist(
+		NOMINATIVE = "куртка смотрителя",
+		GENITIVE = "куртки смотрителя",
+		DATIVE = "куртке смотрителя",
+		ACCUSATIVE = "куртку смотрителя",
+		INSTRUMENTAL = "курткой смотрителя",
+		PREPOSITIONAL = "куртке смотрителя",
+	)
 
 /obj/item/clothing/suit/storage/sec_rps
 	name = "security belt-shoulder system"
-	desc = "A belt-shoulder system for officers that are more inclined towards style than safety."
+	gender = FEMALE
+	desc = "Снаряжение для офицеров, предпочитающих стиль безопасности."
 	icon_state = "sec_rps"
 	armor=  list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 5, BIO = 0, FIRE = 0, ACID = 0)
 	undyeable = TRUE
@@ -205,23 +342,55 @@
 	pockets_count = 4
 	pockets_max_combined_w_class = 8
 
+/obj/item/clothing/suit/storage/sec_rps/get_ru_names()
+	return alist(
+		NOMINATIVE = "ременно-плечевая система СБ",
+		GENITIVE = "ременно-плечевой системы СБ",
+		DATIVE = "ременно-плечевой системе СБ",
+		ACCUSATIVE = "ременно-плечевую систему СБ",
+		INSTRUMENTAL = "ременно-плечевой системой СБ",
+		PREPOSITIONAL = "ременно-плечевой системе СБ",
+	)
+
 /obj/item/clothing/suit/armor/vest/capcarapace
 	name = "captain's carapace"
-	desc = "An armored vest reinforced with ceramic plates and pauldrons to provide additional protection whilst still offering maximum mobility and flexibility. Issued only to the station's finest, although it does chafe your nipples."
+	desc = "Бронежилет с керамическими пластинами и наплечниками. Усиленная защита сочетается с подвижностью. Выдаётся лучшим из лучших, хотя и натирает грудь."
 	icon_state = "capcarapace"
 	armor = list(MELEE = 50, BULLET = 40, LASER = 50, ENERGY = 20, BOMB = 25, BIO = 0, FIRE = 100, ACID = 90)
 	dog_fashion = null
 	resistance_flags = FIRE_PROOF
 
+/obj/item/clothing/suit/armor/vest/capcarapace/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронежилет капитана",
+		GENITIVE = "бронежилета капитана",
+		DATIVE = "бронежилету капитана",
+		ACCUSATIVE = "бронежилет капитана",
+		INSTRUMENTAL = "бронежилетом капитана",
+		PREPOSITIONAL = "бронежилете капитана",
+	)
+
 /obj/item/clothing/suit/armor/vest/capcarapace/alt
 	name = "captain's parade jacket"
-	desc = "For when an armored vest isn't fashionable enough."
+	gender = FEMALE
+	desc = "На случай, когда обычный бронежилет слишком непритязателен."
 	icon_state = "capformal"
 	item_state = "capspacesuit"
 
+/obj/item/clothing/suit/armor/vest/capcarapace/alt/get_ru_names()
+	return alist(
+		NOMINATIVE = "парадная куртка капитана",
+		GENITIVE = "парадной куртки капитана",
+		DATIVE = "парадной куртке капитана",
+		ACCUSATIVE = "парадную куртку капитана",
+		INSTRUMENTAL = "парадной курткой капитана",
+		PREPOSITIONAL = "парадной куртке капитана",
+	)
+
 /obj/item/clothing/suit/armor/riot
+	gender = FEMALE
 	name = "Riot Suit"
-	desc = "A suit of armor with heavy padding to protect against melee attacks. Looks like it might impair movement."
+	desc = "Броня с толстой защитной прокладкой для защиты от ударов в ближнем бою. Выглядит неповоротливой."
 	icon_state = "riot"
 	item_state = "swat_suit"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|LEGS|FEET|ARMS|HANDS
@@ -247,9 +416,20 @@
 		SPECIES_UNATHI = 'icons/mob/clothing/species/unathi/suit.dmi',
 	)
 
+/obj/item/clothing/suit/armor/riot/get_ru_names()
+	return alist(
+		NOMINATIVE = "противоударная броня",
+		GENITIVE = "противоударной брони",
+		DATIVE = "противоударной броне",
+		ACCUSATIVE = "противоударную броню",
+		INSTRUMENTAL = "противоударной бронёй",
+		PREPOSITIONAL = "противоударной броне",
+	)
+
 /obj/item/clothing/suit/armor/riot/knight
+	gender = MALE
 	name = "plate armour"
-	desc = "A classic suit of plate armour, highly effective at stopping melee attacks."
+	desc = "Классические латы, отлично защищающие от ударов в ближнем бою."
 	icon_state = "knight_green"
 	item_state = "knight_green"
 	slowdown = 1
@@ -257,6 +437,16 @@
 	sprite_sheets = list(
 		SPECIES_PLASMAMAN = 'icons/mob/clothing/species/plasmaman/suit.dmi',
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
+	)
+
+/obj/item/clothing/suit/armor/riot/knight/get_ru_names()
+	return alist(
+		NOMINATIVE = "латный доспех",
+		GENITIVE = "латного доспеха",
+		DATIVE = "латному доспеху",
+		ACCUSATIVE = "латный доспех",
+		INSTRUMENTAL = "латным доспехом",
+		PREPOSITIONAL = "латном доспехе",
 	)
 
 /obj/item/clothing/suit/armor/riot/knight/yellow
@@ -285,7 +475,7 @@
 
 /obj/item/clothing/suit/armor/riot/knight/templar
 	name = "crusader armour"
-	desc = "God wills it!"
+	desc = "На то воля Божья!"
 	icon_state = "knight_templar"
 	item_state = "knight_templar"
 	allowed = list(/obj/item/nullrod/claymore, /obj/item/storage/belt/claymore)
@@ -295,18 +485,39 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
 	)
 
+/obj/item/clothing/suit/armor/riot/knight/templar/get_ru_names()
+	return alist(
+		NOMINATIVE = "доспех крестоносца",
+		GENITIVE = "доспеха крестоносца",
+		DATIVE = "доспеху крестоносца",
+		ACCUSATIVE = "доспех крестоносца",
+		INSTRUMENTAL = "доспехом крестоносца",
+		PREPOSITIONAL = "доспехе крестоносца",
+	)
+
 /obj/item/clothing/suit/armor/vest/durathread
 	name = "durathread vest"
-	desc = "A vest made of durathread with strips of leather acting as trauma plates."
+	desc = "Жилет из дюраткани с кожаными вставками, служащими защитными пластинами."
 	icon_state = "durathread"
 	item_state = "durathread"
 	max_integrity = 200
 	resistance_flags = FLAMMABLE
 	armor = list(MELEE = 20, BULLET = 10, LASER = 30, ENERGY = 15, BOMB = 15, BIO = 0, FIRE = 40, ACID = 50)
 
+/obj/item/clothing/suit/armor/vest/durathread/get_ru_names()
+	return alist(
+		NOMINATIVE = "жилет из дюраткани",
+		GENITIVE = "жилета из дюраткани",
+		DATIVE = "жилету из дюраткани",
+		ACCUSATIVE = "жилет из дюраткани",
+		INSTRUMENTAL = "жилетом из дюраткани",
+		PREPOSITIONAL = "жилете из дюраткани",
+	)
+
 /obj/item/clothing/suit/armor/bulletproof
+	gender = FEMALE
 	name = "Bulletproof Vest"
-	desc = "A bulletproof vest that excels in protecting the wearer against traditional projectile weaponry and explosives to a minor extent."
+	desc = "Броня, хорошо защищающая от огнестрельного оружия и в меньшей степени от взрывов."
 	icon_state = "bulletproof"
 	item_state = "armor"
 	blood_overlay_type = "armor"
@@ -326,6 +537,22 @@
 		SPECIES_ASHWALKER_BASIC = 'icons/mob/clothing/species/unathi/suit.dmi',
 		SPECIES_ASHWALKER_SHAMAN = 'icons/mob/clothing/species/unathi/suit.dmi',
 		SPECIES_DRACONOID = 'icons/mob/clothing/species/unathi/suit.dmi',
+	)
+
+/// Preserves custom names on armor placed for the Special Reaction Team.
+/obj/item/clothing/suit/armor/bulletproof/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
+
+/obj/item/clothing/suit/armor/bulletproof/get_ru_names()
+	return alist(
+		NOMINATIVE = "противопульная броня",
+		GENITIVE = "противопульной брони",
+		DATIVE = "противопульной броне",
+		ACCUSATIVE = "противопульную броню",
+		INSTRUMENTAL = "противопульной бронёй",
+		PREPOSITIONAL = "противопульной броне",
 	)
 
 /obj/item/clothing/suit/armor/laserproof
@@ -356,7 +583,7 @@
 	return prob(hit_reflect_chance)
 
 /obj/item/clothing/suit/armor/vest/det_suit
-	desc = "An armored vest with a detective's badge on it."
+	desc = "Бронежилет с жетоном детектива."
 	icon_state = "detective-armor"
 	allowed = list(/obj/item/tank/internals/emergency_oxygen,/obj/item/reagent_containers/spray/pepper,/obj/item/flashlight,/obj/item/gun,/obj/item/ammo_box,/obj/item/ammo_casing,/obj/item/melee/baton,/obj/item/restraints/handcuffs,/obj/item/storage/fancy/cigarettes,/obj/item/lighter,/obj/item/detective_scanner,/obj/item/taperecorder)
 	resistance_flags = FLAMMABLE
@@ -365,7 +592,8 @@
 //Reactive armor
 /obj/item/clothing/suit/armor/reactive
 	name = "reactive armor"
-	desc = "Doesn't seem to do much for some reason."
+	gender = FEMALE
+	desc = "Похоже, почему-то не работает."
 	var/active = FALSE
 	var/emp_d = FALSE
 	icon_state = "reactiveoff"
@@ -375,6 +603,16 @@
 	actions_types = list(/datum/action/item_action/toggle)
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | ACID_PROOF
 	hit_reaction_chance = 50
+
+/obj/item/clothing/suit/armor/reactive/get_ru_names()
+	return alist(
+		NOMINATIVE = "реактивная броня",
+		GENITIVE = "реактивной брони",
+		DATIVE = "реактивной броне",
+		ACCUSATIVE = "реактивную броню",
+		INSTRUMENTAL = "реактивной бронёй",
+		PREPOSITIONAL = "реактивной броне",
+	)
 
 /obj/item/clothing/suit/armor/reactive/update_icon_state()
 	icon_state =  "reactive[active ? "" : "off"]"
@@ -411,8 +649,18 @@
 //When the wearer gets hit, this armor will teleport the user a short distance away (to safety or to more danger, no one knows. That's the fun of it!)
 /obj/item/clothing/suit/armor/reactive/teleport
 	name = "reactive teleport armor"
-	desc = "Someone seperated our Research Director from his own head!"
+	desc = "Кто-то отделил голову нашего директора исследований от туловища!"
 	var/tele_range = 2
+
+/obj/item/clothing/suit/armor/reactive/teleport/get_ru_names()
+	return alist(
+		NOMINATIVE = "реактивная телепортационная броня",
+		GENITIVE = "реактивной телепортационной брони",
+		DATIVE = "реактивной телепортационной броне",
+		ACCUSATIVE = "реактивную телепортационную броню",
+		INSTRUMENTAL = "реактивной телепортационной бронёй",
+		PREPOSITIONAL = "реактивной телепортационной броне",
+	)
 
 /obj/item/clothing/suit/armor/reactive/teleport/Initialize(mapload)
 	. = ..()
@@ -449,6 +697,16 @@
 /obj/item/clothing/suit/armor/reactive/fire
 	name = "reactive incendiary armor"
 
+/obj/item/clothing/suit/armor/reactive/fire/get_ru_names()
+	return alist(
+		NOMINATIVE = "реактивная зажигательная броня",
+		GENITIVE = "реактивной зажигательной брони",
+		DATIVE = "реактивной зажигательной броне",
+		ACCUSATIVE = "реактивную зажигательную броню",
+		INSTRUMENTAL = "реактивной зажигательной бронёй",
+		PREPOSITIONAL = "реактивной зажигательной броне",
+	)
+
 /obj/item/clothing/suit/armor/reactive/fire/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "атаку", final_block_chance = 0, damage = 0, attack_type = ITEM_ATTACK)
 	if(!active)
 		return HIT_RESULT_FAILED
@@ -466,6 +724,16 @@
 
 /obj/item/clothing/suit/armor/reactive/stealth
 	name = "reactive stealth armor"
+
+/obj/item/clothing/suit/armor/reactive/stealth/get_ru_names()
+	return alist(
+		NOMINATIVE = "реактивная маскировочная броня",
+		GENITIVE = "реактивной маскировочной брони",
+		DATIVE = "реактивной маскировочной броне",
+		ACCUSATIVE = "реактивную маскировочную броню",
+		INSTRUMENTAL = "реактивной маскировочной бронёй",
+		PREPOSITIONAL = "реактивной маскировочной броне",
+	)
 
 /obj/item/clothing/suit/armor/reactive/stealth/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "удар", final_block_chance = 0, damage = 0, attack_type = ITEM_ATTACK)
 	if(!active)
@@ -486,6 +754,16 @@
 /obj/item/clothing/suit/armor/reactive/tesla
 	name = "reactive tesla armor"
 
+/obj/item/clothing/suit/armor/reactive/tesla/get_ru_names()
+	return alist(
+		NOMINATIVE = "реактивная броня Теслы",
+		GENITIVE = "реактивной брони Теслы",
+		DATIVE = "реактивной броне Теслы",
+		ACCUSATIVE = "реактивную броню Теслы",
+		INSTRUMENTAL = "реактивной бронёй Теслы",
+		PREPOSITIONAL = "реактивной броне Теслы",
+	)
+
 /obj/item/clothing/suit/armor/reactive/tesla/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "атаку", final_block_chance = 0, damage = 0, attack_type = ITEM_ATTACK)
 	if(!active)
 		return HIT_RESULT_FAILED
@@ -505,7 +783,8 @@
 
 /obj/item/clothing/suit/armor/centcomm
 	name = "Cent. Com. armor"
-	desc = "A suit that protects against some damage."
+	gender = FEMALE
+	desc = "Бронекостюм, защищающий от некоторых повреждений."
 	icon_state = "centcom"
 	item_state = "centcom"
 	w_class = WEIGHT_CLASS_BULKY
@@ -518,9 +797,20 @@
 	sprite_sheets = null
 	armor = list(MELEE = 80, BULLET = 80, LASER = 50, ENERGY = 50, BOMB = 100, BIO = 100, FIRE = 90, ACID = 90)
 
+/obj/item/clothing/suit/armor/centcomm/get_ru_names()
+	return alist(
+		NOMINATIVE = "броня Центрального командования",
+		GENITIVE = "брони Центрального командования",
+		DATIVE = "броне Центрального командования",
+		ACCUSATIVE = "броню Центрального командования",
+		INSTRUMENTAL = "бронёй Центрального командования",
+		PREPOSITIONAL = "броне Центрального командования",
+	)
+
 /obj/item/clothing/suit/armor/heavy
 	name = "heavy armor"
-	desc = "A heavily armored suit that protects against moderate damage."
+	gender = FEMALE
+	desc = "Тяжёлый бронекостюм, способный выдерживать умеренные повреждения."
 	icon_state = "heavy"
 	item_state = "swat_suit"
 	armor = list(MELEE = 80, BULLET = 80, LASER = 50, ENERGY = 50, BOMB = 100, BIO = 100, FIRE = 90, ACID = 90)
@@ -536,6 +826,16 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
 	)
 
+/obj/item/clothing/suit/armor/heavy/get_ru_names()
+	return alist(
+		NOMINATIVE = "тяжёлая броня",
+		GENITIVE = "тяжёлой брони",
+		DATIVE = "тяжёлой броне",
+		ACCUSATIVE = "тяжёлую броню",
+		INSTRUMENTAL = "тяжёлой бронёй",
+		PREPOSITIONAL = "тяжёлой броне",
+	)
+
 /obj/item/clothing/suit/armor/tdome
 	armor = list(MELEE = 80, BULLET = 80, LASER = 50, ENERGY = 50, BOMB = 100, BIO = 100, FIRE = 90, ACID = 90)
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|LEGS|FEET|ARMS|HANDS
@@ -547,7 +847,8 @@
 
 /obj/item/clothing/suit/armor/tdome/red
 	name = "Red Thunderdome Armor"
-	desc = "Armor worn by the red Thunderdome team."
+	gender = FEMALE
+	desc = "Броня красной команды Тандердома."
 	icon_state = "tdred"
 	item_state = "tdred"
 	sprite_sheets = list(
@@ -555,9 +856,20 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
 	)
 
+/obj/item/clothing/suit/armor/tdome/red/get_ru_names()
+	return alist(
+		NOMINATIVE = "броня красной команды арены",
+		GENITIVE = "брони красной команды арены",
+		DATIVE = "броне красной команды арены",
+		ACCUSATIVE = "броню красной команды арены",
+		INSTRUMENTAL = "бронёй красной команды арены",
+		PREPOSITIONAL = "броне красной команды арены",
+	)
+
 /obj/item/clothing/suit/armor/tdome/green
 	name = "Green Thunderdome Armor"
-	desc = "Armor worn by the green Thunderdome team."
+	gender = FEMALE
+	desc = "Броня зелёной команды Тандердома."
 	icon_state = "tdgreen"
 	item_state = "tdgreen"
 	sprite_sheets = list(
@@ -565,27 +877,67 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
 	)
 
+/obj/item/clothing/suit/armor/tdome/green/get_ru_names()
+	return alist(
+		NOMINATIVE = "броня зелёной команды арены",
+		GENITIVE = "брони зелёной команды арены",
+		DATIVE = "броне зелёной команды арены",
+		ACCUSATIVE = "броню зелёной команды арены",
+		INSTRUMENTAL = "бронёй зелёной команды арены",
+		PREPOSITIONAL = "броне зелёной команды арены",
+	)
+
 //Non-hardsuit ERT armor.
 /obj/item/clothing/suit/armor/vest/ert
 	name = "emergency response team armor"
-	desc = "A set of armor worn by members of the Nanotrasen Emergency Response Team."
+	desc = "Бронежилет бойца отряда быстрого реагирования \"Нанотрейзен\"."
 	icon_state = "ertarmor_cmd"
 	armor = list(melee = 30, bullet = 30, laser = 30, energy = 30, bomb = 20, bio = 0, fire = 50, acid = 50)
+
+/obj/item/clothing/suit/armor/vest/ert/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронежилет ОБР",
+		GENITIVE = "бронежилета ОБР",
+		DATIVE = "бронежилету ОБР",
+		ACCUSATIVE = "бронежилет ОБР",
+		INSTRUMENTAL = "бронежилетом ОБР",
+		PREPOSITIONAL = "бронежилете ОБР",
+	)
 
 //Commander
 /obj/item/clothing/suit/armor/vest/ert/command
 	name = "emergency response team commander armor"
-	desc = "A set of armor worn by the commander of a Nanotrasen Emergency Response Team. Has blue highlights."
+	desc = "Бронежилет командира ОБР с синими вставками."
+
+/obj/item/clothing/suit/armor/vest/ert/command/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронежилет командира ОБР",
+		GENITIVE = "бронежилета командира ОБР",
+		DATIVE = "бронежилету командира ОБР",
+		ACCUSATIVE = "бронежилет командира ОБР",
+		INSTRUMENTAL = "бронежилетом командира ОБР",
+		PREPOSITIONAL = "бронежилете командира ОБР",
+	)
 
 //Security
 /obj/item/clothing/suit/armor/vest/ert/security
 	name = "emergency response team security armor"
-	desc = "A set of armor worn by security members of the Nanotrasen Emergency Response Team. Has red highlights."
+	desc = "Бронежилет сотрудника службы безопасности ОБР с красными вставками."
 	icon_state = "ertarmor_sec"
+
+/obj/item/clothing/suit/armor/vest/ert/security/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронежилет бойца ОБР",
+		GENITIVE = "бронежилета бойца ОБР",
+		DATIVE = "бронежилету бойца ОБР",
+		ACCUSATIVE = "бронежилет бойца ОБР",
+		INSTRUMENTAL = "бронежилетом бойца ОБР",
+		PREPOSITIONAL = "бронежилете бойца ОБР",
+	)
 
 /obj/item/clothing/suit/armor/vest/ert/security/paranormal
 	name = "emergency response team paranormal armor"
-	desc = "A set of armor worn by paranormal members of the Nanotrasen Emergency Response Team. Has crusader sigils."
+	desc = "Бронежилет специалиста по паранормальным угрозам, украшенный символами крестоносцев."
 	icon_state = "knight_templar"
 	item_state = "knight_templar"
 	hide_tail_by_species = list(SPECIES_VOX, SPECIES_VULPKANIN)
@@ -595,27 +947,67 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/suit.dmi',
 	)
 
+/obj/item/clothing/suit/armor/vest/ert/security/paranormal/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронежилет паранормального отряда",
+		GENITIVE = "бронежилета паранормального отряда",
+		DATIVE = "бронежилету паранормального отряда",
+		ACCUSATIVE = "бронежилет паранормального отряда",
+		INSTRUMENTAL = "бронежилетом паранормального отряда",
+		PREPOSITIONAL = "бронежилете паранормального отряда",
+	)
+
 //Engineer
 /obj/item/clothing/suit/armor/vest/ert/engineer
 	name = "emergency response team engineer armor"
-	desc = "A set of armor worn by engineering members of the Nanotrasen Emergency Response Team. Has orange highlights."
+	desc = "Бронежилет инженера ОБР с оранжевыми вставками."
 	icon_state = "ertarmor_eng"
+
+/obj/item/clothing/suit/armor/vest/ert/engineer/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронежилет инженера ОБР",
+		GENITIVE = "бронежилета инженера ОБР",
+		DATIVE = "бронежилету инженера ОБР",
+		ACCUSATIVE = "бронежилет инженера ОБР",
+		INSTRUMENTAL = "бронежилетом инженера ОБР",
+		PREPOSITIONAL = "бронежилете инженера ОБР",
+	)
 
 //Medical
 /obj/item/clothing/suit/armor/vest/ert/medical
 	name = "emergency response team medical armor"
-	desc = "A set of armor worn by medical members of the Nanotrasen Emergency Response Team. Has red and white highlights."
+	desc = "Бронежилет медика ОБР с красно-белыми вставками."
 	icon_state = "ertarmor_med"
+
+/obj/item/clothing/suit/armor/vest/ert/medical/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронежилет медика ОБР",
+		GENITIVE = "бронежилета медика ОБР",
+		DATIVE = "бронежилету медика ОБР",
+		ACCUSATIVE = "бронежилет медика ОБР",
+		INSTRUMENTAL = "бронежилетом медика ОБР",
+		PREPOSITIONAL = "бронежилете медика ОБР",
+	)
 
 //Janitorial
 /obj/item/clothing/suit/armor/vest/ert/janitor
 	name = "emergency response team janitor armor"
-	desc = "A set of armor worn by janitorial members of the Nanotrasen Emergency Response Team. Has red and white highlights."
+	desc = "Бронежилет уборщика ОБР с красно-белыми вставками."
 	icon_state = "ertarmor_jan"
+
+/obj/item/clothing/suit/armor/vest/ert/janitor/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронежилет уборщика ОБР",
+		GENITIVE = "бронежилета уборщика ОБР",
+		DATIVE = "бронежилету уборщика ОБР",
+		ACCUSATIVE = "бронежилет уборщика ОБР",
+		INSTRUMENTAL = "бронежилетом уборщика ОБР",
+		PREPOSITIONAL = "бронежилете уборщика ОБР",
+	)
 
 //same defense as basic sec armor
 /obj/item/clothing/suit/storage/lawyer/blackjacket/armored
-	desc = "A snappy dress jacket, reinforced with a layer of armor protecting the torso."
+	desc = "Элегантный классический пиджак, усиленный защитным слоем на туловище."
 	allowed = list(/obj/item/tank/internals/emergency_oxygen, /obj/item/gun/projectile/revolver, /obj/item/gun/projectile/automatic/pistol)
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO
 	cold_protection = UPPER_TORSO|LOWER_TORSO
@@ -802,21 +1194,42 @@
 
 /obj/item/clothing/suit/armor/makeshift_armor
 	name = "makeshift armor"
-	desc = "This is a makeshift armor. Somehow duct tape grants more protection, than a sign itself."
+	gender = FEMALE
+	desc = "Самодельная броня. Каким-то чудом клейкая лента даёт больше защиты, чем сам знак."
 	icon_state = "makeshift_armor"
 	item_state = "makeshift_armor"
 	resistance_flags = FIRE_PROOF
 	armor = list(MELEE = 8, BULLET = 5, LASER = 5, ENERGY = 30, BOMB = 0, BIO = 0, FIRE = 0, ACID = 0)
 
+/obj/item/clothing/suit/armor/makeshift_armor/get_ru_names()
+	return alist(
+		NOMINATIVE = "самодельная броня",
+		GENITIVE = "самодельной брони",
+		DATIVE = "самодельной броне",
+		ACCUSATIVE = "самодельную броню",
+		INSTRUMENTAL = "самодельной бронёй",
+		PREPOSITIONAL = "самодельной броне",
+	)
+
 //Dredd
 
 /obj/item/clothing/suit/armor/vest/street_judge
 	name = "judge's security armor"
-	desc = "Perfect for when you're looking to send a message rather than performing your actual duties."
+	desc = "Идеально подойдёт, если хочется произвести впечатление, а не исполнять обязанности."
 	icon_state = "streetjudgearmor"
 	sprite_sheets = list(
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/suit.dmi',
 		SPECIES_GREY = 'icons/mob/clothing/species/grey/suit.dmi',
+	)
+
+/obj/item/clothing/suit/armor/vest/street_judge/get_ru_names()
+	return alist(
+		NOMINATIVE = "бронежилет уличного судьи",
+		GENITIVE = "бронежилета уличного судьи",
+		DATIVE = "бронежилету уличного судьи",
+		ACCUSATIVE = "бронежилет уличного судьи",
+		INSTRUMENTAL = "бронежилетом уличного судьи",
+		PREPOSITIONAL = "бронежилете уличного судьи",
 	)
 
 /obj/item/clothing/suit/armor/cartilage //parent type, used in order not to copy-paste same lines in 3 same armors

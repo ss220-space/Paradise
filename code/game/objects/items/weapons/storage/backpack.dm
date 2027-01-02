@@ -5,7 +5,8 @@
 
 /obj/item/storage/backpack
 	name = "backpack"
-	desc = "You wear this on your back and put items into it."
+	gender = MALE
+	desc = "Рюкзак для переноски вещей за спиной."
 	icon_state = "backpack"
 	item_state = "backpack"
 	lefthand_file = 'icons/mob/inhands/clothing_lefthand.dmi'
@@ -24,6 +25,18 @@
 	pickup_sound = 'sound/items/handling/pickup/backpack_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/backpack_drop.ogg'
 	dynamic_storage_size = TRUE
+
+/obj/item/storage/backpack/get_ru_names()
+	if(initial(name) != /obj/item/storage/backpack::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "рюкзак",
+		GENITIVE = "рюкзака",
+		DATIVE = "рюкзаку",
+		ACCUSATIVE = "рюкзак",
+		INSTRUMENTAL = "рюкзаком",
+		PREPOSITIONAL = "рюкзаке",
+	)
 
 /obj/item/storage/backpack/ComponentInitialize()
 	. = ..()
@@ -126,6 +139,7 @@
 
 /obj/item/storage/backpack/holding/satchel
 	name = "Satchel of holding"
+	gender = FEMALE
 	desc = "Технологичная сумка, в сравнении с обычными, вмещает чрезмерно большое количество предметов благодаря подпространственной компрессии. Этикетка предупреждает \"Не совмещать с технологиями телепортации\"."
 	icon_state = "holdingsat"
 	item_state = "holdingsat"
@@ -196,14 +210,35 @@
 
 /obj/item/storage/backpack/cultpack
 	name = "trophy rack"
-	desc = "It's useful for both carrying extra gear and proudly declaring your insanity."
+	gender = FEMALE
+	desc = "Позволяет переносить снаряжение и заодно гордо демонстрировать своё безумие."
 	icon_state = "cultpack"
+
+/obj/item/storage/backpack/cultpack/get_ru_names()
+	return alist(
+		NOMINATIVE = "стойка трофеев",
+		GENITIVE = "стойки трофеев",
+		DATIVE = "стойке трофеев",
+		ACCUSATIVE = "стойку трофеев",
+		INSTRUMENTAL = "стойкой трофеев",
+		PREPOSITIONAL = "стойке трофеев",
+	)
 
 /obj/item/storage/backpack/clown
 	name = "Giggles Von Honkerton"
-	desc = "It's a backpack made by Honk! Co."
+	desc = "Рюкзак производства \"Хонк! и Ко.\"."
 	icon_state = "clownpack"
 	item_state = "clownpack"
+
+/obj/item/storage/backpack/clown/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак \"Хихикс фон Хонкертон\"",
+		GENITIVE = "рюкзака \"Хихикс фон Хонкертон\"",
+		DATIVE = "рюкзаку \"Хихикс фон Хонкертон\"",
+		ACCUSATIVE = "рюкзак \"Хихикс фон Хонкертон\"",
+		INSTRUMENTAL = "рюкзаком \"Хихикс фон Хонкертон\"",
+		PREPOSITIONAL = "рюкзаке \"Хихикс фон Хонкертон\"",
+	)
 
 /obj/item/storage/backpack/clown/syndie/populate_contents()
 	new /obj/item/clothing/under/rank/clown(src)
@@ -226,41 +261,101 @@
 
 /obj/item/storage/backpack/mime
 	name = "Parcel Parceaux"
-	desc = "A silent backpack made for those silent workers. Silence Co."
+	desc = "Бесшумный рюкзак для тех, кто предпочитает молчать. Сделано компанией \"Тишина\"."
 	icon_state = "mimepack"
 	item_state = "mimepack"
 
+/obj/item/storage/backpack/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак \"Портфель Парсо\"",
+		GENITIVE = "рюкзака \"Портфель Парсо\"",
+		DATIVE = "рюкзаку \"Портфель Парсо\"",
+		ACCUSATIVE = "рюкзак \"Портфель Парсо\"",
+		INSTRUMENTAL = "рюкзаком \"Портфель Парсо\"",
+		PREPOSITIONAL = "рюкзаке \"Портфель Парсо\"",
+	)
+
 /obj/item/storage/backpack/medic
 	name = "medical backpack"
-	desc = "It's a backpack especially designed for use in a sterile environment."
+	desc = "Рюкзак, предназначенный для использования в стерильной среде."
 	icon_state = "medicalpack"
 	item_state = "medicalpack"
 
+/obj/item/storage/backpack/medic/get_ru_names()
+	return alist(
+		NOMINATIVE = "медицинский рюкзак",
+		GENITIVE = "медицинского рюкзака",
+		DATIVE = "медицинскому рюкзаку",
+		ACCUSATIVE = "медицинский рюкзак",
+		INSTRUMENTAL = "медицинским рюкзаком",
+		PREPOSITIONAL = "медицинском рюкзаке",
+	)
+
 /obj/item/storage/backpack/security
 	name = "security backpack"
-	desc = "It's a very robust backpack."
+	desc = "Очень прочный рюкзак."
 	icon_state = "securitypack"
 	item_state = "securitypack"
 
+/obj/item/storage/backpack/security/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак службы безопасности",
+		GENITIVE = "рюкзака службы безопасности",
+		DATIVE = "рюкзаку службы безопасности",
+		ACCUSATIVE = "рюкзак службы безопасности",
+		INSTRUMENTAL = "рюкзаком службы безопасности",
+		PREPOSITIONAL = "рюкзаке службы безопасности",
+	)
+
 /obj/item/storage/backpack/captain
 	name = "captain's backpack"
-	desc = "It's a special backpack made exclusively for Nanotrasen officers."
+	desc = "Особый рюкзак, изготовленный для офицеров \"Нанотрейзен\"."
 	icon_state = "captainpack"
 	item_state = "captainpack"
 	resistance_flags = FIRE_PROOF
 
+/obj/item/storage/backpack/captain/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак капитана",
+		GENITIVE = "рюкзака капитана",
+		DATIVE = "рюкзаку капитана",
+		ACCUSATIVE = "рюкзак капитана",
+		INSTRUMENTAL = "рюкзаком капитана",
+		PREPOSITIONAL = "рюкзаке капитана",
+	)
+
 /obj/item/storage/backpack/industrial
 	name = "industrial backpack"
-	desc = "It's a tough backpack for the daily grind of station life."
+	desc = "Прочный рюкзак для повседневной работы на станции."
 	icon_state = "engiepack"
 	item_state = "engiepack"
 	resistance_flags = FIRE_PROOF
 
+/obj/item/storage/backpack/industrial/get_ru_names()
+	return alist(
+		NOMINATIVE = "промышленный рюкзак",
+		GENITIVE = "промышленного рюкзака",
+		DATIVE = "промышленному рюкзаку",
+		ACCUSATIVE = "промышленный рюкзак",
+		INSTRUMENTAL = "промышленным рюкзаком",
+		PREPOSITIONAL = "промышленном рюкзаке",
+	)
+
 /obj/item/storage/backpack/cargo
 	name = "Cargo backpack"
-	desc = "It's a huge backpack for daily looting of station's stashes."
+	desc = "Огромный рюкзак для ежедневного разграбления станционных запасов."
 	icon_state = "cargopack"
 	item_state = "cargopack"
+
+/obj/item/storage/backpack/cargo/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак грузчика",
+		GENITIVE = "рюкзака грузчика",
+		DATIVE = "рюкзаку грузчика",
+		ACCUSATIVE = "рюкзак грузчика",
+		INSTRUMENTAL = "рюкзаком грузчика",
+		PREPOSITIONAL = "рюкзаке грузчика",
+	)
 
 /obj/item/storage/backpack/explorer
 	name = "explorer bag"
@@ -280,46 +375,116 @@
 
 /obj/item/storage/backpack/botany
 	name = "botany backpack"
-	desc = "It's a backpack made of all-natural fibers."
+	desc = "Рюкзак из натуральных волокон."
 	icon_state = "botpack"
 	item_state = "botpack"
 
+/obj/item/storage/backpack/botany/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак ботаника",
+		GENITIVE = "рюкзака ботаника",
+		DATIVE = "рюкзаку ботаника",
+		ACCUSATIVE = "рюкзак ботаника",
+		INSTRUMENTAL = "рюкзаком ботаника",
+		PREPOSITIONAL = "рюкзаке ботаника",
+	)
+
 /obj/item/storage/backpack/lizard
 	name = "lizard skin backpack"
-	desc = "A backpack made out of what appears to be supple green Unathi skin. A face can be vaguely seen on the front."
+	desc = "Рюкзак из мягкой зелёной кожи унатха. Спереди смутно угадываются черты лица."
 	icon_state = "lizardpack"
 	item_state = "lizardpack"
 
+/obj/item/storage/backpack/lizard/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак из кожи унатха",
+		GENITIVE = "рюкзака из кожи унатха",
+		DATIVE = "рюкзаку из кожи унатха",
+		ACCUSATIVE = "рюкзак из кожи унатха",
+		INSTRUMENTAL = "рюкзаком из кожи унатха",
+		PREPOSITIONAL = "рюкзаке из кожи унатха",
+	)
+
 /obj/item/storage/backpack/chemistry
 	name = "chemistry backpack"
-	desc = "A backpack specially designed to repel stains and hazardous liquids."
+	desc = "Рюкзак из ткани, устойчивой к пятнам и агрессивным жидкостям."
 	icon_state = "chempack"
 	item_state = "chempack"
 
+/obj/item/storage/backpack/chemistry/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак химика",
+		GENITIVE = "рюкзака химика",
+		DATIVE = "рюкзаку химика",
+		ACCUSATIVE = "рюкзак химика",
+		INSTRUMENTAL = "рюкзаком химика",
+		PREPOSITIONAL = "рюкзаке химика",
+	)
+
 /obj/item/storage/backpack/genetics
 	name = "genetics backpack"
-	desc = "A bag designed to be super tough, just in case someone hulks out on you."
+	desc = "Особо прочный рюкзак. На случай, если кто-нибудь внезапно превратится в Халка."
 	icon_state = "genepack"
 	item_state = "genepack"
 
+/obj/item/storage/backpack/genetics/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак генетика",
+		GENITIVE = "рюкзака генетика",
+		DATIVE = "рюкзаку генетика",
+		ACCUSATIVE = "рюкзак генетика",
+		INSTRUMENTAL = "рюкзаком генетика",
+		PREPOSITIONAL = "рюкзаке генетика",
+	)
+
 /obj/item/storage/backpack/science
 	name = "science backpack"
-	desc = "A specially designed backpack. It's fire resistant and smells vaguely of plasma."
+	desc = "Огнестойкий рюкзак специальной конструкции. Слабо пахнет плазмой."
 	icon_state = "toxpack"
 	item_state = "toxpack"
 	resistance_flags = FIRE_PROOF
 
+/obj/item/storage/backpack/science/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак учёного",
+		GENITIVE = "рюкзака учёного",
+		DATIVE = "рюкзаку учёного",
+		ACCUSATIVE = "рюкзак учёного",
+		INSTRUMENTAL = "рюкзаком учёного",
+		PREPOSITIONAL = "рюкзаке учёного",
+	)
+
 /obj/item/storage/backpack/virology
 	name = "virology backpack"
-	desc = "A backpack made of hypo-allergenic fibers. It's designed to help prevent the spread of disease. Smells like monkey."
+	desc = "Рюкзак из гипоаллергенных волокон. Помогает предотвратить распространение инфекций. Пахнет обезьяной."
 	icon_state = "viropack"
 	item_state = "viropack"
 
+/obj/item/storage/backpack/virology/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак вирусолога",
+		GENITIVE = "рюкзака вирусолога",
+		DATIVE = "рюкзаку вирусолога",
+		ACCUSATIVE = "рюкзак вирусолога",
+		INSTRUMENTAL = "рюкзаком вирусолога",
+		PREPOSITIONAL = "рюкзаке вирусолога",
+	)
+
 /obj/item/storage/backpack/blueshield
 	name = "blueshield backpack"
-	desc = "A robust backpack issued to Nanotrasen's finest."
+	desc = "Прочный рюкзак, выдаваемый лучшим сотрудникам \"Нанотрейзен\"."
 	icon_state = "blueshieldpack"
 	item_state = "blueshieldpack"
+
+/obj/item/storage/backpack/blueshield/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак офицера \"Синий Щит\"",
+		GENITIVE = "рюкзака офицера \"Синий Щит\"",
+		DATIVE = "рюкзаку офицера \"Синий Щит\"",
+		ACCUSATIVE = "рюкзак офицера \"Синий Щит\"",
+		INSTRUMENTAL = "рюкзаком офицера \"Синий Щит\"",
+		PREPOSITIONAL = "рюкзаке офицера \"Синий Щит\"",
+	)
 
 /obj/item/storage/backpack/justice
 	name = "backpack of justice"
@@ -329,6 +494,16 @@
 	actions_types = list(/datum/action/item_action/toggle_backpack_light)
 	var/on = FALSE
 	var/datum/looping_sound/ambulance_alarm/justice/soundloop
+
+/obj/item/storage/backpack/justice/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак правосудия",
+		GENITIVE = "рюкзака правосудия",
+		DATIVE = "рюкзаку правосудия",
+		ACCUSATIVE = "рюкзак правосудия",
+		INSTRUMENTAL = "рюкзаком правосудия",
+		PREPOSITIONAL = "рюкзаке правосудия",
+	)
 
 /obj/item/storage/backpack/justice/attack_self()
 	toggle_backpack_light()
@@ -371,16 +546,48 @@
 	icon_state = "syndi_backpack"
 	item_state = "syndi_backpack"
 
+/obj/item/storage/backpack/syndicate/get_ru_names()
+	if(initial(name) != /obj/item/storage/backpack/syndicate::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "рюкзак \"Синдиката\"",
+		GENITIVE = "рюкзака \"Синдиката\"",
+		DATIVE = "рюкзаку \"Синдиката\"",
+		ACCUSATIVE = "рюкзак \"Синдиката\"",
+		INSTRUMENTAL = "рюкзаком \"Синдиката\"",
+		PREPOSITIONAL = "рюкзаке \"Синдиката\"",
+	)
+
 /obj/item/storage/backpack/syndicate/science
 	name = "Рюкзак учёных \"Синдиката\""
 	desc = "Крайне подозрительный рюкзак, для подозрительных колбочек. Не собственность НТ!"
 	icon_state = "syndi_sci_backpack"
 	item_state = "syndi_sci_backpack"
 
+/obj/item/storage/backpack/syndicate/science/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак учёных \"Синдиката\"",
+		GENITIVE = "рюкзака учёных \"Синдиката\"",
+		DATIVE = "рюкзаку учёных \"Синдиката\"",
+		ACCUSATIVE = "рюкзак учёных \"Синдиката\"",
+		INSTRUMENTAL = "рюкзаком учёных \"Синдиката\"",
+		PREPOSITIONAL = "рюкзаке учёных \"Синдиката\"",
+	)
+
 /obj/item/storage/backpack/syndicate/engineer
 	name = "Рюкзак инженеров \"Синдиката\""
 	icon_state = "syndi_eng_backpack"
 	item_state = "syndi_eng_backpack"
+
+/obj/item/storage/backpack/syndicate/engineer/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак инженеров \"Синдиката\"",
+		GENITIVE = "рюкзака инженеров \"Синдиката\"",
+		DATIVE = "рюкзаку инженеров \"Синдиката\"",
+		ACCUSATIVE = "рюкзак инженеров \"Синдиката\"",
+		INSTRUMENTAL = "рюкзаком инженеров \"Синдиката\"",
+		PREPOSITIONAL = "рюкзаке инженеров \"Синдиката\"",
+	)
 
 /obj/item/storage/backpack/syndicate/cargo
 	name = "Рюкзак грузчиков \"Синдиката\""
@@ -388,11 +595,31 @@
 	icon_state = "syndi_cargo_backpack"
 	item_state = "syndi_cargo_backpack"
 
+/obj/item/storage/backpack/syndicate/cargo/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак грузчиков \"Синдиката\"",
+		GENITIVE = "рюкзака грузчиков \"Синдиката\"",
+		DATIVE = "рюкзаку грузчиков \"Синдиката\"",
+		ACCUSATIVE = "рюкзак грузчиков \"Синдиката\"",
+		INSTRUMENTAL = "рюкзаком грузчиков \"Синдиката\"",
+		PREPOSITIONAL = "рюкзаке грузчиков \"Синдиката\"",
+	)
+
 /obj/item/storage/backpack/syndicate/med
 	name = "Рюкзак медиков \"Синдиката\""
 	desc = "Крайне подозрительный рюкзак, для подозрительных лекарств. Не собственность НТ!"
 	icon_state = "syndi_med_backpack"
 	item_state = "syndi_med_backpack"
+
+/obj/item/storage/backpack/syndicate/med/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак медиков \"Синдиката\"",
+		GENITIVE = "рюкзака медиков \"Синдиката\"",
+		DATIVE = "рюкзаку медиков \"Синдиката\"",
+		ACCUSATIVE = "рюкзак медиков \"Синдиката\"",
+		INSTRUMENTAL = "рюкзаком медиков \"Синдиката\"",
+		PREPOSITIONAL = "рюкзаке медиков \"Синдиката\"",
+	)
 
 /obj/item/storage/backpack/syndicate/command
 	name = "Рюкзак командования \"Синдиката\""
@@ -400,44 +627,121 @@
 	icon_state = "syndi_com_backpack"
 	item_state = "syndi_com_backpack"
 
+/obj/item/storage/backpack/syndicate/command/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак командования \"Синдиката\"",
+		GENITIVE = "рюкзака командования \"Синдиката\"",
+		DATIVE = "рюкзаку командования \"Синдиката\"",
+		ACCUSATIVE = "рюкзак командования \"Синдиката\"",
+		INSTRUMENTAL = "рюкзаком командования \"Синдиката\"",
+		PREPOSITIONAL = "рюкзаке командования \"Синдиката\"",
+	)
+
 /*
  * Satchel Types
  */
 
 /obj/item/storage/backpack/satchel_norm
 	name = "satchel"
-	desc = "A deluxe NT Satchel, made of the highest quality leather."
+	gender = FEMALE
+	desc = "Роскошная наплечная сумка \"Нанотрейзен\" из кожи высшего качества."
 	icon_state = "satchel-norm"
+
+/obj/item/storage/backpack/satchel_norm/get_ru_names()
+	return alist(
+		NOMINATIVE = "наплечная сумка",
+		GENITIVE = "наплечной сумки",
+		DATIVE = "наплечной сумке",
+		ACCUSATIVE = "наплечную сумку",
+		INSTRUMENTAL = "наплечной сумкой",
+		PREPOSITIONAL = "наплечной сумке",
+	)
 
 /obj/item/storage/backpack/satcheldeluxe
 	name = "leather satchel"
-	desc = "An NT Deluxe satchel, with the finest quality leather and the company logo in a thin gold stitch"
+	gender = FEMALE
+	desc = "Роскошная наплечная сумка из высококачественной кожи. Логотип компании вышит золотой нитью."
 	icon_state = "nt_deluxe"
 	item_state = "nt_deluxe"
 
+/obj/item/storage/backpack/satcheldeluxe/get_ru_names()
+	return alist(
+		NOMINATIVE = "кожаная наплечная сумка",
+		GENITIVE = "кожаной наплечной сумки",
+		DATIVE = "кожаной наплечной сумке",
+		ACCUSATIVE = "кожаную наплечную сумку",
+		INSTRUMENTAL = "кожаной наплечной сумкой",
+		PREPOSITIONAL = "кожаной наплечной сумке",
+	)
+
 /obj/item/storage/backpack/satchel_lizard
 	name = "lizard skin handbag"
-	desc = "A handbag made out of what appears to be supple green Unathi skin. A face can be vaguely seen on the front."
+	gender = FEMALE
+	desc = "Сумка из мягкой зелёной кожи унатха. Спереди смутно угадываются черты лица."
 	icon_state = "satchel-lizard"
+
+/obj/item/storage/backpack/satchel_lizard/get_ru_names()
+	return alist(
+		NOMINATIVE = "наплечная сумка из кожи унатха",
+		GENITIVE = "наплечной сумки из кожи унатха",
+		DATIVE = "наплечной сумке из кожи унатха",
+		ACCUSATIVE = "наплечную сумку из кожи унатха",
+		INSTRUMENTAL = "наплечной сумкой из кожи унатха",
+		PREPOSITIONAL = "наплечной сумке из кожи унатха",
+	)
 
 /obj/item/storage/backpack/satchel_clown
 	name = "Giggles Von Robuston"
-	desc = "It's a satchel made by Honk! Co."
+	gender = FEMALE
+	desc = "Наплечная сумка производства \"Хонк! и Ко.\"."
 	icon_state = "satchel-clown"
+
+/obj/item/storage/backpack/satchel_clown/get_ru_names()
+	return alist(
+		NOMINATIVE = "сумка \"Хихикс фон Робустон\"",
+		GENITIVE = "сумки \"Хихикс фон Робустон\"",
+		DATIVE = "сумке \"Хихикс фон Робустон\"",
+		ACCUSATIVE = "сумку \"Хихикс фон Робустон\"",
+		INSTRUMENTAL = "сумкой \"Хихикс фон Робустон\"",
+		PREPOSITIONAL = "сумке \"Хихикс фон Робустон\"",
+	)
 
 /obj/item/storage/backpack/satchel_mime
 	name = "Parcel Parobust"
-	desc = "A silent satchel made for those silent workers. Silence Co."
+	gender = FEMALE
+	desc = "Бесшумная наплечная сумка от компании \"Тишина\"."
 	icon_state = "satchel-mime"
+
+/obj/item/storage/backpack/satchel_mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "сумка \"Портфель Паробуст\"",
+		GENITIVE = "сумки \"Портфель Паробуст\"",
+		DATIVE = "сумке \"Портфель Паробуст\"",
+		ACCUSATIVE = "сумку \"Портфель Паробуст\"",
+		INSTRUMENTAL = "сумкой \"Портфель Паробуст\"",
+		PREPOSITIONAL = "сумке \"Портфель Паробуст\"",
+	)
 
 /obj/item/storage/backpack/satchel_eng
 	name = "industrial satchel"
-	desc = "A tough satchel with extra pockets."
+	gender = FEMALE
+	desc = "Прочная сумка с дополнительными карманами."
 	icon_state = "satchel-eng"
 	resistance_flags = FIRE_PROOF
 
+/obj/item/storage/backpack/satchel_eng/get_ru_names()
+	return alist(
+		NOMINATIVE = "промышленная наплечная сумка",
+		GENITIVE = "промышленной наплечной сумки",
+		DATIVE = "промышленной наплечной сумке",
+		ACCUSATIVE = "промышленную наплечную сумку",
+		INSTRUMENTAL = "промышленной наплечной сумкой",
+		PREPOSITIONAL = "промышленной наплечной сумке",
+	)
+
 /obj/item/storage/backpack/satchel_explorer
 	name = "explorer satchel"
+	gender = FEMALE
 	desc = "Прочная сумка, используемая авантюристами и исследователями разного рода."
 	icon_state = "satchel-explorer"
 	item_state = "securitypack"
@@ -454,74 +758,207 @@
 
 /obj/item/storage/backpack/satchel_med
 	name = "medical satchel"
-	desc = "A sterile satchel used in medical departments."
+	gender = FEMALE
+	desc = "Стерильная сумка для медицинских отделов."
 	icon_state = "satchel-med"
 	item_state = "satchel-med"
 
+/obj/item/storage/backpack/satchel_med/get_ru_names()
+	return alist(
+		NOMINATIVE = "медицинская наплечная сумка",
+		GENITIVE = "медицинской наплечной сумки",
+		DATIVE = "медицинской наплечной сумке",
+		ACCUSATIVE = "медицинскую наплечную сумку",
+		INSTRUMENTAL = "медицинской наплечной сумкой",
+		PREPOSITIONAL = "медицинской наплечной сумке",
+	)
+
 /obj/item/storage/backpack/satchel_vir
 	name = "virologist satchel"
-	desc = "A sterile satchel with virologist colours."
+	gender = FEMALE
+	desc = "Стерильная сумка в цветах вирусологического отделения."
 	icon_state = "satchel-vir"
 	item_state = "satchel-vir"
 
+/obj/item/storage/backpack/satchel_vir/get_ru_names()
+	return alist(
+		NOMINATIVE = "наплечная сумка вирусолога",
+		GENITIVE = "наплечной сумки вирусолога",
+		DATIVE = "наплечной сумке вирусолога",
+		ACCUSATIVE = "наплечную сумку вирусолога",
+		INSTRUMENTAL = "наплечной сумкой вирусолога",
+		PREPOSITIONAL = "наплечной сумке вирусолога",
+	)
+
 /obj/item/storage/backpack/satchel_chem
 	name = "chemist satchel"
-	desc = "A sterile satchel with chemist colours."
+	gender = FEMALE
+	desc = "Стерильная сумка в цветах химического отделения."
 	icon_state = "satchel-chem"
 	item_state = "satchel-chem"
 
+/obj/item/storage/backpack/satchel_chem/get_ru_names()
+	return alist(
+		NOMINATIVE = "наплечная сумка химика",
+		GENITIVE = "наплечной сумки химика",
+		DATIVE = "наплечной сумке химика",
+		ACCUSATIVE = "наплечную сумку химика",
+		INSTRUMENTAL = "наплечной сумкой химика",
+		PREPOSITIONAL = "наплечной сумке химика",
+	)
+
 /obj/item/storage/backpack/satchel_gen
 	name = "geneticist satchel"
-	desc = "A sterile satchel with geneticist colours."
+	gender = FEMALE
+	desc = "Стерильная сумка в цветах генетического отделения."
 	icon_state = "satchel-gen"
 	item_state = "satchel-gen"
 
+/obj/item/storage/backpack/satchel_gen/get_ru_names()
+	return alist(
+		NOMINATIVE = "наплечная сумка генетика",
+		GENITIVE = "наплечной сумки генетика",
+		DATIVE = "наплечной сумке генетика",
+		ACCUSATIVE = "наплечную сумку генетика",
+		INSTRUMENTAL = "наплечной сумкой генетика",
+		PREPOSITIONAL = "наплечной сумке генетика",
+	)
+
 /obj/item/storage/backpack/satchel_tox
 	name = "scientist satchel"
-	desc = "Useful for holding research materials."
+	gender = FEMALE
+	desc = "Сумка для переноски исследовательских материалов."
 	icon_state = "satchel-tox"
 	item_state = "satchel-tox"
 	resistance_flags = FIRE_PROOF
 
+/obj/item/storage/backpack/satchel_tox/get_ru_names()
+	return alist(
+		NOMINATIVE = "наплечная сумка учёного",
+		GENITIVE = "наплечной сумки учёного",
+		DATIVE = "наплечной сумке учёного",
+		ACCUSATIVE = "наплечную сумку учёного",
+		INSTRUMENTAL = "наплечной сумкой учёного",
+		PREPOSITIONAL = "наплечной сумке учёного",
+	)
+
 /obj/item/storage/backpack/satchel_sec
 	name = "security satchel"
-	desc = "A robust satchel for security related needs."
+	gender = FEMALE
+	desc = "Прочная сумка для снаряжения службы безопасности."
 	icon_state = "satchel-sec"
+
+/obj/item/storage/backpack/satchel_sec/get_ru_names()
+	return alist(
+		NOMINATIVE = "наплечная сумка службы безопасности",
+		GENITIVE = "наплечной сумки службы безопасности",
+		DATIVE = "наплечной сумке службы безопасности",
+		ACCUSATIVE = "наплечную сумку службы безопасности",
+		INSTRUMENTAL = "наплечной сумкой службы безопасности",
+		PREPOSITIONAL = "наплечной сумке службы безопасности",
+	)
 
 /obj/item/storage/backpack/satchel_detective
 	name = "forensic satchel"
-	desc = "For every man, who at the bottom of his heart believes that he is a born detective."
+	gender = FEMALE
+	desc = "Для тех, кто в глубине души считает себя прирождённым детективом."
 	icon_state = "satchel-detective"
+
+/obj/item/storage/backpack/satchel_detective/get_ru_names()
+	return alist(
+		NOMINATIVE = "наплечная сумка детектива",
+		GENITIVE = "наплечной сумки детектива",
+		DATIVE = "наплечной сумке детектива",
+		ACCUSATIVE = "наплечную сумку детектива",
+		INSTRUMENTAL = "наплечной сумкой детектива",
+		PREPOSITIONAL = "наплечной сумке детектива",
+	)
 
 /obj/item/storage/backpack/satchel_hyd
 	name = "hydroponics satchel"
-	desc = "A green satchel for plant related work."
+	gender = FEMALE
+	desc = "Зелёная наплечная сумка для работы с растениями."
 	icon_state = "satchel-hyd"
+
+/obj/item/storage/backpack/satchel_hyd/get_ru_names()
+	return alist(
+		NOMINATIVE = "наплечная сумка ботаника",
+		GENITIVE = "наплечной сумки ботаника",
+		DATIVE = "наплечной сумке ботаника",
+		ACCUSATIVE = "наплечную сумку ботаника",
+		INSTRUMENTAL = "наплечной сумкой ботаника",
+		PREPOSITIONAL = "наплечной сумке ботаника",
+	)
 
 /obj/item/storage/backpack/satchel_cap
 	name = "captain's satchel"
-	desc = "An exclusive satchel for Nanotrasen officers."
+	gender = FEMALE
+	desc = "Эксклюзивная сумка для офицеров \"Нанотрейзен\"."
 	icon_state = "satchel-cap"
 	resistance_flags = FIRE_PROOF
 
+/obj/item/storage/backpack/satchel_cap/get_ru_names()
+	return alist(
+		NOMINATIVE = "наплечная сумка капитана",
+		GENITIVE = "наплечной сумки капитана",
+		DATIVE = "наплечной сумке капитана",
+		ACCUSATIVE = "наплечную сумку капитана",
+		INSTRUMENTAL = "наплечной сумкой капитана",
+		PREPOSITIONAL = "наплечной сумке капитана",
+	)
+
 /obj/item/storage/backpack/satchel_blueshield
 	name = "blueshield satchel"
-	desc = "A robust satchel issued to Nanotrasen's finest."
+	gender = FEMALE
+	desc = "Добротная сумка, выдаваемая лучшим сотрудникам \"Нанотрейзен\"."
 	icon_state = "satchel-blueshield"
+
+/obj/item/storage/backpack/satchel_blueshield/get_ru_names()
+	if(initial(name) != /obj/item/storage/backpack/satchel_blueshield::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "наплечная сумка офицера \"Синий Щит\"",
+		GENITIVE = "наплечной сумки офицера \"Синий Щит\"",
+		DATIVE = "наплечной сумке офицера \"Синий Щит\"",
+		ACCUSATIVE = "наплечную сумку офицера \"Синий Щит\"",
+		INSTRUMENTAL = "наплечной сумкой офицера \"Синий Щит\"",
+		PREPOSITIONAL = "наплечной сумке офицера \"Синий Щит\"",
+	)
 
 /obj/item/storage/backpack/satchel_blueshield/srt
 	name = "SRT satchel"
-	desc = "A robust satchel issued to Nanotrasen's special force."
+	desc = "Добротная сумка, выдаваемая бойцам ОСН."
 	max_combined_w_class = 30
+
+/obj/item/storage/backpack/satchel_blueshield/srt/get_ru_names()
+	return alist(
+		NOMINATIVE = "наплечная сумка ОСН",
+		GENITIVE = "наплечной сумки ОСН",
+		DATIVE = "наплечной сумке ОСН",
+		ACCUSATIVE = "наплечную сумку ОСН",
+		INSTRUMENTAL = "наплечной сумкой ОСН",
+		PREPOSITIONAL = "наплечной сумке ОСН",
+	)
 
 //make sure to not inherit backpack/satchel if you want to create a new satchel
 /obj/item/storage/backpack/satchel
 	name = "leather satchel"
-	desc = "It's a very fancy satchel made with fine leather."
+	gender = FEMALE
+	desc = "Элегантная сумка из качественной кожи."
 	icon_state = "satchel"
 	item_state = "leather_satchel"
 	resistance_flags = FIRE_PROOF
 	var/strap_side_straight = FALSE
+
+/obj/item/storage/backpack/satchel/get_ru_names()
+	return alist(
+		NOMINATIVE = "кожаная сумка",
+		GENITIVE = "кожаной сумки",
+		DATIVE = "кожаной сумке",
+		ACCUSATIVE = "кожаную сумку",
+		INSTRUMENTAL = "кожаной сумкой",
+		PREPOSITIONAL = "кожаной сумке",
+	)
 
 GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перекинуть ремешок", VERB_CATEGORY_HIDDEN)
 
@@ -538,12 +975,25 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/satchel_flat
 	name = "smuggler's satchel"
-	desc = "A very slim satchel that can easily fit into tight spaces."
+	gender = FEMALE
+	desc = "Очень плоская сумка, легко помещающаяся в узких местах."
 	icon_state = "satchel-flat"
 	max_combined_w_class = 15
 	level = 1
 	cant_hold = list(/obj/item/storage/backpack/satchel_flat) //muh recursive backpacks
 	dynamic_storage_size = FALSE
+
+/obj/item/storage/backpack/satchel_flat/get_ru_names()
+	if(initial(name) != /obj/item/storage/backpack/satchel_flat::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "наплечная сумка контрабандиста",
+		GENITIVE = "наплечной сумки контрабандиста",
+		DATIVE = "наплечной сумке контрабандиста",
+		ACCUSATIVE = "наплечную сумку контрабандиста",
+		INSTRUMENTAL = "наплечной сумкой контрабандиста",
+		PREPOSITIONAL = "наплечной сумке контрабандиста",
+	)
 
 /obj/item/storage/backpack/satchel_flat/Initialize(mapload)
 	. = ..()
@@ -559,22 +1009,45 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel
 	name = "duffelbag"
-	desc = "A large grey duffelbag designed to hold more items than a regular bag."
+	gender = FEMALE
+	desc = "Вместительная серая сумка, способная уместить больше предметов, чем обычный рюкзак."
 	icon_state = "duffel"
 	item_state = "duffel"
 	max_combined_w_class = 30
 	slowdown = 1
 
+/obj/item/storage/backpack/duffel/get_ru_names()
+	if(initial(name) != /obj/item/storage/backpack/duffel::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "спортивная сумка",
+		GENITIVE = "спортивной сумки",
+		DATIVE = "спортивной сумке",
+		ACCUSATIVE = "спортивную сумку",
+		INSTRUMENTAL = "спортивной сумкой",
+		PREPOSITIONAL = "спортивной сумке",
+	)
+
 /obj/item/storage/backpack/duffel/durathread
 	name = "durathread duffelbag"
-	desc = "A large durathread duffelbag"
+	desc = "Большая спортивная сумка из дюраткани."
 	icon_state = "duffel-durathread"
 	item_state = "duffel-durathread"
 	slowdown = 0
 
+/obj/item/storage/backpack/duffel/durathread/get_ru_names()
+	return alist(
+		NOMINATIVE = "спортивная сумка из дюраткани",
+		GENITIVE = "спортивной сумки из дюраткани",
+		DATIVE = "спортивной сумке из дюраткани",
+		ACCUSATIVE = "спортивную сумку из дюраткани",
+		INSTRUMENTAL = "спортивной сумкой из дюраткани",
+		PREPOSITIONAL = "спортивной сумке из дюраткани",
+	)
+
 /obj/item/storage/backpack/duffel/syndie
 	name = "suspicious looking duffelbag"
-	desc = "A large duffelbag for holding extra tactical supplies."
+	desc = "Вместительная спортивная сумка для дополнительного снаряжения."
 	icon_state = "duffel-syndie"
 	item_state = "duffel-syndie"
 	origin_tech = "syndicate=1"
@@ -582,11 +1055,33 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	slowdown = 0
 	resistance_flags = FIRE_PROOF
 
+/obj/item/storage/backpack/duffel/syndie/get_ru_names()
+	if(initial(name) != /obj/item/storage/backpack/duffel/syndie::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "подозрительная спортивная сумка",
+		GENITIVE = "подозрительной спортивной сумки",
+		DATIVE = "подозрительной спортивной сумке",
+		ACCUSATIVE = "подозрительную спортивную сумку",
+		INSTRUMENTAL = "подозрительной спортивной сумкой",
+		PREPOSITIONAL = "подозрительной спортивной сумке",
+	)
+
 /obj/item/storage/backpack/duffel/syndie/med
 	name = "suspicious duffelbag"
-	desc = "A black and red duffelbag with a red and white cross sewn onto it."
+	desc = "Чёрно-красная спортивная сумка с нашитым бело-красным крестом."
 	icon_state = "duffel-syndimed"
 	item_state = "duffel-syndimed"
+
+/obj/item/storage/backpack/duffel/syndie/med/get_ru_names()
+	return alist(
+		NOMINATIVE = "подозрительная спортивная сумка",
+		GENITIVE = "подозрительной спортивной сумки",
+		DATIVE = "подозрительной спортивной сумке",
+		ACCUSATIVE = "подозрительную спортивную сумку",
+		INSTRUMENTAL = "подозрительной спортивной сумкой",
+		PREPOSITIONAL = "подозрительной спортивной сумке",
+	)
 
 /obj/item/storage/backpack/duffel/syndie/ammo
 	name = "suspicious duffelbag"
@@ -594,8 +1089,20 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	icon_state = "duffel-syndiammo"
 	item_state = "duffel-syndiammo"
 
+/obj/item/storage/backpack/duffel/syndie/ammo/get_ru_names()
+	if(initial(name) != /obj/item/storage/backpack/duffel/syndie/ammo::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "подозрительная спортивная сумка",
+		GENITIVE = "подозрительной спортивной сумки",
+		DATIVE = "подозрительной спортивной сумке",
+		ACCUSATIVE = "подозрительную спортивную сумку",
+		INSTRUMENTAL = "подозрительной спортивной сумкой",
+		PREPOSITIONAL = "подозрительной спортивной сумке",
+	)
+
 /obj/item/storage/backpack/duffel/syndie/ammo/shotgun
-	desc = "A large duffelbag, packed to the brim with auto shotguns ammo."
+	desc = "Большая спортивная сумка, доверху набитая боеприпасами для автоматических дробовиков."
 
 /obj/item/storage/backpack/duffel/syndie/ammo/shotgun/populate_contents()
 	for(var/i in 1 to 8)
@@ -634,6 +1141,7 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/mining_conscript
 	name = "mining conscription kit"
+	gender = MALE
 	desc = "Набор с необходимым минимумом, чтобы превратить рядового члена экипажа в Шахтёра."
 
 /obj/item/storage/backpack/duffel/mining_conscript/get_ru_names()
@@ -664,7 +1172,18 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/minebot_kit
 	name = "minebot Kit"
-	desc = "A kit containing everything to set up your new minebot friend."
+	gender = MALE
+	desc = "Набор всего необходимого для сборки Вашего нового шахтёрского помощника."
+
+/obj/item/storage/backpack/duffel/minebot_kit/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор шахтёрского робота",
+		GENITIVE = "набора шахтёрского робота",
+		DATIVE = "набору шахтёрского робота",
+		ACCUSATIVE = "набор шахтёрского робота",
+		INSTRUMENTAL = "набором шахтёрского робота",
+		PREPOSITIONAL = "наборе шахтёрского робота",
+	)
 
 /obj/item/storage/backpack/duffel/minebot_kit/populate_contents()
 	new /obj/item/mining_drone_cube(src)
@@ -675,6 +1194,7 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/vendor_ext
 	name = "extraction and rescue kit"
+	gender = MALE
 	desc = "Набор, содержащий всё необходимое для спасения ваших товарищей-шахтёров от неминуемой смерти."
 
 /obj/item/storage/backpack/duffel/vendor_ext/get_ru_names()
@@ -749,9 +1269,19 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/syndie/surgery
 	name = "surgery duffelbag"
-	desc = "A suspicious looking duffelbag for holding surgery tools."
+	desc = "Подозрительная спортивная сумка для хирургических инструментов."
 	icon_state = "duffel-syndimed"
 	item_state = "duffel-syndimed"
+
+/obj/item/storage/backpack/duffel/syndie/surgery/get_ru_names()
+	return alist(
+		NOMINATIVE = "спортивная сумка для хирургических инструментов",
+		GENITIVE = "спортивной сумки для хирургических инструментов",
+		DATIVE = "спортивной сумке для хирургических инструментов",
+		ACCUSATIVE = "спортивную сумку для хирургических инструментов",
+		INSTRUMENTAL = "спортивной сумкой для хирургических инструментов",
+		PREPOSITIONAL = "спортивной сумке для хирургических инструментов",
+	)
 
 /obj/item/storage/backpack/duffel/syndie/surgery/populate_contents()
 	new /obj/item/stack/medical/bruise_pack/advanced(src)
@@ -771,9 +1301,19 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/syndie/surgery_fake //for maint spawns
 	name = "surgery duffelbag"
-	desc = "A suspicious looking duffelbag for holding surgery tools."
+	desc = "Подозрительная спортивная сумка для хирургических инструментов."
 	icon_state = "duffel-syndimed"
 	item_state = "duffel-syndimed"
+
+/obj/item/storage/backpack/duffel/syndie/surgery_fake/get_ru_names()
+	return alist(
+		NOMINATIVE = "спортивная сумка для хирургических инструментов",
+		GENITIVE = "спортивной сумки для хирургических инструментов",
+		DATIVE = "спортивной сумке для хирургических инструментов",
+		ACCUSATIVE = "спортивную сумку для хирургических инструментов",
+		INSTRUMENTAL = "спортивной сумкой для хирургических инструментов",
+		PREPOSITIONAL = "спортивной сумке для хирургических инструментов",
+	)
 
 /obj/item/storage/backpack/duffel/syndie/surgery_fake/populate_contents()
 	new /obj/item/scalpel(src)
@@ -794,19 +1334,52 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/captain
 	name = "captain's duffelbag"
-	desc = "A duffelbag designed to hold large quantities of condoms."
+	desc = "Спортивная сумка, рассчитанная на большое количество презервативов."
 	icon_state = "duffel-captain"
 	item_state = "duffel-captain"
 	resistance_flags = FIRE_PROOF
 
+/obj/item/storage/backpack/duffel/captain/get_ru_names()
+	return alist(
+		NOMINATIVE = "спортивная сумка капитана",
+		GENITIVE = "спортивной сумки капитана",
+		DATIVE = "спортивной сумке капитана",
+		ACCUSATIVE = "спортивную сумку капитана",
+		INSTRUMENTAL = "спортивной сумкой капитана",
+		PREPOSITIONAL = "спортивной сумке капитана",
+	)
+
 /obj/item/storage/backpack/duffel/security
 	name = "security duffelbag"
-	desc = "A duffelbag built with robust fabric!"
+	desc = "Спортивная сумка из особо прочной ткани."
 	icon_state = "duffel-security"
 	item_state = "duffel-security"
 
+/obj/item/storage/backpack/duffel/security/get_ru_names()
+	if(initial(name) != /obj/item/storage/backpack/duffel/security::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "спортивная сумка службы безопасности",
+		GENITIVE = "спортивной сумки службы безопасности",
+		DATIVE = "спортивной сумке службы безопасности",
+		ACCUSATIVE = "спортивную сумку службы безопасности",
+		INSTRUMENTAL = "спортивной сумкой службы безопасности",
+		PREPOSITIONAL = "спортивной сумке службы безопасности",
+	)
+
 /obj/item/storage/backpack/duffel/security/blob
 	name = "Level 5 Biohazard Emergency kit"
+	gender = MALE
+
+/obj/item/storage/backpack/duffel/security/blob/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор биологической защиты пятого уровня",
+		GENITIVE = "набора биологической защиты пятого уровня",
+		DATIVE = "набору биологической защиты пятого уровня",
+		ACCUSATIVE = "набор биологической защиты пятого уровня",
+		INSTRUMENTAL = "набором биологической защиты пятого уровня",
+		PREPOSITIONAL = "наборе биологической защиты пятого уровня",
+	)
 
 /obj/item/storage/backpack/duffel/security/blob/populate_contents()
 	new /obj/item/gun/energy/xray (src)
@@ -817,6 +1390,17 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/security/spiders
 	name = "Level 3 Biohazard Emergency kit"
+	gender = MALE
+
+/obj/item/storage/backpack/duffel/security/spiders/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор биологической защиты третьего уровня",
+		GENITIVE = "набора биологической защиты третьего уровня",
+		DATIVE = "набору биологической защиты третьего уровня",
+		ACCUSATIVE = "набор биологической защиты третьего уровня",
+		INSTRUMENTAL = "набором биологической защиты третьего уровня",
+		PREPOSITIONAL = "наборе биологической защиты третьего уровня",
+	)
 
 /obj/item/storage/backpack/duffel/security/spiders/populate_contents()
 	new /obj/item/gun/projectile/shotgun/automatic/combat (src)
@@ -832,6 +1416,17 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/security/riot
 	name = "Riot Supply Kit"
+	gender = MALE
+
+/obj/item/storage/backpack/duffel/security/riot/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор снаряжения против беспорядков",
+		GENITIVE = "набора снаряжения против беспорядков",
+		DATIVE = "набору снаряжения против беспорядков",
+		ACCUSATIVE = "набор снаряжения против беспорядков",
+		INSTRUMENTAL = "набором снаряжения против беспорядков",
+		PREPOSITIONAL = "наборе снаряжения против беспорядков",
+	)
 
 /obj/item/storage/backpack/duffel/security/riot/populate_contents()
 	new /obj/item/clothing/head/helmet/riot (src)
@@ -848,6 +1443,17 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/security/riot_armory
 	name = "Riot Armor Kit"
+	gender = MALE
+
+/obj/item/storage/backpack/duffel/security/riot_armory/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор защитной экипировки против беспорядков",
+		GENITIVE = "набора защитной экипировки против беспорядков",
+		DATIVE = "набору защитной экипировки против беспорядков",
+		ACCUSATIVE = "набор защитной экипировки против беспорядков",
+		INSTRUMENTAL = "набором защитной экипировки против беспорядков",
+		PREPOSITIONAL = "наборе защитной экипировки против беспорядков",
+	)
 
 /obj/item/storage/backpack/duffel/security/riot_armory/populate_contents()
 	new /obj/item/clothing/head/helmet/riot (src)
@@ -857,6 +1463,17 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/security/bulletproof_armory
 	name = "Bulletproof Armor Kit"
+	gender = MALE
+
+/obj/item/storage/backpack/duffel/security/bulletproof_armory/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор пулестойкой экипировки",
+		GENITIVE = "набора пулестойкой экипировки",
+		DATIVE = "набору пулестойкой экипировки",
+		ACCUSATIVE = "набор пулестойкой экипировки",
+		INSTRUMENTAL = "набором пулестойкой экипировки",
+		PREPOSITIONAL = "наборе пулестойкой экипировки",
+	)
 
 /obj/item/storage/backpack/duffel/security/bulletproof_armory/populate_contents()
 	new /obj/item/clothing/head/helmet/alt (src)
@@ -866,6 +1483,17 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/security/war
 	name = "Wartime Emergency Kit"
+	gender = MALE
+
+/obj/item/storage/backpack/duffel/security/war/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор военного времени",
+		GENITIVE = "набора военного времени",
+		DATIVE = "набору военного времени",
+		ACCUSATIVE = "набор военного времени",
+		INSTRUMENTAL = "набором военного времени",
+		PREPOSITIONAL = "наборе военного времени",
+	)
 
 /obj/item/storage/backpack/duffel/security/war/populate_contents()
 	new /obj/item/gun/projectile/automatic/arg (src)
@@ -879,43 +1507,116 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/virology
 	name = "virology duffelbag"
-	desc = "A white duffelbag designed to contain biohazards."
+	desc = "Белая сумка для хранения биологически опасных материалов."
 	icon_state = "duffel-viro"
 	item_state = "duffel-viro"
 
+/obj/item/storage/backpack/duffel/virology/get_ru_names()
+	return alist(
+		NOMINATIVE = "спортивная сумка вирусолога",
+		GENITIVE = "спортивной сумки вирусолога",
+		DATIVE = "спортивной сумке вирусолога",
+		ACCUSATIVE = "спортивную сумку вирусолога",
+		INSTRUMENTAL = "спортивной сумкой вирусолога",
+		PREPOSITIONAL = "спортивной сумке вирусолога",
+	)
+
 /obj/item/storage/backpack/duffel/science
 	name = "scientist duffelbag"
-	desc = "A duffelbag designed to hold the secrets of space."
+	desc = "Сумка для хранения тайн космоса."
 	icon_state = "duffel-toxins"
 	item_state = "duffel-toxins"
 
+/obj/item/storage/backpack/duffel/science/get_ru_names()
+	return alist(
+		NOMINATIVE = "спортивная сумка учёного",
+		GENITIVE = "спортивной сумки учёного",
+		DATIVE = "спортивной сумке учёного",
+		ACCUSATIVE = "спортивную сумку учёного",
+		INSTRUMENTAL = "спортивной сумкой учёного",
+		PREPOSITIONAL = "спортивной сумке учёного",
+	)
+
 /obj/item/storage/backpack/duffel/genetics
 	name = "geneticist duffelbag"
-	desc = "A duffelbag designed to hold gibbering monkies."
+	desc = "Сумка для переноски верещащих обезьян."
 	icon_state = "duffel-gene"
 	item_state = "duffel-gene"
 
+/obj/item/storage/backpack/duffel/genetics/get_ru_names()
+	return alist(
+		NOMINATIVE = "спортивная сумка генетика",
+		GENITIVE = "спортивной сумки генетика",
+		DATIVE = "спортивной сумке генетика",
+		ACCUSATIVE = "спортивную сумку генетика",
+		INSTRUMENTAL = "спортивной сумкой генетика",
+		PREPOSITIONAL = "спортивной сумке генетика",
+	)
+
 /obj/item/storage/backpack/duffel/chemistry
 	name = "chemist duffelbag"
-	desc = "A duffelbag designed to hold corrosive substances."
+	desc = "Сумка для хранения едких веществ."
 	icon_state = "duffel-chemistry"
 	item_state = "duffel-chemistry"
 
+/obj/item/storage/backpack/duffel/chemistry/get_ru_names()
+	return alist(
+		NOMINATIVE = "спортивная сумка химика",
+		GENITIVE = "спортивной сумки химика",
+		DATIVE = "спортивной сумке химика",
+		ACCUSATIVE = "спортивную сумку химика",
+		INSTRUMENTAL = "спортивной сумкой химика",
+		PREPOSITIONAL = "спортивной сумке химика",
+	)
+
 /obj/item/storage/backpack/duffel/medical
 	name = "medical duffelbag"
-	desc = "A duffelbag designed to hold medicine."
+	desc = "Сумка для хранения лекарств."
 	icon_state = "duffel-med"
 	item_state = "duffel-med"
 
+/obj/item/storage/backpack/duffel/medical/get_ru_names()
+	return alist(
+		NOMINATIVE = "медицинская спортивная сумка",
+		GENITIVE = "медицинской спортивной сумки",
+		DATIVE = "медицинской спортивной сумке",
+		ACCUSATIVE = "медицинскую спортивную сумку",
+		INSTRUMENTAL = "медицинской спортивной сумкой",
+		PREPOSITIONAL = "медицинской спортивной сумке",
+	)
+
 /obj/item/storage/backpack/duffel/engineering
 	name = "industrial duffelbag"
-	desc = "A duffelbag designed to hold tools."
+	desc = "Сумка для хранения инструментов."
 	icon_state = "duffel-eng"
 	item_state = "duffel-eng"
 	resistance_flags = FIRE_PROOF
 
+/obj/item/storage/backpack/duffel/engineering/get_ru_names()
+	if(initial(name) != /obj/item/storage/backpack/duffel/engineering::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "промышленная спортивная сумка",
+		GENITIVE = "промышленной спортивной сумки",
+		DATIVE = "промышленной спортивной сумке",
+		ACCUSATIVE = "промышленную спортивную сумку",
+		INSTRUMENTAL = "промышленной спортивной сумкой",
+		PREPOSITIONAL = "промышленной спортивной сумке",
+	)
+
 /obj/item/storage/backpack/duffel/engineering/building_event
 	name = "Event Building kit"
+	gender = MALE
+
+/obj/item/storage/backpack/duffel/engineering/building_event/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор для строительства на мероприятиях",
+		GENITIVE = "набора для строительства на мероприятиях",
+		DATIVE = "набору для строительства на мероприятиях",
+		ACCUSATIVE = "набор для строительства на мероприятиях",
+		INSTRUMENTAL = "набором для строительства на мероприятиях",
+		PREPOSITIONAL = "наборе для строительства на мероприятиях",
+	)
 
 /obj/item/storage/backpack/duffel/engineering/building_event/populate_contents()
 	new /obj/item/clothing/glasses/meson/sunglasses (src)
@@ -927,19 +1628,52 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/atmos
 	name = "atmospherics duffelbag"
-	desc = "A duffelbag designed to hold tools. This one is specially designed for atmospherics."
+	desc = "Сумка для инструментов, специально предназначенная для атмосферных техников."
 	icon_state = "duffel-atmos"
 	item_state = "duffel-atmos"
 	resistance_flags = FIRE_PROOF
 
+/obj/item/storage/backpack/duffel/atmos/get_ru_names()
+	return alist(
+		NOMINATIVE = "спортивная сумка атмосферного техника",
+		GENITIVE = "спортивной сумки атмосферного техника",
+		DATIVE = "спортивной сумке атмосферного техника",
+		ACCUSATIVE = "спортивную сумку атмосферного техника",
+		INSTRUMENTAL = "спортивной сумкой атмосферного техника",
+		PREPOSITIONAL = "спортивной сумке атмосферного техника",
+	)
+
 /obj/item/storage/backpack/duffel/hydro
 	name = "hydroponics duffelbag"
-	desc = "A duffelbag designed to hold seeds and fauna."
+	desc = "Вместительная спортивная сумка для семян и образцов живой природы."
 	icon_state = "duffel-hydro"
 	item_state = "duffel-hydro"
 
+/obj/item/storage/backpack/duffel/hydro/get_ru_names()
+	if(initial(name) != /obj/item/storage/backpack/duffel/hydro::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "спортивная сумка ботаника",
+		GENITIVE = "спортивной сумки ботаника",
+		DATIVE = "спортивной сумке ботаника",
+		ACCUSATIVE = "спортивную сумку ботаника",
+		INSTRUMENTAL = "спортивной сумкой ботаника",
+		PREPOSITIONAL = "спортивной сумке ботаника",
+	)
+
 /obj/item/storage/backpack/duffel/hydro/weed
 	name = "Space Weed Emergency kit"
+	gender = MALE
+
+/obj/item/storage/backpack/duffel/hydro/weed/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор на случай космической конопли",
+		GENITIVE = "набора на случай космической конопли",
+		DATIVE = "набору на случай космической конопли",
+		ACCUSATIVE = "набор на случай космической конопли",
+		INSTRUMENTAL = "набором на случай космической конопли",
+		PREPOSITIONAL = "наборе на случай космической конопли",
+	)
 
 /obj/item/storage/backpack/duffel/hydro/weed/populate_contents()
 	new /obj/item/clothing/mask/gas (src)
@@ -950,62 +1684,155 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/duffel/clown
 	name = "smiles von wiggleton"
-	desc = "A duffelbag designed to hold bananas and bike horns."
+	desc = "Вместительная спортивная сумка для бананов и велосипедных клаксонов."
 	icon_state = "duffel-clown"
 	item_state = "duffel-clown"
 
+/obj/item/storage/backpack/duffel/clown/get_ru_names()
+	return alist(
+		NOMINATIVE = "сумка \"Улыбс фон Вигглтон\"",
+		GENITIVE = "сумки \"Улыбс фон Вигглтон\"",
+		DATIVE = "сумке \"Улыбс фон Вигглтон\"",
+		ACCUSATIVE = "сумку \"Улыбс фон Вигглтон\"",
+		INSTRUMENTAL = "сумкой \"Улыбс фон Вигглтон\"",
+		PREPOSITIONAL = "сумке \"Улыбс фон Вигглтон\"",
+	)
+
 /obj/item/storage/backpack/duffel/blueshield
 	name = "blueshield duffelbag"
-	desc = "A robust duffelbag issued to Nanotrasen's finest."
+	desc = "Прочная сумка, выдаваемая лучшим сотрудникам \"Нанотрейзен\"."
 	icon_state = "duffel-blueshield"
 	item_state = "duffel-blueshield"
+
+/obj/item/storage/backpack/duffel/blueshield/get_ru_names()
+	return alist(
+		NOMINATIVE = "спортивная сумка офицера \"Синий Щит\"",
+		GENITIVE = "спортивной сумки офицера \"Синий Щит\"",
+		DATIVE = "спортивной сумке офицера \"Синий Щит\"",
+		ACCUSATIVE = "спортивную сумку офицера \"Синий Щит\"",
+		INSTRUMENTAL = "спортивной сумкой офицера \"Синий Щит\"",
+		PREPOSITIONAL = "спортивной сумке офицера \"Синий Щит\"",
+	)
 
 //ERT backpacks.
 /obj/item/storage/backpack/ert
 	name = "emergency response team backpack"
-	desc = "A spacious backpack with lots of pockets, used by members of the Nanotrasen Emergency Response Team."
+	desc = "Вместительный рюкзак со многими карманами. Выдаётся членам отряда быстрого реагирования \"Нанотрейзен\"."
 	icon_state = "ert_commander"
 	max_combined_w_class = 30
 	resistance_flags = FIRE_PROOF
 
+/obj/item/storage/backpack/ert/get_ru_names()
+	if(initial(name) != /obj/item/storage/backpack/ert::name)
+		return ..()
+	return alist(
+		NOMINATIVE = "рюкзак ОБР",
+		GENITIVE = "рюкзака ОБР",
+		DATIVE = "рюкзаку ОБР",
+		ACCUSATIVE = "рюкзак ОБР",
+		INSTRUMENTAL = "рюкзаком ОБР",
+		PREPOSITIONAL = "рюкзаке ОБР",
+	)
+
 //Commander
 /obj/item/storage/backpack/ert/commander
 	name = "emergency response team commander backpack"
-	desc = "A spacious backpack with lots of pockets, worn by the commander of a Nanotrasen Emergency Response Team."
+	desc = "Вместительный рюкзак с множеством карманов, предназначенный для командира ОБР."
+
+/obj/item/storage/backpack/ert/commander/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак командира ОБР",
+		GENITIVE = "рюкзака командира ОБР",
+		DATIVE = "рюкзаку командира ОБР",
+		ACCUSATIVE = "рюкзак командира ОБР",
+		INSTRUMENTAL = "рюкзаком командира ОБР",
+		PREPOSITIONAL = "рюкзаке командира ОБР",
+	)
 
 //Security
 /obj/item/storage/backpack/ert/security
 	name = "emergency response team security backpack"
-	desc = "A spacious backpack with lots of pockets, worn by security members of a Nanotrasen Emergency Response Team."
+	desc = "Вместительный рюкзак с множеством карманов, предназначенный для офицера ОБР."
 	icon_state = "ert_security"
+
+/obj/item/storage/backpack/ert/security/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак офицера ОБР",
+		GENITIVE = "рюкзака офицера ОБР",
+		DATIVE = "рюкзаку офицера ОБР",
+		ACCUSATIVE = "рюкзак офицера ОБР",
+		INSTRUMENTAL = "рюкзаком офицера ОБР",
+		PREPOSITIONAL = "рюкзаке офицера ОБР",
+	)
 
 //Engineering
 /obj/item/storage/backpack/ert/engineer
 	name = "emergency response team engineer backpack"
-	desc = "A spacious backpack with lots of pockets, worn by engineering members of a Nanotrasen Emergency Response Team."
+	desc = "Вместительный рюкзак с множеством карманов, предназначенный для инженера ОБР."
 	icon_state = "ert_engineering"
+
+/obj/item/storage/backpack/ert/engineer/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак инженера ОБР",
+		GENITIVE = "рюкзака инженера ОБР",
+		DATIVE = "рюкзаку инженера ОБР",
+		ACCUSATIVE = "рюкзак инженера ОБР",
+		INSTRUMENTAL = "рюкзаком инженера ОБР",
+		PREPOSITIONAL = "рюкзаке инженера ОБР",
+	)
 
 //Medical
 /obj/item/storage/backpack/ert/medical
 	name = "emergency response team medical backpack"
-	desc = "A spacious backpack with lots of pockets, worn by medical members of a Nanotrasen Emergency Response Team."
+	desc = "Вместительный рюкзак с множеством карманов, предназначенный для медика ОБР."
 	icon_state = "ert_medical"
+
+/obj/item/storage/backpack/ert/medical/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак медика ОБР",
+		GENITIVE = "рюкзака медика ОБР",
+		DATIVE = "рюкзаку медика ОБР",
+		ACCUSATIVE = "рюкзак медика ОБР",
+		INSTRUMENTAL = "рюкзаком медика ОБР",
+		PREPOSITIONAL = "рюкзаке медика ОБР",
+	)
 
 //Janitorial
 /obj/item/storage/backpack/ert/janitor
 	name = "emergency response team janitor backpack"
-	desc = "A spacious backpack with lots of pockets, worn by janitorial members of a Nanotrasen Emergency Response Team."
+	desc = "Вместительный рюкзак с множеством карманов. Выдаётся уборщикам отряда быстрого реагирования \"Нанотрейзен\"."
 	icon_state = "ert_janitor"
+
+/obj/item/storage/backpack/ert/janitor/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак уборщика ОБР",
+		GENITIVE = "рюкзака уборщика ОБР",
+		DATIVE = "рюкзаку уборщика ОБР",
+		ACCUSATIVE = "рюкзак уборщика ОБР",
+		INSTRUMENTAL = "рюкзаком уборщика ОБР",
+		PREPOSITIONAL = "рюкзаке уборщика ОБР",
+	)
 
 //Solgov
 /obj/item/storage/backpack/ert/solgov
 	name = "TSF marine backpack"
-	desc = "A spacious backpack with lots of pockets, worn by marines of the Trans-Solar Federation."
+	desc = "Вместительный рюкзак с множеством карманов, выдаваемый морпехам Транссолярной федерации."
 	icon_state = "ert_solgov"
+
+/obj/item/storage/backpack/ert/solgov/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак морпеха ТСФ",
+		GENITIVE = "рюкзака морпеха ТСФ",
+		DATIVE = "рюкзаку морпеха ТСФ",
+		ACCUSATIVE = "рюкзак морпеха ТСФ",
+		INSTRUMENTAL = "рюкзаком морпеха ТСФ",
+		PREPOSITIONAL = "рюкзаке морпеха ТСФ",
+	)
 
 /obj/item/storage/backpack/guitarbag
 	name = "Guitar bag"
-	desc = "Bag for comfortable carrying your favorite guitar."
+	gender = FEMALE
+	desc = "Сумка для удобной переноски любимой гитары."
 	icon_state = "guitarbag"
 	item_state = "guitarbag"
 	resistance_flags = FLAMMABLE
@@ -1026,6 +1853,16 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	can_hold = list(/obj/item/instrument, /obj/item/gun)
 	cant_hold = list(/obj/item/instrument/accordion, /obj/item/instrument/harmonica)
 
+/obj/item/storage/backpack/guitarbag/get_ru_names()
+	return alist(
+		NOMINATIVE = "сумка для гитары",
+		GENITIVE = "сумки для гитары",
+		DATIVE = "сумке для гитары",
+		ACCUSATIVE = "сумку для гитары",
+		INSTRUMENTAL = "сумкой для гитары",
+		PREPOSITIONAL = "сумке для гитары",
+	)
+
 /obj/item/storage/backpack/guitarbag/handle_item_insertion(obj/item/W, prevent_warning)
 	if(!..())
 		return
@@ -1041,12 +1878,38 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 
 /obj/item/storage/backpack/detective
 	name = "forensic backpack"
-	desc = "For every man, who at the bottom of his heart believes that he is a born detective."
+	desc = "Для тех, кто в глубине души считает себя прирождённым детективом."
 	icon_state = "backpack_detective"
 	item_state = "backpack_detective"
 
+/obj/item/storage/backpack/detective/get_ru_names()
+	return alist(
+		NOMINATIVE = "рюкзак детектива",
+		GENITIVE = "рюкзака детектива",
+		DATIVE = "рюкзаку детектива",
+		ACCUSATIVE = "рюкзак детектива",
+		INSTRUMENTAL = "рюкзаком детектива",
+		PREPOSITIONAL = "рюкзаке детектива",
+	)
+
 /obj/item/storage/backpack/duffel/detective
 	name = "forensic duffelbag"
-	desc = "For every man, who at the bottom of his heart believes that he is a born detective."
+	desc = "Для тех, кто в глубине души считает себя прирождённым детективом."
 	icon_state = "duffel_detective"
 	item_state = "duffel_detective"
+
+/obj/item/storage/backpack/duffel/detective/get_ru_names()
+	return alist(
+		NOMINATIVE = "спортивная сумка детектива",
+		GENITIVE = "спортивной сумки детектива",
+		DATIVE = "спортивной сумке детектива",
+		ACCUSATIVE = "спортивную сумку детектива",
+		INSTRUMENTAL = "спортивной сумкой детектива",
+		PREPOSITIONAL = "спортивной сумке детектива",
+	)
+
+/// Preserves a renamed backpack instance when no instance-specific case forms are available.
+/obj/item/storage/backpack/get_ru_names_cached()
+	if(name != initial(name) && !length(ru_names))
+		return null
+	return ..()
