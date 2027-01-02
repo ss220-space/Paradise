@@ -1,5 +1,7 @@
 // from /client/proc/change_view() : (new_size)
 #define COMSIG_VIEW_SET "view_set"
+/// From /client/proc/pan_view(): (pixel offset x, pixel offset y, duration, animation flags)
+#define COMSIG_CLIENT_VIEW_PANNED "client_view_panned"
 
 // from /client/proc/handle_popup_close() : (window_id)
 #define COMSIG_POPUP_CLEARED "popup_cleared"

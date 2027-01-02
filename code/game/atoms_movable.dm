@@ -1496,6 +1496,8 @@
 	target.fingerprintslast = fingerprintslast
 
 /atom/movable/proc/do_attack_animation(atom/attacked_atom, visual_effect_icon, obj/item/used_item, no_effect)
+	if(!no_effect)
+		play_fov_effect(attacked_atom, 5, "attack")
 	if(!no_effect && (visual_effect_icon || used_item))
 		do_item_attack_animation(attacked_atom, visual_effect_icon, used_item)
 

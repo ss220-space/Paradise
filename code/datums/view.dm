@@ -127,7 +127,7 @@
 
 /datum/view_data/proc/zoomIn()
 	resetToDefault()
-	animate(chief, pixel_x = 0, pixel_y = 0, 0, FALSE, LINEAR_EASING, ANIMATION_END_NOW)
+	chief.pan_view(0, 0, 0, ANIMATION_END_NOW)
 
 /datum/view_data/proc/zoomOut(radius = 0, offset = 0, direction = FALSE)
 	if(direction)
@@ -142,6 +142,10 @@
 				_y = -offset
 			if(WEST)
 				_x = -offset
-		animate(chief, pixel_x = ICON_SIZE_X*_x, pixel_y = ICON_SIZE_Y*_y, 0, FALSE, LINEAR_EASING, ANIMATION_END_NOW)
+		chief.pan_view(ICON_SIZE_X * _x, ICON_SIZE_Y * _y, 0, ANIMATION_END_NOW)
 	//Ready for this one?
 	setTo(radius)
+
+/client/proc/pan_view(offset_x, offset_y, duration, animation_flags = 0)
+	animate(src, pixel_x = offset_x, pixel_y = offset_y, time = duration, flags = animation_flags)
+	SEND_SIGNAL(src, COMSIG_CLIENT_VIEW_PANNED, offset_x, offset_y, duration, animation_flags)
