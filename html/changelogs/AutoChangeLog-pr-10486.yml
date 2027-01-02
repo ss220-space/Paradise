@@ -1,0 +1,4 @@
+author: "Dimempers"
+delete-after: True
+changes:
+  - code_imp: "Обновлен rspack и typescript, синие окна смерти TGUI стали полезнее. (PR #10486)"
