@@ -11,8 +11,7 @@
 /obj/machinery/atmospherics/components/binary/circulator
 	name = "circulator/heat exchanger"
 	desc = "A gas circulator pump and heat exchanger. Its input port is on the south side, and its output port is on the north side."
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/circulator.dmi'
-	icon_state = "circ_base"
+	icon_state = "circ1-off"
 	pipe_flags = PIPING_ONE_PER_TURF | PIPING_DEFAULT_LAYER_ONLY
 	vent_movement = VENTCRAWL_CAN_SEE
 	density = TRUE
@@ -67,27 +66,34 @@
 /obj/machinery/atmospherics/components/binary/circulator/process_atmos()
 	update_appearance(UPDATE_ICON)
 
+/obj/machinery/atmospherics/components/binary/circulator/update_icon_state()
+	. = ..()
+	if(!is_operational)
+		icon_state = "circ[flipped]-p"
+		return
+
+	if(last_pressure_delta > 0)
+		if(last_pressure_delta > ONE_ATMOSPHERE)
+			icon_state = "circ[flipped]-run"
+		else
+			icon_state = "circ[flipped]-slow"
+	else
+		icon_state = "circ[flipped]-off"
+
 /obj/machinery/atmospherics/components/binary/circulator/update_overlays()
 	. = ..()
-	cut_overlays()
-	if(anchored)
-		add_overlay("circ_anchor")
 	add_overlay("panel_[panel_open]")
 
 	if(!is_operational)
-		add_overlay("fan_[mode]")
-		add_overlay("flow")
-		add_overlay("display")
 		return
 
-	add_overlay("flow_on")
-	add_overlay(emissive_appearance(icon, "flow_on-emissive", src, alpha = src.alpha))
-
-	add_overlay("display_[mode]")
 	if(last_pressure_delta > 0)
-		add_overlay("fan_[mode]_[last_pressure_delta > ONE_ATMOSPHERE]")
+		if(last_pressure_delta > ONE_ATMOSPHERE)
+			add_overlay(emissive_appearance(icon, "emit[flipped]-run", src, alpha = src.alpha))
+		else
+			add_overlay(emissive_appearance(icon, "emit[flipped]-slow", src, alpha = src.alpha))
 	else
-		add_overlay("fan_[mode]")
+		add_overlay(emissive_appearance(icon,"emit[flipped]-off", src, alpha = src.alpha))
 
 /obj/machinery/atmospherics/components/binary/circulator/wrench_act(mob/living/user, obj/item/I)
 	if(!panel_open)

@@ -13,7 +13,7 @@
 	/obj/item/analyzer, \
 	/obj/item/robotanalyzer, \
 	/obj/item/rcd, \
-	/obj/item/rpd, \
+	/obj/item/pipe_dispenser, \
 	/obj/item/flashlight, \
 	/obj/item/radio, \
 )
@@ -1096,7 +1096,7 @@
 		/obj/item/analyzer,
 		/obj/item/robotanalyzer,
 		/obj/item/rcd,
-		/obj/item/rpd,
+		/obj/item/pipe_dispenser,
 		/obj/item/flashlight,
 		/obj/item/radio,
 		/obj/item/handheld_defibrillator,

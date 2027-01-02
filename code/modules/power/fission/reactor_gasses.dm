@@ -18,10 +18,10 @@ GLOBAL_LIST_INIT(reactor_moderator_effects, build_reactor_gas_effects(/datum/rea
 	/// Effect description for UI
 	var/desc = ""
 
-/datum/reactor_gas_effect/proc/apply(obj/machinery/atmospherics/fission_reactor/reactor, mole_fraction, mole_multiplier)
+/datum/reactor_gas_effect/proc/apply(obj/machinery/fission_reactor/reactor, mole_fraction, mole_multiplier)
 	return
 
-/datum/reactor_gas_effect/proc/extra_effects(obj/machinery/atmospherics/fission_reactor/reactor, datum/gas_mixture/gas_mix, mole_fraction)
+/datum/reactor_gas_effect/proc/extra_effects(obj/machinery/fission_reactor/reactor, datum/gas_mixture/gas_mix, mole_fraction)
 	return
 
 /datum/reactor_gas_effect/coolant
@@ -30,7 +30,7 @@ GLOBAL_LIST_INIT(reactor_moderator_effects, build_reactor_gas_effects(/datum/rea
 	var/event_chance_mod = 0
 	var/reactivity_bonus = 0
 
-/datum/reactor_gas_effect/coolant/apply(obj/machinery/atmospherics/fission_reactor/reactor, mole_fraction, mole_multiplier, moles_count)
+/datum/reactor_gas_effect/coolant/apply(obj/machinery/fission_reactor/reactor, mole_fraction, mole_multiplier, moles_count)
 	reactor.gas_overheat_bonus += overheat_bonus * mole_fraction * mole_multiplier
 	reactor.gas_event_modifier += event_chance_mod * mole_fraction
 	reactor.gas_reactivity_bonus += reactivity_bonus * mole_fraction * mole_multiplier
@@ -80,7 +80,7 @@ GLOBAL_LIST_INIT(reactor_moderator_effects, build_reactor_gas_effects(/datum/rea
 	var/power_mod = 0
 	var/integrity_restore = 0
 
-/datum/reactor_gas_effect/moderator/apply(obj/machinery/atmospherics/fission_reactor/reactor, mole_fraction, mole_multiplier, moles_count)
+/datum/reactor_gas_effect/moderator/apply(obj/machinery/fission_reactor/reactor, mole_fraction, mole_multiplier, moles_count)
 	reactor.gas_control_mod += control_mod * mole_fraction
 	reactor.gas_radiation_mod += radiation_mod * mole_fraction
 	reactor.gas_permeability_mod += permeability_mod * mole_fraction
@@ -139,7 +139,7 @@ GLOBAL_LIST_INIT(reactor_moderator_effects, build_reactor_gas_effects(/datum/rea
 	integrity_restore = 1
 	desc = "Восстанавливает целостность реактора."
 
-/datum/reactor_gas_effect/moderator/nitryl/extra_effects(obj/machinery/atmospherics/fission_reactor/reactor, datum/gas_mixture/gas_mix, mole_fraction)
+/datum/reactor_gas_effect/moderator/nitryl/extra_effects(obj/machinery/fission_reactor/reactor, datum/gas_mixture/gas_mix, mole_fraction)
 	if(prob(5))
 		playsound(reactor, SFX_SM_CALM, 100, TRUE)
 

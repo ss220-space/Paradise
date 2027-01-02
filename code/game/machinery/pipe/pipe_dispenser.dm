@@ -3,7 +3,6 @@
 
 /obj/machinery/pipedispenser
 	name = "pipe dispenser"
-	icon = 'icons/obj/machines/lathes.dmi'
 	icon_state = "pipe_d"
 	desc = "Dispenses countless types of pipes. Very useful if you need pipes."
 	density = TRUE
@@ -19,12 +18,15 @@
 	///smart pipe directions
 	var/p_init_dir = ALL_CARDINALS
 
-/obj/machinery/pipedispenser/attack_paw(mob/user, list/modifiers)
-	return attack_hand(user, modifiers)
+/obj/machinery/pipedispenser/attack_animal(mob/living/simple_animal/M)
+	return attack_hand(M)
 
 /obj/machinery/pipedispenser/ui_static_data(mob/user)
 	var/list/data = list("paint_colors" = GLOB.pipe_paint_colors)
 	return data
+
+/obj/machinery/pipedispenser/attack_hand(mob/user)
+	ui_interact(user)
 
 /obj/machinery/pipedispenser/ui_data()
 	var/list/data = list(
@@ -81,6 +83,11 @@
 						// If this is a meter, make that.
 						if(recipe_type == /datum/pipe_info/meter)
 							new /obj/item/pipe_meter(loc)
+							wait = world.time + 1 SECONDS
+							return
+
+						if(recipe_type == /datum/pipe_info/sensor)
+							new /obj/item/pipe_gsensor(loc)
 							wait = world.time + 1 SECONDS
 							return
 
@@ -159,7 +166,6 @@
 
 /obj/machinery/pipedispenser/disposal
 	name = "disposal pipe dispenser"
-	icon = 'icons/obj/machines/lathes.dmi'
 	icon_state = "pipe_d"
 	desc = "Dispenses pipes that will ultimately be used to move trash around."
 	density = TRUE

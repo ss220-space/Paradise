@@ -663,7 +663,7 @@
 	id = "rpd"
 	build_type = AUTOLATHE
 	materials = list(MAT_METAL = 75000, MAT_GLASS = 37500)
-	build_path = /obj/item/rpd
+	build_path = /obj/item/pipe_dispenser
 	category = list(PRINTER_CATEGORY_HACKED, AUTOLATHE_CATEGORY_CONSTRUCTION)
 
 /datum/design/rcl

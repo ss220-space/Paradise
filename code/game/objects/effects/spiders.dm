@@ -138,7 +138,7 @@
 	forceMove(entry_vent)
 	entry_vent = null
 
-/obj/structure/spider/spiderling/proc/vent_move(obj/machinery/atmospherics/unary/vent_pump/exit_vent)
+/obj/structure/spider/spiderling/proc/vent_move(obj/machinery/atmospherics/components/unary/vent_pump/exit_vent)
 	if(QDELETED(exit_vent) || exit_vent.welded)
 		cancel_vent_move()
 		return
@@ -147,7 +147,7 @@
 	var/travel_time = round(get_dist(loc, exit_vent.loc) / 2)
 	addtimer(CALLBACK(src, PROC_REF(do_vent_move), exit_vent, travel_time), travel_time)
 
-/obj/structure/spider/spiderling/proc/do_vent_move(obj/machinery/atmospherics/unary/vent_pump/exit_vent, travel_time)
+/obj/structure/spider/spiderling/proc/do_vent_move(obj/machinery/atmospherics/components/unary/vent_pump/exit_vent, travel_time)
 	if(QDELETED(exit_vent) || exit_vent.welded)
 		cancel_vent_move()
 		return
@@ -157,7 +157,7 @@
 
 	addtimer(CALLBACK(src, PROC_REF(finish_vent_move), exit_vent), travel_time)
 
-/obj/structure/spider/spiderling/proc/finish_vent_move(obj/machinery/atmospherics/unary/vent_pump/exit_vent)
+/obj/structure/spider/spiderling/proc/finish_vent_move(obj/machinery/atmospherics/components/unary/vent_pump/exit_vent)
 	if(QDELETED(exit_vent) || exit_vent.welded)
 		cancel_vent_move()
 		return
@@ -176,8 +176,8 @@
 		if(get_dist(src, entry_vent) > 1)
 			return
 		var/list/vents = list()
-		var/datum/pipeline/entry_vent_parent = entry_vent.parent
-		for(var/obj/machinery/atmospherics/components/unary/vent_pump/temp_vent in entry_vent_parent.other_atmosmch)
+		var/datum/pipeline/entry_vent_parent = entry_vent.parents[1]
+		for(var/obj/machinery/atmospherics/components/unary/vent_pump/temp_vent in entry_vent_parent.other_atmos_machines)
 			vents.Add(temp_vent)
 		if(!length(vents))
 			entry_vent = null

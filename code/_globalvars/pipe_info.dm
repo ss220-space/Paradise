@@ -51,7 +51,7 @@
 	var/list/rows = list()
 	for(var/dir in dirs)
 		var/numdir = text2num(dir)
-		var/flipped = ((dirtype == PIPE_TRIN_M && !ispath(id, /obj/structure/disposalpipe)) || (dirtype == PIPE_UNARY_FLIPPABLE) || (dirtype == PIPE_ONEDIR_FLIPPABLE)) && (ISDIAGONALDIR(numdir))
+		var/flipped = ((dirtype == PIPE_TRIN_M && !ispath(id, /obj/structure/disposalpipe) && !ispath(id, /obj/structure/logistics_pipe)) || (dirtype == PIPE_UNARY_FLIPPABLE) || (dirtype == PIPE_ONEDIR_FLIPPABLE)) && (ISDIAGONALDIR(numdir))
 		var/is_variant_selected = selected && (!selected_dir ? FALSE : (dirtype == PIPE_ONEDIR ? TRUE : (numdir == selected_dir)))
 		rows += list(list(
 			"selected" = is_variant_selected,
@@ -67,7 +67,14 @@
 
 ///Meter pipe info
 /datum/pipe_info/meter
+	name = "Meter"
 	icon_state = "meter"
+	dirtype = PIPE_ONEDIR
+	all_layers = TRUE
+
+/datum/pipe_info/sensor
+	name = "Air Sensor"
+	icon_state = "sensor"
 	dirtype = PIPE_ONEDIR
 	all_layers = TRUE
 
@@ -114,6 +121,20 @@
 	name = "Digital Valve"
 	desc = "Blocks the flow of gas through the pipeline.<br>Can be operated by silicons. Does not require power, despite being digital."
 	id = /obj/machinery/atmospherics/components/binary/valve/digital
+	all_layers = TRUE
+
+/datum/pipe_info/pipe/manual_tvalve
+	name = "Manual TValve"
+	desc = "Blocks the flow of gas through the pipeline.<br>Cannot be operated by silicons. Does not require power."
+	id = /obj/machinery/atmospherics/components/trinary/tvalve
+	dirtype = PIPE_TRINARY
+	all_layers = TRUE
+
+/datum/pipe_info/pipe/digital_tvalve
+	name = "Digital TValve"
+	desc = "Blocks the flow of gas through the pipeline.<br>Can be operated by silicons. Does not require power, despite being digital."
+	id = /obj/machinery/atmospherics/components/trinary/tvalve/digital
+	dirtype = PIPE_TRINARY
 	all_layers = TRUE
 
 /datum/pipe_info/pipe/gas_pump
@@ -181,12 +202,24 @@
 ///Disposal pipe info
 /datum/pipe_info/disposal
 
-/datum/pipe_info/disposal/New(label, obj/path, dt=PIPE_UNARY)
+/datum/pipe_info/disposal/New(label, obj/path, dt = PIPE_UNARY)
 	name = label
 	id = path
 
 	icon_state = initial(path.icon_state)
 	if(ispath(path, /obj/structure/disposalpipe))
+		icon_state = "con[icon_state]"
+
+	dirtype = dt
+
+/datum/pipe_info/logistics
+
+/datum/pipe_info/logistics/New(label, obj/path, dt = PIPE_UNARY)
+	name = label
+	id = path
+
+	icon_state = initial(path.icon_state)
+	if(ispath(path, /obj/structure/logistics_pipe))
 		icon_state = "con[icon_state]"
 
 	dirtype = dt

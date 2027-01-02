@@ -237,7 +237,7 @@
 			// Assume it's on the wall plane
 			final_image.layer = CLOSED_TURF_LAYER
 			SET_PLANE(final_image, WALL_PLANE, filtered_atom)
-		else if(is_type_in_typecache(filtered_atom, background_paths) || PLANE_TO_TRUE(final_image.plane) == FLOOR_PLANE)
+		else if(is_type_in_typecache(filtered_atom, background_paths_cached) || PLANE_TO_TRUE(final_image.plane) == FLOOR_PLANE)
 			// I am being evil here and using wall plane due to being in-between of game plane and floor plane
 			// Why? Because we need background/floor objects to have their own layering, otherwise the effect is blended in wrong
 			// These objects will scarcely interact with real walls so it's... fine

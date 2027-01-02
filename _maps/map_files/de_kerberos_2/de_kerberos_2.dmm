@@ -7513,7 +7513,7 @@
 	},
 /area/station/commons/locker)
 "bCQ" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "mix_sensor"
 	},
 /turf/simulated/floor/engine/vacuum,
@@ -9389,7 +9389,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/starboard)
 "bXp" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	frequency = 1222;
 	id_tag = "burn_sensor"
 	},
@@ -38380,7 +38380,7 @@
 	},
 /area/station/security/warden)
 "iix" = (
-/obj/machinery/atmospherics/air_sensor/n2o{
+/obj/machinery/air_sensor/n2o{
 	id_tag = "n2o_sensor"
 	},
 /turf/simulated/floor/engine/n20,
@@ -57074,7 +57074,7 @@
 	},
 /area/station/hallway/primary/central/sw)
 "mlk" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "air_sensor"
 	},
 /turf/simulated/floor/engine/air,
@@ -66594,7 +66594,7 @@
 /turf/simulated/floor/plating,
 /area/station/medical/surgery/north)
 "omT" = (
-/obj/machinery/atmospherics/air_sensor/pl{
+/obj/machinery/air_sensor/pl{
 	id_tag = "tox_sensor"
 	},
 /turf/simulated/floor/engine,
@@ -68099,7 +68099,7 @@
 /turf/simulated/wall,
 /area/station/hallway/secondary/exit/maint)
 "oCs" = (
-/obj/machinery/atmospherics/air_sensor/o2{
+/obj/machinery/air_sensor/o2{
 	id_tag = "o2_sensor"
 	},
 /turf/simulated/floor/engine/o2,
@@ -69092,7 +69092,7 @@
 	},
 /area/station/engineering/atmos)
 "oNG" = (
-/obj/machinery/atmospherics/air_sensor/n2{
+/obj/machinery/air_sensor/n2{
 	id_tag = "n2_sensor"
 	},
 /turf/simulated/floor/engine/n2,
@@ -92971,7 +92971,7 @@
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "tKc" = (
-/obj/machinery/atmospherics/air_sensor/co2{
+/obj/machinery/air_sensor/co2{
 	id_tag = "co2_sensor"
 	},
 /turf/simulated/floor/engine/co2,

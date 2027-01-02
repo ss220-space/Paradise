@@ -7,7 +7,7 @@
 /obj/machinery/atmospherics/miner
 	name = "gas miner"
 	desc = "Gasses mined from the gas giant below (above?) flow out through this massive vent."
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/miners.dmi'
+	icon = 'icons/obj/machines/atmospherics/miners.dmi'
 	icon_state = "miner"
 	resistance_flags = ACID_PROOF|FIRE_PROOF
 	idle_power_usage = 150

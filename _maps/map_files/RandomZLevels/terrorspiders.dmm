@@ -6146,7 +6146,7 @@
 /turf/simulated/floor/engine/air,
 /area/awaymission/UO71/eng)
 "pv" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	frequency = 1443;
 	id_tag = "UO71_air_sensor"
 	},
@@ -7944,7 +7944,7 @@
 /turf/simulated/floor/engine/vacuum,
 /area/awaymission/UO71/eng)
 "ty" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "UO71_waste_sensor"
 	},
 /turf/simulated/floor/engine/vacuum,
@@ -9098,7 +9098,7 @@
 	},
 /area/awaymission/UO71/eng)
 "wl" = (
-/obj/machinery/atmospherics/air_sensor/n2{
+/obj/machinery/air_sensor/n2{
 	id_tag = "UO71_n2_sensor"
 	},
 /obj/machinery/light/small,
@@ -9109,7 +9109,7 @@
 /turf/simulated/floor/engine/n2,
 /area/awaymission/UO71/eng)
 "wn" = (
-/obj/machinery/atmospherics/air_sensor/o2{
+/obj/machinery/air_sensor/o2{
 	id_tag = "UO71_o2_sensor"
 	},
 /obj/machinery/light/small,

@@ -11,7 +11,7 @@
 	icon_state = "electrolyzer-off"
 	max_integrity = 250
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 80, ACID = 10)
-	circuit = /obj/item/circuitboard/machine/electrolyzer
+	circuit = /obj/item/circuitboard/electrolyzer
 	/// We don't use area power, we always use the cell
 	use_power = NO_POWER_USE
 	///used to check if there is a cell in the machine

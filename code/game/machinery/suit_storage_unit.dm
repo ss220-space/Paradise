@@ -10,7 +10,7 @@
 	density = TRUE
 	max_integrity = 250
 	interaction_flags_mouse_drop = NEED_DEXTERITY
-	circuit = /obj/item/circuitboard/machine/suit_storage_unit
+	circuit = /obj/item/circuitboard/suit_storage_unit
 	var/obj/item/clothing/suit/space/suit = null
 	var/obj/item/clothing/head/helmet/space/helmet = null
 	var/obj/item/clothing/mask/mask = null

@@ -163,8 +163,8 @@
 	output_mix.set_temperature(max((output_mix.temperature() * output_mix_heat_capacity + work_done * TURBINE_HEAT_CONVERSION_MULTIPLIER) / output_mix_heat_capacity, TCMB))
 	return work_done
 
-/obj/machinery/power/turbine/block_superconductivity()
-	return TRUE
+/obj/machinery/power/turbine/get_superconductivity(direction)
+	return ZERO_HEAT_TRANSFER_COEFFICIENT
 
 /obj/machinery/power/turbine/screwdriver_act(mob/living/user, obj/item/tool)
 	. = ITEM_INTERACT_BLOCKING
@@ -279,7 +279,7 @@
 	desc = "The input side of a turbine generator, contains the compressor."
 	icon_state = "inlet_compressor"
 	base_icon_state = "inlet"
-	circuit = /obj/item/circuitboard/machine/turbine_compressor
+	circuit = /obj/item/circuitboard/turbine_compressor
 	part_path = /obj/item/turbine_parts/compressor
 
 	/// The rotor this inlet is linked to
@@ -396,7 +396,7 @@
 	desc = "The output side of a turbine generator, contains the turbine and the stator."
 	icon_state = "turbine_outlet"
 	base_icon_state = "outlet"
-	circuit = /obj/item/circuitboard/machine/turbine_stator
+	circuit = /obj/item/circuitboard/turbine_stator
 	part_path = /obj/item/turbine_parts/stator
 
 	/// The rotor this outlet is linked to
@@ -443,7 +443,7 @@
 	icon_state = "core_rotor"
 	base_icon_state = "core"
 	can_change_cable_layer = TRUE
-	circuit = /obj/item/circuitboard/machine/turbine_rotor
+	circuit = /obj/item/circuitboard/turbine_rotor
 	part_path = /obj/item/turbine_parts/rotor
 
 	///ID to easily connect the main part of the turbine to the computer
@@ -737,7 +737,7 @@
 			return
 
 		//aas_config_announce(/datum/aas_config_entry/engineering_turbine_failure, list("INTEGRITY" = integrity, "LOCATION" = get_area_name(src)), src, list(RADIO_CHANNEL_ENGINEERING))
-		playsound(src, 'sound/machines/engine_alert/engine_alert1.ogg', 100, FALSE, 30, 30, falloff_distance = 10)
+		playsound(src, 'sound/machines/engine_alert1.ogg', 100, FALSE, 30, 30, falloff_distance = 10)
 
 	//================ROTOR WORKING============//
 	//The Rotor moves the gases that expands from 1000 L to 3000 L, they cool down and both temperature and pressure lowers

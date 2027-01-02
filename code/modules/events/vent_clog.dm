@@ -16,7 +16,7 @@
 	for(var/obj/machinery/atmospherics/components/unary/vent_scrubber/temp_vent in SSmachines.get_by_type(/obj/machinery/atmospherics/components/unary/vent_scrubber))
 		var/turf/vent_turf = get_turf(temp_vent)
 		if(vent_turf && is_station_level(vent_turf.z) && !temp_vent.welded && !vent_turf.is_blocked_turf_ignore_climbable())
-			if(length(temp_vent.parent.other_atmosmch) > 50)
+			if(length(temp_vent.parents[1]?.other_atmos_machines) > 50)
 				vents += temp_vent
 
 /datum/event/vent_clog/kill()

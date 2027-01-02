@@ -214,38 +214,6 @@
 /turf/proc/blob_consume()
 	return
 
-/turf/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)//This is the default turf behaviour for the RPD; override it as required
-	switch(mode)
-		if(RPD_ATMOS_MODE)
-			our_rpd.create_atmos_pipe(user, src)
-
-		if(RPD_DISPOSALS_MODE)
-			for(var/obj/machinery/door/airlock/A in src)
-				if(!A.density)
-					continue
-
-				to_chat(user, span_warning("That type of pipe won't fit under [A]!"))
-				return
-			our_rpd.create_disposals_pipe(user, src)
-
-		if(RPD_LOGISTICS_MODE)
-			for(var/obj/machinery/door/airlock/airlock in src)
-				if(!airlock.density)
-					continue
-
-				to_chat(user, span_warning("That type of pipe won't fit under [airlock]!"))
-				return
-			our_rpd.create_logistics_pipe(user, src)
-
-		if(RPD_ROTATE_MODE)
-			our_rpd.rotate_all_pipes(user, src)
-
-		if(RPD_FLIP_MODE)
-			our_rpd.flip_all_pipes(user, src)
-
-		if(RPD_DELETE_MODE)
-			our_rpd.delete_all_pipes(user, src)
-
 /turf/bullet_act(obj/projectile/proj)
 	if(istype(proj, /obj/projectile/bullet/gyro))
 		explosion(src, devastation_range = -1, heavy_impact_range = 0, light_impact_range = 2, cause = "[proj.type] fired by [key_name(proj.firer)] (hit turf)")

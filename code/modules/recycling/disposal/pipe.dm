@@ -3,7 +3,7 @@
 /obj/structure/disposalpipe
 	name = "disposal pipe"
 	desc = "An underfloor disposal pipe."
-	icon = 'icons/obj/pipes_and_stuff/not_atmos/disposal.dmi'
+	icon = 'icons/obj/pipes_n_cables/disposal.dmi'
 	anchored = TRUE
 	dir = NONE // dir will contain dominant direction for junction pipes
 	max_integrity = 200

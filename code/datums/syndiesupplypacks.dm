@@ -1031,7 +1031,7 @@ GLOBAL_LIST_INIT(all_syndie_supply_groups, list(SYNDIE_SUPPLY_EMERGENCY,SYNDIE_S
 /datum/syndie_supply_packs/engineering/engine/teg
 	name = "Thermo-Electric Generator Crate"
 	contains = list(
-		/obj/machinery/power/generator,
+		/obj/machinery/power/thermoelectric_generator,
 		/obj/item/pipe/circulator,
 		/obj/item/pipe/circulator,
 	)
@@ -1076,7 +1076,7 @@ GLOBAL_LIST_INIT(all_syndie_supply_groups, list(SYNDIE_SUPPLY_EMERGENCY,SYNDIE_S
 
 /datum/syndie_supply_packs/engineering/canister/sleeping_agent
 	name = "Канистра оксида азота"
-	contains = list(/obj/machinery/portable_atmospherics/canister/sleeping_agent)
+	contains = list(/obj/machinery/portable_atmospherics/canister/nitrous_oxide)
 	cost = 250
 	containertype = /obj/structure/closet/crate/large
 	containername = "ящик с канистрой оксида азота"
@@ -1090,7 +1090,7 @@ GLOBAL_LIST_INIT(all_syndie_supply_groups, list(SYNDIE_SUPPLY_EMERGENCY,SYNDIE_S
 
 /datum/syndie_supply_packs/engineering/canister/toxins
 	name = "Канистра плазмы"
-	contains = list(/obj/machinery/portable_atmospherics/canister/toxins)
+	contains = list(/obj/machinery/portable_atmospherics/canister/plasma)
 	cost = 250
 	containertype = /obj/structure/closet/crate/large
 	containername = "ящик с канистрой плазмы"

@@ -121,6 +121,19 @@
 
 	update_parents()
 
+/obj/machinery/atmospherics/components/trinary/filter/attack_ai(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/atmospherics/components/trinary/filter/attack_ghost(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/atmospherics/components/trinary/filter/attack_hand(mob/user)
+	if(..())
+		return TRUE
+
+	add_fingerprint(user)
+	ui_interact(user)
+
 /obj/machinery/atmospherics/components/trinary/filter/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)

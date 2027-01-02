@@ -1,45 +1,37 @@
 /obj/item/pipe_painter
 	name = "pipe painter"
-	icon = 'icons/obj/device.dmi'
-	icon_state = "pipe_painter"
-	righthand_file = 'icons/mob/inhands/tools_righthand.dmi'
-	lefthand_file = 'icons/mob/inhands/tools_lefthand.dmi'
-	item_state = "pipe_painter"
-	usesound = 'sound/effects/spray2.ogg'
-	toolbox_radial_menu_compatibility = TRUE
-	var/list/modes
-	var/mode
+	desc = "Used for coloring pipes, unsurprisingly."
+	icon = 'icons/obj/bureaucracy.dmi'
+	icon_state = "labeler_off"
+	item_state = null
+	item_flags = NOBLUDGEON
 
-/obj/item/pipe_painter/Initialize(mapload)
-	. = ..()
-	modes = new()
-	for(var/C in GLOB.pipe_colors)
-		modes += "[C]"
-	mode = pick(modes)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2.5, MAT_GLASS = SHEET_MATERIAL_AMOUNT)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2.5, /datum/material/glass = SHEET_MATERIAL_AMOUNT)
+	var/paint_color = "grey"
 
-/obj/item/pipe_painter/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!istype(target, /obj/machinery/atmospherics/pipe) || istype(target, /obj/machinery/atmospherics/pipe/simple/heat_exchanging) || istype(target, /obj/machinery/atmospherics/pipe/simple/insulated) || !in_range(user, target))
-		return
+/obj/item/pipe_painter/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	if(istype(interacting_with, /obj/machinery/atmospherics))
+		var/obj/machinery/atmospherics/target_pipe = interacting_with
+		target_pipe.paint(GLOB.pipe_paint_colors[paint_color])
+		playsound(src, 'sound/machines/click.ogg', 50, TRUE)
+		balloon_alert(user, "painted in [paint_color] color")
+		return ITEM_INTERACT_SUCCESS
 
-	var/obj/machinery/atmospherics/pipe/P = target
+	if(istype(interacting_with, /obj/item/pipe))
+		var/obj/item/pipe/target_pipe = interacting_with
+		var/color = GLOB.pipe_paint_colors[paint_color]
+		target_pipe.pipe_color = color
+		target_pipe.add_atom_colour(color, FIXED_COLOUR_PRIORITY)
+		playsound(src, 'sound/machines/click.ogg', 50, TRUE)
+		balloon_alert(user, "painted in [paint_color] color")
+		return ITEM_INTERACT_SUCCESS
 
-	if(P.pipe_color == "[GLOB.pipe_colors[mode]]")
-		to_chat(user, span_notice("This pipe is aready painted [mode]!"))
-		return
+	return NONE
 
-	if(HAS_TRAIT(P, TRAIT_UNDERFLOOR))
-		to_chat(user, span_warning("You must remove the plating first."))
-		return
-
-	playsound(loc, usesound, 30, TRUE)
-	P.change_color(GLOB.pipe_colors[mode])
-
-/obj/item/pipe_painter/attack_self(mob/user as mob)
-	var/new_paint_setting = tgui_input_list(user, "Which color do you want to use?", "Pick color", modes)
-	if(!new_paint_setting)
-		return
-	mode = new_paint_setting
+/obj/item/pipe_painter/attack_self(mob/user)
+	paint_color = tgui_input_list(user, "Which colour do you want to use?", "Pipe painter", GLOB.pipe_paint_colors)
 
 /obj/item/pipe_painter/examine(mob/user)
 	. = ..()
-	. += span_notice("It is in [mode] mode.")
+	. += span_notice("It is set to [paint_color].")

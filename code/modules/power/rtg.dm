@@ -4,7 +4,7 @@
 /obj/machinery/power/rtg
 	name = "radioisotope thermoelectric generator"
 	desc = "A simple nuclear power generator, used in small outposts to reliably provide power for decades."
-	icon = 'icons/obj/machines/engine/other.dmi'
+	icon = 'icons/obj/engines_and_power/power.dmi'
 	icon_state = "rtg"
 	base_icon_state = "rtg"
 	density = TRUE
@@ -77,7 +77,7 @@
 
 /obj/machinery/power/rtg/abductor
 	name = "void core"
-	icon = 'icons/obj/antags/abductor.dmi'
+	icon = 'icons/obj/abductor.dmi'
 	icon_state = "core"
 	base_icon_state = "core"
 	desc = "An alien power source that produces energy seemingly out of nowhere."
@@ -96,7 +96,7 @@
 		message = span_danger("[src] lets out a shower of sparks as it starts to lose stability!"),
 		blind_message = span_hear("You hear a loud electrical crack!"),
 	)
-	playsound(src, 'sound/effects/magic/lightningshock.ogg', 100, TRUE, extrarange = 5)
+	playsound(src, 'sound/magic/lightningshock.ogg', 100, TRUE, extrarange = 5)
 	tesla_zap(source = src, zap_range = 5, power = power_gen * 20)
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(explosion), src, 2, 3, 4, null, 8), 10 SECONDS) // Not a normal explosion.
 

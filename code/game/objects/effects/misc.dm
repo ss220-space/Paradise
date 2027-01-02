@@ -118,8 +118,8 @@
 
 /obj/effect/falling_pipe
 	name = "falling pipe"
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/pipes.dmi'
-	icon_state = "exposed00"
+	icon = 'icons/obj/pipes_n_cables/simple.dmi'
+	icon_state = "pipe11-3"
 	dir = EAST
 	layer = ABOVE_ALL_MOB_LAYER
 	pixel_z = 224

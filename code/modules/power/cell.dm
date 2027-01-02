@@ -407,7 +407,7 @@
 	name = "void core"
 	desc = "Необычного вида предмет, похожий на элемент питания."
 	icon = 'icons/obj/abductor.dmi'
-	icon_state = "cell"
+	icon_state = "alien_cell"
 	maxcharge = STANDARD_CELL_CHARGE * 50
 	rating = 12
 	ratingdesc = FALSE

@@ -2,6 +2,7 @@
 	icon_state = "gsensor1"
 	name = "gas sensor"
 	multitool_menu_type = /datum/multitool_menu/air_sensor
+	anchored = TRUE
 
 	///Is this sensor on
 	var/on = TRUE
@@ -28,7 +29,7 @@
 		GLOB.sensors_by_tag -= id_tag
 	return ..()
 
-/obj/machinery/air_sensor/get_data()
+/obj/machinery/air_sensor/proc/get_data()
 	var/list/data = sensor_data.Copy()
 	data["name"] = name
 	return sensor_data
@@ -43,6 +44,14 @@
 		output &= ~bitflag_value
 	else
 		output |= bitflag_value
+
+/obj/machinery/air_sensor/proc/toggle_out_gas(gas_value)
+	if(!ispath(gas_value))
+		return
+	if(gas_value in output_gasses)
+		output_gasses -= gas_value
+	else
+		output_gasses[gas_value] = TRUE
 
 /obj/machinery/air_sensor/proc/toggle_bolts()
 	bolts = !bolts

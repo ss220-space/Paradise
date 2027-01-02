@@ -5,7 +5,7 @@
 	desc = "A user-safe high-current contact port, used for connecting and interfacing with portable power storage units. Practically useless without one."
 	icon_state = "battery_port"
 	base_icon_state = "battery_port"
-	circuit = /obj/item/circuitboard/machine/smes/connector
+	circuit = /obj/item/circuitboard/smes/connector
 	density = FALSE
 	input_attempt = FALSE
 	output_attempt = FALSE
@@ -109,10 +109,10 @@
 /obj/machinery/smesbank
 	name = "portable power storage unit"
 	desc = "A portable, high-capacity superconducting magnetic energy storage (SMES) unit. Requires a separate power connector port to actually interface with power networks."
-	icon = 'icons/obj/machines/engine/other.dmi'
+	icon = 'icons/obj/engines_and_power/power.dmi'
 	icon_state = "port_smes"
 	base_icon_state = "port_smes"
-	circuit = /obj/item/circuitboard/machine/smesbank
+	circuit = /obj/item/circuitboard/smesbank
 	use_power = NO_POWER_USE // well, technically
 	density = TRUE
 	anchored = FALSE
@@ -157,6 +157,18 @@
 
 /obj/machinery/smesbank/on_construction(mob/user)
 	set_anchored(FALSE)
+
+/obj/machinery/smesbank/proc/get_charge()
+	var/charge = 0
+	for(var/obj/item/stock_parts/cell/power_cell in component_parts)
+		charge += power_cell.charge()
+	return charge
+
+/obj/machinery/smesbank/proc/get_capacity()
+	var/charge = 0
+	for(var/obj/item/stock_parts/cell/power_cell in component_parts)
+		charge += power_cell.maxcharge
+	return charge
 
 /obj/machinery/smesbank/add_context(atom/source, list/context, obj/item/held_item, mob/user)
 	. = NONE
@@ -302,7 +314,7 @@
 /obj/machinery/smesbank/super
 	name = "super capacity power storage unit"
 	desc = "A portable, super-capacity, superconducting magnetic energy storage (SMES) unit. Relatively rare, and typically installed in long-range outposts where minimal maintenance is expected."
-	circuit = /obj/item/circuitboard/machine/smesbank/super
+	circuit = /obj/item/circuitboard/smesbank/super
 
 /obj/machinery/smesbank/super/full
 	charge = 100 * STANDARD_BATTERY_CHARGE

@@ -8,7 +8,7 @@
 	layer = WIRE_TERMINAL_LAYER // A bit above wires
 	resistance_flags = INDESTRUCTIBLE
 	can_change_cable_layer = TRUE
-	var/obj/machinery/atmospherics/fission_reactor/linked_reactor
+	var/obj/machinery/fission_reactor/linked_reactor
 
 /obj/machinery/power/reactor_power/get_ru_names()
 	return alist(
@@ -44,7 +44,7 @@
 	/// Last status of the active reactor for caching purposes
 	var/last_status
 	/// Reference to the active reactor
-	var/obj/machinery/atmospherics/fission_reactor/active
+	var/obj/machinery/fission_reactor/active
 	/// Is this monitor a controller? Affected by visibility from the reactor
 	var/controller = TRUE
 
@@ -108,7 +108,7 @@
 /obj/machinery/computer/fission_monitor/multitool_act(mob/living/user, obj/item/I)
 	. = TRUE
 	var/obj/item/multitool/multitool = I
-	if(istype(multitool.buffer, /obj/machinery/atmospherics/fission_reactor))
+	if(istype(multitool.buffer, /obj/machinery/fission_reactor))
 		active = multitool.buffer
 		to_chat(user, span_notice("Вы загружаете данные связывания из буфера в [declent_ru(ACCUSATIVE)]."))
 
@@ -255,13 +255,13 @@
 	warp.transform = matrix().Scale(0.01, 0.01)
 	animate(warp, time = 0.5 SECONDS, transform = matrix().Scale(1, 1))
 	var/list/chamber_list = list()
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in range(3, loc))
+	for(var/obj/machinery/reactor_chamber/chamber in range(3, loc))
 		chamber_list += chamber
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in chamber_list)
+	for(var/obj/machinery/reactor_chamber/chamber in chamber_list)
 		if(chamber.chamber_state == CHAMBER_DOWN && chamber.held_rod)
 			chamber.operational = TRUE
 			chamber.update_icon(UPDATE_OVERLAYS)
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in chamber_list)
+	for(var/obj/machinery/reactor_chamber/chamber in chamber_list)
 		if(chamber.check_status())
 			chamber.requirements_met = TRUE
 		else

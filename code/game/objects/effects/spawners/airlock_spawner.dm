@@ -167,14 +167,14 @@ This spawner places pipe leading up to the interior door, you will need to finis
 		chamber_shape = CHAMBER_BIGGER
 	else
 		chamber_shape = CHAMBER_LONG
-	pipe_creation_helper(/obj/machinery/atmospherics/pipe/simple/visible, T, interior_direction, two_way_pipe)
+	pipe_creation_helper(/obj/machinery/atmospherics/pipe/smart/simple/general/visible, T, interior_direction, two_way_pipe)
 	switch(chamber_shape)
 		if(CHAMBER_LONG) //Easy enough, place a single vent
 			pipe_creation_helper(/obj/machinery/atmospherics/components/unary/vent_pump/high_volume,
 				below_T,
 				interior_direction)
 		if(CHAMBER_SQUARE) //We need a T-manifold and two vents for this
-			pipe_creation_helper(/obj/machinery/atmospherics/pipe/manifold/visible,
+			pipe_creation_helper(/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 				below_T,
 				north_or_south_interior ? WEST : SOUTH,
 				NORTH | EAST | (north_or_south_interior ? SOUTH : WEST))
@@ -189,9 +189,9 @@ This spawner places pipe leading up to the interior door, you will need to finis
 			var/turf/put_thing_here = below_T
 			for(var/i in 1 to depth)
 				if(i != depth)//We're placing more pipe later, so we need a 4-way manifold
-					pipe_creation_helper(/obj/machinery/atmospherics/pipe/manifold4w/visible, put_thing_here, interior_direction, NORTH | EAST | SOUTH | WEST)
+					pipe_creation_helper(/obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible, put_thing_here, interior_direction, NORTH | EAST | SOUTH | WEST)
 				else //We stop here, so place a T-manifold down
-					pipe_creation_helper(/obj/machinery/atmospherics/pipe/manifold/visible,
+					pipe_creation_helper(/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 						put_thing_here,
 						opposite_interior_direction,
 						interior_direction_cw | interior_direction | interior_direction_ccw)

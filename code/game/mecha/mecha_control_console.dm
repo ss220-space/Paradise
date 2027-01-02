@@ -77,7 +77,7 @@
 	var/answer = {"<b>Name:</b> [M.name]
 						<b>Integrity:</b> [M.obj_integrity / M.max_integrity * 100]%
 						<b>Cell charge:</b> [isnull(cell_charge)?"Not found":"[M.cell.percent()]%"]
-						<b>Airtank:</b> [M.internal_tank.return_pressure()]kPa
+						<b>Airtank:</b> [M.return_pressure()]kPa
 						<b>Pilot:</b> [M.occupant||"None"]
 						<b>Location:</b> [sanitize(A.name)||UNKNOWN_STATUS_RUS]
 						<b>Left Hand:</b> [M.selected_equipment_in_hands[MECH_HAND_LEFT] || "None"]<br>
@@ -103,7 +103,7 @@
 	if(M.cell)
 		data["cellCharge"] = M.cell.charge
 		data["cellMaxCharge"] = M.cell.charge
-	data["airtank"] = M.internal_tank.return_pressure()
+	data["airtank"] = M.return_pressure()
 	data["pilot"] = M.occupant
 	data["location"] = get_area(M)
 	data["active_left"] = M.selected_equipment_in_hands[MECH_HAND_LEFT]

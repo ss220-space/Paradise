@@ -3762,7 +3762,7 @@
 /obj/structure/table/reinforced,
 /obj/item/analyzer,
 /obj/item/analyzer,
-/obj/item/rpd,
+/obj/item/pipe_dispenser,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/supermatter/room)
 "aOI" = (
@@ -10249,15 +10249,13 @@
 /area/station/medical/cryo)
 "cjF" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on{
-	dir = 1,
-	name = "remove_me"
+	dir = 1,name = "remove_me"
 	},
 /obj/structure/table,
 /obj/item/shovel/spade,
 /obj/item/hatchet,
 /obj/merge_conflict_marker{
 	name = "---Merge Conflict Marker---";
-
 	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on{
@@ -17000,7 +16998,6 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/merge_conflict_marker{
 	name = "---Merge Conflict Marker---";
-
 	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/machinery/hologram/holopad,
@@ -19579,7 +19576,7 @@
 	},
 /area/station/security/checkpoint/aft)
 "emr" = (
-/obj/machinery/atmospherics/air_sensor/co2{
+/obj/machinery/air_sensor/co2{
 	id_tag = "co2_sensor"
 	},
 /turf/simulated/floor/engine/co2,
@@ -22511,7 +22508,7 @@
 "eQW" = (
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/reactor_chamber,
+/obj/machinery/reactor_chamber,
 /turf/simulated/floor/engine,
 /area/station/engineering/engine/reactor)
 "eRg" = (
@@ -38077,7 +38074,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fpmaint)
 "ihs" = (
-/obj/machinery/atmospherics/air_sensor/o2{
+/obj/machinery/air_sensor/o2{
 	id_tag = "o2_sensor"
 	},
 /turf/simulated/floor/engine/o2,
@@ -41186,7 +41183,7 @@
 	},
 /area/station/hallway/primary/aft)
 "iPQ" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "air_sensor"
 	},
 /turf/simulated/floor/engine/air,
@@ -48846,12 +48843,10 @@
 /obj/item/cultivator,
 /obj/merge_conflict_marker{
 	name = "---Merge Conflict Marker---";
-
 	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/machinery/atmospherics/components/unary/vent_pump/on{
-	dir = 1,
-	name = "remove_me"
+	dir = 1,name = "remove_me"
 	},
 /obj/structure/table,
 /obj/item/reagent_containers/cup/bucket,
@@ -68356,7 +68351,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/science/xenobiology)
 "oyy" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	frequency = 1222;
 	id_tag = "burn_sensor"
 	},
@@ -78213,7 +78208,7 @@
 	},
 /area/station/engineering/engine)
 "qwU" = (
-/obj/machinery/atmospherics/air_sensor/pl{
+/obj/machinery/air_sensor/pl{
 	id_tag = "tox_sensor"
 	},
 /turf/simulated/floor/engine/plasma,
@@ -84194,7 +84189,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/maintcentral)
 "rIs" = (
-/obj/machinery/atmospherics/air_sensor/n2{
+/obj/machinery/air_sensor/n2{
 	id_tag = "n2_sensor"
 	},
 /turf/simulated/floor/engine/n2,
@@ -86899,7 +86894,7 @@
 	},
 /area/station/medical/chemistry)
 "sfA" = (
-/obj/machinery/atmospherics/reactor_chamber,
+/obj/machinery/reactor_chamber,
 /turf/simulated/floor/engine,
 /area/station/engineering/engine/reactor)
 "sfL" = (
@@ -107830,7 +107825,7 @@
 /turf/simulated/floor/plating,
 /area/station/command/teleporter/abandoned)
 "wuy" = (
-/obj/machinery/atmospherics/air_sensor/n2o{
+/obj/machinery/air_sensor/n2o{
 	id_tag = "n2o_sensor"
 	},
 /turf/simulated/floor/engine/n20,
@@ -111389,7 +111384,7 @@
 	},
 /area/station/maintenance/library)
 "xgh" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "mix_sensor"
 	},
 /turf/simulated/floor/engine/vacuum,
@@ -113715,12 +113710,12 @@
 /area/station/command/office/captain)
 "xEl" = (
 /obj/structure/table/reinforced,
-/obj/item/rpd{
+/obj/item/pipe_dispenser{
 	pixel_x = -5;
 	pixel_y = -5
 	},
-/obj/item/rpd,
-/obj/item/rpd{
+/obj/item/pipe_dispenser,
+/obj/item/pipe_dispenser{
 	pixel_x = 5;
 	pixel_y = 5
 	},

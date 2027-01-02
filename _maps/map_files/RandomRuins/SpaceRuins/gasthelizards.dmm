@@ -433,7 +433,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/gasthelizards/jail)
 "rk" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "mix_sensor_gtl"
 	},
 /turf/simulated/floor/engine,

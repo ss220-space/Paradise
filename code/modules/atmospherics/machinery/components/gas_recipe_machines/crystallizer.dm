@@ -6,7 +6,7 @@
 /obj/machinery/atmospherics/components/binary/crystallizer
 	name = "crystallizer"
 	desc = "Used to crystallize or solidify gases."
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/crystallizer.dmi'
+	icon = 'icons/obj/machines/atmospherics/machines.dmi'
 
 	icon_state = "crystallizer-off"
 	base_icon_state = "crystallizer"
@@ -87,7 +87,7 @@
 	else
 		icon_state = "[base_icon_state]-off"
 
-/obj/machinery/atmospherics/components/binary/crystallizer/click_ctrl(mob/user)
+/obj/machinery/atmospherics/components/binary/crystallizer/CtrlClick(mob/user)
 	if(!is_operational)
 		return CLICK_ACTION_BLOCKING
 	if(panel_open)

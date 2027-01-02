@@ -18,7 +18,7 @@
 /datum/addition_goal/energy_support/spawn_shuttle_contain(list/turf/shuttle_turfs)
 	for(var/i in 1 to smes_count)
 		var/turf/random_location = pick(shuttle_turfs)
-		new /obj/machinery/power/smes/portable(random_location)
+		new /obj/machinery/smesbank(random_location)
 	return TRUE
 
 /datum/addition_goal/energy_support/format_accept_report(mob/user)
@@ -38,12 +38,13 @@
 	var/report_text = "<b>Состояние мобильных СКАНов</b>: [smes_count] шт.<br>"
 	var/scan_number = 1
 	for(var/turf/shittle_turf as anything in shuttle_turfs)
-		for(var/obj/machinery/power/smes/portable/smes in shittle_turf.contents)
+		for(var/obj/machinery/smesbank/smes in shittle_turf.contents)
 			var/smes_capacity = smes.get_capacity()
 			total_capacity = smes_capacity * smes_count
 			smes_in_shuttle++
-			var/scan_progress = round(smes.charge / smes_capacity * 100, 1)
-			total_charge += smes.charge
+			var/charge = smes.get_charge()
+			var/scan_progress = round(charge / smes_capacity * 100, 1)
+			total_charge += charge
 			report_text += "Мобильный СКАН #[scan_number]: [scan_progress]%<br>"
 
 	if(smes_in_shuttle < smes_count)

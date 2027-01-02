@@ -73,7 +73,7 @@
 
 /datum/milla_safe/dp_vent_pump_process
 
-/datum/milla_safe/dp_vent_pump_process/on_run(/obj/machinery/atmospherics/components/binary/dp_vent_pump/pump)
+/datum/milla_safe/dp_vent_pump_process/on_run(obj/machinery/atmospherics/components/binary/dp_vent_pump/pump)
 	pump.dp_vent_pump_process()
 
 /obj/machinery/atmospherics/components/binary/dp_vent_pump/proc/dp_vent_pump_process()

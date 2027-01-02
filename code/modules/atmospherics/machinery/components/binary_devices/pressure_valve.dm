@@ -24,7 +24,7 @@
 	context[SCREENTIP_CONTEXT_ALT_LMB] = "Maximize target pressure"
 	return CONTEXTUAL_SCREENTIP_SET
 
-/obj/machinery/atmospherics/components/binary/pressure_valve/click_ctrl(mob/user)
+/obj/machinery/atmospherics/components/binary/pressure_valve/CtrlClick(mob/user)
 	if(is_operational)
 		set_on(!on)
 		balloon_alert(user, "turned [on ? "on" : "off"]")

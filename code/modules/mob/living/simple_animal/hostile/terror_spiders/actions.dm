@@ -62,7 +62,7 @@
 
 /datum/action/innate/terrorspider/ventsmash
 	name = "Сломать вентиляцию"
-	button_icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/vent_pump.dmi'
+	button_icon = 'icons/obj/machines/atmospherics/unary_devices.dmi'
 	button_icon_state = "map_vent"
 
 /datum/action/innate/terrorspider/ventsmash/Activate()

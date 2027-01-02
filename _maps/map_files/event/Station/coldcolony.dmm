@@ -26856,7 +26856,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/kitchen)
 "kPE" = (
-/obj/machinery/atmospherics/air_sensor/n2{
+/obj/machinery/air_sensor/n2{
 	id_tag = "n2_sensor"
 	},
 /obj/machinery/camera{
@@ -27046,7 +27046,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/north)
 "kSU" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "mix_sensor"
 	},
 /obj/machinery/camera{
@@ -37547,7 +37547,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/security/prison/cell_block/A)
 "pga" = (
-/obj/machinery/atmospherics/air_sensor/o2{
+/obj/machinery/air_sensor/o2{
 	id_tag = "o2_sensor"
 	},
 /obj/machinery/camera{
@@ -42255,7 +42255,7 @@
 /obj/item/multitool,
 /obj/item/storage/belt/utility/chief/full,
 /obj/item/clothing/mask/gas,
-/obj/item/rpd,
+/obj/item/pipe_dispenser,
 /obj/item/storage/bag/construction,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -49235,7 +49235,7 @@
 	},
 /area/coldcolony/malta/engineering/atmos)
 "tQz" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "air_sensor"
 	},
 /obj/machinery/camera{
@@ -49802,7 +49802,7 @@
 /obj/item/stack/sheet/glass{
 	amount = 6
 	},
-/obj/item/rpd,
+/obj/item/pipe_dispenser,
 /obj/item/access_control,
 /obj/item/airlock_electronics,
 /turf/simulated/floor/plating,

@@ -156,7 +156,7 @@
 	take_damage(clamp(temp_damage * pressure_damage, 5, 50), BURN, 0)
 	return TRUE
 
-/obj/machinery/portable_atmospherics/return_air()
+/obj/machinery/portable_atmospherics/return_obj_air()
 	SSair.start_processing_machine(src)
 	return air_contents
 

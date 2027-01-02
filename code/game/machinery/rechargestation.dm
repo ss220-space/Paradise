@@ -24,7 +24,7 @@
 	circuit = /obj/item/circuitboard/cyborgrecharger/ert
 
 /obj/machinery/recharge_station/upgraded
-	circuit = /obj/item/circuitboard/cyborgrecharger/ert/up
+	circuit = /obj/item/circuitboard/cyborgrecharger/up
 
 /obj/machinery/recharge_station/RefreshParts()
 	recharge_speed = 0

@@ -9706,7 +9706,7 @@
 	},
 /area/planetoid/escape/command)
 "clq" = (
-/obj/machinery/atmospherics/air_sensor/n2o{
+/obj/machinery/air_sensor/n2o{
 	id_tag = "n2o_sensor"
 	},
 /turf/simulated/floor/engine/n20,
@@ -15110,7 +15110,7 @@
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "dAP" = (
-/obj/machinery/atmospherics/air_sensor/co2{
+/obj/machinery/air_sensor/co2{
 	id_tag = "co2_sensor"
 	},
 /turf/simulated/floor/engine/co2,
@@ -23793,7 +23793,7 @@
 	},
 /area/planetoid/lazarus/security/lobby)
 "fIN" = (
-/obj/machinery/atmospherics/reactor_chamber,
+/obj/machinery/reactor_chamber,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "fIO" = (
@@ -31411,10 +31411,9 @@
 	},
 /obj/machinery/atmospherics/components/unary/vent_pump/on{
 	name = "remove_me"
-},
+	},
 /obj/merge_conflict_marker{
 	name = "---Merge Conflict Marker---";
-
 	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/structure/table,
@@ -31681,7 +31680,7 @@
 /turf/simulated/wall/r_wall,
 /area/coldcolony/malta/bridge/nuke_storage)
 "hFY" = (
-/obj/machinery/atmospherics/air_sensor/n2{
+/obj/machinery/air_sensor/n2{
 	id_tag = "n2_sensor"
 	},
 /turf/simulated/floor/engine/n2,
@@ -45819,7 +45818,6 @@
 	},
 /obj/merge_conflict_marker{
 	name = "---Merge Conflict Marker---";
-
 	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/structure/table,
@@ -54369,7 +54367,6 @@
 	},
 /obj/merge_conflict_marker{
 	name = "---Merge Conflict Marker---";
-
 	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/red{
@@ -71410,7 +71407,6 @@
 	},
 /obj/merge_conflict_marker{
 	name = "---Merge Conflict Marker---";
-
 	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/machinery/atmospherics/components/binary/valve{
@@ -71784,7 +71780,7 @@
 	},
 /area/planetoid/lakes/east)
 "rUW" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "mix_sensor"
 	},
 /turf/simulated/floor/engine/vacuum,
@@ -79591,7 +79587,7 @@
 	},
 /area/planetoid/lazarus/science/robotics/showroom)
 "tQi" = (
-/obj/machinery/atmospherics/air_sensor/pl{
+/obj/machinery/air_sensor/pl{
 	id_tag = "tox_sensor"
 	},
 /turf/simulated/floor/engine/plasma,
@@ -84406,7 +84402,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
 "uYt" = (
-/obj/machinery/atmospherics/air_sensor/o2{
+/obj/machinery/air_sensor/o2{
 	id_tag = "o2_sensor"
 	},
 /turf/simulated/floor/engine/o2,
@@ -96485,7 +96481,7 @@
 	},
 /area/planetoid/lazarus/medical/break_room)
 "xXn" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "air_sensor"
 	},
 /turf/simulated/floor/engine/air,
@@ -97089,11 +97085,11 @@
 /area/planetoid/lazarus/security/hallway/reception)
 "ydJ" = (
 /obj/structure/table/reinforced,
-/obj/item/rpd{
+/obj/item/pipe_dispenser{
 	pixel_x = -5;
 	pixel_y = -5
 	},
-/obj/item/rpd,
+/obj/item/pipe_dispenser,
 /obj/machinery/light{
 	dir = 4
 	},

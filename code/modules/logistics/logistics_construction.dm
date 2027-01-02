@@ -1,7 +1,7 @@
 /obj/structure/logistics_construct
 	name = "logistics pipe segment"
 	desc = "Сегмент трубы для сборки логистической сети."
-	icon = 'icons/obj/pipes_and_stuff/not_atmos/logistics.dmi'
+	icon = 'icons/obj/pipes_n_cables/logistics.dmi'
 	icon_state = "conlogi-s"
 	pressure_resistance = 5 * ONE_ATMOSPHERE
 	max_integrity = 200
@@ -19,7 +19,7 @@
 		PREPOSITIONAL = "сегменте логистической трубы",
 	)
 
-/obj/structure/logistics_construct/Initialize(mapload, pipe_define, dir = SOUTH, obj/made_from)
+/obj/structure/logistics_construct/Initialize(mapload, pipe_define, dir = SOUTH, flip = FALSE, obj/made_from)
 	. = ..()
 	if(made_from)
 		pipe_type = made_from.type
@@ -34,6 +34,11 @@
 		setDir(dir)
 	pipename = initial(pipe_type.name)
 	AddElement(/datum/element/simple_rotation, post_rotation_proccall = PROC_REF(post_rotation))
+	// this only gets used by pipes created by RPDs or pipe dispensers
+	if(flip)
+		// Rotate, bypassing simple_rotation for 180 degrees at once
+		setDir(turn(dir, ROTATION_FLIP))
+		post_rotation(usr, ROTATION_FLIP)
 	update_appearance(UPDATE_ICON_STATE)
 	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
 
@@ -71,19 +76,6 @@
 			result |= REVERSE_DIR(dir)
 	return result
 
-/obj/structure/logistics_construct/proc/rotate(mob/user)
-	if(user && (user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)))
-		to_chat(user, span_warning("You can't do that right now!"))
-		return FALSE
-	if(anchored)
-		if(user)
-			to_chat(user, span_warning("You must unfasten the [pipename] before rotating it."))
-		return FALSE
-	add_fingerprint(user)
-	setDir(turn(dir, -90))
-	update_appearance(UPDATE_ICON_STATE)
-	return TRUE
-
 /obj/structure/logistics_construct/proc/post_rotation(mob/user, degrees)
 	if(degrees == ROTATION_FLIP)
 		var/obj/structure/logistics_pipe/temp = pipe_type
@@ -92,22 +84,6 @@
 				setDir(turn(dir, 45))
 			pipe_type = initial(temp.flip_type)
 	update_appearance(UPDATE_ICON_STATE)
-
-/obj/structure/logistics_construct/proc/flip(mob/user)
-	if(user && (user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)))
-		to_chat(user, span_warning("You can't do that right now!"))
-		return FALSE
-	if(anchored)
-		if(user)
-			to_chat(user, span_warning("You must unfasten the [pipename] before flipping it."))
-		return FALSE
-	add_fingerprint(user)
-	setDir(turn(dir, 180))
-	var/obj/structure/logistics_pipe/temp = pipe_type
-	if(initial(temp.flip_type))
-		pipe_type = initial(temp.flip_type)
-	update_appearance(UPDATE_ICON_STATE)
-	return TRUE
 
 /obj/structure/logistics_construct/wrench_act(mob/living/user, obj/item/I)
 	. = TRUE
@@ -150,18 +126,6 @@
 	transfer_fingerprints_to(built)
 	qdel(src)
 
-/obj/structure/logistics_construct/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
-	. = TRUE
-	switch(mode)
-		if(RPD_ROTATE_MODE)
-			rotate()
-		if(RPD_FLIP_MODE)
-			flip()
-		if(RPD_DELETE_MODE)
-			our_rpd.delete_single_pipe(user, src)
-		else
-			return ..()
-
 /obj/structure/logistics_construct/set_anchored(anchorvalue)
 	. = ..()
 	if(isnull(.))
@@ -171,3 +135,19 @@
 /obj/structure/logistics_construct/update_icon()
 	. = ..()
 	layer = anchored ? initial(pipe_type.layer) : initial(layer)
+
+/obj/structure/logistics_construct/proc/is_pipe()
+	return ispath(pipe_type, /obj/structure/logistics_pipe)
+
+/obj/structure/logistics_construct/proc/can_place()
+	if(is_pipe())
+		return TRUE
+
+	for(var/obj/structure/logistics_construct/DC in get_turf(src))
+		if(DC == src)
+			continue
+
+		if(!DC.is_pipe()) //there's already a chute/outlet/bin there
+			return FALSE
+
+	return TRUE

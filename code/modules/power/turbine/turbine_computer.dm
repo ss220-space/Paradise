@@ -4,7 +4,7 @@
 	icon_state = MAP_SWITCH("computer", "/obj/machinery/computer/turbine_computer")
 	icon_screen = "turbinecomp"
 	icon_keyboard = "tech_key"
-	circuit = /obj/item/circuitboard/computer/turbine_computer
+	circuit = /obj/item/circuitboard/turbine_computer
 	///Weakref of the connected machine to this computer
 	var/datum/weakref/turbine_core
 	///Easy way to connect a computer and a turbine roundstart by setting an id on both this and the core_rotor

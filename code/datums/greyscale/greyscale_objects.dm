@@ -69,17 +69,17 @@
 
 /datum/greyscale_config/meter
 	name = "Meter"
-	icon_file = 'icons/obj/pipes_and_stuff/atmospherics/meter.dmi'
+	icon_file = 'icons/obj/pipes_n_cables/meter.dmi'
 	json_config = 'code/datums/greyscale/json_configs/meter.json'
 
 /datum/greyscale_config/thermomachine
 	name = "Thermomachine"
-	icon_file = 'icons/obj/pipes_and_stuff/atmospherics/thermomachine.dmi'
+	icon_file = 'icons/obj/machines/atmospherics/thermomachine.dmi'
 	json_config = 'code/datums/greyscale/json_configs/thermomachine.json'
 
 /datum/greyscale_config/canister
 	name = "Default Canister"
-	icon_file = 'icons/obj/pipes_and_stuff/atmospherics/canisters.dmi'
+	icon_file = 'icons/obj/pipes_n_cables/canisters.dmi'
 	json_config = 'code/datums/greyscale/json_configs/canister_default.json'
 
 /datum/greyscale_config/canister/base

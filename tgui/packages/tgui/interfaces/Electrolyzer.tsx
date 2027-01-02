@@ -17,7 +17,7 @@ type Data = {
   powerLevel: number;
 };
 
-export const Electrolyzer = (_props: unknown) => {
+export const Electrolyzer = (props) => {
   const { act, data } = useBackend<Data>();
   const { hasPowercell, on, open, anchored, powerLevel } = data;
 
@@ -30,19 +30,17 @@ export const Electrolyzer = (_props: unknown) => {
             <>
               <Button
                 icon="eject"
+                content="Eject Cell"
                 disabled={!hasPowercell || !open}
                 onClick={() => act('eject')}
-              >
-                Eject Cell
-              </Button>
+              />
               <Button
                 icon={on ? 'power-off' : 'times'}
+                content={on ? 'On' : 'Off'}
                 selected={on}
                 disabled={!hasPowercell && !anchored}
                 onClick={() => act('power')}
-              >
-                {on ? 'On' : 'Off'}
-              </Button>
+              />
             </>
           }
         >

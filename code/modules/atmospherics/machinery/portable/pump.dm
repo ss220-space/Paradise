@@ -1,6 +1,6 @@
 /obj/machinery/portable_atmospherics/pump
 	name = "portable air pump"
-	icon_state = "siphon"
+	icon_state = "psiphon"
 	density = TRUE
 	max_integrity = 250
 	volume = 1000
@@ -36,7 +36,8 @@
 		replace_tank(user, FALSE)
 		return CLICK_ACTION_SUCCESS
 	return CLICK_ACTION_BLOCKING
-/obj/machinery/portable_atmospherics/pump/click_ctrl_shift(mob/user)
+
+/obj/machinery/portable_atmospherics/pump/CtrlShiftClick(mob/user)
 	if(target_pressure == MAX_OUTPUT_PRESSURE)
 		return CLICK_ACTION_BLOCKING
 
@@ -71,8 +72,6 @@
 		return ..()
 
 	excited = TRUE
-
-	var/turf/local_turf = get_turf(src)
 
 	var/datum/gas_mixture/sending
 	var/datum/gas_mixture/receiving
@@ -124,6 +123,19 @@
 			update_appearance()
 	else if(on && holding && direction == PUMP_OUT)
 		user.investigate_log("started a transfer into [holding].", INVESTIGATE_ATMOS)
+
+/obj/machinery/portable_atmospherics/scrubber/attack_ai(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/portable_atmospherics/scrubber/attack_ghost(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/portable_atmospherics/scrubber/attack_hand(mob/user)
+	if(..())
+		return TRUE
+
+	add_fingerprint(user)
+	ui_interact(user)
 
 /obj/machinery/portable_atmospherics/pump/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)

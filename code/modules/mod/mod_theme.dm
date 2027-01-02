@@ -372,8 +372,8 @@
 	siemens_coefficient = 0
 	allowed_suit_storage = list(
 		/obj/item/rcd,
-		/obj/item/twohanded/fireaxe/,
-		/obj/item/rpd,
+		/obj/item/twohanded/fireaxe,
+		/obj/item/pipe_dispenser,
 		/obj/item/t_scanner,
 		/obj/item/analyzer,
 	)
@@ -449,7 +449,7 @@
 		/obj/item/rcd,
 		/obj/item/twohanded/fireaxe,
 		/obj/item/melee/baton/telescopic,
-		/obj/item/rpd,
+		/obj/item/pipe_dispenser,
 		/obj/item/t_scanner,
 		/obj/item/analyzer,
 		/obj/item/gun,
@@ -1796,7 +1796,7 @@
 	allowed_suit_storage = list(
 		/obj/item/analyzer,
 		/obj/item/t_scanner,
-		/obj/item/rpd,
+		/obj/item/pipe_dispenser,
 		/obj/item/rcd,
 	)
 	variants = list(

@@ -1,7 +1,7 @@
 /obj/machinery/portable_atmospherics/scrubber
 	name = "portable air scrubber"
 	desc = "A portable variant of the station scrubbers, capable of filtering gas from the air around it or inserted tank. May also be wrenched into a port."
-	icon_state = "scrubber"
+	icon_state = "pscrubber"
 	density = TRUE
 	max_integrity = 250
 	volume = 2000
@@ -148,6 +148,19 @@
 			if(on)
 				SSair.start_processing_machine(src)
 		update_appearance()
+
+/obj/machinery/portable_atmospherics/scrubber/attack_ai(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/portable_atmospherics/scrubber/attack_ghost(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/portable_atmospherics/scrubber/attack_hand(mob/user)
+	if(..())
+		return TRUE
+
+	add_fingerprint(user)
+	ui_interact(user)
 
 /obj/machinery/portable_atmospherics/scrubber/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)

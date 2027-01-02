@@ -37,7 +37,7 @@
 	addtimer(CALLBACK(src, PROC_REF(unweld_vent), unary), 2 SECONDS)
 	playsound(unary, 'sound/items/welder.ogg', 100, TRUE)
 
-/datum/action/cooldown/spell/aoe/open_vent/proc/unweld_vent(obj/machinery/atmospherics/unary/unary)
+/datum/action/cooldown/spell/aoe/open_vent/proc/unweld_vent(obj/machinery/atmospherics/components/unary/unary)
 	if(istype(unary, /obj/machinery/atmospherics/components/unary/vent_scrubber))
 		var/obj/machinery/atmospherics/components/unary/vent_scrubber/scrubber = unary
 		scrubber.set_welded(FALSE)

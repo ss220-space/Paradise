@@ -501,7 +501,7 @@
 	if(!dna)
 		dna = new()
 
-/mob/living/carbon/can_ventcrawl(obj/machinery/atmospherics/ventcrawl_target, provide_feedback = TRUE, entering = FALSE)
+/mob/living/carbon/can_ventcrawl(obj/machinery/atmospherics/components/ventcrawl_target, provide_feedback = TRUE, entering = FALSE)
 	. = ..()
 	if(!. || !entering)
 		return .

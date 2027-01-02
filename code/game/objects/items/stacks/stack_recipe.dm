@@ -134,7 +134,7 @@
 			to_chat(usr, span_warning("You're too small to build this machinery."))
 			return FALSE
 
-	if(locate(/obj/machinery/atmospherics/reactor_chamber) in get_turf(material))
+	if(locate(/obj/machinery/reactor_chamber) in get_turf(material))
 		to_chat(user, span_warning("Building something here would get in the way of the reactor!"))
 		return FALSE
 

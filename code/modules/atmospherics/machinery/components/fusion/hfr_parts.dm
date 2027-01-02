@@ -4,7 +4,7 @@
  */
 /obj/machinery/atmospherics/components/unary/hypertorus
 	abstract_type = /obj/machinery/atmospherics/components/unary/hypertorus
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/hypertorus.dmi'
+	icon = 'icons/obj/machines/atmospherics/hypertorus.dmi'
 	icon_state = "core"
 	base_icon_state = "core"
 
@@ -16,7 +16,7 @@
 	//flags_1 = PREVENT_CONTENTS_EXPLOSION_1
 	layer = OBJ_LAYER
 	pipe_flags = PIPING_ONE_PER_TURF | PIPING_DEFAULT_LAYER_ONLY
-	circuit = /obj/item/circuitboard/machine/thermomachine
+	circuit = /obj/item/circuitboard/thermomachine
 	///Check if the machine has been activated
 	var/active = FALSE
 	///Check if fusion has started
@@ -98,7 +98,7 @@
 	abstract_type = /obj/machinery/hypertorus
 	name = "hypertorus_core"
 	desc = "hypertorus_core"
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/hypertorus.dmi'
+	icon = 'icons/obj/machines/atmospherics/hypertorus.dmi'
 	icon_state = "core"
 	base_icon_state = "core"
 	move_resist = INFINITY
@@ -419,7 +419,7 @@
 /obj/item/hfr_box
 	name = "HFR box"
 	desc = "If you see this, call the police."
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/hypertorus.dmi'
+	icon = 'icons/obj/machines/atmospherics/hypertorus.dmi'
 	icon_state = "error"
 	/// What kind of box are we handling?
 	var/box_type = BOX_TYPE_IMPOSSIBLE

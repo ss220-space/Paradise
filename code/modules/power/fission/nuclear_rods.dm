@@ -114,7 +114,7 @@
 			return
 		else
 			stop_rads()
-	else if(istype(loc, /obj/machinery/atmospherics/reactor_chamber))
+	else if(istype(loc, /obj/machinery/reactor_chamber))
 		stop_rads()
 	else if(!rad_component)
 		start_rads()

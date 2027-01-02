@@ -1,8 +1,6 @@
 /*
 It's like a regular ol' straight pipe, but you can turn it on and off.
 */
-#define MANUAL_VALVE "m"
-#define DIGITAL_VALVE "d"
 
 /obj/machinery/atmospherics/components/binary/valve
 	icon_state = "mvalve_map-3"
@@ -18,9 +16,9 @@ It's like a regular ol' straight pipe, but you can turn it on and off.
 	use_power = NO_POWER_USE
 	light_mask_on = TRUE
 	light_mask_off = TRUE
-	///Type of valve (manual or digital), used to set the icon of the component in update_icon_nopipes()
+	/// Type of valve (manual or digital), used to set the icon of the component in update_icon_nopipes()
 	var/valve_type = MANUAL_VALVE
-	///Bool to stop interactions while the opening/closing animation is going
+	/// Bool to stop interactions while the opening/closing animation is going
 	var/switching = FALSE
 
 /obj/machinery/atmospherics/components/binary/valve/update_icon_nopipes(animation = FALSE)

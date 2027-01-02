@@ -49,7 +49,7 @@
 #define MOLE_BONUS_THRESHOLD 800 //! The minimum number of moles needed to begin accruing multiplier.
 #define MOLE_BONUS_COMPONENT 250 //! How many moles are required for one "unit" of modifier increase. Used in the math calculation.
 
-/obj/machinery/atmospherics/fission_reactor
+/obj/machinery/fission_reactor
 	name = "Nuclear Fission Reactor"
 	desc = "Древняя, но надёжная технология выработки энергии, использующая делящиеся материалы для получения тепла."
 	icon = 'icons/goonstation/objects/reactor.dmi'
@@ -151,7 +151,7 @@
 	var/pressure_damage_rate = 2
 	var/active_meltdown = FALSE
 
-/obj/machinery/atmospherics/fission_reactor/get_ru_names()
+/obj/machinery/fission_reactor/get_ru_names()
 	return alist(
 		NOMINATIVE = "ядерный реактор деления",
 		GENITIVE = "ядерного реактора деления",
@@ -161,10 +161,10 @@
 		PREPOSITIONAL = "ядерном реакторе деления",
 	)
 
-/obj/machinery/atmospherics/fission_reactor/roundstart
+/obj/machinery/fission_reactor/roundstart
 	primary_engine = TRUE
 
-/obj/machinery/atmospherics/fission_reactor/examine(mob/user)
+/obj/machinery/fission_reactor/examine(mob/user)
 	. = ..()
 	if(machine_stat & BROKEN)
 		. += "Там, где в реакторе NGCR находилась сердцевина, зияет раскалённая дыра. В таком состоянии он неработоспособен. Едкий запах проникает даже сквозь самые толстые костюмы."
@@ -187,7 +187,7 @@
 	if(venting)
 		. += span_notice("Неисправную вентиляцию можно закрыть с помощью монтажки.")
 
-/obj/machinery/atmospherics/fission_reactor/examine_more(mob/user)
+/obj/machinery/fission_reactor/examine_more(mob/user)
 	. = ..()
 	. += "Ядерный реактор деления NGCR-5600 был создан как замена старым статичным ядерным и угольным моделям ещё до открытия методов добычи энергии из суперматтерии. \
 	Этот реактор получил широкое распространение благодаря модульности и простоте использования существующих станционных материалов, что позволяло устанавливать его на большинстве станций с базовой инженерной инфраструктурой."
@@ -195,7 +195,7 @@
 	. += "Однако, несмотря на популярность этой установки, потребность в частом обслуживании и высокие энергозатраты привели к появлению более новых и продвинутых источников энергии. \
 	Скоро эта установка стала реликтом прошлого, но по-прежнему остаётся основой многих станций благодаря тому, что \"Нанотрейзен\" называет её \"долгосрочной надёжностью\"."
 
-/obj/machinery/atmospherics/fission_reactor/Initialize(mapload)
+/obj/machinery/fission_reactor/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/multitile, list(
 		list(1, MACH_CENTER, 1),
@@ -216,7 +216,7 @@
 	gas_absorption_effectiveness = rand(5, 6) / 10
 	gas_absorption_constant = gas_absorption_effectiveness
 
-/obj/machinery/atmospherics/fission_reactor/ex_act(severity)
+/obj/machinery/fission_reactor/ex_act(severity)
 	if(severity == EXPLODE_DEVASTATE) // Very sturdy.
 		set_broken()
 	else if(severity == EXPLODE_HEAVY)
@@ -224,16 +224,16 @@
 	else
 		adjust_damage(rand(30, 150))
 
-/obj/machinery/atmospherics/fission_reactor/blob_act(obj/structure/blob/B)
+/obj/machinery/fission_reactor/blob_act(obj/structure/blob/B)
 	adjust_damage(rand(20, 60))
 
-/obj/machinery/atmospherics/fission_reactor/zap_act(power, zap_flags)
+/obj/machinery/fission_reactor/zap_act(power, zap_flags)
 	. = ..()
 	if(zap_flags & ZAP_MACHINE_EXPLOSIVE)
 		qdel(src) // Like the singulo, tesla deletes it. stops it from exploding over and over
 
 // This shouldnt happen normally
-/obj/machinery/atmospherics/fission_reactor/Destroy()
+/obj/machinery/fission_reactor/Destroy()
 	investigate_log("was destroyed!", INVESTIGATE_REACTOR)
 	clear_reactor_network()
 	QDEL_NULL(soundloop)
@@ -242,7 +242,7 @@
 	QDEL_NULL(moderator_gas)
 	return ..()
 
-/obj/machinery/atmospherics/fission_reactor/update_overlays()
+/obj/machinery/fission_reactor/update_overlays()
 	. = ..()
 	if(is_operational)
 		var/rod_state = round((100 - operating_power + 24) / 25)
@@ -250,14 +250,14 @@
 		. += "rods_[control_rods_remaining]_[rod_state]"
 
 /// Links all valid chambers to the reactor itself.
-/obj/machinery/atmospherics/fission_reactor/proc/build_reactor_network()
+/obj/machinery/fission_reactor/proc/build_reactor_network()
 	for(var/turf/possible_turf as anything in RECT_TURFS(1, 2, src))
-		for(var/obj/machinery/atmospherics/reactor_chamber/chamber in possible_turf)
+		for(var/obj/machinery/reactor_chamber/chamber in possible_turf)
 			if(!chamber.linked_reactor && !chamber.skip_link)
 				chamber.find_link(src)
 
-/obj/machinery/atmospherics/fission_reactor/proc/clear_reactor_network(restart = FALSE)
-	for(var/obj/machinery/atmospherics/reactor_chamber/linked in connected_chambers)
+/obj/machinery/fission_reactor/proc/clear_reactor_network(restart = FALSE)
+	for(var/obj/machinery/reactor_chamber/linked in connected_chambers)
 		linked.linked_reactor = null
 		connected_chambers -= linked
 	if(length(connected_chambers)) // For whatever reason, something that was not a reactor chamber was added to our list here (or is null), and shouldnt. Cut it to be safe.
@@ -266,7 +266,7 @@
 	if(restart)
 		build_reactor_network()
 
-/obj/machinery/atmospherics/fission_reactor/proc/set_broken(meltdown = TRUE)
+/obj/machinery/fission_reactor/proc/set_broken(meltdown = TRUE)
 	if(machine_stat & BROKEN)
 		return
 	set_machine_stat(machine_stat | BROKEN)
@@ -281,12 +281,12 @@
 		INVOKE_ASYNC(src, PROC_REF(blowout))
 	update_appearance(UPDATE_ICON_STATE)
 
-/obj/machinery/atmospherics/fission_reactor/proc/set_fixed()
+/obj/machinery/fission_reactor/proc/set_fixed()
 	set_machine_stat(machine_stat & ~BROKEN)
 	update_appearance(UPDATE_ICON_STATE)
 	build_reactor_network()
 
-/obj/machinery/atmospherics/fission_reactor/item_interaction(mob/living/user, obj/item/used, list/modifiers)
+/obj/machinery/fission_reactor/item_interaction(mob/living/user, obj/item/used, list/modifiers)
 	. = ..()
 	if(!iscarbon(user))
 		return
@@ -397,7 +397,7 @@
 			to_chat(user, span_notice("Вы укладываете слой радиационной защиты вокруг сердцевины реактора."))
 		return ITEM_INTERACT_SUCCESS
 
-/obj/machinery/atmospherics/fission_reactor/crowbar_act(mob/living/user, obj/item/I)
+/obj/machinery/fission_reactor/crowbar_act(mob/living/user, obj/item/I)
 	if(repair_step == REACTOR_NEEDS_CROWBAR)
 		if(I.use_tool(src, user, 1 SECONDS, volume = I.tool_volume))
 			playsound(src, I.usesound, 50, TRUE)
@@ -411,7 +411,7 @@
 			venting = FALSE
 			return TRUE
 
-/obj/machinery/atmospherics/fission_reactor/wrench_act(mob/living/user, obj/item/I)
+/obj/machinery/fission_reactor/wrench_act(mob/living/user, obj/item/I)
 	if(repair_step == REACTOR_NEEDS_WRENCH)
 		if(I.use_tool(src, user, 1 SECONDS, volume = 50))
 			playsound(src, I.usesound, 50, TRUE)
@@ -427,7 +427,7 @@
 				update_icon(UPDATE_OVERLAYS)
 			return TRUE
 
-/obj/machinery/atmospherics/fission_reactor/screwdriver_act(mob/living/user, obj/item/I)
+/obj/machinery/fission_reactor/screwdriver_act(mob/living/user, obj/item/I)
 	if(repair_step == REACTOR_NEEDS_SCREWDRIVER)
 		if(I.use_tool(src, user, 1 SECONDS, volume = 50))
 			playsound(src, I.usesound, 50, TRUE)
@@ -435,7 +435,7 @@
 			set_fixed()
 		return TRUE
 
-/obj/machinery/atmospherics/fission_reactor/welder_act(mob/living/user, obj/item/I)
+/obj/machinery/fission_reactor/welder_act(mob/living/user, obj/item/I)
 	if(repair_step == REACTOR_NEEDS_WELDING)
 		if(I.use_tool(src, user, 1 SECONDS, volume = 50))
 			playsound(src, I.usesound, 50, TRUE)
@@ -444,20 +444,20 @@
 			new /obj/item/stack/sheet/metal(user.loc, 2)
 		return TRUE
 
-/obj/machinery/atmospherics/fission_reactor/proc/get_reactor_integrity()
+/obj/machinery/fission_reactor/proc/get_reactor_integrity()
 	var/integrity = damage / MELTDOWN_POINT
 	integrity = round(100 - integrity * 100, 0.01)
 	integrity = integrity < 0 ? 0 : integrity
 	return integrity
 
-/obj/machinery/atmospherics/fission_reactor/multitool_act(mob/living/user, obj/item/I)
+/obj/machinery/fission_reactor/multitool_act(mob/living/user, obj/item/I)
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
 	. = TRUE
 	var/obj/item/multitool/multi = I
 	multi.set_buffer(src)
 
-/obj/machinery/atmospherics/fission_reactor/process_atmos()
+/obj/machinery/fission_reactor/process_atmos()
 	if(!venting)
 		return
 
@@ -472,7 +472,7 @@
 
 /datum/milla_safe/reactor_process
 
-/datum/milla_safe/reactor_process/on_run(obj/machinery/atmospherics/fission_reactor/reactor)
+/datum/milla_safe/reactor_process/on_run(obj/machinery/fission_reactor/reactor)
 	var/turf/location = get_turf(reactor)
 	var/datum/gas_mixture/environment = get_turf_air(location)
 
@@ -519,7 +519,7 @@
 		var/datum/gas_mixture/removed = environment.remove(transfer_moles)
 		reactor.air_contents.merge(removed)
 
-/obj/machinery/atmospherics/fission_reactor/process()
+/obj/machinery/fission_reactor/process()
 	if(machine_stat & BROKEN)
 		radiation_pulse(src, 6, chance = 50)
 		return
@@ -596,7 +596,7 @@
 	var/operating_rate = operating_rate()
 
 	var/active_chambers
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in connected_chambers)
+	for(var/obj/machinery/reactor_chamber/chamber in connected_chambers)
 		if(chamber.held_rod)
 			if(chamber.chamber_state == CHAMBER_DOWN)
 				chamber.calculate_stats(operating_rate)
@@ -609,7 +609,7 @@
 		active_chambers = 0.5
 
 	// Gather all our data from the chambers, and enrich if we need to
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in connected_chambers)
+	for(var/obj/machinery/reactor_chamber/chamber in connected_chambers)
 		var/power_total
 		var/heat_total
 		if(!chamber.held_rod)
@@ -722,23 +722,23 @@
 			// Eject a rod
 			if(prob(new_damage * damage_multiplier * 0.3))
 				var/list/coolers = list()
-				for(var/obj/machinery/atmospherics/reactor_chamber/chamber in connected_chambers)
+				for(var/obj/machinery/reactor_chamber/chamber in connected_chambers)
 					if(istype(chamber.held_rod, /obj/item/nuclear_rod/coolant) && chamber.chamber_state == CHAMBER_DOWN)
 						coolers += chamber
 				if(length(coolers))
-					var/obj/machinery/atmospherics/reactor_chamber/failure = coolers[rand(1, length(coolers))]
+					var/obj/machinery/reactor_chamber/failure = coolers[rand(1, length(coolers))]
 					if(prob(60) || !failure.welded) // 60% Chance to break through the weld. you got lucky punk
 						failure.eject_rod()
 
 			// Weld a vent.
 			if(prob(new_damage * damage_multiplier * 3))
 				var/list/valid_chambers = list()
-				for(var/obj/machinery/atmospherics/reactor_chamber/chamber in connected_chambers)
+				for(var/obj/machinery/reactor_chamber/chamber in connected_chambers)
 					if(chamber.chamber_state == CHAMBER_DOWN)
 						valid_chambers += chamber
 				if(length(valid_chambers))
 					while(length(valid_chambers))
-						var/obj/machinery/atmospherics/reactor_chamber/failure = valid_chambers[rand(1, length(valid_chambers))]
+						var/obj/machinery/reactor_chamber/failure = valid_chambers[rand(1, length(valid_chambers))]
 						if(!failure.welded)
 							failure.weld_shut()
 							break
@@ -765,7 +765,7 @@
 		send_message = FALSE
 		countdown()
 
-/obj/machinery/atmospherics/fission_reactor/proc/check_pressure_hazard()
+/obj/machinery/fission_reactor/proc/check_pressure_hazard()
 	if(!is_operational)
 		return
 
@@ -793,7 +793,7 @@
 		if(prob(20))
 			playsound(loc, 'sound/machines/hiss.ogg', 50, TRUE)
 
-/obj/machinery/atmospherics/fission_reactor/proc/try_alarm(new_damage)
+/obj/machinery/fission_reactor/proc/try_alarm(new_damage)
 	lastwarning = REALTIMEOFDAY
 	if(!new_damage)
 		radio_announce(
@@ -835,7 +835,7 @@
 				src
 			)
 
-/obj/machinery/atmospherics/fission_reactor/proc/get_status()
+/obj/machinery/fission_reactor/proc/get_status()
 	var/integrity = get_reactor_integrity()
 	if(integrity < NGCR_MELTDOWN_PERCENT)
 		return REACTOR_MELTDOWN
@@ -858,7 +858,7 @@
 	return REACTOR_NORMAL
 
 /// Turn the reactor off and stop processing.
-/obj/machinery/atmospherics/fission_reactor/proc/shut_off()
+/obj/machinery/fission_reactor/proc/shut_off()
 	starting_up = TRUE
 	offline = TRUE
 	can_create_power = FALSE
@@ -880,13 +880,13 @@
 		send_message = FALSE
 
 /// Begin the startup sequence, but dont turn online yet.
-/obj/machinery/atmospherics/fission_reactor/proc/boot_up()
+/obj/machinery/fission_reactor/proc/boot_up()
 	offline = FALSE
 	update_appearance(UPDATE_ICON_STATE)
 	startloop.start()
 
 /// Make the reactor become fully operational.
-/obj/machinery/atmospherics/fission_reactor/proc/become_operational()
+/obj/machinery/fission_reactor/proc/become_operational()
 	starting_up = FALSE
 	offline = FALSE
 	can_create_power = TRUE
@@ -896,7 +896,7 @@
 	update_appearance(UPDATE_ICON_STATE)
 	set_light(2, 5, REACTOR_LIGHT_COLOR)
 
-/obj/machinery/atmospherics/fission_reactor/update_icon_state()
+/obj/machinery/fission_reactor/update_icon_state()
 	if(machine_stat & BROKEN)
 		if(active_meltdown)
 			icon_state = "meltdown"
@@ -927,11 +927,11 @@
 
 
 /// Returns a value from 0 to 1 based off current operating power
-/obj/machinery/atmospherics/fission_reactor/proc/operating_rate()
+/obj/machinery/fission_reactor/proc/operating_rate()
 	return operating_power / 100
 
 // Pretty much ripped from the SM
-/obj/machinery/atmospherics/fission_reactor/proc/countdown()
+/obj/machinery/fission_reactor/proc/countdown()
 	if(final_countdown)
 		return
 	final_countdown = TRUE
@@ -979,19 +979,19 @@
 	set_broken()
 
 /// Begins the process of the centcomm doomsday overload
-/obj/machinery/atmospherics/fission_reactor/proc/prep_overload()
+/obj/machinery/fission_reactor/proc/prep_overload()
 	desired_power = 0
 	INVOKE_ASYNC(src, PROC_REF(scram))
 	control_lockout = TRUE
 	safety_override = TRUE
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in connected_chambers)
+	for(var/obj/machinery/reactor_chamber/chamber in connected_chambers)
 		chamber.set_idle_overload()
 
 /// Checks all connected chambers for a fuel rod
-/obj/machinery/atmospherics/fission_reactor/proc/check_overload_ready()
+/obj/machinery/fission_reactor/proc/check_overload_ready()
 	if(length(connected_chambers) < MIN_CHAMBERS_TO_OVERLOAD)
 		return FALSE
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in connected_chambers)
+	for(var/obj/machinery/reactor_chamber/chamber in connected_chambers)
 		if(chamber.chamber_state != CHAMBER_OVERLOAD_IDLE)
 			return FALSE
 		if(!chamber.held_rod)
@@ -1001,13 +1001,13 @@
 	return TRUE
 
 /// Sets all the chambers to active overload position and unlocks the reactor.
-/obj/machinery/atmospherics/fission_reactor/proc/set_overload()
+/obj/machinery/fission_reactor/proc/set_overload()
 	control_lockout = FALSE
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in connected_chambers)
+	for(var/obj/machinery/reactor_chamber/chamber in connected_chambers)
 		chamber.set_active_overload()
 
 /// The proc for actually blowing up the station. It is too late
-/obj/machinery/atmospherics/fission_reactor/proc/finalize_overload()
+/obj/machinery/fission_reactor/proc/finalize_overload()
 	active_meltdown = TRUE
 	update_appearance(UPDATE_ICON_STATE)
 	playsound(src, 'sound/machines/alarm.ogg', 100, FALSE, 5)
@@ -1028,7 +1028,7 @@
 		return
 
 /// Stops the reactor in a somewhat fancy way. Purely for anyone watching the monitor.
-/obj/machinery/atmospherics/fission_reactor/proc/scram()
+/obj/machinery/fission_reactor/proc/scram()
 	var/power_fraction
 	if(final_power)
 		power_fraction = final_power / operating_power
@@ -1057,7 +1057,7 @@
 	update_appearance(UPDATE_ICON_STATE)
 
 /// Check to see if the reactor is overheating or taking damage from lack of pressure.
-/obj/machinery/atmospherics/fission_reactor/proc/check_overheating()
+/obj/machinery/fission_reactor/proc/check_overheating()
 	var/temp = air_contents.temperature()
 	var/mols = air_contents.total_moles()
 	if(!mols)
@@ -1068,7 +1068,7 @@
 	return FALSE
 
 /// Negative Event. Lose a control rod from the reactor.
-/obj/machinery/atmospherics/fission_reactor/proc/control_rod_failure()
+/obj/machinery/fission_reactor/proc/control_rod_failure()
 	if(control_rods_remaining <= 0)
 		return
 	playsound(src, 'sound/effects/meteorimpact.ogg', 80, FALSE)
@@ -1082,7 +1082,7 @@
 	update_icon(UPDATE_OVERLAYS)
 
 /// Negative Event. Ensure the emergency vent opens and gets stuck.
-/obj/machinery/atmospherics/fission_reactor/proc/begin_venting()
+/obj/machinery/fission_reactor/proc/begin_venting()
 	if(venting)
 		return
 	var/datum/effect_system/fluid_spread/smoke/bad/smoke = new()
@@ -1093,9 +1093,9 @@
 	vent_lockout = TRUE
 
 /// Update the minimum running temperature of the reactor.
-/obj/machinery/atmospherics/fission_reactor/proc/update_minimum_temp()
+/obj/machinery/fission_reactor/proc/update_minimum_temp()
 	minimum_operating_temp = 0
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in connected_chambers)
+	for(var/obj/machinery/reactor_chamber/chamber in connected_chambers)
 		if(!chamber.held_rod)
 			continue
 		if(chamber.chamber_state != CHAMBER_DOWN)
@@ -1106,13 +1106,13 @@
 			minimum_operating_temp = chamber.held_rod.minimum_temp_modifier
 
 /// Update our new overheat threshold.
-/obj/machinery/atmospherics/fission_reactor/proc/update_overheat_threshold(heat_change = 0)
+/obj/machinery/fission_reactor/proc/update_overheat_threshold(heat_change = 0)
 	if(!heat_change)
 		return
 	heat_damage_threshold += heat_change
 
 /// Adjust how much damage the reactor has, and set broken if we exceed the meltdown point.
-/obj/machinery/atmospherics/fission_reactor/proc/adjust_damage(new_damage, set_by_number = FALSE)
+/obj/machinery/fission_reactor/proc/adjust_damage(new_damage, set_by_number = FALSE)
 	if(set_by_number)
 		damage = clamp(new_damage, 0, MELTDOWN_POINT)
 	else
@@ -1122,7 +1122,7 @@
 		set_broken(FALSE)
 
 /// Calculate all of the bonuses and detriments of using specific gasses.
-/obj/machinery/atmospherics/fission_reactor/proc/calculate_gas_effects()
+/obj/machinery/fission_reactor/proc/calculate_gas_effects()
 	update_overheat_threshold(-gas_overheat_bonus)
 	gas_control_mod = 0
 	gas_radiation_mod = 1
@@ -1144,7 +1144,7 @@
 
 	apply_gas_modifiers()
 
-/obj/machinery/atmospherics/fission_reactor/proc/process_coolant_gases()
+/obj/machinery/fission_reactor/proc/process_coolant_gases()
 	var/total_moles = air_contents.total_moles()
 	if(total_moles <= 0)
 		return
@@ -1165,7 +1165,7 @@
 		var/mole_fraction = moles / total_moles
 		effect.apply(src, mole_fraction, mole_multiplier, moles)
 
-/obj/machinery/atmospherics/fission_reactor/proc/process_moderator_gases()
+/obj/machinery/fission_reactor/proc/process_moderator_gases()
 	if(!moderator_gas)
 		return
 
@@ -1192,7 +1192,7 @@
 
 	moderator_gas.clear()
 
-/obj/machinery/atmospherics/fission_reactor/proc/apply_gas_modifiers()
+/obj/machinery/fission_reactor/proc/apply_gas_modifiers()
 	gas_control_mod = clamp(gas_control_mod, 0, 5)
 	gas_radiation_mod = clamp(gas_radiation_mod, 1, 10)
 	gas_permeability_mod = clamp(gas_permeability_mod, 0, 10)
@@ -1203,7 +1203,7 @@
 	gas_absorption_effectiveness = gas_absorption_constant + gas_permeability_mod
 	update_overheat_threshold(gas_overheat_bonus)
 
-/obj/machinery/atmospherics/fission_reactor/proc/overload_reactor()
+/obj/machinery/fission_reactor/proc/overload_reactor()
 	if(SSsecurity_level.get_current_level_as_number() != SEC_LEVEL_DELTA_REACTOR)
 		SSsecurity_level.set_level(SEC_LEVEL_DELTA_REACTOR)
 	else
@@ -1220,7 +1220,7 @@
 
 //Failure condition 1: Meltdown. Achieved by having heat go over tolerances. This is less devastating because it's easier to achieve.
 //Results: Engineering becomes unusable and your engine irreparable
-/obj/machinery/atmospherics/fission_reactor/proc/meltdown()
+/obj/machinery/fission_reactor/proc/meltdown()
 	set waitfor = FALSE
 	update_appearance(UPDATE_OVERLAYS)
 
@@ -1248,7 +1248,7 @@
 	active_meltdown = FALSE
 	update_appearance(UPDATE_ICON_STATE)
 
-/obj/machinery/atmospherics/fission_reactor/proc/blowout()
+/obj/machinery/fission_reactor/proc/blowout()
 	explosion(get_turf(src), GLOB.max_ex_devastation_range, GLOB.max_ex_heavy_range, GLOB.max_ex_light_range, GLOB.max_ex_flash_range)
 	meltdown() //Double kill.
 	final_power = 0 //we set it to zero so the reactor can be serviced and repaired.
@@ -1257,7 +1257,7 @@
 		if(is_station_level(waste_spawner.z))
 			waste_spawner.fire()
 
-/obj/machinery/atmospherics/fission_reactor/proc/relay(sound, message = null, loop = FALSE, channel = null) //Sends a sound + text message to the crew of a ship
+/obj/machinery/fission_reactor/proc/relay(sound, message = null, loop = FALSE, channel = null) //Sends a sound + text message to the crew of a ship
 	for(var/mob/mob as anything in GLOB.player_list)
 		if(mob.z != z)
 			continue

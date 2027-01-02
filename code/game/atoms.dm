@@ -760,9 +760,6 @@
 /atom/proc/fart_act(mob/living/user)
 	return FALSE
 
-/atom/proc/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
-	return
-
 /atom/proc/rpd_blocksusage()
 	// Atoms that return TRUE prevent RPDs placing any kind of pipes on their turf.
 	return FALSE

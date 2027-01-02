@@ -141,7 +141,6 @@
 	charging.forceMove(drop_location())
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
-
 /obj/machinery/recharger/process(seconds_per_tick)
 	if(machine_stat & (NOPOWER|BROKEN) || !anchored)
 		return PROCESS_KILL
@@ -198,7 +197,7 @@
 // Atlantis: No need for that copy-pasta code, just use var to store icon_states instead.
 /obj/machinery/recharger/wallcharger
 	name = "wall recharger"
-	icon_state = "wrecharger0"
+	icon_state = "wrecharger"
 	base_icon_state = "wrecharger"
 
 #undef RECHARGER_POWER_USAGE_GUN

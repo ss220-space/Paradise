@@ -1,7 +1,7 @@
 /obj/item/hypernoblium_crystal
 	name = "Hypernoblium Crystal"
 	desc = "Crystallized oxygen and hypernoblium stored in a bottle to pressure-proof your clothes or stop reactions occurring in portable atmospheric devices."
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos.dmi'
+	icon = 'icons/obj/pipes_n_cables/atmos.dmi'
 	icon_state = "hypernoblium_crystal"
 	var/uses = 1
 
@@ -42,7 +42,7 @@
 /obj/item/nitrium_crystal
 	desc = "A weird brown crystal, it smokes when broken"
 	name = "nitrium crystal"
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos.dmi'
+	icon = 'icons/obj/pipes_n_cables/atmos.dmi'
 	icon_state = "nitrium_crystal"
 	var/cloud_size = 1
 

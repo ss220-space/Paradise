@@ -15,7 +15,7 @@
 /obj/machinery/disposal
 	name = "disposal unit"
 	desc = "Пневматическая система утилизации отходов."
-	icon = 'icons/obj/pipes_and_stuff/not_atmos/disposal.dmi'
+	icon = 'icons/obj/pipes_n_cables/disposal.dmi'
 	icon_state = "disposal"
 	base_icon_state = "disposal"
 	anchored = TRUE

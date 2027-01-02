@@ -586,7 +586,7 @@
 			var/welder_hint = EXAMINE_HINT("welder")
 			. += span_notice("The plating has been firmly attached and would need a [crowbar_hint] to detach, but still needs to be sealed by a [welder_hint].")
 
-/obj/structure/tank_frame/obj_deconstruct(disassembled)
+/obj/structure/tank_frame/deconstruct(disassembled)
 	if(disassembled)
 		/*
 		for(var/datum/material/mat as anything in custom_materials)
@@ -675,7 +675,8 @@
 	if(!tool.use_tool(src, user, 2 SECONDS))
 		return
 	construction_state = TANK_FRAME
-	new material_end_product.sheet_type(drop_location(), TANK_PLATING_SHEETS)
+	new /obj/item/stack/sheet/plasteel(drop_location(), TANK_PLATING_SHEETS)
+	//new material_end_product.sheet_type(drop_location(), TANK_PLATING_SHEETS)
 	//material_end_product = null
 	update_appearance(UPDATE_ICON)
 

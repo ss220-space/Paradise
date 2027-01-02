@@ -304,7 +304,7 @@
 				entry_vent.set_welded(FALSE)
 				entry_vent.visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] выбивает приваренную крышку [entry_vent.declent_ru(GENITIVE)]!"))
 			var/list/vents = list()
-			for(var/obj/machinery/atmospherics/components/unary/vent_pump/temp_vent in entry_vent.parent.other_atmosmch)
+			for(var/obj/machinery/atmospherics/components/unary/vent_pump/temp_vent in entry_vent.parents[1]?.other_atmos_machines)
 				vents.Add(temp_vent)
 			if(!length(vents))
 				entry_vent = null

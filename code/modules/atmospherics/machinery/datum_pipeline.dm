@@ -114,7 +114,7 @@
 					if(pipenetwarnings > 0)
 						//log_mapping("build_pipeline(): [item.type] added to a pipenet while still having one. (pipes leading to the same spot stacking in one turf) around [AREACOORD(item)].")
 						pipenetwarnings--
-						if(pipenetwarnings == 0)
+						//if(pipenetwarnings == 0)
 							//log_mapping("build_pipeline(): further messages about pipenets will be suppressed")
 
 				members += item
@@ -397,6 +397,7 @@
 		new_color = COLOR_BLACK
 	animate(src, color = new_color, time = 0.5 SECONDS)
 
+//TODO Pipe critical pressure
 /*
 /datum/pipeline/think()//This use to be called called from the pipe networks
 	//Check to see if pressure is within acceptable limits

@@ -1315,7 +1315,7 @@
 		return cabin_air
 	return null
 
-/obj/mecha/proc/connect(obj/machinery/atmospherics/unary/portables_connector/new_port)
+/obj/mecha/proc/connect(obj/machinery/atmospherics/components/unary/portables_connector/new_port)
 	//Make sure not already connected to something else
 	if(connected_port || !istype(new_port) || new_port.connected_device)
 		return FALSE
@@ -1327,7 +1327,7 @@
 	//Perform the connection
 	connected_port = new_port
 	connected_port.connected_device = src
-	connected_port.parent.reconcile_air()
+	connected_port.parents[1].reconcile_air()
 
 	if(occupant)
 		occupant.clear_alert("mechaport")
@@ -1344,9 +1344,6 @@
 	if(occupant)
 		occupant.clear_alert("mechaport_d")
 	return TRUE
-
-/obj/mecha/portableConnectorReturnAir()
-	return internal_tank.return_obj_air()
 
 /obj/mecha/proc/toggle_lights()
 	lights_action.Trigger()
@@ -1950,5 +1947,10 @@
 			converter.convert(src)
 			visible_message(span_clocklarge("[DECLENT_RU_CAP(src, NOMINATIVE)] начинает громко грохотать, его механизмы заменяются шестернями!"))
 		QDEL_NULL(converter)
+
+/// Fetches pressure of the gas mixture we are using
+/obj/mecha/proc/return_pressure()
+	var/datum/gas_mixture/air = return_obj_air()
+	return air?.return_pressure()
 
 #undef OCCUPANT_LOGGING

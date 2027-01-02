@@ -4,68 +4,93 @@ import {
   NumberInput,
   Section,
 } from 'tgui-core/components';
+import type { BooleanLike } from 'tgui-core/react';
+
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
-type AtmosPumpData = {
-  on: boolean;
-  rate: number;
+type Data = {
+  on: BooleanLike;
   max_rate: number;
-  gas_unit: string;
-  step: number;
+  rate: number;
+  pressure: number;
+  max_pressure: number;
 };
 
-export const AtmosPump = (props: unknown) => {
-  const { act, data } = useBackend<AtmosPumpData>();
-  const { on, rate, max_rate, gas_unit, step } = data;
+export const AtmosPump = (props) => {
+  const { act, data } = useBackend<Data>();
+  const { on, max_rate, max_pressure, rate, pressure } = data;
 
   return (
-    <Window width={330} height={110}>
+    <Window width={335} height={115}>
       <Window.Content>
         <Section>
           <LabeledList>
             <LabeledList.Item label="Power">
               <Button
-                icon={on ? 'power-off' : 'power-off'}
-                color={on ? null : 'red'}
+                icon={on ? 'power-off' : 'times'}
+                content={on ? 'On' : 'Off'}
                 selected={on}
                 onClick={() => act('power')}
-              >
-                {on ? 'On' : 'Off'}
-              </Button>
-            </LabeledList.Item>
-            <LabeledList.Item label="Rate">
-              <Button
-                icon="fast-backward"
-                textAlign="center"
-                disabled={rate === 0}
-                width={2.2}
-                onClick={() => act('min_rate')}
-              />
-              <NumberInput
-                animated
-                unit={gas_unit}
-                width={6.1}
-                lineHeight={1.5}
-                step={step}
-                minValue={0}
-                maxValue={max_rate}
-                tickWhileDragging
-                value={rate}
-                onChange={(value) =>
-                  act('custom_rate', {
-                    rate: value,
-                  })
-                }
-              />
-              <Button
-                icon="fast-forward"
-                textAlign="center"
-                disabled={rate === max_rate}
-                width={2.2}
-                onClick={() => act('max_rate')}
               />
             </LabeledList.Item>
+            {max_rate ? (
+              <LabeledList.Item label="Transfer Rate">
+                <NumberInput
+                  animated
+                  value={rate}
+                  step={1}
+                  width="63px"
+                  unit="L/s"
+                  minValue={0}
+                  maxValue={max_rate}
+                  onChange={(value) =>
+                    act('rate', {
+                      rate: value,
+                    })
+                  }
+                />
+                <Button
+                  ml={1}
+                  icon="plus"
+                  content="Max"
+                  disabled={rate === max_rate}
+                  onClick={() =>
+                    act('rate', {
+                      rate: 'max',
+                    })
+                  }
+                />
+              </LabeledList.Item>
+            ) : (
+              <LabeledList.Item label="Output Pressure">
+                <NumberInput
+                  animated
+                  value={pressure}
+                  unit="kPa"
+                  width="75px"
+                  minValue={0}
+                  maxValue={max_pressure}
+                  step={10}
+                  onChange={(value) =>
+                    act('pressure', {
+                      pressure: value,
+                    })
+                  }
+                />
+                <Button
+                  ml={1}
+                  icon="plus"
+                  content="Max"
+                  disabled={pressure === max_pressure}
+                  onClick={() =>
+                    act('pressure', {
+                      pressure: 'max',
+                    })
+                  }
+                />
+              </LabeledList.Item>
+            )}
           </LabeledList>
         </Section>
       </Window.Content>

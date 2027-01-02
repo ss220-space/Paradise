@@ -290,7 +290,7 @@
 	new /obj/item/t_scanner (src)
 	new /obj/item/stack/sheet/glass/fifty (src)
 	new /obj/item/stack/sheet/metal/fifty (src)
-	new /obj/item/rpd (src)
+	new /obj/item/pipe_dispenser (src)
 	new /obj/item/flashlight (src)
 
 /obj/item/storage/box/survival/responseteam/amber/janitor
@@ -411,7 +411,7 @@
 	new /obj/item/rcd_ammo (src)
 	new /obj/item/rcd_ammo (src)
 	new /obj/item/rcd_ammo (src)
-	new /obj/item/rpd (src)
+	new /obj/item/pipe_dispenser (src)
 	new /obj/item/gun/energy/gun/sibyl (src)
 	new /obj/item/implanter/mindshield/ert (src)
 	new /obj/item/implanter/death_alarm (src)

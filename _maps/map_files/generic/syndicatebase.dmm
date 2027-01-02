@@ -3852,7 +3852,7 @@
 /turf/simulated/floor/plating,
 /area/syndicate/unpowered/syndicate_space_base/vault)
 "ekS" = (
-/obj/machinery/atmospherics/air_sensor/co2{
+/obj/machinery/air_sensor/co2{
 	id_tag = "syndie_base_co2_sensor"
 	},
 /turf/simulated/floor/engine/co2,
@@ -5235,7 +5235,7 @@
 /turf/simulated/floor/engine/insulated/vacuum,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "fIY" = (
-/obj/machinery/atmospherics/air_sensor/o2{
+/obj/machinery/air_sensor/o2{
 	id_tag = "syndie_base_o2_sensor"
 	},
 /turf/simulated/floor/engine/o2,
@@ -13711,7 +13711,7 @@
 /turf/simulated/floor/engine/co2,
 /area/syndicate/unpowered/syndicate_space_base/engineering)
 "nTq" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "syndie_base_air_sensor"
 	},
 /turf/simulated/floor/engine/air,
@@ -15309,7 +15309,7 @@
 /turf/simulated/floor/wood,
 /area/syndicate/unpowered/syndicate_space_base/dormitories/cabin1)
 "pqQ" = (
-/obj/machinery/atmospherics/air_sensor/n2{
+/obj/machinery/air_sensor/n2{
 	id_tag = "syndie_base_n2_sensor"
 	},
 /turf/simulated/floor/engine/n2,
@@ -16132,7 +16132,7 @@
 	},
 /area/syndicate/unpowered/syndicate_space_base/telecomms)
 "qdD" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "syndie_base_mix_sensor"
 	},
 /turf/simulated/floor/engine/insulated/vacuum,
@@ -16519,7 +16519,7 @@
 /obj/structure/cable,
 /obj/structure/table/reinforced,
 /obj/item/t_scanner,
-/obj/item/rpd,
+/obj/item/pipe_dispenser,
 /obj/effect/turf_decal/tile/yellow,
 /obj/effect/turf_decal/tile/yellow{
 	dir = 8
@@ -24022,7 +24022,7 @@
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_s)
 "wSy" = (
-/obj/machinery/atmospherics/air_sensor/n2o{
+/obj/machinery/air_sensor/n2o{
 	id_tag = "syndie_base_n2o_sensor"
 	},
 /turf/simulated/floor/engine/n20,
@@ -24880,7 +24880,7 @@
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/syndicate/unpowered/syndicate_space_base/medbay/surgery1)
 "xCb" = (
-/obj/machinery/atmospherics/air_sensor/pl{
+/obj/machinery/air_sensor/pl{
 	id_tag = "syndie_base_tox_sensor"
 	},
 /turf/simulated/floor/engine/plasma,

@@ -426,11 +426,36 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/high,
 	)
 
-/obj/item/circuitboard/smes/super
+/obj/item/circuitboard/smes/connector
+	name = "power connector"
+	build_path = /obj/machinery/power/smes/connector
+	req_components = list(
+		/obj/item/stack/cable_coil = 5,
+		/obj/item/stock_parts/capacitor = 1,
+	)
+
+/obj/item/circuitboard/smesbank
+	name = "Portable power storage"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	build_path = /obj/machinery/smesbank
+	req_components = list(
+		/obj/item/stack/cable_coil = 5,
+		/obj/item/stock_parts/cell = 5,
+	)
+	def_components = list(
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/high/empty
+	)
+
+/obj/item/circuitboard/smesbank/super
 	def_components = list(
 		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/super,
 	)
 
+/obj/item/circuitboard/smes/super
+	def_components = list(
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/super,
+	)
 
 /obj/item/circuitboard/smes/up
 	def_components = list(
@@ -458,9 +483,11 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/manipulator = 1,
 	)
 
-/obj/item/circuitboard/machine/rtg
+/obj/item/circuitboard/rtg
 	name = "RTG"
+	board_type = "machine"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;powerstorage=4;engineering=4"
 	build_path = /obj/machinery/power/rtg
 	req_components = list(
 		/obj/item/stack/cable_coil = 5,
@@ -468,7 +495,7 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stack/sheet/mineral/uranium = 10
 	) // We have no Pu-238, and this is the closest thing to it.
 
-/obj/item/circuitboard/machine/rtg/advanced
+/obj/item/circuitboard/rtg/advanced
 	name = "Advanced RTG"
 	build_path = /obj/machinery/power/rtg/advanced
 	req_components = list(
@@ -495,26 +522,45 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/micro_laser = /obj/item/stock_parts/micro_laser/quadultra
 	)
 
-/obj/item/circuitboard/power_compressor
-	board_name = "Power Compressor"
-	build_path = /obj/machinery/power/compressor
+/obj/item/circuitboard/thermoelectric_generator
+	name = "Thermo-Electric Generator"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	build_path = /obj/machinery/power/thermoelectric_generator
+	origin_tech = "programming=4;powerstorage=4;engineering=4"
+	req_components = list()
+
+/obj/item/circuitboard/turbine_compressor
+	name = "Turbine - Inlet Compressor"
 	board_type = "machine"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
 	origin_tech = "programming=4;powerstorage=4;engineering=4"
+	build_path = /obj/machinery/power/turbine/inlet_compressor
 	req_components = list(
 		/obj/item/stack/cable_coil = 5,
-		/obj/item/stock_parts/manipulator = 6,
+		/obj/item/stack/sheet/metal = 5,
 	)
 
-/obj/item/circuitboard/power_turbine
-	board_name = "Power Turbine"
-	build_path = /obj/machinery/power/turbine
+/obj/item/circuitboard/turbine_rotor
+	name = "Turbine - Core Rotor"
 	board_type = "machine"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
 	origin_tech = "programming=4;powerstorage=4;engineering=4"
+	build_path = /obj/machinery/power/turbine/core_rotor
 	req_components = list(
 		/obj/item/stack/cable_coil = 5,
-		/obj/item/stock_parts/capacitor = 6,
+		/obj/item/stack/sheet/metal = 5,
+	)
+
+/obj/item/circuitboard/turbine_stator
+	name = "Turbine - Turbine Outlet"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=4;powerstorage=4;engineering=4"
+	build_path = /obj/machinery/power/turbine/turbine_outlet
+	req_components = list(
+		/obj/item/stack/cable_coil = 5,
+		/obj/item/stack/sheet/metal = 5,
 	)
 
 /obj/item/circuitboard/thermomachine
@@ -611,7 +657,7 @@ to destroy them and players will be able to make replacements.
 /obj/item/circuitboard/machine/reactor_chamber
 	board_name = "Reactor Chamber"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
-	build_path = /obj/machinery/atmospherics/reactor_chamber
+	build_path = /obj/machinery/reactor_chamber
 	origin_tech = "engineering=2"
 	req_components = list(
 		/obj/item/stack/cable_coil = 5,
@@ -1685,9 +1731,52 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/quadratic,
 	)
 
+/obj/item/circuitboard/scrubber
+	name = "Portable Air Scrubber"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;engineering=3"
+	build_path = /obj/machinery/portable_atmospherics/scrubber
+	req_components = list(
+		/obj/item/pipe/directional/scrubber = 1,
+	)
+
+/obj/item/circuitboard/bluespace_scrubber
+	name = "Portable Bluespace Scrubber"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;engineering=3"
+	build_path = /obj/machinery/portable_atmospherics/scrubber/bluespace
+	req_components = list(
+		/obj/item/pipe/directional/scrubber = 1,
+		/obj/item/stack/ore/bluespace_crystal = 1,
+	)
+
+/obj/item/circuitboard/gas_receiver
+	name = "Gas Receiver"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;engineering=3"
+	build_path = /obj/machinery/portable_atmospherics/gas_receiver
+	req_components = list(
+		/obj/item/stack/sheet/plasteel = 2,
+		/obj/item/stack/ore/bluespace_crystal = 2,
+	)
+
+/obj/item/circuitboard/pump
+	name = "Portable Air Pump"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;engineering=3"
+	build_path = /obj/machinery/portable_atmospherics/pump
+	req_components = list(
+		/obj/item/pipe/directional/vent = 1,
+	)
+
+
 /obj/item/circuitboard/electrolyzer
 	board_name = "Electrolyzer"
-	build_path = /obj/machinery/power/electrolyzer
+	build_path = /obj/machinery/electrolyzer
 	board_type = "machine"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
 	origin_tech = "programming=3;engineering=3"
@@ -1733,4 +1822,39 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/matter_bin = 1,
 		/obj/item/stock_parts/capacitor/adv = 1,
 		/obj/item/stock_parts/micro_laser/high = 2,
+	)
+
+/obj/item/circuitboard/suit_storage_unit
+	name = "Suit Storage Unit"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;magnets=3"
+	build_path = /obj/machinery/suit_storage_unit
+	req_components = list(
+		/obj/item/stack/sheet/glass = 2,
+		/obj/item/stack/cable_coil = 5,
+		/obj/item/stock_parts/capacitor = 1,
+		/obj/item/airlock_electronics = 1,
+	)
+
+/obj/item/circuitboard/space_heater
+	name = "Space Heater"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_GENERIC
+	origin_tech = "programming=3;magnets=3"
+	build_path = /obj/machinery/space_heater
+	req_components = list(
+		/obj/item/stock_parts/micro_laser = 2,
+		/obj/item/stock_parts/capacitor = 2,
+		/obj/item/stack/cable_coil = 3,
+	)
+
+/obj/item/circuitboard/pipe_scrubber
+	name = "Portable Pipe Scrubber"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;magnets=3"
+	build_path = /obj/machinery/portable_atmospherics/pipe_scrubber
+	req_components = list(
+		/obj/item/pipe/trinary/flippable/filter = 1,
 	)

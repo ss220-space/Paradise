@@ -24,7 +24,10 @@ GLOBAL_LIST_INIT(atmos_pipe_recipes, list(
 		new /datum/pipe_info/pipe("Scrubber", /obj/machinery/atmospherics/components/unary/vent_scrubber, TRUE),
 		new /datum/pipe_info/pipe/vent,
 		new /datum/pipe_info/pipe/passive_vent,
+		new /datum/pipe_info/pipe/manual_tvalve,
+		new /datum/pipe_info/pipe/digital_tvalve,
 		new /datum/pipe_info/meter,
+		new /datum/pipe_info/sensor,
 	),
 	"Heat Exchange" = list(
 		new /datum/pipe_info/pipe("Pipe", /obj/machinery/atmospherics/pipe/heat_exchanging/simple, FALSE),
@@ -48,5 +51,14 @@ GLOBAL_LIST_INIT(disposal_pipe_recipes, list(
 		new /datum/pipe_info/disposal("Bin", /obj/machinery/disposal, PIPE_ONEDIR),
 		new /datum/pipe_info/disposal("Outlet", /obj/structure/disposaloutlet),
 		new /datum/pipe_info/disposal("Chute", /obj/machinery/disposal/deliveryChute),
+	)
+))
+
+GLOBAL_LIST_INIT(logistics_pipe_recipes, list(
+	"Logistics Pipes" = list(
+		new /datum/pipe_info/logistics("Pipe", /obj/structure/logistics_pipe/segment, PIPE_BENDABLE),
+		new /datum/pipe_info/logistics("Junction", /obj/structure/logistics_pipe/junction, PIPE_TRIN_M),
+		new /datum/pipe_info/logistics("Y-Junction", /obj/structure/logistics_pipe/junction/yjunction),
+		new /datum/pipe_info/logistics("Trunk", /obj/structure/logistics_pipe/trunk),
 	)
 ))

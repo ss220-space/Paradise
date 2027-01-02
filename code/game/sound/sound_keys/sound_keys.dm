@@ -849,4 +849,4 @@
 
 /datum/sound_effect/sear
 	key = SFX_SEAR
-	file_paths = list('sound/items/weapons/sear.ogg')
+	file_paths = list('sound/weapons/sear.ogg')

@@ -91,9 +91,6 @@ SUBSYSTEM_DEF(air)
 	/// A list of atmos machinery to set up in Initialize.
 	var/list/machinery_to_construct = list()
 
-	/// Pipe overlay/underlay icon manager
-	var/datum/pipe_icon_manager/icon_manager
-
 	/// An arbitrary list of stuff currently being processed.
 	var/list/currentrun = list()
 
@@ -187,7 +184,6 @@ SUBSYSTEM_DEF(air)
 
 /datum/controller/subsystem/air/Initialize()
 	in_milla_safe_code = TRUE
-	icon_manager = new() // Sets up icon manager for pipes
 	gas_reactions = init_gas_reactions()
 	setup_turfs()
 	setup_atmos_machinery(SSmachines.get_by_type(/obj/machinery/atmospherics))
@@ -203,7 +199,6 @@ SUBSYSTEM_DEF(air)
 	expansion_queue = SSair.expansion_queue
 	atmos_machinery = SSair.atmos_machinery
 	machinery_to_construct = SSair.machinery_to_construct
-	icon_manager = SSair.icon_manager
 	currentrun = SSair.currentrun
 	currentpart = SSair.currentpart
 	milla_idle = SSair.milla_idle
@@ -420,7 +415,7 @@ SUBSYSTEM_DEF(air)
 				if(pipenetwarnings > 0)
 					//log_mapping("build_pipeline(): [item.type] added to a pipenet while still having one. (pipes leading to the same spot stacking in one turf) around [AREACOORD(item)].")
 					pipenetwarnings--
-					if(pipenetwarnings == 0)
+					//if(pipenetwarnings == 0)
 						//log_mapping("build_pipeline(): further messages about pipenets will be suppressed")
 
 			net.members += item

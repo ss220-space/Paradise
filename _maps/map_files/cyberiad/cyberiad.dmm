@@ -19974,7 +19974,7 @@
 /turf/simulated/wall/r_wall,
 /area/station/command/office/ce)
 "cOk" = (
-/obj/machinery/atmospherics/air_sensor/pl{
+/obj/machinery/air_sensor/pl{
 	id_tag = "tox_sensor"
 	},
 /turf/simulated/floor/engine/plasma,
@@ -20625,7 +20625,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/solars/starboard/aft)
 "cSr" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "waste_sensor"
 	},
 /turf/simulated/floor/engine/insulated/vacuum,
@@ -20763,7 +20763,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/turbine)
 "cTo" = (
-/obj/machinery/atmospherics/air_sensor/o2{
+/obj/machinery/air_sensor/o2{
 	id_tag = "o2_sensor"
 	},
 /turf/simulated/floor/engine/o2,
@@ -21253,7 +21253,7 @@
 /turf/simulated/floor/engine/n20,
 /area/station/engineering/atmos)
 "cXd" = (
-/obj/machinery/atmospherics/air_sensor/n2o{
+/obj/machinery/air_sensor/n2o{
 	id_tag = "n2o_sensor"
 	},
 /turf/simulated/floor/engine/n20,
@@ -22158,7 +22158,7 @@
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
 "dek" = (
-/obj/machinery/atmospherics/air_sensor/co2{
+/obj/machinery/air_sensor/co2{
 	id_tag = "co2_sensor"
 	},
 /turf/simulated/floor/engine/co2,
@@ -24555,7 +24555,7 @@
 /turf/simulated/floor/bluegrid,
 /area/station/ai/satellite/chamber)
 "dss" = (
-/obj/machinery/atmospherics/air_sensor/pl{
+/obj/machinery/air_sensor/pl{
 	frequency = 1222;
 	id_tag = "toxins_mixing_interior"
 	},
@@ -36006,7 +36006,7 @@
 	},
 /area/station/security/prison/perma)
 "hva" = (
-/obj/machinery/atmospherics/air_sensor/n2{
+/obj/machinery/air_sensor/n2{
 	id_tag = "n2_sensor"
 	},
 /turf/simulated/floor/engine/n2,
@@ -43660,7 +43660,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fpmaint)
 "khx" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	frequency = 1443;
 	id_tag = "air_sensor"
 	},
@@ -63415,7 +63415,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/apmaint)
 "riB" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	frequency = 1222;
 	id_tag = "toxins_mixing_exterior"
 	},

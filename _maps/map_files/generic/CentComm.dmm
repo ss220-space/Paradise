@@ -30237,7 +30237,7 @@
 "nVy" = (
 /obj/structure/table/reinforced,
 /obj/item/t_scanner,
-/obj/item/rpd,
+/obj/item/pipe_dispenser,
 /obj/item/multitool/ai_detect,
 /obj/item/storage/toolbox/syndicate,
 /obj/item/storage/belt/chameleon,

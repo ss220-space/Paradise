@@ -1,12 +1,6 @@
 // the SMES
 // stores power
 
-#define PORTABLE_SMES_LEVEL_ZERO 0.05
-#define PORTABLE_SMES_LEVEL_LOW 0.30
-#define PORTABLE_SMES_LEVEL_MIDDLE 0.50
-#define PORTABLE_SMES_LEVEL_HIGH 0.70
-#define PORTABLE_SMES_LEVEL_FULL 0.95
-
 /obj/machinery/power/smes
 	name = "power storage unit"
 	desc = "A high-capacity superconducting magnetic energy storage (SMES) unit."
@@ -636,59 +630,3 @@
 	desc = "A high-capacity superconducting magnetic energy storage (SMES) unit. Old but not useless."
 	icon_state = "oldsmes"
 	base_icon_state = "oldsmes"
-
-// MARK: Portable SMES
-
-/obj/machinery/power/smes/portable
-	name = "portable power storage unit"
-	desc = "A high-capacity portable superconducting magnetic energy storage (Portable SMES) unit. Lower capacity then stationary variant, but can be moved to another place."
-	icon_state = "minismes_0"
-	base_icon_state = "minismes"
-	interact_offline = TRUE
-	anchored = FALSE
-
-/obj/machinery/power/smes/portable/Initialize(mapload)
-	. = ..()
-	set_machine_stat(NONE)
-
-/obj/machinery/power/smes/portable/wrench_act(mob/living/user, obj/item/tool)
-	if(!anchored)
-		return ITEM_INTERACT_BLOCKING
-	. = ..()
-	if(. != ITEM_INTERACT_SUCCESS)
-		return
-	inputting = FALSE
-	qdel(terminal)
-	disconnect_terminal()
-	anchored = FALSE
-	return ITEM_INTERACT_SUCCESS
-
-/obj/machinery/power/smes/portable/screwdriver_act(mob/living/user, obj/item/tool)
-	return ITEM_INTERACT_BLOCKING
-
-/obj/machinery/power/smes/portable/update_icon_state()
-	. = ..()
-	var/clevel = chargedisplay()
-	icon_state = "minismes_[clevel]"
-
-/obj/machinery/power/smes/portable/chargedisplay()
-	if(total_charge() >= PORTABLE_SMES_LEVEL_FULL * total_capacity)
-		return 5
-	if(total_charge() >= PORTABLE_SMES_LEVEL_HIGH * total_capacity)
-		return 4
-	if(total_charge() >= PORTABLE_SMES_LEVEL_MIDDLE * total_capacity)
-		return 3
-	if(total_charge() >= PORTABLE_SMES_LEVEL_LOW * total_capacity)
-		return 2
-	if(total_charge() >= PORTABLE_SMES_LEVEL_ZERO * total_capacity)
-		return 1
-	return 0
-
-/obj/machinery/power/smes/portable/update_overlays()
-	return
-
-#undef PORTABLE_SMES_LEVEL_ZERO
-#undef PORTABLE_SMES_LEVEL_LOW
-#undef PORTABLE_SMES_LEVEL_MIDDLE
-#undef PORTABLE_SMES_LEVEL_HIGH
-#undef PORTABLE_SMES_LEVEL_FULL

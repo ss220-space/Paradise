@@ -19,6 +19,12 @@
 	integrity_failure = 0.4
 	pressure_resistance = 7 * ONE_ATMOSPHERE
 	req_access = list()
+	var/static/list/possible_configs = list(
+		/datum/greyscale_config/canister,
+		/datum/greyscale_config/canister/stripe,
+		/datum/greyscale_config/canister/double_stripe,
+		/datum/greyscale_config/canister/hazard,
+	)
 	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 10)
 
 	///Is the valve open?
@@ -415,11 +421,7 @@
 	window.overlays = window_overlays
 	add_overlay(window)
 
-// Both of these procs handle the external temperature damage.
-/obj/machinery/portable_atmospherics/canister/should_atmos_process(datum/gas_mixture/air, exposed_temperature)
-	return (exposed_temperature > TEMPERATURE_RESISTANCE && !shielding_powered)
-
-/obj/machinery/portable_atmospherics/canister/atmos_expose(datum/gas_mixture/air, exposed_temperature)
+/obj/machinery/portable_atmospherics/canister/temperature_expose(exposed_temperature, exposed_volume)
 	take_damage(5, BURN, 0)
 
 /obj/machinery/portable_atmospherics/canister/on_deconstruction(disassembled = TRUE)
@@ -550,7 +552,7 @@
 
 ///return the icon_state component for the canister's indicator light based on its current pressure reading
 /obj/machinery/portable_atmospherics/canister/proc/get_pressure_state()
-	var/air_pressure = air_contents.return_pressure()
+	var/air_pressure = air_contents?.return_pressure()
 	switch(air_pressure)
 		if((40 * ONE_ATMOSPHERE) to INFINITY)
 			return "can-3"
@@ -601,6 +603,19 @@
 
 /obj/machinery/portable_atmospherics/canister/ui_state(mob/user)
 	return GLOB.physical_state
+
+/obj/machinery/portable_atmospherics/canister/attack_ai(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/portable_atmospherics/canister/attack_ghost(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/portable_atmospherics/canister/attack_hand(mob/user)
+	if(..())
+		return TRUE
+
+	add_fingerprint(user)
+	ui_interact(user)
 
 /obj/machinery/portable_atmospherics/canister/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -707,11 +722,10 @@
 			var/initial_config = initial(greyscale_config)
 			if(isnull(initial_config))
 				return FALSE
-
 			var/datum/greyscale_modify_menu/menu = new(
-				src, usr, list("[initial_config]"), CALLBACK(src, PROC_REF(recolor)),
-				starting_icon_state = INITIAL_ICON_STATE(src),
-				starting_config = initial_config,
+				src, usr, possible_configs,
+				starting_icon_state = icon_state,
+				starting_config = INITIAL_ICON_STATE(src),
 				starting_colors = initial(greyscale_colors)
 			)
 			menu.ui_interact(usr)

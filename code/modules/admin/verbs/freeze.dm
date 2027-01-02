@@ -84,7 +84,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(admin_freeze, R_ADMIN, "Freeze", /atom/movable)
 		message_admins(span_notice("[key_name_admin(admin)] [frozen ? "froze" : "unfroze"] an empty [name]"))
 		log_admin("[key_name(admin)] [frozen ? "froze" : "unfroze"] an empty [name]")
 
-/obj/machinery/atmospherics/fission_reactor/admin_Freeze(client/admin)
+/obj/machinery/fission_reactor/admin_Freeze(client/admin)
 	var/obj/effect/overlay/adminoverlay/freeze_overlay = new
 	freeze_overlay.pixel_x = 16
 	if(!admin_intervention)

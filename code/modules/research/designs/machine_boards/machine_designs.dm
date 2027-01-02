@@ -10,6 +10,14 @@
 	build_path = /obj/item/circuitboard/thermomachine
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
 
+/datum/design/space_heater
+	id = "space_heater"
+	req_tech = list(RESEARCH_TREE_PROGRAMMING = 3, RESEARCH_TREE_PLASMA = 3)
+	build_type = IMPRINTER
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/space_heater
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
 /datum/design/cell_charger
 	id = "cell_charger"
 	build_path = /obj/item/circuitboard/cell_charger
@@ -34,6 +42,22 @@
 	build_path = /obj/item/circuitboard/smes
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
 
+/datum/design/power_connector
+	id = "power_connector"
+	req_tech = list(RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_POWERSTORAGE = 5, RESEARCH_TREE_ENGINEERING = 4)
+	build_type = IMPRINTER
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/smes/connector
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
+/datum/design/smesbank
+	id = "smesbank"
+	req_tech = list(RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_POWERSTORAGE = 5, RESEARCH_TREE_ENGINEERING = 4)
+	build_type = IMPRINTER
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/smesbank
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
 /datum/design/emitter
 	id = "emitter"
 	req_tech = list(RESEARCH_TREE_PROGRAMMING = 3, RESEARCH_TREE_POWERSTORAGE = 5, RESEARCH_TREE_ENGINEERING = 4)
@@ -50,20 +74,28 @@
 	build_path = /obj/item/circuitboard/turbine_computer
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
 
-/datum/design/power_compressor
+/datum/design/turbine_compressor
 	id = "power_compressor"
 	req_tech = list(RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_POWERSTORAGE = 5, RESEARCH_TREE_ENGINEERING = 4)
 	build_type = IMPRINTER
 	materials = list(MAT_GLASS = 1000)
-	build_path = /obj/item/circuitboard/power_compressor
+	build_path = /obj/item/circuitboard/turbine_compressor
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
 
-/datum/design/power_turbine
-	id = "power_turbine"
+/datum/design/turbine_rotor
+	id = "turbine_rotor"
 	req_tech = list(RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_POWERSTORAGE = 4, RESEARCH_TREE_ENGINEERING = 5)
 	build_type = IMPRINTER
 	materials = list(MAT_GLASS = 1000)
-	build_path = /obj/item/circuitboard/power_turbine
+	build_path = /obj/item/circuitboard/turbine_rotor
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
+/datum/design/turbine_stator
+	id = "turbine_stator"
+	req_tech = list(RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_POWERSTORAGE = 4, RESEARCH_TREE_ENGINEERING = 5)
+	build_type = IMPRINTER
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/turbine_stator
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
 
 /datum/design/quantumpad
@@ -442,6 +474,14 @@
 	build_path = /obj/item/circuitboard/mining_equipment_vendor
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_MISC)
 
+/datum/design/suit_storage_unit
+	id = "suit_storage_unit"
+	req_tech = list(RESEARCH_TREE_ENGINEERING = 3)
+	build_type = IMPRINTER
+	materials = list(MAT_GLASS=1000)
+	build_path = /obj/item/circuitboard/suit_storage_unit
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
 /datum/design/clawgame
 	id = "clawgame"
 	req_tech = list(RESEARCH_TREE_PROGRAMMING = 1)
@@ -596,7 +636,7 @@
 	build_path = /obj/item/circuitboard/machine/HFR_interface
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
 
-/datum/design/board/crystallizer
+/datum/design/crystallizer
 	id = "crystallizer"
 	build_type = IMPRINTER
 	req_tech = list(RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_ENGINEERING = 4)
@@ -604,7 +644,7 @@
 	build_path = /obj/item/circuitboard/machine/crystallizer
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
 
-/datum/design/board/portagrav
+/datum/design/portagrav
 	id = "portagrav"
 	build_type = IMPRINTER
 	req_tech = list(RESEARCH_TREE_PROGRAMMING = 3, RESEARCH_TREE_ENGINEERING = 4, RESEARCH_TREE_MAGNETS = 3)
@@ -612,10 +652,50 @@
 	build_path = /obj/item/circuitboard/portagrav
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
 
-/datum/design/board/electrolyzer
+/datum/design/electrolyzer
 	id = "electrolyzer"
 	build_type = IMPRINTER
 	req_tech = list(RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_ENGINEERING = 4)
 	materials = list(MAT_GLASS = 1000)
 	build_path = /obj/item/circuitboard/electrolyzer
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
+/datum/design/scrubber
+	id = "scrubber"
+	build_type = IMPRINTER
+	req_tech = list(RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_ENGINEERING = 4)
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/scrubber
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
+/datum/design/bluespace_scrubber
+	id = "bluespace_scrubber"
+	build_type = IMPRINTER
+	req_tech = list(RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_ENGINEERING = 4)
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/bluespace_scrubber
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
+/datum/design/gas_receiver
+	id = "gas_receiver"
+	build_type = IMPRINTER
+	req_tech = list(RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_ENGINEERING = 4)
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/gas_receiver
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
+/datum/design/pump
+	id = "pump"
+	build_type = IMPRINTER
+	req_tech = list(RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_ENGINEERING = 4)
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/pump
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
+/datum/design/pipe_scrubber
+	id = "pipe_scrubber"
+	build_type = IMPRINTER
+	req_tech = list(RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_ENGINEERING = 4)
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/pipe_scrubber
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)

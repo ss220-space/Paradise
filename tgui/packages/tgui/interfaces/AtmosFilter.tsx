@@ -5,61 +5,53 @@ import {
   Section,
 } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
+
 import { useBackend } from '../backend';
-import { GASES } from '../constants';
+import { getGasLabel } from '../constants';
 import { Window } from '../layouts';
 
-type AtmosData = {
-  filter_type: Record<string, BooleanLike>;
-} & AtmosBase;
+type Data = {
+  filter_types: Filter[];
+  on: BooleanLike;
+  rate: number;
+  max_rate: number;
+};
 
-export interface AtmosBase {
-  on: boolean;
-  pressure: number;
-  max_pressure: number;
-}
+type Filter = {
+  enabled: BooleanLike;
+  gas_id: string;
+};
 
-export const AtmosFilter = (props: unknown) => {
-  const { act, data } = useBackend<AtmosData>();
-  const { on, rate, max_rate, filter_types } = data;
+export const AtmosFilter = (props) => {
+  const { act, data } = useBackend<Data>();
+  const { filter_types = [], on, rate, max_rate } = data;
 
   return (
-    <Window width={380} height={220}>
+    <Window width={440} height={240}>
       <Window.Content>
-        <Section>
+        <Section
+          buttons={
+            <Button
+              icon={on ? 'power-off' : 'times'}
+              content={on ? 'On' : 'Off'}
+              selected={on}
+              onClick={() => act('power')}
+            />
+          }
+          fill
+          title="Gas Filter"
+        >
           <LabeledList>
-            <LabeledList.Item label="Power">
-              <Button
-                icon={on ? 'power-off' : 'power-off'}
-                color={on ? null : 'red'}
-                selected={on}
-                onClick={() => act('power')}
-              >
-                {on ? 'On' : 'Off'}
-              </Button>
-            </LabeledList.Item>
-            <LabeledList.Item label="Rate">
-              <Button
-                icon="fast-backward"
-                textAlign="center"
-                disabled={rate === 0}
-                width={2.2}
-                onClick={() =>
-                  act('rate', {
-                    rate: 'min',
-                  })
-                }
-              />
+            <LabeledList.Item label="Transfer Rate">
               <NumberInput
                 animated
-                unit="kPa"
-                width={6.1}
-                lineHeight={1.5}
-                step={10}
+                tickWhileDragging
+                step={1}
+                value={rate}
+                width="63px"
+                unit="L/s"
                 minValue={0}
                 maxValue={max_rate}
-                tickWhileDragging
-                value={rate}
                 onChange={(value) =>
                   act('rate', {
                     rate: value,
@@ -67,10 +59,10 @@ export const AtmosFilter = (props: unknown) => {
                 }
               />
               <Button
-                icon="fast-forward"
-                textAlign="center"
+                ml={1}
+                icon="plus"
+                content="Max"
                 disabled={rate === max_rate}
-                width={2.2}
                 onClick={() =>
                   act('rate', {
                     rate: 'max',
@@ -78,18 +70,19 @@ export const AtmosFilter = (props: unknown) => {
                 }
               />
             </LabeledList.Item>
-            <LabeledList.Item label="Filter">
-              {GASES.map((filter) => (
+            <LabeledList.Item label="Filter Types">
+              {filter_types.map(({ enabled, gas_id }, index) => (
                 <Button
-                  key={filter.label}
-                  selected={filter.path in filter_types}
+                  key={index}
+                  icon={enabled ? 'check-square-o' : 'square-o'}
+                  selected={enabled}
                   onClick={() =>
                     act('toggle_filter', {
-                      val: filter.path,
+                      val: gas_id,
                     })
                   }
                 >
-                  {filter.label}
+                  {getGasLabel(gas_id)}
                 </Button>
               ))}
             </LabeledList.Item>

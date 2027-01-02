@@ -17,7 +17,8 @@ Buildable meters
 	icon_state_preview = "manifold4w"
 	item_state = "buildpipe"
 	w_class = WEIGHT_CLASS_NORMAL
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT)
 	var/pipe_type
 	var/pipename
 	///Piping layer that we are going to be on
@@ -49,44 +50,54 @@ Buildable meters
 /obj/item/pipe/directional/he_junction
 	icon_state_preview = "junction"
 	pipe_type = /obj/machinery/atmospherics/pipe/heat_exchanging/junction
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
 
 /obj/item/pipe/directional/vent
 	name = "air vent fitting"
 	icon_state_preview = "uvent"
 	pipe_type = /obj/machinery/atmospherics/components/unary/vent_pump
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6 + SMALL_MATERIAL_AMOUNT / 2, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 6 + SMALL_MATERIAL_AMOUNT / 2, MAT_GLASS = SMALL_MATERIAL_AMOUNT / 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6 + SMALL_MATERIAL_AMOUNT / 2, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
 
 /obj/item/pipe/directional/scrubber
 	name = "air scrubber fitting"
 	icon_state_preview = "scrubber"
 	pipe_type = /obj/machinery/atmospherics/components/unary/vent_scrubber
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6 + SMALL_MATERIAL_AMOUNT / 2, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 6 + SMALL_MATERIAL_AMOUNT / 2, MAT_GLASS = SMALL_MATERIAL_AMOUNT / 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6 + SMALL_MATERIAL_AMOUNT / 2, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
 
 /obj/item/pipe/directional/connector
 	icon_state_preview = "connector"
 	pipe_type = /obj/machinery/atmospherics/components/unary/portables_connector
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
 
 /obj/item/pipe/directional/passive_vent
 	icon_state_preview = "pvent"
 	pipe_type = /obj/machinery/atmospherics/components/unary/passive_vent
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
 
 /obj/item/pipe/directional/injector
 	icon_state_preview = "injector"
 	pipe_type = /obj/machinery/atmospherics/components/unary/outlet_injector
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2, MAT_GLASS = SMALL_MATERIAL_AMOUNT / 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
 
 /obj/item/pipe/directional/he_exchanger
 	icon_state_preview = "heunary"
 	pipe_type = /obj/machinery/atmospherics/components/unary/heat_exchanger
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT, /datum/material/alloy/plasteel = SHEET_MATERIAL_AMOUNT)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT, MAT_GLASS = SHEET_MATERIAL_AMOUNT)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT, /datum/material/alloy/plasteel = SHEET_MATERIAL_AMOUNT)
 
+/*
 /obj/item/pipe/directional/airlock_pump
 	icon_state_preview = "airlock_pump"
 	pipe_type = /obj/machinery/atmospherics/components/unary/airlock_pump
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6, /datum/material/glass = SMALL_MATERIAL_AMOUNT * 0.7)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 6, MAT_GLASS = SMALL_MATERIAL_AMOUNT * 0.7)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6, /datum/material/glass = SMALL_MATERIAL_AMOUNT * 0.7)
+*/
 
 /obj/item/pipe/binary
 	RPD_type = PIPE_STRAIGHT
@@ -94,22 +105,26 @@ Buildable meters
 /obj/item/pipe/binary/layer_adapter
 	icon_state_preview = "manifoldlayer"
 	pipe_type = /obj/machinery/atmospherics/pipe/layer_manifold
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
 
 /obj/item/pipe/binary/color_adapter
 	icon_state_preview = "adapter_center"
 	pipe_type = /obj/machinery/atmospherics/pipe/color_adapter
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
 
 /obj/item/pipe/binary/pressure_pump
 	icon_state_preview = "pump"
 	pipe_type = /obj/machinery/atmospherics/components/binary/pump
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 6, MAT_GLASS = SMALL_MATERIAL_AMOUNT / 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
 
 /obj/item/pipe/binary/manual_valve
 	icon_state_preview = "mvalve"
 	pipe_type = /obj/machinery/atmospherics/components/binary/valve
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
 
 /obj/item/pipe/binary/bendable
 	RPD_type = PIPE_BENDABLE
@@ -125,12 +140,14 @@ Buildable meters
 	name = "gas filter fitting"
 	icon_state_preview = "filter"
 	pipe_type = /obj/machinery/atmospherics/components/trinary/filter
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 6, MAT_GLASS = SMALL_MATERIAL_AMOUNT / 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
 
 /obj/item/pipe/trinary/flippable/mixer
 	icon_state_preview = "mixer"
 	pipe_type = /obj/machinery/atmospherics/components/trinary/mixer
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 6, MAT_GLASS = SMALL_MATERIAL_AMOUNT / 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
 
 /obj/item/pipe/quaternary
 	RPD_type = PIPE_ONEDIR
@@ -152,7 +169,8 @@ Buildable meters
 /obj/item/pipe/quaternary/he_pipe
 	icon_state_preview = "he_manifold4w"
 	pipe_type = /obj/machinery/atmospherics/pipe/heat_exchanging/manifold4w
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
 
 /obj/item/pipe/Initialize(mapload, _pipe_type, _dir, obj/machinery/atmospherics/make_from, device_color, device_init_dir = SOUTH)
 	if(make_from)
@@ -448,7 +466,6 @@ GAME_VERB_SRC(/obj/item/pipe, flip, view(1), "Invert Pipe", null)
 	balloon_alert(user, "pipe layer set to [piping_layer]")
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
-
 /obj/item/pipe/trinary/flippable/examine(mob/user)
 	. = ..()
 	. += span_notice("You can flip the device by Right-Clicking it.")
@@ -507,3 +524,20 @@ GAME_VERB_SRC(/obj/item/pipe, flip, view(1), "Invert Pipe", null)
 /obj/item/pipe_meter/proc/setAttachLayer(new_layer = PIPING_LAYER_DEFAULT)
 	piping_layer = new_layer
 	PIPING_LAYER_DOUBLE_SHIFT(src, piping_layer)
+
+/obj/item/pipe_gsensor
+	name = "gas sensor"
+	desc = "A sensor that can be hooked to a computer"
+	icon = 'icons/obj/stationobjs.dmi'
+	icon_state = "gsensor0"
+	item_state = "buildpipe"
+	w_class = WEIGHT_CLASS_BULKY
+
+/obj/item/pipe_gsensor/wrench_act(mob/living/user, obj/item/I)
+	. = TRUE
+	if(!I.use_tool(src, user, volume = I.tool_volume))
+		return .
+	var/obj/machinery/air_sensor/sensor = new(loc)
+	sensor.add_fingerprint(user)
+	to_chat(user, span_notice("You have fastened the gas sensor."))
+	qdel(src)

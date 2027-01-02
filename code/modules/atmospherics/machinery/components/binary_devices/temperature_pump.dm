@@ -24,7 +24,7 @@
 	context[SCREENTIP_CONTEXT_ALT_LMB] = "Maximize transfer rate"
 	return CONTEXTUAL_SCREENTIP_SET
 
-/obj/machinery/atmospherics/components/binary/temperature_pump/click_ctrl(mob/user)
+/obj/machinery/atmospherics/components/binary/temperature_pump/CtrlClick(mob/user)
 	if(is_operational)
 		set_on(!on)
 		balloon_alert(user, "turned [on ? "on" : "off"]")

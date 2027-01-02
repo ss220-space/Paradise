@@ -398,6 +398,8 @@
 	var/turf/our_turf = get_turf(src)
 	var/datum/gas_mixture/int_air = return_obj_air()
 	var/datum/gas_mixture/env_air = our_turf.get_air()
+	if(isnull(int_air))
+		int_air = env_air
 	add_fingerprint(user)
 
 	var/unsafe_wrenching = FALSE
@@ -592,7 +594,7 @@
 		return
 	user.forceMove(target_move)
 	var/list/pipenetdiff = return_pipenets() ^ target_move.return_pipenets()
-	if(pipenetdiff.len)
+	if(length(pipenetdiff))
 		user.update_pipe_vision(full_refresh = TRUE)
 	if(world.time - user.last_played_vent > VENT_SOUND_DELAY)
 		user.last_played_vent = world.time

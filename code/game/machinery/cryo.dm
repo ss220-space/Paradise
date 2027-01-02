@@ -74,15 +74,6 @@
 	current_heat_capacity = 50 * C
 	efficiency = C
 
-/obj/machinery/atmospherics/components/unary/cryo_cell/atmos_init()
-	..()
-	if(node)
-		return
-	for(var/cdir in GLOB.cardinal)
-		node = find_connecting(cdir)
-		if(node)
-			break
-
 /obj/machinery/atmospherics/components/unary/cryo_cell/Destroy()
 	QDEL_NULL(beaker)
 	QDEL_NULL(occupant_overlay)
@@ -162,24 +153,26 @@
 		auto_eject(AUTO_EJECT_HEALTHY)
 		return
 
-	if(air_contents)
+	if(airs[1])
 		process_occupant()
 
 	return TRUE
 
 /obj/machinery/atmospherics/components/unary/cryo_cell/process_atmos(seconds)
-	if(!node)
+	if(!nodes[1])
 		return FALSE
 
 	if(!on)
 		return FALSE
 
+	var/datum/gas_mixture/air_contents = airs[1]
+
 	if(air_contents)
 		temperature_archived = air_contents.temperature()
 		heat_gas_contents()
 
-	if(abs(temperature_archived-air_contents.temperature()) > 1)
-		parent.update = TRUE
+	if(abs(temperature_archived - air_contents.temperature()) > 1)
+		update_parents()
 
 /obj/machinery/atmospherics/components/unary/cryo_cell/AllowDrop()
 	return FALSE
@@ -231,6 +224,8 @@
 		occupantData["fireLoss"] = occupant.getFireLoss()
 		occupantData["bodyTemperature"] = occupant.bodytemperature
 	data["occupant"] = occupantData
+
+	var/datum/gas_mixture/air_contents = airs[1]
 
 	data["cellTemperature"] = round(air_contents.temperature())
 	data["cellTemperatureStatus"] = "good"
@@ -374,6 +369,7 @@
 		. += mutable_appearance(icon = icon, icon_state = "lid[on]", layer = occupant_overlay.layer + 0.01)
 
 /obj/machinery/atmospherics/components/unary/cryo_cell/proc/process_occupant()
+	var/datum/gas_mixture/air_contents = airs[1]
 	if(air_contents.total_moles() < 10)
 		return
 
@@ -407,17 +403,18 @@
 		return null
 
 	//return breathable air
-	var/datum/gas_mixture/air1 = air_contents
+	var/datum/gas_mixture/air1 = airs[1]
 	var/breath_percentage = breath_request / air1.volume
 	. = air1.remove(air1.total_moles() * breath_percentage)
 
 	//update molar changes throughout the pipenet
-	parent?.update = 1
+	update_parents()
 
 /obj/machinery/atmospherics/components/unary/cryo_cell/proc/heat_gas_contents()
 	if(!occupant)
 		return
 	var/cold_protection = 0
+	var/datum/gas_mixture/air_contents = airs[1]
 	var/temperature_delta = air_contents.temperature() - occupant.bodytemperature // The only semi-realistic thing here: share temperature between the cell and the occupant.
 
 	if(ishuman(occupant))
@@ -475,7 +472,7 @@
 	if(M.abiotic())
 		balloon_alert(usr, "руки субъекта заняты!")
 		return
-	if(!node)
+	if(!nodes[1])
 		balloon_alert(usr, "не подключено!")
 		return
 

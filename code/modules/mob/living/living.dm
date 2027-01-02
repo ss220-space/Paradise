@@ -1419,10 +1419,11 @@ GAME_VERB(/mob/living, resist, "Сопротивляться", VERB_CATEGORY_IC)
 		return heat_turf.temperature
 	if(istype(loc, /obj/machinery/atmospherics/components/unary/cryo_cell))
 		var/obj/machinery/atmospherics/components/unary/cryo_cell/C = loc
-		if(C.air_contents.total_moles() < 10)
+		var/datum/gas_mixture/gas = C.return_obj_air()
+		if(gas?.total_moles() < 10)
 			return environment.temperature()
 		else
-			return C.air_contents.temperature()
+			return gas.temperature()
 	if(environment)
 		return environment.temperature()
 	return T0C

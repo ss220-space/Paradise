@@ -1,7 +1,7 @@
 /obj/structure/logistics_pipe
 	name = "logistics pipe"
 	desc = "Подпольная труба логистической сети."
-	icon = 'icons/obj/pipes_and_stuff/not_atmos/logistics.dmi'
+	icon = 'icons/obj/pipes_n_cables/logistics.dmi'
 	icon_state = "logi-s"
 	base_icon_state = "logi-s"
 	anchored = TRUE
@@ -178,11 +178,6 @@
 		construct.set_anchored(TRUE)
 		transfer_fingerprints_to(construct)
 	spew_forth()
-	return ..()
-
-/obj/structure/logistics_pipe/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
-	if(mode == RPD_DELETE_MODE)
-		return FALSE
 	return ..()
 
 /obj/structure/logistics_pipe/segment

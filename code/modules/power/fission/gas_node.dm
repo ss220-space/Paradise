@@ -12,7 +12,7 @@
 	var/target_pressure = 100000 // Maximum pressure in KPA
 
 	/// Hold which reactor the intake is connected to.
-	var/obj/machinery/atmospherics/fission_reactor/linked_reactor
+	var/obj/machinery/fission_reactor/linked_reactor
 	/// Is this vent taking air in or out. TRUE by default.
 	var/intake_vent = TRUE
 
@@ -77,9 +77,9 @@
 
 	if(intake_vent)
 		network1 = get_reactor_gas()
-		network2 = air_contents
+		network2 = airs[1]
 	else
-		network1 = air_contents
+		network1 = airs[1]
 		network2 = get_reactor_gas()
 
 	if(!network1 || !network2)
@@ -100,7 +100,7 @@
 		var/datum/gas_mixture/removed = network2.remove(transfer_moles)
 		network1.merge(removed)
 
-		parent.update = TRUE
+		update_parents()
 
 	return TRUE
 
@@ -126,7 +126,7 @@
 	initialize_directions = dir
 	for(var/obj/machinery/atmospherics/target in get_step(src, dir))
 		if(target.initialize_directions & get_dir(target,src))
-			node = target
+			nodes[1] = target
 			break
 	form_link(FALSE)
 	initialize_atmos_network()
@@ -136,10 +136,10 @@
 /obj/machinery/atmospherics/components/unary/reactor_gas_node/proc/form_link(silent = FALSE)
 	linked_reactor = null
 	var/turf/T = get_step(src, REVERSE_DIR(dir))
-	for(var/obj/machinery/atmospherics/fission_reactor/reactor in T)
+	for(var/obj/machinery/fission_reactor/reactor in T)
 		linked_reactor = reactor
 	for(var/obj/structure/filler/filler in T)
-		if(istype(filler.parent, /obj/machinery/atmospherics/fission_reactor))
+		if(istype(filler.parent, /obj/machinery/fission_reactor))
 			linked_reactor = filler.parent
 	if(silent)
 		return

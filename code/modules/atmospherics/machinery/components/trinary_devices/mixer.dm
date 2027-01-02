@@ -30,7 +30,7 @@
 	context[SCREENTIP_CONTEXT_ALT_LMB] = "Maximize target pressure"
 	return CONTEXTUAL_SCREENTIP_SET
 
-/obj/machinery/atmospherics/components/trinary/mixer/click_ctrl(mob/user)
+/obj/machinery/atmospherics/components/trinary/mixer/CtrlClick(mob/user)
 	if(is_operational)
 		set_on(!on)
 		balloon_alert(user, "turned [on ? "on" : "off"]")
@@ -131,6 +131,19 @@
 
 	var/datum/pipeline/parent3 = parents[3]
 	parent3.update = TRUE
+
+/obj/machinery/atmospherics/components/trinary/mixer/attack_ai(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/atmospherics/components/trinary/mixer/attack_ghost(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/atmospherics/components/trinary/mixer/attack_hand(mob/user)
+	if(..())
+		return TRUE
+
+	add_fingerprint(user)
+	ui_interact(user)
 
 /obj/machinery/atmospherics/components/trinary/mixer/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)

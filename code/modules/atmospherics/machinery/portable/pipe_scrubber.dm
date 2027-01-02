@@ -110,6 +110,19 @@
 	internal_tank.air_contents.merge(filtered) // Store filtered out gasses.
 	air_contents.merge(filtering) // Returned the cleaned gas.
 
+/obj/machinery/portable_atmospherics/pipe_scrubber/attack_ai(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/portable_atmospherics/pipe_scrubber/attack_ghost(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/portable_atmospherics/pipe_scrubber/attack_hand(mob/user)
+	if(..())
+		return TRUE
+
+	add_fingerprint(user)
+	ui_interact(user)
+
 /obj/machinery/portable_atmospherics/pipe_scrubber/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)

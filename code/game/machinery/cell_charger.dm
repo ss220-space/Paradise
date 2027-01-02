@@ -4,7 +4,7 @@
 	icon = 'icons/obj/machines/cell_charger.dmi'
 	icon_state = "ccharger"
 	power_channel = AREA_USAGE_EQUIP
-	circuit = /obj/item/circuitboard/machine/cell_charger
+	circuit = /obj/item/circuitboard/cell_charger
 	pass_flags = PASSTABLE
 	var/obj/item/stock_parts/cell/charging = null
 	var/charge_rate = 0.25 * STANDARD_CELL_RATE
@@ -18,7 +18,7 @@
 	if(!(machine_stat & (BROKEN|NOPOWER)))
 		var/newlevel = round(charging.percent() * 4 / 100)
 		. += "ccharger-o[newlevel]"
-	. += image(charging.icon, charging.icon_state)
+	. += image(icon, charging.icon_state)
 	if(charging.grown_battery)
 		. += mutable_appearance('icons/obj/machines/cell_charger.dmi', "grown_wires")
 	. += "ccharger-[charging.connector_type]-on"

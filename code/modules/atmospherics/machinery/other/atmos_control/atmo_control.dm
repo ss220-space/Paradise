@@ -12,7 +12,7 @@
 	var/show_sensors = TRUE
 	var/list/sensors
 	var/list/sensors_objects = list()
-	var/static/list/sensor_types = typecache(list(
+	var/static/list/sensor_types = typecacheof(list(
 		/obj/machinery/air_sensor,
 		/obj/machinery/meter,
 	))
@@ -56,7 +56,7 @@
 /obj/machinery/computer/general_air_control/proc/link_device(datum/weakref/machine, slot)
 	if(slot == AIR_COMPUTER_MULTITOOL_SENSOR)
 		if(!(machine in sensors_objects))
-			continue
+			return
 		sensors[machine] = TRUE
 
 /obj/machinery/computer/general_air_control/proc/unlink(datum/weakref/machine)
@@ -143,11 +143,11 @@
 
 	var/datum/weakref/output_ref
 
-	var/static/list/input_linkable = typecache(list(
+	var/static/list/input_linkable = typecacheof(list(
 		/obj/machinery/atmospherics/components/unary/outlet_injector = TRUE,
 		/obj/machinery/atmospherics/components/unary/vent_pump = TRUE,
 	))
-	var/static/list/output_linkable = typecache(list(
+	var/static/list/output_linkable = typecacheof(list(
 		/obj/machinery/atmospherics/components/unary/vent_pump = TRUE,
 	))
 

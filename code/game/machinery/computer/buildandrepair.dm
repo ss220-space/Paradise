@@ -122,7 +122,7 @@
 			comp_path = def_components[comp_path]
 
 		if(ispath(comp_path, /obj/item/stack))
-			machine.component_parts += new comp_path(machine, comp_am)
+			machine.component_parts += new comp_path(machine, comp_amt)
 			continue
 		for(var/_ in 1 to comp_amt)
 			if(!.)
@@ -775,9 +775,12 @@
 /obj/structure/computerframe/Initialize(mapload, obj/item/circuitboard/circuit)
 	. = ..()
 
-	if(circuit)
+	if(ispath(circuit))
 		src.circuit = new circuit(src)
-		state = STATE_GLASS	// Spawned during completed computer Init, so it's completed.
+		state = STATE_GLASS
+	if(istype(circuit))
+		src.circuit = circuit
+		state = STATE_GLASS
 
 /obj/structure/computerframe/examine(mob/user)
 	. = ..()

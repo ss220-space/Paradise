@@ -17038,7 +17038,7 @@
 /turf/simulated/floor/plasteel/dark,
 /area/station/hallway/secondary/exit)
 "cOV" = (
-/obj/machinery/atmospherics/air_sensor/pl{
+/obj/machinery/air_sensor/pl{
 	id_tag = "tox_sensor"
 	},
 /turf/simulated/floor/engine/plasma,
@@ -26768,7 +26768,7 @@
 	},
 /area/station/command/office/captain/bedroom)
 "eDa" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	frequency = 1222;
 	id_tag = "burn_sensor"
 	},
@@ -32160,7 +32160,7 @@
 /turf/simulated/floor/glass,
 /area/station/maintenance/fsmaint)
 "fAN" = (
-/obj/machinery/atmospherics/air_sensor/o2{
+/obj/machinery/air_sensor/o2{
 	id_tag = "o2_sensor"
 	},
 /turf/simulated/floor/engine/o2,
@@ -42643,7 +42643,7 @@
 /turf/simulated/floor/carpet,
 /area/station/legal/courtroom)
 "hqY" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "air_sensor"
 	},
 /turf/simulated/floor/engine/air,
@@ -80143,7 +80143,7 @@
 	},
 /area/station/hallway/primary/central/second/east)
 "nIy" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "mix_sensor"
 	},
 /turf/simulated/floor/engine/insulated/vacuum,
@@ -104385,7 +104385,7 @@
 	},
 /area/station/cargo/office)
 "rOI" = (
-/obj/machinery/atmospherics/air_sensor/n2o{
+/obj/machinery/air_sensor/n2o{
 	id_tag = "n2o_sensor"
 	},
 /turf/simulated/floor/engine/n20,
@@ -133203,7 +133203,7 @@
 	},
 /area/station/command/bridge)
 "wJa" = (
-/obj/machinery/atmospherics/air_sensor/co2{
+/obj/machinery/air_sensor/co2{
 	id_tag = "co2_sensor"
 	},
 /turf/simulated/floor/engine/co2,
@@ -140032,7 +140032,7 @@
 /turf/simulated/floor/mech_bay_recharge_floor,
 /area/station/science/robotics/showroom)
 "xNE" = (
-/obj/machinery/atmospherics/air_sensor/n2{
+/obj/machinery/air_sensor/n2{
 	id_tag = "n2_sensor"
 	},
 /turf/simulated/floor/engine/n2,

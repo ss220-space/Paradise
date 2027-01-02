@@ -451,4 +451,4 @@
 		return
 	user.visible_message(span_warning("[user] furiously claws at [src]!"), span_notice("You manage to clear away the stuff blocking [src]."), span_hear("You hear loud scraping noises."))
 	set_welded(FALSE)
-	playsound(loc, 'sound/items/weapons/bladeslice.ogg', 100, TRUE)
+	playsound(loc, 'sound/weapons/bladeslice.ogg', 100, TRUE)

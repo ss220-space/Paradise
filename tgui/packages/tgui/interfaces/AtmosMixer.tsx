@@ -4,133 +4,108 @@ import {
   NumberInput,
   Section,
 } from 'tgui-core/components';
+import type { BooleanLike } from 'tgui-core/react';
+
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
-import type { AtmosBase } from './AtmosFilter';
 
-type AtmosMixerData = {
+type Data = {
+  on: BooleanLike;
+  set_pressure: number;
+  max_pressure: number;
   node1_concentration: number;
   node2_concentration: number;
-} & AtmosBase;
+};
 
-export const AtmosMixer = (props: unknown) => {
-  const { act, data } = useBackend<AtmosMixerData>();
+export const AtmosMixer = (props) => {
+  const { act, data } = useBackend<Data>();
   const {
     on,
-    pressure,
+    set_pressure,
     max_pressure,
     node1_concentration,
     node2_concentration,
   } = data;
 
   return (
-    <Window width={330} height={165}>
+    <Window width={370} height={165}>
       <Window.Content>
         <Section>
           <LabeledList>
             <LabeledList.Item label="Power">
               <Button
-                icon={on ? 'power-off' : 'power-off'}
-                color={on ? null : 'red'}
+                icon={on ? 'power-off' : 'times'}
+                content={on ? 'On' : 'Off'}
                 selected={on}
                 onClick={() => act('power')}
-              >
-                {on ? 'On' : 'Off'}
-              </Button>
-            </LabeledList.Item>
-            <LabeledList.Item label="Rate">
-              <Button
-                icon="fast-backward"
-                textAlign="center"
-                disabled={pressure === 0}
-                width={2.2}
-                onClick={() => act('min_pressure')}
               />
+            </LabeledList.Item>
+            <LabeledList.Item label="Output Pressure">
               <NumberInput
                 animated
+                value={set_pressure}
                 unit="kPa"
-                width={6.1}
-                lineHeight={1.5}
-                step={10}
+                width="75px"
                 minValue={0}
                 maxValue={max_pressure}
-                tickWhileDragging
-                value={pressure}
+                step={10}
                 onChange={(value) =>
-                  act('custom_pressure', {
+                  act('pressure', {
                     pressure: value,
                   })
                 }
               />
               <Button
-                icon="fast-forward"
-                textAlign="center"
-                disabled={pressure === max_pressure}
-                width={2.2}
-                onClick={() => act('max_pressure')}
+                ml={1}
+                icon="plus"
+                content="Max"
+                disabled={set_pressure === max_pressure}
+                onClick={() =>
+                  act('pressure', {
+                    pressure: 'max',
+                  })
+                }
               />
             </LabeledList.Item>
-            <NodeControls node_name="Node 1" node_ref={node1_concentration} />
-            <NodeControls node_name="Node 2" node_ref={node2_concentration} />
+            <LabeledList.Item label="Main Node" labelColor="green">
+              <NumberInput
+                animated
+                tickWhileDragging
+                value={node1_concentration}
+                step={1}
+                unit="%"
+                width="60px"
+                minValue={0}
+                maxValue={100}
+                stepPixelSize={2}
+                onChange={(value) =>
+                  act('node1', {
+                    concentration: value,
+                  })
+                }
+              />
+            </LabeledList.Item>
+            <LabeledList.Item label="Side Node" labelColor="blue">
+              <NumberInput
+                animated
+                tickWhileDragging
+                value={node2_concentration}
+                step={1}
+                unit="%"
+                width="60px"
+                minValue={0}
+                maxValue={100}
+                stepPixelSize={2}
+                onChange={(value) =>
+                  act('node2', {
+                    concentration: value,
+                  })
+                }
+              />
+            </LabeledList.Item>
           </LabeledList>
         </Section>
       </Window.Content>
     </Window>
-  );
-};
-
-type NodeControleProps = {
-  node_name: string;
-  node_ref: number;
-};
-
-const NodeControls = (props: NodeControleProps) => {
-  const { act } = useBackend();
-  const { node_name, node_ref } = props;
-
-  return (
-    <LabeledList.Item label={node_name}>
-      <Button
-        icon="fast-backward"
-        textAlign="center"
-        width={2.2}
-        disabled={node_ref === 0}
-        onClick={() =>
-          act('set_node', {
-            node_name: node_name,
-            concentration: (node_ref - 10) / 100,
-          })
-        }
-      />
-      <NumberInput
-        animated
-        step={0.1}
-        unit="%"
-        width={6.1}
-        lineHeight={1.5}
-        stepPixelSize={10}
-        minValue={0}
-        maxValue={100}
-        value={node_ref}
-        onChange={(value) =>
-          act('set_node', {
-            node_name: node_name,
-            concentration: value / 100,
-          })
-        }
-      />
-      <Button
-        icon="fast-forward"
-        textAlign="center"
-        width={2.2}
-        disabled={node_ref === 100}
-        onClick={() =>
-          act('set_node', {
-            node_name: node_name,
-            concentration: (node_ref + 10) / 100,
-          })
-        }
-      />
-    </LabeledList.Item>
   );
 };

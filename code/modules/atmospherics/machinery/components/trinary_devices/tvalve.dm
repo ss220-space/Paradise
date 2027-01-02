@@ -2,28 +2,32 @@
 #define TVALVE_STATE_SIDE 1
 
 /obj/machinery/atmospherics/components/trinary/tvalve
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/tvalve.dmi'
-	icon_state = "map_tvalve0"
+	icon_state = "map_mtvalve0"
+	pipe_state = "tvalve"
 
 	name = "manual switching valve"
 	desc = "A pipe valve."
 
 	can_unwrench = TRUE
+	construction_type = /obj/item/pipe/trinary/flippable
+	custom_reconcilation = TRUE
+	/// Type of valve (manual or digital), used to set the icon of the component in update_icon_nopipes()
+	var/valve_type = MANUAL_VALVE
 
 	var/state = TVALVE_STATE_STRAIGHT
 
 	var/switching = FALSE
 
 /obj/machinery/atmospherics/components/trinary/tvalve/bypass
-	icon_state = "map_tvalve1"
+	icon_state = "map_mtvalve1"
 	state = TVALVE_STATE_SIDE
 
 /obj/machinery/atmospherics/components/trinary/tvalve/flipped
-	icon_state = "map_tvalvem0"
+	icon_state = "map_mtvalvem0"
 	flipped = 1
 
 /obj/machinery/atmospherics/components/trinary/tvalve/flipped/bypass
-	icon_state = "map_tvalvem1"
+	icon_state = "map_mtvalvem1"
 	state = TVALVE_STATE_SIDE
 
 /obj/machinery/atmospherics/components/trinary/tvalve/examine(mob/user)
@@ -32,11 +36,19 @@
 
 /obj/machinery/atmospherics/components/trinary/tvalve/update_icon_nopipes(animation = FALSE)
 	var/flipstate = flipped ? "m" : ""
-	var/layer_suffix = set_overlay_offset(piping_layer)
 	if(animation)
-		flick("tvalve[flipstate][state][!state]-[layer_suffix]", src)
-	icon_state = "tvalve[flipstate][state]-[layer_suffix]"
+		var/mutable_appearance/center = mutable_appearance(icon, "[valve_type]tvalve[flipstate][state][!state]")
+		center.dir = dir
+		PIPING_LAYER_DOUBLE_SHIFT(center, piping_layer)
+		flick_overlay_view(center, 1 SECONDS)
+	icon_state = ""
 
+/obj/machinery/atmospherics/components/trinary/tvalve/update_overlays()
+	. = ..()
+	var/flipstate = flipped ? "m" : ""
+	var/mutable_appearance/center = mutable_appearance(icon, "[valve_type]tvalve[flipstate][state]")
+	PIPING_LAYER_DOUBLE_SHIFT(center, piping_layer)
+	. += center
 
 /obj/machinery/atmospherics/components/trinary/tvalve/proc/switch_side()
 	if(state == TVALVE_STATE_STRAIGHT)
@@ -62,6 +74,17 @@
 	reconcile_after_switch()
 	investigate_log("was set to straight by [usr ? key_name_log(usr) : "a remote signal"]", INVESTIGATE_ATMOS)
 	return TRUE
+
+/obj/machinery/atmospherics/components/trinary/tvalve/return_pipenets_for_reconcilation(datum/pipeline/requester)
+	. = list()
+	if(!state)
+		if(requester != parents[2]) // otherwise dc'd side connects to both other sides!
+			. |= parents[1]
+			. |= parents[3]
+	else
+		if(requester != parents[3])
+			. |= parents[1]
+			. |= parents[2]
 
 /obj/machinery/atmospherics/components/trinary/tvalve/proc/reconcile_after_switch()
 	update_parents()
@@ -110,19 +133,22 @@
 /obj/machinery/atmospherics/components/trinary/tvalve/digital		// can be controlled by AI
 	name = "digital switching valve"
 	desc = "A digitally controlled valve."
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/digital_tvalve.dmi'
+	valve_type = DIGITAL_VALVE
+	icon_state = "map_dtvalve0"
+	pipe_state = "dtvalve"
 
 /obj/machinery/atmospherics/components/binary/valve/digital/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/usb_port, typecacheof(list(/obj/item/circuit_component/digital_tvalve), only_root_path = TRUE))
 
-/obj/machinery/atmospherics/components/trinary/tvalve/digital/update_icon_nopipes(animation = FALSE)
-	var/flipstate = flipped ? "m" : ""
-	var/layer_suffix = set_overlay_offset(piping_layer)
+/obj/machinery/atmospherics/components/trinary/tvalve/digital/update_overlays()
 	if(!powered())
-		icon_state = "tvalve[flipstate]nopower-[layer_suffix]"
+		var/flipstate = flipped ? "m" : ""
+		var/mutable_appearance/center = mutable_appearance(icon, "dtvalve[flipstate]nopower")
+		PIPING_LAYER_DOUBLE_SHIFT(center, piping_layer)
+		. += center
 		return
-	return ..(animation)
+	return ..()
 
 /obj/machinery/atmospherics/components/trinary/tvalve/digital/attack_ai(mob/user)
 	return attack_hand(user)
@@ -136,15 +162,15 @@
 	..()
 
 /obj/machinery/atmospherics/components/trinary/tvalve/digital/bypass
-	icon_state = "map_tvalve1"
+	icon_state = "map_dtvalve1"
 	state = TVALVE_STATE_SIDE
 
 /obj/machinery/atmospherics/components/trinary/tvalve/digital/flipped
-	icon_state = "map_tvalvem0"
+	icon_state = "map_dtvalvem0"
 	flipped = TRUE
 
 /obj/machinery/atmospherics/components/trinary/tvalve/digital/flipped/bypass
-	icon_state = "map_tvalvem1"
+	icon_state = "map_dtvalvem1"
 	state = TVALVE_STATE_SIDE
 
 /obj/item/circuit_component/digital_tvalve

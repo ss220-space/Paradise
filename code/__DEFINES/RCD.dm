@@ -22,3 +22,6 @@
 #define RCD_COST_WINDOW 4
 #define RCD_COST_AIRLOCK 6
 #define RCD_COST_FIRELOCK 5
+
+/// Upgrades for the Rapid Pipe Dispenser to unwrench pipes
+#define RPD_UPGRADE_UNWRENCH (1 << 0)

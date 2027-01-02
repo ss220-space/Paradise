@@ -7,7 +7,7 @@
 	base_icon_state = "teg"
 	density = TRUE
 	use_power = NO_POWER_USE
-	circuit = /obj/item/circuitboard/machine/thermoelectric_generator
+	circuit = /obj/item/circuitboard/thermoelectric_generator
 
 	///The cold circulator machine, containing cold gas for the mix.
 	var/obj/machinery/atmospherics/components/binary/circulator/cold_circ
@@ -52,9 +52,9 @@
 
 	var/level = min(round(lastgenlev / 100000), 11)
 	if(level)
-		. += mutable_appearance('icons/obj/machines/engine/other.dmi', "[base_icon_state]-op[level]")
+		. += mutable_appearance(icon, "[base_icon_state]-op[level]")
 	if(hot_circ && cold_circ)
-		. += "[base_icon_state]-oc[last_pressure_overlay]"
+		. += mutable_appearance(icon, "[base_icon_state]-oc[last_pressure_overlay]")
 
 /obj/machinery/power/thermoelectric_generator/wrench_act(mob/living/user, obj/item/tool)
 	if(!panel_open)

@@ -219,7 +219,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 		return null
 	var/ratio = amount / total_moles
 
-	var/datum/gas_mixture/removed = new type(volume)
+	var/datum/gas_mixture/removed = new copy_type(volume)
 	var/list/cached_removed_moles = removed.moles //accessing datum vars is slower than proc vars
 
 	removed.private_temperature = private_temperature
@@ -241,7 +241,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	ratio = min(ratio, 1)
 
 	var/list/cached_moles = moles
-	var/datum/gas_mixture/removed = new type(volume)
+	var/datum/gas_mixture/removed = new copy_type(volume)
 	var/list/cached_removed_moles = removed.moles //accessing datum vars is slower than proc vars
 
 	removed.private_temperature = private_temperature
@@ -261,7 +261,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	amount = min(amount, cached_moles[gas_id])
 	if(amount <= 0)
 		return null
-	var/datum/gas_mixture/removed = new type
+	var/datum/gas_mixture/removed = new copy_type
 	removed.private_temperature = private_temperature
 	removed.moles[gas_id] = amount
 	cached_moles[gas_id] -= amount
@@ -276,7 +276,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	ratio = min(ratio, 1)
 
 	var/list/cached_moles = moles
-	var/datum/gas_mixture/removed = new type
+	var/datum/gas_mixture/removed = new copy_type
 	var/list/cached_removed_moles = removed.moles //accessing datum vars is slower than proc vars
 
 	removed.private_temperature = private_temperature
@@ -876,6 +876,10 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 		var/turf/simulated/S = bound_turf
 		S.update_visuals()
 	ASSERT(SSair.is_in_milla_safe_code())
+	if(!synchronized)
+		synchronized = TRUE
+		SSair.bound_mixtures += src
+
 
 /datum/gas_mixture/bound_to_turf/set_gas(gas_specie, amount)
 	moles[gas_specie] = amount

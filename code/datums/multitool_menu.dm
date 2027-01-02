@@ -327,7 +327,7 @@
 // air_sensor
 ////////////////////////////////
 /datum/multitool_menu/air_sensor
-	holder_type = /obj/machinery/atmospherics/air_sensor
+	holder_type = /obj/machinery/air_sensor
 	menu_id = "air_sensor"
 
 /datum/multitool_menu/air_sensor/_ui_data()
@@ -350,12 +350,19 @@
 		if("toggle_flag")
 			var/bitflag = text2num(params["bitflag"])
 			toggle_out_flag(bitflag)
+		if("toggle_gas")
+			var/gas = text2path(params["bitflag"])
+			toggle_out_gas(gas)
 		else
 			return ..()
 
 /datum/multitool_menu/air_sensor/proc/toggle_out_flag(bitflag_value)
 	var/obj/machinery/air_sensor/my_holder = holder
 	my_holder.toggle_out_flag(bitflag_value)
+
+/datum/multitool_menu/air_sensor/proc/toggle_out_gas(gas_value)
+	var/obj/machinery/air_sensor/my_holder = holder
+	my_holder.toggle_out_gas(gas_value)
 
 /datum/multitool_menu/air_sensor/proc/toggle_bolts()
 	var/obj/machinery/air_sensor/my_holder = holder
