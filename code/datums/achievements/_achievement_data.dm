@@ -4,6 +4,8 @@
 	var/owner_ckey
 	///Up to date list of all achievements and their info.
 	var/data = list()
+	/// Values written before the award data finished loading, applied once load_all_achievements() finishes
+	var/list/pending_values
 	///Original status of achievement.
 	var/original_cached_data = list()
 	///All icons for the UI of achievements
@@ -22,11 +24,15 @@
 
 ///Gets list of changed rows in MassInsert format
 /datum/achievement_data/proc/get_changed_data()
+	apply_pending_values()
 	. = list()
 	for(var/key in data)
 		var/datum/award/award = SSachievements.awards[key]
+		if(!award)
+			continue
 
-		if(data[key] == original_cached_data[key])//If our data from before is not the same as now, save it to db.
+		//A missing original value means the record was written before loading and still has to be saved.
+		if(!isnull(original_cached_data[key]) && data[key] == original_cached_data[key])//If our data from before is not the same as now, save it to db.
 			continue
 
 		var/deets = award.get_changed_rows(src)
@@ -60,16 +66,63 @@
 		var/datum/award/award = SSachievements.awards[award_type]
 		if(!award || !award.name) //Skip abstract achievements types
 			continue
+		if(!isnull(data[award_type])) //Keep values written before loading
+			continue
 		award.on_achievement_data_init(src, key_value[award.database_id])
+
+	apply_pending_values()
+	refresh_owner_survival_skill_points()
+
+///Returns the cached award value, preferring values written before loading.
+/datum/achievement_data/proc/get_award_value(award_type)
+	if(pending_values && !isnull(pending_values[award_type]))
+		return pending_values[award_type]
+	return data[award_type]
+
+///Stores an award value, deferring it until the award data finishes loading if needed.
+/datum/achievement_data/proc/set_award_value(award_type, value)
+	if(isnull(data[award_type]))
+		if(!pending_values)
+			pending_values = list()
+		pending_values[award_type] = value
+		return
+	if(pending_values)
+		pending_values[award_type] = null
+	data[award_type] = value
+
+///Applies the values written before loading to the loaded award data.
+/datum/achievement_data/proc/apply_pending_values()
+	if(!length(pending_values))
+		return
+	var/list/unapplied = null
+	for(var/award_type in pending_values)
+		var/value = pending_values[award_type]
+		if(isnull(value))
+			continue
+		if(!SSachievements.awards[award_type])
+			if(!unapplied)
+				unapplied = list()
+			unapplied[award_type] = value
+			continue
+		data[award_type] = value
+	pending_values = unapplied
+
+///Refreshes the owner's survival skill points once the achievement data finishes loading
+/datum/achievement_data/proc/refresh_owner_survival_skill_points()
+	var/datum/persistent_client/persistent_client = GLOB.persistent_clients_by_ckey[owner_ckey]
+	if(persistent_client?.achievements != src)
+		return
+	var/datum/mind/mind = persistent_client.mob?.mind
+	mind?.refresh_survival_skill_points()
 
 ///Updates local cache with db data for the given achievement type if it wasn't loaded yet.
 /datum/achievement_data/proc/get_data(achievement_type)
 	var/datum/award/award = SSachievements.awards[achievement_type]
 
-	if(!award.name)
+	if(!award || !award.name)
 		return FALSE
 
-	if(data[achievement_type])
+	if(!isnull(data[achievement_type]))
 		return
 
 	award.load(src)
@@ -87,7 +140,7 @@
 
 ///Getter for the status/score of an achievement
 /datum/achievement_data/proc/get_achievement_status(achievement_type)
-	return data[achievement_type]
+	return get_award_value(achievement_type)
 
 /datum/achievement_data/ui_assets(mob/user)
 	return list(
@@ -118,7 +171,8 @@
 		if(!award.name) //No name? we a subtype.
 			continue
 
-		if(isnull(data[achievement_type])) //We're still loading
+		var/current_value = get_award_value(achievement_type)
+		if(isnull(current_value)) //We're still loading
 			continue
 
 		var/list/award_data = list(
@@ -126,7 +180,7 @@
 			"desc" = award.desc,
 			"category" = award.category,
 			"icon_class" = assets.icon_class_name("achievement-[award.icon_state]"),
-			"value" = data[achievement_type],
+			"value" = current_value,
 			)
 
 		award_data += award.get_ui_data(award_data, src)

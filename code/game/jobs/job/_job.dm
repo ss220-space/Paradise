@@ -284,6 +284,9 @@
 		H.dna.species.job_pre_equip(H)
 		return
 
+	if(H.client?.prefs)
+		H.client.prefs.form_choosen_gears()
+
 	for(var/gear in H.client.prefs.choosen_gears)
 		var/datum/gear/gear_datum = H.client.prefs.choosen_gears[gear]
 

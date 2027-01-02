@@ -478,6 +478,7 @@
 		visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] с характерным жужжанием и шипением перемещает [occupant.real_name] в хранилище."))
 
 	SEND_SIGNAL(SSshuttle, COMSIG_CRYOPOD_DESPAWN, src, occupant)
+	reset_survival_series(occupant.mind)
 
 	// Ghost and delete the mob.
 	if(!occupant.get_ghost(TRUE))
