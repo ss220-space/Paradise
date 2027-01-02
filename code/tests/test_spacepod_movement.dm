@@ -474,7 +474,6 @@
 	engine.current_rpm = engine.max_rpm
 	pod.add_occupant(pilot, as_pilot = TRUE)
 
-	var/seconds_per_tick = world.tick_lag / (1 SECONDS)
 	var/target_px_s = POD_MOVE_MIN_SPEED_PX * (1 SECONDS) / world.tick_lag
 	var/start_pos_y = pod.pos_y
 	TEST_ASSERT(pod.relaymove(pilot, NORTH), "relaymove() must accept forward input")
