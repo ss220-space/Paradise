@@ -86,6 +86,21 @@ h2.alert {
 	font-weight: bold;
 }
 
+.increw-notification {
+	display: inline-block;
+	max-width: 100%;
+	box-sizing: border-box;
+	margin: 0.15em 0;
+	padding: 0.3em 0.55em;
+	border-left: 0.25em solid hsl(347, 85%, 63%);
+	border-radius: 0.2em;
+	background-color: hsl(342, 45%, 19%);
+	color: hsl(345, 100%, 96%);
+	font-size: 1.25em;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+}
+
 .bolditalics {
 	font-style: italic;
 	font-weight: bold;
