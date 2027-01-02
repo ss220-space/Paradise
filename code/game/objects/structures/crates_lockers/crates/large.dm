@@ -1,6 +1,6 @@
 /obj/structure/closet/crate/large
 	name = "large crate"
-	desc = "A hefty wooden crate. You'll need a crowbar to get it open."
+	desc = "Тяжёлый деревянный ящик. Чтобы его вскрыть, понадобится лом."
 	icon_state = "largecrate"
 	base_icon_state = "largecrate"
 	pass_flags_self = PASSSTRUCTURE
@@ -10,6 +10,18 @@
 	elevation = 22
 	/// What animal type this crate contains
 	var/animal_type
+
+/obj/structure/closet/crate/large/get_ru_names()
+	if(initial(name) != /obj/structure/closet/crate/large::name)
+		return alist()
+	return alist(
+		NOMINATIVE = "большой ящик",
+		GENITIVE = "большого ящика",
+		DATIVE = "большому ящику",
+		ACCUSATIVE = "большой ящик",
+		INSTRUMENTAL = "большим ящиком",
+		PREPOSITIONAL = "большом ящике",
+	)
 
 /obj/structure/closet/crate/large/Destroy()
 	var/turf/current_turf = get_turf(src)
@@ -30,7 +42,7 @@
 	if(manifest)
 		tear_manifest(user)
 	else
-		to_chat(user, span_warning("You need a crowbar to pry this open!"))
+		to_chat(user, span_warning("Чтобы вскрыть ящик, нужен лом!"))
 
 /obj/structure/closet/crate/large/crowbar_act(mob/living/user, obj/item/item)
 	. = TRUE
@@ -44,9 +56,9 @@
 		return FALSE
 
 	user.visible_message(
-		span_notice("[user] pries [src] open."),
-		span_notice("You pry open [src]."),
-		span_hear("You hear splitting wood."),
+		span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] вскрыва[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]."),
+		span_notice("Вы вскрываете [declent_ru(ACCUSATIVE)]."),
+		span_hear("Слышен треск дерева."),
 	)
 	playsound(loc, 'sound/weapons/slashmiss.ogg', 75, TRUE)
 
@@ -79,19 +91,59 @@
 	icon_state = "lisacrate"
 	animal_type = /mob/living/simple_animal/cow
 
+/obj/structure/closet/crate/large/cow/get_ru_names()
+	return alist(
+		NOMINATIVE = "ящик для коровы",
+		GENITIVE = "ящика для коровы",
+		DATIVE = "ящику для коровы",
+		ACCUSATIVE = "ящик для коровы",
+		INSTRUMENTAL = "ящиком для коровы",
+		PREPOSITIONAL = "ящике для коровы",
+	)
+
 /obj/structure/closet/crate/large/goat
 	name = "goat crate"
 	icon_state = "lisacrate"
 	animal_type = /mob/living/simple_animal/hostile/retaliate/goat
+
+/obj/structure/closet/crate/large/goat/get_ru_names()
+	return alist(
+		NOMINATIVE = "ящик для козы",
+		GENITIVE = "ящика для козы",
+		DATIVE = "ящику для козы",
+		ACCUSATIVE = "ящик для козы",
+		INSTRUMENTAL = "ящиком для козы",
+		PREPOSITIONAL = "ящике для козы",
+	)
 
 /obj/structure/closet/crate/large/cat
 	name = "cat crate"
 	icon_state = "lisacrate"
 	animal_type = /mob/living/simple_animal/pet/cat
 
+/obj/structure/closet/crate/large/cat/get_ru_names()
+	return alist(
+		NOMINATIVE = "ящик для кошки",
+		GENITIVE = "ящика для кошки",
+		DATIVE = "ящику для кошки",
+		ACCUSATIVE = "ящик для кошки",
+		INSTRUMENTAL = "ящиком для кошки",
+		PREPOSITIONAL = "ящике для кошки",
+	)
+
 /obj/structure/closet/crate/large/chick
 	name = "chicken crate"
 	icon_state = "lisacrate"
+
+/obj/structure/closet/crate/large/chick/get_ru_names()
+	return alist(
+		NOMINATIVE = "ящик для цыплёнка",
+		GENITIVE = "ящика для цыплёнка",
+		DATIVE = "ящику для цыплёнка",
+		ACCUSATIVE = "ящик для цыплёнка",
+		INSTRUMENTAL = "ящиком для цыплёнка",
+		PREPOSITIONAL = "ящике для цыплёнка",
+	)
 
 /obj/structure/closet/crate/large/chick/crowbar_act(mob/living/user, obj/item/item)
 	var/atom/current_turf = get_turf(src)

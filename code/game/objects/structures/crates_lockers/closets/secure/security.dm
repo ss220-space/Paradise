@@ -3,6 +3,16 @@
 	req_access = list(ACCESS_CAPTAIN)
 	icon_state = "capsecure"
 
+/obj/structure/closet/secure_closet/captains/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик капитана",
+		GENITIVE = "шкафчика капитана",
+		DATIVE = "шкафчику капитана",
+		ACCUSATIVE = "шкафчик капитана",
+		INSTRUMENTAL = "шкафчиком капитана",
+		PREPOSITIONAL = "шкафчике капитана",
+	)
+
 /obj/structure/closet/secure_closet/captains/populate_contents()
 	if(prob(50))
 		new /obj/item/storage/backpack/captain(src)
@@ -26,6 +36,16 @@
 	req_access = list(ACCESS_HOP)
 	icon_state = "hop"
 
+/obj/structure/closet/secure_closet/hop/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик главы персонала",
+		GENITIVE = "шкафчика главы персонала",
+		DATIVE = "шкафчику главы персонала",
+		ACCUSATIVE = "шкафчик главы персонала",
+		INSTRUMENTAL = "шкафчиком главы персонала",
+		PREPOSITIONAL = "шкафчике главы персонала",
+	)
+
 /obj/structure/closet/secure_closet/hop/populate_contents()
 	new /obj/item/clothing/glasses/hud/skills/sunglasses(src)
 	new /obj/item/cartridge/hop(src)
@@ -45,6 +65,16 @@
 	name = "head of security's locker"
 	req_access = list(ACCESS_HOS)
 	icon_state = "hos"
+
+/obj/structure/closet/secure_closet/hos/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик главы службы безопасности",
+		GENITIVE = "шкафчика главы службы безопасности",
+		DATIVE = "шкафчику главы службы безопасности",
+		ACCUSATIVE = "шкафчик главы службы безопасности",
+		INSTRUMENTAL = "шкафчиком главы службы безопасности",
+		PREPOSITIONAL = "шкафчике главы службы безопасности",
+	)
 
 /obj/structure/closet/secure_closet/hos/populate_contents()
 	if(prob(50))
@@ -79,6 +109,16 @@
 	req_access = list(ACCESS_ARMORY)
 	icon_state = "warden"
 
+/obj/structure/closet/secure_closet/warden/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик смотрителя",
+		GENITIVE = "шкафчика смотрителя",
+		DATIVE = "шкафчику смотрителя",
+		ACCUSATIVE = "шкафчик смотрителя",
+		INSTRUMENTAL = "шкафчиком смотрителя",
+		PREPOSITIONAL = "шкафчике смотрителя",
+	)
+
 /obj/structure/closet/secure_closet/warden/populate_contents()
 	if(prob(50))
 		new /obj/item/storage/backpack/security(src)
@@ -111,24 +151,35 @@
 	req_access = list(ACCESS_PILOT)
 	icon_state = "sniper"
 
+/// Returns the six Russian case forms for the default storage name.
+/obj/structure/closet/secure_closet/pilot_sniper/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф для снайперской винтовки",
+		GENITIVE = "шкафа для снайперской винтовки",
+		DATIVE = "шкафу для снайперской винтовки",
+		ACCUSATIVE = "шкаф для снайперской винтовки",
+		INSTRUMENTAL = "шкафом для снайперской винтовки",
+		PREPOSITIONAL = "шкафе для снайперской винтовки",
+	)
+
 /obj/structure/closet/secure_closet/pilot_sniper/populate_contents()
 	new /obj/item/gun/energy/sniperrifle/pod_pilot(src)
 
 /obj/structure/closet/secure_closet/security_grenade_launcher
 	name = "security grenade launcher cabinet"
-	desc = "Защищённый шкаф для хранения гранатомета GL-06 и боеприпасов к нему. Шкаф прикручен к полу."
+	desc = "Защищённый шкаф для хранения гранатомёта GL-06 и боеприпасов к нему. Шкаф прикручен к полу."
 	req_access = list(ACCESS_ARMORY)
 	icon = 'icons/obj/guncabinet.dmi'
 	icon_state = "guncabinet"
 
 /obj/structure/closet/secure_closet/security_grenade_launcher/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкаф гранатомета GL-06",
-		GENITIVE = "шкафа гранатомета GL-06",
-		DATIVE = "шкафу гранатомета GL-06",
-		ACCUSATIVE = "шкаф гранатомета GL-06",
-		INSTRUMENTAL = "шкафом гранатомета GL-06",
-		PREPOSITIONAL = "шкафе гранатомета GL-06",
+		NOMINATIVE = "шкаф гранатомёта GL-06",
+		GENITIVE = "шкафа гранатомёта GL-06",
+		DATIVE = "шкафу гранатомёта GL-06",
+		ACCUSATIVE = "шкаф гранатомёта GL-06",
+		INSTRUMENTAL = "шкафом гранатомёта GL-06",
+		PREPOSITIONAL = "шкафе гранатомёта GL-06",
 	)
 
 /obj/structure/closet/secure_closet/security_grenade_launcher/populate_contents()
@@ -145,6 +196,16 @@
 	name = "security officer's locker"
 	req_access = list(ACCESS_SECURITY)
 	icon_state = "sec"
+
+/obj/structure/closet/secure_closet/security/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик офицера СБ",
+		GENITIVE = "шкафчика офицера СБ",
+		DATIVE = "шкафчику офицера СБ",
+		ACCUSATIVE = "шкафчик офицера СБ",
+		INSTRUMENTAL = "шкафчиком офицера СБ",
+		PREPOSITIONAL = "шкафчике офицера СБ",
+	)
 
 /obj/structure/closet/secure_closet/security/populate_contents()
 	if(prob(50))
@@ -164,66 +225,66 @@
 
 /obj/structure/closet/secure_closet/guncabinet/wt550
 	name = "security WT-550 PDW gun cabinet"
-	desc = "Защищённый шкаф для хранения пистолетов пулемётов WT-550. Шкаф прикручен к полу."
+	desc = "Защищённый шкаф для хранения пистолетов-пулемётов WT-550. Шкаф прикручен к полу."
 	req_access = list(ACCESS_ARMORY)
 	stored_weapon = /obj/item/gun/projectile/automatic/smg/wt550
 
 /obj/structure/closet/secure_closet/guncabinet/wt550/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкаф пистолет пулемётов WT-550",
-		GENITIVE = "шкафа пистолет пулемётов WT-550",
-		DATIVE = "шкафу пистолет пулемётов WT-550",
-		ACCUSATIVE = "шкаф пистолет пулемётов WT-550",
-		INSTRUMENTAL = "шкафом пистолет пулемётов WT-550",
-		PREPOSITIONAL = "шкафе пистолет пулемётов WT-550",
+		NOMINATIVE = "шкаф пистолетов-пулемётов WT-550",
+		GENITIVE = "шкафа пистолетов-пулемётов WT-550",
+		DATIVE = "шкафу пистолетов-пулемётов WT-550",
+		ACCUSATIVE = "шкаф пистолетов-пулемётов WT-550",
+		INSTRUMENTAL = "шкафом пистолетов-пулемётов WT-550",
+		PREPOSITIONAL = "шкафе пистолетов-пулемётов WT-550",
 	)
 
 /obj/structure/closet/secure_closet/guncabinet/sp91
 	name = "security SP-91-RC gun cabinet"
-	desc = "Защищённый шкаф для хранения пистолетов пулемётов SP-91-RC. Шкаф прикручен к полу."
+	desc = "Защищённый шкаф для хранения пистолетов-пулемётов SP-91-RC. Шкаф прикручен к полу."
 	req_access = list(ACCESS_ARMORY)
 	stored_weapon = /obj/item/gun/projectile/automatic/smg/sp91rc
 
 /obj/structure/closet/secure_closet/guncabinet/sp91/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкаф пистолет пулемётов SP-91-RC",
-		GENITIVE = "шкафа пистолет пулемётов SP-91-RC",
-		DATIVE = "шкафу пистолет пулемётов SP-91-RC",
-		ACCUSATIVE = "шкаф пистолет пулемётов SP-91-RC",
-		INSTRUMENTAL = "шкафом пистолет пулемётов SP-91-RC",
-		PREPOSITIONAL = "шкафе пистолет пулемётов SP-91-RC",
+		NOMINATIVE = "шкаф пистолетов-пулемётов SP-91-RC",
+		GENITIVE = "шкафа пистолетов-пулемётов SP-91-RC",
+		DATIVE = "шкафу пистолетов-пулемётов SP-91-RC",
+		ACCUSATIVE = "шкаф пистолетов-пулемётов SP-91-RC",
+		INSTRUMENTAL = "шкафом пистолетов-пулемётов SP-91-RC",
+		PREPOSITIONAL = "шкафе пистолетов-пулемётов SP-91-RC",
 	)
 
 /obj/structure/closet/secure_closet/guncabinet/sparkle_a12
 	name = "security Sparkle-A12 gun cabinet"
-	desc = "Защищённый шкаф для хранения пистолетов пулемётов А9 \"Искра\". Шкаф прикручен к полу."
+	desc = "Защищённый шкаф для хранения пистолетов-пулемётов А9 \"Искра\". Шкаф прикручен к полу."
 	req_access = list(ACCESS_ARMORY)
 	stored_weapon = /obj/item/gun/projectile/automatic/smg/sparkle_a12
 
 /obj/structure/closet/secure_closet/guncabinet/sparkle_a12/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкаф пистолет пулемёта А9 \"Искра\"",
-		GENITIVE = "шкафа пистолет пулемёта А9 \"Искра\"",
-		DATIVE = "шкафу пистолет пулемёта А9 \"Искра\"",
-		ACCUSATIVE = "шкаф пистолет пулемёта А9 \"Искра\"",
-		INSTRUMENTAL = "шкафом пистолет пулемёта А9 \"Искра\"",
-		PREPOSITIONAL = "шкафе пистолет пулемёта А9 \"Искра\""
+		NOMINATIVE = "шкаф пистолетов-пулемётов А9 \"Искра\"",
+		GENITIVE = "шкафа пистолетов-пулемётов А9 \"Искра\"",
+		DATIVE = "шкафу пистолетов-пулемётов А9 \"Искра\"",
+		ACCUSATIVE = "шкаф пистолетов-пулемётов А9 \"Искра\"",
+		INSTRUMENTAL = "шкафом пистолетов-пулемётов А9 \"Искра\"",
+		PREPOSITIONAL = "шкафе пистолетов-пулемётов А9 \"Искра\""
 	)
 
 /obj/structure/closet/secure_closet/guncabinet/sfg
 	name = "security SFG-5 SMG gun cabinet"
-	desc = "Защищённый шкаф для хранения пистолетов-пулемётов SFG-5. Внутри хранится дизайн диск для печати магазинов."
+	desc = "Защищённый шкаф для хранения пистолетов-пулемётов SFG-5. Внутри лежит диск с шаблоном печати магазинов."
 	req_access = list(ACCESS_ARMORY)
 	stored_weapon = /obj/item/gun/projectile/automatic/smg/sfg
 
 /obj/structure/closet/secure_closet/guncabinet/sfg/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкаф пистолет-пулемёта SFG-5",
-		GENITIVE = "шкафа пистолет-пулемёта SFG-5",
-		DATIVE = "шкафу пистолет-пулемёта SFG-5",
-		ACCUSATIVE = "шкаф пистолет-пулемёта SFG-5",
-		INSTRUMENTAL = "шкафом пистолет-пулемёта SFG-5",
-		PREPOSITIONAL = "шкафе пистолет-пулемёта SFG-5"
+		NOMINATIVE = "шкаф пистолетов-пулемётов SFG-5",
+		GENITIVE = "шкафа пистолетов-пулемётов SFG-5",
+		DATIVE = "шкафу пистолетов-пулемётов SFG-5",
+		ACCUSATIVE = "шкаф пистолетов-пулемётов SFG-5",
+		INSTRUMENTAL = "шкафом пистолетов-пулемётов SFG-5",
+		PREPOSITIONAL = "шкафе пистолетов-пулемётов SFG-5"
 	)
 
 /obj/structure/closet/secure_closet/guncabinet/sfg/populate_contents()
@@ -232,18 +293,18 @@
 
 /obj/structure/closet/secure_closet/guncabinet/saber
 	name = "Nanotrasen Saber SMG gun cabinet"
-	desc = "Защищённый шкаф для хранения пистолетов-пулемётов Saber. Внутри хранится дизайн диск для печати магазинов."
+	desc = "Защищённый шкаф для хранения пистолетов-пулемётов Saber. Внутри лежит диск с шаблоном печати магазинов."
 	req_access = list(ACCESS_ARMORY)
 	stored_weapon = /obj/item/gun/projectile/automatic/smg/saber/rubber
 
 /obj/structure/closet/secure_closet/guncabinet/saber/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкаф пистолет-пулемёта Saber",
-		GENITIVE = "шкафа пистолет-пулемёта Saber",
-		DATIVE = "шкафу пистолет-пулемёта Saber",
-		ACCUSATIVE = "шкаф пистолет-пулемёта Saber",
-		INSTRUMENTAL = "шкафом пистолет-пулемёта Saber",
-		PREPOSITIONAL = "шкафе пистолет-пулемёта Saber"
+		NOMINATIVE = "шкаф пистолетов-пулемётов Saber",
+		GENITIVE = "шкафа пистолетов-пулемётов Saber",
+		DATIVE = "шкафу пистолетов-пулемётов Saber",
+		ACCUSATIVE = "шкаф пистолетов-пулемётов Saber",
+		INSTRUMENTAL = "шкафом пистолетов-пулемётов Saber",
+		PREPOSITIONAL = "шкафе пистолетов-пулемётов Saber"
 	)
 
 /obj/structure/closet/secure_closet/guncabinet/saber/populate_contents()
@@ -388,12 +449,12 @@
 
 /obj/structure/closet/secure_closet/guncabinet/automatic_carbine/pistols/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкаф автоматических энерго-пистолетов",
-		GENITIVE = "шкафа автоматических энерго-пистолетов",
-		DATIVE = "шкафу автоматических энерго-пистолетов",
-		ACCUSATIVE = "шкаф автоматических энерго-пистолетов",
-		INSTRUMENTAL = "шкафом автоматических энерго-пистолетов",
-		PREPOSITIONAL = "шкафе автоматических энерго-пистолетов",
+		NOMINATIVE = "шкаф автоматических энергопистолетов",
+		GENITIVE = "шкафа автоматических энергопистолетов",
+		DATIVE = "шкафу автоматических энергопистолетов",
+		ACCUSATIVE = "шкаф автоматических энергопистолетов",
+		INSTRUMENTAL = "шкафом автоматических энергопистолетов",
+		PREPOSITIONAL = "шкафе автоматических энергопистолетов",
 	)
 
 /obj/structure/closet/secure_closet/guncabinet/automatic_carbine/smg
@@ -449,12 +510,12 @@
 
 /obj/structure/closet/secure_closet/guncabinet/accumulator_gun/pistols/get_ru_names()
 	return alist(
-		NOMINATIVE = "шкаф аккумуляторных энерго-пистолетов",
-		GENITIVE = "шкафа аккумуляторных энерго-пистолетов",
-		DATIVE = "шкафу аккумуляторных энерго-пистолетов",
-		ACCUSATIVE = "шкаф аккумуляторных энерго-пистолетов",
-		INSTRUMENTAL = "шкафом аккумуляторных энерго-пистолетов",
-		PREPOSITIONAL = "шкафе аккумуляторных энерго-пистолетов",
+		NOMINATIVE = "шкаф аккумуляторных энергопистолетов",
+		GENITIVE = "шкафа аккумуляторных энергопистолетов",
+		DATIVE = "шкафу аккумуляторных энергопистолетов",
+		ACCUSATIVE = "шкаф аккумуляторных энергопистолетов",
+		INSTRUMENTAL = "шкафом аккумуляторных энергопистолетов",
+		PREPOSITIONAL = "шкафе аккумуляторных энергопистолетов",
 	)
 
 /obj/structure/closet/secure_closet/guncabinet/accumulator_gun/smg
@@ -525,7 +586,7 @@
 
 /obj/structure/closet/secure_closet/guncabinet/plasma_pistols
 	name = "plasma pistol gun cabinet"
-	desc = "Защищённый шкаф для хранения плазменных пистолетов модели \"Щитобой\" Шкаф прикручен к полу."
+	desc = "Защищённый шкаф для хранения плазменных пистолетов модели \"Щитобой\". Шкаф прикручен к полу."
 	stored_weapon = /obj/item/gun/energy/plasma_pistol
 
 /obj/structure/closet/secure_closet/guncabinet/plasma_pistols/get_ru_names()
@@ -665,6 +726,16 @@
 	req_access = list(ACCESS_BRIG)
 	icon_state = "brigmed"
 
+/obj/structure/closet/secure_closet/brigdoc/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик бриг-медика",
+		GENITIVE = "шкафчика бриг-медика",
+		DATIVE = "шкафчику бриг-медика",
+		ACCUSATIVE = "шкафчик бриг-медика",
+		INSTRUMENTAL = "шкафчиком бриг-медика",
+		PREPOSITIONAL = "шкафчике бриг-медика",
+	)
+
 /obj/structure/closet/secure_closet/brigdoc/populate_contents()
 	new /obj/item/storage/backpack/duffel/medical(src)
 	if(prob(50))
@@ -691,6 +762,16 @@
 	req_access = list(ACCESS_BLUESHIELD)
 	icon_state = "bssecure"
 
+/obj/structure/closet/secure_closet/blueshield/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик офицера \"Синий Щит\"",
+		GENITIVE = "шкафчика офицера \"Синий Щит\"",
+		DATIVE = "шкафчику офицера \"Синий Щит\"",
+		ACCUSATIVE = "шкафчик офицера \"Синий Щит\"",
+		INSTRUMENTAL = "шкафчиком офицера \"Синий Щит\"",
+		PREPOSITIONAL = "шкафчике офицера \"Синий Щит\"",
+	)
+
 /obj/structure/closet/secure_closet/blueshield/populate_contents()
 	new /obj/item/storage/briefcase(src)
 	new	/obj/item/storage/firstaid/adv(src)
@@ -710,6 +791,16 @@
 	name = "Nanotrasen Representative's locker"
 	req_access = list(ACCESS_NTREP)
 	icon_state = "nt"
+
+/obj/structure/closet/secure_closet/ntrep/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик представителя \"Нанотрейзен\"",
+		GENITIVE = "шкафчика представителя \"Нанотрейзен\"",
+		DATIVE = "шкафчику представителя \"Нанотрейзен\"",
+		ACCUSATIVE = "шкафчик представителя \"Нанотрейзен\"",
+		INSTRUMENTAL = "шкафчиком представителя \"Нанотрейзен\"",
+		PREPOSITIONAL = "шкафчике представителя \"Нанотрейзен\"",
+	)
 
 /obj/structure/closet/secure_closet/ntrep/populate_contents()
 	new /obj/item/book/manual/faxes(src)
@@ -750,6 +841,16 @@
 	icon_state = "cabinetdetective"
 	req_access = list(ACCESS_FORENSICS_LOCKERS)
 
+/obj/structure/closet/secure_closet/cabinet/detective/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкаф детектива",
+		GENITIVE = "шкафа детектива",
+		DATIVE = "шкафу детектива",
+		ACCUSATIVE = "шкаф детектива",
+		INSTRUMENTAL = "шкафом детектива",
+		PREPOSITIONAL = "шкафе детектива",
+	)
+
 /obj/structure/closet/secure_closet/cabinet/detective/populate_contents()
 	new /obj/item/storage/backpack/satchel_detective(src)
 	new /obj/item/storage/backpack/detective(src)
@@ -766,6 +867,17 @@
 	name = "lethal injections locker"
 	req_access = list(ACCESS_SECURITY)
 
+/// Returns the six Russian case forms for the default storage name.
+/obj/structure/closet/secure_closet/injection/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для летальных инъекций",
+		GENITIVE = "шкафчика для летальных инъекций",
+		DATIVE = "шкафчику для летальных инъекций",
+		ACCUSATIVE = "шкафчик для летальных инъекций",
+		INSTRUMENTAL = "шкафчиком для летальных инъекций",
+		PREPOSITIONAL = "шкафчике для летальных инъекций",
+	)
+
 /obj/structure/closet/secure_closet/injection/populate_contents()
 	new /obj/item/reagent_containers/syringe/lethal(src)
 	new /obj/item/reagent_containers/syringe/lethal(src)
@@ -775,6 +887,16 @@
 	req_access = list(ACCESS_BRIG)
 	anchored = TRUE
 	var/id = null
+
+/obj/structure/closet/secure_closet/brig/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик брига",
+		GENITIVE = "шкафчика брига",
+		DATIVE = "шкафчику брига",
+		ACCUSATIVE = "шкафчик брига",
+		INSTRUMENTAL = "шкафчиком брига",
+		PREPOSITIONAL = "шкафчике брига",
+	)
 
 /obj/structure/closet/secure_closet/brig/populate_contents()
 	new /obj/item/clothing/under/prison(src)
@@ -787,12 +909,32 @@
 	name = "evidence locker"
 	req_access = list(ACCESS_SECURITY)
 
+/obj/structure/closet/secure_closet/brig/evidence/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для улик",
+		GENITIVE = "шкафчика для улик",
+		DATIVE = "шкафчику для улик",
+		ACCUSATIVE = "шкафчик для улик",
+		INSTRUMENTAL = "шкафчиком для улик",
+		PREPOSITIONAL = "шкафчике для улик",
+	)
+
 /obj/structure/closet/secure_closet/brig/evidence/populate_contents()
 	new /obj/item/stack/sheet/cardboard(src)
 
 /obj/structure/closet/secure_closet/courtroom
 	name = "courtroom locker"
 	req_access = list(ACCESS_COURT)
+
+/obj/structure/closet/secure_closet/courtroom/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик зала суда",
+		GENITIVE = "шкафчика зала суда",
+		DATIVE = "шкафчику зала суда",
+		ACCUSATIVE = "шкафчик зала суда",
+		INSTRUMENTAL = "шкафчиком зала суда",
+		PREPOSITIONAL = "шкафчике зала суда",
+	)
 
 /obj/structure/closet/secure_closet/courtroom/populate_contents()
 	new /obj/item/clothing/shoes/color/brown(src)
@@ -808,6 +950,16 @@
 	name = "Magistrate's locker"
 	req_access = list(ACCESS_MAGISTRATE)
 	icon_state = "magistrate"
+
+/obj/structure/closet/secure_closet/magistrate/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик магистрата",
+		GENITIVE = "шкафчика магистрата",
+		DATIVE = "шкафчику магистрата",
+		ACCUSATIVE = "шкафчик магистрата",
+		INSTRUMENTAL = "шкафчиком магистрата",
+		PREPOSITIONAL = "шкафчике магистрата",
+	)
 
 /obj/structure/closet/secure_closet/magistrate/populate_contents()
 	new /obj/item/book/manual/faxes(src)

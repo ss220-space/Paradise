@@ -3,6 +3,16 @@
 	req_access = list(ACCESS_TOX_STORAGE)
 	icon_state = "res"
 
+/obj/structure/closet/secure_closet/scientist/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик учёного",
+		GENITIVE = "шкафчика учёного",
+		DATIVE = "шкафчику учёного",
+		ACCUSATIVE = "шкафчик учёного",
+		INSTRUMENTAL = "шкафчиком учёного",
+		PREPOSITIONAL = "шкафчике учёного",
+	)
+
 /obj/structure/closet/secure_closet/scientist/populate_contents()
 	new /obj/item/storage/backpack/science(src)
 	new /obj/item/storage/backpack/science(src)
@@ -30,6 +40,16 @@
 	req_access = list(ACCESS_ROBOTICS)
 	icon_state = "res"
 
+/obj/structure/closet/secure_closet/roboticist/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик робототехника",
+		GENITIVE = "шкафчика робототехника",
+		DATIVE = "шкафчику робототехника",
+		ACCUSATIVE = "шкафчик робототехника",
+		INSTRUMENTAL = "шкафчиком робототехника",
+		PREPOSITIONAL = "шкафчике робототехника",
+	)
+
 /obj/structure/closet/secure_closet/roboticist/populate_contents()
 	new /obj/item/mod/core/standard(src)
 	new /obj/item/mod/core/standard(src)
@@ -48,6 +68,16 @@
 	name = "research director's locker"
 	req_access = list(ACCESS_RD)
 	icon_state = "rd"
+
+/obj/structure/closet/secure_closet/RD/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик научного руководителя",
+		GENITIVE = "шкафчика научного руководителя",
+		DATIVE = "шкафчику научного руководителя",
+		ACCUSATIVE = "шкафчик научного руководителя",
+		INSTRUMENTAL = "шкафчиком научного руководителя",
+		PREPOSITIONAL = "шкафчике научного руководителя",
+	)
 
 /obj/structure/closet/secure_closet/RD/populate_contents()
 	new /obj/item/cartridge/rd(src)
@@ -73,10 +103,20 @@
 
 /obj/structure/closet/secure_closet/research_reagents
 	name = "research chemical storage closet"
-	desc = "Store dangerous chemicals in here."
+	desc = "Предназначен для хранения опасных химикатов."
 	icon_state = "res"
 	custom_door_overlay = "rchemical"
 	req_access = list(ACCESS_TOX_STORAGE)
+
+/obj/structure/closet/secure_closet/research_reagents/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для лабораторных химикатов",
+		GENITIVE = "шкафчика для лабораторных химикатов",
+		DATIVE = "шкафчику для лабораторных химикатов",
+		ACCUSATIVE = "шкафчик для лабораторных химикатов",
+		INSTRUMENTAL = "шкафчиком для лабораторных химикатов",
+		PREPOSITIONAL = "шкафчике для лабораторных химикатов",
+	)
 
 /obj/structure/closet/secure_closet/research_reagents/populate_contents()
 	new /obj/item/reagent_containers/cup/bottle/reagent/morphine(src)

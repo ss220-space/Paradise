@@ -1,7 +1,17 @@
 /obj/structure/closet/l3closet
 	name = "level-3 biohazard suit closet"
-	desc = "It's a storage unit for level-3 biohazard gear."
+	desc = "Шкафчик для снаряжения защиты от биологических угроз третьего уровня."
 	icon_state = "bio"
+
+/obj/structure/closet/l3closet/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик биологической защиты третьего уровня",
+		GENITIVE = "шкафчика биологической защиты третьего уровня",
+		DATIVE = "шкафчику биологической защиты третьего уровня",
+		ACCUSATIVE = "шкафчик биологической защиты третьего уровня",
+		INSTRUMENTAL = "шкафчиком биологической защиты третьего уровня",
+		PREPOSITIONAL = "шкафчике биологической защиты третьего уровня",
+	)
 
 /obj/structure/closet/l3closet/populate_contents()
 	new /obj/item/storage/bag/bio( src )

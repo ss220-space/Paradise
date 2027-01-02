@@ -17,6 +17,7 @@
 		GLOB.loot_tiers[tier] = new tier()
 	tier = GLOB.loot_tiers[tier]
 	name = tier.name
+	ru_names = tier.ru_names?.Copy()
 
 /obj/structure/closet/loot_crate/obj_destruction(damage_flag)
 	if(locked)

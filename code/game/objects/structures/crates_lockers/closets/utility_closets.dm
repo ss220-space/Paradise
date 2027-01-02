@@ -14,8 +14,18 @@
  */
 /obj/structure/closet/emcloset
 	name = "emergency closet"
-	desc = "It's a storage unit for emergency breathmasks and o2 tanks."
+	desc = "Здесь хранятся дыхательные маски и кислородные баллоны на случай аварии."
 	icon_state = "emergency"
+
+/obj/structure/closet/emcloset/get_ru_names()
+	return alist(
+		NOMINATIVE = "аварийный шкафчик",
+		GENITIVE = "аварийного шкафчика",
+		DATIVE = "аварийному шкафчику",
+		ACCUSATIVE = "аварийный шкафчик",
+		INSTRUMENTAL = "аварийным шкафчиком",
+		PREPOSITIONAL = "аварийном шкафчике",
+	)
 
 /obj/structure/closet/emcloset/anchored
 	anchored = TRUE
@@ -54,8 +64,18 @@
 // MARK: Fire Closet
 /obj/structure/closet/firecloset
 	name = "fire-safety closet"
-	desc = "It's a storage unit for fire-fighting supplies."
+	desc = "Шкафчик с инвентарём для тушения пожаров."
 	icon_state = "firecloset"
+
+/obj/structure/closet/firecloset/get_ru_names()
+	return alist(
+		NOMINATIVE = "противопожарный шкафчик",
+		GENITIVE = "противопожарного шкафчика",
+		DATIVE = "противопожарному шкафчику",
+		ACCUSATIVE = "противопожарный шкафчик",
+		INSTRUMENTAL = "противопожарным шкафчиком",
+		PREPOSITIONAL = "противопожарном шкафчике",
+	)
 
 /obj/structure/closet/firecloset/populate_contents()
 	new /obj/item/extinguisher(src)
@@ -80,8 +100,18 @@
  */
 /obj/structure/closet/toolcloset
 	name = "tool closet"
-	desc = "It's a storage unit for tools."
+	desc = "Здесь хранятся инструменты."
 	icon_state = "toolcloset"
+
+/obj/structure/closet/toolcloset/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для инструментов",
+		GENITIVE = "шкафчика для инструментов",
+		DATIVE = "шкафчику для инструментов",
+		ACCUSATIVE = "шкафчик для инструментов",
+		INSTRUMENTAL = "шкафчиком для инструментов",
+		PREPOSITIONAL = "шкафчике для инструментов",
+	)
 
 /obj/structure/closet/toolcloset/populate_contents()
 	if(prob(40))
@@ -120,9 +150,20 @@
  */
 /obj/structure/closet/radiation
 	name = "radiation suit closet"
-	desc = "It's a storage unit for rad-protective suits."
+	desc = "Шкафчик для хранения противорадиационных костюмов."
 	icon_state = "toolcloset"
 	custom_door_overlay = "radsuit"
+
+/// Returns the six Russian case forms for the default storage name.
+/obj/structure/closet/radiation/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для противорадиационных костюмов",
+		GENITIVE = "шкафчика для противорадиационных костюмов",
+		DATIVE = "шкафчику для противорадиационных костюмов",
+		ACCUSATIVE = "шкафчик для противорадиационных костюмов",
+		INSTRUMENTAL = "шкафчиком для противорадиационных костюмов",
+		PREPOSITIONAL = "шкафчике для противорадиационных костюмов",
+	)
 
 /obj/structure/closet/radiation/populate_contents()
 	new /obj/item/geiger_counter(src)
@@ -134,8 +175,19 @@
  */
 /obj/structure/closet/bombcloset
 	name = "EOD closet"
-	desc = "It's a storage unit for explosion-protective suits."
+	desc = "Шкафчик для хранения взрывозащитных костюмов."
 	icon_state = "bombsuit"
+
+/// Returns the six Russian case forms for the default storage name.
+/obj/structure/closet/bombcloset/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для взрывозащитных костюмов",
+		GENITIVE = "шкафчика для взрывозащитных костюмов",
+		DATIVE = "шкафчику для взрывозащитных костюмов",
+		ACCUSATIVE = "шкафчик для взрывозащитных костюмов",
+		INSTRUMENTAL = "шкафчиком для взрывозащитных костюмов",
+		PREPOSITIONAL = "шкафчике для взрывозащитных костюмов",
+	)
 
 /obj/structure/closet/bombcloset/populate_contents()
 	new /obj/item/clothing/suit/bomb_suit( src )
@@ -145,8 +197,19 @@
 
 /obj/structure/closet/bombclosetsecurity
 	name = "EOD closet"
-	desc = "It's a storage unit for explosion-protective suits."
+	desc = "Шкафчик для хранения взрывозащитных костюмов."
 	icon_state = "bombsuitsec"
+
+/// Returns the six Russian case forms for the default storage name.
+/obj/structure/closet/bombclosetsecurity/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик для взрывозащитных костюмов",
+		GENITIVE = "шкафчика для взрывозащитных костюмов",
+		DATIVE = "шкафчику для взрывозащитных костюмов",
+		ACCUSATIVE = "шкафчик для взрывозащитных костюмов",
+		INSTRUMENTAL = "шкафчиком для взрывозащитных костюмов",
+		PREPOSITIONAL = "шкафчике для взрывозащитных костюмов",
+	)
 
 /obj/structure/closet/bombclosetsecurity/populate_contents()
 	new /obj/item/clothing/suit/bomb_suit/security( src )
@@ -159,12 +222,22 @@
  */
 /obj/structure/closet/hydrant //wall mounted fire closet
 	name = "fire-safety closet"
-	desc = "It's a storage unit for fire-fighting supplies."
+	desc = "Настенный шкафчик с инвентарём для тушения пожаров."
 	icon_state = "hydrant"
 	anchored = TRUE
 	anchorable = FALSE
 	density = FALSE
 	wall_mounted = TRUE
+
+/obj/structure/closet/hydrant/get_ru_names()
+	return alist(
+		NOMINATIVE = "противопожарный шкафчик",
+		GENITIVE = "противопожарного шкафчика",
+		DATIVE = "противопожарному шкафчику",
+		ACCUSATIVE = "противопожарный шкафчик",
+		INSTRUMENTAL = "противопожарным шкафчиком",
+		PREPOSITIONAL = "противопожарном шкафчике",
+	)
 
 /obj/structure/closet/hydrant/populate_contents()
 	new /obj/item/clothing/suit/fire/firefighter(src)
@@ -179,10 +252,19 @@
  */
 /obj/structure/closet/medical_wall //wall mounted medical closet
 	name = "first-aid closet"
-	desc = "It's wall-mounted storage unit for first aid supplies."
+	desc = "Настенный шкафчик с запасами для оказания первой помощи."
 	icon_state = "medical_wall"
 	anchored = TRUE
 	anchorable = FALSE
 	density = FALSE
 	wall_mounted = TRUE
 
+/obj/structure/closet/medical_wall/get_ru_names()
+	return alist(
+		NOMINATIVE = "шкафчик первой помощи",
+		GENITIVE = "шкафчика первой помощи",
+		DATIVE = "шкафчику первой помощи",
+		ACCUSATIVE = "шкафчик первой помощи",
+		INSTRUMENTAL = "шкафчиком первой помощи",
+		PREPOSITIONAL = "шкафчике первой помощи",
+	)

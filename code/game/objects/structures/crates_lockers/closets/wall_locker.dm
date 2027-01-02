@@ -1,5 +1,5 @@
 /obj/structure/closet/walllocker
-	desc = "A wall mounted storage locker."
+	desc = "Шкафчик для хранения вещей. Крепится на стену."
 	name = "wall locker"
 	icon = 'icons/obj/walllocker.dmi'
 	icon_state = "wall-locker"
@@ -12,16 +12,36 @@
 	icon_opened = "wall-lockeropen"
 	wall_mounted = TRUE
 
+/obj/structure/closet/walllocker/get_ru_names()
+	return alist(
+		NOMINATIVE = "настенный шкафчик",
+		GENITIVE = "настенного шкафчика",
+		DATIVE = "настенному шкафчику",
+		ACCUSATIVE = "настенный шкафчик",
+		INSTRUMENTAL = "настенным шкафчиком",
+		PREPOSITIONAL = "настенном шкафчике",
+	)
+
 /obj/structure/closet/walllocker/close()
 	. = ..()
 	density = FALSE // It's a locker in a wall, you aren't going to be walking into it.
 
 /obj/structure/closet/walllocker/emerglocker
 	name = "emergency locker"
-	desc = "A wall mounted locker with emergency supplies."
+	desc = "Настенный шкафчик с припасами на случай аварии."
 	icon_state = "emerg"
 	icon_closed = "emerg"
 	icon_opened = "emergopen"
+
+/obj/structure/closet/walllocker/emerglocker/get_ru_names()
+	return alist(
+		NOMINATIVE = "настенный аварийный шкафчик",
+		GENITIVE = "настенного аварийного шкафчика",
+		DATIVE = "настенному аварийному шкафчику",
+		ACCUSATIVE = "настенный аварийный шкафчик",
+		INSTRUMENTAL = "настенным аварийным шкафчиком",
+		PREPOSITIONAL = "настенном аварийном шкафчике",
+	)
 
 #define EMERGENCY_CONTENTS_SMALL "small"
 #define EMERGENCY_CONTENTS_AID "aid"
