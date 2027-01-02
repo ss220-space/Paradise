@@ -1,3 +1,22 @@
+#define OFFICER_EQUIPMENT (1<<0)
+#define OFFICER_VOUCHER "Officer voucher"
+#define DETECTIVE_EQUIPMENT (1<<1)
+#define DETECTIVE_VOUCHER "Detective voucher"
+
+GLOBAL_LIST_INIT(security_voucher_kits, list(
+	OFFICER_VOUCHER = get_voucher_kits(OFFICER_EQUIPMENT),
+	DETECTIVE_VOUCHER = get_voucher_kits(DETECTIVE_EQUIPMENT),
+))
+
+/// Returns kits with suitable role_equipment, equipment gives what kits we need
+/proc/get_voucher_kits(equipment = OFFICER_EQUIPMENT)
+	. = list()
+	var/list/kits = valid_subtypesof(/datum/security_voucher_kit)
+	for(var/datum/security_voucher_kit/kit as anything in kits)
+		if(!(kit.role_equipment & equipment))
+			continue
+		.[kit.kit_box] = image(kit.icon, kit.icon_state)
+
 /obj/machinery/vending/security
 	name = "SecTech"
 	desc = "Раздатчик снаряжения службы безопасности."
@@ -130,7 +149,7 @@
 	if(istype(item, /obj/item/security_voucher))
 		var/obj/item/security_voucher/voucher = item
 		add_fingerprint(user)
-		var/list/available_kits = voucher.redeem_kits_list()
+		var/list/available_kits = GLOB.security_voucher_kits[voucher.available_equipment]
 		var/choice = show_radial_menu(user, voucher, available_kits, radius = 40, custom_check = CALLBACK(src, PROC_REF(check_voucher_menu), user), require_near = TRUE)
 		if(!choice || !Adjacent(user) || QDELETED(voucher) || voucher.loc != user)
 			return ATTACK_CHAIN_BLOCKED_ALL
@@ -145,6 +164,12 @@
 /obj/machinery/vending/security/proc/vend_kit(mob/user, choice)
 	playsound(loc, 'sound/machines/machine_vend.ogg', 50, TRUE)
 	var/obj/item/box = new choice(loc)
+
+	var/static/list/list_of_thievery = GLOB.potential_theft_objectives + GLOB.potential_theft_objectives_hard + GLOB.potential_theft_objectives_medium
+	for(var/obj/item/potential_good as anything in box.contents)
+		if(is_type_in_typecache(potential_good, list_of_thievery))
+			ADD_TRAIT(potential_good, TRAIT_OFFICER_EQUIPMENT, OBJECTIVE_TRAIT)
+
 	if(Adjacent(user))
 		user.put_in_hands(box, ignore_anim = FALSE)
 
@@ -197,15 +222,8 @@
 	gender = MALE
 	icon_state = "security_voucher"
 	w_class = WEIGHT_CLASS_SMALL
-
-/obj/item/security_voucher/proc/redeem_kits_list()
-	var/static/list/available_kits
-	if(!available_kits)
-		available_kits = list()
-		var/list/kits = subtypesof(/datum/security_voucher_kit/officer)
-		for(var/datum/security_voucher_kit/kit as anything in kits)
-			available_kits[kit.kit_box] = image(kit.icon, kit.icon_state)
-	return available_kits.Copy()
+	/// Text, what kits are available for this specific voucher, look at global list for more info
+	var/available_equipment = OFFICER_VOUCHER
 
 /obj/item/security_voucher/get_ru_names()
 	return alist(
@@ -221,15 +239,7 @@
 	name = "detective's security voucher"
 	desc = "Жетон, позволяющий получить детективский набор оружия из торгового автомата \"SecTech\". Выдаётся детективам в штатном порядке."
 	icon_state = "detectives_voucher"
-
-/obj/item/security_voucher/detective/redeem_kits_list()
-	var/static/list/detectives_available_kits
-	if(!detectives_available_kits)
-		detectives_available_kits = ..()
-		var/list/kits = typesof(/datum/security_voucher_kit/detective)
-		for(var/datum/security_voucher_kit/kit as anything in kits)
-			detectives_available_kits[kit.kit_box] = image(kit.icon, kit.icon_state)
-	return detectives_available_kits.Copy()
+	available_equipment = DETECTIVE_VOUCHER
 
 /obj/item/security_voucher/detective/get_ru_names()
 	return alist(
@@ -242,33 +252,41 @@
 	)
 
 /datum/security_voucher_kit
+	abstract_type = /datum/security_voucher_kit
 	var/obj/item/storage/box/kit_box
+	/// Bitflag, what voucher can access it, look at global list for more info
+	var/role_equipment = OFFICER_EQUIPMENT
 	var/icon
 	var/icon_state
-
-/datum/security_voucher_kit/officer
 
 /datum/security_voucher_kit/officer/dominator
 	kit_box = /obj/item/storage/box/dominator_kit
 	icon = 'icons/obj/weapons/dominator.dmi'
 	icon_state = "dominator"
 
-/datum/security_voucher_kit/officer/enforcer
+/datum/security_voucher_kit/enforcer
 	kit_box = /obj/item/storage/box/enforcer_kit
 	icon = 'icons/obj/weapons/pistols.dmi'
 	icon_state = "enforcer_grey"
 
-/datum/security_voucher_kit/officer/specter
+/datum/security_voucher_kit/specter
 	kit_box = /obj/item/storage/box/specter_kit
 	icon = 'icons/obj/weapons/energy.dmi'
 	icon_state = "specter"
 
-/datum/security_voucher_kit/officer/taurus
+/datum/security_voucher_kit/taurus
 	kit_box = /obj/item/storage/box/taurus_kit
+	role_equipment = OFFICER_EQUIPMENT | DETECTIVE_EQUIPMENT
 	icon = 'icons/obj/weapons/projectile.dmi'
 	icon_state = "taurus"
 
 /datum/security_voucher_kit/detective
 	kit_box = /obj/item/storage/box/revolver_kit
+	role_equipment = DETECTIVE_EQUIPMENT
 	icon = 'icons/obj/weapons/projectile.dmi'
 	icon_state = "detective"
+
+#undef OFFICER_EQUIPMENT
+#undef OFFICER_VOUCHER
+#undef DETECTIVE_EQUIPMENT
+#undef DETECTIVE_VOUCHER

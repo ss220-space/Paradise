@@ -302,10 +302,15 @@ GLOBAL_LIST_INIT(ungibbable_items_types, get_ungibbable_items_types())
 	typepath = /obj/item/gun/projectile/revolver/mateba
 	name = "Unica 6, авторевольвер"
 
-/datum/theft_objective/hard/detective
-	id = "rev_dec"
-	typepath = /obj/item/gun/projectile/revolver/detective
-	name = ".38 Mars, заказной револьвер детектива"
+/datum/theft_objective/hard/officer
+	id = "gun_officer"
+	typepath = /obj/item/gun
+	name = "личное оружие офицера"
+
+/datum/theft_objective/hard/officer/check_special_completion(obj/item/gun/our_gun)
+	if(!istype(our_gun))
+		return FALSE
+	return HAS_TRAIT(our_gun, TRAIT_OFFICER_EQUIPMENT)
 
 /datum/theft_objective/hard/modsuit_cap
 	id = "cap_modsuit"

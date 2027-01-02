@@ -216,3 +216,5 @@
 
 /// Trait granted by lipstick
 #define LIPSTICK_TRAIT "lipstick_trait"
+
+#define OBJECTIVE_TRAIT "objective_trait"

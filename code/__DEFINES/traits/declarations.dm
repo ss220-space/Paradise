@@ -603,6 +603,8 @@
 /// For example, a heretic inside the haunted blade's spells would emanate from the mob wielding the sword.
 #define TRAIT_SPELLS_TRANSFER_TO_LOC "spells_transfer_to_loc"
 
+#define TRAIT_OFFICER_EQUIPMENT "officer_equipment"
+
 #define TRAIT_GUN_BURST_FIRING "burst_firing"
 
 /// Does the mob ignore elevation? (e.g. xeno larvas on hiding)
