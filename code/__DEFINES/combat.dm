@@ -65,6 +65,7 @@
 /// NOTE, does not mean immune to sleep. Unconscious and sleep are two different things.
 /// NOTE, does not relate to the unconscious stat either. Only the status effect.
 #define CANUNCONSCIOUS (1<<9)
+#define TERMINATOR_FORM (1<<10)
 
 //Health Defines
 #define HEALTH_THRESHOLD_CRIT 0
