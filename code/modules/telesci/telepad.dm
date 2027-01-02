@@ -66,13 +66,23 @@
 //CARGO TELEPAD//
 /obj/machinery/telepad_cargo
 	name = "cargo telepad"
-	desc = "A telepad used by the Rapid Crate Sender."
+	desc = "Платформа для телепортации грузов посредством устройства быстрой отправки ящиков."
 	icon = 'icons/obj/telescience.dmi'
 	icon_state = "pad"
 	anchored = TRUE
 	idle_power_usage = 20
 	active_power_usage = 500
 	var/stage = 0
+
+/obj/machinery/telepad_cargo/get_ru_names()
+	return alist(
+		NOMINATIVE = "грузовой телепад",
+		GENITIVE = "грузового телепада",
+		DATIVE = "грузовому телепаду",
+		ACCUSATIVE = "грузовой телепад",
+		INSTRUMENTAL = "грузовым телепадом",
+		PREPOSITIONAL = "грузовом телепаде",
+	)
 
 /obj/machinery/telepad_cargo/crowbar_act(mob/living/user, obj/item/I)
 	if(stage != 1)
@@ -100,11 +110,22 @@
 ///TELEPAD CALLER///
 /obj/item/telepad_beacon
 	name = "telepad beacon"
-	desc = "Use to warp in a cargo telepad."
+	gender = MALE
+	desc = "Маячок для вызова грузового телепада."
 	icon = 'icons/obj/radio.dmi'
 	icon_state = "beacon"
 	item_state = "signaler"
 	origin_tech = "bluespace=3"
+
+/obj/item/telepad_beacon/get_ru_names()
+	return alist(
+		NOMINATIVE = "маячок телепада",
+		GENITIVE = "маячка телепада",
+		DATIVE = "маячку телепада",
+		ACCUSATIVE = "маячок телепада",
+		INSTRUMENTAL = "маячком телепада",
+		PREPOSITIONAL = "маячке телепада",
+	)
 
 /obj/item/telepad_beacon/attack_self(mob/user as mob)
 	if(user)

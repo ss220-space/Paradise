@@ -32,6 +32,8 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 
 /datum/supply_packs
 	var/name = null
+	/// Localized catalogue label for packs whose original name is also used in logs and searches.
+	var/name_ru
 	var/list/contains = list()
 	var/manifest = ""
 	var/amount = null
@@ -80,6 +82,57 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		// Add the entry to the UI manifest (name + icon for the cargo console contents modal)
 		ui_manifest += list(list("name" = content_name, "name_en" = content_name_en, "icon" = content_icon, "icon_state" = content_icon_state))
 	manifest += "</ul>"
+
+/// Player-facing name used in the catalogue, requisitions and manifests.
+/datum/supply_packs/proc/get_display_name()
+	return name_ru ? name_ru : name
+
+/// Access printed on supply forms. This label does not affect the lock on the crate.
+/datum/supply_packs/proc/get_access_label()
+	if(!access)
+		return "Не требуется"
+	switch(access)
+		if(ACCESS_ARMORY)
+			return "Оружейная"
+		if(ACCESS_ATMOSPHERICS)
+			return "Атмосферный отсек"
+		if(ACCESS_CAPTAIN)
+			return JOB_TITLE_RU_CAPTAIN
+		if(ACCESS_CARGO)
+			return "Грузовой отсек"
+		if(ACCESS_CE)
+			return JOB_TITLE_RU_CHIEF_ENGINEER
+		if(ACCESS_CMO)
+			return JOB_TITLE_RU_CMO
+		if(ACCESS_CONSTRUCTION)
+			return "Зоны строительства"
+		if(ACCESS_ENGINE_EQUIP)
+			return "Энергетическое оборудование"
+		if(ACCESS_HEADS)
+			return "Мостик"
+		if(ACCESS_HYDROPONICS)
+			return "Гидропоника"
+		if(ACCESS_JANITOR)
+			return "Каморка уборщика"
+		if(ACCESS_MEDICAL)
+			return "Медицинский отдел"
+		if(ACCESS_QM)
+			return JOB_TITLE_RU_QUARTERMASTER
+		if(ACCESS_RD)
+			return JOB_TITLE_RU_RD
+		if(ACCESS_RESEARCH)
+			return "Научно-исследовательский отдел"
+		if(ACCESS_ROBOTICS)
+			return "Робототехника"
+		if(ACCESS_SECURITY)
+			return "Служба безопасности"
+		if(ACCESS_TELEPORTER)
+			return "Телепорт"
+		if(ACCESS_THEATRE)
+			return "Театр"
+		if(ACCESS_TOX_STORAGE)
+			return "Лаборатория токсинов"
+	return get_access_desc(access)
 
 /datum/supply_packs/proc/can_approve(mob/user)
 	if(SSshuttle.points < cost)
@@ -656,11 +709,20 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 
 /datum/supply_packs/security/vending/security_mods
 	name = "ModTech Supply Crate"
+	name_ru = "Набор пополнения ModTech"
 	cost = 20
 	contains = list(
 		/obj/item/vending_refill/gun_mods,
 	)
 	containername = "ModTech supply crate"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с набором пополнения ModTech",
+		GENITIVE = "ящика с набором пополнения ModTech",
+		DATIVE = "ящику с набором пополнения ModTech",
+		ACCUSATIVE = "ящик с набором пополнения ModTech",
+		INSTRUMENTAL = "ящиком с набором пополнения ModTech",
+		PREPOSITIONAL = "ящике с набором пополнения ModTech",
+	)
 
 ////// Armor: Basic
 /datum/supply_packs/security/justiceinbound
@@ -2206,6 +2268,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 
 /datum/supply_packs/engineering/nuclear_supermatter_rod
 	name = "Nuclear Supermatter Rod Crate"
+	name_ru = "Топливные стержни из суперматтерии"
 	contains = list(
 		/obj/item/nuclear_rod/fuel/supermatter,
 		/obj/item/nuclear_rod/fuel/supermatter,
@@ -2213,9 +2276,18 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	cost = 80
 	containertype = /obj/structure/closet/crate/secure/engineering
 	containername = "nuclear supermatter rod crate"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с топливными стержнями из суперматтерии",
+		GENITIVE = "ящика с топливными стержнями из суперматтерии",
+		DATIVE = "ящику с топливными стержнями из суперматтерии",
+		ACCUSATIVE = "ящик с топливными стержнями из суперматтерии",
+		INSTRUMENTAL = "ящиком с топливными стержнями из суперматтерии",
+		PREPOSITIONAL = "ящике с топливными стержнями из суперматтерии",
+	)
 
 /datum/supply_packs/engineering/nuclear_supermatter_kit
 	name = "Nuclear Supermatter Rods Starter Crate"
+	name_ru = "Стартовый набор реакторных стержней с суперматтерией"
 	contains = list(
 		/obj/item/nuclear_rod/fuel/supermatter,
 		/obj/item/nuclear_rod/fuel/supermatter,
@@ -2227,9 +2299,18 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	cost = 150
 	containertype = /obj/structure/closet/crate/secure/engineering
 	containername = "nuclear supermatter starter crate"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик со стартовым набором реакторных стержней с суперматтерией",
+		GENITIVE = "ящика со стартовым набором реакторных стержней с суперматтерией",
+		DATIVE = "ящику со стартовым набором реакторных стержней с суперматтерией",
+		ACCUSATIVE = "ящик со стартовым набором реакторных стержней с суперматтерией",
+		INSTRUMENTAL = "ящиком со стартовым набором реакторных стержней с суперматтерией",
+		PREPOSITIONAL = "ящике со стартовым набором реакторных стержней с суперматтерией",
+	)
 
 /datum/supply_packs/engineering/nuclear_moderator_rods
 	name = "Forged Nuclear Moderator crate"
+	name_ru = "Кованые замедляющие стержни"
 	contains = list(
 		/obj/item/nuclear_rod/moderator/plasma_agitator,
 		/obj/item/nuclear_rod/moderator/plasma_agitator,
@@ -2239,9 +2320,18 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	cost = 90
 	containertype = /obj/structure/closet/crate/secure/engineering
 	containername = "Forged Nuclear Moderator crate"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с коваными замедляющими стержнями",
+		GENITIVE = "ящика с коваными замедляющими стержнями",
+		DATIVE = "ящику с коваными замедляющими стержнями",
+		ACCUSATIVE = "ящик с коваными замедляющими стержнями",
+		INSTRUMENTAL = "ящиком с коваными замедляющими стержнями",
+		PREPOSITIONAL = "ящике с коваными замедляющими стержнями",
+	)
 
 /datum/supply_packs/engineering/nuclear_coolant_rods
 	name = "Forged Nuclear Coolant crate"
+	name_ru = "Кованые охлаждающие стержни"
 	contains = list(
 		/obj/item/nuclear_rod/coolant/steam_hammerjet,
 		/obj/item/nuclear_rod/coolant/steam_hammerjet,
@@ -2251,6 +2341,14 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	cost = 100
 	containertype = /obj/structure/closet/crate/secure/engineering
 	containername = "Forged Nuclear Coolant crate"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с коваными охлаждающими стержнями",
+		GENITIVE = "ящика с коваными охлаждающими стержнями",
+		DATIVE = "ящику с коваными охлаждающими стержнями",
+		ACCUSATIVE = "ящик с коваными охлаждающими стержнями",
+		INSTRUMENTAL = "ящиком с коваными охлаждающими стержнями",
+		PREPOSITIONAL = "ящике с коваными охлаждающими стержнями",
+	)
 
 /datum/supply_packs/engineering/inflatable
 	name = "Надувные заграждения"
@@ -3247,6 +3345,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 
 /datum/supply_packs/medical/bloodpacks_syn_oxygenis_credit
 	name = "Synthetic Blood Pack Oxygenis"
+	name_ru = "Синтетическая кровь (кислород, за кредиты)"
 	contains = list(
 		/obj/item/reagent_containers/iv_bag/bloodsynthetic/oxygenis,
 		/obj/item/reagent_containers/iv_bag/bloodsynthetic/oxygenis,
@@ -3256,11 +3355,20 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	credits_cost = 3000
 	containertype = /obj/structure/closet/crate/secure
 	containername = "synthetic blood pack oxygenis crate"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с синтетической кровью (кислород)",
+		GENITIVE = "ящика с синтетической кровью (кислород)",
+		DATIVE = "ящику с синтетической кровью (кислород)",
+		ACCUSATIVE = "ящик с синтетической кровью (кислород)",
+		INSTRUMENTAL = "ящиком с синтетической кровью (кислород)",
+		PREPOSITIONAL = "ящике с синтетической кровью (кислород)",
+	)
 	access = ACCESS_MEDICAL
 	required_tech = list(RESEARCH_TREE_BIOTECH = 6, RESEARCH_TREE_TOXINS = 3)
 
 /datum/supply_packs/medical/bloodpacks_syn_nitrogenis_credit
 	name = "Synthetic Blood Pack Nitrogenis"
+	name_ru = "Синтетическая кровь (азот, за кредиты)"
 	contains = list(
 		/obj/item/reagent_containers/iv_bag/bloodsynthetic/nitrogenis,
 		/obj/item/reagent_containers/iv_bag/bloodsynthetic/nitrogenis,
@@ -3270,11 +3378,20 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	credits_cost = 3000
 	containertype = /obj/structure/closet/crate/secure
 	containername = "synthetic blood pack nitrogenis crate"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с синтетической кровью (азот)",
+		GENITIVE = "ящика с синтетической кровью (азот)",
+		DATIVE = "ящику с синтетической кровью (азот)",
+		ACCUSATIVE = "ящик с синтетической кровью (азот)",
+		INSTRUMENTAL = "ящиком с синтетической кровью (азот)",
+		PREPOSITIONAL = "ящике с синтетической кровью (азот)",
+	)
 	access = ACCESS_MEDICAL
 	required_tech = list(RESEARCH_TREE_BIOTECH = 6, RESEARCH_TREE_TOXINS = 3)
 
 /datum/supply_packs/medical/bloodpacks_human_credit
 	name = "Human Blood Pack"
+	name_ru = "Пакеты с человеческой кровью (за кредиты)"
 	contains = list(
 		/obj/item/reagent_containers/iv_bag/blood/ABPlus,
 		/obj/item/reagent_containers/iv_bag/blood/ABMinus,
@@ -3288,10 +3405,19 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	credits_cost = 1500
 	containertype = /obj/structure/closet/crate/freezer
 	containername = "human blood pack crate"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с пакетами человеческой крови",
+		GENITIVE = "ящика с пакетами человеческой крови",
+		DATIVE = "ящику с пакетами человеческой крови",
+		ACCUSATIVE = "ящик с пакетами человеческой крови",
+		INSTRUMENTAL = "ящиком с пакетами человеческой крови",
+		PREPOSITIONAL = "ящике с пакетами человеческой крови",
+	)
 	required_tech = list(RESEARCH_TREE_BIOTECH = 3)
 
 /datum/supply_packs/medical/bloodpacks_xenos_credit
 	name = "Xenos Blood Pack"
+	name_ru = "Пакеты с кровью ксеносов (за кредиты)"
 	contains = list(
 		/obj/item/reagent_containers/iv_bag/blood/skrell,
 		/obj/item/reagent_containers/iv_bag/blood/tajaran,
@@ -3306,6 +3432,14 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	credits_cost = 1500
 	containertype = /obj/structure/closet/crate/freezer
 	containername = "xenos blood pack crate"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с пакетами крови ксеносов",
+		GENITIVE = "ящика с пакетами крови ксеносов",
+		DATIVE = "ящику с пакетами крови ксеносов",
+		ACCUSATIVE = "ящик с пакетами крови ксеносов",
+		INSTRUMENTAL = "ящиком с пакетами крови ксеносов",
+		PREPOSITIONAL = "ящике с пакетами крови ксеносов",
+	)
 	required_tech = list(RESEARCH_TREE_BIOTECH = 3)
 
 /datum/supply_packs/medical/iv_drip
@@ -6162,130 +6296,138 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 
 /datum/supply_packs/vending/clothes/security
 	name = "Набор пополнения Security Departament ClothesMate"
+	name_ru = "Набор пополнения ClothesMate для службы безопасности"
 	contains = list(
 		/obj/item/vending_refill/clothing/security,
 	)
 	cost = 80
 	containername = "ящик с набором пополнения Security Departament ClothesMate"
 	container_ru_names = alist(
-		NOMINATIVE = "ящик с набором пополнения Security Departament ClothesMate",
-		GENITIVE = "ящика с набором пополнения Security Departament ClothesMate",
-		DATIVE = "ящику с набором пополнения Security Departament ClothesMate",
-		ACCUSATIVE = "ящик с набором пополнения Security Departament ClothesMate",
-		INSTRUMENTAL = "ящиком с набором пополнения Security Departament ClothesMate",
-		PREPOSITIONAL = "ящике с набором пополнения Security Departament ClothesMate",
+		NOMINATIVE = "ящик с набором пополнения ClothesMate для службы безопасности",
+		GENITIVE = "ящика с набором пополнения ClothesMate для службы безопасности",
+		DATIVE = "ящику с набором пополнения ClothesMate для службы безопасности",
+		ACCUSATIVE = "ящик с набором пополнения ClothesMate для службы безопасности",
+		INSTRUMENTAL = "ящиком с набором пополнения ClothesMate для службы безопасности",
+		PREPOSITIONAL = "ящике с набором пополнения ClothesMate для службы безопасности",
 	)
 
 /datum/supply_packs/vending/clothes/engineering
 	name = "Набор пополнения Engineering Departament ClothesMate"
+	name_ru = "Набор пополнения ClothesMate для инженерного отдела"
 	contains = list(
 		/obj/item/vending_refill/clothing/engineering,
 	)
 	cost = 50
 	containername = "ящик с набором пополнения Engineering Departament ClothesMate"
 	container_ru_names = alist(
-		NOMINATIVE = "ящик с набором пополнения Engineering Departament ClothesMate",
-		GENITIVE = "ящика с набором пополнения Engineering Departament ClothesMate",
-		DATIVE = "ящику с набором пополнения Engineering Departament ClothesMate",
-		ACCUSATIVE = "ящик с набором пополнения Engineering Departament ClothesMate",
-		INSTRUMENTAL = "ящиком с набором пополнения Engineering Departament ClothesMate",
-		PREPOSITIONAL = "ящике с набором пополнения Engineering Departament ClothesMate",
+		NOMINATIVE = "ящик с набором пополнения ClothesMate для инженерного отдела",
+		GENITIVE = "ящика с набором пополнения ClothesMate для инженерного отдела",
+		DATIVE = "ящику с набором пополнения ClothesMate для инженерного отдела",
+		ACCUSATIVE = "ящик с набором пополнения ClothesMate для инженерного отдела",
+		INSTRUMENTAL = "ящиком с набором пополнения ClothesMate для инженерного отдела",
+		PREPOSITIONAL = "ящике с набором пополнения ClothesMate для инженерного отдела",
 	)
 
 /datum/supply_packs/vending/clothes/medical
 	name = "Набор пополнения Medical Departament ClothesMate"
+	name_ru = "Набор пополнения ClothesMate для медицинского отдела"
 	contains = list(
 		/obj/item/vending_refill/clothing/medical,
 	)
 	cost = 50
 	containername = "ящик с набором пополнения Medical Departament ClothesMate"
 	container_ru_names = alist(
-		NOMINATIVE = "ящик с набором пополнения Medical Departament ClothesMate",
-		GENITIVE = "ящика с набором пополнения Medical Departament ClothesMate",
-		DATIVE = "ящику с набором пополнения Medical Departament ClothesMate",
-		ACCUSATIVE = "ящик с набором пополнения Medical Departament ClothesMate",
-		INSTRUMENTAL = "ящиком с набором пополнения Medical Departament ClothesMate",
-		PREPOSITIONAL = "ящике с набором пополнения Medical Departament ClothesMate",
+		NOMINATIVE = "ящик с набором пополнения ClothesMate для медицинского отдела",
+		GENITIVE = "ящика с набором пополнения ClothesMate для медицинского отдела",
+		DATIVE = "ящику с набором пополнения ClothesMate для медицинского отдела",
+		ACCUSATIVE = "ящик с набором пополнения ClothesMate для медицинского отдела",
+		INSTRUMENTAL = "ящиком с набором пополнения ClothesMate для медицинского отдела",
+		PREPOSITIONAL = "ящике с набором пополнения ClothesMate для медицинского отдела",
 	)
 
 /datum/supply_packs/vending/clothes/science
 	name = "Набор пополнения Science Departament ClothesMate"
+	name_ru = "Набор пополнения ClothesMate для НИО"
 	contains = list(
 		/obj/item/vending_refill/clothing/science,
 	)
 	cost = 30
 	containername = "ящик с набором пополнения Science Departament ClothesMate"
 	container_ru_names = alist(
-		NOMINATIVE = "ящик с набором пополнения Science Departament ClothesMate",
-		GENITIVE = "ящика с набором пополнения Science Departament ClothesMate",
-		DATIVE = "ящику с набором пополнения Science Departament ClothesMate",
-		ACCUSATIVE = "ящик с набором пополнения Science Departament ClothesMate",
-		INSTRUMENTAL = "ящиком с набором пополнения Science Departament ClothesMate",
-		PREPOSITIONAL = "ящике с набором пополнения Science Departament ClothesMate",
+		NOMINATIVE = "ящик с набором пополнения ClothesMate для НИО",
+		GENITIVE = "ящика с набором пополнения ClothesMate для НИО",
+		DATIVE = "ящику с набором пополнения ClothesMate для НИО",
+		ACCUSATIVE = "ящик с набором пополнения ClothesMate для НИО",
+		INSTRUMENTAL = "ящиком с набором пополнения ClothesMate для НИО",
+		PREPOSITIONAL = "ящике с набором пополнения ClothesMate для НИО",
 	)
 
 /datum/supply_packs/vending/clothes/cargo
 	name = "Набор пополнения Cargo Departament ClothesMate"
+	name_ru = "Набор пополнения ClothesMate для отдела снабжения"
 	contains = list(
 		/obj/item/vending_refill/clothing/cargo,
 	)
 	cost = 30
 	containername = "ящик с набором пополнения Cargo Departament ClothesMate"
 	container_ru_names = alist(
-		NOMINATIVE = "ящик с набором пополнения Cargo Departament ClothesMate",
-		GENITIVE = "ящика с набором пополнения Cargo Departament ClothesMate",
-		DATIVE = "ящику с набором пополнения Cargo Departament ClothesMate",
-		ACCUSATIVE = "ящик с набором пополнения Cargo Departament ClothesMate",
-		INSTRUMENTAL = "ящиком с набором пополнения Cargo Departament ClothesMate",
-		PREPOSITIONAL = "ящике с набором пополнения Cargo Departament ClothesMate",
+		NOMINATIVE = "ящик с набором пополнения ClothesMate для отдела снабжения",
+		GENITIVE = "ящика с набором пополнения ClothesMate для отдела снабжения",
+		DATIVE = "ящику с набором пополнения ClothesMate для отдела снабжения",
+		ACCUSATIVE = "ящик с набором пополнения ClothesMate для отдела снабжения",
+		INSTRUMENTAL = "ящиком с набором пополнения ClothesMate для отдела снабжения",
+		PREPOSITIONAL = "ящике с набором пополнения ClothesMate для отдела снабжения",
 	)
 
 /datum/supply_packs/vending/clothes/law
 	name = "Набор пополнения Law Departament ClothesMate"
+	name_ru = "Набор пополнения ClothesMate для юридического отдела"
 	contains = list(
 		/obj/item/vending_refill/clothing/law,
 	)
 	cost = 30
 	containername = "ящик с набором пополнения Law Departament ClothesMate"
 	container_ru_names = alist(
-		NOMINATIVE = "ящик с набором пополнения Law Departament ClothesMate",
-		GENITIVE = "ящика с набором пополнения Law Departament ClothesMate",
-		DATIVE = "ящику с набором пополнения Law Departament ClothesMate",
-		ACCUSATIVE = "ящик с набором пополнения Law Departament ClothesMate",
-		INSTRUMENTAL = "ящиком с набором пополнения Law Departament ClothesMate",
-		PREPOSITIONAL = "ящике с набором пополнения Law Departament ClothesMate",
+		NOMINATIVE = "ящик с набором пополнения ClothesMate для юридического отдела",
+		GENITIVE = "ящика с набором пополнения ClothesMate для юридического отдела",
+		DATIVE = "ящику с набором пополнения ClothesMate для юридического отдела",
+		ACCUSATIVE = "ящик с набором пополнения ClothesMate для юридического отдела",
+		INSTRUMENTAL = "ящиком с набором пополнения ClothesMate для юридического отдела",
+		PREPOSITIONAL = "ящике с набором пополнения ClothesMate для юридического отдела",
 	)
 
 /datum/supply_packs/vending/clothes/service/botanical
 	name = "Набор пополнения Service Departament ClothesMate"
+	name_ru = "Набор пополнения ClothesMate для ботаников"
 	contains = list(
 		/obj/item/vending_refill/clothing/service/botanical,
 	)
 	cost = 30
 	containername = "ящик с набором пополнения Service Departament ClothesMate"
 	container_ru_names = alist(
-		NOMINATIVE = "ящик с набором пополнения Service Departament ClothesMate",
-		GENITIVE = "ящика с набором пополнения Service Departament ClothesMate",
-		DATIVE = "ящику с набором пополнения Service Departament ClothesMate",
-		ACCUSATIVE = "ящик с набором пополнения Service Departament ClothesMate",
-		INSTRUMENTAL = "ящиком с набором пополнения Service Departament ClothesMate",
-		PREPOSITIONAL = "ящике с набором пополнения Service Departament ClothesMate",
+		NOMINATIVE = "ящик с набором пополнения ClothesMate для ботаников",
+		GENITIVE = "ящика с набором пополнения ClothesMate для ботаников",
+		DATIVE = "ящику с набором пополнения ClothesMate для ботаников",
+		ACCUSATIVE = "ящик с набором пополнения ClothesMate для ботаников",
+		INSTRUMENTAL = "ящиком с набором пополнения ClothesMate для ботаников",
+		PREPOSITIONAL = "ящике с набором пополнения ClothesMate для ботаников",
 	)
 
 /datum/supply_packs/vending/clothes/service/chaplain
 	name = "Набор пополнения Departament Service ClothesMate Chaplain"
+	name_ru = "Набор пополнения ClothesMate для священника"
 	contains = list(
 		/obj/item/vending_refill/clothing/service/chaplain,
 	)
 	cost = 30
 	containername = "ящик с набором пополнения Departament Service ClothesMate Chaplain"
 	container_ru_names = alist(
-		NOMINATIVE = "ящик с набором пополнения Departament Service ClothesMate Chaplain",
-		GENITIVE = "ящика с набором пополнения Departament Service ClothesMate Chaplain",
-		DATIVE = "ящику с набором пополнения Departament Service ClothesMate Chaplain",
-		ACCUSATIVE = "ящик с набором пополнения Departament Service ClothesMate Chaplain",
-		INSTRUMENTAL = "ящиком с набором пополнения Departament Service ClothesMate Chaplain",
-		PREPOSITIONAL = "ящике с набором пополнения Departament Service ClothesMate Chaplain",
+		NOMINATIVE = "ящик с набором пополнения ClothesMate для священника",
+		GENITIVE = "ящика с набором пополнения ClothesMate для священника",
+		DATIVE = "ящику с набором пополнения ClothesMate для священника",
+		ACCUSATIVE = "ящик с набором пополнения ClothesMate для священника",
+		INSTRUMENTAL = "ящиком с набором пополнения ClothesMate для священника",
+		PREPOSITIONAL = "ящике с набором пополнения ClothesMate для священника",
 	)
 
 /datum/supply_packs/vending/suit
@@ -6503,11 +6645,20 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 
 /datum/supply_packs/vending/protein
 	name = "Sport Supply Crate"
+	name_ru = "Набор пополнения автомата спортивного питания"
 	contains = list(
 		/obj/item/vending_refill/protein,
 	)
 	cost = 20
 	containername = "protein supply crate"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с набором пополнения автомата спортивного питания",
+		GENITIVE = "ящика с набором пополнения автомата спортивного питания",
+		DATIVE = "ящику с набором пополнения автомата спортивного питания",
+		ACCUSATIVE = "ящик с набором пополнения автомата спортивного питания",
+		INSTRUMENTAL = "ящиком с набором пополнения автомата спортивного питания",
+		PREPOSITIONAL = "ящике с набором пополнения автомата спортивного питания",
+	)
 
 /datum/supply_packs/vending/customat
 	name = "Наборы пополнения Кастоматов"

@@ -328,7 +328,7 @@ GLOBAL_LIST_INIT(robot_verbs_default, list(
 		//We also need to update name of internal camera.
 		camera?.c_tag = newname
 
-		gps?.gpstag = "[newname] (Robot)"
+		gps?.set_gps_tag("[newname] (Robot)")
 
 	if(mmi?.brainmob)
 		mmi.brainmob.name = newname

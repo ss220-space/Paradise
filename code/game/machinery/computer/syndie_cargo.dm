@@ -40,7 +40,7 @@ GLOBAL_LIST_EMPTY(data_storages) //list of all cargo console data storage datums
 
 	//create the crate
 	var/atom/crate = new object.containertype(_loc)
-	crate.name = "[object.containername] [comment ? "([comment])":"" ]"
+	apply_supply_crate_names(crate, object.containername, object.container_ru_names, comment)
 	var/obj/structure/closet/OBJ = get_obj_in_atom_without_warning(crate)
 	if(object.access)
 		OBJ.req_access = list(text2num(object.access))

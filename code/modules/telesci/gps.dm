@@ -9,6 +9,7 @@ GLOBAL_LIST_EMPTY(GPS_list)
  */
 /obj/item/gps
 	name = "default gps"
+	gender = MALE
 	desc = "Помогает потерявшимся космонавтам не заблудиться на просторах планет с 2016 года."
 	icon = 'icons/obj/telescience.dmi'
 	icon_state = "gps-c"
@@ -33,13 +34,34 @@ GLOBAL_LIST_EMPTY(GPS_list)
 	/// For GPS in pAI
 	var/atom/movable/parent
 
+/obj/item/gps/get_ru_names()
+	return alist(
+		NOMINATIVE = "GPS-навигатор",
+		GENITIVE = "GPS-навигатора",
+		DATIVE = "GPS-навигатору",
+		ACCUSATIVE = "GPS-навигатор",
+		INSTRUMENTAL = "GPS-навигатором",
+		PREPOSITIONAL = "GPS-навигаторе",
+	)
+
 /obj/item/gps/Initialize(mapload)
 	. = ..()
 	GLOB.GPS_list.Add(src)
 	GLOB.poi_list.Add(src)
 	if(name == initial(name))
-		name = "global positioning system ([gpstag])"
+		set_gps_tag(gpstag, TRUE)
+	else if(!ru_names)
+		// Map-specific names must not fall back to the type's default GPS declensions.
+		ru_names = alist()
 	update_icon(UPDATE_OVERLAYS)
+
+/// Sets the signal tag and updates generated names without replacing map-specific names unless requested.
+/obj/item/gps/proc/set_gps_tag(new_tag, force_rename = FALSE)
+	var/rename_gps = force_rename || name == "global positioning system ([gpstag])"
+	gpstag = new_tag
+	if(rename_gps)
+		name = "global positioning system ([gpstag])"
+		set_ru_names_suffix(" ([gpstag])")
 
 /obj/item/gps/Destroy()
 	GLOB.GPS_list.Remove(src)
@@ -67,15 +89,15 @@ GLOBAL_LIST_EMPTY(GPS_list)
 
 /obj/item/gps/proc/toggle_gps(mob/living/user)
 	if(emped)
-		to_chat(user, span_warning("Оно сломано!"))
+		to_chat(user, span_warning("Навигатор не работает!"))
 		return
 
 	tracking = !tracking
 	update_icon(UPDATE_OVERLAYS)
 	if(tracking)
-		to_chat(user, "[DECLENT_RU_CAP(src, NOMINATIVE)] теперь отслеживается и виден другим GPS устройствам.")
+		to_chat(user, "[DECLENT_RU_CAP(src, NOMINATIVE)] теперь отслеживается и виден другим GPS-устройствам.")
 	else
-		to_chat(user, "[DECLENT_RU_CAP(src, NOMINATIVE)] больше не отслеживается и не виден другим GPS устройствам.")
+		to_chat(user, "[DECLENT_RU_CAP(src, NOMINATIVE)] больше не отслеживается и не виден другим GPS-устройствам.")
 	SStgui.update_uis(src)
 
 /obj/item/gps/ui_data(mob/user)
@@ -152,8 +174,7 @@ GLOBAL_LIST_EMPTY(GPS_list)
 			newtag = uppertext(paranoid_sanitize(copytext(newtag, 1, 5)))
 			if(!length(newtag) || gpstag == newtag)
 				return
-			gpstag = newtag
-			name = "global positioning system ([gpstag])"
+			set_gps_tag(newtag, TRUE)
 		if("toggle")
 			toggle_gps(usr)
 			return FALSE
@@ -197,7 +218,7 @@ GLOBAL_LIST_EMPTY(GPS_list)
 /obj/item/gps/cyborg/Initialize(mapload, gpstag = "gps-b", upgraded = FALSE, tracking = TRUE)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_NODROP, CYBORG_ITEM_TRAIT)
-	src.gpstag = gpstag
+	set_gps_tag(gpstag)
 	src.upgraded = upgraded
 	src.tracking = tracking
 

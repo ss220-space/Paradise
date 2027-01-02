@@ -98,13 +98,13 @@
 
 	if(is_cyborg)
 		if(singular_name)
-			. += "There is enough energy for [get_amount()] [singular_name]\s."
+			. += "Энергии хватит на [get_amount()] ед."
 			return
 
-		. += "There is enough energy for [get_amount()]."
+		. += "Энергии хватит на [get_amount()] ед."
 		return
 
-	. += "There are [amount] [singular_name? singular_name : name]\s in the stack."
+	. += "Количество: [amount] ед."
 	. += span_notice("Используйте <b>ALT+ЛКМ</b>, чтобы взять произвольное количество.")
 
 /obj/item/stack/proc/add(newamount)
@@ -205,7 +205,7 @@
 	do_pickup_animation(user)
 	if(!merge(material))
 		return ..()
-	to_chat(user, span_notice("Your [material.name] stack now contains [material.get_amount()] [material.singular_name]\s."))
+	to_chat(user, span_notice("В стопке [material.declent_ru(GENITIVE)] теперь [material.get_amount()] ед."))
 	return ATTACK_CHAIN_BLOCKED_ALL
 
 /obj/item/stack/use(used, check = TRUE)

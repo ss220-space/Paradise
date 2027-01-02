@@ -9,7 +9,8 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 
 /obj/machinery/conveyor
 	name = "conveyor belt"
-	desc = "It's a conveyor belt, commonly used to transport large numbers of items elsewhere quite quickly."
+	gender = FEMALE
+	desc = "Конвейерная лента для быстрой транспортировки большого количества предметов."
 	icon = 'icons/obj/machines/recycling.dmi'
 	icon_state = "conveyor_map"
 	base_icon_state = "conveyor"
@@ -38,6 +39,16 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	var/list/neighbors
 	/// Timestamp used for multitool switch checks
 	COOLDOWN_DECLARE(multitool_cooldown)
+
+/obj/machinery/conveyor/get_ru_names()
+	return alist(
+		NOMINATIVE = "конвейерная лента",
+		GENITIVE = "конвейерной ленты",
+		DATIVE = "конвейерной ленте",
+		ACCUSATIVE = "конвейерную ленту",
+		INSTRUMENTAL = "конвейерной лентой",
+		PREPOSITIONAL = "конвейерной ленте",
+	)
 
 /obj/machinery/conveyor/Initialize(mapload, new_dir, new_id)
 	. = ..()
@@ -95,11 +106,11 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 /obj/machinery/conveyor/examine(mob/user)
 	. = ..()
 	if(inverted)
-		. += span_notice("It is currently set to go in reverse.")
-	. += span_notice("Use a <b>wrench</b> on the belt to rotate it.")
-	. += span_notice("Use a <b>screwdriver</b> to flip its belt around.")
-	. += span_notice("Use a <b>wirecutterss</b> to invert its direction.")
-	. += span_notice("Use a <b>multitool</b> to highlight the conveyor switch.")
+		. += span_notice("Установлено обратное направление движения.")
+	. += span_notice("Используйте <b>гаечный ключ</b>, чтобы повернуть ленту.")
+	. += span_notice("Используйте <b>отвёртку</b>, чтобы развернуть ленту.")
+	. += span_notice("Используйте <b>кусачки</b>, чтобы изменить направление.")
+	. += span_notice("Используйте <b>мультитул</b>, чтобы подсветить переключатель конвейера.")
 
 /obj/machinery/conveyor/update_icon_state()
 	icon_state = "[base_icon_state][inverted ? -operating : operating ][flipped ? "-flipped" : ""]"
@@ -130,7 +141,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 		LAZYREMOVE(GLOB.conveyors_by_id[id], src)
 		id = switch_construct.id
 		LAZYADD(GLOB.conveyors_by_id[id], src)
-		to_chat(user, span_notice("You link [switch_construct] with [src]."))
+		to_chat(user, span_notice("Вы связываете [switch_construct.declent_ru(ACCUSATIVE)] с [declent_ru(INSTRUMENTAL)]."))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	if(user.drop_transfer_item_to_loc(tool, loc))
@@ -146,7 +157,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	if(!(stat & BROKEN))
 		var/obj/item/conveyor_construct/conveyor = new(loc, id)
 		transfer_fingerprints_to(conveyor)
-	to_chat(user, span_notice("You detach [src]."))
+	to_chat(user, span_notice("Вы отсоединяете [declent_ru(ACCUSATIVE)]."))
 	qdel(src)
 
 /obj/machinery/conveyor/wrench_act(mob/user, obj/item/tool)
@@ -154,7 +165,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	if(!tool.use_tool(src, user, 0, volume = tool.tool_volume) || (stat & BROKEN))
 		return .
 	setDir(turn(dir, -45))
-	to_chat(user, span_notice("You rotate [src]."))
+	to_chat(user, span_notice("Вы поворачиваете [declent_ru(ACCUSATIVE)]."))
 
 /obj/machinery/conveyor/screwdriver_act(mob/living/user, obj/item/tool)
 	. = TRUE
@@ -162,7 +173,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 		return .
 	flipped = !flipped
 	update_move_direction()
-	to_chat(user, span_notice("You flip [src]'s belt [flipped ? "around" : "back to normal"]."))
+	to_chat(user, span_notice("Вы [flipped ? "разворачиваете" : "возвращаете в исходное положение"] конвейерную ленту."))
 
 /obj/machinery/conveyor/wirecutter_act(mob/living/user, obj/item/tool)
 	. = TRUE
@@ -170,7 +181,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 		return .
 	inverted = !inverted
 	update_move_direction()
-	to_chat(user, span_notice("You set [src]'s direction [inverted ? "backwards" : "back to default"]."))
+	to_chat(user, span_notice("Вы устанавливаете [inverted ? "обратное" : "исходное"] направление движения ленты."))
 
 /obj/machinery/conveyor/multitool_act(mob/living/user, obj/item/tool)
 	. = TRUE
@@ -178,7 +189,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 		return .
 	COOLDOWN_START(src, multitool_cooldown, 1 SECONDS)
 	if(!id)
-		to_chat(user, span_warning("This conveyor is not linked to any switch."))
+		to_chat(user, span_warning("Конвейер не связан ни с одним переключателем."))
 		return .
 	var/list/user_view = view(user.client)
 	var/list/clients = list(user.client)
@@ -192,7 +203,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 		flick_overlay(arrow, clients, 2.5 SECONDS)
 		animate(arrow, pixel_w = (belt_switch.x - x) * ICON_SIZE_X + belt_switch.pixel_x, pixel_z = (belt_switch.y - y) * ICON_SIZE_Y + belt_switch.pixel_y, time = 0.5 SECONDS, easing = QUAD_EASING)	// yonked from point code
 	if(!switch_found)
-		to_chat(user, span_warning("This conveyor is linked to the switch out of your current view."))
+		to_chat(user, span_warning("Связанный переключатель находится вне поля зрения."))
 
 /obj/machinery/conveyor/proc/build_neighbors()
 	//This is acceptable because conveyor belts only move sometimes. Otherwise would be n^2 insanity
@@ -363,7 +374,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 
 /obj/machinery/conveyor_switch
 	name = "conveyor switch"
-	desc = "A conveyor control switch."
+	desc = "Переключатель для управления конвейером."
 	icon = 'icons/obj/machines/recycling.dmi'
 	icon_state = "switch-off"
 	base_icon_state = "switch"
@@ -383,6 +394,16 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	var/conveyor_min_speed = 0.3 SECONDS
 	/// Maximum speed delay this switch can provide to linked conveyors
 	var/conveyor_max_speed = 3 SECONDS
+
+/obj/machinery/conveyor_switch/get_ru_names()
+	return alist(
+		NOMINATIVE = "переключатель конвейера",
+		GENITIVE = "переключателя конвейера",
+		DATIVE = "переключателю конвейера",
+		ACCUSATIVE = "переключатель конвейера",
+		INSTRUMENTAL = "переключателем конвейера",
+		PREPOSITIONAL = "переключателе конвейера",
+	)
 
 /obj/machinery/conveyor_switch/Initialize(mapload, new_id)
 	. = ..()
@@ -457,11 +478,11 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	playsound(loc, 'sound/machines/switch.ogg', 10, TRUE)
 
 	if(stat & NOPOWER)
-		to_chat(user, span_warning("Switch is unpowered."))
+		to_chat(user, span_warning("Переключатель обесточен."))
 		return
 
 	if(!allowed(user) && !user.can_advanced_admin_interact()) //this is in Para but not TG. I don't think there's any which are set anyway.
-		to_chat(user, span_warning("Access denied."))
+		to_chat(user, span_warning("Доступ запрещён."))
 		return
 
 	update_position(direction)
@@ -471,11 +492,11 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 
 /obj/machinery/conveyor_switch/examine(mob/user)
 	. = ..()
-	. += span_notice("[src] is set to <b>[invert_icon ? "inverted": "normal"]</b> position. It can be rotated with a <b>wrench</b>.")
-	. += span_notice("[src] is set to <b>[one_way ? "one way" : "default"]</b> configuration. It can be changed with a <b>multitool</b>")
-	. += span_notice("[src] is set to move <b>[conveyor_speed / 10]</b> seconds per belt. It can be changed with a <b>multitool</b>")
-	. += span_notice("<b>Left-Click</b> to toggle forwards, <b>Alt-Click</b> to toggle backwards.")
-	. += span_notice("Use a <b>crowbar</b> to dislodge.")
+	. += span_notice("Положение рычага: <b>[invert_icon ? "инвертированное" : "обычное"]</b>. Его можно повернуть <b>гаечным ключом</b>.")
+	. += span_notice("Режим: <b>[one_way ? "односторонний" : "обычный"]</b>. Его можно изменить <b>мультитулом</b>.")
+	. += span_notice("Время перемещения на одну секцию: <b>[conveyor_speed / 10] с</b>. Его можно изменить <b>мультитулом</b>.")
+	. += span_notice("<b>ЛКМ</b> — движение вперёд, <b>Alt+ЛКМ</b> — движение назад.")
+	. += span_notice("Используйте <b>лом</b>, чтобы демонтировать переключатель.")
 
 /obj/machinery/conveyor_switch/click_alt(mob/user)
 	on_user_activation(user, CONVEYOR_BACKWARDS)
@@ -501,7 +522,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 		return .
 	var/obj/item/conveyor_switch_construct/switch_construct = new(loc, id)
 	transfer_fingerprints_to(switch_construct)
-	to_chat(user, span_notice("You detach [src]."))
+	to_chat(user, span_notice("Вы отсоединяете [declent_ru(ACCUSATIVE)]."))
 	qdel(src)
 
 /obj/machinery/conveyor_switch/wrench_act(mob/user, obj/item/tool)
@@ -510,7 +531,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 		return .
 	invert_icon = !invert_icon
 	update_appearance()
-	to_chat(user, span_notice("You set [src] to [invert_icon ? "inverted": "normal"] position."))
+	to_chat(user, span_notice("Вы устанавливаете [invert_icon ? "инвертированное" : "обычное"] положение рычага."))
 
 /obj/machinery/conveyor_switch/multitool_act(mob/user, obj/item/tool)
 	. = TRUE
@@ -524,7 +545,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	if(ui)
 		return
 
-	ui = new(user, src, "ConveyorSwitch", name)
+	ui = new(user, src, "ConveyorSwitch", DECLENT_RU_CAP(src, NOMINATIVE))
 	ui.open()
 
 /obj/machinery/conveyor_switch/ui_data(mob/user)
@@ -544,10 +565,10 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	switch(action)
 		if("slowFactor")
 			conveyor_speed = clamp(round(text2num(params["value"]), 0.1) SECONDS, conveyor_min_speed, conveyor_max_speed)
-			to_chat(usr, span_notice("You change the time between moves to [conveyor_speed / 10] seconds."))
+			to_chat(usr, span_notice("Вы устанавливаете задержку перемещения: [conveyor_speed / 10] с."))
 		if("toggleOneWay")
 			one_way = !one_way
-			to_chat(usr, span_notice("You set [src] to [one_way ? "one way" : "default"] configuration."))
+			to_chat(usr, span_notice("Вы устанавливаете [one_way ? "односторонний" : "обычный"] режим."))
 
 	update_appearance()
 	update_linked_conveyors()
@@ -563,7 +584,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 
 /obj/machinery/conveyor_switch/oneway
 	icon_state = "conveyor_switch_oneway"
-	desc = "A conveyor control switch. It appears to only go in one direction."
+	desc = "Переключатель конвейера. Работает только в одном направлении."
 	one_way = TRUE
 
 /obj/machinery/conveyor_switch/oneway/Initialize(mapload, new_id)
@@ -589,14 +610,14 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 
 /obj/item/conveyor_construct/examine(mob/user)
 	. = ..()
-	. += span_notice("<b>Use</b> the assembly on the ground to finalize it.")
-	. += span_notice("Use a <b>conveyor belt switch</b> on the assembly to link them.")
+	. += span_notice("<b>Используйте</b> комплект на полу, чтобы завершить установку.")
+	. += span_notice("Используйте <b>переключатель конвейера</b> на секции, чтобы связать их.")
 
 /obj/item/conveyor_construct/attackby(obj/item/tool, mob/user, params)
 	if(istype(tool, /obj/item/conveyor_switch_construct))
 		add_fingerprint(user)
 		var/obj/item/conveyor_switch_construct/switch_construct = tool
-		to_chat(user, span_notice("You link [src] to [switch_construct]."))
+		to_chat(user, span_notice("Вы связываете [declent_ru(ACCUSATIVE)] с [switch_construct.declent_ru(INSTRUMENTAL)]."))
 		id = switch_construct.id
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
@@ -610,10 +631,10 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	if(!isfloorturf(target))
 		return
 	if(target == user.loc)
-		to_chat(user, span_warning("You cannot place [src] under yourself."))
+		to_chat(user, span_warning("Нельзя установить [declent_ru(ACCUSATIVE)] под собой."))
 		return
 	if(locate(/obj/machinery/conveyor) in target) //Can't put conveyors beneath conveyors
-		to_chat(user, span_warning("There's already a conveyor there!"))
+		to_chat(user, span_warning("Здесь уже есть конвейер!"))
 		return
 	var/obj/machinery/conveyor/conveyor = new(target, user.dir, id)
 	transfer_fingerprints_to(conveyor)
@@ -637,8 +658,8 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 
 /obj/item/conveyor_switch_construct/examine(mob/user)
 	. = ..()
-	. += span_notice("<b>Use</b> it on a section of conveyor belt or conveyor placer to link them together.")
-	. += span_notice("<b>Use</b> the assembly on the ground to finalize it.")
+	. += span_notice("<b>Используйте</b> комплект на секции или установщике конвейера, чтобы связать их.")
+	. += span_notice("<b>Используйте</b> комплект на полу, чтобы завершить установку.")
 
 /obj/item/conveyor_switch_construct/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
 	if(!proximity_flag)
@@ -653,7 +674,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 			found = TRUE
 			break
 	if(!found)
-		to_chat(user, span_notice("The conveyor switch did not detect any linked conveyor belts in range."))
+		to_chat(user, span_notice("Переключатель не обнаружил связанных конвейерных лент поблизости."))
 		return
 	var/obj/machinery/conveyor_switch/built_switch = new(target, id)
 	transfer_fingerprints_to(built_switch)
@@ -665,7 +686,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 
 	add_fingerprint(user)
 	var/obj/item/conveyor_switch_construct/switch_construct = tool
-	to_chat(user, span_notice("You link the two switch constructs."))
+	to_chat(user, span_notice("Вы связываете два комплекта переключателей."))
 	id = switch_construct.id
 	return ATTACK_CHAIN_PROCEED_SUCCESS
 

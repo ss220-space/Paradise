@@ -13,7 +13,7 @@
 	k_recovery_time = 8 MINUTES
 	amount_report_multiplier = SHEET_MATERIAL_AMOUNT
 	cost = CARGO_CRATE_VALUE * 0.8
-	message = "cm3 of Hot Ice"
+	receipt_label = "Горячий лёд, см³"
 	//material_id = /datum/material/hot_ice
 	export_types = list(/obj/item/stack/sheet/hot_ice)
 	//use_shared_exports = FALSE
@@ -23,14 +23,14 @@
 	k_hit_percentile = 0.2 / MAX_STACK_SIZE //Meaning selling 1 full stack of materials will decrease subsequent sales by 20%
 	k_recovery_time = 8 MINUTES
 	amount_report_multiplier = SHEET_MATERIAL_AMOUNT
-	message = "cm3 of metallic hydrogen"
+	receipt_label = "Металлический водород, см³"
 	//material_id = /datum/material/metalhydrogen
 	export_types = list(/obj/item/stack/sheet/mineral/metal_hydrogen)
 	//use_shared_exports = FALSE
 
 /datum/export/stack/ammonia_crystals
 	cost = CARGO_CRATE_VALUE * 0.125
-	unit_name = "of ammonia crystal"
+	receipt_label = "Кристаллы аммиака, шт."
 	export_types = list(/obj/item/stack/ammonia_crystals)
 
 //Only for Syndicate for now, NT has quests

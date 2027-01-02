@@ -223,7 +223,7 @@
 					if(INTEREST_NANOTRASEN & docs.sell_interest)
 						pointsEarned = round(SSshuttle.points_per_intel * docs.sell_multiplier)
 						SSshuttle.points += pointsEarned
-						msg += "[span_good("+[pointsEarned]")]: Получены важные разведданые.<br>"
+						msg += "[span_good("+[pointsEarned]")]: Получены важные разведданные.<br>"
 
 				// Send tech levels
 				if(istype(thing, /obj/item/disk/tech_disk))
@@ -292,6 +292,15 @@
 /********************
 	SUPPLY ORDER
  ********************/
+/// Applies the supply pack name and case forms to a crate, including the optional order comment.
+/proc/apply_supply_crate_names(atom/crate, container_name, alist/base_names, comment)
+	var/comment_suffix = comment ? " ([comment])" : ""
+	crate.name = "[container_name][comment_suffix]"
+	crate.ru_names = alist()
+	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
+		var/base_name = length(base_names) ? base_names[case_id] : null
+		crate.ru_names[case_id] = base_name ? "[base_name][comment_suffix]" : crate.name
+
 /datum/supply_order
 	var/ordernum
 	var/datum/supply_packs/object = null
@@ -306,8 +315,8 @@
 
 	var/obj/item/paper/reqform = new /obj/item/paper(_loc)
 	playsound(_loc, 'sound/goonstation/machines/printer_thermal.ogg', 50, TRUE)
-	var/request_desc = "на поставку — [crates] \"[object.name]\" для [orderedby]"
-	reqform.name = "запрос [request_desc]"
+	var/request_desc = "на поставку — [crates] \"[object.get_display_name()]\" для [orderedby]"
+	reqform.name = "запрос на поставку — [crates] \"[object.name]\" для [orderedby]"
 	reqform.ru_names = alist(
 		NOMINATIVE = "запрос [request_desc]",
 		GENITIVE = "запроса [request_desc]",
@@ -317,13 +326,13 @@
 		PREPOSITIONAL = "запросе [request_desc]",
 	)
 	reqform.info += "<h3>[station_name()] — запрос на поставку грузов</h3><hr>"
-	reqform.info += "ИНДЕКС: №[SSshuttle.ordernum]<br>"
-	reqform.info += "ЗАПРОСИВШИЙ: [orderedby]<br>"
-	reqform.info += "ПРИОРИТЕТ: [orderedbyRank]<br>"
+	reqform.info += "НОМЕР ЗАЯВКИ: №[SSshuttle.ordernum]<br>"
+	reqform.info += "ЗАКАЗЧИК: [orderedby]<br>"
+	reqform.info += "ДОЛЖНОСТЬ: [orderedbyRank]<br>"
 	reqform.info += "ПРИЧИНА: [comment]<br>"
-	reqform.info += "ТИП ГРУЗА: [object.name]<br>"
+	reqform.info += "ТИП ГРУЗА: [object.get_display_name()]<br>"
 	reqform.info += "КОЛИЧЕСТВО ЯЩИКОВ: [crates]<br>"
-	reqform.info += "ТРЕБОВАНИЯ К ДОСТУПУ: [object.access ? get_access_desc(object.access) : "Нет"]<br>"
+	reqform.info += "ТРЕБУЕМЫЙ ДОСТУП: [object.get_access_label()]<br>"
 	reqform.info += "СОДЕРЖИМОЕ:<br>"
 	reqform.info += object.manifest
 	reqform.info += "<hr>"
@@ -338,13 +347,7 @@
 		return
 	//create the crate
 	var/atom/Crate = new object.containertype(_loc)
-	var/comment_suffix = comment ? " ([comment])" : ""
-	Crate.name = "[object.containername][comment_suffix]"
-	var/alist/base_names = object.container_ru_names
-	Crate.ru_names = alist()
-	for(var/case_id in NOMINATIVE to PREPOSITIONAL)
-		var/base_name = length(base_names) ? base_names[case_id] : null
-		Crate.ru_names[case_id] = base_name ? "[base_name][comment_suffix]" : Crate.name
+	apply_supply_crate_names(Crate, object.containername, object.container_ru_names, comment)
 
 	if(object.access)
 		Crate:req_access = list(text2num(object.access))
@@ -358,8 +361,8 @@
 	var/stationName = (errors & MANIFEST_ERROR_NAME) ? new_station_name() : station_name()
 	var/packagesAmt = length(SSshuttle.shoppinglist) + ((errors & MANIFEST_ERROR_COUNT) ? rand(1,2) : 0)
 
-	var/order_desc = "поставки – \"[object.name]\" для [orderedby]"
-	slip.name = "Манифест [order_desc]"
+	var/order_desc = "поставки — \"[object.get_display_name()]\" для [orderedby]"
+	slip.name = "Манифест поставки — \"[object.name]\" для [orderedby]"
 	slip.ru_names = alist(
 		NOMINATIVE = "манифест [order_desc]",
 		GENITIVE = "манифеста [order_desc]",
@@ -371,12 +374,12 @@
 	slip.info = "<h3>[command_name()] Манифест поставки</h3><hr><br>"
 	slip.info +="Заказ: №[ordernum]<br>"
 	slip.info +="Пункт назначения: [stationName]<br>"
-	slip.info +="Запросивший: [orderedby]<br>"
-	slip.info +="Приоритет: [orderedbyRank]<br>"
+	slip.info +="Заказчик: [orderedby]<br>"
+	slip.info +="Должность: [orderedbyRank]<br>"
 	slip.info +="Причина: [comment]<br>"
-	slip.info +="Тип груза: [object.name]<br>"
-	slip.info +="Требования к доступу: [object.access ? get_access_desc(object.access) : "Нет"]<br>"
-	slip.info +="[packagesAmt] ЯЩИК[declension_ru(packagesAmt, "", "А", "ОВ")] В ЗАКАЗЕ<br>"
+	slip.info +="Тип груза: [object.get_display_name()]<br>"
+	slip.info +="Требуемый доступ: [object.get_access_label()]<br>"
+	slip.info +="[packagesAmt] ЯЩИК[uppertext(DECL_0_A_OV(packagesAmt))] В ЗАКАЗЕ<br>"
 	slip.info +="СОДЕРЖИМОЕ:<br><ul>"
 
 	//we now create the actual contents
@@ -520,15 +523,15 @@
 			var/list/pack_techs = list()
 			if(length(SO.object.required_tech))
 				for(var/tech_id in SO.object.required_tech)
-					pack_techs += "[CallTechName(tech_id)]: [SO.object.required_tech[tech_id]];  "
-			requests_list.Add(list(list("ordernum" = SO.ordernum, "supply_type" = SO.object.name, "orderedby" = SO.orderedby, "comment" = SO.comment, "command1" = list("confirmorder" = SO.ordernum), "command2" = list("rreq" = SO.ordernum), "pack_techs" = pack_techs.Join(""))))
+					pack_techs += "[CallTechName(tech_id)]: [SO.object.required_tech[tech_id]]"
+			requests_list.Add(list(list("ordernum" = SO.ordernum, "supply_type" = SO.object.get_display_name(), "orderedby" = SO.orderedby, "comment" = SO.comment, "command1" = list("confirmorder" = SO.ordernum), "command2" = list("rreq" = SO.ordernum), "pack_techs" = pack_techs.Join("; "))))
 	data["requests"] = requests_list
 
 	var/list/orders_list = list()
 	for(var/set_name in SSshuttle.shoppinglist)
 		var/datum/supply_order/SO = set_name
 		if(SO)
-			orders_list.Add(list(list("ordernum" = SO.ordernum, "supply_type" = SO.object.name, "orderedby" = SO.orderedby, "comment" = SO.comment)))
+			orders_list.Add(list(list("ordernum" = SO.ordernum, "supply_type" = SO.object.get_display_name(), "orderedby" = SO.orderedby, "comment" = SO.comment)))
 	data["orders"] = orders_list
 
 	data["is_public"] = is_public
@@ -556,7 +559,7 @@
 			if(!SSshuttle.techLevels[tech_id] || pack.required_tech[tech_id] > SSshuttle.techLevels[tech_id])
 				is_enough_techs = FALSE
 		if((pack.hidden && (obj_flags & EMAGGED)) || (pack.contraband && can_order_contraband) || (pack.special && pack.special_enabled) || (!pack.contraband && !pack.hidden && !pack.special))
-			packs_list.Add(list(list("name" = pack.name, "cost" = pack.cost, "creditsCost" = pack.credits_cost, "ref" = "[pack.UID()]", "contents" = pack.ui_manifest, "cat" = pack.group, "has_sale" = has_sale, "is_enough_techs" = is_enough_techs)))
+			packs_list.Add(list(list("name" = pack.get_display_name(), "search_name" = pack.name_ru ? pack.name : null, "cost" = pack.cost, "creditsCost" = pack.credits_cost, "ref" = "[pack.UID()]", "contents" = pack.ui_manifest, "cat" = pack.group, "has_sale" = has_sale, "is_enough_techs" = is_enough_techs)))
 
 	data["supply_packs"] = packs_list
 
@@ -599,7 +602,7 @@
 			if(is_public)
 				return
 			if(SSshuttle.supply.canMove())
-				to_chat(usr, span_warning("По соображениям безопасности шаттл снабжения не может перемещать живые организмы, ядерное оружие или маячки перемещния."))
+				to_chat(usr, span_warning("По соображениям безопасности шаттл снабжения не может перемещать живые организмы, ядерное оружие или телепортационные маяки."))
 			else if(SSshuttle.supply.getDockedId() == "supply_home")
 				SSshuttle.toggleShuttle("supply", "supply_home", "supply_away", 1)
 				investigate_log("[key_name_log(usr)] has sent the supply shuttle away. Remaining points: [SSshuttle.points]. Shuttle contents: [SSshuttle.sold_atoms]", INVESTIGATE_CARGO)
@@ -625,13 +628,13 @@
 
 			var/amount = 1
 			if(params["multiple"])
-				var/num_input = tgui_input_number(ui.user, "Объём заказа", "Укажите количество ящиков", max_value = 20, min_value = 1)
+				var/num_input = tgui_input_number(ui.user, "Сколько ящиков заказать?", "Объём заказа", max_value = 20, min_value = 1)
 				if(isnull(num_input) || (!is_public && !is_authorized(ui.user)) || ..()) // Make sure they dont walk away
 					return
 				amount = num_input
 
 			var/timeout = world.time + (60 SECONDS) // If you dont type the reason within a minute, theres bigger problems here
-			var/reason = tgui_input_text(ui.user, "Причина заказа", "Напишите причину заказа", timeout = timeout)
+			var/reason = tgui_input_text(ui.user, "Укажите причину заказа.", "Заявка на поставку", timeout = timeout)
 			if(!reason || (!is_public && !is_authorized(ui.user)) || ..())
 				// Cancel if they take too long, they dont give a reason, they aint authed, or if they walked away
 				return
@@ -704,7 +707,7 @@
 			// Public consoles cant view messages
 			if(is_public)
 				return
-			var/datum/browser/ccmsg_browser = new(usr, "ccmsg", "Журнал сообщений снабжения Центрального командования.", 800, 600)
+			var/datum/browser/ccmsg_browser = new(usr, "ccmsg", "Сообщения отдела снабжения ЦК", 800, 600)
 			ccmsg_browser.set_content(SSshuttle.centcom_message)
 			ccmsg_browser.open()
 
