@@ -21,7 +21,7 @@
 	density = TRUE
 	blocks_air = TRUE
 	init_air = FALSE
-	explosion_block = 1
+	explosive_resistance = 1
 	explosion_vertical_block = 1
 
 	flags_ricochet = RICOCHET_BALLISTIC | RICOCHET_SPECIAL
@@ -58,7 +58,7 @@
 /turf/simulated/wall/Initialize(mapload)
 	. = ..()
 	if(smooth & SMOOTH_DIAGONAL_CORNERS && fixed_underlay) //Set underlays for the diagonal walls.
-		var/mutable_appearance/underlay_appearance = mutable_appearance(layer = TURF_LAYER, offset_spokesman = src, plane = FLOOR_PLANE)
+		var/mutable_appearance/underlay_appearance = mutable_appearance(layer = LOW_FLOOR_LAYER, offset_spokesman = src, plane = FLOOR_PLANE)
 		if(fixed_underlay["space"])
 			generate_space_underlay(underlay_appearance, src)
 		else
@@ -191,26 +191,6 @@
 
 /turf/simulated/wall/blob_consume()
 	dismantle_wall()
-
-/turf/simulated/wall/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
-	if(mode == RPD_ATMOS_MODE)
-		if(!our_rpd.ranged)
-			playsound(src, 'sound/weapons/circsawhit.ogg', 50, TRUE)
-			user.visible_message(span_notice("[user] начина[PLUR_ET_YUT(user)] сверлить отверстие в [declent_ru(PREPOSITIONAL)]..."),
-				span_notice("Вы начинаете сверлить отверстие в [declent_ru(PREPOSITIONAL)]..."),
-				span_italics("Вы слышите звук сверления."))
-			CALCULATE_SKILL_MOD(user, BUILDING_SPEED_MOD, building_mod)
-			if(!do_after(user, our_rpd.walldelay * building_mod, src, max_interact_count = 1)) //Drilling into walls takes time
-				return
-		our_rpd.create_atmos_pipe(user, src)
-		return
-
-	if(mode == RPD_DISPOSALS_MODE && !our_rpd.ranged)
-		return
-	if(mode == RPD_LOGISTICS_MODE && !our_rpd.ranged)
-		return
-
-	return ..()
 
 /turf/simulated/wall/rcd_deconstruct_act(mob/user, obj/item/rcd/our_rcd)
 	. = ..()
@@ -537,18 +517,7 @@
 				user.visible_message(span_notice("[user] просверлива[PLUR_ET_YUT(user)] отверстие в [declent_ru(PREPOSITIONAL)] и проталкива[PLUR_ET_YUT(user)] [P.declent_ru(ACCUSATIVE)] в пустоту."), span_notice("Вы заканчиваете сверление [declent_ru(PREPOSITIONAL)] и проталкиваете [P.declent_ru(ACCUSATIVE)] в пустоту."), span_italics("Слышен звук трещотки."))
 
 				user.drop_from_active_hand()
-				if(P.is_bent_pipe())  // bent pipe rotation fix see construction.dm
-					P.setDir(5)
-					if(user.dir == 1)
-						P.setDir(6)
-					else if(user.dir == 2)
-						P.setDir(9)
-					else if(user.dir == 4)
-						P.setDir(10)
-				else
-					P.setDir(user.dir)
 				P.forceMove(src)
-				P.level = 2
 		return TRUE
 	return FALSE
 
@@ -581,11 +550,6 @@
 /turf/simulated/wall/ratvar_act()
 	if(prob(20))
 		ChangeTurf(/turf/simulated/wall/clockwork)
-
-/turf/simulated/wall/acid_act(acidpwr, acid_volume)
-	if(explosion_block >= 2)
-		acidpwr = min(acidpwr, 50) //we reduce the power so strong walls never get melted.
-	. = ..()
 
 /turf/simulated/wall/acid_melt()
 	dismantle_wall(1)

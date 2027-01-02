@@ -41,7 +41,7 @@
 		return
 	if(thing.invisibility > owner.mob.see_invisible)
 		var/turf/tile = thing.loc
-		if(thing.level != 1 || !istype(tile) || tile.underfloor_accessibility != UNDERFLOOR_INTERACTABLE)
+		if(!HAS_TRAIT(thing, TRAIT_UNDERFLOOR) || !istype(tile) || tile.underfloor_accessibility != UNDERFLOOR_INTERACTABLE)
 			return
 
 	// convert

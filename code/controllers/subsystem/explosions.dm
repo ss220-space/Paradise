@@ -99,21 +99,9 @@ SUBSYSTEM_DEF(explosions)
 				hotspot.temperature = 1000
 				hotspot.recolor()
 			if(distance > EXPLODE_NONE)
-				if(issimulatedturf(explode))
-					var/turf/simulated/S = explode
-					var/affecting_level
-					if(distance == EXPLODE_DEVASTATE)
-						affecting_level = 1
-					else
-						affecting_level = S.is_shielded() ? 2 : (S.intact ? 2 : 1)
-					for(var/atom/AM as anything in S)	//bypass type checking since only atom can be contained by turfs anyway
-						if(!QDELETED(AM) && AM.simulated)
-							if(AM.level >= affecting_level)
-								AM.ex_act(distance, epicenter)
-				else
-					for(var/atom/AM as anything in explode)	//see above
-						if(!QDELETED(AM) && AM.simulated)
-							AM.ex_act(distance, epicenter)
+				for(var/atom/AM as anything in explode)	//see above
+					if(!QDELETED(AM) && AM.simulated)
+						AM.ex_act(distance, epicenter)
 				if(breach)
 					explode.ex_act(distance, epicenter)
 				else
@@ -293,17 +281,16 @@ SUBSYSTEM_DEF(explosions)
 
 /proc/count_turf_block(turf/counted_turf)
 	var/block = 0
-	if(counted_turf.density && counted_turf.explosion_block)
-		block += counted_turf.explosion_block
+	if(counted_turf.density && counted_turf.explosive_resistance)
+		block += counted_turf.explosive_resistance
 
 	for(var/atom/object as anything in counted_turf)
-		var/the_block = object.explosion_block
-		block += the_block == EXPLOSION_BLOCK_PROC ? object.get_explosion_block() : the_block
+		block += object.explosive_resistance
 	return block
 
 /proc/count_turf_vert_block(turf/counted_turf)
 	var/block = 0
-	if(counted_turf.density && counted_turf.explosion_block)
+	if(counted_turf.density && counted_turf.explosion_vertical_block)
 		block += counted_turf.explosion_vertical_block
 
 	for(var/atom/object as anything in counted_turf)

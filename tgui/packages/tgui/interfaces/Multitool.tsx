@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
+import { GASES } from 'tgui/constants';
 import {
   Box,
   Button,
@@ -9,6 +10,7 @@ import {
   Section,
 } from 'tgui-core/components';
 import { toFixed } from 'tgui-core/math';
+import type { BooleanLike } from 'tgui-core/react';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
@@ -64,28 +66,7 @@ export const Multitool = (_props: unknown) => {
           </>
         );
       case 'air_sensor':
-        return (
-          <>
-            <FrequencyMtoolMenu />
-            <TagMtoolMenu />
-            <AirSensorMtoolMenu />
-          </>
-        );
-      case 'general_air_control':
-        return (
-          <>
-            <FrequencyMtoolMenu />
-            <AirControlMtoolMenu />
-          </>
-        );
-      case 'large_tank_control':
-        return (
-          <>
-            <FrequencyMtoolMenu />
-            <TankControlMtoolMenu />
-            <AirControlMtoolMenu />
-          </>
-        );
+        return <AirSensorMtoolMenu />;
       default:
         return "WE SHOULDN'T BE HERE!";
     }
@@ -468,61 +449,22 @@ type AirSensorData = {
   bolts: boolean;
   pressureCheck: boolean;
   temperatureCheck: boolean;
-  oxygenCheck: boolean;
-  toxinsCheck: boolean;
-  nitrogenCheck: boolean;
-  carbonDioxideCheck: boolean;
-  nitrousOxideCheck: boolean;
-  hydrogenCheck: boolean;
-  waterVaporCheck: boolean;
+  gasses: Record<string, BooleanLike>;
 };
 
 const AirSensorMtoolMenu = (_props: unknown) => {
   const { act, data } = useBackend<AirSensorData>();
-  const {
-    bolts,
-    pressureCheck,
-    temperatureCheck,
-    oxygenCheck,
-    toxinsCheck,
-    nitrogenCheck,
-    carbonDioxideCheck,
-    nitrousOxideCheck,
-    hydrogenCheck,
-    waterVaporCheck,
-  } = data;
+  const { bolts, pressureCheck, temperatureCheck, gasses } = data;
 
-  const checkButtons = [
-    { bitflag: 1, checked: pressureCheck, label: 'Monitor pressure' },
-    { bitflag: 2, checked: temperatureCheck, label: 'Monitor temperature' },
-    { bitflag: 4, checked: oxygenCheck, label: 'Monitor oxygen concentration' },
-    { bitflag: 8, checked: toxinsCheck, label: 'Monitor plasma concentration' },
-    {
-      bitflag: 16,
-      checked: nitrogenCheck,
-      label: 'Monitor nitrogen concentration',
-    },
-    {
-      bitflag: 32,
-      checked: carbonDioxideCheck,
-      label: 'Monitor carbon dioxide concentration',
-    },
-    {
-      bitflag: 64,
-      checked: nitrousOxideCheck,
-      label: 'Monitor carbon nitrous oxide concentration',
-    },
-    {
-      bitflag: 128,
-      checked: hydrogenCheck,
-      label: 'Monitor carbon hydrogen concentration',
-    },
-    {
-      bitflag: 256,
-      checked: waterVaporCheck,
-      label: 'Monitor carbon water vapor concentration',
-    },
-  ];
+  const checkButtons: { bitflag: any; checked: BooleanLike; label: string }[] =
+    [
+      { bitflag: 1, checked: pressureCheck, label: 'Monitor pressure' },
+      { bitflag: 2, checked: temperatureCheck, label: 'Monitor temperature' },
+    ];
+
+  const gassesButtons = GASES.map((gas) => {
+    return { gasPath: gas.path, checked: gasses[gas.path], label: gas.label };
+  });
 
   return (
     <>
@@ -554,218 +496,22 @@ const AirSensorMtoolMenu = (_props: unknown) => {
           }
         />
       ))}
-    </>
-  );
-};
-
-const AirControlMtoolMenu = (_props: unknown) => {
-  const { act, data } = useBackend<MultitoolData>();
-  const { sensors } = data;
-
-  return (
-    <Section
-      mt={1.7}
-      ml={0.5}
-      mr={1}
-      px={0.5}
-      title="Sensors"
-      buttons={
-        <Button
-          mr={1}
-          pl={2.1}
-          icon="plus"
-          iconPosition="right"
-          onClick={() => act('add_sensor')}
-        >
-          Add sensor
-        </Button>
-      }
-    >
-      <LabeledListOneItem
-        mr={0}
-        compactLabel
-        wrapContent={
-          <Flex>
-            <Flex.Item width={1} />
-            <Flex.Item grow={1} shrink={1} basis={0} color="label" nowrap bold>
-              ID tag
-            </Flex.Item>
-            <Flex.Item grow={1} shrink={1} basis={0} color="label" nowrap bold>
-              Label
-            </Flex.Item>
-            <Flex.Item width={11.3} />
-          </Flex>
-        }
-      />
-      {Object.keys(sensors).map((sensorTag) => (
+      {gassesButtons.map((currentButton) => (
         <LabeledListOneItem
-          mr={0}
-          key={sensorTag}
-          label={<Icon name="wave-square" />}
-          compactLabel
-          wrapContent={
-            <Flex align="center" spacing={1}>
-              <Flex.Item
-                grow={1}
-                shrink={1}
-                basis={0}
-                color="silver"
-                wordWrap="break-word"
-              >
-                {sensorTag}
-              </Flex.Item>
-              {sensors[sensorTag] ? (
-                <Flex.Item
-                  grow={1}
-                  shrink={1}
-                  basis={0}
-                  color="silver"
-                  wordWrap="break-word"
-                >
-                  {sensors[sensorTag]}
-                </Flex.Item>
-              ) : (
-                <Flex.Item
-                  grow={1}
-                  shrink={1}
-                  basis={0}
-                  fontSize="0.9rem"
-                  color="yellow"
-                  italic
-                  nowrap
-                >
-                  {'<no label>'}
-                </Flex.Item>
-              )}
-            </Flex>
-          }
+          key={currentButton.gasPath}
+          label={currentButton.label}
           noWrapContent={
-            <Flex>
-              <Flex.Item grow={0} shrink={0}>
-                <Button
-                  icon="edit"
-                  onClick={() =>
-                    act('change_label', {
-                      sensor_tag: sensorTag,
-                    })
-                  }
-                >
-                  Label
-                </Button>
-                <Button
-                  icon="times-circle"
-                  color="orange"
-                  disabled={!sensors[sensorTag]}
-                  onClick={() =>
-                    act('clear_label', {
-                      sensor_tag: sensorTag,
-                    })
-                  }
-                >
-                  Label
-                </Button>
-              </Flex.Item>
-              <Flex.Item width={0.5} />
-              <Flex.Item grow={0} shrink={0}>
-                <Button
-                  px={1.2}
-                  icon="minus"
-                  color="red"
-                  onClick={() =>
-                    act('del_sensor', {
-                      sensor_tag: sensorTag,
-                    })
-                  }
-                />
-              </Flex.Item>
-            </Flex>
+            <Button.Checkbox
+              checked={currentButton.checked}
+              onClick={() =>
+                act('toggle_gas', {
+                  bitflag: currentButton.gasPath,
+                })
+              }
+            />
           }
         />
       ))}
-    </Section>
-  );
-};
-
-const TankControlMtoolMenu = (_props: unknown) => {
-  const { act, data } = useBackend<MultitoolData>();
-  const {
-    inputTag,
-    outputTag,
-    bufferTag,
-    bufferFitsInput,
-    bufferFitsOutput,
-    doNotLinkAndNotify,
-  } = data;
-  return (
-    <>
-      <LabeledListOneItem
-        label="Input"
-        wrapContent={
-          <TextOrDefault
-            text={inputTag}
-            defaultText={'<none>'}
-            color="silver"
-          />
-        }
-        noWrapContent={
-          <>
-            <ConfirmOrNormalButton
-              noConfirm={doNotLinkAndNotify || !inputTag}
-              confirmContent="This will change the intput device. Confirm?"
-              confirmColor="orange"
-              content="Link buffer"
-              icon="link"
-              selected={inputTag ? bufferTag === inputTag : false}
-              disabled={!bufferFitsInput}
-              onClick={() => act('link_input')}
-            />
-            <Button.Confirm
-              confirmContent="This will unlink the intput device. Confirm?"
-              confirmColor="orange"
-              icon="unlink"
-              color="red"
-              disabled={!inputTag}
-              onClick={() => act('unlink_input')}
-            >
-              Unlink
-            </Button.Confirm>
-          </>
-        }
-      />
-      <LabeledListOneItem
-        label="Output"
-        wrapContent={
-          <TextOrDefault
-            text={outputTag}
-            defaultText={'<none>'}
-            color="silver"
-          />
-        }
-        noWrapContent={
-          <>
-            <ConfirmOrNormalButton
-              noConfirm={doNotLinkAndNotify || !outputTag}
-              confirmContent="This will change the output device. Confirm?"
-              confirmColor="orange"
-              content="Link buffer"
-              icon="link"
-              selected={outputTag ? bufferTag === outputTag : false}
-              disabled={!bufferFitsOutput}
-              onClick={() => act('link_output')}
-            />
-            <Button.Confirm
-              confirmContent="This will unlink the output device. Confirm?"
-              confirmColor="orange"
-              icon="unlink"
-              color="red"
-              disabled={!outputTag}
-              onClick={() => act('unlink_output')}
-            >
-              Unlink
-            </Button.Confirm>
-          </>
-        }
-      />
     </>
   );
 };

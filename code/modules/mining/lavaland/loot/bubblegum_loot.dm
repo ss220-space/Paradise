@@ -304,7 +304,7 @@
 	soul.default_language = master.get_default_language()
 	balloon_alert(master, "коса светится")
 	add_overlay("soulscythe_gem")
-	density = TRUE
+	set_density(TRUE)
 	if(!ismob(loc))
 		reset_spin()
 

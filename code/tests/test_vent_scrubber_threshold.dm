@@ -3,7 +3,7 @@
 /datum/unit_test/vent_scrubber_threshold
 
 /datum/unit_test/vent_scrubber_threshold/Run()
-	var/obj/machinery/atmospherics/unary/vent_scrubber/vent = allocate(/obj/machinery/atmospherics/unary/vent_scrubber)
+	var/obj/machinery/atmospherics/components/unary/vent_scrubber/vent = allocate(/obj/machinery/atmospherics/components/unary/vent_scrubber)
 	vent.scrubbing = TRUE
 	vent.filter_types = list(/datum/gas/carbon_dioxide = TRUE)
 

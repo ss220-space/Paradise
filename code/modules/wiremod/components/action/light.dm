@@ -41,7 +41,7 @@
 	blue = add_input_port("Синий", PORT_TYPE_NUMBER)
 	brightness = add_input_port("Яркость", PORT_TYPE_NUMBER)
 
-	on = add_input_port("Вкл", PORT_TYPE_NUMBER)
+	on = add_input_port("Вкл", PORT_TYPE_BOOLEAN)
 
 /obj/item/circuit_component/light/register_shell(atom/movable/shell)
 	. = ..()

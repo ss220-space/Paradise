@@ -52,7 +52,7 @@
 
 /obj/machinery/porta_turret/integrated/update_icon_state()
 	. = ..()
-	if(lethal && !raised && !raising && !(stat & BROKEN))
+	if(lethal && !raised && !raising && !(machine_stat & BROKEN))
 		icon_state = "[sprite_prefix]turretCover_lethal"
 
 /obj/machinery/porta_turret/integrated/ui_act(action, params)
@@ -63,20 +63,20 @@
 	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/porta_turret/integrated/HasProximity(atom/movable/entity)
-	if(!enabled || (stat & (NOPOWER|BROKEN)))
+	if(!enabled || !is_operational)
 		return
 	if(entity.invisibility > SEE_INVISIBLE_LIVING || HAS_TRAIT(entity, TRAIT_NINJA_INVISIBILITY))
 		return
 	SEND_SIGNAL(src, COMSIG_TURRET_DETECTED_TARGET, entity)
 
 /obj/machinery/porta_turret/integrated/process()
-	if(enabled && !(stat & (NOPOWER|BROKEN)) && world.time < last_fired + TURRET_COVER_IDLE_TIME)
+	if(enabled && is_operational && world.time < last_fired + TURRET_COVER_IDLE_TIME)
 		return
 	if(!always_up)
 		popDown()
 
 /obj/machinery/porta_turret/integrated/target(mob/living/target)
-	if(!enabled || (stat & (NOPOWER|BROKEN)))
+	if(!enabled || !is_operational)
 		return FALSE
 	return ..()
 

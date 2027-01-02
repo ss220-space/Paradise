@@ -880,11 +880,12 @@
 		shuttleId = C.shuttleId
 
 	if(mapload)
-		return INITIALIZE_HINT_LATELOAD
+		return
 
 	connect()
 
-/obj/machinery/computer/shuttle/LateInitialize()
+/obj/machinery/computer/shuttle/post_machine_initialize()
+	. = ..()
 	connect()
 
 /obj/machinery/computer/shuttle/proc/connect()

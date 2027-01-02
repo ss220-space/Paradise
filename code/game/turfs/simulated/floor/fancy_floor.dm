@@ -117,6 +117,7 @@
 	name = "grass patch"
 	icon_state = "grass1"
 	base_icon_state = "grass"
+	layer = HIGH_TURF_LAYER
 	floor_tile = /obj/item/stack/tile/grass
 	footstep = FOOTSTEP_GRASS
 	barefootstep = FOOTSTEP_GRASS

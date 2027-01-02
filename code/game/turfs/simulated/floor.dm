@@ -23,6 +23,7 @@ GLOBAL_LIST_INIT(icons_to_ignore_at_floor_init, list("damaged1","damaged2","dama
 /turf/simulated/floor
 	name = "floor"
 	icon_state = "dont_use_this_tile"
+	layer = LOW_FLOOR_LAYER
 	plane = FLOOR_PLANE
 	var/icon_regular_floor = "floor" //used to remember what icon the tile should have by default
 	var/icon_regular_floor_dmi = 'icons/turf/floors.dmi' //used to remember what icon the tile should have by default (fix bug for change dmi)
@@ -64,7 +65,7 @@ GLOBAL_LIST_INIT(icons_to_ignore_at_floor_init, list("damaged1","damaged2","dama
 	return list("floorscorched1", "floorscorched2")
 
 /turf/simulated/floor/ex_act(severity, target)
-	if(is_shielded())
+	if(is_explosion_shielded(severity))
 		return
 
 	switch(severity)
@@ -97,10 +98,13 @@ GLOBAL_LIST_INIT(icons_to_ignore_at_floor_init, list("damaged1","damaged2","dama
 /turf/simulated/floor/burn_down()
 	ex_act(EXPLODE_HEAVY)
 
-/turf/simulated/floor/is_shielded()
-	for(var/obj/structure/A in contents)
-		if(A.level == 3)
-			return 1
+/turf/simulated/floor/is_explosion_shielded(severity)
+	if(severity >= EXPLODE_DEVASTATE)
+		return FALSE
+	for(var/obj/blocker in src)
+		if(blocker.density)
+			return TRUE
+	return FALSE
 
 /turf/simulated/floor/blob_act(obj/structure/blob/blob)
 	return
@@ -175,8 +179,6 @@ GLOBAL_LIST_INIT(icons_to_ignore_at_floor_init, list("damaged1","damaged2","dama
 			R.update_icon()
 		for(term in W)
 			term.update_icon()
-	for(R in W)
-		R.update_underlays()
 	W.update_icon()
 	return W
 
@@ -202,16 +204,6 @@ GLOBAL_LIST_INIT(icons_to_ignore_at_floor_init, list("damaged1","damaged2","dama
 			span_notice("You slide [pipe] along [src]."),
 			span_italics("You hear the scrape of metal against something."),
 		)
-		if(pipe.is_bent_pipe())  // bent pipe rotation fix see construction.dm
-			pipe.setDir(NORTHEAST)
-			if(user.dir == NORTH)
-				pipe.setDir(SOUTHEAST)
-			else if(user.dir == SOUTH)
-				pipe.setDir(NORTHWEST)
-			else if(user.dir == EAST)
-				pipe.setDir(SOUTHWEST)
-		else
-			pipe.setDir(user.dir)
 		return .|ATTACK_CHAIN_BLOCKED_ALL
 
 /turf/simulated/floor/crowbar_act(mob/user, obj/item/I)

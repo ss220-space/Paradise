@@ -18,7 +18,7 @@
 	anchored = TRUE
 	idle_power_usage = 2
 	active_power_usage = 6
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 
 	req_access = list(ACCESS_KEYCARD_AUTH)
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
@@ -33,7 +33,7 @@
 
 	if(I.GetID())
 		add_fingerprint(user)
-		if(stat & (NOPOWER|BROKEN))
+		if(!is_operational)
 			to_chat(user, span_warning("The [name] is not powered or broken."))
 			return ATTACK_CHAIN_PROCEED
 		if(!check_access(I))
@@ -153,7 +153,7 @@
 	reset()
 
 /obj/machinery/keycard_auth/proc/receive_request(obj/machinery/keycard_auth/source)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	reset()
 

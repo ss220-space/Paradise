@@ -184,44 +184,64 @@
 
 //-------------------- LAYERS ---------------------
 
+#define CINEMATIC_LAYER -1
+// Layer helper macros
+
+// PLANE_SPACE layer(s)
+#define SPACE_LAYER 1.8
+
+// placed here for documentation. Byond's default turf layer
+// We do not use it, as different turfs render on different planes
+// #define TURF_LAYER 2
+#define TURF_LAYER 2 #error TURF_LAYER is no longer supported, please be more specific
+
+// FLOOR_PLANE layer(s)
+// We need to force this plane to render as if we were not using sidemap
+// this allows larger then bound floors to layer as we'd expect
+// ANYTHING on the floor plane needs TOPDOWN_LAYER, and nothing that isn't on the floor plane can have it
+
+// NOTICE: we break from the pattern of increasing in steps of like 0.01 here
+// Because TOPDOWN_LAYER is 10000 and that's enough to floating point our modifications away
+
 /// Used to shift all topdown layer emissives to a the game plane equivalent layers, as otherwise they render above everything else due to being KEEP_APART
 #define TOPDOWN_TO_EMISSIVE_LAYER(layer) LERP(FLOOR_EMISSIVE_START_LAYER, FLOOR_EMISSIVE_END_LAYER, (layer - (TOPDOWN_LAYER + 1)) / TOPDOWN_LAYER_COUNT)
 
 // Must be equal to the offset of the highest topdown layer
-#define TOPDOWN_LAYER_COUNT 18
+#define TOPDOWN_LAYER_COUNT 19
+
+//lower than LOW_FLOOR_LAYER, for turfs with stuff on the edge that should be covered by other turfs
+#define LOWER_FLOOR_LAYER (1 + TOPDOWN_LAYER)
+#define LOW_FLOOR_LAYER (2 + TOPDOWN_LAYER)
+#define TURF_PLATING_DECAL_LAYER (3 + TOPDOWN_LAYER)
+#define TURF_DECAL_LAYER (4 + TOPDOWN_LAYER) //Makes turf decals appear in DM how they will look inworld.
+#define CULT_OVERLAY_LAYER (5 + TOPDOWN_LAYER)
+#define MID_TURF_LAYER (6 + TOPDOWN_LAYER)
+#define HIGH_TURF_LAYER (7 + TOPDOWN_LAYER)
+#define LATTICE_LAYER (8 + TOPDOWN_LAYER)
+#define DISPOSAL_PIPE_LAYER (9 + TOPDOWN_LAYER)
+#define LOGISTICS_PIPE_LAYER (10 + TOPDOWN_LAYER)
+#define WIRE_LAYER (11 + TOPDOWN_LAYER)
+#define BELOW_CATWALK_LAYER (12 + TOPDOWN_LAYER)
+#define GLASS_FLOOR_LAYER (13 + TOPDOWN_LAYER)
+///catwalk overlay of /turf/open/floor/plating/catwalk_floor
+#define CATWALK_LAYER (14 + TOPDOWN_LAYER)
+#define TRAM_RAIL_LAYER (15 + TOPDOWN_LAYER)
+#define ABOVE_OPEN_TURF_LAYER (16 + TOPDOWN_LAYER)
+#define LOWER_RUNE_LAYER (17 + TOPDOWN_LAYER)
+#define RUNE_LAYER (18 + TOPDOWN_LAYER)
+#define CLEANABLE_FLOOR_OBJECT_LAYER (19 + TOPDOWN_LAYER)
+
+//Placeholders in case the game plane and possibly other things between it and the floor plane are ever made into topdown planes
 
 ///Below this level, objects with topdown layers are rendered as if underwater by the immerse element
 #define TOPDOWN_WATER_LEVEL_LAYER 100 + TOPDOWN_LAYER
 ///Above this level, objects with topdown layers are unaffected by the immerse element
 #define TOPDOWN_ABOVE_WATER_LAYER 200 + TOPDOWN_LAYER
 
-#define CINEMATIC_LAYER -1
-#define SPACE_LAYER 1.5
-#define GRASS_UNDER_LAYER 1.6
-/// Which layer turfs appear on by default in the map editor. Should be unique!
-#define MAP_EDITOR_TURF_LAYER 1.6999
-#define PLATING_LAYER 1.7
-#define LATTICE_LAYER 1.701
-#define DISPOSAL_PIPE_LAYER 1.71
-#define LOGISTICS_PIPE_LAYER 1.711
-#define GAS_PIPE_HIDDEN_LAYER 1.72
-#define WIRE_LAYER 1.73
-#define WIRE_TERMINAL_LAYER 1.75
-#define ABOVE_PLATING_LAYER 1.76 // generic for /datum/element/undertile
-#define TRAY_SCAN_LAYER_OFFSET 0.5 // place images above TURF_LAYER
-#define TRANSPARENT_PLATING_LAYER 1.98
-#define TRANSPARENT_GIRDER_LAYER 1.99 // for turf_transparency
-//#define TURF_LAYER 2 //For easy recordkeeping; this is a byond define. Most floors (FLOOR_PLANE) and walls (WALL_PLANE) use this.
-#define ABOVE_TRANSPARENT_TURF_LAYER 2.01
-#define MID_TURF_LAYER 2.02
-#define HIGH_TURF_LAYER 2.03
-#define TURF_PLATING_DECAL_LAYER 2.031
-#define TURF_DECAL_LAYER 2.039 //Makes turf decals appear in DM how they will look inworld.
-#define ABOVE_OPEN_TURF_LAYER 2.04
-#define CLEANABLES_LAYER 2.045
 
 //WALL_PLANE layers
-#define CLOSED_TURF_LAYER 2.05
+#define BELOW_CLOSED_TURF_LAYER 2.053
+#define CLOSED_TURF_LAYER 2.058
 
 // GAME_PLANE layers
 #define BULLET_HOLE_LAYER 2.06
@@ -229,18 +249,17 @@
 #define FLOOR_EMISSIVE_START_LAYER 2.09
 #define FLOOR_EMISSIVE_END_LAYER 2.26
 #define ABOVE_ICYOVERLAY_LAYER 2.27
-#define GAS_SCRUBBER_OFFSET -0.001
-#define GAS_PIPE_VISIBLE_LAYER 2.47
-#define GAS_PIPE_SCRUB_OFFSET 0.001
-#define GAS_PIPE_SUPPLY_OFFSET 0.002
-#define GAS_FILTER_OFFSET 0.003
-#define GAS_PUMP_OFFSET 0.004
+#define GAS_PIPE_HIDDEN_LAYER 2.35 //layer = initial(layer) + piping_layer / 1000 in atmospherics/update_icon() to determine order of pipe overlap
+#define WIRE_BRIDGE_LAYER 2.44
+#define WIRE_TERMINAL_LAYER 2.45
+#define GAS_SCRUBBER_LAYER 2.46
+#define GAS_PIPE_VISIBLE_LAYER 2.47 //layer = initial(layer) + piping_layer / 1000 in atmospherics/update_icon() to determine order of pipe overlap
+#define GAS_FILTER_LAYER 2.48
+#define GAS_PUMP_LAYER 2.49
+#define PLUMBING_PIPE_VISIBILE_LAYER 2.495//layer = initial(layer) + ducting_layer / 3333 in atmospherics/handle_layer() to determine order of duct overlap
 #define HOLOPAD_LAYER 2.491
 #define CONVEYOR_LAYER 2.495
 #define LOW_OBJ_LAYER 2.5
-#define LOW_SIGIL_LAYER 2.52
-#define SIGIL_LAYER 2.54
-#define HIGH_SIGIL_LAYER 2.56
 #define BELOW_OPEN_DOOR_LAYER 2.6
 ///Anything below this layer is to be considered completely (visually) under water by the immerse layer.
 #define WATER_LEVEL_LAYER 2.61

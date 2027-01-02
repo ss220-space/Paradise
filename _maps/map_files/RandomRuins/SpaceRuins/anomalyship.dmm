@@ -1,6 +1,6 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "ag" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	name = "Connector Port (Air Supply)"
 	},
 /obj/machinery/portable_atmospherics/canister/air{
@@ -238,7 +238,7 @@
 /turf/simulated/floor/plating,
 /area/ae13/energy)
 "gO" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister/air{
@@ -277,13 +277,6 @@
 "hy" = (
 /turf/simulated/floor/plating,
 /area/ae13/miner)
-"hV" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
-/obj/machinery/door/airlock/external,
-/turf/simulated/floor/plating,
-/area/ae13/hall)
 "ib" = (
 /obj/item/storage/belt/utility{
 	pixel_x = 6;
@@ -433,7 +426,7 @@
 /area/ae13/epicenter)
 "my" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plating/asteroid{
 	icon_state = "asteroidfloor";
 	name = "floor"
@@ -516,7 +509,7 @@
 /turf/simulated/floor/plating,
 /area/ae13/miner)
 "nX" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/door/airlock/external,
 /turf/simulated/floor/plating,
 /area/ae13/hall)
@@ -890,7 +883,7 @@
 /turf/simulated/floor/plating/asteroid/airless,
 /area/ae13/asteroid)
 "vy" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating/asteroid{
 	icon_state = "asteroidfloor";
@@ -954,7 +947,7 @@
 	},
 /area/ae13/command)
 "xp" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/spider/stickyweb,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -1085,7 +1078,7 @@
 /obj/machinery/portable_atmospherics/canister/air{
 	maximum_pressure = 50000
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -1158,7 +1151,7 @@
 	},
 /area/ae13/hall)
 "BC" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	frequency = 1331;
 	id_tag = "syndie_cargo_left_shuttle_pump"
 	},
@@ -1475,9 +1468,7 @@
 /turf/simulated/floor/plating,
 /area/ae13/miner)
 "JN" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkblue"
@@ -1636,7 +1627,7 @@
 /turf/simulated/floor/plating,
 /area/ae13/medbay)
 "No" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	frequency = 1331
 	},
@@ -2050,7 +2041,7 @@
 /turf/simulated/floor/plating,
 /area/ae13/medbay)
 "TO" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 8;
 	frequency = 1331
 	},
@@ -5991,7 +5982,7 @@ Qg
 wK
 Tw
 FR
-hV
+nX
 wC
 JN
 yD

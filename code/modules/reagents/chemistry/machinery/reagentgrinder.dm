@@ -8,6 +8,7 @@
 	active_power_usage = 100
 	pass_flags = PASSTABLE
 	resistance_flags = ACID_PROOF
+	circuit = /obj/item/circuitboard/reagentgrinder
 	var/operating = FALSE
 	var/obj/item/reagent_containers/beaker = new /obj/item/reagent_containers/cup/beaker/large
 	var/limit = null
@@ -15,7 +16,6 @@
 
 	//IMPORTANT NOTE! A negative number is a multiplier, a positive number is a flat amount to add. 0 means equal to the amount of the original reagent
 	var/list/blend_items = list (
-
 			//Sheets
 			/obj/item/stack/sheet/mineral/plasma = list(/datum/reagent/plasma_dust = 20),
 			/obj/item/stack/sheet/hot_ice = list(/datum/reagent/toxin/hot_ice = 20),
@@ -138,15 +138,6 @@
 	icon_state = "juicer0"
 	beaker = null
 
-/obj/machinery/reagentgrinder/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/reagentgrinder(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	RefreshParts()
-
 /obj/machinery/reagentgrinder/RefreshParts()
 	var/H
 	var/T
@@ -172,6 +163,9 @@
 		update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/reagentgrinder/update_icon_state()
+	if(panel_open)
+		icon_state = "juicer_open"
+		return
 	icon_state = "juicer[beaker ? "1" : "0"]"
 
 /obj/machinery/reagentgrinder/crowbar_act(mob/user, obj/item/I)
@@ -186,12 +180,14 @@
 	default_deconstruction_crowbar(user, I)
 
 /obj/machinery/reagentgrinder/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
 	if(!anchored || beaker)
-		return
+		return ITEM_INTERACT_BLOCKING
 	if(!I.tool_use_check(user, 0))
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
 		return
-	default_deconstruction_screwdriver(user, "juicer_open", "juicer0", I)
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/reagentgrinder/wrench_act(mob/user, obj/item/I)
 	. = TRUE
@@ -314,7 +310,7 @@
 		[processing_chamber]<br>
 		[beaker_contents]<hr>
 		"}
-				if(is_beaker_ready && !is_chamber_empty && !(stat & (NOPOWER|BROKEN)))
+				if(is_beaker_ready && !is_chamber_empty && is_operational)
 						dat += "<a href='byond://?src=[src.UID()];action=grind'>Измельчить</a><br>"
 						dat += "<a href='byond://?src=[src.UID()];action=juice'>Выжать</a><br><br>"
 				if(holdingitems && length(holdingitems) > 0)
@@ -359,198 +355,197 @@
 	updateUsrDialog()
 
 /obj/machinery/reagentgrinder/proc/eject()
-		if(usr.stat != 0)
-				return
-		if(holdingitems && length(holdingitems) == 0)
-				return
+	if(usr.stat != 0)
+		return
+	if(holdingitems && length(holdingitems) == 0)
+		return
 
-		for(var/obj/item/O in holdingitems)
-				O.loc = src.loc
-				holdingitems -= O
-		holdingitems = list()
-		updateUsrDialog()
+	for(var/obj/item/O in holdingitems)
+		O.loc = src.loc
+		holdingitems -= O
+	holdingitems = list()
+	updateUsrDialog()
 
 /obj/machinery/reagentgrinder/proc/is_allowed(obj/item/reagent_containers/O)
-		for(var/i in blend_items)
-				if(istype(O, i))
-						return TRUE
-		return FALSE
+	for(var/i in blend_items)
+		if(istype(O, i))
+			return TRUE
+	return FALSE
 
 /obj/machinery/reagentgrinder/proc/get_allowed_by_id(obj/item/O)
-		for(var/i in blend_items)
-				if(istype(O, i))
-						return blend_items[i]
+	for(var/i in blend_items)
+		if(istype(O, i))
+			return blend_items[i]
 
 /obj/machinery/reagentgrinder/proc/get_allowed_snack_by_id(obj/item/reagent_containers/food/snacks/O)
-		for(var/i in blend_items)
-				if(istype(O, i))
-						return blend_items[i]
+	for(var/i in blend_items)
+		if(istype(O, i))
+			return blend_items[i]
 
 /obj/machinery/reagentgrinder/proc/get_allowed_juice_by_id(obj/item/reagent_containers/food/snacks/O)
-		for(var/i in juice_items)
-				if(istype(O, i))
-						return juice_items[i]
+	for(var/i in juice_items)
+		if(istype(O, i))
+			return juice_items[i]
 
 /obj/machinery/reagentgrinder/proc/get_grownweapon_amount(obj/item/grown/O)
-		if(!istype(O) || !O.seed)
-				return 5
-		else if(O.seed.potency == -1)
-				return 5
-		else
-				return round(O.seed.potency)
+	if(!istype(O) || !O.seed)
+		return 5
+	else if(O.seed.potency == -1)
+		return 5
+	else
+		return round(O.seed.potency)
 
 /obj/machinery/reagentgrinder/proc/get_juice_amount(obj/item/reagent_containers/food/snacks/grown/O)
-		if(!istype(O) || !O.seed)
-				return 5
-		else if(O.seed.potency == -1)
-				return 5
-		else
-				return round(5*sqrt(O.seed.potency))
+	if(!istype(O) || !O.seed)
+		return 5
+	else if(O.seed.potency == -1)
+		return 5
+	else
+		return round(5*sqrt(O.seed.potency))
 
 /obj/machinery/reagentgrinder/proc/remove_object(obj/item/O)
-		holdingitems -= O
-		qdel(O)
+	holdingitems -= O
+	qdel(O)
 
 /obj/machinery/reagentgrinder/proc/juice()
-		power_change()
-		if(stat & (NOPOWER|BROKEN))
-				return
-		if(!beaker || (beaker && beaker.reagents.total_volume >= beaker.reagents.maximum_volume))
-				return
-		playsound(loc, 'sound/machines/juicer.ogg', 20, TRUE)
-		Shake(pixelshiftx = 1, pixelshifty = 0, duration = 4.2 SECONDS)
-		operating = TRUE
+	power_change()
+	if(!is_operational)
+		return
+	if(!beaker || (beaker && beaker.reagents.total_volume >= beaker.reagents.maximum_volume))
+		return
+	playsound(loc, 'sound/machines/juicer.ogg', 20, TRUE)
+	Shake(pixelshiftx = 1, pixelshifty = 0, duration = 4.2 SECONDS)
+	operating = TRUE
+	updateUsrDialog()
+	spawn(50)
+		pixel_x = initial(pixel_x) //return to its spot after shaking
+		operating = FALSE
 		updateUsrDialog()
-		spawn(50)
-				pixel_x = initial(pixel_x) //return to its spot after shaking
-				operating = FALSE
-				updateUsrDialog()
 
-		//Snacks
-		for(var/obj/item/reagent_containers/food/snacks/O in holdingitems)
-				if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
-						break
+	//Snacks
+	for(var/obj/item/reagent_containers/food/snacks/O in holdingitems)
+		if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
+			break
 
-				var/allowed = get_allowed_juice_by_id(O)
-				if(isnull(allowed))
-						break
+		var/allowed = get_allowed_juice_by_id(O)
+		if(isnull(allowed))
+			break
 
-				for(var/r_id in allowed)
+		for(var/r_id in allowed)
 
-						var/space = beaker.reagents.maximum_volume - beaker.reagents.total_volume
-						var/amount = get_juice_amount(O)
+			var/space = beaker.reagents.maximum_volume - beaker.reagents.total_volume
+			var/amount = get_juice_amount(O)
 
-						beaker.reagents.add_reagent(r_id, min(amount*efficiency, space))
+			beaker.reagents.add_reagent(r_id, min(amount*efficiency, space))
 
-						if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
-								break
+			if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
+				break
 
-				remove_object(O)
+		remove_object(O)
 
 /obj/machinery/reagentgrinder/proc/grind()
-
-		power_change()
-		if(stat & (NOPOWER|BROKEN))
-				return
-		if(!beaker || (beaker && beaker.reagents.total_volume >= beaker.reagents.maximum_volume))
-				return
-		playsound(loc, 'sound/machines/blender.ogg', 50, TRUE)
-		Shake(pixelshiftx = 1, pixelshifty = 0, duration = 4.2 SECONDS)
-		operating = TRUE
+	power_change()
+	if(!is_operational)
+		return
+	if(!beaker || (beaker && beaker.reagents.total_volume >= beaker.reagents.maximum_volume))
+		return
+	playsound(loc, 'sound/machines/blender.ogg', 50, TRUE)
+	Shake(pixelshiftx = 1, pixelshifty = 0, duration = 4.2 SECONDS)
+	operating = TRUE
+	updateUsrDialog()
+	spawn(60)
+		pixel_x = initial(pixel_x) //return to its spot after shaking
+		operating = FALSE
 		updateUsrDialog()
-		spawn(60)
-				pixel_x = initial(pixel_x) //return to its spot after shaking
-				operating = FALSE
-				updateUsrDialog()
 
 		//Snacks and Plants
-		for(var/obj/item/reagent_containers/food/snacks/O in holdingitems)
+	for(var/obj/item/reagent_containers/food/snacks/O in holdingitems)
+		if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
+			break
+
+		var/allowed = get_allowed_snack_by_id(O)
+		if(isnull(allowed))
+			break
+
+		for(var/r_id in allowed)
+
+			var/space = beaker.reagents.maximum_volume - beaker.reagents.total_volume
+			var/amount = allowed[r_id]
+			if(amount <= 0)
+				if(amount == 0)
+					if(O.reagents != null && O.reagents.has_reagent(/datum/reagent/consumable/nutriment))
+						beaker.reagents.add_reagent(r_id, min(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment)*efficiency, space))
+						O.reagents.remove_reagent(/datum/reagent/consumable/nutriment, min(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment), space))
+					if(O.reagents != null && O.reagents.has_reagent(/datum/reagent/consumable/nutriment/plantmatter))
+						beaker.reagents.add_reagent(r_id, min(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment/plantmatter)*efficiency, space))
+						O.reagents.remove_reagent(/datum/reagent/consumable/nutriment/plantmatter, min(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment/plantmatter), space))
+				else
+					if(O.reagents != null && O.reagents.has_reagent(/datum/reagent/consumable/nutriment))
+						beaker.reagents.add_reagent(r_id, min(round(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment)*abs(amount)*efficiency), space))
+						O.reagents.remove_reagent(/datum/reagent/consumable/nutriment, min(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment), space))
+					if(O.reagents != null && O.reagents.has_reagent(/datum/reagent/consumable/nutriment/plantmatter))
+						beaker.reagents.add_reagent(r_id, min(round(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment/plantmatter)*abs(amount)*efficiency), space))
+						O.reagents.remove_reagent(/datum/reagent/consumable/nutriment/plantmatter, min(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment/plantmatter), space))
+
+			else
+				O.reagents.trans_id_to(beaker, r_id, min(amount, space))
+
 				if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
-						break
+					break
 
-				var/allowed = get_allowed_snack_by_id(O)
-				if(isnull(allowed))
-						break
-
-				for(var/r_id in allowed)
-
-						var/space = beaker.reagents.maximum_volume - beaker.reagents.total_volume
-						var/amount = allowed[r_id]
-						if(amount <= 0)
-								if(amount == 0)
-										if(O.reagents != null && O.reagents.has_reagent(/datum/reagent/consumable/nutriment))
-												beaker.reagents.add_reagent(r_id, min(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment)*efficiency, space))
-												O.reagents.remove_reagent(/datum/reagent/consumable/nutriment, min(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment), space))
-										if(O.reagents != null && O.reagents.has_reagent(/datum/reagent/consumable/nutriment/plantmatter))
-												beaker.reagents.add_reagent(r_id, min(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment/plantmatter)*efficiency, space))
-												O.reagents.remove_reagent(/datum/reagent/consumable/nutriment/plantmatter, min(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment/plantmatter), space))
-								else
-										if(O.reagents != null && O.reagents.has_reagent(/datum/reagent/consumable/nutriment))
-												beaker.reagents.add_reagent(r_id, min(round(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment)*abs(amount)*efficiency), space))
-												O.reagents.remove_reagent(/datum/reagent/consumable/nutriment, min(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment), space))
-										if(O.reagents != null && O.reagents.has_reagent(/datum/reagent/consumable/nutriment/plantmatter))
-												beaker.reagents.add_reagent(r_id, min(round(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment/plantmatter)*abs(amount)*efficiency), space))
-												O.reagents.remove_reagent(/datum/reagent/consumable/nutriment/plantmatter, min(O.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment/plantmatter), space))
-
-						else
-								O.reagents.trans_id_to(beaker, r_id, min(amount, space))
-
-						if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
-								break
-
-				if(length(O.reagents.reagent_list) == 0)
-						remove_object(O)
+		if(length(O.reagents.reagent_list) == 0)
+			remove_object(O)
 
 		//Sheets
-		for(var/obj/item/stack/sheet/O in holdingitems)
-				var/allowed = get_allowed_by_id(O)
-				if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
-						break
-				for(var/i = 1; i <= round(O.amount, 1); i++)
-						for(var/r_id in allowed)
-								var/space = beaker.reagents.maximum_volume - beaker.reagents.total_volume
-								var/amount = allowed[r_id]
-								beaker.reagents.add_reagent(r_id,min(amount*efficiency, space))
-								if(space < amount)
-										break
-						if(i == round(O.amount, 1))
-								remove_object(O)
-								break
-		//Plants
-		for(var/obj/item/grown/O in holdingitems)
-				if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
-						break
-				var/allowed = get_allowed_by_id(O)
-				for(var/r_id in allowed)
-						var/space = beaker.reagents.maximum_volume - beaker.reagents.total_volume
-						var/amount = allowed[r_id]
-						if(amount == 0)
-								if(O.reagents != null && O.reagents.has_reagent(r_id))
-										beaker.reagents.add_reagent(r_id,min(O.reagents.get_reagent_amount(r_id)*efficiency, space))
-						else
-								beaker.reagents.add_reagent(r_id,min(amount*efficiency, space))
-
-						if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
-								break
-				remove_object(O)
-
-		//Slime Extractis
-		for(var/obj/item/slime_extract/O in holdingitems)
-				if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
-						break
+	for(var/obj/item/stack/sheet/O in holdingitems)
+		var/allowed = get_allowed_by_id(O)
+		if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
+			break
+		for(var/i = 1; i <= round(O.amount, 1); i++)
+			for(var/r_id in allowed)
 				var/space = beaker.reagents.maximum_volume - beaker.reagents.total_volume
-				if(O.reagents != null)
-						var/amount = O.reagents.total_volume
-						O.reagents.trans_to(beaker, min(amount, space))
-				if(O.Uses > 0)
-						beaker.reagents.add_reagent(/datum/reagent/slimejelly, min(20*efficiency, space))
+				var/amount = allowed[r_id]
+				beaker.reagents.add_reagent(r_id,min(amount*efficiency, space))
+				if(space < amount)
+					break
+			if(i == round(O.amount, 1))
 				remove_object(O)
+				break
+	//Plants
+	for(var/obj/item/grown/O in holdingitems)
+		if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
+			break
+		var/allowed = get_allowed_by_id(O)
+		for(var/r_id in allowed)
+			var/space = beaker.reagents.maximum_volume - beaker.reagents.total_volume
+			var/amount = allowed[r_id]
+			if(amount == 0)
+				if(O.reagents != null && O.reagents.has_reagent(r_id))
+					beaker.reagents.add_reagent(r_id,min(O.reagents.get_reagent_amount(r_id)*efficiency, space))
+			else
+				beaker.reagents.add_reagent(r_id,min(amount*efficiency, space))
 
-		//Everything else - Transfers reagents from it into beaker
-		for(var/obj/item/reagent_containers/O in holdingitems)
-				if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
-						break
-				var/amount = O.reagents.total_volume
-				O.reagents.trans_to(beaker, amount)
-				if(!O.reagents.total_volume)
-						remove_object(O)
+			if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
+				break
+		remove_object(O)
+
+	//Slime Extractis
+	for(var/obj/item/slime_extract/O in holdingitems)
+		if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
+			break
+		var/space = beaker.reagents.maximum_volume - beaker.reagents.total_volume
+		if(O.reagents != null)
+			var/amount = O.reagents.total_volume
+			O.reagents.trans_to(beaker, min(amount, space))
+		if(O.Uses > 0)
+			beaker.reagents.add_reagent(/datum/reagent/slimejelly, min(20*efficiency, space))
+		remove_object(O)
+
+	//Everything else - Transfers reagents from it into beaker
+	for(var/obj/item/reagent_containers/O in holdingitems)
+		if(beaker.reagents.total_volume >= beaker.reagents.maximum_volume)
+			break
+		var/amount = O.reagents.total_volume
+		O.reagents.trans_to(beaker, amount)
+		if(!O.reagents.total_volume)
+			remove_object(O)

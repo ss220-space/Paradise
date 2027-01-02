@@ -43,19 +43,12 @@
 	icon_state = "sextractor"
 	density = TRUE
 	anchored = TRUE
+	circuit = /obj/item/circuitboard/seed_extractor
 	var/list/piles = list()
 	var/max_seeds = 1000
 	var/pile_count = 1 //used for tracking unique piles
 	var/seed_multiplier = 1
 	var/vend_amount = 1
-
-/obj/machinery/seed_extractor/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/seed_extractor(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	RefreshParts()
 
 /obj/machinery/seed_extractor/Destroy()
 	QDEL_LIST(piles)
@@ -113,7 +106,16 @@
 	return ..()
 
 /obj/machinery/seed_extractor/screwdriver_act(mob/living/user, obj/item/I)
-	return default_deconstruction_screwdriver(user, "sextractor_open", "sextractor", I)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/seed_extractor/update_icon_state()
+	if(panel_open)
+		icon_state = "sextractor_open"
+		return
+	icon_state = "sextractor"
 
 /obj/machinery/seed_extractor/wrench_act(mob/living/user, obj/item/I)
 	return default_unfasten_wrench(user, I)

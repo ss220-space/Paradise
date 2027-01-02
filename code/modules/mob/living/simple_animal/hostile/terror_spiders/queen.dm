@@ -172,7 +172,7 @@
 				if(numhostiles > 0)
 					ok_to_nest = FALSE
 				var/vdistance = 99
-				for(var/obj/machinery/atmospherics/unary/vent_pump/v in view(10, src))
+				for(var/obj/machinery/atmospherics/components/unary/vent_pump/v in view(10, src))
 					if(!v.welded)
 						if(get_dist(src, v) < vdistance)
 							entry_vent = v
@@ -373,6 +373,7 @@
 	name = "airtight web"
 	desc = "Эта многослойная паутина, кажется, способна противостоять давлению воздуха."
 	max_integrity = 30
+	can_atmos_pass = ATMOS_PASS_NO
 
 /obj/structure/spider/terrorweb/queen/get_ru_names()
 	return alist(
@@ -387,9 +388,6 @@
 /obj/structure/spider/terrorweb/queen/Initialize(mapload)
 	. = ..()
 	recalculate_atmos_connectivity()
-
-/obj/structure/spider/terrorweb/queen/CanAtmosPass(direction)
-	return FALSE
 
 /obj/structure/spider/terrorweb/queen/Destroy()
 	var/turf/location = get_turf(src)

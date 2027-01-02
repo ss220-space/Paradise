@@ -65,11 +65,10 @@ ADMIN_VERB(check_bomb_impacts, R_DEBUG, "Check Bomb Impact", "See what the effec
 			while(!(TT in epicenter_list))
 				TT = get_step_towards(TT,epicenter)
 				if(TT.density)
-					dist += TT.explosion_block
+					dist += TT.explosive_resistance
 
 				for(var/obj/O in T)
-					var/the_block = O.explosion_block
-					dist += the_block == EXPLOSION_BLOCK_PROC ? O.get_explosion_block() : the_block
+					dist += O.explosive_resistance
 
 		if(dist < dev)
 			T.color = "red"

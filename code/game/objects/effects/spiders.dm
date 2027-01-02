@@ -37,6 +37,8 @@
 
 /obj/structure/spider/stickyweb
 	icon_state = "stickyweb1"
+	layer = ABOVE_OPEN_TURF_LAYER
+	plane = FLOOR_PLANE
 
 /obj/structure/spider/stickyweb/Initialize(mapload)
 	. = ..()
@@ -95,7 +97,7 @@
 	max_integrity = 3
 	var/amount_grown = 0
 	var/grow_as = null
-	var/obj/machinery/atmospherics/unary/vent_pump/entry_vent
+	var/obj/machinery/atmospherics/components/unary/vent_pump/entry_vent
 	var/travelling_in_vent = FALSE
 	var/player_spiders = 0
 	var/list/faction = list("spiders")
@@ -136,7 +138,7 @@
 	forceMove(entry_vent)
 	entry_vent = null
 
-/obj/structure/spider/spiderling/proc/vent_move(obj/machinery/atmospherics/unary/vent_pump/exit_vent)
+/obj/structure/spider/spiderling/proc/vent_move(obj/machinery/atmospherics/components/unary/vent_pump/exit_vent)
 	if(QDELETED(exit_vent) || exit_vent.welded)
 		cancel_vent_move()
 		return
@@ -145,7 +147,7 @@
 	var/travel_time = round(get_dist(loc, exit_vent.loc) / 2)
 	addtimer(CALLBACK(src, PROC_REF(do_vent_move), exit_vent, travel_time), travel_time)
 
-/obj/structure/spider/spiderling/proc/do_vent_move(obj/machinery/atmospherics/unary/vent_pump/exit_vent, travel_time)
+/obj/structure/spider/spiderling/proc/do_vent_move(obj/machinery/atmospherics/components/unary/vent_pump/exit_vent, travel_time)
 	if(QDELETED(exit_vent) || exit_vent.welded)
 		cancel_vent_move()
 		return
@@ -155,7 +157,7 @@
 
 	addtimer(CALLBACK(src, PROC_REF(finish_vent_move), exit_vent), travel_time)
 
-/obj/structure/spider/spiderling/proc/finish_vent_move(obj/machinery/atmospherics/unary/vent_pump/exit_vent)
+/obj/structure/spider/spiderling/proc/finish_vent_move(obj/machinery/atmospherics/components/unary/vent_pump/exit_vent)
 	if(QDELETED(exit_vent) || exit_vent.welded)
 		cancel_vent_move()
 		return
@@ -174,13 +176,13 @@
 		if(get_dist(src, entry_vent) > 1)
 			return
 		var/list/vents = list()
-		var/datum/pipeline/entry_vent_parent = entry_vent.parent
-		for(var/obj/machinery/atmospherics/unary/vent_pump/temp_vent in entry_vent_parent.other_atmosmch)
+		var/datum/pipeline/entry_vent_parent = entry_vent.parents[1]
+		for(var/obj/machinery/atmospherics/components/unary/vent_pump/temp_vent in entry_vent_parent.other_atmos_machines)
 			vents.Add(temp_vent)
 		if(!length(vents))
 			entry_vent = null
 			return
-		var/obj/machinery/atmospherics/unary/vent_pump/exit_vent = pick(vents)
+		var/obj/machinery/atmospherics/components/unary/vent_pump/exit_vent = pick(vents)
 		if(prob(50))
 			visible_message("<b>[src] scrambles into the ventilation ducts!</b>", \
 							span_hear("You hear something scampering through the ventilation ducts."))
@@ -197,7 +199,7 @@
 
 	if(prob(10))
 		//ventcrawl!
-		for(var/obj/machinery/atmospherics/unary/vent_pump/vent in view(7,src))
+		for(var/obj/machinery/atmospherics/components/unary/vent_pump/vent in view(7,src))
 			if(vent.welded)
 				continue
 			entry_vent = vent

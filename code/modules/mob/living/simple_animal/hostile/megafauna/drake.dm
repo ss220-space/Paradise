@@ -493,6 +493,7 @@ Difficulty: Medium
 	density = TRUE
 	duration = 82
 	color = COLOR_DARK_ORANGE
+	can_atmos_pass = ATMOS_PASS_DENSITY
 
 /obj/effect/temp_visual/drakewall/get_ru_names()
 	return alist(
@@ -503,10 +504,6 @@ Difficulty: Medium
 		INSTRUMENTAL = "огненным барьером",
 		PREPOSITIONAL = "огненном барьере",
 	)
-
-/obj/effect/temp_visual/drakewall/CanAtmosPass(direction)
-	return !density
-
 /obj/effect/temp_visual/lava_safe
 	icon = 'icons/obj/hand_of_god_structures.dmi'
 	icon_state = "trap-earth"

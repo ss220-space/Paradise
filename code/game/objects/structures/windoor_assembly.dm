@@ -18,6 +18,7 @@
 	obj_flags = BLOCKS_CONSTRUCTION_DIR
 	set_dir_on_move = FALSE
 	interaction_flags_click = NEED_HANDS | ALLOW_RESTING
+	can_atmos_pass = ATMOS_PASS_PROC
 	var/ini_dir
 	var/obj/item/access_control/electronics
 	var/created_name
@@ -49,10 +50,9 @@
 	recalculate_atmos_connectivity()
 	return ..()
 
-/obj/structure/windoor_assembly/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
-	var/turf/T = loc
+/obj/structure/windoor_assembly/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
-	move_update_air(T)
+	move_update_air(old_loc)
 
 /obj/structure/windoor_assembly/update_icon_state()
 	var/temp_state = state
@@ -73,7 +73,7 @@
 			if(!valid_build_direction(loc, object.dir, is_fulltile = fulltile))
 				return FALSE
 
-/obj/structure/windoor_assembly/CanAtmosPass(direction)
+/obj/structure/windoor_assembly/can_atmos_pass(direction, vertical)
 	if(direction == dir)
 		return !density
 	else

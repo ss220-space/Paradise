@@ -401,7 +401,7 @@
 	new /obj/item/card/emag(src)
 	new /obj/item/rcd/combat/admin(src)
 	new /obj/item/healthanalyzer/advanced(src)
-	new /obj/item/rpd/bluespace(src)
+	new /obj/item/pipe_dispenser/bluespace(src)
 	new /obj/item/stack/spacecash/debug(src)
 	new /obj/item/storage/box/beakers/bluespace(src)
 	new /obj/item/storage/box/debug/material(src)

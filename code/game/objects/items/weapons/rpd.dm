@@ -1,358 +1,338 @@
-/*Contains:
-	Rapid Pipe Dispenser
-*/
+//RAPID PIPE DISPENSER
 
-#define RPD_COOLDOWN_TIME 4 //How long should we have to wait between dispensing pipes?
-#define RPD_DISPOSAL_PIPE_CONSTRUCT_DELAY (2 SECONDS)
-#define RPD_WALLBUILD_TIME 40 //How long should drilling into a wall take?
-#define RPD_MENU_ROTATE "Rotate pipes" //Stuff for radial menu
-#define RPD_MENU_FLIP "Flip pipes" //Stuff for radial menu
-#define RPD_MENU_DELETE "Delete pipes" //Stuff for radial menu
-#define RPD_MENU_WRENCH "Toggle auto-wrenching"
+#define ATMOS_CATEGORY 0
+#define DISPOSALS_CATEGORY 1
+#define LOGISTICS_CATEGORY 2
 
-/obj/item/rpd
-	name = "rapid pipe dispenser"
-	desc = "This device can rapidly dispense atmospherics and disposals piping, manipulate loose piping, and recycle any detached pipes it is applied to."
+#define BUILD_MODE (1<<0)
+#define WRENCH_MODE (1<<1)
+#define DESTROY_MODE (1<<2)
+#define REPROGRAM_MODE (1<<3)
+
+///Maximum number of pipe layers the RPD can support
+#define MAX_PIPE_LAYERS 5
+
+///Converts the pipe layer into a bitflag so we can append multiple layers into 1 bitfield
+#define PIPE_LAYER(num) (1 << (num - 1))
+
+/obj/item/pipe_dispenser
+	name = "rapid pipe dispenser (RPD)"
+	desc = "A device used to rapidly pipe things."
 	icon = 'icons/obj/tools.dmi'
 	icon_state = "rpd"
 	righthand_file = 'icons/mob/inhands/tools_righthand.dmi'
 	lefthand_file = 'icons/mob/inhands/tools_lefthand.dmi'
-	flags = CONDUCT
+	obj_flags = CONDUCT
 	force = 10
 	throwforce = 10
-	throw_speed = 3
+	throw_speed = 1
 	throw_range = 5
-	materials = list(MAT_METAL = 75000, MAT_GLASS = 37500)
+	w_class = WEIGHT_CLASS_NORMAL
+	slot_flags = ITEM_SLOT_BELT
+	materials =  list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 37.5, MAT_GLASS = SHEET_MATERIAL_AMOUNT * 18.75)
+	//custom_materials = list(/datum/material/iron=SHEET_MATERIAL_AMOUNT*37.5, /datum/material/glass=SHEET_MATERIAL_AMOUNT*18.75)
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 100, ACID = 50)
+	//armor_type = /datum/armor/item_pipe_dispenser
 	resistance_flags = FIRE_PROOF
-	origin_tech = "engineering=4;materials=2"
-	toolbox_radial_menu_compatibility = TRUE
+	drop_sound = 'sound/items/handling/tools/rpd_drop.ogg'
+	pickup_sound = 'sound/items/handling/tools/rpd_pickup.ogg'
+	///Sparks system used when changing device in the UI
 	var/datum/effect_system/spark_spread/spark_system
-	var/lastused
-	var/iconrotation = 0 //Used to orient icons and pipes
-	var/mode = RPD_ATMOS_MODE //Disposals, atmospherics, etc.
-	var/pipe_category = RPD_ATMOS_PIPING //For TGUI menus, this is a subtype of pipes e.g. scrubbers pipes, devices
-	var/whatpipe = PIPE_SIMPLE_STRAIGHT //What kind of atmos pipe is it?
-	var/whatdpipe = PIPE_DISPOSALS_STRAIGHT //What kind of disposals pipe is it?
-	var/whatlpipe = PIPE_LOGISTICS_STRAIGHT
-	var/spawndelay = RPD_COOLDOWN_TIME
-	var/walldelay = RPD_WALLBUILD_TIME
+	///Direction of the device we are going to spawn, set up in the UI
+	var/p_dir = NORTH
+	///Initial direction of the smart pipe we are going to spawn, set up in the UI
+	var/p_init_dir = ALL_CARDINALS
+	///Is the device of the flipped type?
+	var/p_flipped = FALSE
+	///Color of the device we are going to spawn
+	var/paint_color = "green"
+	///Speed of building atmos devices
+	var/atmos_build_speed = 0.4 SECONDS
+	///Speed of building disposal devices
+	var/disposal_build_speed = 0.5 SECONDS
+	///Speed of building transit devices
+	var/transit_build_speed = 0.5 SECONDS
+	///Category currently active (Atmos, disposal, transit)
+	var/category = ATMOS_CATEGORY
+	///All pipe layers we are going to spawn the atmos devices in
+	var/pipe_layers = PIPE_LAYER(3)
+	///Are we laying multiple layers per click
+	var/multi_layer = FALSE
+	///Stores the current device to spawn
+	var/datum/pipe_info/recipe
+	///Stores the first atmos device
+	var/static/datum/pipe_info/first_atmos
+	///Stores the first disposal device
+	var/static/datum/pipe_info/first_disposal
+	///Stores the first logistics device
+	var/static/datum/pipe_info/first_logistics
+	///The modes that are allowed for the RPD
+	var/mode = BUILD_MODE | DESTROY_MODE | WRENCH_MODE | REPROGRAM_MODE
+	/// Bitflags for upgrades
+	var/upgrade_flags
+	/// Sound to make when we use the item to build/destroy something
+	var/use_sound = 'sound/items/deconstruct.ogg'
+
 	var/ranged = FALSE
-	var/use_duration = 1 SECONDS
-	var/primary_sound = 'sound/machines/click.ogg'
-	var/alt_sound = null
-	var/obj/item/wrench/integrated_wrench = new
-	var/auto_wrench = FALSE
 
-	//Lists of things
-	var/list/mainmenu = list(
-		list("category" = "Atmospherics", "mode" = RPD_ATMOS_MODE, "icon" = "wrench"),
-		list("category" = "Disposals", "mode" = RPD_DISPOSALS_MODE, "icon" = "recycle"),
-		list("category" = "Logistics", "mode" = RPD_LOGISTICS_MODE, "icon" = "boxes"),
-		list("category" = "Rotate", "mode" = RPD_ROTATE_MODE, "icon" = "sync-alt"),
-		list("category" = "Flip", "mode" = RPD_FLIP_MODE, "icon" = "arrows-alt-h"),
-		list("category" = "Recycle", "mode" = RPD_DELETE_MODE, "icon" = "trash"))
-	var/list/pipemenu = list(
-		list("category" = "Normal", "pipemode" = RPD_ATMOS_PIPING),
-		list("category" = "Supply", "pipemode" = RPD_SUPPLY_PIPING),
-		list("category" = "Scrubber", "pipemode" = RPD_SCRUBBERS_PIPING),
-		list("category" = "Devices", "pipemode" = RPD_DEVICES),
-		list("category" = "Heat exchange", "pipemode" = RPD_HEAT_PIPING))
+/*
+/datum/armor/item_pipe_dispenser
+	fire = 100
+	acid = 50
+*/
 
-/obj/item/rpd/Initialize(mapload)
+/obj/item/pipe_dispenser/Initialize(mapload)
 	. = ..()
-	spark_system = new /datum/effect_system/spark_spread()
-	spark_system.set_up(1, 0, src)
+	spark_system = new(src, 5, FALSE)
 	spark_system.attach(src)
+	if(!first_atmos)
+		first_atmos = GLOB.atmos_pipe_recipes[GLOB.atmos_pipe_recipes[1]][1]
+	if(!first_disposal)
+		first_disposal = GLOB.disposal_pipe_recipes[GLOB.disposal_pipe_recipes[1]][1]
+	if(!first_logistics)
+		first_logistics = GLOB.logistics_pipe_recipes[GLOB.logistics_pipe_recipes[1]][1]
+	recipe = first_atmos
+	register_item_context()
 
-/obj/item/rpd/Destroy()
+/obj/item/pipe_dispenser/Destroy()
 	QDEL_NULL(spark_system)
 	return ..()
 
-/obj/item/rpd/bluespace
-	name = "bluespace rapid pipe dispenser"
-	desc = "This device can rapidly dispense atmospherics and disposals piping, manipulate loose piping, and recycle any detached pipes it is applied to, at any range."
-	icon_state = "brpd"
-	materials = list(MAT_METAL = 75000, MAT_GLASS = 37500, MAT_SILVER = 3000)
-	origin_tech = "engineering=4;materials=2;bluespace=3"
-	ranged = TRUE
-	primary_sound = 'sound/items/PSHOOM.ogg'
-	alt_sound = 'sound/items/PSHOOM_2.ogg'
+/obj/item/pipe_dispenser/examine(mob/user)
+	. = ..()
+	. += span_notice("You can scroll your <b>mouse wheel</b> to change the piping layer.")
+	. += span_notice("You can <b>right click</b> a pipe to set the RPD to its color and layer.")
 
-//Procs
+/obj/item/pipe_dispenser/add_item_context(obj/item/source, list/context, atom/target, mob/living/user)
+	. = NONE
 
-/obj/item/rpd/proc/activate_rpd(delay) //Maybe makes sparks and activates cooldown if there is a delay
-	if(alt_sound && prob(3))
-		playsound(src, alt_sound, 50, TRUE)
+	if(istype(target, /obj/machinery/atmospherics))
+		var/obj/machinery/atmospherics/atmos_target = target
+		if(atmos_target.pipe_color && atmos_target.piping_layer)
+			context[SCREENTIP_CONTEXT_RMB] = "Copy piping color and layer"
+			return CONTEXTUAL_SCREENTIP_SET
+
+/obj/item/pipe_dispenser/equipped(mob/user, slot, initial)
+	. = ..()
+	if(slot & ITEM_SLOT_HANDS)
+		RegisterSignal(user, COMSIG_MOUSE_SCROLL_ON, PROC_REF(mouse_wheeled))
 	else
-		playsound(src, primary_sound, 50, TRUE)
-	if(prob(15) && !ranged)
-		spark_system.start()
-	if(delay)
-		lastused = world.time
+		UnregisterSignal(user,COMSIG_MOUSE_SCROLL_ON)
 
-/obj/item/rpd/proc/can_dispense_pipe(pipe_id, pipe_type) //Returns TRUE if this is a legit pipe we can dispense, otherwise returns FALSE
-	for(var/list/L in GLOB.rpd_pipe_list)
-		if(pipe_type != L["pipe_type"]) //Sometimes pipes in different categories have the same pipe_id, so we need to skip anything not in the category we want
-			continue
-		if(pipe_id == L["pipe_id"]) //Found the pipe, we can dispense it
-			return TRUE
+/obj/item/pipe_dispenser/dropped(mob/user, silent)
+	UnregisterSignal(user, COMSIG_MOUSE_SCROLL_ON)
+	return ..()
 
-/obj/item/rpd/proc/create_atmos_pipe(mob/user, turf/T) //Make an atmos pipe, meter, or gas sensor
-	if(!can_dispense_pipe(whatpipe, RPD_ATMOS_MODE))
-		CRASH("Failed to spawn [get_pipe_name(whatpipe, PIPETYPE_ATMOS)] - possible tampering detected")
-	CALCULATE_SKILL_MOD(user, ATMOS_SPEED_MOD, atmos_mod)
-	if(!do_after(user, use_duration * atmos_mod, T, max_interact_count = 1))
-		return
-	var/obj/item/pipe/P
-	if(whatpipe == PIPE_GAS_SENSOR)
-		P = new /obj/item/pipe_gsensor(T)
-	else if(whatpipe == PIPE_METER)
-		P = new /obj/item/pipe_meter(T)
-	else
-		P = new(T, whatpipe, iconrotation) //Make the pipe, BUT WAIT! There's more!
-		if(!iconrotation && P.is_bent_pipe()) //Automatically rotates dispensed pipes if the user selected auto-rotation
-			P.dir = turn(user.dir, 135)
-		else if(!iconrotation && (P.pipe_type in list(PIPE_CONNECTOR, PIPE_UVENT, PIPE_SCRUBBER, PIPE_HEAT_EXCHANGE, PIPE_CAP, PIPE_SUPPLY_CAP, PIPE_SCRUBBERS_CAP, PIPE_INJECTOR, PIPE_PASV_VENT))) //Some pipes dispense oppositely to what you'd expect, but we don't want to do anything if they selected a direction
-			P.dir = turn(user.dir, -180)
-		else if(iconrotation && P.is_bent_pipe()) //If user selected a rotation and the pipe is bent
-			P.dir = turn(iconrotation, -45)
-		else if(!iconrotation) //If user selected a rotation
-			P.dir = user.dir
-	to_chat(user, span_notice("[src] rapidly dispenses [P]!"))
-	var/obj/item/inactive_hand_item = user.get_inactive_hand()
-	if(auto_wrench)
-		P.wrench_act(user, integrated_wrench)
-	else if(iswrench(inactive_hand_item) && (P.IsReachableBy(user, inactive_hand_item.reach)))
-		P.wrench_act(user, inactive_hand_item)
-	activate_rpd(TRUE)
-
-/obj/item/rpd/proc/create_disposals_pipe(mob/user, turf/T) //Make a disposals pipe / construct
-	if(!can_dispense_pipe(whatdpipe, RPD_DISPOSALS_MODE))
-		CRASH("Failed to spawn [get_pipe_name(whatdpipe, PIPETYPE_DISPOSAL)] - possible tampering detected")
-	CALCULATE_SKILL_MOD(user, ATMOS_SPEED_MOD, atmos_mod)
-	if(!do_after(user, use_duration * atmos_mod, T, max_interact_count = 1))
-		return
-	var/rotate_dir = iconrotation ? iconrotation : user.dir
-	var/obj/structure/disposalconstruct/construct = new(null, whatdpipe, rotate_dir)
-	if(construct.density)
-		if(check_dpipe_duplicate(T, construct))
-			user.balloon_alert(user, "не хватает места!")
-			qdel(construct)
-			return
-		do_sparks(3, TRUE, T)
-		if(!do_after(user, RPD_DISPOSAL_PIPE_CONSTRUCT_DELAY * atmos_mod, T, category = DA_CAT_TOOL, max_interact_count = 1))
-			user?.balloon_alert(user, "прервано!")
-			qdel(construct)
-			return
-	if(QDELETED(src) || QDELETED(construct))
-		return
-	construct.forceMove(T)
-	to_chat(user, span_notice("[src] rapidly dispenses the [construct.pipename]!"))
-	var/obj/item/inactive_hand_item = user.get_inactive_hand()
-	if(auto_wrench)
-		construct.wrench_act(user, integrated_wrench)
-	else if(iswrench(inactive_hand_item) && (construct.IsReachableBy(user, inactive_hand_item.reach)))
-		construct.wrench_act(user, inactive_hand_item)
-	activate_rpd(TRUE)
-
-/obj/item/rpd/proc/create_logistics_pipe(mob/user, turf/target_turf)
-	if(!can_dispense_pipe(whatlpipe, PIPETYPE_LOGISTICS))
-		CRASH("Failed to spawn [get_pipe_name(whatlpipe, PIPETYPE_LOGISTICS)] - possible tampering detected")
-	CALCULATE_SKILL_MOD(user, ATMOS_SPEED_MOD, atmos_mod)
-	if(!do_after(user, use_duration * atmos_mod, target_turf, max_interact_count = 1))
-		return
-	var/rotate_dir = iconrotation ? iconrotation : user.dir
-	var/obj/structure/logistics_construct/construct = new(null, whatlpipe, rotate_dir)
-	if(QDELETED(src) || QDELETED(construct))
-		return
-	construct.forceMove(target_turf)
-	to_chat(user, span_notice("[src] rapidly dispenses the [construct.pipename]!"))
-	var/obj/item/inactive_hand_item = user.get_inactive_hand()
-	if(auto_wrench)
-		construct.wrench_act(user, integrated_wrench)
-	else if(iswrench(inactive_hand_item) && (construct.IsReachableBy(user, inactive_hand_item.reach)))
-		construct.wrench_act(user, inactive_hand_item)
-	activate_rpd(TRUE)
-
-/obj/item/rpd/proc/rotate_all_pipes(mob/user, turf/T) //Rotate all pipes on a turf
-	CALCULATE_SKILL_MOD(user, ATMOS_SPEED_MOD, atmos_mod)
-	if(!do_after(user, use_duration * atmos_mod, T, max_interact_count = 1))
-		return
-	for(var/obj/item/pipe/P in T)
-		P.rotate()
-	for(var/obj/structure/disposalconstruct/D in T)
-		D.rotate()
-	for(var/obj/structure/logistics_construct/construct in T)
-		construct.rotate()
-
-/obj/item/rpd/proc/flip_all_pipes(mob/user, turf/T) //Flip all pipes on a turf
-	CALCULATE_SKILL_MOD(user, ATMOS_SPEED_MOD, atmos_mod)
-	if(!do_after(user, use_duration * atmos_mod, T, max_interact_count = 1))
-		return
-	for(var/obj/item/pipe/P in T)
-		P.flip()
-	for(var/obj/structure/disposalconstruct/D in T)
-		D.flip()
-	for(var/obj/structure/logistics_construct/construct in T)
-		construct.flip()
-
-/obj/item/rpd/proc/delete_all_pipes(mob/user, turf/T) //Delete all pipes on a turf
-	CALCULATE_SKILL_MOD(user, ATMOS_SPEED_MOD, atmos_mod)
-	if(!do_after(user, use_duration * atmos_mod, T, max_interact_count = 1))
-		return
-	var/eaten
-	for(var/obj/item/pipe/P in T)
-		QDEL_NULL(P)
-		eaten = TRUE
-	for(var/obj/item/pipe_gsensor/G in T)
-		QDEL_NULL(G)
-		eaten = TRUE
-	for(var/obj/item/pipe_meter/M in T)
-		QDEL_NULL(M)
-		eaten = TRUE
-	for(var/obj/structure/disposalconstruct/D in T)
-		if(!D.anchored)
-			QDEL_NULL(D)
-			eaten = TRUE
-	for(var/obj/structure/logistics_construct/construct in T)
-		if(!construct.anchored)
-			QDEL_NULL(construct)
-			eaten = TRUE
-	if(eaten)
-		to_chat(user, "<span class='notice'>[src] sucks up the loose pipes on [T].")
-		activate_rpd()
-	else
-		to_chat(user, span_notice("There were no loose pipes on [T]."))
-
-/obj/item/rpd/proc/delete_single_pipe(mob/user, obj/P) //Delete a single pipe
-	CALCULATE_SKILL_MOD(user, ATMOS_SPEED_MOD, atmos_mod)
-	if(!do_after(user, use_duration * atmos_mod, P, max_interact_count = 1))
-		return
-	to_chat(user, span_notice("[src] sucks up [P]."))
-	QDEL_NULL(P)
-	activate_rpd()
-
-// TGUI stuff
-
-/obj/item/rpd/attack_self(mob/user)
+/obj/item/pipe_dispenser/attack_self(mob/user)
 	ui_interact(user)
 
-/obj/item/rpd/ui_state(mob/user)
-	return GLOB.inventory_state
+/obj/item/pipe_dispenser/suicide_act(mob/living/user)
+	user.visible_message(span_suicide("[user] points the end of the RPD down [user.p_their()] throat and presses a button! It looks like [user.p_theyre()] trying to commit suicide..."))
+	playsound(get_turf(user), SFX_TOOL_SWITCH, 20, TRUE)
+	playsound(get_turf(user), use_sound, 50, TRUE)
+	return BRUTELOSS
 
-/obj/item/rpd/ui_interact(mob/user, datum/tgui/ui = null)
-	user.set_machine(src)
+///Converts pipe_layers bitflag into its corresponding list of actual pipe layers
+/obj/item/pipe_dispenser/proc/get_active_pipe_layers()
+	PRIVATE_PROC(TRUE)
+	RETURN_TYPE(/list)
+
+	var/list/layer_nums = list()
+	for(var/pipe_layer_number in 1 to MAX_PIPE_LAYERS)
+		if(PIPE_LAYER(pipe_layer_number) & pipe_layers)
+			layer_nums += pipe_layer_number
+	return layer_nums
+
+/obj/item/pipe_dispenser/ui_assets(mob/user)
+	return list(
+		get_asset_datum(/datum/asset/spritesheet_batched/pipes),
+	)
+
+/obj/item/pipe_dispenser/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "RPD", name)
+		ui = new(user, src, "RapidPipeDispenser", name)
 		ui.open()
 
-/obj/item/rpd/click_alt(mob/living/user)
-	radial_menu(user)
-	return CLICK_ACTION_SUCCESS
+/obj/item/pipe_dispenser/ui_static_data(mob/user)
+	return list(
+		"paint_colors" = GLOB.pipe_paint_colors,
+		"max_pipe_layers" = MAX_PIPE_LAYERS,
+	)
 
-/obj/item/rpd/ui_data(mob/user)
-	var/list/data = list()
-	data["iconrotation"] = iconrotation
-	data["mainmenu"] = mainmenu
-	data["mode"] = mode
-	data["pipelist"] = GLOB.rpd_pipe_list
-	data["pipemenu"] = pipemenu
-	data["pipe_category"] = pipe_category
-	data["whatdpipe"] = whatdpipe
-	data["whatlpipe"] = whatlpipe
-	data["whatpipe"] = whatpipe
-	data["auto_wrench"] = auto_wrench
+/obj/item/pipe_dispenser/ui_data(mob/user)
+	var/list/data = list(
+		"category" = category,
+		"multi_layer" = multi_layer,
+		"pipe_layers" = pipe_layers,
+		"categories" = list(),
+		"selected_recipe" = recipe.name,
+		"selected_color" = paint_color,
+		"mode" = mode,
+	)
+
+	//currently selected category (atmos, disposal or transit)
+	var/list/selected_major_category
+	switch(category)
+		if(ATMOS_CATEGORY)
+			selected_major_category = GLOB.atmos_pipe_recipes
+		if(DISPOSALS_CATEGORY)
+			selected_major_category = GLOB.disposal_pipe_recipes
+		if(LOGISTICS_CATEGORY)
+			selected_major_category = GLOB.logistics_pipe_recipes
+	//selected subcategory (e.g. pipes/binary/devices/heat exchange for atmos)
+	for(var/subcategory, subcategory_list in selected_major_category)
+		var/list/subcategory_recipes = subcategory_list
+		var/list/available_recipe = list()
+		for(var/i in 1 to length(subcategory_recipes))
+			var/datum/pipe_info/info = subcategory_recipes[i]
+
+			available_recipe += list(list(
+				"pipe_name" = info.name,
+				"pipe_desc" = info.desc,
+				"pipe_index" = i,
+				"previews" = info.get_preview(p_dir, info == recipe)
+			))
+			if(info == recipe)
+				data["selected_category"] = subcategory
+
+		data["categories"] += list(list("cat_name" = subcategory, "recipes" = available_recipe))
+
+	var/list/init_directions = list("north" = FALSE, "south" = FALSE, "east" = FALSE, "west" = FALSE)
+	for(var/direction in GLOB.cardinal)
+		if(p_init_dir & direction)
+			init_directions[dir2text(direction)] = TRUE
+	data["init_directions"] = init_directions
 	return data
 
-/obj/item/rpd/ui_act(action, list/params)
-	if(..())
+/obj/item/pipe_dispenser/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
 		return
 
-	. = TRUE
+	playsound(src, SFX_TOOL_SWITCH, 20, TRUE)
 
 	switch(action)
-		if("iconrotation")
-			if(isnum(params["iconrotation"]))
-				iconrotation = params["iconrotation"]
-		if("whatpipe")
-			if(isnum(params["whatpipe"]))
-				whatpipe = params["whatpipe"]
-		if("whatdpipe")
-			if(isnum(params["whatdpipe"]))
-				whatdpipe = params["whatdpipe"]
-		if("whatlpipe")
-			var/id = text2num(params["whatlpipe"])
-			if(id)
-				whatlpipe = id
-		if("pipe_category")
-			if(isnum(params["pipe_category"]))
-				pipe_category = params["pipe_category"]
-		if("mode")
-			var/next_mode = text2num(params["mode"])
-			if(next_mode)
-				mode = next_mode
-		if("auto_wrench")
-			auto_wrench = !auto_wrench
+		if("color")
+			paint_color = params["paint_color"]
+			return TRUE
 
-//RPD radial menu
-/obj/item/rpd/proc/check_menu(mob/living/user)
-	if(!istype(user))
-		return
-	if(user.incapacitated)
-		return
-	if(loc != user)
-		return
+		if("category")
+			category = text2num(params["category"])
+			switch(category)
+				if(DISPOSALS_CATEGORY)
+					recipe = first_disposal
+				if(ATMOS_CATEGORY)
+					recipe = first_atmos
+				if(LOGISTICS_CATEGORY)
+					recipe = first_logistics
+			p_dir = NORTH
+			return TRUE
+
+		if("pipe_layers")
+			var/selected_layers = text2num(params["pipe_layers"])
+
+			//is valid
+			var/valid_layer = FALSE
+			for(var/pipe_layer_number in 1 to MAX_PIPE_LAYERS)
+				if(!(PIPE_LAYER(pipe_layer_number) & selected_layers))
+					continue
+				valid_layer = TRUE
+				break
+			if(!valid_layer)
+				return FALSE
+
+			//append or set the layer
+			if(multi_layer)
+				if(pipe_layers != selected_layers)
+					pipe_layers ^= selected_layers
+			else
+				pipe_layers = selected_layers
+
+			return TRUE
+
+		if("toggle_multi_layer")
+			if(multi_layer)
+				pipe_layers = PIPE_LAYER(max(get_active_pipe_layers()))
+			multi_layer = !multi_layer
+
+		if("pipe_type")
+			var/static/list/recipes
+			if(!recipes)
+				recipes = GLOB.disposal_pipe_recipes + GLOB.atmos_pipe_recipes + GLOB.logistics_pipe_recipes
+			recipe = recipes[params["category"]][text2num(params["pipe_type"])]
+			p_dir = NORTH
+
+		if("setdir")
+			p_dir = text2dir(params["dir"])
+			p_flipped = text2num(params["flipped"])
+			return TRUE
+
+		if("mode")
+			var/selected_mode = text2num(params["mode"])
+			mode ^= selected_mode
+
+		if("init_dir_setting")
+			var/target_dir = p_init_dir ^ text2dir(params["dir_flag"])
+			// Refuse to create a smart pipe that can only connect in one direction (it would act weirdly and lack an icon)
+			if (ISNOTSTUB(target_dir))
+				p_init_dir = target_dir
+			else
+				to_chat(ui.user, span_warning("\The [src]'s screen flashes a warning: Can't configure a pipe to only connect in one direction."))
+				return FALSE
+
+		if("init_reset")
+			p_init_dir = ALL_CARDINALS
+
+	spark_system.start()
+	playsound(get_turf(src), 'sound/effects/pop.ogg', 50, FALSE)
 	return TRUE
 
-/obj/item/rpd/proc/radial_menu(mob/user)
-	if(!check_menu(user))
-		to_chat(user, span_notice("You can't do that right now!"))
-		return
-	var/list/choices = list(
-		RPD_MENU_ROTATE = image(icon = 'icons/obj/interface.dmi', icon_state = "rpd_rotate"),
-		RPD_MENU_FLIP = image(icon = 'icons/obj/interface.dmi', icon_state = "rpd_flip"),
-		RPD_MENU_DELETE = image(icon = 'icons/obj/interface.dmi', icon_state = "rpd_delete"),
-		RPD_MENU_WRENCH = image(icon = 'icons/obj/tools.dmi', icon_state = "wrench"),
-		"UI" = image(icon = 'icons/obj/interface.dmi', icon_state = "ui_interact")
-	)
-	var/selected_mode = show_radial_menu(user, src, choices, custom_check = CALLBACK(src, PROC_REF(check_menu), user))
-	if(!check_menu(user))
-		return
-	if(selected_mode == "UI")
-		ui_interact(user)
-	else
-		switch(selected_mode)
-			if(RPD_MENU_ROTATE)
-				mode = RPD_ROTATE_MODE
-			if(RPD_MENU_FLIP)
-				mode = RPD_FLIP_MODE
-			if(RPD_MENU_DELETE)
-				mode = RPD_DELETE_MODE
-			if(RPD_MENU_WRENCH)
-				auto_wrench = !auto_wrench
-				to_chat(user, span_notice("You [auto_wrench ? "enable" : "disable"] auto-wrenching new-placed pipes."))
-				return
-			else
-				return //Either nothing was selected, or an invalid mode was selected
-		to_chat(user, span_notice("You set [src]'s mode."))
+/obj/item/pipe_dispenser/interact_with_atom(atom/attack_target, mob/living/user, list/modifiers)
+	. = NONE
 
-/obj/item/rpd/ranged_interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	/*
+	if(!ISADVANCEDTOOLUSER(user) || HAS_TRAIT(attack_target, TRAIT_COMBAT_MODE_SKIP_INTERACTION) || istype(attack_target, /turf/open/space/transit))
+		return
+	*/
+
+	if(istype(attack_target, /obj/item/pipe_dispenser_upgrade))
+		var/obj/item/pipe_dispenser_upgrade/rpd_disk = attack_target
+
+		// Check if the upgrade's already present
+		if(rpd_disk.upgrade_flags & upgrade_flags)
+			balloon_alert(user, "already installed!")
+			return ITEM_INTERACT_BLOCKING
+
+		// Adds the upgrade from the disk and then deletes the disk
+		upgrade_flags |= rpd_disk.upgrade_flags
+		playsound(loc, 'sound/machines/click.ogg', 50, vary = TRUE)
+		balloon_alert(user, "upgrade installed")
+		qdel(rpd_disk)
+		return ITEM_INTERACT_SUCCESS
+
+	if(rpd_interaction(attack_target, user, mode, is_ranged = FALSE))
+		return ITEM_INTERACT_SUCCESS
+
+/obj/item/pipe_dispenser/ranged_interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	if(!check_ranged(interacting_with, user))
 		return ITEM_INTERACT_BLOCKING
 
 	if(rpd_interaction(interacting_with, user, mode, is_ranged = TRUE))
 		return ITEM_INTERACT_SUCCESS
 
-/obj/item/rpd/ranged_interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+/obj/item/pipe_dispenser/ranged_interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
 	if(!check_ranged(interacting_with, user))
 		return ITEM_INTERACT_BLOCKING
 
 	if(rpd_interaction(interacting_with, user, mode = RPD_DELETE_MODE, is_ranged = TRUE))
 		return ITEM_INTERACT_SUCCESS
 
-/obj/item/rpd/proc/check_ranged(atom/interacting_with, mob/living/user)
+/obj/item/pipe_dispenser/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+	if(rpd_interaction(interacting_with, user, mode = RPD_DELETE_MODE))
+		return ITEM_INTERACT_SUCCESS
+
+/obj/item/pipe_dispenser/proc/check_ranged(atom/interacting_with, mob/living/user)
 	if(!ranged)
 		return FALSE
 
@@ -360,67 +340,322 @@
 		return FALSE
 	return TRUE
 
-/obj/item/rpd/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
-	. = ..()
-	if(. & ITEM_INTERACT_ANY_BLOCKER)
-		return .
-	if(rpd_interaction(interacting_with, user, mode))
+/obj/item/pipe_dispenser/proc/rpd_interaction(atom/attack_target, mob/user, mode, is_ranged = FALSE)
+
+	//So that changing the menu settings doesn't affect the pipes already being built.
+	var/queued_pipe_type = recipe.id
+	var/queued_pipe_dir = p_dir
+	var/queued_pipe_flipped = p_flipped
+
+	//Unwrench pipe before we build one over/paint it, but only if we're not already running a do_after on it already to prevent a potential runtime.
+	if((mode & DESTROY_MODE) && (upgrade_flags & RPD_UPGRADE_UNWRENCH) && istype(attack_target, /obj/machinery/atmospherics) && !(DOING_INTERACTION_WITH_TARGET(user, attack_target)))
+		attack_target = attack_target.wrench_act(user, src)
+		if(!isatom(attack_target)) //can return null, FALSE if do_after() fails see /obj/machinery/atmospherics/wrench_act()
+			return ITEM_INTERACT_FAILURE
+
+	if(istype(attack_target, /obj/machinery/atmospherics) && (mode & BUILD_MODE))
+		attack_target = get_turf(attack_target)
+
+	var/can_destroy = FALSE
+	if((mode & DESTROY_MODE) && istype(attack_target, /obj/item/pipe))
+		can_destroy = TRUE
+	if(!can_destroy)
+		var/static/list/destroyables = list(
+			/obj/structure/disposalconstruct,
+			/obj/structure/logistics_construct,
+			/obj/item/pipe_meter,
+			/obj/structure/disposalpipe/broken
+		)
+		can_destroy = is_type_in_list(attack_target, destroyables)
+	if(can_destroy)
+		var/turf/ground = get_turf(src)
+		playsound(ground, SFX_TOOL_SWITCH, 20, TRUE)
+		playsound(ground, use_sound, 50, TRUE)
+		qdel(attack_target)
 		return ITEM_INTERACT_SUCCESS
 
-/obj/item/rpd/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
-	if(rpd_interaction(interacting_with, user, mode = RPD_DELETE_MODE))
+	if(mode & REPROGRAM_MODE)
+		// If this is a placed smart pipe, try to reprogram it
+		var/obj/machinery/atmospherics/pipe/smart/target_smart_pipe = attack_target
+		if(istype(target_smart_pipe))
+			if(target_smart_pipe.dir == ALL_CARDINALS)
+				balloon_alert(user, "has no unconnected directions!")
+				return ITEM_INTERACT_FAILURE
+			var/old_init_dir = target_smart_pipe.get_init_directions()
+			if(old_init_dir == p_init_dir)
+				balloon_alert(user, "already configured!")
+				return ITEM_INTERACT_FAILURE
+			// Check for differences in unconnected directions
+			var/target_differences = (p_init_dir ^ old_init_dir) & ~target_smart_pipe.connections
+			if(!target_differences)
+				balloon_alert(user, "already configured for its directions!")
+				return ITEM_INTERACT_FAILURE
+
+			playsound(get_turf(src), SFX_TOOL_SWITCH, 20, TRUE)
+
+			// Something else could have changed the target's state while we were waiting in do_after
+			// Most of the edge cases don't matter, but atmos components being able to have live connections not described by initializable directions sounds like a headache at best and an exploit at worst
+
+			// Double check to make sure that nothing has changed. If anything we were about to change was connected during do_after, abort
+			if(target_differences & target_smart_pipe.connections)
+				balloon_alert(user, "can't configure for its direction!")
+				return ITEM_INTERACT_FAILURE
+			// Grab the current initializable directions, which may differ from old_init_dir if someone else was working on the same pipe at the same time
+			var/current_init_dir = target_smart_pipe.get_init_directions()
+			// Access p_init_dir directly. The RPD can change target layer and initializable directions (though not pipe type or dir) while working to dispense and connect a component,
+			// and have it reflected in the final result. Reprogramming should be similarly consistent.
+			var/new_init_dir = (current_init_dir & ~target_differences) | (p_init_dir & target_differences)
+			// Don't make a smart pipe with only one connection
+			if(ISSTUB(new_init_dir))
+				balloon_alert(user, "no one directional pipes allowed!")
+				return ITEM_INTERACT_FAILURE
+			target_smart_pipe.set_init_directions(new_init_dir)
+			// We're now reconfigured.
+			// We can never disconnect from existing connections, but we can connect to previously unconnected directions, and should immediately do so
+			var/newly_permitted_connections = new_init_dir & ~current_init_dir
+			if(newly_permitted_connections)
+				// We're allowed to connect in new directions. Recompute our nodes
+				// Disconnect from everything that is currently connected
+				for(var/i in 1 to target_smart_pipe.device_type)
+					// This is basically pipe.nullifyNode, but using it here would create a pitfall for others attempting to
+					// copy and paste disconnection code for other components. Welcome to the atmospherics subsystem
+					var/obj/machinery/atmospherics/node = target_smart_pipe.nodes[i]
+					if(!node)
+						continue
+					node.disconnect(target_smart_pipe)
+					target_smart_pipe.nodes[i] = null
+				// Get our new connections
+				target_smart_pipe.atmos_init()
+				// Connect to our new connections
+				for(var/obj/machinery/atmospherics/connected_device in target_smart_pipe.nodes)
+					connected_device.atmos_init()
+					connected_device.add_member(target_smart_pipe)
+				SSair.add_to_rebuild_queue(target_smart_pipe)
+			// Finally, update our internal state - update_pipe_icon also updates dir and connections
+			target_smart_pipe.update_pipe_icon()
+			user.visible_message(span_notice("[user] reprograms \the [target_smart_pipe]."), span_notice("You reprogram \the [target_smart_pipe]."))
+			return ITEM_INTERACT_SUCCESS
+
+		// If this is an unplaced smart pipe, try to reprogram it
+		var/obj/item/pipe/quaternary/target_unsecured_pipe = attack_target
+		if(istype(target_unsecured_pipe) && ispath(target_unsecured_pipe.pipe_type, /obj/machinery/atmospherics/pipe/smart))
+			// An unplaced pipe never has any existing connections, so just directly assign the new configuration
+			target_unsecured_pipe.p_init_dir = p_init_dir
+			target_unsecured_pipe.update()
+			return ITEM_INTERACT_SUCCESS
+
+	if(mode & BUILD_MODE)
+		switch(category) //if we've gotten this var, the target is valid
+			if(ATMOS_CATEGORY) //Making pipes
+				return do_pipe_build(attack_target, user) ? ITEM_INTERACT_SUCCESS : ITEM_INTERACT_FAILURE
+
+			if(DISPOSALS_CATEGORY) //Making disposals pipes
+				if(!check_can_make_pipe(attack_target))
+					return ITEM_INTERACT_FAILURE
+				attack_target = get_turf(attack_target)
+				if(isclosedturf(attack_target))
+					balloon_alert(user, "target is blocked!")
+					return ITEM_INTERACT_FAILURE
+				playsound(get_turf(src), SFX_TOOL_SWITCH, 20, TRUE)
+
+				if(!do_after(user, disposal_build_speed, target = attack_target))
+					return ITEM_INTERACT_FAILURE
+
+				var/obj/structure/disposalconstruct/new_disposals_segment = new (attack_target, queued_pipe_type, queued_pipe_dir, queued_pipe_flipped)
+
+				if(!new_disposals_segment.can_place())
+					balloon_alert(user, "not enough room!")
+					qdel(new_disposals_segment)
+					return ITEM_INTERACT_FAILURE
+
+				playsound(get_turf(src), use_sound, 50, TRUE)
+
+				new_disposals_segment.add_fingerprint(user)
+				new_disposals_segment.update_appearance()
+				if(mode & WRENCH_MODE)
+					new_disposals_segment.wrench_act(user, src)
+				return ITEM_INTERACT_SUCCESS
+
+			if(LOGISTICS_CATEGORY) //Making disposals pipes
+				if(!check_can_make_pipe(attack_target))
+					return ITEM_INTERACT_FAILURE
+				attack_target = get_turf(attack_target)
+				if(isclosedturf(attack_target))
+					balloon_alert(user, "target is blocked!")
+					return ITEM_INTERACT_FAILURE
+				playsound(get_turf(src), SFX_TOOL_SWITCH, 20, TRUE)
+
+				if(!do_after(user, disposal_build_speed, target = attack_target))
+					return ITEM_INTERACT_FAILURE
+
+				var/obj/structure/logistics_construct/new_disposals_segment = new (attack_target, queued_pipe_type, queued_pipe_dir, queued_pipe_flipped)
+
+				if(!new_disposals_segment.can_place())
+					balloon_alert(user, "not enough room!")
+					qdel(new_disposals_segment)
+					return ITEM_INTERACT_FAILURE
+
+				playsound(get_turf(src), use_sound, 50, TRUE)
+
+				new_disposals_segment.add_fingerprint(user)
+				new_disposals_segment.update_appearance()
+				if(mode & WRENCH_MODE)
+					new_disposals_segment.wrench_act(user, src)
+				return ITEM_INTERACT_SUCCESS
+
+/obj/item/pipe_dispenser/interact_with_atom_secondary(obj/machinery/atmospherics/target, mob/living/user, list/modifiers)
+	. = NONE
+
+	if(!istype(target))
+		return
+
+	if(target.pipe_color && target.piping_layer)
+		paint_color = GLOB.pipe_color_name[target.pipe_color]
+		pipe_layers = PIPE_LAYER(target.piping_layer)
+		balloon_alert(user, "color/layer copied")
 		return ITEM_INTERACT_SUCCESS
 
-/obj/item/rpd/proc/rpd_interaction(atom/target, mob/user, mode, is_ranged = FALSE)
-	if(loc != user)
+/**
+ * Can we make a pipe on the target
+ * Arguments
+ *
+ * * atom/target_of_attack - the target we are trying to build a pipe on
+ */
+/obj/item/pipe_dispenser/proc/check_can_make_pipe(atom/target_of_attack)
+	PRIVATE_PROC(TRUE)
+	SHOULD_BE_PURE(TRUE)
+
+	if(isturf(target_of_attack))
+		return TRUE
+
+	//make sure what we're clicking is valid for the current category
+	var/static/list/make_pipe_whitelist = typecacheof(
+		list(
+				/obj/structure/lattice,
+				/obj/structure/girder,
+				/obj/item/pipe,
+				/obj/structure/window,
+				/obj/structure/grille
+			)
+	)
+	return is_type_in_typecache(target_of_attack, make_pipe_whitelist)
+
+/**
+ * Build pipe on the target
+ * Arguments
+ *
+ * * atom/atom_to_target - the target we are trying to build the pipe on
+ * * mob/user - mob performing the action
+ */
+/obj/item/pipe_dispenser/proc/do_pipe_build(atom/atom_to_target, mob/user)
+	PRIVATE_PROC(TRUE)
+
+	if(!check_can_make_pipe(atom_to_target))
 		return FALSE
 
-	if(world.time < lastused + spawndelay)
-		return FALSE
+	//So that changing the menu settings doesn't affect the pipes already being built.
+	var/queued_pipe_type = recipe.id
+	var/queued_pipe_dir = p_dir
+	var/queued_pipe_flipped = p_flipped
 
-	if(astype(target, /obj/item)?.item_flags & IN_INVENTORY)
-		return FALSE
-
-	var/turf/location = get_turf(target)
-	if(target != location)
-		// We only check the rpd_act of the target if it isn't the turf, because otherwise
-		// (A) blocked turfs can be acted on, and (B) unblocked turfs get acted on twice.
-		if(target.rpd_act(user, src))
-			// If the object we are clicking on has a valid RPD interaction for just that specific object, do that and nothing else.
-			// Example: clicking on a pipe with a RPD in rotate mode should rotate that pipe and ignore everything else on the tile.
-			if(is_ranged)
-				draw_beam(target, user)
+	var/list/pipe_layer_numbers = get_active_pipe_layers()
+	for(var/layer_to_build in pipe_layer_numbers)
+		playsound(get_turf(src), SFX_TOOL_SWITCH, 20, vary = TRUE)
+		if(!do_after(user, atmos_build_speed, target = atom_to_target))
 			return FALSE
-
-	// If we get this far, we have to check every object in the tile, to make sure that none of them block RPD usage on this tile.
-	// This is done by calling rpd_blocksusage on every /obj in the tile. If any block usage, fail at this point.
-
-	for(var/obj/object in location)
-		if(object.rpd_blocksusage())
-			to_chat(user, span_warning("[object] blocks the [src]!"))
+		if(!recipe.all_layers && (layer_to_build == 1 || layer_to_build == MAX_PIPE_LAYERS))
+			balloon_alert(user, "can't build on layer [layer_to_build]!")
+			if(multi_layer)
+				continue
 			return FALSE
+		playsound(get_turf(src), use_sound, 50, TRUE)
+		if(recipe.type == /datum/pipe_info/meter)
+			var/obj/item/pipe_meter/new_meter = new (get_turf(atom_to_target))
+			new_meter.setAttachLayer(layer_to_build)
+			if(mode & WRENCH_MODE)
+				new_meter.wrench_act(user, src)
+		if(recipe.type == /datum/pipe_info/sensor)
+			var/obj/item/pipe_gsensor/new_sensor = new (get_turf(atom_to_target))
+			if(mode & WRENCH_MODE)
+				new_sensor.wrench_act(user, src)
+		else
+			var/obj/machinery/atmospherics/path = queued_pipe_type
+			var/pipe_item_type = initial(path.construction_type) || /obj/item/pipe
+			var/obj/item/pipe/pipe_type = new pipe_item_type(
+				get_turf(atom_to_target),
+				queued_pipe_type,
+				queued_pipe_dir,
+				null,
+				GLOB.pipe_paint_colors[paint_color],
+				ispath(queued_pipe_type, /obj/machinery/atmospherics/pipe/smart) ? p_init_dir : null,
+			)
+			if(queued_pipe_flipped && istype(pipe_type, /obj/item/pipe/trinary/flippable))
+				var/obj/item/pipe/trinary/flippable/new_flippable_pipe = pipe_type
+				new_flippable_pipe.flipped = queued_pipe_flipped
 
-	// If we get here, then we're effectively acting on the turf, probably placing a pipe.
-	if(is_ranged) //woosh beam if bluespaced at a distance
-		if(get_dist(src, location) <= (user.client.maxview() + 2))\
-			draw_beam(target, user)
-
-	location.rpd_act(user, src, mode)
+			pipe_type.update()
+			pipe_type.add_fingerprint(user)
+			pipe_type.set_piping_layer(layer_to_build)
+			if(ispath(queued_pipe_type, /obj/machinery/atmospherics) && !ispath(queued_pipe_type, /obj/machinery/atmospherics/pipe/color_adapter))
+				pipe_type.add_atom_colour(GLOB.pipe_paint_colors[paint_color], FIXED_COLOUR_PRIORITY)
+			if(mode & WRENCH_MODE)
+				pipe_type.wrench_act(user, src)
 	return TRUE
 
-/obj/item/rpd/proc/draw_beam(atom/target, mob/user)
-	user.Beam(target, icon = 'icons/effects/effects.dmi', icon_state = "rped_upgrade", time = 0.5 SECONDS)
+///Changes the piping layer when the mousewheel is scrolled up or down.
+/obj/item/pipe_dispenser/proc/mouse_wheeled(mob/source_mob, atom/A, delta_x, delta_y, params)
+	SIGNAL_HANDLER
+	if(multi_layer)
+		balloon_alert(source_mob, "turn off multi layer!")
+		return
+	if(INCAPACITATED_IGNORING(source_mob, INCAPABLE_RESTRAINTS|INCAPABLE_STASIS))
+		return
+	if(source_mob.get_active_hand() != src)
+		return
 
-/obj/item/rpd/proc/check_dpipe_duplicate(turf/turf_to_check, obj/structure/disposalconstruct/dpipe_to_compare)
-	for(var/obj/structure/disposalconstruct/disposal_pipe_in_turf in turf_to_check)
-		if(disposal_pipe_in_turf.pipe_type == dpipe_to_compare.pipe_type)
-			return TRUE
-	return FALSE
+	if(delta_y < 0)
+		pipe_layers = min(PIPE_LAYER(MAX_PIPE_LAYERS), pipe_layers << 1)
+	else if(delta_y > 0)
+		pipe_layers = max(PIPE_LAYER(1), pipe_layers >> 1)
+	else //mice with side-scrolling wheels are apparently a thing and fuck this up
+		return
+	SStgui.update_uis(src)
+	balloon_alert(source_mob, "set pipe layer to [get_active_pipe_layers()[1]]")
 
-#undef RPD_COOLDOWN_TIME
-#undef RPD_DISPOSAL_PIPE_CONSTRUCT_DELAY
-#undef RPD_WALLBUILD_TIME
-#undef RPD_MENU_ROTATE
-#undef RPD_MENU_FLIP
-#undef RPD_MENU_DELETE
-#undef RPD_MENU_WRENCH
+/obj/item/pipe_dispenser/bluespace
+	name = "bluespace rapid pipe dispenser"
+	desc = "This device can rapidly dispense atmospherics and disposals piping, manipulate loose piping, and recycle any detached pipes it is applied to, at any range."
+	icon_state = "brpd"
+	materials = list(MAT_METAL = 75000, MAT_GLASS = 37500, MAT_SILVER = 3000)
+	origin_tech = "engineering=4;materials=2;bluespace=3"
+	ranged = TRUE
+	use_sound = 'sound/items/PSHOOM.ogg'
+
+/obj/item/pipe_dispenser_upgrade
+	name = "RPD advanced design disk"
+	desc = "It seems to be empty."
+	icon = 'icons/obj/devices/floppy_disks.dmi'
+	icon_state = "datadisk3"
+	/// Bitflags for upgrades
+	var/upgrade_flags
+
+/obj/item/pipe_dispenser_upgrade/unwrench
+	name = "RPD advanced upgrade: wrench mode"
+	desc = "Adds reverse wrench mode to the RPD. Attention, due to budget cuts, the mode is hard linked to the destroy mode control button."
+	icon_state = "datadisk1"
+	upgrade_flags = RPD_UPGRADE_UNWRENCH
+	materials =  list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2.5, MAT_GLASS = SHEET_MATERIAL_AMOUNT * 1.25)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2.5, /datum/material/glass = SHEET_MATERIAL_AMOUNT * 1.25)
+
+#undef ATMOS_CATEGORY
+#undef DISPOSALS_CATEGORY
+#undef LOGISTICS_CATEGORY
+
+#undef BUILD_MODE
+#undef DESTROY_MODE
+#undef WRENCH_MODE
+#undef REPROGRAM_MODE
+
+#undef PIPE_LAYER
+
+#undef MAX_PIPE_LAYERS

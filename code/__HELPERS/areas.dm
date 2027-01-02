@@ -40,7 +40,7 @@
 				return FALSE
 
 			var/static/list/cardinal_directions = list("[NORTH]" = TRUE, "[EAST]" = TRUE, "[SOUTH]" = TRUE, "[WEST]" = TRUE)
-			if(!cardinal_directions["[direction]"] || !current_turf.CanAtmosPass(direction) || !adjacent_turf.CanAtmosPass(REVERSE_DIR(direction)))
+			if(!cardinal_directions["[direction]"] || !current_turf.can_atmos_pass(direction) || !adjacent_turf.can_atmos_pass(REVERSE_DIR(direction)))
 				continue
 
 			turfs_to_process += adjacent_turf
@@ -83,7 +83,7 @@
 			continue
 		if(!LAZYLEN(the_turf.GetAtmosAdjacentTurfs(TRUE))) // No expanding areas on blocked turfs
 			continue
-		if(length(place.apc))
+		if(place.apc)
 			apc_map[place.name] = place.apc
 		if(length(apc_map) > 1) // When merging 2 or more areas make sure we arent merging their apc into 1 area
 			to_chat(creator, span_warning("Multiple APC's detected in the vicinity. only 1 is allowed."))
@@ -348,3 +348,10 @@
 	for(var/atom/stuff as anything in the_turf)
 		//unregister the stuff from its old area
 		SEND_SIGNAL(stuff, COMSIG_EXIT_AREA, old_area)
+
+		//register the stuff to its new area. special exception for apc as its not registered to this signal
+		if(istype(stuff, /obj/machinery/power/apc))
+			var/obj/machinery/power/apc/area_apc = stuff
+			area_apc.assign_to_area()
+		else
+			SEND_SIGNAL(stuff, COMSIG_ENTER_AREA, new_area)

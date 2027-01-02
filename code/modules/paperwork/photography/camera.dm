@@ -20,6 +20,8 @@
 	var/picture_size = 3
 	var/see_ghosts = 0 //for the spoop of it
 	var/flashing_lights = TRUE
+	/// Boolean on whether or not the camera will print in monochrome.
+	var/print_monochrome = FALSE
 
 	sprite_sheets = list(
 		SPECIES_GREY = 'icons/mob/clothing/species/grey/neck.dmi',
@@ -301,6 +303,12 @@
 	on = FALSE
 	update_appearance(UPDATE_ICON_STATE)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/obj/item/camera, delayed_turn_on)), 6.4 SECONDS)
+
+/obj/item/camera/CtrlClick(mob/user)
+	print_monochrome = !print_monochrome
+	user.balloon_alert(user, "printing [print_monochrome ? "monochrome" : "in color"]")
+	playsound(src, 'sound/machines/click.ogg', 50, TRUE)
+	return CLICK_ACTION_SUCCESS
 
 /*
  * Digital Camera

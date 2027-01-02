@@ -2364,6 +2364,11 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 
 	return TRUE
 
+/mob/living/carbon/human/can_touch_acid(atom/acided_atom, acid_power, acid_volume)
+	if(gloves?.resistance_flags & (UNACIDABLE | ACID_PROOF))
+		return TRUE
+	return ..()
+
 /// Toggles the moth's wings between spread and folded. Does nothing if the wings are burnt or the organ is missing.
 /mob/living/carbon/human/proc/toggle_wings()
 	if(has_burnt_wings())

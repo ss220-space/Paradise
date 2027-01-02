@@ -9,6 +9,7 @@
 	icon_state = "portgen0_0"
 	density = TRUE
 	anchored = FALSE
+	use_power = NO_POWER_USE
 	var/datum/looping_sound/port_gen/soundloop
 
 	var/active = 0
@@ -30,7 +31,7 @@
 	return ..()
 
 /obj/machinery/power/port_gen/proc/IsBroken()
-	return (stat & (BROKEN|EMPED))
+	return (machine_stat & (BROKEN|EMPED))
 
 /obj/machinery/power/port_gen/proc/HasFuel() //Placeholder for fuel check.
 	return 1
@@ -44,22 +45,31 @@
 /obj/machinery/power/port_gen/proc/handleInactive()
 	return
 
+/obj/machinery/power/port_gen/proc/TogglePower()
+	if(active)
+		active = FALSE
+		update_appearance()
+		soundloop.stop()
+		return
+	if(HasFuel())
+		active = TRUE
+		START_PROCESSING(SSmachines, src)
+		update_appearance()
+		soundloop.start()
+
 /obj/machinery/power/port_gen/update_icon_state()
 	icon_state = "[base_icon]_[active]"
 
 /obj/machinery/power/port_gen/process()
-	if(active && HasFuel() && !IsBroken() && anchored && powernet)
-		add_avail(power_gen * power_output)
+	if(active)
+		if(!HasFuel() || !anchored)
+			TogglePower()
+			return
+		if(powernet)
+			add_avail(power_to_energy(power_gen * power_output))
 		UseFuel()
-		soundloop.start()
 	else
-		active = 0
 		handleInactive()
-		update_icon(UPDATE_ICON_STATE)
-		soundloop.stop()
-
-/obj/machinery/power/powered()
-	return TRUE //doesn't require an external power source
 
 /obj/machinery/power/port_gen/attack_hand(mob/user as mob)
 	if(..())
@@ -78,25 +88,28 @@
 /obj/machinery/power/port_gen/emp_act(severity)
 	. = ..()
 	var/duration = 6000 //ten minutes
+	var/new_machine_stat = NONE
 	switch(severity)
 		if(EMP_HEAVY)
-			stat &= BROKEN
+			new_machine_stat |= BROKEN
 			if(prob(75))
 				explode()
 		if(EMP_LIGHT)
 			if(prob(25))
-				stat &= BROKEN
+				new_machine_stat |= BROKEN
 			if(prob(10))
 				explode()
 		if(3)
 			if(prob(10))
-				stat &= BROKEN
+				new_machine_stat |= BROKEN
+				set_machine_stat(machine_stat | BROKEN)
 			duration = 300
 
-	stat |= EMPED
+	new_machine_stat |= EMPED
+	set_machine_stat(machine_stat | new_machine_stat)
 	if(duration)
 		spawn(duration)
-			stat &= ~EMPED
+			set_machine_stat(machine_stat & ~EMPED)
 
 /obj/machinery/power/port_gen/proc/explode()
 	explosion(loc, devastation_range = -1, heavy_impact_range = 3, light_impact_range = 5, flash_range = -1, cause = src)

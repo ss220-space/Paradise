@@ -73,7 +73,7 @@
 
 	// special power handling
 	var/area/our_area = get_area(src)
-	if(!our_area || !our_area.powered(EQUIP))
+	if(!our_area || !our_area.powered(AREA_USAGE_EQUIP))
 		return
 
 	if(last_time + delay_time > world.time)
@@ -81,7 +81,7 @@
 			to_chat(user, span_warning("[src] is not ready yet!"))
 		return
 	last_time = world.time
-	our_area.use_power(5000, EQUIP)
+	our_area.use_energy(5000, AREA_USAGE_EQUIP)
 	our_area.update_icon(UPDATE_ICON_STATE)
 
 	if(user)

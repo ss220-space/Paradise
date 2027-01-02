@@ -148,11 +148,11 @@
 	},
 /area/shuttle/escape)
 "aJ" = (
-/obj/machinery/atmospherics/unary/cryo_cell,
+/obj/machinery/atmospherics/components/unary/cryo_cell,
 /turf/simulated/floor/mineral/titanium/blue,
 /area/shuttle/escape)
 "aK" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister/oxygen{
 	name = "Canister: \[O2] (CRYO)"
 	},
@@ -180,15 +180,7 @@
 /turf/simulated/floor/shuttle/objective_check,
 /area/shuttle/escape)
 "aQ" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden{
-	dir = 8
-	},
-/turf/simulated/floor/mineral/titanium/blue,
-/area/shuttle/escape)
-"aR" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/hidden,
 /turf/simulated/floor/mineral/titanium/blue,
 /area/shuttle/escape)
 "aS" = (
@@ -204,7 +196,7 @@
 /turf/simulated/floor/mineral/titanium/blue,
 /area/shuttle/escape)
 "aU" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/mineral/titanium/blue,
 /area/shuttle/escape)
 "aV" = (
@@ -441,7 +433,7 @@
 	},
 /area/shuttle/escape)
 "pT" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
 	dir = 1
 	},
 /turf/simulated/floor/mineral/titanium/blue,
@@ -778,7 +770,7 @@ mf
 aG
 aE
 aK
-aR
+aU
 aS
 aZ
 aG

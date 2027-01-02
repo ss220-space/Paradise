@@ -1641,7 +1641,7 @@
 /area/derelict/engineer_area)
 "ey" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/tank/air/ninja{
+/obj/machinery/atmospherics/components/tank/air{
 	volume = 30000
 	},
 /turf/simulated/floor/plasteel{
@@ -1658,7 +1658,7 @@
 /turf/simulated/wall/mineral/titanium,
 /area/derelict/engineer_area)
 "eA" = (
-/obj/machinery/atmospherics/unary/passive_vent,
+/obj/machinery/atmospherics/components/unary/passive_vent,
 /turf/simulated/floor/plating/airless,
 /area/space/nearstation)
 "eB" = (
@@ -1827,15 +1827,13 @@
 /turf/simulated/floor/plasteel,
 /area/derelict/engineer_area)
 "eW" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/derelict/engineer_area)
 "eX" = (
 /obj/machinery/portable_atmospherics/pump,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -1860,7 +1858,7 @@
 	layer = 3;
 	name = "Central Annex Lockdown"
 	},
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plating,
 /area/derelict/engineer_area)
 "fb" = (
@@ -1986,7 +1984,7 @@
 /area/derelict/engineer_area)
 "fu" = (
 /obj/machinery/portable_atmospherics/scrubber,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -3510,7 +3508,7 @@
 /obj/effect/turf_decal/stripes/corner{
 	dir = 2
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -3696,18 +3694,14 @@
 /area/derelict/annex)
 "ko" = (
 /obj/item/stack/ore/iron,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating/airless,
 /area/derelict/annex)
 "kp" = (
 /obj/effect/mapping_helpers/turfs/damage,
 /obj/item/stack/ore/slag,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plating/airless,
 /area/derelict/annex)
 "kq" = (
@@ -4033,7 +4027,7 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/cable,
 /obj/machinery/access_button{
 	command = "cycle_interior";
@@ -6276,7 +6270,7 @@
 /obj/structure/sign/poster/contraband/communist_state{
 	pixel_y = -32
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -6286,9 +6280,7 @@
 /area/derelict/arrival)
 "rO" = (
 /obj/machinery/light/spot,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/effect/turf_decal/stripes/corner{
 	dir = 2
 	},
@@ -6298,9 +6290,7 @@
 	},
 /area/derelict/arrival)
 "rP" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/hidden,
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
@@ -6312,10 +6302,7 @@
 /area/derelict/arrival)
 "rR" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 10;
-	initialize_directions = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
@@ -6390,7 +6377,7 @@
 /turf/simulated/wall/mineral/titanium,
 /area/derelict/arrival)
 "sb" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "rus_inner_1";
@@ -6400,7 +6387,7 @@
 /turf/simulated/floor/plating,
 /area/derelict/arrival)
 "sc" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	frequency = 1379;
 	id_tag = "rus_pump_1"
@@ -6423,7 +6410,7 @@
 /turf/simulated/floor/plating,
 /area/derelict/arrival)
 "sd" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	frequency = 1379;
 	id_tag = "rus_pump_1"
@@ -6561,7 +6548,7 @@
 /area/derelict/bridge)
 "tO" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/driver_button{
 	id_tag = "usspchapelgun";
 	name = "Chapel Mass Driver";
@@ -6676,7 +6663,7 @@
 "vR" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6824,7 +6811,7 @@
 /area/ruin/unpowered/no_grav)
 "xZ" = (
 /obj/effect/decal/cleanable/ash,
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating/airless,
 /area/derelict/annex)
@@ -7187,7 +7174,7 @@
 	},
 /area/derelict/crew_quarters)
 "Ds" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	frequency = 1379;
 	id_tag = "rus_pump_2"
@@ -7489,7 +7476,7 @@
 /turf/simulated/floor/plating/airless,
 /area/ruin/unpowered/no_grav)
 "GM" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "rus_inner_2";
@@ -8035,9 +8022,7 @@
 	},
 /area/derelict/bridge)
 "Ps" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
@@ -8360,7 +8345,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"

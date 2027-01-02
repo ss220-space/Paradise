@@ -6,10 +6,9 @@
  */
 /atom
 	abstract_type = /atom
-	layer = TURF_LAYER
+	layer = ABOVE_NORMAL_TURF_LAYER
 	plane = GAME_PLANE
 	appearance_flags = TILE_BOUND|LONG_GLIDE
-	var/level = 2
 	var/flags = NONE
 	var/flags_2 = NONE
 	/// Flags that make this object harder to destroy, e.g. [ACID_PROOF], [FIRE_PROOF], [INDESTRUCTIBLE].
@@ -68,8 +67,8 @@
 	///vis overlays managed by SSvis_overlays to automaticaly turn them like other overlays.
 	var/list/managed_vis_overlays
 
-	//Value used to increment ex_act() if reactionary_explosions is on
-	var/explosion_block = 0
+	/// How much this atom resists explosions by, in the end
+	var/explosive_resistance = 0
 	//Value used in multiz_explosions. it set here, so may some objects that cover the floor, may also impact the explosion
 	var/explosion_vertical_block = 0
 
@@ -239,6 +238,12 @@
 	VAR_PRIVATE/list/invisibility_sources
 	VAR_PRIVATE/current_invisibility_priority = -INFINITY
 	var/datum/debris_handler/debris_handler = null
+	/// The icon state intended to be used for the acid component. Used to override the default acid overlay icon state.
+	var/custom_acid_overlay = null
+	/// Check if atmos can pass in this atom (ATMOS_PASS_YES, ATMOS_PASS_NO, ATMOS_PASS_DENSITY, ATMOS_PASS_PROC)
+	var/can_atmos_pass = ATMOS_PASS_YES
+	///Holds merger groups currently active on the atom. Do not access directly, use GetMergeGroup() instead.
+	var/list/datum/merger/mergers
 
 /atom/proc/onCentcom()
 	. = FALSE
@@ -473,7 +478,6 @@
 
 //amount of water acting : temperature of water in kelvin : object that called it (for shennagins)
 /atom/proc/water_act(volume, temperature, source, method = REAGENT_TOUCH)
-	SEND_SIGNAL(src, COMSIG_ATOM_EXPOSE_REAGENTS, volume, temperature, source, method)
 	return TRUE
 
 /atom/proc/bullet_act(obj/projectile/P, def_zone)
@@ -761,9 +765,6 @@
  */
 /atom/proc/fart_act(mob/living/user)
 	return FALSE
-
-/atom/proc/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
-	return
 
 /atom/proc/rpd_blocksusage()
 	// Atoms that return TRUE prevent RPDs placing any kind of pipes on their turf.
@@ -1208,10 +1209,11 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 /**
  * Respond to acid being used on our atom
  *
- * Default behaviour is to send COMSIG_ATOM_ACID_ACT and return
+ * Default behaviour is to send [COMSIG_ATOM_ACID_ACT] and return
  */
 /atom/proc/acid_act(acidpwr, acid_volume)
 	SEND_SIGNAL(src, COMSIG_ATOM_ACID_ACT, acidpwr, acid_volume)
+	return FALSE
 
 /atom/proc/narsie_act()
 	return
@@ -1725,10 +1727,6 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 /atom/proc/relaydrive(mob/living/user, direction)
 	return !(SEND_SIGNAL(src, COMSIG_RIDDEN_DRIVER_MOVE, user, direction) & COMPONENT_DRIVER_BLOCK_MOVE)
 
-///returns how much the object blocks an explosion. Used by subtypes.
-/atom/proc/get_explosion_block()
-	CRASH("Unimplemented get_explosion_block()")
-
 /**
  * Instantiates the AI controller of this atom. Override this if you want to assign variables first.
  *
@@ -1844,4 +1842,9 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 
 /atom/proc/get_get_click_overrite_params()
 	return
+
+// Not a valid operation, turfs and movables handle block differently
+/atom/proc/set_explosion_block(explosion_block)
+	return
+
 

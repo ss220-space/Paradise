@@ -84,7 +84,7 @@
 						break
 					var/direction = get_dir(current, target)
 					var/turf/next = get_step(current, direction)
-					if(!current.CanAtmosPass(direction) || !next.CanAtmosPass(turn(direction, 180)))
+					if(!current.can_atmos_pass(direction) || !next.can_atmos_pass(turn(direction, 180)))
 						break
 					current = next
 

@@ -3,6 +3,7 @@
 	desc = "A space wizard's magic wall."
 	icon_state = "m_shield"
 	density = TRUE
+	can_atmos_pass = ATMOS_PASS_DENSITY
 	/// If set, how long the force field lasts after it's created. Set to 0 to have infinite duration forcefields.
 	var/initial_duration = 30 SECONDS
 
@@ -13,9 +14,6 @@
 
 /obj/effect/forcefield/singularity_pull(atom/singularity, current_size)
 	return
-
-/obj/effect/forcefield/CanAtmosPass(direction)
-	return !density
 
 /obj/effect/forcefield/wizard
 	/// Flags for what antimagic can just ignore our forcefields

@@ -4,7 +4,7 @@
 /obj/structure/disposalconstruct
 	name = "disposal pipe segment"
 	desc = "A huge pipe segment used for constructing disposal systems."
-	icon = 'icons/obj/pipes_and_stuff/not_atmos/disposal.dmi'
+	icon = 'icons/obj/pipes_n_cables/disposal.dmi'
 	icon_state = "conpipe-s"
 	pressure_resistance = 5 * ONE_ATMOSPHERE
 	max_integrity = 200
@@ -14,7 +14,7 @@
 	/// Disposals name we got on init from the path above
 	var/pipename
 
-/obj/structure/disposalconstruct/Initialize(mapload, pipe_define, dir = SOUTH, obj/made_from)
+/obj/structure/disposalconstruct/Initialize(mapload, pipe_define, dir = SOUTH, flip = FALSE, obj/made_from)
 	. = ..()
 	if(made_from)
 		pipe_type = made_from.type
@@ -31,7 +31,12 @@
 	pipename = initial(pipe_type.name)
 	AddElement(/datum/element/simple_rotation, post_rotation_proccall = PROC_REF(post_rotation))
 	update_appearance(UPDATE_ICON_STATE)
-	AddElement(/datum/element/undertile)
+	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
+	// this only gets used by pipes created by RPDs or pipe dispensers
+	if(flip)
+		// Rotate, bypassing simple_rotation for 180 degrees at once
+		setDir(turn(dir, ROTATION_FLIP))
+		post_rotation(usr, ROTATION_FLIP)
 
 	if(!is_pipe())
 		set_density(TRUE)
@@ -91,20 +96,6 @@
 			dpdir |= REVERSE_DIR(dir)
 	return dpdir
 
-/// Rotates construct 90 degrees counter-clockwise
-/obj/structure/disposalconstruct/proc/rotate(mob/user)
-	if(user && (user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)))
-		to_chat(user, span_warning("You can't do that right now!"))
-		return FALSE
-	if(anchored)
-		if(user)
-			to_chat(user, span_warning("You must unfasten the [pipename] before rotating it."))
-		return FALSE
-	add_fingerprint(user)
-	setDir(turn(dir, -90))
-	update_appearance(UPDATE_ICON_STATE)
-	return TRUE
-
 /obj/structure/disposalconstruct/proc/post_rotation(mob/user, degrees)
 	if(degrees == ROTATION_FLIP)
 		var/obj/structure/disposalpipe/temp = pipe_type
@@ -113,20 +104,6 @@
 				setDir(turn(dir, 45))
 			pipe_type = initial(temp.flip_type)
 	update_appearance()
-
-/// Flips construct 180 degrees, but also inverts it if its a pipe with defined flip_type
-/obj/structure/disposalconstruct/proc/flip(mob/user)
-	if(anchored)
-		if(user)
-			to_chat(user, span_warning("You must unfasten the [pipename] before flipping it."))
-		return FALSE
-	add_fingerprint(user)
-	setDir(turn(dir, 180))
-	var/obj/structure/disposalpipe/temp = pipe_type
-	if(is_pipe() && initial(temp.flip_type))
-		pipe_type = initial(temp.flip_type)
-	update_appearance(UPDATE_ICON_STATE)
-	return TRUE
 
 /obj/structure/disposalconstruct/wrench_act(mob/living/user, obj/item/I)
 	. = TRUE
@@ -193,30 +170,34 @@
 	transfer_fingerprints_to(disposals)
 	qdel(src)
 
-/obj/structure/disposalconstruct/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
-	. = TRUE
-	switch(mode)
-		if(RPD_ROTATE_MODE)
-			rotate()
-		if(RPD_FLIP_MODE)
-			flip()
-		if(RPD_DELETE_MODE)
-			our_rpd.delete_single_pipe(user, src)
-		else
-			return ..()
-
 /obj/structure/disposalconstruct/set_anchored(anchorvalue)
 	. = ..()
-	if(isnull(.) || !is_pipe())
-		return .
-	if(anchored)
-		level = 1
-		layer = initial(pipe_type.layer)	// Extra layer handling
-	else
-		level = 2
-		layer = initial(layer)
+	if(isnull(.))
+		return
+	set_density(anchorvalue ? initial(pipe_type.density) : FALSE)
+
+/obj/structure/disposalconstruct/update_icon()
+	. = ..()
+	if(!is_pipe())
+		return
+
+	layer = anchored ? initial(pipe_type.layer) : initial(layer)
 
 /// Checks whether we represent a pipe, depending on path in pipe_type variable
 /obj/structure/disposalconstruct/proc/is_pipe()
 	return ispath(pipe_type, /obj/structure/disposalpipe)
+
+//helper proc that makes sure you can place the construct (i.e no dense objects stacking)
+/obj/structure/disposalconstruct/proc/can_place()
+	if(is_pipe())
+		return TRUE
+
+	for(var/obj/structure/disposalconstruct/DC in get_turf(src))
+		if(DC == src)
+			continue
+
+		if(!DC.is_pipe()) //there's already a chute/outlet/bin there
+			return FALSE
+
+	return TRUE
 

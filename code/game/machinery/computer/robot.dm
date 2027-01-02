@@ -11,13 +11,13 @@
 
 	var/safety = 1
 
-/obj/machinery/computer/robotics/attack_ai(mob/user as mob)
+/obj/machinery/computer/robotics/attack_ai(mob/user)
 	return attack_hand(user)
 
-/obj/machinery/computer/robotics/attack_hand(mob/user as mob)
+/obj/machinery/computer/robotics/attack_hand(mob/user)
 	if(..())
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 	ui_interact(user)
 

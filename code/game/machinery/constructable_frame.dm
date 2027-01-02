@@ -11,7 +11,6 @@
 	anchored = TRUE
 	use_power = NO_POWER_USE
 	max_integrity = 250
-	var/obj/item/circuitboard/circuit
 	var/list/components
 	var/list/req_components
 	/// User-friendly names of components
@@ -29,6 +28,9 @@
 	return ..()
 
 /obj/machinery/constructable_frame/obj_break(damage_flag)
+	. = ..()
+	if(!.)
+		return
 	deconstruct()
 
 /obj/machinery/constructable_frame/proc/update_lists(list/circuit_components)
@@ -176,16 +178,16 @@
 		return .
 
 	to_chat(user, span_notice("You finish the construction."))
-	var/obj/machinery/new_machine = new circuit.build_path(loc)
-	new_machine.on_construction()
-	for(var/obj/component in new_machine.component_parts)
-		qdel(component)
-	new_machine.component_parts = list()
-	for(var/obj/component in src)
-		component.loc = null
-		new_machine.component_parts += component
-	circuit.loc = null
-	new_machine.RefreshParts()
+	// Prevent us from dropping stuff thanks to /Exited
+	var/obj/item/circuitboard/machine/leaving_circuit = circuit
+	components -= leaving_circuit
+	leaving_circuit.replacement_parts = components
+	// Build the machine with the replacement parts
+	circuit = null
+	var/obj/machinery/new_machine = new leaving_circuit.build_path(loc, board = leaving_circuit)
+	if(istype(new_machine))
+		new_machine.on_construction()
+		components = null
 	transfer_fingerprints_to(new_machine)
 	qdel(src)
 
@@ -420,6 +422,46 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/cell = 5,
 		/obj/item/stock_parts/capacitor = 1,
 	)
+	def_components = list(
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/high,
+	)
+
+/obj/item/circuitboard/smes/connector
+	name = "power connector"
+	build_path = /obj/machinery/power/smes/connector
+	req_components = list(
+		/obj/item/stack/cable_coil = 5,
+		/obj/item/stock_parts/capacitor = 1,
+	)
+
+/obj/item/circuitboard/smesbank
+	name = "Portable power storage"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	build_path = /obj/machinery/smesbank
+	req_components = list(
+		/obj/item/stack/cable_coil = 5,
+		/obj/item/stock_parts/cell = 5,
+	)
+	def_components = list(
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/high/empty
+	)
+
+/obj/item/circuitboard/smesbank/super
+	def_components = list(
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/super,
+	)
+
+/obj/item/circuitboard/smes/super
+	def_components = list(
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/super,
+	)
+
+/obj/item/circuitboard/smes/up
+	def_components = list(
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/hyper,
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/super,
+	)
 
 /obj/item/circuitboard/smes/vintage
 	build_path = /obj/machinery/power/smes/vintage
@@ -441,32 +483,90 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/manipulator = 1,
 	)
 
-/obj/item/circuitboard/power_compressor
-	board_name = "Power Compressor"
-	build_path = /obj/machinery/power/compressor
+/obj/item/circuitboard/rtg
+	name = "RTG"
 	board_type = "machine"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
-	origin_tech = "programming=4;powerstorage=4;engineering=4"
+	origin_tech = "programming=3;powerstorage=4;engineering=4"
+	build_path = /obj/machinery/power/rtg
 	req_components = list(
 		/obj/item/stack/cable_coil = 5,
-		/obj/item/stock_parts/manipulator = 6,
+		/obj/item/stock_parts/capacitor = 1,
+		/obj/item/stack/sheet/mineral/uranium = 10
+	) // We have no Pu-238, and this is the closest thing to it.
+
+/obj/item/circuitboard/rtg/advanced
+	name = "Advanced RTG"
+	build_path = /obj/machinery/power/rtg/advanced
+	req_components = list(
+		/obj/item/stack/cable_coil = 5,
+		/obj/item/stock_parts/capacitor = 1,
+		/obj/item/stock_parts/micro_laser = 1,
+		/obj/item/stack/sheet/mineral/uranium = 10,
+		/obj/item/stack/sheet/mineral/plasma = 5
 	)
 
-/obj/item/circuitboard/power_turbine
-	board_name = "Power Turbine"
-	build_path = /obj/machinery/power/turbine
+/obj/item/circuitboard/abductor
+	name = "alien board (Report This)"
+	icon_state = "abductor_mod"
+
+/obj/item/circuitboard/abductor/core
+	name = "alien board (Void Core)"
+	build_path = /obj/machinery/power/rtg/abductor
+	req_components = list(
+		/obj/item/stock_parts/capacitor = 1,
+		/obj/item/stock_parts/micro_laser = 1,
+		/obj/item/stock_parts/cell/infinite/abductor = 1)
+	def_components = list(
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/quadratic,
+		/obj/item/stock_parts/micro_laser = /obj/item/stock_parts/micro_laser/quadultra
+	)
+
+/obj/item/circuitboard/thermoelectric_generator
+	name = "Thermo-Electric Generator"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	build_path = /obj/machinery/power/thermoelectric_generator
+	origin_tech = "programming=4;powerstorage=4;engineering=4"
+	req_components = list()
+
+/obj/item/circuitboard/turbine_compressor
+	name = "Turbine - Inlet Compressor"
 	board_type = "machine"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
 	origin_tech = "programming=4;powerstorage=4;engineering=4"
+	build_path = /obj/machinery/power/turbine/inlet_compressor
 	req_components = list(
 		/obj/item/stack/cable_coil = 5,
-		/obj/item/stock_parts/capacitor = 6,
+		/obj/item/stack/sheet/metal = 5,
+	)
+
+/obj/item/circuitboard/turbine_rotor
+	name = "Turbine - Core Rotor"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=4;powerstorage=4;engineering=4"
+	build_path = /obj/machinery/power/turbine/core_rotor
+	req_components = list(
+		/obj/item/stack/cable_coil = 5,
+		/obj/item/stack/sheet/metal = 5,
+	)
+
+/obj/item/circuitboard/turbine_stator
+	name = "Turbine - Turbine Outlet"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=4;powerstorage=4;engineering=4"
+	build_path = /obj/machinery/power/turbine/turbine_outlet
+	req_components = list(
+		/obj/item/stack/cable_coil = 5,
+		/obj/item/stack/sheet/metal = 5,
 	)
 
 /obj/item/circuitboard/thermomachine
 	board_name = "Freezer"
 	desc = "Use screwdriver to switch between heating and cooling modes."
-	build_path = /obj/machinery/atmospherics/unary/thermomachine/freezer
+	build_path = /obj/machinery/atmospherics/components/unary/thermomachine/freezer
 	board_type = "machine"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
 	origin_tech = "programming=3;plasmatech=3"
@@ -476,19 +576,35 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stack/cable_coil = 1,
 		/obj/item/stack/sheet/glass = 1,
 	)
+	var/pipe_layer = PIPING_LAYER_DEFAULT
+
+/obj/item/circuitboard/thermomachine/multitool_act(mob/living/user, obj/item/multitool/multitool)
+	. = ..()
+	pipe_layer = (pipe_layer >= PIPING_LAYER_MAX) ? PIPING_LAYER_MIN : (pipe_layer + 1)
+	to_chat(user, span_notice("You change the circuitboard to layer [pipe_layer]."))
+
+/obj/item/circuitboard/thermomachine/examine()
+	. = ..()
+	. += span_notice("It is set to layer [pipe_layer].")
 
 /obj/item/circuitboard/thermomachine/screwdriver_act(mob/living/user, obj/item/I)
 	. = TRUE
 	if(!I.use_tool(src, user, volume = I.tool_volume))
 		return .
-	if(build_path == /obj/machinery/atmospherics/unary/thermomachine/freezer)
-		build_path = /obj/machinery/atmospherics/unary/thermomachine/heater
+	if(build_path == /obj/machinery/atmospherics/components/unary/thermomachine/freezer)
+		build_path = /obj/machinery/atmospherics/components/unary/thermomachine/heater
 		board_name = "Heater"
 		to_chat(user, span_notice("You set the board to heating."))
 	else
-		build_path = /obj/machinery/atmospherics/unary/thermomachine/freezer
+		build_path = /obj/machinery/atmospherics/components/unary/thermomachine/freezer
 		board_name = "Freezer"
 		to_chat(user, span_notice("You set the board to cooling."))
+
+/obj/item/circuitboard/thermomachine/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super,
+		/obj/item/stock_parts/micro_laser = /obj/item/stock_parts/micro_laser/ultra,
+	)
 
 /obj/item/circuitboard/cell_charger
 	board_name = "Cell Recharger"
@@ -500,7 +616,7 @@ to destroy them and players will be able to make replacements.
 /obj/item/circuitboard/machine/reactor_gas_node
 	board_name = "Reactor Gas Node"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
-	build_path = /obj/machinery/atmospherics/unary/reactor_gas_node
+	build_path = /obj/machinery/atmospherics/components/unary/reactor_gas_node
 	origin_tech = "engineering=2"
 	req_components = list(
 		/obj/item/stack/cable_coil = 2,
@@ -510,7 +626,7 @@ to destroy them and players will be able to make replacements.
 /obj/item/circuitboard/machine/reactor_moderator_gas_node
 	board_name = "Moderator Gas Node"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
-	build_path = /obj/machinery/atmospherics/unary/reactor_gas_node/moderator
+	build_path = /obj/machinery/atmospherics/components/unary/reactor_gas_node/moderator
 	origin_tech = "engineering=2"
 	req_components = list(
 		/obj/item/stack/cable_coil = 2,
@@ -541,7 +657,7 @@ to destroy them and players will be able to make replacements.
 /obj/item/circuitboard/machine/reactor_chamber
 	board_name = "Reactor Chamber"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
-	build_path = /obj/machinery/atmospherics/reactor_chamber
+	build_path = /obj/machinery/reactor_chamber
 	origin_tech = "engineering=2"
 	req_components = list(
 		/obj/item/stack/cable_coil = 5,
@@ -595,6 +711,11 @@ to destroy them and players will be able to make replacements.
 	)
 
 /obj/item/circuitboard/plantgenes/vault
+	def_components = list(
+		/obj/item/stock_parts/scanning_module = /obj/item/stock_parts/scanning_module/triphasic,
+		/obj/item/stock_parts/micro_laser = /obj/item/stock_parts/micro_laser/quadultra,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
+	)
 
 /obj/item/circuitboard/seed_extractor
 	board_name = "Seed Extractor"
@@ -631,6 +752,11 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stack/sheet/glass = 1,
 	)
 
+/obj/item/circuitboard/microwave/up
+	def_components = list(
+		/obj/item/stock_parts/micro_laser = /obj/item/stock_parts/micro_laser/ultra,
+	)
+
 /obj/item/circuitboard/oven
 	board_name = "Oven"
 	build_path = /obj/machinery/kitchen_machine/oven
@@ -641,6 +767,11 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/micro_laser = 2,
 		/obj/item/stack/cable_coil = 5,
 		/obj/item/stack/sheet/glass = 1,
+	)
+
+/obj/item/circuitboard/oven/up
+	def_components = list(
+		/obj/item/stock_parts/micro_laser = /obj/item/stock_parts/micro_laser/ultra,
 	)
 
 /obj/item/circuitboard/grill
@@ -655,6 +786,11 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stack/sheet/glass = 1,
 	)
 
+/obj/item/circuitboard/grill/up
+	def_components = list(
+		/obj/item/stock_parts/micro_laser = /obj/item/stock_parts/micro_laser/ultra,
+	)
+
 /obj/item/circuitboard/candy_maker
 	board_name = "Candy Maker"
 	build_path = /obj/machinery/kitchen_machine/candy_maker
@@ -667,6 +803,11 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stack/sheet/glass = 1,
 	)
 
+/obj/item/circuitboard/candy_maker/up
+	def_components = list(
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
+	)
+
 /obj/item/circuitboard/deepfryer
 	board_name = "Deep Fryer"
 	build_path = /obj/machinery/cooker/deepfryer
@@ -676,6 +817,11 @@ to destroy them and players will be able to make replacements.
 	req_components = list(
 		/obj/item/stock_parts/micro_laser = 2,
 		/obj/item/stack/cable_coil = 5,
+	)
+
+/obj/item/circuitboard/deepfryer/up
+	def_components = list(
+		/obj/item/stock_parts/micro_laser = /obj/item/stock_parts/micro_laser/ultra,
 	)
 
 /obj/item/circuitboard/gibber
@@ -808,7 +954,7 @@ to destroy them and players will be able to make replacements.
 
 /obj/item/circuitboard/holopad
 	board_name = "AI Holopad"
-	build_path = /obj/machinery/hologram/holopad
+	build_path = /obj/machinery/holopad
 	board_type = "machine"
 	origin_tech = "programming=1"
 	req_components = list(
@@ -829,11 +975,48 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stack/sheet/glass = 1,
 		/obj/item/stock_parts/cell = 1,
 	)
+	def_components = list(
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/high,
+	)
+
+/obj/item/circuitboard/chem_dispenser/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super,
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/super,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/high,
+	)
+
+/obj/item/circuitboard/chem_dispenser/super
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/bluespace,
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/quadratic,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/femto,
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/bluespace,
+	)
+
+/obj/item/circuitboard/chem_dispenser/mutagensaltpeter
+	board_name = "Botanical Chem Dispenser"
+	build_path = /obj/machinery/chem_dispenser/mutagensaltpeter
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/bluespace,
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/quadratic,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/femto,
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/high,
+	)
 
 /obj/item/circuitboard/chem_dispenser/botanical
 	board_name = "Botanical Chem Dispenser"
 	greyscale_colors = CIRCUIT_COLOR_SERVICE
 	build_path = /obj/machinery/chem_dispenser/botanical
+
+/obj/item/circuitboard/chem_dispenser/botanical/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/bluespace,
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/quadratic,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/femto,
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/high,
+	)
 
 /obj/item/circuitboard/chem_master
 	board_name = "ChemMaster 3000"
@@ -914,6 +1097,13 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/micro_laser = 1,
 	)
 
+/obj/item/circuitboard/destructive_analyzer/up
+	def_components = list(
+		/obj/item/stock_parts/scanning_module = /obj/item/stock_parts/scanning_module/phasic,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
+		/obj/item/stock_parts/micro_laser = /obj/item/stock_parts/micro_laser/ultra,
+	)
+
 /obj/item/circuitboard/autolathe
 	board_name = "Autolathe"
 	build_path = /obj/machinery/autolathe
@@ -923,6 +1113,12 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/matter_bin = 3,
 		/obj/item/stock_parts/manipulator = 1,
 		/obj/item/stack/sheet/glass = 1,
+	)
+
+/obj/item/circuitboard/autolathe/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
 	)
 
 /obj/item/circuitboard/protolathe
@@ -936,16 +1132,42 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/manipulator = 2,
 		/obj/item/reagent_containers/cup/beaker = 2,
 	)
+	def_components = list(
+		/obj/item/reagent_containers/cup/beaker = /obj/item/reagent_containers/cup/beaker/large,
+	)
+
+/obj/item/circuitboard/protolathe/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
+		/obj/item/reagent_containers/cup/beaker = /obj/item/reagent_containers/cup/beaker/large,
+	)
 
 /obj/item/circuitboard/chem_dispenser/soda
 	board_name = "Soda Machine"
 	greyscale_colors = CIRCUIT_COLOR_SERVICE
 	build_path = /obj/machinery/chem_dispenser/soda
 
+/obj/item/circuitboard/chem_dispenser/soda/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super,
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/super,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/high,
+	)
+
 /obj/item/circuitboard/chem_dispenser/beer
 	board_name = "Beer Machine"
 	greyscale_colors = CIRCUIT_COLOR_SERVICE
 	build_path = /obj/machinery/chem_dispenser/beer
+
+/obj/item/circuitboard/chem_dispenser/beer/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super,
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/super,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/high,
+	)
 
 /obj/item/circuitboard/circuit_imprinter
 	board_name = "Circuit Imprinter"
@@ -957,6 +1179,13 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/matter_bin = 1,
 		/obj/item/stock_parts/manipulator = 1,
 		/obj/item/reagent_containers/cup/beaker = 2,
+	)
+
+/obj/item/circuitboard/circuit_imprinter/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
+		/obj/item/reagent_containers/cup/beaker = /obj/item/reagent_containers/cup/beaker/large,
 	)
 
 /obj/item/circuitboard/pacman
@@ -993,6 +1222,11 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/scanning_module = 1,
 	)
 
+/obj/item/circuitboard/rdserver/up
+	def_components = list(
+		/obj/item/stock_parts/scanning_module = /obj/item/stock_parts/scanning_module/phasic,
+	)
+
 /obj/item/circuitboard/mechfab
 	board_name = "Exosuit Fabricator"
 	build_path = /obj/machinery/mecha_part_fabricator
@@ -1004,6 +1238,13 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/manipulator = 1,
 		/obj/item/stock_parts/micro_laser = 1,
 		/obj/item/stack/sheet/glass = 1,
+	)
+
+/obj/item/circuitboard/mechfab/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
+		/obj/item/stock_parts/micro_laser = /obj/item/stock_parts/micro_laser/ultra,
 	)
 
 /obj/item/circuitboard/mechfab/syndicate
@@ -1047,6 +1288,12 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/capacitor/quadratic = 5,
 	)
 
+/obj/item/circuitboard/clonepod/up
+	def_components = list(
+		/obj/item/stock_parts/scanning_module = /obj/item/stock_parts/scanning_module/phasic,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
+	)
+
 /obj/item/circuitboard/clonescanner
 	board_name = "DNA Scanner"
 	build_path = /obj/machinery/dna_scannernew
@@ -1061,6 +1308,13 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stack/cable_coil = 2,
 	)
 
+/obj/item/circuitboard/clonescanner/up
+	def_components = list(
+		/obj/item/stock_parts/scanning_module = /obj/item/stock_parts/scanning_module/phasic,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
+		/obj/item/stock_parts/micro_laser = /obj/item/stock_parts/micro_laser/ultra,
+	)
+
 /obj/item/circuitboard/mech_recharger
 	board_name = "Mech Bay Recharger"
 	build_path = /obj/machinery/mech_bay_recharge_port
@@ -1072,6 +1326,11 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/capacitor = 5,
 	)
 
+/obj/item/circuitboard/mech_recharger/up
+	def_components = list(
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/super,
+	)
+
 /obj/item/circuitboard/teleporter_hub
 	board_name = "Teleporter Hub"
 	build_path = /obj/machinery/teleport/hub
@@ -1081,6 +1340,15 @@ to destroy them and players will be able to make replacements.
 	req_components = list(
 		/obj/item/stack/ore/bluespace_crystal = 3,
 		/obj/item/stock_parts/matter_bin = 1,
+	)
+	def_components = list(
+		/obj/item/stack/ore/bluespace_crystal = /obj/item/stack/ore/bluespace_crystal/artificial,
+	)
+
+/obj/item/circuitboard/teleporter_hub/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super,
+		/obj/item/stack/ore/bluespace_crystal = /obj/item/stack/ore/bluespace_crystal/artificial,
 	)
 
 /obj/item/circuitboard/teleporter_station
@@ -1094,6 +1362,9 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/capacitor = 2,
 		/obj/item/stack/sheet/glass = 1,
 	)
+	def_components = list(
+		/obj/item/stack/ore/bluespace_crystal = /obj/item/stack/ore/bluespace_crystal/artificial,
+	)
 
 /obj/item/circuitboard/teleporter_perma
 	board_name = "Permanent Teleporter"
@@ -1104,6 +1375,9 @@ to destroy them and players will be able to make replacements.
 	req_components = list(
 		/obj/item/stack/ore/bluespace_crystal = 3,
 		/obj/item/stock_parts/matter_bin = 1,
+	)
+	def_components = list(
+		/obj/item/stack/ore/bluespace_crystal = /obj/item/stack/ore/bluespace_crystal/artificial,
 	)
 	var/target
 
@@ -1133,6 +1407,15 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stack/cable_coil = 1,
 		/obj/item/stack/sheet/glass = 1,
 	)
+	def_components = list(
+		/obj/item/stack/ore/bluespace_crystal = /obj/item/stack/ore/bluespace_crystal/artificial,
+	)
+
+/obj/item/circuitboard/telesci_pad/up
+	def_components = list(
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/super,
+		/obj/item/stack/ore/bluespace_crystal = /obj/item/stack/ore/bluespace_crystal/artificial,
+	)
 
 /obj/item/circuitboard/quantumpad
 	board_name = "Quantum Pad"
@@ -1145,6 +1428,9 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/capacitor = 1,
 		/obj/item/stock_parts/manipulator = 1,
 		/obj/item/stack/cable_coil = 1,
+	)
+	def_components = list(
+		/obj/item/stack/ore/bluespace_crystal = /obj/item/stack/ore/bluespace_crystal/artificial,
 	)
 
 // syndie pads can be created by emagging normal quantumpads
@@ -1190,6 +1476,9 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stack/ore/bluespace_crystal = 5,
 		/obj/item/stack/cable_coil = 15,
 	)
+	def_components = list(
+		/obj/item/stack/ore/bluespace_crystal = /obj/item/stack/ore/bluespace_crystal/artificial,
+	)
 
 /obj/item/circuitboard/advanced_roboquest_pad
 	board_name = "Robotics Request Advanced Quantum Pad"
@@ -1205,6 +1494,9 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/scanning_module = 1,
 		/obj/item/stack/cable_coil = 15,
 	)
+	def_components = list(
+		/obj/item/stack/ore/bluespace_crystal = /obj/item/stack/ore/bluespace_crystal/artificial,
+	)
 
 /obj/item/circuitboard/sleeper
 	board_name = "Sleeper"
@@ -1217,6 +1509,12 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/manipulator = 1,
 		/obj/item/stack/cable_coil = 1,
 		/obj/item/stack/sheet/glass = 2,
+	)
+
+/obj/item/circuitboard/sleeper/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
 	)
 
 /obj/item/circuitboard/sleeper/syndicate
@@ -1241,7 +1539,7 @@ to destroy them and players will be able to make replacements.
 
 /obj/item/circuitboard/cryo_tube
 	board_name = "Cryotube"
-	build_path = /obj/machinery/atmospherics/unary/cryo_cell
+	build_path = /obj/machinery/atmospherics/components/unary/cryo_cell
 	board_type = "machine"
 	greyscale_colors = CIRCUIT_COLOR_MEDICAL
 	origin_tech = "programming=4;biotech=3;engineering=4;plasmatech=3"
@@ -1249,6 +1547,11 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/matter_bin = 1,
 		/obj/item/stack/cable_coil = 1,
 		/obj/item/stack/sheet/glass = 4,
+	)
+
+/obj/item/circuitboard/cryo_tube/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super,
 	)
 
 /obj/item/circuitboard/cyborgrecharger
@@ -1261,6 +1564,23 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/capacitor = 2,
 		/obj/item/stock_parts/cell = 1,
 		/obj/item/stock_parts/manipulator = 1,
+	)
+	def_components = list(
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/high
+	)
+
+/obj/item/circuitboard/cyborgrecharger/ert
+	def_components = list(
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/adv,
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/super,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/femto,
+	)
+
+/obj/item/circuitboard/cyborgrecharger/up
+	def_components = list(
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/super,
+		/obj/item/stock_parts/cell = /obj/item/stock_parts/cell/hyper,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
 	)
 
 // Telecomms circuit boards:
@@ -1299,6 +1619,13 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/micro_laser = 1,
 		/obj/item/stock_parts/manipulator = 1,
 		/obj/item/assembly/igniter = 1,
+	)
+
+/obj/item/circuitboard/ore_redemption/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super,
+		/obj/item/stock_parts/micro_laser = /obj/item/stock_parts/micro_laser/ultra,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/pico,
 	)
 
 /obj/item/circuitboard/ore_redemption/golem
@@ -1397,9 +1724,59 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/capacitor = 2,
 	)
 
+/obj/item/circuitboard/anomaly_generator/up
+	def_components = list(
+		/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/bluespace,
+		/obj/item/stock_parts/manipulator = /obj/item/stock_parts/manipulator/femto,
+		/obj/item/stock_parts/capacitor = /obj/item/stock_parts/capacitor/quadratic,
+	)
+
+/obj/item/circuitboard/scrubber
+	name = "Portable Air Scrubber"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;engineering=3"
+	build_path = /obj/machinery/portable_atmospherics/scrubber
+	req_components = list(
+		/obj/item/pipe/directional/scrubber = 1,
+	)
+
+/obj/item/circuitboard/bluespace_scrubber
+	name = "Portable Bluespace Scrubber"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;engineering=3"
+	build_path = /obj/machinery/portable_atmospherics/scrubber/bluespace
+	req_components = list(
+		/obj/item/pipe/directional/scrubber = 1,
+		/obj/item/stack/ore/bluespace_crystal = 1,
+	)
+
+/obj/item/circuitboard/gas_receiver
+	name = "Gas Receiver"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;engineering=3"
+	build_path = /obj/machinery/portable_atmospherics/gas_receiver
+	req_components = list(
+		/obj/item/stack/sheet/plasteel = 2,
+		/obj/item/stack/ore/bluespace_crystal = 2,
+	)
+
+/obj/item/circuitboard/pump
+	name = "Portable Air Pump"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;engineering=3"
+	build_path = /obj/machinery/portable_atmospherics/pump
+	req_components = list(
+		/obj/item/pipe/directional/vent = 1,
+	)
+
+
 /obj/item/circuitboard/electrolyzer
 	board_name = "Electrolyzer"
-	build_path = /obj/machinery/power/electrolyzer
+	build_path = /obj/machinery/electrolyzer
 	board_type = "machine"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
 	origin_tech = "programming=3;engineering=3"
@@ -1445,4 +1822,39 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/matter_bin = 1,
 		/obj/item/stock_parts/capacitor/adv = 1,
 		/obj/item/stock_parts/micro_laser/high = 2,
+	)
+
+/obj/item/circuitboard/suit_storage_unit
+	name = "Suit Storage Unit"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;magnets=3"
+	build_path = /obj/machinery/suit_storage_unit
+	req_components = list(
+		/obj/item/stack/sheet/glass = 2,
+		/obj/item/stack/cable_coil = 5,
+		/obj/item/stock_parts/capacitor = 1,
+		/obj/item/airlock_electronics = 1,
+	)
+
+/obj/item/circuitboard/space_heater
+	name = "Space Heater"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_GENERIC
+	origin_tech = "programming=3;magnets=3"
+	build_path = /obj/machinery/space_heater
+	req_components = list(
+		/obj/item/stock_parts/micro_laser = 2,
+		/obj/item/stock_parts/capacitor = 2,
+		/obj/item/stack/cable_coil = 3,
+	)
+
+/obj/item/circuitboard/pipe_scrubber
+	name = "Portable Pipe Scrubber"
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=3;magnets=3"
+	build_path = /obj/machinery/portable_atmospherics/pipe_scrubber
+	req_components = list(
+		/obj/item/pipe/trinary/flippable/filter = 1,
 	)

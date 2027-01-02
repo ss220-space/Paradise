@@ -115,11 +115,6 @@
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
-"ay" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/central_hall)
 "aA" = (
 /turf/simulated/wall/shuttle/nosmooth{
 	icon = 'icons/turf/walls/shuttle/gray_shuttle_wall.dmi'
@@ -338,7 +333,7 @@
 	},
 /area/awaymission/UO45/central_hall)
 "bg" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	on = 1
 	},
 /obj/effect/landmark/awaystart,
@@ -353,7 +348,7 @@
 	},
 /area/awaymission/UO45/central_hall)
 "bi" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	on = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -388,7 +383,7 @@
 	},
 /area/awaymission/UO45/central_hall)
 "bn" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "neutral"
@@ -418,7 +413,7 @@
 	},
 /area/awaymission/UO45/central_hall)
 "bq" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "neutral"
@@ -458,7 +453,7 @@
 	},
 /area/awaymission/UO45/central_hall)
 "bx" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/camera{
 	c_tag = "Arrivals";
 	dir = 8;
@@ -496,57 +491,31 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "bC" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutral"
 	},
 /area/awaymission/UO45/central_hall)
 "bD" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "neutralcorner"
 	},
 /area/awaymission/UO45/central_hall)
 "bE" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "neutral"
-	},
-/area/awaymission/UO45/central_hall)
-"bF" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutral"
 	},
 /area/awaymission/UO45/central_hall)
 "bG" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutralcorner"
-	},
-/area/awaymission/UO45/central_hall)
-"bH" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "neutral"
 	},
 /area/awaymission/UO45/central_hall)
 "bI" = (
@@ -581,11 +550,11 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "bM" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "bN" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "bO" = (
@@ -595,54 +564,18 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
-"bP" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
-/turf/simulated/wall,
-/area/awaymission/UO45/central_hall)
-"bQ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/wall,
-/area/awaymission/UO45/central_hall)
-"bR" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/wall/rust,
-/area/awaymission/UO45/central_hall)
-"bS" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
-/turf/simulated/wall,
-/area/awaymission/UO45/central_hall)
 "bT" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "bU" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "bV" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/wall/rust,
-/area/awaymission/UO45/central_hall)
-"bW" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
-/turf/simulated/wall,
 /area/awaymission/UO45/central_hall)
 "bX" = (
 /obj/structure/alien/weeds,
@@ -664,129 +597,60 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
-"ca" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
-"cb" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/effect/mapping_helpers/turfs/damage,
-/turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
-"cc" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
-"cd" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
-/turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
-"ce" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/effect/mapping_helpers/turfs/burn,
-/turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
 "cf" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cg" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/maintenance,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "ch" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "ci" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
-/area/awaymission/UO45/central_hall)
-"cj" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/central_hall)
-"ck" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
-/turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cl" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cm" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cn" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
-"co" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
 "cp" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall/rust,
 /area/awaymission/UO45/central_hall)
 "cq" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall,
 /area/awaymission/UO45/central_hall)
 "cr" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
-"cs" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/wall/rust,
 /area/awaymission/UO45/central_hall)
 "ct" = (
 /obj/machinery/light/small{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
-/area/awaymission/UO45/central_hall)
-"cu" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cv" = (
 /obj/machinery/portable_atmospherics/canister/air,
@@ -802,37 +666,29 @@
 	dir = 1
 	},
 /obj/machinery/alarm/all_access/directional/north,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/central_hall)
 "cy" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/structure/table/wood,
 /obj/machinery/newscaster/directional/west,
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/central_hall)
 "cz" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/closet/secure_closet/personal/cabinet,
 /obj/item/clothing/under/pj/blue,
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/central_hall)
 "cA" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/structure/closet/secure_closet/personal/cabinet,
 /obj/item/clothing/under/suit_jacket/female,
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/central_hall)
 "cB" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/table/wood,
 /obj/machinery/newscaster/directional/east,
 /turf/simulated/floor/carpet,
@@ -842,16 +698,14 @@
 	dir = 1
 	},
 /obj/machinery/alarm/all_access/directional/north,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/chair/wood{
 	dir = 4
 	},
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/central_hall)
 "cD" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/grille,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
@@ -862,9 +716,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cF" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
@@ -873,18 +725,16 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cH" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cI" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/central_hall)
 "cJ" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -901,7 +751,7 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/central_hall)
 "cK" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -910,7 +760,7 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/central_hall)
 "cL" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -919,7 +769,7 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/central_hall)
 "cM" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -932,45 +782,26 @@
 	},
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/central_hall)
-"cN" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
 "cO" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5;
-	level = 2
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cP" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cQ" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cR" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cS" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/portable_atmospherics/scrubber,
 /obj/structure/window/basic{
 	dir = 8
@@ -978,16 +809,12 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cT" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cU" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/reagent_dispensers/fueltank,
 /obj/structure/window/basic{
 	dir = 4
@@ -995,17 +822,9 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cV" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/portable_atmospherics/scrubber,
 /turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
-"cW" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
-/turf/simulated/wall/rust,
 /area/awaymission/UO45/central_hall)
 "cX" = (
 /obj/item/stack/rods,
@@ -1016,12 +835,12 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "cZ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/grille,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "da" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock{
 	id_tag = "awaydorm2";
 	name = "Dorm 2"
@@ -1036,7 +855,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "dc" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock{
 	id_tag = "awaydorm1";
 	name = "Dorm 1"
@@ -1044,9 +863,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "dd" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/closet,
 /obj/item/poster/random_contraband,
 /turf/simulated/floor/plating,
@@ -1059,50 +876,32 @@
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
-"df" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/wall,
-/area/awaymission/UO45/central_hall)
 "dg" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall/rust,
 /area/awaymission/UO45/central_hall)
 "dh" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/item/stack/rods,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "di" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "dj" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "dk" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
 /obj/effect/mapping_helpers/turfs/damage,
-/turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
-"dl" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "dm" = (
@@ -1132,7 +931,7 @@
 	},
 /area/awaymission/UO45/central_hall)
 "dq" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall,
 /area/awaymission/UO45/central_hall)
 "dr" = (
@@ -1179,14 +978,8 @@
 	icon_state = "vault"
 	},
 /area/awaymission/UO45/central_hall)
-"dw" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/wall/r_wall,
-/area/awaymission/UO45/central_hall)
 "dx" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
@@ -1195,22 +988,10 @@
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
-"dz" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/central_hall)
-"dA" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
-/turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "dB" = (
 /turf/simulated/floor/plasteel{
@@ -1218,17 +999,11 @@
 	icon_state = "green"
 	},
 /area/awaymission/UO45/central_hall)
-"dC" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/central_hall)
 "dD" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/sink/directional/north,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -1302,7 +1077,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/sink/directional/north,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -1346,15 +1121,12 @@
 "dO" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "dP" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/structure/chair,
 /obj/structure/reagent_dispensers/peppertank{
 	pixel_y = 30
@@ -1386,7 +1158,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "dS" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -1401,7 +1173,7 @@
 	},
 /area/awaymission/UO45/central_hall)
 "dU" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -1410,7 +1182,7 @@
 	},
 /area/awaymission/UO45/central_hall)
 "dV" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -1471,7 +1243,7 @@
 /area/awaymission/UO45/central_hall)
 "ed" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -1494,35 +1266,24 @@
 	},
 /area/awaymission/UO45/central_hall)
 "ef" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/maintenance{
 	name = "Security Checkpoint Maintenance";
 	req_access = list(201)
 	},
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
-"eg" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
-	},
-/turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
 "eh" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	on = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "ei" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "red"
@@ -1571,7 +1332,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "eq" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -1579,7 +1340,7 @@
 /area/awaymission/UO45/central_hall)
 "er" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -1594,10 +1355,7 @@
 	},
 /area/awaymission/UO45/central_hall)
 "et" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/wall,
 /area/awaymission/UO45/central_hall)
 "eu" = (
@@ -1616,7 +1374,7 @@
 /area/awaymission/UO45/caves)
 "ew" = (
 /obj/machinery/alarm/all_access/directional/west,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/filingcabinet,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -1698,24 +1456,19 @@
 	},
 /area/awaymission/UO45/central_hall)
 "eG" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "eH" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	on = 1
 	},
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "eI" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/external,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
@@ -1729,7 +1482,7 @@
 /turf/simulated/floor/plating/asteroid/airless,
 /area/awaymission/UO45/caves)
 "eL" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/table,
 /obj/machinery/recharger{
 	pixel_y = 4
@@ -1837,7 +1590,7 @@
 /area/awaymission/UO45/central_hall)
 "eX" = (
 /obj/structure/table,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/item/radio/off,
 /obj/item/screwdriver{
 	pixel_y = 10
@@ -1851,7 +1604,7 @@
 /area/awaymission/UO45/central_hall)
 "eY" = (
 /obj/structure/table,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/item/book/manual/security_space_law,
 /turf/simulated/floor/plasteel{
 	dir = 10;
@@ -1967,14 +1720,14 @@
 	},
 /area/awaymission/UO45/central_hall)
 "fn" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall/r_wall/rust,
 /area/awaymission/UO45/central_hall)
 "fo" = (
 /turf/simulated/floor/plating/asteroid/airless,
 /area/awaymission/UO45/caves)
 "fp" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall/r_wall,
 /area/awaymission/UO45/central_hall)
 "fq" = (
@@ -1984,7 +1737,7 @@
 	},
 /area/awaymission/UO45/central_hall)
 "fr" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	on = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -1993,7 +1746,7 @@
 	},
 /area/awaymission/UO45/central_hall)
 "fs" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	on = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -2069,14 +1822,11 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "fB" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/central_hall)
 "fC" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -2084,9 +1834,7 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/central_hall)
 "fD" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/airlock{
 	id_tag = "awaydorm3";
 	name = "Dorm 3"
@@ -2094,9 +1842,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "fE" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door_control{
 	id = "awaydorm3";
 	name = "Door Bolt Control";
@@ -2105,25 +1851,6 @@
 	specialfunctions = 4
 	},
 /turf/simulated/floor/carpet,
-/area/awaymission/UO45/central_hall)
-"fF" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/central_hall)
-"fG" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/central_hall)
-"fH" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
-/turf/simulated/floor/plasteel,
 /area/awaymission/UO45/central_hall)
 "fI" = (
 /obj/structure/disposalpipe/segment{
@@ -2183,14 +1910,14 @@
 "fQ" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "fR" = (
 /obj/machinery/light/small,
 /obj/machinery/alarm/all_access/directional/south,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -2268,24 +1995,12 @@
 "gc" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
-"gd" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5
-	},
-/turf/simulated/wall/r_wall,
-/area/awaymission/UO45/central_hall)
-"ge" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
-/turf/simulated/wall/r_wall,
 /area/awaymission/UO45/central_hall)
 "gf" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/airlock/public/glass{
 	name = "Central Access"
 	},
@@ -2312,18 +2027,6 @@
 	req_access = list(201)
 	},
 /turf/simulated/floor/plating,
-/area/awaymission/UO45/crew_quarters)
-"gk" = (
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
-	},
-/turf/simulated/floor/plating,
-/area/awaymission/UO45/central_hall)
-"gl" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "gm" = (
 /obj/effect/decal/cleanable/dirt,
@@ -2373,7 +2076,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "gs" = (
@@ -2382,7 +2085,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
 "gt" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -2473,7 +2176,7 @@
 "gI" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
@@ -2535,10 +2238,8 @@
 "gR" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
@@ -2787,7 +2488,7 @@
 	},
 /area/awaymission/UO45/gateaway)
 "hx" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	on = 1
 	},
 /obj/structure/chair{
@@ -2843,9 +2544,7 @@
 	},
 /area/awaymission/UO45/research)
 "hE" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/table,
 /obj/item/stack/cable_coil,
 /obj/item/stack/cable_coil{
@@ -2868,7 +2567,7 @@
 	},
 /area/awaymission/UO45/research)
 "hF" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	on = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -2879,9 +2578,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 6
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
@@ -2997,7 +2694,7 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "hT" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	on = 1
 	},
@@ -3017,17 +2714,11 @@
 "hV" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4;
-	level = 2
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
 "hW" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4;
-	level = 2
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/table,
 /obj/item/book/manual/chef_recipes,
 /turf/simulated/floor/plasteel{
@@ -3038,16 +2729,13 @@
 "hX" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "hY" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "hZ" = (
@@ -3078,7 +2766,7 @@
 /area/awaymission/UO45/gateaway)
 "ic" = (
 /obj/machinery/alarm/all_access/directional/east,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/chair{
 	dir = 8
 	},
@@ -3119,12 +2807,6 @@
 /area/awaymission/UO45/research)
 "ij" = (
 /turf/simulated/floor/plasteel,
-/area/awaymission/UO45/research)
-"ik" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
 /area/awaymission/UO45/research)
 "il" = (
 /obj/structure/table/glass,
@@ -3229,7 +2911,7 @@
 	},
 /area/awaymission/UO45/gateaway)
 "ix" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/chair{
 	dir = 8
 	},
@@ -3251,9 +2933,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
@@ -3265,9 +2945,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/turf_decal/stripes/corner{
 	dir = 1
 	},
@@ -3288,15 +2966,13 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/awaymission/UO45/research)
 "iD" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
@@ -3316,7 +2992,7 @@
 	},
 /area/awaymission/UO45/research)
 "iF" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	on = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -3349,7 +3025,7 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "iK" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	on = 1
 	},
 /obj/structure/disposalpipe/segment{
@@ -3391,9 +3067,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
@@ -3425,9 +3099,7 @@
 "iS" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/gateaway)
 "iT" = (
@@ -3438,7 +3110,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/gateaway)
 "iU" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/structure/chair{
 	dir = 8
 	},
@@ -3447,12 +3119,10 @@
 	},
 /area/awaymission/UO45/gateaway)
 "iV" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	on = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/chair{
 	dir = 8
 	},
@@ -3461,30 +3131,18 @@
 	},
 /area/awaymission/UO45/gateaway)
 "iW" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall,
 /area/awaymission/UO45/gateaway)
 "iX" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/awaymission/UO45/gateaway)
-"iY" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/awaymission/UO45/gateaway)
 "iZ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/table,
 /obj/machinery/cell_charger,
 /obj/item/stock_parts/cell/high{
@@ -3504,7 +3162,7 @@
 /area/awaymission/UO45/research)
 "ja" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	on = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -3512,7 +3170,7 @@
 	},
 /area/awaymission/UO45/research)
 "jb" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "jc" = (
@@ -3536,7 +3194,7 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "je" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/disposalpipe/junction{
 	dir = 2
 	},
@@ -3576,7 +3234,7 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "jh" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	on = 1
 	},
@@ -3591,59 +3249,39 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/gateaway)
 "jj" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/gateaway)
 "jk" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/gateaway)
 "jl" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/gateaway)
 "jm" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/chair/stool,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/gateaway)
 "jn" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
 /area/awaymission/UO45/gateaway)
 "jo" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
 /area/awaymission/UO45/gateaway)
-"jp" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/awaymission/UO45/gateaway)
 "jq" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/research{
 	name = "Gateway Observation";
 	req_access = list(201)
@@ -3653,7 +3291,7 @@
 	},
 /area/awaymission/UO45/gateaway)
 "jr" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/light/small{
 	dir = 4
 	},
@@ -3663,7 +3301,7 @@
 	},
 /area/awaymission/UO45/gateaway)
 "js" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/table,
 /obj/item/folder/white,
 /obj/item/disk/tech_disk,
@@ -3674,7 +3312,7 @@
 /area/awaymission/UO45/research)
 "jt" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -3688,7 +3326,7 @@
 /area/awaymission/UO45/crew_quarters)
 "jv" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/public/glass{
 	name = "Central Access"
 	},
@@ -3737,10 +3375,7 @@
 "jB" = (
 /obj/machinery/door/firedoor,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/machinery/door/airlock{
 	name = "Kitchen";
 	req_access = list(201)
@@ -3749,26 +3384,12 @@
 	icon_state = "bar"
 	},
 /area/awaymission/UO45/crew_quarters)
-"jC" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/wall,
-/area/awaymission/UO45/crew_quarters)
-"jD" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/wall/rust,
-/area/awaymission/UO45/crew_quarters)
 "jE" = (
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/gateaway)
 "jF" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall/r_wall,
 /area/awaymission/UO45/central_hall)
 "jG" = (
@@ -3812,8 +3433,8 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/gateaway)
 "jK" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
@@ -3823,10 +3444,7 @@
 /area/awaymission/UO45/gateaway)
 "jL" = (
 /obj/machinery/alarm/all_access/directional/east,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -3837,7 +3455,7 @@
 /area/awaymission/UO45/crew_quarters)
 "jN" = (
 /obj/structure/grille,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/window/full/basic,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -3849,7 +3467,7 @@
 "jP" = (
 /obj/machinery/door/firedoor,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/research{
 	name = "Research Lab";
 	req_access = list(201)
@@ -3865,7 +3483,7 @@
 /turf/simulated/floor/plating/asteroid/airless,
 /area/awaymission/UO45/research)
 "jR" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
@@ -3874,9 +3492,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -3896,7 +3512,7 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "jV" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	on = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -3920,10 +3536,8 @@
 /obj/structure/disposalpipe/junction/reversed{
 	dir = 2
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -3933,9 +3547,7 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
@@ -3946,9 +3558,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
 "ka" = (
@@ -3956,16 +3566,14 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/maintenance,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
 "kb" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -3974,9 +3582,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
@@ -3985,9 +3591,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 9
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/central_hall)
@@ -4006,24 +3610,17 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/gateaway)
 "kg" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/awaymission/UO45/gateaway)
 "kh" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/awaymission/UO45/gateaway)
-"ki" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "whitepurplecorner"
-	},
-/area/awaymission/UO45/research)
 "kj" = (
 /obj/item/twohanded/required/kirbyplants{
 	layer = 5
@@ -4042,7 +3639,7 @@
 /area/awaymission/UO45/research)
 "kl" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whitepurple"
@@ -4057,7 +3654,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/gateaway)
 "kn" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
@@ -4070,7 +3667,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
@@ -4085,14 +3682,8 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
-"kr" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/floor/plasteel{
-	icon_state = "bar"
-	},
-/area/awaymission/UO45/crew_quarters)
 "ks" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
@@ -4101,9 +3692,7 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "kt" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -4111,10 +3700,7 @@
 "ku" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/machinery/firealarm/no_alarm/directional/east,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -4122,10 +3708,8 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "kv" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -4135,7 +3719,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 9
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
@@ -4169,9 +3753,7 @@
 	},
 /area/awaymission/UO45/gateaway)
 "kA" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/light/small{
 	dir = 4
 	},
@@ -4199,7 +3781,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "kD" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/portable_atmospherics/scrubber,
 /obj/structure/window/basic{
 	dir = 4
@@ -4210,10 +3792,8 @@
 	},
 /area/awaymission/UO45/research)
 "kE" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/light/small{
 	dir = 8
 	},
@@ -4226,9 +3806,7 @@
 /area/awaymission/UO45/gateaway)
 "kF" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access";
 	req_access = list(201)
@@ -4238,24 +3816,20 @@
 	},
 /area/awaymission/UO45/gateaway)
 "kG" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/awaymission/UO45/gateaway)
 "kH" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitepurplecorner"
 	},
 /area/awaymission/UO45/gateaway)
 "kI" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -4263,10 +3837,8 @@
 	},
 /area/awaymission/UO45/gateaway)
 "kJ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	on = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -4279,19 +3851,14 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel/hight_cap{
 	dir = 4;
 	icon_state = "whitepurplecorner"
 	},
 /area/awaymission/UO45/gateaway)
 "kL" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitepurplecorner"
@@ -4299,9 +3866,7 @@
 /area/awaymission/UO45/gateaway)
 "kM" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access";
 	req_access = list(201)
@@ -4311,43 +3876,22 @@
 	icon_state = "whitepurplecorner"
 	},
 /area/awaymission/UO45/gateaway)
-"kN" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/awaymission/UO45/research)
-"kO" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/awaymission/UO45/research)
 "kP" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/awaymission/UO45/research)
 "kQ" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/awaymission/UO45/research)
 "kR" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitepurplecorner"
@@ -4355,19 +3899,14 @@
 /area/awaymission/UO45/research)
 "kS" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitepurplecorner"
 	},
 /area/awaymission/UO45/research)
 "kT" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitepurplecorner"
@@ -4378,16 +3917,14 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitepurplecorner"
 	},
 /area/awaymission/UO45/research)
 "kV" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -4420,7 +3957,7 @@
 "kZ" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4450,17 +3987,8 @@
 	icon_state = "warnwhite"
 	},
 /area/awaymission/UO45/research)
-"ld" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/crew_quarters)
 "le" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/structure/sign/science{
 	pixel_x = -32
 	},
@@ -4470,7 +3998,7 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "lf" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	on = 1
 	},
@@ -4485,17 +4013,13 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "li" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
 /area/awaymission/UO45/crew_quarters)
 "lj" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/newscaster/directional/south,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
@@ -4505,9 +4029,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/alarm/all_access/directional/south,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
@@ -4517,9 +4039,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 6
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
@@ -4530,7 +4050,7 @@
 /obj/structure/disposalpipe/junction{
 	dir = 2
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -4539,10 +4059,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -4570,7 +4087,7 @@
 /area/awaymission/UO45/gateaway)
 "lq" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	on = 1
 	},
@@ -4579,9 +4096,7 @@
 "lt" = (
 /obj/structure/cable,
 /obj/machinery/alarm/all_access/directional/north,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/camera{
 	c_tag = "Gateway Ready Room";
 	network = list("UO45","UO45R")
@@ -4590,15 +4105,13 @@
 /area/awaymission/UO45/gateaway)
 "lu" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/gateaway)
 "lv" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4606,9 +4119,7 @@
 "lw" = (
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/command{
 	icon_state = "door_closed";
 	name = "Gateway Ready Room";
@@ -4619,9 +4130,7 @@
 "lx" = (
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access";
 	req_access = list(201)
@@ -4630,28 +4139,16 @@
 	icon_state = "white"
 	},
 /area/awaymission/UO45/gateaway)
-"ly" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/awaymission/UO45/gateaway)
 "lz" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
 /area/awaymission/UO45/gateaway)
 "lA" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -4659,9 +4156,7 @@
 "lB" = (
 /obj/structure/cable,
 /obj/machinery/firealarm/no_alarm/directional/south,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/camera{
 	c_tag = "Research Division West";
 	dir = 1;
@@ -4673,10 +4168,8 @@
 /area/awaymission/UO45/gateaway)
 "lC" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -4687,9 +4180,7 @@
 "lD" = (
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/research{
 	name = "Research Division Access";
 	req_access = list(201)
@@ -4700,9 +4191,7 @@
 /area/awaymission/UO45/gateaway)
 "lE" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
@@ -4713,10 +4202,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 6
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
@@ -4724,10 +4210,8 @@
 /area/awaymission/UO45/research)
 "lG" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -4743,9 +4227,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -4757,7 +4239,7 @@
 	dir = 8
 	},
 /obj/machinery/firealarm/no_alarm/directional/south,
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -4766,10 +4248,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4779,15 +4258,13 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
 /area/awaymission/UO45/research)
 "lL" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	on = 1
 	},
@@ -4796,10 +4273,8 @@
 	},
 /area/awaymission/UO45/research)
 "lM" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -4830,13 +4305,13 @@
 	},
 /area/awaymission/UO45/research)
 "lQ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	on = 1
 	},
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "lR" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "purple"
@@ -4888,7 +4363,7 @@
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/airlock/public/glass{
 	name = "Diner"
 	},
@@ -4896,7 +4371,7 @@
 /area/awaymission/UO45/crew_quarters)
 "lX" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/public/glass{
 	name = "Diner"
 	},
@@ -4954,7 +4429,7 @@
 "md" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
@@ -4965,7 +4440,7 @@
 	},
 /area/awaymission/UO45/gateaway)
 "mf" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -4985,13 +4460,13 @@
 /obj/machinery/light/small{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "mi" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/command{
 	name = "Research Director's Office";
 	req_access = list(201)
@@ -5013,7 +4488,7 @@
 "mk" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id_tag = "UO45_rdprivacy";
 	name = "privacy shutters"
@@ -5052,7 +4527,7 @@
 	},
 /area/awaymission/UO45/research)
 "mp" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/sign/securearea{
 	pixel_x = -32
 	},
@@ -5066,18 +4541,9 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	on = 1
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/crew_quarters)
-"mr" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -5122,11 +4588,11 @@
 "my" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "mz" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/firealarm/no_alarm/directional/west,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -5221,13 +4687,13 @@
 /turf/simulated/floor/plating/asteroid/airless,
 /area/awaymission/UO45/crew_quarters)
 "mK" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall/r_wall/rust,
 /area/awaymission/UO45/research)
 "mL" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/maintenance{
 	name = "Research Maintenance";
 	req_access = list(201)
@@ -5238,7 +4704,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 9
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "cafeteria"
@@ -5260,7 +4726,7 @@
 	},
 /area/awaymission/UO45/research)
 "mP" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "cafeteria"
@@ -5321,17 +4787,9 @@
 	icon_state = "whitepurplecorner"
 	},
 /area/awaymission/UO45/research)
-"mW" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/door/airlock/public/glass{
-	name = "Dormitories"
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/crew_quarters)
 "mX" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/public/glass{
 	name = "Dormitories"
 	},
@@ -5339,7 +4797,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "mY" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	on = 1
 	},
 /obj/machinery/door_control{
@@ -5360,13 +4818,13 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/crew_quarters)
 "na" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	on = 1
 	},
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/crew_quarters)
 "nb" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	on = 1
 	},
 /obj/structure/bed,
@@ -5409,15 +4867,6 @@
 	icon_state = "neutral"
 	},
 /area/awaymission/UO45/crew_quarters)
-"ng" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
-	dir = 10;
-	initialize_directions = 10
-	},
-/obj/machinery/portable_atmospherics/scrubber,
-/obj/effect/turf_decal/delivery/hollow,
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/engineering)
 "nh" = (
 /obj/structure/table,
 /obj/item/cartridge/signal/toxins,
@@ -5444,12 +4893,12 @@
 "nk" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "nl" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -5466,7 +4915,7 @@
 	},
 /area/awaymission/UO45/research)
 "nn" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/chair,
 /turf/simulated/floor/plasteel{
 	dir = 5;
@@ -5522,9 +4971,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 6
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "nu" = (
@@ -5532,9 +4979,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "nv" = (
@@ -5542,7 +4987,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 5;
@@ -5554,9 +4999,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/maintenance,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -5565,10 +5008,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "neutral"
@@ -5596,11 +5036,11 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "nB" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall,
 /area/awaymission/UO45/crew_quarters)
 "nC" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock{
 	id_tag = "awaydorm5";
 	name = "Dorm 5"
@@ -5608,7 +5048,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "nD" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock{
 	id_tag = "awaydorm7";
 	name = "Dorm 7"
@@ -5616,25 +5056,19 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "nE" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "neutral"
 	},
 /area/awaymission/UO45/crew_quarters)
 "nF" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "nG" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/airlock/public/glass{
 	name = "Dormitories"
 	},
@@ -5647,17 +5081,12 @@
 "nI" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "nJ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "nM" = (
@@ -5672,16 +5101,6 @@
 	dir = 5;
 	icon_state = "cafeteria"
 	},
-/area/awaymission/UO45/research)
-"nN" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/wall/r_wall,
-/area/awaymission/UO45/research)
-"nO" = (
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "nP" = (
 /obj/structure/table/reinforced,
@@ -5717,7 +5136,7 @@
 	},
 /area/awaymission/UO45/research)
 "nR" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/table/reinforced,
 /obj/item/paper_bin{
 	pixel_x = 1;
@@ -5763,7 +5182,7 @@
 	},
 /area/awaymission/UO45/research)
 "nU" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	on = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -5779,38 +5198,18 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "neutralcorner"
 	},
 /area/awaymission/UO45/crew_quarters)
-"nX" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
-/turf/simulated/wall/r_wall,
-/area/awaymission/UO45/research)
-"nY" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/wall/r_wall,
-/area/awaymission/UO45/research)
-"nZ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/wall/r_wall/rust,
-/area/awaymission/UO45/research)
 "oa" = (
 /obj/machinery/light/small{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/alarm/all_access/directional/west,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -5822,9 +5221,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutral"
@@ -5835,9 +5232,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -5849,7 +5244,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/machinery/camera{
 	c_tag = "Dormitories";
 	network = list("UO45")
@@ -5865,9 +5260,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutral"
@@ -5881,10 +5274,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -5896,7 +5286,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutralcorner"
@@ -5907,10 +5297,8 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "oi" = (
@@ -5919,10 +5307,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -5934,9 +5319,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -5948,9 +5331,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutralcorner"
@@ -5964,9 +5345,7 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutral"
@@ -5982,9 +5361,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "oo" = (
@@ -5992,9 +5369,7 @@
 /obj/structure/disposalpipe/junction/yjunction{
 	dir = 2
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "neutral"
@@ -6006,9 +5381,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/public/glass{
 	name = "Dormitories"
 	},
@@ -6019,7 +5392,7 @@
 /obj/structure/disposalpipe/junction/yjunction{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
@@ -6028,16 +5401,13 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "ot" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -6104,7 +5474,7 @@
 	dir = 1;
 	pixel_y = 3
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "cafeteria"
@@ -6137,65 +5507,52 @@
 	},
 /area/awaymission/UO45/research)
 "oD" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/research)
 "oE" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "neutral"
 	},
 /area/awaymission/UO45/crew_quarters)
 "oF" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralcorner"
 	},
 /area/awaymission/UO45/crew_quarters)
 "oG" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "neutralcorner"
 	},
 /area/awaymission/UO45/crew_quarters)
 "oH" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/extinguisher_cabinet/directional/south,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
 	},
 /area/awaymission/UO45/crew_quarters)
 "oI" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "oJ" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralcorner"
 	},
 /area/awaymission/UO45/crew_quarters)
 "oK" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -6206,15 +5563,13 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "oL" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
 	},
 /area/awaymission/UO45/crew_quarters)
 "oM" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralcorner"
 	},
@@ -6225,14 +5580,12 @@
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "oO" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "neutralcorner"
@@ -6240,18 +5593,14 @@
 /area/awaymission/UO45/crew_quarters)
 "oP" = (
 /obj/machinery/light/small,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
 	},
 /area/awaymission/UO45/crew_quarters)
 "oQ" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "neutral"
@@ -6279,25 +5628,22 @@
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	on = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "oU" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "oV" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -6344,7 +5690,7 @@
 /turf/simulated/floor/engine/air,
 /area/awaymission/UO45/engineering)
 "pb" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	frequency = 1443;
 	id_tag = "UO45_air_sensor"
 	},
@@ -6365,7 +5711,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 6
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "pe" = (
@@ -6379,7 +5725,7 @@
 	},
 /area/awaymission/UO45/research)
 "pf" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -6389,7 +5735,7 @@
 	},
 /area/awaymission/UO45/research)
 "pg" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door_control{
 	desc = "A remote control-switch whichs locks the research division down in the event of a biohazard leak or contamination.";
 	id = "UO45_biohazard";
@@ -6415,7 +5761,7 @@
 	name = "security officer's locker";
 	req_access = list(201)
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	on = 1
 	},
 /obj/item/restraints/handcuffs,
@@ -6470,14 +5816,14 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "po" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	on = 1
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "pp" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock{
 	id_tag = "awaydorm4";
 	name = "Dorm 4"
@@ -6485,11 +5831,11 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "pq" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall/rust,
 /area/awaymission/UO45/crew_quarters)
 "pr" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock{
 	id_tag = "awaydorm6";
 	name = "Dorm 6"
@@ -6499,9 +5845,7 @@
 "ps" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
 "pt" = (
@@ -6509,13 +5853,6 @@
 /obj/machinery/door/airlock/maintenance,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
-"pu" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 10
-	},
-/turf/simulated/floor/plating,
-/area/awaymission/UO45/engineering)
 "pv" = (
 /obj/machinery/light/small{
 	dir = 8
@@ -6531,22 +5868,16 @@
 /turf/simulated/floor/plating/asteroid/airless,
 /area/awaymission/UO45/research)
 "py" = (
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /turf/simulated/wall/rust,
 /area/awaymission/UO45/engineering)
 "pz" = (
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /turf/simulated/wall/r_wall,
 /area/awaymission/UO45/engineering)
 "pA" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
 "pD" = (
@@ -6567,7 +5898,7 @@
 	},
 /area/awaymission/UO45/research)
 "pF" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	external_pressure_bound = 0;
 	frequency = 1443;
 	icon_state = "in";
@@ -6580,7 +5911,7 @@
 /turf/simulated/floor/engine/air,
 /area/awaymission/UO45/engineering)
 "pG" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	frequency = 1443;
 	id = "UO45_air_in"
 	},
@@ -6589,13 +5920,9 @@
 "pH" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
-/area/awaymission/UO45/research)
-"pI" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/wall/r_wall,
 /area/awaymission/UO45/research)
 "pJ" = (
 /obj/machinery/door/airlock/research/glass{
@@ -6615,12 +5942,8 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "pL" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall,
-/area/awaymission/UO45/research)
-"pM" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/wall/rust,
 /area/awaymission/UO45/research)
 "pN" = (
 /obj/structure/chair/comfy/black,
@@ -6652,7 +5975,7 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "pR" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -6666,18 +5989,18 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/crew_quarters)
 "pS" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/crew_quarters)
 "pT" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/wall,
 /area/awaymission/UO45/crew_quarters)
 "pU" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -6691,7 +6014,7 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/crew_quarters)
 "pV" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -6720,7 +6043,7 @@
 "pY" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -6730,7 +6053,7 @@
 	name = "SMES Room";
 	req_access = list(201)
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/purple,
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
 "qa" = (
@@ -6761,19 +6084,19 @@
 "qe" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "UO45_mair_out_meter";
 	layer = 3.3;
 	name = "Mixed Air Tank Out"
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/cyan,
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
 "qf" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/pipe/simple/visible/cyan,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
+/obj/machinery/meter{
 	id = "UO45_mair_in_meter";
 	layer = 3.3;
 	name = "Mixed Air Tank In"
@@ -6781,17 +6104,13 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
 "qg" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on/server,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
 /area/awaymission/UO45/research)
-"qh" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/wall/r_wall/rust,
-/area/awaymission/UO45/research)
 "qi" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	external_pressure_bound = 120;
 	initialize_directions = 1;
@@ -6801,15 +6120,6 @@
 	releasing = 0
 	},
 /turf/simulated/floor/bluegrid/telecomms/server,
-/area/awaymission/UO45/research)
-"qj" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 10
-	},
-/turf/simulated/floor/bluegrid/telecomms/server{
-	icon_state = "dark";
-	name = "Server Walkway"
-	},
 /area/awaymission/UO45/research)
 "qk" = (
 /obj/structure/toilet/directional/east,
@@ -6840,7 +6150,7 @@
 /area/awaymission/UO45/research)
 "qn" = (
 /obj/structure/table,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/item/reagent_containers/spray/cleaner,
 /obj/item/clothing/glasses/hud/health,
 /obj/effect/decal/cleanable/dirt,
@@ -6860,7 +6170,7 @@
 "qp" = (
 /obj/structure/table,
 /obj/machinery/alarm/all_access/directional/north,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/item/hand_labeler,
 /obj/item/clothing/accessory/stethoscope,
 /turf/simulated/floor/plasteel{
@@ -6929,22 +6239,8 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
-"qA" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/purple{
-	dir = 4
-	},
-/turf/simulated/floor/plating/asteroid/airless,
-/area/awaymission/UO45/caves)
-"qB" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/purple{
-	dir = 6
-	},
-/turf/simulated/floor/plating/asteroid/airless,
-/area/awaymission/UO45/caves)
 "qC" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/purple{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/hidden,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/awaymission/UO45/engineering)
 "qD" = (
@@ -6976,9 +6272,7 @@
 	req_access = list(201)
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "yellow"
@@ -6986,10 +6280,7 @@
 /area/awaymission/UO45/engineering)
 "qG" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 5;
-	initialize_directions = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "qH" = (
@@ -7005,9 +6296,7 @@
 /obj/item/clothing/suit/storage/hazardvest,
 /obj/item/clothing/mask/gas,
 /obj/item/clothing/glasses/meson,
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "yellow"
@@ -7022,7 +6311,7 @@
 	pressure_setting = 2000;
 	sensors = list("UO45_air_sensor"="Tank")
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/cyan,
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "arrival"
@@ -7043,23 +6332,19 @@
 	},
 /obj/machinery/firealarm/no_alarm/directional/north,
 /obj/item/multitool,
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "yellowcorner"
 	},
 /area/awaymission/UO45/engineering)
 "qK" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "qL" = (
-/obj/machinery/atmospherics/trinary/mixer{
+/obj/machinery/atmospherics/components/trinary/mixer{
 	dir = 1;
 	node1_concentration = 0.8;
 	node2_concentration = 0.2;
@@ -7072,15 +6357,8 @@
 	icon_state = "arrival"
 	},
 /area/awaymission/UO45/engineering)
-"qM" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/engineering)
 "qN" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7090,9 +6368,7 @@
 	name = "Server Room";
 	req_access = list(201)
 	},
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7100,7 +6376,7 @@
 "qP" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "qQ" = (
@@ -7116,10 +6392,7 @@
 /turf/simulated/floor/bluegrid/telecomms/server,
 /area/awaymission/UO45/research)
 "qR" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 8;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/bluegrid/telecomms/server{
 	icon_state = "dark";
 	name = "Server Walkway"
@@ -7131,9 +6404,7 @@
 	},
 /obj/structure/chair/office/light,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7142,10 +6413,7 @@
 /obj/machinery/light/small{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -7153,11 +6421,11 @@
 	},
 /area/awaymission/UO45/research)
 "qU" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	on = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -7218,13 +6486,13 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "rc" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan,
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
 /obj/machinery/portable_atmospherics/scrubber,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "rd" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4;
 	name = "Waste In";
 	on = 1
@@ -7241,21 +6509,19 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "rg" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/extinguisher_cabinet/directional/west,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "rh" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/pipe/simple/hidden/purple,
+/obj/machinery/atmospherics/pipe/smart/simple/purple/hidden,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
 "ri" = (
@@ -7278,9 +6544,7 @@
 	},
 /area/awaymission/UO45/engineering)
 "rk" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/table,
 /obj/item/storage/box,
 /obj/item/storage/box,
@@ -7320,7 +6584,7 @@
 	},
 /area/awaymission/UO45/engineering)
 "rn" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 1;
 	name = "Unfiltered to Mix";
 	on = 1
@@ -7332,7 +6596,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "ro" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -7340,9 +6604,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "rp" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall/r_wall,
 /area/awaymission/UO45/engineering)
 "rq" = (
@@ -7352,14 +6614,14 @@
 	req_access = list(201);
 	start_charge = 100
 	},
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	on = 1
 	},
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "rr" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8;
 	name = "Air to Distro";
 	on = 1
@@ -7368,34 +6630,24 @@
 /area/awaymission/UO45/engineering)
 "rs" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
-	dir = 6;
-	initialize_directions = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "ru" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "rv" = (
 /obj/machinery/light,
 /obj/machinery/alarm/all_access/directional/south,
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 5;
-	initialize_directions = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "rw" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
-	dir = 4
-	},
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 1;
 	name = "Mix to Exterior";
 	on = 1
@@ -7403,9 +6655,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "rx" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -7424,9 +6674,7 @@
 	},
 /area/awaymission/UO45/research)
 "rA" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/bluegrid/telecomms/server{
 	icon_state = "dark";
 	name = "Server Walkway"
@@ -7437,9 +6685,7 @@
 /obj/structure/disposalpipe/junction/reversed{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
@@ -7458,9 +6704,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitehall"
@@ -7470,16 +6714,11 @@
 /obj/structure/disposalpipe/segment{
 	dir = 6
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "rF" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -7496,10 +6735,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4;
-	level = 2
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/maintenance{
 	name = "Research Maintenance";
 	req_access = list(201)
@@ -7507,7 +6743,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "rI" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -7521,9 +6757,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -7540,9 +6774,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
@@ -7552,9 +6784,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "yellowcorner"
@@ -7565,9 +6795,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -7579,17 +6807,12 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "rP" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/machinery/camera{
 	c_tag = "Engineering Hallway";
 	dir = 4;
@@ -7602,10 +6825,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "yellowcorner"
@@ -7615,9 +6835,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/cable,
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
@@ -7628,9 +6846,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "yellowcorner"
@@ -7641,10 +6857,8 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/purple,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/purple/hidden,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "yellow"
@@ -7655,10 +6869,8 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	on = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -7671,18 +6883,14 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "yellow"
 	},
 /area/awaymission/UO45/crew_quarters)
 "rW" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -7695,9 +6903,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering Reception"
 	},
@@ -7705,10 +6911,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "rY" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "red"
@@ -7719,7 +6922,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sa" = (
@@ -7727,13 +6930,11 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sb" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/structure/table,
 /obj/machinery/recharger{
 	pixel_y = 4
@@ -7749,15 +6950,11 @@
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sd" = (
-/obj/machinery/atmospherics/pipe/simple/visible/green{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/green/visible,
 /obj/structure/extinguisher_cabinet/directional/south,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -7765,9 +6962,7 @@
 "se" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id_tag = "UO45_EngineeringOffice";
 	name = "Privacy Shutters"
@@ -7785,9 +6980,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sf" = (
-/obj/machinery/atmospherics/pipe/simple/visible/yellow{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 5;
@@ -7795,10 +6988,7 @@
 	},
 /area/awaymission/UO45/engineering)
 "sg" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sh" = (
@@ -7823,64 +7013,50 @@
 	id_tag = "UO45_Engineering";
 	name = "engineering security door"
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/universal{
+/obj/machinery/atmospherics/pipe/layer_manifold/visible{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
 "sj" = (
-/obj/machinery/atmospherics/pipe/manifold/visible/cyan{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/cyan/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sk" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "UO45_dloop_atm_meter";
 	name = "Distribution Loop"
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/manifold/visible/cyan,
+/obj/machinery/atmospherics/pipe/smart/manifold/cyan/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sl" = (
-/obj/machinery/atmospherics/pipe/manifold/visible/yellow{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/yellow/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sm" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8;
 	name = "Mix to Distro"
 	},
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sn" = (
-/obj/machinery/atmospherics/pipe/simple/visible/yellow{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/engineering)
-"so" = (
-/obj/machinery/atmospherics/pipe/manifold/visible/yellow,
+/obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sp" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan,
-/obj/machinery/atmospherics/pipe/simple/visible/yellow{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sq" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/pipe/simple/visible/yellow{
-	dir = 4
-	},
-/obj/machinery/atmospherics/meter{
+/obj/machinery/atmospherics/pipe/smart/simple/yellow/visible,
+/obj/machinery/meter{
 	layer = 3.3
 	},
 /turf/simulated/floor/plating,
@@ -7894,7 +7070,7 @@
 	},
 /area/awaymission/UO45/research)
 "ss" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	external_pressure_bound = 0;
 	frequency = 1441;
@@ -7915,7 +7091,7 @@
 /area/awaymission/UO45/engineering)
 "su" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -7925,7 +7101,7 @@
 /area/awaymission/UO45/research)
 "sw" = (
 /obj/structure/closet/l3closet/general,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whitehall"
@@ -7981,22 +7157,18 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "sC" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "cautioncorner"
 	},
 /area/awaymission/UO45/crew_quarters)
 "sD" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "cautioncorner"
@@ -8004,17 +7176,12 @@
 /area/awaymission/UO45/crew_quarters)
 "sE" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "sF" = (
 /obj/machinery/light/small,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/firealarm/no_alarm/directional/south,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -8023,31 +7190,25 @@
 /area/awaymission/UO45/crew_quarters)
 "sG" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "sH" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/purple,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/simple/purple/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "yellow"
 	},
 /area/awaymission/UO45/crew_quarters)
 "sI" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "cautioncorner"
 	},
 /area/awaymission/UO45/crew_quarters)
 "sJ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 6;
@@ -8055,10 +7216,7 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "sK" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "yellow"
@@ -8066,22 +7224,18 @@
 /area/awaymission/UO45/engineering)
 "sL" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/airlock/engineering/glass{
 	name = "Engineering Reception"
 	},
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sM" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/chair/office/dark{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -8092,16 +7246,11 @@
 	},
 /area/awaymission/UO45/engineering)
 "sN" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sO" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/structure/table,
 /obj/item/book/manual/security_space_law,
 /turf/simulated/floor/plasteel{
@@ -8109,27 +7258,14 @@
 	icon_state = "red"
 	},
 /area/awaymission/UO45/engineering)
-"sP" = (
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/engineering)
 "sQ" = (
-/obj/machinery/atmospherics/pipe/simple/visible/green{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/green/visible,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
 "sR" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id_tag = "UO45_EngineeringOffice";
 	name = "Privacy Shutters"
@@ -8151,9 +7287,7 @@
 	output_tag = "UO45_waste_out";
 	sensors = list("UO45_waste_sensor"="Tank")
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/green{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/green/visible,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 6;
@@ -8161,10 +7295,8 @@
 	},
 /area/awaymission/UO45/engineering)
 "sT" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sU" = (
@@ -8174,65 +7306,24 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
 "sV" = (
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/cyan,
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/engineering)
-"sW" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/visible/purple{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sX" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	name = "Mix to Filter";
 	on = 1
 	},
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "sY" = (
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/engineering)
-"sZ" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/engineering)
-"ta" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
-	dir = 6;
-	initialize_directions = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "tb" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan,
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
 /turf/simulated/floor/plasteel,
-/area/awaymission/UO45/engineering)
-"tc" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
-	dir = 9
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/engineering)
-"td" = (
-/obj/structure/grille,
-/obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/meter{
-	layer = 3.3
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/green{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
 "te" = (
 /obj/structure/closet/emcloset,
@@ -8245,14 +7336,14 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "tf" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 8;
 	id = "UO45_waste_in"
 	},
 /turf/simulated/floor/engine/vacuum,
 /area/awaymission/UO45/engineering)
 "tg" = (
-/obj/machinery/atmospherics/air_sensor/all{
+/obj/machinery/air_sensor/all{
 	id_tag = "UO45_waste_sensor"
 	},
 /turf/simulated/floor/engine/vacuum,
@@ -8262,10 +7353,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "ti" = (
@@ -8273,7 +7361,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "tj" = (
@@ -8283,9 +7371,7 @@
 	},
 /area/awaymission/UO45/crew_quarters)
 "tk" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "tl" = (
@@ -8293,20 +7379,18 @@
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "tm" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "tn" = (
 /obj/machinery/light/small,
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/structure/window/reinforced{
 	dir = 4
 	},
@@ -8317,41 +7401,30 @@
 	},
 /area/awaymission/UO45/engineering)
 "to" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall/r_wall,
 /area/awaymission/UO45/research)
 "tp" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall/r_wall,
 /area/awaymission/UO45/research)
 "tq" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall/r_wall/rust,
 /area/awaymission/UO45/research)
 "tr" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/wall/r_wall/rust,
 /area/awaymission/UO45/research)
 "ts" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "tt" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/pump,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -8363,22 +7436,19 @@
 /obj/machinery/light/small{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "tv" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/crew_quarters)
 "tw" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -8393,7 +7463,7 @@
 "tx" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "yellow"
 	},
@@ -8416,10 +7486,7 @@
 	},
 /area/awaymission/UO45/engineering)
 "tz" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/item/screwdriver{
 	pixel_y = 10
 	},
@@ -8437,7 +7504,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "tB" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -8445,15 +7512,9 @@
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
-"tC" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/engineering)
 "tD" = (
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 6
-	},
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -8462,9 +7523,7 @@
 "tE" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "UO45_Engineering";
 	name = "engineering security door"
@@ -8473,31 +7532,24 @@
 /area/awaymission/UO45/engineering)
 "tF" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/visible/purple{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/purple/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "tG" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/visible/purple{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "tH" = (
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	id = "UO45_wloop_atm_meter";
 	name = "Waste Loop"
 	},
-/obj/machinery/atmospherics/pipe/manifold/visible/purple{
-	dir = 8
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/purple/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "tI" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 1;
 	name = "N2 Outlet Pump";
 	on = 1
@@ -8505,7 +7557,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "tJ" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 1;
 	name = "O2 Outlet Pump";
 	on = 1
@@ -8521,42 +7573,24 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
 "tL" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall/rust,
 /area/awaymission/UO45/research)
 "tM" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering Maintenance";
 	req_access = list(201)
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/universal,
+/obj/machinery/atmospherics/pipe/layer_manifold/visible,
 /turf/simulated/floor/plating,
-/area/awaymission/UO45/research)
-"tN" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/wall,
-/area/awaymission/UO45/research)
-"tO" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/wall/rust,
 /area/awaymission/UO45/research)
 "tP" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "tQ" = (
@@ -8564,9 +7598,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/portable_atmospherics/scrubber,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -8580,7 +7612,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -8602,10 +7634,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 9
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/item/stack/rods,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
@@ -8614,28 +7643,24 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "tX" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall/r_wall,
 /area/awaymission/UO45/research)
 "tY" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "browncorner"
 	},
 /area/awaymission/UO45/crew_quarters)
 "tZ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -8651,7 +7676,7 @@
 	},
 /area/awaymission/UO45/engineering)
 "ub" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -8675,25 +7700,21 @@
 	icon_state = "red"
 	},
 /area/awaymission/UO45/engineering)
-"uc" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/purple,
-/turf/simulated/floor/plating/asteroid/airless,
-/area/awaymission/UO45/caves)
 "ud" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/meter,
 /turf/simulated/wall/r_wall,
 /area/awaymission/UO45/engineering)
 "ue" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/meter,
 /turf/simulated/wall/r_wall,
 /area/awaymission/UO45/engineering)
 "uf" = (
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/airlock/engineering{
 	name = "Engineering Foyer";
 	req_access = list(201)
@@ -8701,23 +7722,20 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "ug" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "red"
 	},
 /area/awaymission/UO45/engineering)
 "uh" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 8;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "ui" = (
-/obj/machinery/atmospherics/trinary/filter/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/n2{
 	dir = 4;
 	on = 1
 	},
@@ -8729,16 +7747,14 @@
 "uj" = (
 /obj/structure/table/reinforced,
 /obj/item/wrench,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "uk" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 0;
 	name = "Air to External";
 	on = 1
@@ -8747,7 +7763,7 @@
 /area/awaymission/UO45/engineering)
 "ul" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 1;
 	name = "External to Filter";
 	on = 1
@@ -8755,7 +7771,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "um" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -8764,26 +7780,22 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "un" = (
-/obj/machinery/atmospherics/pipe/simple/visible/green{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/green/visible,
 /obj/machinery/computer/general_air_control/large_tank_control{
 	input_tag = "UO45_n2_in";
 	name = "Nitrogen Supply Control";
 	output_tag = "UO45_n2_out";
 	sensors = list("UO45_n2_sensor"="Tank")
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/cyan,
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "red"
 	},
 /area/awaymission/UO45/engineering)
 "uo" = (
-/obj/machinery/atmospherics/pipe/simple/visible/green{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/cyan,
+/obj/machinery/atmospherics/pipe/smart/simple/green/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
 /obj/machinery/computer/general_air_control/large_tank_control{
 	input_tag = "UO45_o2_in";
 	name = "Oxygen Supply Control";
@@ -8796,7 +7808,7 @@
 	},
 /area/awaymission/UO45/engineering)
 "up" = (
-/obj/machinery/atmospherics/trinary/filter/o2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/o2{
 	dir = 4;
 	on = 1
 	},
@@ -8816,7 +7828,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "ur" = (
-/obj/machinery/atmospherics/binary/valve,
+/obj/machinery/atmospherics/components/binary/valve,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -8826,9 +7838,7 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/alarm/all_access/directional/north,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -8839,9 +7849,7 @@
 	id_tag = "UO45_Engineering";
 	name = "engineering security door"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
@@ -8853,7 +7861,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
 "uv" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/computer/general_air_control{
 	name = "Tank Monitor";
 	sensors = list("UO45_n2_sensor"="Nitrogen","UO45_o2_sensor"="Oxygen","UO45_waste_sensor"="Gas Mix Tank")
@@ -8867,12 +7875,12 @@
 /turf/simulated/mineral/random/labormineral,
 /area/awaymission/UO45/research)
 "ux" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/external,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "uy" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall,
 /area/awaymission/UO45/research)
 "uz" = (
@@ -8882,9 +7890,7 @@
 	id_tag = "UO45_Engineering";
 	name = "engineering security door"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
@@ -8892,10 +7898,6 @@
 /obj/machinery/door/airlock/maintenance,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
-"uB" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/engineering)
 "uC" = (
 /obj/machinery/door/firedoor,
 /obj/structure/sign/securearea{
@@ -8905,7 +7907,7 @@
 	id_tag = "UO45_Engineering";
 	name = "engineering security door"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
@@ -8919,10 +7921,7 @@
 "uE" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "uF" = (
@@ -8933,7 +7932,7 @@
 	name = "Security Office";
 	req_access = list(201)
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "uH" = (
@@ -8942,37 +7941,37 @@
 	name = "Engineering";
 	req_access = list(201)
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/universal,
+/obj/machinery/atmospherics/pipe/layer_manifold/visible,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "uI" = (
-/obj/machinery/atmospherics/pipe/simple/visible/universal,
+/obj/machinery/atmospherics/pipe/layer_manifold/visible,
 /turf/simulated/wall/r_wall,
 /area/awaymission/UO45/engineering)
 "uJ" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	layer = 3.3
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/green,
+/obj/machinery/atmospherics/pipe/smart/simple/green/visible,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
 "uK" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/meter{
+/obj/machinery/meter{
 	layer = 3.3
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/cyan,
+/obj/machinery/atmospherics/pipe/smart/simple/cyan/visible,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
 "uL" = (
-/obj/machinery/atmospherics/binary/valve,
+/obj/machinery/atmospherics/components/binary/valve,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "uM" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -8982,7 +7981,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "uN" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -8993,14 +7992,12 @@
 /area/awaymission/UO45/research)
 "uO" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "uP" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -9011,7 +8008,7 @@
 /obj/machinery/light/small{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
@@ -9020,14 +8017,14 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
 "uS" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "browncorner"
 	},
 /area/awaymission/UO45/crew_quarters)
 "uT" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/computer/general_air_control{
 	frequency = 1443;
 	level = 3;
@@ -9040,9 +8037,7 @@
 	},
 /area/awaymission/UO45/engineering)
 "uU" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/noticeboard{
 	dir = 1;
 	pixel_y = -27
@@ -9051,18 +8046,14 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "uV" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/chair/office/dark{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "uW" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/sign/securearea{
 	pixel_x = 32
 	},
@@ -9075,25 +8066,19 @@
 "uX" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "uY" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "uZ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/sign/electricshock{
 	pixel_y = -32
 	},
@@ -9107,15 +8092,11 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "va" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall,
 /area/awaymission/UO45/engineering)
 "vb" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/vending/tool,
 /obj/structure/sign/poster/official/build{
 	pixel_y = -32
@@ -9125,29 +8106,25 @@
 "vc" = (
 /obj/structure/closet/emcloset,
 /obj/item/clothing/mask/breath,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "vd" = (
 /obj/structure/closet/firecloset,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "ve" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1;
 	id = "UO45_n2_in"
 	},
 /turf/simulated/floor/engine/n2,
 /area/awaymission/UO45/engineering)
 "vf" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	external_pressure_bound = 0;
 	frequency = 1441;
@@ -9161,14 +8138,14 @@
 /turf/simulated/floor/engine/n2,
 /area/awaymission/UO45/engineering)
 "vg" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1;
 	id = "UO45_o2_in"
 	},
 /turf/simulated/floor/engine/o2,
 /area/awaymission/UO45/engineering)
 "vh" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	external_pressure_bound = 0;
 	frequency = 1441;
@@ -9181,25 +8158,15 @@
 	},
 /turf/simulated/floor/engine/o2,
 /area/awaymission/UO45/engineering)
-"vi" = (
-/obj/structure/closet/firecloset,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
-/obj/effect/turf_decal/delivery/hollow,
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/engineering)
 "vj" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/mapping_helpers/turfs/burn,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "vk" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	dir = 6;
 	icon_state = "brown"
@@ -9210,9 +8177,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/research)
 "vm" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/purple{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/purple/hidden,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/awaymission/UO45/caves)
 "vn" = (
@@ -9224,7 +8189,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
 "vo" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 10;
 	icon_state = "brown"
@@ -9244,7 +8209,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/crew_quarters)
 "vr" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/computer/atmos_alert,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -9262,9 +8227,7 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/item/twohanded/required/kirbyplants{
 	layer = 5
 	},
@@ -9277,7 +8240,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	on = 1
 	},
@@ -9288,14 +8251,12 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "vw" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "vx" = (
@@ -9303,10 +8264,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1;
-	initialize_directions = 14
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "vy" = (
@@ -9316,7 +8274,7 @@
 /area/awaymission/UO45/mining)
 "vz" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
@@ -9333,9 +8291,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "vC" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/computer/station_alert,
 /turf/simulated/floor/plasteel{
 	dir = 10;
@@ -9343,7 +8299,7 @@
 	},
 /area/awaymission/UO45/engineering)
 "vE" = (
-/obj/machinery/atmospherics/air_sensor/n2{
+/obj/machinery/air_sensor/n2{
 	id_tag = "UO45_n2_sensor"
 	},
 /obj/machinery/light/small,
@@ -9354,7 +8310,7 @@
 /turf/simulated/floor/engine/n2,
 /area/awaymission/UO45/engineering)
 "vG" = (
-/obj/machinery/atmospherics/air_sensor/o2{
+/obj/machinery/air_sensor/o2{
 	id_tag = "UO45_o2_sensor"
 	},
 /obj/machinery/light/small,
@@ -9365,7 +8321,7 @@
 /turf/simulated/floor/engine/o2,
 /area/awaymission/UO45/engineering)
 "vI" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 4
 	},
 /turf/simulated/floor/plating/asteroid/airless,
@@ -9392,7 +8348,7 @@
 "vO" = (
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/airlock/mining/glass{
 	name = "Mining Foyer";
 	req_access = list(201)
@@ -9401,7 +8357,7 @@
 /area/awaymission/UO45/mining)
 "vP" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/mining/glass{
 	name = "Mining Foyer";
 	req_access = list(201)
@@ -9409,15 +8365,13 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "vQ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "vR" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/firealarm/no_alarm/directional/south,
 /obj/structure/closet/secure_closet/miner{
 	req_access = list(201)
@@ -9426,15 +8380,11 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "vS" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "vT" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/table,
 /obj/machinery/cell_charger,
 /obj/item/stock_parts/cell/high{
@@ -9455,11 +8405,9 @@
 "vV" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/engineering)
 "vW" = (
@@ -9481,13 +8429,11 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "vY" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall,
 /area/awaymission/UO45/engineering)
 "vZ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/alarm/all_access/directional/east,
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
@@ -9521,7 +8467,7 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/mining)
 "we" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
@@ -9530,9 +8476,7 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/mining)
 "wf" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/wall,
 /area/awaymission/UO45/mining)
 "wg" = (
@@ -9548,17 +8492,14 @@
 	name = "Chief Engineer";
 	req_access = list(201)
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
 /area/awaymission/UO45/engineering)
 "wi" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "wj" = (
@@ -9577,9 +8518,7 @@
 	},
 /area/awaymission/UO45/engineering)
 "wk" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/purple{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/purple/hidden,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/awaymission/UO45/caves)
 "wl" = (
@@ -9591,7 +8530,7 @@
 "wm" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/engineering)
@@ -9607,7 +8546,7 @@
 /turf/simulated/wall/rust,
 /area/awaymission/UO45/engineering)
 "wp" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	on = 1
 	},
@@ -9618,9 +8557,7 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/mining)
 "wr" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock{
 	id_tag = "awaydorm8";
 	name = "Mining Dorm 1"
@@ -9628,9 +8565,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "ws" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door_control{
 	id = "awaydorm8";
 	name = "Door Bolt Control";
@@ -9640,29 +8575,9 @@
 	},
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/mining)
-"wt" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/mining)
-"wu" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/mining)
 "wv" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/mining)
-"ww" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "wx" = (
@@ -9674,7 +8589,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -9688,7 +8603,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 9
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -9701,7 +8616,7 @@
 	},
 /area/awaymission/UO45/engineering)
 "wB" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	on = 1
 	},
@@ -9717,7 +8632,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "wC" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -9740,11 +8655,6 @@
 	icon_state = "neutralfull"
 	},
 /area/awaymission/UO45/engineering)
-"wG" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/floor/plasteel,
-/area/awaymission/UO45/mining)
 "wH" = (
 /obj/structure/chair/office,
 /obj/effect/decal/cleanable/dirt,
@@ -9762,7 +8672,7 @@
 /area/awaymission/UO45/engineering)
 "wJ" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -9804,9 +8714,7 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/mining)
 "wO" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock{
 	id_tag = "awaydorm9";
 	name = "Mining Dorm 2"
@@ -9814,9 +8722,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "wP" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door_control{
 	id = "awaydorm9";
 	name = "Door Bolt Control";
@@ -9828,9 +8734,7 @@
 /area/awaymission/UO45/mining)
 "wQ" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "wR" = (
@@ -9858,7 +8762,7 @@
 	dir = 4
 	},
 /obj/machinery/alarm/all_access/directional/east,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -9872,9 +8776,7 @@
 	start_charge = 100
 	},
 /obj/machinery/light/small,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/closet/secure_closet/engineering_personal{
 	icon_state = "mining";
 	locked = 0;
@@ -9903,7 +8805,7 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/mining)
 "wX" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
@@ -9911,10 +8813,7 @@
 /turf/simulated/floor/carpet,
 /area/awaymission/UO45/mining)
 "wY" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -9922,10 +8821,8 @@
 	},
 /area/awaymission/UO45/mining)
 "wZ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plasteel{
 	icon_state = "brown"
 	},
@@ -9964,7 +8861,7 @@
 	},
 /area/awaymission/UO45/engineering)
 "xe" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -9992,7 +8889,7 @@
 /area/awaymission/UO45/engineering)
 "xh" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/airlock/mining{
 	name = "Processing Area";
 	req_access = list(201)
@@ -10003,7 +8900,7 @@
 /area/awaymission/UO45/mining)
 "xi" = (
 /obj/machinery/door/firedoor,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/mining{
 	name = "Processing Area";
 	req_access = list(201)
@@ -10039,10 +8936,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xl" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/structure/closet/crate,
 /obj/item/stack/sheet/metal{
 	amount = 26
@@ -10071,12 +8965,12 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xo" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xp" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/firealarm/no_alarm/directional/east,
 /obj/structure/closet/crate,
 /obj/item/stack/sheet/mineral/plasma{
@@ -10087,11 +8981,11 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xq" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xr" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/external{
 	name = "Mining External Airlock";
 	req_access = list(201)
@@ -10113,7 +9007,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/mining)
 "xu" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
@@ -10131,7 +9025,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xx" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -10145,7 +9039,7 @@
 /turf/simulated/wall/rust,
 /area/awaymission/UO45/mining)
 "xz" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
@@ -10153,10 +9047,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xA" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
@@ -10166,14 +9057,6 @@
 	dir = 2
 	},
 /turf/simulated/floor/plasteel,
-/area/awaymission/UO45/mining)
-"xC" = (
-/obj/structure/grille,
-/obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
 /area/awaymission/UO45/mining)
 "xD" = (
 /obj/effect/decal/cleanable/dirt,
@@ -10204,32 +9087,23 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xH" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xI" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8;
-	initialize_directions = 7
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xJ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xK" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/door/airlock/mining/glass{
 	name = "Mining EVA";
 	req_access = list(201)
@@ -10238,7 +9112,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xM" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	on = 1
 	},
@@ -10252,17 +9126,15 @@
 /turf/simulated/wall,
 /area/awaymission/UO45/mining)
 "xO" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
 "xQ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO45/mining)
@@ -10285,7 +9157,7 @@
 "xY" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/simulated/floor/plating,
 /area/awaymission/UO45/mining)
 "ye" = (
@@ -13889,7 +12761,7 @@ fz
 ie
 gL
 iX
-jp
+kg
 jK
 kg
 kE
@@ -14038,12 +12910,12 @@ gL
 hB
 ig
 iy
-iY
+kh
 jr
 jL
 kh
 kG
-ly
+lv
 mf
 gV
 fo
@@ -15842,13 +14714,13 @@ hd
 gA
 gA
 kj
-kO
+rF
 lG
 kD
 mK
 mK
-nN
-nN
+tX
+tX
 pd
 pH
 ot
@@ -15991,20 +14863,20 @@ hE
 iZ
 js
 jN
-ki
-kN
+kR
+rF
 lF
 kZ
 mL
 nk
-nO
+ts
 kb
 kw
-pI
-qh
-pI
-qh
-qh
+to
+tq
+to
+tq
+tq
 th
 tM
 uh
@@ -16156,7 +15028,7 @@ qQ
 qi
 gA
 jS
-tN
+uy
 uj
 ur
 uN
@@ -16301,12 +15173,12 @@ nM
 ow
 oY
 gz
-qj
+rA
 qR
 rA
 gA
 rf
-tO
+tL
 gz
 gz
 gy
@@ -16456,7 +15328,7 @@ qO
 rC
 gA
 nu
-tO
+tL
 uw
 ac
 ac
@@ -16586,7 +15458,7 @@ gz
 gN
 gY
 hF
-ik
+kP
 iC
 hd
 fo
@@ -16606,7 +15478,7 @@ qN
 ry
 hd
 nu
-tN
+uy
 gz
 ac
 ac
@@ -17650,7 +16522,7 @@ nq
 nV
 nV
 pi
-pM
+tL
 qp
 qU
 rF
@@ -17922,7 +16794,7 @@ cY
 cT
 cr
 cr
-eg
+di
 aB
 ac
 ac
@@ -18069,7 +16941,7 @@ aB
 at
 bZ
 cX
-co
+cr
 ad
 ad
 ef
@@ -18219,7 +17091,7 @@ aB
 cw
 cG
 cY
-cb
+cn
 ad
 dQ
 ei
@@ -18363,14 +17235,14 @@ bj
 bs
 bz
 bJ
-bP
-ca
+cq
+cO
 cq
 cq
 cD
 cZ
 ch
-dw
+jF
 dP
 eh
 bN
@@ -18397,14 +17269,14 @@ lP
 gA
 gA
 nt
-nO
+ts
 nk
 md
-nO
-nO
+ts
+ts
 oV
 md
-nO
+ts
 ts
 tV
 uy
@@ -18513,13 +17385,13 @@ bk
 bv
 aB
 aC
-bQ
-cd
+cq
+di
 cr
-cu
+di
 cn
 cr
-dl
+di
 am
 dS
 ej
@@ -18547,15 +17419,15 @@ hb
 mn
 gy
 jS
-nX
+tX
 mK
 mK
-nN
+tX
 mK
 mK
 mK
 mK
-nN
+tX
 tX
 hd
 hd
@@ -18663,8 +17535,8 @@ bj
 bu
 bA
 bK
-bR
-cc
+cp
+di
 aC
 aC
 aB
@@ -18697,7 +17569,7 @@ hb
 mm
 gz
 nu
-nY
+tX
 fo
 fo
 he
@@ -18813,9 +17685,9 @@ aC
 bw
 aB
 aC
-bR
+cp
 cf
-cs
+dg
 cy
 cJ
 aB
@@ -18827,7 +17699,7 @@ ez
 ez
 fa
 bB
-fF
+bN
 aK
 aC
 ac
@@ -18847,7 +17719,7 @@ hb
 mo
 gz
 nu
-nZ
+mK
 fo
 fo
 fo
@@ -18963,13 +17835,13 @@ bl
 aH
 bB
 aD
-bQ
-cb
+cq
+cn
 aB
 cx
 cI
 da
-ay
+dx
 dx
 aH
 aH
@@ -18977,7 +17849,7 @@ aH
 aH
 aH
 aH
-fF
+bN
 aH
 aB
 fP
@@ -18997,7 +17869,7 @@ lP
 gz
 gy
 nw
-nZ
+mK
 gs
 gs
 gs
@@ -19113,14 +17985,14 @@ bn
 bx
 bD
 bL
-bS
+et
 ch
 cq
 cz
 cK
 aB
 aM
-dz
+bM
 dU
 em
 eA
@@ -19263,7 +18135,7 @@ bm
 aB
 bC
 aH
-bR
+cp
 cg
 aC
 aB
@@ -19277,10 +18149,10 @@ el
 el
 el
 fq
-fG
+bU
 bN
 gf
-gl
+nF
 gt
 gm
 gu
@@ -19292,13 +18164,13 @@ gm
 ju
 gu
 gu
-ld
+jb
 lQ
-gl
-mW
+nF
+nG
 nv
 nW
-ld
+jb
 pk
 pK
 gs
@@ -19411,10 +18283,10 @@ bc
 bh
 bp
 aB
-bF
+bC
 bN
 bU
-cj
+bM
 ct
 aM
 aM
@@ -19427,7 +18299,7 @@ eC
 eB
 el
 fq
-fF
+bN
 fW
 ad
 fL
@@ -19442,13 +18314,13 @@ gh
 gh
 hz
 gu
-ld
+jb
 gm
 lS
 fO
 nz
 oc
-ld
+jb
 gu
 pO
 gs
@@ -19577,7 +18449,7 @@ eB
 eP
 el
 fq
-fF
+bN
 fV
 ad
 fo
@@ -19711,9 +18583,9 @@ bd
 bh
 bm
 aB
-bH
+bE
 aM
-bQ
+cq
 cg
 aB
 aC
@@ -19727,7 +18599,7 @@ el
 el
 el
 fq
-fF
+bN
 aM
 aP
 fo
@@ -19863,21 +18735,21 @@ bq
 bq
 bG
 bO
-bQ
-ck
-cs
+cq
+eG
+dg
 cA
 cL
 aB
 dn
-dA
+bM
 dV
 en
 eD
 eD
 aY
 fs
-fH
+bN
 fX
 aP
 fo
@@ -20013,14 +18885,14 @@ aH
 by
 bI
 aH
-bR
-ce
+cp
+cT
 aB
 cC
 cI
 dc
 bM
-dC
+bM
 dY
 eo
 eo
@@ -20313,8 +19185,8 @@ ac
 ac
 ac
 ac
-bQ
-co
+cq
+cr
 aC
 aB
 aC
@@ -20463,11 +19335,11 @@ ac
 ac
 ac
 ac
-bQ
+cq
 cm
-cu
+di
 cn
-cu
+di
 dd
 aB
 aP
@@ -20613,12 +19485,12 @@ ac
 ac
 ac
 ac
-bW
+cq
 cp
 cq
 cq
 cO
-co
+cr
 aC
 dE
 eb
@@ -20767,7 +19639,7 @@ ac
 ac
 ac
 aB
-cN
+cO
 cP
 dq
 dD
@@ -20917,8 +19789,8 @@ ac
 ac
 ac
 aC
-cN
-df
+cO
+dq
 aB
 dG
 ec
@@ -20941,7 +19813,7 @@ io
 hN
 iJ
 jV
-kr
+li
 lj
 fP
 fO
@@ -21067,8 +19939,8 @@ ac
 ac
 ac
 ad
-cN
-df
+cO
+dq
 dr
 dF
 aM
@@ -21098,7 +19970,7 @@ fO
 mU
 nA
 ok
-mr
+jR
 pn
 pQ
 qr
@@ -21217,8 +20089,8 @@ ac
 ac
 fo
 am
-cN
-df
+cO
+dq
 dt
 dI
 ec
@@ -21367,7 +20239,7 @@ ac
 fo
 he
 ad
-cN
+cO
 dg
 ds
 dH
@@ -21517,8 +20389,8 @@ he
 fo
 fo
 am
-cN
-df
+cO
+dq
 dv
 dI
 ec
@@ -21562,9 +20434,9 @@ tR
 vq
 vN
 vj
-wu
+xo
 vy
-wt
+xq
 vR
 vL
 vW
@@ -21712,7 +20584,7 @@ fP
 fO
 vL
 vt
-wt
+xq
 wD
 wQ
 wU
@@ -21862,14 +20734,14 @@ uS
 vo
 vP
 xQ
-ww
-wG
-ww
+xI
+wQ
+xI
 wZ
 xi
 xq
 xq
-ww
+xI
 xI
 xQ
 xo
@@ -22118,7 +20990,7 @@ fo
 fo
 am
 cH
-cc
+di
 aB
 dN
 dB
@@ -22139,7 +21011,7 @@ hU
 ir
 gP
 gP
-jC
+nB
 ka
 fP
 fL
@@ -22169,7 +21041,7 @@ vJ
 vJ
 vK
 wx
-xC
+xY
 xK
 wx
 vJ
@@ -22268,7 +21140,7 @@ fo
 fo
 am
 cS
-cb
+cn
 aC
 dM
 ee
@@ -22289,7 +21161,7 @@ hT
 gP
 gP
 gD
-jC
+nB
 jZ
 iO
 ad
@@ -22418,7 +21290,7 @@ he
 fo
 am
 cV
-cc
+di
 aB
 aB
 aB
@@ -22439,7 +21311,7 @@ hW
 is
 iM
 jg
-jD
+pq
 kc
 ky
 am
@@ -22572,14 +21444,14 @@ di
 cr
 dj
 cn
-cu
+di
 eG
-cu
-cu
+di
+di
 dy
 dO
 gc
-gk
+gc
 eu
 fP
 fO
@@ -22589,7 +21461,7 @@ hV
 fP
 fO
 fP
-jD
+pq
 iN
 kx
 am
@@ -22717,7 +21589,7 @@ ac
 ac
 ac
 ad
-cW
+cp
 cq
 cp
 cp
@@ -22728,7 +21600,7 @@ cq
 fn
 fn
 fn
-gd
+jF
 di
 gr
 gc
@@ -22878,12 +21750,12 @@ eW
 am
 fo
 fo
-ge
+jF
 fn
 fn
 fn
-dw
-dw
+jF
+jF
 fn
 hX
 fn
@@ -23349,8 +22221,8 @@ fo
 fo
 fo
 fo
-qB
-uc
+wk
+wk
 wk
 fL
 rV
@@ -23499,7 +22371,7 @@ fo
 fo
 fo
 fo
-qA
+wk
 nj
 nj
 lo
@@ -23649,7 +22521,7 @@ fo
 fo
 fo
 fo
-qA
+wk
 nj
 qy
 pj
@@ -23799,7 +22671,7 @@ fo
 fo
 fo
 fo
-qA
+wk
 qc
 qx
 po
@@ -23807,7 +22679,7 @@ rZ
 sN
 tn
 ue
-uB
+sN
 uV
 rl
 uU
@@ -23949,12 +22821,12 @@ fo
 fo
 fo
 fo
-qA
+wk
 qc
 qx
 rl
 sc
-sP
+uE
 tx
 uf
 uE
@@ -24249,7 +23121,7 @@ fo
 fo
 fo
 fo
-qA
+wk
 fo
 nj
 nj
@@ -24399,7 +23271,7 @@ ac
 ac
 fo
 fo
-qA
+wk
 fo
 nj
 rj
@@ -24549,13 +23421,13 @@ ac
 ac
 ac
 ac
-qA
+wk
 fo
 nj
 rm
 sg
 sT
-tC
+vS
 ug
 uG
 sT
@@ -25154,7 +24026,7 @@ qc
 qE
 rs
 sk
-sW
+tF
 tF
 ul
 uH
@@ -25299,7 +24171,7 @@ ni
 nH
 ou
 oW
-pu
+pA
 pZ
 qG
 rr
@@ -25310,7 +24182,7 @@ uk
 uI
 uC
 uQ
-vi
+vd
 nj
 ac
 ac
@@ -25602,7 +24474,7 @@ oS
 nH
 qc
 qF
-sZ
+tb
 sl
 sX
 tG
@@ -25753,8 +24625,8 @@ nj
 lo
 qJ
 rw
-so
-ta
+sl
+tb
 tI
 un
 uK
@@ -25904,7 +24776,7 @@ qe
 qI
 qK
 sn
-sZ
+tb
 rl
 sd
 nj
@@ -26052,9 +24924,9 @@ pb
 pG
 qf
 qL
-qM
+qK
 sp
-tc
+tb
 rl
 up
 uJ
@@ -26201,7 +25073,7 @@ lo
 lo
 lo
 lo
-ng
+rc
 rc
 sp
 tb
@@ -26504,7 +25376,7 @@ lo
 lo
 lo
 sq
-td
+uJ
 lo
 nj
 nj

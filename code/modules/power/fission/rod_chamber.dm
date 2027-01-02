@@ -1,6 +1,6 @@
 #define CHAMBER_HEAT_DAMAGE 15 //! How much damage reactor chambers do when on.
 
-/obj/machinery/atmospherics/reactor_chamber
+/obj/machinery/reactor_chamber
 	name = "rod housing chamber"
 	desc = "Камера для размещения ядерных стержней различных типов, необходимых для протекания реакции деления."
 	icon = 'icons/obj/fission/reactor_chamber.dmi'
@@ -11,9 +11,10 @@
 	armor = list(melee = 80, bullet = 30, laser = 30, energy = 10, bomb = 40, fire = INFINITY, acid = INFINITY) // Fairly robust
 	idle_power_usage = 100
 	resistance_flags = parent_type::resistance_flags | NO_MALF_EFFECT
+	circuit = /obj/item/circuitboard/machine/reactor_chamber
 
 	/// Each reactor chamber can only be linked to a single reactor, if somehow theres two.
-	var/obj/machinery/atmospherics/fission_reactor/linked_reactor
+	var/obj/machinery/fission_reactor/linked_reactor
 	/// Holds the specific rod inserted into the chamber
 	var/obj/item/nuclear_rod/held_rod
 	/// Is the chamber up, down, or open
@@ -42,8 +43,9 @@
 	var/durability_level = 0
 	/// Holds our previous overlay.
 	var/previous_durability_level
+	var/welded
 
-/obj/machinery/atmospherics/reactor_chamber/get_ru_names()
+/obj/machinery/reactor_chamber/get_ru_names()
 	return alist(
 		NOMINATIVE = "камера размещения стержней",
 		GENITIVE = "камеры размещения стержней",
@@ -53,38 +55,30 @@
 		PREPOSITIONAL = "камере размещения стержней",
 	)
 
-/obj/machinery/atmospherics/reactor_chamber/Initialize(mapload)
+/obj/machinery/reactor_chamber/Initialize(mapload)
 	. = ..()
 	dupe_check()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/machine/reactor_chamber(src)
-	component_parts += new /obj/item/stock_parts/manipulator(src)
-	component_parts += new /obj/item/stack/sheet/mineral/plastitanium(src, 2)
-	component_parts += new /obj/item/stack/sheet/metal(src, 2)
-	component_parts += new /obj/item/stack/cable_coil(src, 5)
-	RefreshParts()
 	update_icon(UPDATE_OVERLAYS)
-	return INITIALIZE_HINT_LATELOAD
 
 // Needs to be late so it does not initialize before the reactor or the other neighbors are ready
-/obj/machinery/atmospherics/reactor_chamber/LateInitialize()
+/obj/machinery/reactor_chamber/post_machine_initialize()
 	. = ..()
 	find_link()
 	update_icon(UPDATE_OVERLAYS)
 
-/obj/machinery/atmospherics/reactor_chamber/uranium
+/obj/machinery/reactor_chamber/uranium
 
-/obj/machinery/atmospherics/reactor_chamber/uranium/Initialize(mapload)
+/obj/machinery/reactor_chamber/uranium/Initialize(mapload)
 	. = ..()
 	held_rod = new /obj/item/nuclear_rod/fuel/uranium_238(src)
 
-/obj/machinery/atmospherics/reactor_chamber/heavy_water
+/obj/machinery/reactor_chamber/heavy_water
 
-/obj/machinery/atmospherics/reactor_chamber/heavy_water/Initialize(mapload)
+/obj/machinery/reactor_chamber/heavy_water/Initialize(mapload)
 	. = ..()
 	held_rod = new /obj/item/nuclear_rod/moderator/heavy_water(src)
 
-/obj/machinery/atmospherics/reactor_chamber/examine(mob/user)
+/obj/machinery/reactor_chamber/examine(mob/user)
 	. = ..()
 	. += span_notice("[DECLENT_RU_CAP(src, ACCUSATIVE)] можно опечатать и вскрыть с помощью включённой сварки в режиме вреда, но только когда камера опущена.")
 	. += span_notice("ПКМ — открыть и закрыть защитный кожух, пока камера поднята.")
@@ -98,7 +92,7 @@
 	if(length(deep_info))
 		. += boxed_message(deep_info.Join("<br>"))
 
-/obj/machinery/atmospherics/reactor_chamber/on_deconstruction()
+/obj/machinery/reactor_chamber/on_deconstruction()
 	desync()
 	if(held_rod) // We shouldnt be able to decon with this in, but just in case
 		if(held_rod.reactor_overheat_modifier)
@@ -107,7 +101,7 @@
 		held_rod = null
 	return ..()
 
-/obj/machinery/atmospherics/reactor_chamber/Destroy()
+/obj/machinery/reactor_chamber/Destroy()
 	if(held_rod && held_rod.reactor_overheat_modifier)
 		linked_reactor.update_overheat_threshold(-held_rod.reactor_overheat_modifier)
 	QDEL_NULL(held_rod)
@@ -115,10 +109,7 @@
 		desync()
 	return ..()
 
-/obj/machinery/atmospherics/reactor_chamber/update_icon_state()
-	return
-
-/obj/machinery/atmospherics/reactor_chamber/update_overlays()
+/obj/machinery/reactor_chamber/update_overlays()
 	. = ..()
 	if(welded)
 		var/mutable_appearance/weld_overlay = mutable_appearance(layer = BELOW_OBJ_LAYER + 0.03)
@@ -181,19 +172,19 @@
 	. += durability_overlay
 
 /// Check for multiple on a tile and nuke it
-/obj/machinery/atmospherics/reactor_chamber/proc/dupe_check()
-	var/obj/machinery/atmospherics/reactor_chamber/chamber = locate() in range(0, src)
+/obj/machinery/reactor_chamber/proc/dupe_check()
+	var/obj/machinery/reactor_chamber/chamber = locate() in range(0, src)
 	if(chamber && chamber != src)
 		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] не помещается здесь и разрушается!"))
 		chamber.deconstruct()
 
-/obj/machinery/atmospherics/reactor_chamber/attack_hand(mob/user)
+/obj/machinery/reactor_chamber/attack_hand(mob/user)
 	if(!user)
 		return
 	if(linked_reactor && linked_reactor.admin_intervention)
 		to_chat(user, span_warning("Необычная сила мешает вам переместить камеру!"))
 		return
-	if(stat & NOPOWER)
+	if(machine_stat & NOPOWER)
 		to_chat(user, span_warning("Замки камеры не разблокируются без питания!"))
 		return
 
@@ -251,7 +242,7 @@
 			return
 	update_icon(UPDATE_OVERLAYS)
 
-/obj/machinery/atmospherics/reactor_chamber/attack_hand_secondary(mob/user, list/modifiers)
+/obj/machinery/reactor_chamber/attack_hand_secondary(mob/user, list/modifiers)
 	. = ..()
 
 	. = SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
@@ -278,7 +269,7 @@
 	if(!lockout)
 		close()
 
-/obj/machinery/atmospherics/reactor_chamber/proc/density_check(mob/user)
+/obj/machinery/reactor_chamber/proc/density_check(mob/user)
 	for(var/atom/thing in get_turf(src))
 		if(thing == src)
 			continue
@@ -287,7 +278,7 @@
 			return FALSE
 	return TRUE
 
-/obj/machinery/atmospherics/reactor_chamber/item_interaction(mob/living/user, obj/item/used, list/modifiers)
+/obj/machinery/reactor_chamber/item_interaction(mob/living/user, obj/item/used, list/modifiers)
 	if(issilicon(user) && get_dist(src, user) > 1)
 		attack_hand(user)
 		return ITEM_INTERACT_SUCCESS
@@ -314,26 +305,28 @@
 	update_icon(UPDATE_OVERLAYS)
 	return ITEM_INTERACT_SUCCESS
 
-/obj/machinery/atmospherics/reactor_chamber/screwdriver_act(mob/living/user, obj/item/I)
+/obj/machinery/reactor_chamber/screwdriver_act(mob/living/user, obj/item/I)
 	if(!I.use_tool(src, user, 0, volume = 0))
-		return
-	. = TRUE
+		return NONE
 	if(chamber_state != CHAMBER_OPEN)
 		to_chat(user, span_alert("Сначала поднимите и откройте [declent_ru(ACCUSATIVE)]!"))
-		return
+		return ITEM_INTERACT_BLOCKING
 	if(linked_reactor && !linked_reactor.offline)
 		to_chat(user, span_alert("Пока реактор включён, предохранительные замки не позволяют проводить обслуживание!"))
-		return
+		return ITEM_INTERACT_BLOCKING
 	if(held_rod)
 		to_chat(user, span_alert("К обслуживаемой панели нельзя подобраться, если внутри стержень!"))
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
 		return
-	default_deconstruction_screwdriver(user, "chamber_maint", "chamber_open", I)
+	update_appearance(UPDATE_ICON_STATE)
 
-/obj/machinery/atmospherics/reactor_chamber/crowbar_act(mob/living/user, obj/item/I)
+/obj/machinery/reactor_chamber/crowbar_act(mob/living/user, obj/item/I)
 	. = TRUE
 	default_deconstruction_crowbar(user, I)
 
-/obj/machinery/atmospherics/reactor_chamber/welder_act(mob/living/user, obj/item/I)
+/obj/machinery/reactor_chamber/welder_act(mob/living/user, obj/item/I)
 	if(user.a_intent == INTENT_HARM)
 		if(chamber_state == CHAMBER_OVERLOAD_IDLE || chamber_state == CHAMBER_OVERLOAD_ACTIVE)
 			to_chat(user, span_warning("Вряд ли стоит пытаться сварить это прямо сейчас."))
@@ -358,11 +351,11 @@
 		to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] не нуждается в ремонте."))
 		return TRUE
 
-/obj/machinery/atmospherics/reactor_chamber/multitool_act(mob/living/user, obj/item/I)
+/obj/machinery/reactor_chamber/multitool_act(mob/living/user, obj/item/I)
 	. = TRUE
 	ui_interact(user)
 
-/obj/machinery/atmospherics/reactor_chamber/ui_interact(mob/user, datum/tgui/ui = null)
+/obj/machinery/reactor_chamber/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		for(var/datum/tgui/other_ui in user.tgui_open_uis?.Copy())
@@ -371,10 +364,10 @@
 		ui = new(user, src, "ReactorChamber", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
-/obj/machinery/atmospherics/reactor_chamber/ui_state(mob/user)
+/obj/machinery/reactor_chamber/ui_state(mob/user)
 	return GLOB.default_state
 
-/obj/machinery/atmospherics/reactor_chamber/ui_data(mob/user)
+/obj/machinery/reactor_chamber/ui_data(mob/user)
 	var/list/data = list()
 	data["chamber_down"] = (chamber_state == CHAMBER_DOWN)
 	data["linked"] = !!linked_reactor
@@ -422,7 +415,7 @@
 
 	return data
 
-/obj/machinery/atmospherics/reactor_chamber/proc/get_deep_examine_info()
+/obj/machinery/reactor_chamber/proc/get_deep_examine_info()
 	if(chamber_state != CHAMBER_DOWN)
 		return null
 	if(!held_rod)
@@ -473,7 +466,7 @@
 
 	return message
 
-/obj/machinery/atmospherics/reactor_chamber/proc/show_deep_examine(mob/user)
+/obj/machinery/reactor_chamber/proc/show_deep_examine(mob/user)
 	var/list/info = get_deep_examine_info()
 	if(!info)
 		return TRUE
@@ -481,13 +474,13 @@
 	to_chat(user, boxed_message(info.Join("<br>")))
 	return TRUE
 
-/obj/machinery/atmospherics/reactor_chamber/proc/raise(playsound = TRUE)
+/obj/machinery/reactor_chamber/proc/raise(playsound = TRUE)
 	chamber_state = CHAMBER_UP
 	flick("chamber_up_anim", src)
 	lockout = TRUE
 	addtimer(CALLBACK(src, PROC_REF(finish_raise_anim)), 0.7 SECONDS)
 	update_appearance(UPDATE_ICON_STATE | UPDATE_OVERLAYS)
-	density = TRUE
+	set_density(TRUE)
 	operational = FALSE
 	enriching = FALSE
 	requirements_met = FALSE
@@ -505,7 +498,7 @@
 			held_rod.start_rads(linked_reactor.reactivity_multiplier)
 
 	update_appearance(UPDATE_OVERLAYS)
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in neighbors)
+	for(var/obj/machinery/reactor_chamber/chamber in neighbors)
 		if(!chamber.held_rod)
 			continue
 		if(chamber.check_status())
@@ -513,11 +506,11 @@
 		else
 			chamber.requirements_met = FALSE
 
-/obj/machinery/atmospherics/reactor_chamber/proc/finish_raise_anim()
+/obj/machinery/reactor_chamber/proc/finish_raise_anim()
 	lockout = FALSE
 
-/obj/machinery/atmospherics/reactor_chamber/proc/lower(playsound = TRUE)
-	density = FALSE
+/obj/machinery/reactor_chamber/proc/lower(playsound = TRUE)
+	set_density(FALSE)
 	layer = BELOW_OBJ_LAYER
 	if(playsound)
 		playsound(loc, 'sound/items/deconstruct.ogg', 50, TRUE)
@@ -548,7 +541,10 @@
 	check_minimum_modifier()
 	update_icon()
 
-/obj/machinery/atmospherics/reactor_chamber/update_icon_state()
+/obj/machinery/reactor_chamber/update_icon_state()
+	if(panel_open)
+		icon_state = "chamber_maint"
+		return
 	switch(chamber_state)
 		if(CHAMBER_DOWN, CHAMBER_OVERLOAD_ACTIVE)
 			icon_state = "chamber_down"
@@ -560,7 +556,7 @@
 			icon_state = "chamber_overload"
 	return ..()
 
-/obj/machinery/atmospherics/reactor_chamber/proc/close(playsound = TRUE)
+/obj/machinery/reactor_chamber/proc/close(playsound = TRUE)
 	chamber_state = CHAMBER_UP
 	new /obj/effect/temp_visual/chamber_closing(loc)
 	addtimer(CALLBACK(src, PROC_REF(finish_closing)), 0.5 SECONDS)
@@ -568,11 +564,11 @@
 	if(playsound)
 		playsound(loc, 'sound/machines/switch.ogg', 50, TRUE)
 
-/obj/machinery/atmospherics/reactor_chamber/proc/finish_closing()
+/obj/machinery/reactor_chamber/proc/finish_closing()
 	lockout = FALSE
 	update_appearance(UPDATE_ICON_STATE | UPDATE_OVERLAYS)
 
-/obj/machinery/atmospherics/reactor_chamber/proc/open(playsound = TRUE)
+/obj/machinery/reactor_chamber/proc/open(playsound = TRUE)
 	chamber_state = CHAMBER_OPEN
 	var/cover_icon = mutable_appearance(icon, icon_state = "doors_opening", layer = ABOVE_ALL_MOB_LAYER + 0.02)
 	flick_overlay_view(cover_icon, 0.5 SECONDS)
@@ -582,10 +578,10 @@
 		playsound(loc, 'sound/machines/switch.ogg', 50, TRUE)
 	update_appearance(UPDATE_ICON_STATE | UPDATE_OVERLAYS)
 
-/obj/machinery/atmospherics/reactor_chamber/proc/finish_opening()
+/obj/machinery/reactor_chamber/proc/finish_opening()
 	lockout = FALSE
 
-/obj/machinery/atmospherics/reactor_chamber/proc/set_idle_overload()
+/obj/machinery/reactor_chamber/proc/set_idle_overload()
 	if(chamber_state == CHAMBER_DOWN)
 		chamber_state = CHAMBER_OVERLOAD_IDLE
 	if(welded)
@@ -595,14 +591,14 @@
 	requirements_met = FALSE
 	update_appearance(UPDATE_ICON_STATE | UPDATE_OVERLAYS)
 
-/obj/machinery/atmospherics/reactor_chamber/proc/set_active_overload()
+/obj/machinery/reactor_chamber/proc/set_active_overload()
 	chamber_state = CHAMBER_OVERLOAD_ACTIVE
 	update_appearance(UPDATE_ICON_STATE | UPDATE_OVERLAYS)
 
 /// Gets the neighbors of the current chamber, and adds itself to its neighbors. can prompt a cascade of linking
-/obj/machinery/atmospherics/reactor_chamber/proc/get_neighbors()
+/obj/machinery/reactor_chamber/proc/get_neighbors()
 	for(var/direction in GLOB.cardinal)
-		var/obj/machinery/atmospherics/reactor_chamber/chamber = locate() in get_step(src, direction)
+		var/obj/machinery/reactor_chamber/chamber = locate() in get_step(src, direction)
 		if(!chamber)
 			continue
 		if(chamber.linked_reactor && chamber.linked_reactor != linked_reactor) // If for some god forsaken reason we have two
@@ -617,9 +613,9 @@
 			chamber.get_neighbors()
 
 /// Removes the chamber from neighbor from its neighbors, and forces them to run status checks
-/obj/machinery/atmospherics/reactor_chamber/proc/desync()
+/obj/machinery/reactor_chamber/proc/desync()
 	if(length(neighbors))
-		for(var/obj/machinery/atmospherics/reactor_chamber/chamber in neighbors)
+		for(var/obj/machinery/reactor_chamber/chamber in neighbors)
 			chamber.neighbors -= src
 		neighbors.Cut()
 	if(linked_reactor)
@@ -627,7 +623,7 @@
 		linked_reactor.clear_reactor_network(restart = TRUE)
 
 /// Forms the two-way link between the reactor and the chamber, then searches for valid neighbors.
-/obj/machinery/atmospherics/reactor_chamber/proc/form_link(obj/machinery/atmospherics/fission_reactor/reactor)
+/obj/machinery/reactor_chamber/proc/form_link(obj/machinery/fission_reactor/reactor)
 	if(linked_reactor || skip_link) // Prevent duplicate linking or unwanted chambers
 		return
 	linked_reactor = reactor
@@ -635,28 +631,28 @@
 	get_neighbors()
 
 /// Searches for a valid reactor or linked chamber nearby
-/obj/machinery/atmospherics/reactor_chamber/proc/find_link()
+/obj/machinery/reactor_chamber/proc/find_link()
 	if(linked_reactor) // We already have a linked reactor
 		return
 	var/turf/nearby_turf
 	for(var/direction in GLOB.cardinal)
 		nearby_turf = get_step(src, direction)
-		var/obj/machinery/atmospherics/fission_reactor/reactor = locate() in nearby_turf
+		var/obj/machinery/fission_reactor/reactor = locate() in nearby_turf
 		if(reactor)
 			form_link(reactor)
 			return TRUE
 		var/obj/structure/filler/filler = locate() in nearby_turf
-		if(filler &&istype(filler.parent, /obj/machinery/atmospherics/fission_reactor))
+		if(filler &&istype(filler.parent, /obj/machinery/fission_reactor))
 			form_link(filler.parent)
 			return TRUE
-		var/obj/machinery/atmospherics/reactor_chamber/chamber = locate() in nearby_turf
+		var/obj/machinery/reactor_chamber/chamber = locate() in nearby_turf
 		if(chamber &&chamber.linked_reactor)
 			form_link(chamber.linked_reactor)
 			return TRUE
 	return FALSE
 
 /// Validates that all rod requirements are being met
-/obj/machinery/atmospherics/reactor_chamber/proc/check_status()
+/obj/machinery/reactor_chamber/proc/check_status()
 	if(!held_rod)
 		return FALSE
 
@@ -665,7 +661,7 @@
 	if(!temp_requirements)
 		return TRUE
 
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in neighbors)
+	for(var/obj/machinery/reactor_chamber/chamber in neighbors)
 		if(!chamber.operational)
 			continue
 		if(chamber.held_rod.type in temp_requirements)
@@ -681,7 +677,7 @@
 
 	return FALSE
 
-/obj/machinery/atmospherics/reactor_chamber/process()
+/obj/machinery/reactor_chamber/process()
 	if(!linked_reactor)
 		if(find_link())
 			get_neighbors()
@@ -726,7 +722,7 @@
 			update_icon(UPDATE_OVERLAYS)
 		return
 
-/obj/machinery/atmospherics/reactor_chamber/process_atmos()
+/obj/machinery/reactor_chamber/process_atmos()
 	if(!held_rod || !linked_reactor || linked_reactor.offline)
 		return
 	if(chamber_state != CHAMBER_OPEN && chamber_state != CHAMBER_UP)
@@ -739,7 +735,7 @@
 
 /datum/milla_safe/chamber_process
 
-/datum/milla_safe/chamber_process/on_run(obj/machinery/atmospherics/reactor_chamber/chamber)
+/datum/milla_safe/chamber_process/on_run(obj/machinery/reactor_chamber/chamber)
 	var/turf/location = get_turf(chamber)
 	var/datum/gas_mixture/environment = get_turf_air(location)
 
@@ -764,13 +760,13 @@
 	environment.set_temperature(temp + heat_change)
 
 /// Calculate how much heat and energy we should be making
-/obj/machinery/atmospherics/reactor_chamber/proc/calculate_stats(operating_rate = 0)
+/obj/machinery/reactor_chamber/proc/calculate_stats(operating_rate = 0)
 	power_total = (held_rod.power_amount * operating_rate)
 	heat_total = (held_rod.heat_amount * operating_rate)
 
 	power_mod_total = 1
 	heat_mod_total = 1
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in neighbors)
+	for(var/obj/machinery/reactor_chamber/chamber in neighbors)
 		if(!chamber.held_rod || chamber.chamber_state == CHAMBER_OPEN)
 			continue
 		if(istype(chamber.held_rod, /obj/item/nuclear_rod/coolant) && !chamber.operational) // Do not apply negative heat gen on coolant when not on.
@@ -784,7 +780,7 @@
 	power_total *= power_mod_total
 	heat_total *= heat_mod_total
 
-/obj/machinery/atmospherics/reactor_chamber/proc/eject_rod()
+/obj/machinery/reactor_chamber/proc/eject_rod()
 	raise(FALSE)
 	open(FALSE)
 	var/datum/effect_system/fluid_spread/smoke/bad/smoke = new()
@@ -807,17 +803,17 @@
 	playsound(src, 'sound/effects/bang.ogg', 70, TRUE)
 	audible_message(span_userdanger("БАБАХ!"))
 
-/obj/machinery/atmospherics/reactor_chamber/proc/weld_shut()
+/obj/machinery/reactor_chamber/proc/weld_shut()
 	welded = TRUE
 	playsound(loc, 'sound/items/welder2.ogg', 60, TRUE)
 	update_icon(UPDATE_OVERLAYS)
 
-/obj/machinery/atmospherics/reactor_chamber/proc/unweld()
+/obj/machinery/reactor_chamber/proc/unweld()
 	welded = FALSE
 	playsound(loc, 'sound/items/welder2.ogg', 60, TRUE)
 	update_icon(UPDATE_OVERLAYS)
 
-/obj/machinery/atmospherics/reactor_chamber/proc/burn_handler(mob/user)
+/obj/machinery/reactor_chamber/proc/burn_handler(mob/user)
 	var/burn_damage = CHAMBER_HEAT_DAMAGE
 	if(linked_reactor.check_overheating()) // Ouch, even hotter!
 		burn_damage *= 2
@@ -842,7 +838,7 @@
 		burn_damage *= 0.5
 	living_user.adjustFireLoss(burn_damage)
 
-/obj/machinery/atmospherics/reactor_chamber/proc/check_minimum_modifier()
+/obj/machinery/reactor_chamber/proc/check_minimum_modifier()
 	if(!linked_reactor)
 		return
 	if(!held_rod)
@@ -875,15 +871,15 @@
 
 /// Lets not break the reactor with this.
 /obj/effect/immovablerod/nuclear_rod/Bump(atom/clong)
-	if(istype(clong, /obj/machinery/atmospherics/fission_reactor))
+	if(istype(clong, /obj/machinery/fission_reactor))
 		return
 
 	if(istype(clong, /obj/structure/filler))
 		var/obj/structure/filler/filler = clong
-		if(istype(filler.parent, /obj/machinery/atmospherics/fission_reactor))
+		if(istype(filler.parent, /obj/machinery/fission_reactor))
 			return
 
-	if(istype(clong, /obj/machinery/atmospherics/reactor_chamber))
+	if(istype(clong, /obj/machinery/reactor_chamber))
 		return
 
 	return ..()

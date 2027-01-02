@@ -52,8 +52,8 @@
 	new prize(get_turf(src), score || rand(1, 10))
 
 /obj/machinery/computer/arcade/emp_act(severity)
-	..(severity)
-	if(stat & (NOPOWER|BROKEN))
+	. = ..(severity)
+	if(!is_operational)
 		return
 	var/num_of_prizes = 0
 	switch(severity)

@@ -42,9 +42,7 @@
 /turf/simulated/floor/plasteel/lavaland_air,
 /area/ruin/unpowered)
 "bK" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -301,9 +299,7 @@
 /turf/simulated/floor/plating/lavaland_air,
 /area/ruin/unpowered)
 "nt" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /mob/living/simple_animal/hostile/asteroid/hivelord/legion,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -333,7 +329,7 @@
 /turf/simulated/floor/plating/lavaland_air,
 /area/ruin/unpowered)
 "nN" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -422,7 +418,7 @@
 /turf/simulated/floor/plating/lavaland_air,
 /area/lavaland/surface/outdoors)
 "sm" = (
-/obj/machinery/atmospherics/unary/tank/oxygen_agent_b,
+/obj/machinery/atmospherics/components/tank/oxygen_agent_b,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating/lavaland_air,
 /area/ruin/unpowered)
@@ -485,7 +481,7 @@
 /turf/simulated/floor/plasteel/lavaland_air,
 /area/ruin/unpowered)
 "vF" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -709,7 +705,7 @@
 "CQ" = (
 /obj/effect/mapping_helpers/turfs/burn,
 /obj/effect/mapping_helpers/turfs/damage,
-/obj/machinery/atmospherics/pipe/manifold/hidden,
+/obj/machinery/atmospherics/pipe/smart/manifold/general/hidden,
 /obj/machinery/light_construct/small,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -901,9 +897,7 @@
 "Mj" = (
 /obj/effect/mapping_helpers/turfs/burn,
 /obj/effect/mapping_helpers/turfs/damage,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating/lavaland_air,

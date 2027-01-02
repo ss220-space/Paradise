@@ -278,9 +278,7 @@
 	},
 /area/shuttle/administration)
 "hY" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/window/reinforced{
 	dir = 4
 	},
@@ -693,7 +691,7 @@
 /turf/simulated/floor/mech_bay_recharge_floor,
 /area/shuttle/administration)
 "yu" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 8;
 	frequency = 1331;
 	id_tag = "admin_s_pump"
@@ -846,7 +844,7 @@
 /turf/simulated/floor/shuttle/transparent_floor,
 /area/shuttle/administration)
 "FU" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/window/reinforced{
 	dir = 1
 	},
@@ -917,7 +915,7 @@
 /turf/simulated/floor/redgrid,
 /area/shuttle/administration)
 "Hv" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/shuttle{
@@ -926,9 +924,7 @@
 	},
 /area/shuttle/administration)
 "HQ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_inner";
@@ -1087,9 +1083,7 @@
 	},
 /area/shuttle/administration)
 "Nf" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/shuttle{
 	icon = 'icons/turf/floors.dmi';
 	icon_state = "dark"
@@ -1255,7 +1249,7 @@
 	},
 /area/shuttle/administration)
 "Vq" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/wall/shuttle{
 	icon = 'icons/turf/walls/shuttle/gray_shuttle_wall.dmi'
 	},

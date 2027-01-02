@@ -29,7 +29,7 @@
 	. = ..()
 
 /obj/item/circuit_component/hear/populate_ports()
-	on = add_input_port("Вкл", PORT_TYPE_NUMBER, default = 1)
+	on = add_input_port("Вкл", PORT_TYPE_BOOLEAN, default = TRUE)
 	message_port = add_output_port("Сообщение", PORT_TYPE_STRING)
 	speaker_port = add_output_port("Объект", PORT_TYPE_ATOM)
 	speaker_name = add_output_port("Имя", PORT_TYPE_STRING)

@@ -277,7 +277,7 @@ no power level overlay is currently in the overlays list.
 		turn_off()
 		return
 	move_resist = INFINITY
-	//set_explosion_block(INFINITY)
+	set_explosion_block(INFINITY)
 	recalculate_atmos_connectivity()
 	addtimer(CALLBACK(src, PROC_REF(setup_field), 1), 0.1 SECONDS)
 	addtimer(CALLBACK(src, PROC_REF(setup_field), 2), 0.2 SECONDS)
@@ -353,6 +353,7 @@ no power level overlay is currently in the overlays list.
 	update_appearance()
 
 	move_resist = initial(move_resist)
+	set_explosion_block(0)
 
 /obj/machinery/field/generator/proc/shield_floor(create)
 	if(length(connected_gens) < 2)
@@ -411,11 +412,7 @@ no power level overlay is currently in the overlays list.
 	anchored = TRUE
 	state = FG_WELDED
 
-/obj/machinery/field/generator/starts_on/Initialize(mapload)
-	. = ..()
-	return INITIALIZE_HINT_LATELOAD
-
-/obj/machinery/field/generator/starts_on/LateInitialize()
+/obj/machinery/field/generator/starts_on/post_machine_initialize()
 	. = ..()
 	turn_on()
 

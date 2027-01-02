@@ -20,6 +20,7 @@
 	icon_state = "core"
 	// This starts as off so you cant make cores as hot spares
 	active = FALSE
+	circuit = /obj/item/circuitboard/tcomms/core
 	/// The NTTC config for this device
 	var/datum/nttc_configuration/nttc = new()
 	/// List of all reachable devices
@@ -62,7 +63,6 @@
 	while(below)
 		reachable_zlevels |= below.z
 		below = GET_TURF_BELOW(below)
-	component_parts += new /obj/item/circuitboard/tcomms/core(null)
 	if(check_power_on())
 		active = TRUE
 	else
@@ -92,7 +92,7 @@
  */
 /obj/machinery/tcomms/core/proc/zlevel_reachable(zlevel)
 	// Nothing is reachable if the core is offline, unpowered, or ion'd
-	if(!active || (stat & NOPOWER) || ion)
+	if(!active || !is_operational || ion)
 		return FALSE
 	if(zlevel in reachable_zlevels)
 		return TRUE
@@ -110,7 +110,7 @@
  */
 /obj/machinery/tcomms/core/proc/handle_message(datum/tcomms_message/tcm)
 	// Don't do anything with rejected signals, if were offline, if we are ion'd, or if we have no power
-	if(tcm.reject || !active || (stat & NOPOWER) || ion)
+	if(tcm.reject || !active || !is_operational || ion)
 		return FALSE
 	// Kill the signal if its on a z-level that isnt reachable
 	if(!zlevel_reachable(tcm.source_level))
@@ -165,7 +165,7 @@
 	// Add all the linked relays in
 	for(var/obj/machinery/tcomms/relay/R in linked_relays)
 		// Only if the relay is active
-		if(R.active && !(R.stat & NOPOWER))
+		if(R.active && R.is_operational)
 			reachable_zlevels |= R.loc.z
 
 /**
@@ -196,7 +196,7 @@
 			continue
 		// If another core is active, return FALSE
 		if(C.active)
-			if(C.stat & NOPOWER)	// If another core has no power but is supposed to be on, we shut it down so we can continue.
+			if(!C.is_operational)	// If another core has no power but is supposed to be on, we shut it down so we can continue.
 				C.active = FALSE	// Since only one active core is allowed per z level, give priority to the one actually working.
 				C.update_icon(UPDATE_ICON_STATE)
 			else
@@ -247,7 +247,7 @@
 			continue
 		// Assume false
 		var/status = FALSE
-		if(R.active && !(R.stat & NOPOWER))
+		if(R.active && R.is_operational)
 			status = TRUE
 
 		relays += list(list("addr" = R.UID(), "net_id" = R.network_id, "sector" = R.loc.z, "status" = status))

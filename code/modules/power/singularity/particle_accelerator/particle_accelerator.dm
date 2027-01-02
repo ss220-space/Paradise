@@ -237,11 +237,11 @@
 	if(construction_state == ACCELERATOR_WIRED)
 		SCREWDRIVER_CLOSE_PANEL_MESSAGE
 		construction_state = ACCELERATOR_READY
-		use_power = IDLE_POWER_USE
+		update_use_power(IDLE_POWER_USE)
 	else
 		SCREWDRIVER_OPEN_PANEL_MESSAGE
 		construction_state = ACCELERATOR_WIRED
-		use_power = NO_POWER_USE
+		update_use_power(NO_POWER_USE)
 		update_state()
 	update_icon()
 

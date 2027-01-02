@@ -34,6 +34,7 @@
 		desc = "It displays \"[name]\"."
 
 /obj/structure/sign/barsign/obj_break(damage_flag)
+	. = ..()
 	if(!broken && !(obj_flags & NODECONSTRUCT))
 		broken = TRUE
 

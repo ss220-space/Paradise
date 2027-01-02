@@ -17,7 +17,7 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 	layer = MOB_LAYER
 	//flags = PREVENT_CONTENTS_EXPLOSION
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF | FREEZE_PROOF
-	//critical_machine = TRUE
+	critical_machine = TRUE
 	base_icon_state = "sm"
 	icon_state = "sm"
 	light_on = FALSE
@@ -211,7 +211,7 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 	absorbed_gasmix = new()
 	set_delam(SM_DELAM_PRIO_NONE, /datum/sm_delam/explosive)
 	//SSair.start_processing_machine(src)
-	SSair.atmos_machinery += src
+	SSair.start_processing_machine(src)
 	countdown = new(src)
 	countdown.start()
 	GLOB.poi_list |= src
@@ -243,7 +243,7 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 		QDEL_NULL(warp)
 	investigate_log("has been destroyed.", INVESTIGATE_ENGINE)
 	//SSair.stop_processing_machine(src)
-	SSair.atmos_machinery -= src
+	SSair.stop_processing_machine(src)
 	absorbed_gasmix = null
 	GLOB.poi_list -= src
 	QDEL_NULL(countdown)

@@ -46,7 +46,7 @@
 	attack_hand(user)
 
 /obj/machinery/computer/crew/attack_hand(mob/user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	if(..())

@@ -20,8 +20,8 @@
 		if(ismecha(O) || isspacepod(O)) //no fun allowed
 			return FALSE
 
-		if(istype(target, /obj/machinery/atmospherics/reactor_chamber))
-			var/obj/machinery/atmospherics/reactor_chamber/chamber = target
+		if(istype(target, /obj/machinery/reactor_chamber))
+			var/obj/machinery/reactor_chamber/chamber = target
 			if(chamber.chamber_state != CHAMBER_OPEN) // we need to handle this a bit special
 				chamber.attack_hand(chassis.occupant)
 				return FALSE

@@ -109,7 +109,7 @@
 	},
 /area/awaymission/spacebattle/syndicate2)
 "ar" = (
-/obj/machinery/atmospherics/unary/cryo_cell,
+/obj/machinery/atmospherics/components/unary/cryo_cell,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor3"
 	},
@@ -981,10 +981,8 @@
 	},
 /area/awaymission/spacebattle/kitchen)
 "cY" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
-/obj/machinery/atmospherics/unary/thermomachine/heater/upgraded,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
+/obj/machinery/atmospherics/components/unary/thermomachine/heater/upgraded,
 /obj/structure/window/plasmareinforced{
 	dir = 4;
 	simulated = 0
@@ -1052,7 +1050,7 @@
 /turf/space,
 /area/awaymission/spacebattle/engineering)
 "dj" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
 /turf/simulated/floor/engine,
 /area/awaymission/spacebattle/engine)
 "dk" = (
@@ -1387,14 +1385,12 @@
 	},
 /area/awaymission/spacebattle/kitchen)
 "eo" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/window/plasmareinforced{
 	dir = 4;
 	simulated = 0
 	},
-/obj/machinery/atmospherics/unary/thermomachine/heater/upgraded{
+/obj/machinery/atmospherics/components/unary/thermomachine/heater/upgraded{
 	dir = 1
 	},
 /obj/machinery/light/small,
@@ -1860,10 +1856,8 @@
 	},
 /area/awaymission/spacebattle/hallway8)
 "fZ" = (
-/obj/machinery/power/compressor{
-	comp_id = "incineratorturbine";
-	dir = 8;
-	luminosity = 2
+/obj/machinery/power/turbine/inlet_compressor{
+	dir = 8
 	},
 /obj/structure/window/plasmareinforced{
 	dir = 4
@@ -1901,9 +1895,7 @@
 	},
 /area/awaymission/spacebattle/syndicate2)
 "gf" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/item/clothing/head/hardhat/atmos,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
@@ -2154,7 +2146,7 @@
 	},
 /area/awaymission/spacebattle/syndicate1)
 "gN" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/item/flag/atmos,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
@@ -2225,14 +2217,6 @@
 	icon_state = "yellow"
 	},
 /area/awaymission/spacebattle/engine)
-"gY" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 8
-	},
-/turf/simulated/floor/shuttle{
-	icon_state = "floor4"
-	},
-/area/awaymission/spacebattle/syndicate4)
 "gZ" = (
 /obj/effect/decal/cleanable/blood,
 /turf/simulated/floor/plasteel{
@@ -2335,21 +2319,6 @@
 /obj/machinery/door/airlock/engineering,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/cruiser)
-"hq" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/scrubbers{
-	dir = 4
-	},
-/obj/structure/window/plasmareinforced{
-	dir = 4;
-	simulated = 0
-	},
-/turf/simulated/floor/shuttle{
-	icon_state = "floor4"
-	},
-/area/awaymission/spacebattle/syndicate4)
 "hr" = (
 /obj/machinery/light{
 	dir = 1
@@ -2580,7 +2549,7 @@
 /area/awaymission/spacebattle/hallway11)
 "id" = (
 /obj/structure/window/plasmareinforced,
-/obj/machinery/atmospherics/unary/vent_pump/siphon/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/siphon/on{
 	dir = 8;
 	external_pressure_bound = 100;
 	external_pressure_bound_default = 100
@@ -2698,10 +2667,7 @@
 /area/space/nearstation)
 "iw" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 10;
-	initialize_directions = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "neutralcorner"
@@ -2902,7 +2868,7 @@
 /area/awaymission)
 "jg" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/binary/passive_gate{
+/obj/machinery/atmospherics/components/binary/passive_gate{
 	dir = 8
 	},
 /turf/simulated/floor/pod/dark,
@@ -3025,13 +2991,6 @@
 	},
 /turf/simulated/floor/plating/airless,
 /area/awaymission/spacebattle/syndicate3)
-"jD" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
-/obj/structure/cable,
-/turf/simulated/floor/pod/dark,
-/area/awaymission/spacebattle/hallway5)
 "jE" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -3255,10 +3214,8 @@
 	},
 /area/awaymission/spacebattle/syndicate3)
 "kp" = (
-/obj/machinery/power/compressor{
-	comp_id = "incineratorturbine";
-	dir = 8;
-	luminosity = 2
+/obj/machinery/power/turbine/inlet_compressor{
+	dir = 8
 	},
 /obj/structure/window/plasmareinforced{
 	dir = 4
@@ -3335,7 +3292,7 @@
 	},
 /area/awaymission/spacebattle/syndicate1)
 "kE" = (
-/obj/machinery/atmospherics/unary/thermomachine/heater/upgraded{
+/obj/machinery/atmospherics/components/unary/thermomachine/heater/upgraded{
 	dir = 1
 	},
 /turf/simulated/floor/shuttle{
@@ -3344,9 +3301,7 @@
 /area/awaymission/spacebattle/syndicate4)
 "kF" = (
 /obj/structure/lattice,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/space,
 /area/awaymission/spacebattle/hallway12)
 "kG" = (
@@ -3419,7 +3374,7 @@
 	},
 /area/awaymission/spacebattle/syndicate1)
 "kW" = (
-/obj/machinery/atmospherics/binary/circulator{
+/obj/machinery/atmospherics/components/binary/circulator{
 	icon_state = "circ8-off"
 	},
 /obj/structure/window/plasmareinforced,
@@ -3449,7 +3404,7 @@
 	},
 /area/space/nearstation)
 "lc" = (
-/obj/machinery/atmospherics/binary/circulator{
+/obj/machinery/atmospherics/components/binary/circulator{
 	icon_state = "circ4-off";
 	side = 4
 	},
@@ -3491,25 +3446,10 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/sec_storage)
-"lg" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 6
-	},
-/obj/structure/cable,
-/turf/simulated/floor/pod/dark,
-/area/awaymission/spacebattle/hallway5)
 "lh" = (
 /obj/machinery/kitchen_machine/oven,
 /turf/simulated/floor/plasteel/freezer,
 /area/awaymission/spacebattle/kitchen)
-"li" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
-/turf/simulated/floor/shuttle{
-	icon_state = "floor4"
-	},
-/area/awaymission/spacebattle/syndicate4)
 "lj" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/blood,
@@ -3589,7 +3529,7 @@
 /area/awaymission/spacebattle/turret1)
 "lx" = (
 /obj/structure/lattice,
-/obj/machinery/atmospherics/unary/outlet_injector,
+/obj/machinery/atmospherics/components/unary/outlet_injector,
 /turf/space,
 /area/space)
 "ly" = (
@@ -3918,7 +3858,7 @@
 /turf/space,
 /area/space)
 "mA" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "SB1_inner";
@@ -3950,12 +3890,8 @@
 	},
 /area/awaymission/spacebattle/syndicate3)
 "mH" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/manifold/visible/scrubbers{
-	dir = 8
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
+/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/visible/layer2,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -4073,17 +4009,15 @@
 	},
 /area/awaymission/spacebattle/bridge)
 "mX" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
-/obj/machinery/atmospherics/meter,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
+/obj/machinery/meter,
 /mob/living/simple_animal/hostile/syndicate/ranged/space/autogib/spacebattle,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
 /area/awaymission/spacebattle/syndicate4)
 "mY" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -4146,9 +4080,7 @@
 	pixel_y = -21
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
 	},
@@ -4270,21 +4202,6 @@
 	icon_state = "bar"
 	},
 /area/awaymission/spacebattle/kitchen)
-"nB" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/scrubbers{
-	dir = 4
-	},
-/obj/structure/window/plasmareinforced{
-	dir = 4;
-	simulated = 0
-	},
-/turf/simulated/floor/shuttle{
-	icon_state = "floor4"
-	},
-/area/awaymission/spacebattle/syndicate4)
 "nC" = (
 /obj/structure/sign/securearea{
 	pixel_x = 32
@@ -4375,7 +4292,7 @@
 	},
 /area/space/nearstation)
 "nU" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8
 	},
 /obj/structure/window/plasmareinforced{
@@ -4439,9 +4356,7 @@
 /area/awaymission/spacebattle/hallway11)
 "oi" = (
 /obj/structure/lattice,
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/space,
 /area/awaymission/spacebattle/hallway12)
 "om" = (
@@ -4637,7 +4552,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/prhallway4)
 "oY" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/pod/dark,
 /area/awaymission/spacebattle/hallway10)
 "oZ" = (
@@ -4645,7 +4560,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/bridge)
 "pa" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/pod/dark,
 /area/awaymission/spacebattle/hallway5)
 "pb" = (
@@ -4915,12 +4830,8 @@
 /turf/space,
 /area/awaymission/spacebattle/hallway12)
 "pW" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/scrubbers{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/visible/layer2,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -4966,7 +4877,7 @@
 /area/awaymission/spacebattle/syndicate2)
 "qc" = (
 /obj/structure/lattice,
-/obj/machinery/atmospherics/pipe/simple/visible/universal,
+/obj/machinery/atmospherics/pipe/layer_manifold/visible,
 /turf/space,
 /area/awaymission/spacebattle/hallway12)
 "qd" = (
@@ -5006,7 +4917,7 @@
 	},
 /area/awaymission/spacebattle/syndicate2)
 "qj" = (
-/obj/machinery/atmospherics/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	dir = 1;
 	volume = 2000
 	},
@@ -5021,7 +4932,7 @@
 /turf/simulated/floor/pod,
 /area/awaymission/spacebattle/syndicate5)
 "ql" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8
 	},
 /obj/structure/window/plasmareinforced{
@@ -5045,7 +4956,7 @@
 /turf/simulated/floor/plasteel/airless,
 /area/awaymission/spacebattle/engineering)
 "qo" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2,
 /turf/simulated/floor/engine,
 /area/awaymission/spacebattle/engine)
 "qp" = (
@@ -5075,7 +4986,7 @@
 /obj/structure/shuttle/engine/propulsion/burst{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plating,
 /area/awaymission/spacebattle/hallway1)
 "qt" = (
@@ -5164,7 +5075,7 @@
 /area/awaymission/spacebattle/sec_storage)
 "qK" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/visible,
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/pod/dark,
 /area/awaymission/spacebattle/hallway10)
 "qM" = (
@@ -5458,7 +5369,7 @@
 /turf/space,
 /area/space)
 "rF" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/pod/dark,
@@ -5821,9 +5732,7 @@
 	},
 /area/awaymission/spacebattle/syndicate2)
 "tb" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -6229,7 +6138,7 @@
 /obj/structure/window/plasmareinforced{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/visible,
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/pod/dark,
 /area/awaymission/spacebattle/hallway10)
 "ut" = (
@@ -6324,7 +6233,7 @@
 /turf/simulated/floor/plasteel/dark,
 /area/space)
 "uK" = (
-/obj/machinery/atmospherics/unary/vent_pump/siphon/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/siphon/on{
 	dir = 8;
 	external_pressure_bound = 100;
 	external_pressure_bound_default = 100
@@ -6603,7 +6512,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/prhallway5)
 "vR" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/plating/airless,
@@ -6881,12 +6790,8 @@
 	},
 /area/awaymission/spacebattle/prhallway1)
 "wP" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 10
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/visible/layer2,
 /obj/structure/window/plasmareinforced{
 	dir = 4;
 	simulated = 0
@@ -6896,7 +6801,7 @@
 	},
 /area/awaymission/spacebattle/syndicate4)
 "wQ" = (
-/obj/machinery/atmospherics/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	dir = 1;
 	volume = 2000
 	},
@@ -7237,7 +7142,7 @@
 /turf/simulated/floor/plating/airless,
 /area/awaymission/spacebattle/hallway9)
 "ya" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/turf_decal/delivery/hollow/right,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/sec_storage)
@@ -7253,9 +7158,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/hallway6)
 "ye" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/machinery/vending/wallmed/syndicate{
 	contraband = list(/obj/item/reagent_containers/syringe/charcoal=2,/obj/item/reagent_containers/syringe/antiviral=0,/obj/item/reagent_containers/food/pill/tox=1);
 	pixel_x = 32;
@@ -7433,7 +7336,7 @@
 	},
 /area/awaymission/spacebattle/prhallway4)
 "yK" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -7556,9 +7459,7 @@
 /area/awaymission/spacebattle/hallway8)
 "ze" = (
 /obj/structure/lattice/catwalk,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/space,
 /area/awaymission/spacebattle/hallway12)
 "zf" = (
@@ -7713,7 +7614,7 @@
 	},
 /area/awaymission/spacebattle/engine)
 "zD" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8
 	},
 /obj/structure/window/plasmareinforced{
@@ -8341,7 +8242,7 @@
 	},
 /area/space)
 "BF" = (
-/obj/machinery/atmospherics/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	volume = 2000
 	},
 /obj/structure/window/plasmareinforced{
@@ -8622,7 +8523,7 @@
 /area/awaymission/spacebattle/sec_storage)
 "Cz" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/window/plasmareinforced{
 	dir = 4
 	},
@@ -8744,7 +8645,7 @@
 	dir = 1;
 	simulated = 0
 	},
-/obj/machinery/atmospherics/binary/circulator{
+/obj/machinery/atmospherics/components/binary/circulator{
 	icon_state = "circ8-off"
 	},
 /turf/simulated/floor/plating,
@@ -8827,7 +8728,7 @@
 /turf/simulated/floor/plating/airless,
 /area/space)
 "Dl" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/plating,
 /area/awaymission/spacebattle/hallway1)
 "Dm" = (
@@ -8995,7 +8896,7 @@
 	},
 /area/awaymission/spacebattle/syndicate3)
 "DJ" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	frequency = 1379;
 	id_tag = "ex_pump"
@@ -9452,7 +9353,7 @@
 	},
 /area/awaymission/spacebattle/cruiser)
 "Fi" = (
-/obj/machinery/atmospherics/binary/passive_gate{
+/obj/machinery/atmospherics/components/binary/passive_gate{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -9534,7 +9435,7 @@
 	},
 /area/awaymission/spacebattle/hallway10)
 "Fx" = (
-/obj/machinery/atmospherics/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	dir = 1;
 	volume = 2000
 	},
@@ -9702,7 +9603,7 @@
 	},
 /area/awaymission/spacebattle/syndicate1)
 "Gc" = (
-/obj/machinery/atmospherics/binary/circulator{
+/obj/machinery/atmospherics/components/binary/circulator{
 	icon_state = "circ4-off";
 	side = 4
 	},
@@ -9822,9 +9723,7 @@
 	},
 /area/awaymission/spacebattle/hallway11)
 "Gv" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/structure/cable,
 /turf/simulated/floor/pod/dark,
 /area/awaymission/spacebattle/hallway5)
@@ -9847,16 +9746,14 @@
 /obj/machinery/portable_atmospherics/canister/oxygen{
 	name = "Canister: \[O2] (CRYO)"
 	},
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor3"
 	},
 /area/awaymission/spacebattle/syndicate2)
 "GA" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
 	},
@@ -9914,13 +9811,6 @@
 	icon_state = "neutral"
 	},
 /area/awaymission/spacebattle/hallway12)
-"GJ" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
-/turf/simulated/floor/pod/dark,
-/area/awaymission/spacebattle/hallway10)
 "GK" = (
 /obj/effect/turf_decal/delivery/red/hollow,
 /obj/structure/rack{
@@ -10017,9 +9907,7 @@
 	},
 /area/awaymission/spacebattle/syndicate2)
 "GY" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/item/clothing/suit/fire/atmos,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
@@ -10043,7 +9931,7 @@
 /turf/simulated/floor/mineral/plastitanium/red,
 /area/awaymission/spacebattle/syndicate2)
 "Hc" = (
-/obj/machinery/atmospherics/pipe/manifold/visible,
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor3"
 	},
@@ -10277,10 +10165,8 @@
 	},
 /area/awaymission/spacebattle/prhallway4)
 "HQ" = (
-/obj/machinery/power/compressor{
-	comp_id = "incineratorturbine";
-	dir = 8;
-	luminosity = 2
+/obj/machinery/power/turbine/inlet_compressor{
+	dir = 8
 	},
 /obj/structure/window/plasmareinforced{
 	dir = 4
@@ -10330,7 +10216,7 @@
 	},
 /area/awaymission/spacebattle/hallway11)
 "HY" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8
 	},
 /obj/structure/window/plasmareinforced{
@@ -10463,12 +10349,10 @@
 	},
 /area/awaymission/spacebattle/hallway7)
 "Is" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/visible/layer2,
 /obj/structure/window/plasmareinforced{
 	dir = 8
 	},
@@ -10668,8 +10552,8 @@
 	},
 /area/awaymission/spacebattle/prhallway1)
 "Jc" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
-/obj/machinery/atmospherics/meter,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
+/obj/machinery/meter,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -11378,7 +11262,7 @@
 /turf/simulated/floor/mineral/titanium,
 /area/awaymission/spacebattle/storage)
 "Ln" = (
-/obj/machinery/atmospherics/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	volume = 2000
 	},
 /obj/structure/window/plasmareinforced{
@@ -11858,7 +11742,7 @@
 /turf/space,
 /area/awaymission/spacebattle/living)
 "MO" = (
-/obj/machinery/atmospherics/unary/thermomachine/heater/upgraded,
+/obj/machinery/atmospherics/components/unary/thermomachine/heater/upgraded,
 /obj/machinery/alarm/syndicate/directional/north,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
@@ -12010,7 +11894,7 @@
 /turf/simulated/floor/plasteel/freezer,
 /area/awaymission/spacebattle/kitchen)
 "Nt" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
 	dir = 1
 	},
 /turf/simulated/floor/shuttle{
@@ -12035,22 +11919,9 @@
 /obj/structure/window/plasmareinforced{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/pod/dark,
 /area/awaymission/spacebattle/hallway5)
-"Ny" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/scrubbers{
-	dir = 6
-	},
-/turf/simulated/floor/shuttle{
-	icon_state = "floor4"
-	},
-/area/awaymission/spacebattle/syndicate4)
 "NA" = (
 /obj/structure/closet/crate/secure/bin,
 /turf/simulated/floor/plasteel{
@@ -12113,7 +11984,7 @@
 	},
 /area/awaymission/spacebattle/syndicate3)
 "NP" = (
-/obj/machinery/atmospherics/pipe/manifold4w/visible,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible,
 /obj/structure/window/plasmareinforced{
 	dir = 4;
 	simulated = 0
@@ -12870,12 +12741,6 @@
 	icon_state = "yellow"
 	},
 /area/awaymission/spacebattle/engine)
-"Qg" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
-/turf/simulated/floor/shuttle{
-	icon_state = "floor4"
-	},
-/area/awaymission/spacebattle/syndicate4)
 "Qi" = (
 /turf/simulated/wall/shuttle,
 /area/awaymission/spacebattle/medbay)
@@ -13427,14 +13292,6 @@
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless,
 /area/awaymission/spacebattle/engineering)
-"RP" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
-/turf/simulated/floor/shuttle{
-	icon_state = "floor4"
-	},
-/area/awaymission/spacebattle/syndicate4)
 "RQ" = (
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -13604,14 +13461,6 @@
 /mob/living/simple_animal/hostile/syndicate/ranged/autogib/spacebattle,
 /turf/simulated/floor/plating,
 /area/awaymission/spacebattle/hallway1)
-"Ss" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
-/turf/simulated/floor/shuttle{
-	icon_state = "floor3"
-	},
-/area/awaymission/spacebattle/syndicate2)
 "Su" = (
 /obj/structure/table/reinforced,
 /obj/item/folder/yellow,
@@ -13654,9 +13503,7 @@
 /area/awaymission/spacebattle/syndicate1)
 "Sz" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/pod/dark,
 /area/awaymission/spacebattle/hallway10)
 "SA" = (
@@ -13843,17 +13690,13 @@
 /turf/space,
 /area/space)
 "Te" = (
-/obj/machinery/power/compressor{
-	comp_id = "incineratorturbine";
-	dir = 8;
-	luminosity = 2
+/obj/machinery/power/turbine/inlet_compressor{
+	dir = 8
 	},
 /obj/structure/window/plasmareinforced{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/scrubbers/visible/layer2,
 /turf/simulated/floor/engine/plasma,
 /area/awaymission/spacebattle/syndicate4)
 "Tf" = (
@@ -13868,7 +13711,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/sec_storage)
 "Th" = (
-/obj/machinery/atmospherics/pipe/manifold/visible,
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/effect/landmark/awaymissions/spacebattle/mine_spawner{
 	faction = "syndicate";
 	id = "gripper"
@@ -14555,7 +14398,7 @@
 /turf/simulated/wall/shuttle,
 /area/awaymission/spacebattle/cruiser)
 "Vs" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel/freezer,
@@ -14643,7 +14486,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/sec_storage)
 "VI" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/window/plasmareinforced{
 	dir = 8
 	},
@@ -14748,9 +14591,7 @@
 	},
 /area/awaymission/spacebattle/syndicate2)
 "Wa" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor4"
 	},
@@ -15034,7 +14875,7 @@
 /turf/simulated/floor/plating/airless,
 /area/awaymission/spacebattle/living)
 "Xc" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/cable,
 /turf/simulated/floor/pod/dark,
 /area/awaymission/spacebattle/hallway5)
@@ -15244,7 +15085,7 @@
 	},
 /area/awaymission/spacebattle/hallway12)
 "XO" = (
-/obj/machinery/atmospherics/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/plasma{
 	volume = 2000
 	},
 /obj/structure/window/plasmareinforced{
@@ -15764,9 +15605,7 @@
 /turf/simulated/wall/shuttle,
 /area/awaymission/spacebattle/kitchen)
 "ZG" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor3"
 	},
@@ -29648,8 +29487,8 @@ ZY
 XO
 Jc
 gN
-gY
-Qg
+Wa
+tb
 Jc
 qj
 Un
@@ -29904,7 +29743,7 @@ ab
 ZY
 BF
 Jc
-li
+tb
 gf
 tb
 Jc
@@ -30160,8 +29999,8 @@ ab
 ab
 ZY
 Ln
-li
-RP
+tb
+tb
 mX
 GY
 tb
@@ -30418,7 +30257,7 @@ Hu
 ep
 MO
 Th
-Ny
+pW
 mH
 pW
 Wa
@@ -30675,8 +30514,8 @@ cc
 ep
 cY
 NP
-hq
-nB
+wP
+wP
 wP
 NP
 eo
@@ -48675,7 +48514,7 @@ Lo
 xh
 Ho
 sD
-lg
+Xc
 Xc
 CT
 eH
@@ -48901,7 +48740,7 @@ ab
 eH
 lk
 om
-GJ
+Sz
 hJ
 XA
 OL
@@ -48932,7 +48771,7 @@ RQ
 cB
 sj
 sD
-jD
+Xc
 nM
 lk
 eH
@@ -49415,7 +49254,7 @@ ab
 eH
 lk
 xq
-GJ
+Sz
 hJ
 XA
 Tt
@@ -49446,7 +49285,7 @@ RQ
 cB
 sj
 sD
-jD
+Xc
 wu
 lk
 eH
@@ -51397,7 +51236,7 @@ at
 at
 bM
 Xu
-Ss
+ZG
 UC
 OD
 be

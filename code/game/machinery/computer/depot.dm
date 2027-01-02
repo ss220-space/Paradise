@@ -49,7 +49,7 @@
 /obj/machinery/computer/syndicate_depot/attack_hand(mob/user)
 	if(..())
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 	ui_interact(user)
 
@@ -365,7 +365,7 @@
 /obj/machinery/computer/syndicate_depot/syndiecomms/power_change(forced = FALSE)
 	if(!..())
 		return
-	if(!security_lockout && (stat & NOPOWER))
+	if(!security_lockout && (machine_stat & NOPOWER))
 		security_lockout = TRUE
 		raise_alert("[src] lost power.")
 
@@ -395,11 +395,7 @@
 	circuit = /obj/item/circuitboard/syndicate_teleporter
 	armor = list(MELEE = 0, BULLET = 100, LASER = 40, ENERGY = 0, BOMB = 20, BIO = 0, FIRE = 40, ACID = 20)
 
-/obj/machinery/computer/syndicate_depot/teleporter/Initialize(mapload)
-	..()
-	return INITIALIZE_HINT_LATELOAD
-
-/obj/machinery/computer/syndicate_depot/teleporter/LateInitialize()
+/obj/machinery/computer/syndicate_depot/teleporter/post_machine_initialize()
 	. = ..()
 	findbeacon()
 	update_portal()

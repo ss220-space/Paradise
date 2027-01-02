@@ -63,7 +63,7 @@
 /obj/effect/clockwork/overlay/floor
 	icon = 'icons/turf/floors.dmi'
 	icon_state = "clockwork_floor"
-	layer = TURF_LAYER
+	layer = ABOVE_OPEN_TURF_LAYER
 	plane = FLOOR_PLANE
 
 /obj/item/clockwork/clockgolem_remains

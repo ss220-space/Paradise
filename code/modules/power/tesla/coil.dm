@@ -8,6 +8,8 @@
 	can_buckle = TRUE
 	buckle_lying = 0
 	buckle_requires_restraints = TRUE
+	can_change_cable_layer = TRUE
+	circuit = /obj/item/circuitboard/tesla_coil
 
 	///Flags of the zap that the coil releases when the wire is pulsed
 	var/zap_flags = ZAP_MOB_DAMAGE | ZAP_OBJ_DAMAGE
@@ -29,16 +31,9 @@
 /obj/machinery/power/energy_accumulator/tesla_coil/anchored
 	anchored = TRUE
 
-/obj/machinery/power/port_gen/should_have_node()
-	return anchored
-
 /obj/machinery/power/energy_accumulator/tesla_coil/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/tesla_coil(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
 	wires = new /datum/wires/tesla_coil(src)
-	RefreshParts()
 
 /obj/machinery/power/energy_accumulator/tesla_coil/Destroy()
 	SStgui.close_uis(wires)
@@ -92,8 +87,17 @@
 		wires.Interact(user)
 
 /obj/machinery/power/energy_accumulator/tesla_coil/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
-	default_deconstruction_screwdriver(user, "coil_open[anchored]", "coil[anchored]", I)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+
+
+/obj/machinery/power/energy_accumulator/tesla_coil/update_icon_state()
+	if(panel_open)
+		icon_state = "coil_open[anchored]"
+		return
+	icon_state = "coil[anchored]"
 
 /obj/machinery/power/energy_accumulator/tesla_coil/wirecutter_act(mob/user, obj/item/I)
 	. = TRUE
@@ -148,6 +152,14 @@
 	tesla_zap(source = src, zap_range = 10, power = power, cutoff = 1e3, zap_flags = zap_flags)
 	zap_buckle_check(power)
 
+/obj/machinery/power/energy_accumulator/tesla_coil/cable_layer_act(mob/living/user, obj/item/tool)
+	if(panel_open)
+		return NONE
+	if(anchored)
+		balloon_alert(user, "unanchor first!")
+		return ITEM_INTERACT_BLOCKING
+	return ..()
+
 /obj/machinery/power/energy_accumulator/grounding_rod
 	name = "grounding rod"
 	desc = "Keeps an area from being fried by Edison's Bane."
@@ -157,16 +169,10 @@
 	buckle_lying = 0 // This is actually not TRUE/FALSE; this is an angle that gets multiplied by this number.
 	buckle_requires_restraints = TRUE
 	wants_powernet = FALSE
+	circuit = /obj/item/circuitboard/grounding_rod
 
 /obj/machinery/power/energy_accumulator/grounding_rod/anchored
 	anchored = TRUE
-
-/obj/machinery/power/energy_accumulator/grounding_rod/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/grounding_rod(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	RefreshParts()
 
 /obj/machinery/power/energy_accumulator/grounding_rod/examine(mob/user)
 	. = ..()
@@ -185,8 +191,16 @@
 	return ..()
 
 /obj/machinery/power/energy_accumulator/grounding_rod/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
-	default_deconstruction_screwdriver(user, "grounding_rod_open[anchored]", "grounding_rod[anchored]", I)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/power/energy_accumulator/grounding_rod/update_icon_state()
+	if(panel_open)
+		icon_state = "grounding_rod_open[anchored]"
+		return
+	icon_state = "grounding_rod[anchored]"
 
 /obj/machinery/power/energy_accumulator/grounding_rod/wrench_act(mob/user, obj/item/I)
 	. = TRUE

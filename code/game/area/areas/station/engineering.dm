@@ -7,6 +7,10 @@
 	name = "Engineering"
 	icon_state = "engine_smes"
 
+/area/station/engineering/engine/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/block_area_power_fail)
+
 /area/station/engineering/engine/reactor
 	name = "Fission Reactor"
 	icon_state = "engine_nuke"
@@ -51,6 +55,10 @@
 	name = "Supermatter Engine"
 	icon_state = "engine"
 	sound_environment = SOUND_AREA_SMALL_ENCLOSED
+
+/area/station/engineering/supermatter/engine/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/block_area_power_fail)
 
 /area/station/engineering/atmos
 	name = "Atmospherics"

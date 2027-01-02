@@ -69,9 +69,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/crashedipcship/middle)
 "aL" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/engine)
@@ -359,7 +357,7 @@
 "fz" = (
 /obj/machinery/power/energy_accumulator/rad_collector,
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold4w/visible,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible,
 /turf/simulated/floor/plating,
 /area/ruin/space/crashedipcship/shard)
 "gm" = (
@@ -400,7 +398,7 @@
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/engine)
 "gR" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/item/shard{
 	icon_state = "small"
 	},
@@ -573,9 +571,7 @@
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/engine)
 "lj" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/item/tank/internals/plasma/empty,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel/dark,
@@ -639,9 +635,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/crashedipcship/engine)
 "mc" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/item/stock_parts/micro_laser/ultra,
 /turf/simulated/floor/plating,
 /area/ruin/space/crashedipcship/engine)
@@ -678,9 +672,7 @@
 /area/ruin/space/crashedipcship/engine)
 "mD" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 8
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/structure/spacevine,
 /obj/machinery/power/apc/noalarm/directional/west{
 	environment_channel = 0;
@@ -692,7 +684,7 @@
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/engine)
 "mF" = (
-/obj/machinery/atmospherics/unary/vent_scrubber,
+/obj/machinery/atmospherics/components/unary/vent_scrubber,
 /turf/simulated/floor/engine,
 /area/ruin/space/crashedipcship/shard)
 "mG" = (
@@ -702,7 +694,7 @@
 "mH" = (
 /obj/machinery/light,
 /obj/structure/cable,
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8
 	},
 /obj/item/tank/internals/plasma/empty,
@@ -758,7 +750,7 @@
 /turf/simulated/mineral/iron,
 /area/ruin/space/crashedipcship/asteroid)
 "ny" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/item/shard,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/spacevine,
@@ -771,7 +763,7 @@
 /obj/structure/cable,
 /obj/effect/mob_spawn/headcrab,
 /obj/item/stock_parts/matter_bin/super,
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -891,20 +883,18 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/crashedipcship/shard)
 "qu" = (
-/obj/machinery/atmospherics/unary/tank/carbon_dioxide{
+/obj/machinery/atmospherics/components/tank/carbon_dioxide{
 	dir = 8
 	},
 /obj/structure/curtain/black,
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/engine)
 "qE" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/engine)
 "qN" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/cable,
 /obj/machinery/power/energy_accumulator/rad_collector,
 /turf/simulated/floor/plating,
@@ -999,7 +989,7 @@
 /area/ruin/space/crashedipcship/aft)
 "sH" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/trinary/filter{
+/obj/machinery/atmospherics/components/trinary/filter{
 	dir = 4
 	},
 /obj/item/tank/internals/plasma/empty,
@@ -1098,7 +1088,7 @@
 	dir = 8
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/spacevine,
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/engine)
@@ -1298,9 +1288,7 @@
 /turf/simulated/floor/mineral/titanium/airless,
 /area/ruin/space/crashedipcship/aft)
 "xk" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/machinery/light,
 /obj/structure/cable,
 /obj/item/shard{
@@ -1364,14 +1352,6 @@
 /obj/structure/flora/rock/pile,
 /turf/simulated/floor/plating/asteroid,
 /area/ruin/space/crashedipcship/asteroid)
-"yx" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
-/obj/structure/cable,
-/obj/machinery/power/energy_accumulator/rad_collector,
-/turf/simulated/floor/plating,
-/area/ruin/space/crashedipcship/shard)
 "yy" = (
 /obj/machinery/computer/sm_monitor,
 /obj/structure/cable,
@@ -1473,7 +1453,7 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/space/crashedipcship/aft)
 "zP" = (
-/obj/machinery/atmospherics/binary/volume_pump,
+/obj/machinery/atmospherics/components/binary/volume_pump,
 /obj/effect/mob_spawn/headcrab,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel/dark,
@@ -1743,7 +1723,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/crashedipcship/engine)
 "EE" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/spacevine,
 /obj/machinery/light_construct{
 	dir = 8
@@ -1943,9 +1923,7 @@
 /turf/simulated/floor/grass,
 /area/ruin/space/crashedipcship/middle)
 "HM" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/machinery/door/window{
 	dir = 8
 	},
@@ -2056,9 +2034,7 @@
 /turf/simulated/floor/plating/asteroid,
 /area/ruin/space/crashedipcship/asteroid)
 "JY" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/machinery/light{
 	dir = 1;
 	on = 1
@@ -2144,7 +2120,7 @@
 /area/ruin/space/crashedipcship/shard)
 "Le" = (
 /obj/item/wrench,
-/obj/machinery/atmospherics/pipe/manifold/visible,
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/spacevine,
 /turf/simulated/floor/plasteel/dark,
@@ -2248,7 +2224,7 @@
 /turf/simulated/floor/grass,
 /area/ruin/space/crashedipcship/middle)
 "MS" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -2421,7 +2397,7 @@
 "Qz" = (
 /obj/structure/cable,
 /obj/machinery/power/energy_accumulator/rad_collector,
-/obj/machinery/atmospherics/pipe/manifold4w/visible,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible,
 /turf/simulated/floor/plating,
 /area/ruin/space/crashedipcship/shard)
 "QV" = (
@@ -2476,7 +2452,7 @@
 /area/ruin/space/crashedipcship/asteroid)
 "Ry" = (
 /obj/effect/spawner/window/reinforced/plasma,
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/engine,
 /area/ruin/space/crashedipcship/shard)
 "RN" = (
@@ -2665,7 +2641,7 @@
 /obj/structure/cable,
 /obj/item/tank/internals/plasma/empty,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel/dark,
@@ -2683,7 +2659,7 @@
 /turf/simulated/floor/plating/asteroid,
 /area/ruin/space/crashedipcship/asteroid)
 "VR" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer/upgraded{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/upgraded{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel/dark,
@@ -2706,15 +2682,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/middle)
-"Xc" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 6;
-	level = 1
-	},
-/obj/structure/cable,
-/obj/machinery/power/energy_accumulator/rad_collector,
-/turf/simulated/floor/plating,
-/area/ruin/space/crashedipcship/shard)
 "Xd" = (
 /obj/effect/turf_decal{
 	dir = 1;
@@ -2732,7 +2699,7 @@
 /turf/simulated/floor/plating/asteroid,
 /area/ruin/space/crashedipcship/asteroid)
 "Xi" = (
-/obj/machinery/atmospherics/unary/tank{
+/obj/machinery/atmospherics/components/tank{
 	dir = 8
 	},
 /obj/structure/curtain/black,
@@ -2770,7 +2737,7 @@
 /area/ruin/space/crashedipcship/engine)
 "XS" = (
 /obj/item/tank/internals/plasma/empty,
-/obj/machinery/atmospherics/pipe/manifold/visible,
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/ruin/space/crashedipcship/engine)
@@ -2801,14 +2768,6 @@
 	},
 /turf/simulated/floor/plating/asteroid,
 /area/ruin/space/crashedipcship/asteroid)
-"YJ" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 10
-	},
-/obj/structure/cable,
-/obj/machinery/power/energy_accumulator/rad_collector,
-/turf/simulated/floor/plating,
-/area/ruin/space/crashedipcship/shard)
 "YP" = (
 /obj/effect/turf_decal{
 	dir = 4;
@@ -2850,7 +2809,7 @@
 /turf/simulated/floor/grass,
 /area/ruin/space/crashedipcship/asteroid)
 "Zn" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer/upgraded,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/upgraded,
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/engine)
 "Zu" = (
@@ -5724,7 +5683,7 @@ dQ
 dQ
 Ah
 Vs
-Xc
+qN
 Ry
 MS
 Bj
@@ -5828,13 +5787,13 @@ eb
 ZW
 Ah
 JY
-YJ
+qN
 Ry
 MS
 Bj
 mF
 Ry
-yx
+qN
 mH
 Ah
 TJ

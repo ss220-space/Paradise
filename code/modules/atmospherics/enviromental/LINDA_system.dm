@@ -1,20 +1,26 @@
-/turf/proc/CanAtmosPass(direction)
+/turf/can_atmos_pass(direction, vertical = FALSE)
 	var/can_pass = TRUE
 	if(blocks_air)
 		return FALSE
 
 	//Can't just return if canpass is false here, we need to set superconductivity
-	for(var/obj/object in contents) //from our turf to T
-		if(isitem(object))
+	for(var/obj/checked_object in contents) //from our turf to T
+		if(isitem(checked_object))
 			// Items can't block atmos.
 			continue
-		if(!object.CanAtmosPass(direction))
+		if(!CANATMOSPASS(checked_object, direction, vertical))
 			return FALSE
 
 	return can_pass
 
-/atom/movable/proc/CanAtmosPass(direction)
-	return TRUE
+/atom/proc/can_atmos_pass(direction, vertical = FALSE)
+	switch(can_atmos_pass)
+		if(ATMOS_PASS_PROC)
+			return ATMOS_PASS_YES
+		if(ATMOS_PASS_DENSITY)
+			return !density
+		else
+			return can_atmos_pass
 
 /atom/movable/proc/get_superconductivity(direction)
 	return OPEN_HEAT_TRANSFER_COEFFICIENT
@@ -42,10 +48,10 @@
 		if(!turf)
 			continue
 
-		if(!CanAtmosPass(direction))
+		if(!can_atmos_pass(direction))
 			continue
 
-		if(!turf.CanAtmosPass(turn(direction, 180)))
+		if(!turf.can_atmos_pass(turn(direction, 180)))
 			continue
 
 		adjacent_turfs += turf
@@ -71,9 +77,9 @@
 			var/other_direction = direction & ~check_direction
 
 			// We already know we can reach intermediate, so now we just need to check the second step.
-			if(!intermediate.CanAtmosPass(other_direction))
+			if(!intermediate.can_atmos_pass(other_direction))
 				continue
-			if(!turf.CanAtmosPass(turn(other_direction, 180)))
+			if(!turf.can_atmos_pass(turn(other_direction, 180)))
 				continue
 
 			adjacent_turfs += turf

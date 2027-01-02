@@ -261,7 +261,7 @@
 	origin_tech = "magnets=4;powerstorage=4;engineering=4"
 	range = 0
 	var/coeff = 100
-	var/list/use_channels = list(EQUIP, ENVIRON, LIGHT)
+	var/list/use_channels = list(AREA_USAGE_EQUIP, AREA_USAGE_ENVIRON, AREA_USAGE_LIGHT)
 	selectable = MODULE_SELECTABLE_TOGGLE
 
 /obj/item/mecha_parts/mecha_equipment/tesla_energy_relay/Destroy()
@@ -310,16 +310,17 @@
 		return
 	if(cur_charge < chassis.cell.maxcharge)
 		var/area/A = get_area(chassis)
-		if(A)
-			var/pow_chan
-			for(var/c in list(EQUIP,ENVIRON,LIGHT))
-				if(A.powered(c))
-					pow_chan = c
-					break
-			if(pow_chan)
-				var/delta = min(20, chassis.cell.maxcharge-cur_charge)
-				chassis.give_power(delta)
-				A.use_power(delta*coeff, pow_chan)
+		if(!A)
+			return
+		var/pow_chan = get_power_channel(A)
+
+		if(!pow_chan)
+			return
+
+		var/delta = min(20, chassis.cell.maxcharge - cur_charge)
+		chassis.cell.give(delta)
+		chassis.update_cell()
+		A.use_energy(delta * coeff, pow_chan)
 /////////////////////////////////////////// GENERATOR /////////////////////////////////////////////
 
 /obj/item/mecha_parts/mecha_equipment/generator
@@ -453,7 +454,8 @@
 	var/use_fuel = fuel_per_cycle_idle
 	if(cur_charge < chassis.cell.maxcharge)
 		use_fuel = fuel_per_cycle_active
-		chassis.give_power(power_per_cycle)
+		chassis.cell.give(power_per_cycle)
+		chassis.update_cell()
 	fuel_amount -= min(use_fuel, fuel_amount)
 /////////////////////////////////// SERVO-HYDRAULIC ACTUATOR ////////////////////////////////////////////////
 

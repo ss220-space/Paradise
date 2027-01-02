@@ -1,550 +1,529 @@
-#define CIRC_RIGHT EAST
+/*CONTENTS
+Buildable pipes
+Buildable meters
+*/
+
+//construction defines are in __defines/pipe_construction.dm
+//update those defines ANY TIME an atmos path is changed...
+//...otherwise construction will stop working
 
 /obj/item/pipe
 	name = "pipe"
-	desc = "A pipe"
-	var/pipe_type = 0
-	var/pipename
-	var/list/connect_types = list(1) //1=regular, 2=supply, 3=scrubber
+	desc = "A pipe."
 	force = 7
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/pipe-item.dmi'
+	throwforce = 7
+	icon = 'icons/obj/pipes_n_cables/pipe_item.dmi'
 	icon_state = "simple"
+	icon_state_preview = "manifold4w"
 	item_state = "buildpipe"
-	var/flipped = 0
+	w_class = WEIGHT_CLASS_NORMAL
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT)
+	var/pipe_type
+	var/pipename
+	///Piping layer that we are going to be on
+	var/piping_layer = PIPING_LAYER_DEFAULT
+	///Type of pipe-object made, selected from the RPD
+	var/RPD_type
+	///Whether it can be painted
+	var/paintable = FALSE
+	///Color of the pipe is going to be made from this pipe-object
+	var/pipe_color
+	///Initial direction of the created pipe (either made from the RPD or after unwrenching the pipe)
+	var/p_init_dir = SOUTH
 
-/obj/item/pipe/Initialize(mapload, pipe_type, dir, obj/machinery/atmospherics/make_from)
+/*
+/obj/item/pipe/on_craft_completion(list/components, datum/crafting_recipe/current_recipe, atom/crafter)
 	. = ..()
+	if(!istype(current_recipe, /datum/crafting_recipe/spec_pipe))
+		return
+	var/datum/crafting_recipe/spec_pipe/pipe_recipe = current_recipe
+	pipe_type = pipe_recipe.pipe_type
+	pipe_color = ATMOS_COLOR_OMNI
+	setDir(crafter.dir)
+	update()
+*/
+
+/obj/item/pipe/directional
+	RPD_type = PIPE_UNARY
+
+/obj/item/pipe/directional/he_junction
+	icon_state_preview = "junction"
+	pipe_type = /obj/machinery/atmospherics/pipe/heat_exchanging/junction
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+
+/obj/item/pipe/directional/vent
+	name = "air vent fitting"
+	icon_state_preview = "uvent"
+	pipe_type = /obj/machinery/atmospherics/components/unary/vent_pump
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 6 + SMALL_MATERIAL_AMOUNT / 2, MAT_GLASS = SMALL_MATERIAL_AMOUNT / 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6 + SMALL_MATERIAL_AMOUNT / 2, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
+
+/obj/item/pipe/directional/scrubber
+	name = "air scrubber fitting"
+	icon_state_preview = "scrubber"
+	pipe_type = /obj/machinery/atmospherics/components/unary/vent_scrubber
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 6 + SMALL_MATERIAL_AMOUNT / 2, MAT_GLASS = SMALL_MATERIAL_AMOUNT / 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6 + SMALL_MATERIAL_AMOUNT / 2, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
+
+/obj/item/pipe/directional/connector
+	icon_state_preview = "connector"
+	pipe_type = /obj/machinery/atmospherics/components/unary/portables_connector
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+
+/obj/item/pipe/directional/passive_vent
+	icon_state_preview = "pvent"
+	pipe_type = /obj/machinery/atmospherics/components/unary/passive_vent
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+
+/obj/item/pipe/directional/injector
+	icon_state_preview = "injector"
+	pipe_type = /obj/machinery/atmospherics/components/unary/outlet_injector
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2, MAT_GLASS = SMALL_MATERIAL_AMOUNT / 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
+
+/obj/item/pipe/directional/he_exchanger
+	icon_state_preview = "heunary"
+	pipe_type = /obj/machinery/atmospherics/components/unary/heat_exchanger
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT, MAT_GLASS = SHEET_MATERIAL_AMOUNT)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT, /datum/material/alloy/plasteel = SHEET_MATERIAL_AMOUNT)
+
+/*
+/obj/item/pipe/directional/airlock_pump
+	icon_state_preview = "airlock_pump"
+	pipe_type = /obj/machinery/atmospherics/components/unary/airlock_pump
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 6, MAT_GLASS = SMALL_MATERIAL_AMOUNT * 0.7)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6, /datum/material/glass = SMALL_MATERIAL_AMOUNT * 0.7)
+*/
+
+/obj/item/pipe/binary
+	RPD_type = PIPE_STRAIGHT
+
+/obj/item/pipe/binary/layer_adapter
+	icon_state_preview = "manifoldlayer"
+	pipe_type = /obj/machinery/atmospherics/pipe/layer_manifold
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+
+/obj/item/pipe/binary/color_adapter
+	icon_state_preview = "adapter_center"
+	pipe_type = /obj/machinery/atmospherics/pipe/color_adapter
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+
+/obj/item/pipe/binary/pressure_pump
+	icon_state_preview = "pump"
+	pipe_type = /obj/machinery/atmospherics/components/binary/pump
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 6, MAT_GLASS = SMALL_MATERIAL_AMOUNT / 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
+
+/obj/item/pipe/binary/manual_valve
+	icon_state_preview = "mvalve"
+	pipe_type = /obj/machinery/atmospherics/components/binary/valve
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+
+/obj/item/pipe/binary/bendable
+	RPD_type = PIPE_BENDABLE
+
+/obj/item/pipe/trinary
+	RPD_type = PIPE_TRINARY
+
+/obj/item/pipe/trinary/flippable
+	RPD_type = PIPE_TRIN_M
+	var/flipped = FALSE
+
+/obj/item/pipe/trinary/flippable/filter
+	name = "gas filter fitting"
+	icon_state_preview = "filter"
+	pipe_type = /obj/machinery/atmospherics/components/trinary/filter
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 6, MAT_GLASS = SMALL_MATERIAL_AMOUNT / 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
+
+/obj/item/pipe/trinary/flippable/mixer
+	icon_state_preview = "mixer"
+	pipe_type = /obj/machinery/atmospherics/components/trinary/mixer
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 6, MAT_GLASS = SMALL_MATERIAL_AMOUNT / 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 6, /datum/material/glass = SMALL_MATERIAL_AMOUNT / 2)
+
+/obj/item/pipe/quaternary
+	RPD_type = PIPE_ONEDIR
+
+/obj/item/pipe/quaternary/pipe
+	icon_state_preview = "manifold4w"
+	pipe_type = /obj/machinery/atmospherics/pipe/smart
+
+/obj/item/pipe/quaternary/pipe/crafted
+
+/obj/item/pipe/quaternary/pipe/crafted/Initialize(mapload, _pipe_type, _dir, obj/machinery/atmospherics/make_from, device_color, device_init_dir = SOUTH)
+	. = ..()
+	pipe_type = /obj/machinery/atmospherics/pipe/smart
+	pipe_color = ATMOS_COLOR_OMNI
+	p_init_dir = ALL_CARDINALS
+	setDir(SOUTH)
+	update()
+
+/obj/item/pipe/quaternary/he_pipe
+	icon_state_preview = "he_manifold4w"
+	pipe_type = /obj/machinery/atmospherics/pipe/heat_exchanging/manifold4w
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 2)
+	//custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2)
+
+/obj/item/pipe/Initialize(mapload, _pipe_type, _dir, obj/machinery/atmospherics/make_from, device_color, device_init_dir = SOUTH)
 	if(make_from)
-		src.dir = make_from.dir
-		src.pipename = make_from.name
-		color = make_from.pipe_color
-		var/is_bent
-		if(make_from.initialize_directions in list(NORTH|SOUTH, WEST|EAST))
-			is_bent = 0
-		else
-			is_bent = 1
-		if(istype(make_from, /obj/machinery/atmospherics/pipe/simple/heat_exchanging/junction))
-			src.pipe_type = PIPE_JUNCTION
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/simple/heat_exchanging))
-			src.pipe_type = PIPE_HE_STRAIGHT + is_bent
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/simple/insulated))
-			src.pipe_type = PIPE_INSULATED_STRAIGHT + is_bent
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/simple/visible/supply) || istype(make_from, /obj/machinery/atmospherics/pipe/simple/hidden/supply))
-			src.pipe_type = PIPE_SUPPLY_STRAIGHT + is_bent
-			connect_types = list(2)
-			src.color = COLOR_BLUE
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/simple/visible/scrubbers) || istype(make_from, /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers))
-			src.pipe_type = PIPE_SCRUBBERS_STRAIGHT + is_bent
-			connect_types = list(3)
-			src.color = COLOR_RED
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/simple/visible/universal) || istype(make_from, /obj/machinery/atmospherics/pipe/simple/hidden/universal))
-			src.pipe_type = PIPE_UNIVERSAL
-			connect_types = list(1,2,3)
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/simple))
-			src.pipe_type = PIPE_SIMPLE_STRAIGHT + is_bent
-		else if(istype(make_from, /obj/machinery/atmospherics/unary/portables_connector))
-			src.pipe_type = PIPE_CONNECTOR
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/manifold/visible/supply) || istype(make_from, /obj/machinery/atmospherics/pipe/manifold/hidden/supply))
-			src.pipe_type = PIPE_SUPPLY_MANIFOLD
-			connect_types = list(2)
-			src.color = COLOR_BLUE
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/manifold/visible/scrubbers) || istype(make_from, /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers))
-			src.pipe_type = PIPE_SCRUBBERS_MANIFOLD
-			connect_types = list(3)
-			src.color = COLOR_RED
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/manifold))
-			src.pipe_type = PIPE_MANIFOLD
-		else if(istype(make_from, /obj/machinery/atmospherics/unary/vent_pump))
-			src.pipe_type = PIPE_UVENT
-		else if(istype(make_from, /obj/machinery/atmospherics/binary/valve/digital))
-			src.pipe_type = PIPE_DVALVE
-		else if(istype(make_from, /obj/machinery/atmospherics/binary/valve))
-			src.pipe_type = PIPE_MVALVE
-		else if(istype(make_from, /obj/machinery/atmospherics/binary/pump))
-			src.pipe_type = PIPE_PUMP
-		else if(istype(make_from, /obj/machinery/atmospherics/trinary/filter))
-			src.pipe_type = PIPE_GAS_FILTER
-		else if(istype(make_from, /obj/machinery/atmospherics/trinary/mixer))
-			src.pipe_type = PIPE_GAS_MIXER
-		else if(istype(make_from, /obj/machinery/atmospherics/unary/vent_scrubber))
-			src.pipe_type = PIPE_SCRUBBER
-		else if(istype(make_from, /obj/machinery/atmospherics/binary/passive_gate))
-			src.pipe_type = PIPE_PASSIVE_GATE
-		else if(istype(make_from, /obj/machinery/atmospherics/binary/temperature_gate))
-			src.pipe_type = PIPE_TEMPERATURE_GATE
-		else if(istype(make_from, /obj/machinery/atmospherics/binary/volume_pump))
-			src.pipe_type = PIPE_VOLUME_PUMP
-		else if(istype(make_from, /obj/machinery/atmospherics/unary/heat_exchanger))
-			src.pipe_type = PIPE_HEAT_EXCHANGE
-		else if(istype(make_from, /obj/machinery/atmospherics/trinary/tvalve/digital))
-			src.pipe_type = PIPE_DTVALVE
-		else if(istype(make_from, /obj/machinery/atmospherics/trinary/tvalve))
-			src.pipe_type = PIPE_TVALVE
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/manifold4w/visible/supply) || istype(make_from, /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply))
-			src.pipe_type = PIPE_SUPPLY_MANIFOLD4W
-			connect_types = list(2)
-			src.color = COLOR_BLUE
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/manifold4w/visible/scrubbers) || istype(make_from, /obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers))
-			src.pipe_type = PIPE_SCRUBBERS_MANIFOLD4W
-			connect_types = list(3)
-			src.color = COLOR_RED
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/manifold4w))
-			src.pipe_type = PIPE_MANIFOLD4W
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/multiz))
-			src.pipe_type = PIPE_MULTIZ
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/cap/visible/supply) || istype(make_from, /obj/machinery/atmospherics/pipe/cap/hidden/supply))
-			src.pipe_type = PIPE_SUPPLY_CAP
-			connect_types = list(2)
-			src.color = COLOR_BLUE
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/cap/visible/scrubbers) || istype(make_from, /obj/machinery/atmospherics/pipe/cap/hidden/scrubbers))
-			src.pipe_type = PIPE_SCRUBBERS_CAP
-			connect_types = list(3)
-			src.color = COLOR_RED
-		else if(istype(make_from, /obj/machinery/atmospherics/pipe/cap))
-			src.pipe_type = PIPE_CAP
-
-		else if(istype(make_from, /obj/machinery/atmospherics/unary/outlet_injector))
-			src.pipe_type = PIPE_INJECTOR
-		else if(istype(make_from, /obj/machinery/atmospherics/binary/dp_vent_pump))
-			src.pipe_type = PIPE_DP_VENT
-		else if(istype(make_from, /obj/machinery/atmospherics/unary/passive_vent))
-			src.pipe_type = PIPE_PASV_VENT
-
-		else if(istype(make_from, /obj/machinery/atmospherics/binary/circulator))
-			src.pipe_type = PIPE_CIRCULATOR
-
-		var/obj/machinery/atmospherics/trinary/triP = make_from
-		if(istype(triP) && triP.flipped)
-			src.flipped = 1
-
-		var/obj/machinery/atmospherics/binary/circulator/circP = make_from
-		if(istype(circP) && circP.side == CIRC_RIGHT)
-			src.flipped = 1
-
+		make_from_existing(make_from)
 	else
-		src.pipe_type = pipe_type
-		src.dir = dir
-		if(pipe_type == PIPE_SUPPLY_STRAIGHT || pipe_type == PIPE_SUPPLY_BENT || pipe_type == PIPE_SUPPLY_MANIFOLD || pipe_type == PIPE_SUPPLY_MANIFOLD4W || pipe_type == PIPE_SUPPLY_CAP)
-			connect_types = list(2)
-			src.color = COLOR_BLUE
-		else if(pipe_type == PIPE_SCRUBBERS_STRAIGHT || pipe_type == PIPE_SCRUBBERS_BENT || pipe_type == PIPE_SCRUBBERS_MANIFOLD || pipe_type == PIPE_SCRUBBERS_MANIFOLD4W || pipe_type == PIPE_SCRUBBERS_CAP)
-			connect_types = list(3)
-			src.color = COLOR_RED
-		else if(pipe_type == PIPE_UNIVERSAL)
-			connect_types = list(1,2,3)
+		p_init_dir = device_init_dir
+		pipe_type = _pipe_type
+		pipe_color = device_color
+		setDir(_dir)
 
-	update(make_from)
+	update()
+	pixel_x += rand(-5, 5)
+	pixel_y += rand(-5, 5)
+
 	//Flipping handled manually due to custom handling for trinary pipes
-	AddElement(/datum/element/simple_rotation, ROTATION_NO_FLIPPING, post_rotation_proccall = PROC_REF(post_rotate))
-	scatter_atom()
+	AddElement(/datum/element/simple_rotation, ROTATION_NO_FLIPPING)
 
-//update the name and icon of the pipe item depending on the type
+	/*
+	// Only 'normal' pipes
+	if(type != /obj/item/pipe/quaternary)
+		return ..()
+	var/static/list/slapcraft_recipe_list = list(/datum/crafting_recipe/ghettojetpack, /datum/crafting_recipe/pipegun, /datum/crafting_recipe/smoothbore_disabler, /datum/crafting_recipe/improvised_pneumatic_cannon)
 
-/obj/item/pipe/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
-	. = TRUE
-	switch(mode)
-		if(RPD_ROTATE_MODE)
-			rotate()
-		if(RPD_FLIP_MODE)
-			flip()
-		if(RPD_DELETE_MODE)
-			our_rpd.delete_single_pipe(user, src)
-		else
-			return ..()
+	AddElement(
+		/datum/element/slapcrafting,\
+		slapcraft_recipes = slapcraft_recipe_list,\
+	)
+	*/
+	return ..()
 
-/obj/item/pipe/proc/update(obj/machinery/atmospherics/make_from)
-	name = "[get_pipe_name(pipe_type, PIPETYPE_ATMOS)] fitting"
-	icon_state = get_pipe_icon(pipe_type)
-	var/obj/machinery/atmospherics/trinary/triP = make_from
-	if(istype(triP) && triP.flipped)
-		icon_state = "m_[icon_state]"
-	var/obj/machinery/atmospherics/binary/circulator/circP = make_from
-	if(istype(circP) && circP.side == CIRC_RIGHT)
-		icon_state = "m_[icon_state]"
-	if(istype(make_from, /obj/machinery/atmospherics/pipe/simple/heat_exchanging))
+/obj/item/pipe/proc/make_from_existing(obj/machinery/atmospherics/make_from)
+	p_init_dir = make_from.get_init_directions()
+	setDir(make_from.dir)
+	pipename = make_from.name
+	add_atom_colour(make_from.color, FIXED_COLOUR_PRIORITY)
+	pipe_type = make_from.type
+	paintable = make_from.paintable
+	pipe_color = make_from.pipe_color
+
+/obj/item/pipe/trinary/flippable/make_from_existing(obj/machinery/atmospherics/components/trinary/make_from)
+	..()
+	if(make_from.flipped)
+		do_a_flip()
+
+/obj/item/pipe/dropped()
+	if(loc)
+		set_piping_layer(piping_layer)
+	return ..()
+
+/obj/item/pipe/proc/set_piping_layer(new_layer = PIPING_LAYER_DEFAULT)
+	var/obj/machinery/atmospherics/fakeA = pipe_type
+
+	if(initial(fakeA.pipe_flags) & PIPING_ALL_LAYER)
+		new_layer = PIPING_LAYER_DEFAULT
+	piping_layer = new_layer
+
+	PIPING_LAYER_SHIFT(src, piping_layer)
+	layer = initial(layer) + ((piping_layer - PIPING_LAYER_DEFAULT) * PIPING_LAYER_LCHANGE)
+
+/obj/item/pipe/proc/update()
+	var/obj/machinery/atmospherics/fakeA = pipe_type
+	name = "[initial(fakeA.name)] fitting"
+	desc = initial(fakeA.desc)
+	icon_state = initial(fakeA.pipe_state)
+	if(ispath(pipe_type,/obj/machinery/atmospherics/pipe/heat_exchanging))
 		resistance_flags |= FIRE_PROOF | LAVA_PROOF
 
-// called by turf to know if should treat as bent or not on placement
-/obj/item/pipe/proc/is_bent_pipe()
-	return pipe_type in list( \
-		PIPE_SIMPLE_BENT, \
-		PIPE_HE_BENT, \
-		PIPE_INSULATED_BENT, \
-		PIPE_SUPPLY_BENT, \
-		PIPE_SCRUBBERS_BENT)
+GAME_VERB_SRC(/obj/item/pipe, flip, view(1), "Invert Pipe", null)
 
-// rotate the pipe item clockwise
-
-/obj/item/pipe/proc/rotate()
-	if(pipe_type == PIPE_CIRCULATOR)
-		flip()
+	if (usr.incapacitated)
 		return
 
-	setDir(turn(src.dir, -90))
+	do_a_flip()
 
-	fixdir()
+/obj/item/pipe/proc/do_a_flip()
+	setDir(REVERSE_DIR(dir))
 
-/obj/item/pipe/proc/post_rotate()
-	if(pipe_type == PIPE_CIRCULATOR)
-		dir = SOUTH
-		flip()
-		return
+/obj/item/pipe/trinary/flippable/do_a_flip()
+	setDir(turn(dir, flipped ? 45 : -45))
+	flipped = !flipped
 
-	fixdir()
+/obj/item/pipe/Move()
+	var/old_dir = dir
+	..()
+	setDir(old_dir) //pipes changing direction when moved is just annoying and buggy
 
-GAME_VERB_SRC(/obj/item/pipe, flip, view(1), "Перевернуть трубу", VERB_CATEGORY_HIDDEN)
+// Convert dir of fitting into dir of built component
+/obj/item/pipe/proc/fixed_dir()
+	return dir
 
-	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
-		return
+/obj/item/pipe/binary/fixed_dir()
+	. = dir
+	if(dir == SOUTH)
+		. = NORTH
+	else if(dir == WEST)
+		. = EAST
 
-	if(pipe_type in list(PIPE_GAS_FILTER, PIPE_GAS_MIXER, PIPE_TVALVE, PIPE_DTVALVE, PIPE_CIRCULATOR))
-		if(flipped)
-			icon_state = copytext(icon_state,3)
-		else
-			icon_state = "m_[icon_state]"
-		flipped = !flipped
-		return
-
-	src.dir = turn(src.dir, -180)
-
-	fixdir()
-
-/obj/item/pipe/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
-	. = ..()
-	if(is_bent_pipe() \
-		&& (src.dir in GLOB.cardinal))
-		src.dir = src.dir|turn(src.dir, 90)
-	else if(pipe_type in list (PIPE_SIMPLE_STRAIGHT, PIPE_SUPPLY_STRAIGHT, PIPE_SCRUBBERS_STRAIGHT, PIPE_UNIVERSAL, PIPE_HE_STRAIGHT, PIPE_INSULATED_STRAIGHT, PIPE_MVALVE, PIPE_DVALVE))
-		if(dir==2)
-			dir = 1
-		else if(dir==8)
-			dir = 4
-	return
-
-// returns all pipe's endpoints
-
-/obj/item/pipe/proc/get_pipe_dir()
-	if(!dir)
-		return 0
-
-	var/direct = dir
-	if(flipped)
-		direct = turn(dir, 45)
-
-	var/flip = turn(direct, 180)
-	var/cw = turn(direct, -90)
-	var/acw = turn(direct, 90)
-
-	switch(pipe_type)
-		if(	PIPE_SIMPLE_STRAIGHT, \
-			PIPE_INSULATED_STRAIGHT, \
-			PIPE_HE_STRAIGHT, \
-			PIPE_JUNCTION ,\
-			PIPE_PUMP ,\
-			PIPE_VOLUME_PUMP ,\
-			PIPE_PASSIVE_GATE ,\
-			PIPE_TEMPERATURE_GATE ,\
-			PIPE_MVALVE, \
-			PIPE_DVALVE, \
-			PIPE_DP_VENT, \
-			PIPE_SUPPLY_STRAIGHT, \
-			PIPE_SCRUBBERS_STRAIGHT, \
-			PIPE_UNIVERSAL, \
-		)
-			return dir|flip
-		if(PIPE_SIMPLE_BENT, PIPE_INSULATED_BENT, PIPE_HE_BENT, PIPE_SUPPLY_BENT, PIPE_SCRUBBERS_BENT)
-			return dir //dir|acw
-		if(PIPE_CONNECTOR, PIPE_UVENT, PIPE_PASV_VENT, PIPE_SCRUBBER, PIPE_HEAT_EXCHANGE, PIPE_INJECTOR)
-			return dir|flip
-		if(PIPE_MANIFOLD4W, PIPE_SUPPLY_MANIFOLD4W, PIPE_SCRUBBERS_MANIFOLD4W)
-			return dir|flip|cw|acw
-		if(PIPE_MANIFOLD, PIPE_SUPPLY_MANIFOLD, PIPE_SCRUBBERS_MANIFOLD)
-			return flip|cw|acw
-		if(PIPE_GAS_FILTER, PIPE_GAS_MIXER, PIPE_TVALVE, PIPE_DTVALVE)
-			if(!flipped)
-				return dir|flip|cw
-			else
-				return flip|cw|acw
-		if(PIPE_CAP, PIPE_SUPPLY_CAP, PIPE_SCRUBBERS_CAP, PIPE_MULTIZ)
-			return dir|flip
-	return 0
-
-/obj/item/pipe/proc/get_pdir() //endpoints for regular pipes
-
-	var/flip = turn(dir, 180)
-//	var/cw = turn(dir, -90)
-//	var/acw = turn(dir, 90)
-
-	if(!(pipe_type in list(PIPE_HE_STRAIGHT, PIPE_HE_BENT, PIPE_JUNCTION)))
-		return get_pipe_dir()
-	switch(pipe_type)
-		if(PIPE_HE_STRAIGHT,PIPE_HE_BENT)
-			return 0
-		if(PIPE_JUNCTION)
-			return flip
-	return 0
-
-// return the h_dir (heat-exchange pipes) from the type and the dir
-
-/obj/item/pipe/proc/get_hdir() //endpoints for h/e pipes
-
-//	var/flip = turn(dir, 180)
-//	var/cw = turn(dir, -90)
-
-	switch(pipe_type)
-		if(PIPE_HE_STRAIGHT)
-			return get_pipe_dir()
-		if(PIPE_HE_BENT)
-			return get_pipe_dir()
-		if(PIPE_JUNCTION)
-			return dir
-		else
-			return 0
-
-/obj/item/pipe/proc/unflip(direction)
-	if(!(direction in GLOB.cardinal))
-		return turn(direction, 45)
-
-	return direction
-
-//Helper to clean up dir
-/obj/item/pipe/proc/fixdir()
-	if(pipe_type in list (PIPE_SIMPLE_STRAIGHT, PIPE_SUPPLY_STRAIGHT, PIPE_SCRUBBERS_STRAIGHT, PIPE_HE_STRAIGHT, PIPE_INSULATED_STRAIGHT, PIPE_MVALVE, PIPE_DVALVE))
-		if(dir==2)
-			dir = 1
-		else if(dir==8)
-			dir = 4
-	else if(pipe_type in list(PIPE_MANIFOLD4W, PIPE_SUPPLY_MANIFOLD4W, PIPE_SCRUBBERS_MANIFOLD4W))
-		dir = 2
+/obj/item/pipe/trinary/flippable/fixed_dir()
+	. = dir
+	if(ISDIAGONALDIR(dir))
+		. = turn(dir, 45)
 
 /obj/item/pipe/attack_self(mob/user)
-	return rotate()
+	setDir(turn(dir,-90))
 
-/obj/item/pipe/wrench_act(mob/user, obj/item/I)
-	. = TRUE
-	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
-		return
+///Check if the pipe on the turf and our to be placed binary pipe are perpendicular to each other
+/obj/item/pipe/proc/check_ninety_degree_dir(obj/machinery/atmospherics/machine)
+	if(ISDIAGONALDIR(machine.dir))
+		return FALSE
+	if(EWCOMPONENT(machine.dir) && EWCOMPONENT(dir))
+		return FALSE
+	if(NSCOMPONENT(machine.dir) && NSCOMPONENT(dir))
+		return FALSE
+	return TRUE
 
-	if(!isturf(src.loc))
-		return 1
+/obj/item/pipe/wrench_act(mob/living/user, obj/item/wrench/wrench)
+	. = ..()
+	if(!isturf(loc))
+		return TRUE
 
-	fixdir()
+	add_fingerprint(user)
 
-	var/pipe_dir = get_pipe_dir()
-	var/turf/T = get_turf(loc)
+	var/obj/machinery/atmospherics/fakeA = pipe_type
+	var/flags = initial(fakeA.pipe_flags)
+	var/list/potentially_conflicting_machines = list()
+	// Work out which machines we would potentially conflict with
+	for(var/obj/machinery/atmospherics/machine in loc)
+		// Only one dense/requires density object per tile, eg connectors/cryo/heater/coolers.
+		if(machine.pipe_flags & flags & PIPING_ONE_PER_TURF)
+			to_chat(user, span_warning("Something is hogging the tile!"))
+			return TRUE
+		// skip checks if we don't overlap layers, either by being on the same layer or by something being on all layers
+		if(machine.piping_layer != piping_layer && !((machine.pipe_flags | flags) & PIPING_ALL_LAYER))
+			continue
+		potentially_conflicting_machines += machine
 
-	for(var/obj/machinery/atmospherics/M in src.loc)
-		if((M.initialize_directions & pipe_dir) && M.check_connect_types_construction(M,src))	// matches at least one direction on either type of pipe
-			to_chat(user, span_warning("There is already a pipe of the same type at this location."))
-			return 1
+	// See if we would conflict with any of the potentially interacting machines
+	for(var/obj/machinery/atmospherics/machine as anything in potentially_conflicting_machines)
+		// if the pipes have any directions in common, we can't place it that way.
+		var/our_init_dirs = SSair.get_init_dirs(pipe_type, fixed_dir(), p_init_dir)
+		if(machine.get_init_directions() & our_init_dirs)
+			// We have a conflict!
+			if (length(potentially_conflicting_machines) != 1 || !try_smart_reconfiguration(machine, our_init_dirs, user))
+				// No solutions found
+				to_chat(user, span_warning("There is already a pipe at that location!"))
+				return TRUE
+	// no conflicts found
 
-	if(pipe_type in list(PIPE_SUPPLY_STRAIGHT, PIPE_SUPPLY_BENT, PIPE_SCRUBBERS_STRAIGHT, PIPE_SCRUBBERS_BENT, PIPE_HE_STRAIGHT, PIPE_HE_BENT, PIPE_SUPPLY_MANIFOLD, PIPE_SCRUBBERS_MANIFOLD, PIPE_SUPPLY_MANIFOLD4W, PIPE_SCRUBBERS_MANIFOLD4W, PIPE_UVENT, PIPE_SUPPLY_CAP, PIPE_SCRUBBERS_CAP, PIPE_PASV_VENT, PIPE_DP_VENT, PIPE_PASSIVE_GATE, PIPE_TEMPERATURE_GATE))
-		if(T.underfloor_accessibility < UNDERFLOOR_INTERACTABLE) //stops jank with transparent floors and pipes
-			to_chat(user, span_warning("You can only fix simple pipes and devices over glass floors!"))
-			return 1
+	var/obj/machinery/atmospherics/built_machine = new pipe_type(loc, null, fixed_dir(), p_init_dir)
+	build_pipe(built_machine)
+	built_machine.on_construction(user, pipe_color, piping_layer)
+	transfer_fingerprints_to(built_machine)
 
-	switch(pipe_type) //What kind of heartless person thought of doing this?
-		if(PIPE_SIMPLE_STRAIGHT, PIPE_SIMPLE_BENT)
-			var/obj/machinery/atmospherics/pipe/simple/P = new( src.loc )
-			P.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_SUPPLY_STRAIGHT, PIPE_SUPPLY_BENT)
-			var/obj/machinery/atmospherics/pipe/simple/hidden/supply/P = new( src.loc )
-			P.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_SCRUBBERS_STRAIGHT, PIPE_SCRUBBERS_BENT)
-			var/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers/P = new( src.loc )
-			P.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_UNIVERSAL)
-			var/obj/machinery/atmospherics/pipe/simple/hidden/universal/P = new( src.loc )
-			P.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_HE_STRAIGHT, PIPE_HE_BENT)
-			var/obj/machinery/atmospherics/pipe/simple/heat_exchanging/P = new ( src.loc )
-			P.initialize_directions_he = pipe_dir
-			P.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_CONNECTOR)		// connector
-			var/obj/machinery/atmospherics/unary/portables_connector/C = new( src.loc )
-			if(pipename)
-				C.name = pipename
-			C.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_MANIFOLD)		//manifold
-			var/obj/machinery/atmospherics/pipe/manifold/M = new( src.loc )
-			M.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_SUPPLY_MANIFOLD)		//manifold
-			var/obj/machinery/atmospherics/pipe/manifold/hidden/supply/M = new( src.loc )
-			M.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_SCRUBBERS_MANIFOLD)		//manifold
-			var/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers/M = new( src.loc )
-			M.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_MANIFOLD4W)		//4-way manifold
-			var/obj/machinery/atmospherics/pipe/manifold4w/M = new( src.loc )
-			M.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_SUPPLY_MANIFOLD4W)		//4-way manifold
-			var/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply/M = new( src.loc )
-			M.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_SCRUBBERS_MANIFOLD4W)		//4-way manifold
-			var/obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers/M = new( src.loc )
-			M.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_MULTIZ)		//multi-z
-			var/obj/machinery/atmospherics/pipe/multiz/M = new( src.loc )
-			M.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_JUNCTION)
-			var/obj/machinery/atmospherics/pipe/simple/heat_exchanging/junction/P = new ( src.loc )
-			P.initialize_directions_he = src.get_hdir()
-			P.on_construction(dir, get_pdir(), color)
-
-		if(PIPE_UVENT)		//unary vent
-			var/obj/machinery/atmospherics/unary/vent_pump/V = new( src.loc )
-			V.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_MVALVE)		//manual valve
-			var/obj/machinery/atmospherics/binary/valve/V = new( src.loc)
-			if(pipename)
-				V.name = pipename
-			V.on_construction(dir, get_pdir(), color)
-
-		if(PIPE_DVALVE)
-			var/obj/machinery/atmospherics/binary/valve/digital/V = new( src.loc )
-			if(pipename)
-				V.name = pipename
-			V.on_construction(dir, get_pdir(), color)
-
-		if(PIPE_PUMP)		//gas pump
-			var/obj/machinery/atmospherics/binary/pump/P = new(src.loc)
-			P.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_GAS_FILTER, PIPE_GAS_MIXER, PIPE_TVALVE, PIPE_DTVALVE)
-			var/obj/machinery/atmospherics/trinary/P
-			switch(pipe_type)
-				if(PIPE_GAS_FILTER)
-					P = new /obj/machinery/atmospherics/trinary/filter(src.loc)
-				if(PIPE_GAS_MIXER)
-					P = new /obj/machinery/atmospherics/trinary/mixer(src.loc)
-				if(PIPE_TVALVE)
-					P = new /obj/machinery/atmospherics/trinary/tvalve(src.loc)
-				if(PIPE_DTVALVE)
-					P = new /obj/machinery/atmospherics/trinary/tvalve/digital(src.loc)
-			P.flipped = flipped
-			if(pipename)
-				P.name = pipename
-			P.on_construction(unflip(dir), pipe_dir, color)
-
-		if(PIPE_CIRCULATOR) //circulator
-			var/obj/machinery/atmospherics/binary/circulator/C = new(src.loc)
-			if(flipped)
-				C.side = CIRC_RIGHT
-			if(pipename)
-				C.name = pipename
-			C.on_construction(C.dir, C.initialize_directions, color)
-
-		if(PIPE_SCRUBBER)		//scrubber
-			var/obj/machinery/atmospherics/unary/vent_scrubber/S = new(src.loc)
-			if(pipename)
-				S.name = pipename
-			S.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_INSULATED_STRAIGHT, PIPE_INSULATED_BENT)
-			var/obj/machinery/atmospherics/pipe/simple/insulated/P = new( src.loc )
-			P.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_CAP)
-			var/obj/machinery/atmospherics/pipe/cap/C = new(src.loc)
-			C.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_SUPPLY_CAP)
-			var/obj/machinery/atmospherics/pipe/cap/hidden/supply/C = new(src.loc)
-			C.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_SCRUBBERS_CAP)
-			var/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers/C = new(src.loc)
-			C.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_PASSIVE_GATE)		//passive gate
-			var/obj/machinery/atmospherics/binary/passive_gate/P = new(src.loc)
-			if(pipename)
-				P.name = pipename
-			P.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_TEMPERATURE_GATE)		//passive gate
-			var/obj/machinery/atmospherics/binary/temperature_gate/P = new(src.loc)
-			if(pipename)
-				P.name = pipename
-			P.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_VOLUME_PUMP)		//volume pump
-			var/obj/machinery/atmospherics/binary/volume_pump/P = new(src.loc)
-			if(pipename)
-				P.name = pipename
-			P.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_HEAT_EXCHANGE)		// heat exchanger
-			var/obj/machinery/atmospherics/unary/heat_exchanger/C = new( src.loc )
-			if(pipename)
-				C.name = pipename
-			C.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_INJECTOR)		// air injector
-			var/obj/machinery/atmospherics/unary/outlet_injector/P = new( src.loc )
-			if(pipename)
-				P.name = pipename
-			P.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_DP_VENT)
-			var/obj/machinery/atmospherics/binary/dp_vent_pump/P = new(src.loc)
-			if(pipename)
-				P.name = pipename
-			P.on_construction(dir, pipe_dir, color)
-
-		if(PIPE_PASV_VENT)
-			var/obj/machinery/atmospherics/unary/passive_vent/P  = new(src.loc)
-			if(pipename)
-				P.name = pipename
-			P.on_construction(dir, pipe_dir, color)
-
+	wrench.play_tool_sound(src)
 	user.visible_message( \
-		"[user] fastens the [src].", \
-		span_notice("You have fastened the [src]."), \
-		"You hear ratchet.")
-	qdel(src)	// remove the pipe item
+		span_notice("[user] fastens \the [src]."), \
+		span_notice("You fasten \the [src]."), \
+		span_hear("You hear ratcheting."))
 
-	return
+	qdel(src)
+
+/*
+/obj/item/pipe/welder_act(mob/living/user, obj/item/welder)
+	. = ..()
+	if(istype(pipe_type, /obj/machinery/atmospherics/components))
+		return TRUE
+	if(!welder.tool_start_check(user, amount=2))
+		return TRUE
+	add_fingerprint(user)
+
+	if(welder.use_tool(src, user, 2 SECONDS, volume=2))
+		new /obj/item/sliced_pipe(drop_location())
+		user.visible_message( \
+			"[user] welds \the [src] in two.", \
+			span_notice("You weld \the [src] in two."), \
+			span_hear("You hear welding."))
+
+		qdel(src)
+*/
+/**
+ * Attempt to automatically resolve a pipe conflict by reconfiguring any smart pipes involved.
+ *
+ * Constraints:
+ *  - A smart pipe cannot have current connections reconfigured.
+ *  - A smart pipe cannot have fewer than two directions in which it will connect.
+ *  - A smart pipe, existing or new, will not automatically reconfigure itself to permit directions it was not previously permitting.
+ */
+/obj/item/pipe/proc/try_smart_reconfiguration(obj/machinery/atmospherics/machine, our_init_dirs, mob/living/user)
+	// If we're a smart pipe, we might be able to solve this by placing down a more constrained version of ourselves.
+	var/obj/machinery/atmospherics/pipe/smart/other_smart_pipe = machine
+	if(ispath(pipe_type, /obj/machinery/atmospherics/pipe/smart/))
+		// If we're conflicting with another smart pipe, see if we can negotiate.
+		if(istype(other_smart_pipe))
+			// Two smart pipes. This is going to get complicated.
+			// Check to see whether the already placed pipe is bent or not.
+			if (ISDIAGONALDIR(other_smart_pipe.dir))
+				// The other pipe is bent, with at least two current connections. See if we can bounce off it as a bent pipe in the other direction.
+				var/opposing_dir = our_init_dirs & ~other_smart_pipe.connections
+				if (ISNOTSTUB(opposing_dir))
+					// We only get here if both smart pipes have two directions.
+					p_init_dir = opposing_dir
+					other_smart_pipe.set_init_directions(other_smart_pipe.connections)
+					other_smart_pipe.update_pipe_icon()
+					return TRUE
+				// We're left with one or no available directions if we look at the complement of the other smart pipe's live connections.
+				// There's nothing further we can do.
+				return FALSE
+			else
+				// The other pipe is straight. See if we can go over it in a perpindicular direction.
+				// Note that the other pipe cannot be unconnected, since we have a conflict.
+				if(EWCOMPONENT(other_smart_pipe.dir))
+					if ((NORTH|SOUTH) & ~p_init_dir)
+						// Not allowed to connect this way
+						return FALSE
+					if (~other_smart_pipe.get_init_directions() & (EAST|WEST))
+						// Not allowed to reconfigure the other pipe this way
+						return FALSE
+					p_init_dir = NORTH|SOUTH
+					other_smart_pipe.set_init_directions(EAST|WEST)
+					other_smart_pipe.update_pipe_icon()
+					return TRUE
+				if (NSCOMPONENT(other_smart_pipe.dir))
+					if ((EAST|WEST) & ~p_init_dir)
+						// Not allowed to connect this way
+						return FALSE
+					if (~other_smart_pipe.get_init_directions() & (NORTH|SOUTH))
+						// Not allowed to reconfigure the other pipe this way
+						return FALSE
+					p_init_dir = EAST|WEST
+					other_smart_pipe.set_init_directions(NORTH|SOUTH)
+					other_smart_pipe.update_pipe_icon()
+					return TRUE
+			return FALSE
+		// We're not dealing with another smart pipe. See if we can become the complement of the conflicting machine.
+		var/opposing_dir = our_init_dirs & ~machine.get_init_directions()
+		if (ISNOTSTUB(opposing_dir))
+			// We have at least two permitted directions in the complement. Use them.
+			p_init_dir = opposing_dir
+			return TRUE
+		return FALSE
+
+	else if(istype(other_smart_pipe))
+		// We're not a smart pipe ourselves, but we are conflicting with a smart pipe. We might be able to solve this by constraining the smart pipe.
+		if (our_init_dirs & other_smart_pipe.connections)
+			// We needed to go where a smart pipe already had connections, nothing further we can do
+			return FALSE
+		var/opposing_dir = other_smart_pipe.get_init_directions() & ~our_init_dirs
+		if (ISNOTSTUB(opposing_dir))
+			// At least two directions remain for that smart pipe, reconfigure it
+			other_smart_pipe.set_init_directions(opposing_dir)
+			other_smart_pipe.update_pipe_icon()
+			return TRUE
+		return FALSE
+	// No smart pipes involved, the conflict can't be solved this way.
+	return FALSE
+
+/obj/item/pipe/proc/build_pipe(obj/machinery/atmospherics/A)
+	if(pipename)
+		A.name = pipename
+	if(A.on)
+		// Certain pre-mapped subtypes are on by default, we want to preserve
+		// every other aspect of these subtypes (name, pre-set filters, etc.)
+		// but they shouldn't turn on automatically when wrenched.
+		A.on = FALSE
+
+/obj/item/pipe/trinary/flippable/build_pipe(obj/machinery/atmospherics/components/trinary/T)
+	..()
+	T.flipped = flipped
+
+/obj/item/pipe/suicide_act(mob/living/user)
+	user.visible_message(span_suicide("[user] shoves [src] in [user.p_their()] mouth and turns it on! It looks like [user.p_theyre()] trying to commit suicide!"))
+	if(iscarbon(user))
+		var/mob/living/carbon/C = user
+		for(var/i in 1 to 20)
+			C.vomit(vomit_flags = (MOB_VOMIT_BLOOD | MOB_VOMIT_HARM), lost_nutrition = 0, distance = 4)
+			if(prob(20))
+				C.spew_organ()
+			sleep(0.5 SECONDS)
+		C.setBlood(0)
+	return(OXYLOSS|BRUTELOSS)
+
+/obj/item/pipe/examine(mob/user)
+	. = ..()
+	. += span_notice("The pipe layer is set to [piping_layer].")
+	. += span_notice("You can change the pipe layer by Right-Clicking the device.")
+
+/obj/item/pipe/attack_hand_secondary(mob/user, list/modifiers)
+	. = ..()
+	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
+		return
+	var/layer_to_set = (piping_layer >= PIPING_LAYER_MAX) ? PIPING_LAYER_MIN : (piping_layer + 1)
+	set_piping_layer(layer_to_set)
+	balloon_alert(user, "pipe layer set to [piping_layer]")
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+/obj/item/pipe/trinary/flippable/examine(mob/user)
+	. = ..()
+	. += span_notice("You can flip the device by Right-Clicking it.")
+
+/obj/item/pipe/trinary/flippable/attack_hand_secondary(mob/user, list/modifiers)
+	. = ..()
+	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
+		return
+	do_a_flip()
+	balloon_alert(user, "pipe was flipped")
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /obj/item/pipe_meter
 	name = "meter"
-	desc = "A meter that can be laid on pipes"
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/pipe-item.dmi'
+	desc = "A meter that can be wrenched on pipes, or attached to the floor with screws."
+	icon = 'icons/obj/pipes_n_cables/pipe_item.dmi'
 	icon_state = "meter"
 	item_state = "buildpipe"
 	w_class = WEIGHT_CLASS_BULKY
+	var/piping_layer = PIPING_LAYER_DEFAULT
 
-/obj/item/pipe_meter/wrench_act(mob/living/user, obj/item/I)
-	. = TRUE
-	if(!locate(/obj/machinery/atmospherics/pipe, loc))
+/obj/item/pipe_meter/wrench_act(mob/living/user, obj/item/wrench/W)
+	. = ..()
+	var/obj/machinery/atmospherics/pipe/pipe
+	for(var/obj/machinery/atmospherics/pipe/P in loc)
+		if(P.piping_layer == piping_layer)
+			pipe = P
+			break
+	if(!pipe)
 		to_chat(user, span_warning("You need to fasten it to a pipe!"))
-		return .
-	if(!I.use_tool(src, user, volume = I.tool_volume))
-		return .
-	var/obj/machinery/atmospherics/meter/meter = new(loc)
-	meter.add_fingerprint(user)
-	to_chat(user, span_notice("You have fastened the meter to the pipe."))
+		return TRUE
+	new /obj/machinery/meter(loc, piping_layer)
+	W.play_tool_sound(src)
+	to_chat(user, span_notice("You fasten the meter to the pipe."))
 	qdel(src)
 
-/obj/item/pipe_meter/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
-	if(mode == RPD_DELETE_MODE)
-		our_rpd.delete_single_pipe(user, src)
-		return
-	return ..()
+/obj/item/pipe_meter/screwdriver_act(mob/living/user, obj/item/S)
+	. = ..()
+	if(.)
+		return TRUE
+
+	if(!isturf(loc))
+		to_chat(user, span_warning("You need to fasten it to the floor!"))
+		return TRUE
+
+	new /obj/machinery/meter/turf(loc, piping_layer)
+	S.play_tool_sound(src)
+	to_chat(user, span_notice("You fasten the meter to \the [loc]."))
+	qdel(src)
+
+/obj/item/pipe_meter/dropped()
+	. = ..()
+	if(loc)
+		setAttachLayer(piping_layer)
+
+/obj/item/pipe_meter/proc/setAttachLayer(new_layer = PIPING_LAYER_DEFAULT)
+	piping_layer = new_layer
+	PIPING_LAYER_DOUBLE_SHIFT(src, piping_layer)
 
 /obj/item/pipe_gsensor
 	name = "gas sensor"
@@ -558,15 +537,7 @@ GAME_VERB_SRC(/obj/item/pipe, flip, view(1), "Перевернуть трубу"
 	. = TRUE
 	if(!I.use_tool(src, user, volume = I.tool_volume))
 		return .
-	var/obj/machinery/atmospherics/air_sensor/sensor = new(loc)
+	var/obj/machinery/air_sensor/sensor = new(loc)
 	sensor.add_fingerprint(user)
 	to_chat(user, span_notice("You have fastened the gas sensor."))
 	qdel(src)
-
-/obj/item/pipe_gsensor/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
-	if(mode == RPD_DELETE_MODE)
-		our_rpd.delete_single_pipe(user, src)
-		return
-	return ..()
-
-#undef CIRC_RIGHT

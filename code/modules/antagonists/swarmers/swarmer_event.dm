@@ -126,7 +126,7 @@
 
 /// Used to check on landing if there are any space turfs nearby an atom
 /datum/event/swarmers/proc/check_safe_to_remove(atom/movable/target)
-	var/blocks_air = !target.CanAtmosPass(NORTH) || !target.CanAtmosPass(WEST) || !target.CanAtmosPass(EAST) || !target.CanAtmosPass(SOUTH)
+	var/blocks_air = !target.can_atmos_pass(NORTH) || !target.can_atmos_pass(WEST) || !target.can_atmos_pass(EAST) || !target.can_atmos_pass(SOUTH)
 	if(!blocks_air)
 		return TRUE
 

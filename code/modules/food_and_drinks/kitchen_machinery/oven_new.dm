@@ -11,6 +11,7 @@
 	broken_icon = "oven_broke"
 	dirty_icon = "oven_dirty"
 	open_icon = "oven_open"
+	circuit = /obj/item/circuitboard/oven
 
 /obj/machinery/kitchen_machine/oven/get_ru_names()
 	return alist(
@@ -22,31 +23,8 @@
 		PREPOSITIONAL = "духовке"
 	)
 
-// see code/modules/food/recipes_oven.dm for recipes
-
-/*******************
-*   Initialising
-********************/
-
-/obj/machinery/kitchen_machine/oven/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/oven(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	RefreshParts()
-
-/obj/machinery/kitchen_machine/oven/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/oven(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	RefreshParts()
+/obj/machinery/kitchen_machine/oven/upgraded
+	circuit = /obj/item/circuitboard/oven/up
 
 /obj/machinery/kitchen_machine/oven/RefreshParts()
 	var/E

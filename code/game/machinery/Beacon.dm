@@ -3,7 +3,6 @@
 	icon_state = "floor_beacon"
 	name = "Bluespace Gigabeacon"
 	desc = "A device that draws power from bluespace and creates a permanent tracking beacon."
-	level = 1		// underfloor
 	layer = WIRE_LAYER
 	plane = FLOOR_PLANE
 	layer = 2.5
@@ -16,13 +15,13 @@
 
 /obj/machinery/bluespace_beacon/Initialize(mapload)
 	. = ..()
-	AddElement(/datum/element/undertile)
 	create_beacon()
+	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
 
 /obj/machinery/bluespace_beacon/proc/create_beacon()
 	var/turf/T = loc
 	Beacon = new /obj/item/beacon
-	Beacon.invisibility = INVISIBILITY_MAXIMUM
+	Beacon.SetInvisibility(INVISIBILITY_MAXIMUM)
 	Beacon.loc = T
 	Beacon.syndicate = syndicate
 	Beacon.area_bypass = area_bypass

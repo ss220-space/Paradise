@@ -25,12 +25,19 @@
 	set_light_range(4)
 	set_light_power(3)
 
+/obj/projectile/energy/nuclear_particle/iff_passes_through(atom/bumped_atom)
+	if(firer_source_atom == bumped_atom)
+		return TRUE
+	return ..()
+
 /obj/projectile/energy/nuclear_particle/on_hit(atom/target, blocked, pierce_hit)
 	if(ishuman(target))
 		SSradiation.irradiate(target)
 
 	return ..()
 
-/atom/proc/fire_nuclear_particle(angle = rand(0, 360)) //used by fusion to fire random nuclear particles. Fires one particle in a random direction.
+/atom/proc/fire_nuclear_particle(angle = rand(0, 360), atom/source = src) //used by fusion to fire random nuclear particles. Fires one particle in a random direction.
 	var/obj/projectile/energy/nuclear_particle/particle = new(src)
+	particle.current = get_turf(src)
+	particle.firer_source_atom = source
 	particle.fire(angle)

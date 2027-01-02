@@ -232,14 +232,14 @@
 		spawn(round(proj_data.time) * 10) // in seconds
 			if(!telepad)
 				return
-			if(telepad.stat & NOPOWER)
+			if(!telepad.is_operational)
 				return
 			teleporting = 0
 			teleport_cooldown = world.time + (power * 2)
 			teles_left -= 1
 
 			// use a lot of power
-			use_power(power * 10)
+			use_energy(power * 10)
 
 			do_sparks(5, TRUE, get_turf(telepad))
 

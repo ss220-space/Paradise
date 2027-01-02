@@ -687,7 +687,7 @@ GAME_VERB_HIDDEN(/mob, quick_equip, "quick-equip")
 			id_cards += I.GetID()
 	return id_cards
 
-/mob/proc/get_item_by_slot(slot_flag)
+/mob/proc/get_item_by_slot(slot_flag) as /obj/item
 	switch(slot_flag)
 		if(ITEM_SLOT_MASK)
 			return wear_mask

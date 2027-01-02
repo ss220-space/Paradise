@@ -2,7 +2,7 @@
   banned_variables:
     - filter_type
 
-/obj/machinery/atmospherics/air_sensor:
+/obj/machinery/air_sensor:
   banned_variables:
     - output
 

@@ -6,16 +6,14 @@
 /obj/structure/window/plasmareinforced{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 4
 	},
 /turf/simulated/floor/engine,
 /area/shuttle/transport)
 "g" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/plasteel,
 /area/shuttle/transport)
 "i" = (
@@ -29,25 +27,21 @@
 /area/shuttle/transport)
 "j" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/pipe/simple/visible,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plasteel,
 /area/shuttle/transport)
 "k" = (
 /obj/structure/closet/radiation,
 /obj/item/clothing/glasses/meson,
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "yellow"
 	},
 /area/shuttle/transport)
 "l" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on{
 	target_temperature = 0;
 	dir = 1
 	},
@@ -77,9 +71,7 @@
 /turf/simulated/floor/plasteel,
 /area/shuttle/transport)
 "p" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/dispenser,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -88,13 +80,11 @@
 /area/shuttle/transport)
 "t" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plasteel,
 /area/shuttle/transport)
 "u" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister,
@@ -108,9 +98,7 @@
 	dir = 8
 	},
 /obj/machinery/power/energy_accumulator/rad_collector,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel{
 	dir = 10;
@@ -118,11 +106,9 @@
 	},
 /area/shuttle/transport)
 "w" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/machinery/light,
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	dir = 7;
 	icon_state = "yellow"
@@ -150,17 +136,15 @@
 	},
 /area/shuttle/transport)
 "B" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	dir = 7;
 	icon_state = "yellow"
 	},
 /area/shuttle/transport)
 "D" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -170,7 +154,7 @@
 /area/shuttle/transport)
 "G" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/trinary/filter/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/n2{
 	dir = 4;
 	name = "nitrogen filter";
 	on = 1
@@ -178,17 +162,13 @@
 /turf/simulated/floor/plasteel,
 /area/shuttle/transport)
 "H" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel,
 /area/shuttle/transport)
 "I" = (
 /obj/machinery/power/energy_accumulator/rad_collector,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel{
 	dir = 7;
@@ -196,9 +176,7 @@
 	},
 /area/shuttle/transport)
 "J" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/machinery/computer/shuttle/ferry/request,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -206,9 +184,7 @@
 	},
 /area/shuttle/transport)
 "L" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/cable/layer1,
 /obj/machinery/light,
 /turf/simulated/floor/plasteel{
@@ -217,7 +193,7 @@
 	},
 /area/shuttle/transport)
 "M" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 4
 	},
 /turf/simulated/floor/engine,
@@ -229,9 +205,7 @@
 /turf/simulated/wall/shuttle,
 /area/shuttle/transport)
 "O" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -239,9 +213,7 @@
 	},
 /area/shuttle/transport)
 "P" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/machinery/computer/sm_monitor,
 /obj/machinery/alarm/directional/north,
 /turf/simulated/floor/plasteel{
@@ -259,9 +231,7 @@
 	dir = 8
 	},
 /obj/machinery/power/energy_accumulator/rad_collector,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel{
 	dir = 9;
@@ -269,10 +239,8 @@
 	},
 /area/shuttle/transport)
 "V" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "yellow"
@@ -286,9 +254,7 @@
 /area/shuttle/transport)
 "X" = (
 /obj/machinery/power/energy_accumulator/rad_collector,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -296,9 +262,7 @@
 	},
 /area/shuttle/transport)
 "Y" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel,
 /area/shuttle/transport)

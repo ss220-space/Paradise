@@ -5,6 +5,7 @@
 	icon_state = "unsmooth"
 	smooth = SMOOTH_BITMASK
 	base_icon_state = "glass"
+	layer = GLASS_FLOOR_LAYER
 	canSmoothWith = SMOOTH_GROUP_FLOOR_TRANSPARENT_GLASS
 	smoothing_groups = SMOOTH_GROUP_FLOOR_TRANSPARENT_GLASS
 	light_power = 0.25

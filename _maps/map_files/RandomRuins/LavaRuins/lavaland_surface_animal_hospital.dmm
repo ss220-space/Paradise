@@ -673,7 +673,7 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/powered/animal_hospital)
 "cc" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/wall/mineral/titanium,
 /area/ruin/powered/animal_hospital)
 "cd" = (
@@ -684,7 +684,7 @@
 /turf/simulated/floor/plasteel/white,
 /area/ruin/powered/animal_hospital)
 "ce" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/pump,
@@ -862,7 +862,7 @@
 /turf/simulated/floor/plasteel/white,
 /area/ruin/powered/animal_hospital)
 "dr" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 1
 	},
 /turf/simulated/floor/grass/lavaland_air,
@@ -872,7 +872,7 @@
 /turf/simulated/floor/grass/lavaland_air,
 /area/lavaland/surface/outdoors)
 "nO" = (
-/obj/machinery/atmospherics/binary/valve,
+/obj/machinery/atmospherics/components/binary/valve,
 /turf/simulated/floor/grass/lavaland_air,
 /area/lavaland/surface/outdoors)
 "ol" = (
@@ -898,12 +898,6 @@
 /obj/machinery/vending/crittercare,
 /turf/simulated/floor/plasteel,
 /area/ruin/powered/animal_hospital)
-"Eb" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 10
-	},
-/turf/simulated/floor/grass/lavaland_air,
-/area/lavaland/surface/outdoors)
 "Gx" = (
 /obj/structure/closet/crate/trashcart,
 /obj/item/storage/bag/trash,
@@ -914,15 +908,11 @@
 /turf/simulated/floor/grass/lavaland_air,
 /area/lavaland/surface/outdoors)
 "GL" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/grass/lavaland_air,
 /area/lavaland/surface/outdoors)
 "Hc" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/grass/lavaland_air,
 /area/lavaland/surface/outdoors)
 "Ie" = (
@@ -1403,7 +1393,7 @@ aa
 (16,1,1) = {"
 aa
 ab
-Eb
+Hc
 nO
 cc
 ce

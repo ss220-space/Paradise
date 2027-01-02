@@ -208,6 +208,7 @@
 	density = TRUE
 	interact_offline = TRUE
 	luminosity = 1
+	circuit = /obj/item/circuitboard/machine/bluespace_tap
 
 	/// Correspond to power required for a mining level, first entry for level 1, etc.
 	var/list/power_needs = list(1 kW, 5 kW, 50 kW, 100 kW, 500 kW,
@@ -267,15 +268,10 @@
 		var/obj/structure/filler/F = new(T)
 		F.parent = src
 		fillers += F
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/machine/bluespace_tap(null)
-	for(var/i = 1 to 5)	//five of each
-		component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-		component_parts += new /obj/item/stack/ore/bluespace_crystal(null)
 	if(!powernet)
 		connect_to_network()
 
-/obj/machinery/power/port_gen/should_have_node()
+/obj/machinery/power/bluespace_tap/should_have_node()
 	return TRUE
 
 /obj/machinery/power/bluespace_tap/Destroy()

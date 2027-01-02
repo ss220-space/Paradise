@@ -28,7 +28,7 @@
 		/obj/machinery/dna_vault,
 		/obj/machinery/power/bluespace_tap,
 		/obj/structure/sign/barsign,
-		/obj/machinery/atmospherics/unary/cryo_cell,
+		/obj/machinery/atmospherics/components/unary/cryo_cell,
 		/obj/machinery/gravity_generator
 	)
 
@@ -129,7 +129,7 @@
 		user.invisibility = initial(user.invisibility)
 		SET_PLANE_IMPLICIT(user, initial(user.plane))
 		user.appearance_flags = initial(user.appearance_flags)
-		user.density = form.density
+		user.set_density(form.density)
 
 	playsound(user, SFX_BONEBREAK, 75, TRUE)
 	show_change_form_message(user, old_name, "[user]")
@@ -156,7 +156,7 @@
 	user.cut_overlays()
 	user.icon = initial(user.icon)
 	user.icon_state = initial(user.icon_state)
-	user.density = initial(user.density)
+	user.set_density(initial(user.density))
 	if(is_human)
 		var/mob/living/carbon/human/human = user
 		human.name_override = null

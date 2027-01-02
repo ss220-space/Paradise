@@ -16,12 +16,13 @@
 	},
 /area/template_noop)
 "d" = (
-/obj/machinery/power/compressor{
-	dir = 1
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
 	},
-/obj/effect/turf_decal/stripes/end{
-	dir = 1
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
 	},
+/obj/machinery/power/turbine/core_rotor,
 /turf/simulated/floor/indestructible{
 	icon_state = "engine"
 	},
@@ -35,12 +36,21 @@
 	},
 /area/template_noop)
 "f" = (
-/obj/machinery/power/turbine,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
+	},
+/obj/machinery/power/turbine/turbine_outlet,
+/turf/simulated/floor/indestructible{
+	icon_state = "engine"
+	},
+/area/template_noop)
+"g" = (
+/obj/machinery/power/turbine/inlet_compressor,
+/obj/effect/turf_decal/stripes/end{
+	dir = 1
 	},
 /turf/simulated/floor/indestructible{
 	icon_state = "engine"
@@ -92,7 +102,7 @@ a
 "}
 (4,1,1) = {"
 a
-b
+g
 d
 f
 i

@@ -397,7 +397,7 @@
 		/obj/item/storage/belt/utility/full/multitool = 50,
 		/obj/item/clothing/shoes/magboots = 50,
 		/obj/item/rcd/combat = 50,
-		/obj/item/rpd/bluespace = 50,
+		/obj/item/pipe_dispenser/bluespace = 50,
 		/obj/item/storage/backpack/holding = 50,
 		/obj/item/clothing/glasses/meson/night = 50,
 		/obj/item/clothing/glasses/material = 50,

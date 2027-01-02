@@ -220,7 +220,7 @@ GLOBAL_LIST_INIT(non_simple_animals, typecacheof(list(/mob/living/carbon/human/l
 			break
 
 /obj/machinery/dna_vault/update_icon_state()
-	if(stat & NOPOWER)
+	if(!is_operational)
 		icon_state = "vaultoff"
 		return
 	icon_state = "vault"
@@ -235,7 +235,7 @@ GLOBAL_LIST_INIT(non_simple_animals, typecacheof(list(/mob/living/carbon/human/l
 	return ..()
 
 /obj/machinery/dna_vault/attack_ghost(mob/user)
-	if(stat & (BROKEN|MAINT))
+	if(!is_operational)
 		return
 	return ui_interact(user)
 

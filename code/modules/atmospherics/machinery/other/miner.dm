@@ -7,7 +7,7 @@
 /obj/machinery/atmospherics/miner
 	name = "gas miner"
 	desc = "Gasses mined from the gas giant below (above?) flow out through this massive vent."
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/miners.dmi'
+	icon = 'icons/obj/machines/atmospherics/miners.dmi'
 	icon_state = "miner"
 	resistance_flags = ACID_PROOF|FIRE_PROOF
 	idle_power_usage = 150
@@ -98,22 +98,22 @@
 
 /obj/machinery/atmospherics/miner/proc/update_power()
 	if(!active)
-		active_power_usage = idle_power_usage
+		update_mode_power_usage(ACTIVE_POWER_USE, idle_power_usage)
 
 	var/turf/tile = get_turf(src)
 	var/datum/gas_mixture/air = tile.get_air()
 	var/pressure = air.return_pressure()
 	switch(power_draw)
 		if(GASMINER_POWER_NONE)
-			update_use_power(ACTIVE_POWER_USE, 0)
+			update_mode_power_usage(ACTIVE_POWER_USE, 0)
 		if(GASMINER_POWER_STATIC)
-			update_use_power(ACTIVE_POWER_USE, power_draw_static)
+			update_mode_power_usage(ACTIVE_POWER_USE, power_draw_static)
 		if(GASMINER_POWER_MOLES)
-			update_use_power(ACTIVE_POWER_USE, spawn_mol * power_draw_dynamic_mol_coeff)
+			update_mode_power_usage(ACTIVE_POWER_USE, spawn_mol * power_draw_dynamic_mol_coeff)
 		if(GASMINER_POWER_KPA)
-			update_use_power(ACTIVE_POWER_USE, pressure * power_draw_dynamic_kpa_coeff)
+			update_mode_power_usage(ACTIVE_POWER_USE, pressure * power_draw_dynamic_kpa_coeff)
 		if(GASMINER_POWER_FULLSCALE)
-			update_use_power(ACTIVE_POWER_USE, (spawn_mol * power_draw_dynamic_mol_coeff) + (pressure * power_draw_dynamic_kpa_coeff))
+			update_mode_power_usage(ACTIVE_POWER_USE, (spawn_mol * power_draw_dynamic_mol_coeff) + (pressure * power_draw_dynamic_kpa_coeff))
 
 /obj/machinery/atmospherics/miner/proc/do_use_energy(amount)
 	var/turf/tile = get_turf(src)
@@ -124,7 +124,7 @@
 			return TRUE
 
 	if(powered())
-		use_power(amount)
+		use_energy(amount)
 		return TRUE
 
 	return FALSE

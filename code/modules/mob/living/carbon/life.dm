@@ -78,7 +78,7 @@
 /mob/living/carbon/proc/breathe(datum/gas_mixture/environment, seconds_per_tick)
 	if(reagents.has_reagent(/datum/reagent/lexorin))
 		return
-	if(istype(loc, /obj/machinery/atmospherics/unary/cryo_cell))
+	if(istype(loc, /obj/machinery/atmospherics/components/unary/cryo_cell))
 		return
 
 	var/is_on_internals = FALSE

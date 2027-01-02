@@ -48,3 +48,28 @@
 	#define STANDARD_BATTERY_CHARGE (STANDARD_BATTERY_VALUE JOULES) // 1 MJ
 	/// The amount of energy, in watts, a standard battery can give.
 	#define STANDARD_BATTERY_RATE (STANDARD_BATTERY_VALUE WATTS) // 1 MW
+
+// Converts cable layer to its human readable name
+GLOBAL_ALIST_INIT(cable_layer_to_name, alist(
+	CABLE_LAYER_1 = CABLE_LAYER_1_NAME,
+	CABLE_LAYER_2 = CABLE_LAYER_2_NAME,
+	CABLE_LAYER_3 = CABLE_LAYER_3_NAME
+))
+
+// Converts cable color name to its layer
+GLOBAL_LIST_INIT(cable_name_to_layer, list(
+	CABLE_LAYER_1_NAME = CABLE_LAYER_1,
+	CABLE_LAYER_2_NAME = CABLE_LAYER_2,
+	CABLE_LAYER_3_NAME = CABLE_LAYER_3
+))
+
+/// Power channel is off, anything connected to it is not powered, cannot be set manually by players.
+#define CHANNEL_SETTING_OFF 0
+/// APC power channel Setting Off, if set while apc is "on" set apc to "off" otherwise set to "auto-off".
+#define CHANNEL_SETTING_AUTO_OFF 1
+/// APC power channel setting on.
+#define CHANNEL_SETTING_ON 2   //on
+/// APC user setting.
+#define CHANNEL_SETTING_AUTO_ON 3 //auto
+
+#define APC_CHANNEL_IS_ON(channel) (channel >= CHANNEL_SETTING_ON)

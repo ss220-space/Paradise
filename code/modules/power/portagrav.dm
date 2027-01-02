@@ -14,6 +14,7 @@
 	armor = list(MELEE = 10, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 40, BIO = 0, FIRE = 100, ACID = 30)
 	interaction_flags_click = ALLOW_SILICON_REACH
 	processing_flags = START_PROCESSING_MANUALLY
+	circuit = /obj/item/circuitboard/portagrav
 	var/obj/item/stock_parts/cell/cell
 	var/on = FALSE
 	var/wire_mode = FALSE
@@ -37,14 +38,6 @@
 	. = ..()
 	if(mapload)
 		cell = new /obj/item/stock_parts/cell/high(src)
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/portagrav(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	RefreshParts()
 	if(anchored && wire_mode)
 		connect_to_network()
 	update_icon(UPDATE_OVERLAYS)
@@ -69,7 +62,7 @@
 		cell = null
 	return ..()
 
-/obj/machinery/power/port_gen/should_have_node()
+/obj/machinery/power/portagrav/should_have_node()
 	return anchored
 
 /obj/machinery/power/portagrav/RefreshParts()
@@ -130,7 +123,10 @@
 	ui_interact(user)
 
 /obj/machinery/power/portagrav/screwdriver_act(mob/living/user, obj/item/tool)
-	return default_deconstruction_screwdriver(user, "[base_icon_state]_o", base_icon_state, tool)
+	. = default_deconstruction_screwdriver(user, tool)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/power/portagrav/crowbar_act(mob/living/user, obj/item/tool)
 	return default_deconstruction_crowbar(user, tool)

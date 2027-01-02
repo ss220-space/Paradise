@@ -128,7 +128,7 @@
 	return TRUE
 
 /obj/machinery/implantchair/proc/put_mob_check(mob/living/carbon/human/target, mob/living/user)
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return FALSE
 	if(target == user && !Adjacent(target))
 		return FALSE

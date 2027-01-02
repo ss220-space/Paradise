@@ -44,3 +44,8 @@
 
 /// Legacy define for icon_state space
 #define SPACE_ICON_STATE "[((x + y) ^ ~(x * y) + z) % 25]"
+
+/// Returns the initial icon state of the atom factoring in post_init_icon_state as well.
+#define INITIAL_ICON_STATE(some_atom) (initial(some_atom.post_init_icon_state) || initial(some_atom.icon_state))
+/// Returns either the base_icon_state, OR its initial icon state.
+#define BASE_OR_INITIAL_ICON_STATE(some_atom) (some_atom.base_icon_state || INITIAL_ICON_STATE(some_atom))

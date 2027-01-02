@@ -48,14 +48,14 @@ GLOBAL_DATUM_INIT(the_gateway, /obj/machinery/gateway/centerstation, null)
 
 	update_icon(UPDATE_ICON_STATE)
 	wait = world.time + CONFIG_GET(number/gateway_delay) + GATE_LOCK_DURATION
-	return INITIALIZE_HINT_LATELOAD
 
 /obj/machinery/gateway/centerstation/Destroy()
 	if(GLOB.the_gateway == src)
 		GLOB.the_gateway = null
 	return ..()
 
-/obj/machinery/gateway/centerstation/LateInitialize()
+/obj/machinery/gateway/centerstation/post_machine_initialize()
+	. = ..()
 	awaygate = locate(/obj/machinery/gateway/centeraway) in SSmachines.get_by_type(/obj/machinery/gateway)
 
 /obj/machinery/gateway/centerstation/update_density_from_dir()
@@ -65,7 +65,7 @@ GLOBAL_DATUM_INIT(the_gateway, /obj/machinery/gateway/centerstation, null)
 	icon_state = active ? "oncenter" : "offcenter"
 
 /obj/machinery/gateway/centerstation/process(seconds_per_tick)
-	if(stat & (NOPOWER))
+	if(!is_operational)
 		if(active)
 			toggleoff()
 		return
@@ -73,7 +73,7 @@ GLOBAL_DATUM_INIT(the_gateway, /obj/machinery/gateway/centerstation, null)
 	if(active)
 		if(GLOB.full_lockdown)
 			toggleoff()
-		use_power(5000)
+		use_energy(5000)
 
 	if(active && !TIMER_COOLDOWN_RUNNING(src, COOLDOWN_GATEWAY_OPEN))
 		toggleoff()
@@ -177,7 +177,7 @@ GLOBAL_DATUM_INIT(the_gateway, /obj/machinery/gateway/centerstation, null)
 	if(dest)
 		moving_atom.forceMove(dest.loc)
 		moving_atom.dir = SOUTH
-		use_power(5000)
+		use_energy(5000)
 
 /obj/machinery/gateway/centerstation/multitool_act(mob/living/user, obj/item/I)
 	. = TRUE

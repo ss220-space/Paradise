@@ -277,7 +277,7 @@
 	desc = "A stripped-down version of engineering cyborg toolset, designed to be installed on subject's arm. Contains all neccessary tools for atmos-techs."
 	icon_state = "atmos_arm_implant"
 	origin_tech = "materials=3;engineering=4;biotech=3;powerstorage=4"
-	contents = newlist(/obj/item/holosign_creator/atmos, /obj/item/rpd, /obj/item/analyzer, /obj/item/destTagger, /obj/item/extinguisher/mini,
+	contents = newlist(/obj/item/holosign_creator/atmos, /obj/item/pipe_dispenser, /obj/item/analyzer, /obj/item/destTagger, /obj/item/extinguisher/mini,
 		/obj/item/pipe_painter, /obj/item/wrench/cyborg, /obj/item/weldingtool/largetank/cyborg)
 	action_icon = list(/datum/action/item_action/organ_action/toggle = 'icons/obj/tools.dmi')
 	action_icon_state = list(/datum/action/item_action/organ_action/toggle = "rpd")
@@ -665,7 +665,7 @@
 	var/obj/machinery/power/apc/A = target
 	var/mob/living/carbon/human/H = user
 	if(H.get_int_organ(/obj/item/organ/internal/cell))
-		if((A.obj_flags & EMAGGED) || A.stat & BROKEN)
+		if((A.obj_flags & EMAGGED) || A.machine_stat & BROKEN)
 			do_sparks(3, TRUE, A)
 			to_chat(H, span_warning("The APC power currents surge erratically, damaging your chassis!"))
 			H.adjustFireLoss(10)

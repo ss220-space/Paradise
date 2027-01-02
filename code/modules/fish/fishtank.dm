@@ -66,6 +66,7 @@
 	has_lid = TRUE
 	max_integrity = 100			// This thing is a freaking wall, it can handle abuse.
 	shard_count = 3
+	can_atmos_pass = ATMOS_PASS_NO
 
 //////////////////////////////
 //		VERBS & PROCS		//
@@ -153,10 +154,6 @@
 //////////////////////////////
 //		PROCESS PROC		//
 //////////////////////////////
-
-//Stops atmos from passing wall tanks, since they are effectively full-windows.
-/obj/machinery/fishtank/wall/CanAtmosPass(direction)
-	return FALSE
 
 /obj/machinery/fishtank/process()
 	//Start by counting fish in the tank

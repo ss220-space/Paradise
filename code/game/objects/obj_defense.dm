@@ -9,6 +9,8 @@
 	damage_amount = run_obj_armor(damage_amount, damage_type, damage_flag, attack_dir, armour_penetration)
 	if(damage_amount < DAMAGE_PRECISION)
 		return
+	if(SEND_SIGNAL(src, COMSIG_OBJ_TAKE_DAMAGE, damage_amount, damage_type, damage_flag, sound_effect, attack_dir, armour_penetration) & COMPONENT_NO_TAKE_DAMAGE)
+		return
 	. = damage_amount
 	update_integrity(obj_integrity - damage_amount, damage_flag)
 
@@ -35,6 +37,8 @@
 	. = new_integrity - obj_integrity
 
 	update_integrity(new_integrity)
+	if(integrity_failure && obj_integrity > integrity_failure * max_integrity)
+		obj_fix()
 
 /// Handles the integrity of an obj changing. This must be called instead of changing integrity directly.
 /obj/proc/update_integrity(new_value, damage_flag = MELEE)
@@ -213,20 +217,14 @@
 	return 2
 
 // MARK: ACID
-
-GLOBAL_DATUM_INIT(acid_overlay, /mutable_appearance, mutable_appearance('icons/effects/effects.dmi', "acid"))
-
 /// The obj's reaction when touched by acid
 /obj/acid_act(acidpwr, acid_volume)
-	if(!(resistance_flags & UNACIDABLE) && acid_volume)
+	. = ..()
+	if((resistance_flags & UNACIDABLE) || (acid_volume <= 0) || (acidpwr <= 0))
+		return FALSE
 
-		if(!acid_level)
-			SSacid.processing[src] = src
-			add_overlay(GLOB.acid_overlay)
-		var/acid_cap = acidpwr * 300 //so we cannot use huge amounts of weak acids to do as well as strong acids.
-		if(acid_level < acid_cap)
-			acid_level = min(acid_level + acidpwr * acid_volume, acid_cap)
-		return 1
+	AddComponent(/datum/component/acid, acidpwr, acid_volume, custom_acid_overlay || GLOB.acid_overlay)
+	return TRUE
 
 /// The proc called by the acid subsystem to process the acid that's on the obj
 /obj/proc/acid_processing()
@@ -290,6 +288,12 @@ GLOBAL_DATUM_INIT(acid_overlay, /mutable_appearance, mutable_appearance('icons/e
 
 /// What happens when the obj's health is below integrity_failure level.
 /obj/proc/obj_break(damage_flag)
+	SHOULD_CALL_PARENT(TRUE)
+	SEND_SIGNAL(src, COMSIG_OBJ_BREAK, damage_flag)
+
+/// Called when integrity is repaired above the breaking point having been broken before
+/atom/proc/obj_fix()
+	SHOULD_CALL_PARENT(TRUE)
 	return
 
 /// What happens when the obj's integrity reaches zero.

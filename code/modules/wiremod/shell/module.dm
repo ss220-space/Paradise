@@ -232,8 +232,8 @@
 	select_module = add_input_port("Выбор модуля", PORT_TYPE_SIGNAL)
 	// States
 	wearer = add_output_port("Пользователь", PORT_TYPE_USER)
-	deployed = add_output_port("Развернуто", PORT_TYPE_NUMBER)
-	activated = add_output_port("Запущено", PORT_TYPE_NUMBER)
+	deployed = add_output_port("Развернуто", PORT_TYPE_BOOLEAN)
+	activated = add_output_port("Запущено", PORT_TYPE_BOOLEAN)
 	selected_module = add_output_port("Выбранный модуль", PORT_TYPE_STRING)
 	deployed_parts = add_output_port("Развернутые части", PORT_TYPE_LIST(PORT_TYPE_STRING))
 	// Output Signals

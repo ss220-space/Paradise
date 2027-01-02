@@ -7,6 +7,7 @@
 	icon_state = "grinder"
 	density = TRUE
 	anchored = TRUE
+	circuit = /obj/item/circuitboard/gibber
 	var/operating = 0 //Is it on?
 	var/dirty = 0 // Does it need cleaning?
 	var/mob/living/carbon/human/occupant // Mob who has been put inside
@@ -55,7 +56,7 @@
 	if(dirty)
 		. +=  "grbloody"
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if(!occupant)
@@ -87,7 +88,7 @@
 	go_out()
 
 /obj/machinery/gibber/attack_hand(mob/user)
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if(operating)
@@ -110,7 +111,16 @@
 	return TRUE
 
 /obj/machinery/gibber/screwdriver_act(mob/living/user, obj/item/I)
-	return default_deconstruction_screwdriver(user, "grinder_open", "grinder", I)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/gibber/update_icon_state()
+	if(panel_open)
+		icon_state = "grinder_open"
+		return
+	icon_state = "grinder"
 
 /obj/machinery/gibber/wrench_act(mob/living/user, obj/item/I)
 	return default_unfasten_wrench(user, I)
@@ -254,7 +264,7 @@ GAME_VERB_SRC(/obj/machinery/gibber, eject, oview(1), "Опустошить мя
 		balloon_alert(user, "пусто!")
 		return
 
-	use_power(1000)
+	use_energy(1000)
 	playsound(loc, 'sound/machines/juicer.ogg', 50, TRUE)
 	visible_message(span_danger("Вы слышите громкий скрежет вперемешку с хлюпаньем."))
 
@@ -333,12 +343,6 @@ GAME_VERB_SRC(/obj/machinery/gibber, eject, oview(1), "Опустошить мя
 	var/turf/turf = get_step(src, acceptdir)
 	if(istype(turf))
 		lturf = turf
-
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/gibber(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	RefreshParts()
 
 /obj/machinery/gibber/autogibber/process()
 	if(!lturf || occupant || locked || dirty || operating || length(victim_targets))

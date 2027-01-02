@@ -5,29 +5,21 @@
 	density = TRUE
 	anchored = TRUE
 	light_color = LIGHT_COLOR_BLUE
+	circuit = /obj/item/circuitboard/gameboard
 
 	var/cooling_down = 0
-
-/obj/machinery/gameboard/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/gameboard(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 3)
-	component_parts += new /obj/item/stack/sheet/glass(null, 1)
-	RefreshParts()
 
 /obj/machinery/gameboard/power_change()
 	if(!..())
 		return
 	update_icon(UPDATE_ICON_STATE)
-	if(stat & NOPOWER)
+	if(!is_operational)
 		set_light(0)
 	else
 		set_light(3, 1)
 
 /obj/machinery/gameboard/update_icon_state()
-	if(stat & NOPOWER)
+	if(!is_operational)
 		icon_state = "gboard_off"
 	else
 		icon_state = "gboard_on"

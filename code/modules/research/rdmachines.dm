@@ -69,10 +69,10 @@
 	if(busy)
 		balloon_alert(user, "в работе!")
 		return FALSE
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		balloon_alert(user, "сломано!")
 		return FALSE
-	if(stat & NOPOWER)
+	if(machine_stat & NOPOWER)
 		balloon_alert(user, "нет энергии!")
 		return FALSE
 	if(loaded_item)
@@ -84,9 +84,9 @@
 	var/stack_name
 	var/obj/item/stack/S = type_inserted
 	if(ispath(type_inserted, /obj/item/stack/ore/bluespace_crystal))
-		use_power(MINERAL_MATERIAL_AMOUNT / 10)
+		use_energy(MINERAL_MATERIAL_AMOUNT / 10)
 	else
-		use_power(min(1000, (amount_inserted / 100)))
+		use_energy(min(1000, (amount_inserted / 100)))
 	stack_name = S.protolathe_name
 	flick_overlay_view(mutable_appearance(icon, "[base_icon_state]_[stack_name]"), 1.5 SECONDS)
 

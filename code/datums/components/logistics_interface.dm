@@ -108,7 +108,7 @@
 	if(!allow_export)
 		return FALSE
 	var/obj/machinery/machine = parent
-	if(!machine.powered() || (machine.stat & (BROKEN | NOPOWER)))
+	if(!machine.powered() || (!machine.is_operational))
 		return FALSE
 	if(!adapter)
 		return FALSE
@@ -168,7 +168,7 @@
 			return GLOB.always_state
 	if(ishuman(user))
 		for(var/obj/machinery/computer/logistics_core/console in range(1, user))
-			if(!console.stat)
+			if(!console.machine_stat)
 				return GLOB.always_state
 	return ..()
 

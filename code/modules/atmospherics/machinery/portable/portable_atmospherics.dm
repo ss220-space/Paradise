@@ -1,193 +1,345 @@
+#define PORTABLE_ATMOS_IGNORE_ATMOS_LIMIT 0
+
 /obj/machinery/portable_atmospherics
-	name = "atmoalter"
+	name = "portable_atmospherics"
+	icon = 'icons/obj/pipes_n_cables/atmos.dmi'
 	use_power = NO_POWER_USE
 	max_integrity = 250
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 100, BOMB = 0, BIO = 100, FIRE = 60, ACID = 30)
-	interaction_flags_click = NEED_HANDS | ALLOW_RESTING | ALLOW_SILICON_REACH | NEED_DEXTERITY
-	var/datum/gas_mixture/air_contents
+	//armor_type = /datum/armor/machinery_portable_atmospherics
+	anchored = FALSE
+	layer = ABOVE_OBJ_LAYER
+	interaction_flags_click = NEED_DEXTERITY
+	damage_deflection = 11
 
-	var/obj/machinery/atmospherics/unary/portables_connector/connected_port
+	///Stores the gas mixture of the portable component. Don't access this directly, use return_air() so you support the temporary processing it provides
+	var/datum/gas_mixture/air_contents
+	///Stores the gas mixture in string form for map loading and saving
+	var/initial_gas_mix
+	///Stores the reference of the connecting port
+	var/obj/machinery/atmospherics/components/unary/portables_connector/connected_port
+	///Stores the reference of the tank the machine is holding
 	var/obj/item/tank/holding
+	///Volume (in L) of the inside of the machine
 	var/volume = 0
-	var/maximum_pressure = 90 * ONE_ATMOSPHERE
+	///Used to track if anything of note has happen while running process_atmos().
+	///Treat it as a process_atmos() scope var, we just declare it here to pass it between parent calls.
+	///Should be false on start of every process_atmos() proc, since true means we'll process again next tick.
+	var/excited = FALSE
+
+	/// Max amount of heat allowed inside the machine before it starts to melt. [PORTABLE_ATMOS_IGNORE_ATMOS_LIMIT] is special value meaning we are immune.
+	var/temp_limit = 10000
+	/// Max amount of pressure allowed inside of the canister before it starts to break. [PORTABLE_ATMOS_IGNORE_ATMOS_LIMIT] is special value meaning we are immune.
+	var/pressure_limit = 500000
+
 	/// Should reactions inside the object be suppressed
 	var/suppress_reactions = FALSE
 	/// Is there a hypernoblium crystal inserted into this
 	var/nob_crystal_inserted = FALSE
+	var/insert_sound = 'sound/effects/compressed_air/tank_insert_clunky.ogg'
+	var/remove_sound = 'sound/effects/compressed_air/tank_remove_thunk.ogg'
+	var/sound_vol = 50
 
-/obj/machinery/portable_atmospherics/ComponentInitialize()
+/*
+/datum/armor/machinery_portable_atmospherics
+	energy = 100
+	fire = 60
+	acid = 30
+*/
+/*
+/obj/machinery/portable_atmospherics/get_save_vars()
 	. = ..()
-	AddElement(/datum/element/climbable, climb_time = 3 SECONDS, climb_stun = 3 SECONDS)
-	AddElement(/datum/element/elevation, pixel_shift = 16)
-
+	var/datum/gas_mixture/gasmix = air_contents
+	initial_gas_mix = gasmix.to_string()
+	. += NAMEOF(src, initial_gas_mix)
+	return .
+*/
 /obj/machinery/portable_atmospherics/Initialize(mapload)
 	. = ..()
-	SSair.atmos_machinery += src
-	init_internal_atmos()
-
-	if(mapload)
-		return INITIALIZE_HINT_LATELOAD
-
-	check_for_port()
-
-// Late init this otherwise it shares with the port and it tries to div temperature by 0
-/obj/machinery/portable_atmospherics/LateInitialize()
-	check_for_port()
-
-/obj/machinery/portable_atmospherics/proc/init_internal_atmos()
-	air_contents = new
+	if(initial_gas_mix)
+		air_contents = SSair.parse_gas_string(initial_gas_mix)
+	else
+		air_contents = new
+		air_contents.set_temperature(T20C)
 	air_contents.volume = volume
-	air_contents.set_temperature(T20C)
+	SSair.start_processing_machine(src)
+	AddElement(/datum/element/climbable, climb_time = 3 SECONDS, climb_stun = 3 SECONDS)
+	AddElement(/datum/element/elevation, pixel_shift = 8)
+	register_context()
+
+/obj/machinery/portable_atmospherics/on_construction(mob/user)
+	. = ..()
+	set_anchored(FALSE)
 
 /obj/machinery/portable_atmospherics/on_deconstruction(disassembled)
 	if(nob_crystal_inserted)
 		new /obj/item/hypernoblium_crystal(src)
+
 	return ..()
-
-/obj/machinery/portable_atmospherics/proc/check_for_port()
-	var/obj/machinery/atmospherics/unary/portables_connector/port = locate() in loc
-	if(port)
-		connect(port)
-
-/obj/machinery/portable_atmospherics/process_atmos()
-	if(!connected_port && !suppress_reactions) //only react when pipe_network will ont it do it for you
-		//Allow for reactions
-		air_contents.react()
-		return
 
 /obj/machinery/portable_atmospherics/Destroy()
-	SSair.atmos_machinery -= src
-	disconnect()
-	QDEL_NULL(air_contents)
-	QDEL_NULL(holding)
+	disconnect(destroyed = TRUE)
+	air_contents = null
+	if(holding)
+		unregister_holding()
+	SSair.stop_processing_machine(src)
+
 	return ..()
 
-/obj/machinery/portable_atmospherics/update_icon_state()
-	return
+/obj/machinery/portable_atmospherics/examine(mob/user)
+	. = ..()
+	if(nob_crystal_inserted)
+		. += "There is a hypernoblium crystal inside it that allows for reactions inside to be suppressed."
+	if(suppress_reactions)
+		. += "The hypernoblium crystal inside is glowing with a faint blue colour, indicating reactions inside are currently being suppressed."
 
-/obj/machinery/portable_atmospherics/update_overlays()
-	. = list()
+/obj/machinery/portable_atmospherics/ex_act(severity, target)
+	if(resistance_flags & INDESTRUCTIBLE)
+		return FALSE //Indestructible cans shouldn't release air
 
-/obj/machinery/portable_atmospherics/proc/connect(obj/machinery/atmospherics/unary/portables_connector/new_port)
+	if(severity == EXPLODE_DEVASTATE || target == src)
+		//This explosion will destroy the can, release its air.
+		var/turf/local_turf = get_turf(src)
+		local_turf.blind_release_air(air_contents)
+
+	return ..()
+
+/obj/machinery/portable_atmospherics/process_atmos()
+	excited = (!suppress_reactions && (excited || air_contents.react(src)))
+	if(!excited)
+		return PROCESS_KILL
+	excited = FALSE
+
+/obj/machinery/portable_atmospherics/welder_act(mob/living/user, obj/item/tool)
+	if(user.a_intent == INTENT_HARM)
+		return ITEM_INTERACT_SKIP_TO_ATTACK
+	if(obj_integrity >= max_integrity || (machine_stat & BROKEN) || !tool.tool_start_check(user, amount = 1/*, heat_required = HIGH_TEMPERATURE_REQUIRED*/))
+		return ITEM_INTERACT_BLOCKING
+	balloon_alert(user, "repairing...")
+	while(tool.use_tool(src, user, 2.5 SECONDS, volume = 40))
+		obj_integrity = min(obj_integrity + 25, max_integrity)
+		if(obj_integrity >= max_integrity)
+			balloon_alert(user, "repaired")
+			return ITEM_INTERACT_SUCCESS
+		balloon_alert(user, "partially repaired...")
+
+	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/portable_atmospherics/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	. = ..()
+	if(!isliving(user) || !Adjacent(user))
+		return .
+	if(held_item?.tool_behaviour == TOOL_WELDER)
+		context[SCREENTIP_CONTEXT_LMB] = "Repair"
+		return CONTEXTUAL_SCREENTIP_SET
+
+/// Take damage if a variable is exceeded. Damage is equal to temp/limit * heat/limit.
+/// The damage multiplier is treated as 1 if something is being ignored while the other one is exceeded.
+/// On most cases only one will be exceeded, so the other one is scaled down.
+/obj/machinery/portable_atmospherics/proc/take_atmos_damage()
+	var/taking_damage = FALSE
+
+	var/temp_damage = 1
+	var/pressure_damage = 1
+
+	if(temp_limit != PORTABLE_ATMOS_IGNORE_ATMOS_LIMIT)
+		temp_damage = air_contents.temperature() / temp_limit
+		taking_damage = temp_damage > 1
+
+	if(pressure_limit != PORTABLE_ATMOS_IGNORE_ATMOS_LIMIT)
+		pressure_damage = air_contents.return_pressure() / pressure_limit
+		taking_damage = taking_damage || pressure_damage > 1
+
+	if(!taking_damage)
+		return FALSE
+
+	take_damage(clamp(temp_damage * pressure_damage, 5, 50), BURN, 0)
+	return TRUE
+
+/obj/machinery/portable_atmospherics/return_obj_air()
+	SSair.start_processing_machine(src)
+	return air_contents
+
+/obj/machinery/portable_atmospherics/return_analyzable_air()
+	return air_contents
+
+/**
+ * Allow the portable machine to be connected to a connector
+ * Arguments:
+ * * new_port - the connector that we trying to connect to
+ */
+/obj/machinery/portable_atmospherics/proc/connect(obj/machinery/atmospherics/components/unary/portables_connector/new_port)
 	//Make sure not already connected to something else
 	if(connected_port || !new_port || new_port.connected_device)
 		return FALSE
 
 	//Make sure are close enough for a valid connection
-	if(new_port.loc != loc)
+	if(new_port.loc != get_turf(src))
 		return FALSE
 
 	//Perform the connection
 	connected_port = new_port
 	connected_port.connected_device = src
-	// To avoid a chicken-egg thing where pipes need to
-	// be initialized before the atmos cans are
-	if(!connected_port.parent)
-		connected_port.build_network()
-	connected_port.parent?.reconcile_air()
+	var/datum/pipeline/connected_port_parent = connected_port.parents[1]
+	connected_port_parent.reconcile_air()
 
 	set_anchored(TRUE) //Prevent movement
+	pixel_x = new_port.pixel_x
+	pixel_y = new_port.pixel_y
 
+	SSair.start_processing_machine(src)
+	update_appearance()
 	return TRUE
 
-/obj/machinery/portable_atmospherics/proc/disconnect()
+/obj/machinery/portable_atmospherics/Move()
+	. = ..()
+	if(.)
+		disconnect()
+
+/**
+ * Allow the portable machine to be disconnected from the connector
+ */
+/obj/machinery/portable_atmospherics/proc/disconnect(destroyed = FALSE)
 	if(!connected_port)
 		return FALSE
-
-	set_anchored(FALSE)
-
 	connected_port.connected_device = null
 	connected_port = null
+	if (destroyed)
+		return TRUE
 
+	set_anchored(FALSE)
+	pixel_x = 0
+	pixel_y = 0
+
+	SSair.start_processing_machine(src)
+	update_appearance()
 	return TRUE
-
-/obj/machinery/portable_atmospherics/portableConnectorReturnAir()
-	return air_contents
 
 /obj/machinery/portable_atmospherics/click_alt(mob/living/user)
 	if(!holding)
-		return NONE
+		return CLICK_ACTION_BLOCKING
 	to_chat(user, span_notice("You remove [holding] from [src]."))
 	replace_tank(user, TRUE)
 	return CLICK_ACTION_SUCCESS
 
 /obj/machinery/portable_atmospherics/examine(mob/user)
 	. = ..()
-	if(holding)
-		. += span_notice("\The [src] contains [holding]. Alt-click [src] to remove it.")
-	if(nob_crystal_inserted)
-		. += "There is a hypernoblium crystal inside it that allows for reactions inside to be suppressed."
-	if(suppress_reactions)
-		. += "The hypernoblium crystal inside is glowing with a faint blue colour, indicating reactions inside are currently being suppressed."
+	if(!holding)
+		return
+	. += span_notice("\The [src] contains [holding]. Alt-click [src] to remove it.")+\
+		span_notice("Click [src] with another gas tank to hot swap [holding].")
 
-/obj/machinery/portable_atmospherics/return_analyzable_air()
-	return air_contents
-
+/**
+ * Allow the player to place a tank inside the machine.
+ * Arguments:
+ * * User: the player doing the act
+ * * close_valve: used in the canister.dm file, check if the valve is open or not
+ * * new_tank: the tank we are trying to put in the machine
+ */
 /obj/machinery/portable_atmospherics/proc/replace_tank(mob/living/user, close_valve, obj/item/tank/new_tank)
-	if(holding)
-		holding.forceMove(drop_location())
-		if(Adjacent(user) && !issilicon(user))
-			user.put_in_hands(holding, ignore_anim = FALSE)
-	if(new_tank)
+	if(machine_stat & BROKEN)
+		return FALSE
+	if(!user)
+		return FALSE
+	if(new_tank && !user.transfer_item_to_loc(new_tank, src))
+		return FALSE
+
+	if(holding && new_tank)//for when we are actually switching tanks
+		investigate_log("had its internal [holding] swapped with [new_tank] by [key_name(user)].", INVESTIGATE_ATMOS)
+		to_chat(user, span_notice("In one smooth motion you pop [holding] out of [src]'s connector and replace it with [new_tank]."))
+		user.put_in_hands(holding)
+		UnregisterSignal(holding, COMSIG_QDELETING)
 		holding = new_tank
-	else
+		RegisterSignal(holding, COMSIG_QDELETING, PROC_REF(unregister_holding))
+		playsound(src, insert_sound, sound_vol)
+		playsound(src, remove_sound, sound_vol)
+	else if(holding)//we remove a tank
+		investigate_log("had its internal [holding] removed by [key_name(user)].", INVESTIGATE_ATMOS)
+		to_chat(user, span_notice("You remove [holding] from [src]."))
+		if(Adjacent(user))
+			user.put_in_hands(holding)
+		else
+			holding.forceMove(get_turf(src))
+		playsound(src, remove_sound, sound_vol)
+		UnregisterSignal(holding, COMSIG_QDELETING)
 		holding = null
-	update_icon()
+	else if(new_tank)//we insert the tank
+		investigate_log("had [new_tank] inserted into it by [key_name(user)].", INVESTIGATE_ATMOS)
+		to_chat(user, span_notice("You insert [new_tank] into [src]."))
+		holding = new_tank
+		playsound(src, insert_sound, sound_vol)
+		RegisterSignal(holding, COMSIG_QDELETING, PROC_REF(unregister_holding))
+
+	SSair.start_processing_machine(src)
+	update_appearance()
 	return TRUE
 
-/obj/machinery/portable_atmospherics/attackby(obj/item/item, mob/user, params)
-	if((stat & BROKEN) || user.a_intent == INTENT_HARM)
-		return ..()
+/obj/machinery/portable_atmospherics/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(!istype(tool, /obj/item/tank))
+		return NONE
 
-	if(istype(item, /obj/item/tank))
-		add_fingerprint(user)
-		var/obj/item/tank/new_tank = item
-		if(!new_tank.fillable)
-			to_chat(user, span_warning("The [new_tank.name] is incompatible with [src]."))
-			return ATTACK_CHAIN_PROCEED
-		if(!user.drop_transfer_item_to_loc(new_tank, src))
-			return ..()
-		if(holding)
-			to_chat(user, span_notice("In one smooth motion you pop [holding] out of [src]'s connector and replace it with [new_tank]"))
-		else
-			to_chat(user, span_notice("You insert [new_tank] into [src]"))
-		replace_tank(user, FALSE, new_tank)
-		return ATTACK_CHAIN_BLOCKED_ALL
+	if(!replace_tank(user, FALSE, tool))
+		return ITEM_INTERACT_BLOCKING
 
-	return ..()
+	return ITEM_INTERACT_SUCCESS
 
-/obj/machinery/portable_atmospherics/wrench_act(mob/user, obj/item/item)
-	. = TRUE
-	if(!item.use_tool(src, user, 0, volume = item.tool_volume))
-		return
+/obj/machinery/portable_atmospherics/wrench_act(mob/living/user, obj/item/wrench)
+	if(machine_stat & BROKEN)
+		return FALSE
 	if(connected_port)
+		investigate_log("was disconnected from [connected_port] by [key_name(user)].", INVESTIGATE_ATMOS)
 		disconnect()
-		to_chat(user, span_notice("You disconnect [name] from the port."))
-		update_icon()
-	else
-		var/obj/machinery/atmospherics/unary/portables_connector/possible_port = locate(/obj/machinery/atmospherics/unary/portables_connector/) in loc
-		if(possible_port)
-			if(connect(possible_port))
-				to_chat(user, span_notice("You connect [src] to the port."))
-				update_icon()
-				return
-			else
-				to_chat(user, span_notice("[src] failed to connect to the port."))
-				return
-		else
-			to_chat(user, span_notice("Nothing happens."))
+		wrench.play_tool_sound(src)
+		user.visible_message( \
+			"[user] disconnects [src].", \
+			span_notice("You unfasten [src] from the port."), \
+			span_hear("You hear a ratchet."))
+		update_appearance()
+		return TRUE
+	var/obj/machinery/atmospherics/components/unary/portables_connector/possible_port = locate(/obj/machinery/atmospherics/components/unary/portables_connector) in loc
+	if(!possible_port)
+		to_chat(user, span_notice("Nothing happens."))
+		return FALSE
+	if(!connect(possible_port))
+		to_chat(user, span_notice("[name] failed to connect to the port."))
+		return FALSE
+	wrench.play_tool_sound(src)
+	user.visible_message( \
+		"[user] connects [src].", \
+		span_notice("You fasten [src] to the port."), \
+		span_hear("You hear a ratchet."))
+	update_appearance()
+	investigate_log("was connected to [possible_port] by [key_name(user)].", INVESTIGATE_ATMOS)
+	return TRUE
 
-/obj/machinery/portable_atmospherics/proceed_attack_results(obj/item/item, mob/living/user, params, def_zone)
-	if(item.get_final_force(user) < 10 && !(stat & BROKEN))
-		user.visible_message(
-			span_warning("[user] gently pokes [src] with [item]."),
-			span_warning("You gently poke [src] with [item]."),
-		)
-		return ATTACK_CHAIN_BLOCKED
+/obj/machinery/portable_atmospherics/obj_break(damage_flag)
+	. = ..()
+	if(!.)
+		return
+	damage_deflection = 0
 
-	return ..()
+/obj/machinery/portable_atmospherics/obj_fix()
+	. = ..()
+	damage_deflection = initial(damage_deflection)
+
+/obj/machinery/portable_atmospherics/attackby(obj/item/item, mob/living/user, list/modifiers)
+	. = ..()
+	if(. <= NONE)
+		return
+	investigate_log("was smacked with \a [item] by [key_name(user)].", INVESTIGATE_ATMOS)
+	add_hiddenprint(user)
+
+/// Holding tanks can get to zero integrity and be destroyed without other warnings due to pressure change.
+/// This checks for that case and removes our reference to it.
+/obj/machinery/portable_atmospherics/proc/unregister_holding()
+	SIGNAL_HANDLER
+
+	UnregisterSignal(holding, COMSIG_QDELETING)
+	holding = null
 
 /// Insert Hypernob crystal into the machine
 /obj/machinery/portable_atmospherics/proc/insert_nob_crystal()
 	nob_crystal_inserted = TRUE
+
+#undef PORTABLE_ATMOS_IGNORE_ATMOS_LIMIT
 

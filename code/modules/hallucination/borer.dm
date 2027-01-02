@@ -4,7 +4,7 @@
 	hallucination_tier = HALLUCINATION_TIER_UNCOMMON
 
 	/// The vent the fake borer comes out of.
-	var/obj/machinery/atmospherics/unary/vent_pump/pump
+	var/obj/machinery/atmospherics/components/unary/vent_pump/pump
 	/// The fake borer object that walks to the target.
 	var/obj/effect/client_image_holder/hallucination/borer/fake_borer_holder
 	/// Whether the borer has already ambushed the target this cast.
@@ -14,7 +14,7 @@
 	if(!hallucinator.client || hallucinator.stat != CONSCIOUS)
 		return FALSE
 
-	for(var/obj/machinery/atmospherics/unary/vent_pump/nearby_pump in orange(7, hallucinator))
+	for(var/obj/machinery/atmospherics/components/unary/vent_pump/nearby_pump in orange(7, hallucinator))
 		if(nearby_pump.welded)
 			continue
 		pump = nearby_pump

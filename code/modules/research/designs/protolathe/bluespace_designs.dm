@@ -78,5 +78,5 @@
 	id = "brpd"
 	build_type = PROTOLATHE
 	materials = list(MAT_METAL = 75000, MAT_GLASS = 37500, MAT_SILVER = 3000)
-	build_path = /obj/item/rpd/bluespace
+	build_path = /obj/item/pipe_dispenser/bluespace
 	category = list(PROTOLATHE_CATEGORY_BLUESPACE)

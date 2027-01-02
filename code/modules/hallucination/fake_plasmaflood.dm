@@ -21,7 +21,7 @@
 
 	var/turf/center
 
-	for(var/obj/machinery/atmospherics/unary/vent_pump/nearby_pump in orange(7, hallucinator))
+	for(var/obj/machinery/atmospherics/components/unary/vent_pump/nearby_pump in orange(7, hallucinator))
 		if(nearby_pump.welded)
 			continue
 
@@ -64,7 +64,7 @@
 	for(var/turf/flooded_turf in flood_turfs)
 		for(var/check_dir in GLOB.cardinal)
 			var/turf/nearby_turf = get_step(flooded_turf, check_dir)
-			if((nearby_turf in flood_turfs) || !flooded_turf.CanAtmosPass(check_dir) || isspaceturf(nearby_turf))
+			if((nearby_turf in flood_turfs) || !flooded_turf.can_atmos_pass(check_dir) || isspaceturf(nearby_turf))
 				continue
 			create_new_plasma_image(nearby_turf)
 

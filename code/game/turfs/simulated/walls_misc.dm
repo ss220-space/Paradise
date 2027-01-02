@@ -94,7 +94,7 @@
 	icon = 'icons/turf/walls/clockwork_wall.dmi'
 	canSmoothWith = SMOOTH_GROUP_CLOCKWORK_WALLS
 	smoothing_groups = SMOOTH_GROUP_CLOCKWORK_WALLS
-	explosion_block = 2
+	explosive_resistance = 2
 	hardness = 10
 	slicing_duration = 80
 	sheet_type = /obj/item/stack/sheet/brass

@@ -20,6 +20,7 @@
 	anchored = TRUE
 	req_access = list(ACCESS_MINERAL_STOREROOM)
 	speed_process = TRUE
+	circuit = /obj/item/circuitboard/ore_redemption
 	// Settings
 	/// The access number required to claim points from the machine.
 	var/req_access_claim = ACCESS_MINING_STATION
@@ -75,15 +76,6 @@
 	AddComponent(/datum/component/material_container, list(MAT_METAL, MAT_GLASS, MAT_SILVER, MAT_GOLD, MAT_DIAMOND, MAT_PLASMA, MAT_URANIUM, MAT_BANANIUM, MAT_TRANQUILLITE, MAT_TITANIUM, MAT_BLUESPACE), INFINITY, FALSE, /obj/item/stack, null, CALLBACK(src, PROC_REF(on_material_insert)))
 	ore_buffer = list()
 	files = new /datum/research/smelter(src)
-	// Stock parts
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/ore_redemption(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/assembly/igniter(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
 	ADD_TRAIT(src, TRAIT_LOGISTICS_COMPATIBLE, INNATE_TRAIT)
 	// Special access for built on Taipan machines
 	var/area/area = get_area(src)
@@ -91,16 +83,8 @@
 		req_access = list(ACCESS_SYNDICATE)
 		req_access_claim = ACCESS_SYNDICATE
 
-/obj/machinery/mineral/ore_redemption/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/ore_redemption(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/assembly/igniter(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
+/obj/machinery/mineral/ore_redemption/upgraded
+	circuit = /obj/item/circuitboard/ore_redemption/up
 
 /obj/machinery/mineral/ore_redemption/logistics
 
@@ -116,17 +100,7 @@
 /obj/machinery/mineral/ore_redemption/golem
 	req_access = list(ACCESS_FREE_GOLEMS)
 	req_access_claim = ACCESS_FREE_GOLEMS
-
-/obj/machinery/mineral/ore_redemption/golem/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/ore_redemption/golem(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/assembly/igniter(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
+	circuit = /obj/item/circuitboard/ore_redemption/golem
 
 /**
  * # Ore Redemption Machine (Labor Camp)
@@ -137,6 +111,7 @@
 	name = "labor camp ore redemption machine"
 	req_access = list()
 	anyone_claim = TRUE
+	circuit = /obj/item/circuitboard/ore_redemption/labor
 
 /obj/machinery/mineral/ore_redemption/labor/get_ru_names()
 	return alist(
@@ -147,17 +122,6 @@
 		INSTRUMENTAL = "печью для руды трудового лагеря",
 		PREPOSITIONAL = "печи для руды трудового лагеря",
 	)
-
-/obj/machinery/mineral/ore_redemption/labor/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/ore_redemption/labor(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/assembly/igniter(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
 
 /obj/machinery/mineral/ore_redemption/Destroy()
 	// Move any stuff inside us out
@@ -193,6 +157,9 @@
 		inserted_id = null
 
 /obj/machinery/mineral/ore_redemption/update_icon_state()
+	if(panel_open)
+		icon_state = "[initial(icon_state)]-open"
+		return
 	if(powered())
 		icon_state = initial(icon_state)
 	else
@@ -286,9 +253,11 @@
 	to_chat(user, span_notice("Вы изменяете настройки ввода/вывода [declent_ru(GENITIVE)]: вход [dir2text(input_dir)], выход [dir2text(output_dir)]."))
 
 /obj/machinery/mineral/ore_redemption/screwdriver_act(mob/user, obj/item/I)
-	if(default_deconstruction_screwdriver(user, "ore_redemption-open", "ore_redemption", I))
-		SStgui.update_uis(src)
-		return TRUE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+	SStgui.update_uis(src)
 
 /obj/machinery/mineral/ore_redemption/wrench_act(mob/user, obj/item/I)
 	if(default_unfasten_wrench(user, I))

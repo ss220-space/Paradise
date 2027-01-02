@@ -67,7 +67,7 @@
 			targets += brig_closet
 
 	if(!length(targets))
-		stat |= BROKEN
+		set_machine_stat(machine_stat | BROKEN)
 		update_icon(UPDATE_OVERLAYS)
 
 /obj/machinery/door_timer/proc/print_report()
@@ -150,7 +150,7 @@
 // if it's less than 0, open door, reset timer
 // update the door_timer window and the icon
 /obj/machinery/door_timer/process()
-	if((stat & (NOPOWER|BROKEN)))
+	if(!is_operational)
 		update_display()
 		return PROCESS_KILL
 	if(timing)
@@ -172,7 +172,7 @@
 /obj/machinery/door_timer/proc/update_display()
 	update_icon(UPDATE_OVERLAYS)
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		if(maptext)
 			maptext = ""
 		return
@@ -203,7 +203,7 @@
 	timing = TRUE
 	update_display()
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		timing = FALSE
 		return FALSE
 
@@ -243,7 +243,7 @@
 	timing = FALSE
 	update_display()
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return FALSE
 
 	//send signal
@@ -280,7 +280,7 @@
 		closet.update_icon()
 
 	for(var/obj/machinery/treadmill_monitor/monitor in targets)
-		if(!monitor.stat)
+		if(!monitor.machine_stat)
 			monitor.redeem()
 		monitor.on = FALSE
 
@@ -311,7 +311,7 @@
 	ui_interact(user)
 
 /obj/machinery/door_timer/emp_act(severity)
-	if((stat & (BROKEN|NOPOWER)) || (obj_flags & EMAGGED))
+	if(!is_operational || (obj_flags & EMAGGED))
 		..(severity)
 		return
 	if(timing && prob(100 / severity))
@@ -320,7 +320,7 @@
 
 /obj/machinery/door_timer/emag_act(mob/user, obj/item/card/emag/emag_card)
 	. = ..()
-	if((stat & (BROKEN|NOPOWER)) || (obj_flags & EMAGGED) || !timing)
+	if(!is_operational || (obj_flags & EMAGGED) || !timing)
 		return FALSE
 	obj_flags |= EMAGGED
 	return TRUE
@@ -470,7 +470,7 @@
 
 /obj/machinery/door_timer/update_overlays()
 	. = ..()
-	if(!(stat & NOPOWER) && ((stat & BROKEN) || (obj_flags & EMAGGED)))
+	if(!(machine_stat & NOPOWER) && ((machine_stat & BROKEN) || (obj_flags & EMAGGED)))
 		. += "ai_bsod"
 
 /obj/machinery/door_timer/cell_1

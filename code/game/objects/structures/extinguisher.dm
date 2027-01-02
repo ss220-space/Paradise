@@ -130,6 +130,7 @@
 	update_icon(UPDATE_ICON_STATE)
 
 /obj/structure/extinguisher_cabinet/obj_break(damage_flag)
+	. = ..()
 	if(!broken && !(obj_flags & NODECONSTRUCT))
 		broken = 1
 		opened = 1

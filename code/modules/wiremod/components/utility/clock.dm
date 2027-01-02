@@ -25,7 +25,7 @@
 	. += create_ui_notice("Интервал часов: [DisplayTimeText(COMP_CLOCK_DELAY)]", "orange", "clock")
 
 /obj/item/circuit_component/clock/populate_ports()
-	on = add_input_port("Вкл", PORT_TYPE_NUMBER)
+	on = add_input_port("Вкл", PORT_TYPE_BOOLEAN)
 
 	signal = add_output_port("Вызвано", PORT_TYPE_SIGNAL)
 

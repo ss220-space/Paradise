@@ -464,9 +464,8 @@ GLOBAL_LIST_EMPTY(safes)
 	desc = "Огромный металлический люк со встроенным в него цифербалтом. Мелким шрифтом на циферблате написано: \"Напольный сейф от концерна \"Скарборо\" надёжно защитит ваши ценные вещи от любых посягательств, включая любопытных ассистентов\"."
 	icon_state = "floorsafe"
 	density = FALSE
-	level = 1 //Under the floor
 	plane = FLOOR_PLANE
-	layer = ABOVE_PLATING_LAYER
+	layer = LOW_OBJ_LAYER
 	drill_x_offset = -1
 	drill_y_offset = 20
 

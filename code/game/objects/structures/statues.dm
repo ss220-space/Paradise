@@ -8,6 +8,7 @@
 	max_integrity = 100
 	cares_about_temperature = TRUE
 	blocks_emissive = EMISSIVE_BLOCK_UNIQUE
+	can_atmos_pass = ATMOS_PASS_DENSITY
 	var/oreAmount = 5
 	var/material_drop_type = /obj/item/stack/sheet/metal
 
@@ -59,9 +60,6 @@
 		"[user] rubs some dust off from the [name]'s surface.",
 		span_notice("You rub some dust off from the [name]'s surface.")
 	)
-
-/obj/structure/statue/CanAtmosPass(direction)
-	return !density
 
 /obj/structure/statue/deconstruct(disassembled = TRUE)
 	if(!(obj_flags & NODECONSTRUCT))

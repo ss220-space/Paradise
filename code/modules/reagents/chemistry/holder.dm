@@ -664,6 +664,10 @@
 	return can_process
 
 /datum/reagents/proc/reaction(atom/A, method = REAGENT_TOUCH, volume_modifier = 1, show_message = TRUE, ignore_protection = FALSE, def_zone)
+	. = SEND_SIGNAL(A, COMSIG_ATOM_EXPOSE_REAGENTS, reagent_list, src, method, show_message)
+	if(. & COMPONENT_NO_EXPOSE_REAGENTS)
+		return
+
 	var/react_type
 	if(isliving(A))
 		react_type = "LIVING"
@@ -709,9 +713,11 @@
 					to_chat(H, span_danger("Вы получили холодовой ожог, пытаясь употребить ледяное вещество!"))
 					H.adjustFireLoss(7)
 				H.adjust_bodytemperature(- min(max((T0C - chem_temp) - 20, 5), 700))
-
 	for(var/AB in reagent_list)
 		var/datum/reagent/R = AB
+		var/reacting_volume = R.volume * volume_modifier
+		SEND_SIGNAL(R, COMSIG_REAGENT_EXPOSE_ATOM, A, reacting_volume, method)
+		SEND_SIGNAL(A, COMSIG_ATOM_EXPOSE_REAGENT, src, reacting_volume, method)
 		switch(react_type)
 			if("LIVING")
 				var/check = reaction_check(A, R)
@@ -729,14 +735,14 @@
 						protection = L.get_permeability_protection()
 					if(protection && show_message)
 						to_chat(L, span_alert("Ваша одежда защищает вас от реакции."))
-				var/reacting_volume = R.volume * volume_modifier * clamp(1 - protection + R.clothing_penetration, 0, 1)
+				reacting_volume = reacting_volume * clamp(1 - protection + R.clothing_penetration, 0, 1)
 				R.reaction_mob(A, method, reacting_volume, show_message)
 
 			if("TURF")
-				R.reaction_turf(A, R.volume * volume_modifier, R.color)
+				R.reaction_turf(A, reacting_volume, R.color)
 
 			if("OBJ")
-				R.reaction_obj(A, R.volume * volume_modifier)
+				R.reaction_obj(A, reacting_volume)
 
 /datum/reagents/proc/add_reagent_list(list/list_reagents, list/data = null) // Like add_reagent but you can enter a list. Format it like this: list(/datum/reagent/toxin = 10, /datum/reagent/consumable/ethanol/beer = 15)
 	for(var/r_id in list_reagents)

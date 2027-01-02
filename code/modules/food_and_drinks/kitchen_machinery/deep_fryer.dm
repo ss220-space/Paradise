@@ -13,6 +13,7 @@
 	openicon = "fryer_open"
 	has_specials = 1
 	upgradeable = 1
+	circuit = /obj/item/circuitboard/deepfryer
 
 /obj/machinery/cooker/deepfryer/get_ru_names()
 	return alist(
@@ -24,23 +25,8 @@
 		PREPOSITIONAL = "фритюрнице"
 	)
 
-/obj/machinery/cooker/deepfryer/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/deepfryer(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	RefreshParts()
-
-/obj/machinery/cooker/deepfryer/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/deepfryer(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	RefreshParts()
+/obj/machinery/cooker/deepfryer/upgraded
+	circuit = /obj/item/circuitboard/deepfryer/up
 
 /obj/machinery/cooker/deepfryer/RefreshParts()
 	var/E = 0

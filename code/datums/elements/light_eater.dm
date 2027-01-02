@@ -22,8 +22,8 @@
 				RegisterSignal(target, COMSIG_ITEM_HIT_REACT, PROC_REF(on_hit_reaction))
 			else if(isprojectile(target))
 				RegisterSignal(target, COMSIG_PROJECTILE_SELF_ON_HIT, PROC_REF(on_projectile_self_hit))
-	//else if(istype(target, /datum/reagent))
-	//	RegisterSignal(target, COMSIG_REAGENT_EXPOSE_ATOM, PROC_REF(on_expose_atom))
+	else if(istype(target, /datum/reagent))
+		RegisterSignal(target, COMSIG_REAGENT_EXPOSE_ATOM, PROC_REF(on_expose_atom))
 	//else if(isprojectilespell(target))
 	//	RegisterSignal(target, COMSIG_PROJECTILE_ON_HIT, PROC_REF(on_projectile_hit))
 	else
@@ -37,7 +37,7 @@
 		COMSIG_ITEM_INTERACTING_WITH_ATOM,
 		COMSIG_ITEM_HIT_REACT,
 		COMSIG_PROJECTILE_ON_HIT,
-	//	COMSIG_REAGENT_EXPOSE_ATOM,
+		COMSIG_REAGENT_EXPOSE_ATOM,
 	))
 	return ..()
 

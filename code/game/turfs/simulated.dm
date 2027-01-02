@@ -139,7 +139,7 @@
 		merged.copy_from(merged.remove_ratio(1 / turf_count))
 	get_turf_air(self).copy_from(merged)
 
-/turf/simulated/proc/is_shielded()
+/turf/simulated/proc/is_explosion_shielded(severity)
 	return
 
 // for floors and walls to go inside our turf
@@ -230,3 +230,8 @@
 
 	return TRUE
 
+/turf/simulated/GetHeatCapacity()
+	return get_air().heat_capacity()
+
+/turf/simulated/GetTemperature()
+	return get_air().temperature()

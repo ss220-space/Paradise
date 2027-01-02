@@ -4,7 +4,7 @@
  * fusion_process() handles all the main fusion reaction logic and consequences (lightning, radiation, particles) from an active fusion reaction.
  */
 
-/obj/machinery/atmospherics/unary/hypertorus/core/process_atmos(seconds_per_tick)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/process_atmos(seconds_per_tick)
 	/*
 	 *Pre-checks
 	 */
@@ -17,10 +17,11 @@
 		deactivate()
 		return
 
+	assert_gases()
+
 	// Run the reaction if it is either live or being started
 	if(start_power || power_level)
 		play_ambience(seconds_per_tick)
-
 		fusion_process(seconds_per_tick)
 		// Note that we process damage/healing even if the fusion process aborts.
 		// Running out of fuel won't save you if your moderator and coolant are exploding on their own.
@@ -36,11 +37,12 @@
 	if(linked_interface)
 		// The interface MUST be updated after every atmos tick to show accurate information.
 		SStgui.update_uis(linked_interface)
+
 /**
  * Called by process()
  * Contains the main fusion calculations and checks, for more informations check the comments along the code.
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/fusion_process(seconds_per_tick)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/fusion_process(seconds_per_tick)
 //fusion: a terrible idea that was fun but broken. Now reworked to be less broken and more interesting. Again (and again, and again). Again! Again but with machine!
 //Fusion Rework Counter: Please increment this if you make a major overhaul to this system again.
 //7 reworks
@@ -107,8 +109,7 @@
 	var/gas_power = values_dot(cached_fusion_power, internal_fusion.moles)
 	gas_power += 0.75 * values_dot(cached_fusion_power, moderator_internal.moles)
 
-	var/gas_power_instability = gas_power * INSTABILITY_GAS_POWER_FACTOR
-	instability = MODULUS(POW2(gas_power_instability), toroidal_size) + (current_damper * 0.01) - iron_content * 0.05
+	instability = MODULUS(POW2(gas_power * INSTABILITY_GAS_POWER_FACTOR), toroidal_size) + (current_damper * 0.01) - iron_content * 0.05
 	//Effective reaction instability (determines if the energy is used/released)
 	var/internal_instability = 0
 	if(instability * 0.5 < FUSION_INSTABILITY_ENDOTHERMALITY)
@@ -181,8 +182,7 @@
 
 	if(selected_fuel)
 		// Power of the gas mixture
-		var/temp_value = (2 * (scaled_fuel_list[selected_fuel.requirements[1]] * CALCULATED_H2RADIUS) * (scaled_fuel_list[selected_fuel.requirements[2]] * CALCULATED_TRITRADIUS))
-		internal_power = (scaled_fuel_list[selected_fuel.requirements[1]] * power_modifier / 100) * (scaled_fuel_list[selected_fuel.requirements[2]] * power_modifier / 100) * (PI * POW2(temp_value)) * energy
+		internal_power = (scaled_fuel_list[selected_fuel.requirements[1]] * power_modifier / 100) * (scaled_fuel_list[selected_fuel.requirements[2]] * power_modifier / 100) * (PI * POW2(2 * (scaled_fuel_list[selected_fuel.requirements[1]] * CALCULATED_H2RADIUS) * (scaled_fuel_list[selected_fuel.requirements[2]] * CALCULATED_TRITRADIUS))) * energy
 
 		// Efficiency of the reaction, it increases with the amount of byproduct
 		efficiency = VOID_CONDUCTION * clamp(scaled_fuel_list[selected_fuel.primary_products[1]], 1, 100)
@@ -241,7 +241,7 @@
 /**
  * Perform recipe specific actions. Fuel consumption and recipe based gas production happens here.
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/moderator_fuel_process(seconds_per_tick, production_amount, consumption_amount, datum/gas_mixture/internal_output, moderator_list, datum/hfr_fuel/fuel, fuel_list)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/moderator_fuel_process(seconds_per_tick, production_amount, consumption_amount, datum/gas_mixture/internal_output, moderator_list, datum/hfr_fuel/fuel, fuel_list)
 	// Adjust fusion consumption/production based on this recipe's characteristics
 	var/fuel_consumption = consumption_amount * 0.85 * selected_fuel.fuel_consumption_multiplier
 	var/scaled_production = production_amount * selected_fuel.gas_production_multiplier
@@ -286,7 +286,7 @@
  * - Temperature modifiers, radiation modifiers, and the application of each
  * - Committing staged output, performing filtering, and making !FUN! emissions
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/moderator_common_process(seconds_per_tick, scaled_production, datum/gas_mixture/internal_output, moderator_list, dirty_production_rate, heat_output, radiation_modifier)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/moderator_common_process(seconds_per_tick, scaled_production, datum/gas_mixture/internal_output, moderator_list, dirty_production_rate, heat_output, radiation_modifier)
 	switch(power_level)
 		if(1)
 			if(moderator_list[/datum/gas/plasma] > 100)
@@ -383,7 +383,7 @@
 			internal_output.set_temperature(moderator_internal.temperature() * HIGH_EFFICIENCY_CONDUCTIVITY)
 		else
 			internal_output.set_temperature(internal_fusion.temperature() * METALLIC_VOID_CONDUCTIVITY)
-		linked_output.air_contents.merge(internal_output)
+		linked_output.airs[1].merge(internal_output)
 
 	evaporate_moderator(seconds_per_tick)
 
@@ -401,9 +401,9 @@
 
 	check_gravity_pulse(seconds_per_tick)
 
-	radiation_pulse(src, max_range = 6, threshold = 0.3)
+	radiation_pulse(src, max_range = 6, threshold = 0.3/*, can_propogate = TRUE*/)
 
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/evaporate_moderator(seconds_per_tick)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/evaporate_moderator(seconds_per_tick)
 	// Don't evaporate if the reaction is dead
 	if(!power_level)
 		return
@@ -411,7 +411,7 @@
 	if(moderator_internal.total_moles() > 0)
 		moderator_internal.remove(moderator_internal.total_moles() * (1 - (1 - 0.0005 * power_level) ** seconds_per_tick))
 
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/process_damageheal(seconds_per_tick)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/process_damageheal(seconds_per_tick)
 	// Archive current health for damage cap purposes
 	critical_threshold_proximity_archived = critical_threshold_proximity
 
@@ -430,7 +430,7 @@
 		critical_threshold_proximity = max(critical_threshold_proximity + min(subcritical_heal_restore * seconds_per_tick, 0), 0)
 
 	// If coolant is sufficiently cold, heal up
-	if(internal_fusion.total_moles() > 0 && (air_contents.total_moles() && coolant_temperature < HYPERTORUS_COLD_COOLANT_THRESHOLD) && power_level <= 4)
+	if(internal_fusion.total_moles() > 0 && (airs[1].total_moles() && coolant_temperature < HYPERTORUS_COLD_COOLANT_THRESHOLD) && power_level <= 4)
 		var/cold_coolant_heal_restore = log(10, max(coolant_temperature, 1) * HYPERTORUS_COLD_COOLANT_SCALE) - (HYPERTORUS_COLD_COOLANT_MAX_RESTORE * 2)
 		critical_threshold_proximity = max(critical_threshold_proximity + min(cold_coolant_heal_restore * seconds_per_tick, 0), 0)
 
@@ -457,16 +457,16 @@
 		iron_content = max(iron_content - 0.01 * seconds_per_tick, 0)
 	iron_content = clamp(iron_content, 0, 1)
 
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/check_nuclear_particles(moderator_list)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/check_nuclear_particles(moderator_list)
 	// New nuclear particle emission sytem.
 	if(power_level < 4)
 		return
 	if(moderator_list[/datum/gas/bz] < (150 / power_level))
 		return
 	var/obj/machinery/hypertorus/corner/picked_corner = pick(corners)
-	INVOKE_ASYNC(picked_corner.loc, TYPE_PROC_REF(/atom, fire_nuclear_particle), REVERSE_DIR(picked_corner.dir))
+	INVOKE_ASYNC(get_turf(picked_corner), TYPE_PROC_REF(/atom, fire_nuclear_particle), dir2angle(REVERSE_DIR(picked_corner.dir)), picked_corner)
 
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/check_lightning_arcs(moderator_list)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/check_lightning_arcs(moderator_list)
 	if(power_level < 4)
 		return
 	if(moderator_list[/datum/gas/antinoblium] <= 50 && critical_threshold_proximity <= 500)
@@ -493,7 +493,7 @@
 	for(var/i in 1 to zap_number)
 		supermatter_zap(src, 5, power_level * 2.4e5, flags, zap_cutoff = cutoff, power_level = src.power_level * 1000, zap_icon = zaps_aspect)
 
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/check_gravity_pulse(seconds_per_tick)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/check_gravity_pulse(seconds_per_tick)
 	if(SPT_PROB(100 - critical_threshold_proximity / 15, seconds_per_tick))
 		return
 	var/grav_range = round(log(2.5, critical_threshold_proximity))
@@ -502,7 +502,7 @@
 			continue
 		step_towards(alive_mob, loc)
 
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/remove_waste(seconds_per_tick)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/remove_waste(seconds_per_tick)
 	//Gases can be removed from the moderator internal by using the interface.
 	if(!waste_remove)
 		return
@@ -510,18 +510,18 @@
 	for(var/gas in moderator_internal.moles & moderator_scrubbing)
 		var/datum/gas_mixture/removed = moderator_internal.remove_specific(gas, (moderator_filtering_rate / filtering_amount) * seconds_per_tick)
 		if(removed)
-			linked_output.air_contents.merge(removed)
+			linked_output.airs[1].merge(removed)
 
 	if(selected_fuel)
 		var/datum/gas_mixture/internal_remove
 		for(var/gas_id in selected_fuel.primary_products)
 			if(internal_fusion.moles[gas_id] > 0)
 				internal_remove = internal_fusion.remove_specific(gas_id, internal_fusion.moles[gas_id] * (1 - (1 - 0.25) ** seconds_per_tick))
-				linked_output.air_contents.merge(internal_remove)
+				linked_output.airs[1].merge(internal_remove)
 	internal_fusion.garbage_collect()
 	moderator_internal.garbage_collect()
 
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/process_internal_cooling(seconds_per_tick)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/process_internal_cooling(seconds_per_tick)
 	if(moderator_internal.total_moles() > 0 && internal_fusion.total_moles() > 0)
 		//Modifies the moderator_internal temperature based on energy conduction and also the fusion by the same amount
 		var/fusion_temperature_delta = internal_fusion.temperature() - moderator_internal.temperature()
@@ -529,9 +529,9 @@
 		internal_fusion.set_temperature(max(internal_fusion.temperature() - fusion_heat_amount / internal_fusion.heat_capacity(), TCMB))
 		moderator_internal.set_temperature(max(moderator_internal.temperature() + fusion_heat_amount / moderator_internal.heat_capacity(), TCMB))
 
-	if(air_contents.total_moles() * 0.05 <= MINIMUM_MOLE_COUNT)
+	if(airs[1].total_moles() * 0.05 <= MINIMUM_MOLE_COUNT)
 		return
-	var/datum/gas_mixture/cooling_port = air_contents
+	var/datum/gas_mixture/cooling_port = airs[1]
 	var/datum/gas_mixture/cooling_remove = cooling_port.remove(0.05 * cooling_port.total_moles())
 	//Cooling of the moderator gases with the cooling loop in and out the core
 	if(moderator_internal.total_moles() > 0)
@@ -547,25 +547,26 @@
 		internal_fusion.set_temperature(max(internal_fusion.temperature() + cooling_heat_amount / internal_fusion.heat_capacity(), TCMB))
 	cooling_port.merge(cooling_remove)
 
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/inject_from_side_components(seconds_per_tick)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/inject_from_side_components(seconds_per_tick)
 	update_pipenets()
 
 	//Check and stores the gases from the moderator input in the moderator internal gasmix
-	var/datum/gas_mixture/moderator_port = linked_moderator.air_contents
+	var/datum/gas_mixture/moderator_port = linked_moderator.airs[1]
 	if(start_moderator && moderator_port.total_moles())
 		moderator_internal.merge(moderator_port.remove(moderator_injection_rate * seconds_per_tick))
-		linked_moderator.parent?.update = TRUE
+		linked_moderator.update_parents()
 
 	//Check if the fuels are present and move them inside the fuel internal gasmix
 	if(!start_fuel || !selected_fuel || !check_gas_requirements())
 		return
 
-	var/datum/gas_mixture/fuel_port = linked_input.air_contents
-	for(var/gas_tlv in selected_fuel.requirements)
-		internal_fusion.merge(fuel_port.remove_specific(gas_tlv, fuel_injection_rate * seconds_per_tick / length(selected_fuel.requirements)))
-		linked_input.parent?.update = TRUE
+	var/datum/gas_mixture/fuel_port = linked_input.airs[1]
+	for(var/gas_type in selected_fuel.requirements)
+		internal_fusion.assert_gas(gas_type)
+		internal_fusion.merge(fuel_port.remove_specific(gas_type, fuel_injection_rate * seconds_per_tick / length(selected_fuel.requirements)))
+		linked_input.update_parents()
 
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/check_deconstructable()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/check_deconstructable()
 	if(!active)
 		return
 	if(power_level > 0)

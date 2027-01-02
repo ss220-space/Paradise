@@ -38,9 +38,9 @@
 	qdel(src)
 
 /obj/machinery/mass_driver/proc/drive(amount)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
-	use_power(500*power)
+	use_energy(500*power)
 	var/O_limit = 0
 	var/atom/target = get_edge_target_turf(src, dir)
 	for(var/atom/movable/O in loc)
@@ -48,7 +48,7 @@
 			O_limit++
 			if(O_limit >= 20)//so no more than 20 items are sent at a time, probably for counter-lag purposes
 				break
-			use_power(500)
+			use_energy(500)
 			spawn()
 				var/coef = 1
 				if(obj_flags & EMAGGED)
@@ -58,7 +58,7 @@
 	return
 
 /obj/machinery/mass_driver/emp_act(severity)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	drive()
 	..(severity)

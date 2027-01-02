@@ -3,6 +3,7 @@
 	icon_state = "black_arrow"
 	baseturf = /turf/space/transit
 	turf_flags = NOJAUNT
+	explosive_resistance = INFINITY
 
 /turf/space/transit/north
 	dir = NORTH
@@ -72,9 +73,6 @@
 	var/turf/T = locate(_x, _y, pick(levels_available))
 	dumpee.forceMove(T)
 	dumpee.newtonian_move(dumpee.dir)
-
-/turf/space/transit/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
-	return
 
 /turf/space/transit/rcd_act()
 	return RCD_NO_ACT

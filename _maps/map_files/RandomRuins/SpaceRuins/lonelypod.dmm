@@ -120,9 +120,7 @@
 /area/ruin/unpowered)
 "ua" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1379;
@@ -399,7 +397,7 @@
 /obj/machinery/light_construct{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	layer = 2
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -436,9 +434,7 @@
 /area/ruin/unpowered)
 "Te" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/door/airlock/external{
 	frequency = 1379;
 	id_tag = "exit_inner";
@@ -464,7 +460,7 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "XI" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 4;
 	frequency = 1379;
 	id_tag = "exit_pump"

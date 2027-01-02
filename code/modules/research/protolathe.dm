@@ -29,8 +29,7 @@ Note: Must be placed west/left of and R&D console to function.
 		PROTOLATHE_CATEGORY_ILLEGAL,
 		PROTOLATHE_CATEGORY_CIRCUITRY,
 	)
-
-	reagents = new()
+	circuit = /obj/item/circuitboard/protolathe
 
 /obj/machinery/r_n_d/protolathe/get_ru_names()
 	return alist(
@@ -44,33 +43,14 @@ Note: Must be placed west/left of and R&D console to function.
 
 /obj/machinery/r_n_d/protolathe/Initialize(mapload)
 	. = ..()
-	init_parts()
 	create_reagents()
-	RefreshParts()
 	ADD_TRAIT(src, TRAIT_LOGISTICS_COMPATIBLE, INNATE_TRAIT)
 	if(is_taipan(z))
 		icon_state = "syndie_protolathe"
 		base_icon_state = "syndie_protolathe"
 
-/obj/machinery/r_n_d/protolathe/proc/init_parts()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/protolathe(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/reagent_containers/cup/beaker/large(null)
-	component_parts += new /obj/item/reagent_containers/cup/beaker/large(null)
-
-/obj/machinery/r_n_d/protolathe/upgraded/init_parts()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/protolathe(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/reagent_containers/cup/beaker/large(null)
-	component_parts += new /obj/item/reagent_containers/cup/beaker/large(null)
+/obj/machinery/r_n_d/protolathe/upgraded
+	circuit = /obj/item/circuitboard/protolathe/up
 
 /obj/machinery/r_n_d/protolathe/Destroy(force)
 	if(linked_console)
@@ -130,10 +110,19 @@ Note: Must be placed west/left of and R&D console to function.
 	if(shocked && shock(user, 50))
 		add_fingerprint(user)
 		return TRUE
-	. = default_deconstruction_screwdriver(user, "[base_icon_state]_unscrewed", base_icon_state, tool)
-	if(. && linked_console)
+	. = default_deconstruction_screwdriver(user, tool)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+	if(linked_console)
 		linked_console.linked_lathe = null
 		linked_console = null
+
+/obj/machinery/r_n_d/protolathe/update_icon_state()
+	if(panel_open)
+		icon_state = "[base_icon_state]_unscrewed"
+		return
+	icon_state = base_icon_state
 
 /obj/machinery/r_n_d/protolathe/crowbar_act(mob/living/user, obj/item/I)
 	. = TRUE

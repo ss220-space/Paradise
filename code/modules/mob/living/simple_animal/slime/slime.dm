@@ -584,7 +584,7 @@
 /mob/living/simple_animal/slime/elder/Initialize(mapload, new_colour, age_state_new, new_set_nutrition)
 	. = ..(mapload, pick(slime_colours), age_state_new = new /datum/slime_age/elder, new_set_nutrition = 2000)
 
-/mob/living/simple_animal/slime/can_ventcrawl(obj/machinery/atmospherics/ventcrawl_target, provide_feedback = TRUE, entering = FALSE)
+/mob/living/simple_animal/slime/can_ventcrawl(obj/machinery/atmospherics/components/ventcrawl_target, provide_feedback = TRUE, entering = FALSE)
 	if(buckled)
 		if(provide_feedback)
 			to_chat(src, span_warning("Вы не можете залезть в вентиляцию пока кормитесь!"))

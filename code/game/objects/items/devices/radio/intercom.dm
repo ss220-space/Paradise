@@ -209,7 +209,7 @@
 	if(!current_area)
 		set_on(FALSE)
 	else
-		set_on(current_area.powered(EQUIP)) // set "on" to the equipment power status of our area.
+		set_on(current_area.powered(AREA_USAGE_EQUIP)) // set "on" to the equipment power status of our area.
 	update_appearance()
 
 // MARK: Custom

@@ -12,6 +12,7 @@
 	dirty_icon = "mwbloody"
 	open_icon = "mw-o"
 	pass_flags = PASSTABLE
+	circuit = /obj/item/circuitboard/microwave
 
 /obj/machinery/kitchen_machine/microwave/get_ru_names()
 	return alist(
@@ -23,29 +24,8 @@
 		PREPOSITIONAL = "микроволновке"
 	)
 
-// see code/modules/food/recipes_microwave.dm for recipes
-
-/*******************
-*   Initialising
-********************/
-
-/obj/machinery/kitchen_machine/microwave/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/microwave(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 2)
-	RefreshParts()
-
-/obj/machinery/kitchen_machine/microwave/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/microwave(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 2)
-	RefreshParts()
+/obj/machinery/kitchen_machine/microwave/upgraded
+	circuit = /obj/item/circuitboard/microwave/up
 
 /obj/machinery/kitchen_machine/microwave/RefreshParts()
 	var/E

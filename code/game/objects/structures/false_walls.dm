@@ -21,6 +21,7 @@
 	smoothing_groups = SMOOTH_GROUP_WALLS
 	smooth = SMOOTH_BITMASK
 	cares_about_temperature = TRUE
+	can_atmos_pass = ATMOS_PASS_DENSITY
 	var/mineral = /obj/item/stack/sheet/metal
 	var/mineral_amount = 2
 	var/walltype = /turf/simulated/wall
@@ -52,9 +53,6 @@
 	set_density(FALSE)
 	recalculate_atmos_connectivity()
 	return ..()
-
-/obj/structure/falsewall/CanAtmosPass(direction)
-	return !density
 
 /obj/structure/falsewall/attack_ghost(mob/user)
 	if(user.can_advanced_admin_interact())

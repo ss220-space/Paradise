@@ -5,7 +5,7 @@
 
 /mob/camera/aiEye/remote/holo/setLoc(turf/destination, force_update = FALSE)
 	. = ..()
-	var/obj/machinery/hologram/holopad/H = origin
+	var/obj/machinery/holopad/H = origin
 	H?.move_hologram(eye_user, loc)
 	ai_detector_visible = FALSE // Holocalls dont trigger the Ai Detector
 
@@ -13,8 +13,8 @@
 
 /datum/holocall
 	var/mob/living/user //the one that called
-	var/obj/machinery/hologram/holopad/calling_holopad //the one that sent the call
-	var/obj/machinery/hologram/holopad/connected_holopad //the one that answered the call (may be null)
+	var/obj/machinery/holopad/calling_holopad //the one that sent the call
+	var/obj/machinery/holopad/connected_holopad //the one that answered the call (may be null)
 	var/list/dialed_holopads //all things called, will be cleared out to just connected_holopad once answered
 
 	var/mob/camera/aiEye/remote/holo/eye //user's eye, once connected
@@ -24,15 +24,15 @@
 	var/call_start_time
 
 //creates a holocall made by `requester` from `calling_pad` to `callees`
-/datum/holocall/New(mob/living/requester, obj/machinery/hologram/holopad/calling_pad, list/callees)
+/datum/holocall/New(mob/living/requester, obj/machinery/holopad/calling_pad, list/callees)
 	call_start_time = world.time
 	user = requester
 	calling_pad.outgoing_call = src
 	calling_holopad = calling_pad
 	dialed_holopads = list()
 
-	for(var/obj/machinery/hologram/holopad/connected_holopad as anything in callees)
-		if(!QDELETED(connected_holopad) && !(connected_holopad.stat & NOPOWER) && connected_holopad.anchored)
+	for(var/obj/machinery/holopad/connected_holopad as anything in callees)
+		if(!QDELETED(connected_holopad) && connected_holopad.is_operational&& connected_holopad.anchored)
 			dialed_holopads += connected_holopad
 			var/area/area = get_area(connected_holopad)
 			connected_holopad.set_holocall(src)
@@ -67,7 +67,7 @@
 		hologram.HC = null
 		QDEL_NULL(hologram)
 
-	for(var/obj/machinery/hologram/holopad/dialed_holopad as anything in dialed_holopads)
+	for(var/obj/machinery/holopad/dialed_holopad as anything in dialed_holopads)
 		dialed_holopad.set_holocall(src, FALSE)
 	dialed_holopads.Cut()
 
@@ -81,7 +81,7 @@
 	return ..()
 
 //Gracefully disconnects a holopad `H` from a call. Pads not in the call are ignored. Notifies participants of the disconnection
-/datum/holocall/proc/Disconnect(obj/machinery/hologram/holopad/H)
+/datum/holocall/proc/Disconnect(obj/machinery/holopad/H)
 	if(H == connected_holopad)
 		var/area/A = get_area(connected_holopad)
 		calling_holopad.atom_say("[A] голопад не отвечает.")
@@ -95,7 +95,7 @@
 	ConnectionFailure(H, TRUE)
 
 //Forcefully disconnects a holopad `disconnected_holopad` from a call. Pads not in the call are ignored.
-/datum/holocall/proc/ConnectionFailure(obj/machinery/hologram/holopad/disconnected_holopad, graceful = FALSE)
+/datum/holocall/proc/ConnectionFailure(obj/machinery/holopad/disconnected_holopad, graceful = FALSE)
 	if(disconnected_holopad == connected_holopad || disconnected_holopad == calling_holopad)
 		if(!graceful && disconnected_holopad != calling_holopad)
 			calling_holopad.atom_say("Сбой соединения.")
@@ -111,7 +111,7 @@
 		qdel(src)
 
 //Answers a call made to a holopad `answering_holopad` which cannot be the calling holopad. Pads not in the call are ignored
-/datum/holocall/proc/Answer(obj/machinery/hologram/holopad/answering_holopad)
+/datum/holocall/proc/Answer(obj/machinery/holopad/answering_holopad)
 	if(answering_holopad == calling_holopad)
 		return
 
@@ -156,14 +156,14 @@
 
 //Checks the validity of a holocall and qdels itself if it's not. Returns TRUE if valid, FALSE otherwise
 /datum/holocall/proc/Check()
-	for(var/obj/machinery/hologram/holopad/dialed_holopad as anything in dialed_holopads)
-		if((dialed_holopad.stat & NOPOWER) || !dialed_holopad.anchored)
+	for(var/obj/machinery/holopad/dialed_holopad as anything in dialed_holopads)
+		if(!dialed_holopad.is_operational || !dialed_holopad.anchored)
 			ConnectionFailure(dialed_holopad)
 
 	if(QDELETED(src))
 		return FALSE
 
-	. = !QDELETED(user) && !user.incapacitated && !QDELETED(calling_holopad) && !(calling_holopad.stat & NOPOWER) && user.loc == calling_holopad.loc
+	. = !QDELETED(user) && !user.incapacitated && !QDELETED(calling_holopad) && calling_holopad.is_operational && user.loc == calling_holopad.loc
 
 	if(.)
 		if(!connected_holopad)

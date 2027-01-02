@@ -103,35 +103,14 @@
 	if(!ismob(viewer) || !viewer.client)
 		return
 	var/list/t_ray_images = list()
-	for(var/atom/movable/in_turf_atom in orange(distance, viewer))
-		if(!isobj(in_turf_atom) && !isliving(in_turf_atom))
-			continue
-
-		if(isobj(in_turf_atom))
-			var/obj/in_turf_object = in_turf_atom
-			if(in_turf_object.level != 1)
-				continue
-
-			if(in_turf_object.invisibility != INVISIBILITY_MAXIMUM && in_turf_object.invisibility != INVISIBILITY_ANOMALY)
-				continue
-
-		if(isliving(in_turf_atom))
-			var/mob/living/in_turf_living = in_turf_atom
-			if(!(in_turf_living.alpha < 255 || in_turf_living.invisibility == INVISIBILITY_LEVEL_TWO))
-				continue
-
-		var/turf/turf = get_turf(in_turf_atom)
-		var/image/img = new(loc = turf)
-		var/mutable_appearance/MA = new(in_turf_atom)
-		MA.alpha = isliving(in_turf_atom) ? 255 : 128
-		MA.dir = in_turf_atom.dir
-		if(MA.layer < TURF_LAYER)
-			MA.layer += TRAY_SCAN_LAYER_OFFSET
-		MA.plane = GAME_PLANE
-		SET_PLANE_EXPLICIT(MA, GAME_PLANE, turf)
-		img.appearance = MA
-		t_ray_images += img
-
+	for(var/obj/O in orange(distance, viewer))
+		if(HAS_TRAIT(O, TRAIT_T_RAY_VISIBLE))
+			var/image/I = new(loc = get_turf(O))
+			var/mutable_appearance/MA = new(O)
+			MA.alpha = 128
+			MA.dir = O.dir
+			I.appearance = MA
+			t_ray_images += I
 	if(length(t_ray_images))
 		flick_overlay(t_ray_images, list(viewer.client), flick_time)
 
@@ -198,7 +177,7 @@
 	var/list/t_ray_images = list()
 
 	for(var/atom/movable/invisible_object in view(scan_range, get_turf(src)))
-		if(!(istype(invisible_object, /obj/structure/closet/cardboard/agent/) || isliving(invisible_object)))
+		if(!(istype(invisible_object, /obj/structure/closet/cardboard/agent) || isliving(invisible_object)))
 			continue
 		if(!(invisible_object.alpha < 255 || invisible_object.invisibility == INVISIBILITY_LEVEL_TWO))
 			continue
@@ -206,8 +185,6 @@
 		var/mutable_appearance/MA = new(invisible_object)
 		MA.alpha = 255
 		MA.dir = invisible_object.dir
-		if(MA.layer < TURF_LAYER)
-			MA.layer += TRAY_SCAN_LAYER_OFFSET
 		MA.plane = GAME_PLANE
 		I.appearance = MA
 		t_ray_images += I

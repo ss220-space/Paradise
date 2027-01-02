@@ -41,7 +41,7 @@
 	if(istype(depotarea))
 		depotarea.turret_died()
 
-	density = FALSE
+	set_density(FALSE)
 
 /obj/machinery/porta_turret/syndicate/shootAt(mob/living/target)
 	if(istype(depotarea))
@@ -50,7 +50,7 @@
 	return ..(target)
 
 /obj/machinery/porta_turret/syndicate/update_icon_state()
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		icon_state = icon_state_destroyed
 	else if(enabled)
 		icon_state = icon_state_active

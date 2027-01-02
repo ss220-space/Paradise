@@ -1,7 +1,7 @@
 /obj/structure/logistics_pipe
 	name = "logistics pipe"
 	desc = "Подпольная труба логистической сети."
-	icon = 'icons/obj/pipes_and_stuff/not_atmos/logistics.dmi'
+	icon = 'icons/obj/pipes_n_cables/logistics.dmi'
 	icon_state = "logi-s"
 	base_icon_state = "logi-s"
 	anchored = TRUE
@@ -9,7 +9,6 @@
 	max_integrity = 200
 	on_blueprints = TRUE
 	layer = LOGISTICS_PIPE_LAYER
-	level = 1
 	damage_deflection = 10
 	set_dir_on_move = FALSE
 	armor = list(MELEE = 25, BULLET = 10, LASER = 10, ENERGY = 100, BOMB = 0, BIO = 100, FIRE = 90, ACID = 30)
@@ -47,7 +46,7 @@
 	else if(ISDIAGONALDIR(dir))
 		dpdir = dir
 	update_appearance(UPDATE_ICON_STATE)
-	AddElement(/datum/element/undertile)
+	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
 	connect_to_network()
 	try_link_interface()
 
@@ -179,11 +178,6 @@
 		construct.set_anchored(TRUE)
 		transfer_fingerprints_to(construct)
 	spew_forth()
-	return ..()
-
-/obj/structure/logistics_pipe/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
-	if(mode == RPD_DELETE_MODE)
-		return FALSE
 	return ..()
 
 /obj/structure/logistics_pipe/segment

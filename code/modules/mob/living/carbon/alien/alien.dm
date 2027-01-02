@@ -359,3 +359,7 @@ Des: Removes all infected images from the alien.
 
 #undef ALIEN_BURN_MOD
 #undef ALIEN_BRUTE_MOD
+
+// Aliens can touch acid
+/mob/living/carbon/alien/can_touch_acid(atom/acided_atom, acid_power, acid_volume)
+	return TRUE

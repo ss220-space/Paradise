@@ -2,44 +2,43 @@
  * This file contain the eight parts surrounding the main core, those are: fuel input, moderator input, waste output, interface and the corners
  * The file also contain the guicode of the machine
  */
-/obj/machinery/atmospherics/unary/hypertorus
-	abstract_type = /obj/machinery/atmospherics/unary/hypertorus
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/hypertorus.dmi'
+/obj/machinery/atmospherics/components/unary/hypertorus
+	abstract_type = /obj/machinery/atmospherics/components/unary/hypertorus
+	icon = 'icons/obj/machines/atmospherics/hypertorus.dmi'
 	icon_state = "core"
 	base_icon_state = "core"
 
 	name = "thermomachine"
 	desc = "Heats or cools gas in connected pipes."
+	anchored = TRUE
 	density = TRUE
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF | FREEZE_PROOF
 	//flags_1 = PREVENT_CONTENTS_EXPLOSION_1
 	layer = OBJ_LAYER
-	//pipe_flags = PIPING_ONE_PER_TURF | PIPING_DEFAULT_LAYER_ONLY
+	pipe_flags = PIPING_ONE_PER_TURF | PIPING_DEFAULT_LAYER_ONLY
+	circuit = /obj/item/circuitboard/thermomachine
 	///Check if the machine has been activated
 	var/active = FALSE
 	///Check if fusion has started
 	var/fusion_started = FALSE
 	///Check if the machine is cracked open
 	var/cracked = FALSE
-	var/obj/item/circuitboard/circuit
 
-/obj/machinery/atmospherics/unary/hypertorus/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/hypertorus/Initialize(mapload)
 	. = ..()
 	initialize_directions = dir
-	LAZYADD(component_parts, new circuit(null))
 
-/obj/machinery/atmospherics/unary/hypertorus/examine(mob/user)
+/obj/machinery/atmospherics/components/unary/hypertorus/examine(mob/user)
 	. = ..()
 	. += span_notice("[src] can be rotated by first opening the panel with a screwdriver and then using a wrench on it.")
 
-/obj/machinery/atmospherics/unary/hypertorus/screwdriver_act(mob/living/user, obj/item/tool)
-	. = fusion_started ? NONE : default_deconstruction_screwdriver(user, icon_state, icon_state, tool)
-	update_appearance(UPDATE_ICON)
+/obj/machinery/atmospherics/components/unary/hypertorus/screwdriver_act(mob/living/user, obj/item/tool)
+	return fusion_started ? NONE : default_deconstruction_screwdriver(user, tool)
 
-/obj/machinery/atmospherics/unary/hypertorus/wrench_act(mob/living/user, obj/item/I)
+/obj/machinery/atmospherics/components/unary/hypertorus/wrench_act(mob/living/user, obj/item/I)
 	return default_change_direction_wrench(user, I)
 
-/obj/machinery/atmospherics/unary/hypertorus/welder_act(mob/living/user, obj/item/tool)
+/obj/machinery/atmospherics/components/unary/hypertorus/welder_act(mob/living/user, obj/item/tool)
 	if(!cracked)
 		return FALSE
 	if(user.a_intent == INTENT_HARM)
@@ -50,42 +49,42 @@
 		cracked = FALSE
 		update_appearance(UPDATE_ICON)
 
-/obj/machinery/atmospherics/unary/hypertorus/crowbar_act(mob/living/user, obj/item/tool)
+/obj/machinery/atmospherics/components/unary/hypertorus/crowbar_act(mob/living/user, obj/item/tool)
 	return crowbar_deconstruction_act(user, tool)
 
-/obj/machinery/atmospherics/unary/hypertorus/update_icon_state()
+/obj/machinery/atmospherics/components/unary/hypertorus/update_icon_state()
 	if(panel_open)
 		icon_state = "[base_icon_state]_open"
 		return ..()
 	icon_state = base_icon_state
 	return ..()
 
-/obj/machinery/atmospherics/unary/hypertorus/update_overlays()
+/obj/machinery/atmospherics/components/unary/hypertorus/update_overlays()
 	. = ..()
 	if(cracked)
 		. += image(icon, "crack", dir = src.dir)
 	if(active)
 		. += "[base_icon_state]_active"
 		. += emissive_appearance(icon, "[base_icon_state]_active", src, alpha = src.alpha)
-/*
-/obj/machinery/atmospherics/unary/hypertorus/update_layer()
+
+/obj/machinery/atmospherics/components/unary/hypertorus/update_layer()
 	return
-*/
-/obj/machinery/atmospherics/unary/hypertorus/fuel_input
+
+/obj/machinery/atmospherics/components/unary/hypertorus/fuel_input
 	name = "HFR fuel input port"
 	desc = "Input port for the Hypertorus Fusion Reactor, designed to take in fuels with the optimal fuel mix being a 50/50 split."
 	icon_state = "fuel_input"
 	base_icon_state = "fuel_input"
 	circuit = /obj/item/circuitboard/machine/HFR_fuel_input
 
-/obj/machinery/atmospherics/unary/hypertorus/waste_output
+/obj/machinery/atmospherics/components/unary/hypertorus/waste_output
 	name = "HFR waste output port"
 	desc = "Waste port for the Hypertorus Fusion Reactor, designed to output the hot waste gases coming from the core of the machine."
 	icon_state = "waste_output"
 	base_icon_state = "waste_output"
 	circuit = /obj/item/circuitboard/machine/HFR_waste_output
 
-/obj/machinery/atmospherics/unary/hypertorus/moderator_input
+/obj/machinery/atmospherics/components/unary/hypertorus/moderator_input
 	name = "HFR moderator input port"
 	desc = "Moderator port for the Hypertorus Fusion Reactor, designed to move gases inside the machine to cool and control the flow of the reaction."
 	icon_state = "moderator_input"
@@ -99,7 +98,7 @@
 	abstract_type = /obj/machinery/hypertorus
 	name = "hypertorus_core"
 	desc = "hypertorus_core"
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/hypertorus.dmi'
+	icon = 'icons/obj/machines/atmospherics/hypertorus.dmi'
 	icon_state = "core"
 	base_icon_state = "core"
 	move_resist = INFINITY
@@ -107,22 +106,16 @@
 	density = TRUE
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF | FREEZE_PROOF
 	//flags_1 = PREVENT_CONTENTS_EXPLOSION_1
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 	var/active = FALSE
 	var/fusion_started = FALSE
-	var/obj/item/circuitboard/circuit
-
-/obj/machinery/hypertorus/Initialize(mapload)
-	. = ..()
-	LAZYADD(component_parts, new circuit(null))
 
 /obj/machinery/hypertorus/examine(mob/user)
 	. = ..()
 	. += span_notice("[src] can be rotated by first opening the panel with a screwdriver and then using a wrench on it.")
 
 /obj/machinery/hypertorus/screwdriver_act(mob/living/user, obj/item/tool)
-	. = fusion_started ? NONE : default_deconstruction_screwdriver(user, icon_state, icon_state, tool)
-	update_appearance(UPDATE_ICON)
+	return fusion_started ? NONE : default_deconstruction_screwdriver(user, tool)
 
 /obj/machinery/hypertorus/wrench_act(mob/living/user, obj/item/tool)
 	return default_change_direction_wrench(user, tool)
@@ -152,7 +145,7 @@
 	/// Have we been activated at least once?
 	var/activated = FALSE
 	/// Reference to the core of our machine
-	var/obj/machinery/atmospherics/unary/hypertorus/core/connected_core
+	var/obj/machinery/atmospherics/components/unary/hypertorus/core/connected_core
 
 /obj/machinery/hypertorus/interface/Destroy()
 	if(connected_core)
@@ -169,7 +162,7 @@
 /obj/machinery/hypertorus/interface/multitool_act(mob/living/user, obj/item/I)
 	. = ..()
 	var/turf/T = get_step(src, REVERSE_DIR(dir))
-	var/obj/machinery/atmospherics/unary/hypertorus/core/centre = locate() in T
+	var/obj/machinery/atmospherics/components/unary/hypertorus/core/centre = locate() in T
 
 	if(!centre || !centre.check_part_connectivity())
 		to_chat(user, span_notice("Check all parts and then try again."))
@@ -178,7 +171,7 @@
 	connected_core = centre
 	connected_core.activate(user)
 	if(!activated)
-		new /obj/item/paper/guides/hypertorus(loc)
+		new /obj/item/paper/guides/jobs/atmos/hypertorus(loc)
 		activated = TRUE
 
 	return TRUE
@@ -309,7 +302,7 @@
 			"enabled" = (path in connected_core.moderator_scrubbing)
 		))
 
-	data["cooling_volume"] = connected_core.air_contents.volume
+	data["cooling_volume"] = connected_core.airs[1].volume
 	data["mod_filtering_rate"] = connected_core.moderator_filtering_rate
 
 	return data
@@ -379,16 +372,16 @@
 				fuel_mix = fuel.name
 			if(connected_core.internal_fusion.total_moles())
 				connected_core.dump_gases()
-			connected_core.parent?.update = TRUE //prevent the machine from stopping because of the recipe change and the pipenet not updating
-			connected_core.linked_input.parent?.update = TRUE
-			connected_core.linked_output.parent?.update = TRUE
-			connected_core.linked_moderator.parent?.update = TRUE
+			connected_core.update_parents() //prevent the machine from stopping because of the recipe change and the pipenet not updating
+			connected_core.linked_input.update_parents()
+			connected_core.linked_output.update_parents()
+			connected_core.linked_moderator.update_parents()
 			investigate_log("was set to recipe [fuel_mix ? fuel_mix : "null"] by [key_name(usr)]", INVESTIGATE_ATMOS)
 			. = TRUE
 		if("cooling_volume")
 			var/cooling_volume = text2num(params["cooling_volume"])
 			if(cooling_volume != null)
-				connected_core.air_contents.volume = clamp(cooling_volume, 50, 2000)
+				connected_core.airs[1].volume = clamp(cooling_volume, 50, 2000)
 				. = TRUE
 
 /obj/machinery/hypertorus/corner
@@ -398,7 +391,7 @@
 	base_icon_state = "corner"
 	circuit = /obj/item/circuitboard/machine/HFR_corner
 
-/obj/item/paper/guides/hypertorus
+/obj/item/paper/guides/jobs/atmos/hypertorus
 	name = "paper- 'Quick guide to safe handling of the HFR'"
 	info = "<b>How to safely(TM) operate the Hypertorus</b><br>\
 	-Build the machine as it�s shown in the main guide.<br>\
@@ -426,11 +419,11 @@
 /obj/item/hfr_box
 	name = "HFR box"
 	desc = "If you see this, call the police."
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/hypertorus.dmi'
+	icon = 'icons/obj/machines/atmospherics/hypertorus.dmi'
 	icon_state = "error"
-	///What kind of box are we handling?
+	/// What kind of box are we handling?
 	var/box_type = BOX_TYPE_IMPOSSIBLE
-	///What's the path of the machine we making
+	/// What's the path of the machine we making
 	var/part_path
 
 /obj/item/hfr_box/corner
@@ -449,17 +442,17 @@
 /obj/item/hfr_box/body/fuel_input
 	name = "HFR box fuel input"
 	icon_state = "box_fuel"
-	part_path = /obj/machinery/atmospherics/unary/hypertorus/fuel_input
+	part_path = /obj/machinery/atmospherics/components/unary/hypertorus/fuel_input
 
 /obj/item/hfr_box/body/moderator_input
 	name = "HFR box moderator input"
 	icon_state = "box_moderator"
-	part_path = /obj/machinery/atmospherics/unary/hypertorus/moderator_input
+	part_path = /obj/machinery/atmospherics/components/unary/hypertorus/moderator_input
 
 /obj/item/hfr_box/body/waste_output
 	name = "HFR box waste output"
 	icon_state = "box_waste"
-	part_path = /obj/machinery/atmospherics/unary/hypertorus/waste_output
+	part_path = /obj/machinery/atmospherics/components/unary/hypertorus/waste_output
 
 /obj/item/hfr_box/body/interface
 	name = "HFR box interface"
@@ -470,7 +463,7 @@
 	desc = "Activate this with a multitool to deploy the full machine after setting up the other boxes"
 	icon_state = "box_core"
 	box_type = BOX_TYPE_CORE
-	part_path = /obj/machinery/atmospherics/unary/hypertorus/core
+	part_path = /obj/machinery/atmospherics/components/unary/hypertorus/core
 
 /obj/item/hfr_box/core/multitool_act(mob/living/user, obj/item/I)
 	. = ..()
@@ -491,14 +484,12 @@
 				box.dir = direction
 				parts |= box
 			continue
-
 		if(box.box_type == BOX_TYPE_BODY)
 			if(direction in GLOB.cardinal)
 				box.dir = direction
 				parts |= box
 			continue
-
-	if(parts.len == 8)
+	if(length(parts) == 8)
 		build_reactor(parts)
 	return
 
@@ -512,7 +503,7 @@
 		if(box.box_type == BOX_TYPE_BODY)
 			var/location = get_turf(box)
 			if(box.part_path != /obj/machinery/hypertorus/interface)
-				var/obj/machinery/atmospherics/unary/hypertorus/part = new box.part_path(location, TRUE, box.dir)
+				var/obj/machinery/atmospherics/components/unary/hypertorus/part = new box.part_path(location, TRUE, box.dir)
 				part.dir = box.dir
 			else
 				var/obj/machinery/hypertorus/interface/part = new box.part_path(location)
@@ -520,5 +511,5 @@
 			qdel(box)
 			continue
 
-	new/obj/machinery/atmospherics/unary/hypertorus/core(loc, TRUE)
+	new/obj/machinery/atmospherics/components/unary/hypertorus/core(loc, TRUE)
 	qdel(src)

@@ -150,6 +150,7 @@
 	alpha = 150
 	rad_insulation = RAD_LIGHT_INSULATION
 	resistance_flags = FIRE_PROOF | FREEZE_PROOF
+	can_atmos_pass = ATMOS_PASS_NO
 
 /obj/structure/holosign/barrier/atmos/get_ru_names()
 	return alist(
@@ -164,10 +165,6 @@
 /obj/structure/holosign/barrier/atmos/Initialize(mapload)
 	. = ..()
 	recalculate_atmos_connectivity()
-
-// Airtight.
-/obj/structure/holosign/barrier/atmos/CanAtmosPass(direction)
-	return FALSE
 
 // Heatproof.
 /obj/structure/holosign/barrier/atmos/get_superconductivity(direction)

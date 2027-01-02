@@ -368,6 +368,7 @@ GLOBAL_LIST_EMPTY(closets)
 	qdel(src)
 
 /obj/structure/closet/obj_break(damage_flag)
+	. = ..()
 	if(!broken && !(obj_flags & NODECONSTRUCT))
 		bust_open()
 

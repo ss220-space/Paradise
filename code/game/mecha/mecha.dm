@@ -70,7 +70,7 @@
 	var/internal_tank_valve = ONE_ATMOSPHERE
 	var/obj/machinery/portable_atmospherics/canister/internal_tank
 	var/datum/gas_mixture/cabin_air
-	var/obj/machinery/atmospherics/unary/portables_connector/connected_port = null
+	var/obj/machinery/atmospherics/components/unary/portables_connector/connected_port = null
 
 	var/obj/item/radio/radio = null
 	var/list/trackers = list()
@@ -599,7 +599,7 @@
 /obj/mecha/proc/aftermove(move_type)
 	use_power(step_energy_drain)
 	if(move_type & (MECHAMOVE_RAND | MECHAMOVE_STEP) && occupant)
-		var/obj/machinery/atmospherics/unary/portables_connector/possible_port = locate(/obj/machinery/atmospherics/unary/portables_connector) in loc
+		var/obj/machinery/atmospherics/components/unary/portables_connector/possible_port = locate(/obj/machinery/atmospherics/components/unary/portables_connector) in loc
 		if(possible_port)
 			var/atom/movable/screen/alert/mech_port_available/A = occupant.throw_alert("mechaport", /atom/movable/screen/alert/mech_port_available, override = TRUE)
 			if(A)
@@ -1317,7 +1317,7 @@
 		return cabin_air
 	return null
 
-/obj/mecha/proc/connect(obj/machinery/atmospherics/unary/portables_connector/new_port)
+/obj/mecha/proc/connect(obj/machinery/atmospherics/components/unary/portables_connector/new_port)
 	//Make sure not already connected to something else
 	if(connected_port || !istype(new_port) || new_port.connected_device)
 		return FALSE
@@ -1329,7 +1329,7 @@
 	//Perform the connection
 	connected_port = new_port
 	connected_port.connected_device = src
-	connected_port.parent.reconcile_air()
+	connected_port.parents[1].reconcile_air()
 
 	if(occupant)
 		occupant.clear_alert("mechaport")
@@ -1346,9 +1346,6 @@
 	if(occupant)
 		occupant.clear_alert("mechaport_d")
 	return TRUE
-
-/obj/mecha/portableConnectorReturnAir()
-	return internal_tank.return_obj_air()
 
 /obj/mecha/proc/toggle_lights()
 	lights_action.Trigger()
@@ -1676,26 +1673,30 @@
 	return FALSE
 
 /obj/mecha/proc/update_cell()
-	if(cell)
-		var/cellcharge = cell.charge/cell.maxcharge
-		switch(cellcharge)
-			if(CELL_CHARGE_HIGH to CELL_CHARGE_UPPER_BORDER)
-				occupant.clear_alert("charge")
-			if(CELL_CHARGE_MEDIUM to CELL_CHARGE_HIGH)
-				occupant.throw_alert("charge", /atom/movable/screen/alert/mech_lowcell, 1)
-			if(CELL_CHARGE_LOW to CELL_CHARGE_MEDIUM)
-				occupant.throw_alert("charge", /atom/movable/screen/alert/mech_lowcell, 2)
-				if(power_warned)
-					power_warned = FALSE
-			if(CELL_CHARGE_LOWER_BORDER to CELL_CHARGE_LOW)
-				occupant.throw_alert("charge", /atom/movable/screen/alert/mech_lowcell, 3)
-				if(!power_warned)
-					SEND_SOUND(occupant, sound(lowpowersound, volume = 50))
-					power_warned = TRUE
-			else
-				occupant.throw_alert("charge", /atom/movable/screen/alert/mech_emptycell)
-	else
+	if(!occupant)
+		return
+
+	if(!cell)
 		occupant.throw_alert("charge", /atom/movable/screen/alert/mech_nocell)
+		return
+
+	var/cellcharge = cell.charge/cell.maxcharge
+	switch(cellcharge)
+		if(CELL_CHARGE_HIGH to CELL_CHARGE_UPPER_BORDER)
+			occupant.clear_alert("charge")
+		if(CELL_CHARGE_MEDIUM to CELL_CHARGE_HIGH)
+			occupant.throw_alert("charge", /atom/movable/screen/alert/mech_lowcell, 1)
+		if(CELL_CHARGE_LOW to CELL_CHARGE_MEDIUM)
+			occupant.throw_alert("charge", /atom/movable/screen/alert/mech_lowcell, 2)
+			if(power_warned)
+				power_warned = FALSE
+		if(CELL_CHARGE_LOWER_BORDER to CELL_CHARGE_LOW)
+			occupant.throw_alert("charge", /atom/movable/screen/alert/mech_lowcell, 3)
+			if(!power_warned)
+				SEND_SOUND(occupant, sound(lowpowersound, volume = 50))
+				power_warned = TRUE
+		else
+			occupant.throw_alert("charge", /atom/movable/screen/alert/mech_emptycell)
 
 //////////////////////////////////////////
 ////////  Mecha global iterators  ////////
@@ -1947,5 +1948,10 @@
 			converter.convert(src)
 			visible_message(span_clocklarge("[DECLENT_RU_CAP(src, NOMINATIVE)] начинает громко грохотать, его механизмы заменяются шестернями!"))
 		QDEL_NULL(converter)
+
+/// Fetches pressure of the gas mixture we are using
+/obj/mecha/proc/return_pressure()
+	var/datum/gas_mixture/air = return_obj_air()
+	return air?.return_pressure()
 
 #undef OCCUPANT_LOGGING

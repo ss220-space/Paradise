@@ -41,8 +41,8 @@
 	if(!length(affected_vents_list))
 		return
 	var/list/vents = list()
-	for(var/i = 1; i < vents_per_tick; i++)
-		var/obj/machinery/atmospherics/unary/vent_pump/vent = pick(affected_vents_list)
+	for(var/i in 1 to vents_per_tick)
+		var/obj/machinery/atmospherics/components/unary/vent_pump/vent = pick(affected_vents_list)
 		vent.set_welded(TRUE)
 		new/obj/structure/alien/weeds/node(get_turf(vent))
 		vents += vent

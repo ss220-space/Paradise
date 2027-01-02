@@ -14,21 +14,21 @@ To draw a rune, use a ritual dagger.
 /obj/effect/rune
 	/// Name non-cultists see
 	name = "rune"
-	/// Name that cultists see
-	var/cultist_name = "basic rune"
 	/// Description that non-cultists see
 	desc = "An odd collection of symbols drawn in what seems to be blood."
-	/// Description that cultists see
-	var/cultist_desc = "a basic rune with no function." //This is shown to cultists who examine the rune in order to determine its true purpose.
 	icon = 'icons/obj/rune.dmi'
 	icon_state = "1"
 	resistance_flags = FIRE_PROOF | UNACIDABLE | ACID_PROOF
 	mouse_opacity = MOUSE_OPACITY_OPAQUE // So that runes aren't so hard to click
+	invisibility = INVISIBILITY_RUNES
+	layer = RUNE_LAYER
+	color = RUNE_COLOR_RED
+	/// Name that cultists see
+	var/cultist_name = "basic rune"
+	/// Description that cultists see
+	var/cultist_desc = "a basic rune with no function." //This is shown to cultists who examine the rune in order to determine its true purpose.
 	var/visibility = 0
 	var/view_range = 7
-	invisibility = INVISIBILITY_RUNES
-	layer = SIGIL_LAYER
-	color = RUNE_COLOR_RED
 
 	/// What is said by cultists when the rune is invoked
 	var/invocation = "Aiy ele-mayo!"

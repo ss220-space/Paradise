@@ -65,6 +65,7 @@
 	qdel(src)
 
 /obj/structure/displaycase/obj_break(damage_flag)
+	. = ..()
 	if(!broken && !(obj_flags & NODECONSTRUCT))
 		set_density(FALSE)
 		broken = 1

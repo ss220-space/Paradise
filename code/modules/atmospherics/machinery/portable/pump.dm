@@ -1,194 +1,242 @@
-
-/// The maximum `target_pressure` you can set on the pump. Equates to about 1013.25 kPa.
-#define MAX_TARGET_PRESSURE 10 * ONE_ATMOSPHERE
-/// The pump will be siphoning gas.
-#define DIRECTION_IN 0
-/// The pump will be pumping gas out.
-#define DIRECTION_OUT 1
-
 /obj/machinery/portable_atmospherics/pump
-	name = "Portable Air Pump"
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos.dmi'
-	icon_state = "psiphon_off"
+	name = "portable air pump"
+	icon_state = "psiphon"
 	density = TRUE
+	max_integrity = 250
 	volume = 1000
-	/// If the pump is turned on or off.
+	///Is the machine on?
 	var/on = FALSE
-	/// The direction the pump is operating in. This should be either `DIRECTION_IN` or `DIRECTION_OUT`.
-	var/direction = DIRECTION_IN
-	/// The desired pressure the pump should be outputting, either into the atmosphere, or into a holding tank.
-	var/target_pressure = 101.325
+	///What direction is the machine pumping (into pump/port or out to the tank/area)?
+	var/direction = PUMP_OUT
+	///Player configurable, sets what's the release pressure
+	var/target_pressure = ONE_ATMOSPHERE
+
+/obj/machinery/portable_atmospherics/pump/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	. = ..()
+	context[SCREENTIP_CONTEXT_ALT_LMB] = "Turn [on ? "off" : "on"]"
+	if(target_pressure < MAX_OUTPUT_PRESSURE)
+		context[SCREENTIP_CONTEXT_CTRL_SHIFT_LMB] = "Maximize target pressure"
+	if(holding)
+		context[SCREENTIP_CONTEXT_ALT_RMB] = "Eject holding tank"
+	return CONTEXTUAL_SCREENTIP_SET
+
+/obj/machinery/portable_atmospherics/pump/click_alt(mob/user)
+	if(is_operational)
+		on = !on
+		if(on)
+			SSair.start_processing_machine(src)
+		update_appearance()
+		balloon_alert(user, "turned [on ? "on" : "off"]")
+		investigate_log("was turned [on ? "on" : "off"] by [key_name(user)]", INVESTIGATE_ATMOS)
+		return CLICK_ACTION_SUCCESS
+	return CLICK_ACTION_BLOCKING
+
+/obj/machinery/portable_atmospherics/pump/click_alt_secondary(mob/user)
+	if(holding)
+		replace_tank(user, FALSE)
+		return CLICK_ACTION_SUCCESS
+	return CLICK_ACTION_BLOCKING
+
+/obj/machinery/portable_atmospherics/pump/CtrlShiftClick(mob/user)
+	if(target_pressure == MAX_OUTPUT_PRESSURE)
+		return CLICK_ACTION_BLOCKING
+
+	target_pressure = MAX_OUTPUT_PRESSURE
+	investigate_log("was set to [target_pressure] kPa by [key_name(user)]", INVESTIGATE_ATMOS)
+	balloon_alert(user, "pressure output set to [target_pressure] kPa")
+	update_appearance()
+	return CLICK_ACTION_SUCCESS
+
+/obj/machinery/portable_atmospherics/pump/on_deconstruction(disassembled)
+	var/turf/local_turf = get_turf(src)
+	local_turf.blind_release_air(air_contents)
+	return ..()
 
 /obj/machinery/portable_atmospherics/pump/update_icon_state()
-	icon_state = "psiphon_[on ? "on" : "off"]"
+	icon_state = "[initial(icon_state)]_[on]"
+	return ..()
 
 /obj/machinery/portable_atmospherics/pump/update_overlays()
 	. = ..()
 	if(holding)
-		. += "siphon_open"
+		. += "siphon-open"
 	if(connected_port)
-		. += "siphon_connector"
-
-/obj/machinery/portable_atmospherics/pump/emp_act(severity)
-	if(stat & (BROKEN|NOPOWER))
-		..(severity)
-		return
-
-	if(prob(50/severity))
-		on = !on
-
-	if(prob(100/severity))
-		direction = !direction
-
-	target_pressure = rand(0,1300)
-	update_icon()
-
-	..(severity)
+		. += "siphon-connector"
 
 /obj/machinery/portable_atmospherics/pump/process_atmos()
-	..()
-	var/datum/milla_safe/portable_pump_process/milla = new()
-	milla.invoke_async(src)
+	if(take_atmos_damage())
+		excited = TRUE
+		return ..()
+
+	if(!on)
+		return ..()
+
+	excited = TRUE
+
+	var/datum/gas_mixture/sending
+	var/datum/gas_mixture/receiving
+
+	if(holding) //Work with tank when inserted, otherwise - with area
+		sending = (direction == PUMP_IN ? holding.return_obj_air() : air_contents)
+		receiving = (direction == PUMP_IN ? air_contents : holding.return_obj_air())
+		sending.pump_gas_to(receiving, target_pressure)
+	else
+		var/datum/milla_safe/portable_pump_process/milla = new()
+		milla.invoke_async(src)
+
+	return ..()
 
 /datum/milla_safe/portable_pump_process
 
 /datum/milla_safe/portable_pump_process/on_run(obj/machinery/portable_atmospherics/pump/pump)
 	if(!pump.on)
 		return
+	var/turf/local_turf = get_turf(pump)
+	var/datum/gas_mixture/sending
+	var/datum/gas_mixture/receiving
+	sending = (pump.direction == PUMP_IN ? local_turf.get_air() : pump.air_contents)
+	receiving = (pump.direction == PUMP_IN ? pump.air_contents : local_turf.get_air())
+	sending.pump_gas_to(receiving, pump.target_pressure)
 
-	var/datum/gas_mixture/environment
-
-	if(pump.holding)
-		environment = pump.holding.air_contents
-	else
-		var/turf/turf = get_turf(pump)
-		environment = get_turf_air(turf)
-
-	if(pump.direction == DIRECTION_OUT)
-		var/pressure_delta = pump.target_pressure - environment.return_pressure()
-		//Can not have a pressure delta that would cause environment pressure > tank pressure
-
-		var/transfer_moles = 0
-		if(pump.air_contents.temperature() > 0)
-			transfer_moles = pressure_delta * environment.volume / (pump.air_contents.temperature() * R_IDEAL_GAS_EQUATION)
-
-			//Actually transfer the gas
-			var/datum/gas_mixture/removed = pump.air_contents.remove(transfer_moles)
-
-			environment.merge(removed)
+/obj/machinery/portable_atmospherics/pump/emp_act(severity)
+	. = ..()
+	if(. & EMP_PROTECT_SELF)
 		return
-	var/pressure_delta = pump.target_pressure - pump.air_contents.return_pressure()
-	//Can not have a pressure delta that would cause environment pressure > tank pressure
-
-	var/transfer_moles = 0
-	if(environment.temperature() <= 0)
+	if(!is_operational)
 		return
-
-	transfer_moles = pressure_delta * pump.air_contents.volume / (environment.temperature() * R_IDEAL_GAS_EQUATION)
-
-	//Actually transfer the gas
-	var/datum/gas_mixture/removed
-	removed = environment.remove(transfer_moles)
-
-	pump.air_contents.merge(removed)
-
-/obj/machinery/portable_atmospherics/pump/return_obj_air()
-	RETURN_TYPE(/datum/gas_mixture)
-	return air_contents
+	if(prob(50 / severity))
+		on = !on
+		if(on)
+			SSair.start_processing_machine(src)
+	if(prob(100 / severity))
+		direction = PUMP_OUT
+	target_pressure = rand(0, 100 * ONE_ATMOSPHERE)
+	update_appearance()
 
 /obj/machinery/portable_atmospherics/pump/replace_tank(mob/living/user, close_valve)
 	. = ..()
-	if(.)
-		if(close_valve)
-			if(on)
-				on = FALSE
-				update_icon()
-		else if(on && holding && direction == DIRECTION_OUT)
-			investigate_log("[key_name_log(user)] started a transfer into [holding].<br>", INVESTIGATE_ATMOS)
+	if(!.)
+		return
+	if(close_valve)
+		if(on)
+			on = FALSE
+			update_appearance()
+	else if(on && holding && direction == PUMP_OUT)
+		user.investigate_log("started a transfer into [holding].", INVESTIGATE_ATMOS)
 
-/obj/machinery/portable_atmospherics/pump/attack_ai(mob/user)
+/obj/machinery/portable_atmospherics/scrubber/attack_ai(mob/user)
 	return attack_hand(user)
 
-/obj/machinery/portable_atmospherics/pump/attack_ghost(mob/user)
+/obj/machinery/portable_atmospherics/scrubber/attack_ghost(mob/user)
 	return attack_hand(user)
 
-/obj/machinery/portable_atmospherics/pump/attack_hand(mob/user)
+/obj/machinery/portable_atmospherics/scrubber/attack_hand(mob/user)
 	if(..())
 		return TRUE
 
 	add_fingerprint(user)
 	ui_interact(user)
 
-/obj/machinery/portable_atmospherics/pump/ui_interact(mob/user, datum/tgui/ui = null)
+/obj/machinery/portable_atmospherics/pump/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "PortablePump", "Portable Pump")
+		ui = new(user, src, "PortablePump", name)
 		ui.open()
 
-/obj/machinery/portable_atmospherics/pump/ui_data(mob/user)
-	var/list/data = list(
-		"on" = on,
-		"direction" = direction,
-		"port_connected" = connected_port ? TRUE : FALSE,
-		"max_target_pressure" = MAX_TARGET_PRESSURE,
-		"target_pressure" = round(target_pressure, 0.001),
-		"tank_pressure" = air_contents.return_pressure() > 0 ? round(air_contents.return_pressure(), 0.001) : 0
-	)
-
+/obj/machinery/portable_atmospherics/pump/ui_data()
+	var/data = list()
+	data["on"] = on
+	data["direction"] = direction
+	data["connected"] = !!connected_port
+	data["pressure"] = round(air_contents.return_pressure() ? air_contents.return_pressure() : 0)
+	data["targetPressure"] = round(target_pressure ? target_pressure : 0)
+	data["defaultPressure"] = round(PUMP_DEFAULT_PRESSURE)
+	data["minPressure"] = round(PUMP_MIN_PRESSURE)
+	data["maxPressure"] = round(PUMP_MAX_PRESSURE)
 	data["hasHypernobCrystal"] = !!nob_crystal_inserted
 	data["reactionSuppressionEnabled"] = !!suppress_reactions
 
 	if(holding)
-		data["has_holding_tank"] = TRUE
-		data["holding_tank"] = list("name" = holding.name, "tank_pressure" = holding.air_contents.return_pressure() > 0 ? round(holding.air_contents.return_pressure(), 0.001) : 0)
+		data["holding"] = list()
+		data["holding"]["name"] = holding.name
+		var/datum/gas_mixture/holding_mix = holding.return_obj_air()
+		data["holding"]["pressure"] = round(holding_mix.return_pressure())
 	else
-		data["has_holding_tank"] = FALSE
-
+		data["holding"] = null
 	return data
 
-/obj/machinery/portable_atmospherics/pump/ui_act(action, list/params)
-	if(..())
+/obj/machinery/portable_atmospherics/pump/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
 		return
-
 	switch(action)
 		if("power")
 			on = !on
-			if(on && direction == DIRECTION_OUT)
-				investigate_log("[key_name_log(usr)] started a transfer into [holding].<br>", INVESTIGATE_ATMOS)
-			update_icon()
-			return TRUE
-
-		if("set_direction")
-			if(text2num(params["direction"]) == DIRECTION_IN)
-				direction = DIRECTION_IN
+			if(on)
+				SSair.start_processing_machine(src)
+			if(on && !holding)
+				var/plasma_moles = air_contents.moles[/datum/gas/plasma]
+				var/n2o_moles = air_contents.moles[/datum/gas/nitrous_oxide]
+				if(n2o_moles || plasma_moles)
+					message_admins("[ADMIN_LOOKUPFLW(usr)] turned on a pump that contains [n2o_moles ? "N2O" : ""][n2o_moles && plasma_moles ? " & " : ""][plasma_moles ? "Plasma" : ""] at [ADMIN_VERBOSEJMP(src)]")
+					log_admin("[key_name(usr)] turned on a pump that contains [n2o_moles ? "N2O" : ""][n2o_moles && plasma_moles ? " & " : ""][plasma_moles ? "Plasma" : ""] at [AREACOORD(src)]")
+			else if(on && direction == PUMP_OUT)
+				usr.investigate_log("started a transfer into [holding].", INVESTIGATE_ATMOS)
+			. = TRUE
+		if("direction")
+			if(direction == PUMP_OUT)
+				direction = PUMP_IN
 			else
-				direction = DIRECTION_OUT
-			if(on && holding)
-				investigate_log("[key_name_log(usr)] started a transfer into [holding].<br>", INVESTIGATE_ATMOS)
-			return TRUE
-
-		if("remove_tank")
+				if(on && holding)
+					usr.investigate_log("started a transfer into [holding].", INVESTIGATE_ATMOS)
+				direction = PUMP_OUT
+			. = TRUE
+		if("pressure")
+			var/pressure = params["pressure"]
+			if(pressure == "reset")
+				pressure = PUMP_DEFAULT_PRESSURE
+				. = TRUE
+			else if(pressure == "min")
+				pressure = PUMP_MIN_PRESSURE
+				. = TRUE
+			else if(pressure == "max")
+				pressure = PUMP_MAX_PRESSURE
+				. = TRUE
+			else if(text2num(pressure) != null)
+				pressure = text2num(pressure)
+				. = TRUE
+			if(.)
+				target_pressure = clamp(pressure, PUMP_MIN_PRESSURE, PUMP_MAX_PRESSURE)
+				investigate_log("was set to [target_pressure] kPa by [key_name(usr)].", INVESTIGATE_ATMOS)
+		if("eject")
 			if(holding)
-				on = FALSE
 				replace_tank(usr, FALSE)
-			update_icon()
-			return TRUE
-
-		if("set_pressure")
-			target_pressure = clamp(text2num(params["pressure"]), 0, MAX_TARGET_PRESSURE)
-			return TRUE
-
+				. = TRUE
 		if("reaction_suppression")
 			if(!nob_crystal_inserted)
 				stack_trace("[usr] tried to toggle reaction suppression on a pump without a noblium crystal inside, possible href exploit attempt.")
 				return
 			suppress_reactions = !suppress_reactions
+			SSair.start_processing_machine(src)
 			message_admins("[ADMIN_LOOKUPFLW(usr)] turned [suppress_reactions ? "on" : "off"] the [src] reaction suppression.")
 			usr.investigate_log("turned [suppress_reactions ? "on" : "off"] the [src] reaction suppression.", INVESTIGATE_ATMOS)
 			. = TRUE
+	update_appearance()
 
-	add_fingerprint(usr)
+/obj/machinery/portable_atmospherics/pump/unregister_holding()
+	on = FALSE
+	return ..()
 
-#undef MAX_TARGET_PRESSURE
-#undef DIRECTION_IN
-#undef DIRECTION_OUT
+/obj/machinery/portable_atmospherics/pump/lil_pump
+	name = "Lil' Pump"
+
+/obj/machinery/portable_atmospherics/pump/lil_pump/Initialize(mapload)
+	. = ..()
+	//25% chance to occur
+	if(!prob(25))
+		return
+	name = "Liler' Pump"
+	desc = "When a Lil' Pump and a portable air pump love each other very much."
+	var/matrix/lil_pump = matrix()
+	lil_pump.Scale(0.8)
+	transform = lil_pump

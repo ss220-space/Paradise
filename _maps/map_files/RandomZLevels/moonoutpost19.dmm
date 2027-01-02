@@ -1847,7 +1847,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19research)
 "eg" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4
 	},
 /obj/structure/alien/weeds{
@@ -1859,7 +1859,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "eh" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/machinery/portable_atmospherics/canister,
@@ -1868,9 +1868,7 @@
 /area/moonoutpost19/mo19research)
 "ei" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/alien/weeds{
 	icon_state = "weeds1"
 	},
@@ -2010,7 +2008,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19research)
 "ew" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/machinery/portable_atmospherics/canister,
@@ -2021,10 +2019,7 @@
 /area/moonoutpost19/mo19research)
 "ex" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -2170,7 +2165,7 @@
 /area/moonoutpost19/mo19research)
 "eO" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/chair/office/light{
 	dir = 4
 	},
@@ -2241,7 +2236,7 @@
 /turf/simulated/wall/r_wall,
 /area/moonoutpost19/mo19utilityroom)
 "eW" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	layer = 2.4;
 	on = 1
@@ -2254,9 +2249,7 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitehall"
 	},
@@ -2382,16 +2375,6 @@
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
-"fm" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/visible,
-/obj/structure/alien/weeds{
-	icon_state = "weeds2"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
-/area/moonoutpost19/mo19research)
 "fn" = (
 /obj/structure/closet/l3closet/scientist,
 /obj/structure/window/reinforced,
@@ -2461,7 +2444,7 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds1"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -2544,9 +2527,7 @@
 /area/moonoutpost19/mo19research)
 "fD" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -2555,11 +2536,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "fE" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	desc = "A one meter section of pipe. This one has been applied with an acid-proof coating.";
-	dir = 4;
-	name = "Acid-Proof Pipe"
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/item/stack/rods,
 /obj/item/stack/cable_coil{
 	amount = 5
@@ -2583,11 +2560,7 @@
 	id_tag = "Awaylab";
 	name = "Acid-Proof containment chamber blast door"
 	},
-/obj/machinery/atmospherics/pipe/simple/visible{
-	desc = "A one meter section of pipe. This one has been applied with an acid-proof coating.";
-	dir = 4;
-	name = "Acid-Proof Pipe"
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/item/stack/rods,
 /obj/item/stack/cable_coil{
 	amount = 5
@@ -2602,22 +2575,14 @@
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
 "fG" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	desc = "A one meter section of pipe. This one has been applied with an acid-proof coating.";
-	dir = 4;
-	name = "Acid-Proof Pipe"
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/alien/weeds{
 	icon_state = "weeds1"
 	},
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
 "fH" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	desc = "A one meter section of pipe. This one has been applied with an acid-proof coating.";
-	dir = 4;
-	name = "Acid-Proof Pipe"
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/alien/weeds{
 	icon_state = "weeds1"
 	},
@@ -2627,11 +2592,7 @@
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
 "fI" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	desc = "A one meter section of pipe. This one has been applied with an acid-proof coating.";
-	dir = 4;
-	name = "Acid-Proof Pipe"
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/alien/weeds{
 	icon_state = "weeds1"
 	},
@@ -2639,17 +2600,13 @@
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
 "fJ" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	desc = "A one meter section of pipe. This one has been applied with an acid-proof coating.";
-	dir = 4;
-	name = "Acid-Proof Pipe"
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/alien/weeds,
 /obj/structure/alien/resin/wall,
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
 "fK" = (
-/obj/machinery/atmospherics/unary/outlet_injector{
+/obj/machinery/atmospherics/components/unary/outlet_injector{
 	desc = "Has a valve and pump attached to it. This one has been applied with an acid-proof coating.";
 	dir = 8;
 	icon_state = "on";
@@ -2701,7 +2658,7 @@
 "fR" = (
 /obj/structure/cable,
 /obj/structure/alien/weeds,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -2761,9 +2718,7 @@
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "gb" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
@@ -2877,9 +2832,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "gn" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall/r_wall/rust,
 /area/moonoutpost19/mo19research)
 "go" = (
@@ -2890,10 +2843,7 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -2901,9 +2851,7 @@
 "gp" = (
 /obj/machinery/door/firedoor,
 /obj/structure/extinguisher_cabinet/directional/south,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -3012,9 +2960,7 @@
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
 "gy" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -3038,21 +2984,11 @@
 /area/moonoutpost19/mo19research)
 "gB" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
 /turf/simulated/floor/plasteel,
-/area/moonoutpost19/mo19research)
-"gC" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "white"
-	},
 /area/moonoutpost19/mo19research)
 "gD" = (
 /obj/machinery/disposal,
@@ -3108,7 +3044,7 @@
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19research)
 "gI" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	on = 1
 	},
@@ -3379,7 +3315,7 @@
 /obj/structure/cable,
 /obj/machinery/firealarm/no_alarm/directional/east,
 /obj/structure/alien/weeds,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -3475,7 +3411,7 @@
 	req_access = list();
 	start_charge = 0
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -3630,7 +3566,7 @@
 	status = 2
 	},
 /obj/machinery/alarm/all_access/directional/east,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -3845,7 +3781,7 @@
 	id_tag = "Awaybiohazard";
 	name = "Acid-Proof biohazard containment door"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -3877,7 +3813,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "if" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4427,9 +4363,7 @@
 /area/moonoutpost19/mo19arrivals)
 "jt" = (
 /obj/structure/closet/crate/can,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "cafeteria"
@@ -4437,9 +4371,7 @@
 /area/moonoutpost19/mo19research)
 "ju" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plating/airless,
 /area/moonoutpost19/mo19arrivals)
 "jv" = (
@@ -4474,9 +4406,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "jA" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whitepurplecorner"
@@ -4533,7 +4463,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "jJ" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	on = 1
 	},
@@ -4578,7 +4508,7 @@
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "jP" = (
-/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4628,7 +4558,7 @@
 /area/moonoutpost19/mo19arrivals)
 "jX" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "cafeteria"
@@ -4644,7 +4574,7 @@
 /area/moonoutpost19/mo19research)
 "jZ" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4676,7 +4606,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "kf" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -4706,7 +4636,7 @@
 	name = "Research Division";
 	req_access = list(271)
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4801,7 +4731,7 @@
 /area/moonoutpost19/mo19arrivals)
 "ku" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	layer = 2.4;
 	on = 1
@@ -4850,9 +4780,7 @@
 /area/moonoutpost19/mo19arrivals)
 "kA" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
@@ -4867,7 +4795,7 @@
 /area/moonoutpost19/mo19arrivals)
 "kC" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "purple"
@@ -4891,26 +4819,20 @@
 "kF" = (
 /obj/structure/cable,
 /obj/item/cigbutt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "kG" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/damage,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "kH" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating/airless{
 	name = "plating"
@@ -4919,9 +4841,7 @@
 "kI" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
@@ -4978,17 +4898,13 @@
 	dir = 1
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "kQ" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/burn,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
@@ -5001,9 +4917,7 @@
 	opacity = 1
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
@@ -5030,9 +4944,7 @@
 "kU" = (
 /obj/machinery/light/small,
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
@@ -5049,9 +4961,7 @@
 "kW" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "kX" = (
@@ -5115,18 +5025,9 @@
 	icon_state = "arrival"
 	},
 /area/moonoutpost19/mo19arrivals)
-"lh" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel,
-/area/moonoutpost19/mo19arrivals)
 "li" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "lj" = (
@@ -5279,7 +5180,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "lH" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -5293,9 +5194,7 @@
 /area/moonoutpost19/mo19arrivals)
 "lJ" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "purplecorner"
@@ -5348,9 +5247,7 @@
 	},
 /obj/structure/cable,
 /obj/machinery/alarm/all_access/directional/north,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "purplecorner"
@@ -5444,7 +5341,7 @@
 /turf/simulated/floor/shuttle/plating,
 /area/moonoutpost19/mo19arrivals)
 "mh" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
@@ -5485,9 +5382,7 @@
 "mn" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "purplecorner"
@@ -5495,7 +5390,7 @@
 /area/moonoutpost19/mo19arrivals)
 "mo" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "mp" = (
@@ -5505,9 +5400,7 @@
 	opacity = 1
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "mq" = (
@@ -5699,7 +5592,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "mR" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/camera{
 	c_tag = "Dormitories";
 	dir = 4;
@@ -5769,7 +5662,7 @@
 /area/moonoutpost19/mo19arrivals)
 "na" = (
 /obj/item/cigbutt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
@@ -5792,7 +5685,7 @@
 	icon = 'icons/effects/blood.dmi';
 	icon_state = "tracks"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless{
 	dir = 8;
@@ -5943,9 +5836,7 @@
 /area/moonoutpost19/mo19arrivals)
 "nA" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "nB" = (
@@ -5981,7 +5872,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "nF" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/turf_decal/stripes/corner{
 	dir = 2
 	},
@@ -5996,7 +5887,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "nH" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -6014,7 +5905,7 @@
 	},
 /obj/effect/decal/remains/human{
 	desc = "They look like human remains. The skeleton is laid out on its side and there seems to have been no sign of struggle.";
-	layer = 4.1
+	
 	},
 /turf/simulated/floor/carpet{
 	germ_level = 20
@@ -6032,7 +5923,7 @@
 /area/moonoutpost19/mo19arrivals)
 "nK" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -6049,12 +5940,6 @@
 "nM" = (
 /obj/machinery/suit_storage_unit/standard_unit,
 /turf/simulated/floor/plating,
-/area/moonoutpost19/mo19arrivals)
-"nN" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "nO" = (
 /obj/structure/chair/comfy/black{
@@ -6132,7 +6017,7 @@
 	dir = 8;
 	network = list("MO19")
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -6224,9 +6109,7 @@
 	},
 /area/moonoutpost19/khonsu19)
 "ok" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "ol" = (
@@ -6259,7 +6142,7 @@
 /turf/simulated/floor/plating/asteroid/airless,
 /area/moonoutpost19/hive)
 "oo" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -6269,9 +6152,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "op" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -6281,21 +6162,17 @@
 /obj/machinery/door/airlock/public/glass{
 	name = "Diner"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "or" = (
 /obj/structure/chair/stool,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/carpet,
 /area/moonoutpost19/mo19arrivals)
 "os" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	on = 1
 	},
@@ -6315,14 +6192,12 @@
 	id_tag = "awaykitchen";
 	name = "Serving Hatch"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/carpet,
 /area/moonoutpost19/mo19arrivals)
 "ou" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "ov" = (
@@ -6339,14 +6214,14 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "ox" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "oy" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "oz" = (
@@ -6355,7 +6230,7 @@
 	icon_state = "door_closed";
 	opacity = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "neutralcorner"
@@ -6378,7 +6253,7 @@
 /area/moonoutpost19/mo19arrivals)
 "oC" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	germ_level = 20
@@ -6388,7 +6263,7 @@
 /obj/machinery/light/small{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel/airless{
 	dir = 8;
 	icon_state = "neutralcorner";
@@ -6418,7 +6293,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "oG" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel/airless{
 	dir = 8;
 	icon_state = "neutralcorner";
@@ -6443,7 +6318,7 @@
 	icon = 'icons/effects/blood.dmi';
 	icon_state = "tracks"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	germ_level = 20
@@ -6470,30 +6345,22 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "oO" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 6;
-	level = 1
-	},
-/obj/machinery/atmospherics/meter,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
+/obj/machinery/meter,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "oP" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall,
 /area/moonoutpost19/mo19arrivals)
 "oQ" = (
-/obj/machinery/atmospherics/pipe/simple/visible/universal{
+/obj/machinery/atmospherics/pipe/layer_manifold/visible{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "oR" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 4;
-	initialize_directions = 11
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel/airless{
 	dir = 8;
 	icon_state = "neutralcorner";
@@ -6501,7 +6368,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "oT" = (
-/obj/machinery/atmospherics/binary/valve,
+/obj/machinery/atmospherics/components/binary/valve,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "oU" = (
@@ -6515,7 +6382,7 @@
 	icon = 'icons/effects/blood.dmi';
 	icon_state = "tracks"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel/airless{
 	dir = 8;
 	icon_state = "neutralcorner";
@@ -6523,16 +6390,14 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "oW" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 8
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/machinery/light/small{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "oX" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -6544,7 +6409,7 @@
 	icon = 'icons/effects/blood.dmi';
 	icon_state = "tracks"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel/airless{
 	dir = 8;
 	icon_state = "neutralcorner";
@@ -6559,9 +6424,7 @@
 /turf/simulated/floor/carpet,
 /area/moonoutpost19/mo19arrivals)
 "pa" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "pe" = (
@@ -6580,7 +6443,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "vO" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	on = 1
 	},
@@ -6653,9 +6516,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "Kt" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -12050,7 +11911,7 @@ gm
 gT
 gT
 gT
-gC
+if
 fl
 hO
 ea
@@ -13068,7 +12929,7 @@ dZ
 ei
 ex
 eO
-fm
+fD
 fD
 gI
 RV
@@ -14338,7 +14199,7 @@ im
 iA
 jf
 jF
-nN
+oy
 kK
 hK
 hK
@@ -14452,7 +14313,7 @@ im
 im
 hK
 jL
-nN
+oy
 jF
 kY
 hK
@@ -14680,7 +14541,7 @@ iA
 iQ
 hJ
 kg
-lh
+mh
 jF
 la
 hK
@@ -14794,7 +14655,7 @@ im
 iQ
 hJ
 jK
-lh
+mh
 jH
 kZ
 hK

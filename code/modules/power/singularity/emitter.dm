@@ -11,6 +11,9 @@
 
 	idle_power_usage = 10
 	active_power_usage = 300
+	can_change_cable_layer = TRUE
+
+	circuit = /obj/item/circuitboard/emitter
 
 	/// Is the emitter turned on?
 	var/active = FALSE
@@ -57,11 +60,6 @@
 
 /obj/machinery/power/emitter/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/emitter(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	RefreshParts()
 	if(welded)
 		if(!anchored)
 			set_anchored(TRUE)
@@ -69,9 +67,11 @@
 	sparks = new
 	sparks.attach(src)
 	sparks.set_up(5, TRUE, src)
+	AddElement(/datum/element/simple_rotation)
+	AddComponent(/datum/component/usb_port, typecacheof(list(/obj/item/circuit_component/emitter), only_root_path = TRUE))
 
-/obj/machinery/power/port_gen/should_have_node()
-	return anchored
+/obj/machinery/power/emitter/should_have_node()
+	return welded
 
 /obj/machinery/power/emitter/Destroy()
 	if(SSticker.IsRoundInProgress())
@@ -126,21 +126,7 @@
 	fire_delay = fire_shoot_delay
 	for(var/obj/item/stock_parts/manipulator/manipulator in component_parts)
 		power_usage -= 50 * manipulator.rating
-	active_power_usage = power_usage
-
-/obj/machinery/power/emitter/click_alt(mob/user)
-	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		to_chat(user, span_warning("You can't do that right now!"))
-		return CLICK_ACTION_BLOCKING
-
-	if(anchored)
-		to_chat(user, "It is fastened to the floor!")
-		return CLICK_ACTION_BLOCKING
-
-	add_fingerprint(user)
-	dir = turn(dir, 90)
-
-	return CLICK_ACTION_SUCCESS
+	update_mode_power_usage(ACTIVE_POWER_USE, power_usage)
 
 /obj/machinery/power/emitter/update_overlays()
 	. = ..()
@@ -193,6 +179,7 @@
 	log_game("[src] turned [active ? "ON" : "OFF"] by [key_name(user)] in [AREACOORD(src)]")
 	investigate_log("turned [active ? "ON" : "OFF"] by [key_name(user)] at [AREACOORD(src)]", INVESTIGATE_ENGINE)
 	update_appearance()
+	SEND_SIGNAL(src, COMSIG_EMITTER_MACHINE_SET_ON, active ? TRUE : FALSE)
 
 /obj/machinery/power/emitter/emp_act(severity) // Emitters are hardened but still might have issues
 	. = ..()
@@ -209,9 +196,10 @@
 		step(src, get_dir(user, src))
 
 /obj/machinery/power/emitter/process(seconds_per_tick)
-	var/power_usage = active_power_usage * seconds_per_tick
-	if(stat & (BROKEN))
+	if(is_operational)
 		return
+
+	var/power_usage = active_power_usage * seconds_per_tick
 
 	if(!welded || (!powernet && power_usage))
 		active = FALSE
@@ -249,6 +237,8 @@
 	return FALSE
 
 /obj/machinery/power/emitter/proc/fire_beam()
+	set waitfor = FALSE
+
 	var/obj/projectile/projectile = new projectile_type(get_turf(src))
 	playsound(src, projectile_sound, 50, TRUE)
 	if(prob(35))
@@ -298,7 +288,7 @@
 	projectile.firer_source_atom = src
 	projectile.Angle = null
 	projectile.fire()
-
+	SEND_SIGNAL(src, COMSIG_EMITTER_MACHINE_ON_FIRE)
 	return projectile
 
 /obj/machinery/power/emitter/attackby(obj/item/item, mob/user, params)
@@ -367,11 +357,13 @@
 	no_shot_counter = initial(no_shot_counter)
 
 /obj/machinery/power/emitter/screwdriver_act(mob/living/user, obj/item/item)
-	. = TRUE
 	if(active)
 		to_chat(user, span_warning("[src] needs to be disabled first!"))
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, item)
+	if(!.)
 		return
-	default_deconstruction_screwdriver(user, "[base_icon_state]_open", base_icon_state, item)
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/power/emitter/crowbar_act(mob/living/user, obj/item/item)
 	if(panel_open && diskie)
@@ -442,6 +434,14 @@
 		WELDER_FLOOR_SLICE_SUCCESS_MESSAGE
 		disconnect_from_network()
 		welded = FALSE
+
+/obj/machinery/power/emitter/cable_layer_act(mob/living/user, obj/item/tool)
+	if(panel_open)
+		return NONE
+	if(welded)
+		balloon_alert(user, "unweld first!")
+		return ITEM_INTERACT_BLOCKING
+	return ..()
 
 /obj/machinery/power/emitter/deathmatch //it doesn't fires anyway
 	active_power_usage = 0

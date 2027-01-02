@@ -1,11 +1,9 @@
 /turf
 	icon = 'icons/turf/floors.dmi'
 	abstract_type = /turf
-	level = 1
 	luminosity = 1
 	light_height = LIGHTING_HEIGHT_FLOOR
 	vis_flags = VIS_INHERIT_ID	// Important for interaction with and visualization of openspace.
-	layer = MAP_EDITOR_TURF_LAYER
 	/// Turf bitflags, see code/__DEFINES/flags.dm
 	var/turf_flags = NONE
 
@@ -19,9 +17,6 @@
 	var/slowdown = 0
 	/// It's a check that determines if the turf is transparent to reveal the stuff(pipes, safe, cables and e.t.c.) without looking on intact
 	var/transparent_floor = TURF_NONTRANSPARENT
-
-	/// Set if the turf should appear on a different layer while in-game and map editing, otherwise use normal layer.
-	var/real_layer = TURF_LAYER
 
 	/**
 	 * used for mapping and for breathing while in walls (because that's a thing that needs to be accounted for...)
@@ -97,6 +92,8 @@
 	var/obj/effect/abstract/pressure_overlay/pressure_overlay
 
 	var/list/milla_data = list()
+	/// Never directly access this, use get_explosive_block() instead
+	var/inherent_explosive_resistance = -1
 
 /turf/vv_edit_var(var_name, new_value)
 	var/static/list/banned_edits = list(NAMEOF_STATIC(src, x), NAMEOF_STATIC(src, y), NAMEOF_STATIC(src, z))
@@ -118,9 +115,6 @@
 	if(flags & INITIALIZED)
 		stack_trace("Warning: [src]([type]) initialized multiple times!")
 	flags |= INITIALIZED
-
-	if(layer == MAP_EDITOR_TURF_LAYER)
-		layer = real_layer
 
 	/// We do NOT use the shortcut here, because this is faster
 	if(SSmapping.max_plane_offset)
@@ -220,38 +214,6 @@
 /turf/proc/blob_consume()
 	return
 
-/turf/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)//This is the default turf behaviour for the RPD; override it as required
-	switch(mode)
-		if(RPD_ATMOS_MODE)
-			our_rpd.create_atmos_pipe(user, src)
-
-		if(RPD_DISPOSALS_MODE)
-			for(var/obj/machinery/door/airlock/A in src)
-				if(!A.density)
-					continue
-
-				to_chat(user, span_warning("That type of pipe won't fit under [A]!"))
-				return
-			our_rpd.create_disposals_pipe(user, src)
-
-		if(RPD_LOGISTICS_MODE)
-			for(var/obj/machinery/door/airlock/airlock in src)
-				if(!airlock.density)
-					continue
-
-				to_chat(user, span_warning("That type of pipe won't fit under [airlock]!"))
-				return
-			our_rpd.create_logistics_pipe(user, src)
-
-		if(RPD_ROTATE_MODE)
-			our_rpd.rotate_all_pipes(user, src)
-
-		if(RPD_FLIP_MODE)
-			our_rpd.flip_all_pipes(user, src)
-
-		if(RPD_DELETE_MODE)
-			our_rpd.delete_all_pipes(user, src)
-
 /turf/bullet_act(obj/projectile/proj)
 	if(istype(proj, /obj/projectile/bullet/gyro))
 		explosion(src, devastation_range = -1, heavy_impact_range = 0, light_impact_range = 2, cause = "[proj.type] fired by [key_name(proj.firer)] (hit turf)")
@@ -330,7 +292,7 @@
 
 /turf/proc/levelupdate()
 	for(var/obj/object in src)
-		if(object.level == 1 && (object.flags & INITIALIZED)) // Only do this if the object has initialized
+		if(object.flags & INITIALIZED) // Only do this if the object has initialized
 			SEND_SIGNAL(object, COMSIG_OBJ_HIDE, underfloor_accessibility)
 
 // Removes all signs of lattice on the pos of the turf -Donkieyo
@@ -375,6 +337,7 @@
 	var/old_light_on = light_on
 
 	var/old_blueprint_data = blueprint_data
+	var/old_explosive_resistance = explosive_resistance - get_explosive_block()
 
 	BeforeChange()
 
@@ -422,6 +385,7 @@
 	dynamic_lumcount = old_dynamic_lumcount
 
 	new_turf.weak_reference = old_ref
+	new_turf.explosive_resistance += old_explosive_resistance
 
 	if(SSlighting.initialized)
 		// Space tiles should never have lighting objects
@@ -578,7 +542,7 @@
 	for(var/dir in GLOB.cardinal)
 		T = get_step(src, dir)
 		if(istype(T) && !T.density)
-			if(!CanAtmosPass(dir))
+			if(!can_atmos_pass(dir))
 				L.Add(T)
 	return L
 
@@ -621,22 +585,13 @@
 ////////////////////////////////////////////////////
 
 /turf/acid_act(acidpwr, acid_volume)
-	. = TRUE
-	var/acid_type = /obj/effect/acid
-	if(acidpwr >= 200) //alien acid power
-		acid_type = /obj/effect/acid/alien
-	var/has_acid_effect = FALSE
-	for(var/obj/O in src)
-		if(intact && O.level == 1) //hidden under the floor
-			continue
-		if(istype(O, acid_type))
-			var/obj/effect/acid/A = O
-			A.acid_level = min(A.level + acid_volume * acidpwr, 12000)//capping acid level to limit power of the acid
-			has_acid_effect = 1
-			continue
-		O.acid_act(acidpwr, acid_volume)
-	if(!has_acid_effect)
-		new acid_type(src, acidpwr, acid_volume)
+	. = ..()
+	if((acidpwr <= 0) || (acid_volume <= 0))
+		return FALSE
+
+	AddComponent(/datum/component/acid, acidpwr, acid_volume, GLOB.acid_overlay)
+
+	return . || TRUE
 
 /turf/proc/acid_melt()
 	return
@@ -650,8 +605,6 @@
 /turf/singularity_act()
 	if(underfloor_accessibility < UNDERFLOOR_INTERACTABLE)
 		for(var/obj/on_top in contents) //this is for deleting things like wires contained in the turf
-			if(on_top.level != 1)
-				continue
 			if(HAS_TRAIT(on_top, TRAIT_UNDERFLOOR))
 				on_top.singularity_act()
 	ChangeTurf(baseturf)
@@ -1235,3 +1188,35 @@
 /turf/proc/on_atom_inited(datum/source, atom/movable/movable)
 	SIGNAL_HANDLER
 	return
+
+/turf/proc/GetHeatCapacity()
+	. = heat_capacity
+
+/turf/proc/GetTemperature()
+	. = temperature
+
+/turf/set_density(new_value)
+	var/old_density = density
+	. = ..()
+	if(old_density == density)
+		return
+
+	if(old_density)
+		explosive_resistance -= get_explosive_block()
+	if(density)
+		explosive_resistance += get_explosive_block()
+
+/// Wrapper around inherent_explosive_resistance
+/// We assume this proc is cold, so we can move the "what is our block" into it
+/turf/proc/get_explosive_block()
+	if(inherent_explosive_resistance != -1)
+		return inherent_explosive_resistance
+	if(explosive_resistance)
+		return initial(explosive_resistance)
+	return 0
+
+// I'm sorry, this is the only way that both makes sense and is cheap
+/turf/set_explosion_block(explosion_block)
+	explosive_resistance -= get_explosive_block()
+	inherent_explosive_resistance = explosion_block
+	explosive_resistance += get_explosive_block()

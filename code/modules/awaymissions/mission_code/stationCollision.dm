@@ -194,12 +194,12 @@ GLOBAL_VAR_INIT(sc_safecode5, "[rand(0,9)]")
 	else if(isturf(A))
 		var/turf/T = A
 
-		if(T.underfloor_accessibility != UNDERFLOOR_INTERACTABLE) // this code only cares about pipes and stuff under floor
-			for(var/obj/O in T.contents)
-				if(O.level != 1)
+
+		if(T.underfloor_accessibility < UNDERFLOOR_INTERACTABLE)
+			for(var/obj/on_top in T.contents) //this is for deleting things like wires contained in the turf
+				if(!HAS_TRAIT(on_top, TRAIT_UNDERFLOOR))
 					continue
-				if(O.invisibility == INVISIBILITY_MAXIMUM || O.invisibility == INVISIBILITY_ABSTRACT)
-					src.consume(O)
+				consume(on_top)
 
 		T.ChangeTurf(T.baseturf)
 	return

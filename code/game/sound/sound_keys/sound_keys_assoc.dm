@@ -13,3 +13,7 @@
 		'sound/mobs/non-humanoids/cat/cat_meow3.ogg' = 33,
 		'sound/mobs/non-humanoids/cat/oranges_meow1.ogg' = 1,
 	)
+
+/datum/sound_effect/tool_switch
+	key = SFX_TOOL_SWITCH
+	file_paths = list('sound/items/tools/tool_switch.ogg')

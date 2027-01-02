@@ -12,6 +12,7 @@
 	layer = BELOW_OPEN_DOOR_LAYER
 	armor = list(MELEE = 100, BULLET = 80, LASER = 80, ENERGY = 100, BOMB = 50, BIO = 100, FIRE = 50, ACID = 50)
 	cares_about_temperature = TRUE
+	can_atmos_pass = ATMOS_PASS_NO
 	/// If TRUE, we can't pass through unless the mob is resting (or fulfills more specific requirements)
 	var/require_resting = TRUE
 	/// Layer the flaps render on
@@ -20,8 +21,6 @@
 	var/flaps_alpha = 255
 	/// Limits how much damage from environmental fire we can take per second
 	COOLDOWN_DECLARE(burn_damage_cd)
-	/// Can it atmos pass?
-	var/can_atmos_pass = FALSE
 
 /obj/structure/plasticflaps/get_ru_names()
 	return alist(
@@ -249,6 +248,3 @@
 	if(!(obj_flags & NODECONSTRUCT))
 		new /obj/item/stack/sheet/plastic/five(drop_location())
 	qdel(src)
-
-/obj/structure/plasticflaps/CanAtmosPass(direction)
-	return can_atmos_pass

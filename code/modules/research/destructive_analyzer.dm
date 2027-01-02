@@ -11,6 +11,7 @@ Note: Must be placed within 3 tiles of the R&D Console
 			путём разборки различных объектов. Управление происходит с помощью подключаемой консоли."
 	icon_state = "d_analyzer"
 	base_icon_state = "d_analyzer"
+	circuit = /obj/item/circuitboard/destructive_analyzer
 	var/decon_mod = 0
 
 /obj/machinery/r_n_d/destructive_analyzer/get_ru_names()
@@ -25,25 +26,12 @@ Note: Must be placed within 3 tiles of the R&D Console
 
 /obj/machinery/r_n_d/destructive_analyzer/Initialize(mapload)
 	. = ..()
-	init_parts()
-	RefreshParts()
 	if(is_taipan(z))
 		icon_state = "syndie_d_analyzer"
 		base_icon_state = "syndie_d_analyzer"
 
-/obj/machinery/r_n_d/destructive_analyzer/proc/init_parts()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/destructive_analyzer(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-
-/obj/machinery/r_n_d/destructive_analyzer/upgraded/init_parts()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/destructive_analyzer(null)
-	component_parts += new /obj/item/stock_parts/scanning_module/phasic(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
+/obj/machinery/r_n_d/destructive_analyzer/upgraded
+	circuit = /obj/item/circuitboard/destructive_analyzer/up
 
 /obj/machinery/r_n_d/destructive_analyzer/Destroy(force)
 	if(linked_console)
@@ -112,8 +100,11 @@ Note: Must be placed within 3 tiles of the R&D Console
 	if(shocked && shock(user, 50))
 		add_fingerprint(user)
 		return TRUE
-	. = default_deconstruction_screwdriver(user, "[base_icon_state]_unscrewed", base_icon_state, tool)
-	if(. && linked_console)
+	. = default_deconstruction_screwdriver(user, tool)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+	if(linked_console)
 		linked_console.linked_destroy = null
 		linked_console = null
 
@@ -128,6 +119,9 @@ Note: Must be placed within 3 tiles of the R&D Console
 	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/r_n_d/destructive_analyzer/update_icon_state()
+	if(panel_open)
+		icon_state = "[base_icon_state]_unscrewed"
+		return
 	if(loaded_item)
 		icon_state = "[base_icon_state]_inserted"
 	else

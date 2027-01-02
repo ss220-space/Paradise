@@ -2,6 +2,7 @@
 	name = "igniter"
 	desc = "It's useful for igniting plasma."
 	icon_state = "igniter1"
+	layer = ABOVE_OPEN_TURF_LAYER
 	plane = FLOOR_PLANE
 	max_integrity = 300
 	armor = list(melee = 50, bullet = 30, laser = 70, energy = 50, bomb = 20, bio = 0, fire = 100, acid = 70)
@@ -21,15 +22,15 @@
 	. = ..()
 	update_icon()
 
-/obj/machinery/igniter/attack_ai(mob/user as mob)
+/obj/machinery/igniter/attack_ai(mob/user)
 	return attack_hand(user)
 
-/obj/machinery/igniter/attack_hand(mob/user as mob)
+/obj/machinery/igniter/attack_hand(mob/user)
 	if(..())
 		return
 	add_fingerprint(user)
 
-	use_power(50)
+	use_energy(50)
 	on = !on
 	update_icon()
 
@@ -39,7 +40,7 @@
 		set_light_on(FALSE)
 
 /obj/machinery/igniter/update_icon_state()
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		icon_state = "igniter0"
 		return
 	icon_state = "igniter[on]"
@@ -51,7 +52,7 @@
 		underlays += emissive_appearance(icon, "igniter_lightmask", src)
 
 /obj/machinery/igniter/process()	//ugh why is this even in process()? // AA 2022-08-02 - I guess it cant go anywhere else?
-	if(on && !(stat & NOPOWER))
+	if(on && is_operational)
 		var/turf/location = get_turf(src)
 		if(isturf(location))
 			location.hotspot_expose(1000, 1)
@@ -60,7 +61,7 @@
 /obj/machinery/igniter/power_change(forced = FALSE)
 	if(!..())
 		return
-	if(stat & NOPOWER)
+	if(!is_operational)
 		on = FALSE
 	update_icon()
 
@@ -120,7 +121,7 @@
 	flick("[base_state]-spark", src)
 	do_sparks(2, TRUE, src)
 	last_spark = world.time
-	use_power(1000)
+	use_energy(1000)
 
 	var/turf/location = get_turf(src)
 	if(isturf(location))
@@ -129,7 +130,7 @@
 	return TRUE
 
 /obj/machinery/sparker/emp_act(severity)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		..(severity)
 		return
 	spark()

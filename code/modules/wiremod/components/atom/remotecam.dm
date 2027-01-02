@@ -77,7 +77,7 @@
 	stop = add_input_port("Стоп", PORT_TYPE_SIGNAL)
 
 	if(camera_range_settable)
-		camera_range = add_input_port("Дальность", PORT_TYPE_NUMBER, default = 0)
+		camera_range = add_input_port("Дальность", PORT_TYPE_BOOLEAN, default = FALSE)
 
 	network = add_input_port("Сеть", PORT_TYPE_STRING, default = "SS13")
 
@@ -119,7 +119,7 @@
  */
 /obj/item/circuit_component/remotecam/proc/init_camera()
 	shell_camera.desc = "Эта камера — часть схемы. Если вы видите это описание, сообщите о баге!"
-	shell_camera.use_power = NO_POWER_USE
+	shell_camera.update_use_power(NO_POWER_USE)
 	shell_camera.start_active = TRUE
 	shell_camera.internal_light = FALSE
 	current_camera_name = ""

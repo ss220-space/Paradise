@@ -9,14 +9,14 @@
 	board_name = "Merchandise Computer"
 	build_path = /obj/machinery/computer/merch
 
-/obj/machinery/computer/merch/attack_ai(mob/user as mob)
+/obj/machinery/computer/merch/attack_ai(mob/user)
 	src.add_hiddenprint(user)
 	return attack_hand(user)
 
-/obj/machinery/computer/merch/attack_hand(mob/user as mob)
+/obj/machinery/computer/merch/attack_hand(mob/user)
 	user.set_machine(src)
 
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	if(..())

@@ -7,7 +7,6 @@
 	icon_state = "navbeacon0"
 	name = "navigation beacon"
 	desc = "A radio beacon used for bot navigation."
-	level = 1		// underfloor
 	layer = WIRE_LAYER
 	plane = FLOOR_PLANE
 	anchored = TRUE
@@ -34,7 +33,7 @@
 	set_codes()
 
 	if(!theoretical)
-		AddElement(/datum/element/undertile)
+		AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
 
 	if(!codes || !length(codes))
 		stack_trace("Empty codes datum at ([x],[y],[z]) (codes_txt: [codes_txt])")

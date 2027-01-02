@@ -9,13 +9,13 @@
 	check_scrub_not_a_gas()
 
 /datum/unit_test/room_test/vent_scrubber_params_filter/proc/make_vent()
-	var/obj/machinery/atmospherics/unary/vent_scrubber/vent = allocate(/obj/machinery/atmospherics/unary/vent_scrubber)
+	var/obj/machinery/atmospherics/components/unary/vent_scrubber/vent = allocate(/obj/machinery/atmospherics/components/unary/vent_scrubber)
 	// update_params() does nothing on an unpowered or broken vent.
 	vent.stat &= ~(NOPOWER|BROKEN)
 	return vent
 
 /datum/unit_test/room_test/vent_scrubber_params_filter/proc/check_scrub_list()
-	var/obj/machinery/atmospherics/unary/vent_scrubber/vent = make_vent()
+	var/obj/machinery/atmospherics/components/unary/vent_scrubber/vent = make_vent()
 	var/list/junk = list(
 		"/datum/gas/oxygen" = TRUE,
 		"/datum/gas/plasma" = 5,
@@ -43,7 +43,7 @@
 			TEST_FAIL("scrub_list dropped the valid gas [gas_path]")
 
 /datum/unit_test/room_test/vent_scrubber_params_filter/proc/check_scrub_list_not_a_list()
-	var/obj/machinery/atmospherics/unary/vent_scrubber/vent = make_vent()
+	var/obj/machinery/atmospherics/components/unary/vent_scrubber/vent = make_vent()
 	var/list/before = vent.filter_types.Copy()
 	vent.update_params(list("scrub_list" = "/datum/gas/oxygen"))
 	TEST_ASSERT(islist(vent.filter_types), "a text scrub_list replaced filter_types with [vent.filter_types]")
@@ -52,7 +52,7 @@
 		TEST_ASSERT(gas_path in vent.filter_types, "a text scrub_list removed [gas_path] from filter_types")
 
 /datum/unit_test/room_test/vent_scrubber_params_filter/proc/check_scrub_not_a_gas()
-	var/obj/machinery/atmospherics/unary/vent_scrubber/vent = make_vent()
+	var/obj/machinery/atmospherics/components/unary/vent_scrubber/vent = make_vent()
 	var/list/before = vent.filter_types.Copy()
 	vent.update_params(list("scrub" = "/obj/item"))
 	TEST_ASSERT(!(/obj/item in vent.filter_types), "scrub with a non-gas path added it to filter_types")

@@ -27,9 +27,7 @@
 		return
 	if(HAS_TRAIT(target, TRAIT_I_WANT_BRAINS))
 		return
-	if(iswallturf(target) || ismineralturf(target))
-		new /obj/effect/acid/alien(target, 201, damage * 4)
-	if(isstructure(target))
+	if(isstructure(target) || iswallturf(target) || ismineralturf(target))
 		target.acid_act(201, damage * 4)
 		return
 	target.acid_act(100, damage * 4)

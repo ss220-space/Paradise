@@ -348,7 +348,7 @@
 	desc = "Ящик, в котором находятся детали для термоэлектрического генератора"
 
 /obj/structure/closet/crate/secure/engineering/teg/populate_contents()
-	new /obj/machinery/power/generator(src)
+	new /obj/machinery/power/thermoelectric_generator(src)
 	new /obj/item/pipe/circulator(src)
 	new /obj/item/pipe/circulator(src)
 

@@ -44,7 +44,7 @@
 	interact(user)
 
 /obj/machinery/arcade/interact(mob/user)
-	if(stat & BROKEN || panel_open)
+	if(!is_operational || panel_open)
 		return
 	if(!tokens && !freeplay)
 		balloon_alert(user, "недостаточно кредитов!")
@@ -80,10 +80,8 @@
 
 /obj/machinery/arcade/screwdriver_act(mob/living/user, obj/item/I)
 	if(!anchored)
-		return FALSE
-	default_deconstruction_screwdriver(user, icon_state, icon_state, I)
-	update_icon(UPDATE_ICON_STATE)
-	return TRUE
+		return NONE
+	return default_deconstruction_screwdriver(user, I)
 
 /obj/machinery/arcade/crowbar_act(mob/living/user, obj/item/I)
 	if(!component_parts || !panel_open)

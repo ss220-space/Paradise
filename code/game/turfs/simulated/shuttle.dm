@@ -3,7 +3,7 @@
 	icon = 'icons/turf/walls/shuttle/shuttle_wall.dmi'
 	icon_state = "shuttle-0"
 	base_icon_state = "shuttle"
-	explosion_block = 3
+	explosive_resistance = 3
 	explosion_vertical_block = 2
 	smooth = SMOOTH_BITMASK | SMOOTH_DIAGONAL_CORNERS
 	smoothing_groups = SMOOTH_GROUP_SHUTTLE_PARTS + SMOOTH_GROUP_TITANIUM_WALLS + SMOOTH_GROUP_PLASTITANIUM_WALLS
@@ -47,9 +47,6 @@
 	return
 
 /turf/simulated/wall/shuttle/mech_melee_attack(obj/mecha/mech, obj/item/mecha_parts/mecha_equipment/selected_module = null)
-	return
-
-/turf/simulated/wall/shuttle/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
 	return
 
 /turf/simulated/wall/shuttle/rcd_act()
@@ -100,10 +97,6 @@
 /turf/simulated/wall/shuttle/copyTurf(turf/T, after_flags = NONE)
 	. = ..()
 	T.transform = transform
-
-/turf/simulated/wall/shuttle/rpd_act(mob/user, obj/item/rpd/our_rpd, mode)
-	if(mode == RPD_DELETE_MODE)//No pipes on shuttles
-		our_rpd.delete_all_pipes(user, src)
 
 /turf/simulated/wall/shuttle/narsie_act()
 	if(prob(20))

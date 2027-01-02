@@ -7,7 +7,8 @@
 	plane = FLOOR_PLANE
 	layer = WIRE_TERMINAL_LAYER // A bit above wires
 	resistance_flags = INDESTRUCTIBLE
-	var/obj/machinery/atmospherics/fission_reactor/linked_reactor
+	can_change_cable_layer = TRUE
+	var/obj/machinery/fission_reactor/linked_reactor
 
 /obj/machinery/power/reactor_power/get_ru_names()
 	return alist(
@@ -19,12 +20,8 @@
 		PREPOSITIONAL = "силовом терминале реактора",
 	)
 
-/obj/machinery/power/reactor_power/Initialize(mapload)
-	. = ..()
-	return INITIALIZE_HINT_LATELOAD
-
 // Needs lateload to prevent reactor not being initialized yet and thus not able to set the link.
-/obj/machinery/power/reactor_power/LateInitialize()
+/obj/machinery/power/reactor_power/post_machine_initialize()
 	. = ..()
 	linked_reactor = GLOB.main_fission_reactor
 
@@ -47,7 +44,7 @@
 	/// Last status of the active reactor for caching purposes
 	var/last_status
 	/// Reference to the active reactor
-	var/obj/machinery/atmospherics/fission_reactor/active
+	var/obj/machinery/fission_reactor/active
 	/// Is this monitor a controller? Affected by visibility from the reactor
 	var/controller = TRUE
 
@@ -61,11 +58,7 @@
 		PREPOSITIONAL = "консоли мониторинга NGCR",
 	)
 
-/obj/machinery/computer/fission_monitor/Initialize(mapload)
-	. = ..()
-	return INITIALIZE_HINT_LATELOAD
-
-/obj/machinery/computer/fission_monitor/LateInitialize()
+/obj/machinery/computer/fission_monitor/post_machine_initialize()
 	. = ..()
 	active = GLOB.main_fission_reactor
 	determine_control()
@@ -92,7 +85,7 @@
 
 /obj/machinery/computer/fission_monitor/attack_hand(mob/user)
 	add_fingerprint(user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	ui_interact(user)
 
@@ -100,7 +93,7 @@
 	return GLOB.default_state
 
 /obj/machinery/computer/fission_monitor/process()
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return FALSE
 
 	if(active)
@@ -114,10 +107,8 @@
 
 /obj/machinery/computer/fission_monitor/multitool_act(mob/living/user, obj/item/I)
 	. = TRUE
-	if(!I.multitool_check_buffer(user))
-		return
 	var/obj/item/multitool/multitool = I
-	if(istype(multitool.buffer, /obj/machinery/atmospherics/fission_reactor))
+	if(istype(multitool.buffer, /obj/machinery/fission_reactor))
 		active = multitool.buffer
 		to_chat(user, span_notice("Вы загружаете данные связывания из буфера в [declent_ru(ACCUSATIVE)]."))
 
@@ -134,7 +125,7 @@
 	// If we somehow dont have an engine anymore, handle it here.
 	if(!active)
 		return
-	if(active.stat & BROKEN)
+	if(!active.is_operational)
 		active = null
 		return
 
@@ -183,7 +174,7 @@
 	if(..())
 		return
 
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	if(action == "set_throttle")
@@ -264,13 +255,13 @@
 	warp.transform = matrix().Scale(0.01, 0.01)
 	animate(warp, time = 0.5 SECONDS, transform = matrix().Scale(1, 1))
 	var/list/chamber_list = list()
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in range(3, loc))
+	for(var/obj/machinery/reactor_chamber/chamber in range(3, loc))
 		chamber_list += chamber
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in chamber_list)
+	for(var/obj/machinery/reactor_chamber/chamber in chamber_list)
 		if(chamber.chamber_state == CHAMBER_DOWN && chamber.held_rod)
 			chamber.operational = TRUE
 			chamber.update_icon(UPDATE_OVERLAYS)
-	for(var/obj/machinery/atmospherics/reactor_chamber/chamber in chamber_list)
+	for(var/obj/machinery/reactor_chamber/chamber in chamber_list)
 		if(chamber.check_status())
 			chamber.requirements_met = TRUE
 		else

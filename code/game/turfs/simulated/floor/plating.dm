@@ -5,11 +5,8 @@
 	intact = FALSE
 	underfloor_accessibility = UNDERFLOOR_INTERACTABLE
 	floor_tile = null
-
-	var/unfastened = FALSE
-
 	footstep = FOOTSTEP_PLATING
-	real_layer = PLATING_LAYER
+	var/unfastened = FALSE
 
 /turf/simulated/floor/plating/Initialize(mapload)
 	. = ..()

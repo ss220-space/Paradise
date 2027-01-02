@@ -16,7 +16,7 @@
 	density = TRUE
 	blocks_air = TRUE
 	init_air = FALSE
-	layer = EDGED_TURF_LAYER
+	layer = CLOSED_TURF_LAYER
 	plane = WALL_PLANE
 	// We're a BIG wall, larger then 32x32, so we need to be on the game plane
 	// Otherwise we'll draw under shit in weird ways
@@ -917,7 +917,6 @@
 	desc = "A rare asteroid rock that appears to be resistant to all mining tools except pickaxes!"
 	mine_time = 6 SECONDS
 	color = COLOR_ANCIENT_ROCK
-	layer = MAP_EDITOR_TURF_LAYER
 	should_reset_color = FALSE
 	baseturf = /turf/simulated/floor/plating/asteroid/ancient
 

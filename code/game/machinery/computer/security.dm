@@ -502,9 +502,8 @@
 	SStgui.update_uis(src)
 
 /obj/machinery/computer/secure_data/emp_act(severity)
-	if(stat & (BROKEN|NOPOWER))
-		..(severity)
-		return
+	if(!is_operational)
+		return ..(severity)
 
 	for(var/datum/data/record/R in GLOB.data_core.security)
 		if(prob(10 / severity))
@@ -528,7 +527,7 @@
 			qdel(R)
 			continue
 
-	..(severity)
+	return ..(severity)
 
 /**
  * Sets a temporary message to display to the user

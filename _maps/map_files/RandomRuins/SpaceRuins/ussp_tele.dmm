@@ -84,7 +84,7 @@
 /obj/machinery/light_construct/small{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	layer = 2
 	},
 /turf/simulated/floor/plasteel/airless{
@@ -118,9 +118,7 @@
 	},
 /area/derelict/teleporter)
 "u" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plating/airless,
 /area/derelict/teleporter)
 "v" = (

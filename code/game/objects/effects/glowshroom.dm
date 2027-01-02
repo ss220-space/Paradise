@@ -129,7 +129,7 @@
 	for(var/turf/simulated/floor/earth in RANGE_TURFS(1, src))
 		if(is_type_in_typecache(earth, blacklisted_glowshroom_turfs))
 			continue
-		if(!ownturf.CanAtmosPass(get_dir(ownturf, earth)))
+		if(!ownturf.can_atmos_pass(get_dir(ownturf, earth)))
 			continue
 		possible_locs += earth
 

@@ -8,6 +8,7 @@
 			Обеспечивает синхронизацию данных между подключёнными консолями и научным оборудованием."
 	icon_state = "server"
 	base_icon_state = "server"
+	circuit = /obj/item/circuitboard/rdserver
 	var/datum/research/files
 	var/health = 100
 	var/list/id_with_upload = list()		//List of R&D consoles with upload to server access.
@@ -45,22 +46,10 @@
 		req_access = list(ACCESS_SYNDICATE_RESEARCH_DIRECTOR)
 		icon_state = "syndie_server"
 		base_icon_state = "syndie_server"
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/rdserver(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stack/cable_coil(null,1)
-	component_parts += new /obj/item/stack/cable_coil(null,1)
-	RefreshParts()
 	initialize_serv() //Agouri // fuck you agouri
 
-/obj/machinery/r_n_d/server/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/rdserver(null)
-	component_parts += new /obj/item/stock_parts/scanning_module/phasic(null)
-	component_parts += new /obj/item/stack/cable_coil(null,1)
-	component_parts += new /obj/item/stack/cable_coil(null,1)
-	RefreshParts()
+/obj/machinery/r_n_d/server/upgraded
+	circuit = /obj/item/circuitboard/rdserver/up
 
 /obj/machinery/r_n_d/server/Destroy()
 	griefProtection()
@@ -147,7 +136,7 @@
 	var/turf/location = get_turf(server)
 	var/datum/gas_mixture/env = get_turf_air(location)
 
-	if(server.stat & (NOPOWER|BROKEN))
+	if(!server.is_operational)
 		return
 	if(env.temperature() >= (heat + T0C))
 		return
@@ -181,7 +170,16 @@
 	if(shocked && shock(user, 50))
 		add_fingerprint(user)
 		return TRUE
-	. = default_deconstruction_screwdriver(user, "[base_icon_state]_unscrewed", base_icon_state, I)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/r_n_d/server/update_icon_state()
+	if(panel_open)
+		icon_state = "[base_icon_state]_unscrewed"
+		return
+	icon_state = base_icon_state
 
 /obj/machinery/r_n_d/server/crowbar_act(mob/living/user, obj/item/I)
 	. = TRUE
@@ -241,6 +239,25 @@
 
 /obj/machinery/r_n_d/server/proc/is_design_blacklisted(design_id)
 	return (design_id in design_blacklist)
+
+/obj/machinery/r_n_d/server/power_change()
+	refresh_working()
+	return ..()
+
+/obj/machinery/r_n_d/server/on_set_machine_stat()
+	refresh_working()
+	return ..()
+
+/// Checks if we should be working or not, and updates accordingly.
+/obj/machinery/r_n_d/server/proc/refresh_working()
+	/*
+	if(machine_stat & (NOPOWER|EMPED) || research_disabled)
+		working = FALSE
+	else
+		working = TRUE
+	*/
+	update_current_power_usage()
+	update_appearance(UPDATE_ICON_STATE)
 
 /**
  * MARK: R&D Server variations
@@ -367,7 +384,7 @@
 	return TRUE
 
 /obj/machinery/computer/rdservercontrol/attack_hand(mob/user as mob)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	if(!allowed(user) && !isobserver(user))

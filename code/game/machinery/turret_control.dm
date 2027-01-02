@@ -83,9 +83,9 @@
 
 	update_icon(UPDATE_ICON_STATE)
 	update_turret_light()
-	return INITIALIZE_HINT_LATELOAD
 
-/obj/machinery/turretid/LateInitialize()
+/obj/machinery/turretid/post_machine_initialize()
+	. = ..()
 	updateTurrets()
 
 /obj/machinery/turretid/proc/isLocked(mob/user)
@@ -108,7 +108,7 @@
 	return FALSE
 
 /obj/machinery/turretid/attackby(obj/item/I, mob/user, params)
-	if(user.a_intent == INTENT_HARM || (stat & BROKEN))
+	if(user.a_intent == INTENT_HARM || !is_operational)
 		return ..()
 
 	if(I.GetID() || is_pda(I))
@@ -252,7 +252,7 @@
 	update_turret_light()
 
 /obj/machinery/turretid/proc/update_turret_light()
-	if(stat & NOPOWER)
+	if(!is_operational)
 		set_light_on(FALSE)
 		return
 
@@ -266,7 +266,7 @@
 	set_light(1.5, 1,"#003300", l_on = TRUE)
 
 /obj/machinery/turretid/update_icon_state()
-	if(stat & NOPOWER)
+	if(!is_operational)
 		icon_state = "control_off"
 		return
 	if(enabled)

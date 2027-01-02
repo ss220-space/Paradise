@@ -317,7 +317,7 @@ GAME_VERB_SRC(/obj/machinery/computer/card, eject_id, oview(1), "Извлечь 
 /obj/machinery/computer/card/attack_hand(mob/user as mob)
 	if(..())
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	ui_interact(user)

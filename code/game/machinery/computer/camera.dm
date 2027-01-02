@@ -71,7 +71,7 @@
 		// Turn on the console
 		if(length(concurrent_users) == 1 && is_living)
 			playsound(src, 'sound/machines/terminal_on.ogg', 25, FALSE)
-			use_power(active_power_usage)
+			use_energy(active_power_usage)
 		// Open UI
 		ui = new(user, src, "CameraConsole", name)
 		ui.open()
@@ -199,7 +199,7 @@
 		playsound(src, 'sound/machines/terminal_off.ogg', 25, FALSE)
 
 /obj/machinery/computer/security/attack_hand(mob/user)
-	if(stat || ..())
+	if(!is_operational || ..())
 		user.unset_machine()
 		return
 
@@ -251,6 +251,10 @@
 	density = FALSE
 	circuit = /obj/item/circuitboard/camera/telescreen
 
+/obj/machinery/computer/security/telescreen/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/weld_repairable)
+
 /obj/machinery/computer/security/telescreen/multitool_act(mob/user, obj/item/I)
 	. = TRUE
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
@@ -301,7 +305,7 @@
 /obj/machinery/computer/security/telescreen/entertainment/proc/on_ranged_attack(datum/source, mob/user, params)
 	SIGNAL_HANDLER
 
-	if(stat)
+	if(!is_operational)
 		user.unset_machine()
 		return
 
@@ -354,7 +358,7 @@
 		if(get_dist(src, user) > 6)
 			return GLOB.default_state
 
-		if(!stat)
+		if(!machine_stat)
 			return GLOB.range_state
 
 	return GLOB.default_state

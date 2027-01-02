@@ -3500,7 +3500,7 @@
 				message_admins("[key_name_admin(usr)] disabled reactor safeties")
 				log_admin("[key_name(usr)] disabled reactor safeties")
 				if(GLOB.main_fission_reactor)
-					INVOKE_ASYNC(GLOB.main_fission_reactor, TYPE_PROC_REF(/obj/machinery/atmospherics/fission_reactor/, overload_reactor))
+					INVOKE_ASYNC(GLOB.main_fission_reactor, TYPE_PROC_REF(/obj/machinery/fission_reactor, overload_reactor))
 				else
 					log_admin("An admin attempted to override fission reactor safeties, but no reactor was found!")
 

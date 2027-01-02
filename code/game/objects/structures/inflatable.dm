@@ -30,6 +30,7 @@
 	icon = 'icons/obj/inflatable.dmi'
 	icon_state = "wall"
 	interaction_flags_click = NEED_HANDS | ALLOW_RESTING
+	can_atmos_pass = ATMOS_PASS_DENSITY
 	var/torn = /obj/item/inflatable/torn
 	var/intact = /obj/item/inflatable
 
@@ -41,9 +42,6 @@
 	var/turf/T = get_turf(src)
 	. = ..()
 	T.recalculate_atmos_connectivity()
-
-/obj/structure/inflatable/CanAtmosPass(direction)
-	return !density
 
 /obj/structure/inflatable/attackby(obj/item/I, mob/living/user, params)
 	. = ..()
@@ -85,6 +83,7 @@
 	opacity = TRUE
 	torn = /obj/item/inflatable/door/torn
 	intact = /obj/item/inflatable/door
+	can_atmos_pass = ATMOS_PASS_DENSITY
 
 	var/state_closed = TRUE
 	var/is_operating = FALSE
@@ -105,9 +104,6 @@
 		return TRUE
 	if(istype(mover, /obj/effect/beam))
 		return !opacity
-
-/obj/structure/inflatable/door/CanAtmosPass(direction)
-	return !density
 
 /obj/structure/inflatable/door/proc/try_to_operate(atom/user)
 	if(is_operating)

@@ -217,7 +217,7 @@
 /turf/simulated/floor/plating/airless,
 /area/awaymission/research)
 "aX" = (
-/obj/machinery/portable_atmospherics/canister/toxins{
+/obj/machinery/portable_atmospherics/canister/plasma{
 	stat = 1
 	},
 /turf/simulated/floor/shuttle/plating,
@@ -338,7 +338,7 @@
 /turf/simulated/wall/r_wall,
 /area/awaymission/research)
 "by" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/shuttle/plating,
 /area/awaymission/syndishuttle)
 "bz" = (
@@ -843,7 +843,7 @@
 	},
 /area/awaymission/research)
 "cR" = (
-/obj/machinery/portable_atmospherics/canister/toxins{
+/obj/machinery/portable_atmospherics/canister/plasma{
 	stat = 1
 	},
 /obj/effect/mapping_helpers/turfs/damage,
@@ -1341,13 +1341,13 @@
 	},
 /area/awaymission/research)
 "el" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on/server,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
 /area/awaymission/research)
 "em" = (
-/obj/machinery/atmospherics/unary/vent_pump,
+/obj/machinery/atmospherics/components/unary/vent_pump,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -1438,7 +1438,7 @@
 /turf/simulated/floor/greengrid,
 /area/awaymission/research)
 "eB" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/greengrid,
 /area/awaymission/research)
 "eC" = (
@@ -1451,17 +1451,13 @@
 /turf/simulated/floor/greengrid,
 /area/awaymission/research)
 "eE" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 8
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
 /area/awaymission/research)
 "eF" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -1470,9 +1466,7 @@
 /obj/machinery/light/small{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -1581,7 +1575,7 @@
 	},
 /area/awaymission/research)
 "eT" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	external_pressure_bound = 120;
 	icon_state = "in";

@@ -7,6 +7,7 @@
 	icon_state = "mixer0b"
 	idle_power_usage = 40
 	resistance_flags = FIRE_PROOF|ACID_PROOF
+	circuit = /obj/item/circuitboard/chem_heater
 	var/obj/item/reagent_containers/beaker = null
 	var/desired_temp = T0C
 	var/on = FALSE
@@ -25,14 +26,6 @@
 		PREPOSITIONAL = "химическом нагревателе",
 	)
 
-/obj/machinery/chem_heater/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_heater(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
-
 /obj/machinery/chem_heater/RefreshParts()
 	speed_increase = initial(speed_increase)
 	for(var/obj/item/stock_parts/micro_laser/M in component_parts)
@@ -45,7 +38,7 @@
 
 /obj/machinery/chem_heater/process()
 	..()
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 	if(on)
 		if(beaker)
@@ -101,8 +94,7 @@
 	default_unfasten_wrench(user, I)
 
 /obj/machinery/chem_heater/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
-	default_deconstruction_screwdriver(user, "mixer0b", "mixer0b", I)
+	return default_deconstruction_screwdriver(user, I)
 
 /obj/machinery/chem_heater/crowbar_act(mob/user, obj/item/I)
 	if(!panel_open)
@@ -127,7 +119,7 @@
 /obj/machinery/chem_heater/ui_act(action, params)
 	if(..())
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	. = TRUE

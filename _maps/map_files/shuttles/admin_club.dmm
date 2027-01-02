@@ -134,7 +134,7 @@
 	},
 /area/shuttle/administration)
 "pt" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 8;
 	frequency = 1331;
 	id_tag = "admin_s_pump"
@@ -236,7 +236,7 @@
 	},
 /area/shuttle/administration)
 "uL" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/black{
@@ -257,7 +257,7 @@
 /turf/simulated/floor/shuttle/transparent_floor,
 /area/shuttle/administration)
 "vp" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/light{
 	dir = 4
 	},
@@ -418,9 +418,7 @@
 	},
 /area/shuttle/administration)
 "Gl" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/structure/railing,
 /turf/simulated/floor/glass/reinforced/plasma,
 /area/shuttle/administration)
@@ -651,12 +649,6 @@
 	icon_state = "navybluealtstrip"
 	},
 /area/shuttle/administration)
-"Sk" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 6
-	},
-/turf/simulated/floor/glass/reinforced/plasma,
-/area/shuttle/administration)
 "SG" = (
 /obj/structure/chair/comfy/shuttle/dark{
 	dir = 4
@@ -806,9 +798,7 @@
 	},
 /area/shuttle/administration)
 "XQ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/door/airlock/external{
 	frequency = 1331;
 	id_tag = "admin_s_inner";
@@ -880,7 +870,7 @@
 /turf/simulated/wall/shuttle,
 /area/shuttle/administration)
 "ZL" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/glass/reinforced/plasma,
 /area/shuttle/administration)
 
@@ -1154,7 +1144,7 @@ OV
 vX
 Tz
 AM
-Sk
+ZL
 vp
 ZL
 Gl

@@ -433,7 +433,7 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/awaymission/academy/headmaster)
 "cg" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -696,7 +696,7 @@
 /area/awaymission/academy/academyaft)
 "dq" = (
 /obj/effect/decal/cleanable/cobweb2,
-/obj/machinery/portable_atmospherics/scrubber/huge/stationary,
+/obj/machinery/portable_atmospherics/scrubber/huge,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "vault"
@@ -5022,7 +5022,7 @@
 	},
 /area/awaymission/academy/classrooms)
 "Kn" = (
-/obj/machinery/portable_atmospherics/scrubber/huge/stationary,
+/obj/machinery/portable_atmospherics/scrubber/huge,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "vault"

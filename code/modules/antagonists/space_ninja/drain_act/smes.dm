@@ -32,6 +32,6 @@
 
 			else
 				break
-		investigate_log("<font color='red'>[ninja.real_name] ended draining [src] of energy </font> at [AREACOORD(src)]. Remaining energy: [src.charge]/[src.capacity]", INVESTIGATE_ENGINE)
+		investigate_log("<font color='red'>[ninja.real_name] ended draining [src] of energy </font> at [AREACOORD(src)]. Remaining energy: [src.charge]/[total_capacity]", INVESTIGATE_ENGINE)
 
 	return drain_total

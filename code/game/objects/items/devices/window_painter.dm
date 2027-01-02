@@ -1,6 +1,7 @@
 /obj/item/pipe_painter/window_painter
 	name = "window painter"
 	icon_state = "window_painter"
+	var/mode = "paint"
 	var/colour = "#ffffff"
 
 	var/list/paintable_windows = list(

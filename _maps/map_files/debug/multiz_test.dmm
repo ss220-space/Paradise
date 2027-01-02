@@ -29,7 +29,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "aS" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -67,9 +67,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/gravity_generator)
 "bW" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
 "cg" = (
@@ -79,9 +77,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction)
 "ch" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 8
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "co" = (
@@ -90,7 +86,7 @@
 /area/construction/solars)
 "cr" = (
 /obj/structure/lattice/catwalk,
-/obj/machinery/atmospherics/pipe/simple/hidden/universal{
+/obj/machinery/atmospherics/pipe/layer_manifold{
 	dir = 4
 	},
 /turf/simulated/openspace,
@@ -104,7 +100,7 @@
 /turf/simulated/floor/plating,
 /area/construction/hallway)
 "cO" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
 /obj/structure/table,
 /obj/item/screwdriver/power,
 /obj/item/wirecutters/power,
@@ -127,12 +123,6 @@
 	},
 /turf/simulated/floor/glass,
 /area/construction/solars)
-"dH" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/station/hallway/primary/central)
 "eb" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -162,7 +152,7 @@
 /obj/structure/window/plasmareinforced{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/visible,
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/machinery/power/energy_accumulator/rad_collector,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
@@ -180,7 +170,7 @@
 /area/space)
 "fl" = (
 /obj/structure/ladder,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "fq" = (
@@ -210,13 +200,11 @@
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "gn" = (
-/obj/machinery/atmospherics/unary/tank/air,
+/obj/machinery/atmospherics/components/tank/air,
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
 "go" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/effect/spawner/window/reinforced/plasma,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
@@ -230,7 +218,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "gw" = (
-/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/central)
 "gE" = (
@@ -241,7 +229,7 @@
 /area/station/commons/storage/primary)
 "gH" = (
 /obj/structure/lattice/catwalk,
-/obj/machinery/atmospherics/pipe/simple/heat_exchanging{
+/obj/machinery/atmospherics/pipe/heat_exchanging/simple{
 	dir = 9
 	},
 /turf/space,
@@ -292,7 +280,7 @@
 /area/construction/solars)
 "if" = (
 /obj/effect/spawner/window/reinforced/plasma,
-/obj/machinery/atmospherics/pipe/simple/heat_exchanging/junction{
+/obj/machinery/atmospherics/pipe/heat_exchanging/junction{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -341,15 +329,11 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/gravity_generator)
 "ja" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
 "je" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/construction/hallway)
 "jl" = (
@@ -381,19 +365,17 @@
 /turf/simulated/openspace,
 /area/construction/solars)
 "ko" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
 /area/construction/hallway)
 "kB" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "kN" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 1
 	},
 /obj/effect/turf_decal/stripes/line,
@@ -410,7 +392,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "kZ" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4;
 	on = 1
 	},
@@ -476,15 +458,11 @@
 /obj/effect/turf_decal/stripes/asteroid/line{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/construction/hallway)
 "mj" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/station_map/directional/north,
 /turf/simulated/floor/plasteel{
 	dir = 1
@@ -572,11 +550,11 @@
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "os" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall/r_wall,
 /area/station/commons/storage/primary)
 "oH" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "oS" = (
@@ -593,9 +571,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/gravity_generator)
 "pi" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
@@ -611,12 +587,8 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/commons/storage/primary)
-"qe" = (
-/obj/machinery/atmospherics/pipe/simple/visible,
-/turf/simulated/floor/plating,
-/area/station/engineering/engine)
 "qg" = (
-/obj/machinery/atmospherics/pipe/simple/heat_exchanging/junction{
+/obj/machinery/atmospherics/pipe/heat_exchanging/junction{
 	dir = 1
 	},
 /obj/effect/spawner/window/reinforced/plasma,
@@ -626,7 +598,7 @@
 /turf/space,
 /area/space)
 "qy" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall/r_wall,
 /area/construction)
 "qQ" = (
@@ -649,7 +621,7 @@
 /area/station/commons/storage/primary)
 "rs" = (
 /obj/machinery/power/supermatter_crystal/engine,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "rB" = (
@@ -657,16 +629,14 @@
 /turf/simulated/floor/glass,
 /area/construction/solars)
 "rP" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1;
 	on = 1
 	},
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "rW" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -729,14 +699,6 @@
 /obj/machinery/vending/snack,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/central)
-"tD" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1
-	},
-/area/station/hallway/primary/central)
 "tG" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -779,7 +741,7 @@
 /area/station/hallway/primary/central)
 "uM" = (
 /obj/structure/lattice/catwalk,
-/obj/machinery/atmospherics/unary/outlet_injector/on,
+/obj/machinery/atmospherics/components/unary/outlet_injector/on,
 /turf/space,
 /area/station/engineering/engine)
 "uO" = (
@@ -805,14 +767,12 @@
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "vq" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /obj/item/wrench/power,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "vr" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/machinery/portable_atmospherics/canister,
@@ -821,7 +781,7 @@
 /area/station/engineering/atmos)
 "vC" = (
 /obj/structure/lattice/catwalk,
-/obj/machinery/atmospherics/pipe/simple/heat_exchanging{
+/obj/machinery/atmospherics/pipe/heat_exchanging/simple{
 	dir = 5
 	},
 /turf/space,
@@ -836,7 +796,7 @@
 /area/station/hallway/primary/central)
 "wd" = (
 /obj/machinery/light,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 10
 	},
@@ -903,7 +863,7 @@
 /area/station/command/bridge)
 "wZ" = (
 /obj/machinery/door/airlock,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
 "xg" = (
@@ -953,7 +913,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/universal{
+/obj/machinery/atmospherics/pipe/layer_manifold{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -979,9 +939,7 @@
 	},
 /area/station/commons/storage/primary)
 "yj" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall/r_wall,
 /area/station/hallway/secondary/entry)
 "yD" = (
@@ -997,7 +955,7 @@
 /area/construction/hallway)
 "za" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/central)
 "ze" = (
@@ -1020,7 +978,7 @@
 	},
 /area/station/commons/storage/primary)
 "Ac" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -1040,15 +998,9 @@
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "Aw" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/central)
-"AG" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
-/turf/simulated/floor/plating,
-/area/station/engineering/engine)
 "AI" = (
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/openspace,
@@ -1143,7 +1095,7 @@
 /area/station/maintenance/maintcentral)
 "CL" = (
 /obj/structure/lattice/catwalk,
-/obj/machinery/atmospherics/pipe/simple/heat_exchanging{
+/obj/machinery/atmospherics/pipe/heat_exchanging/simple{
 	dir = 4
 	},
 /turf/space,
@@ -1166,7 +1118,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "Dr" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall/r_wall,
 /area/station/command/bridge)
 "Ds" = (
@@ -1177,7 +1129,7 @@
 /area/station/commons/storage/primary)
 "Dw" = (
 /obj/structure/lattice/catwalk,
-/obj/machinery/atmospherics/pipe/simple/heat_exchanging{
+/obj/machinery/atmospherics/pipe/heat_exchanging/simple{
 	dir = 10
 	},
 /turf/space,
@@ -1187,9 +1139,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "DC" = (
@@ -1202,9 +1152,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction/hallway)
 "Eu" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
 "Ev" = (
@@ -1219,9 +1167,7 @@
 /turf/simulated/floor/plating,
 /area/construction)
 "Ez" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 8
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /obj/effect/spawner/window/reinforced/plasma,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
@@ -1328,7 +1274,7 @@
 /area/construction/solars)
 "If" = (
 /obj/structure/lattice/catwalk,
-/obj/machinery/atmospherics/pipe/simple/heat_exchanging,
+/obj/machinery/atmospherics/pipe/heat_exchanging/simple,
 /turf/space,
 /area/space/nearstation)
 "Ij" = (
@@ -1348,9 +1294,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction/hallway)
 "IG" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/light{
 	dir = 1
 	},
@@ -1363,7 +1307,7 @@
 /area/construction/solars)
 "Ji" = (
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/construction)
 "Jn" = (
@@ -1378,13 +1322,13 @@
 /turf/simulated/floor/plasteel,
 /area/station/commons/storage/primary)
 "Jw" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
 /area/station/hallway/primary/central)
 "JJ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/central)
@@ -1424,7 +1368,7 @@
 /area/construction/hallway)
 "Ko" = (
 /obj/structure/lattice/catwalk,
-/obj/machinery/atmospherics/pipe/simple/heat_exchanging{
+/obj/machinery/atmospherics/pipe/heat_exchanging/simple{
 	dir = 6
 	},
 /turf/space,
@@ -1446,7 +1390,7 @@
 	},
 /area/construction/hallway)
 "La" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -1479,7 +1423,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/commons/storage/primary)
 "LZ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/wall/r_wall,
 /area/station/engineering/engine)
 "Mn" = (
@@ -1518,10 +1462,8 @@
 	},
 /area/construction/hallway)
 "Na" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/meter,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
+/obj/machinery/meter,
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
 "Ng" = (
@@ -1596,9 +1538,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "OC" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/central)
 "OZ" = (
@@ -1639,10 +1579,6 @@
 /obj/machinery/alarm/all_access/directional/west,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
-"PS" = (
-/obj/machinery/atmospherics/pipe/manifold/visible,
-/turf/simulated/floor/plating,
-/area/station/engineering/atmos)
 "PW" = (
 /obj/effect/turf_decal/stripes/asteroid/line{
 	dir = 1
@@ -1655,9 +1591,7 @@
 /area/station/engineering/atmos)
 "Qh" = (
 /obj/machinery/light,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/visible,
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
 "Ql" = (
@@ -1684,7 +1618,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "Rn" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8;
 	on = 1
 	},
@@ -1708,14 +1642,14 @@
 /turf/simulated/floor/plasteel,
 /area/construction)
 "RR" = (
-/obj/machinery/atmospherics/pipe/simple/visible/universal,
+/obj/machinery/atmospherics/pipe/layer_manifold/visible,
 /turf/simulated/floor/plating,
 /area/construction)
 "Sb" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
-/obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
@@ -1730,7 +1664,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/commons/storage/primary)
 "Sx" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -1743,10 +1677,8 @@
 /turf/simulated/floor/plasteel,
 /area/station/commons/storage/primary)
 "SI" = (
-/obj/machinery/atmospherics/meter,
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 4
-	},
+/obj/machinery/meter,
+/obj/machinery/atmospherics/pipe/smart/manifold/general/visible,
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
 "SP" = (
@@ -1832,11 +1764,11 @@
 /obj/machinery/light{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "Vh" = (
-/obj/machinery/atmospherics/trinary/filter/flipped/n2{
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2{
 	on = 1;
 	name = "nitrogen filter"
 	},
@@ -1912,9 +1844,7 @@
 /area/construction/solars)
 "Wt" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/light{
 	dir = 1
 	},
@@ -1924,7 +1854,7 @@
 /area/station/hallway/primary/central)
 "Wu" = (
 /obj/machinery/door/airlock/glass,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/construction)
 "WG" = (
@@ -1940,7 +1870,7 @@
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "Xl" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "XC" = (
@@ -1954,7 +1884,7 @@
 /turf/simulated/wall/r_wall,
 /area/station/hallway/primary/central)
 "XM" = (
-/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/machinery/portable_atmospherics/canister/plasma,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "XO" = (
@@ -1967,7 +1897,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction/hallway)
 "XT" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/light{
 	dir = 8
 	},
@@ -1998,7 +1928,7 @@
 	},
 /area/station/commons/storage/primary)
 "Yr" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
 "Ys" = (
@@ -2019,7 +1949,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "Yv" = (
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -18705,7 +18635,7 @@ Hk
 dg
 cT
 gn
-PS
+Eu
 Sb
 vr
 Na
@@ -18714,7 +18644,7 @@ aS
 uO
 Sj
 Sj
-dH
+Aw
 Sj
 Sj
 gR
@@ -18962,7 +18892,7 @@ Hk
 dg
 cT
 gn
-PS
+Eu
 kZ
 Rn
 Yv
@@ -18971,7 +18901,7 @@ Sj
 uO
 Sj
 Sj
-dH
+Aw
 Sj
 Sj
 gR
@@ -19228,7 +19158,7 @@ iC
 uO
 ur
 Sj
-dH
+Aw
 Sj
 Sj
 Vy
@@ -20513,7 +20443,7 @@ nx
 eb
 XO
 Ok
-tD
+Jw
 Aw
 Aw
 Wu
@@ -20759,8 +20689,8 @@ Dw
 If
 if
 Vh
-qe
-AG
+kB
+kB
 iq
 Lr
 Lr
@@ -21015,7 +20945,7 @@ qq
 tM
 uM
 Ez
-AG
+kB
 Lr
 Nu
 uY
@@ -22055,7 +21985,7 @@ uO
 uO
 Sj
 Sj
-dH
+Aw
 Sj
 Sj
 Bb
@@ -22312,7 +22242,7 @@ YE
 uO
 Sj
 Sj
-dH
+Aw
 Sj
 Sj
 Bb
@@ -22569,7 +22499,7 @@ vP
 uO
 Sj
 Sj
-dH
+Aw
 Sj
 Sj
 Bb
@@ -22826,7 +22756,7 @@ sR
 uO
 Sj
 Sj
-dH
+Aw
 Sj
 Sj
 UH
@@ -23083,7 +23013,7 @@ tk
 uO
 Sj
 Sj
-dH
+Aw
 Sj
 Sj
 UH
@@ -23340,7 +23270,7 @@ gP
 uO
 ur
 Sj
-dH
+Aw
 Sj
 Sj
 UH

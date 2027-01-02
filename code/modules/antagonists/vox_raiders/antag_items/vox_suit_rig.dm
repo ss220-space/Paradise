@@ -147,7 +147,7 @@
 		/obj/item/tank/internals,
 		/obj/item/t_scanner,
 		/obj/item/rcd,
-		/obj/item/rpd,
+		/obj/item/pipe_dispenser,
 		/obj/item/gun,
 		/obj/item/ammo_box,
 		/obj/item/ammo_casing,

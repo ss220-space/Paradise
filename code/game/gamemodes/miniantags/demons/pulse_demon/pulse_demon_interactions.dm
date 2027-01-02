@@ -192,7 +192,7 @@
 		to_chat(user, span_notice("You jump towards [src]. Click on a hijacked APC to return."))
 
 // see pulse_demon/say
-/obj/machinery/hologram/holopad/attack_pulsedemon(mob/living/simple_animal/demon/pulse_demon/user)
+/obj/machinery/holopad/attack_pulsedemon(mob/living/simple_animal/demon/pulse_demon/user)
 	if(user.loc != src)
 		user.forceMove(src)
 		to_chat(user, span_notice("You jump towards [src]. You can now communicate via the holopad's speaker. Click on a hijacked APC to return."))

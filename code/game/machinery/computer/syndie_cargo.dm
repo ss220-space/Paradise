@@ -117,18 +117,6 @@ GLOBAL_LIST_EMPTY(data_storages) //list of all cargo console data storage datums
 	Такой подход позволяет игрокам построить собственное синдикарго
  **************************/
 /datum/syndie_data_storage
-
-/****************************
-Код со времён когда этот обьект был абстрактным эффектом вместо датума, оставлен на всякий случай.
-
-	layer = TURF_LAYER
-	density = FALSE
-	icon = 'icons/effects/mapping_helpers.dmi'
-	icon_state = null
-	invisibility = INVISIBILITY_ABSTRACT
-	desc = "This shit has the data for the syndie cargo consoles, so it can be synchronized between them, they don't function normally without it"
-***************************/
-
 	/// Available money amount
 	var/area/cargoarea
 	var/cash = 5000
@@ -252,11 +240,10 @@ GLOBAL_LIST_EMPTY(data_storages) //list of all cargo console data storage datums
 	var/datum/syndie_data_storage/data_storage = null
 
 /obj/machinery/computer/syndie_supplycomp/Initialize(mapload)
-	..()
+	. = ..()
 	GLOB.syndie_cargo_consoles += src
-	return INITIALIZE_HINT_LATELOAD
 
-/obj/machinery/computer/syndie_supplycomp/LateInitialize()
+/obj/machinery/computer/syndie_supplycomp/post_machine_initialize()
 	. = ..()
 	compSync()
 
@@ -293,7 +280,7 @@ GLOBAL_LIST_EMPTY(data_storages) //list of all cargo console data storage datums
 
 		var/turf/T = pick_n_take(spawnTurfs)		//turf we will place it in
 		for(var/obj/machinery/syndiepad/receiving_pad as anything in receivingPads)
-			receiving_pad.use_power(10000 / receiving_pad.power_efficiency)
+			receiving_pad.use_energy(10000 / receiving_pad.power_efficiency)
 			flick("[initial(receiving_pad.icon_state)]-beam", receiving_pad)
 			playsound(get_turf(receiving_pad), 'sound/weapons/emitter2.ogg', 25, TRUE)
 

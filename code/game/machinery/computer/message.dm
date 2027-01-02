@@ -34,11 +34,8 @@
 	normal_icon = "seclaptop"
 	density = FALSE
 
-/obj/machinery/computer/message_monitor/Initialize(mapload)
-	..()
-	return INITIALIZE_HINT_LATELOAD
-
-/obj/machinery/computer/message_monitor/LateInitialize()
+/obj/machinery/computer/message_monitor/post_machine_initialize()
+	. = ..()
 	//If the monitor isn't linked to a server, and there's a server available, default it to the first one in the list.
 	if(!linkedServer && length(GLOB.message_servers))
 		linkedServer = GLOB.message_servers[1]
@@ -88,10 +85,10 @@
 		icon_screen = normal_icon
 	..()
 
-/obj/machinery/computer/message_monitor/attack_hand(mob/user as mob)
+/obj/machinery/computer/message_monitor/attack_hand(mob/user)
 	if(..())
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 	//If the computer is being hacked or is emagged, display the reboot message.
 	if(hacking || (obj_flags & EMAGGED))
@@ -111,8 +108,9 @@
 
 	if(hacking || (obj_flags & EMAGGED))
 		screen = 2
-	else if(!auth || !linkedServer || (linkedServer.stat & (NOPOWER|BROKEN)))
-		if(!linkedServer || (linkedServer.stat & (NOPOWER|BROKEN))) message = noserver
+	else if(!auth || !linkedServer || !linkedServer.is_operational)
+		if(!linkedServer || !linkedServer.is_operational)
+			message = noserver
 		screen = 0
 
 	switch(screen)
@@ -122,7 +120,7 @@
 			var/i = 0
 			dat += "<dd><a href='byond://?src=[UID()];find=1'>[++i]. Link To A Server</a></dd>"
 			if(auth)
-				if(!linkedServer || (linkedServer.stat & (NOPOWER|BROKEN)))
+				if(!linkedServer || !linkedServer.is_operational)
 					dat += "<dd><a>ERROR: Server not found!</a><br></dd>"
 				else
 					dat += "<dd><a href='byond://?src=[UID()];view=1'>[++i]. View Message Logs </a><br></dd>"
@@ -312,7 +310,7 @@
 
 		//View the logs - KEY REQUIRED
 		if(href_list["view"])
-			if(src.linkedServer == null || (src.linkedServer.stat & (NOPOWER|BROKEN)))
+			if(src.linkedServer == null || !linkedServer.is_operational)
 				message = noserver
 			else
 				if(auth)
@@ -320,7 +318,7 @@
 
 		//Clears the logs - KEY REQUIRED
 		if(href_list["clear"])
-			if(!linkedServer || (src.linkedServer.stat & (NOPOWER|BROKEN)))
+			if(!linkedServer || !linkedServer.is_operational)
 				message = noserver
 			else
 				if(auth)
@@ -328,7 +326,7 @@
 					message = span_notice("NOTICE: Logs cleared.")
 		//Clears the request console logs - KEY REQUIRED
 		if(href_list["clearr"])
-			if(!linkedServer || (src.linkedServer.stat & (NOPOWER|BROKEN)))
+			if(!linkedServer || !linkedServer.is_operational)
 				message = noserver
 			else
 				if(auth)
@@ -336,7 +334,7 @@
 					message = span_notice("NOTICE: Logs cleared.")
 		//Change the password - KEY REQUIRED
 		if(href_list["pass"])
-			if(!linkedServer || (src.linkedServer.stat & (NOPOWER|BROKEN)))
+			if(!linkedServer || !linkedServer.is_operational)
 				message = noserver
 			else
 				if(auth)
@@ -368,7 +366,7 @@
 		if(href_list["delete"])
 			//Are they on the view logs screen?
 			if(screen == 1)
-				if(!linkedServer || (src.linkedServer.stat & (NOPOWER|BROKEN)))
+				if(!linkedServer || !linkedServer.is_operational)
 					message = noserver
 				else //if(istype(href_list["delete"], /datum/data_pda_msg))
 					src.linkedServer.pda_msgs -= locateUID(href_list["delete"])
@@ -377,21 +375,21 @@
 		if(href_list["deleter"])
 			//Are they on the view logs screen?
 			if(screen == 4)
-				if(!linkedServer || (src.linkedServer.stat & (NOPOWER|BROKEN)))
+				if(!linkedServer || !linkedServer.is_operational)
 					message = noserver
 				else //if(istype(href_list["delete"], /datum/data_pda_msg))
 					src.linkedServer.rc_msgs -= locateUID(href_list["deleter"])
 					message = span_notice("NOTICE: Log Deleted!")
 		//Create a custom message
 		if(href_list["msg"])
-			if(src.linkedServer == null || (src.linkedServer.stat & (NOPOWER|BROKEN)))
+			if(src.linkedServer == null || !linkedServer.is_operational)
 				message = noserver
 			else
 				if(auth)
 					src.screen = 3
 		//Fake messaging selection - KEY REQUIRED
 		if(href_list["select"])
-			if(src.linkedServer == null || (src.linkedServer.stat & (NOPOWER|BROKEN)))
+			if(src.linkedServer == null || !linkedServer.is_operational)
 				message = noserver
 				screen = 0
 			else
@@ -487,7 +485,7 @@
 
 		//Request Console Logs - KEY REQUIRED
 		if(href_list["viewr"])
-			if(src.linkedServer == null || (src.linkedServer.stat & (NOPOWER|BROKEN)))
+			if(src.linkedServer == null || !linkedServer.is_operational)
 				message = noserver
 			else
 				if(auth)
@@ -502,10 +500,6 @@
 
 /obj/item/paper/monitorkey
 	name = "Monitor Decryption Key"
-
-/obj/item/paper/monitorkey/Initialize(mapload)
-	..()
-	return INITIALIZE_HINT_LATELOAD
 
 /obj/item/paper/monitorkey/LateInitialize()
 	for(var/obj/machinery/message_server/server as anything in GLOB.message_servers)

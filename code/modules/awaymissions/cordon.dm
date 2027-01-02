@@ -5,7 +5,7 @@
 	icon_state = "cordon"
 	invisibility = INVISIBILITY_ABSTRACT
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	explosion_block = INFINITY
+	explosive_resistance = INFINITY
 	explosion_vertical_block = INFINITY
 	opacity = TRUE
 	density = TRUE

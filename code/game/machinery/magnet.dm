@@ -16,8 +16,7 @@
 	icon = 'icons/obj/objects.dmi'
 	icon_state = "floor_magnet"
 	name = "Electromagnetic Generator"
-	desc = "A device that uses station power to create points of magnetic energy."
-	level = 1		// underfloor
+	desc = "A device that uses station power to create points of magnetic energy."		// underfloor
 	layer = WIRE_LAYER+0.001
 	anchored = TRUE
 	idle_power_usage = 50
@@ -44,7 +43,7 @@
 	. = ..()
 	var/turf/T = loc
 	center = T
-	AddElement(/datum/element/undertile)
+	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
 
 	SSradio.add_object(src, freq, RADIO_MAGNETS)
 
@@ -120,7 +119,7 @@
 					INVOKE_ASYNC(src, PROC_REF(magnetic_process))
 
 /obj/machinery/magnetic_module/process()
-	if(stat & NOPOWER)
+	if(!is_operational)
 		on = FALSE
 
 	// Sanity checks:
@@ -141,10 +140,10 @@
 
 	// Update power usage:
 	if(on)
-		use_power = ACTIVE_POWER_USE
-		active_power_usage = electricity_level * 15
+		update_mode_power_usage(ACTIVE_POWER_USE, electricity_level * 15)
+		update_use_power(ACTIVE_POWER_USE)
 	else
-		use_power = NO_POWER_USE
+		update_use_power(NO_POWER_USE)
 		update_icon(UPDATE_ICON_STATE)
 
 // proc that actually does the pulling
@@ -165,7 +164,7 @@
 					continue
 				step_towards(silicon, center)
 
-		use_power(electricity_level * 5)
+		use_energy(electricity_level * 5)
 		sleep(1.3 SECONDS - electricity_level)
 
 	magpulling = FALSE
@@ -207,11 +206,8 @@
 	if(path) // check for default path
 		filter_path() // renders rpath
 
-	if(autolink)
-		return INITIALIZE_HINT_LATELOAD
-
-/obj/machinery/magnetic_controller/LateInitialize()
-	..()
+/obj/machinery/magnetic_controller/post_machine_initialize()
+	. = ..()
 	if(autolink)
 		// SSmachines  is populated in /machinery/Initialize
 		// so linkage gets delayed until that one finished.
@@ -241,7 +237,7 @@
 	return attack_hand(user)
 
 /obj/machinery/magnetic_controller/attack_hand(mob/user as mob)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	user.set_machine(src)
 	var/dat = {"<b>Magnetic Control Console</b><br><br>"}
@@ -271,7 +267,7 @@
 	onclose(user, "magnet")
 
 /obj/machinery/magnetic_controller/Topic(href, href_list)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	usr.set_machine(src)
 	src.add_fingerprint(usr)
@@ -336,7 +332,7 @@
 
 	while(moving && length(rpath) >= 1)
 
-		if(stat & (BROKEN|NOPOWER))
+		if(!is_operational)
 			break
 
 		looping = TRUE

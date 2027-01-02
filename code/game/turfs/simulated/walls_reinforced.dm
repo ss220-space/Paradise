@@ -4,7 +4,7 @@
 	icon = 'icons/turf/walls/reinforced_wall.dmi'
 	icon_state = "r_wall-0"
 	base_icon_state = "r_wall"
-	explosion_block = 2
+	explosive_resistance = 2
 	damage_cap = 600
 	max_temperature = 6000
 	hardness = 10

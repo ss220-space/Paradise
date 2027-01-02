@@ -121,9 +121,7 @@
 	},
 /area/djstation)
 "bh" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1479;
@@ -137,7 +135,7 @@
 	},
 /area/djstation)
 "bi" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -179,7 +177,7 @@
 	locked = 1;
 	name = "DJ Station Interior Access"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/smart/simple/general/hidden,
 /turf/simulated/floor/plating,
 /area/djstation)
 "bv" = (
@@ -203,7 +201,7 @@
 	},
 /area/djstation)
 "bA" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	frequency = 1479;
 	id_tag = "dj_station_pump"
