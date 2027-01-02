@@ -31,6 +31,7 @@
 	register_context()
 
 	GLOB.mob_living_list += src
+	handle_alien_weeds_slowdown()
 
 /mob/living/Destroy()
 	if(leaned_object)
@@ -2064,6 +2065,7 @@ GAME_VERB_PROC(/mob/living, toggle_resting, "Лечь", VERB_CATEGORY_IC)
 			SetEyeBlurry(0)
 			remove_from_alive_mob_list()
 			add_to_dead_mob_list()
+	handle_alien_weeds_slowdown()
 
 /// Updates hands HUD element.
 /mob/living/proc/update_hands_HUD()

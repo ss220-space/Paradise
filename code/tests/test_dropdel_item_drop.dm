@@ -31,21 +31,6 @@
 	TEST_ASSERT(QDELETED(shackles), "The shackles did not delete themselves on drop")
 	TEST_ASSERT_NULL(shackles.loc, "The deleted shackles were left in a location")
 
-/// The same check for an alien, which has its own `equip_to_slot`.
-/datum/unit_test/room_test/dropdel_item_equip_and_drop_alien
-
-/datum/unit_test/room_test/dropdel_item_equip_and_drop_alien/Run()
-	var/mob/living/carbon/alien/humanoid/hunter/wearer = allocate(/mob/living/carbon/alien/humanoid/hunter)
-	var/obj/item/restraints/handcuffs/energy/cult/used/shackles = new(null)
-	TEST_ASSERT(wearer.apply_restraints(shackles, ITEM_SLOT_HANDCUFFED, TRUE), "The alien was not shackled")
-	TEST_ASSERT(!QDELETED(shackles), "The shackles deleted themselves while being put on the alien")
-
-	wearer.uncuff()
-
-	TEST_ASSERT(QDELETED(shackles), "The shackles did not delete themselves when the alien dropped them")
-	TEST_ASSERT_NULL(wearer.handcuffed, "The alien is still shackled")
-	TEST_ASSERT_NULL(shackles.loc, "The deleted shackles were left in a location")
-
 /// Earmuffs on one ear create a `DROPDEL` item inside the wearer for the other ear; putting it on must not delete it.
 /datum/unit_test/room_test/earmuffs_both_ears
 

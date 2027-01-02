@@ -1,6 +1,6 @@
 
 /// Cooldown for vector inject larva ablity
-#define XENO_VECTOR_INJECT_COOLDOWN 3.5 MINUTES
+#define XENO_VECTOR_INJECT_COOLDOWN 2 MINUTES
 
 /// How many players we need for evolve to one praetorian
 #define XENO_PLAYERS_FOR_PRAETORIAN 25
@@ -26,4 +26,4 @@
 #define XENO_STAGE_END 3
 #define XENO_STAGE_POST_END 4
 
-#define XENO_EMBRYO_TIME pick(15, 30) SECONDS
+#define XENO_EMBRYO_TIME pick(10, 20) SECONDS

@@ -2,6 +2,7 @@
 	. = ..()
 	step_count++
 	update_turf_movespeed(loc)
+	handle_alien_weeds_slowdown()
 	if(HAS_TRAIT(src, TRAIT_NEGATES_GRAVITY))
 		if(!isgroundlessturf(loc))
 			ADD_TRAIT(src, TRAIT_IGNORING_GRAVITY, IGNORING_GRAVITY_NEGATION)

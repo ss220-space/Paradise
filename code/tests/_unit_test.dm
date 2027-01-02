@@ -317,7 +317,7 @@ GLOBAL_LIST_EMPTY(unit_test_tguis)
 		// Its syringe gun runtimes on Destroy: the gun's reagents are already deleted (null.maximum_volume)
 		/obj/mecha/medical/odysseus/full_load,
 		// Needs the spell that creates it
-		/obj/item/melee/touch_attack/alien/transfer_plasma,
+		/obj/item/melee/touch_attack/transfer_plasma,
 		// Explodes on creation, the explosion lands on the test floor after the test
 		/obj/effect/temp_visual/thunderbolt/fancy,
 		// Explodes on Destroy, the explosion lands on the test floor after the test
