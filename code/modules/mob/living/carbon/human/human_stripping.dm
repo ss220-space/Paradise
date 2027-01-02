@@ -224,7 +224,7 @@ GLOBAL_LIST_INIT(strippable_human_items, create_strippable_list(list(
 	if(isnull(item))
 		return FALSE
 
-	to_chat(user, span_notice("You try to empty [source]'s [pocket_side] pocket."))
+	to_chat(user, span_notice("Вы пытаетесь опустошить [pocket_side] карман у [source.declent_ru(GENITIVE)]."))
 
 	add_attack_logs(user, source, "Attempting pickpocketing of [item]")
 	item.add_fingerprint(user)
@@ -237,17 +237,17 @@ GLOBAL_LIST_INIT(strippable_human_items, create_strippable_list(list(
 	return result
 
 /datum/strippable_item/mob_item_slot/pocket/proc/warn_owner(atom/owner)
-	owner.balloon_alert(owner, "you feel your [pocket_side] pocket being fumbled with!")
+	owner.balloon_alert(owner, "вы чувствуете, как кто-то шарит в вашем [pocket_side == "левый" ? "левом" : "правом"] кармане!")
 
 /datum/strippable_item/mob_item_slot/pocket/left
 	key = STRIPPABLE_ITEM_LPOCKET
 	item_slot = ITEM_SLOT_POCKET_LEFT
-	pocket_side = "left"
+	pocket_side = "левый"
 
 /datum/strippable_item/mob_item_slot/pocket/right
 	key = STRIPPABLE_ITEM_RPOCKET
 	item_slot = ITEM_SLOT_POCKET_RIGHT
-	pocket_side = "right"
+	pocket_side = "правый"
 
 /proc/get_strippable_alternate_action_internals(obj/item/item, atom/source)
 	if(!iscarbon(source))

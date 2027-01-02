@@ -150,7 +150,7 @@
 	ADD_TRAIT(active_item, TRAIT_NODROP, AUGMENT_TRAIT)
 	active_item.resistance_flags = INDESTRUCTIBLE|LAVA_PROOF|FIRE_PROOF|UNACIDABLE|ACID_PROOF
 	active_item.slot_flags = NONE
-	active_item.w_class = WEIGHT_CLASS_HUGE
+	active_item.update_weight_class(WEIGHT_CLASS_HUGE)
 	active_item.materials = null
 
 	var/arm_slot = (parent_organ_zone == BODY_ZONE_R_ARM ? ITEM_SLOT_HAND_RIGHT : ITEM_SLOT_HAND_LEFT)

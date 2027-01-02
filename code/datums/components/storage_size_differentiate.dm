@@ -45,9 +45,9 @@
 	if(initial_size == expanded_size)
 		return
 	if(!length(storage.contents))
-		storage.w_class = folded_size
+		storage.update_weight_class(folded_size)
 		return
-	storage.w_class = expanded_size
+	storage.update_weight_class(expanded_size)
 
 /// Checks some item inserting possible blocking conditions.
 /datum/component/differentiate_storage_size/proc/check_insertion_possibility_before_update(datum/source, user)

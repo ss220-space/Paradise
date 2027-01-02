@@ -123,11 +123,15 @@
 
 	if(istype(I, /obj/item/storage/bag/ore))
 		var/obj/item/storage/bag/ore/bag = I
-		if(!bag.pickup_all_on_tile)
+		if(!bag.use_to_pickup || !bag.atom_storage || bag.atom_storage.collection_mode == COLLECT_ONE)
 			return .
-		for(var/obj/item/stack/ore/ore in contents)
-			ore.attackby(bag, user, params)
-		return .|ATTACK_CHAIN_SUCCESS
+		var/collected = FALSE
+		for(var/obj/item/stack/ore/ore in contents.Copy())
+			if(bag.atom_storage.attempt_insert(ore, user, override = TRUE, messages = FALSE))
+				collected = TRUE
+		if(collected)
+			return .|ATTACK_CHAIN_SUCCESS
+		return .
 
 /turf/simulated/floor/plating/asteroid/welder_act(mob/user, obj/item/I)
 	return

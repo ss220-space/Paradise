@@ -258,7 +258,7 @@
 	if(!isnull(throw_speed_on))
 		source.throw_speed = throw_speed_on
 	if(!isnull(w_class_on))
-		source.w_class = w_class_on
+		source.update_weight_class(w_class_on)
 	if(LAZYLEN(attack_verb_on))
 		source.attack_verb = attack_verb_on
 
@@ -287,7 +287,7 @@
 	if(!isnull(throw_speed_on))
 		source.throw_speed = throw_speed_off
 	if(!isnull(w_class_on))
-		source.w_class = w_class_off
+		source.update_weight_class(w_class_off)
 	if(LAZYLEN(attack_verb_off))
 		source.attack_verb = attack_verb_off
 

@@ -37,7 +37,8 @@
 	AddElement(/datum/element/reagents_item_heatable)
 
 /obj/item/reagent_containers/spray/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(isstorage(target) || istable(target) || istype(target, /obj/structure/rack) || iscloset(target) \
+	// MOD control units route insertions to their internal storage, so do not spray them.
+	if(isstorage(target) || ismodcontrol(target) || istable(target) || istype(target, /obj/structure/rack) || iscloset(target) \
 	|| is_reagent_container(target) || istype(target, /obj/structure/sink) || istype(target, /obj/structure/janitorialcart) || istype(target, /obj/machinery/hydroponics))
 		return
 

@@ -39,11 +39,11 @@
 	if(active)
 		icon_state = "swordblue"
 		item_state = "swordblue"
-		w_class = WEIGHT_CLASS_BULKY
+		update_weight_class(WEIGHT_CLASS_BULKY)
 	else
 		icon_state = "sword0"
 		item_state = "sword0"
-		w_class = WEIGHT_CLASS_SMALL
+		update_weight_class(WEIGHT_CLASS_SMALL)
 
 	update_icon()
 

@@ -139,7 +139,7 @@
 	var/mob/living/parent
 	var/selfdeleting = FALSE
 
-/obj/item/riding_offhand/dropped()
+/obj/item/riding_offhand/dropped(mob/user, slot, silent = FALSE)
 	selfdeleting = TRUE
 	. = ..()
 

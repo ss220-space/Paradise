@@ -246,6 +246,8 @@
 	var/drag_start = 0
 	//The params we were passed at the start of the drag, in list form
 	var/list/drag_details
+	//Whether MouseDrag fired for the current mouse press
+	var/drag_active = FALSE
 
 	/// List of all asset filenames sent to this client by the asset cache, along with their assoicated md5s
 	var/list/sent_assets = list()

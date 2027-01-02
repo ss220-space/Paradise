@@ -588,10 +588,16 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 	add_fingerprint(user)
 
 /obj/item/proc/can_pickup(mob/user)
+	if(user && loc?.atom_storage && !loc.atom_storage.can_be_reached_by(user))
+		return FALSE
+
 	if(HAS_TRAIT(user, TRAIT_I_WANT_BRAINS))
 		return FALSE
 
 	if(loc == user)
+		if(!can_mob_unequip(user))
+			return FALSE
+
 		if(!allow_attack_hand_drop(user))
 			return FALSE
 
@@ -610,6 +616,12 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 	else if(isliving(loc))
 		return FALSE
 
+	return TRUE
+
+
+/// Called when a mob is manually attempting to unequip the item
+/// Returning FALSE will prevent the unequip from happening
+/obj/item/proc/can_mob_unequip(mob/user)
 	return TRUE
 
 /**
@@ -650,44 +662,10 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 // Due to storage type consolidation this should get used more now.
 // I have cleaned it up a little, but it could probably use more.  -Sayu
 /obj/item/attackby(obj/item/item, mob/living/user, list/modifiers)
-	if(isstorage(item))
-		var/obj/item/storage/storage = item
-		if(!storage.use_to_pickup)
-			return ..()
-		if(storage.pickup_all_on_tile) //Mode is set to collect all items on a tile and we clicked on a valid one.
-			if(!isturf(loc))
-				return ..()
-			var/success = FALSE
-			var/failure = FALSE
-			for(var/obj/item/item_in_loc as anything in loc)
-				if(!storage.can_be_inserted(item_in_loc, stop_messages = TRUE))
-					failure = TRUE
-					continue
-				success = TRUE
-				item_in_loc.do_pickup_animation(user)
-				storage.handle_item_insertion(item_in_loc, prevent_warning = TRUE)
-			if(success && !failure)
-				playsound(loc, 'sound/items/handling/pickup/generic_pickup3.ogg', PICKUP_SOUND_VOLUME, channel = CHANNEL_INTERACTION_SOUNDS, ignore_walls = FALSE)
-				to_chat(user, span_notice("Вы [pick(list("помещаете", "складываете", "кладёте"))] все в [storage.declent_ru(ACCUSATIVE)]."))
-				return ATTACK_CHAIN_BLOCKED_ALL
-			if(success)
-				playsound(loc, 'sound/items/handling/pickup/generic_pickup3.ogg', PICKUP_SOUND_VOLUME, channel = CHANNEL_INTERACTION_SOUNDS, ignore_walls = FALSE)
-				to_chat(user, span_notice("Вы [pick(list("помещаете", "складываете", "кладёте"))] что-то в [storage.declent_ru(ACCUSATIVE)]."))
-				return ATTACK_CHAIN_BLOCKED_ALL
-			to_chat(user, span_notice("Вам не удалось ничего взять с помощью [storage.declent_ru(GENITIVE)]."))
-			return ATTACK_CHAIN_PROCEED
-
-		if(storage.can_be_inserted(src))
-			item.do_pickup_animation(user)
-			storage.handle_item_insertion(src)
-			return ATTACK_CHAIN_BLOCKED_ALL
-
-		return ATTACK_CHAIN_PROCEED
-
 	if(istype(item, /obj/item/stack/tape_roll))
 		if(isstorage(src)) //Don't tape the bag if we can put the duct tape inside it instead
 			var/obj/item/storage/bag = src
-			if(bag.can_be_inserted(item))
+			if(bag.atom_storage?.can_insert(item, user, messages = FALSE))
 				return ..()
 		var/obj/item/stack/tape_roll/tape = item
 		var/x_offset = text2num(LAZYACCESS(modifiers, ICON_X))
@@ -772,7 +750,7 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
  * Called when this item is removed from a storage item, which is passed on as S.
  * The loc variable is already set to the new destination before this is called.
  */
-/obj/item/proc/on_exit_storage(obj/item/storage/S as obj)
+/obj/item/proc/on_exit_storage(atom/S)
 	item_flags &= ~IN_STORAGE
 
 	do_drop_animation(S)
@@ -781,8 +759,19 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
  * Called when this item is added into a storage item, which is passed on as S.
  * The loc variable is already set to the storage item.
  */
-/obj/item/proc/on_enter_storage(obj/item/storage/S as obj)
+/obj/item/proc/on_enter_storage(atom/S)
 	item_flags |= IN_STORAGE
+
+/// Updates the item's weight class and notifies listeners, e.g. storages.
+/obj/item/proc/update_weight_class(new_w_class)
+	if(w_class == new_w_class)
+		return FALSE
+	var/old_w_class = w_class
+	w_class = new_w_class
+	SEND_SIGNAL(src, COMSIG_ITEM_WEIGHT_CLASS_CHANGED, old_w_class, new_w_class)
+	if(loc)
+		SEND_SIGNAL(loc, COMSIG_ATOM_CONTENTS_WEIGHT_CLASS_CHANGED, src, old_w_class, new_w_class)
+	return TRUE
 
 /**
  * Called to check if this item can be put into a storage item.
@@ -792,7 +781,7 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
  * * S - The [/obj/item/storage] that `src` is being inserted into.
  * * user - The mob trying to insert the item.
  */
-/obj/item/proc/can_enter_storage(obj/item/storage/S, mob/user)
+/obj/item/proc/can_enter_storage(obj/storage_item, mob/user)
 	return TRUE
 
 /**
@@ -913,8 +902,7 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 		return FALSE
 
 	//If storage is active - insert there
-	if(user.s_active && user.s_active.can_be_inserted(src, TRUE))
-		user.s_active.handle_item_insertion(src)
+	if(user.active_storage && user.active_storage.attempt_insert(src, user, messages = !silent))
 		return TRUE
 
 	//Checking for storage item in offhand, then belt, then backpack
@@ -927,12 +915,12 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 	for(var/obj/item/storage/container in possible)
 		if(!container)
 			continue
-		if(container.can_be_inserted(src, TRUE))
-			return container.handle_item_insertion(src)
+		if(container.atom_storage?.attempt_insert(src, user, messages = !silent))
+			return TRUE
 
 	for(var/obj/item/mod/control/control in possible)
-		if(control.can_be_inserted(src, TRUE))
-			return control.handle_item_insertion(src)
+		if(control.bag?.atom_storage?.attempt_insert(src, user, messages = !silent))
+			return TRUE
 
 	if(drop_on_fail)
 		if(src in user.get_equipped_items(INCLUDE_POCKETS | INCLUDE_HELD))
@@ -1485,6 +1473,12 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 	SHOULD_CALL_PARENT(TRUE)
 	SHOULD_BE_PURE(TRUE)
 	return !HAS_TRAIT(src, TRAIT_NODROP) && !(item_flags & ABSTRACT)
+
+/// Called when another mob finishes stripping this item in strip_menu.
+/// Return TRUE if the item handled the attempt itself instead of being dropped.
+/obj/item/proc/on_strip_unequip(mob/source, mob/user, silent = FALSE)
+	SHOULD_NOT_SLEEP(TRUE)
+	return FALSE
 
 /// Called by the carbon throw_item() proc. Returns null if the item negates the throw, or a reference to the thing to suffer the throw else.
 /obj/item/proc/on_thrown(mob/living/carbon/user, atom/target)

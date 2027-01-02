@@ -46,6 +46,7 @@
 	bag.max_w_class = max_w_class
 	bag.max_combined_w_class = max_combined_w_class
 	bag.storage_slots = max_items
+	bag.sync_storage_settings()
 	bag.source = src
 
 /obj/item/mod/module/storage/Destroy()
@@ -188,14 +189,12 @@
 	. = ..()
 
 /obj/item/storage/backpack/modstorage/process()
-	update_viewers()
-
-/obj/item/storage/backpack/modstorage/update_viewers()
-	for(var/mobs in mobs_viewing)
-		var/mob/our_mob = mobs
-		if(!QDELETED(our_mob) && our_mob.s_active == src && (our_mob in range(1, loc)) && (source.mod.loc == mobs || (our_mob in range(1, source.mod)))) //This ensures someone isn't taking it away from the mod unit
+	if(!atom_storage || !LAZYLEN(atom_storage.is_using))
+		return
+	for(var/mob/our_mob as anything in atom_storage.is_using.Copy())
+		if(!QDELETED(our_mob) && our_mob.active_storage == atom_storage && (our_mob in range(1, loc)) && (source?.mod && (source.mod.loc == our_mob || (our_mob in range(1, source.mod))))) //This ensures someone isn't taking it away from the mod unit
 			continue
-		hide_from(our_mob)
+		atom_storage.hide_contents(our_mob)
 
 // MARK: Ion Jetpack
 /// Ion Jetpack - Lets the user fly freely through space using battery charge.

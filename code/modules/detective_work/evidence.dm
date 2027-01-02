@@ -67,7 +67,7 @@
 
 	desc = "An evidence bag containing [I]. [I.desc]"
 	I.forceMove(src)
-	w_class = I.w_class
+	update_weight_class(I.w_class)
 	return TRUE
 
 /obj/item/evidencebag/attack_self(mob/user)
@@ -76,7 +76,7 @@
 		user.visible_message(span_notice("[user] takes [I] out of [src]."), span_notice("You take [I] out of [src]."),\
 		span_notice("You hear someone rustle around in a plastic bag, and remove something."))
 		cut_overlays()	//remove the overlays
-		w_class = WEIGHT_CLASS_TINY
+		update_weight_class(WEIGHT_CLASS_TINY)
 		icon_state = "evidenceobj"
 		desc = "An empty evidence bag."
 		user.put_in_hands(I)

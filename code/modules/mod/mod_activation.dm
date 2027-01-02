@@ -114,6 +114,8 @@
 
 /// Retract a part of the suit from the user.
 /obj/item/mod/control/proc/retract(mob/user, obj/item/part, instant = FALSE)
+	if(instant)
+		return retract_instant(user, part)
 	var/datum/mod_part/part_datum = get_part_datum(part)
 	if(part.loc == src)
 		if(!user)
@@ -125,12 +127,31 @@
 	var/unsealing = FALSE
 	if(active && part_datum.sealed)
 		unsealing = TRUE
-		if(instant)
-			seal_part(part, is_sealed = FALSE)
-		else if(!delayed_seal_part(part))
+		if(!delayed_seal_part(part))
 			balloon_alert(user, "не удалось свернуть!")
 			playsound(src, 'sound/machines/scanbuzz.ogg', 25, TRUE, SILENCED_SOUND_EXTRARANGE)
 			return FALSE
+	return finish_retract(user, part, part_datum, unsealing)
+
+/// Retract a part of the suit from the user without waiting for the unsealing delay.
+/obj/item/mod/control/proc/retract_instant(mob/user, obj/item/part)
+	SHOULD_NOT_SLEEP(TRUE)
+	var/datum/mod_part/part_datum = get_part_datum(part)
+	if(part.loc == src)
+		if(!user)
+			return FALSE
+		to_chat(user, span_warning("Вы уже втянули этот элемент костюма!"))
+		playsound(src, 'sound/machines/scanbuzz.ogg', 25, TRUE, SILENCED_SOUND_EXTRARANGE)
+	if(SEND_SIGNAL(src, COMSIG_MOD_PART_RETRACTING, user, part_datum) & MOD_CANCEL_RETRACTION)
+		return FALSE
+	var/unsealing = active && part_datum.sealed
+	if(unsealing)
+		seal_part(part, is_sealed = FALSE)
+	return finish_retract(user, part, part_datum, unsealing)
+
+/// Moves a part of the suit back into the control unit after any unsealing.
+/obj/item/mod/control/proc/finish_retract(mob/user, obj/item/part, datum/mod_part/part_datum, unsealing = FALSE)
+	SHOULD_NOT_SLEEP(TRUE)
 	REMOVE_TRAIT(part, TRAIT_NODROP, MODSUIT_TRAIT)
 	wearer.drop_transfer_item_to_loc(part, src, TRUE)
 	if(part_datum.overslotting)

@@ -731,8 +731,7 @@
 		return
 
 	if(thing)
-		if(storage.can_be_inserted(thing))
-			storage.handle_item_insertion(thing)
+		storage.atom_storage?.attempt_insert(thing, src)
 		return
 
 	if(!length(storage.contents))

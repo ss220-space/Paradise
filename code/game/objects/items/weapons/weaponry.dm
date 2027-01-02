@@ -436,7 +436,7 @@
 	slot_flags = on ? NONE : ITEM_SLOT_BELT
 	force = on ? force_on : initial(force)
 	attack_verb = on ? attack_verb_on : initial(attack_verb)
-	w_class = on ? WEIGHT_CLASS_HUGE : WEIGHT_CLASS_SMALL
+	update_weight_class(on ? WEIGHT_CLASS_HUGE : WEIGHT_CLASS_SMALL)
 	homerun_able = on
 	homerun_ready = on
 	update_icon(UPDATE_ICON_STATE)

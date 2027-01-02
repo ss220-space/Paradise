@@ -18,11 +18,10 @@
 	storage.emp_act(severity)
 
 /obj/item/implant/storage/activate(cause)
-	if(!length(storage.mobs_viewing))
+	if(!LAZYLEN(storage.atom_storage?.is_using))
 		storage.MouseDrop(imp_in)
 	else
-		for(var/mob/to_close in storage.mobs_viewing)
-			storage.close(to_close)
+		storage.atom_storage.close_all()
 	return ..()
 
 /obj/item/implant/storage/removed(mob/living/source)
@@ -31,11 +30,11 @@
 		return .
 
 	for(var/mob/check in range(1))
-		if(check.s_active == storage)
-			storage.close(check)
+		if(check.active_storage == storage.atom_storage)
+			storage.atom_storage.hide_contents(check)
 
-	for(var/obj/item/item in storage)
-		storage.remove_from_storage(item, drop_location())
+	for(var/obj/item/item in storage.contents.Copy())
+		storage.atom_storage?.attempt_remove(item, drop_location(), silent = TRUE)
 
 /obj/item/implant/storage/implant(mob/living/source, mob/user, force = FALSE)
 	// We need to check for the same implant inside before we call parent which will implant it
@@ -49,12 +48,13 @@
 
 	imp_e.storage.storage_slots += storage.storage_slots
 	imp_e.storage.max_combined_w_class += storage.max_combined_w_class
+	imp_e.storage.sync_storage_settings()
 	imp_e.storage.contents += storage.contents
 
 	for(var/mob/check in range(1))
-		if(check.s_active == storage)
-			storage.close(check)
-	storage.show_to(source)
+		if(check.active_storage == storage.atom_storage)
+			storage.atom_storage.hide_contents(check)
+	storage.atom_storage?.show_contents(source)
 
 	qdel(src)
 	return TRUE

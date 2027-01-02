@@ -46,6 +46,7 @@
 		: tool.interact_with_atom_secondary(src, user, modifiers)
 	if(interact_return)
 		return interact_return
+
 	return NONE
 
 /atom/proc/tool_act(mob/living/user, obj/item/tool, list/modifiers)

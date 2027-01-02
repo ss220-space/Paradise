@@ -101,6 +101,11 @@
 		return FALSE
 	if(!get_turf(dragging)) // If it isn't in the world, drop it. This is for things that can move, and we assume hud elements will not have this problem
 		return FALSE
+	// Dragging an item out of the open storage UI is a reorder/swap/removal, not a click fallback.
+	if(isitem(dragging))
+		var/datum/storage/open_storage = mob?.active_storage
+		if(open_storage?.real_location && dragging.loc == open_storage.real_location)
+			return FALSE
 	// Basically, are you trying to buckle someone down, or drag them onto you?
 	// If so, we know you must be right about what you want
 	if(ismovable(over))
@@ -120,10 +125,15 @@
 	return TRUE
 
 /client/MouseDown(datum/object, location, control, params)
+	drag_start = 0
+	drag_details = null
+	drag_active = FALSE
 	if(QDELETED(object)) //Yep, you can click on qdeleted things before they have time to nullspace. Fun.
 		return
 	if(SEND_SIGNAL(mob, COMSIG_MOB_MOUSEDOWN, object, location, control, params) & COMSIG_MOB_CLICK_CANCELED)
 		return
+	drag_start = world.time
+	drag_details = params2list(params)
 	SEND_SIGNAL(src, COMSIG_CLIENT_MOUSEDOWN, object, location, control, params)
 	if(mouse_down_icon)
 		mouse_pointer_icon = mouse_down_icon
@@ -136,6 +146,9 @@
 			sleep(delay)
 
 /client/MouseUp(object, location, control, params)
+	if(!drag_active)
+		drag_start = 0
+		drag_details = null
 	if(SEND_SIGNAL(mob, COMSIG_MOB_MOUSEUP, object, location, control, params) & COMSIG_MOB_CLICK_CANCELED)
 		return
 	if(SEND_SIGNAL(src, COMSIG_CLIENT_MOUSEUP, object, location, control, params) & COMPONENT_CLIENT_MOUSEUP_INTERCEPT)
@@ -178,6 +191,7 @@
 	if(!drag_start) // If we're just starting to drag
 		drag_start = world.time
 		drag_details = modifiers.Copy()
+	drag_active = TRUE
 	mouseParams = params
 	mouse_location_ref = WEAKREF(over_location)
 	mouse_object_ref = WEAKREF(over_object)
@@ -198,6 +212,7 @@
 	..()
 	drag_start = 0
 	drag_details = null
+	drag_active = FALSE
 
 #undef LENIENCY_DISTANCE
 #undef LENIENCY_TIME
