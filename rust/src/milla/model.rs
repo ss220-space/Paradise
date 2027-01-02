@@ -5,7 +5,7 @@ use meowtonin::ToByond;
 use meowtonin::{misc::locate_xyz, ByondError, ByondResult, ByondValue, ByondXYZ};
 use std::collections::HashSet;
 use std::ops::Add;
-use std::sync::{atomic::AtomicBool, atomic::Ordering::Relaxed, RwLock};
+use std::sync::{atomic::AtomicBool, atomic::Ordering::Relaxed, RwLock, RwLockReadGuard};
 
 /// Represents a collection of gases, with amounts in moles.
 #[derive(Debug)]
@@ -660,6 +660,20 @@ impl Buffers {
         match self.flipper.load(std::sync::atomic::Ordering::Relaxed) {
             A_IS_ACTIVE => &self.buffer_b,
             _ => &self.buffer_a,
+        }
+    }
+
+    /// Reads the active buffer and the inactive one. Always locks buffer_a first, as `init_to` and
+    /// `clear_and_free_z_levels` do: in the other order this thread and BYOND's can wait for each
+    /// other for ever.
+    pub(crate) fn read_both(&self) -> (RwLockReadGuard<'_, Model>, RwLockReadGuard<'_, Model>) {
+        let a_is_active = std::ptr::eq(self.get_active(), &self.buffer_a);
+        let a = self.buffer_a.read().unwrap();
+        let b = self.buffer_b.read().unwrap();
+        if a_is_active {
+            (a, b)
+        } else {
+            (b, a)
         }
     }
 

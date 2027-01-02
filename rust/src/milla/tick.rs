@@ -17,8 +17,7 @@ pub(crate) fn tick(buffers: &Buffers) -> ByondResult<()> {
         .set_for_current()
         .is_ok());
 
-    let prev = buffers.get_active().read().unwrap();
-    let next = buffers.get_inactive().read().unwrap();
+    let (prev, next) = buffers.read_both();
 
     let new_interesting_tiles: Bag<InterestingTile> = Bag::default();
 
@@ -91,6 +90,55 @@ pub(crate) fn tick_z_level(
 mod tests {
     use super::*;
     use crate::milla::constants::*;
+    use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    /// BYOND can add a level while a tick runs, and waits for the locks then.
+    #[test]
+    fn a_new_level_and_a_tick_never_wait_for_each_other() {
+        let buffers: &'static Buffers = Box::leak(Box::new(Buffers::new()));
+        let is_over: &'static AtomicBool = Box::leak(Box::new(AtomicBool::new(false)));
+        buffers.init_to(0);
+        let (done, all_done) = mpsc::channel();
+        let ticks = done.clone();
+        std::thread::spawn(move || {
+            for _ in 0..200 {
+                tick(buffers).unwrap();
+            }
+            is_over.store(true, Relaxed);
+            ticks.send(()).unwrap();
+        });
+        std::thread::spawn(move || {
+            while !is_over.load(Relaxed) {
+                buffers.init_to(0);
+            }
+            done.send(()).unwrap();
+        });
+        for _ in 0..2 {
+            let is_done = all_done.recv_timeout(Duration::from_secs(60));
+            is_done.expect("both threads come to their end");
+        }
+    }
+
+    /// The tick reads the active buffer and writes the other one, whichever of them is active.
+    #[test]
+    fn a_tick_goes_from_the_active_buffer_to_the_other() {
+        let buffers = Buffers::new();
+        buffers.init_to(0);
+        for energy in [1.0, 2.0] {
+            {
+                let active = buffers.get_active().read().unwrap();
+                let mut z_level = active.0[0].write().unwrap();
+                z_level.frozen = true;
+                z_level.get_tile_mut(0).thermal_energy = energy;
+            }
+            tick(&buffers).unwrap();
+            let active = buffers.get_active().read().unwrap();
+            let z_level = active.0[0].read().unwrap();
+            assert_eq!(z_level.get_tile(0).thermal_energy, energy);
+        }
+    }
 
     fn set_with_defaults<F>(legend: F) -> impl Fn(char) -> Tile
     where
