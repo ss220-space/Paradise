@@ -3,6 +3,8 @@
 An approval is a commit status made by the worker's GitHub App, so it belongs to one commit, and nobody else can make one.
 Each set has its own approvals. Removing its label withdraws every approval made before that. Run by testmerge_approval.yml; see handle() for the events.
 
+That workflow is also the switch: while it is disabled in Actions, a set takes the newest commit of every pull request with its label.
+
 Environment: GITHUB_REPOSITORY, GITHUB_EVENT_PATH, GH_TOKEN (a token of the app).
 """
 
@@ -15,6 +17,7 @@ from sets import SETS, set_of
 
 CANDIDATE_LABEL = "Testmerge Candidate"
 APP = "ss1984-testmerge"
+WORKFLOW = "testmerge_approval.yml"
 # Only the newest commits are searched for an approval.
 APPROVALS_QUERY = """
 query($owner: String!, $name: String!, $number: Int!, $context: String!) {
@@ -27,6 +30,11 @@ query($owner: String!, $name: String!, $number: Int!, $context: String!) {
   }
 }
 """
+
+
+def approvals_required(repo):
+    """Whether a set takes only approved commits. Any state except "disabled by hand" counts as yes."""
+    return gh_api(f"repos/{repo}/actions/workflows/{WORKFLOW}")["state"] != "disabled_manually"
 
 
 def status_context(testmerge_set, number):

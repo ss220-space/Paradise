@@ -1,8 +1,9 @@
 """Tells pull requests why they are not in their test-merge set.
 
 A pull request has one comment for a set while it is left out; the comment is deleted once the pull request is in the set again.
+A build that stopped because of the ones left out publishes no set, so it deletes no comment of the others.
 
-Environment: GITHUB_REPOSITORY, GH_TOKEN, SET, and RESULT with the JSON that build_set.py puts into its `result` output.
+Environment: GITHUB_REPOSITORY, GH_TOKEN, SET, and RESULT and STOPPED with the outputs `result` and `stopped` of build_set.py.
 """
 
 import json
@@ -58,7 +59,7 @@ def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     branch = os.environ["SET"]
     result = json.loads(os.environ["RESULT"])
-    bodies = {number: None for number in result["merged"]}
+    bodies = {} if os.environ["STOPPED"] == "true" else {number: None for number in result["merged"]}
     bodies |= {pr["number"]: comment_body(branch, pr["sha"], pr["reason"]) for pr in result["skipped"]}
     failed = []
     for number, body in bodies.items():
