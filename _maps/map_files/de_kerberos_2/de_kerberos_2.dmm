@@ -1336,7 +1336,7 @@
 /obj/effect/turf_decal/stripes/corner{
 	dir = 2
 	},
-/obj/machinery/atmospherics/components/unary/tank/air,
+/obj/machinery/atmospherics/components/tank/air,
 /turf/simulated/floor/plating,
 /area/station/ai/satellite/maintenance)
 "app" = (
@@ -15167,7 +15167,7 @@
 	},
 /area/station/medical/storage/bio)
 "dmn" = (
-/obj/machinery/atmospherics/components/unary/tank/oxygen{
+/obj/machinery/atmospherics/components/tank/oxygen{
 	dir = 4
 	},
 /turf/simulated/floor/engine,
@@ -72926,7 +72926,7 @@
 	},
 /area/station/maintenance/kitchen)
 "pCK" = (
-/obj/machinery/atmospherics/components/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/toxins{
 	volume = 2000
 	},
 /obj/machinery/light/small{
@@ -96516,7 +96516,7 @@
 	},
 /area/station/maintenance/library)
 "uuO" = (
-/obj/machinery/atmospherics/components/unary/tank/air,
+/obj/machinery/atmospherics/components/tank/air,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "uvc" = (
@@ -96710,7 +96710,7 @@
 	},
 /area/station/maintenance/fpmaint)
 "uwD" = (
-/obj/machinery/atmospherics/components/unary/tank/air,
+/obj/machinery/atmospherics/components/tank/air,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/asmaint3)
@@ -112810,7 +112810,7 @@
 /obj/structure/sign/nosmoking_2{
 	pixel_y = 32
 	},
-/obj/machinery/atmospherics/components/unary/tank/toxins,
+/obj/machinery/atmospherics/components/tank/toxins,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

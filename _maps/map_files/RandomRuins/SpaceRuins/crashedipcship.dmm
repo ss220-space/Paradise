@@ -891,7 +891,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/crashedipcship/shard)
 "qu" = (
-/obj/machinery/atmospherics/components/unary/tank/carbon_dioxide{
+/obj/machinery/atmospherics/components/tank/carbon_dioxide{
 	dir = 8
 	},
 /obj/structure/curtain/black,
@@ -2732,7 +2732,7 @@
 /turf/simulated/floor/plating/asteroid,
 /area/ruin/space/crashedipcship/asteroid)
 "Xi" = (
-/obj/machinery/atmospherics/components/unary/tank{
+/obj/machinery/atmospherics/components/tank{
 	dir = 8
 	},
 /obj/structure/curtain/black,

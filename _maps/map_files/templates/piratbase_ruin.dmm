@@ -4686,7 +4686,7 @@
 /turf/simulated/floor/engine,
 /area/ruin/space/pirate_base/xeno_lab)
 "oW" = (
-/obj/machinery/atmospherics/components/unary/tank/air,
+/obj/machinery/atmospherics/components/tank/air,
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/atmos)
 "oY" = (
@@ -5700,7 +5700,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/pirate_base/entertainment)
 "sA" = (
-/obj/machinery/atmospherics/components/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/toxins{
 	volume = 2000
 	},
 /turf/simulated/floor/plating,
@@ -7886,7 +7886,7 @@
 /turf/simulated/floor/plating,
 /area/shuttle/pirate_corvette)
 "zD" = (
-/obj/machinery/atmospherics/components/unary/tank/oxygen{
+/obj/machinery/atmospherics/components/tank/oxygen{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -10720,7 +10720,7 @@
 	},
 /area/ruin/space/pirate_base/atrium)
 "Jt" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plating,

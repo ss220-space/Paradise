@@ -26,7 +26,7 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/space/gasthelizards/viewzone)
 "bj" = (
-/obj/machinery/atmospherics/components/unary/tank/nitrogen{
+/obj/machinery/atmospherics/components/tank/nitrogen{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -50,7 +50,7 @@
 	},
 /area/ruin/space/gasthelizards/engineering)
 "ct" = (
-/obj/machinery/atmospherics/components/unary/tank/nitrous_oxide{
+/obj/machinery/atmospherics/components/tank/nitrous_oxide{
 	dir = 4
 	},
 /obj/machinery/light_switch/directional/south,
@@ -72,7 +72,7 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/space/gasthelizards/viewzone)
 "dE" = (
-/obj/machinery/atmospherics/components/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/toxins{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -606,7 +606,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/gasthelizards/viewzone)
 "BF" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 4
 	},
 /obj/structure/window/reinforced,
@@ -1146,7 +1146,7 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/space/gasthelizards/viewzone)
 "To" = (
-/obj/machinery/atmospherics/components/unary/tank/carbon_dioxide{
+/obj/machinery/atmospherics/components/tank/carbon_dioxide{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -1303,7 +1303,7 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/space/gasthelizards/viewzone)
 "ZI" = (
-/obj/machinery/atmospherics/components/unary/tank/oxygen{
+/obj/machinery/atmospherics/components/tank/oxygen{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,

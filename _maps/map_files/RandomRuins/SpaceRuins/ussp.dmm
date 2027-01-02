@@ -1641,7 +1641,7 @@
 /area/derelict/engineer_area)
 "ey" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/components/unary/tank/air/ninja{
+/obj/machinery/atmospherics/components/tank/air{
 	volume = 30000
 	},
 /turf/simulated/floor/plasteel{

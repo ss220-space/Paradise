@@ -54,7 +54,7 @@
 /turf/simulated/floor/plating/airless,
 /area/ruin/space/abandoned_tele)
 "n" = (
-/obj/machinery/atmospherics/components/unary/tank/oxygen_agent_b,
+/obj/machinery/atmospherics/components/tank/oxygen_agent_b,
 /turf/simulated/floor/plating/airless,
 /area/ruin/space/abandoned_tele)
 "o" = (

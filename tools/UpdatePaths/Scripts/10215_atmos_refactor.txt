@@ -1,3 +1,5 @@
-/obj/machinery/atmospherics/unary/@SUBTYPES : /obj/machinery/atmospherics/components/unary/@SUBTYPES
-/obj/machinery/atmospherics/trinary/@SUBTYPES : /obj/machinery/atmospherics/components/trinary/@SUBTYPES
-/obj/machinery/atmospherics/binary/@SUBTYPES : /obj/machinery/atmospherics/components/binary/@SUBTYPES
+/obj/machinery/atmospherics/unary/@SUBTYPES : /obj/machinery/atmospherics/components/unary/@SUBTYPES{@OLD}
+/obj/machinery/atmospherics/trinary/@SUBTYPES : /obj/machinery/atmospherics/components/trinary/@SUBTYPES{@OLD}
+/obj/machinery/atmospherics/binary/@SUBTYPES : /obj/machinery/atmospherics/components/binary/@SUBTYPES{@OLD}
+/obj/machinery/atmospherics/components/unary/tank/@SUBTYPES : /obj/machinery/atmospherics/components/tank/@SUBTYPES{@OLD}
+/obj/machinery/atmospherics/components/tank/air/ninja : /obj/machinery/atmospherics/components/tank/air{@OLD}

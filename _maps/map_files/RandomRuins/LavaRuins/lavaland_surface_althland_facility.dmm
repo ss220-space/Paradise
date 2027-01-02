@@ -422,7 +422,7 @@
 /turf/simulated/floor/plating/lavaland_air,
 /area/lavaland/surface/outdoors)
 "sm" = (
-/obj/machinery/atmospherics/components/unary/tank/oxygen_agent_b,
+/obj/machinery/atmospherics/components/tank/oxygen_agent_b,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating/lavaland_air,
 /area/ruin/unpowered)

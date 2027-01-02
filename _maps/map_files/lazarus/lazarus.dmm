@@ -12339,7 +12339,7 @@
 /turf/simulated/wall/r_wall,
 /area/planetoid/lazarus/medical/virology/lab)
 "cTq" = (
-/obj/machinery/atmospherics/components/unary/tank/air,
+/obj/machinery/atmospherics/components/tank/air,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/medical/virology/lab)
 "cTt" = (
@@ -15505,11 +15505,10 @@
 /obj/effect/turf_decal/delivery/red,
 /obj/merge_conflict_marker{
 	name = "---Merge Conflict Marker---";
-	
 	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/effect/mapping_helpers/atmos_build_spot,
-/obj/machinery/atmospherics/unary/thermomachine/heater,
+/obj/machinery/atmospherics/components/unary/thermomachine/heater,
 /obj/effect/turf_decal/delivery/red,
 /turf/simulated/floor/plasteel/dark,
 /area/planetoid/lazarus/engineering/teg)
@@ -58387,11 +58386,10 @@
 /obj/effect/turf_decal/delivery/blue,
 /obj/merge_conflict_marker{
 	name = "---Merge Conflict Marker---";
-	
 	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/effect/mapping_helpers/atmos_build_spot,
-/obj/machinery/atmospherics/unary/thermomachine/freezer,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer,
 /obj/effect/turf_decal/delivery/blue,
 /turf/simulated/floor/plasteel/dark,
 /area/planetoid/lazarus/engineering/teg)
@@ -72023,7 +72021,6 @@
 /obj/effect/turf_decal/delivery/blue/hollow,
 /obj/merge_conflict_marker{
 	name = "---Merge Conflict Marker---";
-	
 	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/machinery/hologram/holopad,

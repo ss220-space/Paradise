@@ -12983,7 +12983,7 @@
 /area/ruin/space/ancientstation/charlie_hydroroom)
 "ZH" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/tank/air,
+/obj/machinery/atmospherics/components/tank/air,
 /turf/simulated/floor/plating,
 /area/ruin/space/ancientstation/charlie_engi)
 "ZI" = (

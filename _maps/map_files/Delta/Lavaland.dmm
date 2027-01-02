@@ -3711,7 +3711,7 @@
 /turf/simulated/floor/lava/lava_land_surface/lava_only,
 /area/lavaland/surface/outdoors)
 "rX" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /obj/machinery/light/small{
@@ -5598,7 +5598,7 @@
 	},
 /area/mine/living_quarters)
 "Fu" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -6738,7 +6738,7 @@
 /area/mine/eva)
 "Mc" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -8071,7 +8071,7 @@
 /area/mine/living_quarters)
 "Va" = (
 /obj/effect/decal/cleanable/cobweb2,
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{

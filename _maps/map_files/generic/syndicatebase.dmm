@@ -13203,7 +13203,7 @@
 	},
 /area/syndicate/unpowered/syndicate_space_base/main/central_e)
 "nFf" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 1
 	},
 /turf/simulated/floor/plating,

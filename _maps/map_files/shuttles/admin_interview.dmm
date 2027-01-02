@@ -274,7 +274,7 @@
 /turf/simulated/floor/wood/fancy/cherry,
 /area/shuttle/administration)
 "qf" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/black{

@@ -917,7 +917,7 @@
 /turf/simulated/floor/redgrid,
 /area/shuttle/administration)
 "Hv" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/shuttle{

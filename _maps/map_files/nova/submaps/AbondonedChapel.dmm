@@ -232,7 +232,7 @@
 /turf/simulated/floor/plating,
 /area/template_noop)
 "hC" = (
-/obj/machinery/atmospherics/components/unary/tank/oxygen{
+/obj/machinery/atmospherics/components/tank/oxygen{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -991,7 +991,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/club)
 "JU" = (
-/obj/machinery/atmospherics/components/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/toxins{
 	volume = 2000;
 	dir = 1
 	},

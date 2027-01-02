@@ -3454,7 +3454,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/fitness)
 "bpC" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	volume = 20000
 	},
 /turf/simulated/floor/plating,
@@ -5337,7 +5337,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/quartermaster/storage)
 "cac" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 4;
 	volume = 20000
 	},
@@ -9654,7 +9654,7 @@
 /area/coldcolony/malta/hallway/service/north)
 "dLl" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8;
 	volume = 20000
 	},
@@ -11399,7 +11399,7 @@
 	},
 /area/coldcolony/malta/engineering/chief)
 "ewS" = (
-/obj/machinery/atmospherics/components/unary/tank/nitrous_oxide{
+/obj/machinery/atmospherics/components/tank/nitrous_oxide{
 	volume = 3000
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -14093,7 +14093,7 @@
 /area/coldcolony/malta/maintenance/research)
 "fFC" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 4;
 	volume = 20000
 	},
@@ -14265,7 +14265,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/security/securehallway)
 "fKd" = (
-/obj/machinery/atmospherics/components/unary/tank/oxygen{
+/obj/machinery/atmospherics/components/tank/oxygen{
 	dir = 8
 	},
 /obj/machinery/light/small{
@@ -23763,7 +23763,7 @@
 /turf/simulated/floor/carpet,
 /area/coldcolony/malta/security/magistrateoffice)
 "jyj" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 1;
 	volume = 20000
 	},
@@ -25548,7 +25548,7 @@
 /turf/simulated/floor/wood/cherry/cold,
 /area/ruin/unpowered)
 "knN" = (
-/obj/machinery/atmospherics/components/unary/tank/carbon_dioxide{
+/obj/machinery/atmospherics/components/tank/carbon_dioxide{
 	name = "Pressure Tank (Gases)";
 	volume = 0
 	},
@@ -29128,7 +29128,7 @@
 /turf/simulated/floor/wood/fancy/birch,
 /area/coldcolony/malta/bridge/checkpoint)
 "lMK" = (
-/obj/machinery/atmospherics/components/unary/tank/carbon_dioxide{
+/obj/machinery/atmospherics/components/tank/carbon_dioxide{
 	dir = 1;
 	name = "Pressure Tank (Gases)";
 	volume = 0
@@ -30851,7 +30851,7 @@
 	},
 /area/coldcolony/malta/medical/sleeper)
 "myo" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -31490,7 +31490,7 @@
 /turf/simulated/floor/carpet,
 /area/coldcolony/malta/resid_serv/bar/atrium)
 "mKR" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	volume = 20000
 	},
 /turf/simulated/floor/plating,
@@ -32229,7 +32229,7 @@
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/medical/cmo)
 "mYL" = (
-/obj/machinery/atmospherics/components/unary/tank,
+/obj/machinery/atmospherics/components/tank,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/medical/virology)
 "mYO" = (
@@ -34104,7 +34104,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/shallway)
 "nMO" = (
-/obj/machinery/atmospherics/components/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/toxins{
 	volume = 2000
 	},
 /turf/simulated/floor/plasteel{
@@ -37337,7 +37337,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/locker_toilet)
 "pbO" = (
-/obj/machinery/atmospherics/components/unary/tank/nitrous_oxide{
+/obj/machinery/atmospherics/components/tank/nitrous_oxide{
 	volume = 3000
 	},
 /obj/machinery/light{
@@ -40134,7 +40134,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/medical/surgery/east)
 "qmP" = (
-/obj/machinery/atmospherics/components/unary/tank/carbon_dioxide{
+/obj/machinery/atmospherics/components/tank/carbon_dioxide{
 	name = "Pressure Tank (Gases)";
 	volume = 0
 	},
@@ -41752,7 +41752,7 @@
 	},
 /area/coldcolony/malta/medical/virology)
 "qRJ" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 4;
 	volume = 20000
 	},
@@ -46911,7 +46911,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/exit)
 "sUO" = (
-/obj/machinery/atmospherics/components/unary/tank/carbon_dioxide{
+/obj/machinery/atmospherics/components/tank/carbon_dioxide{
 	volume = 1000
 	},
 /turf/simulated/floor/plasteel{
@@ -55408,7 +55408,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/locker)
 "wmb" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plating/cold,
@@ -58158,7 +58158,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/hallway/cargo_escape/exit)
 "xpf" = (
-/obj/machinery/atmospherics/components/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/toxins{
 	dir = 1;
 	volume = 2000
 	},
@@ -60035,7 +60035,7 @@
 	},
 /area/coldcolony/malta/security/securearmory)
 "ycJ" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	volume = 20000
 	},
 /turf/simulated/floor/plating,

@@ -738,7 +738,7 @@
 	},
 /area/shuttle/abandoned)
 "qI" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{

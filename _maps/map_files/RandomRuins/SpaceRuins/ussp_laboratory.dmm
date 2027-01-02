@@ -266,7 +266,7 @@
 	dir = 1;
 	on = 1
 	},
-/obj/machinery/atmospherics/components/unary/tank/air,
+/obj/machinery/atmospherics/components/tank/air,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "caution"

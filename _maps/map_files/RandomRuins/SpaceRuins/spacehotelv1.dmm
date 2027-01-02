@@ -656,7 +656,7 @@
 /turf/simulated/floor/plasteel/grimy,
 /area/ruin/space/spacehotelv1/kitchen)
 "gw" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -1809,7 +1809,7 @@
 /turf/simulated/floor/wood,
 /area/ruin/space/spacehotelv1/guestroom2)
 "qk" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 4
 	},
 /turf/simulated/floor/plating,

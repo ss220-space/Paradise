@@ -3033,7 +3033,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "Xb" = (
-/obj/machinery/atmospherics/components/unary/tank{
+/obj/machinery/atmospherics/components/tank{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -3186,7 +3186,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 "ZW" = (
-/obj/machinery/atmospherics/components/unary/tank/air/ninja,
+/obj/machinery/atmospherics/components/tank/air,
 /turf/simulated/floor/plating,
 /area/ruin/unpowered)
 

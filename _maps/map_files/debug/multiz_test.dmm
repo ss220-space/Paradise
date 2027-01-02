@@ -210,7 +210,7 @@
 /turf/simulated/floor/plasteel,
 /area/construction/solars)
 "gn" = (
-/obj/machinery/atmospherics/components/unary/tank/air,
+/obj/machinery/atmospherics/components/tank/air,
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
 "go" = (

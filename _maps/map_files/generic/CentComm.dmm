@@ -5630,7 +5630,7 @@
 /turf/simulated/floor/mineral/plastitanium/nitrogen/blue,
 /area/centcom/vox_station)
 "cTy" = (
-/obj/machinery/atmospherics/components/unary/tank/air/ninja{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 1
 	},
 /turf/simulated/wall/shuttle/nosmooth/interior{
@@ -7217,7 +7217,7 @@
 /turf/simulated/wall/indestructible/iron,
 /area/centcom/syndicate_base/control)
 "dJz" = (
-/obj/machinery/atmospherics/components/unary/tank/nitrogen,
+/obj/machinery/atmospherics/components/tank/nitrogen,
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
 /area/shuttle/vox)
 "dJG" = (
@@ -11855,7 +11855,7 @@
 	},
 /area/shuttle/syndicate)
 "fOC" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -13039,7 +13039,7 @@
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/prison)
 "gpl" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -15016,7 +15016,7 @@
 /turf/simulated/floor/plasteel,
 /area/centcom/ninja/outpost)
 "hqn" = (
-/obj/machinery/atmospherics/components/unary/tank/nitrogen{
+/obj/machinery/atmospherics/components/tank/nitrogen{
 	dir = 8
 	},
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
@@ -29806,7 +29806,7 @@
 	},
 /area/centcom/syndicate_base/elite_squad)
 "nKB" = (
-/obj/machinery/atmospherics/components/unary/tank/air/ninja{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 1
 	},
 /turf/simulated/wall/shuttle/nosmooth/interior{
@@ -35195,7 +35195,7 @@
 /area/centcom/syndicate_base)
 "qla" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/tank/nitrogen{
+/obj/machinery/atmospherics/components/tank/nitrogen{
 	dir = 4
 	},
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
@@ -42060,7 +42060,7 @@
 /obj/structure/light_fake/spot{
 	dir = 8
 	},
-/obj/machinery/atmospherics/components/unary/tank/nitrogen{
+/obj/machinery/atmospherics/components/tank/nitrogen{
 	dir = 4
 	},
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
@@ -45412,7 +45412,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 1
 	},
 /turf/simulated/floor/shuttle{
@@ -45774,7 +45774,7 @@
 	},
 /area/shuttle/trade/sol)
 "uMp" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/black{
@@ -47017,7 +47017,7 @@
 	},
 /area/centcom/central_command_areas/special_operations)
 "vmy" = (
-/obj/machinery/atmospherics/components/unary/tank/nitrogen{
+/obj/machinery/atmospherics/components/tank/nitrogen{
 	dir = 4
 	},
 /obj/effect/mapping_helpers/turfs/damage,

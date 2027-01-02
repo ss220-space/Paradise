@@ -5006,7 +5006,7 @@
 	},
 /area/awaymission/spacebattle/syndicate2)
 "qj" = (
-/obj/machinery/atmospherics/components/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/toxins{
 	dir = 1;
 	volume = 2000
 	},
@@ -6896,7 +6896,7 @@
 	},
 /area/awaymission/spacebattle/syndicate4)
 "wQ" = (
-/obj/machinery/atmospherics/components/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/toxins{
 	dir = 1;
 	volume = 2000
 	},
@@ -8341,7 +8341,7 @@
 	},
 /area/space)
 "BF" = (
-/obj/machinery/atmospherics/components/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/toxins{
 	volume = 2000
 	},
 /obj/structure/window/plasmareinforced{
@@ -9534,7 +9534,7 @@
 	},
 /area/awaymission/spacebattle/hallway10)
 "Fx" = (
-/obj/machinery/atmospherics/components/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/toxins{
 	dir = 1;
 	volume = 2000
 	},
@@ -11378,7 +11378,7 @@
 /turf/simulated/floor/mineral/titanium,
 /area/awaymission/spacebattle/storage)
 "Ln" = (
-/obj/machinery/atmospherics/components/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/toxins{
 	volume = 2000
 	},
 /obj/structure/window/plasmareinforced{
@@ -15244,7 +15244,7 @@
 	},
 /area/awaymission/spacebattle/hallway12)
 "XO" = (
-/obj/machinery/atmospherics/components/unary/tank/toxins{
+/obj/machinery/atmospherics/components/tank/toxins{
 	volume = 2000
 	},
 /obj/structure/window/plasmareinforced{

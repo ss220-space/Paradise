@@ -2899,7 +2899,7 @@
 /area/lavaland/surface/outdoors)
 "kO" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -4168,7 +4168,7 @@
 /turf/simulated/floor/plasteel/white,
 /area/mine/laborcamp)
 "sG" = (
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -4275,7 +4275,7 @@
 /area/lavaland/surface/outdoors)
 "tl" = (
 /obj/effect/decal/cleanable/cobweb2,
-/obj/machinery/atmospherics/components/unary/tank/air{
+/obj/machinery/atmospherics/components/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
