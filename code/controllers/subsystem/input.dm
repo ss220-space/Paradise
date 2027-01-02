@@ -67,7 +67,9 @@ VERB_MANAGER_SUBSYSTEM_DEF(input)
 
 	var/moves_this_run = 0
 	for(var/mob/user in GLOB.keyloop_list)
+		INPUT_WATCH_BEGIN(INPUT_WATCH_MOVE, user)
 		moves_this_run += user.focus?.keyLoop(user.client)//only increments if a player moves due to their own input
+		INPUT_WATCH_END
 
 	movements_per_second = MC_AVG_SECONDS(movements_per_second, moves_this_run, wait TICKS)
 
@@ -80,7 +82,9 @@ VERB_MANAGER_SUBSYSTEM_DEF(input)
 			continue
 
 		average_click_delay = MC_AVG_FAST_UP_SLOW_DOWN(average_click_delay, TICKS2DS((DS2TICKS(world.time) - queued_click.creation_time)))
+		INPUT_WATCH_BEGIN(INPUT_WATCH_CLICK, queued_click)
 		queued_click.InvokeAsync()
+		INPUT_WATCH_END
 
 		current_clicks++
 		deferred_clicks_this_run++

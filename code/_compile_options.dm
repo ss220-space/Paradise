@@ -97,6 +97,22 @@
 #define FAST_REFERENCE_TRACKING
 #endif // REFERENCE_DOING_IT_LIVE
 
+/// Compiles the live reference hunt in: one search per failed type per round, without pausing the garbage collector.
+/// It runs only on a server whose config sets LIVE_REFERENCE_HUNT. Logs to [log_dir]/gc_debug.log.
+/// See /datum/controller/subsystem/garbage/proc/try_hunt_references()
+#define LIVE_REFERENCE_HUNT
+#ifdef LIVE_REFERENCE_HUNT
+#if !defined(UNIT_TESTS) && !defined(REFERENCE_TRACKING)
+#define REFERENCE_TRACKING
+#endif
+#ifndef REFERENCE_DOING_IT_LIVE
+#define REFERENCE_DOING_IT_LIVE
+#endif
+#ifndef FAST_REFERENCE_TRACKING
+#define FAST_REFERENCE_TRACKING
+#endif
+#endif // LIVE_REFERENCE_HUNT
+
 /// Sets up the reftracker to be used locally, to hunt for hard deletions
 /// Errors are logged to [log_dir]/gc_debug.log
 //#define REFERENCE_TRACKING_STANDARD

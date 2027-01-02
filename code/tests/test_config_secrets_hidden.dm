@@ -5,6 +5,7 @@
 /datum/unit_test/config_secrets_hidden/Run()
 	var/static/list/hidden_types = list(
 		/datum/config_entry/string/comms_password,
+		/datum/config_entry/string/topic_vv_key,
 		/datum/config_entry/string/ipintel_email,
 		/datum/config_entry/string/centcom_ban_db_url,
 		/datum/config_entry/str_list/discord_main_webhook_urls,
@@ -66,3 +67,7 @@
 	var/datum/config_entry/string/ipintel_email/ipintel = new
 	TEST_ASSERT(!ipintel.ValidateAndSet("ch@nge.me"), "IPINTEL_EMAIL accepts the old placeholder ch@nge.me")
 	qdel(ipintel)
+	var/datum/config_entry/string/topic_vv_key/vv_key = new
+	var/vv_key_accepted = vv_key.ValidateAndSet(CONFIG_SECRET_PLACEHOLDER)
+	qdel(vv_key)
+	TEST_ASSERT(!vv_key_accepted, "TOPIC_VV_KEY accepts the placeholder [CONFIG_SECRET_PLACEHOLDER]")
