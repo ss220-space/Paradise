@@ -22,14 +22,17 @@ GLOBAL_LIST_INIT(immerse_ignored_movable, typecacheof(list(
 	var/mask_icon = "immerse"
 	/// Alpha of the mask, to make the liquid partially transparent
 	var/alpha = 180
+	/// Whether marked carriers keep their buckled riders out of this element's visual mask.
+	var/respect_rider_immersion_protection = FALSE
 
-/datum/element/immerse/Attach(turf/target, mask_icon = "immerse", alpha = 180)
+/datum/element/immerse/Attach(turf/target, mask_icon = "immerse", alpha = 180, respect_rider_immersion_protection = FALSE)
 	. = ..()
 	if(!isturf(target) || !mask_icon)
 		return ELEMENT_INCOMPATIBLE
 
 	src.mask_icon = mask_icon
 	src.alpha = alpha
+	src.respect_rider_immersion_protection = respect_rider_immersion_protection
 
 	RegisterSignal(target, SIGNAL_ADDTRAIT(TRAIT_IMMERSE_STOPPED), PROC_REF(stop_immersion))
 	RegisterSignal(target, SIGNAL_REMOVETRAIT(TRAIT_IMMERSE_STOPPED), PROC_REF(start_immersion))
@@ -110,7 +113,7 @@ GLOBAL_LIST_INIT(immerse_ignored_movable, typecacheof(list(
 /datum/element/immerse/proc/try_immerse(atom/movable/movable, atom/movable/buckled)
 	var/atom/movable/to_check = buckled || movable
 	if(!(to_check.movement_type & MOVETYPES_NOT_TOUCHING_GROUND) && !movable.throwing)
-		add_immerse_overlay(movable)
+		add_immerse_overlay(movable, buckled)
 	if(buckled)
 		return
 	RegisterSignal(movable, COMSIG_MOVETYPE_FLAG_ENABLED, PROC_REF(on_move_flag_enabled))
@@ -161,18 +164,18 @@ GLOBAL_LIST_INIT(immerse_ignored_movable, typecacheof(list(
 	SIGNAL_HANDLER
 	if(!(flag & MOVETYPES_NOT_TOUCHING_GROUND) || (source.movement_type & MOVETYPES_NOT_TOUCHING_GROUND) || source.throwing)
 		return
-	add_immerse_overlay(source)
+	add_immerse_overlay(source, null)
 	for(var/mob/living/buckled_mob as anything in source.buckled_mobs)
-		add_immerse_overlay(buckled_mob)
+		add_immerse_overlay(buckled_mob, source)
 
 /// Works just like on_move_flag_disabled, except it only has to check that movable isn't flying
 /datum/element/immerse/proc/on_throw_landed(atom/movable/source)
 	SIGNAL_HANDLER
 	if(source.movement_type & MOVETYPES_NOT_TOUCHING_GROUND)
 		return
-	add_immerse_overlay(source)
+	add_immerse_overlay(source, null)
 	for(var/mob/living/buckled_mob as anything in source.buckled_mobs)
-		add_immerse_overlay(buckled_mob)
+		add_immerse_overlay(buckled_mob, source)
 
 /// Called when a movable exits the turf. If its new location is not in the list of turfs with this element,
 /// remove the movable from the element.
@@ -241,7 +244,12 @@ GLOBAL_LIST_INIT(immerse_ignored_movable, typecacheof(list(
 	immersion_masks[mask_key] = target_mask
 	return target_mask
 
-/datum/element/immerse/proc/add_immerse_overlay(atom/movable/movable)
+/// Adds a mask using explicit buckle context, since buckle-change signals run before the mob's buckled value changes.
+/datum/element/immerse/proc/add_immerse_overlay(atom/movable/movable, atom/movable/buckled)
+	if(respect_rider_immersion_protection && buckled && HAS_TRAIT(buckled, TRAIT_RIDER_IMMERSION_PROTECTION))
+		remove_immerse_overlay(movable)
+		return
+
 	// This determines if the overlay should cover the entire surface of the object or not
 	var/layer_to_check = IS_TOPDOWN_PLANE(movable.plane) ? TOPDOWN_WATER_LEVEL_LAYER : WATER_LEVEL_LAYER
 	var/is_below_water = (movable.layer < layer_to_check) ? "underwater-" : ""
@@ -311,7 +319,7 @@ GLOBAL_LIST_INIT(immerse_ignored_movable, typecacheof(list(
 	var/new_height = ceil(max(ICON_SIZE_Y - new_z, ICON_SIZE_Y) / ICON_SIZE_Y)
 	if(old_height != new_height)
 		remove_immerse_overlay(source, FALSE)
-		add_immerse_overlay(source)
+		add_immerse_overlay(source, source.buckled)
 
 	if(source.pixel_z == new_z)
 		return
