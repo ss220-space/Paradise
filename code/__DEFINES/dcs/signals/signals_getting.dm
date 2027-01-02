@@ -4,7 +4,7 @@
 #define COMSIG_GET_MELEE_DAMAGE_DELTAS "get_melee_damage_deltas"
 /// Called when proc need to get bonus icon render key info.
 #define COMSIG_GET_ICON_RENDER_KEY_INFO "get_icon_render_key_info"
-/// Called when proc need to know if mob has exercised.
+/// Called when a mob exercises to add strength points: (mob/living/user, delta, stamina_cost = null, nutrition_cost = null).
 #define COMSIG_MOB_EXERCISED "mob_exercised"
 /// Called when proc need to get organ icon state.
 #define COMSIG_GET_ORGAN_ICON_STATE "get_organ_icon_state"

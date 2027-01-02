@@ -130,3 +130,10 @@
 	VAR_FINAL/seconds_in_low_pressure = 0
 	/// Exposure to damaging heat levels increases stacks, stacks clean over time when temperatures are lower. Stack is consumed to add a wound.
 	var/heat_exposure_stacks = 0
+
+	/// Whether the human currently has the pushup pixel animation sequence running.
+	var/pushup_animation_active = FALSE
+	/// Whether the human's pushup facing direction and lying angle are locked.
+	var/pushup_direction_locked = FALSE
+	/// Forced look value restored when the pushup direction lock ends.
+	var/pushup_restore_forced_look = null
