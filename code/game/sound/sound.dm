@@ -134,10 +134,10 @@ GLOBAL_LIST_EMPTY(cached_songs)
 			//Atmosphere affects sound
 			var/pressure = ONE_ATMOSPHERE
 			if(!turf_loc.blocks_air)
-				var/datum/gas_mixture/hearer_env = turf_loc.get_readonly_air()
+				var/datum/gas_mixture/hearer_env = turf_loc.get_air()
 				pressure = hearer_env.return_pressure()
 			if(!turf_source.blocks_air)
-				var/datum/gas_mixture/source_env = turf_source.get_readonly_air()
+				var/datum/gas_mixture/source_env = turf_source.get_air()
 				pressure = min(pressure, source_env.return_pressure())
 
 			var/pressure_factor = 1

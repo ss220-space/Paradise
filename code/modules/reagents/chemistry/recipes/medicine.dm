@@ -339,7 +339,7 @@
 	name = "Syntmorphine"
 	id = "syntmorphine"
 	result = /datum/reagent/medicine/morphine/syntmorphine
-	required_reagents = list(/datum/reagent/carbon = 2, /datum/reagent/hydrogen = 2, /datum/reagent/consumable/ethanol = 1, /datum/reagent/oxygen = 1)
+	required_reagents = list(/datum/reagent/oil = 4, /datum/reagent/consumable/ethanol = 1, /datum/reagent/oxygen = 1)
 	result_amount = 6
 	min_temp = T0C + 200
 	mix_message = "The solution gurgles, it has an almost incredible calming influence on the mind."

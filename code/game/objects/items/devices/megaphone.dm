@@ -14,7 +14,7 @@
 
 /obj/item/megaphone/attack_self(mob/living/user)
 	if(check_mute(user.ckey, MUTE_IC))
-		to_chat(src, span_warning("You cannot speak in IC (muted)."))
+		to_chat(src, span_warning("You cannot speak in IC (muted)."), confidential = TRUE)
 		return
 	if(!ishuman(user))
 		to_chat(user, span_warning("You don't know how to use this!"))

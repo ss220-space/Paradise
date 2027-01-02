@@ -244,13 +244,14 @@ SUBSYSTEM_DEF(blood)
 	return BLOODLOSS_SPEED_BY_VOLUME_MIN + (BLOODLOSS_SPEED_BY_VOLUME_MAX - BLOODLOSS_SPEED_BY_VOLUME_MIN) * blood_volume_percent
 
 /datum/controller/subsystem/blood/proc/get_bloodloss_speed_mod_by_temperature(mob/living/carbon/human/target)
-	if(target.bodytemperature >= BODYTEMP_NORMAL * 0.75)
+	var/body_temperature = target.get_body_temp_normal()
+	if(target.bodytemperature >= body_temperature * 0.75)
 		return BLOODLOSS_SPEED_BY_TEMP_MAX
 
 	if(target.bodytemperature <= T0C)
 		return BLOODLOSS_SPEED_BY_TEMP_MIN
 
-	var/temperature_percent = clamp((target.bodytemperature - T0C) / (BODYTEMP_NORMAL * 0.75 - T0C), 0, 1)
+	var/temperature_percent = clamp((target.bodytemperature - T0C) / (body_temperature * 0.75 - T0C), 0, 1)
 	return BLOODLOSS_SPEED_BY_TEMP_MIN + (BLOODLOSS_SPEED_BY_TEMP_MAX - BLOODLOSS_SPEED_BY_TEMP_MIN) * temperature_percent
 
 /datum/controller/subsystem/blood/proc/create_arterial_bleeding_splatter(mob/living/carbon/human/target)

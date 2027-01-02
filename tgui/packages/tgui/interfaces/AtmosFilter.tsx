@@ -4,12 +4,13 @@ import {
   NumberInput,
   Section,
 } from 'tgui-core/components';
+import type { BooleanLike } from 'tgui-core/react';
 import { useBackend } from '../backend';
 import { GASES } from '../constants';
 import { Window } from '../layouts';
 
 type AtmosData = {
-  filter_type: string;
+  filter_type: Record<string, BooleanLike>;
 } & AtmosBase;
 
 export interface AtmosBase {
@@ -20,7 +21,7 @@ export interface AtmosBase {
 
 export const AtmosFilter = (props: unknown) => {
   const { act, data } = useBackend<AtmosData>();
-  const { on, pressure, max_pressure, filter_type } = data;
+  const { on, rate, max_rate, filter_types } = data;
 
   return (
     <Window width={380} height={220}>
@@ -41,9 +42,13 @@ export const AtmosFilter = (props: unknown) => {
               <Button
                 icon="fast-backward"
                 textAlign="center"
-                disabled={pressure === 0}
+                disabled={rate === 0}
                 width={2.2}
-                onClick={() => act('min_pressure')}
+                onClick={() =>
+                  act('rate', {
+                    rate: 'min',
+                  })
+                }
               />
               <NumberInput
                 animated
@@ -52,31 +57,35 @@ export const AtmosFilter = (props: unknown) => {
                 lineHeight={1.5}
                 step={10}
                 minValue={0}
-                maxValue={max_pressure}
+                maxValue={max_rate}
                 tickWhileDragging
-                value={pressure}
+                value={rate}
                 onChange={(value) =>
-                  act('custom_pressure', {
-                    pressure: value,
+                  act('rate', {
+                    rate: value,
                   })
                 }
               />
               <Button
                 icon="fast-forward"
                 textAlign="center"
-                disabled={pressure === max_pressure}
+                disabled={rate === max_rate}
                 width={2.2}
-                onClick={() => act('max_pressure')}
+                onClick={() =>
+                  act('rate', {
+                    rate: 'max',
+                  })
+                }
               />
             </LabeledList.Item>
             <LabeledList.Item label="Filter">
               {GASES.map((filter) => (
                 <Button
                   key={filter.label}
-                  selected={filter.tlv === filter_type}
+                  selected={filter.path in filter_types}
                   onClick={() =>
-                    act('set_filter', {
-                      filter: filter.tlv,
+                    act('toggle_filter', {
+                      val: filter.path,
                     })
                   }
                 >

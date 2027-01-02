@@ -18,6 +18,7 @@
 	response_help  = "pets"
 	response_disarm = "gently pushes aside"
 	response_harm   = "hits"
+	minbodytemp = 0
 	maxHealth = 60
 	health = 60
 	blood_volume = BLOOD_VOLUME_NORMAL
@@ -34,17 +35,11 @@
 	footstep_type = FOOTSTEP_MOB_CLAW
 
 	//Space bears aren't affected by atmos.
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	faction = list("russian")
 	gold_core_spawnable = HOSTILE_SPAWN
 	weather_immunities = list(TRAIT_SNOWSTORM_IMMUNE)
-
-/mob/living/simple_animal/hostile/bear/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/bear/Initialize(mapload)
 	. = ..()

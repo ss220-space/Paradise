@@ -693,6 +693,20 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sign/poster/contraband/lusty_xenomorp
 	desc = "Постер с рекламой новых вкусов донк-покетов."
 	icon_state = "poster_donkko"
 
+/obj/structure/sign/poster/contraband/spirattra
+	name = "Тяжелая ноша"
+	desc = "\"Мы несём в себе то, чего не видим.\""
+	icon_state = "spirattra"
+
+/obj/structure/sign/poster/contraband/obscura
+	name = "Тёмные искусства"
+	desc = "Постер с рекламой руководства по Небесной Алхимии, Запретным Языкам и другим тайным знаниям."
+	icon_state = "obscura"
+
+/obj/structure/sign/poster/contraband/pendleton
+	name = "Эфирные скороходы модели №7"
+	desc = "\"Сотканные из зачарованной кожи и пропитанные эфирным серебром, скороходы позволяют владельцу скользить над землёй так же легко, как призрак между завесами. Пендлтон и Ко.\""
+	icon_state = "pendleton"
 
 //MARK: Official posters
 /obj/structure/sign/poster/official

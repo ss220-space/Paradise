@@ -45,7 +45,7 @@
 		if(!check_rights(R_EVENT))
 			return
 		var/say_text = tgui_input_text(usr, "Введите текст, который будет озвучен объектом", "Введите текст", multiline = TRUE, encode = FALSE)
-		atom_say(say_text)
+		atom_say(say_text, confidential = TRUE)
 		log_and_message_admins("atom_said on behalf of [src] the following: [say_text].")
 
 	if(href_list[VV_HK_SPIN_ANIMATION])
@@ -125,6 +125,12 @@
 	var/refid = UID_of(src)
 	. += "[VV_HREF_TARGETREF(refid, VV_HK_AUTO_RENAME, "<b id='name'>[name || type]</b>")]"
 	. += "<br><font size='1'><a href='byond://?_src_=vars;[HrefToken()];rotatedatum=[refid];rotatedir=left'><<</a> <a href='byond://?_src_=vars;[HrefToken()];datumedit=[refid];varnameedit=dir' id='dir'>[dir2text(dir) || dir]</a> <a href='byond://?_src_=vars;[HrefToken()];rotatedatum=[refid];rotatedir=right'>>></a></font>"
+
+/// Shows `fingerprintshidden` as its dated lines through `debug_timed_records()`; other vars go to the parent.
+/atom/vv_get_var(var_name)
+	if(var_name == NAMEOF(src, fingerprintshidden))
+		return debug_timed_records(var_name, fingerprintshidden, src)
+	return ..()
 
 /**
  * call back when a var is edited on this atom

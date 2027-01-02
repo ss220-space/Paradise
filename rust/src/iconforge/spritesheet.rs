@@ -106,42 +106,48 @@ pub fn generate_spritesheet(
         }
     };
 
-    // Pre-load all the DMIs now.
-    // This is much faster than doing it as we go (tested!), because sometimes multiple parallel iterators need the DMI.
-    sprites_map.par_iter().for_each(|(sprite_name, icon)| {
-        zone!("sprite_to_icons");
-
-        icon.get_nested_icons(true)
-            .into_par_iter()
-            .for_each(|icon| match image_cache::filepath_to_dmi(&icon.icon_file) {
-                Ok(_) => {
-                    if hash_icons && !dmi_hashes.contains_key(&icon.icon_file) {
-                        zone!("hash_dmi");
-                        let dmi_path = image_cache::resolve_path(&icon.icon_file);
-                        match file_hash("xxh64_fixed", &dmi_path.to_string_lossy()) {
-                            Ok(hash) => {
-                                zone!("insert_dmi_hash");
-                                dmi_hashes.insert(icon.icon_file.clone(), hash);
-                            }
-                            Err(err) => {
-                                error.lock().unwrap().push(err.to_string());
-                            }
-                        };
-                    }
-                }
-                Err(err) => error.lock().unwrap().push(err.to_string()),
-            });
-
-        {
-            zone!("map_to_base");
-            let base = icon.to_base();
-            tree_bases
-                .lock()
-                .unwrap()
-                .entry(base)
+    // Decode each DMI of the batch once, up front, and keep only the states the batch uses: several parallel
+    // iterators below need the same DMI, and decoding it as we go would repeat the work.
+    let mut states_by_dmi: HashMap<&str, HashSet<&str>> = HashMap::new();
+    for icon in sprites_map.values() {
+        for nested in icon.get_nested_icons(true) {
+            states_by_dmi
+                .entry(nested.icon_file.as_str())
                 .or_default()
-                .push((sprite_name, icon));
+                .insert(nested.icon_state.as_str());
         }
+    }
+    states_by_dmi.par_iter().for_each(|(icon_file, states)| {
+        zone!("preload_dmi_states");
+        match image_cache::cache_dmi_states(icon_file, states) {
+            Ok(()) => {
+                if hash_icons {
+                    zone!("hash_dmi");
+                    let dmi_path = image_cache::resolve_path(icon_file);
+                    match file_hash("xxh64_fixed", &dmi_path.to_string_lossy()) {
+                        Ok(hash) => {
+                            zone!("insert_dmi_hash");
+                            dmi_hashes.insert((*icon_file).to_owned(), hash);
+                        }
+                        Err(err) => {
+                            error.lock().unwrap().push(err.to_string());
+                        }
+                    };
+                }
+            }
+            Err(err) => error.lock().unwrap().push(err.to_string()),
+        }
+    });
+
+    sprites_map.par_iter().for_each(|(sprite_name, icon)| {
+        zone!("map_to_base");
+        let base = icon.to_base();
+        tree_bases
+            .lock()
+            .unwrap()
+            .entry(base)
+            .or_default()
+            .push((sprite_name, icon));
     });
 
     // cache this here so we don't generate the same string 5000 times
@@ -690,10 +696,7 @@ mod tests {
     // or a parallel job reaches it first) must be created again, not skipped.
     #[test]
     fn ensure_dir_exists_recreates_removed_dir() {
-        let dir = std::env::temp_dir().join(format!(
-            "iconforge-ensure-dir-{}",
-            std::process::id()
-        ));
+        let dir = std::env::temp_dir().join(format!("iconforge-ensure-dir-{}", std::process::id()));
         let error = Arc::new(Mutex::new(Vec::new()));
         ensure_dir_exists(dir.clone(), &error);
         assert!(dir.is_dir());

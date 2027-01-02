@@ -11,7 +11,7 @@
 		"[span_bold("Select corner")] -> Left Mouse Button on turf/obj/mob\n\
 		[span_bold("Delete region")] -> Left Mouse Button + Alt on turf/obj/mob\n\
 		[span_bold("Select object type")] -> Right Mouse Button on buildmode button"))
-	)
+	, confidential = TRUE)
 
 /datum/buildmode_mode/fill/change_settings(mob/user)
 	var/target_path = tgui_input_text(user,"Введите путь типа:", "Путь типа", "/obj/structure/closet")
@@ -38,10 +38,10 @@
 	if(left_click && alt_click && !region_check)
 		if(isturf(object) || isobj(object) || ismob(object))
 			objholder = object.type
-			to_chat(user, span_notice("[DECLENT_RU_CAP(object, NOMINATIVE)] ([object.type]) выбран[GEND_A_O_Y(object)]."))
+			to_chat(user, span_notice("[DECLENT_RU_CAP(object, NOMINATIVE)] ([object.type]) выбран[GEND_A_O_Y(object)]."), confidential = TRUE)
 			return
 		else
-			to_chat(user, span_notice("[DECLENT_RU_CAP(object, NOMINATIVE)] не турф, объект, или существо! Пожалуйста, выберите еще раз."))
+			to_chat(user, span_notice("[DECLENT_RU_CAP(object, NOMINATIVE)] не турф, объект, или существо! Пожалуйста, выберите еще раз."), confidential = TRUE)
 	return ..()
 
 /datum/buildmode_mode/fill/handle_selected_area(mob/user, params)
@@ -52,7 +52,7 @@
 			empty_region(block(cornerA,cornerB))
 		else
 			if(isnull(objholder))
-				to_chat(user, span_warning("Сначала выберите тип объекта."))
+				to_chat(user, span_warning("Сначала выберите тип объекта."), confidential = TRUE)
 				deselect_region()
 				return
 

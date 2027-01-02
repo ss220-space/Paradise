@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/conjure/legion_skulls
-	name = "Summon Skulls"
-	desc = "This spell summons three friendly to you legion's skulls."
+	name = "Призыв черепов"
+	english_name = "Summon Skulls"
+	desc = "Это заклинание призывает три дружественных вам черепа легиона."
 	school = SCHOOL_LAVALAND
 	cooldown_time = 15 SECONDS
 	invocation = "TRAKI SUMON!"

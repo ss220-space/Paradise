@@ -86,11 +86,16 @@
 	else
 		apply_damage(shock_damage, STAMINA)
 	if(!(flags & SHOCK_SUPPRESS_MESSAGE))
-		visible_message(
-			span_danger("[capitalize(is_atom_source? source.declent_ru(NOMINATIVE) : "[source]")] ударил[is_atom_source? GEND_A_O_I(source) : ""] током [declent_ru(ACCUSATIVE)]!"),
-			span_userdanger("Вы чувствуете как через ваше тело проходит электрический разряд!"),
-			span_hear("Вы слышите громкий электрический треск."),
-		)
+		var/self_message = span_userdanger("Вы чувствуете как через ваше тело проходит электрический разряд!")
+		var/blind_message = span_hear("Вы слышите громкий электрический треск.")
+		if(flags & SHOCK_ILLUSION)
+			show_message(self_message, EMOTE_VISIBLE, blind_message, EMOTE_AUDIBLE)
+		else
+			visible_message(
+				span_danger("[capitalize(is_atom_source? source.declent_ru(NOMINATIVE) : "[source]")] ударил[is_atom_source? GEND_A_O_I(source) : ""] током [declent_ru(ACCUSATIVE)]!"),
+				self_message,
+				blind_message,
+			)
 	return shock_damage
 
 /mob/living/blob_vore_act(obj/structure/blob/special/core/voring_core)
@@ -250,8 +255,8 @@
 		ExtinguishMob()
 		return FALSE
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/gas = location?.get_readonly_air() // Check if we're standing in an oxygenless environment
-	if(!gas || gas.oxygen() < 1)
+	var/datum/gas_mixture/gas = location?.get_air() // Check if we're standing in an oxygenless environment
+	if(!gas || gas.moles[/datum/gas/oxygen] < 1)
 		ExtinguishMob() //If there's no oxygen in the tile we're on, put out the fire
 		return FALSE
 	location.hotspot_expose(700, 10)

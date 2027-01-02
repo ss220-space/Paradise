@@ -103,7 +103,7 @@
 		)
 
 	var/turf/turf = get_turf(borer.host)
-	turf.add_vomit_floor()
+	turf.add_vomit_floor(borer.host)
 
 	new /mob/living/simple_animal/borer(turf, borer.generation + 1)
 	SEND_SIGNAL(borer, COMSIG_BORER_REPRODUCE, turf)

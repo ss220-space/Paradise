@@ -241,13 +241,15 @@
 /mob/living/proc/on_no_breath_trait_gain(datum/source)
 	SIGNAL_HANDLER
 
-	setOxyLoss(0)
+	// Simple animals route setOxyLoss() through their shared health pool.
+	if(getOxyLoss())
+		setOxyLoss(0)
 
 	clear_alert(ALERT_TOO_MUCH_OXYGEN)
 	clear_alert(ALERT_NOT_ENOUGH_OXYGEN)
 
-	clear_alert(ALERT_TOO_MUCH_TOX)
-	clear_alert(ALERT_NOT_ENOUGH_TOX)
+	clear_alert(ALERT_TOO_MUCH_PLASMA)
+	clear_alert(ALERT_NOT_ENOUGH_PLASMA)
 
 	clear_alert(ALERT_TOO_MUCH_NITRO)
 	clear_alert(ALERT_NOT_ENOUGH_NITRO)

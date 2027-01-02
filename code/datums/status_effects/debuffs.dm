@@ -117,24 +117,28 @@
 
 /datum/status_effect/fang_exhaust/on_apply()
 	var/mob/living/simple_animal/new_owner = owner
+	var/list/updated_coeffs = new_owner.damage_coeff.Copy()
 
-	for(var/thing in new_owner.damage_coeff)
-		if(!new_owner.damage_coeff[thing])
+	for(var/damage_type, coefficient in new_owner.damage_coeff)
+		if(!coefficient)
 			continue
 
-		new_owner.damage_coeff[thing] *= modifier
+		updated_coeffs[damage_type] = coefficient * modifier
 
+	new_owner.damage_coeff = updated_coeffs
 	return ..()
 
 /datum/status_effect/fang_exhaust/on_remove()
 	var/mob/living/simple_animal/new_owner = owner
+	var/list/updated_coeffs = new_owner.damage_coeff.Copy()
 
-	for(var/thing in new_owner.damage_coeff)
-		if(!new_owner.damage_coeff[thing])
+	for(var/damage_type, coefficient in new_owner.damage_coeff)
+		if(!coefficient)
 			continue
 
-		new_owner.damage_coeff[thing] /= modifier
+		updated_coeffs[damage_type] = coefficient / modifier
 
+	new_owner.damage_coeff = updated_coeffs
 	return ..()
 
 // MARK: shadow_boxing
@@ -1238,7 +1242,7 @@
 		if(prob(pukeprob))
 			carbon.AdjustConfused(9 SECONDS)
 			carbon.AdjustStuttering(3 SECONDS)
-			carbon.vomit(15, message = FALSE)
+			carbon.vomit(vomit_flags = VOMIT_CATEGORY_DEFAULT & ~MOB_VOMIT_MESSAGE, lost_nutrition = 15)
 		carbon.Dizzy(15 SECONDS)
 	if(strength >= DISGUST_LEVEL_DISGUSTED)
 		if(prob(25))

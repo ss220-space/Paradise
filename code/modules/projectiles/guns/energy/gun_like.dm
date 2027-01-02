@@ -125,7 +125,8 @@
 	weapon_weight = WEAPON_LIGHT
 	origin_tech = "combat=4;materials=2"
 	cell_type = /obj/item/stock_parts/cell/specter
-	var/obj/item/weapon_cell/magazine = new /obj/item/weapon_cell/specter()
+	/// Magazine inserted into the pistol. The gun fires from this magazine's cell.
+	var/obj/item/weapon_cell/magazine
 	ammo_type = list(/obj/item/ammo_casing/energy/specter/disable, /obj/item/ammo_casing/energy/specter/laser)
 	materials = list(MAT_METAL = 1000)
 	accuracy = GUN_ACCURACY_PISTOL_LASER
@@ -136,6 +137,20 @@
 	)
 	ammo_x_offset = 0
 	actions_types = list(/datum/action/item_action/toggle_firemode)
+
+/obj/item/gun/energy/specter/Initialize(mapload)
+	. = ..()
+	// The base energy gun makes a cell of cell_type. The pistol fires from its magazine's cell instead.
+	QDEL_NULL(cell)
+	magazine = new /obj/item/weapon_cell/specter(src)
+	cell = magazine.get_cell()
+	update_icon(UPDATE_ICON_STATE)
+
+/obj/item/gun/energy/specter/get_magazine()
+	return magazine
+
+/obj/item/gun/energy/specter/can_accept_magazine(obj/item/check_magazine)
+	return is_spectercell(check_magazine)
 
 /obj/item/gun/energy/specter/sibyl/Initialize(mapload)
 	. = ..()

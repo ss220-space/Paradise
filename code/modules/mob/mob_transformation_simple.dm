@@ -5,7 +5,7 @@
 /mob/proc/change_mob_type(new_type = null, turf/location = null, new_name = null as text, delete_old_mob = 0 as num, forcekey = 0)
 
 	if(isnewplayer(src))
-		to_chat(usr, span_warning("cannot convert players who have not entered yet."))
+		to_chat(usr, span_warning("cannot convert players who have not entered yet."), confidential = TRUE)
 		return
 
 	if(!new_type)
@@ -15,11 +15,11 @@
 		new_type = text2path(new_type)
 
 	if(!ispath(new_type))
-		to_chat(usr, "Invalid type path (new_type = [new_type]) in change_mob_type(). Contact a coder.")
+		to_chat(usr, "Invalid type path (new_type = [new_type]) in change_mob_type(). Contact a coder.", confidential = TRUE)
 		return
 
 	if(new_type == /mob/new_player)
-		to_chat(usr, span_warning("cannot convert into a new_player mob type."))
+		to_chat(usr, span_warning("cannot convert into a new_player mob type."), confidential = TRUE)
 		return
 
 	if(SEND_SIGNAL(src, COMSIG_PRE_MOB_CHANGED_TYPE) & COMPONENT_BLOCK_MOB_CHANGE)
@@ -32,7 +32,7 @@
 		M = new new_type( src.loc )
 
 	if(!M || !ismob(M))
-		to_chat(usr, "Type path is not a mob (new_type = [new_type]) in change_mob_type(). Contact a coder.")
+		to_chat(usr, "Type path is not a mob (new_type = [new_type]) in change_mob_type(). Contact a coder.", confidential = TRUE)
 		qdel(M)
 		return
 
@@ -44,7 +44,28 @@
 		M.real_name = src.real_name
 
 	if(src.dna)
-		M.dna = src.dna.Clone()
+		if(ishuman(M))
+			// The species the new type gave the mob already ran on_species_gain() on it and must stay to run its loss.
+			var/mob/living/carbon/human/new_human = M
+			// The new species marked its genes innate when the mob was made; handle_dna() below finds them active and marks nothing.
+			var/list/innate_blocks = new_human.dna.default_blocks
+			var/monkey_state = new_human.dna.GetSEState(GLOB.monkeyblock)
+			var/datum/dna/copy = new_human.take_dna_copy(src.dna)
+			// Genes the old species forced on itself would stay as permanent mutations on a mob of another species.
+			var/list/old_species_genes = src.dna.species.default_genes
+			var/list/new_species_genes = copy.species.default_genes
+			for(var/datum/dna/gene/gene as anything in GLOB.dna_genes)
+				if(!LAZYIN(old_species_genes, gene.type) || LAZYIN(new_species_genes, gene.type))
+					continue
+				copy.SetSEState(gene.block, FALSE)
+				LAZYREMOVE(copy.default_blocks, gene.block)
+			for(var/block in innate_blocks)
+				LAZYOR(copy.default_blocks, block)
+			// The monkey block follows the species, or the next gene check would turn the mob into a monkey or out of one.
+			copy.SetSEState(GLOB.monkeyblock, monkey_state)
+			copy.species.handle_dna(new_human)
+		else
+			M.dna = src.dna.Clone()
 
 	if((mind && isliving(M)) && !forcekey)
 		mind.transfer_to(M)

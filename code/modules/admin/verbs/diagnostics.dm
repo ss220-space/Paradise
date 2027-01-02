@@ -1,30 +1,7 @@
 ADMIN_VERB_VISIBILITY(debug_air_status, ADMIN_VERB_VISIBLITY_FLAG_MAPPING_DEBUG)
 ADMIN_VERB(debug_air_status, R_DEBUG, "Debug Air Status", ADMIN_VERB_NO_DESCRIPTION, ADMIN_CATEGORY_HIDDEN)
 	VERB_ARG_TYPED(target, VERB_ARG_TYPE_TURF, VERB_ARG_SOURCE_WORLD, /turf)
-	if(!isturf(target))
-		return
-
-	var/datum/gas_mixture/gas_mixture = target.get_readonly_air()
-	var/burning = FALSE
-	if(issimulatedturf(target))
-		var/turf/simulated/turf = target
-		if(turf.active_hotspot)
-			burning = TRUE
-
-	var/list/gas_data = gas_mixture_parser_faster(gas_mixture)
-
-	var/list/gas_string = list()
-
-	for(var/gas_id, meta_list in GLOB.gas_meta)
-		var/list/gas_info = meta_list
-		var/gas_name = gas_info[META_GAS_NAME]
-		var/gas_amount = gas_data[gas_id]
-
-		if(gas_amount)
-			gas_string += "[gas_name]: [round(gas_amount, 0.01)] "
-
-	to_chat(user, span_notice("@[target.x],[target.y]:<br> [gas_string.Join("<br>")]<br>[gas_data[TLV_TEMPERATURE]] Kelvin<br>[gas_data[TLV_PRESSURE]] kPa<br>[(burning)? (span_warning("BURNING")) : (null)]"))
-
+	atmos_scan(user.mob, target, silent = TRUE)
 	message_admins("[key_name_admin(user)] has checked the air status of [target]")
 	log_admin("[key_name(user)] has checked the air status of [target]")
 	BLACKBOX_LOG_ADMIN_VERB("Display Air Status")
@@ -110,9 +87,9 @@ ADMIN_VERB(reload_admins, R_SERVER, "Reload Admins", "Reloads all admins from th
 	BLACKBOX_LOG_ADMIN_VERB("Reload All Admins")
 
 ADMIN_VERB(print_jobban_old, R_ADMIN, "Print Jobban Log", "This spams all the active jobban entries for the current round to standard output.", ADMIN_CATEGORY_BAN)
-	to_chat(user, "<b>Jobbans active in this round.</b>")
+	to_chat(user, "<b>Jobbans active in this round.</b>", confidential = TRUE)
 	for(var/t in GLOB.jobban_keylist)
-		to_chat(user, "[t]")
+		to_chat(user, "[t]", confidential = TRUE)
 
 	message_admins("[key_name_admin(user)] has printed the jobban log")
 	log_admin("[key_name(user)] has printed the jobban log")
@@ -122,10 +99,10 @@ ADMIN_VERB(print_jobban_old_filter, R_ADMIN, "Search Jobban Log", "This searches
 	if(!filter)
 		return
 
-	to_chat(user, "<b>Jobbans active in this round.</b>")
+	to_chat(user, "<b>Jobbans active in this round.</b>", confidential = TRUE)
 	for(var/t in GLOB.jobban_keylist)
 		if(findtext(t, filter))
-			to_chat(user, "[t]")
+			to_chat(user, "[t]", confidential = TRUE)
 
 	message_admins("[key_name_admin(user)] has searched the jobban log for [filter]")
 	log_admin("[key_name(user)] has searched the jobban log for [filter]")
@@ -137,7 +114,7 @@ ADMIN_VERB(vv_by_ref, R_DEBUG, "VV by Ref", "Give this a ref string, and you wil
 
 	var/datum/thing = locate(ref_string)
 	if(!thing)
-		to_chat(user, span_warning("That ref string does not correspond to any datum."))
+		to_chat(user, span_warning("That ref string does not correspond to any datum."), confidential = TRUE)
 		return
 
 	user.debug_variables(thing)

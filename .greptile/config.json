@@ -1,0 +1,18 @@
+{
+	"strictness": 2,
+	"commentTypes": [
+		"logic",
+		"syntax"
+	],
+	"effort": "base",
+	"autoReview": [
+		"open"
+	],
+	"triggerOnDrafts": false,
+	"labels": [
+		"greptile"
+	],
+	"ignoreKeywords": "[dnm]\n[do not merge]",
+	"ignorePatterns": "**/*.dmi\n**/*.dmm\n**/*.mid\n**/*.s3m\n**/*.ogg\n**/*.mp3\n**/*.wav\n**/*.png\n**/*.gif\n**/*.svg\n**/*.psd\n**/*.dmi.old\n**/*.ttf\n**/*.woff2\n**/*.so\n**/*.dll\n**/*.exe\n**/*.suo\n**/*.sqlite\n**/*.min.js\n**/*.min.css\n**/bun.lock\n**/package-lock.json\n**/Cargo.lock\nhtml/changelogs/**\nhtml/font-awesome/**\nicons/_nanomaps/**\ntools/build/juke/**\ntools/github-actions/dmm-tools-para",
+	"instructions": "Пиши замечания и сводку на русском языке. Применяй правила корневого AGENTS.md и профильных AGENTS.md ко всем затронутым путям и обеим сторонам изменённого контракта. Если PR меняет правила ревью, отметь это в сводке и оцени изменения по правилам базовой ветки. Приоритеты: корректность, жёсткие удаления и утечки ссылок, безопасность, стоимость на тик, пропущенные регрессионные тесты. Указывай конкретный сценарий и ожидаемый результат для пропущенного теста. Проверяй содержательные правила о комментариях из раздела «DM code». При переименовании или удалении типа проверь ссылки в картах и наличие UpdatePaths. Пропускай форматирование, нарушения, которые уже ловит CI, и отсутствие префикса в названии PR."
+}

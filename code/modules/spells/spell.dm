@@ -43,6 +43,8 @@
 /datum/action/cooldown/spell
 	name = "Spell"
 	desc = "A wizard spell."
+	/// English name used in attack logs when `name` is localized for the player.
+	var/english_name = null
 	background_icon_state = "bg_spell"
 	button_icon_state = "spell_default"
 	overlay_icon_state = "bg_spell_border"
@@ -387,7 +389,7 @@
 	if(owner)
 		SEND_SIGNAL(owner, COMSIG_MOB_CAST_SPELL, src, cast_on)
 		if(owner.ckey)
-			owner.create_attack_log("cast the spell [name][cast_on != owner ? " on / at [cast_on]":""].")
+			owner.create_attack_log("cast the spell [english_name || name][cast_on != owner ? " on / at [cast_on]":""].")
 
 /**
  * Actions done after the main cast is finished.

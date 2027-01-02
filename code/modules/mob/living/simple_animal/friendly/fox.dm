@@ -73,12 +73,7 @@
 
 /mob/living/simple_animal/pet/dog/fox/forest/winter
 	weather_immunities = list(TRAIT_SNOWSTORM_IMMUNE)
-
-/mob/living/simple_animal/pet/dog/fox/forest/winter/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
+	minbodytemp = 0
 
 //Captain fox
 /mob/living/simple_animal/pet/dog/fox/Renault
@@ -107,10 +102,11 @@
 	icon_living = "Syndifox"
 	icon_dead = "Syndifox_dead"
 	icon_resting = "Syndifox_rest"
+	minbodytemp = 0
 	faction = list("syndicate")
 	unique_pet = TRUE
 	gold_core_spawnable = NO_SPAWN
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	tts_seed = "Barney"
 	melee_damage_lower = 10
 	melee_damage_upper = 20
@@ -123,12 +119,6 @@
 		ACCUSATIVE = "Синдилиса",
 		INSTRUMENTAL = "Синдилисом",
 		PREPOSITIONAL = "Синдилисе",
-	)
-
-/mob/living/simple_animal/pet/dog/fox/SyndiFox/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
 	)
 
 /mob/living/simple_animal/pet/dog/fox/Syndifox/Initialize(mapload)
@@ -144,10 +134,11 @@
 	icon_living = "alisa"
 	icon_dead = "alisa_dead"
 	icon_resting = "alisa_rest"
+	minbodytemp = 0
 	faction = list("nanotrasen")
 	unique_pet = TRUE
 	gold_core_spawnable = NO_SPAWN
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	melee_damage_lower = 10
 	melee_damage_upper = 20
 
@@ -159,12 +150,6 @@
 		ACCUSATIVE = "Алису",
 		INSTRUMENTAL = "Алисой",
 		PREPOSITIONAL = "Алисе",
-	)
-
-/mob/living/simple_animal/pet/dog/fox/alisa/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
 	)
 
 /mob/living/simple_animal/pet/dog/fox/alisa/Initialize(mapload)

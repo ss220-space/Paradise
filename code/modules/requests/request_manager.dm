@@ -176,7 +176,6 @@ GLOBAL_DATUM_INIT(requests, /datum/request_manager, new)
 	switch(action)
 		if("pp")
 			var/mob/selected_mob = request.owner?.mob
-			usr.client.VUAP_selected_mob = selected_mob
 			usr.client.selectedPlayerCkey = selected_mob.ckey
 			SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/vuap_personal, selected_mob)
 			return TRUE
@@ -221,7 +220,7 @@ GLOBAL_DATUM_INIT(requests, /datum/request_manager, new)
 			return TRUE
 		if("rply")
 			if(request.req_type == REQUEST_PRAYER)
-				to_chat(usr, "Cannot reply to a prayer")
+				to_chat(usr, "Cannot reply to a prayer", confidential = TRUE)
 				return TRUE
 			var/mob/selected_mob = request.owner?.mob
 			usr.client.admin_headset_message(selected_mob, request.req_type == REQUEST_SYNDICATE ? "Syndicate" : "Centcomm")
@@ -247,7 +246,8 @@ GLOBAL_DATUM_INIT(requests, /datum/request_manager, new)
 				if(announce_to_crew)
 					GLOB.major_announcement.announce(
 						message = "[station_name()], к сожалению, в настоящее время мы не можем направить к вам отряд быстрого реагирования. Ваш запрос на ОБР был отклонен по следующим причинам:\n[reason]",
-						new_title = ANNOUNCE_ERT_UNAVAIL_RU
+						new_title = ANNOUNCE_ERT_UNAVAIL_RU,
+						confidential = TRUE
 					)
 					return
 

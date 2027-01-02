@@ -44,8 +44,8 @@
 	alert_type = /atom/movable/screen/alert/not_enough_oxy
 
 /datum/hallucination/fake_alert/need_plasma
-	alert_category = ALERT_NOT_ENOUGH_TOX
-	alert_type = /atom/movable/screen/alert/not_enough_tox
+	alert_category = ALERT_NOT_ENOUGH_PLASMA
+	alert_type = /atom/movable/screen/alert/not_enough_plas
 
 /datum/hallucination/fake_alert/need_co2
 	alert_category = ALERT_NOT_ENOUGH_CO2
@@ -56,8 +56,8 @@
 	alert_type = /atom/movable/screen/alert/too_much_oxy
 
 /datum/hallucination/fake_alert/bad_plasma
-	alert_category = ALERT_TOO_MUCH_TOX
-	alert_type = /atom/movable/screen/alert/too_much_tox
+	alert_category = ALERT_TOO_MUCH_PLASMA
+	alert_type = /atom/movable/screen/alert/too_much_plas
 
 /datum/hallucination/fake_alert/bad_co2
 	alert_category = ALERT_TOO_MUCH_CO2
@@ -72,12 +72,12 @@
 	alert_type = /atom/movable/screen/alert/fire
 
 /datum/hallucination/fake_alert/hot
-	alert_category = "temp"
+	alert_category = ALERT_TEMPERATURE
 	alert_type = /atom/movable/screen/alert/hot
 	optional_severity = 3
 
 /datum/hallucination/fake_alert/cold
-	alert_category = "temp"
+	alert_category = ALERT_TEMPERATURE
 	alert_type = /atom/movable/screen/alert/cold
 	optional_severity = 3
 

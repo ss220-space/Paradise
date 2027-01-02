@@ -169,8 +169,7 @@
 	footstep = FOOTSTEP_PLATING
 
 /turf/simulated/floor/shuttle/plating/vox	//Vox skipjack plating
-	oxygen = 0
-	nitrogen = MOLES_N2STANDARD + MOLES_O2STANDARD
+	initial_gas_mix = NITROGEN_ATMOS
 
 /turf/simulated/floor/shuttle/transparent_floor
 	icon_state = "transparent"
@@ -196,15 +195,10 @@
 
 /turf/simulated/floor/shuttle/objective_check/vox	//Vox skipjack floors
 	name = "skipjack floor"
-	oxygen = 0
-	nitrogen = MOLES_N2STANDARD + MOLES_O2STANDARD
+	initial_gas_mix = NITROGEN_ATMOS
 
 /turf/simulated/floor/shuttle/airless
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/shuttle/almost_airless
-	oxygen = 0.01
-	nitrogen = 0.01
-	temperature = TCMB
+	initial_gas_mix = ALMOST_AIRLESS_ATMOS

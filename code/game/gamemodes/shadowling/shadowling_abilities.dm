@@ -815,7 +815,7 @@
 	. = ..()
 	var/mob/living/carbon/human/target = cast_on
 
-	target.vomit(0, VOMIT_BLOOD, distance = 2, message = FALSE)
+	target.vomit(lost_nutrition = 0, vomit_flags = VOMIT_CATEGORY_BLOOD & ~MOB_VOMIT_MESSAGE, distance = 2)
 	playsound(owner.loc, 'sound/hallucinations/veryfar_noise.ogg', 50, TRUE)
 	to_chat(owner, span_shadowling("Вы мгновенно изменяете воспоминания <b>[target]</b>, превращая [GEND_HIS_HER(target)] в раба"))
 	to_chat(target, span_userdanger(span_fontsize3("Волна мучительной боли проникает в ваше сознание, и...")))

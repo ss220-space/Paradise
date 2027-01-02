@@ -31,7 +31,7 @@ ADMIN_VERB(view_all_circuits, R_ADMIN, "View All Circuits", "List all circuits i
 
 	var/obj/item/integrated_circuit/circuit = locateUID(params["circuit"])
 	if(!istype(circuit))
-		to_chat(usr, span_warning("Этой схемы больше не существует."))
+		to_chat(usr, span_warning("Этой схемы больше не существует."), confidential = TRUE)
 		return FALSE
 
 	switch(action)
@@ -47,10 +47,10 @@ ADMIN_VERB(view_all_circuits, R_ADMIN, "View All Circuits", "List all circuits i
 			if(!length(errors))
 				return TRUE
 
-			to_chat(usr, span_warning("Каким-то образом, дублирование схемы не удалось!"))
+			to_chat(usr, span_warning("Каким-то образом, дублирование схемы не удалось!"), confidential = TRUE)
 
 			for(var/error in errors)
-				to_chat(usr, span_warning(error))
+				to_chat(usr, span_warning(error), confidential = TRUE)
 
 		if("follow_circuit")
 			usr.client?.admin_follow(circuit)
@@ -66,7 +66,7 @@ ADMIN_VERB(view_all_circuits, R_ADMIN, "View All Circuits", "List all circuits i
 
 		if("open_player_panel")
 			var/datum/mind/inserter = circuit.inserter_mind?.resolve()
-			usr.client.VUAP_selected_mob = inserter?.current
+			vuap_select_mob(usr.client, inserter?.current)
 			usr.client.selectedPlayerCkey = inserter?.current?.ckey
 			SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/vuap_personal)
 

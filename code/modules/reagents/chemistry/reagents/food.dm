@@ -379,6 +379,8 @@
 				victim.damageoverlaytemp = 75
 				victim.Weaken(10 SECONDS)
 				victim.drop_from_active_hand()
+			ADD_TRAIT(victim, TRAIT_ANOSMIA, type)
+			addtimer(TRAIT_CALLBACK_REMOVE(victim, TRAIT_ANOSMIA, type), 30 SECONDS, TIMER_OVERRIDE|TIMER_UNIQUE)
 
 /datum/reagent/consumable/frostoil
 	name = "Ледяное масло"
@@ -496,7 +498,7 @@
 	taste_description = "горячего шоколада"
 
 /datum/reagent/consumable/hot_coco/on_mob_life(mob/living/M)
-	if(M.bodytemperature < BODYTEMP_NORMAL)
+	if(M.bodytemperature < M.get_body_temp_normal())
 		M.adjust_bodytemperature(5 * TEMPERATURE_DAMAGE_COEFFICIENT)
 	return ..()
 
@@ -589,7 +591,7 @@
 	taste_description = "дешёвой лапши и воспоминаний"
 
 /datum/reagent/consumable/hot_ramen/on_mob_life(mob/living/M)
-	if(M.bodytemperature < BODYTEMP_NORMAL)
+	if(M.bodytemperature < M.get_body_temp_normal())
 		M.adjust_bodytemperature(10 * TEMPERATURE_DAMAGE_COEFFICIENT)
 	return ..()
 
@@ -1094,7 +1096,7 @@
 
 /datum/reagent/greenvomit/reaction_turf(turf/T, volume)
 	if(volume >= 5 && !isspaceturf(T))
-		T.add_vomit_floor(FALSE, TRUE)
+		T.add_vomit_floor(vomit_type = /obj/effect/decal/cleanable/vomit/green)
 
 ////Lavaland Flora Reagents////
 

@@ -43,6 +43,8 @@
 	var/protolathe_name
 	/// If TRUE, logistics counts stack.amount (sheets, ore). If FALSE, one stack object is one unit/
 	var/logistics_count_amount = FALSE
+	/// Whether this stack can be used to craft while held in a magnetic gripper.
+	var/can_craft_in_gripper = FALSE
 
 /obj/item/stack/Initialize(mapload, new_amount, merge = TRUE)
 	if(new_amount != null)
@@ -249,7 +251,7 @@
 	var/min = 0
 	var/max = get_amount()
 	var/stackmaterial = tgui_input_number(user, "How many sheets do you wish to take out of this stack? (Max: [max])", "Stack Split", max_value = max, min_value = min)
-	if(isnull(stackmaterial))
+	if(!stackmaterial)
 		return CLICK_ACTION_BLOCKING
 
 	if(!Adjacent(user, 1))
@@ -303,6 +305,15 @@
 
 	recipe.post_build(user, material, result)
 	return TRUE
+
+/// Returns a callback that must stay valid while a recipe is being built, or null if no extra check is needed.
+/obj/item/stack/proc/get_build_check(mob/user)
+	if(!can_craft_in_gripper)
+		return null
+	var/obj/item/gripper/gripper = loc
+	if(!istype(gripper))
+		return null
+	return CALLBACK(gripper, TYPE_PROC_REF(/obj/item/gripper, can_use_recipes), user, src)
 
 /**
  * Recursively builds the recipes data for the given list of recipes, iterating through each recipe.
@@ -365,11 +376,14 @@
 	return material
 
 /obj/item/stack/proc/change_stack(mob/user, amount)
+	if(amount < 1)
+		return
+
 	var/obj/item/stack/material = new type(user, amount, FALSE)
 	. = material
 	use(amount)
 	material.copy_evidences(src)
-	if(!user.put_in_hands(material, merge_stacks = FALSE))
+	if(!user.put_in_hands(material, merge_stacks = FALSE) && !QDELETED(material))
 		material.forceMove(user.drop_location())
 	add_fingerprint(user)
 	material.add_fingerprint(user)

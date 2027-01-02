@@ -62,7 +62,7 @@
 			cyborg_slots = text2num(params["set_cyb"])
 		if("dispatch_ert")
 			if(GLOB.send_emergency_team)
-				to_chat(usr, span_warning("Центральное командование уже направило Отряд Быстрого Реагирования!"))
+				to_chat(usr, span_warning("Центральное командование уже направило Отряд Быстрого Реагирования!"), confidential = TRUE)
 				return
 			var/datum/response_team/D
 			switch(ert_type)
@@ -72,11 +72,11 @@
 					D = new /datum/response_team/red
 				if("Gamma")
 					if(!check_rights(R_EVENT, TRUE, ui.user))
-						to_chat(ui.user, span_warning("Вы не можете отправить ОБР кода Гамма."))
+						to_chat(ui.user, span_warning("Вы не можете отправить ОБР кода Гамма."), confidential = TRUE)
 						return
 					D = new /datum/response_team/gamma
 				else
-					to_chat(usr, span_userdanger("Неверный тип ОБР."))
+					to_chat(usr, span_userdanger("Неверный тип ОБР."), confidential = TRUE)
 					return
 			GLOB.send_emergency_team = TRUE
 			GLOB.ert_request_answered = TRUE
@@ -107,7 +107,6 @@
 
 		if("view_player_panel")
 			var/mob/selected_mob = locateUID(params["uid"])
-			usr.client.VUAP_selected_mob = selected_mob
 			usr.client.selectedPlayerCkey = selected_mob.ckey
 			SSadmin_verbs.dynamic_invoke_verb(ui.user, /datum/admin_verb/vuap_personal, selected_mob)
 
@@ -118,7 +117,8 @@
 				message_announce += " Ваш запрос ОБР был отклонен по следующим причинам:\n[params["reason"]]"
 			GLOB.major_announcement.announce(
 				message = message_announce,
-				new_title = ANNOUNCE_ERT_UNAVAIL_RU
+				new_title = ANNOUNCE_ERT_UNAVAIL_RU,
+				confidential = !!params["reason"]
 			)
 		else
 			return FALSE

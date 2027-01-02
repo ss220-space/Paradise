@@ -1335,21 +1335,6 @@
 "aln" = (
 /turf/simulated/wall/r_wall,
 /area/station/security/processing)
-"alp" = (
-/obj/machinery/atmospherics/trinary/filter/n2{
-	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
-	dir = 1;
-	name = "Фильтр Азота (N2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/station/engineering/atmos)
 "alx" = (
 /obj/structure/window/reinforced{
 	color = "red";
@@ -4724,6 +4709,7 @@
 	name = "Escape Pod Airlock"
 	},
 /obj/effect/landmark/navigate_destination/dockescpod1,
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/additional)
 "aNn" = (
@@ -5580,6 +5566,19 @@
 	icon_state = "white"
 	},
 /area/station/command/office/cmo)
+"aUq" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/turf/simulated/floor/plasteel{
+	icon_state = "bar"
+	},
+/area/station/maintenance/cafeteria)
 "aUt" = (
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
@@ -7238,6 +7237,16 @@
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
 /area/station/security/interrogation)
+"bkK" = (
+/obj/machinery/atmospherics/trinary/filter/o2{
+	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
+	name = "Фильтр Кислорода (O2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/station/maintenance/atmospherics)
 "bkZ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -9492,6 +9501,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
 /obj/structure/barricade/wooden,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plating,
 /area/station/maintenance/secpost)
 "bDn" = (
@@ -9938,6 +9948,16 @@
 	icon_state = "darkbluealt"
 	},
 /area/station/hallway/primary/command/east)
+"bGT" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "trade_dock";
+	locked = 1
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/hallway/secondary/entry/commercial)
 "bHd" = (
 /obj/machinery/vending/wallmed{
 	name = "East Emergency NanoMed";
@@ -12941,6 +12961,23 @@
 "chi" = (
 /turf/simulated/wall,
 /area/station/cargo/lobby)
+"chl" = (
+/obj/machinery/atmospherics/trinary/filter{
+	desc = "Отфильтровывает токсины из трубы и отправляет их в камеру хранения";
+	name = "Фильтр Токсинов (Плазма)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "chq" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
@@ -17670,6 +17707,16 @@
 	icon_state = "blue"
 	},
 /area/hydroponics)
+"cXa" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/trinary/filter/co2{
+	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
+	name = "Фильтр Углекислого Газа (СO2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/atmospherics)
 "cXg" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -20060,6 +20107,20 @@
 	icon_state = "arrival"
 	},
 /area/station/hallway/secondary/entry)
+"dsS" = (
+/obj/machinery/atmospherics/trinary/filter/n2o{
+	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
+	name = "Фильтр Оксида Азота (NO2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "dsV" = (
 /obj/machinery/door/airlock{
 	id_tag = "toilet7";
@@ -22625,12 +22686,8 @@
 /area/space)
 "dUb" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/cap/hidden/supply,
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers,
 /obj/structure/cable,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
@@ -23265,16 +23322,6 @@
 "eaw" = (
 /turf/simulated/floor/wood,
 /area/station/command/office/blueshield)
-"eaK" = (
-/obj/machinery/atmospherics/trinary/filter/o2{
-	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
-	name = "Фильтр Кислорода (O2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plating,
-/area/station/maintenance/atmospherics)
 "eaM" = (
 /obj/machinery/recharge_station,
 /obj/effect/turf_decal/delivery/red/hollow,
@@ -27710,7 +27757,7 @@
 /turf/simulated/floor/carpet/green,
 /area/station/commons/mrchangs)
 "eOy" = (
-/obj/item/storage/bible,
+/obj/item/storage/bible/copy,
 /obj/structure/railing{
 	dir = 8
 	},
@@ -29267,6 +29314,17 @@
 /obj/item/radio/intercom/directional/east,
 /turf/simulated/floor/plating,
 /area/station/security/hallway/perma)
+"fcJ" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/machinery/door/airlock/external{
+	id_tag = "ntstation";
+	locked = 1
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plating,
+/area/station/maintenance/tourist)
 "fcL" = (
 /obj/structure/table,
 /obj/item/storage/box/donkpockets{
@@ -29352,6 +29410,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/commercial)
 "fdg" = (
@@ -29389,6 +29448,18 @@
 	},
 /turf/simulated/floor/grass,
 /area/station/hallway/secondary/exit)
+"fdn" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/cap/hidden/supply{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/apmaint)
 "fdt" = (
 /obj/machinery/ai_status_display{
 	pixel_y = 32;
@@ -29676,6 +29747,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /mob/living/simple_animal/slime/random,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/xenozoo)
 "ffL" = (
@@ -31402,20 +31474,6 @@
 /obj/machinery/space_heater,
 /turf/simulated/floor/plating,
 /area/station/maintenance/ai)
-"fvy" = (
-/obj/machinery/atmospherics/trinary/filter/n2o{
-	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
-	name = "Фильтр Оксида Азота (NO2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/station/engineering/atmos)
 "fvE" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -32797,16 +32855,6 @@
 	icon_state = "blue"
 	},
 /area/station/hallway/primary/fore)
-"fIU" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "MiniSat Maintenance";
-	req_access = list(75)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/ai)
 "fJa" = (
 /obj/machinery/optable,
 /obj/machinery/shower/directional/north,
@@ -35703,18 +35751,6 @@
 	icon_state = "blue"
 	},
 /area/station/maintenance/medroom)
-"gjp" = (
-/obj/machinery/atmospherics/trinary/filter/flipped/n2{
-	desc = "Отфильтровывает азот из трубы и отправляет их в камеру хранения";
-	name = "Фильтр Азота (N2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "yellowfull"
-	},
-/area/station/maintenance/atmospherics)
 "gjv" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/turf_decal/stripes/line{
@@ -43459,12 +43495,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
 /obj/machinery/door/firedoor,
 /obj/machinery/door_control{
 	id = "roboticsshutters";
@@ -44301,6 +44331,12 @@
 	color = "orange"
 	},
 /area/station/command/office/captain)
+"hHF" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel/grimy,
+/area/station/service/bar)
 "hHH" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -48116,12 +48152,6 @@
 	icon_state = "tranquillite"
 	},
 /area/station/service/kitchen)
-"ipc" = (
-/obj/structure/safe/floor,
-/obj/item/seeds/wheat/meat,
-/obj/item/gun/energy/floragun/old,
-/turf/simulated/floor/grass,
-/area/station/maintenance/garden)
 "iph" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -48256,6 +48286,9 @@
 /area/station/maintenance/brig)
 "iqo" = (
 /obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "cult"
 	},
@@ -50169,6 +50202,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/commercial)
 "iGc" = (
@@ -52640,12 +52674,6 @@
 	id_tag = "RoboDesk";
 	name = "Robotics Privacy Shutter"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
 /obj/structure/cable,
 /obj/structure/table/reinforced,
 /obj/item/folder,
@@ -53579,9 +53607,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 9
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/structure/cable,
 /obj/machinery/hologram/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
@@ -55118,6 +55144,7 @@
 	req_access = list(2);
 	security_level = 1
 	},
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/station/security/hallway/secure)
 "jxP" = (
@@ -62064,6 +62091,9 @@
 "kHu" = (
 /obj/machinery/power/apc/directional/east,
 /obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "cult"
 	},
@@ -62994,7 +63024,6 @@
 /obj/structure/barricade/wooden{
 	layer = 3.5
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -64779,6 +64808,23 @@
 /obj/item/folder/red,
 /turf/simulated/floor/plating,
 /area/station/maintenance/secpost)
+"lfF" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/machinery/door/airlock/external{
+	hackProof = 1;
+	id_tag = "emergency_home";
+	locked = 1;
+	name = "Security Escape Airlock";
+	req_access = list(63)
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel,
+/area/station/hallway/secondary/exit)
 "lfJ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 6
@@ -68505,6 +68551,7 @@
 	use_power = 0
 	},
 /obj/effect/landmark/navigate_destination/gamma_armory,
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/station/security/hallway/secure)
 "lOt" = (
@@ -71169,7 +71216,7 @@
 	layer = 3.2
 	},
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 4
+	dir = 1
 	},
 /obj/structure/sign/poster/contraband/random{
 	pixel_x = 32
@@ -72096,21 +72143,6 @@
 "muK" = (
 /turf/simulated/floor/plating,
 /area/station/hallway/secondary/exit)
-"muN" = (
-/obj/machinery/atmospherics/trinary/filter/o2{
-	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
-	dir = 1;
-	name = "Фильтр Кислорода (O2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/station/engineering/atmos)
 "mvd" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/directional/south,
@@ -73705,6 +73737,21 @@
 	icon_state = "darkpurple"
 	},
 /area/station/medical/virology/lab)
+"mIK" = (
+/obj/machinery/atmospherics/trinary/filter/o2{
+	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
+	dir = 1;
+	name = "Фильтр Кислорода (O2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "mIL" = (
 /obj/machinery/light{
 	dir = 4
@@ -74611,23 +74658,6 @@
 	dir = 1
 	},
 /area/station/cargo/lobby)
-"mRl" = (
-/obj/machinery/atmospherics/trinary/filter{
-	desc = "Отфильтровывает токсины из трубы и отправляет их в камеру хранения";
-	name = "Фильтр Токсинов (Плазма)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 8
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/station/engineering/atmos)
 "mRm" = (
 /obj/machinery/power/apc/directional/south,
 /obj/structure/cable,
@@ -74842,7 +74872,9 @@
 "mSS" = (
 /obj/structure/disposalpipe/segment,
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "red"
@@ -75282,6 +75314,18 @@
 /obj/effect/landmark/start/civilian,
 /turf/simulated/floor/carpet/purple,
 /area/station/service/bar/atrium)
+"mWZ" = (
+/obj/machinery/atmospherics/trinary/filter/flipped/n2{
+	desc = "Отфильтровывает азот из трубы и отправляет их в камеру хранения";
+	name = "Фильтр Азота (N2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plasteel{
+	icon_state = "yellowfull"
+	},
+/area/station/maintenance/atmospherics)
 "mXb" = (
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 4
@@ -76547,6 +76591,14 @@
 /obj/structure/flora/grass/jungle,
 /turf/simulated/floor/grass,
 /area/station/commons/fitness)
+"nhv" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "ferry_home";
+	locked = 1
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel,
+/area/station/hallway/secondary/entry/additional)
 "nhC" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
@@ -79515,6 +79567,7 @@
 	name = "Escape Pod Airlock"
 	},
 /obj/effect/landmark/navigate_destination/dockescpod2,
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/eastarrival)
 "nER" = (
@@ -79605,6 +79658,21 @@
 	icon_state = "floorgrime"
 	},
 /area/station/maintenance/fpmaint)
+"nFN" = (
+/obj/machinery/atmospherics/trinary/filter/n2{
+	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
+	dir = 1;
+	name = "Фильтр Азота (N2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "nFU" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 6
@@ -81070,6 +81138,7 @@
 	id_tag = "Cargo_lockdown";
 	name = "Cargo Lockdown"
 	},
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/delivery)
 "nSi" = (
@@ -81886,6 +81955,9 @@
 "oaf" = (
 /obj/structure/sink/kitchen/directional/east,
 /obj/structure/extinguisher_cabinet/directional/east,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
 /turf/simulated/floor/plasteel/grimy,
 /area/station/service/bar)
 "oak" = (
@@ -83028,6 +83100,23 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
+"okM" = (
+/obj/machinery/atmospherics/trinary/filter/co2{
+	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
+	name = "Фильтр Углекислого Газа (СO2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "okO" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -87335,6 +87424,9 @@
 	dir = 4
 	},
 /obj/structure/cable/layer3,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
 /turf/simulated/floor/redgrid,
 /area/station/ai/satellite/chamber)
 "oZt" = (
@@ -88102,6 +88194,22 @@
 	slowdown = -0.3
 	},
 /area/station/hallway/primary/central)
+"phh" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/machinery/door/airlock/external{
+	hackProof = 1;
+	id_tag = "emergency_home";
+	locked = 1;
+	name = "Escape Airlock"
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel,
+/area/station/hallway/secondary/exit)
 "phj" = (
 /obj/structure/sign/pods,
 /turf/simulated/wall,
@@ -96121,7 +96229,9 @@
 /area/station/hallway/primary/central/second/north)
 "qxa" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 4
+	},
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
@@ -97041,6 +97151,7 @@
 	name = "Escape Pod Airlock"
 	},
 /obj/effect/landmark/navigate_destination/dockescpod3,
+/obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint3)
 "qEw" = (
@@ -99461,16 +99572,6 @@
 /obj/structure/reagent_dispensers/watertank,
 /turf/simulated/floor/plating,
 /area/station/maintenance/xenozoo)
-"qZO" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/trinary/filter/co2{
-	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
-	name = "Фильтр Углекислого Газа (СO2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/atmospherics)
 "qZT" = (
 /obj/structure/closet/masks,
 /obj/machinery/newscaster/directional/north,
@@ -100127,6 +100228,9 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 1
 	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "arrival"
 	},
@@ -100347,17 +100451,6 @@
 	icon_state = "cafeteria"
 	},
 /area/station/science/break_room)
-"rhP" = (
-/obj/structure/railing{
-	dir = 4
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 4
-	},
-/obj/structure/chair/wood,
-/obj/effect/decal/cleanable/dust,
-/turf/simulated/floor/wood,
-/area/station/maintenance/casino)
 "rhQ" = (
 /obj/structure/extinguisher_cabinet/directional/north,
 /turf/simulated/floor/plasteel{
@@ -108658,7 +108751,9 @@
 	},
 /area/station/commons/locker)
 "sCG" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 8
+	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 8
 	},
@@ -110669,23 +110764,6 @@
 	icon_state = "whitegreen"
 	},
 /area/station/medical/virology/lab)
-"sSB" = (
-/obj/machinery/atmospherics/trinary/filter/co2{
-	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
-	name = "Фильтр Углекислого Газа (СO2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 8
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/station/engineering/atmos)
 "sSF" = (
 /turf/simulated/wall/r_wall,
 /area/station/command/office/rd)
@@ -112332,6 +112410,14 @@
 /obj/item/chair,
 /turf/simulated/floor/plating,
 /area/station/maintenance/secpost)
+"thN" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "specops_home";
+	locked = 1
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel,
+/area/station/hallway/secondary/entry/additional)
 "thP" = (
 /obj/structure/holosign/barrier/engineering,
 /turf/simulated/floor/plating,
@@ -115387,8 +115473,8 @@
 "tJr" = (
 /obj/structure/cable,
 /obj/effect/landmark/start/chaplain,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 1
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
@@ -119743,6 +119829,12 @@
 	icon_state = "brown"
 	},
 /area/station/cargo/office)
+"uwJ" = (
+/obj/structure/safe/floor,
+/obj/item/seeds/wheat/meat,
+/obj/item/gun/energy/floragun/old,
+/turf/simulated/floor/grass,
+/area/station/maintenance/garden)
 "uwK" = (
 /obj/effect/turf_decal/siding/red{
 	dir = 1
@@ -121910,7 +122002,7 @@
 	pixel_y = 5
 	},
 /obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 4
+	dir = 1
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "cult"
@@ -124632,13 +124724,6 @@
 	icon_state = "dark"
 	},
 /area/station/ai/satellite/maintenance)
-"vnf" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/glass/reinforced,
-/area/station/maintenance/fore2)
 "vnm" = (
 /obj/machinery/light{
 	dir = 8
@@ -130228,6 +130313,7 @@
 /obj/structure/barricade/wooden,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plating,
 /area/station/maintenance/gambling_den)
 "wjI" = (
@@ -130757,8 +130843,8 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 5
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
+/obj/machinery/atmospherics/pipe/cap/hidden/supply{
+	dir = 1
 	},
 /obj/structure/cable,
 /obj/machinery/light,
@@ -132747,11 +132833,11 @@
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers{
+	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 8
 	},
 /obj/effect/landmark/start/prisoner,
 /turf/simulated/floor/plating,
@@ -133668,8 +133754,6 @@
 	req_access = list(12,24)
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/barricade/wooden{
 	layer = 3.5
 	},
@@ -139196,6 +139280,7 @@
 "xGL" = (
 /obj/machinery/power/apc/worn_out/directional/east,
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/xenozoo)
 "xGQ" = (
@@ -140507,16 +140592,6 @@
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
 /area/station/science/rnd)
-"xSg" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "MiniSat Maintenance";
-	req_access = list(75)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/ai)
 "xSi" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "browncorner"
@@ -160065,8 +160140,8 @@ eIe
 tkq
 tkq
 lpf
-wpp
-wpp
+bGT
+bGT
 lpf
 tkq
 tkq
@@ -161186,7 +161261,7 @@ lBr
 eIe
 eIe
 qgr
-tYz
+fcJ
 qgr
 eIe
 tkq
@@ -166999,7 +167074,7 @@ wuh
 wuh
 wuh
 xrk
-cgS
+nhv
 hbu
 cgS
 iVl
@@ -170597,7 +170672,7 @@ wuh
 wuh
 wuh
 xMu
-axG
+thN
 hbu
 axG
 iVl
@@ -175627,17 +175702,17 @@ tkq
 tkq
 tkq
 ttS
-oFg
+lfF
 ttS
-oVA
+phh
 ttS
 tkq
 tkq
 tkq
 ttS
-oVA
+phh
 ttS
-oVA
+phh
 ttS
 eIe
 lBr
@@ -179186,7 +179261,7 @@ aKe
 arc
 hdf
 cKY
-aBd
+hHF
 aBd
 vKa
 arc
@@ -179443,7 +179518,7 @@ eDt
 arc
 mOW
 xqJ
-aBd
+hHF
 aBd
 juT
 arc
@@ -188159,15 +188234,15 @@ lAv
 fzD
 qma
 qlV
-sSB
+okM
 mnu
 wix
 mnu
-mRl
+chl
 xYl
 dFj
 nyv
-fvy
+dsS
 nzq
 lVH
 vif
@@ -191757,11 +191832,11 @@ sLJ
 hMB
 wUX
 hMB
-muN
+mIK
 iTO
 uAc
 iTO
-alp
+nFN
 iTO
 iTO
 txx
@@ -233686,7 +233761,7 @@ tgb
 jbc
 rIG
 dHf
-rhP
+eyQ
 tsX
 bdl
 qDi
@@ -240115,11 +240190,11 @@ xyP
 psQ
 sZZ
 vrA
-eaK
+bkK
 vHF
 bsv
-gjp
-qZO
+mWZ
+cXa
 ekK
 lLc
 xep
@@ -245434,7 +245509,7 @@ ojw
 gpa
 mWt
 rLH
-vnf
+cYb
 cGk
 gWF
 rLH
@@ -245499,7 +245574,7 @@ fhQ
 mLc
 qFq
 uGB
-ipc
+uwJ
 hKu
 fBM
 okT
@@ -247057,7 +247132,7 @@ xvf
 jZU
 flC
 flC
-flC
+fdn
 hBw
 mFH
 mOn
@@ -261886,7 +261961,7 @@ uJG
 rxK
 oEL
 oDs
-dCA
+aUq
 pSM
 gJV
 iuU
@@ -265302,7 +265377,7 @@ anl
 anl
 anl
 anl
-xSg
+kth
 anl
 anl
 anl
@@ -267358,7 +267433,7 @@ anl
 anl
 anl
 anl
-fIU
+kth
 anl
 anl
 anl

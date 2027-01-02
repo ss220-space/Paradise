@@ -21,8 +21,7 @@ pub(super) fn ca_step(
                     if cell == DEF_ALIVE || cell == DEF_DEAD {
                         return cell;
                     }
-                    let count =
-                        count_alive_neighbors(grid_ref, x, y, width, height, edge_is_alive);
+                    let count = count_alive_neighbors(grid_ref, x, y, width, height, edge_is_alive);
                     if cell == ALIVE {
                         if count >= survival_limit {
                             ALIVE

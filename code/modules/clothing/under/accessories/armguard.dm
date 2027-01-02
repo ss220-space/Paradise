@@ -27,17 +27,19 @@
 	var/fire_aim_duration = 1
 
 /obj/item/clothing/accessory/armguard/syndicate/Destroy()
-	QDEL_NULL(blade_action)
+	// The parent detaches the armguard, which takes the action from the wearer
 	. = ..()
+	QDEL_NULL(blade_action)
 
 /obj/item/clothing/accessory/armguard/syndicate/on_attached(obj/item/clothing/under/new_suit, mob/attacher)
 	. = ..()
-	if(!has_suit)
+	// A jumpsuit that is not on a mob gets the action from attached_equip() when worn
+	if(!has_suit || !ismob(has_suit.loc))
 		return
 	grant_action(has_suit.loc)
 
 /obj/item/clothing/accessory/armguard/syndicate/on_removed(mob/detacher)
-	if(!has_suit)
+	if(!has_suit || !ismob(has_suit.loc))
 		return ..()
 	remove_action(has_suit.loc)
 	. = ..()

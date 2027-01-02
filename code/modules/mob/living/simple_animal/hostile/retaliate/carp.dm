@@ -7,6 +7,8 @@
 	icon_living = "magicarp"
 	icon_dead = "magicarp_dead"
 	icon_gib = "magicarp_gib"
+	maxbodytemp = 1500
+	minbodytemp = 0
 	tts_seed = "Peon"
 	turns_per_move = 5
 	butcher_results = list(/obj/item/reagent_containers/food/snacks/carpmeat = 2)
@@ -22,7 +24,7 @@
 	attacktext = "кусает"
 	speak_emote = list("скрипит")
 	unique_pet = TRUE
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	faction = list("carp")
 	pressure_resistance = 200
 	AI_delay_max = 0.5 SECONDS
@@ -43,9 +45,3 @@
 		var/mob/living/carbon/human/H = target
 		H.apply_damage(carp_stamina_damage, STAMINA)
 
-/mob/living/simple_animal/hostile/retaliate/luu/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-		maxbodytemp = 1500, \
-	)

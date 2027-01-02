@@ -70,7 +70,7 @@
 
 /obj/machinery/atmospherics/pipe/simple/check_pressure(pressure)
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/environment = location.get_readonly_air()
+	var/datum/gas_mixture/environment = location.get_air()
 
 	var/pressure_difference = pressure - environment.return_pressure()
 

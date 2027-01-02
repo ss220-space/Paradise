@@ -36,7 +36,7 @@ GLOBAL_PROTECT(href_token)
 
 /datum/admins/New(initial_rank, initial_rights, ckey)
 	if(IsAdminAdvancedProcCall())
-		to_chat(usr, span_boldannounceooc("Admin rank creation blocked: Advanced ProcCall detected."))
+		to_chat(usr, span_boldannounceooc("Admin rank creation blocked: Advanced ProcCall detected."), confidential = TRUE)
 		log_and_message_admins("attempted to edit feedback a new admin rank via advanced proc-call")
 		return
 	if(!ckey)
@@ -53,10 +53,9 @@ GLOBAL_PROTECT(href_token)
 	appearance_debug = new(src)
 
 /datum/admins/Destroy()
-	if(IsAdminAdvancedProcCall())
-		to_chat(usr, span_boldannounceooc("Admin rank deletion blocked: Advanced ProcCall detected."))
-		log_and_message_admins("attempted to delete an admin rank via advanced proc-call")
-		return
+	if(refuse_admin_proccall_delete(src))
+		to_chat(usr, span_boldannounceooc("Admin rank deletion blocked: Advanced ProcCall detected."), confidential = TRUE)
+		return QDEL_HINT_LETMELIVE
 	QDEL_NULL(plane_debug)
 	QDEL_NULL(appearance_debug)
 	QDEL_NULL(path_debug)
@@ -64,7 +63,7 @@ GLOBAL_PROTECT(href_token)
 
 /datum/admins/proc/associate(client/C)
 	if(IsAdminAdvancedProcCall())
-		to_chat(usr, span_boldannounceooc("Rank association blocked: Advanced ProcCall detected."))
+		to_chat(usr, span_boldannounceooc("Rank association blocked: Advanced ProcCall detected."), confidential = TRUE)
 		log_and_message_admins("attempted to associate an admin rank to a new client via advanced proc-call")
 		return
 	if(istype(C))
@@ -78,7 +77,7 @@ GLOBAL_PROTECT(href_token)
 
 /datum/admins/proc/disassociate()
 	if(IsAdminAdvancedProcCall())
-		to_chat(usr, span_boldannounceooc("Rank disassociation blocked: Advanced ProcCall detected."))
+		to_chat(usr, span_boldannounceooc("Rank disassociation blocked: Advanced ProcCall detected."), confidential = TRUE)
 		log_and_message_admins("attempted to disassociate an admin rank from a client via advanced proc-call")
 		return
 	if(owner)
@@ -142,7 +141,7 @@ GLOBAL_PROTECT(href_token)
 
 /client/proc/deadmin()
 	if(IsAdminAdvancedProcCall())
-		to_chat(usr, span_boldannounceooc("Deadmin blocked: Advanced ProcCall detected."))
+		to_chat(usr, span_boldannounceooc("Deadmin blocked: Advanced ProcCall detected."), confidential = TRUE)
 		log_and_message_admins("attempted to de-admin a client via advanced proc-call")
 		return
 	GLOB.admin_datums -= ckey
@@ -185,7 +184,7 @@ GLOBAL_PROTECT(href_token)
 			return TRUE
 
 		if(show_msg)
-			to_chat(user, span_red("Ошибка: Вы не админ."))
+			to_chat(user, span_red("Ошибка: Вы не админ."), confidential = TRUE)
 
 		return FALSE
 
@@ -196,7 +195,7 @@ GLOBAL_PROTECT(href_token)
 		return TRUE
 
 	if(show_msg)
-		to_chat(user, span_red("Ошибка: У вас недостаточно прав для этого. Вам необходимы следующие флаги:[rights2text(rights_required, " ")]."))
+		to_chat(user, span_red("Ошибка: У вас недостаточно прав для этого. Вам необходимы следующие флаги:[rights2text(rights_required, " ")]."), confidential = TRUE)
 
 	return FALSE
 

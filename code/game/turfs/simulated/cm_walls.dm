@@ -20,16 +20,25 @@
 	var/neighbors_bitfield = NONE
 	/// When TRUE the corner overlays are skipped (decorated walls and the like)
 	var/special_icon = FALSE
-	/// Wall types we merge with
+	/// Wall types we merge with, subtypes included. Shared through `string_list()`: never change it in place
 	var/list/blend_turfs = list(/turf/simulated/wall)
-	/// Wall types we refuse to merge with
-	var/list/noblend_turfs = list()
-	/// Objects we merge with
+	/// Wall types we refuse to merge with, checked before `blend_turfs`. Shared through `string_list()`: never change it in place
+	var/list/noblend_turfs
+	/// Objects we merge with, subtypes included. Shared through `string_list()`: never change it in place
 	var/list/blend_objects = list(/obj/machinery/door, /obj/structure/window/full)
-	/// Objects we refuse to merge with
+	/// Objects we refuse to merge with, checked before `blend_objects`: it holds every window subtype, so full windows never merge. Shared through `string_list()`: never change it in place
 	var/list/noblend_objects = list(/obj/structure/window)
 
 /turf/simulated/wall/cm/Initialize(mapload)
+	// The lists are not static so that a subtype can redefine them
+	if(blend_turfs)
+		blend_turfs = string_list(blend_turfs)
+	if(noblend_turfs)
+		noblend_turfs = string_list(noblend_turfs)
+	if(blend_objects)
+		blend_objects = string_list(blend_objects)
+	if(noblend_objects)
+		noblend_objects = string_list(noblend_objects)
 	. = ..()
 	if(mapload)
 		return INITIALIZE_HINT_LATELOAD
@@ -88,6 +97,16 @@
 
 	wall_connections = cm_dirs_to_corner_states(wall_dirs)
 
+/**
+ * Checks whether this wall merges with a neighbouring cm wall.
+ *
+ * A wall of the same type always merges; otherwise `noblend_turfs` is checked before `blend_turfs`, so a type in both doesn't merge.
+ *
+ * Arguments:
+ * * target - the neighbouring cm wall
+ *
+ * Returns TRUE if the walls merge, FALSE otherwise.
+ */
 /turf/simulated/wall/cm/proc/cm_can_join_with(turf/simulated/wall/cm/target)
 	if(target.type == type)
 		return TRUE
@@ -97,6 +116,16 @@
 		return TRUE
 	return FALSE
 
+/**
+ * Checks whether this wall merges with an object on a cardinal neighbour turf, such as a door.
+ *
+ * `noblend_objects` is checked before `blend_objects`, so a type in both doesn't merge.
+ *
+ * Arguments:
+ * * target - an object on the neighbouring turf
+ *
+ * Returns TRUE if the wall merges with it, FALSE otherwise.
+ */
 /turf/simulated/wall/cm/proc/cm_can_join_with_object(obj/target)
 	if(is_type_in_list(target, noblend_objects))
 		return FALSE
@@ -250,7 +279,6 @@
 	icon_state = "ancient_stone"
 	walltype = "ancient_stone"
 	baseturf = /turf/simulated/floor/ancient_temple
-	blend_objects = list(/obj/machinery/door, /obj/structure/window/full)
 	var/decoration_type
 
 /turf/simulated/wall/cm/sandstone/runed/LateInitialize()

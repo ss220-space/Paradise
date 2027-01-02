@@ -153,7 +153,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(cmd_assume_direct_control, R_DEBUG|R_ADMIN, "Assume
 		if(tgui_alert(user, "This mob is being controlled by [target.ckey]. Are you sure you wish to assume control of it? [target.ckey] will be made a ghost.", null, list("Yes", "No")) != "Yes")
 			return
 	if(!target || QDELETED(target))
-		to_chat(user, span_warning("The target mob no longer exists."))
+		to_chat(user, span_warning("The target mob no longer exists."), confidential = TRUE)
 		return
 	message_admins(span_adminnotice("[key_name_admin(user)] assumed direct control of [target]."))
 	log_admin("[key_name(user)] assumed direct control of [target].")
@@ -389,7 +389,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(select_equipment, R_EVENT, "Select Equipment", /mob
 		if(HAS_TRAIT(H, TRAIT_WINGDINGS))
 			var/obj/item/translator_chip/wingdings/chip = new
 			retranslator.install_chip(H, chip, ignore_lid = TRUE)
-			to_chat(H, span_notice("В связи с вашим недугом, у вас уже установлен чип Вингдингс."))
+			to_chat(H, span_notice("В связи с вашим недугом, у вас уже установлен чип Вингдингс."), confidential = FALSE)
 
 	log_and_message_admins(span_notice("changed the equipment of [key_name_admin(M)] to [dresscode]."))
 	BLACKBOX_LOG_ADMIN_VERB("Select Equipment")
@@ -454,7 +454,7 @@ ADMIN_VERB(start_singulo, R_DEBUG, "Start Singularity", "Sets up the singularity
 
 	var/turf/admin_turf = get_turf(user.mob)
 	if(!admin_turf)
-		to_chat(user, span_warning("Не удалось определить ваш z-уровень."))
+		to_chat(user, span_warning("Не удалось определить ваш z-уровень."), confidential = TRUE)
 		return
 	var/engine_z = admin_turf.z
 
@@ -479,7 +479,7 @@ ADMIN_VERB(start_singulo, R_DEBUG, "Start Singularity", "Sets up the singularity
 			continue
 		if(!collector.loaded_tank)
 			var/obj/item/tank/internals/plasma/plasma_tank = new(collector)
-			plasma_tank.air_contents.set_toxins(70)
+			plasma_tank.air_contents.set_gas(/datum/gas/plasma, 70)
 			collector.loaded_tank = plasma_tank
 		if(!collector.active)
 			collector.toggle_power()
@@ -540,23 +540,23 @@ ADMIN_VERB(test_pathfinding, R_DEBUG, "Toggle Pathfind Testing", "Enables/Disabl
 ADMIN_VERB(debug_mob_lists, R_DEBUG, "Debug Mob Lists", "For when you just gotta know.", ADMIN_CATEGORY_DEBUG)
 	switch(tgui_input_list(user, "Which list?", items = list("Players", "Admins", "Mobs", "Living Mobs", "Alive Mobs", "Dead Mobs", "Silicons", "Clients", "Respawnable Mobs")))
 		if("Players")
-			to_chat(user, jointext(GLOB.player_list, ","))
+			to_chat(user, jointext(GLOB.player_list, ","), confidential = TRUE)
 		if("Admins")
-			to_chat(user, jointext(GLOB.admins, ","))
+			to_chat(user, jointext(GLOB.admins, ","), confidential = TRUE)
 		if("Mobs")
-			to_chat(user, jointext(GLOB.mob_list, ","))
+			to_chat(user, jointext(GLOB.mob_list, ","), confidential = TRUE)
 		if("Living Mobs")
-			to_chat(user, jointext(GLOB.mob_living_list, ","))
+			to_chat(user, jointext(GLOB.mob_living_list, ","), confidential = TRUE)
 		if("Alive Mobs")
-			to_chat(user, jointext(GLOB.alive_mob_list, ","))
+			to_chat(user, jointext(GLOB.alive_mob_list, ","), confidential = TRUE)
 		if("Dead Mobs")
-			to_chat(user, jointext(GLOB.dead_mob_list, ","))
+			to_chat(user, jointext(GLOB.dead_mob_list, ","), confidential = TRUE)
 		if("Silicons")
-			to_chat(user, jointext(GLOB.silicon_mob_list, ","))
+			to_chat(user, jointext(GLOB.silicon_mob_list, ","), confidential = TRUE)
 		if("Clients")
-			to_chat(user, jointext(GLOB.clients, ","))
+			to_chat(user, jointext(GLOB.clients, ","), confidential = TRUE)
 		if("Respawnable Mobs")
-			to_chat(user, jointext(GLOB.respawnable_list, ","))
+			to_chat(user, jointext(GLOB.respawnable_list, ","), confidential = TRUE)
 
 ADMIN_VERB(display_del_log, R_DEBUG|R_VIEWRUNTIMES, "Display del() Log", "Display del's log of everything that's passed through it.", ADMIN_CATEGORY_DEBUG)
 	var/list/dellog = list("<b>List of things that have gone through qdel this round</b><br><br><ol>")
@@ -665,10 +665,10 @@ ADMIN_VERB(view_runtimes, R_DEBUG|R_VIEWRUNTIMES, "View Runtimes", "Opens the ru
 
 ADMIN_VERB(allow_browser_inspect, R_DEBUG, "Allow Browser Inspect", "Allow browser debugging via inspect.", ADMIN_CATEGORY_DEBUG)
 	if(user.byond_version < 516)
-		to_chat(user, span_warning("You can only use this on 516!"))
+		to_chat(user, span_warning("You can only use this on 516!"), confidential = TRUE)
 		return
 
-	to_chat(user, span_notice("You can now right click to use inspect on browsers."))
+	to_chat(user, span_notice("You can now right click to use inspect on browsers."), confidential = TRUE)
 	winset(user, null, list("browser-options" = "+devtools"))
 	winset(user, null, list("browser-options" = "+find"))
 	winset(user, null, list("browser-options" = "+refresh"))
@@ -718,7 +718,7 @@ ADMIN_VERB(cmd_reload_polls, R_DEBUG, "Reload Polls", "Reloading all polls.", AD
 
 ADMIN_VERB(clear_legacy_asset_cache, R_DEBUG, "Clear Legacy Asset Cache", "Clears the legacy asset cache, regenerating it immediately (may cause lag).", ADMIN_CATEGORY_DEBUG)
 	if(!CONFIG_GET(flag/cache_assets))
-		to_chat(user, span_warning("Asset caching is disabled in the config!"))
+		to_chat(user, span_warning("Asset caching is disabled in the config!"), confidential = TRUE)
 		return
 	var/regenerated = 0
 	for(var/datum/asset/target_spritesheet as anything in valid_subtypesof(/datum/asset))
@@ -727,17 +727,17 @@ ADMIN_VERB(clear_legacy_asset_cache, R_DEBUG, "Clear Legacy Asset Cache", "Clear
 		var/datum/asset/asset_datum = GLOB.asset_datums[target_spritesheet]
 		asset_datum.regenerate()
 		regenerated++
-	to_chat(user, span_notice("Regenerated [regenerated] asset\s."))
+	to_chat(user, span_notice("Regenerated [regenerated] asset\s."), confidential = TRUE)
 
 ADMIN_VERB(clear_smart_asset_cache, R_DEBUG, "Clear Smart Asset Cache", "Clear the smart asset cache, causing it to regenerate next round.", ADMIN_CATEGORY_DEBUG)
 	if(!CONFIG_GET(flag/smart_cache_assets))
-		to_chat(user, span_warning("Smart asset caching is disabled in the config!"))
+		to_chat(user, span_warning("Smart asset caching is disabled in the config!"), confidential = TRUE)
 		return
 	var/cleared = 0
 	for(var/datum/asset/spritesheet_batched/target_spritesheet as anything in valid_subtypesof(/datum/asset/spritesheet_batched))
 		fdel("[ASSET_CROSS_ROUND_SMART_CACHE_DIRECTORY]/spritesheet_cache.[initial(target_spritesheet.name)].json")
 		cleared++
-	to_chat(user, span_notice("Cleared [cleared] asset\s."))
+	to_chat(user, span_notice("Cleared [cleared] asset\s."), confidential = TRUE)
 
 ADMIN_VERB_ONLY_CONTEXT_MENU(cmd_admin_delete, R_DEBUG|R_SPAWN, "Delete", /atom)
 	VERB_ARG_TYPED(target, VERB_ARG_TYPE_OBJ | VERB_ARG_TYPE_MOB | VERB_ARG_TYPE_TURF, VERB_ARG_SOURCE_WORLD, /atom)
@@ -786,7 +786,7 @@ ADMIN_VERB(count_instances, R_DEBUG, "Count Atoms/Datums", "Count how many atom 
 	if(!option)
 		return
 	var/list/result
-	to_chat(user, span_notice("Beginning instance count ([option])"), type = MESSAGE_TYPE_DEBUG)
+	to_chat(user, span_notice("Beginning instance count ([option])"), type = MESSAGE_TYPE_DEBUG, confidential = TRUE)
 	switch(option)
 		if("Atoms")
 			result = count_atoms()
@@ -794,7 +794,7 @@ ADMIN_VERB(count_instances, R_DEBUG, "Count Atoms/Datums", "Count how many atom 
 			result = count_datums()
 
 	if(result)
-		to_chat(user, span_adminnotice("Counted [length(result)] instances, sending compiled JSON file now."), type = MESSAGE_TYPE_DEBUG)
+		to_chat(user, span_adminnotice("Counted [length(result)] instances, sending compiled JSON file now."), type = MESSAGE_TYPE_DEBUG, confidential = TRUE)
 		var/tmp_path = "tmp/instance_count_[user.ckey].json"
 		fdel(tmp_path)
 		rustlib_file_write(json_encode(result, JSON_PRETTY_PRINT), tmp_path)

@@ -9,6 +9,8 @@ GLOBAL_LIST_EMPTY(swarmers)
 	name = "Swarmer"
 	real_name = "Swarmer"
 	desc = "Напишите баг-репорт, если увидили это."
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	health = 35
 	maxHealth = 35
 	status_flags = CANPUSH|CANWEAKEN
@@ -36,7 +38,7 @@ GLOBAL_LIST_EMPTY(swarmers)
 	light_on = FALSE
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE
 	hud_type = /datum/hud/swarmer
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	unsuitable_atmos_damage = 0
 	move_force = MOVE_FORCE_DEFAULT
 	pull_force = PULL_FORCE_DEFAULT
@@ -80,11 +82,6 @@ GLOBAL_LIST_EMPTY(swarmers)
 	grant_actions_by_list(GLOB.swarmer_actions_by_type[type])
 
 /mob/living/simple_animal/hostile/swarmer/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = INFINITY, \
-		minbodytemp = 0, \
-	)
 	AddComponent(\
 		/datum/component/ghost_direct_control, \
 		ban_type = ROLE_SWARMER, \
@@ -364,7 +361,7 @@ GLOBAL_LIST_EMPTY(swarmers)
  * Puts restrains on target and teleports them randomly.
  */
 /mob/living/simple_animal/hostile/swarmer/proc/fail_disperse_teleport(mob/living/target)
-	var/turf/safe_turf = find_safe_turf(z)
+	var/turf/safe_turf = find_safe_turf(z, TRUE)
 	if(!safe_turf)
 		return
 

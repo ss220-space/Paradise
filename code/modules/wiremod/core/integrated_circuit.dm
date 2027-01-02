@@ -617,7 +617,7 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 						return TRUE
 
 					port.set_input(marked_atom)
-					to_chat(user, span_notice("Значение порта \"[port.name]\" обновлено для отмеченного объекта."))
+					to_chat(user, span_notice("Значение порта \"[port.name]\" обновлено для отмеченного объекта."), confidential = TRUE)
 					return TRUE
 
 				if(!marker.marked_atom)
@@ -744,7 +744,7 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 
 		if("add_setter_or_getter")
 			if(setter_and_getter_count >= max_setters_and_getters)
-				to_chat(usr, span_warning("Количество компонентов \"Получить значение\" и \"Задать значение\" достигло максимума!"))
+				to_chat(usr, span_warning("Количество компонентов \"Получить значение\" и \"Задать значение\" достигло максимума!"), confidential = FALSE)
 				return
 
 			var/designated_type = /obj/item/circuit_component/variable/getter

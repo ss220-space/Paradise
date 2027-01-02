@@ -5,7 +5,7 @@
 	luminosity = 1
 	light_height = LIGHTING_HEIGHT_FLOOR
 	vis_flags = VIS_INHERIT_ID	// Important for interaction with and visualization of openspace.
-
+	layer = MAP_EDITOR_TURF_LAYER
 	/// Turf bitflags, see code/__DEFINES/flags.dm
 	var/turf_flags = NONE
 
@@ -22,15 +22,14 @@
 
 	/// Set if the turf should appear on a different layer while in-game and map editing, otherwise use normal layer.
 	var/real_layer = TURF_LAYER
-	layer = MAP_EDITOR_TURF_LAYER
 
-	///Properties for open tiles (/floor)
-	/// All the gas vars, on the turf, are meant to be utilized for initializing a gas datum and setting its first gas values; the turf vars are never further modified at runtime; it is never directly used for calculations by the atmospherics system.
-	var/oxygen = 0
-	var/carbon_dioxide = 0
-	var/nitrogen = 0
-	var/toxins = 0
-	var/sleeping_agent = 0
+	/**
+	 * used for mapping and for breathing while in walls (because that's a thing that needs to be accounted for...)
+	 * string parsed by /datum/gas/proc/copy_from_turf
+	 * approximation of MOLES_O2STANDARD and MOLES_N2STANDARD pending byond allowing constant expressions to be embedded in constant strings
+	 * If someone will place 0 of some gas there, SHIT WILL BREAK. Do not do that.
+	**/
+	var/initial_gas_mix = OPENTURF_DEFAULT_ATMOS
 
 	var/heat_capacity = 1
 
@@ -172,6 +171,7 @@
 	if(!changing_turf)
 		stack_trace("Incorrect turf deletion")
 	changing_turf = FALSE
+	SSturfs_visualization.turfs_visualisation -= src
 
 	if(GET_LOWEST_STACK_OFFSET(z))
 		var/turf/T = GET_TURF_ABOVE(src)
@@ -372,7 +372,7 @@
 	var/old_opacity = opacity
 	// I'm so sorry brother
 	// This is used for a starlight optimization
-	var/old_light_range = light_range
+	var/old_light_on = light_on
 
 	var/old_blueprint_data = blueprint_data
 
@@ -398,8 +398,8 @@
 	// WARNING WARNING
 	// Turfs DO NOT lose their signals when they get replaced, REMEMBER THIS
 	// It's possible because turfs are fucked, and if you have one in a list and it's replaced with another one, the list ref points to the new turf
-	if(old_listen_lookup)
-		LAZYOR(new_turf._listen_lookup, old_listen_lookup)
+	// Before _signal_procs: signals that the old turf took from itself are left out, the new type may not have their procs.
+	new_turf.restore_listeners(old_listen_lookup)
 	if(old_signal_procs)
 		LAZYOR(new_turf._signal_procs, old_signal_procs)
 
@@ -450,7 +450,8 @@
 				lit_turf.update_starlight()
 				for(var/turf/space/space_tile in RANGE_TURFS(1, src) - src)
 					space_tile.update_starlight()
-			else if(old_light_range)
+			// Space to space doesn't change our neighbours, so we keep the starlight we had
+			else if(old_light_on)
 				lit_turf.enable_starlight()
 
 		// If we're a cordon we count against a light, but also don't produce any ourselves
@@ -487,6 +488,34 @@
 
 /turf/proc/BeforeChange()
 	return
+
+/**
+ * Gives the turf the listeners that it had before ChangeTurf() replaced it.
+ *
+ * While the new turf initializes, it doesn't have them yet, so nothing can unregister from it. Listeners that were
+ * deleted meanwhile, such as decals burnt by lava, are left out: a signal to them would runtime. One that unregistered
+ * is left out too if the new turf already had listeners then: without them UnregisterSignal() does nothing.
+ */
+/turf/proc/restore_listeners(list/old_listen_lookup)
+	PRIVATE_PROC(TRUE)
+	for(var/signal_type in old_listen_lookup)
+		var/list/listeners = old_listen_lookup[signal_type]
+		if(!islist(listeners))
+			listeners = list(listeners)
+		for(var/datum/listener as anything in listeners)
+			// One that is still in its Destroy() stays: it unregisters later, and UnregisterSignal() relies on it being in the list.
+			if(QDELETED(listener) && !QDESTROYING(listener))
+				continue
+			if(!listener._signal_procs?[src]?[signal_type])
+				continue
+			var/list/lookup = (_listen_lookup ||= list())
+			var/list/looked_up = lookup[signal_type]
+			if(isnull(looked_up))
+				lookup[signal_type] = listener
+			else if(islist(looked_up))
+				looked_up |= listener
+			else if(looked_up != listener)
+				lookup[signal_type] = list(looked_up, listener)
 
 /turf/proc/is_safe()
 	return FALSE
@@ -887,8 +916,8 @@
 	return FALSE
 
 /turf/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
-	grabber.Move_Pulled(src)
+	. = ..()
+	return grabber.Move_Pulled(src) || .
 
 /// Generates a space underlay for a turf
 /// This provides proper lighting support alongside just looking nice
@@ -959,6 +988,8 @@
 	return target_space_turf
 
 /turf/proc/initialize_milla()
+	if(!SSair.turfs_loaded)
+		return
 	var/datum/milla_safe/initialize_turf/milla = new()
 	milla.invoke_async(src)
 
@@ -977,7 +1008,7 @@
 	var/milla_tick = SSair.milla_tick
 	if(QDELETED(current_hotspot))
 		if(isnull(bound_air) || bound_air.lastread < milla_tick)
-			air = get_readonly_air()
+			air = get_air()
 		else
 			air = bound_air
 
@@ -994,7 +1025,7 @@
 	if(current_hotspot.data_tick != milla_tick)
 		if(!air)
 			if(isnull(bound_air) || bound_air.lastread < milla_tick)
-				air = get_readonly_air()
+				air = get_air()
 			else
 				air = bound_air
 			fuel_burnt = air.fuel_burnt()
@@ -1004,7 +1035,7 @@
 		else
 			current_hotspot.temperature = air.temperature()
 			current_hotspot.volume = CELL_VOLUME
-		current_hotspot.coldfire_possible = !!air.freon()
+		current_hotspot.coldfire_possible = !!air.moles[/datum/gas/freon]
 	else
 		fuel_burnt = current_hotspot.fuel_burnt
 
@@ -1044,7 +1075,7 @@
 	// It's only used here because we know we're in safe code and this method is called a ton.
 	var/datum/gas_mixture/air
 	if(isnull(bound_air) || bound_air.lastread < SSair.milla_tick)
-		air = get_readonly_air()
+		air = get_air()
 	else
 		air = bound_air
 
@@ -1064,20 +1095,18 @@
 	return bound_air
 
 /// Gets a read-only version of this tile's air. Do not use if you intend to modify the air later, implement /datum/milla_safe instead.
-/turf/proc/get_readonly_air()
+/turf/proc/get_air()
 	RETURN_TYPE(/datum/gas_mixture)
 	// This is one of two intended places to call this otherwise-unsafe proc.
 	var/datum/gas_mixture/bound_to_turf/air = private_unsafe_get_air()
 	if(air.lastread < SSair.milla_tick)
 		var/list/milla_tile = new/list(MILLA_TILE_SIZE)
 		get_tile_atmos(src, milla_tile)
-		air.copy_from_milla(milla_tile)
 		air.lastread = SSair.milla_tick
-		// Refresh the readonly copy in place instead of allocating a new one each MILLA tick.
-		air.readonly?.refresh_from(air)
+		air.copy_from_milla(milla_tile)
 		air.dirty = FALSE
 		air.synchronized = FALSE
-	return air.get_readonly()
+	return air
 
 /// Blindly releases air to this tile. Do not use if you care what the tile previously held, implement /datum/milla_safe instead.
 /turf/proc/blind_release_air(datum/gas_mixture/air)
@@ -1100,7 +1129,7 @@
 	get_turf_air(T).copy_from(air)
 
 /turf/return_analyzable_air()
-	return get_readonly_air()
+	return get_air()
 
 /obj/effect/abstract/pressure_overlay
 	name = null

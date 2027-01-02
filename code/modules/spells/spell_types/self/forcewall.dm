@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/forcewall
-	name = "Force Wall"
-	desc = "This spell creates a small unbreakable wall that only you can pass through, and does not need wizard garb. Lasts 30 seconds."
+	name = "Силовой барьер"
+	english_name = "Force Wall"
+	desc = "Это заклинание создаёт небольшую неразрушимую стену, сквозь которую можете пройти только вы. Не требует мантии мага. Держится 30 секунд."
 	school = SCHOOL_TRANSMUTATION
 	cooldown_time = 10 SECONDS
 	cooldown_reduction_per_rank = 1.2 SECONDS
@@ -11,13 +12,18 @@
 	button_icon_state = "shield"
 	var/wall_type = /obj/effect/forcefield/wizard
 
+/// Returns the creator credited with the wall, independently of where it is cast.
+/datum/action/cooldown/spell/forcewall/proc/get_wall_caster(atom/cast_on)
+	return cast_on
+
 /datum/action/cooldown/spell/forcewall/cast(atom/cast_on)
 	. = ..()
-	new wall_type(get_turf(cast_on), cast_on)
+	new wall_type(get_turf(cast_on), get_wall_caster(cast_on))
 
 /datum/action/cooldown/spell/forcewall/greater
-	name = "Greater Force Wall"
-	desc = "Create a larger magical barrier that only you can pass through, but requires wizard garb. Lasts 30 seconds."
+	name = "Великий силовой барьер"
+	english_name = "Greater Force Wall"
+	desc = "Создаёт более крупный магический барьер, сквозь который можете пройти только вы, но требует мантии мага. Держится 30 секунд."
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_WIZARD_GARB
 	invocation = "TARCOL GRANDI ZHERI"
 	invocation_type = INVOCATION_SHOUT
@@ -25,8 +31,9 @@
 
 /datum/action/cooldown/spell/forcewall/greater/cast(atom/cast_on)
 	. = ..()
-	new wall_type(get_step(cast_on, turn(cast_on.dir, 90)), cast_on) //Extra THICK
-	new wall_type(get_step(cast_on, turn(cast_on.dir, 270)), cast_on)
+	var/atom/wall_caster = get_wall_caster(cast_on)
+	new wall_type(get_step(cast_on, turn(cast_on.dir, 90)), wall_caster) //Extra THICK
+	new wall_type(get_step(cast_on, turn(cast_on.dir, 270)), wall_caster)
 
 /datum/action/cooldown/spell/forcewall/greater/noclothes
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC

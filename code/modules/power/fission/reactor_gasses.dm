@@ -7,14 +7,14 @@ GLOBAL_LIST_INIT(reactor_moderator_effects, build_reactor_gas_effects(/datum/rea
 	. = list()
 	for(var/datum/reactor_gas_effect/effect as anything in valid_subtypesof(base_type))
 		var/datum/reactor_gas_effect/instance = new effect()
-		.[instance.gas_id] = instance
+		.[instance.gas] = instance
 
 // MARK: Reactor Gas Effects Datum System
 
 /datum/reactor_gas_effect
 	abstract_type = /datum/reactor_gas_effect
 	/// Gas id
-	var/gas_id
+	var/gas
 	/// Effect description for UI
 	var/desc = ""
 
@@ -36,31 +36,31 @@ GLOBAL_LIST_INIT(reactor_moderator_effects, build_reactor_gas_effects(/datum/rea
 	reactor.gas_reactivity_bonus += reactivity_bonus * mole_fraction * mole_multiplier
 
 /datum/reactor_gas_effect/coolant/nitrogen
-	gas_id = TLV_N2
+	gas = /datum/gas/nitrogen
 	overheat_bonus = 600
 	event_chance_mod = -20
 	desc = "Повышает порог перегрева и снижает шанс аварий."
 
 /datum/reactor_gas_effect/coolant/nitrous_oxide
-	gas_id = TLV_N2O
+	gas = /datum/gas/nitrous_oxide
 	overheat_bonus = 300
 	event_chance_mod = -20
 	desc = "Повышает порог перегрева и снижает шанс аварий."
 
 /datum/reactor_gas_effect/coolant/oxygen
-	gas_id = TLV_O2
+	gas = /datum/gas/oxygen
 	reactivity_bonus = 0.8
 	event_chance_mod = 50
 	desc = "Увеличивает реактивность ценой повышенного шанса аварий."
 
 /datum/reactor_gas_effect/coolant/plasma
-	gas_id = TLV_PL
+	gas = /datum/gas/plasma
 	reactivity_bonus = 0.2
 	overheat_bonus = 200
 	desc = "Повышает реактивность и порог перегрева."
 
 /datum/reactor_gas_effect/coolant/carbon_dioxide
-	gas_id = TLV_CO2
+	gas = /datum/gas/carbon_dioxide
 	event_chance_mod = -60
 	desc = "Значительно снижает шанс аварийных событий."
 
@@ -98,44 +98,44 @@ GLOBAL_LIST_INIT(reactor_moderator_effects, build_reactor_gas_effects(/datum/rea
 	reactor.adjust_damage(-integrity_restore * mole_fraction)
 
 /datum/reactor_gas_effect/moderator/nitrogen
-	gas_id = TLV_N2
+	gas = /datum/gas/nitrogen
 	control_mod = 4
 	radiation_mod = 0.04
 	desc = "Улучшает контроль над реакцией, но повышает радиационный фон."
 
 /datum/reactor_gas_effect/moderator/pluoxium
-	gas_id = TLV_PLUOXIUM
+	gas = /datum/gas/pluoxium
 	control_mod = 6
 	desc = "Значительно улучшает контроль без повышения радиации."
 
 /datum/reactor_gas_effect/moderator/carbon_dioxide
-	gas_id = TLV_CO2
+	gas = /datum/gas/carbon_dioxide
 	control_mod = 8
 	radiation_mod = 0.08
 	desc = "Максимальный контроль ценой экстремальной радиации."
 
 /datum/reactor_gas_effect/moderator/bz
-	gas_id = TLV_BZ
+	gas = /datum/gas/bz
 	permeability_mod = 0.2
 	desc = "Улучшает поглощение тепла от стержней."
 
 /datum/reactor_gas_effect/moderator/water_vapor
-	gas_id = TLV_H2O
+	gas = /datum/gas/water_vapor
 	permeability_mod = 0.4
 	desc = "Значительно улучшает поглощение тепла от стержней."
 
 /datum/reactor_gas_effect/moderator/hypernoblium
-	gas_id = TLV_HYPERNOBLIUM
+	gas = /datum/gas/hypernoblium
 	permeability_mod = 2
 	desc = "Экстремально улучшает поглощение тепла от стержней."
 
 /datum/reactor_gas_effect/moderator/nitryl
-	gas_id = TLV_N2O
+	gas = /datum/gas/nitrous_oxide
 	depletion_mod = 0.67
 	desc = "Ускоряет износ топливных стержней."
 
 /datum/reactor_gas_effect/moderator/healium
-	gas_id = TLV_HEALIUM
+	gas = /datum/gas/healium
 	integrity_restore = 1
 	desc = "Восстанавливает целостность реактора."
 
@@ -144,19 +144,19 @@ GLOBAL_LIST_INIT(reactor_moderator_effects, build_reactor_gas_effects(/datum/rea
 		playsound(reactor, SFX_SM_CALM, 100, TRUE)
 
 /datum/reactor_gas_effect/moderator/plasma
-	gas_id = TLV_PL
+	gas = /datum/gas/plasma
 	power_per_mole = 10 WATTS
 	heat_per_mole = 5
 	desc = "Горит в активной зоне как топливо."
 
 /datum/reactor_gas_effect/moderator/tritium
-	gas_id = TLV_TRITIUM
+	gas = /datum/gas/tritium
 	power_per_mole = 100 WATTS
 	heat_per_mole = 50
 	radiation_mod = 0.2
 	desc = "Сверхэффективное топливо. Повышает радиационный фон."
 
 /datum/reactor_gas_effect/moderator/oxygen
-	gas_id = TLV_O2
+	gas = /datum/gas/oxygen
 	power_mod = 10
 	desc = "Катализатор для газового топлива, умножает выход энергии."

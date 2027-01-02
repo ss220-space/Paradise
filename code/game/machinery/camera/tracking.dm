@@ -95,49 +95,43 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, ai_remove_location, "Удалить 
 
 // Used to allow the AI is write in mob names/camera name from the CMD line.
 /datum/trackable
-	var/list/names = list()
+	/// Camera tags (" (Deactivated)" added for cameras out of use) mapped to cameras, from the AI's last `get_camera_list()`; the camera list verb looks the pick up here
+	var/list/cameras = list()
+
+/// Returns a new list of every living mob `user` can track, each mob under its own unique name: the humans first, then the others, each sorted by name.
+/// Yields when the tick runs over: the camera checks can build many camera chunks at once.
+/datum/trackable/proc/collect_mobs(mob/user)
+	// Every call builds its own lists: calls can overlap during a yield, and each caller resolves its choice against the names it showed.
 	var/list/namecounts = list()
 	var/list/humans = list()
 	var/list/others = list()
-	var/list/cameras = list()
-
-/mob/living/silicon/ai/proc/trackable_mobs()
-
-	track.names.Cut()
-	track.namecounts.Cut()
-	track.humans.Cut()
-	track.others.Cut()
-
-	if(usr.stat == 2)
-		return list()
-
-	for(var/mob/living/M in GLOB.mob_list)
-		if(!M.can_track(usr))
+	for(var/mob/living/target in GLOB.mob_list)
+		CHECK_TICK
+		if(!target.can_track(user))
 			continue
-
-		// Human check
-		var/human = 0
-		if(ishuman(M))
-			human = 1
-
-		var/name = M.name
-		if(name in track.names)
-			track.namecounts[name]++
-			name = text("[] ([])", name, track.namecounts[name])
+		var/name = avoid_assoc_duplicate_keys(target.name, namecounts)
+		if(!name)
+			continue
+		if(ishuman(target))
+			humans[name] = target
 		else
-			track.names.Add(name)
-			track.namecounts[name] = 1
-		if(human)
-			track.humans[name] = M
-		else
-			track.others[name] = M
+			others[name] = target
 
-	var/list/targets = sortList(track.humans) + sortList(track.others)
-
+	var/list/targets = list()
+	for(var/name in sortList(humans))
+		targets[name] = humans[name]
+	for(var/name in sortList(others))
+		targets[name] = others[name]
 	return targets
 
+/mob/living/silicon/ai/proc/trackable_mobs()
+	if(usr.stat == DEAD)
+		return list()
+	return track.collect_mobs(usr)
+
 GAME_VERB_PROC_DESC(/mob/living/silicon/ai, ai_camera_track, "Режим слежения", "Select who you would like to track.", VERB_CATEGORY_AICOMMANDS) //Don't display it on the verb lists. This verb exists purely so you can type "track Oldman Robustin" and follow his ass
-	var/target_name = tgui_input_list(src, "Выберите цель для отслеживания", "Объекты слежения", trackable_mobs())
+	var/list/targets = trackable_mobs()
+	var/target_name = tgui_input_list(src, "Выберите цель для отслеживания", "Объекты слежения", targets)
 
 	if(src.stat == DEAD)
 		to_chat(src, "You can't track with camera because you are dead!")
@@ -145,7 +139,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, ai_camera_track, "Режим сле�
 	if(!target_name)
 		return
 
-	var/mob/target = (isnull(track.humans[target_name]) ? track.others[target_name] : track.humans[target_name])
+	var/mob/target = targets[target_name]
 
 	ai_actual_track(target)
 

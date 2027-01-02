@@ -1069,7 +1069,7 @@
 
 /obj/machinery/smartfridge/drying_rack/emp_act(severity)
 	..()
-	atmos_spawn_air(LINDA_SPAWN_HEAT)
+	atmos_spawn_air(TURF_TEMPERATURE(PLASMA_HEAT_TEMP))
 
 /obj/machinery/smartfridge/drying_rack/ui_act(action, params)
 	. = ..()

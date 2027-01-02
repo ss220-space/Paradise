@@ -220,3 +220,6 @@
 
 	/// Reduces the effects of EMPs, does NOT negate them even at very high numbers
 	var/emp_protection = EMP_PROTECTION_NONE
+
+	/// List of changes to body temperature, used by desease symtoms like fever
+	var/list/body_temp_changes

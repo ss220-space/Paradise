@@ -1,0 +1,92 @@
+## MySQL Connection Configuration
+## This is used for stats, feedback gathering,
+## administration, and the in game library.
+
+## Should SQL be enabled? Uncomment to enable.
+## Default: off
+#SQL_ENABLED
+
+## Database version.  This value is used if SQL_ENABLED is uncommented
+## This value must be set to the version of the paradise schema in use.
+## If this value does not match, the SQL database will not be loaded and an error will be generated.
+## Roundstart will be delayed.
+## Default: 0
+DB_VERSION 40
+
+## Server the MySQL database can be found at.
+# Examples: localhost, 200.135.5.43, www.mysqldb.com, etc.
+## Default: 127.0.0.1
+#ADDRESS 127.0.0.1
+## Set in overrides.txt (private).
+
+## MySQL server port (default is 3306).
+## Default: 3306
+#PORT 3306
+## Set in overrides.txt (private).
+
+## Database for all SQL functions, not just feedback.
+## Default: feedback
+#FEEDBACK_DATABASE feedback
+## Set in overrides.txt (private).
+
+## Database for ckey_whitelist and other custom stuff
+## Default: feedback
+#UTILITY_DATABASE feedback
+## Set in overrides.txt (private).
+
+## Prefix to be added to the name of every table, older databases will require this be set to erro_
+## If left out defaults to erro_ for legacy reasons, if you want no table prefix, give a blank prefix rather then comment out
+## Note, this does not change the table names in the database, you will have to do that yourself.
+## IE:
+##	FEEDBACK_TABLEPREFIX erro_
+##	FEEDBACK_TABLEPREFIX
+##	FEEDBACK_TABLEPREFIX SS13_
+##
+## Leave as is if you are using the standard schema file.
+## Default: erro_
+FEEDBACK_TABLEPREFIX
+
+## Username/Login used to access the database.
+## Default: root
+#FEEDBACK_LOGIN CHANGEME
+## Set in overrides.txt (private).
+
+## Password used to access the database.
+## Default: empty
+#FEEDBACK_PASSWORD CHANGEME
+## Set in overrides.txt (private).
+
+## Time in seconds for asynchronous queries to timeout
+## Set to 0 for infinite
+## Default: 10
+#ASYNC_QUERY_TIMEOUT 10
+
+## Read and write timeout of the Rust SQL connection pool, in seconds. Default 10.
+## Default: 10
+#ASYNC_SQL_QUERY_TIMEOUT 10
+
+## Timeout for blocking queries. Default 5. Nothing in the code reads it at the moment.
+## Default: 5
+#BLOCKING_QUERY_TIMEOUT 5
+
+## Deprecated: the loader moves its value to BLOCKING_QUERY_TIMEOUT and logs a warning. Default 70.
+## Default: 70
+#QUERY_DEBUG_LOG_TIMEOUT 70
+
+## The maximum number of additional threads Rust SQL is allowed to run at once
+## Default: 50
+RUST_SQL_THREAD_LIMIT 100
+
+## Minimum and maximum number of pooled SQL connections. Defaults 1 and 25. Nothing in the code reads them at the moment; the pool gets RUST_SQL_THREAD_LIMIT as its thread limit.
+## Default: 1
+#POOLING_MIN_SQL_CONNECTIONS 1
+## Default: 25
+#POOLING_MAX_SQL_CONNECTIONS 25
+
+## Deprecated: the loader moves its value to POOLING_MAX_SQL_CONNECTIONS and logs a warning. Default 50.
+## Default: 50
+#BSQL_THREAD_LIMIT 50
+
+## Path of the MariaDB server executable (mariadbd.exe), for a local EZDB database. Leave unset on production servers. Nothing in the code reads it at the moment. Set it per server in overrides.txt.
+## Default: empty
+#DB_DAEMON mariadbd.exe

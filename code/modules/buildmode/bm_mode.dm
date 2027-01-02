@@ -36,7 +36,7 @@
 	CRASH("No help defined, yell at a coder")
 
 /datum/buildmode_mode/proc/change_settings(mob/user)
-	to_chat(user, span_warning("There is no configuration available for this mode"))
+	to_chat(user, span_warning("There is no configuration available for this mode"), confidential = TRUE)
 
 /datum/buildmode_mode/proc/Reset()
 	deselect_region()
@@ -80,13 +80,13 @@
 				return
 			if(cornerA && !cornerB)
 				cornerB = select_tile(get_turf(object), AREASELECT_CORNERB)
-				to_chat(user, span_boldwarning("Region selected, if you're happy with your selection left click again, otherwise right click."))
+				to_chat(user, span_boldwarning("Region selected, if you're happy with your selection left click again, otherwise right click."), confidential = TRUE)
 				return
 			handle_selected_area(user, params)
 			deselect_region()
 			return
 		else
-			to_chat(user, span_notice("Region selection canceled!"))
+			to_chat(user, span_notice("Region selection canceled!"), confidential = TRUE)
 			deselect_region()
 			return
 	return FALSE

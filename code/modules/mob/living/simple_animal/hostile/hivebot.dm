@@ -5,6 +5,7 @@
 	icon_state = "basic"
 	icon_living = "basic"
 	icon_dead = "basic"
+	minbodytemp = 0
 	health = 15
 	maxHealth = 15
 	melee_damage_lower = 2
@@ -15,7 +16,7 @@
 	projectiletype = /obj/projectile
 	faction = list("hivebot")
 	check_friendly_fire = 1
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	speak_emote = list("констатирует")
 	gold_core_spawnable = HOSTILE_SPAWN
 	loot = list(/obj/effect/decal/cleanable/blood/gibs/robot)
@@ -24,12 +25,6 @@
 	del_on_death = 1
 	footstep_type = FOOTSTEP_MOB_CLAW
 	AI_delay_max = 0.5 SECONDS
-
-/mob/living/simple_animal/hostile/hivebot/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/hivebot/range
 	desc = "A smallish robot, this one is armed!"

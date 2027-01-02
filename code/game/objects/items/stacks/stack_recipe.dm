@@ -142,13 +142,17 @@
 
 /// Creates the atom defined by the recipe. Should always return the object it creates or FALSE. This proc assumes that the construction is already possible; for checking whether a recipe *can* be built before construction, use try_build()
 /datum/stack_recipe/proc/do_build(mob/user, obj/item/stack/material, multiplier, atom/result)
+	var/datum/callback/build_check = material.get_build_check(user)
+	if(build_check && !build_check.Invoke())
+		return FALSE
+
 	if(time)
 		to_chat(user, span_notice("Building [title]..."))
 		var/calculated_time = time
 		if(modifier_name)
 			CALCULATE_SKILL_MOD(user, modifier_name, mod)
 			calculated_time = calculated_time * mod
-		if(!do_after(user, calculated_time, target = material.loc))
+		if(!do_after(user, calculated_time, target = material.loc, extra_checks = build_check))
 			return FALSE
 
 	if(cult_structure && locate(/obj/structure/cult) in get_turf(src)) //Check again after do_after to prevent queuing construction exploit.

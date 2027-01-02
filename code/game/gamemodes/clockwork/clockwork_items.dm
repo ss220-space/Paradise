@@ -925,7 +925,7 @@
 			user.visible_message(span_warning("As [user] puts [src] on, it flickers off their body!"), span_warning("The curiass flickers off your body, leaving only nausea!"))
 			if(iscarbon(user))
 				var/mob/living/carbon/C = user
-				C.vomit(20)
+				C.vomit(lost_nutrition = 20)
 				C.Knockdown(10 SECONDS)
 		else
 			to_chat(user, span_clocklarge("\"I think this armor is too hot for you to handle.\""))
@@ -1136,7 +1136,7 @@
 			user.visible_message(span_warning("As [user] puts [src] on, it flickers off their head!"), span_warning("The helmet flickers off your head, leaving only nausea!"))
 			if(iscarbon(user))
 				var/mob/living/carbon/C = user
-				C.vomit(20)
+				C.vomit(lost_nutrition = 20)
 				C.Knockdown(10 SECONDS)
 		else
 			to_chat(user, span_clocklarge("\"Do you have a hole in your head? You're about to.\""))

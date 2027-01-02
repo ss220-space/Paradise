@@ -25,6 +25,7 @@
 	var/power_draw_dynamic_kpa_coeff = 0.5
 	var/broken = FALSE
 	var/broken_message = "ERROR"
+	var/gas_type
 
 /obj/machinery/atmospherics/miner/examine(mob/user)
 	. = ..()
@@ -52,12 +53,12 @@
 		return FALSE
 
 	var/turf/simulated/simulated_tile = tile
-	if(simulated_tile.atmos_environment == ENVIRONMENT_LAVALAND)
+	if(simulated_tile.atmos_mode != ATMOS_MODE_SEALED)
 		broken_message = span_boldwarning("DEVICE NOT ENCLOSED IN A PRESSURIZED ENVIRONMENT")
 		set_broken(TRUE)
 		return FALSE
 
-	var/datum/gas_mixture/air = simulated_tile.get_readonly_air()
+	var/datum/gas_mixture/air = simulated_tile.get_air()
 	if(air.return_pressure() > (max_ext_kpa - ((spawn_mol * spawn_temp * R_IDEAL_GAS_EQUATION) / (CELL_VOLUME))))
 		broken_message = span_boldwarning("EXTERNAL PRESSURE OVER THRESHOLD")
 		set_broken(TRUE)
@@ -100,7 +101,7 @@
 		active_power_usage = idle_power_usage
 
 	var/turf/tile = get_turf(src)
-	var/datum/gas_mixture/air = tile.get_readonly_air()
+	var/datum/gas_mixture/air = tile.get_air()
 	var/pressure = air.return_pressure()
 	switch(power_draw)
 		if(GASMINER_POWER_NONE)
@@ -158,12 +159,9 @@
 		return FALSE
 
 	var/datum/gas_mixture/merger = new
-	add_gas_to(merger, spawn_mol * seconds_per_tick)
+	merger.set_gas(gas_type, spawn_mol * seconds_per_tick)
 	merger.set_temperature(spawn_temp)
 	tile.blind_release_air(merger)
-
-/obj/machinery/atmospherics/miner/proc/add_gas_to(datum/gas_mixture/merger, count)
-	return
 
 /obj/machinery/atmospherics/miner/attack_ai(mob/living/silicon/user)
 	if(broken)
@@ -173,148 +171,106 @@
 /obj/machinery/atmospherics/miner/n2o
 	name = "N2O Gas Miner"
 	overlay_color = COLOR_GAS_MINER_N2O
-
-/obj/machinery/atmospherics/miner/n2o/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_sleeping_agent(count)
+	gas_type = /datum/gas/nitrous_oxide
 
 /obj/machinery/atmospherics/miner/nitrogen
 	name = "N2 Gas Miner"
 	overlay_color = COLOR_GAS_MINER_N2
-
-/obj/machinery/atmospherics/miner/nitrogen/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_nitrogen(count)
+	gas_type = /datum/gas/nitrogen
 
 /obj/machinery/atmospherics/miner/oxygen
 	name = "O2 Gas Miner"
 	overlay_color = COLOR_GAS_MINER_O2
-
-/obj/machinery/atmospherics/miner/oxygen/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_oxygen(count)
+	gas_type = /datum/gas/oxygen
 
 /obj/machinery/atmospherics/miner/plasma
 	name = "Plasma Gas Miner"
 	overlay_color = COLOR_RED
-
-/obj/machinery/atmospherics/miner/plasma/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_toxins(count)
+	gas_type = /datum/gas/plasma
 
 /obj/machinery/atmospherics/miner/carbon_dioxide
 	name = "CO2 Gas Miner"
 	overlay_color = COLOR_GAS_MINER_CO2
-
-/obj/machinery/atmospherics/miner/carbon_dioxide/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_carbon_dioxide(count)
+	gas_type = /datum/gas/carbon_dioxide
 
 /obj/machinery/atmospherics/miner/bz
 	name = "BZ Gas Miner"
 	overlay_color = COLOR_GAS_MINER_BZ
-
-/obj/machinery/atmospherics/miner/bz/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_bz(count)
+	gas_type = /datum/gas/bz
 
 /obj/machinery/atmospherics/miner/agent_b
 	name = "Agent B Gas Miner"
 	overlay_color = COLOR_GAS_MINER_AGENT_B
-
-/obj/machinery/atmospherics/miner/agent_b/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_agent_b(count)
+	gas_type = /datum/gas/agent_b
 
 /obj/machinery/atmospherics/miner/freon
 	name = "Freon Gas Miner"
 	overlay_color = COLOR_GAS_MINER_FREON
-
-/obj/machinery/atmospherics/miner/freon/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_freon(count)
+	gas_type = /datum/gas/freon
 
 /obj/machinery/atmospherics/miner/halon
 	name = "Halon Gas Miner"
 	overlay_color = COLOR_GAS_MINER_HALON
-
-/obj/machinery/atmospherics/miner/halon/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_halon(count)
+	gas_type = /datum/gas/halon
 
 /obj/machinery/atmospherics/miner/healium
 	name = "Healium Gas Miner"
 	overlay_color = COLOR_GAS_MINER_HEALIUM
-
-/obj/machinery/atmospherics/miner/healium/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_healium(count)
+	gas_type = /datum/gas/healium
 
 /obj/machinery/atmospherics/miner/hydrogen
 	name = "H2 Gas Miner"
-
-/obj/machinery/atmospherics/miner/hydrogen/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_hydrogen(count)
+	gas_type = /datum/gas/hydrogen
 
 /obj/machinery/atmospherics/miner/hypernoblium
 	name = "Hypernoblium Gas Miner"
 	overlay_color = COLOR_GAS_MINER_HYPERNOBLIUM
-
-/obj/machinery/atmospherics/miner/hypernoblium/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_hypernoblium(count)
+	gas_type = /datum/gas/hypernoblium
 
 /obj/machinery/atmospherics/miner/miasma
 	name = "Miasma Gas Miner"
 	overlay_color = COLOR_GAS_MINER_MIASMA
-
-/obj/machinery/atmospherics/miner/miasma/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_miasma(count)
+	gas_type = /datum/gas/miasma
 
 /obj/machinery/atmospherics/miner/nitrium
 	name = "Nitrium Gas Miner"
 	overlay_color = COLOR_GAS_MINER_NITRIUM
-
-/obj/machinery/atmospherics/miner/nitrium/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_nitrium(count)
+	gas_type = /datum/gas/nitrium
 
 /obj/machinery/atmospherics/miner/pluoxium
 	name = "Pluoxium Gas Miner"
 	overlay_color = COLOR_GAS_MINER_PLUOXIUM
-
-/obj/machinery/atmospherics/miner/pluoxium/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_pluoxium(count)
+	gas_type = /datum/gas/pluoxium
 
 /obj/machinery/atmospherics/miner/proto_nitrate
 	name = "Proto-Nitrate Gas Miner"
 	overlay_color = COLOR_GAS_MINER_PROTO_NITRATE
-
-/obj/machinery/atmospherics/miner/proto_nitrate/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_proto_nitrate(count)
+	gas_type = /datum/gas/proto_nitrate
 
 /obj/machinery/atmospherics/miner/tritium
 	name = "Tritium Gas Miner"
 	overlay_color = COLOR_GAS_MINER_TRITIUM
-
-/obj/machinery/atmospherics/miner/tritium/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_tritium(count)
+	gas_type = /datum/gas/tritium
 
 /obj/machinery/atmospherics/miner/zauker
 	name = "Zauker Gas Miner"
 	overlay_color = COLOR_GAS_MINER_ZAUKER
-
-/obj/machinery/atmospherics/miner/zauker/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_zauker(count)
+	gas_type = /datum/gas/zauker
 
 /obj/machinery/atmospherics/miner/helium
 	name = "Helium Gas Miner"
 	overlay_color = COLOR_GAS_MINER_HELIUM
-
-/obj/machinery/atmospherics/miner/helium/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_helium(count)
+	gas_type = /datum/gas/helium
 
 /obj/machinery/atmospherics/miner/antinoblium
 	name = "Antinoblium Gas Miner"
 	overlay_color = COLOR_GAS_MINER_ANTINOBLIUM
-
-/obj/machinery/atmospherics/miner/antinoblium/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_antinoblium(count)
+	gas_type = /datum/gas/antinoblium
 
 /obj/machinery/atmospherics/miner/water_vapor
 	name = "Water Vapor Gas Miner"
 	overlay_color = COLOR_GAS_MINER_WATER_VAPOR
-
-/obj/machinery/atmospherics/miner/water_vapor/add_gas_to(datum/gas_mixture/merger, count)
-	merger.set_water_vapor(count)
+	gas_type = /datum/gas/water_vapor
 
 #undef GASMINER_POWER_NONE
 #undef GASMINER_POWER_STATIC

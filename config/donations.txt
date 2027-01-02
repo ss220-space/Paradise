@@ -1,0 +1,19 @@
+## The amount of donations to pay for the server infrastructure
+## Default: 20000
+#TARGET_DONATION 20000
+
+## The amount of donations for server infrastructure and TTS
+## Default: 40500
+#TTS_TARGET_DONATION 40500
+
+## Link to boosty
+## Default: https://boosty.to/ss220
+#BOOSTY_URL https://boosty.to/ss220
+
+## Link to kofi
+## Default: https://ko-fi.com/ss220
+#KOFI_URL https://ko-fi.com/ss220
+
+## Link to a Discord channel with detailed information
+## Default: https://discord.com/channels/617003227182792704/952603671475155035/952696004367495188
+#DISCORD_URL https://discord.com/channels/617003227182792704/952603671475155035/952696004367495188

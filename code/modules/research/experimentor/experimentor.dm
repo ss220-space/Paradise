@@ -263,7 +263,10 @@
 			return TRUE
 
 /obj/machinery/r_n_d/experimentor/proc/item_eject()
-	if(isnull(loaded_item))
+	if(QDELETED(loaded_item))
+		loaded_item = null
+		clone_mode = FALSE
+		clone_count = 0
 		return
 
 	var/atom/drop_atom = get_step(src, EAST) || drop_location()
@@ -324,6 +327,8 @@
 		if(new_level)
 			LAZYADD(tech_log, "[tech_id] [new_level], ")
 
+	if(tech_log)
+		research_data.RefreshResearch()
 	return tech_log
 
 /obj/machinery/r_n_d/experimentor/proc/calculate_bonus(datum/tech/tech, value)

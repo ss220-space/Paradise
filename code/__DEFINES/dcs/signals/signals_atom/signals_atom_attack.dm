@@ -60,3 +60,6 @@
 #define COMSIG_ATOM_PREHIT "atom_prehit"
 	#define ATOM_PREHIT_SUCCESS (1<<0)
 	#define ATOM_PREHIT_FAILURE (1<<1)
+
+/// from base of grab_attack(): (mob/living/grabber, atom/movable/grabbed_thing)
+#define COMSIG_ATOM_GRAB_ATTACK "atom_grab_attack"

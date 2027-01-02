@@ -39,8 +39,8 @@
 			return
 		// This should never happen, but if it does it should not be silent.
 		if(deadchat_plays() == COMPONENT_INCOMPATIBLE)
-			to_chat(usr, span_warning("Deadchat control not compatible with [src]."))
+			to_chat(usr, span_warning("Deadchat control not compatible with [src]."), confidential = TRUE)
 			CRASH("deadchat_control component incompatible with object of type: [type]")
-		to_chat(usr, span_notice("Deadchat now control [src]."))
+		to_chat(usr, span_notice("Deadchat now control [src]."), confidential = TRUE)
 		log_admin("[key_name(usr)] has added deadchat control to [src]")
 		message_admins(span_adminnotice("[key_name(usr)] has added deadchat control to [src]"))

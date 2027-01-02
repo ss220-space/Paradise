@@ -109,12 +109,7 @@
 			else if(occupant.bodytemperature > sp.heat_level_1)
 				occupantData["temperatureSuitability"] = 1
 		else if(isanimal(occupant))
-			var/mob/living/simple_animal/silly = occupant
-			var/datum/component/animal_temperature/temp = silly.GetComponent(/datum/component/animal_temperature)
-			if(silly.bodytemperature < temp?.minbodytemp)
-				occupantData["temperatureSuitability"] = -3
-			else if(silly.bodytemperature > temp?.maxbodytemp)
-				occupantData["temperatureSuitability"] = 3
+			occupantData["temperatureSuitability"] = calculate_animal_temperature_suitability(occupant)
 		// Blast you, imperial measurement system
 		occupantData["btCelsius"] = occupant.bodytemperature - T0C
 		occupantData["btFaren"] = ((occupant.bodytemperature - T0C) * (9.0/5.0))+ 32
@@ -238,6 +233,36 @@
 		if(table.patient.stat != patientStatusHolder)
 			atom_say("Состояние пациента: [patientStatus].", use_tts = FALSE)
 			patientStatusHolder = table.patient.stat
+
+#define TEMP_SUITABILITY_HOT 3
+#define TEMP_SUITABILITY_NEUTRAL 0
+#define TEMP_SUITABILITY_COLD -3
+
+/obj/machinery/computer/operating/proc/calculate_animal_temperature_suitability(mob/living/occupant)
+	if(!isanimal(occupant))
+		return TEMP_SUITABILITY_NEUTRAL
+
+	var/mob/living/simple_animal/animal = occupant
+
+	var/too_cold = animal.unsuitable_cold_damage > 0 \
+		&& !HAS_TRAIT(animal, TRAIT_RESIST_COLD) \
+		&& animal.bodytemperature < animal.get_body_temp_cold_damage_limit()
+
+	if(too_cold)
+		return TEMP_SUITABILITY_COLD
+
+	var/too_hot = animal.unsuitable_heat_damage > 0 \
+		&& !HAS_TRAIT(animal, TRAIT_RESIST_HEAT) \
+		&& animal.bodytemperature > animal.get_body_temp_heat_damage_limit()
+
+	if(too_hot)
+		return TEMP_SUITABILITY_HOT
+
+	return TEMP_SUITABILITY_NEUTRAL
+
+#undef TEMP_SUITABILITY_HOT
+#undef TEMP_SUITABILITY_NEUTRAL
+#undef TEMP_SUITABILITY_COLD
 
 /obj/machinery/computer/operating/old_frame
 	icon = 'icons/obj/machines/computer3.dmi'

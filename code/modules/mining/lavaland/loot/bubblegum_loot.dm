@@ -311,6 +311,12 @@
 	REMOVE_TRAIT(src, TRAIT_NODROP, type)
 	using = FALSE
 
+/// A player-controlled scythe moves freely in space; one without a controlling client drifts normally.
+/obj/item/soulscythe/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
+	if(!QDELETED(soul) && soul.client)
+		return TRUE
+	return ..()
+
 /obj/item/soulscythe/relaymove(mob/living/user, direction)
 	if(!COOLDOWN_FINISHED(src, move_cooldown) || charging)
 		return
@@ -503,7 +509,9 @@
 	icon = 'icons/mob/mob.dmi'
 	icon_state = "ghost"
 	gender = NEUTER
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
+	unsuitable_cold_damage = 0
+	unsuitable_heat_damage = 0
 	faction = list()
 	weather_immunities = list(TRAIT_ASHSTORM_IMMUNE, TRAIT_SNOWSTORM_IMMUNE)
 	nightvision = 8

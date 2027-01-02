@@ -18,7 +18,7 @@
 	melee_damage_upper = 10
 	attacktext = "бьёт"
 	attack_sound = 'sound/weapons/punch1.ogg'
-	unsuitable_atmos_damage = 15
+	unsuitable_atmos_damage = 7.5
 	faction = list("syndicate")
 	check_friendly_fire = 1
 	loot = list(/obj/effect/mob_spawn/human/corpse/syndicatesoldier)
@@ -241,17 +241,12 @@
 	name = "Syndicate Quartermaster"
 	icon_state = "syndicate_stormtrooper_sword"
 	icon_living = "syndicate_stormtrooper_sword"
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
+	minbodytemp = 0
 	maxHealth = 200
 	health = 200
 	melee_block_chance = 40
 	alert_on_shield_breach = TRUE
-
-/mob/living/simple_animal/hostile/syndicate/melee/autogib/depot/armory/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/syndicate/melee/autogib/depot/armory/Initialize(mapload, post_spawn = FALSE)
 	. = ..()
@@ -286,35 +281,25 @@
 
 /mob/living/simple_animal/hostile/syndicate/melee/autogib/depot/space
 	name = "Syndicate Backup"
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	icon_state = "syndicate_space_sword"
 	icon_living = "syndicate_space_sword"
+	minbodytemp = 0
 	speed = 1
 	wander = 0
 	alert_on_spacing = FALSE
-
-/mob/living/simple_animal/hostile/syndicate/melee/autogib/depot/space/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/syndicate/melee/autogib/depot/space/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
 	return TRUE
 
 /mob/living/simple_animal/hostile/syndicate/melee/space
 	name = "Syndicate Commando"
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	icon_state = "syndicate_space_sword"
 	icon_living = "syndicate_space_sword"
+	minbodytemp = 0
 	speed = 1
 	loot = list(/obj/effect/mob_spawn/human/corpse/syndicatecommando, /obj/item/melee/energy/sword/saber/red, /obj/item/shield/energy/syndie)
-
-/mob/living/simple_animal/hostile/syndicate/melee/space/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/syndicate/melee/space/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
 	return TRUE
@@ -334,15 +319,10 @@
 	icon_state = "syndicate_space_smg"
 	icon_living = "syndicate_space_smg"
 	name = "Syndicate Commando"
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	minbodytemp = 0
+	atmos_requirements = null
 	speed = 1
 	loot = list(/obj/effect/mob_spawn/human/corpse/syndicatecommando, /obj/item/gun/projectile/automatic/smg/c20r/rusted)
-
-/mob/living/simple_animal/hostile/syndicate/ranged/space/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/syndicate/ranged/space/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
 	return TRUE
@@ -378,6 +358,7 @@
 	icon_state = "viscerator_attack"
 	icon_living = "viscerator_attack"
 	pass_flags = PASSTABLE | PASSMOB
+	minbodytemp = 0
 	health = 15
 	maxHealth = 15
 	obj_damage = 0
@@ -386,7 +367,7 @@
 	attacktext = "терзает"
 	attack_sound = 'sound/weapons/bladeslice.ogg'
 	faction = list("syndicate")
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	mob_size = MOB_SIZE_TINY
 	bubble_icon = "syndibot"
 	gold_core_spawnable = HOSTILE_SPAWN
@@ -396,10 +377,6 @@
 	var/flying = TRUE
 
 /mob/living/simple_animal/hostile/viscerator/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 	AddComponent(/datum/component/swarming)
 	if(flying)
 		AddElement(/datum/element/simple_flying)

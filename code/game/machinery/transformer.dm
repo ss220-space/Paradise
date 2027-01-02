@@ -314,7 +314,7 @@
 		return
 	var/prev_ue = victim.dna.unique_enzymes
 	victim.set_species(template.species.type)
-	victim.dna = template.Clone()
+	victim.copy_dna_keep_species(template)
 	victim.real_name = template.real_name
 	victim.sync_organ_dna(assimilate = FALSE, old_ue = prev_ue)
 	victim.UpdateAppearance()
@@ -334,7 +334,7 @@
 		if(!disk.buf)
 			to_chat(user, span_warning("Error: No data found."))
 			return ATTACK_CHAIN_PROCEED
-		template = disk.buf.dna.Clone()
+		template = disk.buf.dna.Clone(share_species = TRUE)
 		to_chat(user, span_notice("Upload of gene template for '[template.real_name]' complete!"))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 

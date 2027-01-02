@@ -2,15 +2,15 @@
 
 ## Info
 
-These libraries allow rust code for things that are incredibly slow or outright impossible in DM.
-Think of it like a ParadiseSS13 specifiy version of [rust-g](https://github.com/tgstation/rust-g).
+`rustlibs` moves work that is slow or impossible in DM into Rust: atmospherics (`milla`), map manipulation (`mapmanip`), icon generation (`iconforge`), TTS helpers and more; each module is a folder in [`src/`](src/). It is separate from rust-g, which this server loads from `rust_g.dll` / `librust_g.so`, built from [ss220-space/rust-g-tg](https://github.com/ss220-space/rust-g-tg).
 
-It currently handles:
-
-- Atmospherics (`milla`)
-- DMM manipulation stuff (`mapmanip`)
+Rules for changing this crate, how the tracked binaries are rebuilt and which CPUs they need are in [`AGENTS.md`](AGENTS.md).
 
 ## Building
 
-BYOND 516.1651 introduced breaking changes to ByondAPI, the interop system to get data other than strings in and out of DLLs.
-Because of this, you need to specify the `--no-default-features --features byond-516` to build the 516 compliant lib. Not specifying a feature will build for versions `515.1621` to `516.1650`. Specifying `byond-516` will build for `516.1651` and up.
+BYOND is 32-bit, so build for a 32-bit target:
+
+- Linux: `cargo build --release --target i686-unknown-linux-gnu` (install the target first with `rustup target add i686-unknown-linux-gnu`).
+- Windows: `cargo build --release`; the default target `i686-pc-windows-msvc` comes from [`.cargo/config.toml`](.cargo/config.toml).
+
+The server picks up a local build from `target/<target>/release/` before the tracked binaries.

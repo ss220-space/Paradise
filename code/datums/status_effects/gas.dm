@@ -22,7 +22,7 @@
 	return ..()
 
 /datum/status_effect/freon/tick(seconds_between_ticks)
-	if(can_melt && owner.bodytemperature >= BODYTEMP_NORMAL)
+	if(can_melt && owner.bodytemperature >= owner.get_body_temp_normal())
 		qdel(src)
 
 /datum/status_effect/freon/proc/update_overlay()

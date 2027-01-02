@@ -678,7 +678,7 @@
 		return
 
 	var/datum/gas_mixture/vapor = new()
-	vapor.set_water_vapor(created_volume)
+	vapor.set_gas(/datum/gas/water_vapor, created_volume)
 	vapor.set_temperature(T100C)
 	location.blind_release_air(vapor)
 

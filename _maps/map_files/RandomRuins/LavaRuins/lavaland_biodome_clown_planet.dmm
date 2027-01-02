@@ -46,7 +46,7 @@
 /obj/structure/disposalpipe/sortjunction{
 	dir = 1
 	},
-/turf/simulated/wall/r_wall,
+/turf/simulated/floor/plating/lavaland_air,
 /area/ruin/powered/clownplanet)
 "al" = (
 /obj/effect/decal/cleanable/dirt,
@@ -622,6 +622,11 @@
 	},
 /turf/simulated/floor/lubed/lavaland_air,
 /area/ruin/powered/clownplanet)
+"dG" = (
+/obj/structure/disposalpipe/segment,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/wall/r_wall,
+/area/ruin/powered/clownplanet)
 "dK" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -659,8 +664,9 @@
 /area/ruin/powered/clownplanet)
 "eX" = (
 /obj/effect/mapping_helpers/no_lava,
+/obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/noslip/lavaland,
-/area/lavaland/surface/outdoors/explored)
+/area/ruin/powered/clownplanet)
 "gX" = (
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/chasm/straight_down/lava_land_surface,
@@ -744,6 +750,12 @@
 	},
 /turf/simulated/floor/lubed/lavaland_air,
 /area/ruin/powered/clownplanet)
+"rk" = (
+/obj/machinery/door/airlock/external/glass,
+/obj/effect/mapping_helpers/no_lava,
+/obj/structure/fans/tiny,
+/turf/simulated/floor/noslip/lavaland,
+/area/ruin/powered/clownplanet)
 "sj" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -819,6 +831,13 @@
 	},
 /turf/simulated/floor/plasteel/lavaland_air,
 /area/ruin/powered/clownplanet)
+"yg" = (
+/obj/machinery/light/small,
+/mob/living/simple_animal/hostile/retaliate/clown,
+/obj/effect/mapping_helpers/no_lava,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/noslip/lavaland,
+/area/ruin/powered/clownplanet)
 "zo" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -835,11 +854,9 @@
 /turf/simulated/floor/plasteel/lavaland_air,
 /area/ruin/powered/clownplanet)
 "CB" = (
-/obj/item/paper/crumpled/bloody/ruins/lavaland/clown_planet/hope,
-/obj/effect/decal/cleanable/blood/old,
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/noslip/lavaland,
-/area/lavaland/surface/outdoors/explored)
+/area/ruin/powered/clownplanet)
 "Dl" = (
 /obj/structure/disposalpipe/segment{
 	dir = 10
@@ -861,6 +878,15 @@
 	dir = 4
 	},
 /turf/simulated/floor/lubed/lavaland_air,
+/area/ruin/powered/clownplanet)
+"FW" = (
+/obj/structure/disposaloutlet{
+	dir = 1
+	},
+/obj/structure/disposalpipe/trunk,
+/obj/effect/mapping_helpers/no_lava,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/noslip/lavaland,
 /area/ruin/powered/clownplanet)
 "Hf" = (
 /turf/simulated/floor/plasteel/lavaland_air,
@@ -922,16 +948,6 @@
 	},
 /turf/simulated/floor/lubed/lavaland_air,
 /area/ruin/powered/clownplanet)
-"LH" = (
-/obj/machinery/disposal/deliveryChute{
-	desc = "The following is engraved upon the chute: A FATE WORSE THAN DEATH LIES WITHIN";
-	dir = 1;
-	name = "THE TRIAL OF HONKITUDE"
-	},
-/obj/structure/disposalpipe/trunk,
-/obj/effect/mapping_helpers/no_lava,
-/turf/simulated/floor/noslip/lavaland,
-/area/ruin/powered/clownplanet)
 "LI" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -955,9 +971,8 @@
 /area/ruin/powered/clownplanet)
 "Mv" = (
 /obj/effect/mapping_helpers/no_lava,
-/mob/living/simple_animal/hostile/retaliate/clown,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/lavaland/surface/outdoors/explored)
+/turf/simulated/wall/r_wall,
+/area/ruin/powered/clownplanet)
 "MR" = (
 /obj/machinery/light{
 	dir = 8
@@ -988,10 +1003,18 @@
 /turf/simulated/floor/plasteel/lavaland_air,
 /area/ruin/powered/clownplanet)
 "TD" = (
-/obj/structure/disposalpipe/trunk,
-/obj/structure/disposaloutlet{
-	dir = 1
+/obj/machinery/disposal/deliveryChute{
+	desc = "The following is engraved upon the chute: A FATE WORSE THAN DEATH LIES WITHIN";
+	dir = 1;
+	name = "THE TRIAL OF HONKITUDE"
 	},
+/obj/structure/disposalpipe/trunk,
+/obj/effect/mapping_helpers/no_lava,
+/obj/effect/mapping_helpers/no_lava,
+/turf/simulated/floor/noslip/lavaland,
+/area/ruin/powered/clownplanet)
+"Uu" = (
+/obj/item/clothing/head/cone,
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/noslip/lavaland,
 /area/ruin/powered/clownplanet)
@@ -1036,10 +1059,10 @@
 /turf/simulated/floor/lubed/lavaland_air,
 /area/ruin/powered/clownplanet)
 "Xm" = (
-/obj/item/clothing/head/cone,
+/mob/living/simple_animal/hostile/retaliate/clown,
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/noslip/lavaland,
-/area/lavaland/surface/outdoors/explored)
+/area/ruin/powered/clownplanet)
 "XO" = (
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
@@ -1052,7 +1075,8 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/powered/clownplanet)
 "YI" = (
-/obj/machinery/light/small,
+/obj/item/paper/crumpled/bloody/ruins/lavaland/clown_planet/hope,
+/obj/effect/decal/cleanable/blood/old,
 /obj/effect/mapping_helpers/no_lava,
 /turf/simulated/floor/noslip/lavaland,
 /area/ruin/powered/clownplanet)
@@ -1365,7 +1389,7 @@ aa
 "}
 (10,1,1) = {"
 aa
-Mv
+XO
 cc
 np
 ac
@@ -1433,7 +1457,7 @@ cc
 "}
 (12,1,1) = {"
 aa
-Mv
+XO
 cc
 np
 ae
@@ -1466,11 +1490,11 @@ np
 cc
 "}
 (13,1,1) = {"
-XO
 Mv
-cc
-np
-cc
+Mv
+Mv
+Mv
+cu
 ah
 bo
 ap
@@ -1500,11 +1524,11 @@ np
 cc
 "}
 (14,1,1) = {"
-XO
+Mv
 Xm
-cc
-cc
-np
+Uu
+Mv
+Mv
 ac
 bo
 bo
@@ -1534,11 +1558,11 @@ np
 cc
 "}
 (15,1,1) = {"
-eX
-eX
-LH
-Vp
-Vp
+Mv
+Xm
+Xm
+TD
+dG
 LR
 bo
 Vp
@@ -1568,11 +1592,11 @@ np
 cc
 "}
 (16,1,1) = {"
-eX
+rk
 CB
 YI
-cc
-np
+yg
+Mv
 cu
 ah
 aA
@@ -1602,11 +1626,11 @@ np
 cc
 "}
 (17,1,1) = {"
+Mv
 eX
-eX
-TD
-Vp
-Vp
+Xm
+FW
+dG
 ai
 ay
 ti
@@ -1636,11 +1660,11 @@ np
 cc
 "}
 (18,1,1) = {"
-XO
-eX
-cc
-cc
-np
+Mv
+Xm
+CB
+Mv
+Mv
 KK
 as
 Ld
@@ -1670,10 +1694,10 @@ np
 cc
 "}
 (19,1,1) = {"
-XO
 Mv
-cc
-np
+Mv
+Mv
+Mv
 np
 KK
 as
@@ -1705,7 +1729,7 @@ cc
 "}
 (20,1,1) = {"
 aa
-Mv
+XO
 cc
 np
 cc
@@ -1773,7 +1797,7 @@ cc
 "}
 (22,1,1) = {"
 aa
-Mv
+XO
 cc
 np
 aq

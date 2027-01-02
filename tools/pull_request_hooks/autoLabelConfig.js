@@ -77,6 +77,9 @@ export const title_labels = {
 	'Halloween': {
 		keywords: ['[Halloween]'],
 	},
+	'New Year': {
+		keywords: ['[New Year]'],
+	},
 	//  "GBP: No Update": {
 	//    keywords: ["[no gbp]"],
 	//  },

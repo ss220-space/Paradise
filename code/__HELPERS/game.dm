@@ -283,7 +283,7 @@
 	. = FALSE
 	if(!istype(target_turf))
 		return
-	var/datum/gas_mixture/environment = target_turf.get_readonly_air()
+	var/datum/gas_mixture/environment = target_turf.get_air()
 	if(!istype(environment))
 		return
 	var/pressure = environment.return_pressure()
@@ -309,17 +309,17 @@
  * * reason - Reason for the poll
  */
 /proc/poll_candidates_with_veto(client/admin_client, max_slots, question, be_special_type, antag_age_check = FALSE, poll_time = 300, ignore_respawnability = FALSE, min_hours = FALSE, flashwindow = TRUE, check_antaghud = TRUE, source, role_cleanname, reason)
-	var/list/willing_ghosts = SSghost_spawns.poll_candidates(question, be_special_type, antag_age_check, poll_time, ignore_respawnability, min_hours, flashwindow, check_antaghud, source, role_cleanname, reason)
+	var/list/willing_ghosts = SSghost_spawns.poll_candidates(question, be_special_type, antag_age_check, poll_time, ignore_respawnability, min_hours, flashwindow, check_antaghud, source, role_cleanname, reason, confidential = TRUE)
 	var/list/selected_candidates = list()
 	if(!length(willing_ghosts))
 		return selected_candidates
 
 	var/list/available_candidates = willing_ghosts.Copy()
 
-	to_chat(admin_client, "Candidate Ghosts:")
+	to_chat(admin_client, "Candidate Ghosts:", confidential = TRUE)
 	for(var/mob/dead/observer/ghost in available_candidates)
 		if(ghost.key && ghost.client)
-			to_chat(admin_client, "- [ghost] ([ghost.key])")
+			to_chat(admin_client, "- [ghost] ([ghost.key])", confidential = TRUE)
 		else
 			available_candidates -= ghost
 	for(var/slot_count = max_slots, (slot_count > 0 && length(available_candidates)), slot_count--)
@@ -382,7 +382,7 @@
 	)
 	switch(selection_method)
 		if("Случайно")
-			return SSghost_spawns.poll_candidates(question, be_special_type, antag_age_check, poll_time, ignore_respawnability, min_hours, flashwindow, check_antaghud, source, role_cleanname, reason)
+			return SSghost_spawns.poll_candidates(question, be_special_type, antag_age_check, poll_time, ignore_respawnability, min_hours, flashwindow, check_antaghud, source, role_cleanname, reason, confidential = TRUE)
 		if("С вето")
 			return poll_candidates_with_veto(admin_client, max_slots, question, be_special_type, antag_age_check, poll_time, ignore_respawnability, min_hours, flashwindow, check_antaghud, source, role_cleanname, reason)
 		if("Вручную")

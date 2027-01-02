@@ -255,6 +255,7 @@
 	)
 	clothing_flags = STOPSPRESSUREDAMAGE
 	flags_cover = HEADCOVERSEYES
+	flags_inv = HIDEHEADSETS|HIDEGLASSES
 	dog_fashion = /datum/dog_fashion/head/santa
 	species_restricted = null
 
@@ -307,6 +308,7 @@
 		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/head.dmi',
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/head.dmi',
 	)
+	has_visor = TRUE
 
 /obj/item/clothing/suit/space/pirate
 	name = "pirate coat"
@@ -407,6 +409,7 @@
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/helmet.dmi',
 		SPECIES_GREY = 'icons/mob/clothing/species/grey/helmet.dmi',
 	)
+	has_visor = TRUE
 
 //Mime's Hardsuit
 /obj/item/clothing/head/helmet/space/eva/mime

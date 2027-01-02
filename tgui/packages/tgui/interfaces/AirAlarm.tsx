@@ -93,7 +93,7 @@ type Setting = {
   val: number;
 };
 
-export const AirAlarm = (props: unknown) => {
+export const AirAlarm = (_props: unknown) => {
   const { data } = useBackend<AirAlarmData>();
   const { locked } = data;
   const [tabIndex, setTabIndex] = useState(0);
@@ -132,7 +132,7 @@ const AirStatus = (_props: unknown) => {
     areaStatus = 'DANGER: Internals Required';
   }
 
-  const permanentGases = ['oxygen', 'nitrogen', 'carbon_dioxide', 'plasma'];
+  const permanentGases = ['o2', 'n2', 'co2', 'plasma'];
 
   return (
     <Section title="Air Status">
@@ -159,16 +159,16 @@ const AirStatus = (_props: unknown) => {
           </LabeledList.Item>
           {GASES.map((gas, id) => {
             if (
-              gas.tlv in permanentGases ||
-              air.contents[gas.tlv] ||
+              gas.id in permanentGases ||
+              air.contents[gas.path] ||
               0 >= 0.1
             ) {
               return (
                 <LabeledList.Item key={id} label={gas.label}>
                   <ProgressBar
-                    value={(air.contents[gas.tlv] || 0) / 100}
+                    value={(air.contents[gas.path] || 0) / 100}
                     fractionDigits={1}
-                    color={Danger2Colour(air.danger[gas.tlv] || 0)}
+                    color={Danger2Colour(air.danger[gas.path] || 0)}
                   />
                 </LabeledList.Item>
               );
@@ -291,13 +291,13 @@ const AirAlarmUnlockedContent = (props: TabIndexProps) => {
   }
 };
 
-const AirAlarmVentsView = (props: unknown) => {
+const AirAlarmVentsView = (_props: unknown) => {
   const { data } = useBackend<AirAlarmData>();
   const { vents } = data;
   return vents.map((v) => <AtmosMachineView key={v.uid} {...v} />);
 };
 
-const AirAlarmScrubbersView = (props: unknown) => {
+const AirAlarmScrubbersView = (_props: unknown) => {
   const { data } = useBackend<AirAlarmData>();
   const { scrubbers } = data;
   return scrubbers.map((s) => <AtmosMachineView key={s.uid} {...s} />);

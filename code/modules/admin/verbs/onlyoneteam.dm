@@ -22,7 +22,7 @@
 				continue
 			qdel(I)
 
-		to_chat(H, "<b>You are part of the [station_name()] dodgeball tournament. Throw dodgeballs at crewmembers wearing a different color than you. OOC: Use THROW on an EMPTY-HAND to catch thrown dodgeballs.</b>")
+		to_chat(H, "<b>You are part of the [station_name()] dodgeball tournament. Throw dodgeballs at crewmembers wearing a different color than you. OOC: Use THROW on an EMPTY-HAND to catch thrown dodgeballs.</b>", confidential = FALSE)
 
 		H.equip_to_slot_or_del(new /obj/item/radio/headset/heads/captain(H), ITEM_SLOT_EAR_LEFT)
 		H.equip_to_slot_or_del(new /obj/item/beach_ball/dodgeball(H), ITEM_SLOT_HAND_RIGHT)
@@ -78,13 +78,13 @@
 			return
 		var/mob/A = locateUID(thrownby)
 		if((H in GLOB.team_alpha) && (A in GLOB.team_alpha))
-			to_chat(A, span_warning("He's on your team!"))
+			to_chat(A, span_warning("He's on your team!"), confidential = FALSE)
 			return
 		else if((H in GLOB.team_bravo) && (A in GLOB.team_bravo))
-			to_chat(A, span_warning("He's on your team!"))
+			to_chat(A, span_warning("He's on your team!"), confidential = FALSE)
 			return
 		else if(!(A in GLOB.team_alpha) && !(A in GLOB.team_bravo))
-			to_chat(A, span_warning("You're not part of the dodgeball game, sorry!"))
+			to_chat(A, span_warning("You're not part of the dodgeball game, sorry!"), confidential = FALSE)
 			return
 		else
 			playsound(src, 'sound/items/dodgeball.ogg', 50, TRUE)

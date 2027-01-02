@@ -343,7 +343,7 @@
 
 /proc/admin_mob_info(mob/subject, mob/user = usr)
 	if(!ismob(subject))
-		to_chat(user, "This can only be used on instances of type /mob")
+		to_chat(user, "This can only be used on instances of type /mob", confidential = TRUE)
 		return
 
 	var/location_description = ""
@@ -425,10 +425,10 @@
 		if(!.)
 			. = M
 		else
-			to_chat(user, span_warning("Multiple mobs in [A], using first mob found..."))
+			to_chat(user, span_warning("Multiple mobs in [A], using first mob found..."), confidential = TRUE)
 			break
 	if(!.)
-		to_chat(user, span_warning("No mob located in [A]."))
+		to_chat(user, span_warning("No mob located in [A]."), confidential = TRUE)
 
 // Gets the first mob contained in an atom but doesn't warn the user at all
 /proc/get_mob_in_atom_without_warning(atom/A)
@@ -857,3 +857,17 @@ GLOBAL_DATUM_INIT(dview_mob, /mob/dview, new)
 		sleep(0.1 SECONDS)
 	if(set_original_dir)
 		target_movable.setDir(original_dir)
+
+/**
+ * Used to get the amount of change between two body temperatures
+ *
+ * When passed the difference between two temperatures returns the amount of change to temperature to apply.
+ * The change rate should be kept at a low value tween 0.16 and 0.02 for optimal results.
+ * vars:
+ * * temp_diff (required) The difference between two temperatures
+ * * change_rate (optional)(Default: 0.06) The rate of range multiplier
+ */
+/proc/get_temp_change_amount(temp_diff, change_rate = BODYTEMP_STANDARD_CHANGE_RATE)
+	if(temp_diff < 0)
+		return -(BODYTEMP_AUTORECOVERY_DIVISOR / 2) * log(1 - (temp_diff * change_rate))
+	return (BODYTEMP_AUTORECOVERY_DIVISOR / 2) * log(1 + (temp_diff * change_rate))
