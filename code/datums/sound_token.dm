@@ -45,6 +45,8 @@
 	VAR_PRIVATE/datum/cell_tracker/cell_tracker
 	///Should we destroy the datum when the sound is done?
 	VAR_PRIVATE/delete_on_end = FALSE
+	/// Let clients repeat the clip on the same channel until the token is stopped.
+	VAR_PRIVATE/loop_playback = FALSE
 
 /datum/sound_token/New(
 	atom/source,
@@ -58,6 +60,7 @@
 	sound_duration_override,
 	delete_on_end,
 	frequency,
+	loop_playback = FALSE,
 )
 	src.source = source
 	RegisterSignal(source, COMSIG_QDELETING, PROC_REF(source_deleted))
@@ -71,6 +74,7 @@
 	src.pressure_affected = pressure_affected
 	src.frequency = frequency
 	src.sound_duration_override = sound_duration_override
+	src.loop_playback = loop_playback
 
 	if(delete_on_end)
 		src.delete_on_end = delete_on_end
@@ -102,6 +106,8 @@
 /// Lets us update the sound to a new one.
 /datum/sound_token/proc/update_sound(sound, start_playing = FALSE)
 	src.sound = sound(sound)
+	if(loop_playback)
+		src.sound.repeat = TRUE
 	if(frequency)
 		src.sound.frequency = frequency
 	if(!sound_channel)
@@ -313,7 +319,10 @@
 	var/elapsed = REALTIMEOFDAY - start_time
 	var/freq_factor = (sound.frequency || 100) / 100
 	var/pitch_factor = (sound.pitch || 100) / 100
-	return elapsed * freq_factor * pitch_factor
+	var/offset = elapsed * freq_factor * pitch_factor
+	if(loop_playback && sound_duration > 0)
+		return MODULUS(offset, sound_duration)
+	return offset
 
 /// Update tracked cells; happens on movement. We need to check if anyone is now out of cell range and kick them out.
 /datum/sound_token/proc/update_tracked_cells()
