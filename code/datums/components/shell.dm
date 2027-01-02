@@ -39,6 +39,10 @@
 	if(starting_circuit)
 		attach_circuit(starting_circuit)
 
+/// Returns the tool action signal used to remove this shell's circuit.
+/datum/component/shell/proc/get_screwdriver_signal()
+	return COMSIG_ATOM_TOOL_ACT(TOOL_SCREWDRIVER)
+
 /datum/component/shell/RegisterWithParent()
 	RegisterSignal(parent, COMSIG_ATOM_EXAMINE, PROC_REF(on_examine))
 	RegisterSignal(parent, COMSIG_ATOM_ATTACK_GHOST, PROC_REF(on_attack_ghost))
@@ -48,7 +52,7 @@
 		RegisterSignal(parent, COMSIG_ATOM_ATTACKBY, PROC_REF(on_attack_by))
 
 	if(!(shell_flags & SHELL_FLAG_CIRCUIT_UNREMOVABLE))
-		RegisterSignal(parent, COMSIG_ATOM_TOOL_ACT(TOOL_SCREWDRIVER), PROC_REF(on_screwdriver_act))
+		RegisterSignal(parent, get_screwdriver_signal(), PROC_REF(on_screwdriver_act))
 		RegisterSignal(parent, COMSIG_OBJ_DECONSTRUCT, PROC_REF(on_object_deconstruct))
 
 	if(shell_flags & SHELL_FLAG_REQUIRE_ANCHOR)
@@ -107,7 +111,7 @@
 /datum/component/shell/UnregisterFromParent()
 	UnregisterSignal(parent, list(
 		COMSIG_ATOM_ATTACKBY,
-		COMSIG_ATOM_TOOL_ACT(TOOL_SCREWDRIVER),
+		get_screwdriver_signal(),
 		COMSIG_ATOM_TOOL_ACT(TOOL_MULTITOOL),
 		COMSIG_OBJ_DECONSTRUCT,
 		COMSIG_MOVABLE_SET_ANCHORED,
@@ -158,7 +162,8 @@
 	examine_text += span_notice("- установлена.")
 	examine_text += span_notice("- крышка <b>[locked ? "закрыта" : "открыта"]</b>.")
 	examine_text += span_notice("- используйте <b>мультиметр</b> для доступа к проводке.")
-	examine_text += span_notice("- <b>открутите винты</b>, чтобы снять с [source.declent_ru(GENITIVE)].")
+	if(get_screwdriver_signal() == COMSIG_ATOM_TOOL_ACT(TOOL_SCREWDRIVER))
+		examine_text += span_notice("- <b>открутите винты</b>, чтобы снять с [source.declent_ru(GENITIVE)].")
 
 
 	var/obj/item/stock_parts/cell/cell = attached_circuit.cell

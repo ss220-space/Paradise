@@ -9,6 +9,48 @@
 
 	return ..()
 
+/datum/component/shell/airlock/get_screwdriver_signal()
+	return COMSIG_ATOM_SECONDARY_TOOL_ACT(TOOL_SCREWDRIVER)
+
+/datum/component/shell/airlock/RegisterWithParent()
+	. = ..()
+	if(shell_flags & SHELL_FLAG_CIRCUIT_UNREMOVABLE)
+		return
+
+	var/atom/airlock = parent
+	airlock.flags |= HAS_CONTEXTUAL_SCREENTIPS
+	RegisterSignal(parent, COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM, PROC_REF(add_airlock_context))
+
+/datum/component/shell/airlock/UnregisterFromParent()
+	UnregisterSignal(parent, COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM)
+	return ..()
+
+/// Adds the board removal action to the hover screentip while it is available.
+/datum/component/shell/airlock/proc/add_airlock_context(obj/machinery/door/airlock/source, list/context, obj/item/held_item, mob/user)
+	SIGNAL_HANDLER
+	if(held_item?.tool_behaviour != TOOL_SCREWDRIVER || !source.panel_open || !attached_circuit || locked || user.a_intent == INTENT_HARM || !is_authorized(user))
+		return NONE
+
+	context[SCREENTIP_CONTEXT_RMB] = "Снять плату"
+	return CONTEXTUAL_SCREENTIP_SET
+
+/datum/component/shell/airlock/on_screwdriver_act(obj/machinery/door/airlock/source, mob/user, obj/item/tool)
+	if(!attached_circuit || user.a_intent == INTENT_HARM || !is_authorized(user))
+		return NONE
+	if(!source.panel_open)
+		source.balloon_alert(user, "откройте сервисную панель!")
+		return TRUE
+	if(locked)
+		source.balloon_alert(user, "схема заблокирована!")
+		return TRUE
+	if(!source.headbutt_shock_check(user))
+		return TRUE
+
+	var/obj/item/integrated_circuit/circuit = attached_circuit
+	. = ..()
+	if(. && !QDELETED(circuit) && !circuit.shell)
+		user.put_in_hands(circuit)
+
 /obj/machinery/door/airlock/shell
 	name = "circuit airlock"
 	autoclose = FALSE
@@ -26,7 +68,7 @@
 /obj/machinery/door/airlock/shell/Initialize(mapload)
 	. = ..()
 	AddComponent( \
-		/datum/component/shell, \
+		/datum/component/shell/airlock, \
 		unremovable_circuit_components = list(new /obj/item/circuit_component/airlock, new /obj/item/circuit_component/airlock_access_event, new /obj/item/circuit_component/remotecam/airlock),  \
 		capacity = SHELL_CAPACITY_LARGE, \
 		shell_flags = SHELL_FLAG_ALLOW_FAILURE_ACTION|SHELL_FLAG_REQUIRE_ANCHOR \

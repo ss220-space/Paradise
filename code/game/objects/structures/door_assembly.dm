@@ -271,7 +271,7 @@
 
 	if(access_electronics?.shell)
 		door.AddComponent( \
-			/datum/component/shell, \
+			/datum/component/shell/airlock, \
 			unremovable_circuit_components = list(new /obj/item/circuit_component/airlock, new /obj/item/circuit_component/airlock_access_event), \
 			capacity = SHELL_CAPACITY_LARGE, \
 			shell_flags = SHELL_FLAG_ALLOW_FAILURE_ACTION|SHELL_FLAG_REQUIRE_ANCHOR \
