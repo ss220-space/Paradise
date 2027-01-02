@@ -129,11 +129,15 @@
 		(initial(check_item.visor_flags_inv) & HIDEGLASSES) || \
 		(initial(check_item.visor_flags_inv_transparent) & HIDEGLASSES) || \
 		(initial(check_item.flags_inv) & HIDEGLASSES) || \
-		(initial(check_item.flags_inv_transparent) & HIDEGLASSES))
+		(initial(check_item.flags_inv_transparent) & HIDEGLASSES) || \
+		(istype(check_item, /obj/item/clothing/head) && check_item.glasses_under_hat))
 		update_worn_glasses()
 
 	// Handle eyes shine
-	if(forced || check_item.flags_cover & HEADCOVERSEYES)
+	if(forced || \
+		(check_item.flags_cover & HEADCOVERSEYES) || \
+		(initial(check_item.flags_cover) & HEADCOVERSEYES) || \
+		(isclothing(check_item) && ((check_item.visor_flags_cover & HEADCOVERSEYES) || (initial(check_item.visor_flags_cover) & HEADCOVERSEYES))))
 		update_misc_effects()
 
 	update_hud_set()

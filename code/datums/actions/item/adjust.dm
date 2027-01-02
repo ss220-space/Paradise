@@ -19,4 +19,4 @@
 /datum/action/item_action/adjust_visor/New(Target)
 	..()
 	var/obj/item/item_target = target
-	name = "Поднять/Опустить визор [item_target.declent_ru(GENITIVE)] Visor"
+	name = "Поднять/Опустить визор [item_target.declent_ru(GENITIVE)]"

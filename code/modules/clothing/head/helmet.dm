@@ -134,17 +134,33 @@
 	name = "riot helmet"
 	desc = "It's a helmet specifically designed to protect against close range attacks."
 	icon_state = "riot"
-	item_state = "helmet"
+	item_state = "riot_helmet"
 	armor = list(MELEE = 50, BULLET = 10, LASER = 10, ENERGY = 10, BOMB = 0, BIO = 0, FIRE = 80, ACID = 80)
-	flags_inv = HIDEHEADSETS
+	flags_inv = HIDEHEADSETS|HIDEHAIR
 	flags_cover = HEADCOVERSEYES|HEADCOVERSMOUTH
+	visor_flags_cover = HEADCOVERSEYES|HEADCOVERSMOUTH
+	glasses_under_hat = TRUE
+	can_toggle = TRUE
+	toggle_message = "Вы опускаете забрало шлема."
+	alt_toggle_message = "Вы поднимаете забрало шлема."
+	actions_types = list(/datum/action/item_action/adjust_visor)
 	strip_delay = 80
 	dog_fashion = null
 	sprite_sheets = list(
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/helmet.dmi',
 		SPECIES_GREY = 'icons/mob/clothing/species/grey/helmet.dmi',
+		SPECIES_DRASK = 'icons/mob/clothing/species/drask/helmet.dmi',
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/helmet.dmi',
+		SPECIES_UNATHI = 'icons/mob/clothing/species/unathi/helmet.dmi',
+		SPECIES_ASHWALKER_BASIC = 'icons/mob/clothing/species/unathi/helmet.dmi',
+		SPECIES_ASHWALKER_SHAMAN = 'icons/mob/clothing/species/unathi/helmet.dmi',
+		SPECIES_DRACONOID = 'icons/mob/clothing/species/unathi/helmet.dmi',
 	)
+
+/obj/item/clothing/head/helmet/riot/attack_self(mob/user)
+	if(!can_toggle)
+		return ..()
+	return adjust_visor(user)
 
 /obj/item/clothing/head/helmet/riot/knight
 	name = "medieval helmet"
@@ -152,7 +168,11 @@
 	icon_state = "knight_green"
 	item_state = "knight_green"
 	item_flags = NONE
-	flags_inv = parent_type::flags_inv|HIDEMASK|HIDEHAIR|HIDENAME
+	flags_inv = parent_type::flags_inv|HIDEMASK|HIDENAME
+	visor_flags_cover = NONE
+	glasses_under_hat = FALSE
+	can_toggle = FALSE
+	actions_types = null
 	dog_fashion = null
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/helmet.dmi',

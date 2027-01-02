@@ -703,8 +703,13 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	var/datum/sprite_accessory/hair/hair_style = SSaccessories.hairstyles_list[head_organ.h_style]
 	var/obj/item/clothing/glasses/real_glasses = glasses
 	var/is_real_glasses = istype(real_glasses)
+	var/obj/item/clothing/head/worn_head = head
+	var/head_covers_glasses = istype(worn_head) && worn_head.glasses_under_hat
 
-	if(is_real_glasses && real_glasses.over_hat)
+	if(is_real_glasses && real_glasses.up && head_covers_glasses)
+		return
+
+	if(is_real_glasses && real_glasses.over_hat && !head_covers_glasses)
 		glasses_layer = OVER_HEAD_LAYER
 	else if(is_real_glasses && real_glasses.over_mask)
 		glasses_layer = OVER_MASK_LAYER

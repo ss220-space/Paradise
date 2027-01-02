@@ -25,11 +25,6 @@
 	sprite_sheets = list(
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/shoes.dmi',
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/shoes.dmi',
-		SPECIES_MONKEY = 'icons/mob/clothing/species/monkey/shoes.dmi',
-		SPECIES_FARWA = 'icons/mob/clothing/species/monkey/shoes.dmi',
-		SPECIES_WOLPIN = 'icons/mob/clothing/species/monkey/shoes.dmi',
-		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/shoes.dmi',
-		SPECIES_STOK = 'icons/mob/clothing/species/monkey/shoes.dmi',
 		SPECIES_UNATHI = 'icons/mob/clothing/species/unathi/shoes.dmi',
 		SPECIES_ASHWALKER_BASIC = 'icons/mob/clothing/species/unathi/shoes.dmi',
 		SPECIES_ASHWALKER_SHAMAN = 'icons/mob/clothing/species/unathi/shoes.dmi',

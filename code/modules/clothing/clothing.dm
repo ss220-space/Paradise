@@ -620,6 +620,8 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 	var/vision_flags = 0
 	var/see_in_dark = 0
 	var/lighting_alpha
+	/// If TRUE, glasses with `over_hat` render underneath this headgear, and raised (`up`) glasses are hidden.
+	var/glasses_under_hat = FALSE
 
 	sprite_sheets = list(
 		SPECIES_MONKEY = 'icons/mob/clothing/species/monkey/head.dmi',
