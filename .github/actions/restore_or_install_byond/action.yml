@@ -18,6 +18,7 @@ runs:
         source _build_dependencies.sh
         echo "BYOND_MAJOR=$${{ inputs.release }}_BYOND_MAJOR" >> $GITHUB_ENV
         echo "BYOND_MINOR=$${{ inputs.release }}_BYOND_MINOR" >> $GITHUB_ENV
+        echo "BYOND_SHA256=$${{ inputs.release }}_BYOND_SHA256" >> $GITHUB_ENV
 
     # The use of `actions/cache/restore` and `actions/cache/save` here is deliberate, as we want to
     # save the BYOND install to a cache as early as possible. If we used just `actions/cache`, it
@@ -26,9 +27,14 @@ runs:
     - name: Restore BYOND cache
       id: restore_byond_cache
       uses: actions/cache/restore@v5
+      # A download that hangs ends after this time, and BYOND is installed instead. The whole action gets no step limit:
+      # the install can wait for a slow apt mirror, and that has its own limits.
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: 2
       with:
         path: ~/BYOND
-        key: ${{ runner.os }}-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
+        # A key also matches a longer one that begins with it, so without a checksum it must not end at the version.
+        key: ${{ runner.os }}-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}-${{ env.BYOND_SHA256 || 'none' }}
     - name: Install BYOND
       if: ${{ !steps.restore_byond_cache.outputs.cache-hit }}
       shell: bash

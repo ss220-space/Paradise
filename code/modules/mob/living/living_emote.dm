@@ -568,9 +568,12 @@
 	if(QDELETED(user))
 		return FALSE
 	else if(user.client && check_mute(user.client.ckey, MUTE_IC))
-		to_chat(user, span_boldwarning("Вы не можете отправлять IC сообщения (мут)."))
+		to_chat(user, span_boldwarning("Вы не можете отправлять IC сообщения (мут)."), confidential = TRUE)
 		return FALSE
 	else if(!params)
+		// Until the player closes the window, all that the mob says would count as written by staff
+		if(user.staff_speech)
+			return FALSE
 		custom_emote = tgui_input_text(user, "Выберите эмоцию для отображения", "Настройка эмоции")
 		if(custom_emote && !check_invalid(user, custom_emote))
 			var/type = tgui_alert(user, "Эта эмоция видимая или слышимая?", "Тип эмоции", list("Видимая", "Слышимая"))

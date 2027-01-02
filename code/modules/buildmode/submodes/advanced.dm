@@ -10,7 +10,7 @@
 		[span_bold("Удалить объект")] -> ПКМ\n\
 		\n\
 		Используйте кнопку в левом верхнем углу, чтобы изменить направление построенных объектов."))
-	)
+	, confidential = TRUE)
 
 /datum/buildmode_mode/advanced/change_settings(mob/user)
 	var/target_path = tgui_input_text(user, "Enter typepath:", "Typepath", "/obj/structure/closet", encode = FALSE)
@@ -36,10 +36,10 @@
 	if(left_click && alt_click)
 		if(isturf(object) || isobj(object) || ismob(object))
 			objholder = object.type
-			to_chat(user, span_notice("[initial(object.name)] ([object.type]) selected."))
+			to_chat(user, span_notice("[initial(object.name)] ([object.type]) selected."), confidential = TRUE)
 			BM.preview_selected_item(objholder)
 		else
-			to_chat(user, span_notice("[initial(object.name)] is not a turf, object, or mob! Please select again."))
+			to_chat(user, span_notice("[initial(object.name)] is not a turf, object, or mob! Please select again."), confidential = TRUE)
 	else if(left_click)
 		if(ispath(objholder, /turf))
 			var/turf/clicked_turf = get_turf(object)
@@ -51,7 +51,7 @@
 			clicked_object.setDir(BM.build_dir)
 			log_admin("Build Mode: [key_name(user)] modified [clicked_object]'s [COORD(clicked_object)] dir to [BM.build_dir]")
 		else
-			to_chat(user, span_warning("Select object type first."))
+			to_chat(user, span_warning("Select object type first."), confidential = TRUE)
 	else if(right_click)
 		if(isobj(object) || isanimal(object))
 			log_admin("Build Mode: [key_name(user)] deleted [object] at [AREACOORD(object)]")

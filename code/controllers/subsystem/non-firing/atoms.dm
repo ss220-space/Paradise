@@ -65,17 +65,18 @@ SUBSYSTEM_DEF(atoms)
 			log_startup_progress("Late-initializing atoms...")
 		else
 			log_debug("Late-initializing atoms...")
-		for(var/I in 1 to length(late_loaders))
-			var/atom/A = late_loaders[I]
+		// The loop sleeps in CHECK_TICK, and another pass can add atoms meanwhile. They wait in a new list for the next late loop.
+		var/list/atoms_to_late_init = late_loaders
+		late_loaders = list()
+		for(var/atom/A as anything in atoms_to_late_init)
 			if(QDELETED(A))	// hate this, but qdel check is a must
 				continue
 			A.LateInitialize()
 			CHECK_TICK
 		if(noisy)
-			log_startup_progress("Late initialized [length(late_loaders)] atoms in [stop_watch(watch)]s")
+			log_startup_progress("Late initialized [length(atoms_to_late_init)] atoms in [stop_watch(watch)]s")
 		else
-			log_debug("	Late initialized [length(late_loaders)] atoms in [stop_watch(watch)]s")
-		late_loaders.Cut()
+			log_debug("	Late initialized [length(atoms_to_late_init)] atoms in [stop_watch(watch)]s")
 
 	SSicon_smooth.remove_halt_source(src)
 

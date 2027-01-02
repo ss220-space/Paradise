@@ -6,5 +6,5 @@ ADMIN_VERB(set_ticklag, R_DEBUG, "Set Ticklag", "Sets a new tick lag. Recommend 
 		world.tick_lag = newtick
 		BLACKBOX_LOG_ADMIN_VERB("Set Ticklag")
 	else
-		to_chat(user, span_warning("Error: ticklag(): Invalid world.ticklag value. No changes made."))
+		to_chat(user, span_warning("Error: ticklag(): Invalid world.ticklag value. No changes made."), confidential = TRUE)
 

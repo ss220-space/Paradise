@@ -1,6 +1,6 @@
 /client/proc/browse_files(root_type = BROWSE_ROOT_ALL_LOGS, max_iterations = 10, list/valid_extensions=list("txt", "log", "htm", "html", "gz", "json"))
 	if(IsAdminAdvancedProcCall())
-		to_chat(usr, span_boldannounceooc("Shelleo blocked: Advanced ProcCall detected."))
+		to_chat(usr, span_boldannounceooc("Shelleo blocked: Advanced ProcCall detected."), confidential = TRUE)
 		log_and_message_admins("attempted to call Shelleo via advanced proc-call")
 		return
 
@@ -35,7 +35,7 @@
 						comp_flist += entry
 				var/denial = log_folder_download_denial(length(comp_flist))
 				if(denial)
-					to_chat(src, span_warning("Нельзя скачать папку [path]: [denial]."))
+					to_chat(src, span_warning("Нельзя скачать папку [path]: [denial]."), confidential = TRUE)
 					continue
 				var/confirmation = tgui_input_list(src, "Are you SURE you want to download all the files in this folder? (This will open [length(comp_flist)] prompt[length(comp_flist) == 1 ? "" : "s"])", "Confirmation", list("Да", "Нет"))
 				if(confirmation != "Да")
@@ -57,7 +57,7 @@
 		extensions += "[i]"
 	var/regex/valid_ext = new("\\.([extensions])$", "i")
 	if(!fexists(path) || !(valid_ext.Find(path)))
-		to_chat(src, span_red("Error: browse_files(): File not found/Invalid file([path])."))
+		to_chat(src, span_red("Error: browse_files(): File not found/Invalid file([path])."), confidential = TRUE)
 		return
 
 	return path
@@ -85,7 +85,7 @@
 /client/proc/file_spam_check()
 	var/time_to_wait = GLOB.fileaccess_timer - world.time
 	if(time_to_wait > 0)
-		to_chat(src, span_red("Error: file_spam_check(): Spam. Please wait [DisplayTimeText(time_to_wait)]."))
+		to_chat(src, span_red("Error: file_spam_check(): Spam. Please wait [DisplayTimeText(time_to_wait)]."), confidential = TRUE)
 		return TRUE
 	var/delay = FTPDELAY
 	if(holder)

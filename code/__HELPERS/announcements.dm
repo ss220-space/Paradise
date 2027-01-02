@@ -18,6 +18,7 @@
  * * sender_override - optional, modifies the sender of the announcement
  * * encode_title - if TRUE, the title will be HTML encoded (escaped)
  * * encode_text - if TRUE, the text will be HTML encoded (escaped)
+ * * confidential - TRUE if a staff member wrote the text or the message shows their key
  */
 
 /proc/send_ooc_announcement(
@@ -29,6 +30,7 @@
 	sender_override = "Server Admin Announcement",
 	encode_title = TRUE,
 	encode_text = FALSE,
+	confidential = FALSE,
 )
 	if(isnull(text))
 		return
@@ -50,11 +52,11 @@
 	if(islist(players))
 		for(var/mob/target in players)
 			window_flash(target.client)
-			to_chat(target, finalized_announcement)
+			to_chat(target, finalized_announcement, confidential = confidential)
 			if(play_sound && target.client?.prefs?.sound & SOUND_ADMINHELP)
 				SEND_SOUND(target, sound(sound_override))
 	else
-		to_chat(world, finalized_announcement)
+		to_chat(world, finalized_announcement, confidential = confidential)
 
 		if(!play_sound)
 			return

@@ -4,7 +4,7 @@ ADMIN_VERB(atmos_debug, R_DEBUG, "Check Plumbing", "Verifies the integrity of th
 		return
 
 	//all plumbing - yes, some things might get stated twice, doesn't matter.
-	to_chat(user, "Checking for unconnected pipes")
+	to_chat(user, "Checking for unconnected pipes", confidential = TRUE)
 	var/list/atmos = list()
 	for(var/turf/T in world)
 		for(var/obj/machinery/atmospherics/atm in T)
@@ -21,7 +21,7 @@ ADMIN_VERB(atmos_debug, R_DEBUG, "Check Plumbing", "Verifies the integrity of th
 	for(var/obj/machinery/atmospherics/pipe/simple/pipe in atmos)
 		if(!pipe.node1 || !pipe.node2)
 			to_chat(user, "Unconnected [pipe.name] located at [ADMIN_VERBOSEJMP(pipe)]", confidential = TRUE)
-	to_chat(user, "Checking for overlapping pipes...")
+	to_chat(user, "Checking for overlapping pipes...", confidential = TRUE)
 	for(var/turf/T in world)
 		for(var/dir in GLOB.cardinal)
 			var/list/check = list(0, 0, 0)
@@ -36,7 +36,7 @@ ADMIN_VERB(atmos_debug, R_DEBUG, "Check Plumbing", "Verifies the integrity of th
 							break
 				if(done)
 					break
-	to_chat(user, "Done")
+	to_chat(user, "Done", confidential = TRUE)
 	BLACKBOX_LOG_ADMIN_VERB("Check Plumbing")
 
 ADMIN_VERB_VISIBILITY(power_debug, ADMIN_VERB_VISIBLITY_FLAG_MAPPING_DEBUG)
@@ -45,12 +45,12 @@ ADMIN_VERB(power_debug, R_ADMIN, "Check Power", "Verifies the integrity of the p
 		if(!PN.nodes || !length(PN.nodes))
 			if(PN.cables && (length(PN.cables) > 1))
 				var/obj/structure/cable/C = PN.cables[1]
-				to_chat(user, "Powernet with no nodes! (number [PN.number]) - example cable at [ADMIN_VERBOSEJMP(C)]")
+				to_chat(user, "Powernet with no nodes! (number [PN.number]) - example cable at [ADMIN_VERBOSEJMP(C)]", confidential = TRUE)
 
 		if(!PN.cables || (length(PN.cables) < 10))
 			if(PN.cables && (length(PN.cables) > 1))
 				var/obj/structure/cable/C = PN.cables[1]
-				to_chat(user, "Powernet with fewer than 10 cables! (number [PN.number]) - example cable at [ADMIN_VERBOSEJMP(C)]")
+				to_chat(user, "Powernet with fewer than 10 cables! (number [PN.number]) - example cable at [ADMIN_VERBOSEJMP(C)]", confidential = TRUE)
 
 	BLACKBOX_LOG_ADMIN_VERB("Check Power")
 
@@ -62,12 +62,12 @@ ADMIN_VERB(teleport_interesting_turf, R_DEBUG|R_VIEWRUNTIMES, "Interesting Turf"
 	var/mob/user_mob = user.mob
 
 	if(!isobserver(user_mob))
-		to_chat(user, span_warning("You must be an observer to do this!"))
+		to_chat(user, span_warning("You must be an observer to do this!"), confidential = TRUE)
 		return
 
 	var/list/interesting_tile = get_random_interesting_tile()
 	if(!length(interesting_tile))
-		to_chat(user, span_notice("There are no interesting turfs. How interesting!"))
+		to_chat(user, span_notice("There are no interesting turfs. How interesting!"), confidential = TRUE)
 		return
 
 	var/turf/interesting_turf = interesting_tile[MILLA_INDEX_TURF]
@@ -97,7 +97,7 @@ ADMIN_VERB(visualize_interesting_turfs, R_DEBUG|R_VIEWRUNTIMES, "Visualize Inter
 
 	var/list/coords = get_interesting_atmos_tiles()
 	if(!length(coords))
-		to_chat(user, span_notice("There are no interesting turfs. How interesting!"))
+		to_chat(user, span_notice("There are no interesting turfs. How interesting!"), confidential = TRUE)
 		return
 
 	while(length(coords))
@@ -118,7 +118,7 @@ ADMIN_VERB(visualize_interesting_turfs, R_DEBUG|R_VIEWRUNTIMES, "Visualize Inter
 	zlevel_turf_indexes = sortAssoc(zlevel_turf_indexes)
 
 	for(var/key in zlevel_turf_indexes)
-		to_chat(user, span_notice("Z[key]: <b>[length(zlevel_turf_indexes["[key]"])] Interesting Turfs</b>"))
+		to_chat(user, span_notice("Z[key]: <b>[length(zlevel_turf_indexes["[key]"])] Interesting Turfs</b>"), confidential = TRUE)
 
 	var/z_to_view = tgui_input_number(user, "A list of z-levels their ITs has appeared in chat. Please enter a Z to visualise. Enter 0 to cancel.", "Selection", 0)
 

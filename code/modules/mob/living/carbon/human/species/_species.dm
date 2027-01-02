@@ -1624,7 +1624,10 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		//humi.clear_mood_event("hot")
 		//humi.add_mood_event("cold", /datum/mood_event/cold)
 		// Apply cold slow down
-		humi.add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/cold, multiplicative_slowdown = ((cold_level_1 - humi.bodytemperature) / COLD_SLOWDOWN_FACTOR))
+		if(coldmod * humi.physiology.cold_mod > 0)
+			humi.add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/cold, multiplicative_slowdown = ((cold_level_1 - humi.bodytemperature) / COLD_SLOWDOWN_FACTOR))
+		else
+			humi.remove_movespeed_modifier(/datum/movespeed_modifier/cold)
 		// Display alerts based how cold it is
 		// Can't be a switch due to http://www.byond.com/forum/post/2750423
 		if(bodytemp in cold_level_2 to cold_level_1)
@@ -1751,12 +1754,13 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		// We have low pressure resit trait, clear alerts
 		if(HAS_TRAIT(human, TRAIT_RESIST_COLD))
 			human.clear_alert(ALERT_PRESSURE)
+			human.seconds_in_low_pressure = 0
 		else
 			var/pressure_damage = min(round(1 + (human.seconds_in_low_pressure / 40 SECONDS), 0.05) * BASE_LOW_PRESSURE_DAMAGE, MAX_LOW_PRESSURE_DAMAGE) * seconds_per_tick
 			pressure_damage *= physiology.pressure_mod * physiology.brute_mod
 			human.take_overall_damage(brute = pressure_damage, used_weapon = "Low Pressure")
 			human.throw_alert(ALERT_PRESSURE, /atom/movable/screen/alert/lowpressure, 2)
-		human.seconds_in_low_pressure += seconds_per_tick
+			human.seconds_in_low_pressure += seconds_per_tick
 
 /**
  *	Handles exposure to the skin of various gases.

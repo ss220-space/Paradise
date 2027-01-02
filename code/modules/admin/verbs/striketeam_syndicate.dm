@@ -29,7 +29,7 @@ ADMIN_VERB(syndicate_strike_team, R_EVENT, "Отправить Ударный О
 				return
 
 	if(GLOB.sent_syndicate_strike_team)
-		to_chat(src, "Кажется кто-то стукнет вас за это.")
+		to_chat(src, "Кажется кто-то стукнет вас за это.", confidential = TRUE)
 		return
 
 	var/syndicate_commando_number = SYNDICATE_COMMANDOS_POSSIBLE //for selecting a leader
@@ -42,7 +42,7 @@ ADMIN_VERB(syndicate_strike_team, R_EVENT, "Отправить Ударный О
 	var/image/I = new('icons/obj/cardboard_cutout.dmi', "cutout_commando")
 	var/list/commando_ghosts = pick_candidates_all_types(src, SYNDICATE_COMMANDOS_POSSIBLE, "Присоединиться к Ударному Отряду \"Синдиката\"?", , 21, 60 SECONDS, TRUE, GLOB.role_playtime_requirements[ROLE_DEATHSQUAD], TRUE, FALSE, I, "Ударный Отряд \"Синдиката\"", input)
 	if(!length(commando_ghosts))
-		to_chat(src, span_userdanger("Никто не присоединился к SST."))
+		to_chat(src, span_userdanger("Никто не присоединился к SST."), confidential = TRUE)
 		return
 
 	GLOB.sent_syndicate_strike_team = 1
@@ -77,7 +77,7 @@ ADMIN_VERB(syndicate_strike_team, R_EVENT, "Отправить Ударный О
 				new_syndicate_commando.mind.store_memory("<b>Коды от боеголовки:</b> [span_warning("[nuke_code]")].")
 			new_syndicate_commando.mind.store_memory("<b>Миссия:</b> [span_warning("[input]")].")
 
-			to_chat(new_syndicate_commando, span_notice("Вы [is_leader ? "<b>Лидер</b>" : "боец"] Элитного Отряда в подчинении \"Синдиката\". \nВаша миссия: [span_userdanger("[input]")]"))
+			to_chat(new_syndicate_commando, span_notice("Вы [is_leader ? "<b>Лидер</b>" : "боец"] Элитного Отряда в подчинении \"Синдиката\". \nВаша миссия: [span_userdanger("[input]")]"), confidential = TRUE)
 			new_syndicate_commando.faction += "syndicate"
 			var/datum/atom_hud/antag/opshud = GLOB.huds[ANTAG_HUD_OPS]
 			opshud.join_hud(new_syndicate_commando.mind.current)

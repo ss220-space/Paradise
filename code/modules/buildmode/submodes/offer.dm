@@ -9,7 +9,7 @@
 	to_chat(user, span_purple(boxed_message(
 		"[span_bold("Предложить существо")] -> ЛКМ по существу\n\
 		[span_bold("Изменить необходимое количество часов, необходимое для управления существом")] -> ПКМ по кнопке билдмода"))
-	)
+	, confidential = TRUE)
 
 /datum/buildmode_mode/offer/change_settings(mob/user)
 	hours = tgui_input_number(user, "Необходимое число часов", "Ввод", 20)
