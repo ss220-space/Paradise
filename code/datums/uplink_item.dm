@@ -1351,7 +1351,7 @@
 			Однако, чтобы освоить этот путь, вам придётся полностью отказаться от применения любого оружия дальнего боя. Обратите внимание, что техники этого \
 			искусства не будут эффективны, если вы зависимы от каких-либо препаратов. Недоступно для изучения генокрадам и вампирам."
 	item = /obj/item/sleeping_carp_scroll
-	cost = 75
+	cost = 72
 	excludefrom = list(UPLINK_TYPE_NUCLEAR, UPLINK_TYPE_SST)
 
 	refundable = TRUE
@@ -2487,7 +2487,7 @@
 	name = "Клинки богомола"
 	desc = "Коробка, содержащая 2 клинка богомола. Поставляются в комплекте с саморазрушающимися автоимплантерами."
 	item = /obj/item/storage/box/syndie_kit/mantisblade
-	cost = 56
+	cost = 40
 	surplus = 90
 	uplinktypes = list()
 
@@ -2666,7 +2666,7 @@
 	name = "Набор — Тактический лук"
 	desc = "Сумка, в которой находятся: тактический лук и 2 колчана со стрелами"
 	item = /obj/item/storage/backpack/duffel/syndie/bow
-	cost = 30
+	cost = 15
 	uplinktypes = list(UPLINK_TYPE_TRAITOR, UPLINK_TYPE_NUCLEAR, UPLINK_TYPE_SST)
 
 /datum/uplink_item/bundles_TC/surplus_crate/super
