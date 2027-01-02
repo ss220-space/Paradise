@@ -86,6 +86,7 @@
 	req_access = list(ACCESS_ENGINE_EQUIP)
 	siemens_strength = 1
 	damage_deflection = 10
+	allows_pulse_demon_drain_toggle = TRUE
 	powernet = 0	// set so that APCs aren't found as powernet nodes //Hackish, Horrible, was like this before I changed it :( (elly1989)
 
 	/*** APC Area/Powernet vars ***/

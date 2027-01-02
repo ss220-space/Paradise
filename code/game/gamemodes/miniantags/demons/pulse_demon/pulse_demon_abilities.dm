@@ -371,6 +371,18 @@
 	button_icon_state = "pd_toggle_steal"
 	locked = FALSE
 	spell_max_level = 0
+	initstate = TRUE
+
+/// Let the demon toggle draining from inside a power source that allows it.
+/datum/action/cooldown/spell/pulse_demon_toggle/do_drain/get_caster_from_target(atom/target)
+	if(target != owner || !ispulsedemon(target))
+		return ..()
+	var/mob/living/simple_animal/demon/pulse_demon/demon = target
+	if(QDELETED(demon.current_power) || demon.loc != demon.current_power || !get_turf(demon))
+		return ..()
+	if(!demon.current_power.allows_pulse_demon_drain_toggle)
+		return ..()
+	return target
 
 /datum/action/cooldown/spell/pulse_demon_toggle/do_drain/try_cast_action(mob/living/simple_animal/demon/pulse_demon/user, atom/target)
 	user.do_drain = do_toggle(!user.do_drain, user)

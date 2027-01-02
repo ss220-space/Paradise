@@ -12,6 +12,7 @@
 	desc = "A high-capacity superconducting magnetic energy storage (SMES) unit."
 	icon_state = "smes"
 	density = TRUE
+	allows_pulse_demon_drain_toggle = TRUE
 
 	var/capacity = 5e6 // maximum charge
 	var/charge = 0 // actual charge
