@@ -38,6 +38,14 @@
 #define REPLAY_TRACK_ITEMS "items"
 #define REPLAY_TRACK_HEARTBEAT "heartbeat"
 
+// Shuttle events. Recordings hold these texts, so whoever reads a recording knows them too
+/// The emergency shuttle was called
+#define REPLAY_SHUTTLE_CALL "call"
+/// The emergency shuttle was called back
+#define REPLAY_SHUTTLE_RECALL "recall"
+/// A shuttle docked
+#define REPLAY_SHUTTLE_DOCK "dock"
+
 /// Shows a flick and tells the round recorder about it. Called as `flick()`, through the macro below.
 /proc/replay_flick(value, target)
 	flick(value, target)

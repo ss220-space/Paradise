@@ -683,7 +683,7 @@ ADMIN_VERB(resume_round_recording, R_HOST, "Resume Round Recording", "Goes on wi
  * Records a shuttle event. Everyone hears of the emergency shuttle, but the id of another one can give away an antagonist, so those are for staff.
  *
  * Arguments:
- * * event - `call`, `recall` or `dock`
+ * * event - one of the `REPLAY_SHUTTLE_*` defines
  * * obj/docking_port/mobile/shuttle - the shuttle
  * * obj/docking_port/stationary/dock - where it docked
  */

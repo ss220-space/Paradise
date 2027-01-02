@@ -136,7 +136,7 @@
 			return
 
 	if(REPLAY_RECORDING)
-		SSreplays.record_shuttle("call", src)
+		SSreplays.record_shuttle(REPLAY_SHUTTLE_CALL, src)
 
 	if(prob(70))
 		SSshuttle.emergencyLastCallLoc = signalOrigin
@@ -168,7 +168,7 @@
 	mode = SHUTTLE_RECALL
 
 	if(REPLAY_RECORDING)
-		SSreplays.record_shuttle("recall", src)
+		SSreplays.record_shuttle(REPLAY_SHUTTLE_RECALL, src)
 
 	if(prob(70))
 		SSshuttle.emergencyLastCallLoc = signalOrigin

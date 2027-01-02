@@ -988,7 +988,7 @@
 			TEST_ASSERT(call_data["staff"], "the dock of a shuttle nobody hears of is not only for staff")
 	TEST_ASSERT_EQUAL(docks, 1, "wrong number of dock notes for one dock")
 	library.calls.Cut()
-	SSreplays.record_shuttle("call", SSshuttle.emergency)
+	SSreplays.record_shuttle(REPLAY_SHUTTLE_CALL, SSshuttle.emergency)
 	TEST_ASSERT_NOT(library.calls[1]["staff"], "the call of the emergency shuttle is only for staff")
 
 /// Stands in for a client with windows: unit tests can't make one. An object, because the game sends output to it
@@ -1145,7 +1145,7 @@
 
 	SSreplays.record_chat(GLOB.clients, list(), list("html" = "recorder test"), FALSE)
 	SSreplays.record_pointer(REPLAY_INPUT_CLICK, allocate(/datum/replay_test_client), user, null, null, list())
-	SSreplays.record_shuttle("call", SSshuttle.emergency)
+	SSreplays.record_shuttle(REPLAY_SHUTTLE_CALL, SSshuttle.emergency)
 	SSreplays.record_flick(user, "state")
 	SSreplays.record_map_control(viewer, 1)
 	SSreplays.record_browser(popup, viewer, "page")
