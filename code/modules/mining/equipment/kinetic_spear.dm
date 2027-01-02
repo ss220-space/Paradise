@@ -240,6 +240,17 @@ Kinetic spear - alternative mining weapon, used as... spear.
 	var/turf/spear_turf = get_turf(src)
 	if(returner && core) //double check
 		spear_turf.Beam(returner, "spear_recall", time = 0.2 SECONDS, beam_color = core.charged_glow_color)
+		if(isashwalker(returner)) //Ash walker protects
+			can_actually_embed = TRUE
+			returner.embed_item_inside(src)
+			playsound(get_turf(returner), 'sound/effects/pierce.ogg', 50, TRUE)
+			can_actually_embed = FALSE
+			returner.visible_message(
+				span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] втыкается в тело [returner]!"),
+				span_userdanger("[DECLENT_RU_CAP(src, NOMINATIVE)] втыкается в ваше тело!"),
+			)
+			returner = null
+			return
 		returner.visible_message(
 			span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] возвращается в руку [returner]!"),
 			span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] возвращается вам в руку!"),
