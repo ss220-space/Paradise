@@ -624,8 +624,28 @@
 	silent = FALSE,
 )
 	. = ..()
+	if(. && (brute > 0 || burn > 0))
+		break_mouth_bulb(silent)
 	if(brute_dam + burn_dam > 50)
 		disfigure(silent)
+
+/**
+* Tries to shatter a light bulb held in the owner's mouth after head damage.
+*
+* Arguments:
+* * silent - if TRUE, no visible message is shown when the light bulb shatters.
+*
+* Returns:
+* * TRUE if the light bulb was shattered.
+*/
+/obj/item/organ/external/head/proc/break_mouth_bulb(silent = FALSE)
+	if(!ishuman(owner))
+		return FALSE
+	var/mob/living/carbon/human/human_owner = owner
+	var/obj/item/clothing/mask/muzzle/light_bulb/bulb_mask = human_owner.wear_mask
+	if(!istype(bulb_mask))
+		return FALSE
+	return bulb_mask.break_from_damage(human_owner, silent)
 
 /obj/item/organ/external/head/examine(mob/user)
 	. = ..()

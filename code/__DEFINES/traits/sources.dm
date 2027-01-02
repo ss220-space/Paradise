@@ -45,6 +45,7 @@
 #define PYRO_CLAWS_TRAIT "pyro-claws"
 #define CONTRACTOR_BATON_TRAIT "contractor-baton"
 #define MUZZLE_TRAIT "muzzle"
+#define LIGHT_BULB_TRAIT "light_bulb"
 #define CHRONOSUIT_TRAIT "chrono-suit"
 #define SUPERHERO_TRAIT "super-hero"
 #define AUGMENT_TRAIT "augment"
