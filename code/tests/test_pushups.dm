@@ -1,25 +1,25 @@
-/datum/unit_test/pushups
-	abstract_type = /datum/unit_test/pushups
+/datum/unit_test/room_test/pushups
+	abstract_type = /datum/unit_test/room_test/pushups
 
 /// Fails the test if two numbers differ by more than a small tolerance.
-/datum/unit_test/pushups/proc/assert_close(actual, expected, context)
+/datum/unit_test/room_test/pushups/proc/assert_close(actual, expected, context)
 	TEST_ASSERT(abs(actual - expected) <= 0.001, "[context]: expected [expected], got [actual]")
 
 /// Returns the human's muscles component after asserting it exists.
-/datum/unit_test/pushups/proc/get_muscles(mob/living/carbon/human/human)
+/datum/unit_test/room_test/pushups/proc/get_muscles(mob/living/carbon/human/human)
 	var/datum/component/muscles/muscles = human.GetComponent(/datum/component/muscles)
 	TEST_ASSERT_NOTNULL(muscles, "Human has no muscles component")
 	return muscles
 
 /// Sets the human's real and usable strength level and checks the resulting number.
-/datum/unit_test/pushups/proc/set_strength_level(mob/living/carbon/human/human, datum/strength_level/level, expected_level)
+/datum/unit_test/room_test/pushups/proc/set_strength_level(mob/living/carbon/human/human, datum/strength_level/level, expected_level)
 	var/datum/component/muscles/muscles = get_muscles(human)
 	muscles.real_strength_level = level
 	muscles.usable_strength_level = level
 	TEST_ASSERT_EQUAL(human.get_strength_level_number(), expected_level, "Strength level is not [expected_level] after setup")
 
 /// Allocates a human and puts them on the floor for pushups.
-/datum/unit_test/pushups/proc/allocate_lying_human()
+/datum/unit_test/room_test/pushups/proc/allocate_lying_human()
 	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
 	human.set_body_position(LYING_DOWN)
 	return human
@@ -42,10 +42,10 @@
 	return ..()
 
 /// Checks the pushup duration, stamina, strength and nutrition tables for strength levels 1 to 5.
-/datum/unit_test/pushups/formulas/Run()
+/datum/unit_test/room_test/pushups/formulas/Run()
 	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
 	var/list/levels = list(STRENGTH_LEVEL_WEAK, STRENGTH_LEVEL_NORMAL, STRENGTH_LEVEL_STRONG, STRENGTH_LEVEL_IDEAL, STRENGTH_LEVEL_SUPERHUMAN)
-	var/list/hands_durations = list(38, 35, 33, 30, 28)
+	var/list/hands_durations = list(37, 35, 32, 30, 27)
 	var/list/knees_durations = list(39, 38, 37, 36, 35)
 	var/list/hands_stamina = list(14, 12.5, 11, 9.5, 8)
 	var/list/knees_stamina = list(8.5, 7, 5.5, 4, 2.5)
@@ -72,7 +72,7 @@
 		assert_close(human.get_pushup_nutrition_cost(PUSHUP_TYPE_KNEES, index), knees_nutrition[index], "Knee pushup nutrition cost at strength [index]")
 
 /// Checks the conditions that allow starting and continuing pushups.
-/datum/unit_test/pushups/requirements/Run()
+/datum/unit_test/room_test/pushups/requirements/Run()
 	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
 	TEST_ASSERT(!human.can_do_pushups(PUSHUP_TYPE_HANDS), "A standing human can do hand pushups")
 	TEST_ASSERT(!human.can_do_pushups(PUSHUP_TYPE_KNEES), "A standing human can do knee pushups")
@@ -125,7 +125,7 @@
 	TEST_ASSERT_EQUAL(human.get_pushup_block_reason(PUSHUP_TYPE_HANDS), "Вы не можете стать сильнее!", "Wrong cannot become stronger message")
 
 /// Checks the extended exercise signal costs, its rejection rules and the legacy call.
-/datum/unit_test/pushups/exercise_signal/Run()
+/datum/unit_test/room_test/pushups/exercise_signal/Run()
 	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
 	var/datum/component/muscles/muscles = get_muscles(human)
 	human.set_nutrition(NUTRITION_LEVEL_FED)
@@ -147,6 +147,8 @@
 	human = allocate(/mob/living/carbon/human)
 	muscles = get_muscles(human)
 	human.set_nutrition(NUTRITION_LEVEL_FED)
+	// Raise the stamina cap to avoid stamina crit adjusting the stamina before the signal check.
+	human.set_max_stamina(MAX_STAMINA_LOSS)
 	human.setStaminaLoss(MAX_STAMINA_LOSS - 1)
 	result = SEND_SIGNAL(human, COMSIG_MOB_EXERCISED, 0, 10, 10)
 	TEST_ASSERT(!result, "The exercise signal was accepted when the human was too tired")
@@ -173,7 +175,7 @@
 	assert_close(muscles.strength_points, 0.1, "Strength points after the legacy exercise signal")
 
 /// Checks that the pushup animation only starts for grounded mobs and keeps pixel_z at the base value.
-/datum/unit_test/pushups/animation/Run()
+/datum/unit_test/room_test/pushups/animation/Run()
 	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
 	var/expected_pixel_z = human.base_pixel_z + human.has_offset(pixel = PIXEL_Z_OFFSET)
 	human.play_pushup_animation(30)
@@ -203,18 +205,25 @@
 		assert_close(human.pixel_z, 5, "Stopping without a started animation changed pixel_z with movement flag [movement_flag]")
 
 /// Checks that the pushup loop spends resources, stops when tired, and does not start when strength is capped.
-/datum/unit_test/pushups/cycle/Run()
+/datum/unit_test/room_test/pushups/cycle/Run()
 	var/mob/living/carbon/human/pushups_test/fast_human = allocate(/mob/living/carbon/human/pushups_test)
 	fast_human.set_body_position(LYING_DOWN)
 	var/datum/component/muscles/muscles = get_muscles(fast_human)
 	fast_human.set_nutrition(NUTRITION_LEVEL_FED)
+	// Raise the stamina cap so the loop can reach the stamina loss limit without entering stamina crit.
+	fast_human.set_max_stamina(MAX_STAMINA_LOSS)
 	fast_human.setStaminaLoss(100)
 	INVOKE_ASYNC(fast_human, TYPE_PROC_REF(/mob/living/carbon/human, start_pushups), PUSHUP_TYPE_HANDS)
 	var/start_time = world.time
-	while((DOING_INTERACTION(fast_human, DOAFTER_SOURCE_PUSHUPS) || fast_human.pushup_animation_active) && world.time < start_time + 5 SECONDS)
+	while(!DOING_INTERACTION(fast_human, DOAFTER_SOURCE_PUSHUPS) && world.time < start_time + 1 SECONDS)
+		sleep(world.tick_lag)
+	TEST_ASSERT(DOING_INTERACTION(fast_human, DOAFTER_SOURCE_PUSHUPS), "The pushup loop did not start")
+	start_time = world.time
+	while((DOING_INTERACTION(fast_human, DOAFTER_SOURCE_PUSHUPS) || fast_human.pushup_animation_active || fast_human.pushup_direction_locked) && world.time < start_time + 5 SECONDS)
 		sleep(world.tick_lag)
 	TEST_ASSERT(!DOING_INTERACTION(fast_human, DOAFTER_SOURCE_PUSHUPS), "The pushup loop did not finish after running out of stamina")
 	TEST_ASSERT(!fast_human.pushup_animation_active, "The pushup animation is still active after the loop finished")
+	TEST_ASSERT(!fast_human.pushup_direction_locked, "The pushup direction lock is still active after the loop finished")
 	assert_close(fast_human.getStaminaLoss(), 112.5, "The pushup loop spent unexpected stamina")
 	assert_close(fast_human.nutrition, NUTRITION_LEVEL_FED - 10, "The pushup loop spent unexpected nutrition")
 	assert_close(muscles.strength_points, 0.34, "The pushup loop added unexpected strength points")
@@ -229,6 +238,7 @@
 	sleep(world.tick_lag)
 	TEST_ASSERT(!DOING_INTERACTION(fast_human, DOAFTER_SOURCE_PUSHUPS), "A human who cannot become stronger started pushups")
 	TEST_ASSERT(!fast_human.pushup_animation_active, "A human who cannot become stronger started the pushup animation")
+	TEST_ASSERT(!fast_human.pushup_direction_locked, "A human who cannot become stronger started the pushup direction lock")
 	assert_close(fast_human.getStaminaLoss(), 0, "A human who cannot become stronger spent stamina")
 	assert_close(fast_human.nutrition, NUTRITION_LEVEL_FED, "A human who cannot become stronger spent nutrition")
 	assert_close(muscles.strength_points, 0, "A human who cannot become stronger gained strength points")
@@ -241,13 +251,14 @@
 	TEST_ASSERT(DOING_INTERACTION(fast_human, DOAFTER_SOURCE_PUSHUPS), "The pushup loop did not start a set")
 	fast_human.set_body_position(STANDING_UP)
 	start_time = world.time
-	while((DOING_INTERACTION(fast_human, DOAFTER_SOURCE_PUSHUPS) || fast_human.pushup_animation_active) && world.time < start_time + 1 SECONDS)
+	while((DOING_INTERACTION(fast_human, DOAFTER_SOURCE_PUSHUPS) || fast_human.pushup_animation_active || fast_human.pushup_direction_locked) && world.time < start_time + 1 SECONDS)
 		sleep(world.tick_lag)
 	TEST_ASSERT(!DOING_INTERACTION(fast_human, DOAFTER_SOURCE_PUSHUPS), "Standing up did not cancel the pushup set")
 	TEST_ASSERT(!fast_human.pushup_animation_active, "Standing up did not stop the pushup animation")
+	TEST_ASSERT(!fast_human.pushup_direction_locked, "Standing up did not end the pushup direction lock")
 
 /// Checks that pushups lock the facing direction and lying angle face down until the lock ends.
-/datum/unit_test/pushups/direction_lock/Run()
+/datum/unit_test/room_test/pushups/direction_lock/Run()
 	var/mob/living/carbon/human/human = allocate_lying_human()
 	human.set_lying_angle(LYING_ANGLE_WEST)
 	human.setDir(NORTH)
@@ -402,7 +413,7 @@
 	TEST_ASSERT_EQUAL(fast_human.lying_angle, 0, "The pushup loop restored a lying angle after standing up")
 
 /// Checks that both pushup emotes are registered with their expected names.
-/datum/unit_test/pushups/emotes/Run()
+/datum/unit_test/room_test/pushups/emotes/Run()
 	TEST_ASSERT(GLOB.emote_list["pushups"], "GLOB.emote_list has no pushups emote")
 	TEST_ASSERT(GLOB.emote_list["knee_pushups"], "GLOB.emote_list has no knee_pushups emote")
 
