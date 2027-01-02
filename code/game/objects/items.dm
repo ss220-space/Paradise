@@ -588,6 +588,9 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 	add_fingerprint(user)
 
 /obj/item/proc/can_pickup(mob/user)
+	if(user && loc?.atom_storage && !loc.atom_storage.can_be_reached_by(user))
+		return FALSE
+
 	if(HAS_TRAIT(user, TRAIT_I_WANT_BRAINS))
 		return FALSE
 

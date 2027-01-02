@@ -253,6 +253,8 @@
 	var/datum/storage/datum_storage = master_ref?.resolve()
 	if(!istype(datum_storage))
 		return FALSE
+	if(!datum_storage.can_be_reached_by(usr))
+		return TRUE
 	if(inserted)
 		datum_storage.attempt_insert(inserted, usr)
 
@@ -271,6 +273,8 @@
 
 	if(istype(resolved, /datum/storage))
 		var/datum/storage/datum_storage = resolved
+		if(!datum_storage.can_be_reached_by(user))
+			return
 		var/atom/real_location = datum_storage.real_location
 		if(dropped.loc == real_location) // If the item is already in the storage, move it to the end of the list
 			if(real_location.contents[length(real_location.contents)] == dropped)

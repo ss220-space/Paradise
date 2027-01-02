@@ -338,6 +338,8 @@ GLOBAL_LIST_EMPTY(closets)
 
 	opened = FALSE
 	set_density(ignore_density_closed ? FALSE : TRUE)
+	for(var/atom/contained as anything in get_all_contents())
+		contained.atom_storage?.close_all()
 	update_appearance()
 	after_close(user)
 	if(close_sound)
@@ -744,6 +746,12 @@ GAME_VERB_SRC(/obj/structure/closet, verb_toggleopen, view(1), "Toggle Open", VE
 
 /obj/structure/closet/AllowDrop()
 	return TRUE
+
+/// Closed closets block access to their contents; open ones delegate to the default behavior.
+/obj/structure/closet/IsContainedAtomAccessible(atom/contained, atom/movable/user)
+	if(!opened)
+		return FALSE
+	return ..()
 
 /obj/structure/closet/force_eject_occupant(mob/target)
 	// Its okay to silently teleport mobs out of lockers, since the only thing affected is their contents list.
